@@ -1,16 +1,156 @@
+diff --git a/custom_components/heatpump_optimizer/accuracy.py b/custom_components/heatpump_optimizer/accuracy.py
+index ed059b6016..d5730f71e0 100644
+--- a/custom_components/heatpump_optimizer/accuracy.py
++++ b/custom_components/heatpump_optimizer/accuracy.py
+@@ -797,10 +797,11 @@ def heat_loss_refit(
+     }
+ 
+ 
+-def pairs_interval(elapsed_h: float) -> bool:
++def pairs_interval(elapsed_h: float, interval_min: float = 30.0) -> bool:
+     """A pending prediction this many hours old still describes the interval
+     that just closed: not a re-run minutes later, not across a restart or gap."""
+-    return 0.05 <= elapsed_h <= 2.0
++    from .fabric_learning import longest_sample_hours  # spike: the fixer moves the import up
++    return 0.05 <= elapsed_h <= longest_sample_hours(interval_min, 2.0)
+ 
+ 
+ # -- the COP learner's last word -------------------------------------------
+diff --git a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
+index 412c12ff47..a51e7ee08b 100644
+--- a/custom_components/heatpump_optimizer/boost.py
++++ b/custom_components/heatpump_optimizer/boost.py
+@@ -110,7 +110,7 @@ _BOOST_WINDOW = timedelta(hours=BOOST_HOURS)
+ _SETTLE_CAP = timedelta(hours=BOOST_SPACE_SETTLE_TAIL_MAX_HOURS)
+ 
+ 
+-def settle_tail(boosted: timedelta | None) -> timedelta:
++def settle_tail(boosted: timedelta | None, floor: timedelta = _SETTLE_FLOOR) -> timedelta:
+     """The settling tail a space boost that ran for ``boosted`` in all owes.
+ 
+     The divergence an overlay leaves is the heat it added, at most the
+@@ -128,8 +128,8 @@ def settle_tail(boosted: timedelta | None) -> timedelta:
+     if boosted is None or boosted >= BOOST_MAX:
+         return _SETTLE_CAP
+     if boosted <= timedelta(0):
+-        return _SETTLE_FLOOR
+-    return max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))
++        return floor
++    return max(floor, SPACE_SETTLE_TAIL + _SETTLE_TAU * math.log(boosted / _BOOST_WINDOW))
+ #: The freeze reason ``_learning_frozen`` reports while the space overlay
+ #: (channel or global mode) is live or settling (#1935).
+ FREEZE_REASON = "boost_space"
+@@ -210,6 +210,8 @@ class BoostState:
+     #: An end lay past its own length from the clock and was shortened: what
+     #: is held is no longer what the store holds (#4481). Never persisted.
+     held_to_length: bool = False
++    #: The interval learners' longest sample at the configured interval; set by ``held_for``, never persisted.
++    sample_floor: timedelta = _SETTLE_FLOOR
+ 
+     def settle(self, end: datetime, since: datetime | None) -> None:
+         """Start the tail a space boost live from ``since`` until ``end`` owes.
+@@ -219,7 +221,7 @@ class BoostState:
+         inside a long one's tail leaves the longer.
+         """
+         self.space_boosted = self._boosted_with(end, since)
+-        until = utc_shift(end, settle_tail(self.space_boosted))
++        until = utc_shift(end, settle_tail(self.space_boosted, self.sample_floor))
+         held = self.space_settle_until
+         if held is None or utc_elapsed_seconds(until, held) > 0:
+             self.space_settle_until = until
+@@ -245,7 +247,7 @@ class BoostState:
+             # A space block diverges the slab the other way, and is priced alike.
+             end, since = self.blocked[CHANNEL_SPACE], self.started(CHANNEL_SPACE, block=True)
+         projected = None if end is None else utc_shift(
+-            end, settle_tail(self._boosted_with(end, since)))
++            end, settle_tail(self._boosted_with(end, since), self.sample_floor))
+         held = self.space_settle_until
+         if projected is None or (held is not None and utc_elapsed_seconds(held, projected) > 0):
+             return held
+@@ -500,6 +502,10 @@ def held_for(coord: Any) -> BoostState:
+     if held is None:
+         held = BoostState()
+         _STATES[coord] = held
++    config = getattr(getattr(coord, "_ctx", coord), "_config", None)
++    if (interval := getattr(config, "optimization_interval", None)) is not None:
++        from .fabric_learning import longest_sample_hours  # spike: the coordinator sets this where it holds the config
++        held.sample_floor = timedelta(hours=longest_sample_hours(interval))
+     return held
+ 
+ 
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index cf97666b74..463e10a531 100644
+index 43439a9699..d97cb1528d 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -348,6 +348,7 @@ from .freq_control import (
+@@ -346,6 +346,8 @@ from .freq_control import (
      defrost_interval,
      resolve_reading,
  )
++from .fabric_learning import longest_sample_hours
 +from . import flow_lift
  from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
  from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
  from .power_guard import GuardState, has_lever, project_window_mean
-@@ -4755,6 +4756,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -962,7 +964,7 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
+     ``split``: the closed interval's plan split, which the supply describes, not the plan in force (#3760).
+     """
+     ctx = getattr(coord, "_ctx", coord)
+-    coord._flow_bias.advance_coupling(now, ctx._current_state.wood_tank_temperature)
++    coord._flow_bias.advance_coupling(now, ctx._current_state.wood_tank_temperature, longest_sample_hours(ctx._config.optimization_interval, flow_lift.COUPLING_ANCHOR_MAX_H))
+     supply = coord._flow_bias.last_supply_c
+     if supply is None:
+         return
+@@ -1072,7 +1074,7 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None,
+     replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord))
+     settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
+     settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(
+-        coord, (interval or _settlement_span(coord._pending_prediction, opening, opening_at)) if settled_step else None, settled_step, None)
++        coord, (interval or _settlement_span(coord._pending_prediction, opening, opening_at, _ctx_of(coord)._config.optimization_interval)) if settled_step else None, settled_step, None)
+     hybrid_source.observe(coord, interval=replayed, settled=settled)
+ 
+ 
+@@ -1093,11 +1095,11 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
+     ))
+ 
+ 
+-def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
++def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None, interval_min: float = 30.0) -> FabricInterval | None:
+     """The settled interval the fabric gates did not close, from ``opening`` to now at ``pending``'s commanded
+     space power (the settlement's own fallback); ``None`` without an opening or where the settlement pairs none."""
+     now = dt_util.now()
+-    if not pending or "when" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
++    if not pending or "when" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0, interval_min) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
+         return None
+     return FabricInterval(opening, opening_at, now, dt_h, _planned_split(pending)[0])
+ 
+@@ -1181,7 +1183,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
+         shared=coord._immersion_active or signals.electric_heat.resistive_heat,
+         space_served=split.served,
+     )
+-    if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
++    if kw is not None and prior_at is not None and 0.0 < dt_h <= longest_sample_hours(_ctx_of(coord)._config.optimization_interval) and (state := await _replay_interval(
+         coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
+         _interval_measured_heat_kw(coord),
+     )) is not None:
+@@ -1198,7 +1200,7 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
+     heat, tank = reader.read(CONF_HEAT_ENERGY_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
+     heat_energy.meter_of(coord).observe_cycle(
+         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
+-        HOUSE_LOSS_SAMPLE_BOUNDS_H, ctx._thermal_params, tank.value if tank.ok else None,
++        (HOUSE_LOSS_MIN_SAMPLE_HOURS, longest_sample_hours(ctx._config.optimization_interval)), ctx._thermal_params, tank.value if tank.ok else None,
+         probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
+     )
+ 
+@@ -1720,8 +1722,6 @@ class ForecastArrays(NamedTuple):
+ # UA and dividing by it amplifies sensor noise without limit.
+ HOUSE_LOSS_MIN_DELTA = 6.0
+ HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
+-#: The interval learners' ``(min, max)`` sample length, which a heat counter's span lands inside.
+-HOUSE_LOSS_SAMPLE_BOUNDS_H = (HOUSE_LOSS_MIN_SAMPLE_HOURS, HOUSE_LOSS_MAX_SAMPLE_HOURS)
+ # What the re-anchor reads back; a store missing any is adopted on load.
+ _HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
+ # Residuals beyond this are a door left open, a wood stove, or a sensor glitch
+@@ -4754,6 +4754,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          raw_flow = stored.get("flow_bias")
          if isinstance(raw_flow, dict):
              self._flow_bias = FlowCurveBias.from_dict(raw_flow)
@@ -23,7 +163,7 @@ index cf97666b74..463e10a531 100644
  
      def _thermal_learning_payload(self) -> dict[str, Any]:
          """The thermal-learning store's exact save shape.
-@@ -4829,6 +4836,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4828,6 +4834,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              # this build finds it absent and stays inert, so a version bump
              # would be a migration for a key that needs none.
              "flow_bias": self._flow_bias.as_dict(),
@@ -31,37 +171,163 @@ index cf97666b74..463e10a531 100644
              "updated_at": dt_util.now().isoformat(),
          }
  
-@@ -5691,7 +5699,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5690,7 +5697,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          if previous_state is None or previous_time is None or power is None:
              return None
          dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
 -        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > HOUSE_LOSS_MAX_SAMPLE_HOURS:
-+        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > max(
-+            HOUSE_LOSS_MAX_SAMPLE_HOURS, 1.25 * self._config.optimization_interval / 60.0):
++        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > longest_sample_hours(self._config.optimization_interval):
              return None
          return FabricInterval(previous_state, previous_time, now, dt_h, power)
  
-@@ -6376,6 +6385,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6031,9 +6038,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             await _best_effort_cycle_step(
+                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
+ 
+-            self._next_optimization = utc_shift(dt_util.now(), timedelta(
+-                minutes=_ctx_of(self)._config.optimization_interval
+-            ))
++            self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval)))
+ 
+             return await _with_sensor_advisor(self, self._build_data_dict())
+         except (UpdateFailed, ConfigEntryAuthFailed):
+@@ -6374,6 +6379,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
  
              # A step-response experiment overrides the plan for its duration.
              await self._run_system_identification(prices)
-+            self.update_interval = timedelta(minutes=sysid.experiment_interval(
-+                self._config.optimization_interval, self._sysid.phase))
++            self.update_interval = timedelta(minutes=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval))
              self._adopt_system_identification()
  
              # The monthly fuse right-sizing what-if (#3); rate-limited to
+@@ -7618,7 +7624,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         await _best_effort_cycle_step(
+             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
+         )
+-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
++        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval), entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+         # Off and a stale plan write only the restore of what is still armed: a failed
+         # one's retry, and the hand-back on staleness, which a latched fault holds.
+         stale = _plan_let_go(self)
+@@ -9677,7 +9683,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 getattr(self, "_ctx", self)._config.optimization_interval
+                 * 60.0
+             )
+-            if 0.25 * interval_s <= window.seconds <= 3.0 * interval_s:
++            if 0.25 * 60.0 * self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval) <= window.seconds <= 3.0 * interval_s:
+                 self._defrost.observe_duty(
+                     outdoor, sample.humidity, window.duty, window.events
+                 )
+@@ -9715,7 +9721,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # draw pairs with that interval's ask and set-point, not the next one's
+         # (#2262), within the window the accuracy pairing below trusts; a
+         # prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
+-        if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
++        if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0, ctx._config.optimization_interval):
+             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
+             _fold_flow_lift(self, now, pending["split"])  # #1067: the closing interval's supply residual, on its split
+             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
+@@ -9746,7 +9752,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
+             # Only pair up predictions with the interval they were actually
+             # about; a restart or a long gap makes the pairing meaningless.
+-            if pairs_interval(elapsed):
++            if pairs_interval(elapsed, ctx._config.optimization_interval):
+                 price = pending.get("price")  # None: no price covered it (#2229)
+                 sample = AccuracySample(
+                     when=now,
+@@ -9950,6 +9956,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         ctx = getattr(self, "_ctx", self)
+         if self._mode not in (MODE_AUTO, MODE_ECONOMY):
+             return None
++        # An experiment's shorter interval pairs no temperature: the refit reads every pair at one length.
++        if self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval) != ctx._config.optimization_interval:
++            return None
+         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
+         # the action, so the gate above cannot see it — the same
+         # suppression, for the same reason, through the other surface.
+@@ -10658,7 +10667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             dt_util.now(), prices=result.prices, power_schedule=result.power_schedule,
+             trajectory=result.room_temp_trajectory, dt_hours=ctx._opt_config.dt_hours,
+             comfort_temp_day=ctx._opt_config.comfort_temp_day, min_temp=ctx._opt_config.min_temp,
+-            days=ctx._config.optimization_interval / 1440.0)
++            days=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval) / 1440.0)
+         self._apply_comfort_weight()
+     async def async_reset_comfort_weight(self) -> None:
+         """Return the comfort weight to the configured value; the button refreshes."""
+diff --git a/custom_components/heatpump_optimizer/early_cutoff.py b/custom_components/heatpump_optimizer/early_cutoff.py
+index 88d80c0237..3c9534e1de 100644
+--- a/custom_components/heatpump_optimizer/early_cutoff.py
++++ b/custom_components/heatpump_optimizer/early_cutoff.py
+@@ -159,6 +159,7 @@ async def arm(
+     now: datetime | None = None,
+     *,
+     entry: Any,
++    interval_min: float | None = None,
+     frost_off: Callable[[], bool] = lambda: False,
+ ) -> None:
+     """Start a plan cycle: the cycle's own write resumes the pump.
+@@ -176,7 +177,7 @@ async def arm(
+     inp = inputs()
+     cfg = EntryConfig.from_mapping(inp.config)
+     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
+-    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval)
++    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
+     held.cut_last_cycle, held.cut_this_cycle = held.cut_this_cycle, False
+     room = cfg.indoor_temp_entity
+     if inp.entry_released or not room or not cfg.heat_pump_switch_entity:
+diff --git a/custom_components/heatpump_optimizer/external_heat.py b/custom_components/heatpump_optimizer/external_heat.py
+index 347cff3312..d460c1e185 100644
+--- a/custom_components/heatpump_optimizer/external_heat.py
++++ b/custom_components/heatpump_optimizer/external_heat.py
+@@ -283,14 +283,15 @@ class ExternalHeatState:
+ 
+ 
+ def account_provenance(
+-    e: float | None, pump_origin_kwh: float, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation
++    e: float | None, pump_origin_kwh: float, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation,
++    max_sample_h: float = 1.0,
+ ) -> tuple[float, float, tuple[datetime, float] | None]:
+     """Split the wood tank's energy ``e`` into pump-origin and fire-origin
+     (R11-OWNER-TWO-TANK-COUPLING-COP): ``(pump-origin kWh, fire share, next
+     anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1."""
+     anchor = None if e is None else (obs.now, e)
+     dt_h = 0.0 if prev is None else utc_elapsed_seconds(obs.now, prev[0]) / 3600.0
+-    if not 0.0 < dt_h <= 1.0:
++    if not 0.0 < dt_h <= max_sample_h:
+         dt_h, prev = 0.0, None
+     coupling = wood_coupling_kw(obs.plant, obs.pump_heat_kw, obs.buffer_temp,
+                                 wood_mean_temperature(obs.wood_top, obs.wood_bottom), dt_h or 1.0)
+@@ -469,7 +470,7 @@ class ExternalHeatDetector:
+             )
+ 
+         state.pump_origin_kwh, state.fire_share, self._prev_wood = account_provenance(
+-            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs)
++            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs, self.config.max_sample_hours)
+         state.displacement = 0.0
+         state.free_heat_kw = 0.0
+         if not (state.active or state.fading):
 diff --git a/custom_components/heatpump_optimizer/fabric_learning.py b/custom_components/heatpump_optimizer/fabric_learning.py
-index 0100dadd39..271ec0de41 100644
+index 0100dadd39..c8412e1916 100644
 --- a/custom_components/heatpump_optimizer/fabric_learning.py
 +++ b/custom_components/heatpump_optimizer/fabric_learning.py
-@@ -272,15 +272,19 @@ JOINT_GAINS_MIN_SAMPLES = 192.0
- #: Minimum variance of indoor-outdoor ``dT`` (K^2, i.e. sd >= 2.0 K) required for
- #: ``UA`` and ``G`` to separate cleanly in the joint regression.
+@@ -22,6 +22,7 @@ from .const import (
+     DEFAULT_TANK_ROOM_TEMP,
+     DHW_COOLING_REFERENCE_DELTA,
+     HOUSE_HEAT_LOSS_SCALE_MAX,
++    HOUSE_LOSS_MAX_SAMPLE_HOURS,
+     HOUSE_HEAT_LOSS_SCALE_MIN,
+     INTERNAL_GAINS_ALPHA,
+     INTERNAL_GAINS_MAX_FACTOR,
+@@ -274,13 +275,21 @@ JOINT_GAINS_MIN_SAMPLES = 192.0
  JOINT_GAINS_MIN_DT_VAR = 4.0
-+#: The longest step back to the instrument reading, hours (the longest sample).
-+JOINT_GAINS_MAX_LAG_H = 2.5
  
  
++def longest_sample_hours(interval_min: float, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:
++    """The longest gap that is still one cycle at the configured interval, hours: a refresh is scheduled once the
++    last one has ended, so a cycle runs over its interval."""
++    return max(floor, 1.25 * interval_min / 60.0)
++
++
  class JointGainsMoments:
 -    """Decayed sufficient statistics of ``z = G_true - UA_true * dT`` per coordinator."""
 +    """Decayed sums per hour of day of ``z = G(hour) - UA * dT``: ``(1, dT, w, z, w*dT, w*z)``,
@@ -77,7 +343,7 @@ index 0100dadd39..271ec0de41 100644
  
  
  _JOINT_MOMENTS: WeakKeyDictionary[Any, JointGainsMoments] = WeakKeyDictionary()
-@@ -325,33 +329,31 @@ def fold_joint_heat_loss_and_gains(
+@@ -325,33 +334,31 @@ def fold_joint_heat_loss_and_gains(
      z = residual * capacity / dt_h - base_u * scale * delta_t + g_cur
      if not np.isfinite(z):
          return None
@@ -89,25 +355,25 @@ index 0100dadd39..271ec0de41 100644
 -    moments.xy = w * moments.xy + delta_t * z
 -    if moments.n < JOINT_GAINS_MIN_SAMPLES:
 +    last, moments.last = moments.last, (previous_time, delta_t)
-+    if last is None or not 0.0 < (previous_time - last[0]).total_seconds() / 3600.0 <= JOINT_GAINS_MAX_LAG_H:
-         return None
--    mx, my = moments.x / moments.n, moments.y / moments.n
--    var_x = moments.xx / moments.n - mx * mx
--    if var_x < JOINT_GAINS_MIN_DT_VAR:
++    if last is None or not 0.0 < (previous_time - last[0]).total_seconds() / 3600.0 <= longest_sample_hours(60.0 * dt_h):
++        return None
 +    lag = last[1]
 +    moments.hours *= JOINT_GAINS_DECAY
 +    moments.hours[hour] += (1.0, delta_t, lag, z, lag * delta_t, lag * z)
 +    if moments.hours[:, 0].sum() < JOINT_GAINS_MIN_SAMPLES:
          return None
--    cov_xy = moments.xy / moments.n - mx * my
--    ua_hat = -cov_xy / var_x
--    g_hat = my + ua_hat * mx
--    if not (np.isfinite(ua_hat) and np.isfinite(g_hat)):
+-    mx, my = moments.x / moments.n, moments.y / moments.n
+-    var_x = moments.xx / moments.n - mx * mx
+-    if var_x < JOINT_GAINS_MIN_DT_VAR:
 +    seen = moments.hours[:, 0] > 0.0
 +    n, x, lx, y, lxx, lxy = moments.hours[seen].T
 +    spread = float((lxx - lx * x / n).sum() / n.sum())
 +    if spread < JOINT_GAINS_MIN_DT_VAR:
-+        return None
+         return None
+-    cov_xy = moments.xy / moments.n - mx * my
+-    ua_hat = -cov_xy / var_x
+-    g_hat = my + ua_hat * mx
+-    if not (np.isfinite(ua_hat) and np.isfinite(g_hat)):
 +    ua_hat = -float((lxy - lx * y / n).sum() / n.sum()) / spread
 +    g_hat = (y + ua_hat * x) / n
 +    if not (np.isfinite(ua_hat) and np.isfinite(g_hat).all()):
@@ -132,7 +398,7 @@ index 0100dadd39..271ec0de41 100644
  
  def fold_house_heat_loss_step(
 diff --git a/custom_components/heatpump_optimizer/flow_lift.py b/custom_components/heatpump_optimizer/flow_lift.py
-index 1352cfa439..36e73ad7ed 100644
+index 1352cfa439..dff521325a 100644
 --- a/custom_components/heatpump_optimizer/flow_lift.py
 +++ b/custom_components/heatpump_optimizer/flow_lift.py
 @@ -37,6 +37,8 @@ from typing import TYPE_CHECKING, Any
@@ -159,15 +425,24 @@ index 1352cfa439..36e73ad7ed 100644
  
  
  def coupling_phi_sample(c_w_kwh_k: float, d_wood_k_per_h: float, q_wood_loss_kw: float, wood_draw_kw: float,
-@@ -234,7 +235,7 @@ def coupling_sample(
-         charging_outlet_c(state.buffer_tank_temperature, offset, p.pump_max_outlet_c), state.wood_tank_temperature)
+@@ -249,7 +250,7 @@ class CouplingShare:
+     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
+     rate: tuple[float, float] | None = None
  
- #: A wood-tank reading older than this, hours, no longer anchors a rate.
--COUPLING_ANCHOR_MAX_H = 1.0
-+COUPLING_ANCHOR_MAX_H = 2.5
- 
- 
- @dataclass
+-    def advance_wood(self, ts: float, wood_c: float | None) -> tuple[float, float] | None:
++    def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
+         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
+         last, or None with no usable pair (a missing reading or a gap past the horizon drops it)."""
+         self.rate = None
+@@ -257,7 +258,7 @@ class CouplingShare:
+         if prev is None or self._anchor is None:
+             return None
+         dt_h = (ts - prev[0]) / 3600.0
+-        if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
++        if not 0.0 < dt_h <= max_h:
+             return None
+         self.rate = (dt_h, (self._anchor[1] - prev[1]) / dt_h)
+         return self.rate
 @@ -280,11 +281,20 @@ class CouplingShare:
      def restore(self, data: Any) -> None:
          """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
@@ -193,6 +468,18 @@ index 1352cfa439..36e73ad7ed 100644
  
  
  @dataclass
+@@ -430,9 +440,9 @@ class FlowCurveBias:
+         elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:
+             self.charge_dhw.observe(supply, tank_c, ceiling_c=ceiling_c)
+ 
+-    def advance_coupling(self, now: datetime, wood_c: float | None) -> None:
++    def advance_coupling(self, now: datetime, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> None:
+         """Move the coupling share's wood-tank anchor: every closing interval, whatever the gates."""
+-        self.coupling.advance_wood(now.timestamp(), wood_c)
++        self.coupling.advance_wood(now.timestamp(), wood_c, max_h)
+ 
+     def fold_coupling(self, dhw_share: float, share_limit: float, plant: tuple[ThermalParameters, ThermalModel],
+                       state: ThermalState, power_kw: float | None, heat_kw: float | None,
 @@ -444,6 +454,12 @@ class FlowCurveBias:
              return
          self.coupling.observe_share(coupling_sample(plant[0], plant[1], state, power_kw, heat_kw, rate))
@@ -207,27 +494,25 @@ index 1352cfa439..36e73ad7ed 100644
  
      def as_dict(self) -> dict[str, Any]:
 diff --git a/custom_components/heatpump_optimizer/store.py b/custom_components/heatpump_optimizer/store.py
-index c3a8810e12..1cedb463ab 100644
+index c3a8810e12..0cb9547b59 100644
 --- a/custom_components/heatpump_optimizer/store.py
 +++ b/custom_components/heatpump_optimizer/store.py
-@@ -510,7 +510,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+@@ -510,6 +510,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
              "earned at the first measured-heat fold, else re-derived from the configured "
              "meters on save; the load reads it to void evidence on an earlier basis")),
          # R10-HOTFIX-LEARNER-INPUTS: the zone sensors each heat-loss learner was fitted on.
--        "heat_loss_zone_entities/~": Domain("choice", choices=(c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY)),
 +        "flow_bias_entities/~": Domain("choice", choices=(
-+        c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_DHW_TEMP_ENTITY,
-+        c.CONF_WOOD_TANK_TOP_ENTITY, c.CONF_WOOD_TANK_BOTTOM_ENTITY)),
-+    "flow_bias_entities/*": Domain("text", null=True, unread="re-derived on save; the load voids by it"),
-+    "heat_loss_zone_entities/~": Domain("choice", choices=(c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY)),
++            c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_DHW_TEMP_ENTITY,
++            c.CONF_WOOD_TANK_TOP_ENTITY, c.CONF_WOOD_TANK_BOTTOM_ENTITY)),
++        "flow_bias_entities/*": Domain("text", null=True, unread="re-derived on save; the load voids by it"),
+         "heat_loss_zone_entities/~": Domain("choice", choices=(c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY)),
          "heat_loss_zone_entities/*": Domain("text", null=True, unread=(
              "re-derived from the configured zone sensors on save; the load reads it to void "
-             "a learner whose sensor changed")),
 diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
-index ff822c59e9..7ed53d40d8 100644
+index ff822c59e9..6c9616663d 100644
 --- a/custom_components/heatpump_optimizer/sysid.py
 +++ b/custom_components/heatpump_optimizer/sysid.py
-@@ -119,13 +119,20 @@ SWEEP_MIN_LEVELS = 2
+@@ -119,13 +119,21 @@ SWEEP_MIN_LEVELS = 2
  #: The ceiling less the floor set-point a sweep needs, K: on a narrower band
  #: the levels' set-points round onto each other.
  SWEEP_MIN_BAND_K = 8.0
@@ -240,29 +525,30 @@ index ff822c59e9..7ed53d40d8 100644
  
  
 +def experiment_interval(configured_min: float, phase: str) -> float:
-+    """The update interval in force, minutes: the configured one, or while an experiment
-+    runs the cycle its levels and steps are counted in, unless the configured one divides it."""
-+    running = phase in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX)
-+    return DEFAULT_OPTIMIZATION_INTERVAL if running and DEFAULT_OPTIMIZATION_INTERVAL % configured_min else configured_min
++    """Minutes between updates in ``phase``: the configured ones, or while an experiment runs the longest divisor
++    of its 30-minute cycle that is no longer than them, so it never exceeds the configured interval."""
++    if phase not in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX):
++        return configured_min
++    return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)
 +
 +
  def _predict_step_excursion(
      baseline: float,
      outdoor: float,
-@@ -1612,7 +1619,7 @@ def sweep_hold_reason(
+@@ -1612,7 +1620,7 @@ def sweep_hold_reason(
      return SWEEP_WARM_REASON if band < SWEEP_MIN_BAND_K else None
  
  
 -def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any) -> str | None:
-+def _bounded_start_refusal(experiment: "SystemIdentification", now: datetime, price_horizon: Any) -> str | None:
++def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any, kind: str = KIND_SWEEP) -> str | None:
      """Why an armed sweep whose hour and price pass still waits, or ``None``.
  
      The fewest levels must fit the cheap night hours left once the settle is
-@@ -1620,9 +1627,13 @@ def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any) ->
+@@ -1620,9 +1628,13 @@ def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any) ->
      commanded a cycle after it ends (``step``). The chosen count is checked
      again there (``_begin_bounded``).
      """
-+    cfg, (fewest, what) = experiment.config, _BOUNDED[experiment.kind]
++    fewest, what = _BOUNDED[kind]
      settle = math.ceil(cfg.settle_hours / CYCLE_HOURS) + 1
 -    few = cheap_night_cycles(cfg, now, price_horizon, settle) < SWEEP_MIN_LEVELS
 -    return "too few cheap night hours are left for a sweep" if few else None
@@ -274,18 +560,18 @@ index ff822c59e9..7ed53d40d8 100644
  
  
  def _may_start(
-@@ -1644,8 +1655,8 @@ def _may_start(
+@@ -1644,8 +1656,8 @@ def _may_start(
          # [CE] 2's precondition: a probe that cannot learn the top yields to the fit.
          experiment.abort(f"{PROBE_FLAT_REASON}; the next press arms the fit")
          experiment.probe_missed = True
 -    sweep_gated = ok and experiment.kind == KIND_SWEEP
 -    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon) if sweep_gated else None
 +    gated = ok and experiment.kind != KIND_FIT
-+    experiment.held = _bounded_start_refusal(experiment, now, price_horizon) if gated else None
++    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon, experiment.kind) if gated else None
      return ok and experiment.held is None, experiment.held or reason
  
  
-@@ -1664,8 +1675,13 @@ def _begin_bounded(
+@@ -1664,8 +1676,13 @@ def _begin_bounded(
      """
      baseline, top_heat_kw = experiment._baseline_temp, house.delivered_heat(cop, max_power_kw)
      if experiment.kind == KIND_PROBE:
@@ -300,7 +586,7 @@ index ff822c59e9..7ed53d40d8 100644
          )
          if hours is None:
              experiment.abort("no probe step of two cycles fits within the comfort bound")
-@@ -1703,21 +1719,25 @@ def _sweep_level(
+@@ -1703,21 +1720,25 @@ def _sweep_level(
      levels = experiment._sweep
      if experiment.kind != KIND_SWEEP:
          return True
@@ -330,7 +616,7 @@ index ff822c59e9..7ed53d40d8 100644
          f"{round(experiment._step_hours / CYCLE_HOURS)} levels; per-level yield in the draw diagnostics"
      )
  
-@@ -1824,6 +1844,8 @@ class SystemIdentification:
+@@ -1824,6 +1845,8 @@ class SystemIdentification:
          #: A sweep's levels as (map rows held at the arm, kW) in run order:
          #: the candidates until the step begins, then the levels it runs.
          self._sweep: tuple[tuple[int, float], ...] = ()
@@ -339,7 +625,7 @@ index ff822c59e9..7ed53d40d8 100644
          self.probe_run: datetime | None = None
          self.probe_missed: bool = False
          self.last_attempt: datetime | None = None
-@@ -2041,7 +2063,7 @@ class SystemIdentification:
+@@ -2041,7 +2064,7 @@ class SystemIdentification:
          The fit sizes its power; a probe and a sweep are :func:`_begin_bounded`'s.
          """
          self.phase = PHASE_STEP
@@ -348,7 +634,7 @@ index ff822c59e9..7ed53d40d8 100644
          if self.kind != KIND_FIT:
              _begin_bounded(self, now, outdoor_temp, max_power_kw, max(cop, 0.1), house, price_horizon)
              return
-@@ -2211,7 +2233,7 @@ class SystemIdentification:
+@@ -2211,7 +2234,7 @@ class SystemIdentification:
          self.phase = PHASE_DONE
          if self.kind != KIND_FIT:
              # Nothing is fitted: the meter's draws went to the draw store.
@@ -357,7 +643,7 @@ index ff822c59e9..7ed53d40d8 100644
              return
          self.last_run = now
          # #942's wave: an experiment the arm-time gate admitted on a declared
-@@ -2619,7 +2641,7 @@ class SystemIdentification:
+@@ -2619,7 +2642,7 @@ class SystemIdentification:
                      if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:
                          return SysIdResult(
                              completed=False,
@@ -366,3 +652,14 @@ index ff822c59e9..7ed53d40d8 100644
                          )
  
          return SysIdResult(
+@@ -2777,6 +2800,10 @@ class SystemIdentification:
+             "result": self.result.as_dict(),
+         }
+ 
++    def interval_in_force(self, configured_min: float) -> float:
++        """Minutes until the next scheduled update, by the phase now; never longer than the configured ones."""
++        return experiment_interval(configured_min, self.phase)
++
+     def state_dict(self) -> dict[str, Any]:
+         """Arm-gating fields persisted across restarts (active runs restore armed)."""
+         return {"phase": PHASE_ARMED if self.active else PHASE_IDLE, "kind": self.kind,
