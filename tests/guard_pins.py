@@ -2047,7 +2047,8 @@ def _crp_caps(p_max, heat_kw, outdoor=-3.0):
     params = ThermalParameters.from_config({const.CONF_HEAT_PUMP_MAX_POWER: p_max})
     me = SimpleNamespace(
         _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=params,
-        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None: 1.0),
+        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None, flow_temp=None: 1.0),
+        _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
         _capacity_envelope={int(np.floor(outdoor / 3.0)): [heat_kw, const.CAPACITY_MIN_SAMPLES]})
     out = _crp_mod().HeatPumpOptimizerCoordinator._capacity_caps(
         me, np.array([outdoor, outdoor]))
@@ -3644,7 +3645,7 @@ def _lrn_curve(margin, bias):
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
          mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
          mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg, whole=None: None):
-        c._curve_day = _LRN_T0.date().isoformat()
+        c._curve_learner.open_day = _LRN_T0.date().isoformat()
         c._track_curve_comfort(_LRN_T0)
     return round(lr.bias, 6), lr.comfortable_days, lr.resets
 
@@ -6797,7 +6798,7 @@ def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
     m = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0, **(seed or {})}
     host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
                            _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
-                           _solar_aperture=m)
+                           _solar_aperture=m, _learning_frozen=lambda *keys, **ask: None)
     patches = [mock.patch.object(coordinator_mod, "_zone_capacity", lambda params: capacity)]
     if alpha is not None:
         patches.append(mock.patch.object(coordinator_mod, "SOLAR_APERTURE_ALPHA", alpha))

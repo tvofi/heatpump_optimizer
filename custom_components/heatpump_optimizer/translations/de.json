@@ -2462,6 +2462,10 @@
       "title": "Effizienz der Wärmepumpe ist gesunken",
       "description": "Die Wärmepumpe liefert unter gleichen Bedingungen etwa {shortfall_percent} % weniger Wärme pro kWh als früher, was bei aktuellen Preisen rund {cost_month} {currency} pro Monat kostet. Die üblichen Verdächtigen sind ein verstopfter Filter, zu wenig Kältemittel oder ein Abtauproblem – ein Blick lohnt sich, bevor die Saison kälter wird. Dieser Hinweis verschwindet von selbst, wenn sich die Effizienz erholt."
     },
+    "cop_degradation_no_cost": {
+      "title": "Effizienz der Wärmepumpe ist gesunken",
+      "description": "Die Wärmepumpe liefert unter gleichen Bedingungen etwa {shortfall_percent} % weniger Wärme pro kWh als früher. Für diesen Monat liegen noch nicht genug Daten vor, um die Kosten zu nennen. Die üblichen Verdächtigen sind ein verstopfter Filter, zu wenig Kältemittel oder ein Abtauproblem – ein Blick lohnt sich, bevor die Saison kälter wird. Dieser Hinweis verschwindet von selbst, wenn sich die Effizienz erholt."
+    },
     "accuracy_drift": {
       "title": "Das gelernte Modell driftet",
       "description": "Die Vorhersagen des Optimierers liegen seit mehreren Tagen durchgehend daneben. Das bedeutet meist, dass sich am Haus oder an der Anlage etwas schneller geändert hat, als die Lernmodelle folgen können. Prüfe, ob die Sensoren sinnvolle Werte liefern. Ist der Plan spürbar schlechter geworden, setzt der Dienst „Gelernten Snapshot wiederherstellen“ das gelernte Modell auf den letzten bewährten wöchentlichen Snapshot zurück. Der Sensor „Modellneustart-Ratgeber“ und der Reiter „Ratgeber“ der Karte bieten diesen Snapshot an und, sobald drei eingeschwungene Tage an Daten vorliegen, eine Neuanpassung des Wärmeverlust-Maßstabs des Hauses mit einer Unsicherheit von etwa ±7–10 %. Nichts wird angewendet, bevor du zustimmst."
