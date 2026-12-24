@@ -86,6 +86,7 @@ cool_rainy_summer  # one slab temperature by 1e-6: #4450
 dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
 horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
 start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
+valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450; baseline_cost up (107.513 -> 107.701), tank no longer charged: R12-SEAM-solver-tank-credit
 everything_on  # baseline_cost down (137.182 -> 131.565): R12-SEAM-solver-tank-credit
 shoulder_two_zone  # baseline_cost down (23.546 -> 22.728): R12-SEAM-solver-tank-credit
 tariff_plus_two_zone  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
@@ -94,7 +95,7 @@ valve_storage_small_tank  # baseline_cost up (127.884 -> 128.183): R12-SEAM-solv
 valve_storage_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 valve_upper_direct_slab  # baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit
 winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
-winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit
+winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners
 wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit
 wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit

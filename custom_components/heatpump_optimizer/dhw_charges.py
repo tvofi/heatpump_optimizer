@@ -336,6 +336,39 @@ class _StoreProgram:
         return None
 
 
+def first_build(planner: DhwPlanner, h: Any, build: Callable[[], Any]) -> Any:
+    """A solve's first hot-water ``build``, or the one the round's ordinary solve made from the same inputs.
+
+    A cap round (``h.serve_from``) lowers space ceilings alone, which the build does not read. The key
+    holds what else differs between two solves of one ``optimize``, whose planner keeps the builds.
+    """
+    key = pickle.dumps((h.dhw_pins, h.valve_targets, h.power_caps_extra, h.dhw_blocked, h.off_steps))
+    if h.serve_from is None or key not in planner.first_builds:
+        planner.first_builds[key] = build()
+    return planner.first_builds[key]
+
+
+def off_after_charges(space: Any, charges: Any, lows: Any = 0.0) -> np.ndarray | None:
+    """``space`` at ``lows`` after the last hot-water charge, ``None`` where it is that already or nothing charges.
+
+    A space descent that starts from missed hot water raises every step against the miss, those after the
+    last charge too, and once the store is served nothing takes them back: the store ends the day heated
+    for nothing. This is the start no other seed gives such a solve.
+    """
+    served = np.flatnonzero(np.asarray(charges) > 1e-6)
+    if not len(served):
+        return None
+    quiet = np.where(np.arange(len(space)) > served[-1], lows, space)
+    return None if np.allclose(quiet, space, rtol=0.0, atol=1e-3) else quiet
+
+
+def descend_quietened(descend: Callable[[list[np.ndarray]], Any], starts: list[np.ndarray], charges: np.ndarray, lows: Any) -> Any:
+    """``descend``'s result from ``starts``, or the lower one it finds from that result ``off_after_charges``."""
+    res = descend(starts)
+    quiet = off_after_charges(res.x, charges, lows)
+    return res if quiet is None else min(res, descend([quiet]), key=lambda found: found.fun)
+
+
 def commit_charges(
     planner: DhwPlanner,
     plan: np.ndarray,

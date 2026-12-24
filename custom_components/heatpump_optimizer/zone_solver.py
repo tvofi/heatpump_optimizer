@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from .batchmath import row_sums
+from .batchmath import rounded_hinge, row_sums
 from .comfort_floor import BAND_GAP_C
 from .const import ECONOMY_ABSOLUTE_FLOOR
 from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
@@ -327,13 +327,14 @@ def _exchange_kw(zone: Zone, own: float, air: Sequence[float]) -> float:
 
 def comfort_terms(
     air: np.ndarray, comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
-    zones: Sequence[Zone], weight: float, prices: tuple[float, float],
+    zones: Sequence[Zone], weight: float, prices: tuple[float, float], width: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """The breach penalty and the pull to the target of ``[B, K, n]`` air, one entry per plan.
 
     ``comfort`` is the target, the floor, the ceiling and the pull's band,
     ``[K, n]`` or one series for every row. ``prices`` is what a kelvin-step
-    outside the bounds and a full band off the target cost. The quadratic breach
+    outside the bounds and a full band off the target cost; ``width`` rounds the
+    bounds' corners (``batchmath.rounded_hinge``). The quadratic breach
     and the pull are averaged by the rows' cost weights. The linear price is
     not: a small cold room pays it whole. The additions run left to right in
     the rows' order, which the two floors' floats need.
@@ -341,7 +342,7 @@ def comfort_terms(
     target, low, high, band = comfort
     breach_price, pull = prices
     plans, rows, n = air.shape
-    under, over = np.maximum(0, low - air), np.maximum(0, air - high)
+    under, over = rounded_hinge(low - air, width), rounded_hinge(air - high, width)
 
     def sums(series: np.ndarray) -> np.ndarray:
         return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
