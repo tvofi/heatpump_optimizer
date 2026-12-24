@@ -35,3 +35,4 @@
 1798095981 CKPT suite read; head moved to the refactor snapshot e65a2c142a2c
 1798096033 HB alive
 1798096112 HB entities repairs in progress
+1798096178 CKPT finders' harnesses clean at 861181f6; stress running snapshot 737549d9817c
