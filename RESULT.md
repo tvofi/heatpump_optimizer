@@ -6,7 +6,7 @@ tree=74fd39c4fc67aff24699f2bd98025d360d610f19
 topic=main-d46b45d3-it-a
 
 Planned commands (first half of instrument-self-tests, file order; the verdict-bus step first per the orchestrator NOTE, after the scope step that sets its gate):
-  1. [scope] Choose the self-tests this diff reaches :: NOT RUN
+  1. [scope] Choose the self-tests this diff reaches :: rc=0
   2. [strace] Install strace for the read-set measurement :: NOT RUN
   3. [launch] Start the five slowest self-tests beside the rest of the job :: NOT RUN
   4. [policy-lint-mutants] Refuse a corpus or record-mode check that survives its own deletion :: NOT RUN
@@ -42,7 +42,7 @@ Planned commands (first half of instrument-self-tests, file order; the verdict-b
  34. [dependabot-merge-decision] Show the Dependabot merge decision refusing its own fixtures :: NOT RUN
  35. [dependency-graph-census] Show the dependency-graph census refusing its own fixtures :: NOT RUN
  36. [app-verdict-poster] Show the App verdict poster refusing its own fixtures :: NOT RUN
- 37. [verdict-bus] Show the verdict bus refusing its own fixtures :: NOT RUN
+ 37. [verdict-bus] Show the verdict bus refusing its own fixtures :: rc=0
  38. [budget-raise-gate] Show the budget-raise gate refusing its own fixtures :: NOT RUN
  39. [machinery-ratchet] Show the machinery ratchet refusing its own fixtures :: NOT RUN
  40. [codeql-leg-scope] Show the CodeQL leg scope refusing every unsafe skip :: NOT RUN
