@@ -27,3 +27,4 @@
 1798111857 HB alive
 1798111861 INBOX acked through 5
 1798112034 CKPT merged batch-b f563ce82 as 347ff350 (not pushed): batch B ALONE is red in tests/structure.py - seam_map.json lacks coordinator._store_admitted - and carries a stale pin (_capacity_caps CLAMP_DROP a364296d, survivor_triage). Not this group's. handoff/ holds 5513bd87 (on 740a5e5f), suites run snapshot b4b7afab50a0
+1798112253 CKPT 347ff350 + rename under->short_of (no-copies clash with batch B's tests/layout.py). structure.py: batch B alone, with a seam entry added, breaches 5 budgets (class_excess_loc +4, dead_top_level_symbols +1, max_class_loc +1, module_excess_loc +1, seam_cut_total +1); identical with this group. Needs a repair in batch B snapshot 6e9282fdf9fe
