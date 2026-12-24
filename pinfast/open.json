@@ -1,43 +1,5 @@
 {
- "open": [
-  {
-   "site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3",
-   "new": "if low is not None or high is not None:",
-   "passed": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/manual_plan.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
-   ],
-   "crash": {
-    "tests/config_flow_steps.py": "TypeError: unsupported format string passed to NoneType.__format__"
-   },
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "killed by tests/config_flow_steps.py",
-   "not_run": [
-    "tests/harness_headers.py"
-   ]
-  }
- ],
+ "open": [],
  "survivors": [
   {
    "site": "custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP",
@@ -83,7 +45,44 @@
    "not_run": []
   }
  ],
- "crash_only": [],
+ "crash_only": [
+  {
+   "site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP",
+   "anchor": "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3",
+   "new": "if low is not None or high is not None:",
+   "passed": [
+    "tests/arch_score_head.py",
+    "tests/assistant.py",
+    "tests/block_duty.py",
+    "tests/boost_duration.py",
+    "tests/class_ratchet.py",
+    "tests/debug_collect.py",
+    "tests/deployment_shape.py",
+    "tests/doc_claims.py",
+    "tests/entities.py",
+    "tests/env_drift.py",
+    "tests/features.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
+    "tests/features_plan.py",
+    "tests/features_surface.py",
+    "tests/finite_boundary.py",
+    "tests/harness_headers.py",
+    "tests/manual_plan.py",
+    "tests/structure.py",
+    "tests/typing_ruler.py"
+   ],
+   "crash": {
+    "tests/config_flow_steps.py": "TypeError: unsupported format string passed to NoneType.__format__"
+   },
+   "timed_out": [],
+   "cannot_judge": [],
+   "why": "",
+   "table_says": "killed by tests/config_flow_steps.py",
+   "not_run": []
+  }
+ ],
  "timed_out": [],
  "skipped": []
 }
