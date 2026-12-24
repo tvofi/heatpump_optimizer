@@ -1,0 +1,32 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power CLAMP_DROP 188d58a2": {
+    "killed_by": "tests/features.py",
+    "old": "        if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_total, 0.5) > COP_TRACKING_ERROR_GATE:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`if drawn is None or abs(drawn[0] - commanded_total) / (commanded_total) > COP_TRACKING_ERROR_GATE:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_fold_flow_lift GUARD_OFF 534cc99e": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share <= coord._COP_CURVE_SHARE else CONF_DHW_TEMP_ENTITY):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe GUARD_OFF e9829d71": {
+    "killed_by": "tests/features.py",
+    "old": "        if missed:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:sensor_changed RETURN_DEL 40219935": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return isinstance(was, str) and was != now",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/pump_signals.py:PumpElectricHeat.split_draw RETURN_DEL 9ecd355e": {
+    "killed_by": "tests/features.py",
+    "old": "        return compressor_kw, actual_kw - compressor_kw if self.backup_heater is True else 0.0",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/store.py:_bound_leaf RETURN_DEL 03d8d825": {
+    "killed_by": "tests/finite_boundary.py",
+    "old": "    return limit.isoformat()",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=4."
+  }
+}

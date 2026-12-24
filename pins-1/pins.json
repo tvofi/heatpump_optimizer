@@ -1,0 +1,32 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._apply_learner_payloads GUARD_OFF 9b5aed8b": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if isinstance(room := learners.get(\"room_source\"), dict):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._track_curve_comfort RETURN_DEL 3000b211": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        return margin is not None and self._curve_learner.observe(now, margin)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe CLAMP_DROP 24491e14": {
+    "killed_by": "tests/features.py",
+    "old": "        self.open_worst = margin_c if self.open_worst is None else min(self.open_worst, margin_c)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.open_worst = margin_c if self.open_worst is None else (self.open_worst)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/duty_switch.py:async_save_record GUARD_OFF fa002675": {
+    "killed_by": "tests/features.py",
+    "old": "    if rec.loaded:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/pump_signals.py:PumpElectricHeat.split_draw BOOLOP 7484aa28": {
+    "killed_by": "tests/features.py",
+    "old": "        if self.backup_heater is True and self.dhw_booster is True:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.backup_heater is True or self.dhw_booster is True:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_save GUARD_OFF 94767a3f": {
+    "killed_by": "tests/finite_boundary.py",
+    "old": "            if self._store_key in _UNREAD:  # said already after a failed read; first here after a cancelled one",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # said already after a failed read; first here after a cancelled one`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

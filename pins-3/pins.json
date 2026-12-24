@@ -1,0 +1,32 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND b88c3911": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._learning_frozen(",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if irradiance <= SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._learning_frozen(`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state GUARD_OFF 9c898f3b": {
+    "killed_by": "tests/features.py",
+    "old": "        if self._track_curve_comfort(dt_util.now()):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe GUARD_OFF 1e0eb2cb": {
+    "killed_by": "tests/features.py",
+    "old": "        if closed:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:learner_entities RETURN_DEL bb334c05": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return {key: cfg.get(key) or \"\" for key in SENSOR_LEARNERS}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/pump_signals.py:PumpElectricHeat.split_draw GUARD_OFF 7484aa28": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if self.backup_heater is True and self.dhw_booster is True:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/store.py:_bound_leaf CMP_BOUND 8a09b95c": {
+    "killed_by": "tests/finite_boundary.py",
+    "old": "            domain.kind != \"instant\" and not (len(value) >= 16 and value[10:11] in (\"T\", \" \"))):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`domain.kind != \"instant\" and not (len(value) > 16 and value[10:11] in (\"T\", \" \"))):`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

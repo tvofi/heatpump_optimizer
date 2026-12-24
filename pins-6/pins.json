@@ -1,0 +1,32 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power CLAMP_DROP 8ede3b8d": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        return max(0.0, drawn[0] - dhw_share) + drawn[1] / self._thermal_model.compute_cop(",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (0.0) + drawn[1] / self._thermal_model.compute_cop(`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_fold_flow_lift GUARD_OFF e8527606": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe RETURN_DEL dda64996": {
+    "killed_by": "tests/features_model.py",
+    "old": "        return closed or missed or self._verdict() != was",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:swapped_learners GUARD_OFF 02cbf88f": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if not isinstance(was, Mapping):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/room_record.py:_flush BOOLOP 333fb566": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if rec.loaded and rec.unsaved:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if rec.loaded or rec.unsaved:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/store.py:_flags_apart GUARD_OFF 5365a683": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    if not isinstance(domain, Domain):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=8."
+  }
+}

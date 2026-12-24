@@ -1,0 +1,32 @@
+{
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power BOOLOP 2d7d5334": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if self._measured_power is None or (self._immersion_active and not element.resistive_heat):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self._measured_power is None or (self._immersion_active or not element.resistive_heat):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_fold_flow_lift CMP_BOUND 534cc99e": {
+    "killed_by": "tests/features_model.py",
+    "old": "    if admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share <= coord._COP_CURVE_SHARE else CONF_DHW_TEMP_ENTITY):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share < coord._COP_CURVE_SHARE else CONF_DHW_TEMP_ENTITY):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe GUARD_OFF 61321bd4": {
+    "killed_by": "tests/features.py",
+    "old": "            if self.open_day:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/fabric_learning.py:sensor_changed BOOLOP 40219935": {
+    "killed_by": "tests/features_model.py",
+    "old": "    return isinstance(was, str) and was != now",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return isinstance(was, str) or was != now`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=17."
+  },
+  "custom_components/heatpump_optimizer/pump_signals.py:PumpElectricHeat.split_draw GUARD_OFF b883fdde": {
+    "killed_by": "tests/features_plan.py",
+    "old": "        if not self.resistive_heat:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/store.py:_bound_leaf GUARD_OFF 81f7f114": {
+    "killed_by": "tests/debug_collect.py",
+    "old": "    if when.tzinfo is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=7."
+  }
+}
