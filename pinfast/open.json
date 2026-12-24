@@ -9,7 +9,9 @@
    ],
    "crash": {},
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/features_plan.py"
+   ],
    "why": "",
    "table_says": "undecided",
    "not_run": [
@@ -34,7 +36,6 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",

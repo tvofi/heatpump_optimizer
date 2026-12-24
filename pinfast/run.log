@@ -62,3 +62,5 @@
 19:21:09 KILLED custom_components/heatpump_optimizer/tariff.py:1065 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 19:21:18 KILLED custom_components/heatpump_optimizer/tariff.py:1070 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 19:21:27 KILLED custom_components/heatpump_optimizer/tariff.py:1187 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:26:33 unchanged tests/features_plan.py: rc=1 failed=1 155s -- AttributeError: 'types.SimpleNamespace' object has no attribute 'ends'
+19:29:29 harmless comment under tests/features_plan.py: LIVES 176s
