@@ -338,6 +338,7 @@ _OPT_FIELDS = (
     "comfort_temp_day_weekend", "comfort_temp_night_weekend",
     "holiday_comfort_day", "holiday_comfort_night",
 )
+_DHW_FIELDS = ("dhw_min_temp", "dhw_idle_min_temp")
 
 
 def _setback_target(state: AwayState | None) -> float | None:
@@ -413,7 +414,7 @@ def solve_bands(
     while it runs survives (#1517).
     """
     config = _setback_fields(opt_config, state)
-    floors = {"dhw_min_temp": thermal_params.dhw_min_temp, "dhw_idle_min_temp": thermal_params.dhw_idle_min_temp}
+    floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
     dhw: dict[str, float | None] = {**floors}
     if _setback_target(state) is not None and state is not None:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP

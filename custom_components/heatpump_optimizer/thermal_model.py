@@ -2681,7 +2681,7 @@ def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any, cop
 
 
 def dhw_heat_kw(
-    params: ThermalParameters, cop: Any, temp: Any, power_kw: Any, level_kw: float | None = None,
+    params: ThermalParameters, cop: Any, temp: Any, power_kw: Any, level_kw: float | np.ndarray | None = None,
 ) -> Any:
     """The forward hot-water charge law: the heat a draw of ``power_kw`` puts
     into a tank at ``temp`` at ``cop`` (:func:`delivered_heat_kw`), bounded by
@@ -2708,7 +2708,7 @@ def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat
 
 def delivered_heat_kw(
     params: ThermalParameters, cop: Any, electrical_power: Any,
-    level_kw: float | None = None, *, factor: Any = None,
+    level_kw: float | np.ndarray | None = None, *, factor: Any = None,
 ) -> Any:
     """Heat the pump delivers at ``cop`` and ``electrical_power``, space or hot
     water: the part-load derated COP (``cop_law.derated_cop``) times the draw.
