@@ -1,3 +1,4 @@
 1798101703 INIT r12-pre-actuation-feedback-c2802d6e
 1798101767 HB alive
 1798101997 CKPT diff read in part, mutants and harnesses running snapshot 147163517b33
+1798102338 CKPT defect reproduced: one unread meter pass stops the pump; remaining runs finishing snapshot f922cf980016
