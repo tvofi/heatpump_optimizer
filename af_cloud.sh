@@ -13,5 +13,6 @@ wait
 for k in eqc eqf; do cmp "$out/$k.head" "$out/$k.base" && echo "$k SAME $(wc -l < "$out/$k.head") lines" || echo "$k DIFFERS"; tail -1 "$out/$k.head" | cut -c1-100; done
 python3 "$s/afm3.py" "$w/head" 2>&1 | tee "$out/mutants.txt"
 for t in head base; do for m in none 40 60 63 75 100; do python3 "$s/rstr.py" "$w/$t" $m each1; done > "$out/rstr.$t" 2>&1 & done; wait
+for t in head base; do for m in 60 75 90; do python3 "$s/drop.py" "$w/$t" $m 0 1 3 5 20; done > "$out/drop.$t" 2>&1 & done; wait
 for k in small m4; do python3 "$s/chg.py" "$w/head" $k > "$out/chg.$k" 2>&1; echo "chg $k: $(tail -1 "$out/chg.$k")"; done
 (cd "$w/head" && PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m4_rate.py --phases --check) > "$out/m4_rate.txt" 2>&1; echo "m4_rate --check rc=$?"
