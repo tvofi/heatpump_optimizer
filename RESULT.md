@@ -4,4 +4,6 @@ merged-tree=c2b68eec994c677ff1027237deba74a3b0c75262
 planned: setup-git python-version venv pip-install host-probe node-version strace-version derive-closures closures-check no-copies
 closures check: without --partial (run as a pull_request with base main; PYTHONPATH=tests/hastub; homeassistant never installed)
 setup-git rc=0 seconds=2
+merged-tree=c2b68eec994c677ff1027237deba74a3b0c75262
+python-version rc=0 seconds=0
 VERDICT: INCOMPLETE
