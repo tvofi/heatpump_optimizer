@@ -5,10 +5,12 @@
    "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808",
    "new": "st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None",
    "passed": [
+    "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
+    "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
@@ -29,6 +31,8 @@
     "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
+    "tests/structure.py",
+    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ],
    "crash": {},
@@ -37,11 +41,7 @@
    "why": "",
    "table_says": "undecided",
    "not_run": [
-    "tests/arch_score_head.py",
-    "tests/class_ratchet.py",
-    "tests/harness_headers.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
+    "tests/harness_headers.py"
    ]
   },
   {
@@ -49,9 +49,11 @@
    "anchor": "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3",
    "new": "if low is not None or high is not None:",
    "passed": [
+    "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
+    "tests/class_ratchet.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -65,6 +67,7 @@
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/manual_plan.py",
+    "tests/structure.py",
     "tests/typing_ruler.py"
    ],
    "crash": {
@@ -75,10 +78,7 @@
    "why": "",
    "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
-    "tests/arch_score_head.py",
-    "tests/class_ratchet.py",
-    "tests/harness_headers.py",
-    "tests/structure.py"
+    "tests/harness_headers.py"
    ]
   }
  ],
