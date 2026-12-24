@@ -1,0 +1,2 @@
+ack 1 1798139314 STOP Batch B's head moved to c40a9ce5; the same job is queued again on it. Publish what has finished and end.
+ack 2 1798139314 STOP batch B has a new head: publish nothing more, end the session
