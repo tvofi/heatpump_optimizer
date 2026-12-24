@@ -5782,9 +5782,9 @@ _cv_neg = _tt_fl.ChargeOffset(max_k=25.0)
 for _cv_i in range(5):
     _cv_neg.observe(47.0, 50.0)
 R.check("ChargeOffset.offset_k: a learned space offset is held at 15 K and a hot-water one at 25 K (a 20 K and a "
-        "35 K median), and a supply under its store learns 0, never a negative offset",
+        "35 K median), and a supply under its store is no sample, so the prior stands (D14-s2-07)",
         _cv_fb.charge_fields((5.0, 10.0))["charge_offset_space_k"] == 15.0
-        and _cv_fb.charge_fields((5.0, 10.0))["charge_offset_dhw_k"] == 25.0 and _cv_neg.offset_k(5.0) == 0.0,
+        and _cv_fb.charge_fields((5.0, 10.0))["charge_offset_dhw_k"] == 25.0 and _cv_neg.samples == [] and _cv_neg.offset_k(5.0) == 5.0,
         f"{_cv_fb.charge_fields((5.0, 10.0))} {_cv_neg.offset_k(5.0)}")
 _cv_band = _tt_fl.ChargeOffset(max_k=25.0)
 _cv_band.observe(58.0, 50.0, ceiling_c=60.0)
@@ -6289,10 +6289,12 @@ _r12_rng = np.random.default_rng(7)
 _r12_eps = _r12_rng.normal(0.0, 0.05, 1201)
 _r12_scn, _r12_prn = 1.0, None
 for _r12_k in range(1200):
-    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))
+    _r12_dT = 20.0 + 6.0 * float(np.sin(2.0 * np.pi * _r12_k / 48.0))  # the true one; the fold is handed the reading's
     _r12_h = _r12_k % 24
     _r12_g_cur = _r12_prn[_r12_h] if _r12_prn is not None else _r12_p.internal_gains
     _r12_resid = ((0.30 - _r12_g_cur) - (_r12_ua_true - _r12_p.heat_loss_coefficient * _r12_scn) * _r12_dT) * _r12_dt / _r12_p.room_thermal_mass + float(_r12_eps[_r12_k + 1] - _r12_eps[_r12_k])
+    _r12_resid += _r12_p.heat_loss_coefficient * _r12_scn * float(_r12_eps[_r12_k]) * _r12_dt / _r12_p.room_thermal_mass
+    _r12_dT += float(_r12_eps[_r12_k])
     _r12_out = _r12_fl.fold_joint_heat_loss_and_gains(
         _r12_fl.joint_gains_moments(_r12_own_n), _r12_scn, _r12_prn, _r12_p, _r12_t0 + timedelta(hours=_r12_h), _r12_resid, _r12_dT, _r12_dt
     )
@@ -8294,6 +8296,7 @@ def _la_teach(c):
     c._cop_baseline[(2, False)] = [3.0, 30]
     c._flow_bias.bias_k, c._flow_bias.samples = 4.0, 60
     c._flow_bias.charge_space.samples, c._flow_bias.charge_dhw.samples = [6.0] * 40, [9.0] * 40
+    c._flow_bias.coupling.samples = [0.4] * 40
     c._defrost.factors[0][0] = 0.8
     d = c._dhw_learner
     d.hourly_profile, d.draw_stats.reservoirs["06:00-09:00"] = d.normalize_profile([1.0] * 12 + [3.0] * 12), [2.5]
@@ -8305,7 +8308,7 @@ def _la_known(c):
     return {"house loss": c._house_heat_loss_scale, "aperture": c._solar_aperture["scale"], "gains": c._internal_gains_profile,
             "curve": c._curve_learner.bias, "cop": c._cop_scale, "envelope": c._capacity_envelope, "baseline": c._cop_baseline,
             "defrost": c._defrost.factors[0][0], "flow bias": b.bias_k, "space offset": b.charge_space.samples,
-            "tank offset": b.charge_dhw.samples, "buffer": round(c._buffer_cooling_rate, 9), "profile": [round(x, 9) for x in d.hourly_profile],
+            "tank offset": b.charge_dhw.samples, "coupling": b.coupling.samples, "buffer": round(c._buffer_cooling_rate, 9), "profile": [round(x, 9) for x in d.hourly_profile],
             "standby": round(d.standby.rate, 9), "draws": d.draw_stats.reservoirs}
 
 
@@ -8339,17 +8342,19 @@ _la_all = set(_la_known(_la_coord()))
 _LA_VOIDS = {
     _la_c.CONF_INDOOR_TEMP_ENTITY: {"house loss", "aperture", "gains", "curve"},
     _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house loss", "aperture", "gains", "cop", "envelope", "baseline", "defrost", "flow bias",
-                                     "space offset", "tank offset"},
-    _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"cop", "envelope", "baseline", "flow bias", "space offset", "tank offset"},
-    _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer", "space offset"},
+                                     "space offset", "tank offset", "coupling"},
+    _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"cop", "envelope", "baseline", "flow bias", "space offset", "tank offset", "coupling"},
+    _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer", "space offset", "coupling"},
+    _la_c.CONF_WOOD_TANK_TOP_ENTITY: {"coupling"},
+    _la_c.CONF_WOOD_TANK_BOTTOM_ENTITY: {"coupling"},
     _la_c.CONF_DHW_TEMP_ENTITY: {"profile", "standby", "draws", "tank offset"},
 }
 _la_kept = {k: _la_swap(k) for k in _LA_VOIDS}
 _la_snap = {k: _la_swap(k, True) for k in _LA_VOIDS}
-R.check("D2-s3-04: a changed indoor, outdoor, supply, buffer or tank sensor voids every learner fitted on it, over a reload and "
-        "out of a snapshot, and no other; null control, an unchanged install keeps all fifteen",
+R.check("D2-s3-04, D2-s3-83: a changed indoor, outdoor, supply, buffer, hot-water or wood tank sensor voids every learner fitted on it, over a reload and "
+        "out of a snapshot, and no other; null control, an unchanged install keeps all sixteen",
         all(_la_kept[k] == _la_snap[k] == _la_all - void for k, void in _LA_VOIDS.items())
-        and _la_swap(None) == _la_swap(None, True) == _la_all and len(_la_all) == 15,
+        and _la_swap(None) == _la_swap(None, True) == _la_all and len(_la_all) == 16,
         f"kept wrongly {({k[:12]: sorted((_la_kept[k] | _la_snap[k]) & v) for k, v in _LA_VOIDS.items()})}")
 
 
@@ -8662,6 +8667,465 @@ _la_none = _la_tr.cost_accuracy()
 _la_tr.record(_la_acc.AccuracySample(when=_LA_T0.isoformat(), predicted_cost=12.0, actual_cost=10.0))
 R.check("cost accuracy is None with no paired cost, and the signed percentage with one (39de6bac)",
         _la_none is None and _la_tr.cost_accuracy() == 20.0, f"{_la_none} {_la_tr.cost_accuracy()}")
+
+
+# --- R12-SEAM-learners-sysid-F ----------------------------------------------
+import math as _sf_math  # noqa: E402
+from dataclasses import replace as _sf_replace  # noqa: E402
+
+from harness import FakeState as _sf_state  # noqa: E402
+from heatpump_optimizer import fabric_learning as _sf_fl, sysid as _sf_sid  # noqa: E402
+
+R.section("R12-SEAM-learners-sysid-F: the joint fit, the flow bias's evidence, the longest sample, the prior pins")
+_SF_T0 = _la_datetime(2026, 1, 5, tzinfo=_la_tz.utc)
+_SF_DARK = [h for h in range(24) if not 9 <= h < 15]
+
+
+def _sf_joint(gains, true_scale=1.0, days=42, *, sigma=0.0, quantum=0.0, outdoor=0.0, synoptic=5.0, seed=1):
+    """(learned hourly gains, learned scale / true - 1) after ``days`` of dark 15 min intervals of a plant that is the
+    learner's own model with other gains and another loss, the room read through noise or a quantum and the outdoor through noise.
+    The weather, the control and the readings are the judged cells' (m5_joint_gains.py at 79c95552), so the cells are too."""
+    p = _sf_replace(_la_coord(entry_id="sf", dhw_enabled=False, mixing_valve_mode="none", heat_pump_max_power=5.0)._ctx._thermal_params)
+    base, _capacity = _sf_fl.house_loss_terms(p)
+    plant = _la_tm.ThermalModel(_sf_replace(p, internal_gains_profile=list(gains), house_heat_loss_scale=true_scale))
+    rng, out_rng = np.random.default_rng(seed), np.random.default_rng(seed + 1000)
+    n, w, out, a = days * 96, 0.0, [], _sf_math.exp(-0.25 / 48.0)
+    for i in range(n + 1):
+        w = a * w + _sf_math.sqrt(1 - a * a) * synoptic * rng.normal()
+        out.append(1.0 + w + 2.0 * _sf_math.sin(2 * _sf_math.pi * (i * 0.25 - 9) / 24))
+
+    def read(x):
+        x += sigma * rng.normal()
+        return round(x / quantum) * quantum if quantum else x
+
+    s = _la_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0,
+                            lower_floor_temperature=21.0, outdoor_temperature=out[0])
+    moments, scale, profile, before = _sf_fl.JointGainsMoments(), 1.0, None, read(21.0)
+    for i in range(n):
+        at, hour = _SF_T0 + _la_td(minutes=15 * i), i % 96 / 4.0
+        dark = not 9 <= int(hour) < 15
+        s = _sf_replace(s, outdoor_temperature=out[i], solar_radiation=0.0 if dark else 200.0)
+        need = (base * true_scale * (21.0 - out[i]) - 0.3) / float(plant.compute_cop(out[i])) + 1.2 * (21.0 - s.room_temperature)
+        power = float(np.clip(need, 0.0, 5.0))
+        nxt = _la_cm._replay_step(plant, s, power, out[i], (0.0, 0.0), 0.25, hour, None)
+        after = read(nxt.room_temperature)
+        seen = out[i] + outdoor * out_rng.normal()
+        if dark and before - seen >= _la_cm.HOUSE_LOSS_MIN_DELTA:
+            learner = _la_tm.ThermalModel(_sf_replace(p, internal_gains_profile=profile, house_heat_loss_scale=scale))
+            told = _la_cm._replay_step(learner, _sf_replace(s, room_temperature=before, outdoor_temperature=seen),
+                                       power, seen, (0.0, 0.0), 0.25, hour, float(plant.compute_cop(out[i])) * power)
+            residual, folded = after - told.room_temperature, [profile]
+            step = _sf_fl.fold_house_heat_loss_step(
+                moments, scale, profile, learner.params, at, residual, before - seen, 0.25, joint_enabled=True,
+                fallback=(lambda: folded.__setitem__(0, _sf_fl.fold_internal_gains(
+                    folded[0], learner.params, at, residual, 0.25)), lambda: folded[0])) if abs(residual) <= 1.0 else None
+            if step is not None:
+                scale, profile = step[1], step[2]
+        s, before = nxt, after
+    return np.array(profile if profile is not None else [p.internal_gains] * 24), scale / true_scale - 1.0
+
+
+_SF_EVE = [0.8 if 17 <= h < 23 else 0.2 for h in range(24)]
+_sf_shape = {k: _sf_joint(_SF_EVE, k, seed=4) for k in (1.0, 1.2)}
+R.check("D2-s3-81: the joint fit learns each dark hour's own gain, evening 0.8 kW and night 0.2, with the heat loss right at a "
+        "true scale of 1.0 and 1.2; the hours never seen in the dark lie between them, moved with the level",
+        all(max(abs(g[h] - _SF_EVE[h]) for h in _SF_DARK) < 0.01 and abs(e) < 0.001 and all(0.2 < g[h] < 0.8 for h in range(9, 15))
+            for g, e in _sf_shape.values()), f"{ {k: ([round(float(x), 3) for x in g], round(e, 4)) for k, (g, e) in _sf_shape.items()} }")
+_sf_flat = _sf_joint([0.3] * 24)
+R.check("... null control, gains at the declaration on a house at its declared loss move nothing",
+        float(np.abs(_sf_flat[0] - 0.3).max()) < 1e-6 and abs(_sf_flat[1]) < 1e-6, f"{_sf_flat[1]}")
+_sf_noise = {(sy, sd): _sf_joint([0.3] * 24, sigma=0.1, synoptic=sy, seed=sd)[1] for sy, sd in ((3.0, 11), (3.0, 12), (5.0, 13), (5.0, 14), (7.0, 15))}
+R.check("D2-s3-82: 0.1 degC of room noise, in the dT as in the residual, leaves the mean heat-loss error under 2 % and every one "
+        "under 10 % (0.2005 before the lagged dT)", abs(np.mean(list(_sf_noise.values()))) < 0.02 and max(map(abs, _sf_noise.values())) < 0.10,
+        f"{ {k: round(v, 4) for k, v in _sf_noise.items()} }")
+_sf_calm = [_sf_joint([0.3] * 24, synoptic=2.0, seed=sd, **kw)[1] for kw in (dict(quantum=0.1), dict(sigma=0.1)) for sd in (1, 2, 3)]
+R.check("... in calm weather (2 K spread) too, on 0.1 degC readings and on 0.1 degC white noise, within the accepted 0.15 and under 0.05 "
+        "(+0.58 for the noise before; the within-hour gate lets the calm month in)", max(map(abs, _sf_calm)) < 0.05, f"{[round(x, 4) for x in _sf_calm]}")
+_sf_out = {k: [_sf_joint([0.3] * 24, outdoor=k, synoptic=3.0, seed=sd)[1] for sd in (1, 2, 3)] for k in (1.0, 2.0)}
+R.check("D2-s3-05: outdoor noise of 1 and 2 K pulls the heat loss by under 3 % and 6 % on average",
+        abs(np.mean(_sf_out[1.0])) < 0.03 and abs(np.mean(_sf_out[2.0])) < 0.06, f"{ {k: [round(x, 4) for x in v] for k, v in _sf_out.items()} }")
+
+
+def _sf_daily(period_h, n=1500):
+    """The joint moments' solution over dark intervals whose dT swings 3 K over ``period_h``, and None below the gates."""
+    m = _sf_fl.JointGainsMoments()
+    for i in range(n):
+        dt = 20.0 + 3.0 * _sf_math.sin(2 * _sf_math.pi * i * 0.5 / period_h)
+        m.add(i // 2 % 24, _SF_T0 + _la_td(minutes=30 * i), dt, 0.5 - 0.25 * dt, 0.5)
+    return m.solve()
+
+
+_sf_slow = _sf_daily(120.0)
+_sf_edge_m = _sf_fl.JointGainsMoments()
+_sf_edge_m.hours[3] = (191.0, 0.0, 0.0, 0.0, 191.0 * 9.0, 191.0 * -2.25)
+_sf_short_fit = _sf_edge_m.solve()
+_sf_edge_m.hours[3] = (192.0, 0.0, 0.0, 0.0, 192.0 * 9.0, 192.0 * -2.25)
+R.check("... 191 samples are too few and 192 are enough", _sf_short_fit is None and _sf_edge_m.solve() is not None and abs(_sf_edge_m.solve()[0] - 0.25) < 1e-12)
+_sf_one = _sf_fl.JointGainsMoments()
+_sf_one.hours[3] = (300.0, 6000.0, 6000.0, 300.0 * -4.8, 300.0 * 409.0, 300.0 * -98.25)
+_sf_one.hours[4] = (0.6, 12.0, 12.0, 0.6 * -4.2, 0.6 * 400.0, 0.6 * -84.0)
+_sf_one.last = (_SF_T0 + _la_td(hours=3.5), 20.0)
+_sf_one_p = _la_tm.ThermalParameters(two_zone_enabled=False)
+_sf_one_got = _sf_fl.fold_joint_heat_loss_and_gains(_sf_one, 1.0, [0.5] * 24, _sf_one_p, _SF_T0 + _la_td(hours=4), 0.0, 20.0, 0.5)
+R.check("... an hour seen less than once counts by its own gain, one never seen moves with the level: 0.2 kW in the many and more in the "
+        "one lowers the many and the unseen, and lifts the one over them", _sf_one_got[1][3] < 0.5 and _sf_one_got[1][9] < 0.5
+        and _sf_one_got[1][4] > _sf_one_got[1][9] + 1e-6, f"{_sf_one_got[1][3:5]} {_sf_one_got[1][9]}")
+R.check("... a dT that moves only with the hour of day is no evidence, so the per-hour fold stays in charge; null control, a five-day "
+        "swing of the same size is, and gives 0.25 kW/K", _sf_daily(24.0) is None and _sf_slow is not None and abs(_sf_slow[0] - 0.25) < 1e-9)
+_sf_m = _sf_fl.JointGainsMoments()
+_sf_seen = []
+for _sf_at, _sf_dt in ((0.0, 0.5), (0.5, 0.5), (4.5, 0.5), (4.5, 0.5), (6.6, 2.0), (9.3, 2.0)):
+    _sf_seen.append(_sf_m.add(int(_sf_at), _SF_T0 + _la_td(hours=_sf_at), 20.0, 0.0, _sf_dt))
+R.check("... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a "
+        "two-hour sample is, one 2.7 h after it is not", _sf_seen == [False, True, False, False, True, False] and _sf_m.hours[:, 0].sum() < 2.0, f"{_sf_seen}")
+
+# D5-s3-09, D14-s2-07, D2-s3-83: the flow bias's stored evidence.
+_SF_WINDOW = _la_fl.CHARGE_OFFSET_WINDOW
+
+
+def _sf_restored(make, data, held=()):
+    learner = make()
+    learner.samples = list(held)
+    learner.restore(data)
+    return learner.samples
+
+
+_sf_makes = (lambda: _la_fl.ChargeOffset(15.0), _la_fl.CouplingShare)
+_sf_bad = [_sf_restored(make, data, [0.7] * 6) for make in _sf_makes for data in (
+    [-9.0] + [0.5] * _SF_WINDOW, [float("nan")] + [0.5] * _SF_WINDOW, [0.5] * 6 + [1e9], ["x"], None, [10 ** 400])]
+R.check("D5-s3-09: a stored window with one bad sample, before the window as inside it, or no list of numbers, leaves the charging "
+        "offset and the coupling share empty, whatever they held; null control, a longer clean one loads its last window",
+        _sf_bad == [[]] * 12 and all(_sf_restored(make, [0.1] + [0.5] * _SF_WINDOW, [0.7]) == [0.5] * _SF_WINDOW for make in _sf_makes)
+        and _sf_restored(_sf_makes[1], [0.0, 1.0]) == [0.0, 1.0] and _sf_restored(_sf_makes[1], [1.5]) == []
+        and _sf_restored(_sf_makes[0], [0.0, _la_fl.FLOW_SUPPLY_MAX_C]) == [0.0, _la_fl.FLOW_SUPPLY_MAX_C], f"{[len(x) for x in _sf_bad]}")
+
+
+def _sf_round_trip(supplies):
+    """(samples held, samples a save and load return) of the hot-water offset over ``supplies`` against a 10 degC store."""
+    bias = _la_fl.FlowCurveBias()
+    for supply in supplies:
+        bias.charge_dhw.observe(supply, 10.0)
+    return len(bias.charge_dhw.samples), len(_la_fl.FlowCurveBias.from_dict(_la_json.loads(_la_json.dumps(bias.as_dict()))).charge_dhw.samples)
+
+
+_sf_hot = [_sf_round_trip([25.0] * 20 + [x]) for x in (86.0, 85.1, 9.0, 85.0, 10.0, 25.0)]
+R.check("D14-s2-07: a charging lead over 75 K or under 0 is no sample, so the twenty beside it survive a restart; null control, the bounds "
+        "themselves and an ordinary lead are kept", _sf_hot == [(20, 20)] * 3 + [(21, 21)] * 3, f"{_sf_hot}")
+
+
+def _sf_gone(key):
+    """The flow bias's parts still learned once ``key``'s entity is removed from the setup."""
+    was = {k: f"sensor.{k}" for k in _sf_fl.SENSOR_LEARNERS}
+    old = _la_coord(entry_id="sf_gone", **was)
+    _la_teach(old)
+    doc = _sf_fl.without_swapped(old._thermal_learning_payload(), _sf_fl.learner_entities(was), _sf_fl.learner_entities({**was, key: None}))
+    b = _la_fl.FlowCurveBias.from_dict(doc.get("flow_bias"))
+    return [name for name, held in (("bias", b.samples), ("space", b.charge_space.samples), ("dhw", b.charge_dhw.samples), ("wood", b.coupling.samples)) if held]
+
+
+_sf_kept = {k: _sf_gone(k) for k in (_la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, _la_c.CONF_BUFFER_TANK_TEMP_ENTITY, _la_c.CONF_DHW_TEMP_ENTITY,
+                                     _la_c.CONF_WOOD_TANK_TOP_ENTITY, _la_c.CONF_WOOD_TANK_BOTTOM_ENTITY, _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY)}
+R.check("D2-s3-83: removing the supply sensor voids the whole flow bias, the buffer's its space offset and the coupling, the hot-water "
+        "tank's its own offset and a wood tank's the coupling; null control, the lower floor's voids none",
+        list(_sf_kept.values()) == [[], ["bias", "dhw"], ["bias", "space", "wood"], ["bias", "space", "dhw"], ["bias", "space", "dhw"],
+                                    ["bias", "space", "dhw", "wood"]], f"{_sf_kept}")
+
+
+def _sf_outdoor(entity="sensor.out", unavailable=False):
+    """(heat-loss scale, its samples) a restart reads after the outdoor sensor was ``sensor.out``."""
+    old = _la_coord(entry_id="sf_out", **{_la_c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out"})
+    _la_teach(old)
+    _la_aio.run(old._async_save_thermal_learning())
+    new = _la_coord(entry_id="sf_out", **{_la_c.CONF_OUTDOOR_TEMP_ENTITY: entity})
+    if unavailable:
+        new.hass.states.set("sensor.out", _sf_state("unavailable"))
+    _la_aio.run(new._async_load_thermal_learning())
+    return new._house_heat_loss_scale, new._house_heat_loss_samples
+
+
+_sf_moved = [_sf_outdoor("sensor.new"), _sf_outdoor(), _sf_outdoor(unavailable=True)]
+R.check("the outdoor-sensor lead: another outdoor entity empties the heat-loss scale learned from the old one; null controls, a restart "
+        "or the same entity saved again, and one unavailable, empty nothing", _sf_moved == [(1.0, 0), (1.3, 60), (1.3, 60)], f"{_sf_moved}")
+
+# D6-s1-88. The longest gap that is still one cycle, at the configured interval.
+_sf_long = [_sf_fl.longest_sample_hours(m) for m in (10, 30, 72, 90, 120)]
+R.check("D6-s1-88: the longest sample is 1.5 h up to a 72 min interval and 1.25 intervals above it, over the floor a site names",
+        _sf_long == [1.5, 1.5, 1.5, 1.875, 2.5] and [_sf_fl.longest_sample_hours(m, 1.0) for m in (30, 48, 60)] == [1.0, 1.0, 1.25], f"{_sf_long}")
+
+
+def _sf_cycle(minutes, gap_min):
+    """Which readers take a cycle that ran ``gap_min`` at a ``minutes`` interval: house sample, slab, wood rate, settlement, meter bound."""
+    c = _la_coord(entry_id="sf_cycle", optimization_interval=float(minutes))
+    prior_at, now, seen = _LA_T0, _LA_T0 + _la_td(minutes=gap_min), []
+    st = c._ctx._current_state
+    c._last_house_sample, c._last_house_sample_time = _sf_replace(st), prior_at
+    st.wood_tank_temperature, c._flow_bias.coupling._anchor = 52.0, (prior_at.timestamp(), 50.0)
+    c._pending_prediction = None
+
+    async def replay(*args):
+        seen.append(args)
+
+    _la_dt.freeze(now)
+    try:
+        with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(_la_cm, "_replay_interval", replay), \
+                _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0), \
+                _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a: seen.append(a)):
+            _la_aio.run(_la_cm._propagated_slab(c, st, prior_at))
+            slab = len(seen) == 1
+            _la_cm._observe_heat_energy(c, _la_ns(read=lambda key: _la_ns(ok=False, value=None)), now)
+            house = c._close_fabric_interval() is not None
+            c._record_accuracy()
+        span = _la_cm._settlement_span({"when": prior_at, "power": 1.0}, st, prior_at, float(minutes)) is not None
+    finally:
+        _la_dt.freeze(None)
+    return house, slab, c._flow_bias.coupling.rate is not None, span, seen[-1][5][1] >= gap_min / 60.0
+
+
+_sf_taken = {(m, g): _sf_cycle(m, g) for m, g in ((30, 30.1), (60, 60.1), (90, 90.1), (95, 95.1), (120, 120.1), (120, 149.9),
+                                                 (30, 61), (30, 91), (30, 121), (120, 240))}
+R.check("... a cycle five seconds over its interval is one sample for the house learner, the slab, the wood tank's rate, the settlement "
+        "and the heat meter's span at every interval up to 120 min; null control, at 30 min each limit stands where it did (1 h for the "
+        "wood tank, 1.5 h, 2 h for the settlement), and a four-hour gap is refused",
+        all(all(_sf_taken[k]) for k in list(_sf_taken)[:6]) and _sf_taken[30, 61] == (True, True, False, True, True)
+        and _sf_taken[30, 91] == (False, False, False, True, False) and not any(_sf_taken[30, 121]) and not any(_sf_taken[120, 240]), f"{_sf_taken}")
+_sf_pairs = [_la_acc.pairs_interval(h, m) for h, m in ((2.0, 30), (2.01, 30), (2.01, 120), (2.5, 120), (2.51, 120), (0.04, 120), (0.05, 120))]
+R.check("... the accuracy pairing takes up to the longer of 2 h and 1.25 intervals, and no re-run minutes later",
+        _sf_pairs == [True, False, True, True, False, False, True], f"{_sf_pairs}")
+
+
+def _sf_bounds(gap_h):
+    """(house interval closed, slab replayed) for a gap of exactly ``gap_h`` hours at a 30 min interval."""
+    c, seen = _la_coord(entry_id="sf_bounds", optimization_interval=30.0), []
+    c._last_house_sample, c._last_house_sample_time = _sf_replace(c._ctx._current_state), _LA_T0
+
+    async def replay(*args):
+        seen.append(args)
+
+    _la_dt.freeze(_LA_T0 + _la_td(hours=gap_h))
+    try:
+        with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(_la_cm, "_replay_interval", replay), \
+                _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0):
+            _la_aio.run(_la_cm._propagated_slab(c, c._ctx._current_state, _LA_T0))
+            return c._close_fabric_interval() is not None, bool(seen)
+    finally:
+        _la_dt.freeze(None)
+
+
+_sf_edges = [_sf_bounds(h) for h in (0.0, 0.14, 0.15, 1.5, 1.51)]
+R.check("... nine minutes and 1.5 h themselves are samples, a zero-length gap replays nothing",
+        _sf_edges == [(False, False), (False, True), (True, True), (True, True), (False, False)], f"{_sf_edges}")
+
+
+def _sf_ahead(step_min):
+    """The next-room temperature read off a plan of ``step_min`` steps at a 30 min interval."""
+    c = _la_coord(entry_id="sf_ahead", optimization_interval=30.0)
+    ramp = [20.0, 21.0, 22.0, 23.0]
+    c._mode, c._optimization_result = _la_c.MODE_AUTO, _la_ns(room_temp_trajectory=ramp, sensor_trajectory=lambda two_zone: ramp)
+    object.__setattr__(c._ctx, "_opt_config", _la_ns(time_step_minutes=step_min))
+    return c._predicted_next_room_temp()
+
+
+R.check("... and the next room temperature is the plan's one interval ahead, a step at least", [_sf_ahead(m) for m in (15.0, 30.0, 60.0, 120.0)] == [22.0, 21.0, 21.0, 21.0])
+
+
+def _sf_lifted(minutes, gap_min):
+    """Whether the flow bias folds the closing interval's supply."""
+    c, seen = _la_coord(entry_id="sf_lifted", optimization_interval=float(minutes)), []
+    c._pending_prediction = {"when": _LA_T0, "power": 1.0, "split": (1.0, 0.0)}
+    _la_dt.freeze(_LA_T0 + _la_td(minutes=gap_min))
+    try:
+        with _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda *a: seen.append(a)):
+            c._record_accuracy()
+    finally:
+        _la_dt.freeze(None)
+    return len(seen)
+
+
+_sf_lifts = [_sf_lifted(120, 120.1), _sf_lifted(30, 30.1), _sf_lifted(120, 151.0), _sf_lifted(30, 121.0), _sf_lifted(30, 4.0)]
+R.check("... the flow bias folds it too; null control, neither a gap nor a re-run four minutes later", _sf_lifts == [1, 1, 0, 0, 1], f"{_sf_lifts}")
+
+
+def _sf_scored(minutes, gap_min):
+    """Whether the accuracy record settles the prediction of a cycle that ran ``gap_min``."""
+    c, made = _la_coord(entry_id="sf_scored", optimization_interval=float(minutes)), []
+    c._pending_prediction = {"when": _LA_T0, "power": 1.0, "predicted_temp": 21.0}
+    _la_dt.freeze(_LA_T0 + _la_td(minutes=gap_min))
+    try:
+        with _la_mock.patch.object(_la_cm, "AccuracySample", side_effect=lambda **k: made.append(k) or _la_acc.AccuracySample(**k)):
+            c._record_accuracy()
+    finally:
+        _la_dt.freeze(None)
+    return len(made)
+
+
+_sf_scores = [_sf_scored(120, 120.1), _sf_scored(120, 149.9), _sf_scored(30, 30.1), _sf_scored(30, 121.0), _sf_scored(120, 151.0)]
+R.check("... and the accuracy record, with the energy it books, settles that cycle's prediction; null control, not a gap's",
+        _sf_scores == [1, 1, 1, 0, 0], f"{_sf_scores}")
+
+
+def _sf_settle(minutes, ran_min):
+    """Hours the learners stay frozen past the end of a boost that ran ``ran_min``, at a ``minutes`` interval: (forecast live, once ended)."""
+    held = _la_boost.held_for(_la_coord(entry_id="sf_settle", optimization_interval=float(minutes)))
+    end = _LA_T0 + _la_td(minutes=ran_min)
+    held.until[_la_boost.CHANNEL_SPACE], held.space_since = end, _LA_T0
+    live = held.freeze_end()
+    del held.until[_la_boost.CHANNEL_SPACE]
+    held.settle(end, _LA_T0)
+    return (live - end) / _la_td(hours=1), (held.space_settle_until - end) / _la_td(hours=1)
+
+
+_sf_tail = {(m, ran): _sf_settle(m, ran) for m in (30, 72, 120) for ran in (0, 18, 120)}
+R.check("... a boost cancelled inside one cycle, or run for 18 minutes, keeps the learners frozen for the longest sample at the interval, "
+        "forecast and once ended alike; null control, a two-hour one's tail is longer and the same at every interval",
+        all(_sf_tail[m, ran] == (want, want) for m, want in ((30, 1.5), (72, 1.5), (120, 2.5)) for ran in (0, 18))
+        and len({_sf_tail[m, 120] for m in (30, 72, 120)}) == 1 and _sf_tail[30, 120][1] > 2.5, f"{_sf_tail}")
+
+
+def _sf_span(minutes, gap_min):
+    """Whether the hybrid settlement replays a span ``gap_min`` long that the fabric gates did not close."""
+    c, spans = _la_coord(entry_id="sf_span", optimization_interval=float(minutes)), []
+    c._pending_prediction = {"when": _LA_T0, "power": 1.0}
+
+    async def replayed(coord, interval, step, heat_kw):
+        spans.append(interval)
+
+    _la_dt.freeze(_LA_T0 + _la_td(minutes=gap_min))
+    try:
+        with _la_mock.patch.object(_la_cm, "_hybrid_replayed", replayed), \
+                _la_mock.patch.object(_la_cm.hybrid_source, "settlement_step", lambda *a: "a source"), \
+                _la_mock.patch.object(_la_cm.hybrid_source, "observe", lambda *a, **k: None):
+            _la_aio.run(_la_cm._observe_hybrid_interval(c, None, c._ctx._current_state, _LA_T0))
+    finally:
+        _la_dt.freeze(None)
+    return spans[-1] is not None
+
+
+_sf_spans = [_sf_span(120, 120.1), _sf_span(30, 30.1), _sf_span(30, 121.0), _sf_span(120, 240.0)]
+R.check("... and the hybrid source's settlement replays that cycle too; null control, not a gap", _sf_spans == [True, True, False, False], f"{_sf_spans}")
+
+
+def _sf_outage(minutes, age, on=True):
+    """Whether a save ``age`` minutes old opens the recovery window and queues hot water at a ``minutes`` interval, over a real load."""
+    c = _la_coord(entry_id="sf_outage", optimization_interval=float(minutes), outage_recovery_enabled=on)
+
+    async def stored():
+        return {"last_tick": (_LA_T0 - _la_td(minutes=age)).isoformat()}
+
+    c._energy_store.async_load = stored
+    _la_dt.freeze(_LA_T0)
+    try:
+        _la_aio.run(c._async_load_energy_totals())
+    finally:
+        _la_dt.freeze(None)
+    assert (c._outage_recovery_until is None) == (c._outage_dhw_until is None)
+    return c._outage_recovery_until is not None
+
+
+_sf_cuts = {k: _sf_outage(*k) for k in ((120, 115), (120, 125), (120, 150), (90, 112), (30, 35), (30, 90), (72, 90))}
+_sf_real = {k: _sf_outage(*k) for k in ((120, 151), (90, 113), (30, 91), (72, 91), (30, 115), (120, 240), (30, 240))}
+R.check("... a restart inside one long cycle is no outage: at 120 min a save up to 150 min old opens no recovery window; null controls, "
+        "past 1.25 intervals, past 90 min at 72 min and under, and after four hours it does, and with recovery off none does",
+        not any(_sf_cuts.values()) and all(_sf_real.values()) and not _sf_outage(120, 240, on=False), f"{_sf_cuts} {_sf_real}")
+
+
+def _sf_duty(minutes, phase, window_s):
+    """Whether a defrost window of ``window_s`` teaches the derate at a ``minutes`` interval in the experiment's ``phase``."""
+    c, seen = _la_coord(entry_id="sf_duty", optimization_interval=float(minutes)), []
+    c._sysid.phase = phase
+    c._defrost.observe_duty = lambda *a: seen.append(a)
+    c._settle_defrost(_la_ns(outdoor_temp=-2.0, humidity=90.0), _la_ns(observed=True, seconds=window_s, duty=0.1, events=1))
+    return len(seen)
+
+
+_sf_duties = [_sf_duty(120, _sf_sid.PHASE_STEP, 1800.0), _sf_duty(120, _sf_sid.PHASE_SETTLING, 7205.0), _sf_duty(120, _sf_sid.PHASE_STEP, 449.0),
+              _sf_duty(120, _sf_sid.PHASE_IDLE, 1700.0), _sf_duty(30, _sf_sid.PHASE_IDLE, 1805.0), _sf_duty(30, _sf_sid.PHASE_IDLE, 5401.0),
+              _sf_duty(30, _sf_sid.PHASE_IDLE, 450.0), _sf_duty(30, _sf_sid.PHASE_IDLE, 5400.0)]
+R.check("... a defrost window of an experiment's half-hour cycle, and the configured one that closes at its start, teach the derate; null "
+        "control, a stub, a short window outside an experiment and one three intervals long do not", _sf_duties == [1, 1, 0, 0, 1, 0, 1, 1], f"{_sf_duties}")
+
+
+_sf_seed = np.array([0.0, 0.0, 0.3])
+with _la_mock.patch.object(_sf_sid, "_lm_solve", lambda *a, **k: (np.array([0.5, 0.0, 0.3, 0.1]), 0.0)):
+    _sf_blown = [_sf_sid._slab_drift_bias_halfwidth(_sf_seed, lambda x, v=v: np.full(7, 1.0 if x[0] == 0.0 else v), np.full(7, 0.5), 0.3, 1.0)
+                 for v in (float("nan"), float("inf"), 1e-9)]
+R.check("#4666: a drift fit whose error is not finite widens nothing; null control, a fit that explains the night does", _sf_blown[:2] == [0.0, 0.0]
+        and _sf_blown[2] == 0.5, f"{_sf_blown}")
+
+
+def _sf_qos(qos):
+    """The quality of service the ECL110 state subscription asks for."""
+    c, asked = _la_coord(entry_id="sf_qos", ecl110_displace_state_topic="ecl/state", ecl110_state_topic="ecl/state", ecl110_mqtt_qos=qos), []
+
+    async def subscribe(hass, topic, handler, qos=None):
+        asked.append(qos)
+
+    with _la_mock.patch.object(_la_cm.mqtt, "async_subscribe", subscribe, create=True):
+        _la_aio.run(c._async_setup_ecl110_state_subscription())
+    return asked
+
+
+R.check("the ECL110 state subscription asks for the configured quality of service", [_sf_qos(q) for q in (0, 2)] == [[0], [2]],
+        f"{[_sf_qos(q) for q in (0, 2)]}")
+
+# D7-s2-01, D3-s1-03 and the drift half-width's bounds, on the #4564 night above.
+_sf_plant = _r12p5_decl
+
+
+def _sf_adopt(told=0.0, **result):
+    d = _sf_sid.adoption_decision(_sf_sid.SysIdResult(
+        completed=True, heat_loss_kw_per_c=0.3, ua_profile_halfwidth=0.0, ua_prior_halfwidth=0.0, ua_told_halfwidth=told,
+        ua_noise_halfwidth=0.0, **result), _sf_plant)
+    return d.admit, d.weight
+
+
+_sf_wide = 0.8 * _sf_sid.UA_ADOPTION_HALFWIDTH_BAR
+_sf_weights = [_sf_adopt(), _sf_adopt(heat_metered=True), _sf_adopt(_sf_wide), _sf_adopt(_sf_wide, heat_metered=True)]
+R.check("D7-s2-01: a night whose heat was not metered is adopted at a weight of at most 0.5; null control, a metered one at 1.0, and a "
+        "wide interval's own lower weight stands either way", _sf_weights[:2] == [(True, 0.5), (True, 1.0)]
+        and _sf_weights[2] == _sf_weights[3] and 0.0 < _sf_weights[2][1] < 0.5, f"{_sf_weights}")
+
+
+def _sf_night(unmetered=(), faint=()):
+    """Whether the #4564 night's fit says its heat was metered, the samples ``unmetered`` alone being estimates."""
+    sid = _sf_sid.SystemIdentification(_sf_sid.SysIdConfig())
+    sid._slab_pair, sid._slab_prior, sid.config.gains_prior_kw = _r12p5_pair, (_r12p5_ua, _r12p5_cr), _r12p5_g
+    sid.samples = [_sf_sid.SysIdSample(_r12p5_night + timedelta(minutes=10 * i), float(rm), 0.0, 0.4 if i in faint else float(pw), _sf_sid.PHASE_SETTLING if i < 6 else (
+        _sf_sid.PHASE_STEP if i < 18 else _sf_sid.PHASE_RELAX), measured=i < 18 and i not in unmetered) for i, (rm, pw) in enumerate(zip(_r12p5_rm, _r12p5_pf))]
+    res = sid.identify_slab()
+    return res.completed, res.heat_metered
+
+
+_sf_nights = [_sf_night(), _sf_night({7}), _sf_night(range(18)), (True, _sf_night({3}, {3})[1])]
+R.check("... a fit is metered where every heating sample was, the relax's zero needing no meter; one estimated sample leaves it unmetered, a faint one too",
+        _sf_nights == [(True, True), (True, False), (True, False), (True, False)], f"{_sf_nights}")
+R.check("D3-s1-03: the told half-width of the #4564 night is 0.0266 unmetered and 0.0192 metered, within 5 %, which a COP prior or an "
+        "outdoor prior halved or doubled leaves", abs(_r12p5_hw_unm / 0.0266 - 1.0) < 0.05 and abs(_r12p5_hw_met / 0.0192 - 1.0) < 0.05,
+        f"{_r12p5_hw_unm:.4f} {_r12p5_hw_met:.4f}")
+
+
+class _SfBar(float):
+    """A bar that keeps what is compared with it."""
+
+    def __ge__(self, other):
+        _sf_f.append(float(other))
+        return float(self) >= other
+
+
+_sf_f = []
+
+
+def _sf_drift(bar):
+    """The drift half-width of the #4666 night at the F bar ``bar``."""
+    ramp = _r12p5_rm + 0.015 * np.concatenate(([0.0], np.cumsum(_r12p5_dt)))
+    told = _sf_sid._told_path_error((ramp, _r12p5_out, _r12p5_pf, _r12p5_dt, np.zeros(ramp.size, dtype=bool)), _r12p5_pair, None)
+    with _la_mock.patch.object(_sf_sid, "_PROFILE_CHI2_95", bar):
+        return _sf_sid._slab_drift_bias_halfwidth(_r12p5_x0, told(1.0, 1.0), _r12p5_dt, _r12p5_g, _sf_sid.SLAB_INTERCEPT_PRIOR_SD_KW)
+
+
+_sf_open = _sf_drift(_SfBar(0.0))
+_sf_edge = (_sf_drift(_sf_f[0]), _sf_drift(float(np.nextafter(_sf_f[0], 0.0))))
+R.check("#4666: a drift whose F is exactly the 95 % bar widens nothing; null control, a hair above it, the whole intercept difference",
+        _sf_edge[0] == 0.0 and _sf_edge[1] == _sf_open > 0.0, f"{_sf_edge} {_sf_open} F={_sf_f[0]:.3f}")
 
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
