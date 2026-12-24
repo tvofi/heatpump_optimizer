@@ -6429,4 +6429,237 @@ async def _lc_steady():
 R.check("a steady what-if whose reference days time out or fail answers with the error",
         _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
 
+from collections import Counter  # noqa: E402
+import json as _json  # noqa: E402
+# D16-s2-01: the write half itself crosses a quarter. Step 0, 1 and 2 differ in displace, valve and frequency.
+from dataclasses import replace as _sw_replace  # noqa: E402
+from heatpump_optimizer import heat_curve as _sw_hc, off_restore as _sw_or  # noqa: E402
+from heatpump_optimizer.const import MODE_COMFORT as _SW_COMFORT  # noqa: E402
+from plants import _r11ar_key  # noqa: E402
+
+_SW_D, _SW_V, _SW_F = [2.0, 9.0, 5.0, 5.0], [20.0, 18.0, 19.0, 19.0], {2.0: 40.0, 9.0: 60.0, 5.0: 50.0}
+_SW_TAIL = ("mqtt:ecl110/displace/set", "mqtt:ecl110/command", "number.offset", "number.freq", "number.valve")
+
+
+def _sw_want(step):
+    return dict(zip(_SW_TAIL, (_SW_D[step],) * 3 + (_SW_F[_SW_D[step]], _SW_V[step])))
+
+
+def _sw_value(service, data):
+    v = (data or {}).get("value", (data or {}).get("payload"))
+    if isinstance(v, str) and v.startswith("{"):
+        v = _json.loads(v)["command"]["displace"]
+    return {"turn_on": 1.0, "turn_off": 0.0}.get(service, None if v is None else float(v))
+
+
+async def _sw_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unload=False, off=False, case=None,
+                  ticks=0, start=(14, 50), **config):
+    """One write half from minute 14:50 of step 0, then the minute tick to ``ticks``.
+
+    The clock passes the quarter while the device takes the cycle's ``at``-th call, or while the ``arm``-th
+    restore is saved; ``jumps`` maps a call to the minute it lasts to, the tick running beside it. Returns
+    ([minute, output, value] per send, the sends of the cycle, the outputs sent after the release).
+    """
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data={**_r11ar_config(), **config}, entry_id=f"sw_{next(_R11AR_IDS)}"))
+    c._mode, held = _PA_AUTO, _ca_pa.state_for(c)
+    on = [True] + [not off] * 3
+    plan = _sw_replace(_r11ar_plan("ssss"), displace_schedule=_SW_D, valve_target_schedule=_SW_V,
+                       heat_pump_on_schedule=on, power_schedule=[1.5 if o else 0.0 for o in on])
+    c._freq_map.recommend = lambda *_a, **_k: _SW_F.get((c._current_action or {}).get("displace_value"), 40.0)
+    sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _sw_or.async_arm
+
+    def _minute():
+        return (_ca_dt.now() - _R11AR_T0).total_seconds() / 60
+
+    async def _tick():
+        if held.wiring is not None and not c._entry_released:
+            await _ca_pa.supply_tick(held, held.wiring)
+
+    async def _call(domain, service, data=None, **kw):
+        n["call"] += 1
+        i, row = n["call"], len(sent)
+        sent.append((_minute(), _r11ar_key(data), _sw_value(service, data)))
+        if c._entry_released and _asyncio.current_task() not in down:
+            after.append(_r11ar_key(data))
+        if i == at:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=minute, seconds=1))
+        while _minute() < (jumps or {}).get(i, 0):
+            _ca_dt.freeze((_ca_dt.now() + timedelta(minutes=1)).replace(second=1, microsecond=0))
+            await _tick()
+        if i == release and unload:
+            down.append(_asyncio.create_task(c.async_shutdown()))
+            for _ in range(50):
+                await _asyncio.sleep(0)
+        elif i == release:
+            c._entry_released = True
+        out = await inner(domain, service, data, **kw)
+        if jumps:  # an output stands from the instant its call returned
+            sent[row] = (_minute(), *sent[row][1:])
+            _r11ar_settle(hass)
+        return out
+
+    async def _arm(*args, **kw):
+        n["arm"] += 1
+        if n["arm"] == arm:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=15, seconds=1))
+        return await real_arm(*args, **kw)
+
+    hass.services.async_call, _sw_or.async_arm = _call, _arm
+    try:
+        _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=14, seconds=50))
+        c._optimization_result = plan
+        c._last_optimization = _ca_dt.now() - timedelta(hours=9 if case == "stale" else 0)
+        c._cut_action()
+        if case == "experiment":
+            _ca_boost.adopt_plan(c, {**c._current_action, "mode": "system_identification"})
+        elif case == "comfort":
+            c._mode = _SW_COMFORT
+        held.supply = (_R11AR_T0, True)
+        _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=start[0], seconds=start[1]))
+        await c._actuate_plan()
+        cycle = list(sent)
+        if down:
+            await _asyncio.wait_for(down[0], 10)
+        _r11ar_settle(hass)
+        while (m := int(_minute()) + 1) < ticks:
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=m, seconds=1))
+            c._last_optimization = _ca_dt.now()
+            await _tick()
+            _r11ar_settle(hass)
+    finally:
+        _sw_or.async_arm = real_arm
+    return sent, cycle, after
+
+
+def _sw_stale(cycle):
+    """The outputs sent in step 1 with step 0's value."""
+    return [k for m, k, v in cycle if m >= 15 and k in _SW_TAIL and v == _sw_want(0)[k]]
+
+
+def _sw_first(sent, key, value):
+    return next((round(m) for m, k, v in sent if (k, v) == (key, value)), None)
+
+
+_sw_never, _sw_before = _as(_sw_run, ticks=30), _as(_sw_run, start=(15, 1), ticks=30)
+_sw_calls = [(k, v) for _m, k, v in _sw_never[1]]
+R.check(
+    "D16-s2-01 null: with no quarter during the write half, or one before it, the cycle sends its ten calls once, "
+    "each output on the one step's value",
+    [[(k, v) for _m, k, v in r[1] if k in _SW_TAIL] for r in (_sw_never, _sw_before)]
+    == [[(k, 3.0 if (k, s) == ("number.offset", 1) else v) for k, v in _sw_want(s).items()] for s in (0, 1)]
+    and [len(r[1]) for r in (_sw_never, _sw_before)] == [10, 10],
+    f"{_sw_never[1]} {_sw_before[1]}",
+)
+_sw_one = _as(_sw_run, 1, ticks=30)
+R.check("D16-s2-01: a quarter that begins during the cycle's first call leaves no output on the ended step's value",
+        _sw_stale(_sw_one[1]) == [], f"{_sw_one[1]}")
+R.check("D16-s2-01: ... and the frequency of the new step goes out in it, not five minutes behind a stale one",
+        _sw_first(_sw_one[0], "number.freq", 60.0) == 15, f"{_sw_one[0]}")
+_sw_each = {(w, i): _sw_stale(_as(_sw_run, **{w: i})[1]) for w, count in (("at", 10), ("arm", 8)) for i in range(1, count + 1)}
+R.check("D16-s2-01: the same in each of the cycle's ten calls, and while any of its restores is saved",
+        not any(_sw_each.values()), str({k: v for k, v in _sw_each.items() if v}))
+_sw_twice = {i: Counter(k for _m, k, _v in _as(_sw_run, i)[1]) for i in range(1, 11)}
+R.check("D16-s2-01: a second pass corrects the writers ahead of the boundary, and one boundary owes no third",
+        [_sw_twice[i]["mqtt:ecl110/displace/set"] for i in range(1, 11)] == [1] * 4 + [2] * 6,
+        str(_sw_twice))
+_sw_off = _as(_sw_run, 4, off=True, ticks=30)
+R.check("an off of the step that begins during the supply switch's own call is sent in that step (found in design)",
+        _sw_first(_sw_off[0], "switch.hp", 0.0) == 16, f"{_sw_off[0]}")
+
+#: Two quarters begin inside one write half, in call i and call j: the output-minutes 16 to 44 in which a topic, the
+#: frequency or the valve stood on another step's value before the re-cut inside the loop (the offset is slewed).
+_SW_CELLS = {
+    5: {6: 22, 7: 36, 8: 32, 9: 46, 10: 60, 11: 64},
+    6: {7: 36, 8: 32, 9: 46, 10: 60, 11: 64, 12: 50},
+    7: {8: 32, 9: 46, 10: 60, 11: 64, 12: 50, 13: 36},
+    8: {9: 46, 10: 60, 11: 64, 12: 50, 13: 36},
+    9: {10: 60, 11: 64, 12: 50, 13: 36, 14: 32},
+    10: {11: 64, 12: 50, 13: 36, 14: 32},
+}
+
+
+def _sw_wrong(i, j):
+    sent = _as(_sw_run, jumps={i: 15, j: 30}, ticks=60)[0]
+    total = 0
+    for key in set(_SW_TAIL) - {"number.offset"}:
+        for m in range(16, 45):
+            stood = [v for at, k, v in sent if k == key and round(at, 1) <= m]
+            total += bool(stood) and stood[-1] != _sw_want(m // 15)[key]
+    return total
+
+
+_sw_two = {(i, j): (_sw_wrong(i, j), was) for i, row in _SW_CELLS.items() for j, was in row.items()}
+R.check("D16-s2-01: with a boundary in each pass no pair of calls leaves an output wrong for longer than before",
+        len(_sw_two) == 32 and all(now <= was for now, was in _sw_two.values()),
+        str({k: v for k, v in _sw_two.items() if v[0] > v[1]}))
+R.check("D16-s2-01: ... and over the 32 pairs the wrong output-minutes fall below the 1516 they were",
+        sum(now for now, _was in _sw_two.values()) < 1516 == sum(was for _now, was in _sw_two.values()),
+        str(sum(now for now, _was in _sw_two.values())))
+
+_sw_rel = {(i, at): _as(_sw_run, at, release=i)[2] for i in range(1, 11) for at in (i, None)}
+R.check("a release in any call, at a boundary or not, is followed by no send of the tail",
+        not any(set(v) & {*_SW_TAIL, "switch.vvc"} for v in _sw_rel.values()), str(_sw_rel))
+_sw_down = {(i, at): _as(_sw_run, at, release=i, unload=True)[2] for i in range(1, 11) for at in (i, None)}
+R.check("an unload begun in any call, at a boundary or not, is followed by no send at all but its own hand-back",
+        not any(_sw_down.values()), str(_sw_down))
+
+_sw_gate = {case: [[(k, v) for _m, k, v in _as(_sw_run, at, case=case)[1]] for at in (None, *range(1, 11))]
+            for case in ("experiment", "comfort", "stale")}
+R.check("null: during an experiment, in a mode with no plan and on a stale plan a boundary re-cuts nothing: the calls "
+        "are those of a cycle inside one step",
+        all(runs[0] and all(r == runs[0] for r in runs) for runs in _sw_gate.values()), str(_sw_gate))
+
+#: D12: the re-cut asks the plan, not the plant, and an output not configured is sent nothing in either pass.
+_SW_SETUPS = {
+    "two zones": {"two_zone_enabled": True}, "one zone": {"two_zone_enabled": False},
+    "no hot water": {"dhw_enabled": False}, "no heat meter": {"heat_meter_power_entity": None},
+    "observe": {"freq_control_mode": "observe"}, "no switch": {"heat_pump_switch_entity": None},
+    "no frequency": {"compressor_freq_entity": None}, "no valve": {"mixing_valve_mode": "none"},
+    "no curve entity": {"heat_curve_displace_entity": None}, "no topics": {"ecl110_displace_set_topic": "", "ecl110_command_topic": ""},
+}
+_sw_setups = {}
+for _sw_name, _sw_cfg in _SW_SETUPS.items():
+    _sw_null = [k for _m, k, _v in _as(_sw_run, **_sw_cfg)[1]]
+    _sw_got = [_as(_sw_run, at, **_sw_cfg)[1] for at in range(1, len(_sw_null) + 1)]
+    _sw_setups[_sw_name] = (sum(len(_sw_stale(r)) for r in _sw_got), {k for r in _sw_got for _m, k, _v in r} - set(_sw_null))
+R.check("D16-s2-01 over the setups: no stale send in any call, and none to an output the setup does not have",
+        all(v == (0, set()) for v in _sw_setups.values()), str(_sw_setups))
+
+
+async def _sw_answers():
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"sw_{next(_R11AR_IDS)}"))
+    c._mode, c._optimization_result = _PA_AUTO, _r11ar_plan("ssss")
+    _ca_dt.freeze(_R11AR_T0)
+    c._last_optimization = _ca_dt.now()
+    c._cut_action()
+    return [await c._legionella.follower.async_follow(), await c.async_publish_current_action(), await c._async_drive_pumps()]
+
+
+R.check("the follower, the topics and the pumps answer nothing, so only the frequency and the valve can owe a write",
+        _as(_sw_answers) == [None] * 3, str(_as(_sw_answers)))
+
+
+async def _sw_ahead(ends):
+    """The persistent arm's write-ahead: the step ends while the record is saved, or does not."""
+    entry, running, sends = FakeEntry(data={}, entry_id=f"sw_{next(_R11AR_IDS)}"), [True], []
+    prior = {"entity_id": "number.x", "written": 1.0, "misses": 1}
+    state = {**prior, "written": 2.0, "count": 1, "misses": 0}
+
+    async def _save(*_a):
+        running[0] = not ends
+
+    async def _send(*a):
+        sends.append(a[-1])
+        return True
+    with _lc_mock.patch.object(_sw_or, "async_save_state", _save), _lc_mock.patch.object(_sw_hc, "_send", _send):
+        out = await _sw_hc._send_recorded(None, entry, "number.x", 2.0, state, prior, lambda: running[0])
+    return out, sends, state == prior, _sw_hc.state_for(entry).send_failed
+
+
+R.check("a persistent curve write whose step ends while its record is saved sends nothing, keeps the record before it "
+        "and stays owed; null: with the step running it is sent and recorded",
+        (_as(_sw_ahead, True), _as(_sw_ahead, False)) == ((False, [], True, True), (True, [2.0], False, False)),
+        f"{_as(_sw_ahead, True)} {_as(_sw_ahead, False)}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
