@@ -1,4 +1,4 @@
-"""afm.py's mutants, the meter's pace and the sampled rule, on a copy of the head; each against tests/features_actuation.py."""
+"""Mutants of the merged lines, the meter's pace and the sampled rule, on a copy of the head; each against tests/features_actuation.py."""
 import os
 import re
 import subprocess
@@ -7,11 +7,21 @@ import sys
 R = sys.argv[1] + "/"
 P = R + "custom_components/heatpump_optimizer/"
 only = sys.argv[2:]
-src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "afm.py")).read()
-ns = {}
-exec(src[src.index("D = "):src.index("for name, f, a, b in M:")], ns)
+D = "faulted, dropped=inp is not booked)"
+M = [("null", "pump_arbiter.py", D, "faulted, dropped=(inp is not booked))"),
+     ("the dropped run is not told to the ledger", "pump_arbiter.py", D, "faulted)"),
+     ("every lapsed step stays booked in the ledger", "pump_arbiter.py", D, "faulted, dropped=True)"),
+     ("the ledger judges the served duty", "pump_arbiter.py", "_observe(held, booked, _step_duty(coord, booked, now)", "_observe(held, booked, duty"),
+     ("the lead mode serves the booked plan", "pump_arbiter.py", "        inp = _effective(duty_switch.record_for(coord), boost.held_for(coord), inp, now)\n        served", "        served"),
+     ("the frequency target follows the booked split", "coordinator.py", "pump_arbiter.served_kw(self, self._commanded_split()), hz_min", "sum(self._commanded_split()), hz_min"),
+     ("an empty range is written", "coordinator.py", "if target is None or hz_min > hz_max:", "if target is None:"),
+     ("an unread meter is a stop", "pump_arbiter.py", "now, None if power is None else power >= ran_kw(inp), cv", "now, power is not None and power >= ran_kw(inp), cv"),
+     ("an unread meter with no run known starts one", "arbiter_record.py", " if read else None", ""),
+     ("an unread pass counts as seen", "arbiter_record.py", "    if running is None:\n        return minutes\n    rec.seen = now\n", "    rec.seen = now\n    if running is None:\n        return minutes\n"),
+     ("a run of any age is still the run", "arbiter_record.py", "<= window.total_seconds():", "<= 1e9:"),
+     ("an unread pass moves the last target", "pump_arbiter.py", "    if error is not None:\n        rec.cv_c, rec.w_c = cv, min(max(cv + FEEDBACK_GAIN_K_PER_KW * error", "    if True:\n        rec.cv_c, rec.w_c = cv, min(max(cv + FEEDBACK_GAIN_K_PER_KW * (error or 0.0)")]
 A, B = "arbiter_record.py", "pump_arbiter.py"
-old = [m for m in ns["M"] if m[0] != "a run of any age is still the run"]
+old = [m for m in M if m[0] != "a run of any age is still the run"]
 M = old + [
     ("a run of any age is still the run", A, "0.0 <= utc_elapsed_seconds(now, rec.seen) <= FEEDBACK_WINDOW.total_seconds()", "0.0 <= utc_elapsed_seconds(now, rec.seen) <= 1e9"),
     ("a return meter of five minutes is fast enough", A, "METER_GAP_UNREAD_S = 120.0, 300.0", "METER_GAP_UNREAD_S = 300.0, 300.0"),
