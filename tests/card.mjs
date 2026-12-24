@@ -212,6 +212,9 @@ const NAV = (() => {
 }
 
 const cardSrc = fs.readFileSync("custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js","utf8");
+// A tooltip's markup with each value row's wrappers taken out, so a check
+// reads "label: value unit" whatever keeps the value on one line.
+const rowText = (html) => html.replace(/<span class="tt-val">|<span>|<\/span><\/span>/g, "");
 // The declarations of every rule in the card's stylesheet whose selector
 // list ends in `sel` (R10-CARD-VOICE), joined. A plain string search, so a
 // selector needs no escaping: the rule is found where `sel {` follows a
@@ -4151,10 +4154,9 @@ check("the hand-scheduled reason has a label",
       // own tiers, and the disc hidden because the box's accessible name
       // already says what it draws.
       const rule = cssRule;
-      check("the disc's glyph strokes on the icon tier, its page name on the 11-unit tier",
+      check("the disc's glyph strokes on the icon tier, its page name on the small text step",
         /stroke-width: 1\.5;/.test(rule(".type-badge ellipse")) &&
-        /font-size: 11px;/.test(rule(".setup-chip-page")) &&
-        /font-size: 11px;/.test(rule(".setup-slot.lead")) &&
+        /font-size: var\(--hpo-text-xs, 12px\);/.test(rule(".setup-chip-page")) &&
         (voice.active.match(/class="type-badge[^"]*" data-type="[a-z_]+" aria-hidden="true"/g) || []).length === 8,
         `glyph {${rule(".type-badge ellipse").trim()}} page {${rule(".setup-chip-page").trim()}}`);
       const names = (page) => groupsOf(page).map((g) => (/^<title>([^<]*)<\/title>/.exec(g) || [])[1]);
@@ -8518,9 +8520,9 @@ const slotHit = (card, key) => {
   // Hover and focus-visible have equal specificity, so a hover rule using
   // element opacity would fade the ring on the row under the pointer.
   check("hovering a focused row does not fade its ring",
-    /\.setup-hit:hover \{[^}]*fill-opacity/.test(cardSrc) &&
-    !/\.setup-hit:hover \{[^}]*[^-]opacity:\s*0\.12/.test(cardSrc),
-    (/\.setup-hit:hover \{[^}]*\}/.exec(cardSrc) || [])[0]);
+    /\.setup-hit:hover:not\(:focus-visible\):not\(\.setup-fold-hit\) \{[^}]*stroke:/.test(cardSrc) &&
+    !/\.setup-hit:hover[^{]*\{[^}]*(?:fill|opacity)/.test(cardSrc),
+    (/\.setup-hit:hover[^{]*\{[^}]*\}/.exec(cardSrc) || [])[0]);
   // Nobody's outline was hidden wholesale to make the report go away.
   check("no blanket outline suppression was added",
     !/outline:\s*none[^;]*;\s*\}\s*\/\* *hide/i.test(cardSrc) &&
@@ -8848,7 +8850,7 @@ const slotHit = (card, key) => {
       },
     });
     const tt = card.shadowRoot.querySelector(".tooltip");
-    return tt ? tt.innerHTML : "";
+    return tt ? rowText(tt.innerHTML) : "";
   };
   const tip = hovered(zc);
   check("the tooltip names all three house-temperature traces",
@@ -9014,7 +9016,7 @@ const slotHit = (card, key) => {
       currentTarget: { getBoundingClientRect: () => ({ width: 900, left: 0 }) },
     });
     const tt = c.shadowRoot.querySelector(".tooltip");
-    return (tt && tt._html) || "";
+    return rowText((tt && tt._html) || "");
   };
   const legendOnly = (dump) => {
     const i = dump.indexOf('<div class="legend">');
@@ -9421,7 +9423,7 @@ const slotHit = (card, key) => {
       currentTarget: { getBoundingClientRect: () => ({ width: 900, left: 0 }) },
     });
     const tt = c.shadowRoot.querySelector(".tooltip");
-    return (tt && tt._html) || "";
+    return rowText((tt && tt._html) || "");
   };
 
   check("overlayDhwDisplay is the display-layer overlay",
@@ -10195,19 +10197,19 @@ const slotHit = (card, key) => {
   const quietOverlapProblem = fn("quietOverlapProblem");
   check("quietOverlapProblem is the card's overlap predicate",
     typeof quietOverlapProblem === "function");
+  const offDhw = quietOverlapProblem("","05:00-07:00","06:00-08:30");
   check("an off window overlapping a hot-water window is refused with the overlap named",
-    typeof quietOverlapProblem("","05:00-07:00","06:00-08:30") === "string"
-    && /05:00/.test(quietOverlapProblem("","05:00-07:00","06:00-08:30"))
-    && /hot-water/.test(quietOverlapProblem("","05:00-07:00","06:00-08:30")),
-    String(quietOverlapProblem("","05:00-07:00","06:00-08:30")));
+    !!offDhw && offDhw.kind === "dhw" && offDhw.window === "05:00-07:00"
+    && offDhw.other === "06:00-08:30" && offDhw.day === 0,
+    JSON.stringify(offDhw));
   check("a silent window may overlap a hot-water window; silent and off may not",
     quietOverlapProblem("05:00-07:00","","06:00-08:30") === null
-    && typeof quietOverlapProblem("05:00-07:00","06:00-07:30","") === "string",
-    `silent/dhw ${quietOverlapProblem("05:00-07:00","","06:00-08:30")}, `
-    + `silent/off ${quietOverlapProblem("05:00-07:00","06:00-07:30","")}`);
+    && (quietOverlapProblem("05:00-07:00","06:00-07:30","") || {}).kind === "silent",
+    `silent/dhw ${JSON.stringify(quietOverlapProblem("05:00-07:00","","06:00-08:30"))}, `
+    + `silent/off ${JSON.stringify(quietOverlapProblem("05:00-07:00","06:00-07:30",""))}`);
   check("an off window on a disjoint day of a weekly spec is allowed",
     quietOverlapProblem("","weekend 08:00-09:00","weekdays 08:00-08:30") === null
-    && typeof quietOverlapProblem("","weekend 08:00-09:00","weekend 08:30-08:45") === "string");
+    && !!quietOverlapProblem("","weekend 08:00-09:00","weekend 08:30-08:45"));
 
   const quietStates = (() => {
     const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
@@ -17146,7 +17148,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
           if (!(val === "none" || (v && known.has(v[1])))) bad.push(`${sel} ${decl}`);
         }
         if (/#[0-9a-f]{3,6}\b|rgb|hsl/i.test(val) || prop.trim() === "font-family") bad.push(`${sel} ${decl}`);
-        if (prop.trim() === "font-size" && !/^(11px|12px|13px|18px|var\(--hpo-text-[\w-]+(, \d+px)?\))$/.test(val)) bad.push(`${sel} ${decl}`);
+        if (prop.trim() === "font-size" && !/^var\(--hpo-text-[\w-]+(, \d+px)?\)$/.test(val)) bad.push(`${sel} ${decl}`);
         if (prop.trim() === "font-weight" && !["400", "500", "600"].includes(val)) bad.push(`${sel} ${decl}`);
         if (prop.trim() === "stroke-width") {
           const ok = ["1", "1.5", "1.8", "2", "2.5", "3", "3.5", "4", "8"].includes(val);
@@ -18139,6 +18141,116 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && /min-width:\s*840px/.test(pvMobile)
     && /\.pv-svg\.pv-compact\s*\{\s*min-width:\s*570px\s*;/.test(pvMobile),
     `base=${pvSvgBase.trim()} | mobile=${pvMobile.replace(/\s+/g, " ").trim()}`);
+}
+
+// ---- R12-SEAM-card-visual-F: drawing and view controls (rows 21-24, 26-29) ----
+{
+  // Row 21: a hole in BOTH edges at once ends the envelope.
+  const bandEnvelope = fn("bandEnvelope");
+  const seg = (field, ts) => ({ field, points: ts.map((t) => ({ t, v: field === "lo" ? 1 : 2 })) });
+  const fills = (lines) => (bandEnvelope({ key: "dhw_temp", axis: "temp", color: "#000",
+    band: { lo: "lo", hi: "hi" }, lines }, (t) => t, (v) => v).match(/class="series band"/g) || []).length;
+  const holed = fills([seg("lo", [0, 1, 2]), seg("lo", [5, 6]), seg("hi", [0, 1, 2]), seg("hi", [5, 6])]);
+  check("band: a hole in both edges is not filled across", holed === 2, `${holed} region(s)`);
+  const whole = fills([seg("lo", [0, 1, 2, 5, 6]), seg("hi", [0, 1, 2, 5, 6])]);
+  check("band: unbroken edges stay one region", whole === 1, `${whole} region(s)`);
+
+  // Row 23: the quiet clash is worded in the reader's language, at both callers.
+  const clashText = async (language, call) => {
+    const c = build(slotStates, { what_if: true });
+    c._hass = mkHass(c._hass.states);
+    c.hass = { ...c._hass, language };
+    c._onCardClick({});
+    // Save re-reads the editor's inputs first; the draft below is the input.
+    c.whatIf.onSlotEdit = () => {};
+    c.whatIf.draft().dhwWindows = [{ days: "daily", start: "06:00", end: "08:30" }];
+    c.whatIf.draft().quietWindows = [{ days: "daily", start: "05:00", end: "07:00", action: "off" }];
+    await call(c.whatIf);
+    return c.shadowRoot.querySelector(".wi-result").textContent;
+  };
+  for (const [where, call] of [["run", (w) => w.run()], ["save", (w) => w.onSaveSchedule({ preventDefault() {}, stopPropagation() {} })]]) {
+    const en = await clashText("en", call);
+    check(`quiet clash (${where}), en: names both windows and the day`,
+      /off window 05:00-07:00 overlaps the hot-water window 06:00-08:30 on Monday/i.test(en), en);
+    const sv = await clashText("sv", call);
+    check(`quiet clash (${where}), sv: Swedish, with the day in Swedish`,
+      /varmvatten/i.test(sv) && /måndag/.test(sv) && !/overlaps|Monday/i.test(sv), sv);
+  }
+  const restore = build(slotStates, {});
+  restore.hass = { ...restore._hass, language: "en" };
+
+  // Row 28: a value the card would refuse never leaves the editor.
+  const Editor = ctx.customElements.get("heatpump-optimizer-card-editor");
+  const editor = (stored) => {
+    const ed = new Editor();
+    ed.hass = { states: {}, language: "en" };
+    ed.setConfig({ type: "custom:heatpump-optimizer-card", ...(stored || {}) });
+    const form = ed.querySelector("ha-form");
+    const out = { ed, form, sent: null };
+    ed.addEventListener("config-changed", (ev) => { out.sent = ev.detail.config; });
+    out.type = (patch) => form.dispatchEvent(new ctx.CustomEvent("value-changed",
+      { detail: { value: { ...form.data, ...patch } } }));
+    return out;
+  };
+  const err = (e, k) => !!(e.form.error && e.form.error[k]);
+  for (const [key, bad] of [["hours", 0], ["hours", 0.5], ["hours", 200], ["hours", "abc"],
+    ["currency", "EURO"], ["currency", "kr"]]) {
+    const e = editor();
+    e.type({ [key]: bad });
+    check(`editor: ${key} ${JSON.stringify(bad)} is shown with its error and not sent`,
+      !!e.sent && !(key in e.sent) && err(e, key) && e.form.data[key] === bad,
+      JSON.stringify({ sent: e.sent, error: e.form.error, shown: e.form.data[key] }));
+  }
+  for (const [key, good] of [["hours", 48], ["currency", "sek"]]) {
+    const e = editor();
+    e.type({ [key]: good });
+    check(`editor: ${key} ${JSON.stringify(good)} passes with no error`,
+      e.sent[key] === good && !err(e, key), JSON.stringify({ sent: e.sent, error: e.form.error }));
+  }
+  {
+    const e = editor({ hours: 24 });
+    e.type({ hours: 200 });
+    check("editor: the last valid value stays in the config", e.sent.hours === 24, JSON.stringify(e.sent));
+    e.ed.hass = { states: {}, language: "en" };
+    check("editor: the draft survives set hass",
+      e.form.data.hours === 200 && err(e, "hours"), JSON.stringify([e.form.data.hours, e.form.error]));
+    e.ed.setConfig(e.sent);
+    check("editor: the echo of its own config-changed keeps the draft",
+      e.form.data.hours === 200 && err(e, "hours"), JSON.stringify([e.form.data.hours, e.form.error]));
+    e.type({ hours: 36 });
+    check("editor: a valid value clears the draft and is sent",
+      e.sent.hours === 36 && e.form.data.hours === 36 && !err(e, "hours"), JSON.stringify([e.sent, e.form.error]));
+    e.type({ hours: 200 });
+    e.ed.setConfig({ type: "custom:heatpump-optimizer-card", hours: 12 });
+    check("editor: a new setConfig clears the draft",
+      e.form.data.hours === 12 && !err(e, "hours"), JSON.stringify([e.form.data.hours, e.form.error]));
+  }
+  {
+    const e = editor({ hours: 200, currency: "kr" });
+    check("editor: a stored value that is already invalid is shown with its error on opening",
+      e.form.data.hours === 200 && err(e, "hours") && err(e, "currency"),
+      JSON.stringify([e.form.data.hours, e.form.error]));
+    e.type({ title: "x" });
+    check("editor: and is not re-sent when another field is edited",
+      e.sent.title === "x" && !("hours" in e.sent) && !("currency" in e.sent), JSON.stringify(e.sent));
+  }
+
+  // Row 29: the setup drawing's type sizes come from the tokens.
+  const style = fn("cardStyleBlock")(false).replace(/\/\*[\s\S]*?\*\//g, "");
+  const setupRules = [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /\.setup-/.test(m[1]));
+  const px = setupRules.filter((m) => /(^|[;\s])font-size:\s*[\d.]+px/.test(m[2])).map((m) => m[1].trim());
+  check("setup rules set no pixel font-size", setupRules.length > 10 && px.length === 0,
+    `${setupRules.length} rule(s); pixel sizes in ${px.join(", ")}`);
+
+  // Row 26: the buttons take their own row exactly where their foot reaches the label.
+  const need = /\bcontrolsNeedRow\b/.test(cardSrc) ? fn("controlsNeedRow") : () => null;
+  const foot = 4 + fn("_targetMinPx")();
+  const top = 30;
+  const meet = (foot * 900) / (top + 4);
+  check("controls: own row just under the width where the overlay reaches the label",
+    need(meet - 1, top) === true, `${need(meet - 1, top)} at ${(meet - 1).toFixed(1)} px`);
+  check("controls: overlay just over that width", need(meet + 1, top) === false, `${need(meet + 1, top)}`);
+  check("controls: an unmeasured chart keeps the overlay", need(0, top) === false, `${need(0, top)}`);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

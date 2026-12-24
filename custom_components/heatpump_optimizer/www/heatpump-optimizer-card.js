@@ -953,6 +953,8 @@ const STRINGS = {
     // errors and diagnostics
     "errors.not_connected": "Not connected to Home Assistant.",
     "errors.invalid_window_time": "The window \"{window}\" is not a valid time.",
+    "errors.quiet_overlap_dhw": "off window {window} overlaps the hot-water window {other} on {day}",
+    "errors.quiet_overlap_silent": "off window {window} overlaps the silent window {other} on {day}",
     "errors.day_start_equals_end":
       "The heating day starts and ends at the same hour, which would " +
       "leave no comfort period at all.",
@@ -2045,6 +2047,8 @@ const STRINGS = {
 
     "errors.not_connected": "Inte ansluten till Home Assistant.",
     "errors.invalid_window_time": "Fönstret \"{window}\" är inte en giltig tid.",
+    "errors.quiet_overlap_dhw": "Avstängningsfönstret {window} överlappar varmvattenfönstret {other} ({day})",
+    "errors.quiet_overlap_silent": "Avstängningsfönstret {window} överlappar det tysta fönstret {other} ({day})",
     "errors.day_start_equals_end":
       "Värmedagen börjar och slutar vid samma timme, vilket inte skulle " +
       "lämna någon komfortperiod alls.",
@@ -2999,6 +3003,8 @@ const STRINGS = {
     "setup.setpoint_reloading": "Sollwert {n} °C. Wird neu geladen …",
     "errors.not_connected": "Nicht mit Home Assistant verbunden.",
     "errors.invalid_window_time": "Das Zeitfenster „{window}“ ist keine gültige Zeit.",
+    "errors.quiet_overlap_dhw": "Das Aus-Zeitfenster {window} überschneidet sich mit dem Warmwasser-Zeitfenster {other} ({day})",
+    "errors.quiet_overlap_silent": "Das Aus-Zeitfenster {window} überschneidet sich mit dem leisen Zeitfenster {other} ({day})",
     "errors.day_start_equals_end": "Der Heiztag beginnt und endet zur selben Stunde, sodass es gar keine Komfortzeit gäbe.",
     "errors.could_not_apply": "Anwenden nicht möglich: {err}",
     "errors.could_not_clear": "Aufheben nicht möglich: {err}",
@@ -3890,6 +3896,8 @@ const STRINGS = {
     "setup.setpoint_reloading": "Asetusarvo {n} °C. Ladataan uudelleen…",
     "errors.not_connected": "Ei yhteyttä Home Assistantiin.",
     "errors.invalid_window_time": "Jakso \"{window}\" ei ole kelvollinen kellonaika.",
+    "errors.quiet_overlap_dhw": "Pois-jakso {window} menee päällekkäin käyttövesijakson {other} kanssa ({day})",
+    "errors.quiet_overlap_silent": "Pois-jakso {window} menee päällekkäin hiljaisen jakson {other} kanssa ({day})",
     "errors.day_start_equals_end": "Lämmityspäivä alkaa ja päättyy samalla tunnilla, mikä ei jättäisi lainkaan mukavuusjaksoa.",
     "errors.could_not_apply": "Käyttöönotto ei onnistunut: {err}",
     "errors.could_not_clear": "Tyhjennys ei onnistunut: {err}",
@@ -4774,6 +4782,8 @@ const STRINGS = {
     "setup.setpoint_reloading": "Settpunkt {n} °C. Laster på nytt…",
     "errors.not_connected": "Ikke koblet til Home Assistant.",
     "errors.invalid_window_time": "Vinduet \"{window}\" er ikke et gyldig klokkeslett.",
+    "errors.quiet_overlap_dhw": "Av-vinduet {window} overlapper varmtvannsvinduet {other} ({day})",
+    "errors.quiet_overlap_silent": "Av-vinduet {window} overlapper det stille vinduet {other} ({day})",
     "errors.day_start_equals_end": "Oppvarmingsdagen starter og slutter samme time, noe som ikke ville latt noen komfortperiode være igjen.",
     "errors.could_not_apply": "Kunne ikke bruke: {err}",
     "errors.could_not_clear": "Kunne ikke fjerne: {err}",
@@ -5658,6 +5668,8 @@ const STRINGS = {
     "setup.setpoint_reloading": "Setpunkt {n} °C. Genindlæser…",
     "errors.not_connected": "Ikke forbundet til Home Assistant.",
     "errors.invalid_window_time": "Vinduet \"{window}\" er ikke et gyldigt tidspunkt.",
+    "errors.quiet_overlap_dhw": "Slukket-vinduet {window} overlapper vinduet {other} for varmt brugsvand ({day})",
+    "errors.quiet_overlap_silent": "Slukket-vinduet {window} overlapper det lydløse vindue {other} ({day})",
     "errors.day_start_equals_end": "Opvarmningsdagen starter og slutter på samme time, hvilket ville efterlade slet ingen komfortperiode.",
     "errors.could_not_apply": "Kunne ikke anvende: {err}",
     "errors.could_not_clear": "Kunne ikke rydde: {err}",
@@ -6299,6 +6311,16 @@ const TARGET_MIN_PX_COARSE = 44;
 const TARGET_SLACK_PX = 0.5;
 const _targetMinPx = () =>
   (_coarsePointer() ? TARGET_MIN_PX_COARSE : TARGET_MIN_PX) + TARGET_SLACK_PX;
+// The zoom buttons' inset from the chart's top edge, and the gap between a
+// panel's top and its first label row: `controlsNeedRow` weighs the two.
+const VIEWCTL_TOP = 4;
+const LABEL_ROW_GAP = 4;
+/** Whether buttons laid over a chart `widthPx` wide would reach its "now"
+ * label, whose top is `top` + the row gap in viewBox units. An unmeasured
+ * chart (width 0) keeps the overlay; `_refitCharts` draws it again. */
+const controlsNeedRow = (widthPx, top) =>
+  widthPx > 0 &&
+  VIEWCTL_TOP + _targetMinPx() > (top + LABEL_ROW_GAP) * (widthPx / VIEW_W);
 // How close to an edge a grab counts as a resize rather than a move. Under
 // a coarse pointer (touch) the hit zone widens to something a finger can
 // actually land on; the drawn geometry is unchanged.
@@ -6643,12 +6665,12 @@ const SETUP_UNIT_DECIMALS = {
   "°C": 1, "°F": 1, "K": 1, "%": 1, "W/m²": 0, "W/m2": 0,
 };
 // The Configure button every card ends with (R10-CARD-VOICE): "Configure"
-// over the name of the options page it means, both on the drawing's 11-unit
-// tier (the harmony study's H2), this much padding inside the button's
+// over the name of the options page it means, both on the drawing's
+// --hpo-text-xs step, this much padding inside the button's
 // border, and the button sitting half a pad above the card's bottom edge.
 // SETUP_CHIP_H is the button with a one-line page name; a name wider than the
-// button's inside ("Heating system and heat storage" is 164 units at 11 in a
-// 152-unit inside) wraps, and each further line adds SETUP_CHIP_LINE.
+// button's inside ("Heating system and heat storage" is wider at 12 units
+// than the 152-unit inside) wraps, and each further line adds SETUP_CHIP_LINE.
 const SETUP_CHIP_H = 34;
 const SETUP_CHIP_LINE = 14;
 const SETUP_CHIP_PAD = 8;
@@ -7202,7 +7224,8 @@ function windowsOnDay(spec, day) {
   return out;
 }
 
-/** The first cross-spec overlap the card must refuse, or null.
+/** The first cross-spec overlap the card must refuse, as
+ * `{ kind, window, other, day }` (`day` 0 is Monday), or null.
  *
  * Mirrors `quiet_windows.overlap_problem`: an off window may not overlap a
  * hot-water window on the same day; silent and off may not overlap; silent
@@ -7221,24 +7244,29 @@ function quietOverlapProblem(silentSpec, offSpec, dhwSpec) {
     if (!offDay.length) continue;
     // Hot-water windows first, then silent ones: the first clash is the one reported.
     const others = [
-      ["hot-water", windowsOnDay(dhwSpec, day)],
+      ["dhw", windowsOnDay(dhwSpec, day)],
       ["silent", windowsOnDay(silentSpec, day)],
     ];
     for (const window of offDay) {
       for (const [kind, windows] of others) {
         for (const other of windows) {
           if (overlaps(window, other)) {
-            return (
-              `off window ${span(window)} overlaps ` +
-              `the ${kind} window ${span(other)} ` +
-              `on ${QUIET_DAY_NAMES[day]}`
-            );
+            return { kind, window: span(window), other: span(other), day };
           }
         }
       }
     }
   }
   return null;
+}
+
+/** A clash from `quietOverlapProblem`, in the reader's language. */
+function quietOverlapText({ kind, window, other, day }) {
+  return L(`errors.quiet_overlap_${kind}`, {
+    window,
+    other,
+    day: L(`whatif.days_${QUIET_DAY_NAMES[day].toLowerCase()}`),
+  });
 }
 
 /** Consecutive silent/off steps on the forecast clock, as chart band runs. */
@@ -7817,12 +7845,12 @@ function setupSvgHtml(topo, ctx) {
   // it is allowed to lean into the right padding before it wraps: what it
   // must not do is reach the card's border. Eight units clear of it.
   const captionW = SETUP_COL_W - SETUP_PAD - 8;
-  const wrapExtra = (s, size = 12) => {
+  const wrapExtra = (s) => {
     const lines = [];
     let cur = "";
     for (const w of String(s).split(/\s+/)) {
       const next = cur ? `${cur} ${w}` : w;
-      if (setupTextW(next, size, false) > captionW && cur) {
+      if (setupTextW(next, 12, false) > captionW && cur) {
         lines.push(cur);
         cur = w;
       } else cur = next;
@@ -7844,8 +7872,7 @@ function setupSvgHtml(topo, ctx) {
     boxes.push({
       col, title, rows, place: places[0],
       extra: (extra || []).flatMap((x) => wrapExtra(x)),
-      // On the drawing's 11-unit tier, the coil wording's own (H2).
-      lead: (lead || []).flatMap((x) => wrapExtra(x, 11)),
+      lead: (lead || []).flatMap((x) => wrapExtra(x)),
     });
   };
 
@@ -7989,7 +8016,7 @@ function setupSvgHtml(topo, ctx) {
     const page = SETUP_CONFIGURE_PAGE[b.place];
     b.cfgPage = page ? L(page) : placeLabel(b.place, topo);
     const cfgW = inner - 2 * SETUP_CHIP_PAD;
-    b.cfgLines = wrapText(b.cfgPage, cfgW, cfgW, 3, 11);
+    b.cfgLines = wrapText(b.cfgPage, cfgW, cfgW, 3, 12);
     b.cfgH = SETUP_CHIP_H + SETUP_CHIP_LINE * (b.cfgLines.length - 1);
     b.h = 24 + pad + rowH * (
       b.lead.length + lines(liveRows) + lines(b.foldOpen ? unsetRows : []) +
@@ -8290,10 +8317,9 @@ function setupSvgHtml(topo, ctx) {
     pipe(findPlace("wood_tank"), findPlace("dhw_tank"), null, " coil-pipe off");
   }
 
-  // The card's own control, drawn in the chip's border colour and on the
-  // drawing's own 11-unit type tier. It is NOT the legend chip's size: the
-  // drawing scales with its width, so its label renders 8.6 px at 375 and
-  // 18.2 px at 1280 against the chip's 12-12.9 (the harmony study's C2).
+  // The card's own control, drawn in the chip's border colour. It is NOT the
+  // legend chip's size: the drawing scales with its width, so its label does
+  // too (the harmony study's C2).
   //
   // R10-CARD-VOICE made it a two-line button the card's full inner width:
   // "Configure" over the name of the options page it means, because that name
@@ -8327,6 +8353,22 @@ function setupSvgHtml(topo, ctx) {
           `<tspan x="${x + SETUP_CHIP_PAD}" y="${r2(yTop + 27 + i * SETUP_CHIP_LINE)}">${esc(t)}</tspan>`
         ).join("")}</text>`;
   };
+
+  const portsOf = (b) => [
+    [b.x + colW / 2, b.y, "top"],
+    [b.x + colW / 2, b.y + b.h, "bottom"],
+    [b.x, b.y + b.h / 2, "left"],
+    [b.x + colW, b.y + b.h / 2, "right"],
+  ];
+  const otherPorts = editing
+    ? emitBoxes.flatMap((b) => portsOf(b).map(([x, y]) => ({ x, y, b })))
+    : [];
+  // A port's pointer twin: the target floor across, but no further than half
+  // way to another box's port, and never under 16 units.
+  const portRadius = (x, y, box) => r2(Math.max(16, Math.min(
+    (_targetMinPx() * unitsPerPx) / 2,
+    ...otherPorts.filter((q) => q.b !== box).map((q) => Math.hypot(q.x - x, q.y - y) / 2)
+  )));
 
   for (const b of emitBoxes) {
     const rows = [];
@@ -8445,17 +8487,12 @@ function setupSvgHtml(topo, ctx) {
     // testing prefers it, and carries the same data attributes so the
     // handler cannot tell them apart.
     const ports = editing
-      ? [
-          [b.x + colW / 2, b.y, "top"],
-          [b.x + colW / 2, b.y + b.h, "bottom"],
-          [b.x, b.y + b.h / 2, "left"],
-          [b.x + colW, b.y + b.h / 2, "right"],
-        ]
+      ? portsOf(b)
         .map(([px, py, side]) =>
           `<circle class="layout-port" data-place="${esc(b.place || "")}"
             data-port="${side}" cx="${px}" cy="${py}" r="5" />
           <circle class="layout-port-hit" data-place="${esc(b.place || "")}"
-            data-port="${side}" cx="${px}" cy="${py}" r="16" />`)
+            data-port="${side}" cx="${px}" cy="${py}" r="${portRadius(px, py, b)}" />`)
         .join("")
       : "";
     // The place id rides on the box only while editing: outside the editor
@@ -9051,11 +9088,12 @@ function cardStyleBlock(darkMode) {
         vertical-align: middle; border-top: 1.5px dashed currentColor;
       }
       .chartwrap { position: relative; width: 100%; }
-      /* Overlaid on the chart so the row costs no layout height -- the
-         expanded dialog's height budget is already the tight one. Kept out of
-         the top-right corner, which the solar axis uses. */
+      /* Overlaid on the chart where that covers no label, so the row costs no
+         layout height -- the expanded dialog's height budget is already the
+         tight one. Kept out of the top-right corner, which the solar axis
+         uses. */
       .viewctl {
-        position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+        position: absolute; top: ${VIEWCTL_TOP}px; left: 50%; transform: translateX(-50%);
         display: flex; gap: var(--hpo-space-1, 4px); z-index: 4;
         opacity: 0;${
           /* The fade is the card's only animation, and it is decorative:
@@ -9083,6 +9121,12 @@ function cardStyleBlock(darkMode) {
         color: var(--hpo-text, #212121);
       }
       .viewctl button:disabled { opacity: 0.4; cursor: default; }
+      /* Their own row, above a drawing too small to hold them clear of the
+         "now" label (controlsNeedRow). Out of hover's reach, so always shown. */
+      .viewctl.row {
+        position: static; transform: none; justify-content: center; opacity: 1;
+        padding-bottom: var(--hpo-space-1, 4px);
+      }
       .chartwrap.pannable svg { cursor: grab; }
       svg { width: 100%; height: auto; display: block; }
       /* Only the chart claims raw touch input — a horizontal drag on it is
@@ -9113,11 +9157,14 @@ function cardStyleBlock(darkMode) {
         border: 1px solid var(--hpo-divider, #e0e0e0);
         border-radius: 6px; padding: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); font-size: var(--hpo-text-xs, 12px);
         color: var(--hpo-text, #212121);
-        box-shadow: 0 2px 6px rgba(0,0,0,0.2); white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2); white-space: nowrap; width: max-content;
       }
-      /* The value rows keep the tooltip's nowrap: "House temperature:
-         22 °C" broken across two lines is worse than a wider box, and these
-         rows are short by construction.
+      /* Too wide for its side of the crosshair: the labels wrap, and a value
+         stays on one line with its unit. */
+      .tooltip.wrap { white-space: normal; box-sizing: border-box; min-width: min-content; }
+      .tooltip .tt-val { white-space: nowrap; }
+      /* The value rows keep the tooltip's nowrap while the box fits: "House
+         temperature: 22 °C" broken across two lines is worse than a wider box.
 
          The prose blocks below must NOT. tt-shared carried a
          max-width of 180px that could never do anything, because it
@@ -9424,6 +9471,9 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .setup-svg > g {
         --hpo-text: var(--hpo-ink, #212121);
         --hpo-text-2: var(--hpo-ink-2, #727272);
+        /* Drawing units, pinned: the drawing already grows with the dialog,
+           so --hpo-type-scale would count twice. */
+        --hpo-text-xs: 12px; --hpo-text-sm: 13px;
       }
       .setup-box {
         fill: var(--hpo-surface-2, #f7f9fb);
@@ -9472,11 +9522,11 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .type-badge.off { opacity: 0.45; }
       .type-badge.off .badge-disc { stroke-dasharray: 2 2; }
       .setup-title {
-        font-size: 13px; font-weight: 600;
+        font-size: var(--hpo-text-sm, 13px); font-weight: 600;
         fill: var(--hpo-text, #212121);
       }
       .setup-slot {
-        font-size: 12px; fill: var(--hpo-text, #212121);
+        font-size: var(--hpo-text-xs, 12px); fill: var(--hpo-text, #212121);
         font-variant-numeric: tabular-nums;
       }
       /* An unset input, drawn only when its box's folded block is open: the
@@ -9489,12 +9539,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
          the rows it stands for. */
       .setup-slot.folded { fill: var(--hpo-text-2, #727272); }
       .setup-slot.extra { fill: var(--hpo-text-2, #727272); }
-      /* The hot water box's coil wording, on the drawing's 11-unit tier. */
-      .setup-slot.lead { font-size: 11px; }
       .setup-value { font-weight: 600; }
-      /* The Configure control: the chip's border colour, on the drawing's
-         11-unit tier. A drawn label scales with the drawing, so it does not
-         render at a legend chip's size (C2). */
+      /* The Configure control: the chip's border colour. A drawn label scales
+         with the drawing, so it does not render at a legend chip's size
+         (C2). */
       .setup-chip {
         fill: transparent;
         stroke: var(--hpo-divider, #e0e0e0); stroke-width: 1;
@@ -9505,15 +9553,14 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .setup-chip-hit { fill: transparent; cursor: pointer; }
       .setup-chip-hit:hover + .setup-chip {
         stroke: var(--hpo-primary, #03a9f4);
-        fill: var(--hpo-primary, #03a9f4); fill-opacity: 0.08;
       }
       .setup-chip-label {
-        font-size: 11px; font-weight: 600; fill: var(--hpo-accent, #026aa8);
+        font-size: var(--hpo-text-xs, 12px); font-weight: 600; fill: var(--hpo-accent, #026aa8);
         pointer-events: none;
       }
       /* The options page the button means, under its verb. */
       .setup-chip-page {
-        font-size: 11px; fill: var(--hpo-text-2, #727272);
+        font-size: var(--hpo-text-xs, 12px); fill: var(--hpo-text-2, #727272);
         pointer-events: none;
       }
       /* Where the page each button names is, said once above the drawing. */
@@ -9530,21 +9577,12 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         font-size: var(--hpo-text-xs, 12px); padding: 0 var(--hpo-space-1, 4px) var(--hpo-space-1, 4px) var(--hpo-space-1, 4px);
       }
       .setup-hit { fill: transparent; cursor: pointer; }
-      /* fill-opacity, not opacity: element opacity would fade the focus
-         ring stroked on this same rect down to 12% as soon as the pointer
-         crossed a keyboard-focused row -- and :hover and :focus-visible
-         have equal specificity, so the later rule would win. Tinting only
-         the fill leaves the ring alone. */
-      .setup-hit:hover {
-        fill: var(--hpo-primary, #03a9f4); fill-opacity: 0.12;
-      }
-      /* The folded block's own target says so differently: it is a
-         disclosure, not a slot, and a wash the width of the row would read
-         as the same control the chip beside it is. It carries no wash at
-         all. Declared after .setup-hit:hover, which has the same
-         specificity. */
-      .setup-fold-hit:hover {
-        fill: transparent; fill-opacity: 0;
+      /* A border, never a wash: a tint under the text took it below 4.5:1.
+         Not on a focused row, whose ring this would replace (equal weight,
+         later rule), and not on the folded block's own line, which is a
+         disclosure rather than a slot. */
+      .setup-hit:hover:not(:focus-visible):not(.setup-fold-hit) {
+        stroke: var(--hpo-primary, #03a9f4); stroke-width: 1;
       }
 
       /* The layout editor (v3.16.0, issue #40) */
@@ -11920,11 +11958,11 @@ class ViewWindow {
    * phone or tabbing through the card, and a zoom that only exists as a gesture
    * is a zoom half the users never find.
    */
-  controlsHtml() {
+  controlsHtml(ownRow) {
     if (!this.adjustable()) return "";
     const zoomed = this.range !== null;
     return `
-      <div class="viewctl">
+      <div class="viewctl${ownRow ? " row" : ""}">
         <button type="button" class="vc-out" title="${esc(L("plan.zoom_out"))}"
           aria-label="${esc(L("plan.zoom_out"))}">&minus;</button>
         <button type="button" class="vc-in" title="${esc(L("plan.zoom_in"))}"
@@ -12228,7 +12266,7 @@ function renderChart(frame, opts) {
   // the plot's own left edge, and the RCA grid found the "now"/estimated
   // pair sharing ink at a second, independent x. Given each other one row,
   // rather than one shared row, no pair can collide regardless of x.
-  const labelRow = font + 4;
+  const labelRow = font + LABEL_ROW_GAP;
   const top = panels[0].top;
   if (now >= windowStart && now <= windowEnd) {
     const nx = scaleX(now);
@@ -12435,7 +12473,7 @@ function renderChart(frame, opts) {
     }"${editing ? ' tabindex="-1"' : ""} aria-label="${esc(
       title
     )}">${parts.join("")}</svg>`;
-  return { svg, plot, geom, viewH };
+  return { svg, plot, geom, viewH, top };
 }
 
 /** Hourly gridlines, labelled as often as the width actually allows.
@@ -12677,35 +12715,29 @@ const BAND_FILL_OPACITY = 0.28;
  *
  * A run breaks wherever either edge has a hole, for the same reason the edges
  * themselves break: an envelope drawn across a gap claims evidence that is
- * not there. The break is decided on the union of both edges' sample times,
- * so a hole in either one ends the run.
+ * not there. So a run lies inside one segment of each edge, which also ends
+ * it at a hole the two share.
  */
 function bandEnvelope(s, scaleX, scaleY) {
   if (!s.band) return "";
-  const lo = new Map(fieldPoints(s, s.band.lo).map((p) => [p.t, p.v]));
-  const hi = new Map(fieldPoints(s, s.band.hi).map((p) => [p.t, p.v]));
-  if (!lo.size || !hi.size) return "";
-  const runs = [];
-  let run = [];
-  for (const t of [...new Set([...lo.keys(), ...hi.keys()])].sort((a, b) => a - b)) {
-    if (lo.has(t) && hi.has(t)) run.push(t);
-    else {
-      if (run.length > 1) runs.push(run);
-      run = [];
-    }
-  }
-  if (run.length > 1) runs.push(run);
-
+  const segments = (field) => (s.lines || [])
+    .filter((line) => line.field === field)
+    .map((line) => new Map(line.points.map((p) => [p.t, p.v])));
+  const highs = segments(s.band.hi);
   const out = [];
-  for (const times of runs) {
-    const at = (m) => times.map((t) => ({ x: scaleX(t), y: scaleY(m.get(t), s.axis) }));
-    // Smoothed with the same curve the edges are drawn with, so the fill ends
-    // exactly under them rather than beside them.
-    const back = smoothLine(at(hi).reverse()).replace(/^M/, "L");
-    out.push(
-      `<path class="series band" data-key="${s.key}" pointer-events="none" d="${
-        smoothLine(at(lo))} ${back} Z" fill="${s.color}" fill-opacity="${BAND_FILL_OPACITY}" stroke="none"/>`
-    );
+  for (const lo of segments(s.band.lo)) {
+    for (const hi of highs) {
+      const times = [...lo.keys()].filter((t) => hi.has(t));
+      if (times.length < 2) continue;
+      const at = (m) => times.map((t) => ({ x: scaleX(t), y: scaleY(m.get(t), s.axis) }));
+      // Smoothed with the same curve the edges are drawn with, so the fill ends
+      // exactly under them rather than beside them.
+      const back = smoothLine(at(hi).reverse()).replace(/^M/, "L");
+      out.push(
+        `<path class="series band" data-key="${s.key}" pointer-events="none" d="${
+          smoothLine(at(lo))} ${back} Z" fill="${s.color}" fill-opacity="${BAND_FILL_OPACITY}" stroke="none"/>`
+      );
+    }
   }
   return out.join("");
 }
@@ -12979,11 +13011,11 @@ function tooltipHtml(rows, whyHtml) {
           `<div class="tt-row"><span class="dot" style="${dotStyle(
                 r.color,
                 r.dashed
-              )}"></span>${esc(r.label)}: ${esc(
+              )}"></span><span>${esc(r.label)}: <span class="tt-val">${esc(
                 r.mode !== undefined
                   ? r.mode
                   : (r.prefix || "") + fmtTick(r.value)
-              )}${r.mode !== undefined ? "" : ` ${esc(r.unit)}`}</div>`
+              )}${r.mode !== undefined ? "" : ` ${esc(r.unit)}`}</span></span></div>`
       )
       .join("") +
     sharedHtml +
@@ -16914,7 +16946,10 @@ class LaneEditor {
     const menuW = menu.offsetWidth || 180;
     const menuH = menu.offsetHeight || 40;
     const maxLeft = Math.max(0, (rect.width || menuW) - menuW);
-    const maxTop = Math.max(0, (rect.height || menuH) - menuH);
+    // The viewport too: a chart can end below the fold, and the menu must not.
+    const viewH = (document.documentElement || {}).clientHeight || Infinity;
+    const fold = viewH - (rect.top || 0);
+    const maxTop = Math.max(0, Math.min(rect.height || menuH, fold) - menuH);
     const rawLeft = clientX - (rect.left || 0);
     const rawTop = clientY - (rect.top || 0);
     menu.style.left = `${Math.min(Math.max(0, rawLeft), maxLeft)}px`;
@@ -18011,7 +18046,7 @@ class WhatIfPanel {
     );
     if (clash) {
       out.className = "wi-result dearer";
-      out.textContent = clash;
+      out.textContent = quietOverlapText(clash);
       return;
     }
     if (draft.dayStart === draft.dayEnd) {
@@ -18140,7 +18175,7 @@ class WhatIfPanel {
     );
     if (clash) {
       out.className = "wi-result dearer";
-      out.textContent = clash;
+      out.textContent = quietOverlapText(clash);
       return;
     }
 
@@ -22131,6 +22166,30 @@ class LayoutEditor {
 // ---- The card config ------------------------------------------------------
 // What `setConfig` accepts, validated the way Lovelace expects: a descriptive,
 // localized error for anything malformed, and every default filled in.
+// The two values the editor can type and the card refuses: one predicate
+// each, so the editor never sends what `parseConfig` would throw on.
+const CONFIG_CHECKS = {
+  hours: {
+    // The bound `errors.cfg_hours` states and the editor's number selector
+    // pins (`min: 1` in `_schema`); 0.5 once passed here (#1458).
+    ok: (v) => Number.isFinite(Number(v)) && Number(v) >= 1 && Number(v) <= 168,
+    error: "errors.cfg_hours",
+  },
+  currency: {
+    ok: (v) => typeof v === "string" && /^[A-Za-z]{3}$/.test(v.trim()),
+    error: "errors.cfg_currency",
+  },
+};
+
+/** Whether a set value is one the card refuses. */
+const isRefused = (key, v) => v !== undefined && !CONFIG_CHECKS[key].ok(v);
+/** The values of a stored config that the card refuses. */
+const refusedValues = (config) => Object.fromEntries(
+  Object.keys(CONFIG_CHECKS)
+    .filter((k) => isRefused(k, (config || {})[k]))
+    .map((k) => [k, config[k]])
+);
+
 function parseConfig(config) {
   if (config === null || typeof config !== "object") {
     throw new Error(L("errors.cfg_not_object"));
@@ -22158,23 +22217,15 @@ function parseConfig(config) {
   if (config.show_scenario_savings !== undefined && typeof config.show_scenario_savings !== "boolean") {
     throw new Error(L("errors.cfg_show_scenario_savings"));
   }
-  const hours = Number(cfg.hours);
-  // The bound the message states and the editor's number selector pins
-  // (`min: 1` in `_schema`). R7-D5-02 (#1458): `hours <= 0` admitted 0.5,
-  // which `errors.cfg_hours` called invalid and the editor could neither
-  // produce nor correct.
-  if (!Number.isFinite(hours) || hours < 1 || hours > 168) {
+  if (!CONFIG_CHECKS.hours.ok(cfg.hours)) {
     throw new Error(L("errors.cfg_hours"));
   }
-  cfg.hours = hours;
+  cfg.hours = Number(cfg.hours);
   if (cfg.title !== undefined && typeof cfg.title !== "string") {
     throw new Error(L("errors.cfg_title"));
   }
   if (cfg.currency !== undefined) {
-    if (
-      typeof cfg.currency !== "string" ||
-      !/^[A-Za-z]{3}$/.test(cfg.currency.trim())
-    ) {
+    if (!CONFIG_CHECKS.currency.ok(cfg.currency)) {
       throw new Error(L("errors.cfg_currency"));
     }
     cfg.currency = cfg.currency.trim().toUpperCase();
@@ -22827,7 +22878,7 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // in two-zone mode and the room otherwise (both written from one read), so
     // a single reading is the measured counterpart to the house/upper traces.
     const nowTemp = indoorValue(indoorState(this));
-    const { svg, plot, geom, viewH } = renderChart(built, {
+    const { svg, plot, geom, viewH, top } = renderChart(built, {
       expanded,
       spaceBlocked,
       nowTemp,
@@ -22870,14 +22921,15 @@ class HeatpumpOptimizerCard extends HTMLElement {
     this._plot = plot;
     this._geom = geom;
     this._geoms[expanded ? 1 : 0] = geom;
-    // The controls overlay the chart rather than sitting under it: the expanded
-    // dialog budgets its height from a fixed guess at how tall the chrome is
-    // (item 26), and a new row of buttons would eat straight into that budget.
+    // The controls overlay the chart rather than sitting under it, because a
+    // row of their own costs height the expanded dialog is short of (item 26);
+    // they take one only where the overlay would cover the "now" label.
     // They come BEFORE the svg in the markup although they paint over its top
     // edge: the svg ends in the lane strip's focusable slot targets, and Tab
     // follows the markup, so controls after it sent focus from the bottom of
     // the chart back up to its top (#1522).
-    const chart = `${this.view.controlsHtml()}${svg}`;
+    const ownRow = controlsNeedRow(this._chartWidthUsed[expanded ? 1 : 0], top);
+    const chart = `${this.view.controlsHtml(ownRow)}${svg}`;
     const pannable = this.view.adjustable() ? " pannable" : "";
     // `.chartwrap.big` sizes the chart from a fixed aspect ratio, so the
     // expanded editor's added lane band (D4-02) has to travel with it or the
@@ -23203,27 +23255,31 @@ class HeatpumpOptimizerCard extends HTMLElement {
         priceUnit: plan.priceUnit(),
       }));
       tt.hidden = false;
+      tt.classList.remove("wrap");
+      tt.style.maxWidth = "";
       fitWhy(tt, rect.height - 16);
-      const leftPx = clientX - rect.left;
-      // Clamped to the chart, both edges. Flipping to the left of the pointer
-      // past 60 % of the width assumed a 160 px box; a wider one (a long
-      // reason line, a shared-step sentence, a chart in the expanded dialog)
-      // still ran off the right-hand side and over the card beside it. Measure
-      // the box that actually exists, and keep its right edge inside the plot.
-      // `offsetWidth` is 0 before layout and absent in the test DOM, hence the
-      // fallback to the width this placement was originally written for.
-      //
-      // R9-UX-1: it flips past mid-width by its own measured width, so the
-      // box never covers the crosshair it describes; `fitWhy` above keeps it
-      // inside the chart vertically.
-      const ttWidth = tt.offsetWidth || 160;
-      const place =
-        leftPx > rect.width * 0.5 ? leftPx - ttWidth - 14 : leftPx + 14;
+      // Placed from the crosshair as drawn: the line snaps to a sample, so a
+      // box placed from the pointer could still cover it. It takes the wider
+      // side, and one too wide for that side wraps its labels. `offsetWidth`
+      // is 0 before layout and absent in the test DOM, hence the fallback.
+      const x = (snapX / VIEW_W) * rect.width;
+      const onLeft = x > rect.width * 0.5;
+      const room = (onLeft ? x : rect.width - x) - 18;
+      let ttWidth = tt.offsetWidth || 160;
+      if (ttWidth > room) {
+        tt.classList.add("wrap");
+        tt.style.maxWidth = `${Math.max(0, room)}px`;
+        fitWhy(tt, rect.height - 16);
+        ttWidth = tt.offsetWidth || ttWidth;
+      }
+      const place = onLeft ? x - ttWidth - 14 : x + 14;
       const rightLimit = Math.max(0, rect.width - ttWidth - 4);
       tt.style.left = `${Math.min(Math.max(0, place), rightLimit)}px`;
-      // The tooltip is positioned against its own chart wrapper, so a
-      // small inset keeps it clear of the plot frame in both views.
-      tt.style.top = `8px`;
+      // Below the buttons' own row where they have one; a box too tall for
+      // the drawing slides back up into it rather than further past the foot.
+      const drop = (wrap && rect.top - wrap.getBoundingClientRect().top) || 0;
+      const foot = drop + (rect.height || Infinity) - (tt.offsetHeight || 0) - 4;
+      tt.style.top = `${Math.max(0, Math.min(drop + 8, foot))}px`;
     }
   }
 
@@ -23367,6 +23423,9 @@ const EDITOR_CURRENCIES = [
 
 class HeatpumpOptimizerCardEditor extends HTMLElement {
   setConfig(config) {
+    // Our own `config-changed` comes back through here; only another config
+    // drops the refused values the reader is still typing.
+    if (JSON.stringify(config) !== this._sent) this._draft = refusedValues(config);
     this._config = { ...(config || {}) };
     this._upgrade();
   }
@@ -23450,7 +23509,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
         ? !!(cfg.series && cfg.series[d.key] === true)
         : !(cfg.series && cfg.series[d.key] === false);
     }
-    const out = { ...DEFAULTS, ...cfg, series };
+    const out = { ...DEFAULTS, ...cfg, ...this._draft, series };
     if (editorHasScenarioSavings(this._hass, cfg) && out.show_scenario_savings === undefined) {
       out.show_scenario_savings = true;
     }
@@ -23467,7 +23526,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       this.appendChild(this._form);
     }
     this._form.hass = this._hass;
-    this._form.data = this._data();
+    this._show();
     this._form.schema = this._schema();
     this._form.computeLabel = (s) => {
       // The series toggles reuse the legend's own labels; everything else
@@ -23479,6 +23538,14 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       const k = `editor.${s.name}_help`;
       return Object.prototype.hasOwnProperty.call(STRINGS.en, k) ? L(k) : undefined;
     };
+  }
+
+  /** The form's values, and the message under each one that was refused. */
+  _show() {
+    this._form.data = this._data();
+    this._form.error = Object.fromEntries(
+      Object.keys(this._draft || {}).map((k) => [k, L(CONFIG_CHECKS[k].error)])
+    );
   }
 
   /** Turn the form's value back into the leanest equivalent config.
@@ -23495,6 +23562,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     const prior = this._config || {};
     const config = { ...prior };
     config.type = config.type || `custom:${CARD_TAG}`;
+    this._draft = {};
     for (const key of [
       "title", "space_entity", "dhw_entity", "solar_entity",
       "hours", "what_if", "show_stats", "show_boost", "show_scenario_savings", "currency",
@@ -23515,6 +23583,13 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
       if (key === "show_scenario_savings") {
         if (v[key] === undefined || v[key] === true) delete config[key];
         else config[key] = v[key];
+        continue;
+      }
+      // A refused value stays in the form and out of the config: the last
+      // valid one stays, and a stored one that was never valid goes.
+      if (key in CONFIG_CHECKS && v[key] !== "" && isRefused(key, v[key])) {
+        this._draft[key] = v[key];
+        if (isRefused(key, config[key])) delete config[key];
         continue;
       }
       // An emptied or default-restating field means "back to the default",
@@ -23538,6 +23613,8 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     if (Object.keys(series).length) config.series = series;
     else delete config.series;
     this._config = config;
+    this._sent = JSON.stringify(config);
+    this._show();
     this.dispatchEvent(
       new CustomEvent("config-changed", {
         detail: { config },
