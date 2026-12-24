@@ -28,12 +28,8 @@ from __future__ import annotations
 
 import logging
 import math
-<<<<<<< HEAD
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
-=======
 from dataclasses import dataclass, field, replace
->>>>>>> 1959104b71
 from datetime import datetime, timedelta
 from typing import Any, Callable, Sequence, cast
 

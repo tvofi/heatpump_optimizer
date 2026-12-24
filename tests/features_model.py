@@ -6407,7 +6407,6 @@ R.check(
 )
 
 
-<<<<<<< HEAD
 R.section("#4669 D2-k3-13: ChargeSettle anchors on the charge end and stays open through a late dip")
 from heatpump_optimizer import dhw_learning as _cs_dhwl  # noqa: E402
 from homeassistant.util import dt as _cs_dt  # noqa: E402
@@ -6538,7 +6537,9 @@ R.check(
     _cs_falls == {"shortest": (False, True), "longest": (True, False), "least_drop": (True, False),
                   "least_rate": (False, True), "standby": (False, True)},
     f"{_cs_falls}",
-=======
+)
+
+
 R.section("R12-SEAM-plant-laws")
 from heatpump_optimizer import (  # noqa: E402
     battery as _pl_bat,
@@ -7371,7 +7372,6 @@ R.check(
     and _hm_tm.flow_setpoint_for_level(0.05, 0.0, 0.1, 55.0, 35.0) == 55.0
     and _pl_opt._capped_value(50.0, {"buffer": 45.0}, "buffer") == 45.0
     and _pl_opt._capped_value(50.0, {}, "buffer") == 50.0,
->>>>>>> 1959104b71
 )
 
 R.section("R12-SEAM-plant-shape: the zone losses, the one-zone curve, the metered basis and the lift's bill")
