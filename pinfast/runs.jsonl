@@ -50,3 +50,7 @@
 {"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/config_flow_steps.py", "seconds": 40.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 81.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 133.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/doc_claims.py", "seconds": 392.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/env_drift.py", "seconds": 377.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/deployment_shape.py", "seconds": 3.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/typing_ruler.py", "seconds": 26.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
