@@ -386,21 +386,21 @@
         "data_description": {
           "prefill_device": "Das eigene Gerät der Pumpe. Seine Entitäten werden anhand der veröffentlichten Definitionen dieser Integration oder, wo nichts veröffentlicht ist, anhand ihrer Namen den Einstellungen zugeordnet – nicht aus einer Auslesung deines Geräts –, prüfe die Vorschläge daher, bevor du sie übernimmst. Lass es leer, um die Einrichtung ohne Vorausfüllung fortzusetzen.",
           "dhw_setpoint": "Vorgeschlagen aus der Entität des Geräts für den Warmwasser-Sollwert, erkannt über eine veröffentlichte Definition oder über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert zuerst.",
-          "dhw_min_temperature": "Vorgeschlagen aus der Entität des Geräts für den sparsamen Warmwasser-Sollwert, erkannt über eine veröffentlichte Definition oder über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert.",
+          "dhw_min_temperature": "Vorgeschlagen aus der Entität des Geräts für den sparsamen Warmwasser-Sollwert, erkannt über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert.",
           "dhw_windows": "Gelesen aus den Start- und Stopp-Registern des Warmwasser-Zeitplans der Pumpe (02C8H, 02C9H), jeweils Stunde mal 256 plus Minute, nur solange dieser Zeitplan einen Tag gesetzt hat. Das Speichern eines Warmwasser-Zeitfensters hier schaltet die Warmwasserplanung ein, wie auch auf der Seite Warmwasser.",
-          "dhw_legionella_temperature": "Vorgeschlagen aus der Entität des Geräts für den Legionellen-Sollwert, erkannt über eine veröffentlichte Definition oder über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert zuerst.",
+          "dhw_legionella_temperature": "Vorgeschlagen aus der Entität des Geräts für den Legionellen-Sollwert, erkannt über den Namen, mit dem Wert, den die Entität anzeigt. Prüfe den Wert zuerst.",
           "dhw_legionella_interval_days": "Sieben Tage geteilt durch die Anzahl der im Legionellen-Zeitplan der Pumpe (02CAH) gesetzten Tage, abgerundet.",
           "silent_mode_windows": "Gelesen aus den Start- und Ende-Registern des Nachtmodus der Pumpe (0206H, 0207H), jeweils Stunde mal 256 plus Minute.",
           "silent_mode_power_fraction": "Der Anteil der maximalen elektrischen Leistung der Wärmepumpe, mit dem sie im Flüstermodus-Zeitplan noch läuft. 1.0 begrenzt nichts. Der Regler endet an derselben Untergrenze wie die gemessene Leistungsgrenze, sodass dies den Plan zwar beschneiden, das Haus aber nie ohne Wärme lassen kann.",
-          "heat_pump_max_power": "Vorgeschlagen aus der Entität des Geräts für die Nennleistung, erkannt über eine veröffentlichte Definition oder über den Namen und als kW Wärme gelesen, geteilt durch den geltenden Nenn-COP. Prüfe den Wert.",
+          "heat_pump_max_power": "Vorgeschlagen aus der Entität des Geräts für die Nennleistung, erkannt über den Namen und als kW Wärme gelesen, geteilt durch den geltenden Nenn-COP. Prüfe den Wert.",
           "space_setpoint_unit": "Wird als Vorlauf vorgeschlagen, wenn das Register für den Regelmodus der Pumpe (100DH) auf Wassertemperaturregelung steht.",
           "mixing_valve_write_target_kind": "Wird bei Wassertemperaturregelung als Vorlauf vorgeschlagen, nur wenn das dafür erforderliche Zwei-Zonen-Modell der Gebäudeseite konfiguriert ist.",
-          "compressor_freq_sensor": "Der Sensor des Geräts für die Verdichterfrequenz, erkannt über eine veröffentlichte Definition oder über den Namen, wird nur vorgeschlagen, solange dieser Platz leer ist. Prüfe, ob er die tatsächliche Frequenz anzeigt.",
+          "compressor_freq_sensor": "Der Sensor des Geräts für die Verdichterfrequenz, erkannt über den Namen, wird nur vorgeschlagen, solange dieser Platz leer ist. Prüfe, ob er die tatsächliche Frequenz anzeigt.",
           "outdoor_temp_entity": "Der Außenlufttemperatursensor der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
           "dhw_temp_entity": "Der Temperatursensor des Warmwasserspeichers der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
           "heat_pump_supply_temp_entity": "Der Sensor für die Austrittswassertemperatur (T1) der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
           "heat_pump_return_temp_entity": "Der Sensor für die Eintrittswassertemperatur (Tw-in) der Wärmepumpe, wird nur vorgeschlagen, solange dieser Platz leer ist.",
-          "heat_pump_capacity_limited_entity": "Die Entität des Geräts für den Nachtmodus (Frequenzreduzierung), erkannt über eine veröffentlichte Definition oder über den Namen, wird nur vorgeschlagen, solange dieser Platz leer ist. Es kann der Schalter sein, der den Nachtmodus einschaltet, und nicht ein Sensor, der ihn als aktiv meldet; prüfe sie daher.",
+          "heat_pump_capacity_limited_entity": "Der Schalter des Geräts für den Nachtmodus (Frequenzreduzierung), erkannt über eine veröffentlichte Definition, wird nur vorgeschlagen, solange dieser Platz leer ist. Es ist der Schalter, der den Nachtmodus einschaltet, und nicht ein Sensor, der ihn als aktiv meldet; prüfe ihn daher.",
           "heat_pump_fault_entity": "Die Störungsmeldung der Wärmepumpe (Fault Alarm der Tuya-Integration, HP Alarm des GCHV-Pakets), nur vorgeschlagen, solange dieser Platz leer ist. Wird sie übernommen, pausiert der Optimierer sein Lernen, solange die Wärmepumpe eine Störung meldet, und verwirft eine Messung des Betriebswechsels mit einer Störung darin. Mit Störungspause ein (Standard) setzt eine Störung, die 10 Minuten lang ein ist, auch die Ansteuerung der Pumpe aus, bis sie vorbei ist. Die GCHV-Alarmregister melden auch nicht blockierende Warnungen, die hier ebenfalls als Störung gelten.",
           "heat_pump_fault_text_entities": "Der Störungsbeschreibungs-Sensor der Wärmepumpe (Fault Description der Tuya-Integration), nur vorgeschlagen, solange dieser Platz leer ist. Codes, Beginn und Ende jeder Störung werden dann für Diagnose herunterladen gespeichert."
         }
@@ -2619,7 +2619,7 @@
     },
     "pump_fault_hold": {
       "title": "Die Wärmepumpe meldet eine Störung; der Plan ist ausgesetzt",
-      "description": "{entity} meldet seit {since} eine Störung. Bis sie vorbei ist, ändert der Optimierer Betriebsart und Sollwerte der Pumpe nicht und schaltet sie nicht aus; diese Meldung verschwindet dann von selbst. Lesen Sie den Störungscode am Display oder in der App der Pumpe. Um die Pumpe von Hand zu schalten, schalten Sie zuerst Optimierer aktiv aus, sonst schaltet der Optimierer sie nach ihrer Mindestpause wieder ein, beim nächsten Planschritt oder Planungszyklus, der die Pumpe anfordert."
+      "description": "{entity} meldet seit {since} eine Störung. Bis sie vorbei ist, ändert der Optimierer Betriebsart und Sollwerte der Pumpe nicht und schaltet sie nicht aus; diese Meldung verschwindet dann von selbst. Lesen Sie den Störungscode am Display oder in der App der Pumpe. Um die Pumpe von Hand zu schalten, schalten Sie zuerst Optimierer aktiv aus, sonst schaltet der Optimierer sie nach ihrer Mindestpause wieder ein, beim nächsten Planungszyklus, der die Pumpe anfordert, oder früher, wenn der Plan sie von aus auf ein schaltet."
     },
     "pump_mode_cooling_cool": {
       "title": "Der Modus der Wärmepumpe zeigt Kühlen, während der Plan Wärme anfordert",
@@ -3589,7 +3589,7 @@
     },
     "factory_reset": {
       "name": "Auf Werkseinstellungen zurücksetzen",
-      "description": "Setzt die Einstellungen einer Wärmepumpe, ihre gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Sensoren und andere zugewiesene Entitäten, das Layout von Zonen, Heizflächen, Speichern, Ventil und Ofen, die Preisquelle, die Quelle der Solarprognose, die MQTT-Einstellungen der Heizkurve, die Hauptsicherung, die Ersparnisbilanz und die abgerechneten Spitzen bleiben erhalten. Zuerst wird ein Snapshot erstellt, und „Gelernten Snapshot wiederherstellen“ macht den Reset bis zum nächsten wöchentlichen Snapshot rückgängig. Die Integration lädt neu und plant sofort wieder. Nur ein Administrator kann diese Aktion ausführen.",
+      "description": "Setzt die Einstellungen einer Wärmepumpe, ihre gelernten Werte oder beides auf den Stand einer frischen Installation zurück. Sensoren und andere zugewiesene Entitäten, das Layout von Zonen, Heizflächen, Speichern, Ventil und Ofen, die Preisquelle, die Quelle der Solarprognose, die MQTT-Einstellungen der Heizkurve, die Hauptsicherung, die Ersparnisbilanz, die abgerechneten Spitzen, die Betriebsart und was über eine Raumwärmequelle gelernt wurde, bleiben erhalten. Zuerst wird ein Snapshot erstellt, und „Gelernten Snapshot wiederherstellen“ macht den Reset bis zum nächsten wöchentlichen Snapshot rückgängig. Die Integration lädt neu und plant sofort wieder. Nur ein Administrator kann diese Aktion ausführen.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationseintrag",

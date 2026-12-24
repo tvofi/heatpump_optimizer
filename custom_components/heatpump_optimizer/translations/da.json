@@ -386,21 +386,21 @@
         "data_description": {
           "prefill_device": "Pumpens egen enhed. Dens entiteter kobles til indstillinger ud fra den integrations udgivne definitioner eller ud fra deres navne, hvor intet er udgivet - ikke ud fra en aflæsning af din enhed - så kontrollér forslagene, før du beholder dem. Lad feltet stå tomt for at fortsætte opsætningen uden forudfyldning.",
           "dhw_setpoint": "Foreslået fra enhedens entitet for varmtvandssetpunktet, fundet via en offentliggjort definition eller via navnet, med værdien, som entiteten viser den. Kontrollér værdien først.",
-          "dhw_min_temperature": "Foreslået fra enhedens entitet for det økonomiske varmtvandssetpunkt, fundet via en offentliggjort definition eller via navnet, med værdien, som entiteten viser den. Kontrollér værdien.",
+          "dhw_min_temperature": "Foreslået fra enhedens entitet for det økonomiske varmtvandssetpunkt, fundet via navnet, med værdien, som entiteten viser den. Kontrollér værdien.",
           "dhw_windows": "Læst fra pumpens registre for start og stop af DHW-tidsplanen (02C8H, 02C9H), hver time gange 256 plus minut, kun mens tidsplanen har en dag sat. Hvis du gemmer et tidsrum for varmt vand her, slås planlægning af varmt vand til, som den også gør på siden Varmt vand.",
-          "dhw_legionella_temperature": "Foreslået fra enhedens entitet for anti-legionella-setpunktet, fundet via en offentliggjort definition eller via navnet, med værdien, som entiteten viser den. Kontrollér værdien først.",
+          "dhw_legionella_temperature": "Foreslået fra enhedens entitet for anti-legionella-setpunktet, fundet via navnet, med værdien, som entiteten viser den. Kontrollér værdien først.",
           "dhw_legionella_interval_days": "Syv dage divideret med antallet af dage, der er sat i pumpens anti-legionella-tidsplan (02CAH), rundet ned.",
           "silent_mode_windows": "Læst fra pumpens registre for start og slut af nattilstand (0206H, 0207H), hver time gange 256 plus minut.",
           "silent_mode_power_fraction": "Den andel af varmepumpens maksimale elektriske effekt, den stadig kører med inden for tidsplanen for lydsvag tilstand. 1,0 begrænser intet. Skyderen stopper ved samme bund som den målte effektgrænse, så dette kan beskære planen, men aldrig efterlade huset uden varme.",
-          "heat_pump_max_power": "Foreslået fra enhedens entitet for nominel kapacitet, fundet via en offentliggjort definition eller via navnet og læst som kW varme, divideret med den gældende nominelle COP. Kontrollér værdien.",
+          "heat_pump_max_power": "Foreslået fra enhedens entitet for nominel kapacitet, fundet via navnet og læst som kW varme, divideret med den gældende nominelle COP. Kontrollér værdien.",
           "space_setpoint_unit": "Foreslået som fremløb, når pumpens register for styretilstand (100DH) er styring efter vandtemperatur.",
           "mixing_valve_write_target_kind": "Foreslået som fremløb ved styring efter vandtemperatur, kun hvor den model med to zoner, som bygningssiden kræver til det, er konfigureret.",
-          "compressor_freq_sensor": "Enhedens sensor for kompressorfrekvens, fundet via en offentliggjort definition eller via navnet, foreslået kun mens denne plads er tom. Kontrollér, at den viser den faktiske frekvens.",
+          "compressor_freq_sensor": "Enhedens sensor for kompressorfrekvens, fundet via navnet, foreslået kun mens denne plads er tom. Kontrollér, at den viser den faktiske frekvens.",
           "outdoor_temp_entity": "Varmepumpens udeluftstemperatursensor, foreslået kun mens denne plads er tom.",
           "dhw_temp_entity": "Varmepumpens temperatursensor for varmtvandsbeholderen, foreslået kun mens denne plads er tom.",
           "heat_pump_supply_temp_entity": "Varmepumpens sensor for afgående vandtemperatur (T1), foreslået kun mens denne plads er tom.",
           "heat_pump_return_temp_entity": "Varmepumpens sensor for indgående vandtemperatur (Tw-in), foreslået kun mens denne plads er tom.",
-          "heat_pump_capacity_limited_entity": "Enhedens entitet for nattilstand (frekvensreduktion), fundet via en offentliggjort definition eller via navnet, foreslået kun mens denne plads er tom. Det kan være kontakten, der slår nattilstand til, og ikke en sensor, der viser, at den er aktiv, så kontrollér den.",
+          "heat_pump_capacity_limited_entity": "Enhedens kontakt for nattilstand (frekvensreduktion), fundet via en offentliggjort definition, foreslået kun mens denne plads er tom. Det er kontakten, der slår nattilstand til, og ikke en sensor, der viser, at den er aktiv, så kontrollér den.",
           "heat_pump_fault_entity": "Pumpens fejlalarm (Tuya-integrationens Fault Alarm, GCHV-pakkens HP Alarm), foreslået kun mens denne plads er tom. Hvis du beholder den, sætter optimeringen sin indlæring på pause, mens pumpen rapporterer en fejl, og kasserer en måling af driftsskift, der indeholder en fejl. Med Fejlpause slået til (standard) suspenderer en fejl, der har været til i 10 minutter, også styringen, indtil den er væk. GCHV-alarmregistrene rapporterer også advarsler, der ikke blokerer, og som også læses som en fejl her.",
           "heat_pump_fault_text_entities": "Pumpens sensor for fejlbeskrivelse (Tuya-integrationens Fault Description), foreslået kun mens denne plads er tom. Hver fejls koder, start og slut gemmes derefter til Download diagnostik."
         }
@@ -2619,7 +2619,7 @@
     },
     "pump_fault_hold": {
       "title": "Varmepumpen rapporterer en fejl; planen er sat på pause",
-      "description": "{entity} har rapporteret en fejl siden {since}. Indtil den er væk, holder optimeringen op med at ændre pumpens tilstand og setpunkter og slukker den ikke; denne meddelelse forsvinder derefter af sig selv. Læs fejlkoden på pumpens eget display eller i dens app. For at tænde eller slukke pumpen manuelt skal du først slå Optimering aktiv fra, ellers tænder optimeringen den igen efter dens mindste pause, ved det næste plantrin eller den næste planlægningscyklus, der har brug for pumpen."
+      "description": "{entity} har rapporteret en fejl siden {since}. Indtil den er væk, holder optimeringen op med at ændre pumpens tilstand og setpunkter og slukker den ikke; denne meddelelse forsvinder derefter af sig selv. Læs fejlkoden på pumpens eget display eller i dens app. For at tænde eller slukke pumpen manuelt skal du først slå Optimering aktiv fra, ellers tænder optimeringen den igen efter dens mindste pause, ved den næste planlægningscyklus, der har brug for pumpen, eller tidligere, hvor planen skifter den fra slukket til tændt."
     },
     "pump_mode_cooling_cool": {
       "title": "Varmepumpens tilstand viser køling, mens planen beder om varme",
@@ -3589,7 +3589,7 @@
     },
     "factory_reset": {
       "name": "Nulstil til fabriksindstillinger",
-      "description": "Sæt én varmepumpes indstillinger, dens indlærte værdier eller begge dele tilbage til tilstanden fra en ny installation. Sensorer og andre tildelte entiteter, layoutet af zoner, varmeafgivere, tank, ventil og kedel, priskilden, solprognosekilden, varmekurvens MQTT-indstillinger, hovedsikringen, besparelsesregnskabet og de fakturerede spidser bevares. Der tages først et snapshot, og Gendan indlært snapshot fortryder nulstillingen indtil det næste ugentlige snapshot. Integrationen genindlæses og planlægger igen med det samme. Kun en administrator kan køre denne handling.",
+      "description": "Sæt én varmepumpes indstillinger, dens indlærte værdier eller begge dele tilbage til tilstanden fra en ny installation. Sensorer og andre tildelte entiteter, layoutet af zoner, varmeafgivere, tank, ventil og kedel, priskilden, solprognosekilden, varmekurvens MQTT-indstillinger, hovedsikringen, besparelsesregnskabet, de fakturerede spidser, driftstilstanden og det, der er lært om en rumvarmekilde, bevares. Der tages først et snapshot, og Gendan indlært snapshot fortryder nulstillingen indtil det næste ugentlige snapshot. Integrationen genindlæses og planlægger igen med det samme. Kun en administrator kan køre denne handling.",
       "fields": {
         "entry_id": {
           "name": "Konfigurationspost",
