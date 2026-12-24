@@ -39,7 +39,9 @@
    "site": "custom_components/heatpump_optimizer/freq_control.py:109 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF c9ed878f",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -62,7 +64,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -87,7 +88,10 @@
    "site": "custom_components/heatpump_optimizer/freq_control.py:123 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:modulation_errors GUARD_OFF 029dc040",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/assistant.py",
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -95,7 +99,6 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
@@ -110,7 +113,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -135,7 +137,9 @@
    "site": "custom_components/heatpump_optimizer/inputs.py:961 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/inputs.py:live_price_errors GUARD_OFF 99296bb1",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/assistant.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -143,7 +147,6 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
