@@ -870,8 +870,10 @@ Four features act on power rather than energy, all inert until configured:
   agreeing readings engage it and two clear ones release it, and a cold tank or
   a breached comfort floor (your minimum, or the away or holiday setback floor
   in force) always outranks it.
-- **The main fuse** (amperes and phases) becomes a hard per-step ceiling on
-  planned space heating *plus* hot water together.
+- **The main fuse** (amperes and phases) caps planned space heating *plus* hot
+  water together at every step, once **Keep the plan under the main fuse** is
+  switched on. That guard is off by default, and entering the amperes alone caps
+  nothing.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
   sensor an EV charger's dynamic circuit limit can follow.
 - **The fuse advisor** answers, monthly, whether this house — with its peaks
