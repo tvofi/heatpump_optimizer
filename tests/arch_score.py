@@ -455,6 +455,9 @@ class Params:
     z: list
     w: float
 
+    def fill(self):
+        self.v = []
+
 
 class _Bumper:
     def apply(self, cfg):
@@ -1375,6 +1378,8 @@ def hub_reaches() -> None:
         ("an annotated part of a hub before the callable", "json.dumps({H}.z, default=_bump)", 1),
         ("a number read off a hub is no part of it", "json.dumps({H}.x, default=_bump)", 0),
         ("an annotated number read off a hub is no part of it", "json.dumps({H}.w, default=_bump)", 0),
+        ("a part of a hub only a method sets", "json.dumps({H}.v, default=_bump)", 1),
+        ("an object built on a hub is not the hub", "self.hass.run(_bump, _Holder({H}))", 0),
         ("a hub in a call in a container", "self.hass.run(_bump, [self.hass.wrap({H})])", 1),
         ("a callable in a container held first", "jobs = [(_bump, 1)]\nself.hass.run(jobs, {H})", 1),
         ("a callable returns a container of hubs", "self.hass.run(_bump, lambda: [{H}])", 1),
@@ -1402,9 +1407,11 @@ def hub_reaches() -> None:
         ("the default of getattr is handed back", 'getattr(None, "q", {H}).x = 1', 1),
         ("a fold hands on an item of a hub's own container", "functools.reduce(_two, {H}.y, None)", 1),
     ]
-    got = _sites(init="self._k = _Holder(self._opt_config)",
-                 cycle="threading.Thread(target=lambda h: h.apply(), args=(self._k,)).start()", extra=_REACHED)
-    R.check("hub_solve_writes a collaborator in a tuple of arguments is handed on as an item == 1", got == 1, f"got {got}")
+    got = [_sites(init="self._k = _Holder(self._opt_config)", cycle=c, extra=_REACHED) for c in (
+        "threading.Thread(target=lambda h: h.apply(), args=(self._k,)).start()",
+        "threading.Timer(1, lambda h: h.apply(), (self._k,)).start()", "self.hass.kept = self._k.apply")]
+    R.check("hub_solve_writes a collaborator is handed on as an item of a tuple, and its method by name == 1",
+            got == [1, 1, 1], f"got {got}")
     for label, prog, want in cases:
         got = sites(prog, HUB)
         R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")

@@ -1466,7 +1466,7 @@ class Engine:
                 got |= self.ev(e, env, mod, cls)
             if isinstance(e, ast.Call):
                 r = self.pkg.resolve_expr_static(mod, e.func)
-                if (r and r[0] in ("func", "class")) or self._callable_roles(e.func, env, mod, cls):
+                if (r and r[0] == "class") or self._callable_roles(e.func, env, mod, cls):
                     continue
                 # a copy is not its first argument, whose items it may hold; a partial is the callable, bound
                 new = dotted(e.func, self._imports(mod)) in _COPIES or any(r[0] == "part" for r in self.ev(e, env, mod, cls))
