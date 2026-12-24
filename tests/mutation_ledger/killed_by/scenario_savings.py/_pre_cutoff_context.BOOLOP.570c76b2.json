@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_pre_cutoff_context BOOLOP 570c76b2",
+  "killed_by": "tests/features_surface.py",
+  "old": "    same_open = _meta_int(ledger, month, SCENARIO_BASIS_META) == basis and month == open_m",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`same_open = _meta_int(ledger, month, SCENARIO_BASIS_META) == basis or month == open_m`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

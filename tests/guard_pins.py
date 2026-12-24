@@ -4289,6 +4289,37 @@ def _pin_8365c259():
     return _svc_pair(24)[0][3] == 23 and _svc_pair(24)[1] == 22.0 and _svc_pair(21)[0][3] == 22
 
 
+def _pin_holiday_setback_boundaries():
+    """holiday_setback and get_temp_bounds pin exact day_start and day_end hours (#4718)."""
+    hol = frozenset({datetime(2026, 12, 25).date()})
+    cfg = OptimizationConfig(
+        min_temp=20.0, max_temp=23.0, day_start_hour=7, day_end_hour=22,
+        holiday_comfort_day=19.0, holiday_comfort_night=17.0, holiday_dates=hol,
+    )
+    h_dt = datetime(2026, 12, 25, 0, tzinfo=timezone.utc)
+    r_dt = datetime(2026, 12, 24, 0, tzinfo=timezone.utc)
+    custom = OptimizationConfig(
+        min_temp=20.0, max_temp=23.0, day_start_hour=7, day_end_hour=22,
+        holiday_comfort_day=19.0, holiday_comfort_night=17.0,
+        holiday_day_start_hour=8, holiday_day_end_hour=20, holiday_dates=hol,
+    )
+    return (
+        cfg.holiday_setback(6.75, h_dt) == 17.0
+        and cfg.holiday_setback(7.0, h_dt) == 19.0
+        and cfg.get_temp_bounds(7.0, h_dt)[0] == 19.0
+        and cfg.holiday_setback(21.75, h_dt) == 19.0
+        and cfg.holiday_setback(22.0, h_dt) == 17.0
+        and cfg.get_temp_bounds(22.0, h_dt)[0] == 17.0
+        and custom.holiday_setback(7.75, h_dt) == 17.0
+        and custom.holiday_setback(8.0, h_dt) == 19.0
+        and custom.holiday_setback(19.75, h_dt) == 19.0
+        and custom.holiday_setback(20.0, h_dt) == 17.0
+        and cfg.holiday_setback(7.0, r_dt) is None
+        and cfg.get_temp_bounds(7.0, r_dt)[0] == 20.0
+        and cfg.get_temp_bounds(22.0, r_dt)[0] == 19.5
+    )
+
+
 def _solver_pins_C() -> dict[str, bool]:
     return {
         "c40e66fc charge ceiling floored at the flow reference": _solver_safe(_pin_c40e66fc),
@@ -4310,6 +4341,7 @@ def _solver_pins_C() -> dict[str, bool]:
         "e4affa9b holiday beats weekend": _solver_safe(_pin_e4affa9b),
         "0fcdd4bd weekend day-start hour": _solver_safe(_pin_0fcdd4bd),
         "8365c259 weekend day-end hour": _solver_safe(_pin_8365c259),
+        "4718 holiday setback day_start and day_end boundaries": _solver_safe(_pin_holiday_setback_boundaries),
     }
 # <<< R11-D3-PINS-solver C
 
@@ -6722,7 +6754,7 @@ def _pin_mpc_ff55e496():
 
 def _mpc_floor_hold(tank_c):
     host = SimpleNamespace(
-        _thermal_params=SimpleNamespace(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
+        _thermal_params=ThermalParameters(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
         _current_state=SimpleNamespace(dhw_temperature=tank_c, room_temperature=21.0),
         _delivered_floor=lambda now: 19.0)
     return _MPC._guard_floor_hold(host)

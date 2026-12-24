@@ -50,7 +50,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     exception is `blocked <sha> carry-missing: own-group`.
 11. **A red check owes an answer** (`defect-root-cause.md`'s owed-reds set). Read
     `get_check_runs` / `check-runs` API, never one-run-per-check. An unanswered owed red is a
-    `Note:` (C5): root-cause-detectable (cheaper detector existed; name it),
+    `Note:` (never a block, C5): root-cause-detectable (cheaper detector existed; name it),
     `root-cause-unrecorded` (check is cheapest), or `root-cause-unanswered`. Route old
     `blocked <sha> root-cause-detectable: <check>`. Naming `UNDER-SCOPED` / `INHERITED CLAIMS`
     answers them (`ci-autofix.md`). Check the trigger was answered, not the answer.
