@@ -11,3 +11,4 @@
 1798071305 CKPT stress run1 still running snapshot 602f8e7c48f6
 1798071772 HB alive
 1798071871 CKPT stress still running snapshot 6053a1122852
+1798072258 DONE main-47d1ccda-g stress.py: run1 head PASS, run2 base v11.0.5 FAIL (75.05x over 68.54x), run3 head PASS; RESULT published 75295a6a
