@@ -1,2 +1,3 @@
 1798072663 INIT r12-ciproxy-records-4901-4902
 1798072673 HB alive
+1798072723 CKPT verification script started in background; both heads: checkout, merge origin/main, changed-file check, gate, lints, publish snapshot 1c76225d768a
