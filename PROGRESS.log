@@ -3,3 +3,4 @@
 1798071617 CKPT running python3 tests/manual_plan.py snapshot 7867ffbc25f2
 1798071631 CKPT running python3 tests/open_meteo.py snapshot 9ba9ddb7396b
 1798071635 CKPT running python3 tests/solar_alignment.py snapshot 2533bee989e1
+1798071640 CKPT running python3 tests/guard_pins.py snapshot 3d908cf137f9
