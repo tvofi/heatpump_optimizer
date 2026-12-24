@@ -119,11 +119,11 @@ PLANNED COMMANDS (rc or status):
 108 PASS rc=0 Show the hook installer refusing its own fixtures
 109 PASS rc=0 Show the offline spy refusing its own fixtures
 110 PASS rc=0 Show the Antigravity local ports refusing unset env, host paths, and invalid states
-111 NOT RUN
-112 NOT RUN
-113 NOT RUN
-114 NOT RUN
-115 NOT RUN
+111 PASS rc=0 Refuse a throwaway git repository built without the shared helper
+112 PASS rc=0 Show the merge train refusing its own fixtures
+113 PASS rc=0 Show the head-readiness table answering its own fixtures
+114 PASS rc=0 Show the carry check and the queue pre-flight refusing their own fixtures
+115 PASS rc=0 Show the train launcher refusing its own fixtures
 116 NOT RUN
 117 NOT RUN
 118 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 110 of 132 (through step 110)
+STEPS RUN: 115 of 132 (through step 115)
