@@ -58,7 +58,8 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      (`<last stamped tag>..HEAD`, first-parent) and the instrument is
      `tests/delivery_status.py --require-rows`, which answers it from git alone
      so a stamp needs no token. This is the countermeasure to #1301 (D11-02):
-     the deploy-key tag push is `main-protect-checks`'s only bypass, so a stamp was the
+     the deploy-key tag push is one of `main-protect-checks`'s two bypasses (with
+     `hpo-ledger`, App 5094721; decision 0011), so a stamp was the
      one event that could close a window over rowless merges and make them
      unreachable -- the next window starts after the merge, and no later run
      ever sees it again. Three consecutive stamps did exactly that (v6.6.7 over
@@ -113,8 +114,9 @@ claim file turned main red. So every rule below is a refusal, not a warning:
      the generator.
 
 --push-key PATH pushes the commit and the tag over a deploy key to the SSH URL
-instead of to origin (#954): `main-protect-checks`'s only bypass is that key (decision
-0009 steps 5 and 6), so a direct push to main lands over it and nothing else. The
+instead of to origin (#954): `main-protect-checks` (23698884) admits that key
+(decision 0009 steps 5 and 6) and the `hpo-ledger` App 5094721 (decision 0011),
+so a stamp push lands over the key and nothing else. The
 key and its pinned host file are checked before rule 1, and a key push that is
 refused is never retried as origin.
 
@@ -1198,16 +1200,21 @@ def self_test() -> int:
     check("release tree: notes without the tag's own section refuse",
           _tree_check("v7.1.2", "7.1.2", "7.1.2", "## v7.1.20") == 1)
 
-    def _publish_step(found_on: int) -> tuple[int, int, bool]:
+    def _publish_step(found_on: int, with_bundle: bool = True,
+                      failing: int = 0) -> tuple[int, int, bool]:
         """(exit, asset reads, published) of the publish step against a stub
-        gh whose release carries the asset from read `found_on` on (0: never)."""
+        gh whose release carries the asset (and its Sigstore bundle when
+        with_bundle is true) from read `found_on` on (0: never). Its first
+        `failing` reads exit 1, as a server error does."""
         with tempfile.TemporaryDirectory() as d:
             b = pathlib.Path(d)
+            bundle_echo = ' echo "$ASSET.sigstore.json";' if with_bundle else ""
             (b / "gh").write_text(
                 "#!/bin/bash\n"
                 f'if [ "$2" = view ]; then n=$(( $(cat {d}/reads 2>/dev/null || echo 0) + 1 ));'
                 f' echo $n > {d}/reads;'
-                f' [ {found_on} -gt 0 ] && [ $n -ge {found_on} ] && echo "$ASSET"; exit 0; fi\n'
+                f' [ $n -le {failing} ] && exit 1;'
+                f' [ {found_on} -gt 0 ] && [ $n -ge {found_on} ] && {{ echo "$ASSET";{bundle_echo} }}; exit 0; fi\n'
                 f'if [ "$2" = edit ]; then touch {d}/published; fi\n')
             (b / "sleep").write_text("#!/bin/bash\nexit 0\n")
             for stub in ("gh", "sleep"):
@@ -1218,10 +1225,16 @@ def self_test() -> int:
             _n = (b / "reads").read_text().strip() if (b / "reads").exists() else "0"
             reads = int(_n) if _n.isdigit() else -1
             return rc, reads, (b / "published").exists()
-    check("release publish: an asset read back on the third read is published",
+    check("release publish: an asset and bundle read back on the third read are published",
           _publish_step(3) == (0, 3, True))
-    check("release publish: an asset on the first read is published at once",
+    check("release publish: an asset and bundle on the first read are published at once",
           _publish_step(1) == (0, 1, True))
+    check("release publish: a failed first read is read again, then published",
+          _publish_step(1, failing=1) == (0, 2, True))
+    _no_bundle = _publish_step(1, with_bundle=False)
+    check(f"release publish: an asset without its bundle fails after {RELEASE_READBACK_ATTEMPTS} "
+          "reads, unpublished",
+          _no_bundle == (1, RELEASE_READBACK_ATTEMPTS, False))
     _never = _publish_step(0)
     check(f"release publish: an asset never read back fails after {RELEASE_READBACK_ATTEMPTS} "
           "reads, unpublished",
@@ -1461,8 +1474,9 @@ def self_test() -> int:
     check("tag push: the recovery names the Release workflow",
           "Dispatch the Release" in tail and "creates the tag" in tail)
     # The deploy-key push (#954, decision 0009 step 5). Once main-protect's
-    # admin bypass is narrowed to pull requests, a direct push to main lands
-    # only over the deploy key, so these pin the three things that failure
+    # admin bypass is narrowed to pull requests, a stamp's direct push to main
+    # lands only over the deploy key (beside hpo-ledger's row push; 0011), so
+    # these pin the three things that failure
     # would be silent about: the key reaches ssh through the subprocess
     # environment and nowhere else, the push targets the SSH URL rather than
     # origin, and a refused key push is never retried as origin.
@@ -2447,8 +2461,9 @@ def claims_selfcheck(runner=None) -> tuple[bool, str]:
 # Rule "rows": the disposition gate (#1301/D11-02). The same predicate the
 # `record` job applies to `main`, re-run here -- before the stamp commit is
 # made -- because this tool is the one writer whose push can MOVE the window
-# `record` reads. `<last v* tag>..origin/main` is `record`'s window, the
-# deploy-key tag push is `main-protect-checks`'s only bypass, so a stamp taken over a
+# `record` reads. `<last v* tag>..origin/main` is `record`'s window, and the
+# deploy-key tag push bypasses `main-protect-checks` (with `hpo-ledger`, App
+# 5094721; decision 0011), so a stamp taken over a
 # rowless merge is the one event that can make that merge unreachable: the
 # next window starts after the merge, and no later run ever sees it. That is
 # not hypothetical -- v6.6.7 closed over 4/4 rowless merges, v6.6.6 over 9/16,
@@ -3148,7 +3163,8 @@ def stamp_run(args) -> int:
     # Rule 5: the window this tag closes holds no merged pull request without
     # a disposition. Rules 1-4 ask whether the NOTES are ready; this asks
     # about the WINDOW. `<last v* tag>..origin/main` is the window `record`
-    # reads, and the tag push below is `main-protect-checks`'s only bypass, so this run
+    # reads, and the tag push below bypasses `main-protect-checks` (with
+    # `hpo-ledger`, App 5094721; decision 0011), so this run
     # is the one writer that can carry a rowless merge out of every future
     # window at once (#1301/D11-02: three consecutive stamps did, while the
     # instrument, asked only what was OVERDUE, read zero). `record`'s own

@@ -280,9 +280,14 @@ jobs:
   # (`merge_train.py classify --pr`, `review_packet.py`): a finding of the pull
   # request, which the fix reviewer blocks on; one red at both is main's.
   instrument-self-tests:
-    # R10-CI-SLIM C7(a): not a required name, so it skips whole on a pull
-    # request whose every changed file is product (prelude.machinery).
-    if: inputs.machinery != 'false'
+    # R10-CI-SLIM C7(a) + owner 2026-12-22: not a required name; runs on schedule,
+    # non-light main pushes, and PRs/light pushes touching tools/ or tests/ with at
+    # least one selected step (prelude.selftest_scope emits 'none' otherwise), so
+    # pure product/docs/record PRs skip runner allocation.
+    if: >-
+      github.event_name == 'schedule'
+      || (github.event_name == 'push' && inputs.light != 'true')
+      || (inputs.machinery != 'false' && inputs.selftests != 'none')
     runs-on: ubuntu-latest
     # 45 minutes on a pull request (P-R11-SELFTEST-TIMEOUT). A full-scope
     # run, which a gate-file diff makes (all 128 steps), took 1783 s green on
@@ -1672,6 +1677,14 @@ jobs:
           set -o pipefail
           python3 -I tools/audit/seat/survivor_list.py --self-test | tee "$RUNNER_TEMP/survivor-list-self-test.txt"
           grep -Eq '^survivor_list self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/survivor-list-self-test.txt"
+
+      - name: Show the mutant router (tools/audit/seat/mutant_router.py) refusing its own fixtures
+        id: mutant-router
+        if: ${{ !cancelled() && steps.scope.outputs.mutant-router == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/seat/mutant_router.py --self-test | tee "$RUNNER_TEMP/mutant-router-self-test.txt"
+          grep -Eq '^mutant_router self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/mutant-router-self-test.txt"
 
       - name: Show the CI probe instrument (tools/audit/seat/ci_probe.py) refusing its own fixtures
         id: ci-probe-instrument

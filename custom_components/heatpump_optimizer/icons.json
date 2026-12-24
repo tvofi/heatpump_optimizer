@@ -18,16 +18,28 @@
         "default": "mdi:home-export-outline"
       },
       "external_heat_source": {
-        "default": "mdi:fire"
+        "default": "mdi:fire-off",
+        "state": {
+          "on": "mdi:fire"
+        }
       },
       "input_problem": {
-        "default": "mdi:alert-decagram-outline"
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "on": "mdi:alert-decagram-outline"
+        }
       },
       "mold_floor_breach": {
-        "default": "mdi:water-alert"
+        "default": "mdi:water-check",
+        "state": {
+          "on": "mdi:water-alert"
+        }
       },
       "open_window_detected": {
-        "default": "mdi:window-open-variant"
+        "default": "mdi:window-closed-variant",
+        "state": {
+          "on": "mdi:window-open-variant"
+        }
       },
       "wood_cheaper": {
         "default": "mdi:pine-tree"
@@ -140,8 +152,7 @@
           "normal": "mdi:radiator",
           "off": "mdi:radiator-off",
           "pre_heat": "mdi:clock-fast",
-          "system_identification": "mdi:flask-outline",
-          "unknown": "mdi:help-circle-outline"
+          "system_identification": "mdi:flask-outline"
         }
       },
       "room_average_temperature": {
@@ -187,8 +198,7 @@
           "boost": "mdi:rocket-launch",
           "comfort": "mdi:sofa",
           "economy": "mdi:leaf",
-          "off": "mdi:power-off",
-          "unknown": "mdi:help-circle-outline"
+          "off": "mdi:power-off"
         }
       },
       "optimization_schedule": {
@@ -246,7 +256,13 @@
         "default": "mdi:target"
       },
       "predictive_optimization_insight": {
-        "default": "mdi:crystal-ball"
+        "default": "mdi:crystal-ball",
+        "state": {
+          "no_forecast": "mdi:weather-cloudy-alert",
+          "normal": "mdi:check-circle-outline",
+          "pre_heating": "mdi:heat-wave",
+          "solar_anticipation": "mdi:white-balance-sunny"
+        }
       },
       "recommended_power": {
         "default": "mdi:lightning-bolt"

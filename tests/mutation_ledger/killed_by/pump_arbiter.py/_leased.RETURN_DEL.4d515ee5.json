@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_leased RETURN_DEL 4d515ee5",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return None if not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now) else duty",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

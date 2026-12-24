@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.get_temp_bounds CMP_BOUND ba56d7b2",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        day = start <= hour < end",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`day = start < hour < end`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

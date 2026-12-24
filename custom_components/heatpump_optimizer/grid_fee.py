@@ -310,14 +310,8 @@ class GridFeeSchedule:
         fixed = 0.0
         rules: list[FeeRule] = []
         if mode != MODE_NONE:
-            try:
-                fixed = float(
-                    config.get(const.CONF_GRID_FEE_FIXED, const.DEFAULT_GRID_FEE_FIXED)
-                )
-            except (TypeError, ValueError):
-                fixed = 0.0
-            if not np.isfinite(fixed):
-                fixed = 0.0
+            from .entry_config import EntryConfig
+            fixed = EntryConfig.from_mapping(config).grid_fee_fixed
         if mode == MODE_RULES:
             try:
                 rules = parse_rules(config.get(const.CONF_GRID_FEE_RULES, ""))

@@ -616,9 +616,9 @@ saying which — so it does not appear and disappear under your dashboards. Seve
 more exist only while their feature is configured, and changing that option
 reloads the entry: Room Average Temperature, Room Temperature Spread and Room
 Separability (a room thermometer list), Pump Duty Step (Pump duty control not
-Off), and the Second Heat Source sensor with the Second Heat Source and Second
-Heat Source Manual Control switches (a hybrid second heat source). Twenty entities (nineteen sensors and
-the wood binary sensor) are disabled by default because the ordinary install
+Off), and the Second Heat Source Status sensor with the Second Heat Source and Second
+Heat Source Manual Control switches (a hybrid second heat source). Twenty-one entities (nineteen sensors,
+the wood binary sensor and the finalize-debug button) are disabled by default because the ordinary install
 cannot light them: optional probes and meters, the capacity tariff, PV, the
 wood furnace, niche hardware, and the one compatibility duplicate (Upper Floor
 Temperature). They can be enabled from the entity registry,
@@ -744,7 +744,7 @@ Disabled by default: Buffer Tank Temperature, Compressor Frequency
 Advisor, Compressor Starts, Cost Contract Comparison, Cost Monthly Peak Power,
 Cost Power Headroom, DHW Heavy Day Demand, DHW Mixed Water, DHW Temperature,
 Floor Heating Return Temperature, Heat-Curve Displace, Heat-Curve Effective
-Displace,
+Displace, Learning Finalize Debug Collection,
 Lower Floor Temperature, Measured Power, Slab Temperature (Estimated), Solar
 Surplus Forecast, Upper Floor Temperature, Valve Target Recommendation,
 Wood-Burn Night Advisor and Wood Cheaper Than Heat Pump.
@@ -779,9 +779,9 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Optimize Now | Force an optimization run. Unavailable while one is in flight |
 | Learning Run System Identification | Arm the commissioning step test for the next mild, cheap night. Refuses a press with an error until *Allow a one-off measurement experiment* is enabled on Learning, diagnostics & reset → Self-learning and diagnostics, which is off by default |
 | Learning Measure Power Response | Arm the power-response sweep for the next mild, cheap night: after an hour's settle the heat pump is held at up to five levels across its power range, half an hour each, and the metered draw at each held set-point is recorded. Hot water pauses meanwhile unless the tank falls below the pump's own start temperature. Needs Pump duty control set to Control, a flow or return set-point and a power meter, and the same option as the step test. It changes no setting; the result is in Download diagnostics |
-| Learning Reset Comfort Weight | Undo the revealed-preference tuning |
-| Learning Reset Heat Loss | Return the learned house heat loss scale and lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings; learning starts again from there. The other learners are left alone |
-| Learning Finalize Debug Collection | End the week of debug data now, so Download diagnostics carries it final. Unavailable unless *Collect a week of debug data* is on and the collection has not already stopped |
+| Learning Reset Comfort Weight | Config. Undo the revealed-preference tuning |
+| Learning Reset Heat Loss | Config. Return the learned house heat loss scale and lower floor loss ratio to 1.0, so the plan uses the heat loss values in the settings; learning starts again from there. The other learners are left alone |
+| Learning Finalize Debug Collection | Diagnostic; disabled by default unless *Collect a week of debug data* is on at setup (enable from the entity registry if turning it on later). End the week of debug data now, so Download diagnostics carries it final. Unavailable unless *Collect a week of debug data* is on and the collection has not already stopped |
 | Prediction Accuracy Diagnose Last Interval | Explain the last interval's temperature error input by input, on the Prediction Accuracy sensor |
 
 ### Switches, climate and datetime entities
@@ -936,6 +936,11 @@ override expires" — so `dhw_slots: []` switches hot water off for the whole
 pinned window. The pins constrain *timing only*: tank minimums, the legionella
 clock and the house comfort floor still override them, and any slot that had to
 be released is reported in the `manual_override` attribute of the plan sensors.
+In `comfort` and `boost` modes the pins still hold the pump off unless a safety
+floor releases the step; `off` leaves the optimizer disabled and reports no
+active override.
+In those two modes a pin is read at each optimization cycle, so a slot that starts
+or ends between two cycles takes effect at the next one.
 
 ### Blueprints
 
