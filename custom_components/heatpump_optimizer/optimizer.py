@@ -119,8 +119,8 @@ from .thermal_model import (
     added_power_for_heat_per_cop_kw,
 )
 from .valve_store import (
-    SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
-    source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
+    HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
+    settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
 )
 from .tariff import (
     CapacityTariff,
@@ -1069,6 +1069,14 @@ def _wood_covered_share(model: ThermalModel, state: ThermalState, reference_kwh:
     return min(1.0, usable_kwh_th / p.cop_nominal_floored / reference_kwh)
 
 
+def _first_step_weather(weather: WeatherSeries) -> tuple[float, float, float, float]:
+    """Outdoor °C, wind, rain and sun of the horizon's first step."""
+    assert weather.wind_speeds is not None and weather.precipitation is not None
+    assert weather.solar_radiation is not None
+    return (float(weather.outdoor_temps[0]), float(weather.wind_speeds[0]),
+            float(weather.precipitation[0]), float(weather.solar_radiation[0]))
+
+
 def _held_zones(
     model: ThermalModel, state: ThermalState, weather0: tuple[float, float, float, float],
     temp: float,
@@ -1086,12 +1094,7 @@ def _held_zones(
     )
 
 
-#: Bisection steps for the held zone temperature: 2**-40 of the
-#: outdoor-to-target span, far below any sensor's resolution.
-_HELD_BISECTIONS = 40
-
-
-def _thermostat_held_state(
+def _level_held_state(
     model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: float
 ) -> ThermalState:
     """``state`` as a thermostat holding ``target`` all along would have it (#2255).
@@ -1108,11 +1111,7 @@ def _thermostat_held_state(
     """
     if not len(weather.outdoor_temps):
         return state
-    assert weather.wind_speeds is not None and weather.precipitation is not None
-    assert weather.solar_radiation is not None
-    outdoor, wind = float(weather.outdoor_temps[0]), float(weather.wind_speeds[0])
-    rain, solar = float(weather.precipitation[0]), float(weather.solar_radiation[0])
-    weather0 = (outdoor, wind, rain, solar)
+    outdoor, wind, rain, _ = weather0 = _first_step_weather(weather)
     humidity = None if weather.humidity is None else float(weather.humidity[0])
     p = model.params
     valved = mixing_valve.is_throttling(p.mixing_valve_mode)
@@ -1143,9 +1142,31 @@ def _thermostat_held_state(
     return held
 
 
+def _thermostat_held_state(
+    model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: float, dt: float = 0.25,
+) -> ThermalState:
+    """``_level_held_state``, its floors where the plant holds them (ADR-R12-052).
+
+    One pump cannot hold both floors at ``target``: started level they drift
+    apart, and the saving booked the drift. A two-zone house that needs heat
+    starts where its own step, ``dt`` hours long, would leave it."""
+    held = _level_held_state(model, state, weather, target)
+    if not (model.params.two_zone_enabled and len(weather.outdoor_temps)):
+        return held
+    weather0, k_slab = _first_step_weather(weather), model.params.slab_heat_transfer_floored
+    humidity = None if weather.humidity is None else float(weather.humidity[0])
+    if _thermostat_demand_two_zone(
+            model, _held_zones(model, held, weather0, target), target, *weather0, dt, k_slab) <= 0.0:
+        return held
+    rated_kw = model.params.max_electrical_power * _reference_cop(model, held, weather0[0], humidity)
+    return settled_floors(model, held, weather0, rated_kw, lambda h, made: (
+        _thermostat_demand(model, h, target, *weather0, dt, k_slab) >= made
+        and not _pump_unreachable(model, h, made, weather0[0], humidity)))
+
+
 def _held_reference(
     model: ThermalModel, state: ThermalState, weather: WeatherSeries,
-    comfort_targets: np.ndarray | None, default_target: float,
+    comfort_targets: np.ndarray | None, default_target: float, dt: float,
 ) -> ThermalState:
     """``state`` as a thermostat holding the solve's own schedule would have it, wood side as measured.
 
@@ -1153,7 +1174,7 @@ def _held_reference(
     (``SolveInputs.held_start``, #2257) use, so that solve's gap is zero.
     """
     return _sharing_wood_side(_thermostat_held_state(
-        model, state, weather, _baseline_target(comfort_targets, 0, default_target),
+        model, state, weather, _baseline_target(comfort_targets, 0, default_target), dt,
     ), state)
 
 
@@ -1163,7 +1184,7 @@ def _held_bisected(
 ) -> ThermalState:
     """The zones level at the highest temperature in ``[lo, hi]`` the step can
     hold: unreachable needs heat, so the outdoor ``lo`` is below the target ``hi``."""
-    for _ in range(_HELD_BISECTIONS):
+    for _ in range(HELD_BISECTIONS):
         mid = 0.5 * (lo + hi)
         lo, hi = (lo, mid) if unreachable(held_at(mid)) else (mid, hi)
     return held_at(lo)
@@ -3626,10 +3647,17 @@ def _source_capped(
     return min(row_cost(values), source_price * sum(values))
 
 
+def _tank_cop(
+    model: ThermalModel, store: str, outdoor: float, humidity: float | None,
+) -> Callable[[float | None], float]:
+    """``marginal_cop`` of one tank as a function of its temperature alone."""
+    return lambda temp: model.marginal_cop(outdoor, store, store_temp=temp, humidity=humidity)
+
+
 def _terminal_row_cost(
     refill_price: float,
     cop_end: float,
-    cop_buffer: float,
+    buffer_per_cop: Callable[[float], float] | None,
     stores: tuple[tuple[float, str, float, float], ...],
     refill: Callable[[float, float], float] | None = None,
 ) -> tuple[Callable[[Iterable[float]], float], tuple[tuple[float, str, float], ...]]:
@@ -3643,22 +3671,10 @@ def _terminal_row_cost(
     Returns the shared per-plan accumulation and the per-store term
     specification (``mass * survival`` folded, with the store's name and
     cap) the caller builds that plan's terms from. The terms are exact IEEE
-    arithmetic -- ``coef * max(0.0, cap - end)``, two multiplies and a
-    subtraction -- so the scalar closure may build them in Python and the
-    batch twin elementwise across its rows with the same bits. The
-    ACCUMULATION is the shared function, run once per plan by both twins
-    (#948): sharing it is what keeps the objective and the batched
-    objective it serves from differing by a single floating-point
-    operation -- including builtin ``sum``'s compensated (Neumaier)
-    summation on CPython 3.12+, which no vectorized accumulation
-    reproduces and which is exactly the ulp that diverged this branch's
-    jac races on CI's 3.14 runner while every 3.11 seat stayed green
-    (3.11's ``sum`` is plain accumulation). The terms moving out of the
-    per-plan function is R9 F2.5 (RC-rca2): the per-row loop this replaces
-    built a name-keyed dict and walked the stores in Python per row, which
-    the round-9 recompute RCA measured at 2-3 % of every solve and the S5
-    sweep could not see because it keyed the loop to this builder, which
-    runs once.
+    arithmetic, so the scalar closure builds them in Python and the batch
+    twin elementwise with the same bits. The ACCUMULATION is one function
+    both twins run once per plan (#948): builtin ``sum`` is compensated
+    (Neumaier) on CPython 3.12+, which no vectorized accumulation reproduces.
     """
     terms = tuple(
         (mass * survival, name, cap) for mass, name, cap, survival in stores
@@ -3666,12 +3682,12 @@ def _terminal_row_cost(
     is_buffer = tuple(name == "buffer" for _, name, _ in terms)
 
     def row_cost(term_values: Iterable[float]) -> float:
-        # The buffer's deficit converts at its own (flow-derated) COP;
-        # everything else at the plain curve. Split only when the two
-        # actually differ, so every unthrottled configuration keeps the
-        # single-sum arithmetic -- and therefore the solver's descent
-        # path -- bit for bit.
-        if cop_buffer != cop_end:
+        # The buffer's deficit converts at the COP of the temperatures it spans
+        # (``buffer_per_cop``); everything else at the plain curve. ``None``
+        # where the two do not differ, so every unthrottled configuration
+        # keeps the single-sum arithmetic -- and therefore the solver's
+        # descent path -- bit for bit.
+        if buffer_per_cop is not None:
             deficit = 0.0
             buffer_deficit = 0.0
             for buffered, term in zip(is_buffer, term_values):
@@ -3679,8 +3695,8 @@ def _terminal_row_cost(
                     buffer_deficit += term
                 else:
                     deficit += term
-            bought = deficit / max(cop_end, 1e-6) + buffer_deficit / max(cop_buffer, 1e-6)
-            return refill_price * (bought if refill is None else refill(bought, deficit + buffer_deficit))
+            per_cop = deficit / max(cop_end, 1e-6) + buffer_per_cop(buffer_deficit)
+            return refill_price * (per_cop if refill is None else refill(per_cop, deficit + buffer_deficit))
         deficit = sum(term_values)
         if refill is not None:
             return refill_price * refill(deficit / max(cop_end, 1e-6), deficit)
@@ -3993,14 +4009,11 @@ class HeatPumpOptimizer:
         exchange rate between buying heat now and buying it back later, which
         re-creates the tail-dumping this term exists to prevent.
 
-        Each store's deficit converts at that store's own marginal COP
-        (v4.0.5, ``ThermalModel.marginal_cop``). The building mass refills at
-        the plain curve, but the buffer tank charges at the flow-derated COP
-        of its settlement temperature — the same physics the simulation
-        applies while charging it. Pricing the tank's terminal kWh at the
-        plain curve paid back less per kWh than storing it cost, so the
-        solver only stored when the price spread also covered a COP gap the
-        physics never charged: systematic under-charging.
+        The building mass refills at the plain curve. The buffer tank refills
+        at the flow-derated COP of every temperature it spans from the plan's
+        end to its cap (``heat_price.tank_span_per_cop``, ADR-R12-052), as the
+        simulation charges it. The plain curve under-credits a charge and the
+        cap's COP over-credits it, so either moves plans no price paid for.
         """
         caps = self._settlement_caps(outdoor_temps, humidity=humidity, room_heat_kw=room_heat_kw)
         refill_price = _refill_price(prices) * self.config.price_weight
@@ -4014,13 +4027,12 @@ class HeatPumpOptimizer:
         out_mean = float(np.mean(outdoor_temps))
         hum_mean = _mean_humidity(humidity)
         cop_end = self.model.compute_cop(out_mean, humidity=hum_mean)
-        # Equal to `cop_end` bit for bit whenever no valve throttles (the
-        # `cop_flow_carnot` gate) or the cap sits at the flow reference; the
-        # branch below keeps those paths on the historical arithmetic.
-        cop_buffer = self.model.marginal_cop(
-            out_mean, "buffer", store_temp=caps["buffer"], humidity=hum_mean
-        )
         params = self.model.params
+        cop_at = _tank_cop(self.model, "buffer", out_mean, hum_mean)
+        # `None`, the historical arithmetic, whenever no valve throttles (the
+        # `cop_flow_carnot` gate) or the cap sits at the flow reference.
+        buffer_per_cop = None if cop_at(caps["buffer"]) == cop_end else heat_price.tank_refill_per_cop(
+            cop_at, caps["buffer"], params.buffer_tank_thermal_mass * buffer_survival)
 
         stores: tuple[tuple[float, str, float, float], ...]
         if params.two_zone_enabled:
@@ -4052,7 +4064,7 @@ class HeatPumpOptimizer:
             )
 
         row_cost, term_spec = _terminal_row_cost(
-            refill_price, cop_end, cop_buffer, stores,
+            refill_price, cop_end, buffer_per_cop, stores,
             _refill_law(params, len(prices), self.config.dt_hours),
         )
         if source_price is not None:
@@ -4097,31 +4109,14 @@ class HeatPumpOptimizer:
     ) -> Callable[[dict[str, np.ndarray]], np.ndarray]:
         """The terminal-cost closure's batch twin, per row of a batch (#948).
 
-        ``row_cost`` IS the scalar closure's accumulation — the one
-        function both twins run, per row — so the twin cannot diverge from
-        the scalar closure by configuration or by arithmetic. The per-row
-        loop that remains is the contract, not a leftover: the store
-        accumulation's scalar form is Python's builtin ``sum``,
-        Neumaier-compensated on CPython 3.12+, and a vectorized
-        accumulation computed plain left-to-right adds — the twin this
-        method had before #948 round 7 — differed from it by 1-2 ulp on
-        CI's 3.14 runner at interior iterates (every other term
-        bit-identical, trajectories bit-identical), which was enough to
-        re-plan the solve from step 35 on. That is the ``fixer.md``
-        step-15 rule applied one level up: a reduction whose scalar form
-        is a Python builtin is not elementwise end to end, however few
-        terms it has — parity forbids removing this loop, and R9 F2.5
-        (RC-rca2) does not: what it removes is the per-row Python around
-        the sum. The store terms are computed elementwise over the whole
-        batch (exact IEEE arithmetic, the same bits the scalar closure's
-        list comprehension produces — see ``_terminal_row_cost``) and
-        converted with one ``tolist``, instead of a name-keyed ends dict
-        and a per-store walk in Python per row; the round-9 recompute RCA
-        measured that loop at 2-3 % of every solve. What remains per row
-        is the builtin sum over at most four floats — the recorded
-        partial, priced in the F2.5 pull request. ``np.where(d > 0.0, d,
-        0.0)`` is Python's ``max(0.0, d)`` exactly, NaN included (the
-        comparison is False, so 0.0 wins, as it does in ``max``).
+        ``row_cost`` IS the scalar closure's accumulation, so the twin cannot
+        diverge from it by configuration or by arithmetic. The per-row loop
+        that remains is the contract, not a leftover: parity forbids
+        vectorising a reduction whose scalar form is a Python builtin
+        (``_terminal_row_cost``). The store terms are computed elementwise
+        over the whole batch and converted with one ``tolist`` (R9 F2.5).
+        ``np.where(d > 0.0, d, 0.0)`` is Python's ``max(0.0, d)`` exactly,
+        NaN included (the comparison is False, so 0.0 wins, as in ``max``).
         ``simulate_trajectory_batch`` always fills ``buffer``, so the
         scalar closure's ``buffer_temps=None`` arm has no counterpart
         here.
@@ -4745,7 +4740,7 @@ class HeatPumpOptimizer:
         )
         away_drops = slot_drivers.away_floor_drops(self.config, step_hours, step_datetimes, limits.away_floor_drop_c)
         if inputs.held_start:
-            initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp)
+            initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp, dt)
             self._stash_buffer_seed(initial_state)
 
         # Per-step solar gain, and the wind/rain multiplier on heat loss. Both
@@ -5713,7 +5708,7 @@ class HeatPumpOptimizer:
         )
         starts = _space_only_starts(
             self.model, initial_state, self.config.target_temp, initial_power,
-            baseline_power, prices, bounds, p_max, dt,
+            self._start_anchor(baseline_power, weather, initial_state, dt, comfort_targets), prices, bounds, p_max, dt,
         )
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
         free_batch = partial(descent_batch, held=False)
@@ -5922,6 +5917,7 @@ class HeatPumpOptimizer:
         # solve's seeds and the baseline cost below both read it.
         baseline_power, baseline_end = self._compute_baseline_power(
             weather, initial_state, dt, comfort_targets)
+        anchor_power = self._start_anchor(baseline_power, weather, initial_state, dt, comfort_targets)
 
         # Initial guess: space heating inversely proportional to price.
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
@@ -5939,7 +5935,7 @@ class HeatPumpOptimizer:
                 warm_start,
                 h,
                 p_max,
-                init_base, baseline_power,
+                init_base, anchor_power,
                 *_at_exo(exo, objective, objective_batch),
                 *((arm, memos.setdefault(None if exo is None else exo.tobytes(), {})) if h.branch_descents
                   else () if arm == _BOTH else (arm,)),
@@ -6273,35 +6269,34 @@ class HeatPumpOptimizer:
         refill_price = _refill_price(prices)
         electrical = stored_gap / cop
 
-        # v4.0.5: the tank shares of the gap re-price at their own marginal
-        # COP — the buffer refills at the flow-derated COP of its settlement
-        # temperature, the DHW tank at `compute_cop_dhw` — because that is
-        # what the simulation would actually charge to put the heat back;
-        # at the plain curve a cold tank was cheap to refill. Written as
-        # corrections on the plain-COP total so every store still priced at
-        # the plain curve keeps the historical arithmetic bit for bit.
+        # The tank shares of the gap re-price at the COP of the temperatures
+        # the gap spans (``heat_price.tank_span_per_cop``, ADR-R12-052), as the
+        # simulation would charge to put the heat back. Written as corrections
+        # on the plain-COP total so every store still priced at the plain
+        # curve keeps the historical arithmetic bit for bit.
         p = self.model.params
         caps = caps or {}
 
-        # (store, mass, COP-read temperature, reference end, plan end); a combi
-        # store already counted as the buffer is not counted again as DHW.
-        tanks: list[tuple[str, float, float | None, float, float]] = []
+        # (store, mass, reference end, plan end); a combi store already
+        # counted as the buffer is not counted again as DHW.
+        tanks: list[tuple[str, float, float, float]] = []
         if mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode):
-            tanks.append(("buffer", p.buffer_tank_thermal_mass, caps.get("buffer"),
+            tanks.append(("buffer", p.buffer_tank_thermal_mass,
                           baseline_end.buffer_tank_temperature,
                           optimized_end.buffer_tank_temperature))
         if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
-            dhw_cap = caps.get("dhw")
             tanks.append(("dhw", p.dhw_store.capacity_kwh_per_c,
-                          dhw_cap if dhw_cap is not None else p.dhw_setpoint,
                           baseline_end.dhw_temperature, optimized_end.dhw_temperature))
-        for store, mass, cop_temp, ref_end, plan_end in tanks:
-            cop_store = max(self.model.marginal_cop(
-                out_mean, store, store_temp=cop_temp, humidity=hum_mean,
-            ), 1e-3)
-            if cop_store != cop:
-                gap = mass * (_capped_value(ref_end, caps, store) - _capped_value(plan_end, caps, store))
-                electrical += gap / cop_store - gap / cop
+        for store, mass, ref_end, plan_end in tanks:
+            ends = _capped_value(ref_end, caps, store), _capped_value(plan_end, caps, store)
+            gap = mass * (ends[0] - ends[1])
+            cop_at = _tank_cop(self.model, store, out_mean, hum_mean)
+            if store == "buffer" and not p.buffer_is_store:
+                # Too small to plan around: the COP of its cap, as it always was.
+                if (cop_store := cop_at(caps.get(store))) != cop:
+                    electrical += gap / cop_store - gap / cop
+            elif cop_at(max(ends)) != cop:
+                electrical += mass * heat_price.tank_span_per_cop(cop_at, ends[1], ends[0]) - gap / cop
         cost = float(_bought_back(p, electrical, stored_gap, len(prices), self.config.dt_hours) * refill_price)
         if include_dhw and source_price is not None:
             # ``source_price`` heats space, never the tank: it caps the house's share alone (#4001).
@@ -6400,7 +6395,7 @@ class HeatPumpOptimizer:
         hums = [None] * n_steps if humidity is None else np.asarray(humidity, float).tolist()
         k_slab = p.slab_heat_transfer_floored
         state = start if start is not None else _thermostat_held_state(
-            self.model, initial_state, weather, targets[0])
+            self.model, initial_state, weather, targets[0], dt)
 
         for i in range(n_steps):
             target = targets[i]
@@ -6424,6 +6419,18 @@ class HeatPumpOptimizer:
             )
 
         return baseline_power, state
+
+    def _start_anchor(
+        self, baseline_power: np.ndarray, weather: WeatherSeries, initial_state: ThermalState,
+        dt: float, comfort_targets: np.ndarray | None,
+    ) -> np.ndarray:
+        """The reference schedule the solver's starts anchor on. On a two-zone
+        house it opens with the floors level (``_level_held_state``), so where
+        the booked reference opens moves the saving and no plan (ADR-R12-052)."""
+        if not self.model.params.two_zone_enabled:
+            return baseline_power
+        return self._compute_baseline_power(weather, initial_state, dt, comfort_targets, start=_level_held_state(
+            self.model, initial_state, weather, _baseline_target(comfort_targets, 0, self.config.target_temp)))[0]
 
     def _settle_horizon(
         self,
@@ -6475,7 +6482,7 @@ class HeatPumpOptimizer:
         never more -- a summer house's passive warmth displaced nothing.
         ``source_price`` values it at the space source's price, as the end's.
         """
-        held = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp)
+        held = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp, self.config.dt_hours)
         capped, uncapped = (self._deferred_energy_cost(
             held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, None))
         displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)
