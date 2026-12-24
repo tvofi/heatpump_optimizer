@@ -14,7 +14,7 @@ planned commands (rc or NOT RUN):
   features_plan.py: rc=0
   features.py: rc=1
   entities.py: rc=0
-  guard_pins.py: NOT RUN
+  guard_pins.py: rc=0
   run.sh GATE_SCOPE=auto GOLDEN_MODE=drift: NOT RUN
   derive_closures rc: NOT RUN
   closure-check rc: NOT RUN
@@ -44,3 +44,4 @@ features_inputs.py rc=0
 features_plan.py rc=0
 features.py rc=1
 entities.py rc=0
+guard_pins.py rc=0
