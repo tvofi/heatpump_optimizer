@@ -74,14 +74,44 @@
     "old": "    return _GATES.setdefault(owner, SolveGate(entry_id=getattr(getattr(owner, \"entry\", None), \"entry_id\", None)))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_adjacency GUARD_OFF ae9276c9": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not isinstance(pair, (list, tuple)) or len(pair) != 2 or not is_valid_group_id(pair[0]):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_number RETURN_DEL e9f5f073": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return number",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_actuation_slot GUARD_OFF 83d859cd": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not 0.0 <= read[\"min_flow_share\"] <= 1.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF 3fc4d0c0": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if \"rooms\" in item:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF d6090334": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not isinstance(item[\"bypasses_valve\"], bool):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_numbers BOOLOP e7d89425": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if key in read and read[key] <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if key in read or read[key] <= 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_read_numbers RETURN_DEL d9a23e9e": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return read",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:is_valid_group_id BOOLOP 58bed023": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return isinstance(value, str) and _GROUP_ID.fullmatch(value) is not None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return isinstance(value, str) or _GROUP_ID.fullmatch(value) is not None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }
