@@ -6443,7 +6443,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _er_fl = _er.async_get(_h_fl)
     _er_fl.add("sensor.nw_diag", unique_id="nw_diag", config_entry_id="nw", platform="nuclear_whatif", entity_category="diagnostic")
     _er_fl.add("sensor.nw_eur", unique_id="nw_eur", config_entry_id="nw", platform="nuclear_whatif")
-    _h_fl.states.set("sensor.nw_eur", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True}))
+    _h_fl.states.set("sensor.nw_eur", FakeState("20", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 20.0}]}))
 
     _h_fl.config.components.add("nuclear_whatif")
     _err_excl_sel = _so.validate_entity_selection(_h_fl, "sensor.nw_diag", _c.SCENARIO_SOURCE_EXTERNAL, "SEK", 1.0)
@@ -6736,7 +6736,7 @@ def _r11_scen_ext_placeholder_cov():
         _of_clean.hass = _h_clean
         _ph = {name: dict(_aio.run(flow.async_step_scenario_savings(None)).get("description_placeholders") or {})
                for name, flow in (("config", _cf_clean), ("options", _of_clean))}
-        _h_clean.states.set("sensor.nw_scen", FakeState("1.0", attributes={"hypothetical": True, "unit_of_measurement": "SEK/kWh"}))
+        _h_clean.states.set("sensor.nw_scen", FakeState("1.0", attributes={"hypothetical": True, "unit_of_measurement": "SEK/kWh", "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 1.0}]}))
         _flow = _rep.ScenarioExternalOfferRepairFlow()
         _flow.hass = _h_clean
         _flow.data = None

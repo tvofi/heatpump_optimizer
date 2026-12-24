@@ -201,13 +201,13 @@ from .inputs import (
     InputReturnWatch,
     age_of,
     delivers_to,
+    entity_price,
     entry_reader,
     normalize_price_per_kwh,
     on_entity_grid,
     parse_bool,
     read_rooms,
     read_start_hysteresis,
-    price_per_kwh,
     stale_summary,
     state_power_kw,
     state_unit,
@@ -2877,13 +2877,7 @@ def _view(name: str) -> property:
 
 def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> float | None:
     """The live fee entity's value per kWh, in its own unit (#1513)."""
-    return _entity_price(hass, EntryConfig.from_mapping(config).grid_fee_entity)
-
-
-def _entity_price(hass: HomeAssistant, entity_id: Any) -> float | None:
-    """A price entity's state in major currency per kWh, or ``None``."""
-    state = hass.states.get(entity_id) if entity_id else None
-    return None if state is None else price_per_kwh(state.state, state_unit(state))
+    return entity_price(hass, EntryConfig.from_mapping(config).grid_fee_entity)
 
 
 def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any]) -> None:
@@ -9445,8 +9439,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
         ctx = getattr(self, "_ctx", self)
-        entity_id = ctx._config.pv_export_price_entity
-        live = _entity_price(self.hass, entity_id) if entity_id else None
+        live = entity_price(self.hass, ctx._config.pv_export_price_entity)
         if live is not None:
             return live
         return self.effective_config.pv_export_price

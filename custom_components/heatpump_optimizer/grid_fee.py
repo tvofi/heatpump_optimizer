@@ -53,6 +53,7 @@ from .const import (
     CONF_PEAK_TARIFF_PRICE,
     CONF_PEAK_TARIFF_WEEKDAYS_ONLY,
     CONF_PEAK_TARIFF_WINDOW,
+    DEFAULT_GRID_FEE_MODE,
     DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR,
     DEFAULT_PEAK_TARIFF_WINDOW,
 )
@@ -96,6 +97,15 @@ MODE_NONE = "none"
 MODE_RULES = "rules"
 MODE_ENTITY = "entity"
 MODES = (MODE_NONE, MODE_RULES, MODE_ENTITY)
+
+
+def _mode_of(config: Mapping[str, Any]) -> str:
+    return str(config.get(CONF_GRID_FEE_MODE, DEFAULT_GRID_FEE_MODE))
+
+
+def reads_entity(config: Mapping[str, Any]) -> bool:
+    """Whether the fee comes from the live entity."""
+    return _mode_of(config) == MODE_ENTITY
 
 #: The peak-tariff measurement windows the grid page offers, minutes as text.
 PEAK_WINDOW_OPTIONS = ("15", "60")
@@ -304,7 +314,7 @@ class GridFeeSchedule:
         """
         from . import const
 
-        mode = str(config.get(const.CONF_GRID_FEE_MODE, const.DEFAULT_GRID_FEE_MODE))
+        mode = _mode_of(config)
         if mode not in MODES:
             mode = MODE_NONE
         fixed = 0.0

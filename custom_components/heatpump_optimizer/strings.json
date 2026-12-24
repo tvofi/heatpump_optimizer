@@ -2691,7 +2691,9 @@
           "scenario_entity_required": "Select a scenario price entity.",
           "scenario_entity_not_price": "The selected entity does not provide hypothetical scenario prices.",
           "scenario_currency_mismatch": "The scenario entity's currency differs from {currency} — enter a currency conversion factor other than 1.0.",
-          "scenario_invalid_number": "Enter a currency conversion factor between 0.001 and 1000."
+          "scenario_invalid_number": "Enter a currency conversion factor between 0.001 and 1000.",
+          "price_entity_empty": "That price sensor is missing or unavailable right now. Choose a price sensor that has a value, or check its integration.",
+          "price_entity_no_series": "That sensor publishes no price series. Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices."
         }
       }
     }

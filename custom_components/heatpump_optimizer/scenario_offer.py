@@ -23,7 +23,7 @@ from .inputs import normalize_energy_kwh, normalize_power_kw, normalize_price_pe
 from .issues import set_issue
 from .ledger import MonthlyLedger, month_key
 from .payload import GridView
-from .price_model import price_feed
+from .price_model import price_feed, series_error
 from .store import QuarantiningStore, load_mapping
 from .thermal_model import ThermalModel
 from .wood_fuel import wood_furnace_on
@@ -163,14 +163,24 @@ def candidate_external_entities(hass: HomeAssistant) -> list[str]:
     return sorted(preferred) or sorted(fallback)
 
 
+def _reads_entity(cfg: EntryConfig) -> bool:
+    """Whether the scenario's price comes from an entity."""
+    return cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL or cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY
+
+
 def validate_entity_selection(
     hass: HomeAssistant,
     entity_id: str | None,
     source: str,
     feed_currency: str,
     currency_factor: float,
+    kept: str | None = None,
 ) -> dict[str, str]:
-    """Validate selected scenario entity and currency factor against feed."""
+    """Validate selected scenario entity and currency factor against feed.
+
+    A chosen entity must publish the series the cycle prices from (#4463);
+    ``kept``, the one already in force, is not read again.
+    """
     if not entity_id:
         return {c.CONF_SCENARIO_ENTITY: "scenario_entity_required"}
     attrs = _state_attrs(hass, entity_id)
@@ -185,7 +195,8 @@ def validate_entity_selection(
         ent_cur = declared_currency(attrs.get("unit_of_measurement"), attrs)
         if scenario_savings.currency_mismatch(ent_cur, feed_currency, currency_factor):
             return {c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_currency_mismatch"}
-    return {}
+    problem = None if entity_id == kept else series_error(hass.states.get(entity_id))
+    return {c.CONF_SCENARIO_ENTITY: problem} if problem else {}
 
 
 def entity_selector(hass: HomeAssistant, current: Mapping[str, Any]) -> selector.EntitySelector:
@@ -254,7 +265,9 @@ def validate_scenario_input(
         return errors
     feed_cur = figure_currency(hass, price_feed(merged))
     ent_id = merged.get(c.CONF_SCENARIO_ENTITY)
-    return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor)
+    was = EntryConfig.from_mapping(current)
+    kept = was.scenario_entity if was.scenario_savings_enabled and _reads_entity(was) else None
+    return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor, kept)
 
 
 async def async_maybe_offer_external_integration(hass: HomeAssistant) -> None:
@@ -354,9 +367,7 @@ def entry_live_scenario_state(
     """Read live scenario state strictly when ``cfg.scenario_savings_enabled`` is True."""
     label = scenario_savings.scenario_label(cfg, feed_currency)
     ent_id = cfg.scenario_entity
-    st = hass.states.get(ent_id) if (
-        ent_id and (cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL or cfg.scenario_template == c.SCENARIO_TEMPLATE_ENTITY)
-    ) else None
+    st = hass.states.get(ent_id) if ent_id and _reads_entity(cfg) else None
     price, status = scenario_savings.resolve_live_price(
         cfg, feed_currency, spot_price, st,
         float(cfg.price_vat), float(cfg.price_surcharge), now,

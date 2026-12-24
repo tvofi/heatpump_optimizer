@@ -344,7 +344,7 @@ from .const import (
     CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR,
 )
 from . import heat_curve
-from .inputs import number_reading
+from .inputs import live_price_errors, number_reading
 from . import (
     assistant,
     assistant_flow,
@@ -390,7 +390,7 @@ from .thermal_model import (
     two_zone_from_config,
 )
 from .currency import figure_currency, money_scale
-from .price_model import price_feed, prices_from_entity_state
+from .price_model import price_feed, series_error
 from .dhw_schedule import (
     ERROR_TOO_SHORT as DHW_ERROR_TOO_SHORT,
     MIN_WINDOW_MINUTES,
@@ -467,8 +467,7 @@ def price_entity_error(hass: HomeAssistant, entity_id: str | None, kept: str | N
     """
     if not entity_id:
         return "price_entity_required"
-    parsed = None if entity_id == kept else prices_from_entity_state(hass.states.get(entity_id))
-    return f"price_{parsed.kind}" if isinstance(parsed, str) else None
+    return None if entity_id == kept else series_error(hass.states.get(entity_id))
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -3844,11 +3843,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)
 
     async def _grid_fee_errors(
-        self, submit: dict[str, Any], _current: dict[str, Any]
+        self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
-        errors: dict[str, str] = {}
+        errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity)
         fee_problem = grid_fee.spec_problem(
-            submit.get(CONF_GRID_FEE_RULES, ""), figure_currency(self.hass, price_feed(_current))
+            submit.get(CONF_GRID_FEE_RULES, ""), figure_currency(self.hass, price_feed(current))
         )
         if fee_problem is not None:
             errors[CONF_GRID_FEE_RULES] = fee_problem
@@ -4002,7 +4001,9 @@ def _hot_water_finish(cleaned: dict[str, Any], merged: dict[str, Any], stored: d
 
 async def _pv_forecast_errors(flow: Any, submit: dict[str, Any], stored: dict[str, Any]) -> dict[str, str]:
     from . import pv_forecast
-    return await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_PV_FORECAST_ENTITIES))
+    return live_price_errors(
+        flow.hass, submit, stored, CONF_PV_EXPORT_PRICE_ENTITY, lambda cfg: bool(cfg.get(CONF_PV_ENABLED, DEFAULT_PV_ENABLED)),
+    ) or await pv_forecast.save_errors(flow.hass, submit[CONF_PV_FORECAST_ENTITIES] if CONF_PV_FORECAST_ENTITIES in submit else stored.get(CONF_PV_FORECAST_ENTITIES))
 
 #: Every option page's save sequence (``_Prepare``): the registry sequence
 #: with the page's own check and finish, the two thermal pages', the

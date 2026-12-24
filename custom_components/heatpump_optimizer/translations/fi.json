@@ -2691,7 +2691,9 @@
           "scenario_entity_required": "Valitse skenaariohinta-anturi.",
           "scenario_entity_not_price": "Valittu entiteetti ei tarjoa hypoteettisia skenaariohintoja.",
           "scenario_currency_mismatch": "Skenaarioentiteetin valuutta eroaa valuutasta {currency} — syötä valuuttakerroin muuksi kuin 1.0.",
-          "scenario_invalid_number": "Syötä valuuttakerroin väliltä 0.001–1000."
+          "scenario_invalid_number": "Syötä valuuttakerroin väliltä 0.001–1000.",
+          "price_entity_empty": "Hinta-anturi puuttuu tai ei ole juuri nyt käytettävissä. Valitse hinta-anturi, jolla on arvo, tai tarkista sen integraatio.",
+          "price_entity_no_series": "Anturi ei julkaise hintasarjaa. Valitse hinta-anturi hintaintegraatiosta, kuten Nord Pool, jossa on tämän ja huomisen päivän hinnat."
         }
       }
     }

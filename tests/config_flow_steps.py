@@ -3260,6 +3260,7 @@ async def options_advanced_pages():
     # solar_pv, learning, heat_curve: plain pages, each clearing its own.
     flow, entry, _ = fresh_options()
     await flow.async_step_solar_pv(None)
+    flow.hass.states.set("sensor.export_price", FakeState("0.4", attributes={"unit_of_measurement": "SEK/kWh"}))
     result = await submit(flow, "solar_pv", SOLAR_ANSWERS)
     check(
         "opt_solar_pv",
@@ -8948,6 +8949,110 @@ async def quick_setup_tank_answers_are_kept():
     )
 
 
+def _picker_keys():
+    """Every option field a user fills by picking an entity."""
+    from homeassistant.helpers import selector as sel
+
+    return {r.key for r in config_flow._OPTION_FIELDS + config_flow._SETUP_FIELDS
+            if isinstance(r.widget, (sel.EntitySelector, config_flow._EntityByHass))}
+
+
+#: What judges each picked entity. A price nobody can read is replaced by a
+#: fallback and reported nowhere, so the four the input monitor does not read
+#: are read before they are stored. #4463's claim is these four, not the rest.
+_READ_BEFORE_SAVED = {
+    const.CONF_PRICE_ENTITY, const.CONF_GRID_FEE_ENTITY, const.CONF_PV_EXPORT_PRICE_ENTITY, const.CONF_SCENARIO_ENTITY,
+}
+_NOT_A_PRICE = {
+    const.CONF_WEATHER_ENTITY: "a down forecast is held and named by weather_forecast_available, stale hours and a warning",
+    **dict.fromkeys((
+        const.CONF_HEAT_PUMP_SWITCH_ENTITY, const.CONF_SPACE_SETPOINT_ENTITY, const.CONF_DHW_SETPOINT_ENTITY,
+        const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_VVC_PUMP_ENTITY, "space_circulation_pump_entity",
+        const.CONF_COMPRESSOR_FREQ_ENTITY, const.CONF_MIXING_VALVE_WRITE_ENTITY, const.CONF_HEAT_CURVE_DISPLACE_ENTITY,
+    ), "a written entity"),
+    **dict.fromkeys((
+        "away_presence_entity", "holiday_calendar_entity", const.CONF_COMPRESSOR_FREQ_SENSOR, "space_hysteresis_entity",
+        "dhw_hysteresis_entity", const.CONF_DHW_INLET_ENTITY, "heat_pump_fault_text_entities", "mixing_valve_target_entity",
+        const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, "room_source_a_flag_entity", "room_source_b_flag_entity",
+        "room_temperature_entities", const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
+    ), "an observed value that is no price"),
+}
+
+
+async def every_price_source_is_read_before_it_is_saved():
+    """#4463: a price entity the cycle could not read is refused on every page
+    that takes one, and one already in force does not block its page."""
+    R.section("every price source a flow accepts is read before it is stored (#4463)")
+    monitored = set(const.INPUT_MAX_AGE_MINUTES)  # InputReader reads these; input_problem names one that fails
+    unjudged = _picker_keys() - monitored
+    check(
+        "_sources", "happy",
+        "every picked entity is monitored each cycle, read before it is stored, or named as no price",
+        unjudged == _READ_BEFORE_SAVED | _NOT_A_PRICE.keys() and not _READ_BEFORE_SAVED & _NOT_A_PRICE.keys(),
+        f"unnamed={sorted(unjudged - _READ_BEFORE_SAVED - _NOT_A_PRICE.keys())} "
+        f"gone={sorted((_READ_BEFORE_SAVED | _NOT_A_PRICE.keys()) - unjudged)}",
+    )
+    series = {"today": [{"start": "2026-12-01T00:00:00+00:00", "value": 1.0}], "unit_of_measurement": "SEK/kWh"}
+    number = {"unit_of_measurement": "SEK/kWh"}
+    pages = {
+        const.CONF_PRICE_ENTITY: ("entities", {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY}, series),
+        const.CONF_GRID_FEE_ENTITY: ("grid_fees", {const.CONF_GRID_FEE_MODE: "entity"}, number),
+        const.CONF_PV_EXPORT_PRICE_ENTITY: ("solar_pv", {const.CONF_PV_ENABLED: True}, number),
+        const.CONF_SCENARIO_ENTITY: ("scenario_savings", {
+            const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_TEMPLATE,
+            const.CONF_SCENARIO_TEMPLATE: const.SCENARIO_TEMPLATE_ENTITY, const.CONF_SCENARIO_CURRENCY_FACTOR: 1.0}, series),
+    }
+    states = {"missing": None, "unavailable": FakeState("unavailable"), "text": FakeState("n/a", attributes={"friendly_name": "x"})}
+    check("_sources", "happy", "every source read before it is stored is driven below",
+          pages.keys() == _READ_BEFORE_SAVED, f"{sorted(pages)}")
+    for key, (page, rest, attributes) in pages.items():
+        def dialog(state, options=None):
+            flow, _entry, hass = fresh_options(pre_options=dict(options or {}))
+            if state is not None:
+                hass.states.set("sensor.chosen", state)
+            return flow, hass
+
+        for name, state in states.items():
+            flow, hass = dialog(state)
+            refused = await submit(flow, page, {**rest, key: "sensor.chosen", **SAVE_CLOSE})
+            check(
+                f"opt_{page}", "error", f"{key}, {name}: refused on its field",
+                (refused.get("errors") or {}).get(key) in ("price_entity_empty", "price_entity_no_series"),
+                f"{refused.get('type')} errors={refused.get('errors')}",
+            )
+            hass.states.set("sensor.chosen", FakeState("1.0", attributes=dict(attributes)))
+            await recover(flow, page, {**rest, key: "sensor.chosen", **SAVE_CLOSE})
+        flow, _hass = dialog(None, {**rest, key: "sensor.chosen"})
+        kept = await submit(flow, page, {**rest, key: "sensor.chosen", **SAVE_CLOSE})
+        check(
+            f"opt_{page}", "happy", f"{key}: one already in force that is down does not block its page",
+            kept.get("type") == "create_entry", f"{kept.get('type')} errors={kept.get('errors')}",
+        )
+    # Stored while nothing read it: the save that starts reading it is the one that reads it first.
+    for key, off in ((const.CONF_GRID_FEE_ENTITY, {const.CONF_GRID_FEE_MODE: "none"}),
+                     (const.CONF_PV_EXPORT_PRICE_ENTITY, {const.CONF_PV_ENABLED: False}),
+                     (const.CONF_SCENARIO_ENTITY, {const.CONF_SCENARIO_SAVINGS_ENABLED: False})):
+        page, rest, attributes = pages[key]
+        flow, _entry, hass = fresh_options(pre_options={**off, key: "sensor.chosen"})
+        result = await submit(flow, page, {**rest, key: "sensor.chosen", **SAVE_CLOSE})
+        check(
+            f"opt_{page}", "error", f"{key}: a stored entity is read by the save that puts it to use",
+            (result.get("errors") or {}).get(key) == "price_entity_empty", f"errors={result.get('errors')}",
+        )
+        hass.states.set("sensor.chosen", FakeState("1.0", attributes=dict(attributes)))
+        await recover(flow, page, {**rest, key: "sensor.chosen", **SAVE_CLOSE})
+    flow = fresh_flow()
+    flow._data = dict(FIRST_SCREEN)
+    rest = pages[const.CONF_SCENARIO_ENTITY][1]
+    refused = await submit(flow, "scenario_savings", {**rest, const.CONF_SCENARIO_ENTITY: "sensor.chosen"})
+    check(
+        "scenario_savings", "error", "the setup wizard's scenario entity is read too",
+        (refused.get("errors") or {}) == {const.CONF_SCENARIO_ENTITY: "price_entity_empty"}, f"{refused.get('errors')}",
+    )
+    flow.hass.states.set("sensor.chosen", FakeState("1.0", attributes=dict(series)))
+    await recover(flow, "scenario_savings", {**rest, const.CONF_SCENARIO_ENTITY: "sensor.chosen"}, USER_FINISH)
+
+
 async def frequency_control_on_an_on_off_compressor_is_refused():
     """D12-s3-05: either page that completes the pair refuses it."""
     R.section("options: frequency control needs a compressor that modulates (D12-s3-05)")
@@ -10842,7 +10947,8 @@ async def scenario_savings_flow_checks():
     er3.add("sensor.nw_actual", unique_id="nw1_se3_actual", config_entry_id="nw1", platform="nuclear_whatif")
     er3.add("sensor.nw_se3", unique_id="nw1_se3_nuclear", config_entry_id="nw1", platform="nuclear_whatif")
     hass3.states.set("sensor.nw_actual", FakeState("10", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": False}))
-    hass3.states.set("sensor.nw_se3", FakeState("25", attributes={"unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": []}))
+    hass3.states.set("sensor.nw_se3", FakeState("25", attributes={
+        "unit_of_measurement": "EUR/MWh", "hypothetical": True, "today": [{"start": "2026-12-01T00:00:00+00:00", "value": 25.0}]}))
 
     entry_tpl = FakeEntry(data={}, options={const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_TEMPLATE})
     opt_tpl = options_over(entry_tpl, hass3)
@@ -11328,6 +11434,7 @@ async def main() -> int:
     await prefill_source_without_a_suggestion()
     await device_prefill_windows_switch_hot_water_on()
     await quick_setup_tank_answers_are_kept()
+    await every_price_source_is_read_before_it_is_saved()
     await frequency_control_on_an_on_off_compressor_is_refused()
     await refused_fields_are_named()
     await device_prefill_preview_texts()

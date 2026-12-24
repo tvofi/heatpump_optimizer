@@ -2691,7 +2691,9 @@
           "scenario_entity_required": "Välj en scenarioprissensor.",
           "scenario_entity_not_price": "Den valda entiteten tillhandahåller inte hypotetiska scenariopriser.",
           "scenario_currency_mismatch": "Scenarioentitetens valuta skiljer sig från {currency} — ange en valutaomräkningsfaktor skild från 1.0.",
-          "scenario_invalid_number": "Ange en valutaomräkningsfaktor mellan 0.001 och 1000."
+          "scenario_invalid_number": "Ange en valutaomräkningsfaktor mellan 0.001 och 1000.",
+          "price_entity_empty": "Den prissensorn saknas eller är inte tillgänglig just nu. Välj en prissensor som har ett värde, eller kontrollera dess integration.",
+          "price_entity_no_series": "Den sensorn publicerar ingen prisserie. Välj en prissensor från en prisintegration som Nord Pool, med dagens och morgondagens priser."
         }
       }
     }

@@ -1527,7 +1527,7 @@ what consuming actually costs you.
 | Installed capacity | 0.0 kWp | 0–100, 0.1 steps | The array's rated peak, used to scale the production forecast. |
 | Overall system efficiency | 0.80 | 0.3–1.0, 0.01 steps | Everything between sunlight and the meter: inverter losses, panel temperature, dirt, orientation. |
 | Export compensation per kWh | 0.0 | 0–10, 0.01 steps | What you are paid for an exported kWh. While you have surplus, that is what an extra kWh of heating really costs. |
-| Export compensation entity | none | a sensor | Use this instead if your compensation follows the spot price. |
+| Export compensation entity | none | a sensor | Use this instead if your compensation follows the spot price. A newly chosen sensor with no readable price is refused. |
 | Solar production sensor | none | a `power` `sensor` or `number`, or an `input_number` | Replaces the forecast's current step with what the roof delivers now, capped at the installed capacity; later steps stay modelled. |
 | Solar production forecast sensors | none | up to 8 sensors | Replaces the built-in irradiance forecast on covered steps with your own production forecast. State-only sensors are refused; missing, stale (over 1440 min) or uncovered steps fall back to the built-in model. *Overall system efficiency* and roof-snow damping apply only to modelled steps. House passive solar gain still needs solar irradiance from your weather entity or Open-Meteo. |
 
@@ -1605,7 +1605,7 @@ reads SEK, that is a label, not a constraint.
 | Grid transfer fee | None | None / Time-of-use rules / Live sensor | The fee your grid company adds per kWh. Spot prices do not include it, so with it configured the plan finally sees the whole marginal price. |
 | Fixed transfer fee | 0.0 per kWh | 0–5, 0.01 steps | A flat fee added in every hour, on top of the rules or the live sensor. Ignored while the grid transfer fee is None. |
 | Time-of-use fee rules | empty | one rule per line | For example `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`. Month, weekday and time parts are each optional; overlapping rules add together. A rate must be zero or above and at most 10 per kWh — a negative rate or one that size is refused when the page is saved, since the first is a sign slip and the second is öre typed where whole units were meant. |
-| Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. |
+| Live fee sensor | none | a sensor | For grids with dynamic fees. Its value is added to every planned hour. A newly chosen sensor with no readable value is refused. |
 | Fixed contract price to compare | 0.0 per kWh | 0–10, 0.01 steps | If you could have a fixed-price contract, its price per kWh. The Cost Contract Comparison sensor then shows what this month would have cost on it. 0 leaves that column out. |
 
 ### Scenario savings
@@ -1623,7 +1623,7 @@ savings ledgers, and store files unchanged.
 | Flat price | 1.0 per kWh | 0–10, 0.01 steps | Constant counterfactual energy price in feed currency before grid fees when Template mode is Flat price. |
 | Price scale factor | 1.0 | 0–10, 0.05 steps | Multiplier applied to the spot price when Template mode is Scaled spot price. |
 | Price offset | 0.0 per kWh | -10–10, 0.01 steps | Fixed adder in feed currency per kWh added after scaling when Template mode is Scaled spot price. |
-| Scenario price entity | none | sensor entity | Price sensor providing counterfactual prices for the Price sensor template or the External integration source. |
+| Scenario price entity | none | sensor entity | Price sensor providing counterfactual prices for the Price sensor template or the External integration source. A newly chosen sensor that publishes no price series is refused. |
 | Currency conversion factor | 1.0 | 0.001–1000, 0.01 steps | Multiplier converting the scenario entity's currency into the feed currency when they differ. |
 
 ### Heat curve control

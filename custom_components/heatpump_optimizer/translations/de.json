@@ -2691,7 +2691,9 @@
           "scenario_entity_required": "Wähle einen Szenario-Preissensor aus.",
           "scenario_entity_not_price": "Die ausgewählte Entität liefert keine hypothetischen Szenariopreise.",
           "scenario_currency_mismatch": "Die Währung der Szenario-Entität weicht von {currency} ab — gib einen Umrechnungsfaktor ungleich 1.0 ein.",
-          "scenario_invalid_number": "Gib einen Währungsumrechnungsfaktor zwischen 0.001 und 1000 ein."
+          "scenario_invalid_number": "Gib einen Währungsumrechnungsfaktor zwischen 0.001 und 1000 ein.",
+          "price_entity_empty": "Dieser Preissensor fehlt oder ist gerade nicht verfügbar. Wähle einen Preissensor mit einem Wert oder prüfe seine Integration.",
+          "price_entity_no_series": "Dieser Sensor veröffentlicht keine Preisreihe. Wähle einen Preissensor aus einer Preisintegration wie Nord Pool, mit den Preisen für heute und morgen."
         }
       }
     }
