@@ -6382,7 +6382,8 @@
    "tests/hastub/homeassistant/helpers/update_coordinator.py",
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
-   "tests/hastub/homeassistant/util/dt.py"
+   "tests/hastub/homeassistant/util/dt.py",
+   "tests/profiles.py"
   ],
   "tests/ha_contract.py": [
    "custom_components/heatpump_optimizer/services.yaml",
