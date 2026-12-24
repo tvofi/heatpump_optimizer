@@ -57,6 +57,9 @@ def repo_root(start):
     raise RuntimeError(f"no repository root above {start}")
 
 
+sys.path.insert(0, str(repo_root(__file__) / "tests"))
+from throwaway_git import throwaway_git_clone, throwaway_git_env, throwaway_git_init  # noqa: E402
+
 HEAD = "a" * 40
 OWNER = ("tvofi", 70032254, "User")
 APP = ("hpo-approver[bot]", 330097732, "Bot")
@@ -175,8 +178,7 @@ def mandate_corpus(mod, tree):
 
 
 def git(cwd, *args):
-    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
-                    "-c", "init.defaultBranch=main", *args], cwd=cwd, check=True, capture_output=True)
+    subprocess.run(["git", *args], cwd=cwd, env=throwaway_git_env(), check=True, capture_output=True)
 
 
 def stale(mod, tree, path, current):
@@ -187,11 +189,10 @@ def stale(mod, tree, path, current):
         (up / "tools" / "pr").mkdir(parents=True)
         (up / "tools" / "pr" / "app_approve.sh").write_text((tree / "tools" / "pr" / "app_approve.sh").read_text())
         (up / ".github" / "CODEOWNERS").write_text("/CLAUDE.md @tvofi\n")
-        git(up, "init", "-q")
+        throwaway_git_init(up, "-q", "-b", "main")
         git(up, "add", "-A")
         git(up, "commit", "-qm", "main")
-        git(up, "branch", "-M", "main")
-        git(td, "clone", "-q", str(up), str(clone))
+        throwaway_git_clone(up, clone, "-q")
         (up / ".github" / "CODEOWNERS").write_text("/CLAUDE.md @tvofi\n/docs/owned.md @tvofi\n")
         git(up, "commit", "-qam", "main puts docs/owned.md under the owner")
         if current:
