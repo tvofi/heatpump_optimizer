@@ -18,3 +18,4 @@
 1798138572 CKPT review head moved on top for a finding: 87e5981c was 14 lines over module_excess_loc; paid by simplifying, no budget touched; null control without start cost is bit-identical over 9 scenarios snapshot 611c7a1a7821
 1798138698 HB alive
 1798139470 HB alive
+1798139829 CKPT finding: a features_plan.py fake of the multi-start lacks the new ends field and crashed the script; fixture updated, rerunning; golden, env_drift, backtest, guard_pins, features_model, _dhw, _cycle, _actuation green snapshot 6901b5d8a225
