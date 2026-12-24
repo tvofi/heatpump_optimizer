@@ -7,7 +7,7 @@ tree=fdb9963bca177df8c9faab09a447956c1048979c
 
 structure rc=1 (75 s, logs/000.log)
 entities rc=1 (1804 s, logs/001.log)
-harness_headers: NOT RUN to its end yet: running for 3 min, last line: ok   dev/audit/rounds/round4/D7/sysid_estimator_frontier.py header names at least one EXPECTED RESULT
+harness_headers rc=0 (268 s, logs/002.log)
 typing_ruler: NOT RUN
 check_scopes: NOT RUN
 
