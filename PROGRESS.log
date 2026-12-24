@@ -21,3 +21,4 @@
 1798081454 CKPT step no_copies rc=0 snapshot bfbb57217824
 1798081463 CKPT step mutation_table rc=0 snapshot 4e89f94a08d5
 1798081597 CKPT step finite_boundary rc=0 snapshot 98fb590d754a
+1798081603 CKPT DONE RESULT published snapshot eaab6ed6d1ed
