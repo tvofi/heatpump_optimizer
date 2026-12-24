@@ -19,7 +19,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  instrument self-test 00: if test -f .claude/workflows/fragments_sync.mjs; then node .claude/workflows/fragments_syn  (log: logs/008.log)
 - rc=0  instrument self-test 01: python3 tools/audit/seat/probe_bridge.py --self-test  (log: logs/009.log)
 - rc=0  instrument self-test 02: python3 -I tools/audit/seat/plan_public.py --self-test  (log: logs/010.log)
-- NOT RUN  instrument self-test 03: python3 -I tools/audit/seat/outside_intake.py --self-test
+- rc=0  instrument self-test 03: python3 -I tools/audit/seat/outside_intake.py --self-test  (log: logs/011.log)
 - NOT RUN  instrument self-test 04: python3 -I tools/audit/seat/bottleneck_check.py --self-test
 - NOT RUN  instrument self-test 05: python3 -I tools/audit/seat/scorecard.py --self-test
 - NOT RUN  instrument self-test 06: python3 -I tools/audit/seat/toolchain.py --self-test
