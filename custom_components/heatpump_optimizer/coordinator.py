@@ -4659,7 +4659,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # compressor draws exactly what the meter says, and skipping it would
         # starve the heat-loss learner of every night for nothing (#1067).
         element = self._pump_signals.electric_heat
-        if (mean_kw := cycle_draw.mean_kw(self, self._measured_power)) is None or (self._immersion_active and not element.resistive_heat):
+        if self._measured_power is None or (self._immersion_active and not element.resistive_heat):
             return None
         if self._pump_signals.mode_observed and not self._pump_signals.space_heat:
             # v5.3.0: a mode heating no rooms sent the reading elsewhere; a
@@ -4673,7 +4673,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the COP fold: a large total gap is tracking, not measurement, so
         # the interval carries no usable split (v4.0.5 review).
         commanded_total = draw_range.inside_approach(self._accuracy.draw) or commanded_space + dhw_share  # inside a run's learned approach, the expected draw
-        drawn = element.split_draw(mean_kw, commanded_total)
+        drawn = element.split_draw(cast(float, cycle_draw.mean_kw(self, self._measured_power)), commanded_total)
         if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_total, 0.5) > COP_TRACKING_ERROR_GATE:
             return None
         # The replay multiplies by the pump's COP; an element's kilowatts come at 1.
