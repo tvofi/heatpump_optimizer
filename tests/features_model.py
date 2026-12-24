@@ -10425,6 +10425,32 @@ R.check("... a ratio the new losses cannot express is reset alone, and its neigh
         _zk_reset[1][1] == 1.0 and _zk_reset[2:] == (False, frozenset({1})) and abs(_zk_reset[0] * 0.1 * _zk_reset[1][0] - 0.12) < 1e-12,
         f"{_zk_reset}")
 
+# Where the law changes its arm, to the bit: the pair it works on, a value on its bound, and a zone the house no longer has.
+def _zk_pair(then, now, ratios=(1.0,), step=1.0):
+    return _zk_zg.zone_anchor_pair(then, now, ratios, void=False, step=step)
+
+
+_zk_tiny = 1e-9
+_zk_arms = {
+    "the first zone gone": _zk_pair((1.0, (0.5,)), (0.4, (0.4,)), step=0.5), "the first zone at the smallest loss": _zk_pair((4e-9, (3e-9,)), (4.0, (1.0,))),
+    "a zone at the smallest loss": _zk_pair((1.0, (_zk_tiny,)), (3.0, (1.0,))), "a zone moved by the step itself": _zk_pair((2.0, (1.0,)), (3.0, (2.0,)))}
+R.check("the ratios are re-anchored only where the first zone and a known one have a loss on both sides and moved past the step; else the total alone",
+        _zk_arms == {"the first zone gone": ((1.0, (0.0,)), (0.4, (0.0,))), "the first zone at the smallest loss": ((4e-9, (0.0,)), (4.0, (0.0,))),
+                     "a zone at the smallest loss": ((1.0, (0.0,)), (3.0, (0.0,))), "a zone moved by the step itself": None}, f"{_zk_arms}")
+
+
+def _zk_landed(now, ratio=1.0, zone=0.0, phi=0.0):
+    return _zk_zg.reanchor_zone_losses((1.0, (1.0,)), (now, (zone,)), 1.0, (ratio,), (1.0, (phi,)), scale_bounds=(0.5, 2.0), ratio_bounds=(0.5, 2.0))
+
+
+_zk_edges = [_zk_landed(now, ratio=0.0) for now in (0.5, 2.0, 0.25)]
+R.check("... a level on its bound is kept, one past it is reset and says so, and a zone without a loss keeps its ratio whatever it is",
+        [(got[0], got[2]) for got in _zk_edges] == [(2.0, False), (0.5, False), (1.0, True)]
+        and _zk_landed(2.0, ratio=5.0, phi=1.0)[1:] == ((5.0,), False, frozenset()), f"{_zk_edges} {_zk_landed(2.0, ratio=5.0, phi=1.0)}")
+_zk_told = _zk_fl.reanchor_zones((1.0, 400), {"g1": (1.2, 400), "g2": (1.2, 400)}, (0.34, (0.1, 0.1)), (0.232, (0.1, 0.01)), False)
+R.check("... and a ratio that is reset loses its count, its neighbour does not",
+        _zk_told is not None and _zk_told[1]["g2"] == (1.0, 0) and _zk_told[1]["g1"][1] == 400, f"{_zk_told}")
+
 # What the cycles saw.
 _zk_t0 = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -10744,6 +10770,15 @@ R.check("... without an opening, past the longest cycle, at the same instant or 
         all((run["air"], run["slabs"]) == ((21.0, 20.0, 19.0), None) for run in _zk_lost.values())
         and [len([a for a in run["asked"] if a[0] == "Zone groups"]) for run in _zk_lost.values()] == [0, 0, 0, 1], f"{_zk_lost}")
 
+# A house without groups takes none of it.
+_zk_plain, _zk_floors_state = replace(_zk_params, zone_groups=(), zone_loss_ratios=()), replace(_zk_cold, lower_floor_temperature=19.0, zone_temperatures=(1.0, 2.0))
+_zk_unwatched = replace(_zk_cold, zone_temperatures=None)
+_zk_zl.GroupWatch().observe(_zk_unwatched, _zk_plain, (), ())
+_zk_places = [_zk_zl.SplitZone("g", 0.1, 2.0, place=place).air_c(state) for place, state in (
+    (0, _zk_floors_state), (1, _zk_floors_state), (1, replace(_zk_floors_state, zone_temperatures=None)))]
+R.check("without groups the watch leaves the state alone, the carry gives nothing, and the lower floor's zone reads the lower floor",
+        _zk_unwatched.zone_temperatures is None and _zk_zl.carry(_zk_plain, _zk_cold, None) == {} and _zk_places == [19.0, 2.0, 19.0], f"{_zk_unwatched} {_zk_places}")
+
 # The card's rows.
 _zk_snap = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"zone_loss_samples": {"g1": 100}}}}]
 _zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))
@@ -10757,6 +10792,15 @@ R.check("each group with a ratio has its own row: its count, frozen by what hold
         and (_zk_rowset["zone_g2"]["phase"], _zk_rowset["zone_g2"]["waiting_for"]) == ("frozen", "collinear:g1")
         and (_zk_rowset["zone_g3"]["phase"], _zk_rowset["zone_g3"]["waiting_for"]) == ("waiting", "colder") and _zk_rowset["lower"]["phase"] == "off",
         f"{_zk_rowset}")
+
+_zk_waits = [_zk_lp.learner_progress_view(
+    replace(_zk_cold, outdoor_temperature=0.0, zone_temperatures=(21.0, air, 20.0, 20.0)), _zk_four, SimpleNamespace(
+        lower_floor_temp_entity=None, solar_aperture_learning_enabled=True, internal_gains_learning_enabled=False),
+    [], datetime(2026, 1, 3, tzinfo=UTC), (0, 0, count), {}, {"g1": (0, None)}) for air, count in (
+        (_zk_lp.HOUSE_LOSS_MIN_DELTA, _zk_lp.SOLAR_APERTURE_MIN_SAMPLES), (_zk_lp.HOUSE_LOSS_MIN_DELTA - 0.01, _zk_lp.SOLAR_APERTURE_MIN_SAMPLES - 1))]
+R.check("a group exactly at the least difference to outdoors is warm enough, and the aperture has its count at the last of 30 samples and not one before",
+        [(row["zone_g1"]["waiting_for"], row["solar"]["samples_needed"], row["solar"]["progress"]) for row in _zk_waits] == [(None, 30, 0.0), ("colder", 30, 0.967)],
+        f"{[(row['zone_g1'], row['solar']) for row in _zk_waits]}")
 
 # Experiments on a house with groups.
 _zk_rng = np.random.default_rng(5)

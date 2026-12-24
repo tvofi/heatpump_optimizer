@@ -166,7 +166,7 @@ class GroupWatch:
         if opened is None:
             return [], np.zeros(0)
         rows = [c for i, c in enumerate(self.cycles) if i >= opened and (i <= opened or c.at < end)]
-        edges = [start, *(c.at for c in rows[1:]), max(end, rows[-1].at)]
+        edges = [start, *(c.at for c in rows[1:]), end]
         spans = np.array([(b - a).total_seconds() for a, b in zip(edges, edges[1:])])
         return rows, spans / spans.sum() if spans.sum() > 0.0 else np.eye(len(rows))[-1]
 
