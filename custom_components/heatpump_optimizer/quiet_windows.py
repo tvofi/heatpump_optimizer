@@ -687,7 +687,7 @@ class Overlap(NamedTuple):
 def overlap_problem(
     silent_spec: str | None,
     off_spec: str | None,
-    dhw_spec: str | None,
+    dhw_spec: str | None = None,
     day_overrides: list[list[Window] | None] | None = None,
 ) -> Overlap | None:
     """The first cross-spec overlap the save must refuse, or ``None``.
@@ -747,20 +747,18 @@ def save_overlap(stored: Mapping[str, Any], saved: Mapping[str, Any]) -> Overlap
     return overlap_problem(
         specs.quiet_silent_windows if quiet else "",
         specs.quiet_off_windows,
-        _hot_water_spec(after),
-        parse_day_overrides(after),
+        day_overrides=list(_hot_water_week(after)),
     )
 
 
-def _hot_water_spec(config: Mapping[str, Any]) -> str:
-    """The hot-water spec ``config`` plans by: unset, it is the default schedule, or none without hot water."""
-    unset = DEFAULT_DHW_WINDOWS if dhw_enabled_from_config(config) else ""
-    return str(config.get(CONF_DHW_WINDOWS, unset) or "")
-
-
 def _hot_water_week(config: Mapping[str, Any]) -> list[list[Window]]:
-    """The hot-water windows ``config`` sets per weekday, so two spellings of one schedule compare equal."""
-    spec = _hot_water_spec(config)
+    """The hot-water windows ``config`` plans by per weekday, so two spellings of one schedule compare equal.
+
+    Unset, they are the default schedule. Without hot water there are none, whatever is still stored.
+    """
+    if not dhw_enabled_from_config(config):
+        return [[] for _ in range(7)]
+    spec = str(config.get(CONF_DHW_WINDOWS, DEFAULT_DHW_WINDOWS) or "")
     try:
         flat, weekly = parse_windows(spec), parse_weekly_windows(spec)
     except DHWWindowError:

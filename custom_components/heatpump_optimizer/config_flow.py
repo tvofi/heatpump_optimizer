@@ -2392,11 +2392,11 @@ def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], f
     return {}
 
 
-def _off_window_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
-    """``quiet_windows.save_overlap``, the services' rule, on a page saving hot-water windows."""
-    if quiet_windows.save_overlap(current, saved) is None:
-        return {}
-    return {CONF_DHW_WINDOWS: "dhw_windows_overlap_off"}
+def _off_window_errors(saved: dict[str, Any], current: dict[str, Any], *, explicit: bool = False) -> dict[str, str]:
+    """``quiet_windows.save_overlap``, the services' rule, on what the save stores and the hot water it turns on."""
+    kept = _omit_unstored_defaults(saved, current)
+    after = {**kept, **dhw_windows_save_updates(saved if explicit else kept, current, explicit=explicit)}
+    return {CONF_DHW_WINDOWS: "dhw_windows_overlap_off"} if quiet_windows.save_overlap(current, after) else {}
 
 
 def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
@@ -2405,7 +2405,7 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
     A pair rule is judged only when the save carries half of that pair, so a
     stored pair the pre-fill never touched cannot block it.
     """
-    errors: dict[str, str] = _off_window_errors(saved, current)
+    errors: dict[str, str] = _off_window_errors(saved, current, explicit=True)
     # D12-01: the pre-fill save never passes through the guarded building page,
     # and a GCHV pump under water control offers a flow write target, so the
     # building page's two-zone rule must fire here too -- a flow target saved on

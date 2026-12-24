@@ -8426,7 +8426,7 @@ _SF_HIT, _SF_CLEAR = "06:30-08:00", "09:00-10:00"
 
 def _sf_schedule_hass(options, **data):
     saved = []
-    coord = _sf_coord(dhw_tank_volume=200.0, **{**data, **options})
+    coord = _sf_coord(**{"dhw_tank_volume": 200.0, **data, **options})
     entry = coord.entry
     entry.runtime_data, entry.state, entry.domain = coord, _sf_svc.ConfigEntryState.LOADED, "heatpump_optimizer"
     entry.data, entry.options = dict(entry.data), {}
@@ -8512,6 +8512,92 @@ R.check(
     and _sf_prefill == [{"dhw_windows": "dhw_windows_overlap_off"}, {}]
     and "dhw_windows_overlap_off" in _SF_EN["options"]["error"],
     f"{_sf_page_got} {_sf_prefill}",
+)
+
+# An install without hot water has no hot-water windows to clash: never set up (nothing stored that
+# means a tank), switched off, or switched off over a schedule from when it had one.
+_SF_NO_TANK = {"never": {}, "off": {"dhw_enabled": False}, "stale": {"dhw_enabled": False, "dhw_windows": _SF_HIT}}
+_SF_NIGHT = {"quiet_off_windows": "02:00-03:00"}
+
+
+def _sf_posted(schema):
+    """What the frontend posts for a form: each shown default or suggestion, sections nested."""
+    out = {}
+    for marker, value in schema.schema.items():
+        inner = getattr(value, "schema", None)
+        default = getattr(marker, "default", None)
+        if isinstance(getattr(inner, "schema", None), dict):
+            out[str(marker)] = _sf_posted(inner)
+        elif callable(default):
+            out[str(marker)] = default()
+        elif (shown := (getattr(marker, "description", None) or {}).get("suggested_value")) is not None:
+            out[str(marker)] = shown
+    return out
+
+
+def _sf_hot_water_page(stored, **typed):
+    """The Hot water page through its real step: its error, or (hot water on, the windows stored)."""
+    async def run():
+        entry = _SfEntry(data=dict(_SF_LC), options=dict(stored), entry_id="sf-page")
+        hass = _SfHass({})
+        hass.config_entries.entries.append(entry)
+        flow = _sf_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+        flow.hass = hass
+        posted = _sf_flow._flatten_section_input(_sf_posted((await flow.async_step_hot_water(None))["data_schema"]))
+        _sf_shown.append(posted.get("dhw_windows"))
+        got = await flow.async_step_hot_water({**posted, **typed})
+        after = {**entry.data, **entry.options}
+        if got.get("errors"):
+            return got["errors"]["dhw_windows"]
+        return (_sf_flow.dhw_enabled_from_config(after), after.get("dhw_windows"))
+    return _fl_aio.run(run())
+
+
+_sf_shown = []
+_SF_PAGE_NO = "dhw_windows_overlap_off"
+_sf_untouched = {(name, str(off.get("quiet_off_windows"))): (
+    _sf_hot_water_page({**stored, **off}), _sf_hot_water_page({**stored, **off}, dhw_min_temperature=31.0))
+    for name, stored in _SF_NO_TANK.items() for off in (_SF_OFF, _SF_NIGHT, {})}
+R.check(
+    "D6-s11-06: without hot water the Hot water page saves as it is shown, and with another field edited, "
+    "whatever off window is stored (06:00-07:00, the clear 02:00-03:00, none), and turns no hot water on",
+    all(cells == ((False, _SF_NO_TANK[name].get("dhw_windows")),) * 2 for (name, _), cells in _sf_untouched.items())
+    and set(_sf_shown) == {_sf_flow.DEFAULT_DHW_WINDOWS, _SF_HIT},
+    f"{_sf_untouched} {set(_sf_shown)}",
+)
+_sf_typed = {name: tuple(_sf_hot_water_page({**stored, **_SF_OFF}, dhw_windows=spec) for spec in ("06:15-08:00", _SF_CLEAR))
+             for name, stored in _SF_NO_TANK.items()}
+R.check(
+    "D6-s11-06: windows typed on the Hot water page turn hot water on, so without hot water a clash is refused "
+    "and a clear schedule is stored",
+    set(_sf_typed.values()) == {(_SF_PAGE_NO, (True, _SF_CLEAR))}, f"{_sf_typed}",
+)
+_sf_tank_page = [_sf_hot_water_page({"dhw_enabled": True, **_SF_OFF, **stored}, **typed) for stored, typed in (
+    ({"dhw_windows": _SF_CLEAR}, {}), ({"dhw_windows": _SF_CLEAR}, {"dhw_windows": _SF_HIT}), ({}, {}))]
+R.check(
+    "with hot water on the page's own clear windows save, a clash typed over them is refused, and the default "
+    "schedule already in force saves untouched",
+    _sf_tank_page == [(True, _SF_CLEAR), _SF_PAGE_NO, (True, _sf_flow.DEFAULT_DHW_WINDOWS)], f"{_sf_tank_page}",
+)
+_sf_suggested = {name: tuple(_sf_flow._prefill_errors({"dhw_windows": spec}, {**stored, **_SF_OFF}).get("dhw_windows")
+                             for spec in (_sf_flow.DEFAULT_DHW_WINDOWS, _SF_HIT, _SF_CLEAR))
+                 for name, stored in _SF_NO_TANK.items()}
+R.check(
+    "D6-s11-06: the suggested-keys page judges what it would store: the default windows are dropped on an install "
+    "never set up for hot water, and turn it on where it is switched off",
+    _sf_suggested == {"never": (None, _SF_PAGE_NO, None), "off": (_SF_PAGE_NO, _SF_PAGE_NO, None),
+                      "stale": (_SF_PAGE_NO, _SF_PAGE_NO, None)}, f"{_sf_suggested}",
+)
+_sf_no_tank = {(name, s): tuple(_sf_write(s, {**stored, **off}, call, dhw_tank_volume=None) for off, call in (
+    (_SF_OFF, {"dhw_windows": _SF_HIT}), (_SF_NIGHT, {"dhw_windows": _SF_HIT}), ({}, _SF_OFF),
+    ({}, {**_SF_OFF, "dhw_windows": _SF_HIT}))) for name, stored in _SF_NO_TANK.items() for s in ("set", "apply", "what-if")}
+_SF_NO_HW = "set_thermal_params_no_hot_water"
+R.check(
+    "D6-s11-06: without hot water no action refuses for an overlap, over an off window stored, clear or sent, or a "
+    "schedule left from when it had one: simulate_plan runs, apply_schedule keeps the off window alone, and "
+    "set_thermal_parameters refuses the windows for want of a tank",
+    all(cells == {"set": (_SF_NO_HW, _SF_NO_HW, "stored", _SF_NO_HW), "apply": ("nothing", "nothing", "stored", "stored"),
+                  "what-if": ("stored",) * 4}[s] for (_, s), cells in _sf_no_tank.items()), f"{_sf_no_tank}",
 )
 
 
