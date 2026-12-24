@@ -735,8 +735,8 @@ def warm(a, box: Box) -> None:
             log(f"nothing to borrow: {ref} does not exist")
             continue
         git("fetch", "-q", "--no-write-fetch-head", a.remote, tip)
-        if git("show", f"{tip}:pinfast/head") != a.head:
-            log(f"nothing to borrow: {ref} is of another head")
+        if git("rev-parse", git("show", f"{tip}:pinfast/head") + "^{tree}") != git("rev-parse", a.head + "^{tree}"):
+            log(f"nothing to borrow: {ref} is of another tree")
             continue
         borrow(box, tip)
         log(f"borrowed from {ref}: {len(box.reach)} drivers timed or traced, {len(box.borrowed)} unchanged runs, {len(box.nulls)} harmless runs")
