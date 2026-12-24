@@ -1,0 +1,4 @@
+base horizon 24 steps 96 bytes 80444 times each step stands {4}
+base horizon 12 steps 48 bytes 47060 times each step stands {4}
+head horizon 24 steps 96 bytes 32480 times each step stands {1}
+head horizon 12 steps 48 bytes 23213 times each step stands {1}

@@ -1,0 +1,25 @@
+z1 DIFFS 0 bytes 80447 32482 []
+z1_nodhw DIFFS 0 bytes 69751 27217 []
+z2 DIFFS 0 bytes 85228 36986 []
+z2_nodhw DIFFS 0 bytes 74857 32081 []
+z2_rooms3 DIFFS 0 bytes 85228 36986 []
+z2_rooms6 DIFFS 0 bytes 85229 36986 []
+z1_rooms3 DIFFS 0 bytes 80446 32482 []
+z1_rooms6 DIFFS 0 bytes 80447 32482 []
+z2_fields DIFFS 0 bytes 85146 36913 []
+z2_smart_store DIFFS 0 bytes 85596 37450 []
+z1_store DIFFS 0 bytes 82392 34414 []
+FUZZ {'equal': 1093, 'differs': 407} both raise 0
+== differs
+   ({'lower_temp_trajectory': 1, 'dhw_temp_trajectory': 97, 'dhw_power_schedule': 1}, [('/2/comfort', '<absent>', "['heatpump_optimizer_comfort_at_risk', 'at_risk', {'predicte")])
+   ({'dhw_power_schedule': 0, 'solar_gain_trajectory': 2, 'power_schedule': 50}, [('/2/comfort/2/at', '2026-01-15T06:15:00+00:00', '2026-01-16T03:45:00+00:00'), ('/2/comfort/2/cause', 'cheap_price', 'comfort_floor'), ('/2/comfort/2/predicted_min_c', '20.9', '19.4')])
+   ({'lower_temp_trajectory': 1, 'space_reasons': 1, 'room_temp_trajectory': 95}, [('/2/comfort', '<absent>', "['heatpump_optimizer_comfort_at_risk', 'at_risk', {'predicte")])
+   ({'lower_temp_trajectory': 2, 'dhw_temp_trajectory': 97, 'displace_schedule': 96}, [('/2/comfort/2/at', '2026-01-15T06:00:00+00:00', '2026-01-16T03:45:00+00:00'), ('/2/comfort/2/cause', 'cheap_price', 'comfort_floor'), ('/2/comfort/2/predicted_min_c', '20.9', '19.4')])
+   ({'power_schedule': 0}, [('/2/comfort', '<absent>', "['heatpump_optimizer_comfort_at_risk', 'at_risk', {'predicte")])
+   ({'dhw_temp_trajectory': 2, 'price_known': 5, 'optimal_setpoints': 95}, [('/2/comfort/2/at', '2026-01-16T05:30:00+00:00', '2026-01-16T05:45:00+00:00'), ('/2/comfort/2/predicted_min_c', '19.4', '19.3')])
+   ({'solar_gain_trajectory': 95, 'dhw_power_schedule': 1, 'power_schedule': 2}, [('/2/comfort/2/at', '2026-01-15T06:15:00+00:00', '2026-01-16T05:00:00+00:00'), ('/2/comfort/2/cause', 'cheap_price', 'terminal_value'), ('/2/comfort/2/predicted_min_c', '20.9', '19.0')])
+   ({'dhw_reasons': 1, 'upper_temp_trajectory': 50}, [('/2/comfort/2/at', '2026-01-15T16:15:00+00:00', '2026-01-16T03:45:00+00:00'), ('/2/comfort/2/predicted_min_c', '19.8', '19.4')])
+   ({'power_schedule': 96, 'outdoor_temps': 0, 'optimal_setpoints': 50}, [('/2/comfort/2/at', '2026-01-15T17:15:00+00:00', '2026-01-16T05:00:00+00:00'), ('/2/comfort/2/cause', 'cheap_price', 'terminal_value'), ('/2/comfort/2/predicted_min_c', '20.1', '19.0')])
+   ({'solar_gain_trajectory': 2, 'pv_surplus': 0, 'optimal_setpoints': 96}, [('/2/comfort/2/at', '2026-01-15T06:15:00+00:00', '2026-01-16T05:00:00+00:00'), ('/2/comfort/2/cause', 'cheap_price', 'terminal_value'), ('/2/comfort/2/predicted_min_c', '20.9', '19.0')])
+   ({'lower_temp_trajectory': 1}, [('/2/comfort', '<absent>', "['heatpump_optimizer_comfort_at_risk', 'at_risk', {'predicte")])
+   ({'prices': 1, 'outdoor_temps': 5, 'room_temp_trajectory': 5}, [('/2/comfort/2/at', '2026-01-15T06:00:00+00:00', '2026-01-15T06:45:00+00:00')])

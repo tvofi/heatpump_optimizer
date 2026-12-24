@@ -1,0 +1,31 @@
+0 published_plan.py '"dhw_reason": column(result.dhw_reasons)' -> '"dhw_reason": column(result.space_reason' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+1 published_plan.py '"space_reason": column(result.space_reasons)' -> '"space_reason": column(result.dhw_reason' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+2 published_plan.py '"room": column(result.room_temp_trajectory, 1)' -> '"room": column(result.room_temp_trajecto' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'sche
+3 published_plan.py '"upper": column(zones[0] if' -> '"upper": column(zones[1] if' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'sche
+4 published_plan.py '"lower": column(zones[1] if zones is not None else' -> '"lower": column(zones[1] if zones is not' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'sche
+5 published_plan.py '"solar_gain": column(result.solar_gain_trajectory,' -> '"solar_gain": column(result.solar_gain_t' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'sche
+6 published_plan.py '"displace": column(result.displace_schedule, fill=' -> '"displace": column(result.displace_sched' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'sche
+7 published_plan.py 'column(result.price_known, fill=True)' -> 'column(result.price_known, fill=False)' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+8 published_plan.py 'dhw_temp = column(result.dhw_temp_trajectory, 1)' -> 'dhw_temp = column(result.dhw_temp_trajec' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+9 published_plan.py 'len(result.solar_gain_trajectory or result.timesta' -> 'n' killed: D9-s2-01: the schedule ends with its shortest series, and a plan shorter than its steps ra
+10 published_plan.py '*(zones or ())' -> '*()' killed: D9-s2-01: the schedule ends with its shortest series, and a plan shorter than its steps ra
+11 published_plan.py 'i < len(result.power_schedule) and ' -> '' killed: IndexError: list index out of range
+12 published_plan.py '    if "heat_source_price" in source_field:' -> '    if False:' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+13 published_plan.py '"space_heat_price": space_heat' -> '"space_heat_price": dhw_heat' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+14 published_plan.py '"dhw_temp_lo": lo' -> '"dhw_temp_lo": hi' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+15 published_plan.py 'plain_types(list(values[offset:offset + n]))' -> 'list(values[offset:offset + n])' SURVIVED
+16 published_plan.py 'view(space, dhw, result.space_reasons, active[0])' -> 'view(space, space, result.space_reasons,' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+17 published_plan.py 'view(dhw, space, result.dhw_reasons, active[1])' -> 'view(dhw, space, result.dhw_reasons, act' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+18 published_plan.py '    if not n:\n        return {}' -> '    if False:\n        return {}' killed: a plan with no step publishes two empty plans and an empty schedule
+19 plan_rows.py '0.0 if d is None else d' -> 'd' killed: past the end of a short list a price, a space power and a hot-water power each count as 0,
+20 plan_rows.py 'h["t"][:n]' -> 'h["t"]' killed: D9-s2-01: the schedule ends with its shortest series, and a plan shorter than its steps ra
+21 plan_rows.py 'round(c, 1)' -> 'round(c, 2)' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+22 plan_rows.py '"dhw_power": round(p, 2)' -> '"dhw_power": p' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+23 plan_rows.py '(untracked or c is not None)' -> 'True' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+24 plan_rows.py '(untracked or c is not None)' -> 'c is not None' killed: D9-s2-01: a hot-water plan with no tank temperature publishes every schedule row, at 0.0 d
+25 plan_rows.py 'if p is not None and' -> 'if' killed: TypeError: type NoneType doesn't define __round__ method
+26 plan_rows.py 'round(float(v), 2)' -> 'round(float(v), 1)' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+27 plan_rows.py '_two_decimals(h["space_power"])' -> 'h["space_power"]' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+28 plan_rows.py '_two_decimals(h["dhw_temp"])' -> 'h["dhw_temp"]' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'dhw_
+29 plan_rows.py '"space_plan": space_forecast' -> '"space_plan": dhw_forecast' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'spac
+30 plan_rows.py '"upper_temp": ut, "lower_temp": lt' -> '"upper_temp": lt, "lower_temp": ut' killed: a two-zone plan with hot water is published as these exact rows, slots and totals  [{'sche
