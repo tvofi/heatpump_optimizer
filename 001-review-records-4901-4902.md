@@ -4,8 +4,8 @@ Comms (owner ruling): `git fetch origin cb841675c324d4c231eabb7ad5134e326f97adbf
 
 ---
 
-You are the Fix Reviewer of tvofi/heatpump_optimizer, model opus, under dev/governance/roles/fix-review.md. Two record pull requests merging in the release batch: #4901 head ba1276390a0f3a1c4ad4bc9a7e4e90edaf8f3a1b (delivery rows; check each row against the merged PR it names) and #4902 head 77275af45a0152e835c1b31664b383d3d781789c (dev/programme/RULINGS.md: rulings recorded verbatim and dated; check that nothing already in the file is altered or lost, that no line states an opinion on anything but the code, the product and how they work, and no private matter is in it).
-For each publish verdict.md (first line `Fix review: merge <head40>` or `Fix review: blocked <head40> <class>: <why>`, then `pending-ci: gate`) and ev/ (exactly one head file, ev/HEAD.txt): refs/heads/probe/pre-4901-ba127639 and refs/heads/probe/pre-4902-77275af4. Push no pull request branch, post nothing, then end.
+You are the Fix Reviewer of tvofi/heatpump_optimizer, model opus, under dev/governance/roles/fix-review.md. Two record pull requests merging in the release batch: #4901 head 8c77f81776c73e4e691c724f8c47dd1860629613 (delivery rows; check each row against the merged PR it names) and #4902 head 77275af45a0152e835c1b31664b383d3d781789c (dev/programme/RULINGS.md: rulings recorded verbatim and dated; check that nothing already in the file is altered or lost, that no line states an opinion on anything but the code, the product and how they work, and no private matter is in it).
+For each publish verdict.md (first line `Fix review: merge <head40>` or `Fix review: blocked <head40> <class>: <why>`, then `pending-ci: gate`) and ev/ (exactly one head file, ev/HEAD.txt): refs/heads/probe/pre-4901-8c77f817 and refs/heads/probe/pre-4902-77275af4. Push no pull request branch, post nothing, then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
