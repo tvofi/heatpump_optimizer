@@ -83563,8 +83563,8 @@ R.check(
 from heatpump_optimizer.config_flow import _OPTION_FIELDS as _fm_fields  # noqa: E402
 
 R.check(
-    "the options step asks for the flow sensor beside the compressor frequency sensor",
-    any(f.key == _fb_const.CONF_FLOW_METER_ENTITY and f.group == "compressor" for f in _fm_fields),
+    "the meters page asks for the flow sensor among the water flow meters",
+    any((f.step, f.key, f.group) == ("entities_metering", _fb_const.CONF_FLOW_METER_ENTITY, "flow") for f in _fm_fields),
 )
 R.check(
     "an unknown flow unit is absent rather than guessed",
