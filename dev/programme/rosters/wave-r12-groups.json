@@ -1966,7 +1966,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-fix-actuation-step-m1",
     "commit": "03bf6dfca329559f2b0bd9f97d009a060a1c3e82",
     "last_step": null,
@@ -10145,7 +10145,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-fix-learners-admission-f-r2",
     "commit": "a0fcecb386756d1ebf08e13d0d79550722095b0c",
     "last_step": null,
@@ -10476,9 +10476,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-actuation-release-f",
+    "commit": "15307de9520035025aa92764b0a1b3a810a91974",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
@@ -11776,7 +11776,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-cycle-lifecycle",
     "commit": "69b0f0a4b9fc8551d477d361d73d33ec1c6b091d",
     "last_step": null,
@@ -12521,9 +12521,10 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "not-started",
-    "branch": null,
-    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files."
+    "stage": "handoff",
+    "branch": "handoff/r12-owner-process-flow-card",
+    "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
+    "commit": "d6aa05d97bb9130a1bb1bbafe8db0fbea959228e"
    }
   },
   {
