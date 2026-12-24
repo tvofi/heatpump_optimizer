@@ -1,0 +1,12 @@
+A stored on; refused submit turns it off, second turns it on again
+   form showed 7 day rows -> {'dhw_windows': 'invalid_dhw_windows'}
+   form showed 0 day rows -> saved
+   days kept: 7 of 7
+B stored off; refused submit turns it on, second empties Monday
+   form showed 0 day rows -> {'dhw_windows': 'invalid_dhw_windows'}
+   form showed 7 day rows -> saved
+   Monday stored: '' (wanted '')
+C clear windows, other field refused, then fixed without retyping
+   form showed 7 day rows -> {'holiday_dhw_windows': 'invalid_dhw_windows'}
+   form showed 7 day rows -> saved
+   windows stored: '' (wanted '')
