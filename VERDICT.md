@@ -1,33 +1,33 @@
-Fix review: merge e9454efe08a7dd5f559b1d32ce46a829dd8a244a
+Fix review: merge b1ba6677b1800414aff5631b3a290cc61d698e2b
 
-bus-nonce: d8ae4d44b438c70653fb9c885cf73255
-
+bus-nonce: 722083297b92c3ae95be42b69cba45fc
 pending-ci: gate
 
-A delta from 638142e321df, which the verdict on `probe/pre-4855-638142e3` gave merge. Nothing blocks on code, tests or harness.
+Delta review of one merge. It joins two heads that each have a merge verdict: b4f24832 (#4855, `probe/pre-4855-b4f24832-local`) and 96442c21 (the #4854 rebuild, `probe/pre-4854-96442c21-local`), which holds main 9f4fa043. It is to be the next head of #4855, after the #4854 rebuild has merged.
 
-## The delta is two merges and nothing else
+## The resolution
 
-- fe71fe6d84a9 merges the reviewed 638142e321df into the earlier live head 2479d9c28964. Its tree equals the reviewed head's.
-- e9454efe08a7 merges main 9e8d9ab5f87b. `git merge-tree` gives the committed tree, with no conflict, so there is no hand resolution.
-- The pull request's own diff is the reviewed one except for three lines or files that main explains: the `sensor.py` pin that main now holds itself has left the diff, `class_excess_loc` reads 16314 for 16315, and `recorded_at` is main's.
-- It merges into main d46b45d39808 without a conflict.
+- One conflict, in `tests/features_cycle.py`: both sides had added sections at the same place. Both are kept whole and in order, each `R.check` closed. 14 checks run, where the #4854 side alone has 10.
+- Checks of both sides still bite. I broke the production code four times on this head, one change at a time (`ev/mutants.txt`):
+  - the refresh handle cleared above the hand-back: #4854's order check fails;
+  - the hand-back in the `finally` switched off: four of #4854's checks fail;
+  - the live solar reading spread over every step: #4855's #4446 check fails;
+  - an unavailable weather entity given 5.0 C again: #4855's #4492 check fails.
+- Production code merged without a conflict. The lines #4854 adds and removes under `custom_components/` and `tools/` are the same on top of #4855 and main as on main alone.
+- `scopes.json` is #4855's, with both approved moves. No structure row is above main's.
 
-## What main brought in
+## Measured on this head
 
-Main changed 16 production files since the reviewed head. Four files are touched by both sides: `coordinator.py`, `features.py`, `features_inputs.py` and `structure_budgets.json`. In `coordinator.py` main's hunks are the stores' read and factory-reset path (`async_peek`, `async_replace`, `async_read_landed`) and the fuse advisor's stored state. This pull request's hunks are the live entity reads. They share no function.
+- `tests/features_cycle.py` 14 of 14, `tests/features_actuation.py` 227 of 227.
+- Class counts, each at its record: `N-stale-step-actuation` 26, `N-staleness` 14, `P11` 19, `N-swallowed-failure` 54, `N-restore-race` 17, `N-order-coupling` 5, `N-untracked-task` 9.
+- `N-record-before-send` 3, `N-silent-zero` 52 and `N-unbudgeted-background` 1 are at their records too. D5 comment units: every seat under 4500, `s7` highest at 4463.
+- It merges cleanly with main 9f4fa043, #4871 (1d8f7cf7) and #4843 (197f4dc9).
 
-## Measured at this head
+## Not run
 
-- `tests/structure.py`: rc 0. Against main: `class_excess_loc` 16314 (16325), `max_class_loc` 7399 (7410), `module_excess_loc` 21454 (21469), `seam_cut_total` 410 (412). Nothing rises. Both comparisons here are with main 9e8d9ab5f87b, the main this head contains.
-- `n_staleness.py`: 14 flagged, equal to its recorded count; main records 18. No other count in `class_ratchet.json` differs from main.
+- `tests/structure.py`, the other class counts, `tests/features.py`, `tests/features_inputs.py`, `tests/features_plan.py`, `tests/features_model.py`, `tests/entities.py`, `tests/stress.py` and the mutation proofs. pending-ci: gate
 
-## CI
+## Findings
 
-The one red is `gate`. Its log says run 51485601746 at this head is still being judged and that run's gate decides, so it is a deferral. `typing`, `wave-script`, `arch-instrument`, `budget-raise-gate` and one `fast` shard are green; the other `fast` shards, `closures`, `coverage`, `mutation` and `replay` had not finished.
-
-Not run by me on this head: `tests/features.py`, `tests/features_inputs.py`, `tests/features_cycle.py`, `tests/entities.py`, `tests/stress.py`, `tests/class_ratchet.py` as a whole, the mutants and the gate. The earlier verdict ran the first four and the mutants at 638142e321df.
-
-## Notes
-
-- Note: the earlier verdict's two carries to the `-F` part (the five unbuilt findings; the inlet and running-signal watchdog checks) stand unchanged. Carry: dismissed: already carried by the verdict on 638142e321df
+- Note: merge-order: this head contains the #4854 rebuild, so that pull request merges first; pushed earlier, #4855 would show and deliver both. Carry: #4855
+- Note: architecture-score: `arch-score` is red here because the body does not explain `coord_footprint` 2512 to 2522. All ten statements are #4907's; this pull request's own change adds five and removes five (`ev/coord_footprint.txt`). The body needs the line; the code does not change. Carry: #4855
