@@ -267,6 +267,7 @@ import tarfile  # noqa: E402
 import tempfile  # noqa: E402
 import time  # noqa: E402
 from collections import Counter, defaultdict  # noqa: E402
+from collections.abc import Collection  # noqa: E402
 from functools import lru_cache  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import NamedTuple  # noqa: E402
@@ -314,6 +315,16 @@ SEAM_REGEXES: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 PACKAGE_DOTTED = "custom_components.heatpump_optimizer"
+TYPING_MODULES = ("typing", "typing_extensions")
+#: The annotation heads whose value ``CoordinatorRoles`` looks inside, and the
+#: builtins that hand on what their argument holds.
+MAPPING_HEADS = frozenset({"dict", "Dict", "Mapping", "MutableMapping", "defaultdict", "OrderedDict"})
+COLLECTION_HEADS = frozenset({
+    "list", "List", "tuple", "Tuple", "set", "Set", "frozenset", "FrozenSet", "deque",
+    "Sequence", "MutableSequence", "Collection", "Iterable", "Iterator", "Generator",
+    "AsyncIterable", "AsyncIterator", "AsyncGenerator", "KeysView", "ValuesView",
+})
+COLLECTING_CALLS = frozenset({"list", "tuple", "set", "frozenset", "sorted", "reversed", "iter"})
 
 # Builtin container/scalar attribute names: an untyped ``x.name`` load of one
 # of these may hit a builtin object, so it never proves a package member
@@ -638,11 +649,49 @@ def module_references(tree: ast.Module) -> set[str]:
     return referenced
 
 
-def _is_type_checking_if(node: ast.AST) -> bool:
-    return isinstance(node, ast.If) and (
-        (isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING")
-        or (isinstance(node.test, ast.Attribute) and node.test.attr == "TYPE_CHECKING")
-    )
+def type_checking_guards(tree: ast.Module) -> frozenset[str]:
+    """The tests in ``tree`` that are ``typing.TYPE_CHECKING``, as source text (D7-s1-01).
+
+    An alias of the flag or of ``typing`` is the flag. A name the module also
+    binds another way is not: ``TYPE_CHECKING = True`` makes the block under
+    it code that runs, and another module's flag of that name is its own.
+    """
+    flags: set[str] = set()
+    other: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                bound = alias.asname or alias.name
+                if isinstance(node, ast.Import) and alias.name in TYPING_MODULES:
+                    flags.add(f"{bound}.TYPE_CHECKING")
+                elif isinstance(node, ast.ImportFrom) and node.level == 0 \
+                        and node.module in TYPING_MODULES and alias.name == "TYPE_CHECKING":
+                    flags.add(bound)
+                else:
+                    other.add(bound)
+        elif isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Store):
+            other.add(ast.unparse(node))
+    return frozenset(flags - other)
+
+
+def runtime_children(node: ast.AST, guards: frozenset[str]) -> list[ast.AST]:
+    """``node``'s child nodes, less the branch a type-checking guard keeps from running."""
+    if isinstance(node, ast.If):
+        test, runs_else = node.test, True
+        while isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+            test, runs_else = test.operand, not runs_else
+        if ast.unparse(test) in guards:
+            return list(node.orelse if runs_else else node.body)
+    return list(ast.iter_child_nodes(node))
+
+
+def runtime_nodes(tree: ast.Module) -> list[ast.AST]:
+    """``ast.walk`` over ``tree`` without what only a type checker reads."""
+    guards = type_checking_guards(tree)
+    out: list[ast.AST] = [tree]
+    for node in out:
+        out.extend(runtime_children(node, guards))
+    return out
 
 
 def _is_main_guard_if(node: ast.AST) -> bool:
@@ -680,10 +729,13 @@ def _iter_module_walrus(node: ast.AST):
 def _top_level_bindings(tree: ast.Module) -> list[tuple[str, int, ast.AST]]:
     """``(name, lineno, node)`` for every module-scope binding outside ``TYPE_CHECKING`` (D7-k1-11)."""
     out: list[tuple[str, int, ast.AST]] = []
+    guards = type_checking_guards(tree)
 
     def walk_body(stmts: list[ast.stmt]) -> None:
         for node in stmts:
-            if _is_type_checking_if(node):
+            if isinstance(node, ast.If) \
+                    and len(runs := runtime_children(node, guards)) < len(list(ast.iter_child_nodes(node))):
+                walk_body(runs)
                 continue
             if isinstance(node, (ast.If, ast.Try, ast.With, ast.AsyncWith)) and not _is_main_guard_if(node):
                 if isinstance(node, (ast.With, ast.AsyncWith)):
@@ -773,9 +825,27 @@ def _resolve_import_module_arg(arg: str, mod: str) -> str | None:
     return None
 
 
+def _static_text(e: ast.AST, mod: str) -> str | None:
+    """The text ``e`` spells out of literals and ``__package__``, or ``None``."""
+    if isinstance(e, ast.Constant):
+        return e.value if isinstance(e.value, str) else None
+    if isinstance(e, ast.Name) and e.id == "__package__":
+        return ".".join([PACKAGE_DOTTED, *mod.split(".")[:-1]])
+    if isinstance(e, ast.FormattedValue):
+        return _static_text(e.value, mod) if e.conversion == -1 and e.format_spec is None else None
+    parts = e.values if isinstance(e, ast.JoinedStr) else \
+        [e.left, e.right] if isinstance(e, ast.BinOp) and isinstance(e.op, ast.Add) else []
+    texts = [_static_text(p, mod) for p in parts]
+    return "".join(texts) if texts and None not in texts else None
+
+
 def _import_edge_modules(node: ast.AST, mod: str, mods: set[str] | dict,
                          il_mods: set[str], il_fns: set[str]) -> set[str]:
-    """Package module targets referenced by an import or ``import_module``/``_lazy`` call."""
+    """Package module targets referenced by an import or ``import_module``/``__import__``/``_lazy`` call.
+
+    A dynamic import counts where its call spells the module's name out
+    (``_static_text``); a name computed any other way has no edge.
+    """
     edges: set[str] = set()
     if isinstance(node, ast.ImportFrom):
         src = _normalized_import_from(node, mod)
@@ -811,11 +881,13 @@ def _import_edge_modules(node: ast.AST, mod: str, mods: set[str] | dict,
         is_imp_call = (
             (isinstance(f, ast.Attribute) and f.attr == "import_module"
              and isinstance(f.value, ast.Name) and f.value.id in il_mods)
-            or (isinstance(f, ast.Name) and f.id in il_fns)
+            or (isinstance(f, ast.Name) and (f.id in il_fns or f.id == "__import__"))
         )
-        if is_imp_call and node.args and isinstance(node.args[0], ast.Constant) \
-                and isinstance(node.args[0].value, str):
-            target = _resolve_import_module_arg(node.args[0].value, mod)
+        named = node.args[0] if node.args else \
+            next((k.value for k in node.keywords if k.arg == "name"), None)
+        text = _static_text(named, mod) if is_imp_call and named is not None else None
+        if text is not None:
+            target = _resolve_import_module_arg(text, mod)
             if target is not None:
                 edges.add(target if target in mods else target.rsplit(".", 1)[0])
         elif isinstance(f, ast.Name) and f.id in ("_lazy", "_async_lazy"):
@@ -867,12 +939,9 @@ def _is_builtin_type_ann(node: ast.AST | None) -> bool:
 def _external_import_names(tree: ast.Module) -> set[str]:
     """Top-level names bound by non-package imports."""
     ext: set[str] = set()
+    guards = type_checking_guards(tree)
     for node in tree.body:
-        if _is_type_checking_if(node):
-            continue
-        stmts = [node]
-        if isinstance(node, ast.If):
-            stmts = list(node.body) + list(node.orelse)
+        stmts = runtime_children(node, guards) if isinstance(node, ast.If) else [node]
         for st in stmts:
             if isinstance(st, ast.Import):
                 for a in st.names:
@@ -1141,46 +1210,53 @@ def bound_references(trees: list[tuple[Path, ast.Module]]) -> set[tuple[str, str
         own = {n.name: (n.lineno, n.end_lineno) for n in tree.body
                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
 
-        def walk(node: ast.AST, inner: frozenset[str], btyped: frozenset[str]) -> None:
+        def walk(node: ast.AST, inner: frozenset[str], btyped: frozenset[str],
+                 imported: dict[str, tuple[tuple[str, str], ...]]) -> None:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 for deco in node.decorator_list:
-                    walk(deco, inner, btyped)
+                    walk(deco, inner, btyped, imported)
                 for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
-                    walk(d, inner, btyped)
+                    walk(d, inner, btyped, imported)
                 for p in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
                           node.args.vararg, node.args.kwarg):
                     if p is not None and p.annotation is not None:
-                        walk(p.annotation, inner, btyped)
+                        walk(p.annotation, inner, btyped, imported)
                 if node.returns is not None:
-                    walk(node.returns, inner, btyped)
+                    walk(node.returns, inner, btyped, imported)
                 locals_, globs, bt = _scope_bindings(node)
                 ni = (inner - globs) | locals_
                 nb = (btyped - locals_ - globs) | bt
+                own_imports = {**{k: v for k, v in imported.items() if k not in locals_ and k not in globs},
+                               **scope_imports(node, mod, mods)}
                 for stmt in node.body:
-                    walk(stmt, ni, nb)
+                    walk(stmt, ni, nb, own_imports)
                 return
             if isinstance(node, ast.Lambda):
                 for d in (*node.args.defaults, *(x for x in node.args.kw_defaults if x is not None)):
-                    walk(d, inner, btyped)
+                    walk(d, inner, btyped, imported)
                 locals_, globs, bt = _scope_bindings(node)
-                walk(node.body, (inner - globs) | locals_, (btyped - locals_ - globs) | bt)
+                walk(node.body, (inner - globs) | locals_, (btyped - locals_ - globs) | bt,
+                     {k: v for k, v in imported.items() if k not in locals_})
                 return
             if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
                 ci, cb = set(inner), set(btyped)
                 for gen in node.generators:
-                    walk(gen.iter, frozenset(ci), frozenset(cb))
+                    walk(gen.iter, frozenset(ci), frozenset(cb), imported)
                     tgts = set(_iter_target_names(gen.target))
                     ci |= tgts
                     cb -= tgts
+                    imported = {k: v for k, v in imported.items() if k not in tgts}
                     for cond in gen.ifs:
-                        walk(cond, frozenset(ci), frozenset(cb))
+                        walk(cond, frozenset(ci), frozenset(cb), imported)
                 for fn_ in ("elt", "key", "value"):
                     val = getattr(node, fn_, None)
                     if val is not None:
-                        walk(val, frozenset(ci), frozenset(cb))
+                        walk(val, frozenset(ci), frozenset(cb), imported)
                 return
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-                if node.id not in inner:
+                if node.id in imported:
+                    found.update(resolve(*src) for src in imported[node.id])
+                elif node.id not in inner:
                     span = own.get(node.id)
                     if not (span and span[0] <= node.lineno <= span[1]):
                         found.add(resolve(mod, node.id))
@@ -1196,12 +1272,12 @@ def bound_references(trees: list[tuple[Path, ast.Module]]) -> set[tuple[str, str
                     and not (base_name is not None and base_name in btyped)
                 ):
                     untyped.add(node.attr)
-                walk(node.value, inner, btyped)
+                walk(node.value, inner, btyped, imported)
                 return
             for ch in ast.iter_child_nodes(node):
-                walk(ch, inner, btyped)
+                walk(ch, inner, btyped, imported)
 
-        walk(tree, frozenset(), frozenset())
+        walk(tree, frozenset(), frozenset(), {})
     found |= {key for key in tops if key[1] in untyped}
     return {(str(mods[m][0].relative_to(REPO_ROOT)), n) for m, n in found if m in mods}
 
@@ -1603,18 +1679,15 @@ def import_cycle_modules(trees: list[tuple[Path, ast.Module]]) -> list[list[str]
     Function-scope imports are edges -- a deferred import is still a
     dependency, and a cycle made of one was the pre-study's missed case B6b
     -- and imports under ``if TYPE_CHECKING:`` are not, since they never
-    run. It replaces ``local_imports``, which counted the deferral and could
+    run (``type_checking_guards`` says when that name is typing's). It replaces ``local_imports``, which counted the deferral and could
     not see the cycle (#1738's eleventh defect: the package's first
     module-level cycle read 0 on every row).
     """
     mods = {p.relative_to(PACKAGE_DIR).as_posix()[:-3].replace("/", "."): t for p, t in trees}
     graph: dict[str, set[str]] = defaultdict(set)
     for mod, tree in mods.items():
-        skip = type_checking_ids(tree)
         il_mods, il_fns = _importlib_aliases(tree)
-        for n in ast.walk(tree):
-            if id(n) in skip:
-                continue
+        for n in runtime_nodes(tree):
             graph[mod] |= _import_edge_modules(n, mod, mods, il_mods, il_fns)
     index: dict[str, int] = {}
     low: dict[str, int] = {}
@@ -2669,30 +2742,59 @@ def fn_params(fn: ast.AST) -> list[str]:
     return [p.arg for p in a.posonlyargs + a.args + a.kwonlyargs]
 
 
-def names_coordinator(ann: ast.AST | None) -> bool:
-    """An annotation naming the coordinator class: bare, dotted or a string."""
-    if ann is None:
-        return False
+#: What a value holds of the coordinator: ``True`` is the coordinator itself,
+#: ``("each", x)`` a collection of ``x``, ``("map", x)`` a mapping onto ``x``,
+#: ``("row", (x, y))`` a tuple by position. ``None`` holds none.
+Shape = bool | tuple | None
+
+
+def shape_element(shape: Shape) -> Shape:
+    """What iterating a value of ``shape`` gives; a mapping gives its keys."""
+    if not isinstance(shape, tuple) or shape[0] == "map":
+        return None
+    return shape[1] if shape[0] == "each" else first_shape(shape[1])
+
+
+def first_shape(shapes) -> Shape:
+    """The coordinator if any of ``shapes`` is it, else the first that holds it."""
+    held = [x for x in shapes if x is not None]
+    return True if True in held else held[0] if held else None
+
+
+def row_shape(parts: list[Shape]) -> Shape:
+    return ("row", tuple(parts)) if first_shape(parts) is not None else None
+
+
+def annotation_shape(ann: ast.AST | None) -> Shape:
+    """What an annotation says a value holds of the coordinator: bare, dotted or a string.
+
+    ``list[C]`` is a collection of coordinators and ``Callable[[C], None]``
+    holds none: only a value that is one is read as one (D7-s1-02).
+    """
     if isinstance(ann, ast.Constant) and isinstance(ann.value, str):
-        return re.search(rf"\b{COORDINATOR_CLASS_NAME}\b", ann.value) is not None
-    return any(
-        (isinstance(n, ast.Name) and n.id == COORDINATOR_CLASS_NAME)
-        or (isinstance(n, ast.Attribute) and n.attr == COORDINATOR_CLASS_NAME)
-        for n in ast.walk(ann)
-    )
-
-
-def type_checking_ids(tree: ast.Module) -> set[int]:
-    """Every node under an ``if TYPE_CHECKING:`` block, which never runs."""
-    out: set[int] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.If) and (
-            (isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING")
-            or (isinstance(node.test, ast.Attribute) and node.test.attr == "TYPE_CHECKING")
-        ):
-            for stmt in node.body:
-                out.update(id(n) for n in ast.walk(stmt))
-    return out
+        try:
+            return annotation_shape(ast.parse(ann.value, mode="eval").body)
+        except SyntaxError:
+            return None
+    last = ann.id if isinstance(ann, ast.Name) else ann.attr if isinstance(ann, ast.Attribute) else None
+    if last is not None:
+        return last == COORDINATOR_CLASS_NAME or None
+    if isinstance(ann, ast.BinOp):
+        return first_shape([annotation_shape(ann.left), annotation_shape(ann.right)])
+    if not isinstance(ann, ast.Subscript):
+        return None
+    head = ast.unparse(ann.value).rsplit(".", 1)[-1]
+    arms = [annotation_shape(a) for a in (ann.slice.elts if isinstance(ann.slice, ast.Tuple) else [ann.slice])]
+    if head in ("Optional", "Union"):
+        return first_shape(arms)
+    if head in ("Annotated", "Final", "ClassVar"):
+        return arms[0]
+    if head in ("Awaitable", "Coroutine"):
+        return arms[-1]
+    if head in ("tuple", "Tuple") and not ast.unparse(ann.slice).rstrip(")").endswith("..."):
+        return row_shape(arms)
+    held = arms[-1] if head in MAPPING_HEADS else arms[0] if head in COLLECTION_HEADS else None
+    return None if held is None else ("map" if head in MAPPING_HEADS else "each", held)
 
 
 class Package:
@@ -2800,7 +2902,11 @@ class Package:
                                 and item.name == f.attr:
                             return item, 1
                 return None
-        node = self.top.get(target) if target else None
+        return self.entry(target) if target else None
+
+    def entry(self, target: tuple[str, str]) -> tuple[ast.AST, int] | None:
+        """The function a call of the top-level symbol ``target`` runs, as ``callee`` gives it."""
+        node = self.top.get(target)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             return node, 0
         if isinstance(node, ast.ClassDef):
@@ -2843,14 +2949,44 @@ def import_bindings(mods: dict[str, tuple[str, ast.Module]],
                         for name in top_level_names(mods[src][1]):
                             if not name.startswith("_"):
                                 sym_bind[(mod, name)] = (src, name)
-                    continue
-                bound = alias.asname or alias.name
-                target = f"{src}.{alias.name}" if src else alias.name
-                if target in mods:
-                    mod_bind[(mod, bound)] = target
+            for bound, (src, name) in imported_symbols(node, mod, mods).items():
+                if name is None:
+                    mod_bind[(mod, bound)] = src
                 else:
-                    sym_bind[(mod, bound)] = (src or "__init__", alias.name)
+                    sym_bind[(mod, bound)] = (src, name)
     return sym_bind, mod_bind
+
+
+def imported_symbols(node: ast.ImportFrom, mod: str, mods: Collection[str]
+                     ) -> dict[str, tuple[str, str | None]]:
+    """name -> ``(module, symbol)`` each package ``from`` import binds; symbol ``None`` for a module."""
+    src = _normalized_import_from(node, mod)
+    out: dict[str, tuple[str, str | None]] = {}
+    for alias in node.names if src is not None else ():
+        target = f"{src}.{alias.name}" if src else alias.name
+        if alias.name != "*":
+            out[alias.asname or alias.name] = \
+                (target, None) if target in mods else (src or "__init__", alias.name)
+    return out
+
+
+def scope_imports(fn: ast.AST, mod: str, mods: Collection[str]) -> dict[str, tuple[tuple[str, str], ...]]:
+    """name -> the package symbols the imports in ``fn``'s own body bind it to.
+
+    A nested function, class or lambda is a scope of its own. Every import of
+    a name counts, since the branch that ran is unknown.
+    """
+    out: dict[str, tuple[tuple[str, str], ...]] = {}
+    stack: list[ast.AST] = list(fn.body)  # type: ignore[attr-defined]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, ast.ImportFrom):
+            for bound, (src, name) in imported_symbols(cur, mod, mods).items():
+                if name is not None:
+                    out[bound] = (*out.get(bound, ()), (src, name))
+        elif not isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            stack.extend(ast.iter_child_nodes(cur))
+    return out
 
 
 def _walk_unit(fn: ast.AST):
@@ -3400,22 +3536,32 @@ class CoordinatorRoles:
     """Which values in the package are the coordinator, found by role.
 
     Seeds: ``self`` in the coordinator's own methods (and in-package bases,
-    D7-k1-27); a parameter or annotated local naming the coordinator's class;
-    ``cast(HeatPumpOptimizerCoordinator, ...)``; ``self.coordinator`` (or
-    ``ent.coordinator`` on a typed ``CoordinatorEntity`` subclass);
-    ``entry.runtime_data`` (including tuple unpacking); and a call of the
-    class itself. Then to a fixpoint: a parameter of any package function a
-    coordinator value is passed into (directly or via ``partial`` /
-    ``async_add_executor_job``, D7-k1-5), and any ``self.X`` a class stores
-    one into.
+    D7-k1-27); a value an annotation or a ``cast`` says holds the coordinator
+    (``annotation_shape``); ``self.coordinator`` (or ``ent.coordinator`` on a
+    typed ``CoordinatorEntity`` subclass); ``entry.runtime_data``; and a call
+    of the class itself. Then to a fixpoint: what a package function returns,
+    by its annotation or else its ``return`` statements; what a loop, a
+    comprehension or an unpacking takes out of a collection (D7-s1-02); a
+    parameter of any package function a coordinator value is passed into; and
+    any ``self.X`` a class stores one into.
+
+    A call reaches its function by name, through ``partial`` /
+    ``async_add_executor_job`` (D7-k1-5), on a receiver ``ReceiverTypes``
+    types, on a module bound by a dynamic import, or through a local bound to
+    functions. Not through a parameter or a table that holds functions
+    (``view(coord)``), nor into a store on an object that is not ``self``.
     """
 
     def __init__(self, pkg: Package, types: ReceiverTypes | None = None):
         self.pkg = pkg
         self._types = types
         self.params: dict[int, set[str]] = defaultdict(set)
+        self.returns: dict[int, Shape] = {}
         self.slots: set[tuple[str, str, str]] = set()
         self.coord_methods: set[int] = set()
+        self._env: dict[int, dict[str, Shape]] = {}
+        self._targets: dict[int, list[tuple[ast.AST, int, ast.Call]]] = {}
+        self._il = {mod: _importlib_aliases(tree) for mod, (_rel, tree) in pkg.mods.items()}
         for (mod, name), cls in pkg.classes.items():
             if name == COORDINATOR_CLASS_NAME:
                 for owner in [(mod, name), *pkg.base_keys((mod, name))]:
@@ -3428,9 +3574,8 @@ class CoordinatorRoles:
                 self.slots.add((mod, name, "coordinator"))
         for fid, (_mod, _cls, fn) in pkg.units.items():
             a = fn.args  # type: ignore[attr-defined]
-            for p in a.posonlyargs + a.args + a.kwonlyargs:
-                if names_coordinator(p.annotation):
-                    self.params[fid].add(p.arg)
+            self.params[fid].update(p.arg for p in a.posonlyargs + a.args + a.kwonlyargs
+                                    if annotation_shape(p.annotation) is True)
         self._propagate()
 
     @property
@@ -3455,67 +3600,151 @@ class CoordinatorRoles:
         )
 
     def is_coord(self, e: ast.AST, roots: set[str], fid: int) -> bool:
-        mod, cls, _fn = self.pkg.units[fid]
         if isinstance(e, ast.Name):
             return e.id in roots
-        if isinstance(e, ast.Attribute) and isinstance(e.ctx, ast.Load):
-            if e.attr == "runtime_data":
-                return True
-            if e.attr == STATE_CONTEXT_ATTR:
-                return self.is_coord(e.value, roots, fid)
-            sn = self.self_name(fid)
-            if cls is not None and isinstance(e.value, ast.Name) and e.value.id == sn:
-                return any((m, c, e.attr) in self.slots
-                           for m, c in [(mod, cls), *self.pkg.base_keys((mod, cls))])
-            if e.attr == "coordinator" and self._is_entity_expr(e.value, fid):
-                return True
-            return False
+        return self.shape(e, fid) is True
+
+    def shape(self, e: ast.AST, fid: int) -> Shape:
+        """What expression ``e`` of unit ``fid`` holds of the coordinator."""
+        if isinstance(e, ast.Name):
+            return self.env(fid).get(e.id)
+        if isinstance(e, ast.Attribute):
+            return self._attribute_shape(e, fid) if isinstance(e.ctx, ast.Load) else None
         if isinstance(e, ast.Call):
-            if isinstance(e.func, ast.Name) and e.func.id == "getattr" and len(e.args) >= 2 \
-                    and isinstance(e.args[1], ast.Constant):
-                if e.args[1].value == "runtime_data":
-                    return True
-                if e.args[1].value == STATE_CONTEXT_ATTR:
-                    return self.is_coord(e.args[0], roots, fid)
-            if ((isinstance(e.func, ast.Name) and e.func.id == "cast")
-                    or (isinstance(e.func, ast.Attribute) and e.func.attr == "cast")) \
-                    and len(e.args) >= 2 and names_coordinator(e.args[0]):
-                return True
-            name = e.func.id if isinstance(e.func, ast.Name) else \
-                e.func.attr if isinstance(e.func, ast.Attribute) else None
-            return name == COORDINATOR_CLASS_NAME
+            return self._call_shape(e, fid)
+        if isinstance(e, (ast.Await, ast.NamedExpr)):
+            return self.shape(e.value, fid)
         if isinstance(e, ast.IfExp):
-            return self.is_coord(e.body, roots, fid) or self.is_coord(e.orelse, roots, fid)
-        if isinstance(e, ast.NamedExpr):
-            return self.is_coord(e.value, roots, fid)
-        return False
+            return first_shape([self.shape(e.body, fid), self.shape(e.orelse, fid)])
+        if isinstance(e, ast.BoolOp):
+            return first_shape([self.shape(v, fid) for v in e.values])
+        if isinstance(e, ast.Tuple) and not any(isinstance(x, ast.Starred) for x in e.elts):
+            return row_shape([self.shape(x, fid) for x in e.elts])
+        kind = "map" if isinstance(e, (ast.Dict, ast.DictComp)) else "each"
+        if isinstance(e, (ast.Tuple, ast.List, ast.Set)):
+            held = first_shape(shape_element(self.shape(x.value, fid)) if isinstance(x, ast.Starred)
+                               else self.shape(x, fid) for x in e.elts)
+        elif isinstance(e, ast.Dict):
+            held = first_shape(self.shape(v, fid) for v in e.values)
+        elif isinstance(e, ast.DictComp):
+            held = self.shape(e.value, fid)
+        elif isinstance(e, (ast.ListComp, ast.SetComp, ast.GeneratorExp)):
+            held = self.shape(e.elt, fid)
+        elif isinstance(e, ast.Subscript):
+            return self._item_shape(self.shape(e.value, fid), e.slice)
+        else:
+            return None
+        return None if held is None else (kind, held)
+
+    @staticmethod
+    def _item_shape(shape: Shape, index: ast.AST) -> Shape:
+        """What ``x[index]`` holds, ``x`` holding ``shape``."""
+        if not isinstance(shape, tuple):
+            return None
+        if shape[0] == "row" and not isinstance(index, ast.Slice):
+            try:
+                return shape[1][ast.literal_eval(index)]
+            except (ValueError, TypeError, IndexError):
+                return shape_element(shape)
+        if isinstance(index, ast.Slice):
+            return ("each", shape_element(shape))
+        return shape[1]
+
+    def _attribute_shape(self, e: ast.Attribute, fid: int) -> Shape:
+        mod, cls, _fn = self.pkg.units[fid]
+        if e.attr == "runtime_data":
+            return True
+        if e.attr == STATE_CONTEXT_ATTR:
+            return self.shape(e.value, fid)
+        if cls is not None and isinstance(e.value, ast.Name) and e.value.id == self.self_name(fid):
+            # A mixin's ``self`` is an instance of the class that mixes it in.
+            if any((m, c, e.attr) in self.slots for m, c in self.types.family((mod, cls))):
+                return True
+            hit = self.types.method((mod, cls), e.attr)
+            return self.returns.get(id(hit[1])) if hit is not None and _is_property(hit[1]) else None
+        return e.attr == "coordinator" and self._is_entity_expr(e.value, fid) or None
+
+    def _call_shape(self, e: ast.Call, fid: int) -> Shape:
+        f, args = e.func, e.args
+        name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
+        if name == COORDINATOR_CLASS_NAME:
+            return True
+        if name == "cast" and len(args) >= 2:
+            return first_shape([annotation_shape(args[0]), self.shape(args[1], fid)])
+        if isinstance(f, ast.Name) and args:
+            if name == "getattr" and len(args) >= 2 and isinstance(args[1], ast.Constant):
+                return True if args[1].value == "runtime_data" else \
+                    self.shape(args[0], fid) if args[1].value == STATE_CONTEXT_ATTR else None
+            held = shape_element(self.shape(args[0], fid))
+            if name == "next":
+                return held
+            if name in COLLECTING_CALLS:
+                return None if held is None else ("each", held)
+            if name in ("enumerate", "zip"):
+                row = row_shape([None, held] if name == "enumerate" else
+                                [shape_element(self.shape(a, fid)) for a in args])
+                return None if row is None else ("each", row)
+        if name in ("get", "pop", "values", "items", "setdefault") and isinstance(f, ast.Attribute):
+            base = self.shape(f.value, fid)
+            if isinstance(base, tuple) and base[0] != "row":
+                return ("each", base[1]) if name == "values" else \
+                    ("each", ("row", (None, base[1]))) if name == "items" else base[1]
+        return first_shape(self.returns.get(id(target)) for target, _skip, _call in self.targets(e, fid))
+
+    def env(self, fid: int) -> dict[str, Shape]:
+        """name -> what it holds of the coordinator, for each name of unit ``fid`` that does."""
+        if fid in self._env:
+            return self._env[fid]
+        env = self._env[fid] = dict.fromkeys(self.params.get(fid, ()), True)
+        fn = self.pkg.units[fid][2]
+        a = fn.args  # type: ignore[attr-defined]
+        for p in a.posonlyargs + a.args + a.kwonlyargs:
+            if p.arg not in env and (held := annotation_shape(p.annotation)) is not None:
+                env[p.arg] = held
+        while True:
+            before = dict(env)
+            for target, held in self._stores(fn, fid):
+                if isinstance(target, ast.Name) and env.get(target.id) is not True:
+                    env[target.id] = held
+            if env == before:
+                return env
+
+    def _stores(self, fn: ast.AST, fid: int):
+        """``(target, shape)`` of each name or attribute ``fn`` binds to something that holds the coordinator."""
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Assign):
+                held, targets = self.shape(node.value, fid), node.targets
+            elif isinstance(node, ast.AnnAssign):
+                held = annotation_shape(node.annotation) or \
+                    (self.shape(node.value, fid) if node.value is not None else None)
+                targets = [node.target]
+            elif isinstance(node, ast.NamedExpr):
+                held, targets = self.shape(node.value, fid), [node.target]
+            elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+                held, targets = shape_element(self.shape(node.iter, fid)), [node.target]
+            else:
+                continue
+            for target in targets:
+                yield from self._unpack(target, held)
+
+    def _unpack(self, target: ast.AST, held: Shape):
+        """``(name or attribute, shape)`` pairs ``target`` binds out of a value holding ``held``."""
+        if held is None:
+            return
+        if not isinstance(target, (ast.Tuple, ast.List)):
+            yield target, held
+            return
+        starred = any(isinstance(t, ast.Starred) for t in target.elts)
+        by_place = held[1] if held is not True and held[0] == "row" and not starred \
+            and len(held[1]) == len(target.elts) else [shape_element(held)] * len(target.elts)
+        for t, part in zip(target.elts, by_place):
+            if isinstance(t, ast.Starred):
+                t, part = t.value, None if part is None else ("each", part)
+            yield from self._unpack(t, part)
 
     def roots(self, fid: int) -> set[str]:
         """The names that hold the coordinator anywhere in unit ``fid``."""
-        roots = set(self.params.get(fid, ()))
-        fn = self.pkg.units[fid][2]
-        while True:
-            before = len(roots)
-            for node in ast.walk(fn):
-                if isinstance(node, ast.Assign):
-                    for t in node.targets:
-                        if isinstance(t, ast.Name) and self.is_coord(node.value, roots, fid):
-                            roots.add(t.id)
-                        elif isinstance(t, (ast.Tuple, ast.List)) \
-                                and isinstance(node.value, (ast.Tuple, ast.List)) \
-                                and len(t.elts) == len(node.value.elts):
-                            for te, ve in zip(t.elts, node.value.elts):
-                                if isinstance(te, ast.Name) and self.is_coord(ve, roots, fid):
-                                    roots.add(te.id)
-                elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-                    if names_coordinator(node.annotation) or (
-                            node.value is not None and self.is_coord(node.value, roots, fid)):
-                        roots.add(node.target.id)
-                elif isinstance(node, ast.NamedExpr) and isinstance(node.target, ast.Name) \
-                        and self.is_coord(node.value, roots, fid):
-                    roots.add(node.target.id)
-            if len(roots) == before:
-                return roots
+        return {name for name, held in self.env(fid).items() if held is True}
 
     def _unwrap_indirect_call(self, node: ast.Call) -> ast.Call | None:
         """Unwrap ``partial(fn, *args)`` and ``*.async_add_*executor_job(fn, *args)`` (D7-k1-5)."""
@@ -3530,40 +3759,101 @@ class CoordinatorRoles:
             return ast.Call(func=node.args[0], args=node.args[1:], keywords=node.keywords if is_partial else [])
         return None
 
+    def targets(self, node: ast.Call, fid: int) -> list[tuple[ast.AST, int, ast.Call]]:
+        """``(function, leading params bound, call)`` of each package function ``node`` may run."""
+        if id(node) in self._targets:
+            return self._targets[id(node)]
+        call = self._unwrap_indirect_call(node) or node
+        found = [(fn, skip, call) for fn, skip in self._functions(call.func, fid)]
+        if id(node) in self.types.owner:   # a copied node dies, and its id is another's then
+            self._targets[id(node)] = found
+        return found
+
+    def _functions(self, e: ast.AST, fid: int, depth: int = 0) -> list[tuple[ast.AST, int]]:
+        """The package functions ``e`` evaluates to, each with the leading params a call of it binds."""
+        pkg = self.pkg
+        mod, cls, _fn = pkg.units[fid]
+        if isinstance(e, ast.IfExp):
+            return self._functions(e.body, fid, depth) + self._functions(e.orelse, fid, depth)
+        if not isinstance(e, (ast.Name, ast.Attribute)):
+            return []
+        bare = ast.Call(func=e, args=[], keywords=[])
+        hit = pkg.callee(mod, cls, self.self_name(fid), bare)
+        if hit is not None:
+            return [hit]
+        if isinstance(e, ast.Name):
+            binds = self.types.bindings(fid).get(e.id, ())
+            return [found for kind, value in binds if kind == "val" and depth < 3
+                    for found in self._functions(value, fid, depth + 1)]
+        source = self._module(e.value, fid)
+        if source is not None:
+            hit = pkg.entry(pkg.resolve(source, e.attr))
+            return [] if hit is None else [hit]
+        on_class = self.types.class_of(mod, e.value) is not None and not (
+            isinstance(e.value, ast.Name) and self.types.bindings(fid).get(e.value.id))
+        return [(fn, 0 if _is_static(fn) or (on_class and not _is_classmethod(fn)) else 1)
+                for _m, fn, owner in self.types.signatures(bare, fid, mod) or () if owner is not None]
+
+    def _module(self, e: ast.AST, fid: int, depth: int = 0) -> str | None:
+        """The package module a dynamic import binds ``e`` to, directly or through one local."""
+        mod = self.pkg.units[fid][0]
+        while isinstance(e, ast.Await):
+            e = e.value
+        if isinstance(e, ast.Name) and depth == 0:
+            binds = self.types.bindings(fid).get(e.id, ())
+            found = {self._module(v, fid, 1) if kind == "val" else None for kind, v in binds}
+            return found.pop() if len(found) == 1 else None
+        if not isinstance(e, ast.Call):
+            return None
+        edges = _import_edge_modules(e, mod, self.pkg.mods, *self._il[mod])
+        return next(iter(edges)) if len(edges) == 1 else None
+
+    def _returned(self, fid: int) -> Shape:
+        """What unit ``fid`` hands back: its return annotation's word, else its own statements'."""
+        fn = self.pkg.units[fid][2]
+        declared = annotation_shape(fn.returns)  # type: ignore[attr-defined]
+        if declared is not None:
+            return declared
+        given: list[Shape] = []
+        stack: list[ast.AST] = list(fn.body)  # type: ignore[attr-defined]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                continue
+            if isinstance(node, (ast.Return, ast.Yield, ast.YieldFrom)) and node.value is not None:
+                held = self.shape(node.value, fid)
+                given.append(("each", held) if isinstance(node, ast.Yield) and held is not None else held)
+            stack.extend(ast.iter_child_nodes(node))
+        return first_shape(given)
+
     def _propagate(self) -> None:
         pkg = self.pkg
         changed = True
         while changed:
             changed = False
+            self._env.clear()
             for fid, (mod, cls, fn) in pkg.units.items():
-                roots = self.roots(fid)
                 sn = self.self_name(fid)
+                handed = self._returned(fid)
+                if self.returns.get(fid) is None and handed is not None:
+                    self.returns[fid] = handed
+                    changed = True
                 for node in ast.walk(fn):
-                    if isinstance(node, ast.Call):
-                        call = self._unwrap_indirect_call(node) or node
-                        hit = pkg.callee(mod, cls, sn, call)
-                        if hit is None:
-                            continue
-                        target, skip = hit
+                    if not isinstance(node, ast.Call):
+                        continue
+                    for target, skip, call in self.targets(node, fid):
                         params = fn_params(target)[skip:]
-                        tid = id(target)
-                        for i, arg in enumerate(call.args):
-                            if i < len(params) and self.is_coord(arg, roots, fid) \
-                                    and params[i] not in self.params[tid]:
-                                self.params[tid].add(params[i])
+                        known = self.params[id(target)]
+                        for name, arg in [*zip(params, call.args), *((k.arg, k.value) for k in call.keywords)]:
+                            if name in params and name not in known and self.shape(arg, fid) is True:
+                                known.add(name)
                                 changed = True
-                        for kw in call.keywords:
-                            if kw.arg in params and self.is_coord(kw.value, roots, fid) \
-                                    and kw.arg not in self.params[tid]:
-                                self.params[tid].add(kw.arg)
-                                changed = True
-                    elif cls is not None and isinstance(node, ast.Assign) \
-                            and self.is_coord(node.value, roots, fid):
-                        for t in node.targets:
-                            if isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) \
-                                    and t.value.id == sn and (mod, cls, t.attr) not in self.slots:
-                                self.slots.add((mod, cls, t.attr))
-                                changed = True
+                for t, held in self._stores(fn, fid) if cls is not None else ():
+                    if held is True and isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) \
+                            and t.value.id == sn and (mod, cls, t.attr) not in self.slots:
+                        self.slots.add((mod, cls, t.attr))
+                        changed = True
+        self._env.clear()
 
     def coordinator_helpers(self) -> dict[str, tuple[ast.AST, frozenset[str]]]:
         """``coordinator.py``'s module-level functions that are handed the coordinator.
@@ -4077,12 +4367,17 @@ def live_census(
 
     def closure_names(names: dict[str, tuple[tuple, ...]]) -> dict[str, tuple[tuple, ...]]:
         """``names`` as an inner scope sees them: a class body's own names stop at the class."""
-        return {k: v for k, v in names.items() if v[0][0] == "nested"}
+        return {k: v for k, v in names.items() if v[0][0] in ("nested", "top")}
 
-    def body_names(fn: ast.FunctionDef | ast.AsyncFunctionDef, outer: dict[str, tuple[tuple, ...]],
+    def body_names(fn: ast.FunctionDef | ast.AsyncFunctionDef, mod: str,
+                   outer: dict[str, tuple[tuple, ...]],
                    locals_: set[str], globs: set[str]) -> dict[str, tuple[tuple, ...]]:
-        """``local`` inside ``fn``: ``outer`` less what ``fn`` rebinds, plus its own nested defs."""
-        out: dict[str, tuple[tuple, ...]] = {}
+        """``local`` inside ``fn``: ``outer`` less what ``fn`` rebinds, plus its own nested defs
+        and the package symbols it imports."""
+        out: dict[str, tuple[tuple, ...]] = {
+            name: tuple(("top", *key) for key in keys)
+            for name, found in scope_imports(fn, mod, mods).items()
+            if (keys := [k for src in found if (k := resolve_top(*src)) is not None])}
         stack: list[ast.AST] = list(fn.body)
         while stack:
             cur = stack.pop()
@@ -4097,6 +4392,7 @@ def live_census(
     for mod, (path, tree) in mods.items():
         rel = str(path.relative_to(REPO_ROOT))
         ext_imports = _external_import_names(tree)
+        guards = type_checking_guards(tree)
 
         def emit_attr(recv: ast.AST, attr: str, unit: tuple, cls: str | None,
                       self_name: str | None, fid: int | None,
@@ -4139,10 +4435,6 @@ def live_census(
         def walk(node: ast.AST, unit: tuple, cls: str | None, self_name: str | None,
                  fid: int | None, inner: frozenset[str], btyped: frozenset[str],
                  local: dict[str, tuple[tuple, ...]], in_fn: bool) -> None:
-            if isinstance(node, ast.If) and _is_type_checking_if(node):
-                # TYPE_CHECKING imports/annotations still justify type names used at module level?
-                # No: only runtime loads count as live edges (consistent with import_cycle_modules).
-                return
             if isinstance(node, ast.ClassDef):
                 c_unit = ("top", mod, node.name) if id(node) in top_def_nodes else unit
                 if _is_flow_class(node):
@@ -4176,7 +4468,7 @@ def live_census(
                         locals_, globs, bt = _scope_bindings(item)
                         ni = (inner - globs) | locals_
                         nb = (btyped - locals_ - globs) | bt
-                        in_method = body_names(item, local, locals_, globs)
+                        in_method = body_names(item, mod, local, locals_, globs)
                         for stmt in item.body:
                             walk(stmt, m_unit, node.name, sn, id(item), ni, nb, in_method, True)
                         body[item.name] = (m_unit,)
@@ -4221,7 +4513,7 @@ def live_census(
                 locals_, globs, bt = _scope_bindings(node)
                 ni = (inner - globs) | locals_
                 nb = (btyped - locals_ - globs) | bt
-                in_body = body_names(node, local, locals_, globs)
+                in_body = body_names(node, mod, local, locals_, globs)
                 next_fid = id(node) if id(node) in pkg.units else fid
                 for stmt in node.body:
                     walk(stmt, f_unit, cls, self_name, next_fid, ni, nb, in_body, True)
@@ -4241,6 +4533,7 @@ def live_census(
                     tgts = set(_iter_target_names(gen.target))
                     ci |= tgts
                     cb -= tgts
+                    local = {k: v for k, v in local.items() if k not in tgts}
                     for cond in gen.ifs:
                         walk(cond, unit, cls, self_name, fid, frozenset(ci), frozenset(cb), local, in_fn)
                 for fn_ in ("elt", "key", "value"):
@@ -4268,7 +4561,8 @@ def live_census(
                     and node.func.id in ("getattr", "hasattr") and len(node.args) >= 2 \
                     and isinstance(node.args[1], ast.Constant) and isinstance(node.args[1].value, str):
                 emit_attr(node.args[0], node.args[1].value, unit, cls, self_name, fid, inner, btyped)
-            for ch in ast.iter_child_nodes(node):
+            # Only what runs is a live edge, as in import_cycle_modules.
+            for ch in runtime_children(node, guards):
                 walk(ch, unit, cls, self_name, fid, inner, btyped, local, in_fn)
 
         for stmt in tree.body:
