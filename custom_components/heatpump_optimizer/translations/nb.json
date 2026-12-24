@@ -164,6 +164,7 @@
         "description": "Valgfritt: Konfigurer oppvarming i to soner (radiatorer i øvre etasje + plate i nedre etasje) og parametere for solvarme. La standardverdiene stå hvis du ikke trenger tosonemodellen.",
         "data": {
           "upper_floor_thermal_mass": "Termisk masse i øvre etasje (kWh/°C)",
+          "zone_editor": "Sett opp mer enn to soner",
           "lower_floor_thermal_mass": "Termisk masse i nedre etasje (kWh/°C)",
           "upper_floor_heat_loss": "Varmetap i øvre etasje (kW/°C)",
           "lower_floor_heat_loss": "Varmetap i nedre etasje (kW/°C)",
@@ -186,7 +187,41 @@
           "window_area": "Kvadratmeter glass som får direkte sol. Brukes til å forutsi gratis solvarme.",
           "solar_orientation_factor": "Hvor godt vinduene vender mot sola i løpet av en dag. 1,0 passer for stort sett sørvendt glass; sett den lavere for vinduer mot øst eller vest som bare fanger en del av dagen.",
           "solar_heat_gain_coefficient": "0,6 er typisk for moderne vinduer med tre lag glass. Høyere betyr mer gratis varme på solrike dager.",
-          "two_zone": "På: tosonemodellen kjører og sonefeltene nedenfor gjelder. Av: huset modelleres som én sone uansett hva sonefeltene nedenfor sier."
+          "two_zone": "På: tosonemodellen kjører og sonefeltene nedenfor gjelder. Av: huset modelleres som én sone uansett hva sonefeltene nedenfor sier.",
+          "zone_editor": "Åpner soneredigeringen etter denne siden."
+        }
+      },
+      "zone_groups": {
+        "title": "Sonegrupper",
+        "description": "Del huset inn i soner når én eller to ikke er nok: hver sone har egne rom, egen varmeavgiver, eget gulvareal og, om du vil, en egen måltemperatur.\n\n{zones}\n\nSå lenge soner er lagret her, erstatter de valget mellom én og to soner. Fjern alle for å gå tilbake til det.",
+        "data": {
+          "room_temperature_entities": "Romtermometre",
+          "zone_pick": "Hva vil du gjøre nå?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Termometrene du deretter kan plassere i soner.",
+          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene."
+        }
+      },
+      "zone_group": {
+        "title": "Én sone",
+        "description": "Bare forholdet mellom sonene betyr noe for gulvareal og varmetap, så anslag holder.",
+        "data": {
+          "zone_label": "Navn",
+          "zone_rooms": "Romtermometre i sonen",
+          "zone_emitter": "Hva som varmer den",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Varmetap sammenlignet med resten av huset",
+          "zone_day_c": "Mål på dagtid",
+          "zone_night_c": "Mål om natten",
+          "zone_remove": "Fjern sonen"
+        },
+        "data_description": {
+          "zone_rooms": "Et termometer kan bare være i én sone.",
+          "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
+          "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
+          "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
+          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet."
         }
       },
       "dhw": {
@@ -466,7 +501,18 @@
       "assistant_bad_format": "Svaret kunne ikke leses som et hpo-suggest/1 JSON-objekt. Lim inn assistentens JSON-svar på nytt, eller la feltet stå tomt for å gå tilbake.",
       "assistant_too_many": "Svaret inneholder flere enn 12 punkter. Be assistenten om høyst 12 innstillinger og lim inn på nytt.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten.",
+      "zone_label_needed": "Gi sonen et navn.",
+      "zone_label_taken": "En annen sone har allerede dette navnet.",
+      "zone_label_too_long": "Bruk et navn på høyst 40 tegn.",
+      "zone_room_taken": "Et av termometrene er allerede i en annen sone.",
+      "zone_target_needed": "En sone uten varmeavgiver trenger et eget dagmål.",
+      "zone_night_needs_day": "Angi også dagmålet, eller tøm nattmålet.",
+      "zone_no_emitter": "Minst én sone trenger en varmeavgiver.",
+      "zone_groups_refused": "Sonene kan ikke lagres sammen. Kontroller rom, gulvareal og mål for hver sone.",
+      "assistant_all_refused": "Svaret ble lest, men alle forslagene i det ble avvist: det nevner innstillinger siden ikke spør om, eller verdier de ikke godtar. Be assistenten om bare å svare på spørsmålene i ledeteksten, med alternativene som står der.",
+      "zone_night_above_day": "Sett nattmålet høyst like høyt som dagmålet.",
+      "too_many_rooms": "Høyst 32 romtermometre kan listes."
     },
     "abort": {
       "already_configured": "Denne integrasjonen er allerede satt opp.",
@@ -823,6 +869,7 @@
         "menu_options": {
           "thermal_model": "Termisk modell (ekspert)",
           "thermal_model_zones": "Tosonemodell",
+          "zone_groups": "Sonegrupper",
           "back": "Tilbake"
         }
       },
@@ -1993,6 +2040,38 @@
           }
         }
       },
+      "zone_groups": {
+        "title": "Sonegrupper",
+        "description": "Del huset inn i soner når én eller to ikke er nok: hver sone har egne rom, egen varmeavgiver, eget gulvareal og, om du vil, en egen måltemperatur.\n\n{zones}\n\nSå lenge soner er lagret her, erstatter de valget mellom én og to soner. Fjern alle for å gå tilbake til det.",
+        "data": {
+          "zone_pick": "Hva vil du gjøre nå?",
+          "after_save": "Etter lagring"
+        },
+        "data_description": {
+          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene."
+        }
+      },
+      "zone_group": {
+        "title": "Én sone",
+        "description": "Bare forholdet mellom sonene betyr noe for gulvareal og varmetap, så anslag holder.",
+        "data": {
+          "zone_label": "Navn",
+          "zone_rooms": "Romtermometre i sonen",
+          "zone_emitter": "Hva som varmer den",
+          "zone_area_m2": "Gulvareal",
+          "zone_loss_factor": "Varmetap sammenlignet med resten av huset",
+          "zone_day_c": "Mål på dagtid",
+          "zone_night_c": "Mål om natten",
+          "zone_remove": "Fjern sonen"
+        },
+        "data_description": {
+          "zone_rooms": "Et termometer kan bare være i én sone.",
+          "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
+          "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
+          "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
+          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet."
+        }
+      },
       "modbus_prefill": {
         "title": "Forhåndsutfyll fra en varmepumpeenhet",
         "description": "Leser bare det denne siden har en tilordning for: en varmepumpe bygget av GCHV (for eksempel en Rotenso Windmi) gjennom Modbus-pakken fra tuya_heat_pump-prosjektet, eller en varmepumpes egen Home Assistant-enhet, gjennom integrasjonens publiserte definisjoner der en er tilordnet her og ellers etter navnene på entitetene. Velg enheten, eller la den stå tom og oppgi pakkens entitetsprefiks, og send inn: neste skjema foreslår verdier lest fra pumpen - settpunktene og timeplanen for varmtvann, antilegionella-dagene, timeplanen for nattmodus, pumpens maksimale elektriske effekt (fra enhetskapasiteten), om pumpen styrer etter vanntemperatur, og pumpens egne sensorer for sensorplasser som fortsatt er tomme. Rediger eller tøm hvilken som helst av dem; bare det du beholder lagres, og et felt du tømmer blir som det var. Ingenting om huset eller varmesystemet kan leses på denne måten.\n\nEntiteter som er lest: {found}. Register for type tilleggsvarme: {backup_heater_type} - alle verdier unntatt 7 betyr at pumpen har egen elektrisk varme, som varmeplassene under Varmepumpetelemetri er der for å overvåke.\n\nRoller lest fra en entitets NAVN i stedet for fra en publisert definisjon - siden kan ikke verifisere disse, så kontroller hver enkelt før du lagrer: {name_matched}. Roller lest fra publiserte definisjoner, etter kilde: {matched_sources}.",
@@ -2113,7 +2192,8 @@
           "capacity_curve_enabled": "Planlegg innenfor målt kapasitet for varmepumpen",
           "solar_aperture_learning_enabled": "Lær hvor mye sol vinduene faktisk slipper inn",
           "internal_gains_learning_enabled": "Lær husholdningens daglige varmerytme",
-          "curve_learning_enabled": "Lær en korreksjon til varmekurven"
+          "curve_learning_enabled": "Lær en korreksjon til varmekurven",
+          "zone_groups": "Bruk de foreslåtte sonene"
         },
         "data_description": {
           "assistant_answer": "Kopier ledeteksten ovenfor inn i AI-assistenten, lim inn JSON-svaret i formatet hpo-suggest/1 her (høyst 12 punkter), og send inn for å gjennomgå foreslåtte endringer.",
@@ -2248,7 +2328,16 @@
       "assistant_one_source": "Fyll ut enten svarfeltet eller AI Task-entiteten, ikke begge.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generere data er tilgjengelig. Velg en annen entitet eller bruk kopier-og-lim-inn-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten.",
-      "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter."
+      "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter.",
+      "zone_label_needed": "Gi sonen et navn.",
+      "zone_label_taken": "En annen sone har allerede dette navnet.",
+      "zone_label_too_long": "Bruk et navn på høyst 40 tegn.",
+      "zone_room_taken": "Et av termometrene er allerede i en annen sone.",
+      "zone_target_needed": "En sone uten varmeavgiver trenger et eget dagmål.",
+      "zone_night_needs_day": "Angi også dagmålet, eller tøm nattmålet.",
+      "zone_no_emitter": "Minst én sone trenger en varmeavgiver.",
+      "zone_groups_refused": "Sonene kan ikke lagres sammen. Kontroller rom, gulvareal og mål for hver sone.",
+      "zone_night_above_day": "Sett nattmålet høyst like høyt som dagmålet."
     },
     "abort": {
       "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
@@ -2457,6 +2546,20 @@
       "options": {
         "connect": "Koble til ha-nuclear-whatif",
         "decline": "Avslå (ikke vis igjen)"
+      }
+    },
+    "zone_pick": {
+      "options": {
+        "add": "Legg til en sone",
+        "done": "Lagre sonene",
+        "clear": "Fjern alle soner"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiatorer eller viftekonvektorer",
+        "slab": "Gulvvarme",
+        "none": "Ingen varmeavgiver"
       }
     }
   },

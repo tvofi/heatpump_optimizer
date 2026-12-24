@@ -330,7 +330,7 @@ from .const import (
     DEFAULT_AWAY_TEMPERATURE, DEFAULT_AWAY_DHW_MIN_TEMP, CONF_SYSID_ENABLED, DEFAULT_SYSID_ENABLED,
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, CONF_COMFORT_LEARNING_ENABLED, DEFAULT_COMFORT_LEARNING_ENABLED,
     CONF_COMPRESSOR_MODULATION, COMPRESSOR_MODULATIONS, COMPRESSOR_MODULATION_AUTO,
-    CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF,
+    CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON,
     CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE, CONF_BUILDING_ERA,
     CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
     DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
@@ -363,7 +363,9 @@ from . import (
     settings_index,
     setup_slots,
     topology,
+    zone_flow,
 )
+from .zone_answers import stored_groups
 from .wood_fuel import wood_furnace_on
 from . import hybrid_source as hy
 from . import room_source as rs
@@ -1204,6 +1206,8 @@ def _quick_setup_schema(
     gave. An absent key stays absent, which ``quick_setup.reanswer`` reads.
     """
     questions = dict.fromkeys(quick_setup.FIELD_QUESTIONS)
+    if suggest_stored and stored_groups(current):
+        del questions[quick_setup.FIELD_TWO_ZONE]  # stored zone groups win over it
     if suggest_stored:
         stored_q = quick_setup.suggested_answers(current)
         question_fields = {
@@ -1500,6 +1504,7 @@ _MENU_NODES: Final[tuple[_P | settings_index.Menu, ...]] = (
     _M(_THERMAL, "Thermal model & zones (expert)", _HEATING),
     _P("thermal_model", "Thermal model (expert)", _THERMAL),
     _P("thermal_model_zones", "Two-zone model", _THERMAL),
+    _P("zone_groups", "Zone groups", _THERMAL),
     _P("entities", "Sensors and entities", _SENSORS),
     _P("entities_metering", "Power and solar sensors", _SENSORS),
     _P("entities_pump", "Heat pump telemetry", _SENSORS),
@@ -1814,7 +1819,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
     _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
     # -- thermal_model_zones
-    _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
+    _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), when=lambda c: not stored_groups(c), group="mode"),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones", suggest=True),
     _F("thermal_model_zones", CONF_LOWER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones", suggest=True),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_HEAT_LOSS, _SUGGESTED, _number(*RANGE_ZONE_HEAT_LOSS, 0.01, 'kW/°C'), group="zones", suggest=True),
@@ -2747,6 +2752,9 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
     #: refusal re-renders the notes the preview showed.
     _device_prefill: tuple[tuple[str, ...], dict[str, str]] | None = None
     _assistant_multiline = staticmethod(_multiline_text)
+    _zone_rooms_widget = _prefill_row(CONF_ROOM_TEMPERATURE_ENTITIES).widget
+    async_step_zone_groups = zone_flow.groups_step
+    async_step_zone_group = zone_flow.zone_group_step
 
     def __init__(self) -> None:
         """Initialize the config flow."""
@@ -3220,19 +3228,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         ``quick_setup.derive`` documents. An untouched page answers "no".
         """
         if user_input is not None:
-            answers = {
-                key: value
-                for key, value in user_input.items()
-                if key != quick_setup.FIELD_TWO_ZONE
-            }
-            if quick_setup.FIELD_TWO_ZONE in user_input:
-                answers[CONF_TWO_ZONE_MODE] = (
-                    TWO_ZONE_MODE_ON
-                    if user_input[quick_setup.FIELD_TWO_ZONE]
-                    else TWO_ZONE_MODE_OFF
-                )
-            self._data.update(answers)
-            return await self.async_step_dhw()
+            return await zone_flow.zones_submitted(self, user_input)
 
         mode = self._data.get(CONF_TWO_ZONE_MODE, TWO_ZONE_MODE_AUTO)
         return self.async_show_form(
@@ -3245,6 +3241,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                             "suggested_value": mode == TWO_ZONE_MODE_ON
                         },
                     ): selector.BooleanSelector(),
+                    vol.Optional(zone_flow.FIELD_EDITOR, description={"suggested_value": False}): selector.BooleanSelector(),
                     **_wizard_fields(
                         vol.Optional,
                         {
@@ -3574,6 +3571,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     # #4244: the cross-page view of these pages is ``settings_index``'s.
     async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
     async_step_all_settings = settings_index.text_step(_MENU_NODES, _page_schema)
+    async_step_zone_groups = zone_flow.groups_step
+    async_step_zone_group = zone_flow.zone_group_step
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
@@ -4019,6 +4018,7 @@ _SAVES: Final[dict[str, _Prepare]] = {
     "building": partial(_registry_save, check=HeatPumpOptimizerOptionsFlow._plumbing_errors, finish=HeatPumpOptimizerOptionsFlow._building_finish),
     "thermal_model": _thermal_save,
     "thermal_model_zones": _thermal_save,
+    "zone_groups": zone_flow.save_suggested,
     "tuning": _registry_save,
     "heat_curve": partial(_registry_save, check=lambda flow, submit, stored: _heat_curve_errors(flow.hass, submit, stored)),
     "building_preset": _preset_save,

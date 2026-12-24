@@ -164,6 +164,7 @@
         "description": "Valfritt: Konfigurera tvåzonsuppvärmning (övervåning radiatorer + nedervåning golvvärme) och parametrar för solvärme. Lämna standardvärden om du inte behöver tvåzonsmodellen.",
         "data": {
           "upper_floor_thermal_mass": "Övervåning termisk massa (kWh/°C)",
+          "zone_editor": "Ställ in fler än två zoner",
           "lower_floor_thermal_mass": "Nedervåning termisk massa (kWh/°C)",
           "upper_floor_heat_loss": "Övervåning värmeförlust (kW/°C)",
           "lower_floor_heat_loss": "Nedervåning värmeförlust (kW/°C)",
@@ -186,7 +187,41 @@
           "window_area": "Kvadratmeter glas som får direkt sol. Används för att förutse gratis solvärme.",
           "solar_orientation_factor": "Hur väl fönstren möter solen över dagen. 1,0 passar mest södervända fönster; sänk för öster- eller västerläge som bara får sol en del av dagen.",
           "solar_heat_gain_coefficient": "0,6 är typiskt för modern treglasruta. Högre värde ger mer gratis värme soliga dagar.",
-          "two_zone": "På: tvåzonsmodellen används och zonfälten nedan gäller. Av: huset modelleras som en zon oavsett fälten nedan."
+          "two_zone": "På: tvåzonsmodellen används och zonfälten nedan gäller. Av: huset modelleras som en zon oavsett fälten nedan.",
+          "zone_editor": "Öppnar zonredigeraren efter den här sidan."
+        }
+      },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
+        "data": {
+          "room_temperature_entities": "Rumstermometrar",
+          "zone_pick": "Vad vill du göra nu?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Termometrarna du sedan kan placera i zoner.",
+          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
+        "data": {
+          "zone_label": "Namn",
+          "zone_rooms": "Rumstermometrar i zonen",
+          "zone_emitter": "Vad som värmer den",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
+          "zone_day_c": "Mål på dagen",
+          "zone_night_c": "Mål på natten",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
+          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
+          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt."
         }
       },
       "dhw": {
@@ -466,7 +501,18 @@
       "assistant_bad_format": "Svaret kunde inte tolkas som ett hpo-suggest/1 JSON-objekt. Klistra in assistentens JSON-svar och försök igen, eller lämna fältet tomt för att gå tillbaka.",
       "assistant_too_many": "Svaret innehåller fler än 12 poster. Be assistenten om högst 12 inställningar och klistra in igen.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
-      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
+      "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
+      "zone_label_needed": "Ge zonen ett namn.",
+      "zone_label_taken": "En annan zon har redan det namnet.",
+      "zone_label_too_long": "Använd ett namn på högst 40 tecken.",
+      "zone_room_taken": "En av termometrarna finns redan i en annan zon.",
+      "zone_target_needed": "En zon utan värmeavgivare behöver ett eget dagmål.",
+      "zone_night_needs_day": "Ange även dagmålet, eller töm nattmålet.",
+      "zone_no_emitter": "Minst en zon behöver en värmeavgivare.",
+      "zone_groups_refused": "Zonerna kan inte sparas tillsammans. Kontrollera varje zons rum, golvyta och mål.",
+      "assistant_all_refused": "Svaret gick att läsa, men alla förslag i det avvisades: det nämner inställningar som sidan inte frågar om, eller värden de inte tar emot. Be assistenten att bara svara på frågorna i prompten, med alternativen som står där.",
+      "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet.",
+      "too_many_rooms": "Högst 32 rumstermometrar kan anges."
     },
     "abort": {
       "already_configured": "Den här integrationen är redan konfigurerad.",
@@ -823,6 +869,7 @@
         "menu_options": {
           "thermal_model": "Termisk modell (expert)",
           "thermal_model_zones": "Tvåzonsmodell",
+          "zone_groups": "Zongrupper",
           "back": "Tillbaka"
         }
       },
@@ -1993,6 +2040,38 @@
           }
         }
       },
+      "zone_groups": {
+        "title": "Zongrupper",
+        "description": "Dela upp huset i zoner när en eller två inte räcker: varje zon har egna rum, egen värmeavgivare, egen golvyta och, om du vill, en egen måltemperatur.\n\n{zones}\n\nSå länge zoner är sparade här ersätter de valet mellan en och två zoner. Ta bort alla för att gå tillbaka till det.",
+        "data": {
+          "zone_pick": "Vad vill du göra nu?",
+          "after_save": "Efter sparande"
+        },
+        "data_description": {
+          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna."
+        }
+      },
+      "zone_group": {
+        "title": "En zon",
+        "description": "Bara förhållandet mellan zonerna spelar roll för golvyta och värmeförlust, så uppskattningar räcker.",
+        "data": {
+          "zone_label": "Namn",
+          "zone_rooms": "Rumstermometrar i zonen",
+          "zone_emitter": "Vad som värmer den",
+          "zone_area_m2": "Golvyta",
+          "zone_loss_factor": "Värmeförlust jämfört med resten av huset",
+          "zone_day_c": "Mål på dagen",
+          "zone_night_c": "Mål på natten",
+          "zone_remove": "Ta bort zonen"
+        },
+        "data_description": {
+          "zone_rooms": "En termometer kan bara finnas i en zon.",
+          "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
+          "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
+          "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt."
+        }
+      },
       "modbus_prefill": {
         "title": "Förifyll från en värmepumpsenhet",
         "description": "Läser bara det som sidan har en mappning för: en GCHV-byggd värmepump (till exempel en Rotenso Windmi) via tuya_heat_pump-projektets Modbus-paket, eller en värmepumps egen Home Assistant-enhet, via dess integrations publicerade definitioner där en är mappad här och annars via entiteternas namn. Välj enheten, eller lämna tomt och ange paketets entitetsprefix, och skicka: nästa formulär föreslår värden som lästs från pumpen - varmvattnets börvärden och schema, dagarna för legionellaskydd, nattlägets schema, pumpens maximala eleffekt (ur dess enhetskapacitet), om pumpen styr på vattentemperatur, och pumpens egna givare för givarfält som fortfarande är tomma. Ändra eller töm vilket som helst av dem; bara det du behåller sparas, och ett fält du tömmer lämnas som det var. Inget om huset eller dess värmesystem går att läsa ut på det här sättet.\n\nLästa entiteter: {found}. Registret för tillsatsvärmens typ: {backup_heater_type} - allt utom 7 betyder att pumpen har egen elvärme, och det är den som elpatronfälten under Värmepumps telemetri finns till för att bevaka.\n\nRoller lästa ur en entitets NAMN i stället för ur en publicerad definition - sidan kan inte verifiera dem, så kontrollera var och en innan du sparar: {name_matched}. Roller lästa ur publicerade definitioner, per källa: {matched_sources}.",
@@ -2113,7 +2192,8 @@
           "capacity_curve_enabled": "Planera inom uppmätt värmepumpskapacitet",
           "solar_aperture_learning_enabled": "Lär hur mycket sol fönstren verkligen släpper in",
           "internal_gains_learning_enabled": "Lär hushållets dagliga värmerytm",
-          "curve_learning_enabled": "Lär en korrigering av värmekurvan"
+          "curve_learning_enabled": "Lär en korrigering av värmekurvan",
+          "zone_groups": "Använd de föreslagna zonerna"
         },
         "data_description": {
           "assistant_answer": "Kopiera prompten ovan till din AI-assistent, klistra in dess JSON-svar i formatet hpo-suggest/1 här (högst 12 poster) och skicka för att granska föreslagna ändringar.",
@@ -2248,7 +2328,16 @@
       "assistant_one_source": "Fyll i antingen svarsfältet eller AI Task-entiteten, inte båda.",
       "assistant_ai_task_unavailable": "Ingen AI Task-entitet som kan generera data är tillgänglig. Välj en annan entitet eller använd kopiera-och-klistra-assistenten.",
       "assistant_ai_task_failed": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten.",
-      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan."
+      "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan.",
+      "zone_label_needed": "Ge zonen ett namn.",
+      "zone_label_taken": "En annan zon har redan det namnet.",
+      "zone_label_too_long": "Använd ett namn på högst 40 tecken.",
+      "zone_room_taken": "En av termometrarna finns redan i en annan zon.",
+      "zone_target_needed": "En zon utan värmeavgivare behöver ett eget dagmål.",
+      "zone_night_needs_day": "Ange även dagmålet, eller töm nattmålet.",
+      "zone_no_emitter": "Minst en zon behöver en värmeavgivare.",
+      "zone_groups_refused": "Zonerna kan inte sparas tillsammans. Kontrollera varje zons rum, golvyta och mål.",
+      "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet."
     },
     "abort": {
       "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
@@ -2457,6 +2546,20 @@
       "options": {
         "connect": "Anslut ha-nuclear-whatif",
         "decline": "Avböj (visa inte igen)"
+      }
+    },
+    "zone_pick": {
+      "options": {
+        "add": "Lägg till en zon",
+        "done": "Spara zonerna",
+        "clear": "Ta bort alla zoner"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Radiatorer eller fläktkonvektorer",
+        "slab": "Golvvärme",
+        "none": "Ingen värmeavgivare"
       }
     }
   },

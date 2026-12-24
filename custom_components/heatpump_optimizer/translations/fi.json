@@ -164,6 +164,7 @@
         "description": "Valinnainen: määritä kaksivyöhykelämmitys (yläkerran patterit + alakerran laatta) ja auringon lämpökuorman parametrit. Jätä oletukset, jos et tarvitse kaksivyöhykemallia.",
         "data": {
           "upper_floor_thermal_mass": "Yläkerran lämpömassa (kWh/°C)",
+          "zone_editor": "Määritä useampi kuin kaksi vyöhykettä",
           "lower_floor_thermal_mass": "Alakerran lämpömassa (kWh/°C)",
           "upper_floor_heat_loss": "Yläkerran lämpöhäviö (kW/°C)",
           "lower_floor_heat_loss": "Alakerran lämpöhäviö (kW/°C)",
@@ -186,7 +187,41 @@
           "window_area": "Neliömetreinä se lasipinta-ala, johon aurinko paistaa suoraan. Käytetään ilmaisen aurinkolämmön ennustamiseen.",
           "solar_orientation_factor": "Kuinka hyvin ikkunat ovat auringon suunnassa vuorokauden aikana. 1,0 sopii enimmäkseen etelään päin oleville ikkunoille; pienennä sitä itään tai länteen päin oleville ikkunoille, jotka saavat aurinkoa vain osan päivästä.",
           "solar_heat_gain_coefficient": "0,6 on tyypillinen nykyaikaiselle kolminkertaiselle lasitukselle. Suurempi arvo tarkoittaa enemmän ilmaista lämpöä aurinkoisina päivinä.",
-          "two_zone": "Päällä: kaksivyöhykemalli on käytössä ja alla olevat vyöhykekentät otetaan huomioon. Pois: talo mallinnetaan yhtenä vyöhykkeenä alla olevista kentistä riippumatta."
+          "two_zone": "Päällä: kaksivyöhykemalli on käytössä ja alla olevat vyöhykekentät otetaan huomioon. Pois: talo mallinnetaan yhtenä vyöhykkeenä alla olevista kentistä riippumatta.",
+          "zone_editor": "Avaa vyöhyke-editorin tämän sivun jälkeen."
+        }
+      },
+      "zone_groups": {
+        "title": "Vyöhykeryhmät",
+        "description": "Jaa talo vyöhykkeisiin, kun yksi tai kaksi ei riitä: jokaisella vyöhykkeellä on omat huoneet, oma lämmönluovutin, oma lattiapinta-ala ja halutessasi oma tavoitelämpötila.\n\n{zones}\n\nNiin kauan kuin vyöhykkeitä on tallennettu tänne, ne korvaavat valinnan yhden ja kahden vyöhykkeen välillä. Poista ne kaikki palataksesi siihen.",
+        "data": {
+          "room_temperature_entities": "Huonelämpömittarit",
+          "zone_pick": "Mitä seuraavaksi?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Lämpömittarit, jotka voit sen jälkeen sijoittaa vyöhykkeisiin.",
+          "zone_pick": "Valitse vyöhyke muuttaaksesi sitä. Mitään ei tallenneta ennen kuin valitset vyöhykkeiden tallentamisen."
+        }
+      },
+      "zone_group": {
+        "title": "Yksi vyöhyke",
+        "description": "Pinta-alassa ja lämpöhäviössä vain vyöhykkeiden suhteet merkitsevät, joten arviot riittävät.",
+        "data": {
+          "zone_label": "Nimi",
+          "zone_rooms": "Vyöhykkeen huonelämpömittarit",
+          "zone_emitter": "Mikä sitä lämmittää",
+          "zone_area_m2": "Lattiapinta-ala",
+          "zone_loss_factor": "Lämpöhäviö muuhun taloon verrattuna",
+          "zone_day_c": "Päivän tavoite",
+          "zone_night_c": "Yön tavoite",
+          "zone_remove": "Poista tämä vyöhyke"
+        },
+        "data_description": {
+          "zone_rooms": "Lämpömittari voi olla vain yhdessä vyöhykkeessä.",
+          "zone_emitter": "Valitse ei lämmönluovutinta huoneelle, joka saa lämpöä vain ympäröivistä huoneista.",
+          "zone_loss_factor": "Neliömetriä kohti: 1 on kuin muu talo, 1,5 sopii kulmahuoneelle, jossa on suuret ikkunat.",
+          "zone_day_c": "Jätä tyhjäksi, niin seurataan taloa. Tarvitaan vyöhykkeelle, jolla ei ole lämmönluovutinta: muuten suunnitelma ylilämmittää muut huoneet nostaakseen tämän talon tavoitteeseen.",
+          "zone_night_c": "Jätä tyhjäksi, niin päivän tavoite pätee ympäri vuorokauden."
         }
       },
       "dhw": {
@@ -466,7 +501,18 @@
       "assistant_bad_format": "Vastausta ei voitu lukea hpo-suggest/1 JSON-objektina. Liitä avustajan JSON-vastaus uudelleen tai jätä kenttä tyhjäksi palataksesi.",
       "assistant_too_many": "Vastauksessa on yli 12 kohtaa. Pyydä avustajalta enintään 12 asetusta ja liitä vastaus uudelleen.",
       "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
-      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
+      "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa.",
+      "zone_label_needed": "Anna vyöhykkeelle nimi.",
+      "zone_label_taken": "Toisella vyöhykkeellä on jo tämä nimi.",
+      "zone_label_too_long": "Käytä enintään 40 merkin nimeä.",
+      "zone_room_taken": "Yksi näistä lämpömittareista on jo toisessa vyöhykkeessä.",
+      "zone_target_needed": "Vyöhyke, jolla ei ole lämmönluovutinta, tarvitsee oman päivätavoitteen.",
+      "zone_night_needs_day": "Aseta myös päivän tavoite tai tyhjennä yön tavoite.",
+      "zone_no_emitter": "Vähintään yksi vyöhyke tarvitsee lämmönluovuttimen.",
+      "zone_groups_refused": "Näitä vyöhykkeitä ei voi tallentaa yhdessä. Tarkista kunkin vyöhykkeen huoneet, pinta-ala ja tavoitteet.",
+      "assistant_all_refused": "Vastaus luettiin, mutta jokainen sen ehdotus hylättiin: se nimeää asetuksia, joita tämä sivu ei kysy, tai arvoja, joita ne eivät hyväksy. Pyydä avustajaa vastaamaan vain kehotteen kysymyksiin siinä luetelluilla vaihtoehdoilla.",
+      "zone_night_above_day": "Aseta yön tavoite enintään yhtä korkeaksi kuin päivän tavoite.",
+      "too_many_rooms": "Huonelämpömittareita voi luetteloida enintään 32."
     },
     "abort": {
       "already_configured": "Tämä integraatio on jo otettu käyttöön.",
@@ -823,6 +869,7 @@
         "menu_options": {
           "thermal_model": "Lämpömalli (asiantuntija)",
           "thermal_model_zones": "Kaksivyöhykemalli",
+          "zone_groups": "Vyöhykeryhmät",
           "back": "Takaisin"
         }
       },
@@ -1993,6 +2040,38 @@
           }
         }
       },
+      "zone_groups": {
+        "title": "Vyöhykeryhmät",
+        "description": "Jaa talo vyöhykkeisiin, kun yksi tai kaksi ei riitä: jokaisella vyöhykkeellä on omat huoneet, oma lämmönluovutin, oma lattiapinta-ala ja halutessasi oma tavoitelämpötila.\n\n{zones}\n\nNiin kauan kuin vyöhykkeitä on tallennettu tänne, ne korvaavat valinnan yhden ja kahden vyöhykkeen välillä. Poista ne kaikki palataksesi siihen.",
+        "data": {
+          "zone_pick": "Mitä seuraavaksi?",
+          "after_save": "Tallennuksen jälkeen"
+        },
+        "data_description": {
+          "zone_pick": "Valitse vyöhyke muuttaaksesi sitä. Mitään ei tallenneta ennen kuin valitset vyöhykkeiden tallentamisen."
+        }
+      },
+      "zone_group": {
+        "title": "Yksi vyöhyke",
+        "description": "Pinta-alassa ja lämpöhäviössä vain vyöhykkeiden suhteet merkitsevät, joten arviot riittävät.",
+        "data": {
+          "zone_label": "Nimi",
+          "zone_rooms": "Vyöhykkeen huonelämpömittarit",
+          "zone_emitter": "Mikä sitä lämmittää",
+          "zone_area_m2": "Lattiapinta-ala",
+          "zone_loss_factor": "Lämpöhäviö muuhun taloon verrattuna",
+          "zone_day_c": "Päivän tavoite",
+          "zone_night_c": "Yön tavoite",
+          "zone_remove": "Poista tämä vyöhyke"
+        },
+        "data_description": {
+          "zone_rooms": "Lämpömittari voi olla vain yhdessä vyöhykkeessä.",
+          "zone_emitter": "Valitse ei lämmönluovutinta huoneelle, joka saa lämpöä vain ympäröivistä huoneista.",
+          "zone_loss_factor": "Neliömetriä kohti: 1 on kuin muu talo, 1,5 sopii kulmahuoneelle, jossa on suuret ikkunat.",
+          "zone_day_c": "Jätä tyhjäksi, niin seurataan taloa. Tarvitaan vyöhykkeelle, jolla ei ole lämmönluovutinta: muuten suunnitelma ylilämmittää muut huoneet nostaakseen tämän talon tavoitteeseen.",
+          "zone_night_c": "Jätä tyhjäksi, niin päivän tavoite pätee ympäri vuorokauden."
+        }
+      },
       "modbus_prefill": {
         "title": "Esitäytä lämpöpumppulaitteesta",
         "description": "Lukee vain sen, mille tällä sivulla on määritys: GCHV:n valmistama lämpöpumppu (esimerkiksi Rotenso Windmi) tuya_heat_pump-projektin Modbus-paketin kautta tai lämpöpumpun oma Home Assistant -laite sen integraation julkaistujen määrittelyjen kautta, jos sellainen on tässä yhdistetty, ja muuten entiteettien nimien perusteella. Valitse laite tai jätä tyhjäksi ja nimeä paketin entiteettietuliite, ja lähetä: seuraavalla lomakkeella ehdotetaan pumpusta luettuja arvoja - lämpimän veden asetusarvot ja aikataulu, legionellapäivät, yötilan aikataulu, pumpun enimmäissähköteho (sen yksikkökapasiteetista), ohjaako pumppu vesilämpötilalla, sekä pumpun omat anturit anturipaikoille, jotka ovat yhä tyhjiä. Muokkaa tai tyhjennä mikä tahansa; vain se, minkä säilytät, tallennetaan, ja tyhjentämäsi kenttä jätetään ennalleen. Mitään talosta tai sen lämmitysjärjestelmästä ei voi lukea tällä tavalla.\n\nLuetut entiteetit: {found}. Lisälämmittimen tyypin rekisteri: {backup_heater_type} - mikä tahansa muu arvo kuin 7 tarkoittaa, että pumpulla on oma sähkölämmitys, jota Lämpöpumpun telemetria -sivun lämmitinpaikat on tarkoitettu seuraamaan.\n\nRoolit, jotka on luettu entiteetin NIMESTÄ eikä julkaistusta määrittelystä - sivu ei voi varmistaa niitä, joten tarkista jokainen ennen tallennusta: {name_matched}. Julkaistuista määrittelyistä luetut roolit lähteittäin: {matched_sources}.",
@@ -2113,7 +2192,8 @@
           "capacity_curve_enabled": "Suunnittele mitatun lämpöpumpun kapasiteetin sisällä",
           "solar_aperture_learning_enabled": "Opi, kuinka paljon aurinkoa ikkunat todella päästävät läpi",
           "internal_gains_learning_enabled": "Opi talouden päivittäinen lämpörytmi",
-          "curve_learning_enabled": "Opi lämmityskäyrän korjaus"
+          "curve_learning_enabled": "Opi lämmityskäyrän korjaus",
+          "zone_groups": "Käytä ehdotettuja vyöhykkeitä"
         },
         "data_description": {
           "assistant_answer": "Kopioi yllä oleva kehote tekoälyavustajalle, liitä sen hpo-suggest/1 JSON-vastaus tähän (enintään 12 kohtaa) ja lähetä tarkistaaksesi ehdotetut muutokset.",
@@ -2248,7 +2328,16 @@
       "assistant_one_source": "Täytä joko vastauskenttä tai AI Task -entiteetti, älä molempia.",
       "assistant_ai_task_unavailable": "Dataa tuottamaan kykenevää AI Task -entiteettiä ei ole saatavilla. Valitse toinen entiteetti tai käytä kopioi ja liitä -avustajaa.",
       "assistant_ai_task_failed": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa.",
-      "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten."
+      "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten.",
+      "zone_label_needed": "Anna vyöhykkeelle nimi.",
+      "zone_label_taken": "Toisella vyöhykkeellä on jo tämä nimi.",
+      "zone_label_too_long": "Käytä enintään 40 merkin nimeä.",
+      "zone_room_taken": "Yksi näistä lämpömittareista on jo toisessa vyöhykkeessä.",
+      "zone_target_needed": "Vyöhyke, jolla ei ole lämmönluovutinta, tarvitsee oman päivätavoitteen.",
+      "zone_night_needs_day": "Aseta myös päivän tavoite tai tyhjennä yön tavoite.",
+      "zone_no_emitter": "Vähintään yksi vyöhyke tarvitsee lämmönluovuttimen.",
+      "zone_groups_refused": "Näitä vyöhykkeitä ei voi tallentaa yhdessä. Tarkista kunkin vyöhykkeen huoneet, pinta-ala ja tavoitteet.",
+      "zone_night_above_day": "Aseta yön tavoite enintään yhtä korkeaksi kuin päivän tavoite."
     },
     "abort": {
       "already_configured": "Toinen merkintä käyttää jo tätä hintalähdettä näiden entiteettien kanssa, joten mitään ei tallennettu. Muuta sitä merkintää tai valitse tässä muut entiteetit.",
@@ -2457,6 +2546,20 @@
       "options": {
         "connect": "Yhdistä ha-nuclear-whatif",
         "decline": "Hylkää (älä näytä uudelleen)"
+      }
+    },
+    "zone_pick": {
+      "options": {
+        "add": "Lisää vyöhyke",
+        "done": "Tallenna vyöhykkeet",
+        "clear": "Poista kaikki vyöhykkeet"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Patterit tai puhallinkonvektorit",
+        "slab": "Lattialämmitys",
+        "none": "Ei lämmönluovutinta"
       }
     }
   },

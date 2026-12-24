@@ -21,7 +21,7 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import assistant, diagnostics, settings_index
-from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE
+from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, CONF_ZONE_GROUPS
 from .drift import utc_elapsed_seconds
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
 from .wood_fuel import wood_furnace_on
@@ -220,9 +220,10 @@ def build_entry_catalog(
         hass,
         [dict(entry.data), dict(entry.options)],
     )
-    return assistant.build_catalog(
+    catalog = assistant.build_catalog(
         entries, ctx.option_fields, stored, page_gates(), assistant.build_row_gates()
     )
+    return assistant.with_zones(catalog, stored)
 
 
 def brief_failure(err: ValueError) -> dict[str, str]:
@@ -244,17 +245,25 @@ def build_entry_brief(
     catalog = build_entry_catalog(hass, entry, ctx, translations)
     stored = ctx.in_force(entry)
     sections = diagnostics.redacted_published_sections(hass, entry, now or dt_util.utcnow())
-    brief = assistant.build_tuning_brief(
-        catalog,
-        stored,
-        shape_tuple,
-        ctx.optional_entity_keys,
-        sections,
-        registry_rows=ctx.option_fields,
-    )
     lang = getattr(getattr(hass, "config", None), "language", "en") or "en"
-    prompt = assistant.render_tuning_prompt(brief, lang)
-    return catalog, brief, prompt
+
+    def render(shown: assistant.CatalogSnapshot) -> tuple[assistant.CatalogSnapshot, dict[str, Any], str]:
+        brief = assistant.build_tuning_brief(
+            shown,
+            stored,
+            shape_tuple,
+            ctx.optional_entity_keys,
+            sections,
+            registry_rows=ctx.option_fields,
+        )
+        return shown, brief, assistant.render_tuning_prompt(brief, lang)
+
+    try:
+        return render(catalog)
+    except ValueError:  # over a size cap with the zones: the brief goes without them
+        if CONF_ZONE_GROUPS not in catalog.items:
+            raise
+        return render(assistant.without_zones(catalog))
 
 
 # Each loaded entry's one proposal, keyed by its ``runtime_data``: an unload
@@ -331,7 +340,7 @@ def _revalidate_items(
     kept = tuple(
         item
         for item in parsed.accepted
-        if not (item.key in stored and stored[item.key] is not None and same_fn(stored[item.key], item.value))
+        if (current := assistant.stored_value(item.key, stored)) is None or not same_fn(current, item.value)
     )
     return kept, tuple(refused) + parsed.refused
 
@@ -346,9 +355,12 @@ def _format_review_summary(
     if items:
         lines.append("Proposed changes:")
         for item in items:
-            cur = stored.get(item.key, "unset")
+            cur, new = stored.get(item.key, "unset"), item.value
+            if item.key == CONF_ZONE_GROUPS:
+                cur = assistant.describe_zones(assistant.stored_value(item.key, stored))
+                new = assistant.describe_zones(item.value)
             label = catalog.items[item.key].label if item.key in catalog.items else item.key
-            lines.append(f"- {label} (`{item.key}`): {cur} -> {item.value} — {item.reason}")
+            lines.append(f"- {label} (`{item.key}`): {cur} -> {new} — {item.reason}")
     else:
         lines.append("No changes to apply (suggestions match current settings or were refused).")
     if refused:
@@ -372,6 +384,45 @@ def _kept_review_changes(
         and value not in (None, "")
         and not (key in stored and stored[key] is not None and same_fn(stored[key], value))
     }
+
+
+def _approved_changes(
+    flat: dict[str, Any],
+    items: Sequence[assistant.AcceptedSuggestion],
+    stored: Mapping[str, Any],
+    same_fn: Callable[[Any, Any], bool],
+) -> dict[str, Any]:
+    """The review submit's changes; the zones' approval box stands for the proposed list."""
+    proposed = {item.key: item.value for item in items}
+    zones_approved = flat.pop(CONF_ZONE_GROUPS, None) is True
+    kept = _kept_review_changes(flat, set(proposed), stored, same_fn)
+    if zones_approved and CONF_ZONE_GROUPS in proposed:  # the boolean goes no further
+        kept[CONF_ZONE_GROUPS] = proposed[CONF_ZONE_GROUPS]
+    return kept
+
+
+def _review_fields(
+    ctx: FlowContext,
+    items: Sequence[assistant.AcceptedSuggestion],
+    submitted: Mapping[str, Any] | None,
+    stored: Mapping[str, Any],
+) -> dict[Any, Any]:
+    """The review page's fields: each proposed setting prefilled, the zones one box."""
+    proposed = {item.key: item.value for item in items}
+    zones = proposed.pop(CONF_ZONE_GROUPS, None)
+    typed = proposed if submitted is None else {k: v for k, v in submitted.items() if k != CONF_ZONE_GROUPS}
+    fields = ctx.prefill_fields(proposed, typed, stored) if proposed else {}
+    if zones is not None:  # one approval of the whole list, not a field to edit
+        approved = submitted is None or CONF_ZONE_GROUPS in submitted
+        fields[vol.Optional(CONF_ZONE_GROUPS, default=approved)] = selector.BooleanSelector()
+    return fields
+
+
+def shown_current(key: str, stored: Mapping[str, Any]) -> Any:
+    """The stored setting a suggestion reply reports beside its new value."""
+    if key == CONF_ZONE_GROUPS:
+        return assistant.stored_value(key, stored) or "unset"
+    return stored.get(key, "unset")
 
 
 def _recheck_kept_errors(
@@ -545,13 +596,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         )
         self._assistant_review = {**review, "items": valid_items, "refused": refused}
 
-        proposed = {item.key: item.value for item in valid_items}
-        fields = (
-            ctx.prefill_fields(proposed, submitted if submitted is not None else proposed, stored)
-            if proposed
-            else {}
-        )
-        schema = ctx.options_schema(fields)
+        schema = ctx.options_schema(_review_fields(ctx, valid_items, submitted, stored))
         staged_at = review.get("staged_at")
         if isinstance(staged_at, datetime):
             banner = (
@@ -579,8 +624,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         # A review staged from the dashboard opened on the first menu, and
         # returns there; one pasted here returns to the menu listing this page.
         back = "init" if review_staged(self._assistant_review) else "assistant"
-        review_keys = {item.key for item in (self._assistant_review or {}).get("items") or ()}
-        kept = _kept_review_changes(flat, review_keys, stored, ctx.same_setting)
+        kept = _approved_changes(flat, (self._assistant_review or {}).get("items") or (), stored, ctx.same_setting)
         if not kept:
             self._assistant_review = None
             return self._save({}) if after_save == AFTER_SAVE_CLOSE else await self._parent_menu(back)
@@ -636,7 +680,7 @@ class ConfigAssistantMixin(_ConfigFlowBase):
             if parsed.error:
                 errors[assistant.ANSWER_FIELD] = _ERROR_KEYS.get(parsed.error, "assistant_bad_format")
             elif not parsed.accepted and parsed.refused:
-                errors[assistant.ANSWER_FIELD] = "assistant_bad_format"
+                errors[assistant.ANSWER_FIELD] = "assistant_all_refused"
             else:
                 self._assistant_setup_suggestions = {item.key: item.value for item in parsed.accepted}
                 return await self.async_step_quick_setup()
@@ -674,7 +718,7 @@ class ConfigAssistantMixin(_ConfigFlowBase):
                 if parsed.error:
                     errors["base"] = _ERROR_KEYS.get(parsed.error, "assistant_bad_format")
                 elif not parsed.accepted and parsed.refused:
-                    errors["base"] = "assistant_bad_format"
+                    errors["base"] = "assistant_all_refused"
                 else:
                     self._assistant_setup_suggestions = {item.key: item.value for item in parsed.accepted}
                     return await self.async_step_quick_setup()

@@ -164,6 +164,7 @@
         "description": "Optional: Konfiguriere die Zwei-Zonen-Heizung (Heizkörper im Obergeschoss + Estrich im Untergeschoss) und die Parameter des solaren Wärmeeintrags. Belasse die Standardwerte, wenn du das Zwei-Zonen-Modell nicht benötigst.",
         "data": {
           "upper_floor_thermal_mass": "Thermische Masse Obergeschoss (kWh/°C)",
+          "zone_editor": "Mehr als zwei Zonen einrichten",
           "lower_floor_thermal_mass": "Thermische Masse Untergeschoss (kWh/°C)",
           "upper_floor_heat_loss": "Wärmeverlust Obergeschoss (kW/°C)",
           "lower_floor_heat_loss": "Wärmeverlust Untergeschoss (kW/°C)",
@@ -186,7 +187,41 @@
           "window_area": "Quadratmeter Verglasung mit direkter Sonneneinstrahlung. Dient zur Vorhersage kostenloser Solarwärme.",
           "solar_orientation_factor": "Wie gut die Fenster im Tagesverlauf zur Sonne ausgerichtet sind. 1,0 passt zu überwiegend nach Süden gerichteter Verglasung; senke den Wert für Fenster nach Osten oder Westen, die nur einen Teil des Tages Sonne bekommen.",
           "solar_heat_gain_coefficient": "0,6 ist typisch für moderne Dreifachverglasung. Höher bedeutet mehr kostenlose Wärme an sonnigen Tagen.",
-          "two_zone": "Ein: Das Zwei-Zonen-Modell wird verwendet und die Zonenfelder unten gelten. Aus: Das Haus wird als eine Zone modelliert, unabhängig von den Feldern unten."
+          "two_zone": "Ein: Das Zwei-Zonen-Modell wird verwendet und die Zonenfelder unten gelten. Aus: Das Haus wird als eine Zone modelliert, unabhängig von den Feldern unten.",
+          "zone_editor": "Öffnet nach dieser Seite den Zoneneditor."
+        }
+      },
+      "zone_groups": {
+        "title": "Zonengruppen",
+        "description": "Teile das Haus in Zonen auf, wenn eine oder zwei nicht reichen: Jede Zone hat eigene Räume, eine eigene Wärmeübergabe, eine eigene Fläche und auf Wunsch eine eigene Zieltemperatur.\n\n{zones}\n\nSolange hier Zonen gespeichert sind, ersetzen sie die Wahl zwischen einer und zwei Zonen. Entferne alle, um dahin zurückzukehren.",
+        "data": {
+          "room_temperature_entities": "Raumthermometer",
+          "zone_pick": "Wie geht es weiter?"
+        },
+        "data_description": {
+          "room_temperature_entities": "Die Thermometer, die du danach auf Zonen verteilen kannst.",
+          "zone_pick": "Wähle eine Zone, um sie zu ändern. Gespeichert wird erst, wenn du die Zonen speicherst."
+        }
+      },
+      "zone_group": {
+        "title": "Eine Zone",
+        "description": "Bei Fläche und Wärmeverlust zählt nur das Verhältnis zwischen den Zonen, Schätzungen genügen also.",
+        "data": {
+          "zone_label": "Name",
+          "zone_rooms": "Raumthermometer in dieser Zone",
+          "zone_emitter": "Was sie heizt",
+          "zone_area_m2": "Fläche",
+          "zone_loss_factor": "Wärmeverlust im Vergleich zum übrigen Haus",
+          "zone_day_c": "Ziel am Tag",
+          "zone_night_c": "Ziel in der Nacht",
+          "zone_remove": "Diese Zone entfernen"
+        },
+        "data_description": {
+          "zone_rooms": "Ein Thermometer kann nur in einer Zone sein.",
+          "zone_emitter": "Wähle keine Wärmeübergabe für einen Raum, der nur Wärme aus den Räumen ringsum bekommt.",
+          "zone_loss_factor": "Pro Quadratmeter: 1 ist wie im übrigen Haus, 1,5 passt zu einem Eckraum mit großen Fenstern.",
+          "zone_day_c": "Leer lassen, um dem Haus zu folgen. Nötig für eine Zone ohne Wärmeübergabe: Sonst überheizt der Plan die anderen Räume, um diesen auf das Ziel des Hauses zu bringen.",
+          "zone_night_c": "Leer lassen, um das Tagesziel rund um die Uhr zu halten."
         }
       },
       "dhw": {
@@ -466,7 +501,18 @@
       "assistant_bad_format": "Die Antwort konnte nicht als hpo-suggest/1 JSON-Objekt gelesen werden. Fügen Sie die JSON-Antwort erneut ein oder lassen Sie das Feld leer, um zurückzugehen.",
       "assistant_too_many": "Die Antwort enthält mehr als 12 Einträge. Bitten Sie den Assistenten um höchstens 12 Einstellungen und fügen Sie diese erneut ein.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
-      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
+      "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
+      "zone_label_needed": "Gib der Zone einen Namen.",
+      "zone_label_taken": "Eine andere Zone hat diesen Namen schon.",
+      "zone_label_too_long": "Verwende einen Namen mit höchstens 40 Zeichen.",
+      "zone_room_taken": "Eines dieser Thermometer ist schon in einer anderen Zone.",
+      "zone_target_needed": "Eine Zone ohne Wärmeübergabe braucht ein eigenes Tagesziel.",
+      "zone_night_needs_day": "Gib auch das Tagesziel an oder leere das Nachtziel.",
+      "zone_no_emitter": "Mindestens eine Zone braucht eine Wärmeübergabe.",
+      "zone_groups_refused": "Diese Zonen lassen sich nicht zusammen speichern. Prüfe Räume, Fläche und Ziele jeder Zone.",
+      "assistant_all_refused": "Die Antwort wurde gelesen, aber jeder Vorschlag darin wurde abgelehnt: Sie nennt Einstellungen, nach denen diese Seite nicht fragt, oder Werte, die diese nicht annehmen. Bitte den Assistenten, nur die Fragen im Prompt mit den dort genannten Optionen zu beantworten.",
+      "zone_night_above_day": "Setze das Nachtziel höchstens so hoch wie das Tagesziel.",
+      "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden."
     },
     "abort": {
       "already_configured": "Diese Integration ist bereits eingerichtet.",
@@ -823,6 +869,7 @@
         "menu_options": {
           "thermal_model": "Thermisches Modell (Experten)",
           "thermal_model_zones": "Zwei-Zonen-Modell",
+          "zone_groups": "Zonengruppen",
           "back": "Zurück"
         }
       },
@@ -1993,6 +2040,38 @@
           }
         }
       },
+      "zone_groups": {
+        "title": "Zonengruppen",
+        "description": "Teile das Haus in Zonen auf, wenn eine oder zwei nicht reichen: Jede Zone hat eigene Räume, eine eigene Wärmeübergabe, eine eigene Fläche und auf Wunsch eine eigene Zieltemperatur.\n\n{zones}\n\nSolange hier Zonen gespeichert sind, ersetzen sie die Wahl zwischen einer und zwei Zonen. Entferne alle, um dahin zurückzukehren.",
+        "data": {
+          "zone_pick": "Wie geht es weiter?",
+          "after_save": "Nach dem Speichern"
+        },
+        "data_description": {
+          "zone_pick": "Wähle eine Zone, um sie zu ändern. Gespeichert wird erst, wenn du die Zonen speicherst."
+        }
+      },
+      "zone_group": {
+        "title": "Eine Zone",
+        "description": "Bei Fläche und Wärmeverlust zählt nur das Verhältnis zwischen den Zonen, Schätzungen genügen also.",
+        "data": {
+          "zone_label": "Name",
+          "zone_rooms": "Raumthermometer in dieser Zone",
+          "zone_emitter": "Was sie heizt",
+          "zone_area_m2": "Fläche",
+          "zone_loss_factor": "Wärmeverlust im Vergleich zum übrigen Haus",
+          "zone_day_c": "Ziel am Tag",
+          "zone_night_c": "Ziel in der Nacht",
+          "zone_remove": "Diese Zone entfernen"
+        },
+        "data_description": {
+          "zone_rooms": "Ein Thermometer kann nur in einer Zone sein.",
+          "zone_emitter": "Wähle keine Wärmeübergabe für einen Raum, der nur Wärme aus den Räumen ringsum bekommt.",
+          "zone_loss_factor": "Pro Quadratmeter: 1 ist wie im übrigen Haus, 1,5 passt zu einem Eckraum mit großen Fenstern.",
+          "zone_day_c": "Leer lassen, um dem Haus zu folgen. Nötig für eine Zone ohne Wärmeübergabe: Sonst überheizt der Plan die anderen Räume, um diesen auf das Ziel des Hauses zu bringen.",
+          "zone_night_c": "Leer lassen, um das Tagesziel rund um die Uhr zu halten."
+        }
+      },
       "modbus_prefill": {
         "title": "Aus einem Wärmepumpengerät vorbefüllen",
         "description": "Liest nur, wofür diese Seite eine Zuordnung hat: eine von GCHV gebaute Wärmepumpe (zum Beispiel eine Rotenso Windmi) über das Modbus-Paket des Projekts tuya_heat_pump, oder das eigene Home-Assistant-Gerät einer Wärmepumpe, über die veröffentlichten Definitionen seiner Integration, wo hier eine zugeordnet ist, sonst über die Namen seiner Entitäten. Wähle das Gerät, oder lass es leer und nenne den Entitäts-Präfix des Pakets, und sende ab: Das nächste Formular schlägt Werte vor, die aus der Pumpe gelesen wurden – die Warmwasser-Sollwerte und den Zeitplan, die Legionellentage, den Nachtmodus-Zeitplan, die maximale elektrische Leistung der Pumpe (aus ihrer Gerätekapazität), ob die Pumpe nach Wassertemperatur regelt, und die eigenen Sensoren der Pumpe für noch leere Sensorplätze. Bearbeite oder leere beliebige davon; nur was du behältst, wird gespeichert, und ein geleertes Feld bleibt, wie es war. Nichts über das Haus oder sein Heizsystem lässt sich auf diese Weise auslesen.\n\nGelesene Entitäten: {found}. Register für den Typ des Zuheizers: {backup_heater_type} – jeder Wert außer 7 bedeutet, dass die Pumpe eine eigene elektrische Heizung hat, die von den Heizer-Plätzen bei der Wärmepumpen-Telemetrie überwacht werden soll.\n\nRollen, die aus dem NAMEN einer Entität statt aus einer veröffentlichten Definition gelesen wurden – die Seite kann diese nicht prüfen, prüfe daher jede vor dem Speichern: {name_matched}. Rollen aus veröffentlichten Definitionen, nach Quelle: {matched_sources}.",
@@ -2113,7 +2192,8 @@
           "capacity_curve_enabled": "Plan innerhalb der gemessenen Wärmepumpenleistung",
           "solar_aperture_learning_enabled": "Lernen, wie viel Sonne die Fenster wirklich durchlassen",
           "internal_gains_learning_enabled": "Täglichen Wärmerhythmus des Haushalts lernen",
-          "curve_learning_enabled": "Korrektur der Heizkurve lernen"
+          "curve_learning_enabled": "Korrektur der Heizkurve lernen",
+          "zone_groups": "Die vorgeschlagenen Zonen verwenden"
         },
         "data_description": {
           "assistant_answer": "Kopieren Sie die Eingabeaufforderung oben in Ihren KI-Assistenten, fügen Sie die JSON-Antwort im Format hpo-suggest/1 hier ein (höchstens 12 Einträge) und senden Sie sie ab, um jede vorgeschlagene Änderung zu prüfen.",
@@ -2248,7 +2328,16 @@
       "assistant_one_source": "Füllen Sie entweder das Antwortfeld oder die AI-Task-Entität aus, nicht beide.",
       "assistant_ai_task_unavailable": "Es ist keine AI-Task-Entität verfügbar, die Daten erzeugen kann. Wählen Sie eine andere Entität oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
       "assistant_ai_task_failed": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten.",
-      "assistant_no_source": "Fügen Sie die Antwort des Assistenten ein oder wählen Sie eine AI-Task-Entität und senden Sie dann ab."
+      "assistant_no_source": "Fügen Sie die Antwort des Assistenten ein oder wählen Sie eine AI-Task-Entität und senden Sie dann ab.",
+      "zone_label_needed": "Gib der Zone einen Namen.",
+      "zone_label_taken": "Eine andere Zone hat diesen Namen schon.",
+      "zone_label_too_long": "Verwende einen Namen mit höchstens 40 Zeichen.",
+      "zone_room_taken": "Eines dieser Thermometer ist schon in einer anderen Zone.",
+      "zone_target_needed": "Eine Zone ohne Wärmeübergabe braucht ein eigenes Tagesziel.",
+      "zone_night_needs_day": "Gib auch das Tagesziel an oder leere das Nachtziel.",
+      "zone_no_emitter": "Mindestens eine Zone braucht eine Wärmeübergabe.",
+      "zone_groups_refused": "Diese Zonen lassen sich nicht zusammen speichern. Prüfe Räume, Fläche und Ziele jeder Zone.",
+      "zone_night_above_day": "Setze das Nachtziel höchstens so hoch wie das Tagesziel."
     },
     "abort": {
       "already_configured": "Ein anderer Eintrag verwendet diese Preisquelle bereits mit diesen Entitäten, daher wurde nichts gespeichert. Ändern Sie jenen Eintrag oder wählen Sie hier andere Entitäten.",
@@ -2457,6 +2546,20 @@
       "options": {
         "connect": "ha-nuclear-whatif verbinden",
         "decline": "Ablehnen (nicht wieder anzeigen)"
+      }
+    },
+    "zone_pick": {
+      "options": {
+        "add": "Zone hinzufügen",
+        "done": "Zonen speichern",
+        "clear": "Alle Zonen entfernen"
+      }
+    },
+    "zone_emitter": {
+      "options": {
+        "direct": "Heizkörper oder Gebläsekonvektoren",
+        "slab": "Fußbodenheizung",
+        "none": "Keine Wärmeübergabe"
       }
     }
   },
