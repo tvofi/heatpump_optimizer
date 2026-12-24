@@ -20,3 +20,4 @@
 1798089946 CKPT instrument self-test 03: python3 -I tools/audit/seat/outside_intake.py --self-test rc=0 snapshot a89e1828537f
 1798089952 CKPT instrument self-test 04: python3 -I tools/audit/seat/bottleneck_check.py --self-test rc=0 snapshot 5eb6f2a6bc8b
 1798089961 CKPT instrument self-test 05: python3 -I tools/audit/seat/scorecard.py --self-test rc=0 snapshot 2cd90c415df9
+1798089967 CKPT instrument self-test 06: python3 -I tools/audit/seat/toolchain.py --self-test rc=0 snapshot 0a7ca1b73438
