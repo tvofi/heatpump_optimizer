@@ -332,6 +332,7 @@ from .drift import utc_shift
 from .drift import Cusum, EvidenceLog, comparable_ts, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
+    Metered,
     MonthlyLedger,
     PriceReads,
     book_metered,
@@ -9961,53 +9962,42 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         snapshot = {**pending, "when": when, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}
         parts = interval_parts(snapshot, elapsed_hours, _price_reads(self))
 
-        dhw_energy = space_energy = 0.0
-        resistive = ("", 0.0)
-        dhw_share = 0.0
+        metered = None
         if energy > 0:
             # The interval ``pending`` governed, read at this cycle's close: an
             # unplanned charge books as hot water (the whole-unit rule).
             dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw))
             dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))
-            space_energy = energy - dhw_energy
-            self._energy_totals["space_energy_kwh"] += space_energy
+            self._energy_totals["space_energy_kwh"] += energy - dhw_energy
             self._energy_totals["dhw_energy_kwh"] += dhw_energy
             self._energy_totals["total_energy_kwh"] += energy
             # T4a #11: resistive kWh are CARVED OUT of the spot line, not
             # booked on top of it: the lines must sum to the metered energy.
-            resistive = resistive_carve_out(
+            metered = Metered(energy, dhw_energy, dhw_share, resistive_carve_out(
                 self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
                 actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
-            ) or resistive
+            ) or ("", 0.0), actual)
 
         for part in parts:
-            share = part.hours / elapsed_hours if len(parts) > 1 else 1.0
-            part_kwh = energy * share
+            fraction = part.hours / elapsed_hours if len(parts) > 1 else 1.0
+            part_kwh = energy * fraction
             # T6 #40: a part landing in a new month closes the old one, which
             # must already hold its own part.
             self._roll_month(part.when)
             spot = float("nan") if part.spot is None else part.spot
             priced = {**snapshot, "spot_price": part.spot, "grid_fee": part.fee, "scenario_price": part.scenario_price,
-                      "paid_pieces": part.priced("spot"), "scenario_pieces": part.priced("scenario_price")}
+                      "paid_pieces": part.priced(), "scenario_pieces": part.priced(scenario=True)}
             # The månadsspot shadow column (#23) settles on the month's
             # average spot, so idle intervals sample it too.
             settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)
             scenario_savings.maybe_book_interval(self._ledger, part.when, ctx._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
             # T6 #65: the operation score's day book samples idle hours too,
             # but only hours whose price was actually known.
-            paid = drawn(part.priced("spot", fee=False), pending.get("pv_export_price"), actual)[0]
-            self._fold_score_sample(part.when, part_kwh, part_kwh * paid, spot, part.hours, part.spot is not None)
-            if energy <= 0:
-                continue
-            costs = book_metered(
-                self._ledger, part, space_kwh=space_energy * share, dhw_kwh=dhw_energy * share,
-                metered_kwh=(energy - resistive[1]) * share, dhw_share=dhw_share,
-                resistive=(resistive[0], resistive[1] * share), draw_kw=actual,
-                export_price=pending.get("pv_export_price"),
-                space_reason=pending.get("space_reason"), dhw_reason=pending.get("dhw_reason"),
-            )
-            for key, sek in costs.items():
-                self._energy_totals[key] += sek
+            paid_sek = part_kwh * drawn(part.priced(fee=False), pending.get("pv_export_price"), actual)[0]
+            self._fold_score_sample(part.when, part_kwh, paid_sek, spot, part.hours, part.spot is not None)
+            if metered:
+                for key, sek in book_metered(self._ledger, part, metered, fraction, pending).items():
+                    self._energy_totals[key] += sek
         self._schedule_ledger_save()
 
     def _contract_comparison(self, month: str | None = None) -> ContractComparison:

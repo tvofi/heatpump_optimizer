@@ -42,6 +42,13 @@ SCENARIO_BASELINE_LINE = "scenario_baseline"
 SCENARIO_ACTUAL_LINE = "scenario_actual"
 SCENARIO_COMFORT_LINE = "scenario_comfort"
 
+#: Each savings line and the scenario line that restates it.
+_SAVED_AND_SCENARIO = (
+    ("savings_baseline", SCENARIO_BASELINE_LINE),
+    ("savings_actual", SCENARIO_ACTUAL_LINE),
+    (SAVINGS_COMFORT_LINE, SCENARIO_COMFORT_LINE),
+)
+
 SCENARIO_HOURS_META = "scenario_hours"
 SCENARIO_ELIGIBLE_HOURS_META = "scenario_eligible_hours"
 SCENARIO_BASIS_META = "scenario_basis"
@@ -424,11 +431,7 @@ def _apply_analytical_month(
     # N18: analytical replaces the full open-month totals.
     stamp = datetime(int(month[:4]), int(month[5:7]), 1, 12, 0, tzinfo=timezone.utc)
     _stamp_month_basis(ledger, stamp, month, basis, utc_now.timestamp(), clear=True)
-    for src_name, dst_name in (
-        ("savings_baseline", SCENARIO_BASELINE_LINE),
-        ("savings_actual", SCENARIO_ACTUAL_LINE),
-        (SAVINGS_COMFORT_LINE, SCENARIO_COMFORT_LINE),
-    ):
+    for src_name, dst_name in _SAVED_AND_SCENARIO:
         src, cov = ledger.line(month, src_name), ledger.line(month, src_name + COVERED_SUFFIX)
         if src["kwh"] > 0 or src_name != SAVINGS_COMFORT_LINE:
             sek = sek_coeff * (src["sek"] - cov["sek"]) + kwh_coeff * (src["kwh"] - cov["kwh"]) + cov["sek"]
@@ -623,8 +626,7 @@ def _apply_backfilled_totals(
 def _pre_covered(ledger: MonthlyLedger, month: str, live_h: float) -> list[dict[str, float]]:
     """The covered memo of the baseline, actual and comfort lines, less what live booking holds."""
     out = []
-    for saved, scenario in (("savings_baseline", SCENARIO_BASELINE_LINE), ("savings_actual", SCENARIO_ACTUAL_LINE),
-                            (SAVINGS_COMFORT_LINE, SCENARIO_COMFORT_LINE)):
+    for saved, scenario in _SAVED_AND_SCENARIO:
         held = ledger.line(month, saved + COVERED_SUFFIX)
         live = ledger.line(month, scenario + COVERED_SUFFIX) if live_h > 0 else {"kwh": 0.0, "sek": 0.0}
         out.append({key: max(0.0, held[key] - live[key]) if key == "kwh" else held[key] - live[key]

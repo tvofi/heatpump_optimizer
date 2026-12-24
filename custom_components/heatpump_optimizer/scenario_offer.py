@@ -18,10 +18,8 @@ from . import const as c, hybrid_source, scenario_savings
 from .currency import adopted_currency, declared_currency, figure_currency
 from .entry_config import EntryConfig
 from .grid_fee import GridFeeSchedule
+from .const import ENERGY_UNIT_TO_KWH, POWER_UNIT_TO_KW, TEMPERATURE_UNIT_TO_C
 from .inputs import (
-    ENERGY_UNIT_TO_KWH,
-    POWER_UNIT_TO_KW,
-    TEMPERATURE_UNIT_TO_C,
     normalize_energy_kwh,
     normalize_power_kw,
     normalize_price_per_kwh,

@@ -50,7 +50,7 @@ from datetime import date, datetime, timedelta
 from functools import partial
 from collections.abc import Mapping
 from types import SimpleNamespace
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, NamedTuple
 
 import numpy as np
 from scipy.optimize import minimize
@@ -2421,11 +2421,8 @@ def classify_space_steps(
     n_steps: int,
     threshold: float = CHANNEL_ACTIVE_KW,
     *,
-    other: np.ndarray | None = None,
-    caps: np.ndarray | None = None,
-    outdoor: np.ndarray | None = None,
-    targets: np.ndarray | None = None,
-    dt_hours: float = 0.25,
+    idle: IdleContext | None = None,
+    outlook: slot_drivers.WeatherOutlook = slot_drivers.WeatherOutlook(),
 ) -> list[str]:
     """Why each space-heating step is where it is.
 
@@ -2436,23 +2433,25 @@ def classify_space_steps(
     The classification is a post-hoc reading of the solved plan rather than
     something the solver emits, because the objective is a single scalar and
     there is no point in the LP at which one term "wins". Ranked, so the most
-    specific explanation is the one reported.
+    specific explanation is the one reported. Of ``idle`` only ``other`` and
+    ``caps`` are read: the rest are this function's own arguments.
     """
     reasons: list[str] = []
     if n_steps == 0:
         return reasons
-    total = power if other is None else power + other
-    power, other = _heating_draws(power, other)
+    beside = idle or IdleContext()
+    total = power if beside.other is None else power + beside.other
+    power, other = _heating_draws(power, beside.other)
     cheap_cut, dearest = (float(np.percentile(prices, 35)), float(np.max(prices))) if len(prices) else (0.0, 0.0)
-    harsher = slot_drivers.harsher_ahead(heat_loss_factors, outdoor, targets, n_steps, dt_hours)
+    harsher = slot_drivers.harsher_ahead(heat_loss_factors, outlook.outdoor, outlook.targets, n_steps, outlook.dt_hours)
     harsher &= slot_drivers.stores_heat(room_temps, n_steps)
     sunny = slot_drivers.solar_steps(surplus, total, n_steps)
-    idle = idle_codes(
-        n_steps, power, prices, room_temps, temp_min_bounds, surplus, other, caps, threshold,
+    codes = idle_codes(
+        n_steps, power, prices, room_temps, temp_min_bounds, surplus, other, beside.caps, threshold,
     )
     for i in range(n_steps):
         if power[i] <= threshold:
-            reasons.append(idle[i])
+            reasons.append(codes[i])
             continue
         # Closest to a hard requirement wins: at or below the comfort floor,
         # the plan has no choice.
@@ -2478,6 +2477,15 @@ def classify_space_steps(
         # which is the only one that has actually looked at the weather.
         reasons.append(REASON_SCHEDULED)
     return reasons
+
+
+class EndGap(NamedTuple):
+    """The end's stored-heat settlement as the start's side reads it."""
+
+    #: The house's end, within its caps.
+    cost: float
+    #: The same gap uncapped.
+    held_over: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -4232,11 +4240,8 @@ class HeatPumpOptimizer:
                         h.heat_loss_factors,
                         self._pv_surplus,
                         h.n_steps,
-                        other=dhw_power,
-                        caps=idle_caps,
-                        outdoor=h.outdoor_temps,
-                        targets=h.comfort_targets,
-                        dt_hours=h.dt,
+                        idle=IdleContext(other=dhw_power, caps=idle_caps),
+                        outlook=slot_drivers.WeatherOutlook(h.outdoor_temps, h.comfort_targets, h.dt),
                     ), h.power_caps_reasons), room, h.temp_min_bounds, h.room_lifts),
                     h.space_pins,
                 ),
@@ -6484,7 +6489,7 @@ class HeatPumpOptimizer:
             caps=None, humidity=h.humidity, source_price=source_price)
         return end - self._start_gap_cost(
             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
-            caps, h.humidity, space_baseline_cost, house_end, source_price, held_over,
+            caps, h.humidity, space_baseline_cost, EndGap(house_end, held_over), source_price,
         )
 
     def _start_gap_cost(
@@ -6497,27 +6502,26 @@ class HeatPumpOptimizer:
         caps: dict[str, float],
         humidity: np.ndarray | None,
         space_baseline_cost: float,
-        end_cost: float,
+        end: EndGap,
         source_price: float | None = None,
-        held_over: float = 0.0,
     ) -> float:
         """The start's side of the stored-heat settlement (#2255), netted off the end's.
 
         The thermostat starts held and the plan measured, so their start gap is
         valued as the end's. A colder start is credited at the end's ``caps``; a
         warmer one is debited what its heat could displace (#2492): the space
-        heat the thermostat buys plus the end's credit (``end_cost`` below 0),
+        heat the thermostat buys plus the end's credit (``end.cost`` below 0),
         never more -- a summer house's passive warmth displaced nothing.
         ``source_price`` values it at the space source's price, as the end's.
-        ``held_over`` is the end's gap uncapped: heat the plan still holds at
+        ``end.held_over`` is the end's gap uncapped: heat the plan still holds at
         the end displaced nothing, so a warmer start is debited only the excess given up.
         """
         held = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp)
         capped, uncapped = (self._deferred_energy_cost(
             held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, None))
-        displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)
+        displaced = max(0.0, space_baseline_cost) + max(0.0, -end.cost)
         start = min(capped, uncapped)
-        given_up = max(0.0, min(0.0, held_over) - start) + max(0.0, -end_cost)
+        given_up = max(0.0, min(0.0, end.held_over) - start) + max(0.0, -end.cost)
         return max(start, -min(displaced, given_up))
 
     def _stored_thermal_energy(

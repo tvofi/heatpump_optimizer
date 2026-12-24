@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import datetime, timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -22,6 +22,9 @@ from . import pv
 from .drift import utc_shift
 from .payload import PlanSlot
 from .thermal_model import channel_heating_steps
+
+if TYPE_CHECKING:
+    from .optimizer import OptimizationResult
 
 
 def _aligned(values: Sequence[float] | None, n: int) -> np.ndarray:
@@ -65,7 +68,7 @@ def spend(powers: Sequence[float], prices: Sequence[float], dt_hours: float) -> 
     return float(sum(p * price for p, price in zip(powers, prices))) * dt_hours
 
 
-def restate_dhw_cost(result: Any, dt_hours: float) -> Any:
+def restate_dhw_cost(result: OptimizationResult, dt_hours: float) -> OptimizationResult:
     """``result`` with its hot-water cost as the hot-water plan states it (#4707).
 
     Surplus is shared pro rata, as the views share it. A combi store keeps the
