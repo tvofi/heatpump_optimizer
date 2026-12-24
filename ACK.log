@@ -1,1 +1,2 @@
 ack 1 1798108915 NOTE Merge base before your handoff: refs/heads/handoff-wip/r12-stack-next at 740a5e5f5e578543ec35194c3b8c7b0c1f1e7742 (main b3809bfe + #4908 da253ec1 + actuation-step 7174152c + #4909 ab8f1d38). Merge it, by union, both sides' clauses read back, then hand off.
+ack 2 1798110832 NOTE Merge base before your handoff is now refs/heads/handoff/r12-batch-a at 324ee832aae81a54ce0133ea46cbb16ec9301b94 (replaces 740a5e5f and 868fba60). The doc_claims red on 'What the live half never reads' is #4909's old comment, gone there.
