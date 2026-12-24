@@ -6,7 +6,7 @@ target=e99f8edad0a8fa456d93d75e94181a2c191a00bd
 base=37b1d71b55b40c929bc026e57fbfbebca4f203ed
 main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
 tree=42f254fa5bdc586ee8bb42f6e69b1abf9322c857
-stage=after tests/backtest.py
+stage=after tests/harness_headers.py
 
 ## Commands and rc (NOT RUN = never started)
 - head:layout: 1
@@ -15,8 +15,8 @@ stage=after tests/backtest.py
 - base:dst_checks: 1
 - head:backtest: 1
 - base:backtest: 1
-- head:harness_headers: NOT RUN
-- base:harness_headers: NOT RUN
+- head:harness_headers: 1
+- base:harness_headers: 1
 - head:class_ratchet: NOT RUN
 - base:class_ratchet: NOT RUN
 - head:entities: NOT RUN
@@ -392,16 +392,160 @@ stage=after tests/backtest.py
     |   ok   and the informed plan still holds comfort
     | 
     | 1 of 25 BACKTEST CHECKS FAILED
-### head:harness_headers rc=NOT RUN
+### head:harness_headers rc=1
     | -- every FAIL line with the 3 lines after it --
+    | 6:  FAIL every inlined walk matches the canonical helper and no depth root remains  [FAIL harness contract: dev/audit/harnesses/duty_switch_seeded_descent.py: unexempted ['pin']
+    | 7-]
+    | 8-  ok   every harness declaring live-header anywhere in its file is executed
+    | 9-  ok   every per-harness CPU bound names an executed harness, under the wall cap
+    | --
+    | 54:  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed='122']
+    | 55:  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed='1']
+    | 56-  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_stale matches header
+    | 57-  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_unverifiable matches header
+    | 58-  ok   dev/audit/rounds/round4/D6/claims.py RESULT config_defaults_compared matches header
+    | --
+    | 121:  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+    | 122-  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+    | 123-  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+    | 124-  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+    | --
+    | 133:4 of 119 HARNESS HEADER CHECKS FAILED
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
-    | (none matched)
+    | 
+    | === harness header EXPECTED vs RESULT (#817) ===
+    |   ok   repo_root finds the checkout that holds the manifest
+    |   ok   repo_root finds the checkout from one segment deeper
+    |   ok   repo_root refuses a directory with no manifest
+    |   FAIL every inlined walk matches the canonical helper and no depth root remains  [FAIL harness contract: dev/audit/harnesses/duty_switch_seeded_descent.py: unexempted ['pin']
+    | ]
+    |   ok   every harness declaring live-header anywhere in its file is executed
+    |   ok   every per-harness CPU bound names an executed harness, under the wall cap
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py exists
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py header names at least one EXPECTED RESULT
+    |   dev/audit/rounds/round3/D2/dst_window_factors.py: cpu=1.1s of the 60s bound
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py exits 0
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py costs at most 50% of its CPU bound
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT default_horizon_hours matches header
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT cells matches header
     | -- last 40 lines --
-### base:harness_headers rc=NOT RUN
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_attrib_rss_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_attrib_rss_fails matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_traced_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_traced_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_traced_fails matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_memory_probed matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_never_memory_probed matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_leader_label matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_fail_threshold_mb matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT traced_fail_threshold_mb matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT clean_attrib_rule_fires matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT inject2x_attrib_rule_fires matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exists
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py header names at least one EXPECTED RESULT
+    |   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py: cpu=12.8s of the 60s bound
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exits 0
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py costs at most 50% of its CPU bound
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT cost_terms_batch_calls_per_gradient matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT batch_rows_per_gradient matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT null_control_batched_calls_per_gradient_delta matches header
+    |   ok   an idle child past the CPU limit is not killed by it
+    |   ok   a spinning child is killed at the CPU limit
+    |   ok   an idle child past the wall cap reports 124
+    |   ok   a bounded child runs with every BLAS pool pinned to one thread
+    |   ok   a recorded run does not grade the CPU headroom (closure.py's flag)
+    |   ok   an unrecorded run past half its bound still fails the headroom (null control)
+    |   ok   and an unrecorded run within it passes
+    |   FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+    |   ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+    |   ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+    |   ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+    |   ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+    |   ok   harness contract refuses a harness missing one pin or importing numpy before pins
+    |   ok   harness contract refuses comment-only thread_factor/RESULT
+    |   ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+    |   ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+    |   ok   harness contract passes a partial copy with no git that lacks an exempted file
+    |   ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+    | 
+    | 4 of 119 HARNESS HEADER CHECKS FAILED
+### base:harness_headers rc=1
     | -- every FAIL line with the 3 lines after it --
+    | 6:  FAIL every inlined walk matches the canonical helper and no depth root remains  [FAIL harness contract: dev/audit/harnesses/duty_switch_seeded_descent.py: unexempted ['pin']
+    | 7-]
+    | 8-  ok   every harness declaring live-header anywhere in its file is executed
+    | 9-  ok   every per-harness CPU bound names an executed harness, under the wall cap
+    | --
+    | 54:  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed='122']
+    | 55:  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed='1']
+    | 56-  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_stale matches header
+    | 57-  ok   dev/audit/rounds/round4/D6/claims.py RESULT claims_unverifiable matches header
+    | 58-  ok   dev/audit/rounds/round4/D6/claims.py RESULT config_defaults_compared matches header
+    | --
+    | 121:  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+    | 122-  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+    | 123-  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+    | 124-  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+    | --
+    | 133:4 of 119 HARNESS HEADER CHECKS FAILED
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
-    | (none matched)
+    | 
+    | === harness header EXPECTED vs RESULT (#817) ===
+    |   ok   repo_root finds the checkout that holds the manifest
+    |   ok   repo_root finds the checkout from one segment deeper
+    |   ok   repo_root refuses a directory with no manifest
+    |   FAIL every inlined walk matches the canonical helper and no depth root remains  [FAIL harness contract: dev/audit/harnesses/duty_switch_seeded_descent.py: unexempted ['pin']
+    | ]
+    |   ok   every harness declaring live-header anywhere in its file is executed
+    |   ok   every per-harness CPU bound names an executed harness, under the wall cap
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py exists
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py header names at least one EXPECTED RESULT
+    |   dev/audit/rounds/round3/D2/dst_window_factors.py: cpu=1.4s of the 60s bound
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py exits 0
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py costs at most 50% of its CPU bound
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT default_horizon_hours matches header
+    |   ok   dev/audit/rounds/round3/D2/dst_window_factors.py RESULT cells matches header
     | -- last 40 lines --
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_attrib_rss_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_attrib_rss_fails matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT min_traced_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT max_traced_multiple_required_to_fail matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_where_2x_traced_fails matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_memory_probed matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT scenarios_never_memory_probed matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_leader_label matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT attrib_fail_threshold_mb matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT traced_fail_threshold_mb matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT clean_attrib_rule_fires matches header
+    |   ok   dev/audit/rounds/round4/D9/h7_memory_gate.py RESULT inject2x_attrib_rule_fires matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exists
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py header names at least one EXPECTED RESULT
+    |   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py: cpu=11.7s of the 60s bound
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py exits 0
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py costs at most 50% of its CPU bound
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT cost_terms_batch_calls_per_gradient matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT batch_rows_per_gradient matches header
+    |   ok   dev/audit/rounds/round4/D9/h9_batch_cost_loop.py RESULT null_control_batched_calls_per_gradient_delta matches header
+    |   ok   an idle child past the CPU limit is not killed by it
+    |   ok   a spinning child is killed at the CPU limit
+    |   ok   an idle child past the wall cap reports 124
+    |   ok   a bounded child runs with every BLAS pool pinned to one thread
+    |   ok   a recorded run does not grade the CPU headroom (closure.py's flag)
+    |   ok   an unrecorded run past half its bound still fails the headroom (null control)
+    |   ok   and an unrecorded run within it passes
+    |   FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+    |   ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+    |   ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+    |   ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+    |   ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+    |   ok   harness contract refuses a harness missing one pin or importing numpy before pins
+    |   ok   harness contract refuses comment-only thread_factor/RESULT
+    |   ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+    |   ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+    |   ok   harness contract passes a partial copy with no git that lacks an exempted file
+    |   ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+    | 
+    | 4 of 119 HARNESS HEADER CHECKS FAILED
 ### head:class_ratchet rc=NOT RUN
     | -- every FAIL line with the 3 lines after it --
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
