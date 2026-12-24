@@ -44375,7 +44375,7 @@ def _ghc_coord(unit="K", lo=-20.0, hi=20.0, step=0.5, value="0", entity=_GHC_ENT
         attrs["min"] = lo
     if hi is not None:
         attrs["max"] = hi
-    hass = hass or _ghc_hass()
+    hass = hass or _ghc_hass({e: _ghc_state("0") for e in ("number.space_setpoint", "number.flaky")})  # stand-ins exist
     if value is not None:
         hass.states.set(_GHC_ENT, _ghc_state(value, unit=unit, attributes=attrs))
     cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
@@ -62700,8 +62700,8 @@ class _G5Capture(_g5_logging.Handler):
 
 
 def _g5_captured(run):
-    """Run ``run()`` and return the disinfection module's WARNING records."""
-    logger = _g5_logging.getLogger(_g5_dis.__name__)
+    """Run ``run()`` and return the integration's WARNING records (log_latch holds a failed write's)."""
+    logger = _g5_logging.getLogger(_g5_dis.__package__)
     capture = _G5Capture()
     logger.addHandler(capture)
     try:
@@ -62998,13 +62998,13 @@ _g5_rel(_g5_sw, {_G5_SWITCH: (None, "unavailable")})
 _g5_rel_unread = (list(_g5_svc.calls), list(_g5_sw.owned))
 _g5_rel(_g5_sw, {_G5_SWITCH: (True, None)})
 _g5_rel_on = (list(_g5_svc.calls), list(_g5_sw.owned))
+_g5_sw.owned = [_G5_SWITCH]  # owned again, and found off by someone else's hand
 _g5_rel(_g5_sw, {_G5_SWITCH: (False, None)})
 _g5_rel_off = (list(_g5_svc.calls), list(_g5_sw.owned))
 R.check(
-    "release of the configured owned switch: unavailable waits, on writes OFF, "
-    "off ends ownership without a write",
+    "release of the configured owned switch: unavailable waits, on writes OFF and ends it, off ends it unwritten",
     _g5_rel_unread == ([], [_G5_SWITCH])
-    and _g5_rel_on == ([("homeassistant", "turn_off", {"entity_id": _G5_SWITCH})], [_G5_SWITCH])
+    and _g5_rel_on == ([("homeassistant", "turn_off", {"entity_id": _G5_SWITCH})], [])
     and _g5_rel_off == (_g5_rel_on[0], []),
     f"unread={_g5_rel_unread} on={_g5_rel_on} off={_g5_rel_off}",
 )
@@ -67156,7 +67156,7 @@ def _r11ar_unit(stale_a=False, stale_b=False, entry_id=None):
     _r11ar_or.register_consumer("_r11ar_a", factory("number.a"), stale=stale_a)
     _r11ar_or.register_consumer("_r11ar_b", factory("number.b"), stale=stale_b)
     entry = _r11ar_Entry(data={}, entry_id=entry_id or f"r11ar_unit_{next(_R11AR_IDS)}")
-    return FakeHass(), entry, order
+    return FakeHass({"number.a": FakeState("0"), "number.b": FakeState("0")}), entry, order  # entities HA delivers to
 
 
 def _r11ar_unregister(*keys):
@@ -67528,7 +67528,7 @@ async def _r11ar_twice_scn(concurrent):
         writes.append(entity_id)
         await _r11ar_aio.sleep(0.01)
     _r11ar_or.register_consumer("_r11ar_slow", lambda _cfg: _r11ar_or.Restorer("number.slow", write, neutral=1.0))
-    hass, entry = FakeHass(), _r11ar_Entry(data={}, entry_id=f"r11ar_twice_{next(_R11AR_IDS)}")
+    hass, entry = FakeHass({"number.slow": FakeState("0")}), _r11ar_Entry(data={}, entry_id=f"r11ar_twice_{next(_R11AR_IDS)}")
     await _r11ar_or.async_arm(hass, entry, {}, "_r11ar_slow")
     if concurrent:
         sent = sum(await _r11ar_aio.gather(*(_r11ar_or.async_restore(hass, entry, {}, "mode_off") for _ in range(2))))
@@ -102177,9 +102177,9 @@ R.check(
 )
 
 
-def _rm_cycle(rooms=None, indoor_entity="sensor.indoor", tag=""):
+def _rm_cycle(rooms=None, indoor_entity="sensor.indoor", tag="", **extra):
     """One closed-loop cycle on the r9f12 rig: (payload, coordinator)."""
-    cfg = dict(_r9f12_seed_cfg, indoor_temp_entity=indoor_entity)
+    cfg = dict(_r9f12_seed_cfg, indoor_temp_entity=indoor_entity, **extra)
     hass = FakeHass()
     hass.bus.async_fire = lambda *_a, **_k: None
     hass.states.set("sensor.indoor", FakeState("19.6", unit="°C"))
@@ -102239,7 +102239,7 @@ R.check(
 def _rm_displace(cmd):
     """The coordinator's ECL110 displace read after one more state update, the
     action carrying ``cmd`` as its displace (None: no displace key at all)."""
-    _, coord = _rm_cycle(tag=f"displace_{cmd}")
+    _, coord = _rm_cycle(tag=f"displace_{cmd}", ecl110_displace_set_topic="ecl/set")  # commanded (#4589)
     coord._ecl110_current_displace = -1.25
     action = {k: v for k, v in coord._current_action.items() if k != "displace_value"}
     coord._current_action = action if cmd is None else {**action, "displace_value": cmd}

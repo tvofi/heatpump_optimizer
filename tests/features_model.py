@@ -6012,6 +6012,405 @@ R.check("simulate_dhw_step: a zero-length step under the outlet ceiling does not
         _kb_tm.simulate_dhw_step(50.0, 2.0, 0.0, dt_hours=0.0, draw_power=0.0) == 50.0)
 
 
+R.section("the heat-curve W3 latch releases with no person acting (#4407)")
+
+# A latched target is sent again NOT_HELD_RETRY_S after its last send. The latch warns once and names
+# the retry; the retry warns no more, and a reading that holds clears it. Each bound is hit on a fixed
+# clock, so a mutant moving it is seen.
+import json as _w3_json  # noqa: E402
+import logging as _w3_logging  # noqa: E402
+
+from heatpump_optimizer import heat_curve as _w3_hc  # noqa: E402
+from homeassistant.helpers.storage import _DISK as _w3_disk  # noqa: E402
+
+_W3_OFFSET = "number.w3_offset"
+_W3_STORED = "number.w3_stored"
+_W3_RETRY_S = _w3_hc.NOT_HELD_RETRY_S
+_W3_DWELL = timedelta(minutes=60)  # the persistent kind's default least time between writes
+_W3_MSG = "resent every %d h" % (_W3_RETRY_S // 3600)
+
+
+def _w3_coord(entity, value, unit, attrs, entry_id, kind=None, hass=None):
+    hass = hass or FakeHass()
+    if value is not None:
+        hass.states.set(entity, FakeState(value, unit=unit, attributes=dict(attrs)))
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "heat_curve_displace_entity": entity}
+    if kind:
+        cfg["heat_curve_target_kind"] = kind
+    return Coord(hass, FakeEntry(data=cfg, entry_id=entry_id))
+
+
+def _w3_offset(entry_id):
+    return _w3_coord(_W3_OFFSET, "0", "K", {"step": 0.5, "min": -20.0, "max": 20.0}, entry_id)
+
+
+def _w3_stored(entry_id, hass=None, value="22"):
+    return _w3_coord(_W3_STORED, value, "°C", {"step": 0.5, "min": 5.0, "max": 35.0}, entry_id,
+                     kind="persistent", hass=hass)
+
+
+
+def _w3_sent(coord):
+    """The values the entity arm sent, in order (calls that raised are on the raising stand-in)."""
+    return [d.get("value") for _, s, d in coord.hass.services.calls if s == "set_value"]
+
+
+def _w3_pub(coord, displace):
+    asyncio.run(coord.async_publish_ecl110_command(displace, True))
+
+
+def _w3_logs(fn):
+    """Run ``fn``; the integration's log records at INFO and up, as (level, text)."""
+    seen = []
+
+    class _Grab(_w3_logging.Handler):
+        def emit(self, record):
+            seen.append((record.levelno, record.getMessage()))
+
+    logger = _w3_logging.getLogger("heatpump_optimizer")
+    grab, level = _Grab(_w3_logging.INFO), logger.level
+    logger.addHandler(grab)
+    logger.setLevel(_w3_logging.INFO)
+    try:
+        fn()
+    finally:
+        logger.removeHandler(grab)
+        logger.setLevel(level)
+    return seen
+
+
+def _w3_warned(seen):
+    return [t for lvl, t in seen if lvl >= _w3_logging.WARNING and "does not hold" in t]
+
+
+def _w3_resolved(seen):
+    return any(t == "Resolved: heat curve not held" for _lvl, t in seen)
+
+
+class _W3Mono:
+    def __init__(self, now):
+        self.now = now
+
+    def monotonic(self):
+        return self.now
+
+
+class _W3Wall:
+    """heat_curve's dt_util with utcnow fixed; every other name is the real module's."""
+
+    def __init__(self, real, t):
+        self._real, self.t = real, t
+
+    def utcnow(self):
+        return self.t
+
+    def __getattr__(self, name):
+        return getattr(self._real, name)
+
+
+class _W3Raising:
+    def __init__(self):
+        self.calls = []
+
+    async def async_call(self, domain, service, data=None, **kwargs):
+        self.calls.append((domain, service, data))
+        if service == "set_value":
+            raise RuntimeError("device timeout")
+
+
+_w3_real_time = _w3_hc.time
+try:
+    _w3_hc.time = _w3_clk = _W3Mono(1000.0)
+    _w3o = _w3_offset("w3_offset_bounds")
+    _w3_pub(_w3o, 2.0)
+    _w3_clk.now += _w3_hc.HELD_GRACE_S
+    _w3_pub(_w3o, 2.0)  # the first miss, written once more
+    _w3_at = _w3_clk.now
+    _w3_clk.now += _w3_hc.HELD_GRACE_S
+    _w3_latch = _w3_logs(lambda: _w3_pub(_w3o, 2.0))  # the second miss: latched
+    _w3_clk.now = _w3_at + _W3_RETRY_S - 1
+    _w3_pub(_w3o, 2.0)
+    _w3_early = list(_w3_sent(_w3o))
+    _w3_clk.now = _w3_at + _W3_RETRY_S
+    _w3_retry = _w3_logs(lambda: _w3_pub(_w3o, 2.0))
+    _w3_due = list(_w3_sent(_w3o))
+    _w3_clk.now += _w3_hc.HELD_GRACE_S
+    _w3_retry += _w3_logs(lambda: _w3_pub(_w3o, 2.0))
+    _w3_again = (list(_w3_sent(_w3o)), _w3_hc.state_for(_w3o.entry).misses)
+    _w3o.hass.states.set(_W3_OFFSET, FakeState("2", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0}))
+    _w3_held = _w3_logs(lambda: _w3_pub(_w3o, 2.0))
+finally:
+    _w3_hc.time = _w3_real_time
+R.check(
+    "the offset kind's second miss latches one warning naming the retry interval (W3)",
+    _w3_warned(_w3_latch) == [
+        "Heat-curve entity %s does not hold 2.0 after a rewrite: %s until it holds" % (_W3_OFFSET, _W3_MSG)],
+    repr(_w3_latch),
+)
+R.check(
+    "a latched offset target is not resent a second before NOT_HELD_RETRY_S (W3)",
+    _w3_early == [2, 2],
+    repr(_w3_early),
+)
+R.check(
+    "and is resent at exactly NOT_HELD_RETRY_S, same target, no person acting, the warning not repeated (W3)",
+    _w3_due == [2, 2, 2] and not _w3_warned(_w3_retry),
+    "sent=%r logs=%r" % (_w3_due, _w3_retry),
+)
+R.check(
+    "a retry that still misses is latched again at once, for the next NOT_HELD_RETRY_S (W3)",
+    _w3_again == ([2, 2, 2], 2),
+    repr(_w3_again),
+)
+R.check(
+    "and a reading that holds clears the latch (W1)",
+    _w3_sent(_w3o) == [2, 2, 2] and _w3_hc.state_for(_w3o.entry).misses == 0 and _w3_resolved(_w3_held),
+    "sent=%r misses=%r logs=%r" % (_w3_sent(_w3o), _w3_hc.state_for(_w3o.entry).misses, _w3_held),
+)
+_w3_doc = " ".join((Path(__file__).resolve().parent.parent / "docs" / "heat-curve.md").read_text().split())
+R.check(
+    "docs/heat-curve.md states NOT_HELD_RETRY_S as the retry interval, once per kind (W3)",
+    _w3_doc.count("sent again only every %d hours" % (_W3_RETRY_S // 3600)) == 2,
+    "interval %r h" % (_W3_RETRY_S / 3600),
+)
+
+# The finder's property over a day: 48 half-hourly publishes of the latched target, the entity
+# accepting writes again, reach the entity and end at the target.
+_w3d = _w3_offset("w3_offset_day")
+_w3d_held = _w3_hc.state_for(_w3d.entry)
+_w3_pub(_w3d, 2.0)
+for _ in range(2):
+    _w3d_held.written_at -= _w3_hc.HELD_GRACE_S + 1
+    _w3_pub(_w3d, 2.0)
+_w3d_latched = _w3d_held.misses
+for _ in range(48):
+    _w3d_held.written_at -= 1800.0
+    _w3_pub(_w3d, 2.0)
+    if len(_w3_sent(_w3d)) > 2:
+        _w3d.hass.states.set(_W3_OFFSET, FakeState(str(_w3_sent(_w3d)[-1]), unit="K",
+                                                   attributes={"step": 0.5, "min": -20.0, "max": 20.0}))
+R.check(
+    "a day of publishes of the latched target writes it again and the entity ends at it (W3, #4407)",
+    _w3d_latched == 2 and _w3_sent(_w3d)[2:] == [2] and _w3d_held.misses == 0,
+    "latched=%r sent=%r misses=%r" % (_w3d_latched, _w3_sent(_w3d), _w3d_held.misses),
+)
+
+
+def _w3_state(coord):
+    return asyncio.run(_w3_hc.off_restore.async_consumer_state(coord.hass, coord.entry, _w3_hc.CONSUMER))
+
+
+def _w3_saved_misses(coord):
+    raw = _w3_disk.get(f"heatpump_optimizer_{coord.entry.entry_id}_off_restore")
+    return (((_w3_json.loads(raw) if raw else {}).get("state") or {}).get(_w3_hc.CONSUMER) or {}).get("misses")
+
+
+def _w3_write(coord):
+    """The persistent arm called directly, for its return: True when it sent."""
+    return asyncio.run(_w3_hc.write_persistent(coord.hass, coord.entry, coord.effective_config, 2))
+
+
+def _w3_stored_reads(coord, value):
+    coord.hass.states.set(_W3_STORED, FakeState(value, unit="°C", attributes={"step": 0.5, "min": 5.0, "max": 35.0}))
+
+
+# The persistent kind: the same release on the record's wall-clock stamp, so it survives a restart. The
+# clock starts a day back, since a loaded stamp ahead of the real clock is not this check's subject.
+_w3_real_dt = _w3_hc.dt_util
+_w3_t0 = _w3_real_dt.utcnow().replace(microsecond=0) - timedelta(days=1)
+try:
+    _w3_hc.dt_util = _w3_wall = _W3Wall(_w3_real_dt, _w3_t0)
+    _w3p = _w3_stored("w3_stored_release")
+    _w3p_real = _w3p.hass.services
+    _w3p.hass.services = _W3Raising()
+    _w3_pub(_w3p, 2.0)
+    _w3p.hass.services = _w3p_real
+    _w3_wall.t = _w3_t0 + _W3_DWELL
+    _w3_pub(_w3p, 2.0)  # the miss, rewritten once: misses 1, saved
+    _w3p_at = _w3_wall.t
+    _w3_wall.t = _w3p_at + _W3_DWELL
+    _w3p_latch = _w3_logs(lambda: _w3_pub(_w3p, 2.0))  # the second miss: latched
+    _w3p_latched = list(_w3_sent(_w3p))
+    _w3p2 = _w3_stored("w3_stored_release", hass=_w3p.hass, value=None)  # a restart on the same store
+    _w3_wall.t = _w3p_at + timedelta(seconds=_W3_RETRY_S - 1)
+    _w3p_early = (_w3_write(_w3p2), list(_w3_sent(_w3p2)), _w3_state(_w3p2).get("misses"))
+    _w3_wall.t = _w3p_at + timedelta(seconds=_W3_RETRY_S)
+    _w3p_ret = []
+    _w3p_retry = _w3_logs(lambda: _w3p_ret.append(_w3_write(_w3p2)))
+    _w3_stored_reads(_w3p2, "24")
+    _w3p_held = _w3_logs(lambda: _w3_pub(_w3p2, 2.0))
+finally:
+    _w3_hc.dt_util = _w3_real_dt
+R.check(
+    "the persistent kind latches one warning naming the retry; the latch and its stamp survive a restart, "
+    "nothing resent a second before NOT_HELD_RETRY_S (W3)",
+    _w3p_latched == [24] and _w3p_early == (False, [24], 1) and _w3_warned(_w3p_latch) == [
+        "Heat-curve entity %s does not hold 24.0 after a rewrite: %s until it holds" % (_W3_STORED, _W3_MSG)],
+    "latched=%r early=%r logs=%r" % (_w3p_latched, _w3p_early, _w3p_latch),
+)
+R.check(
+    "and at exactly NOT_HELD_RETRY_S the latched 24 is resent with no person acting, the warning not "
+    "repeated; a reading that holds clears it (W3)",
+    _w3p_ret == [True] and _w3_sent(_w3p2) == [24, 24] and _w3_state(_w3p2).get("misses") == 0
+    and not _w3_warned(_w3p_retry) and _w3_resolved(_w3p_held),
+    "ret=%r sent=%r misses=%r retry=%r held=%r" % (_w3p_ret, _w3_sent(_w3p2), _w3_state(_w3p2).get("misses"),
+                                                   _w3p_retry, _w3p_held),
+)
+
+# A service call that raised never reached the entity. It is no miss, in memory or on disk, so two
+# raised calls do not latch W3, and the next call that reaches the entity is sent.
+_w3x = _w3_stored("w3_stored_raised")
+_w3x_real = _w3x.hass.services
+_w3x.hass.services = _W3Raising()
+_w3_pub(_w3x, 2.0)
+_w3_state(_w3x)["written_at"] = (_w3_real_dt.utcnow() - _W3_DWELL - timedelta(seconds=1)).isoformat()
+_w3x_ret = _w3_write(_w3x)
+_w3x_misses = (_w3_state(_w3x).get("misses"), _w3_saved_misses(_w3x))
+_w3x_raised = sum(1 for _, s, _d in _w3x.hass.services.calls if s == "set_value")
+_w3x.hass.services = _w3x_real
+_w3_state(_w3x)["written_at"] = (_w3_real_dt.utcnow() - _W3_DWELL - timedelta(seconds=1)).isoformat()
+_w3_pub(_w3x, 2.0)
+R.check(
+    "two raised service calls count no miss, in memory or saved, the raised one returns False, and the "
+    "next publish that reaches the entity sends 24 (W3)",
+    _w3x_raised == 2 and _w3x_ret is False and _w3x_misses == (0, 0) and _w3_sent(_w3x) == [24],
+    "raised=%r ret=%r misses=%r sent=%r" % (_w3x_raised, _w3x_ret, _w3x_misses, _w3_sent(_w3x)),
+)
+
+
+# N12 (#4744): Home Assistant drops a call to an entity that went unavailable and
+# raises nothing. Both arms await the restore's save between their reading and
+# their call, and the persistent kind a second save after its write-ahead record.
+def _w3_dropout(make, entity, during):
+    """(sent, write recorded, day's count, sent once back) for an entity lost in ``during``."""
+    coord = make(f"w3_dropout_{make.__name__}_{during}")
+    back = coord.hass.states.get(entity)
+    real = getattr(_w3_hc.off_restore, during or "async_arm")
+
+    async def lose(*args, **kw):
+        done = await real(*args, **kw)
+        if during:
+            coord.hass.states.set(entity, FakeState("unavailable", unit=back.attributes.get("unit_of_measurement")))
+        return done
+
+    setattr(_w3_hc.off_restore, during or "async_arm", lose)
+    try:
+        ret = asyncio.run((_w3_hc.write_persistent if make is _w3_stored else _w3_hc.write_displace)(
+            coord.hass, coord.entry, coord._ctx._config, 2))
+    finally:
+        setattr(_w3_hc.off_restore, during or "async_arm", real)
+    held = _w3_hc.state_for(coord.entry)
+    recorded = _w3_state(coord).get("written") if make is _w3_stored else held.written
+    count = int(_w3_state(coord).get("count") or 0) if make is _w3_stored else len(held.writes)
+    first = list(_w3_sent(coord))
+    coord.hass.states.set(entity, back)
+    if make is _w3_stored and recorded is not None:
+        _w3_state(coord)["written_at"] = (_w3_real_dt.utcnow() - _W3_DWELL - timedelta(seconds=1)).isoformat()
+    _w3_pub(coord, 2.0)
+    return ret, first, recorded, count, _w3_sent(coord)
+
+
+_w3_gone = {
+    "offset": _w3_dropout(_w3_offset, _W3_OFFSET, "async_arm"),
+    "stored": _w3_dropout(_w3_stored, _W3_STORED, "async_arm"),
+    "stored, second save": _w3_dropout(_w3_stored, _W3_STORED, "async_save_state"),
+    "offset null": _w3_dropout(_w3_offset, _W3_OFFSET, None),
+    "stored null": _w3_dropout(_w3_stored, _W3_STORED, None),
+}
+R.check(
+    "an entity gone unavailable while the arm saves its restore is sent nothing and records no write, and "
+    "the next publish that finds it back sends; null control: the entity stays, one write recorded (#4744)",
+    _w3_gone["offset"] == (False, [], None, 0, [2]) and _w3_gone["stored"] == (False, [], None, 0, [24])
+    and _w3_gone["offset null"][:4] == (True, [2], 2.0, 1) and _w3_gone["stored null"][:4] == (True, [24], 24.0, 1),
+    f"{_w3_gone!r}",
+)
+R.check(
+    "a stored entity gone between the write-ahead record and the call is sent nothing and counts no miss: "
+    "the next publish past the dwell sends (#4744)",
+    _w3_gone["stored, second save"][:2] == (False, []) and _w3_gone["stored, second save"][4] == [24],
+    f"{_w3_gone['stored, second save']!r}",
+)
+
+
+# The day's budget keeps one write back for the restore, so a budget of one leaves none to displace with.
+def _w3_budget(per_day):
+    """(answer, values sent) of one due stored write under ``per_day`` writes."""
+    import dataclasses
+
+    coord = _w3_stored(f"w3_budget_{per_day}")
+    config = dataclasses.replace(coord._ctx._config, heat_curve_persistent_writes_per_day=per_day)
+    ret = asyncio.run(_w3_hc.write_persistent(coord.hass, coord.entry, config, 2))
+    return ret, list(_w3_sent(coord))
+
+
+_w3_budgets = {per_day: _w3_budget(per_day) for per_day in (1, 2)}
+R.check(
+    "a stored write the day's budget refuses is answered False and not sent: the last write is the restore's; "
+    "null control: one more write a day sends it (I2)",
+    _w3_budgets == {1: (False, []), 2: (True, [24])},
+    f"{_w3_budgets!r}",
+)
+
+
+# The same dropout read off publish's answer, which the coordinator records: a due write that never
+# went out is owed at the next step boundary, for either kind (#4744, #4406).
+def _w3_owed(make, entity, arm):
+    """(publish's answers, values sent first, values sent at the boundary) under ``arm``."""
+    coord = make(f"w3_owed_{make.__name__}_{arm}")
+    back = coord.hass.states.get(entity)
+    restore, services = _w3_hc.off_restore, coord.hass.services
+    real_arm, real_publish, answers = restore.async_arm, _w3_hc.publish, []
+    busy = asyncio.run(restore._armed_record(coord.hass, coord.entry)).busy
+
+    async def publish(*args, **kw):
+        answers.append(await real_publish(*args, **kw))
+        return answers[-1]
+
+    async def lose(hass, entry, config, key, **kw):
+        done = await real_arm(hass, entry, config, key, **kw)
+        if key == _w3_hc.CONSUMER:
+            hass.states.set(entity, FakeState("unavailable", unit=back.attributes.get("unit_of_measurement")))
+        return done
+
+    _w3_hc.publish = publish
+    if arm == "drop":
+        restore.async_arm = lose
+    elif arm == "raise":
+        coord.hass.services = _W3Raising()
+    elif arm == "refused":  # a restore of the entity is in flight: the real arm refuses the write
+        busy.add(_w3_hc.CONSUMER)
+    try:
+        _w3_pub(coord, 2.0)
+        restore.async_arm, coord.hass.services = real_arm, services
+        busy.clear()
+        first = list(_w3_sent(coord))
+        coord.hass.states.set(entity, back)
+        asyncio.run(coord.async_publish_ecl110_command(2.0, True, boundary=True))
+    finally:
+        restore.async_arm, _w3_hc.publish = real_arm, real_publish
+    return answers, first, _w3_sent(coord)[len(first):]
+
+
+_w3_owes = {(kind, arm): _w3_owed(make, entity, arm)
+            for kind, make, entity in (("offset", _w3_offset, _W3_OFFSET), ("stored", _w3_stored, _W3_STORED))
+            for arm in ("null", "drop", "refused", "raise")}
+for _w3_kind, _w3_value in (("offset", 2), ("stored", 24)):
+    R.check(
+        f"kind {_w3_kind}: publish answers False for an entity gone while the arm saves, and for a write the arm "
+        "refuses, and the next step boundary sends it; null control: a landed write is not resent (#4744, #4406)",
+        _w3_owes[_w3_kind, "null"] == ([True], [_w3_value], [])
+        and _w3_owes[_w3_kind, "drop"] == ([False, True], [], [_w3_value])
+        and _w3_owes[_w3_kind, "refused"] == ([False, True], [], [_w3_value]),
+        f"{_w3_owes!r}",
+    )
+R.check(
+    "a call that raises is owed too: the offset kind resends at the boundary, the stored kind keeps its dwell (#4406)",
+    _w3_owes["offset", "raise"] == ([False, True], [], [2]) and _w3_owes["stored", "raise"] == ([False, True], [], []),
+    f"{_w3_owes!r}",
+)
+
+
+
 R.section("R12-SEAM-learners-sysid")
 import logging as _r12_log  # noqa: E402
 from unittest import mock as _r12_mock  # noqa: E402
