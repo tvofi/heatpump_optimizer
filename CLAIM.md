@@ -6,11 +6,3 @@ Run exactly this, with the queue named in your prompt in place of `<q>`:
 
 On `CLAIMED`, the text after that line is your full brief: read all of it (print it to a file and read it in parts if it is cut) and
 follow it exactly. Run the script once only. On `NO-JOB`, end your turn at once.
-
-## Waiting for a long run: never end your turn while it runs
-
-A seat whose turn ends is asleep, and an expired Monitor does not wake it again: on 23 December a finished test sat unread for half an hour this way.
-Start the long command in the background so that its LAST act is `touch $HOME/done-<name>`, then call
-`bash $HOME/wait_for.sh $HOME/done-<name>` in the foreground, again and again, until it prints DONE. Each call lasts at most 110 s and prints
-WAITING otherwise. After about every fifth WAITING append your heartbeat. Do not hand the wait to a subagent. Get the script with:
-`git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:wait_for.sh > $HOME/wait_for.sh`

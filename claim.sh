@@ -5,14 +5,16 @@ q=${1:?queue}
 git fetch -q origin "refs/heads/dispatch/q12-$q" || { echo "CLAIM-FAIL fetch"; exit 2; }
 Q=$(git rev-parse FETCH_HEAD)
 held=$(git ls-remote origin 'refs/heads/claim/q12/*' | sed 's#.*refs/heads/claim/q12/##; s#^[0-9][0-9][0-9]-##')
+sid=${CLAUDE_CODE_REMOTE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-}}; sid=${sid#cse_}; sid=${sid#session_}
+[ -n "$sid" ] && sid=$(printf %s "$sid" | sha256sum | cut -c1-12)  # a hash, so fire-to-claim can be measured and no session is named
 for f in $(git ls-tree --name-only "$Q"); do
   n=${f%.md}; n=${n#[0-9][0-9][0-9]-}
   printf '%s\n' "$held" | grep -qxF "$n" && continue
   # a parentless commit of this seat's own, so two seats never push the same object
   c=$(git -c user.name=hpo-fixer -c user.email=70032254+tvofi@users.noreply.github.com \
-      commit-tree "$(git rev-parse "$Q^{tree}")" -m "claim $n $(date -u +%FT%TZ) $$ $RANDOM$RANDOM") || exit 2
+      commit-tree "$(git rev-parse "$Q^{tree}")" -m "claim $n $(date -u +%FT%TZ) $$ $RANDOM$RANDOM seat=${sid:-unknown}") || exit 2
   if git push -q origin "--force-with-lease=refs/heads/claim/q12/$n:" "$c:refs/heads/claim/q12/$n" 2>/dev/null; then
-    echo "CLAIMED $n -- your full brief follows"; echo; git show "$Q:$f"; exit 0
+    echo "CLAIMED $n -- your full brief follows"; echo; git show "$Q:$f"; printf '\nLAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.\n'; exit 0
   fi
 done
 echo "NO-JOB"
