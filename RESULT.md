@@ -7,7 +7,7 @@ tree=ad05c1d9e6395a1ff173a6980417b41210d36017
 
 coverage (the coverage job's measuring step) rc=0 (1729 s, logs/000.log)
 coverage-ratchet rc=1 (0 s, logs/001.log)
-stress: NOT RUN to its end yet: running for 3 min, last line: solve-time guard: reference solve 26.2 ms of CPU on this machine, budget 387x that per scenario (= 10.2 s of CPU), sweep budget 69x, absolute wall ceiling 60000
+stress: NOT RUN to its end yet: running for 6 min, last line: ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
 coverage rc=1 (2 of 2 steps)
 
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
