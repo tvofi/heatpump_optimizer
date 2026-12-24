@@ -1,0 +1,102 @@
+  539 unpinned site(s) of 11091 candidate sites, 539 at the ratchet base 0437a8e4b41f43930f3579ec0a1f9dbbdd0ef058; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 13 production file(s) whose code this diff adds or modifies
+  10 mutant(s) over 13 file(s); drivers in play: tests/arch_score_head.py, tests/assistant.py, tests/backtest.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/class_ratchet.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/edge.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_cycle.py, tests/features_dhw.py, tests/features_inputs.py, tests/features_model.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/harness_headers.py, tests/manual_plan.py, tests/optimality.py, tests/plan_view.py, tests/solar_alignment.py, tests/stress.py, tests/structure.py, tests/typing_ruler.py, tests/validate.py, tests/wood_advisor.py
+  ref-driven drivers compare against '0437a8e4b41f43930f3579ec0a1f9dbbdd0ef058' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/coordinator.py:415 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/harness_headers.py: baseline and null control deferred until a mutant survives every shared driver
+  tests/stress.py: baseline and null control deferred until a mutant survives every shared driver
+  tests/arch_score_head.py: baseline and null control deferred until a mutant run of it is red
+  tests/assistant.py: baseline and null control deferred until a mutant run of it is red
+  tests/backtest.py: baseline and null control deferred until a mutant run of it is red
+  tests/block_duty.py: baseline and null control deferred until a mutant run of it is red
+  tests/boost_drift_replay.py: baseline and null control deferred until a mutant run of it is red
+  tests/boost_duration.py: baseline and null control deferred until a mutant run of it is red
+  tests/class_ratchet.py: baseline and null control deferred until a mutant run of it is red
+  tests/config_flow_steps.py: baseline and null control deferred until a mutant run of it is red
+  tests/cycle_lane.py: baseline and null control deferred until a mutant run of it is red
+  tests/debug_collect.py: baseline and null control deferred until a mutant run of it is red
+  tests/deployment_shape.py: baseline and null control deferred until a mutant run of it is red
+  tests/doc_claims.py: baseline and null control deferred until a mutant run of it is red
+  tests/edge.py: baseline and null control deferred until a mutant run of it is red
+  tests/entities.py: baseline and null control deferred until a mutant run of it is red
+  tests/features.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_actuation.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_cycle.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_dhw.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_inputs.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_model.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_plan.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_surface.py: baseline and null control deferred until a mutant run of it is red
+  tests/finite_boundary.py: baseline and null control deferred until a mutant run of it is red
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  tests/manual_plan.py: baseline and null control deferred until a mutant run of it is red
+  tests/optimality.py: baseline and null control deferred until a mutant run of it is red
+  tests/plan_view.py: baseline and null control deferred until a mutant run of it is red
+  tests/solar_alignment.py: baseline and null control deferred until a mutant run of it is red
+  tests/structure.py: baseline and null control deferred until a mutant run of it is red
+  tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
+  tests/validate.py: baseline and null control deferred until a mutant run of it is red
+  tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+  baseline tests/env_drift.py: rc=0 failed=0 353s
+  null control custom_components/heatpump_optimizer/coordinator.py:415 NULL_COMMENT survived every driver
+  10 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  baseline tests/debug_collect.py: rc=0 failed=0 2s
+  null control custom_components/heatpump_optimizer/coordinator.py:415 NULL_COMMENT survived tests/debug_collect.py
+  baseline tests/features_actuation.py: rc=0 failed=0 6s
+  null control custom_components/heatpump_optimizer/coordinator.py:415 NULL_COMMENT survived tests/features_actuation.py
+  baseline tests/typing_ruler.py: rc=0 failed=0 22s
+  null control custom_components/heatpump_optimizer/coordinator.py:415 NULL_COMMENT survived tests/typing_ruler.py
+  baseline tests/features_surface.py: rc=0 failed=0 77s
+  null control custom_components/heatpump_optimizer/coordinator.py:415 NULL_COMMENT survived tests/features_surface.py
+  baseline tests/doc_claims.py: rc=1 failed=2 389s
+  baseline tests/features.py: rc=0 failed=0 1292s
+
+MUTATION TABLE INCONCLUSIVE
+  - the baseline is already red in tests/doc_claims.py, so no mutant's verdict means anything. Fix the suite first. A script the scoped gate also selected carries this red on `fast`; one it scoped out does not, and is covered by the forced `full` run on `main` rather than by any check on this pull request.
+      tests/doc_claims.py: no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE tests/features_plan.py: long units 0 -> 1; new: "What the live half never reads, so a move of it must ..."]
+  null control custom_components/heatpump_optimizer/coordinator.py:415 NULL_COMMENT survived tests/features.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  tests/arch_score_head.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/assistant.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/backtest.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/block_duty.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/boost_drift_replay.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/boost_duration.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/class_ratchet.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/config_flow_steps.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/cycle_lane.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/deployment_shape.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/doc_claims.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/edge.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/entities.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_cycle.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_dhw.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_inputs.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_model.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/features_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/finite_boundary.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/guard_pins.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/manual_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/optimality.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/plan_view.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/structure.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/validate.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/harness_headers.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/stress.py: DEFERRED AND NEVER RUN -- no mutant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+PIN RE-VERIFICATION: 10 reproduced, 0 not reproduced, 0 not re-verified
+  ok    custom_components/heatpump_optimizer/coordinator.py:6444 GUARD_OFF  -- killed by tests/features.py
+  ok    custom_components/heatpump_optimizer/debugger.py:737 GUARD_OFF  -- killed by tests/debug_collect.py
+  ok    custom_components/heatpump_optimizer/debugger.py:851 GUARD_OFF  -- killed by tests/debug_collect.py
+  ok    custom_components/heatpump_optimizer/entity.py:122 GUARD_OFF  -- killed by tests/features_actuation.py
+  ok    custom_components/heatpump_optimizer/entity.py:129 RETURN_DEL  -- killed by tests/features_actuation.py
+  ok    custom_components/heatpump_optimizer/issued_forecasts.py:195 GUARD_OFF  -- killed by tests/debug_collect.py
+  ok    custom_components/heatpump_optimizer/issued_forecasts.py:216 CMP_BOUND  -- killed by tests/debug_collect.py
+  ok    custom_components/heatpump_optimizer/issues.py:18 GUARD_OFF  -- killed by tests/typing_ruler.py
+  ok    custom_components/heatpump_optimizer/optimizer.py:5163 RETURN_DEL  -- killed by tests/features_surface.py
+  ok    custom_components/heatpump_optimizer/plan_breach.py:139 RETURN_DEL  -- killed by tests/features_surface.py
+
+  0 survivor(s) of 10 evaluated = 0.0%, cap 20.0%
+
+MUTATION TABLE PASSED
