@@ -5804,6 +5804,7 @@ async def _lc_failing():
     with _lc_mock.patch.object(_rb_or, "async_arm", lambda *a, **k: _asyncio.sleep(0, False)):
         state, sends = {}, len(hass.services.calls)
         out["refused"] = await _lc_hc._write_persistent_target(hass, entry, cfg, state, 0.0, 3.0, "ours"), state
+        out["offset refused"] = await _lc_hc.write_displace(hass, entry, cfg, 4)
         out["refused sent"] = len(hass.services.calls) - sends
     hass.services.async_register("select", "select_option", _raise)
     held, inp = _ca_pa.state_for(coord), coord.arbiter_inputs()
@@ -5825,7 +5826,8 @@ async def _lc_failing():
 _lc_got = _lc_run(_lc_failing())
 R.check("a held heat-curve write that raises answers False and records nothing written; a refused one sends nothing",
         _lc_got["offset"] == (False, None) and _lc_got["persistent"] is False and _lc_got["persistent sent"] == 1
-        and _lc_got["refused"] == (False, {}) and _lc_got["refused sent"] == 0, str(_lc_got))
+        and _lc_got["refused"] == (False, {}) and _lc_got["offset refused"] is False
+        and _lc_got["refused sent"] == 0, str(_lc_got))
 R.check("a row write that raises is still owed, and a supply write that lands is noted once",
         _lc_got["mode"] == (False, False) and _lc_got["noted"] == [("supply", "switch.hp", False)], str(_lc_got))
 R.check("a disinfection turn-on that raises withdraws its record; control: one that lands keeps it",
