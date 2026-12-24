@@ -2462,6 +2462,10 @@
       "title": "Lämpöpumpun hyötysuhde on laskenut",
       "description": "Lämpöpumppu on tuottanut noin {shortfall_percent} % vähemmän lämpöä kWh:a kohti kuin ennen samoissa olosuhteissa, mikä maksaa noin {cost_month} {currency} kuukaudessa viimeaikaisilla hinnoilla. Tavallisia syitä ovat tukkeutunut suodatin, alhainen kylmäaine tai sulatusongelma — kannattaa tarkistaa, ennen kuin kausi kylmenee. Tämä ilmoitus poistuu itsestään, jos hyötysuhde palautuu."
     },
+    "cop_degradation_no_cost": {
+      "title": "Lämpöpumpun hyötysuhde on laskenut",
+      "description": "Lämpöpumppu on tuottanut noin {shortfall_percent} % vähemmän lämpöä kWh:a kohti kuin ennen samoissa olosuhteissa. Tavallisia syitä ovat tukkeutunut suodatin, alhainen kylmäaine tai sulatusongelma — kannattaa tarkistaa, ennen kuin kausi kylmenee. Tämä ilmoitus poistuu itsestään, jos hyötysuhde palautuu."
+    },
     "accuracy_drift": {
       "title": "Opittu malli ajautuu",
       "description": "Optimoijan ennusteet ovat olleet johdonmukaisesti pielessä useita päiviä, mikä yleensä tarkoittaa, että jokin talossa tai järjestelmässä muuttui nopeammin kuin oppijat pystyvät seuraamaan. Tarkista, että anturit lukevat järkevästi. Jos suunnitelma on muuttunut selvästi huonommaksi, \"Palauta opittu tilannekuva\" -palvelu palauttaa opitun mallin viimeisimpään tunnettuun hyvään viikkotilannekuvaan. Mallin uudelleenaloituksen neuvoja -anturi ja kortin Neuvoja-välilehti tarjoavat sen tilannekuvan ja, kun kolmen vakiintuneen päivän todistusaineisto on olemassa, talon lämpöhäviöasteikon uudelleensovituksen noin ±7–10 %:n epävarmuudella. Mitään ei oteta käyttöön, ennen kuin hyväksyt jommankumman."

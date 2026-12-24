@@ -4941,4 +4941,255 @@ R.check("a settings reset keeps every supported setup's zones, tanks, combi stor
         not _reset_moved, str(_reset_moved))
 
 
+# ----------------------------------------------------------------------
+from types import SimpleNamespace as _MsNs  # noqa: E402
+from unittest import mock as _ms_mock  # noqa: E402
+
+from homeassistant.components.recorder import statistics as _ms_stats  # noqa: E402
+from heatpump_optimizer import repairs as _ms_repairs  # noqa: E402
+from heatpump_optimizer import scenario_offer as _ms_so  # noqa: E402
+from heatpump_optimizer import scenario_savings as _ms_ss  # noqa: E402
+from heatpump_optimizer.grid_fee import GridFeeSchedule as _MsFees  # noqa: E402
+from heatpump_optimizer.ledger import SETTLED_HOURS_META as _MS_SETTLED, MonthlyLedger as _MsLedger  # noqa: E402
+
+R.section("R12 money: figure currency keeps the adopted code while the feed is down (#4559)")
+_MS_NOW = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+
+
+def _ms_world(feed_up: bool, instance: str = "SEK", loaded: bool = True):
+    hass = FakeHass()
+    hass.config.currency = instance
+    hass.states.set("sensor.feed", FakeState("0.12", unit="EUR/kWh") if feed_up else FakeState("unavailable"))
+    hass.states.set("sensor.alt", FakeState("0.2", attributes={
+        "unit_of_measurement": "EUR/kWh",
+        "raw_today": [{"start": _MS_NOW.isoformat(), "value": 0.2}]}))
+    cfg = {"price_source": "entity", "price_entity": "sensor.feed",
+           "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "scenario_savings_enabled": True}
+    entry = FakeEntry(data=cfg, entry_id="ms")
+    if loaded:
+        entry.runtime_data = SimpleNamespace(currency="EUR")
+    return hass, entry, cfg
+
+
+def _ms_units(schema) -> set:
+    found = set()
+    for value in schema.schema.values():
+        if hasattr(value, "schema"):
+            found |= _ms_units(value.schema)
+        elif "unit_of_measurement" in getattr(value, "config", {}):
+            found.add(value.config["unit_of_measurement"].partition("/")[0])
+    return found
+
+
+def _ms_surfaces(feed_up: bool, instance: str = "SEK", loaded: bool = True) -> dict:
+    hass, entry, cfg = _ms_world(feed_up, instance, loaded)
+    flow = _br_cf.HeatPumpOptimizerOptionsFlow(entry)
+    flow.hass = hass
+    out = {}
+    page = asyncio.run(flow.async_step_grid_fees(None))
+    out["options page units"] = "".join(sorted(_ms_units(page["data_schema"])))
+    out["fee page placeholder"] = page["description_placeholders"]["currency"]
+    errs = asyncio.run(flow._grid_fee_errors({"grid_fee_rules": "Mon-Sun 00-24 = 50"}, cfg))
+    out["fee bound"] = "EUR" if errs else "instance"
+    page = asyncio.run(_ms_so.run_options_scenario_step(flow, None, _br_cf._flatten_section_input))
+    out["scenario page"] = page["description_placeholders"]["currency"]
+    repair = _ms_repairs.ScenarioExternalOfferRepairFlow()
+    repair.hass, repair.data = hass, {"entry_id": "ms"}
+    with _ms_mock.patch.object(_ms_so, "target_hpo_entry", lambda *_a: entry):
+        out["repair confirm"] = asyncio.run(repair.async_step_confirm(None))["description_placeholders"]["currency"]
+    entity_cfg = {"scenario_template": "price_entity", "scenario_entity": "sensor.alt",
+                  "scenario_currency_factor": 1.0}
+    errs = asyncio.run(_ms_so.async_validate_scenario_input(flow, entity_cfg, cfg))
+    out["entity validation"] = "instance" if errs else "EUR"
+    flat = _br_ec.EntryConfig.from_mapping(cfg)
+    ledger = _MsLedger()
+    view = _ms_so.grid_view_bundle(hass, flat, ledger, 0.1, _MS_NOW, owner=entry)
+    out["card label"] = view["scenario_savings"]["label"].split()[-1].partition("/")[0]
+    priced = _br_ec.EntryConfig.from_mapping({**cfg, **entity_cfg})
+    pend = _ms_so.pending_scenario_field(hass, priced, 0.1, _MS_NOW, owner=entry)
+    out["pending price"] = "instance" if pend["scenario_price"] is None else "EUR"
+    seen = []
+    hass.data[_ms_so._RUNTIME_KEY] = {"ms": {"opt_config": None, "thermal_model": None, "on_refresh": None}}
+    with _ms_mock.patch.object(_ms_so, "schedule_backfill", lambda **kw: seen.append(kw["ctx"].feed_currency)):
+        _ms_so.on_ledger_loaded(hass, entry, ledger, _MsFees, lambda: None)
+    out["backfill"] = seen[0]
+    return out
+
+
+_ms_down = _ms_surfaces(False)
+for _ms_name, _ms_got in _ms_down.items():
+    if _ms_name == "fee bound":
+        continue
+    R.check(f"SEK instance, EUR feed unavailable: {_ms_name} stays EUR", _ms_got == "EUR", _ms_got)
+# SEK and EUR share a fee bound, so the bound is judged on a HUF instance.
+R.check("HUF instance, EUR feed unavailable: the fee bound stays EUR's",
+        _ms_surfaces(False, "HUF")["fee bound"] == "EUR", "")
+_ms_up = _ms_surfaces(True, "HUF")
+R.check("null: with the feed up every surface is EUR", set(_ms_up.values()) == {"EUR"}, str(_ms_up))
+_ms_unloaded = _ms_surfaces(False, loaded=False)
+R.check("null: an entry that is not loaded has adopted nothing, the instance's code",
+        _ms_unloaded["repair confirm"] == "SEK" and _ms_unloaded["options page units"] == "SEK", str(_ms_unloaded))
+
+
+def _ms_fetch_currency() -> str:
+    hass, _entry, cfg = _ms_world(False)
+    coord = Coord(hass, FakeEntry(data=cfg))
+    coord.currency = "EUR"
+    seen = []
+
+    async def pull(_session, _cfg, _state, currency, **_kw):
+        seen.append(currency)
+        return "error", _nh_cm.PriceFailure("down")
+
+    with _ms_mock.patch.object(_nh_cm, "pull_prices", pull):
+        try:
+            asyncio.run(coord._fetch_tibber_prices())
+        except Exception:  # noqa: BLE001 - only the currency handed over is judged
+            pass
+    return seen[0]
+
+
+R.check("SEK instance, EUR feed unavailable: the price fetch is read in EUR", _ms_fetch_currency() == "EUR", "")
+
+R.section("R12 money: the COP drift issue prices a month only from a covered month (#4552)")
+
+
+def _ms_cop(now: datetime, hours: list[datetime]):
+    coord = Coord(FakeHass(), FakeEntry(data={"price_source": "tibber", "weather_entity": "weather.home"}))
+    for t in hours:
+        coord._ledger.add(t, "spot", kwh=1.0, sek=1.0)
+        coord._ledger.observe_meta_mean(t, _MS_SETTLED, 1.0)
+    coord._prices = [{"total": 1.0}]
+    coord._measured_cop = SimpleNamespace(cop=2.0)
+    with _ms_mock.patch.object(_nh_cm.dt_util, "now", lambda *a: now):
+        coord._raise_cop_issue(4.0)
+    return next(i[2] for i in coord.hass.issues if i[1] == "cop_degradation")
+
+
+_ms_dec = datetime(2026, 12, 1, tzinfo=timezone.utc)
+for _ms_h, _ms_m in ((0, 15), (12, 0)):
+    _ms_i = _ms_cop(_ms_dec.replace(hour=_ms_h, minute=_ms_m), [_ms_dec + timedelta(hours=n) for n in range(_ms_h)])
+    R.check(f"the 1st at {_ms_h:02d}:{_ms_m:02d} states no money figure",
+            _ms_i["translation_key"] == "cop_degradation_no_cost"
+            and set(_ms_i["translation_placeholders"]) == {"shortfall_percent"}, str(_ms_i))
+# December has 744 h; 1 kWh/h at 1 per kWh and a 50 % shortfall is 372 a month.
+_ms_i = _ms_cop(_ms_dec.replace(day=15), [_ms_dec + timedelta(hours=n) for n in range(14 * 24)])
+_ms_cost = float(_ms_i["translation_placeholders"].get("cost_month", "0"))
+R.check("a steady kWh per hour read on the 15th prices the true month within 2 %",
+        _ms_i["translation_key"] == "cop_degradation" and abs(_ms_cost / 372.0 - 1.0) < 0.02, str(_ms_i))
+_ms_i = _ms_cop(_ms_dec.replace(day=15), [_ms_dec + timedelta(hours=n) for n in range(7 * 24)])
+_ms_cost = float(_ms_i["translation_placeholders"].get("cost_month", "0"))
+R.check("half the hours unsettled (a coverage gap) scales by the hours settled",
+        abs(_ms_cost / 372.0 - 1.0) < 0.02, str(_ms_i))
+
+R.section("R12 money: recorder rows are asked for, and read, in a stated unit")
+
+
+def _ms_series(sid: str, stored: str, shown: str, value: float, spec: str) -> float | None:
+    """One row kept in ``stored``, displayed by the entity in ``shown``."""
+    hass = FakeHass()
+    hass.states.set(sid, FakeState("1", unit=shown))
+    field = "change" if spec == "kWh" else "mean"
+    t0 = _MS_NOW.timestamp()
+    _ms_stats.record_statistics(hass, {sid: [{"start": t0, field: value}]},
+                                metadata={sid: {"unit_of_measurement": stored}})
+    target = {"°C": "tout_id", "kWh": "tot_id", "kW": "pwr_id"}[spec]
+    targets = {"tot_id": "-", "tout_id": "-", "scen_ent_id": None, "ext_stat_id": None,
+               "cur_price_id": "-", "raw_price_id": None, "stat_ids": {sid}, target: sid}
+    seen = {}
+
+    def build(stats, meta, _targets, ctx, tz):
+        seen.update(_ms_so_build(stats, meta, targets, ctx, tz))
+        return seen
+
+    cfg = _br_ec.EntryConfig.from_mapping({"scenario_savings_enabled": True})
+    ledger = _MsLedger()
+    ledger.add(_MS_NOW - timedelta(days=40), "savings_baseline", kwh=1.0, sek=1.0)
+    ctx = _ms_ss.BackfillContext(cfg, _MsFees(), _MsNs(get_comfort_temp=lambda _h: 21.0),
+                                 ThermalModel(_BrTP()), 1.0, 0.0, "SEK")
+    ctx = ctx._replace(cfg=_br_ec.EntryConfig.from_mapping({
+        "scenario_savings_enabled": True, "scenario_template": "scaled", "scenario_scale": 2.0}))
+    with _ms_mock.patch.object(_ms_so, "_collect_stat_targets", lambda *_a: targets), \
+         _ms_mock.patch.object(_ms_so, "_build_hourly_maps", build), \
+         _ms_mock.patch.object(_ms_so, "_hass_components", lambda _h: {"recorder"}), \
+         _ms_mock.patch.object(_ms_so.recorder, "get_instance", lambda h: h):
+        asyncio.run(_ms_so.async_backfill_entry(
+            hass=hass, entry=FakeEntry(entry_id="ms"), ledger=ledger, ctx=ctx,
+            utc_now=_MS_NOW + timedelta(hours=2), on_save=lambda: None, on_refresh=lambda: None))
+    return seen[{"°C": "outdoor_temp", "kWh": "actual_kwh", "kW": "actual_kwh"}[spec]].get(int(t0))
+
+
+_ms_so_build = _ms_so._build_hourly_maps
+for _ms_args, _ms_want in (
+    (("sensor.t", "°C", "°F", 0.0, "°C"), 0.0),
+    (("sensor.t", "°F", "°C", 32.0, "°C"), 0.0),
+    (("sensor.e", "Wh", "kWh", 1500.0, "kWh"), 1.5),
+    (("sensor.p", "W", "kW", 1500.0, "kW"), 1.5),
+    (("sensor.t", "°C", "°C", 4.0, "°C"), 4.0),
+    (("sensor.e", "kWh", "kWh", 1.5, "kWh"), 1.5),
+    (("sensor.p", "kW", "kW", 1.5, "kW"), 1.5),
+):
+    _ms_got = _ms_series(*_ms_args)
+    R.check(f"{_ms_args[3]} stored in {_ms_args[1]}, shown in {_ms_args[2]}, is read as {_ms_want} {_ms_args[4]}",
+            _ms_got is not None and abs(_ms_got - _ms_want) < 1e-9, repr(_ms_got))
+
+R.section("R12 money: scenario backfill guards")
+
+
+def _ms_late_backfill() -> bool:
+    hass = FakeHass()
+    key = (id(hass), "ms")
+    other = object()
+    _ms_so._BACKFILL_TASKS[key] = other
+    cfg = _br_ec.EntryConfig.from_mapping({})
+    asyncio.run(_ms_so.async_backfill_entry(
+        hass=hass, entry=FakeEntry(entry_id="ms"), ledger=_MsLedger(),
+        ctx=_ms_ss.BackfillContext(cfg, _MsFees(), None, None), utc_now=_MS_NOW,
+        on_save=lambda: None, on_refresh=lambda: None))
+    return _ms_so._BACKFILL_TASKS.pop(key, None) is other
+
+
+R.check("a backfill ending after another took its key leaves that registration", _ms_late_backfill(), "")
+
+_MS_FLAT = _br_ec.EntryConfig.from_mapping({"scenario_savings_enabled": True, "scenario_template": "flat"})
+_MS_CTX = _ms_ss.BackfillContext(_MS_FLAT, _MsFees(), _MsNs(get_comfort_temp=lambda _h: 21.0),
+                                 ThermalModel(_BrTP()))
+_ms_got = _ms_ss.backfill_from_hourly(_MsLedger(), _MS_CTX, {"scenario_currency": "USD"}, {}, _MS_NOW)
+R.check("a flat-price scenario needs no price entity: a foreign code in the hourly data is ok",
+        _ms_got == "ok", _ms_got)
+
+
+def _ms_backfill_month(month_start: datetime, kwh_each: float) -> _MsLedger:
+    ledger = _MsLedger()
+    ledger.add(month_start, "savings_baseline", kwh=10.0, sek=10.0)
+    ledger.add(month_start, "savings_actual", kwh=8.0, sek=8.0)
+    for _n in range(4):
+        ledger.observe_meta_mean(month_start, _MS_SETTLED, 1.0)
+    stamps = [int((month_start + timedelta(hours=n)).timestamp()) for n in range(4)]
+    hourly = {"actual_kwh": dict.fromkeys(stamps, kwh_each), "outdoor_temp": dict.fromkeys(stamps, 0.0)}
+    month = month_start.strftime("%Y-%m")
+    _ms_ss.backfill_from_hourly(ledger, _MS_CTX, hourly, {month: month_start + timedelta(hours=4)}, _MS_NOW)
+    return ledger
+
+
+try:
+    _ms_got = _ms_backfill_month(_ms_dec, 0.0).line("2026-12", "scenario_actual")["kwh"]
+except ZeroDivisionError as err:
+    _ms_got = repr(err)
+R.check("savings energy with zero entity energy every covered hour books 0, not a division",
+        _ms_got == 0.0, repr(_ms_got))
+_ms_closed = _ms_backfill_month(datetime(2026, 11, 1, tzinfo=timezone.utc), 1.0)
+R.check("a closed month is stamped with no eligible hours (the open month is)",
+        _ms_closed.meta_mean("2026-11", "scenario_eligible_hours") is None
+        and _ms_backfill_month(_ms_dec, 1.0).meta_mean("2026-12", "scenario_eligible_hours") == 4.0, "")
+
+_ms_led = _MsLedger()
+_ms_led.add(_ms_dec, "savings_comfort", kwh=5.0, sek=5.0)
+_ms_led.add(_ms_dec, "scenario_comfort", kwh=1.0, sek=1.0)
+_ms_got = _ms_ss._pre_cutoff_context(_ms_led, "2026-12", _ms_led.months["2026-12"], 1, "2026-12")[3][2]
+R.check("with no live scenario hours a booked comfort line is not subtracted from the pre-cutoff total",
+        _ms_got == 5.0, repr(_ms_got))
+
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

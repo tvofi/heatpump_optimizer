@@ -27,10 +27,13 @@ itself carries far more error than the model would remove.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 
 import numpy as np
 
+from .drift import utc_elapsed_seconds
 from .payload import Pv
+from .plan_step import PLAN_STEP_MINUTES
 
 # Reference irradiance at which a panel produces its rated output.
 STC_IRRADIANCE = 1000.0  # W/m²
@@ -103,6 +106,52 @@ def import_margin(
     import price there (R9 D2-s3-02).
     """
     return np.asarray(import_prices, dtype=float) - float(export_price)
+
+
+def step_snapshot(
+    held: tuple[datetime | None, np.ndarray] | None, now: datetime, config: PVConfig
+) -> dict[str, float | None]:
+    """The surplus the plan priced the step containing ``now`` with, and the export price.
+
+    ``held`` is (first step's start, surplus per step); ``None`` with PV off.
+    """
+    if held is not None and config.enabled:
+        first, surplus = held
+        step = 0 if first is None else int(utc_elapsed_seconds(now, first) // (PLAN_STEP_MINUTES * 60))
+        if 0 <= step < len(surplus):
+            return {"pv_surplus_kw": float(surplus[step]), "pv_export_price": config.export_price}
+    return {"pv_surplus_kw": None, "pv_export_price": None}
+
+
+def covered_share(draw_kw, surplus_kw):
+    """Fraction of a draw the PV surplus covers: min(draw, surplus) / draw.
+
+    Zero for no draw or no surplus (``None``). Scalars or arrays.
+    """
+    if surplus_kw is None:
+        return 0.0 if np.ndim(draw_kw) == 0 else np.zeros(np.shape(draw_kw))
+    draw = np.asarray(draw_kw, dtype=float)
+    covered = np.minimum(draw, np.asarray(surplus_kw, dtype=float))
+    some = (draw > 0) & (covered > 0)
+    share = np.where(some, covered / np.where(some, draw, 1.0), 0.0)
+    return float(share) if share.ndim == 0 else share
+
+
+def paid_price(import_price, export_price, draw_kw, surplus_kw):
+    """What one kWh costs at a draw: the covered share at the export price.
+
+    Where nothing is covered it is ``import_price`` itself, bit for bit.
+    Scalars or arrays, elementwise.
+    """
+    share = covered_share(draw_kw, surplus_kw)
+    if not np.any(share):
+        return import_price
+    paid = np.where(
+        np.asarray(share) > 0,
+        import_price - share * import_margin(import_price, export_price),
+        import_price,
+    )
+    return float(paid) if paid.ndim == 0 else paid
 
 
 def blended_block_prices(

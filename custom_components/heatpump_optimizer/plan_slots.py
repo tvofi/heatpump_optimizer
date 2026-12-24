@@ -12,11 +12,59 @@ numpy and the thermal model.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime, timedelta
+from typing import Any
 
+import numpy as np
+
+from . import pv
 from .drift import utc_shift
 from .payload import PlanSlot
 from .thermal_model import channel_heating_steps
+
+
+def _aligned(values: Sequence[float] | None, n: int) -> np.ndarray:
+    """``values`` as ``n`` floats, zero past its end."""
+    out = np.zeros(n)
+    m = 0 if values is None else min(n, len(values))
+    if m:
+        out[:m] = np.asarray(values, dtype=float)[:m]
+    return out
+
+
+def solar_share(result: Any, space: Sequence[float] | None = None) -> list[float]:
+    """The covered share of each step's total draw, both channels together."""
+    n = len(result.prices)
+    draw = _aligned(result.power_schedule if space is None else space, n) + _aligned(result.dhw_power_schedule, n)
+    share: list[float] = pv.covered_share(draw, _aligned(getattr(result, "pv_surplus", None), n)).tolist()
+    return share
+
+
+def export_price_of(result: Any, config: Any) -> float:
+    """The configured export price, read only for a result that has surplus."""
+    return float(config.pv_export_price) if getattr(result, "pv_surplus", None) else 0.0
+
+
+def paid_prices(result: Any, config: Any, space: Sequence[float] | None = None) -> list[float]:
+    """What a kWh costs at each step, as the solve's objective charges it (#4707).
+
+    Covered energy costs the export price. ``space`` replaces the planned space
+    draw. Without surplus these are the market prices themselves.
+    """
+    if not getattr(result, "pv_surplus", None):
+        return list(result.prices)
+    n = len(result.prices)
+    draw = _aligned(result.power_schedule if space is None else space, n) + _aligned(result.dhw_power_schedule, n)
+    paid: list[float] = np.asarray(pv.paid_price(
+        np.asarray(result.prices, dtype=float), export_price_of(result, config), draw, _aligned(result.pv_surplus, n),
+    ), dtype=float).tolist()
+    return paid
+
+
+def spend(powers: Sequence[float], prices: Sequence[float], dt_hours: float) -> float:
+    """What a schedule costs: the sum of power times price times step."""
+    return float(sum(p * price for p, price in zip(powers, prices))) * dt_hours
 
 
 def plan_slots(
@@ -54,7 +102,7 @@ def plan_slots(
         assert start_idx is not None
         span = list(range(start_idx, end_idx))
         energy = sum(powers[i] for i in span) * dt_hours
-        cost = sum(powers[i] * prices[i] for i in span) * dt_hours
+        cost = spend([powers[i] for i in span], [prices[i] for i in span], dt_hours)
         end_ts = (
             timestamps[end_idx]
             if end_idx < len(timestamps)
