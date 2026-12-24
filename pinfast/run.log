@@ -49,3 +49,10 @@
 19:30:10 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 19:30:11 unchanged tests/finite_boundary.py: rc=0 failed=0 206s traced
 19:30:11 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+19:30:37 unchanged tests/typing_ruler.py: rc=0 failed=0 27s traced
+19:30:45 harmless comment under tests/assistant.py: LIVES 4s
+19:30:45 KILLED custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND by tests/assistant.py (4s): a refused integer is shown up to 64 bits signed, by its type past that
+19:30:53 harmless comment under tests/features_actuation.py: LIVES 7s
+19:30:53 KILLED custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF by tests/features_actuation.py (8s): learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)
+19:30:53 KILLED custom_components/heatpump_optimizer/freq_control.py:95 BOOLOP by tests/features_actuation.py (9s): frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, undeclared and modulating are written; the frequency rules
+19:30:53 KILLED custom_components/heatpump_optimizer/number_restore.py:76 BOOLOP by tests/features_actuation.py (10s): the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, a modulating one's cycle restores nothing; a latched fa

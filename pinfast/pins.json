@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/assistant.py:_shown_value CMP_BOUND 450ac8a7": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() >= 63):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_undo_factory_reset GUARD_OFF af3946ab": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_in_force BOOLOP 78f48d02": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if not cfg.compressor_freq_entity and not cfg.compressor_freq_sensor:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not cfg.compressor_freq_entity or not cfg.compressor_freq_sensor:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off BOOLOP f30308ff": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off(config) or not fault_hold.held(entry):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  }
+}
