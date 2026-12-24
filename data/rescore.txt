@@ -1,0 +1,28 @@
+312 126 {'10': [42.13, 3.06], '11': [21.29, 2.83], '12': [9.26, 0.46]}
+top_today
+   (10, 2675, 'structure', 19.069, 0.179, {'coord_footprint': [2603, 2600], 'coordinator_multiassigned_attrs': [115, 114], 'layer_violations': [19, 17], 'hub_solve_writes': [41, 16], 'shared_inplace_writes': [17, 3]})
+   (11, 3845, 'defect', 5.764, 0.343, {'coord_footprint': [2486, 2482], 'private_cross_module': [9, 7], 'hub_solve_writes': [1, 0]})
+   (12, 4872, 'defect', 5.633, 0.198, {'coord_footprint': [2513, 2512], 'private_cross_module': [7, 6], 'shared_inplace_writes': [1, 0]})
+   (10, 2379, 'structure', 5.63, 0.034, {'coord_footprint': [2636, 2629], 'duplication_copies': [64, 41], 'shape_copies': [66, 44]})
+   (10, 3273, 'unlabelled', 4.788, 0.01, {'coord_footprint': [2491, 2489], 'duplication_copies': [28, 19], 'shape_copies': [42, 40]})
+   (11, 3835, 'defect', 3.18, -0.015, {'coord_footprint': [2530, 2533], 'shared_inplace_writes': [2, 1]})
+top_proposed
+   (11, 3930, 'defect', 1.225, 1.243, {'coord_footprint': [2481, 2477], 'layer_violations': [6, 2]})
+   (11, 3724, 'defect', 1.0, 1.0, {'layer_violations': [13, 6]})
+   (10, 2819, 'structure', 1.833, 0.649, {'coord_footprint': [2550, 2541], 'params_over_10': [7, 6], 'duplication_copies': [38, 35], 'private_cross_module': [12, 10], 'layer_violations': [17, 13]})
+   (10, 2915, 'unlabelled', 0.585, 0.585, {'literal_clone_copies': [185, 123]})
+   (10, 2371, 'structure', 0.465, 0.465, {'private_cross_module': [17, 14], 'layer_violations': [22, 19]})
+   (10, 2375, 'defect', 1.361, 0.432, {'coord_footprint': [2675, 2636], 'coordinator_multiassigned_attrs': [118, 115], 'private_cross_module': [14, 12], 'shared_inplace_writes': [22, 19]})
+flips 14
+   (10, 2283, 'owner-request', -0.558, 0.027, {'card_clone_copies': [108, 106], 'card_dead_definitions': [1, 2]})
+   (10, 2340, 'defect', 1.416, 0.0, {'duplication_copies': [66, 65], 'dead_members': [6, 2]})
+   (10, 2346, 'owner-request', 1.558, -0.027, {'card_clone_copies': [106, 108], 'card_dead_definitions': [2, 0], 'card_rule_copies': [107, 94]})
+   (10, 2347, 'defect', 0.197, 0.0, {'duplication_copies': [65, 64]})
+   (10, 2712, 'defect', 0.326, -0.005, {'coord_footprint': [2580, 2581], 'duplication_copies': [39, 38]})
+   (10, 2912, 'unlabelled', 2.349, 0.0, {'duplication_copies': [35, 29]})
+   (10, 2913, 'unlabelled', 0.437, 0.0, {'duplication_copies': [29, 28]})
+   (10, 3360, 'defect', 0.661, 0.0, {'duplication_copies': [19, 18]})
+   (10, 3460, 'defect', 0.585, 0.0, {'dead_members': [2, 1]})
+   (11, 3726, 'defect', 1.433, 0.0, {'duplication_copies': [18, 16]})
+   (11, 3873, 'structure', 1.585, 0.0, {'coordinator_private_reach': [2, 0]})
+   (11, 3835, 'defect', 3.18, -0.015, {'coord_footprint': [2530, 2533], 'shared_inplace_writes': [2, 1]})

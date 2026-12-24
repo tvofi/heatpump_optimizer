@@ -1,0 +1,212 @@
+{
+ "scale_weight_per_pct": 3.395,
+ "arms": {
+  "coord_footprint": {
+   "pin": 2509,
+   "today": 1.0,
+   "estimate": 8.93,
+   "interval": [
+    3.87,
+    14.8
+   ],
+   "all_fixes_estimate": 7.47,
+   "p_null": 0.0017,
+   "proposed": 8.93,
+   "why": "holds: estimate used"
+  },
+  "coordinator_multiassigned_attrs": {
+   "pin": 99,
+   "today": 1.0,
+   "estimate": -0.17,
+   "interval": [
+    -1.7,
+    1.67
+   ],
+   "all_fixes_estimate": -0.24,
+   "p_null": 0.8852,
+   "proposed": 1.0,
+   "why": "undecided: today's treatment stays"
+  },
+  "coordinator_private_reach": {
+   "pin": 0,
+   "today": 1.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "params_over_10": {
+   "pin": 7,
+   "today": 1.0,
+   "estimate": -0.1,
+   "interval": [
+    -0.16,
+    -0.01
+   ],
+   "all_fixes_estimate": -0.03,
+   "p_null": 0.1814,
+   "proposed": 0.0,
+   "why": "today's weight is above the interval: gate-only"
+  },
+  "duplication_copies": {
+   "pin": 6,
+   "today": 8.93,
+   "estimate": 0.03,
+   "interval": [
+    -0.24,
+    0.4
+   ],
+   "all_fixes_estimate": 0.37,
+   "p_null": 0.807,
+   "proposed": 0.0,
+   "why": "today's weight is above the interval: gate-only"
+  },
+  "literal_clone_copies": {
+   "pin": 92,
+   "today": 1.0,
+   "estimate": 0.75,
+   "interval": [
+    -0.9,
+    2.37
+   ],
+   "all_fixes_estimate": 0.37,
+   "p_null": 0.6606,
+   "proposed": 1.0,
+   "why": "undecided: today's treatment stays"
+  },
+  "private_cross_module": {
+   "pin": 6,
+   "today": 1.0,
+   "estimate": 0.71,
+   "interval": [
+    0.2,
+    1.38
+   ],
+   "all_fixes_estimate": 0.81,
+   "p_null": 0.1481,
+   "proposed": 1.0,
+   "why": "undecided: today's treatment stays"
+  },
+  "layer_violations": {
+   "pin": 2,
+   "today": 1.0,
+   "proposed": 1.0,
+   "why": "untested: no per-function reading; today's treatment stays"
+  },
+  "card_clone_copies": {
+   "pin": 100,
+   "today": 1.0,
+   "proposed": 1.0,
+   "why": "untested: no per-function reading; today's treatment stays"
+  },
+  "card_dead_definitions": {
+   "pin": 0,
+   "today": 1.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "dead_members": {
+   "pin": 0,
+   "today": 1.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "public_unused": {
+   "pin": 0,
+   "today": 1.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "import_cycle_modules": {
+   "pin": 0,
+   "today": 1.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "hub_solve_writes": {
+   "pin": 0,
+   "today": 5.44,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "shared_inplace_writes": {
+   "pin": 0,
+   "today": 5.44,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "untyped_payload_keys": {
+   "pin": 0,
+   "today": 6.9,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "family_splits": {
+   "pin": 0,
+   "today": 5.47,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "shape_copies": {
+   "pin": 21,
+   "today": 0.0,
+   "estimate": -0.03,
+   "interval": [
+    -0.06,
+    0.0
+   ],
+   "all_fixes_estimate": 0.1,
+   "p_null": 0.1414,
+   "proposed": 0.0,
+   "why": "undecided: today's treatment stays"
+  },
+  "card_rule_copies": {
+   "pin": 67,
+   "today": 0.0,
+   "proposed": 0.0,
+   "why": "untested: no per-function reading; today's treatment stays"
+  },
+  "reflective_writes": {
+   "pin": 10,
+   "today": 0.0,
+   "estimate": -0.0,
+   "interval": [
+    -0.05,
+    0.05
+   ],
+   "all_fixes_estimate": -0.0,
+   "p_null": 0.7088,
+   "proposed": 0.0,
+   "why": "undecided: today's treatment stays"
+  },
+  "computed_attr_access": {
+   "pin": 27,
+   "today": 0.0,
+   "estimate": 0.03,
+   "interval": [
+    -0.07,
+    0.18
+   ],
+   "all_fixes_estimate": 0.0,
+   "p_null": 0.6872,
+   "proposed": 0.0,
+   "why": "undecided: today's treatment stays"
+  },
+  "family_orphan_overrides": {
+   "pin": 0,
+   "today": 0.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "unread_private_globals": {
+   "pin": 0,
+   "today": 0.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  },
+  "unused_boundary_imports": {
+   "pin": 0,
+   "today": 0.0,
+   "proposed": 0.0,
+   "why": "no stock at the PIN: gate-only"
+  }
+ }
+}

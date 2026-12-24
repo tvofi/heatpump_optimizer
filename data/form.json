@@ -1,0 +1,388 @@
+{
+ "shape_deviance_gain": {
+  "coord_footprint": {
+   "present": [
+    121.8,
+    80.9
+   ],
+   "log": [
+    95.7,
+    63.5
+   ],
+   "count": [
+    38.6,
+    28.2
+   ]
+  },
+  "coordinator_multiassigned_attrs": {
+   "present": [
+    29.4,
+    16.6
+   ],
+   "log": [
+    27.9,
+    19.2
+   ],
+   "count": [
+    17.8,
+    12.4
+   ]
+  },
+  "private_cross_module": {
+   "present": [
+    10.7,
+    4.1
+   ],
+   "log": [
+    8.9,
+    4.3
+   ],
+   "count": [
+    7.4,
+    4.2
+   ]
+  },
+  "literal_clone_copies": {
+   "present": [
+    0.6,
+    1.9
+   ],
+   "log": [
+    0.0,
+    0.2
+   ],
+   "count": [
+    0.3,
+    0.2
+   ]
+  },
+  "duplication_copies": {
+   "present": [
+    8.0,
+    0.2
+   ],
+   "log": [
+    7.3,
+    0.4
+   ],
+   "count": [
+    6.8,
+    0.5
+   ]
+  }
+ },
+ "footprint_presence_then_amount": {
+  "present": [
+   0.79,
+   0.472,
+   1.106
+  ],
+  "amount_given_present": [
+   0.01,
+   -0.061,
+   0.077
+  ]
+ },
+ "footprint_beside_coordinator_py": {
+  "footprint": [
+   0.179,
+   0.085,
+   0.279
+  ],
+  "in_coordinator_py": [
+   0.075,
+   -0.385,
+   0.548
+  ]
+ },
+ "after_a_fall": {
+  "coord_footprint": {
+   "functions": 889,
+   "functions_fell": 172,
+   "touches_in_fell": 42,
+   "log_rate_ratio_fell": [
+    -0.18,
+    -0.515,
+    0.14
+   ],
+   "log_rate_ratio_changed": [
+    0.257,
+    -0.098,
+    0.837
+   ]
+  },
+  "coordinator_multiassigned_attrs": {
+   "functions": 265,
+   "functions_fell": 38,
+   "touches_in_fell": 8,
+   "log_rate_ratio_fell": [
+    -0.384,
+    -1.131,
+    0.149
+   ],
+   "log_rate_ratio_changed": [
+    0.921,
+    0.389,
+    1.681
+   ]
+  },
+  "duplication_copies": {
+   "functions": 229,
+   "functions_fell": 89,
+   "touches_in_fell": 15,
+   "log_rate_ratio_fell": [
+    -0.101,
+    -0.84,
+    0.383
+   ],
+   "log_rate_ratio_changed": [
+    -0.125,
+    -1.215,
+    0.828
+   ]
+  },
+  "hub_solve_writes": {
+   "functions": 31,
+   "functions_fell": 17,
+   "touches_in_fell": 3,
+   "log_rate_ratio_fell": [
+    -0.144,
+    -0.564,
+    0.37
+   ],
+   "log_rate_ratio_changed": [
+    -0.29,
+    -0.398,
+    0.004
+   ]
+  },
+  "shared_inplace_writes": {
+   "functions": 27,
+   "functions_fell": 14,
+   "touches_in_fell": 3,
+   "log_rate_ratio_fell": [
+    -0.161,
+    -1.015,
+    0.442
+   ],
+   "log_rate_ratio_changed": [
+    0.045,
+    -0.485,
+    0.604
+   ]
+  },
+  "literal_clone_copies": {
+   "functions": 109,
+   "functions_fell": 14,
+   "touches_in_fell": 5,
+   "log_rate_ratio_fell": [
+    -0.011,
+    -0.91,
+    0.61
+   ],
+   "log_rate_ratio_changed": [
+    0.669,
+    -0.113,
+    1.48
+   ]
+  },
+  "shape_copies": {
+   "functions": 152,
+   "functions_fell": 18,
+   "touches_in_fell": 5,
+   "log_rate_ratio_fell": [
+    0.386,
+    0.034,
+    0.873
+   ],
+   "log_rate_ratio_changed": [
+    0.222,
+    -0.306,
+    1.454
+   ]
+  }
+ },
+ "remove_whole_pin_stock": {
+  "coord_footprint": {
+   "pin": 2509,
+   "dS_today": 11.29,
+   "dS_proposed": 100.85,
+   "defects_avoided_pct": [
+    8.29,
+    4.01,
+    12.79
+   ]
+  },
+  "coordinator_multiassigned_attrs": {
+   "pin": 99,
+   "dS_today": 6.64,
+   "dS_proposed": 6.64,
+   "defects_avoided_pct": [
+    -0.15,
+    -1.51,
+    1.24
+   ]
+  },
+  "params_over_10": {
+   "pin": 7,
+   "dS_today": 3.0,
+   "dS_proposed": 0.0,
+   "defects_avoided_pct": [
+    -0.07,
+    -0.12,
+    -0.02
+   ]
+  },
+  "duplication_copies": {
+   "pin": 6,
+   "dS_today": 25.07,
+   "dS_proposed": 0.0,
+   "defects_avoided_pct": [
+    0.03,
+    -0.18,
+    0.26
+   ]
+  },
+  "shape_copies": {
+   "pin": 21,
+   "dS_today": 0.0,
+   "dS_proposed": 0.0,
+   "defects_avoided_pct": [
+    -0.02,
+    -0.05,
+    0.0
+   ]
+  },
+  "literal_clone_copies": {
+   "pin": 92,
+   "dS_today": 6.54,
+   "dS_proposed": 6.54,
+   "defects_avoided_pct": [
+    0.76,
+    -1.39,
+    2.38
+   ]
+  },
+  "private_cross_module": {
+   "pin": 6,
+   "dS_today": 2.81,
+   "dS_proposed": 2.81,
+   "defects_avoided_pct": [
+    0.55,
+    0.2,
+    1.04
+   ]
+  },
+  "reflective_writes": {
+   "pin": 10,
+   "dS_today": 0.0,
+   "dS_proposed": 0.0,
+   "defects_avoided_pct": [
+    -0.01,
+    -0.04,
+    0.03
+   ]
+  },
+  "computed_attr_access": {
+   "pin": 27,
+   "dS_today": 0.0,
+   "dS_proposed": 0.0,
+   "defects_avoided_pct": [
+    0.02,
+    -0.05,
+    0.11
+   ]
+  }
+ },
+ "class_behind_the_weight": {
+  "duplication_copies": {
+   "classes": [
+    "P2",
+    "P3"
+   ],
+   "class_prs": 37,
+   "class_prs_touching_arm": 17,
+   "other_prs": 60,
+   "other_prs_touching_arm": 23,
+   "log_rate_ratio_present_beyond_size": [
+    0.609,
+    -0.353,
+    1.368
+   ]
+  },
+  "hub_solve_writes": {
+   "classes": [
+    "N-shared-config"
+   ],
+   "class_prs": 8,
+   "class_prs_touching_arm": 3,
+   "other_prs": 89,
+   "other_prs_touching_arm": 15,
+   "log_rate_ratio_present_beyond_size": [
+    1.214,
+    -2.725,
+    2.158
+   ]
+  },
+  "shared_inplace_writes": {
+   "classes": [
+    "N-shared-config"
+   ],
+   "class_prs": 8,
+   "class_prs_touching_arm": 5,
+   "other_prs": 89,
+   "other_prs_touching_arm": 11,
+   "log_rate_ratio_present_beyond_size": [
+    2.274,
+    0.979,
+    2.909
+   ]
+  },
+  "literal_clone_copies": {
+   "classes": [
+    "P2",
+    "P3",
+    "N-duplicated-rule"
+   ],
+   "class_prs": 38,
+   "class_prs_touching_arm": 32,
+   "other_prs": 59,
+   "other_prs_touching_arm": 43,
+   "log_rate_ratio_present_beyond_size": [
+    0.001,
+    -0.336,
+    0.263
+   ]
+  },
+  "shape_copies": {
+   "classes": [
+    "P2",
+    "P3",
+    "N-duplicated-rule"
+   ],
+   "class_prs": 38,
+   "class_prs_touching_arm": 7,
+   "other_prs": 59,
+   "other_prs_touching_arm": 2,
+   "log_rate_ratio_present_beyond_size": [
+    1.096,
+    -1.01,
+    1.866
+   ]
+  }
+ },
+ "decouple_half_of_the_coupled_functions": {
+  "coupled_at_pin": 386,
+  "functions_at_pin": 3797,
+  "defects_avoided_pct_behaviour": [
+   4.65,
+   2.5,
+   6.74
+  ],
+  "defects_avoided_pct_all": [
+   4.16,
+   2.54,
+   6.51
+  ]
+ }
+}
