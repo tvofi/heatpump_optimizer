@@ -52,8 +52,8 @@ class FeedbackRun:
     start: datetime
     w_c: float
     seen: datetime
-    #: (when, measured kW) over :data:`FEEDBACK_WINDOW`.
-    samples: deque[tuple[datetime, float]] = field(default_factory=deque)
+    #: The controlled temperature at the last running pass.
+    cv_c: float = 0.0
     running: bool = False
     #: The last value the loop sent that differs from today's target, and
     #: the record it replaced: the bracket ``hold`` reads a clamp cut in.
@@ -62,8 +62,6 @@ class FeedbackRun:
     #: Where the controller cut a loop write: the target never passes it.
     cut_lo_c: float | None = None
     cut_hi_c: float | None = None
-    #: When the compressor stopped under this run (:func:`_kept`).
-    stopped: datetime | None = None
 
 
 @dataclass
@@ -73,7 +71,7 @@ class ArbiterState:
     #: slot -> (value written, when); the ownership record, persisted.
     written: dict[str, tuple[Any, datetime]] = field(default_factory=dict)
     #: slot -> the last write a loop move dropped from ``written`` to resend
-    #: (:func:`_note_sent`), read while that record is missing, until a
+    #: (:func:`note_sent`), read while that record is missing, until a
     #: restore or release ends it; persisted with it. A loop run's reset
     #: keeps it. A write lands only once the off restore is armed, which
     #: :func:`_arm_space` no longer refuses, so no write needs to end it.
@@ -106,6 +104,8 @@ class ArbiterState:
     #: which a loop-lowered target stopped the compressor (:func:`_feedback`).
     feedback: FeedbackRun | None = None
     stop_gap_k: float | None = None
+    #: The loop's learned sensor offset, K; memory only.
+    trim_k: float = 0.0
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
     #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
@@ -139,6 +139,43 @@ class ArbiterState:
 STATES: WeakKeyDictionary[Any, ArbiterState] = WeakKeyDictionary()
 OWN_MODES = frozenset((pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_HEAT_DHW))
 SLOTS = ("mode", "dhw_setpoint", "space_setpoint", "silent")
+
+
+def note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: float | None) -> None:
+    """Send a loop target whenever it moves; remember it and what it replaces.
+
+    ``_write`` skips a value within :data:`SETPOINT_TOLERANCE` of its record,
+    which keeps a held target silent. A loop move is smaller than that, and
+    skipped it would leave the controller on a value up to the tolerance
+    from the loop's: enough past the inlet to stop a running compressor
+    (``pump_arbiter.FEEDBACK_DOWN_K``), or to stall the wind-down. So a target that
+    moves at all drops the record, and an equal one is still not sent. The
+    dropped record is the run's ``prev_c``, the bracket ``pump_arbiter._cut_of``
+    reads. It is also ``held.dropped`` until a restore ends it: still the
+    arbiter's last write, which the off restore's own-write check reads
+    (``pump_arbiter._arm_space``) after the run that dropped it has ended.
+    """
+    recorded = held.written.get("space_setpoint")
+    if out is None or (recorded is not None and recorded[0] == out):
+        return
+    if recorded is not None:
+        rec.prev_c = held.dropped["space_setpoint"] = recorded[0]
+    rec.sent_c = out if out != base else None
+    held.written.pop("space_setpoint", None)
+
+
+def note_stop(held: ArbiterState, rec: FeedbackRun, base: float) -> None:
+    """A run stopped under a loop target below today's: the loop caused it.
+
+    The gap from the last running pass's controlled temperature to the target
+    bounds the target from then on, ``pump_arbiter.FEEDBACK_STOP_MARGIN_K``
+    closer to it, so a controller whose
+    stop hysteresis is smaller than assumed restarts at most once.
+    """
+    if rec.sent_c is None or rec.sent_c >= base:
+        return
+    gap = rec.cv_c - rec.sent_c
+    held.stop_gap_k = gap if held.stop_gap_k is None else min(held.stop_gap_k, gap)
 
 
 #: GCHV night-mode registers 518/519 as hour then minute per register (#1913).

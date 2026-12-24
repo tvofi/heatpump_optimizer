@@ -209,7 +209,7 @@ SEAM_MUTANTS = json.loads(r"""
  {
   "name": "M25_restored_keeps_run",
   "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
-  "old": "        held.feedback = None  # its prev_c is that record too (_note_sent)\n",
+  "old": "        held.feedback = None  # its prev_c is that record too (note_sent)\n",
   "new": "        pass\n"
  },
  {

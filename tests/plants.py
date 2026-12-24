@@ -508,6 +508,8 @@ class _FbCoord:
             "space_setpoint_unit": unit, "heat_pump_return_temp_entity": _FB_RETURN,
             "flow_min_lift_k": lift, "flow_heat_c": ceiling,
         }
+        if unit == "flow":  # the loop reads the supply on a flow target; this controller holds the one water it has
+            config["heat_pump_supply_temp_entity"] = _FB_RETURN
         # The controller's own limits on the set-point as sensors (a Luxtronik's
         # inputs 10104 and 10103): a FakeState, or a state string, per side.
         for key, entity, limit in zip(_FB_LIMIT_KEYS, _FB_LIMITS, limits):

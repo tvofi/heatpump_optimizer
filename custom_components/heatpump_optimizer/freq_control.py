@@ -190,12 +190,16 @@ class FrequencyMap:
     def recommend(
         self, target_kw: float, hz_min: float, hz_max: float
     ) -> float | None:
-        """The lowest evidenced frequency that delivers the target power.
+        """The lowest frequency the evidence predicts delivers the target power.
 
-        Lowest on purpose — an inverter runs most efficiently slow. Above
-        every evidenced bucket's reach the answer is the highest evidenced
-        frequency (run flat out); with no evidence, or nothing to deliver,
-        there is no answer, and None must never be turned into a write.
+        Lowest on purpose — an inverter runs most efficiently slow. Between
+        two evidenced bucket mids the answer is where the line joining their
+        predicted kW first crosses the target: the upper mid alone
+        over-delivers by up to one decile (#4405). At or below the lowest
+        evidenced mid's kW the answer is that mid. Above every evidenced
+        bucket's reach it is the entity's maximum (run flat out). With no
+        evidence, or nothing to deliver, there is no answer, and None must
+        never be turned into a write.
         """
         # "Nothing to deliver" is the plan's own running rule (D8-s1-01):
         # a target the plan calls off asks no frequency of the compressor.
@@ -204,9 +208,14 @@ class FrequencyMap:
         candidates = self._evidenced(hz_min, hz_max)
         if not candidates:
             return None
+        below: tuple[float, float] | None = None  # the last (mid, kW) short of the target
         for mid, predicted in candidates:
             if predicted >= target_kw:
-                return round(mid, 1)
+                if below is None:
+                    return round(mid, 1)
+                share = (target_kw - below[1]) / (predicted - below[1])
+                return round(below[0] + share * (mid - below[0]), 1)
+            below = mid, predicted
         # Above every evidenced bucket's reach: TRUE flat out — the
         # entity's own maximum, not the highest evidenced mid. This both
         # delivers what can be delivered and generates the high-frequency

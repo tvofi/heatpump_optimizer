@@ -57,8 +57,9 @@ from .drift import utc_elapsed_seconds
 #:   on a wood topology, mixed with the wood tank, so the last rung.
 #:
 #: The pump's outgoing temperature is not a rung: it is the set-point's own
-#: controlled variable, and a floor anchored on it would chase itself. No
-#: rung read leaves the rated ``pump_arbiter.FLOW_HOLD_C``, today's default.
+#: controlled variable, and a floor anchored on it would chase itself. The
+#: power-feedback loop, which moves the set-point against that variable on
+#: purpose, reads it (``pump_arbiter._controlled_c``). No rung read leaves the rated ``pump_arbiter.FLOW_HOLD_C``, today's default.
 FLOW_INLET_KEYS = (
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_BUFFER_TANK_TEMP_ENTITY,
@@ -90,6 +91,11 @@ def _within(start: datetime | None, now: datetime, span: timedelta) -> bool:
         return False
     age = utc_elapsed_seconds(now, start)
     return 0.0 <= age < span.total_seconds()
+
+
+def settling(served: Served | None, now: datetime, settle: timedelta) -> bool:
+    """Whether ``now`` is inside ``served``'s settle span: the loop water is still a hot-water leg's."""
+    return served is not None and _within(served.swap_at, now, settle)
 
 
 @dataclass(frozen=True)
