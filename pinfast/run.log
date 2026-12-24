@@ -73,3 +73,4 @@
 23:54:52 KILLED custom_components/heatpump_optimizer/pump_schedule.py:98 GUARD_OFF by tests/features_actuation.py (156s): null control: two floors without groups keep the house's one floor and the lower floor's own hold
 23:55:29 harmless comment under tests/guard_pins.py: LIVES 20s
 23:55:29 KILLED custom_components/heatpump_optimizer/thermal_model.py:632 BOOLOP by tests/guard_pins.py (17s): R11-D3-PINS-actuation 9b72b944 breached zone floor outranks the guard
+23:56:58 KILLED custom_components/heatpump_optimizer/pump_schedule.py:132 CMP_BOUND by tests/features_actuation.py (135s): with three groups the power guard, the space pump and a comfort pin each see the group under its own floor; a cold store no emitter heats asks for nothing; D6-s

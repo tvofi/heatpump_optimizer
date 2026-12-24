@@ -79,6 +79,11 @@
     "old": "    if params.two_floors:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_should_run CMP_BOUND d35b96d0": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if temp < floor + margin:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if temp <= floor + margin:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.two_floors BOOLOP b6bf8e3b": {
     "killed_by": "tests/guard_pins.py",
     "old": "        return self.two_zone_enabled and not self.nzone_active",
