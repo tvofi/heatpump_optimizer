@@ -13,8 +13,9 @@ GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=merge-base ./tests/run.sh rc=0
 PYTHONPATH=tests/hastub python3 tests/stress.py rc=0
 python3 tests/structure.py rc=0
 node tools/policy/policy_lint.mjs rc=0
+node tools/policy/brief_lint.mjs rc=0
 
 ## FAIL lines
 (none)
 
-VERDICT: RUNNING brief_lint
+VERDICT: RUNNING closure no-copies
