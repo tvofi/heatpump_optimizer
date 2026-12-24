@@ -19271,8 +19271,8 @@ function processOn(st) {
   const s = String(st.state).toLowerCase();
   if (["on", "true", "heating", "running"].includes(s)) return true;
   if (["off", "false", "idle", "standby"].includes(s)) return false;
-  const v = parseFloat(s);
-  return Number.isFinite(v) ? v > 0 : null;
+  const v = processNumber(st);
+  return v === null ? null : v > 0;
 }
 
 /** Lowercase, alphanumerics only: the backend's `pump_mode._fold`. */

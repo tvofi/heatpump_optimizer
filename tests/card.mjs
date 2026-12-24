@@ -19170,14 +19170,38 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
   }
   // By shape, whatever the state is compared with: every function that turns an
-  // entity's state into a number itself. The three beside `stateNumber` answer
+  // entity's state into a number itself, straight from `.state` or through the
+  // locals the state is handed on in. The three beside `stateNumber` answer
   // another question: `absorb` logs an empty row as a hole, `advisorRow` tells
   // unavailable from unknown, `processNumber` counts an empty state as silent.
-  const reads = /(?:\b(?:Number|parseFloat|parseInt|isFinite|isNaN|readNumber|num)\((?:String\()?\s*|[=(,?:]\s*\+)[^()\n]*\.state\b/g;
-  const owners = [...cardSrc.matchAll(reads)].map((m) =>
-    [...cardSrc.slice(0, m.index).matchAll(/^(?:function | {2}(?:static |async )?)(\w+)\([^\n]*\{$/gm)].pop()[1]);
+  // A state read as a date (`Date.parse`) is a time, not a number, and is left out.
+  const heads = [...cardSrc.matchAll(/^(?:(?:async )?function | {2}(?:static |async |get )*)(\w+)\([^\n]*\{$|^const (\w+) = /gm)];
+  const readers = (src, at) => at.flatMap((m, i) => {
+    const body = src.slice(m.index, (at[i + 1] || { index: src.length }).index);
+    const held = new Set();
+    const holds = (text) => !/\bDate\.parse\(/.test(text) && (/\.state\b/.test(text) || [...held].some((v) => new RegExp(`(?<![.\\w])${v}\\b(?!\\s*:)`).test(text)));
+    const locals = [...body.matchAll(/(?:\b(?:const|let)|,)\s+(?:(\w+)|\{([^}=]*)\})\s*=(?![=>])\s*((?:[^;,(]|\([^()]*(?:\([^()]*\)[^()]*)*\))*)/g)];
+    for (let size = -1; size !== held.size;) {
+      size = held.size;
+      for (const [, name, fields, value] of locals) {
+        if (name && holds(value) && !/=>|[=!]==/.test(value)) held.add(name);
+        const field = /\bstate\b(?:\s*:\s*(\w+))?/.exec(fields || "");
+        if (field) held.add(field[1] || "state");
+      }
+    }
+    const reads = /(?:\b(?:Number|parseFloat|parseInt|isFinite|isNaN|readNumber|num)\(|(?:[=(,?:]|\breturn)\s*\+(?!\+))\s*((?:[^()\n]|\([^()\n]*\))*)/g;
+    return [...body.matchAll(reads)].some(([, value]) => holds(value)) ? [m[1] || m[2]] : [];
+  });
+  const owners = readers(cardSrc, heads);
   check("an entity's state becomes a number in stateNumber and the three readers with a rule of their own",
     owners.sort().join(" ") === "absorb advisorRow processNumber stateNumber", owners.join(" "));
+  const planted = ["Number(st.state)", "const raw = st.state, v = Number(raw)", "const s = String(st.state).trim();\n  const v = parseFloat(s)",
+    "const { state } = st;\n  return +state", "const { state: raw } = st;\n  return Number.isFinite(raw)", "let a = st.state;\n  const b = a;\n  return isNaN(b)"]
+    .map((text) => `function planted(st) {\n  ${text};\n}\n`);
+  const seen = planted.map((src) => readers(src, [...src.matchAll(/^function (\w+)\(/gm)]).join());
+  const innocent = "function planted(st) {\n  const on = st.state === \"on\", at = Date.parse(st.state);\n  const n = Number(st.attributes.power);\n  return on && Number.isFinite(at) ? n : null;\n}\n";
+  check("... control: the search sees a state read straight, through one local or two, and unpacked, and not a state compared with a word or read as a date",
+    seen.every((name) => name === "planted") && readers(innocent, [...innocent.matchAll(/^function (\w+)\(/gm)]).length === 0, seen.join("|"));
   const byHand = cardSrc.match(
     /!isUnset\([^()\n]*\) &&\s+!?Number\.is|Number\.isFinite\(\w+\) && [\w.]+ !== null/g) || [];
   check("a published value is tested for null and read as a number in readNumber alone",
