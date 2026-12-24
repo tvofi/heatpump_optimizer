@@ -65,3 +65,4 @@
 1798150607 HB alive
 1798150622 CKPT LOCKSTEP near handoff, c3c7aabb on the wip ref. Three readings on the idle box: 183.2 170.0 191.9 (207.3) and 185.4 187.7 204.7 (about 212), all inside; an earlier set beside another test had one of six over, 213.2. 54 of 54 scenarios identical, features.py 6488 and all solver suites green. Two harnesses assumed runs cannot overlap and are repaired with controls. Last: entities.py on this head snapshot c9fb82e208a0
 1798151212 HB alive
+1798151816 HB alive
