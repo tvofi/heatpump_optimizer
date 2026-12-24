@@ -41,7 +41,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  instrument self-test 22: python3 -I tools/pr/dependabot_merge.py --self-test  (log: logs/030.log)
 - rc=0  instrument self-test 23: python3 -I tools/pr/depgraph.py --self-test  (log: logs/031.log)
 - rc=0  instrument self-test 24: if test -f tools/audit/app_comment.sh; then bash tools/audit/app_comment.sh --self-test; e  (log: logs/032.log)
-- NOT RUN  instrument self-test 25: bash tools/audit/seat/bus.sh --self-test
+- rc=1  instrument self-test 25: bash tools/audit/seat/bus.sh --self-test  (log: logs/033.log)
 - NOT RUN  instrument self-test 26: bash tools/audit/seat/train.sh --self-test
 - NOT RUN  instrument self-test 27: if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs 
 - NOT RUN  instrument self-test 28: if test -f .claude/workflows/figure_census.mjs; then node .claude/workflows/figure_census.
@@ -62,5 +62,18 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 FAIL coverage measure (coverage job, fast arm, all scripts) rc=1
     Traceback (most recent call last):
     ModuleNotFoundError: No module named 'coverage'
+FAIL instrument self-test 25: bash tools/audit/seat/bus.sh --self-test rc=1
+      ok   null control (R11): a red with the inherited read CLEAR says nothing of inheritance
+    error: failed to push some refs to '<path>'
+    error: failed to push some refs to '<path>'
+    error: failed to push some refs to '<path>'
+    error: failed to push some refs to '<path>'
+    error: failed to push some refs to '<path>'
+      ok   P838: mechanical_block folds tests-red -> ci-red via policy_lint --verdict-aliases
+    error: failed to push some refs to '<path>'
+    error: failed to push some refs to '<path>'
+    error: failed to push some refs to '<path>'
+      ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989)
+    bus self-test: 271 checks, 1 failed
 
 VERDICT: INCOMPLETE
