@@ -18,7 +18,7 @@ class_ratchet rc=0 (84 s, logs/009.log)
 run.sh rc=1 (5947 s, logs/010.log)
 features rc=1 (1109 s, logs/011.log)
 features_actuation rc=0 (81 s, logs/012.log)
-features_cycle: NOT RUN
+features_cycle rc=0 (0 s, logs/013.log)
 features_dhw: NOT RUN
 features_inputs: NOT RUN
 features_model: NOT RUN
