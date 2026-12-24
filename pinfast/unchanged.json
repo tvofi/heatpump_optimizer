@@ -1,14 +1,38 @@
 {
+ "tests/backtest.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 159.9,
+  "harmless": "LIVES"
+ },
  "tests/boost_drift_replay.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 307.2,
   "harmless": "LIVES"
  },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 62.2,
+  "harmless": "LIVES"
+ },
+ "tests/edge.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 77.9,
+  "harmless": "LIVES"
+ },
  "tests/features.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 1567.7,
+  "harmless": "LIVES"
+ },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 252.4,
   "harmless": "LIVES"
  },
  "tests/features_plan.py": {
