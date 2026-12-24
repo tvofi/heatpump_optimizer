@@ -1,3 +1,4 @@
 1 1798068017 NOTE Do NOT run tests/finite_boundary.py: part main-47d1ccda-j runs it alone. Run every other step of your quarter. If your session nears its limit, publish what finished and name what did not run; never FAIL for a step that did not run.
 2 1798069080 NOTE ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub:custom_components:tests`; without it homeassistant is missing. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 3 1798070249 NOTE your result is in: run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
+4 1798077238 STOP
