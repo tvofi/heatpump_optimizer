@@ -142,8 +142,8 @@ def p1_p3() -> None:
 def scratch_tree(td: Path, flag=True) -> Path:
     """A tree holding the instruments under test and a scopes.json declaring DIM by `flag`."""
     t = td / "tree"
-    for rel in ("tools/audit/fold_ledger.py", "tools/audit/seat/ref_privacy.py", "tools/audit/seat/finder_overlap.py",
-                "tools/audit/seat/plant_recall.py"):
+    for rel in ("tools/audit/fold_ledger.py", "tools/audit/seat/ref_privacy.py", "tools/audit/seat/content_guard.py",
+                "tools/audit/seat/finder_overlap.py", "tools/audit/seat/plant_recall.py"):
         (t / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / rel, t / rel)
     (t / "dev/audit/config").mkdir(parents=True, exist_ok=True)
