@@ -73,3 +73,4 @@
 1798110275 HB alive
 1798110841 INBOX acked through 3
 1798110880 HB alive
+1798111060 CKPT handoff moved to e64103d8 on the 740a5e5f base, checks green, closures recorded; next: one delta merge of r12-batch-a 324ee832 snapshot b28b921ea298
