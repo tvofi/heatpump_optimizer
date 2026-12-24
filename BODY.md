@@ -7,6 +7,8 @@ R12-NZONE-CYCLE-SURFACE, part 2 of 3: a room heat source reaches the plan at any
 
 **A departure from the prototype.** `spike.patch` weighs the learned surface coefficient by the first group's share. With groups the learner's residual is the whole house's (`house_loss_terms` on the learner's part 2, `b8a33ef92862`: every group's mass), so a source in any group counts in full. Two floors keep the upper floor's share.
 
+**For the form that hands out group ids.** A group whose id is `both` cannot be named by a room source: `both` always means every group by area, measured in the new section of `tests/features_plan.py`. The form should never give that id. The orchestrator lands this on R12-NZONE-CONFIG-FLOW.
+
 ### Setups (D12)
 
 | Setup | Behaviour | Null control |
@@ -881,7 +883,7 @@ The first 19 are this change's. The others are lines of the join against main. T
 
 ## Forward-carry
 
-- A group whose id is `both` cannot be named by a room source: `both` always means every group by area, measured in the new section. The form that hands out ids should never give that one. Lands in that group's brief in `dev/programme/rosters/wave-r12-groups.json`, on `handoff/audit-r12-roster`; the orchestrator has passed it to the running seat. Carry: R12-NZONE-CONFIG-FLOW
+none
 
 ## Friction
 
