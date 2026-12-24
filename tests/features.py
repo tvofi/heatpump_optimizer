@@ -12416,9 +12416,9 @@ def _ct_solve(rounds=None):
         return None, None
     opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    saved = getattr(_optmod, "_COMBI_EXCHANGE_ROUNDS", None)
-    if rounds is not None:
-        _optmod._COMBI_EXCHANGE_ROUNDS = rounds
+    saved = _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm
+    if rounds is not None:  # without the serving arm, which covers a miss of its own accord
+        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = rounds, lambda _opt, _through, _entry, plan, *_a: plan
     try:
         r = opt.optimize(inputs=solve_inputs(
             initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
@@ -12428,15 +12428,14 @@ def _ct_solve(rounds=None):
             precipitation=np.zeros(96), solar_radiation=np.zeros(96),
             start_time=datetime(2026, 1, 15)))
     finally:
-        if rounds is not None:
-            _optmod._COMBI_EXCHANGE_ROUNDS = saved
+        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = saved
     req = np.asarray(opt._dhw_requirement)
     traj = np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]
     return float(np.max(req - traj)), r
 
 
 _ct_gap_x, _ct_res = _ct_solve()
-_ct_gap_0, _ = _ct_solve(rounds=0)
+_ct_gap_0, _ct_gap_y = (_ct_solve(rounds=n)[0] for n in (0, _optmod._COMBI_EXCHANGE_ROUNDS))
 R.check(
     "combi flux exchange: the joint plan's store meets the hot-water requirement the "
     "space side drains, and its published DHW and buffer trajectories are one",
@@ -12446,9 +12445,9 @@ R.check(
 )
 R.check(
     "combi flux exchange null control: with no exchange round the space side drains "
-    "the store below the requirement",
-    _ct_gap_0 is not None and _ct_gap_0 > 0.05,
-    f"worst shortfall without the exchange {_ct_gap_0}",
+    "the store below the requirement; with them it does not, the serving arm off in both",
+    _ct_gap_0 is not None and _ct_gap_0 > 1.0 and _ct_gap_y <= 0.05,
+    f"worst shortfall without the exchange {_ct_gap_0}, with it {_ct_gap_y}",
 )
 
 # Censuses (P2, _P2_CENSUSES in tests/entities.py). Each asserts its own reach.
