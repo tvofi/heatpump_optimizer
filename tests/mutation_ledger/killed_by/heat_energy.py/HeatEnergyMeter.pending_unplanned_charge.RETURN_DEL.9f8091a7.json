@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter.pending_unplanned_charge RETURN_DEL 9f8091a7",
+  "killed_by": "tests/features_model.py",
+  "old": "        return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=3."
+}

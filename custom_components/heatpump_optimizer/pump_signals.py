@@ -75,8 +75,10 @@ import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any
+from weakref import WeakKeyDictionary
 
 from . import pump_mode
+from .inputs import parse_bool
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
@@ -201,6 +203,20 @@ class PumpElectricHeat:
         compressor still drew exactly what the meter says.
         """
         return self.resistive_heat or self.capacity_limited is True
+
+    def split_draw(self, actual_kw: float, asked_kw: float) -> tuple[float, float] | None:
+        """``(compressor, space element)`` kW of a metered draw, or ``None`` (D17-s1-02).
+
+        With an element on, the draw over the plan's ask is the element's.
+        The backup heater's reaches the rooms; the booster's goes into the
+        tank and is no space heat. Both at once cannot be apportioned.
+        """
+        if not self.resistive_heat:
+            return actual_kw, 0.0
+        if self.backup_heater is True and self.dhw_booster is True:
+            return None
+        compressor_kw = min(actual_kw, asked_kw)
+        return compressor_kw, actual_kw - compressor_kw if self.backup_heater is True else 0.0
 
     def as_dict(self) -> ElectricHeatSignals:
         """The diagnostics view, so a user can see what was read."""
@@ -627,3 +643,56 @@ def read(
             fault,
         )
     return signals
+
+
+_BOOSTER_UNSUBS: WeakKeyDictionary[Any, list[Any]] = WeakKeyDictionary()
+
+
+def record_immersion(events: list[str], now: datetime) -> None:
+    """Append one immersion/booster rescue timestamp, keeping the last 20 (#4434)."""
+    events.append(now.isoformat())
+    del events[:-20]
+
+
+def booster_rising_edge(old_raw: Any, new_raw: Any) -> bool:
+    """Whether a booster state-change event is a legible False -> True rising edge (#4434)."""
+    return parse_bool(old_raw) is False and parse_bool(new_raw) is True
+
+
+def watch_booster(
+    entry: Any, hass: Any, entity_id: str | None, track: Any, now: Any, record: Any,
+) -> None:
+    """Subscribe to booster state changes via ``track`` so short runs book rescues (#4434)."""
+    if not entity_id or entry in _BOOSTER_UNSUBS:
+        return
+    slot: list[Any] = [None, False]  # [unsub, booked_by_listener]
+
+    def _on_event(event: Any) -> None:
+        data = getattr(event, "data", {})
+        old_raw = getattr(data.get("old_state"), "state", None)
+        new_raw = getattr(data.get("new_state"), "state", None)
+        if booster_rising_edge(old_raw, new_raw):
+            slot[1] = True
+            record(now())
+        elif parse_bool(new_raw) is False:
+            slot[1] = False
+
+    slot[0] = track(hass, [entity_id], _on_event)
+    _BOOSTER_UNSUBS[entry] = slot
+
+
+def detach_booster(entry: Any) -> None:
+    """Drop the booster state-change listener for ``entry``; idempotent (#4434)."""
+    slot = _BOOSTER_UNSUBS.pop(entry, None)
+    if slot is not None and slot[0] is not None:
+        slot[0]()
+
+
+def claim_cycle_booster_edge(entry: Any, dhw_booster: bool | None, started: bool) -> bool:
+    """Whether the cycle's rising edge still needs booking (not already booked by listener) (#4434)."""
+    slot = _BOOSTER_UNSUBS.get(entry)
+    if slot is None:
+        return started
+    if dhw_booster is False:
+        slot[1] = False
+    return started and not slot[1]
