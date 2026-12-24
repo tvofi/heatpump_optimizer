@@ -60,3 +60,4 @@
 1798146070 CKPT heartbeat: whole test still running at 21:00 snapshot 23042f2ab669
 1798146245 HB alive
 1798146525 CKPT heartbeat: whole test still running at 21:07 snapshot 4c6af0c0679b
+1798146541 DONE finished: whole test of ef96c477 published, VERDICT FAIL (see ciproxy/card-visual-f-ef96c477 at 0f457128)
