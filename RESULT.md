@@ -84,11 +84,11 @@ PLANNED COMMANDS (rc or status):
  73 PASS rc=0 Show the PR merger refusing its own fixtures
  74 PASS rc=0 Show the moved-path reader refusing its own fixtures
  75 PASS rc=0 Show the plan table refusing its own fixtures
- 76 NOT RUN
- 77 NOT RUN
- 78 NOT RUN
- 79 NOT RUN
- 80 NOT RUN
+ 76 PASS rc=0 Show the gantt drift reader refusing its own fixtures
+ 77 PASS rc=0 Show the plan page refusing its own fixtures
+ 78 PASS rc=0 Show the dispatch cap refusing its own fixtures
+ 79 PASS rc=0 Show the CI-priority rule and the train pause refusing their own fixtures
+ 80 PASS rc=0 Show the open driver refusing its own fixtures
  81 NOT RUN
  82 NOT RUN
  83 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 75 of 132 (through step 75)
+STEPS RUN: 80 of 132 (through step 80)
