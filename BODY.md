@@ -83,7 +83,8 @@ Repair round 2, the repair's own revert: `python3 -I tests/throwaway_git.py --ch
 ## Red checks
 
 - `governance / instrument-self-tests` (run 51476587257, job 159081538963, at `e463a13b97`), step "Refuse a throwaway git repository built without the shared helper": repaired here. Cause: a fixture commit message spelled `init` on a `git` line, which the check reads as a raw `git init`. The cheaper detector exists: `tools/pr/prepr.sh` step 6f runs the same `--check` (about 1 s), but `PREPR_SKIP_CODE=1` drops that step, and this branch's handoffs ran with it. No new detector is added: under that flag the command is run by hand, as here.
-- The same job's step "Show the pre-PR self-check refusing its own fixtures" (`_fold_worker` cannot be pickled) is a separate failure, not repaired by this head and handled in another change, so the job can stay red on that step.
+- The same job's step "Show the pre-PR self-check refusing its own fixtures": repaired here, same cause. `prepr.sh --self-test` runs the same check over a clone of the tree; it ended 626 passed, 2 failed, and both failures are that check's null control meeting the same line. The check exits 0 at `0a7b4538`; the whole step was not run again here, so CI confirms it.
+- `code-scanning alert 85 (py/jinja2/autoescape-false)` (open on this pull request's earlier merge commit `d9d665ca30`, `tests/entities.py` line 15000): not from this diff, which does not touch that file. Main repaired the line in 711a6b59b8, and `0a7b4538` contains that commit. No cheaper detector is owed here: the line was main's.
 
 ## Forward-carry
 
