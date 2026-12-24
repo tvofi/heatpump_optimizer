@@ -43,3 +43,6 @@
 15:32:07 harmless comment under tests/guard_pins.py: LIVES 16s
 15:32:07 KILLED custom_components/heatpump_optimizer/coordinator.py:9053 CMP_BOUND by tests/guard_pins.py (12s): R11-D3-PINS-fabric 2e4d4a89 aperture folds at the irradiance minimum
 15:32:11 KILLED custom_components/heatpump_optimizer/coordinator.py:9298 GUARD_OFF by tests/typing_ruler.py (26s): errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+15:34:34 harmless comment under tests/features_inputs.py: LIVES 47s
+15:34:34 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_inputs.py: ZeroDivisionError: division by zero
+15:34:35 KILLED custom_components/heatpump_optimizer/coordinator.py:6718 GUARD_OFF by tests/features_inputs.py (47s): R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room list with no indoor sensor (17.25 less the 19.0 floor), from the indoor 

@@ -14,6 +14,11 @@
     "old": "        return margin is not None and self._curve_learner.observe(now, margin)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return margin is not None or self._curve_learner.observe(now, margin)`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state GUARD_OFF 9c898f3b": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if self._track_curve_comfort(dt_util.now()):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:_learned_pairs RETURN_DEL 19f290f2": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return pairs",

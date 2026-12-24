@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:_fold_flow_lift CMP_BOUND 534cc99e",
    "new": "if admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share < coord._COP_CURVE_SHARE else CONF_DHW_TEMP_ENTITY):",
    "passed": [
+    "tests/features_inputs.py",
     "tests/guard_pins.py",
     "tests/typing_ruler.py"
    ],
@@ -31,7 +32,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -52,11 +52,13 @@
     "tests/guard_pins.py",
     "tests/typing_ruler.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/features_inputs.py": "ZeroDivisionError: division by zero"
+   },
    "timed_out": [],
    "cannot_judge": [],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/features_inputs.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
@@ -75,7 +77,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
@@ -84,50 +85,6 @@
     "tests/manual_plan.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/coordinator.py:6718 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state GUARD_OFF 9c898f3b",
-   "new": "if False:",
-   "passed": [
-    "tests/features_actuation.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py",
-    "tests/solar_alignment.py",
-    "tests/typing_ruler.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/plan_view.py",
     "tests/structure.py",
     "tests/wood_advisor.py"
    ]
@@ -180,7 +137,9 @@
    "site": "custom_components/heatpump_optimizer/dhw_learning.py:585 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.apply_draws GUARD_OFF 30d1e943",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -215,7 +174,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -223,7 +181,9 @@
    "site": "custom_components/heatpump_optimizer/pump_signals.py:214 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/pump_signals.py:PumpElectricHeat.split_draw GUARD_OFF b883fdde",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -258,7 +218,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -266,7 +225,9 @@
    "site": "custom_components/heatpump_optimizer/room_record.py:139 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/room_record.py:_flush GUARD_OFF 333fb566",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -301,7 +262,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
@@ -309,7 +269,10 @@
    "site": "custom_components/heatpump_optimizer/store.py:1313 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_save GUARD_OFF 3ee40925",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py",
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -324,7 +287,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/entities.py",
@@ -344,7 +306,6 @@
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   }
