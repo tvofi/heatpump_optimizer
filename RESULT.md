@@ -53,7 +53,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  wave-script step 4: if test -f .claude/workflows/agreement.mjs; then node .claude/workflows/agreemen  (log: logs/042.log)
 - rc=0  wave-script step 5: set -euo pipefail  (log: logs/043.log)
 - rc=0  policy_lint.mjs  (log: logs/044.log)
-- NOT RUN  brief_lint.mjs
+- rc=0  brief_lint.mjs  (log: logs/045.log)
 - NOT RUN  tests/closure.py no-copies
 - NOT RUN  tests/finite_boundary.py last
 
