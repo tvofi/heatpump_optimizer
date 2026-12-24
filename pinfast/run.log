@@ -34,3 +34,6 @@
 17:33:03 KILLED custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP by tests/typing_ruler.py (22s): errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:33:03 KILLED custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF by tests/typing_ruler.py (22s): errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:33:03 KILLED custom_components/heatpump_optimizer/coordinator.py:10323 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:33:30 unchanged tests/debug_collect.py: rc=0 failed=0 2s
+17:33:32 harmless comment under tests/debug_collect.py: LIVES 2s
+17:33:32 KILLED custom_components/heatpump_optimizer/inputs.py:944 RETURN_DEL by tests/debug_collect.py (3s): _forecast_arrays captures raw pre-transform weather and grid_fee on rules/entity, omits grid_fee on none, and accepts 3-tuple _price_series monkeypatches
