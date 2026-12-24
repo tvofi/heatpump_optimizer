@@ -834,9 +834,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "08e01e51082af45756d9a969bd28baedcb46fb6f",
+    "commit": "29be5a78490e575a46c17cc2798f3d868a6f12c8",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
