@@ -1954,7 +1954,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/r12-fix-actuation-step-m1",
     "commit": "451b4804ef09dd8a5c06ea860858472cbde5b92f",
     "last_step": null,
@@ -12551,9 +12551,9 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": "a1fdb7079a810a81877428e714ab34aaaf2d9582",
+    "commit": "40527efbe67f6f8e2782235e4a4db37632ca9e17",
     "pr": 4916
    }
   },
