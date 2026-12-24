@@ -14,3 +14,4 @@
 1798103320 CKPT S8 S9 built, reviewed, merged; S2 S3 outstanding snapshot 12f30fd6e72a
 1798103702 HB alive
 1798103774 CKPT A C D E merged, card.mjs green; browser suite running snapshot 825029a49719
+1798104029 CKPT row 24 (lead 13) measured: does not reproduce on painted pixels, 16.10:1; browser suite green; waiting for S2 S3 snapshot f37c4efec016
