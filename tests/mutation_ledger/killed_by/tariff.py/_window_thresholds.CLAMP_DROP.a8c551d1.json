@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_window_thresholds CLAMP_DROP a8c551d1",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return np.where(today, np.maximum(day_kw, bill.threshold_kw), bill.threshold_kw)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return np.where(today, (day_kw), bill.threshold_kw)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
