@@ -51,3 +51,4 @@
 1798098307 HB alive
 1798098586 CKPT 1a9285d3d9: prepr rc 0 with the new body; waiting only on entities and features snapshot 82d4e52674b9
 1798099058 CKPT PUBLISHED handoff/r12-fix-plant-shape-f-p3 = 1a9285d3d9; all listed checks and suites green; body push running snapshot 23b1e51d5d47
+1798099284 CKPT RETURNED: handoff/r12-fix-plant-shape-f-p3 1a9285d3d9, body 3ea17125cb. Golden drift and every scoped script run at this head exit 0; backtest, boost_drift_replay, block_duty and arch_score_head left to CI here (green at 5d8cfe4d25) snapshot fc861e7ae3c6
