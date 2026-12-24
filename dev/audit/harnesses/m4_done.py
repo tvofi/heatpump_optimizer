@@ -15,6 +15,8 @@
 # RESOLVE=<minutes>: re-solve; the rest of the run loses the kWh drawn past the plan in whole steps, from its end
 #   (CREDIT=1, the default), or is booked again in full (CREDIT=0, a solver blind to them).
 # PLAIN_LOOP=1: the loop of handoff-wip/r12-fix-actuation-feedback-r2 without `loop_room`.
+# COUNT=open: `done` counts from the run's opening too, not from the last solve.
+# PACE=0: a slow meter or return temperature does not suspend the rule (LIMIT_S).
 # METER=<m4_rate.py meter>, e.g. hold10: how the power meter reports.
 import os
 import sys
@@ -30,6 +32,44 @@ under = pa._feedback
 if "ENTITY_MIN" in os.environ:
     arms.BASE["entity_min"] = int(os.environ["ENTITY_MIN"])
 TRACE = os.environ.get("TRACE")
+
+
+class Pace:
+    """How often a source reports: ``slow`` until two gaps in a row were at most LIMIT_S, and again from two in a row over
+    it, then until every gap for two hours was fast (at most 0.9 of the limit)."""
+
+    def __init__(self):
+        self.at, self.gap, self.good, self.slow, self.since = None, 0.0, 0, True, None
+
+    def take(self, at):
+        if at is None or self.at is None or at <= self.at:
+            self.at = at or self.at
+            return
+        last, self.gap = self.gap, (at - self.at).total_seconds()
+        self.at = at
+        self.good = self.good + 1 if self.gap <= LIMIT_S else 0
+        if min(last, self.gap) > LIMIT_S:
+            self.slow, self.since = True, at
+        elif self.since is not None and self.gap > 0.9 * LIMIT_S:
+            self.since = at
+        elif self.since is None:
+            self.slow = self.slow and self.good < 2
+        elif (at - self.since).total_seconds() >= 7200:
+            self.slow, self.since = False, None
+
+
+COUNT = os.environ.get("COUNT", "solve")
+LIMIT_S, PACE = 120.0, os.environ.get("PACE", "1") == "1"
+
+
+def paced(held, inp, keep):
+    """Whether both the power meter and the return temperature report often enough; ``keep``: the last answer stands."""
+    paces = held.__dict__.setdefault("_paces", {rate.METER: Pace(), m4.RET: Pace()})
+    for entity, pace in paces.items():
+        pace.take(getattr(inp.hass.states.get(entity), "last_reported", None))
+    if not keep or "_paced" not in held.__dict__:
+        held.__dict__["_paced"] = not PACE or not any(p.slow for p in paces.values())
+    return held.__dict__["_paced"]
 
 
 def rest_kwh(plan, now):
@@ -50,6 +90,9 @@ def feedback(held, inp, now, base, on):
     if ARM == "none":
         return out
     rec = held.__dict__.get("_done")
+    if not paced(held, inp, bool(rec and rec["done"])):  # today's behaviour, and no book
+        held.__dict__["_done"] = None
+        return out
     if not on:  # any pass the loop does not serve ends the run's book
         held.__dict__["_done"] = None
         return out
@@ -62,7 +105,7 @@ def feedback(held, inp, now, base, on):
     rec["booked"] += (pa._step_kw(inp.plan, now) if PLAIN else pa._step_kw(inp, now) or 0.0) * hours
     rec["at"], rec["kw"] = now, kw
     solve = held.__dict__.get("_solve"), getattr(inp.plan, "_solve", 0)  # a new plan has seen the room: its book starts empty
-    if solve[0] != solve[1] or "d0" not in rec:
+    if "d0" not in rec or solve[0] != solve[1] and COUNT == "solve":
         held.__dict__["_solve"], rec["d0"], rec["b0"] = solve[1], rec["drawn"], rec["booked"]
     if rec["done"]:
         rec["done"] = rec["booked"] < rec["drawn"]
@@ -120,6 +163,9 @@ if os.environ.get("PLAIN_LOOP"):
 if os.environ.get("METER"):
     plain = rate.run
     rate.run = lambda unit, _meter, *a, **k: plain(unit, os.environ["METER"], *a, **k)
+if os.environ.get("WATER"):  # the same for the return temperature
+    dry = rate.run
+    rate.run = lambda *a, **k: dry(*a, water=os.environ["WATER"], **k)
 
 if __name__ == "__main__":
     sys.exit(runs.main())
