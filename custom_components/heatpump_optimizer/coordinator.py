@@ -657,7 +657,7 @@ async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> Any:
     except Exception as err:  # noqa: BLE001
         cause = f"{type(err).__name__}: {err}"
         if (message, cause) not in _FENCED_CAUSES:
-            _FENCED_CAUSES[(message, cause)] = None
+            _FENCED_CAUSES.setdefault((message, cause))
             if len(_FENCED_CAUSES) > _FENCED_CAUSES_MAX:
                 del _FENCED_CAUSES[next(iter(_FENCED_CAUSES))]
             _LOGGER.warning(
