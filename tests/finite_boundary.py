@@ -3170,6 +3170,38 @@ def _version_names() -> list[tuple[str, str | None]]:
     return out
 
 
+def _migrating_peek_arm(by_name) -> None:
+    """A peek that migrates a document saves from inside its own read, with the owner's load parked on it (#1869, #4496)."""
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    key, healthy = by_name["ledger"]
+    real, parked = _BaseStore.async_load, []
+    _storage._DISK[key], _storage._VERSIONS[key] = json.dumps(healthy), 1
+
+    async def _shared(self):
+        if parked:
+            return await parked[0]
+        parked.append(asyncio.get_running_loop().create_future())
+        await asyncio.sleep(0)  # the owner's load starts here
+        parked[0].set_result(data := await real(self))
+        return data
+
+    async def _both():
+        store = _store.LedgerStore(FakeHass(), 2, key)
+        tasks = [asyncio.create_task(read()) for read in (store.async_peek, store.async_load)]
+        return len((await asyncio.wait(tasks, timeout=2))[0])
+
+    _BaseStore.async_load = _shared
+    try:
+        landed = asyncio.run(_both())
+    finally:
+        _BaseStore.async_load = real
+        _storage._DISK.clear()
+        _storage._VERSIONS.pop(key, None)
+    R.check("a peek that migrates its document lands with the owner's load parked on it (#1869, #4496)",
+            landed == 2, f"reads landed: {landed} of 2")
+
+
 def _kept_document_arm(by_name) -> None:
     """Who may lift the block a failed read sets on a store's document (#4496).
 
@@ -3205,6 +3237,46 @@ def _kept_document_arm(by_name) -> None:
         asyncio.run(LOADERS[name](coord))
         failing.clear()
         return coord, key, json.dumps(healthy)
+
+    def _blocked_warnings() -> dict[str, tuple[int, int]]:
+        """Per end of a fresh install's owner's read: WARNINGs once it is over, and after two saves behind it."""
+        from heatpump_optimizer import log_latch
+        out, told = {}, []
+        tap = logging.Handler(logging.WARNING)
+        tap.emit = lambda record: told.append(record.getMessage())
+
+        async def _drive(end):
+            _store._UNREAD.clear()
+            store = _store.QuarantiningStore(FakeHass(), 1, f"heatpump_optimizer_{end}_energy")
+            for read in end.split(", then "):
+                _BaseStore.async_load = _hang if read == "cancelled" else _faulty
+                task = asyncio.create_task(store.async_load())
+                await asyncio.sleep(0)
+                if read == "cancelled":
+                    task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+            over = len(told)
+            for value in (1.0, 2.0):
+                await store.async_save({"space_cost": value})
+            return over, len(told)
+
+        floor = logging.root.manager.disable
+        logging.disable(logging.NOTSET)
+        for log in (log_latch._LOGGER, _store._LOGGER):
+            log.addHandler(tap)
+        try:
+            for end in ("cancelled", "fails", "fails, then cancelled", "lands"):
+                told.clear()
+                failing.clear()
+                failing.update({f"heatpump_optimizer_{end}_energy"} if end.startswith("fails") else ())
+                out[end] = asyncio.run(_drive(end))
+        finally:
+            failing.clear()
+            _BaseStore.async_load = _faulty
+            for log in (log_latch._LOGGER, _store._LOGGER):
+                log.removeHandler(tap)
+            logging.disable(floor)
+        return out
 
     newer = [_storage.UnsupportedStorageVersionError] if _store._DOWNGRADE else []
 
@@ -3325,9 +3397,9 @@ def _kept_document_arm(by_name) -> None:
         try:
             landed = asyncio.run(coord._ledger_store.async_read_landed())
             quiet = not told
-            _store._UNREAD.add(key)
+            _store._UNREAD[key] = "unread"
             unread = asyncio.run(coord._ledger_store.async_read_landed())
-            _store._UNREAD.discard(key)
+            _store._UNREAD.pop(key)
         finally:
             _store._LOGGER.removeHandler(tap)
             logging.disable(floor)
@@ -3351,6 +3423,8 @@ def _kept_document_arm(by_name) -> None:
 
         asyncio.run(_cancelled())
         got["a cancelled retry leaves the document kept"] = _storage._DISK[key] == stored
+        got["a save an unread document blocks is said once, and a cancelled read alone is not"] = (
+            _blocked_warnings() == {"cancelled": (0, 1), "fails": (1, 1), "fails, then cancelled": (1, 1), "lands": (0, 0)})
         overlaps = list(itertools.product(
             (True, False), ("owner first", "advisor first", "owner over"),
             ("lands", "fails", "cancelled", *(["newer"] if newer else [])),
@@ -3373,7 +3447,7 @@ def _kept_document_arm(by_name) -> None:
         _store._NEWER_ON_DISK.clear()
     R.check("after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, "
             "whatever other read of it is under way (#4496)",
-            all(got.values()) and len(got) == 9 + len(overlaps), str({k: v for k, v in got.items() if not v}))
+            all(got.values()) and len(got) == 10 + len(overlaps), str({k: v for k, v in got.items() if not v}))
 
     # A healthy undo point holds a promise due later: its document's own lead applies there too.
     key = by_name["snapshots"][0]
@@ -4356,6 +4430,7 @@ def _main() -> int:
     _unread_arm(by_name)
     _boundary_notes_arm(by_name)
     _kept_document_arm(by_name)
+    _migrating_peek_arm(by_name)
     _solve_prices_are_finite()
     return R.close("FINITE BOUNDARY CHECKS")
 
