@@ -8,7 +8,7 @@ Planned commands (rc, or NOT RUN):
   tests/features.py rc=NOT RUN
   tests/features_plan.py rc=NOT RUN
   tests/features_model.py rc=NOT RUN
-  tests/features_actuation.py rc=NOT RUN
+  tests/features_actuation.py rc=0
   tests/features_surface.py rc=0
   tests/features_inputs.py rc=0
   tests/features_cycle.py rc=0
@@ -20,7 +20,8 @@ Script results:
 tests/features.py rc=NOT RUN
 tests/features_plan.py rc=NOT RUN
 tests/features_model.py rc=NOT RUN
-tests/features_actuation.py rc=NOT RUN
+tests/features_actuation.py rc=0
+
 tests/features_surface.py rc=0
 
 tests/features_inputs.py rc=0
