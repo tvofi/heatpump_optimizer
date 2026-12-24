@@ -14,3 +14,4 @@
 1798150869 CKPT ran tests/optimality.py rc=0 snapshot 28cf6f8eec2e
 1798150876 CKPT published: after optimality snapshot 9a81100f634e
 1798150900 CKPT ran tests/manual_plan.py rc=0 snapshot f60532dc6366
+1798150907 CKPT published: after manual_plan snapshot 6ca9e8bbe26c
