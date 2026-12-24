@@ -62,3 +62,8 @@
 19:23:10 KILLED custom_components/heatpump_optimizer/optimizer.py:1888 GUARD_OFF by tests/guard_pins.py (12s): R11-D3-PINS-solver 92e6a72a all solves failed raises
 19:23:10 KILLED custom_components/heatpump_optimizer/scenario_offer.py:269 BOOLOP by tests/guard_pins.py (14s): R12-MUTATION scenario_offer switching the scenario on over a stored entity that is gone is refused
 19:23:11 KILLED custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP by tests/guard_pins.py (13s): R12-MUTATION scenario_offer an entity scenario with no entity asks for no state; R12-MUTATION scenario_offer a flat scenario does not read the entity stored bes
+19:23:42 KILLED custom_components/heatpump_optimizer/optimizer.py:249 RETURN_DEL by tests/plan_view.py (1s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
+19:23:56 KILLED custom_components/heatpump_optimizer/tariff.py:1065 RETURN_DEL by tests/guard_pins.py (14s): R12-SEAM-money-tariff a descent's peak slopes under the highest window
+19:23:57 crash only custom_components/heatpump_optimizer/tariff.py:1187 RETURN_DEL under tests/plan_view.py: TypeError: float() argument must be a string or a real number, not 'NoneType'
+19:23:59 KILLED custom_components/heatpump_optimizer/tariff.py:1187 RETURN_DEL by tests/guard_pins.py (15s): R11-D3-PINS-solver 68ef00f4 manual plan repaired at most three rounds; R11-D3-PINS-solver both solve paths commit every end; R11-D3-PINS-solver deb28126 0.1 kW 
+19:23:59 KILLED custom_components/heatpump_optimizer/tariff.py:1070 RETURN_DEL by tests/guard_pins.py (15s): R12-SEAM-money-tariff a descent's peak slopes under the highest window
