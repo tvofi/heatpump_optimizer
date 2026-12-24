@@ -22341,8 +22341,11 @@ class LayoutEditor {
 const CONFIG_CHECKS = {
   hours: {
     // The bound `errors.cfg_hours` states and the editor's number selector
-    // pins (`min: 1` in `_schema`); 0.5 once passed here (#1458).
-    ok: (v) => Number.isFinite(Number(v)) && Number(v) >= 1 && Number(v) <= 168,
+    // pins (`min: 1` in `_schema`). R7-D5-02 (#1458): `hours <= 0` admitted 0.5.
+    ok: (v) => {
+      const hours = Number(v);
+      return Number.isFinite(hours) && !(hours < 1 || hours > 168);
+    },
     error: "errors.cfg_hours",
   },
   currency: {
