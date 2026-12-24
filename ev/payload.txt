@@ -1,0 +1,15 @@
+== base 324ee832
+{"setup": "single", "row_dicts": 391, "flags": [true, false, false], "reason": null, "steps": 96, "hash": "81f644160de3ac37", "bytes": 80458, "horizon_bytes": 67106, "per": {"schedule": 20909, "dhw_schedule": 6626, "space_plan": 19814, "dhw_plan": 19757}}
+{"setup": "two_zone", "row_dicts": 393, "flags": [true, true, false], "reason": null, "steps": 96, "hash": "be20d1f14373bd4d", "bytes": 85677, "horizon_bytes": 72084, "per": {"schedule": 24775, "dhw_schedule": 6628, "space_plan": 20048, "dhw_plan": 20633}}
+{"setup": "no_dhw", "row_dicts": 291, "flags": [false, false, false], "reason": null, "steps": 96, "hash": "39d8dbc430d18828", "bytes": 69742, "horizon_bytes": 58358, "per": {"schedule": 20849, "dhw_schedule": 2, "space_plan": 19767, "dhw_plan": 17740}}
+{"setup": "combi", "row_dicts": 395, "flags": [true, false, true], "reason": null, "steps": 96, "hash": "9642af25313139a6", "bytes": 82205, "horizon_bytes": 68193, "per": {"schedule": 21120, "dhw_schedule": 6634, "space_plan": 20330, "dhw_plan": 20109}}
+{"setup": "meter", "row_dicts": 391, "flags": [true, false, false], "reason": null, "steps": 96, "hash": "7e4d145275888d3d", "bytes": 80456, "horizon_bytes": 67106, "per": {"schedule": 20909, "dhw_schedule": 6626, "space_plan": 19814, "dhw_plan": 19757}}
+{"setup": "observe", "row_dicts": 391, "flags": [true, false, false], "reason": null, "steps": 96, "hash": "81f644160de3ac37", "bytes": 80459, "horizon_bytes": 67106, "per": {"schedule": 20909, "dhw_schedule": 6626, "space_plan": 19814, "dhw_plan": 19757}}
+== head 837d6856
+{"setup": "single", "row_dicts": 391, "flags": [true, false, false], "reason": null, "steps": 96, "hash": "81f644160de3ac37", "bytes": 80458, "horizon_bytes": 67106, "per": {"schedule": 20909, "dhw_schedule": 6626, "space_plan": 19814, "dhw_plan": 19757}}
+{"setup": "two_zone", "row_dicts": 393, "flags": [true, true, false], "reason": null, "steps": 96, "hash": "be20d1f14373bd4d", "bytes": 85677, "horizon_bytes": 72084, "per": {"schedule": 24775, "dhw_schedule": 6628, "space_plan": 20048, "dhw_plan": 20633}}
+{"setup": "no_dhw", "row_dicts": 291, "flags": [false, false, false], "reason": null, "steps": 96, "hash": "39d8dbc430d18828", "bytes": 69741, "horizon_bytes": 58358, "per": {"schedule": 20849, "dhw_schedule": 2, "space_plan": 19767, "dhw_plan": 17740}}
+{"setup": "combi", "row_dicts": 395, "flags": [true, false, true], "reason": null, "steps": 96, "hash": "9642af25313139a6", "bytes": 82204, "horizon_bytes": 68193, "per": {"schedule": 21120, "dhw_schedule": 6634, "space_plan": 20330, "dhw_plan": 20109}}
+{"setup": "meter", "row_dicts": 391, "flags": [true, false, false], "reason": null, "steps": 96, "hash": "7e4d145275888d3d", "bytes": 80456, "horizon_bytes": 67106, "per": {"schedule": 20909, "dhw_schedule": 6626, "space_plan": 19814, "dhw_plan": 19757}}
+{"setup": "observe", "row_dicts": 391, "flags": [true, false, false], "reason": null, "steps": 96, "hash": "81f644160de3ac37", "bytes": 80458, "horizon_bytes": 67106, "per": {"schedule": 20909, "dhw_schedule": 6626, "space_plan": 19814, "dhw_plan": 19757}}
+closure: no test file defines a symbol production also defines
