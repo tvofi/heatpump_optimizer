@@ -7,7 +7,7 @@ state=partial
 written=9
 survivors=0
 
-12 site(s): 9 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 16 min on 4 workers.
+12 site(s): 9 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 20 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:533 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/coordinator.py:993 CMP_BOUND -- killed by tests/features_model.py: ... an interval at exactly the space share limit is judged on the buffer, not on the tank
@@ -22,5 +22,5 @@ OPEN custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP -- tabl
 OPEN custom_components/heatpump_optimizer/dhw_learning.py:585 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 29 
 OPEN custom_components/heatpump_optimizer/store.py:1313 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 28 
 
-still running: base tests/features.py for 13 min; null tests/features.py for 13 min; custom_components/heatpump_optimizer/dhw_learning.py:585 GUARD_OFF tests/finite_boundary.py for 1 min; custom_components/heatpump_optimizer/store.py:1313 GUARD_OFF tests/finite_boundary.py for 0 min
+still running: base tests/features.py for 17 min; null tests/features.py for 17 min; null tests/finite_boundary.py for 2 min; custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP tests/features.py for 2 min
 VERDICT: INCOMPLETE
