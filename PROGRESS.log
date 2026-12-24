@@ -54,3 +54,4 @@
 1798106425 HB p3: suites done; the body must answer the stack's own past reds, writing them
 1798106888 CKPT 4909-whatif (ab8f1d38) merged at ce469962; rerunning what it reaches snapshot a5845745b347
 1798106893 HB alive
+1798107413 HB ab8f1d38 (4909-whatif) reads red on tests/doc_claims.py: its _R12SC_UNREAD comment is one sentence over 40 words. Split in my head, comment only; #4909 needs the same split
