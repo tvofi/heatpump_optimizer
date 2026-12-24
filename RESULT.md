@@ -31,7 +31,7 @@ planned commands (rc or NOT RUN):
   selftest: selftest_wiring: rc=0
   selftest: selftest_scope --self-test: rc=0
   selftest: alert_list_mutants --self-test: rc=0
-  selftest: friction_issues --self-test: NOT RUN
+  selftest: friction_issues --self-test: rc=0
   closure.py no-copies: NOT RUN
 commands run:
 env_drift install-merge-driver rc=0
@@ -61,6 +61,7 @@ policy_lint.mjs rc=0
 selftest: selftest_wiring rc=0
 selftest: selftest_scope --self-test rc=0
 selftest: alert_list_mutants --self-test rc=0
+selftest: friction_issues --self-test rc=0
 FAIL run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1: command failed; last 40 lines of its log follow:
      174s  python3 tests/cycle_lane.py
       29s  python3 tests/structure.py
