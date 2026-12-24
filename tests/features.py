@@ -50220,12 +50220,6 @@ R.check(
     "_build_result writes baseline_power_schedule",
     "baseline_power_schedule=" in _src_br,
 )
-_src_opt = _SavPath("custom_components/heatpump_optimizer/optimizer.py").read_text()
-R.check(
-    "both solve paths pass the baseline array into _build_result",
-    "baseline_power=baseline_power," in _src_opt
-    and "baseline_power=baseline_power + baseline_dhw," in _src_opt,
-)
 
 _sv = _t2_coord()
 _sv_pending = {

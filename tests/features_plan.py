@@ -11794,4 +11794,151 @@ R.check(
     f"{_nz_past} {_nz_gained}",
 )
 
+R.section("one frame around both solve paths (R12-MOVE-M6-SOLVE-FRAME)")
+# Both paths take their shared steps from ``_framed``. The steps are counted in the source, and what crosses
+# the frame is read off real solves: a path that hands on another load, or a frame that drops one, moves a
+# figure below. A learned approach is what tells the draw received from the draw shipped.
+import ast as _fr_ast  # noqa: E402
+from collections import Counter as _FrCounter  # noqa: E402
+from pathlib import Path as _FrPath  # noqa: E402
+
+from heatpump_optimizer.dhw_planner import DhwPlanner as _FrPlanner  # noqa: E402
+from heatpump_optimizer.valve_store import SecondSource as _FrSource  # noqa: E402
+
+_FR_STEPS = {"_compute_baseline_power", "_settle_horizon", "_planned_fuel_sek", "_solve_objectives", "_anticipatory_weights",
+             "_start_anchor", "_build_result", "_zone_walk"}
+
+
+def _fr_sites(source):
+    """Each shared step's call sites, and where the saving is worked out; the anchor's own replay and the
+    reference day are no solve path."""
+    found = _FrCounter()
+    for fn in _fr_ast.walk(_fr_ast.parse(source)):
+        if isinstance(fn, _fr_ast.FunctionDef) and fn.name not in ("_start_anchor", "reference_day"):
+            for node in _fr_ast.walk(fn):
+                if isinstance(node, _fr_ast.Call):
+                    found[getattr(node.func, "attr", getattr(node.func, "id", None))] += 1
+                elif isinstance(node, _fr_ast.Assign) and getattr(node.targets[0], "id", None) == "savings":
+                    found["savings"] += 1
+    return {step: found[step] for step in sorted(_FR_STEPS | {"savings"})}
+
+
+_fr_counted = _fr_sites(_FrPath(_dsp_om.__file__).read_text(encoding="utf-8"))
+R.check(
+    "each step the two solve paths share has one call site; a step that is not found reads 0 and fails too",
+    set(_fr_counted.values()) == {1}, repr(_fr_counted))
+
+
+def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
+    """One solve of a cold winter morning, and what each step of it was handed (``got``) and gave (``gave``)."""
+    hot = params.get("dhw_enabled", False)
+    plant = _DspTP.from_config(_un_house(dhw=hot))
+    for key, value in {"dhw_enabled": hot, **params}.items():
+        setattr(plant, key, value)
+    opt = _DspOpt(_DspTM(plant), _DspCfg(horizon_hours=8, time_step_minutes=15))
+    n, begins, got, gave = opt.config.n_steps, datetime(2026, 1, 10, tzinfo=UTC), {}, {}
+    out, wind, rain, sun = (np.asarray(series, dtype=float)[:n] for series in _un_weather("winter_cold", begins))
+    inputs = solve_inputs(
+        initial_state=_UnState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
+                               **{"buffer_tank_temperature": 40.0, "dhw_temperature": 50.0, **(state or {})}),
+        prices=np.asarray(_un_prices("winter_typical", begins), dtype=float)[:n], outdoor_temps=out, wind_speeds=wind,
+        precipitation=rain, solar_radiation=sun, start_time=begins, dhw_blocked=blocked)
+    if approach:
+        inputs = replace(inputs, approach=_dsp_om.runs.Approach(
+            entry=np.full(8, 3.0), ramp=np.zeros(0), age_h=0.0, bin_h=0.25))
+    if fuel:
+        inputs = replace(inputs, forecast=replace(
+            inputs.forecast, second_source=_FrSource(capacity_kw=np.full(n, 2.0), design_spread_k=5.0),
+            source_cost=np.full(n, 0.02), external_heat_kw=np.full(n, 1.0), fuel_sek_per_kwh={"wood": 0.4}))
+
+    def spied(owner, name):
+        real = getattr(owner, name)
+
+        def call(*args, **kwargs):
+            got[name], gave[name] = (args, kwargs), real(*args, **kwargs)
+            return gave[name]
+        return _sa_mk.patch.object(owner, name, call)
+
+    with spied(_DspOpt, "_compute_baseline_power"), spied(_DspOpt, "_settle_horizon"), spied(_DspOpt, "_zone_walk"), \
+            spied(_DspOpt, "_solve_objectives"), spied(_DspOpt, "_build_result"), spied(_dsp_om, "_planned_fuel_sek"), \
+            spied(_dsp_om, "_shipped_and_received"), spied(_FrPlanner, "_baseline_dhw_economics"):
+        return opt.optimize(inputs=inputs), got, gave
+
+
+_FR_COMBI = {**_SA_MOD, "max_electrical_power": 5.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True,
+             "buffer_tank_volume": 504.0, "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_combi_tank_enabled": True,
+             "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0}
+_fr_runs = {
+    "space": _fr_solve({}, approach=True),
+    "space, a fuel beside the pump": _fr_solve({}, fuel=True),
+    "hot water": _fr_solve({"dhw_enabled": True}, approach=True),
+    "hot water, a fuel beside the pump": _fr_solve({"dhw_enabled": True}, fuel=True),
+    "hot water blocked on a cold tank": _fr_solve({"dhw_enabled": True}, state={"dhw_temperature": 15.0}, blocked=True),
+    "combi store": _fr_solve(_FR_COMBI),
+}
+
+
+def _fr_paid(name):
+    """The figures of one solve worked out from the steps' own answers, beside the published ones."""
+    result, got, gave = _fr_runs[name]
+    bill, reference = gave["_solve_objectives"][3], gave["_compute_baseline_power"][0]
+    if "_baseline_dhw_economics" in gave:
+        received, (extra, base, paid, _hot) = got["_baseline_dhw_economics"][0][6], gave["_baseline_dhw_economics"]
+    else:
+        received, extra = gave["_shipped_and_received"][2], 0.0
+        base, paid = float(bill(reference)), float(bill(received))
+    return SimpleNamespace(
+        result=result, got=got, gave=gave, reference=reference, received=received, extra=extra, bill=bill,
+        figures=(paid, base, base - paid - gave["_settle_horizon"] - sum(gave["_planned_fuel_sek"].values())))
+
+
+_fr_all = {name: _fr_paid(name) for name in _fr_runs}
+R.check(
+    "a published bill is the draw as received, the reference's bill is the thermostat's, and the saving is what is "
+    "left of the two after the settlement and the fuels",
+    all((s.result.predicted_cost, s.result.baseline_cost, s.result.predicted_savings) == s.figures for s in _fr_all.values())
+    and all(sum(_fr_all[name].gave["_planned_fuel_sek"].values()) > 0.0 for name in _fr_all if "a fuel" in name),
+    repr({name: (s.result.predicted_cost, s.result.baseline_cost, s.result.predicted_savings, s.figures)
+          for name, s in _fr_all.items()}))
+_fr_space = _fr_all["space"]
+R.check(
+    "the space path bills the draw the house receives, not the one shipped: under a learned approach the two pay "
+    "differently (null: without one, they are the same draw)",
+    _fr_space.result.predicted_cost == float(_fr_space.bill(_fr_space.received))
+    != float(_fr_space.bill(np.asarray(_fr_space.result.power_schedule)))
+    and np.array_equal(_fr_all["space, a fuel beside the pump"].received,
+                       np.asarray(_fr_all["space, a fuel beside the pump"].result.power_schedule)),
+    f"{_fr_space.result.predicted_cost} {_fr_space.bill(np.asarray(_fr_space.result.power_schedule))}")
+R.check(
+    "the published baseline is the thermostat's draw; with hot water it is that and the always-hot tank's",
+    all(np.allclose(s.result.baseline_power_schedule, s.reference + s.extra, atol=1e-9) for s in _fr_all.values())
+    and all(np.any(np.asarray(s.extra) > 0.0) == ("space" not in name) for name, s in _fr_all.items()),
+    repr({name: float(np.sum(s.result.baseline_power_schedule)) for name, s in _fr_all.items()}))
+_fr_ends = {name: (s.got["_settle_horizon"][0], s.got["_settle_horizon"][1]["dhw_caps"]) for name, s in _fr_all.items()}
+R.check(
+    "the settlement is handed the tank's cap where there is a tank, and a reference that ends with it at the setpoint "
+    "without writing that into the baseline's own end",
+    all((caps is None) == ("space" in name) for name, (_a, caps) in _fr_ends.items())
+    and all("dhw" in caps and args[4].dhw_temperature == _fr_runs[name][1]["_solve_objectives"][0][0].model.params.dhw_setpoint
+            for name, (args, caps) in _fr_ends.items() if caps is not None)
+    and all(s.gave["_compute_baseline_power"][1].dhw_temperature != s.got["_settle_horizon"][0][4].dhw_temperature
+            for name, s in _fr_all.items() if "space" not in name),
+    repr({name: (args[4].dhw_temperature, caps) for name, (args, caps) in _fr_ends.items()}))
+_fr_walks = {name: s.got["_zone_walk"][0][2:] for name, s in _fr_all.items()}
+R.check(
+    "the zone walk is handed the received draw, the hot water, and the combi store's flux the solve settled on; "
+    "no other install has a flux",
+    all(np.array_equal(walk[0], _fr_all[name].received) for name, walk in _fr_walks.items())
+    and all((len(walk) < 3 or walk[2] is None) == ("space" in name) for name, walk in _fr_walks.items())
+    and {name for name, walk in _fr_walks.items() if walk[1] is not None} == {"combi store"}
+    and np.any(_fr_walks["combi store"][1]),
+    repr({name: [None if part is None else float(np.sum(part)) for part in walk] for name, walk in _fr_walks.items()}))
+_fr_stamped = {name: (s.result.dhw_breach_cost > 0.0, len(s.result.dhw_cop), s.result.unpriced_space is not None)
+               for name, s in _fr_all.items()}
+R.check(
+    "what the hot-water path alone works out reaches the result: the shortfall of a tank that may not heat, the "
+    "tank's COP per step, and the space draw a combi store's service leaves unpriced",
+    _fr_stamped["hot water"] == (False, 32, False) and _fr_stamped["hot water blocked on a cold tank"] == (True, 32, False)
+    and _fr_stamped["combi store"][2] and _fr_stamped["space"] == (False, 0, False), repr(_fr_stamped))
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
