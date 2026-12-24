@@ -4978,7 +4978,8 @@ R.check("slab_seed.refusal(): a stopped loop refuses a plausible reading as no_f
 
 # The pure restore: a stamp ahead of the clock is unknowable, never age 0; the
 # store's own clamp of it (``bounded``) refuses alike; two zones relax toward the lower floor.
-_sk_p1 = SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False)
+_sk_p1 = SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False,
+                         nzone_active=False, zone_groups=())
 _sk_p2 = SimpleNamespace(**{**vars(_sk_p1), "two_zone_enabled": True})
 _sk_state = SimpleNamespace(room_temperature=21.0, lower_floor_temperature=19.0)
 R.check("slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)",
