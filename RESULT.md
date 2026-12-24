@@ -24,6 +24,7 @@ Planned commands (rc, or NOT RUN):
 
 NOT RUN:
 - (7) | GATE_SCOPE=auto ./tests/run.sh (orchestrator STOP)
+- X1 | python3 -I tools/audit/fold_ledger.py check (merged tree as is) (orchestrator STOP)
 
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
