@@ -1,0 +1,33 @@
+0 | NULL: unmutated prototype | SURVIVED | after 2272 ok, 603s: 
+1 | isUnset: undefined is set | KILLED | after 389 ok, 29s: FAIL  zoomed: the visible edge is the binding edit limit
+1 | readNumber: '' reads 0 | SURVIVED | after 2272 ok, 594s: 
+1 | hasNoState: unknown is live | KILLED | after 1626 ok, 130s: FAIL  with the Input Problem sensor unknown the header pill does not claim All inputs fresh
+1 | hasNoState: unavailable is live | KILLED | after 1176 ok, 98s: FAIL  an unavailable channel has no forecast for the editor either
+1 | stateNumber: NaN passes | SURVIVED | after 2272 ok, 606s: 
+1 | planState: always space | KILLED | after 80 ok, 5s: FAIL  the panel offers hot water window editors
+1 | setupTopology: never | KILLED | after 283 ok, 23s: FAIL  D12 hot-water axis, absent: lane, window editor, minimum, save and simulate keys all absent
+1 | inputProblemAttrs: never | KILLED | after 1570 ok, 109s: FAIL  the Health page renders
+2 | consume: default kept | KILLED | after 651 ok, 53s: FAIL  Enter on a focused pipe removes it, like a click would
+2 | consume: propagates | SURVIVED | after 2272 ok, 582s: 
+2 | isPressKey: no Space | SURVIVED | after 2272 ok, 577s: 
+2 | onButton: propagates | SURVIVED | after 2272 ok, 606s: 
+2 | onButton: promise dropped | KILLED | after 625 ok, 46s: FAIL  and the editor closes once the write is away
+2 | onPress: click propagates | SURVIVED | after 2272 ok, 609s: 
+2 | onPress: click says keyboard | KILLED | after 949 ok, 68s: FAIL  Cancel does not hand the row back to a mouse user
+2 | onPress: key says click | KILLED | after 953 ok, 65s: FAIL  Cancel does return the row to a keyboard user
+2 | onField: click propagates | SURVIVED | after 2272 ok, 564s: 
+2 | onField: change unheard | SURVIVED | after 2272 ok, 563s: 
+3 | dayWord: 'all' unread | SURVIVED | after 2272 ok, 554s: 
+3 | dayWord: 'weekends' unread | SURVIVED | after 2272 ok, 367s: 
+3 | quietSpecs: off rows in both | KILLED | after 1151 ok, 48s: FAIL  simulating sends both quiet specs and the fraction
+3 | windowProblemText: quiet rows skipped | KILLED | after 1785 ok, 191s: FAIL  user text: Save and Simulate both refuse an invalid quiet window with the channel-neutral error
+3 | windowProblemText: end time skipped | KILLED | after 1095 ok, 46s: FAIL  a genuinely malformed window still stops the run
+3 | windowProblemText: overlap passes | KILLED | after 1156 ok, 47s: FAIL  an off/hot-water overlap is refused on the card before any call
+3 | windowRows: end not midnight | KILLED | after 1092 ok, 43s: FAIL  a 20:00-24:00 household reaches simulate_plan
+3 | removeRow: edits not read first | SURVIVED | after 2272 ok, 367s: 
+3 | removeRow: wrong count | KILLED | after 124 ok, 2s: FAIL  a window can be removed
+3 | canCall: always | SURVIVED | after 2272 ok, 373s: 
+3 | failedCall: reason lost | KILLED | after 185 ok, 3s: FAIL  a failed simulation is reported, not swallowed
+4 | mediaMatches: inverted | KILLED | after 378 ok, 13s: FAIL  touch widens the grab handles
+4 | mediaMatches: throws through | SURVIVED | after 2272 ok, 360s: 
+4 | sameDay: any day | KILLED | after 1659 ok, 69s: FAIL  P3: an end past midnight shows the day, not the clock time alone: the same time on two days reads differently

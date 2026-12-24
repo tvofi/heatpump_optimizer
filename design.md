@@ -98,18 +98,22 @@ Read on the prototype; the fixer repeats each on the built part.
 
 | probe | base | prototype |
 |---|---|---|
-| `tests/card.mjs` | 2272 ok, exit 0 | the same 2272 lines, exit 0; exit 0 also at P1, P1+P2 and P1 to P3 |
-| `tests/card_browser.mjs` (Chromium) | 165 ok, exit 0 | 165 ok, exit 0, no page error |
+| `tests/card.mjs` | 2277 ok, exit 0 | the same 2277 lines, exit 0; also at P1, P1+P2 and P1 to P3 |
+| `tests/card_browser.mjs` (Chromium) | 165 ok, exit 0 | 165 ok, exit 0 |
 | `tests/card_drift.mjs` against the base commit | | 50 of 50 states identical |
 | `proto/equiv.mjs`, old and new functions on the same inputs, UTC and Europe/Stockholm | | 1515 compared, 0 differ; a wrong `stateNumber` differs in 27 |
 
 - **Read drift against the merge base, not `origin/main`.** An early prototype whose `consume` called itself passed `card_drift.mjs origin/main`, exit 0: four states threw, and claims already open for them hid it. Against the base commit the four showed.
 - **Failing test first.** With no finding there is no red behaviour test. The red-first check is the counter: `tests/ci_ratchet.py` with the part's lower rows refuses the base and passes the part.
-- **Mutation proof.** `proto/mutants.py` puts one wrong owner at a time under `tests/card.mjs`. The unmutated prototype passes. Of the first 16 of 40, 10 are killed and 6 survive, each of which owes a pin in `tests/card.mjs`: readNumber: '' reads 0; stateNumber: NaN passes; consume: propagates; isPressKey: no Space; onButton: propagates; onPress: click propagates. That table is of the first base; the whole evidence set is being repeated on `dec1f2eb21c8` and follows on this ref.
+- **Pins the fixer owes.** `proto/mutants.py` puts one wrong owner at a time under `tests/card.mjs`. It was run on the first base, whose owners are the same text, and stopped at 32 of 40, enough to plan with: 19 killed, 13 survived (`proto/mutants.txt`). The survivors each need a check in `tests/card.mjs`, in the part that adds the owner:
+  - P1: `readNumber` of "" is null; `stateNumber` of text is null.
+  - P2: `consume`, `onButton`, `onPress` and `onField` stop the event; `isPressKey` takes Space; `onField` hears a change.
+  - P3: `dayWord` folds "all" and "weekends"; `removeRow` reads the open fields first; `canCall` is false without a connection.
+  - P4: `mediaMatches` is false when the browser throws. The eight rows not read are `sameDay` (no day), `untilSuffix`, `inCard`, `straightLine`, `layoutSegments`, `openEdit` and `isSensorNamed`; the fixer's own mutation proof reads them.
 
 ## Setup matrix (D12)
 
-`proto/render_matrix.mjs` renders the base and the prototype in each cell and compares the markup: **2095 cells, 769 distinct outputs, 0 different**. With `hasNoState` made blind to "unknown" (`--perturb`), 191 differ. No axis is vacuous.
+`proto/render_matrix.mjs` renders the base and the prototype in each cell and compares the markup: **2095 cells, 769 distinct outputs, 0 different**. With `hasNoState` made blind to "unknown" (`--perturb`, read on the first base), 191 differ. No axis is vacuous.
 
 | axis, present and absent | cells | behaviour on every part |
 |---|---|---|
