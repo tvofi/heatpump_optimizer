@@ -6,6 +6,7 @@
    "new": "if low is not None or high is not None:",
    "passed": [
     "tests/assistant.py",
+    "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/typing_ruler.py"
    ],
@@ -30,7 +31,6 @@
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
