@@ -1,0 +1,90 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:533 RETURN_DEL: return pairs
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:993 CMP_BOUND: if admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share <= coord._COP_CURVE_SH
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:993 GUARD_OFF: if admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share <= coord._COP_CURVE_SH
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:998 GUARD_OFF: if admitted(CONF_BUFFER_TANK_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_OUTDOO
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:1240 RETURN_DEL: return coord._learning_frozen(*keys, sample=learning_freeze.Sample.STORE
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5115 BOOLOP: if self._measured_power is None or (self._immersion_active and not eleme
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5115 GUARD_OFF: if self._measured_power is None or (self._immersion_active and not eleme
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP: if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_tota
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5130 CMP_BOUND: if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_tota
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5130 GUARD_OFF: if drawn is None or abs(drawn[0] - commanded_total) / max(commanded_tota
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5133 CLAMP_DROP: return max(0.0, drawn[0] - dhw_share) + drawn[1] / self._thermal_model.c
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6718 GUARD_OFF: if self._track_curve_comfort(dt_util.now()):
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8940 RETURN_DEL: return False
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8946 BOOLOP: return margin is not None and self._curve_learner.observe(now, margin)
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:8946 RETURN_DEL: return margin is not None and self._curve_learner.observe(now, margin)
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9053 CMP_BOUND: if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._lea
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9183 CMP_BOUND: factor = coverage_factor(month.get("meta") or {}, now) if booked_kwh > 0
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9298 GUARD_OFF: if isinstance(room := learners.get("room_source"), dict):
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9300 GUARD_OFF: if isinstance(duty := learners.get("duty_switch"), dict):
+    ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:10485 GUARD_OFF: if self._measured_power is None or _freq_fold_blocked(self, split or sel
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:90 GUARD_OFF: if closed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:91 GUARD_OFF: if self.open_day:
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:94 CLAMP_DROP: self.open_worst = margin_c if self.open_worst is None else min(self.open
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:95 BOOLOP: missed = margin_c <= 0.0 and self.bias < 0.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:95 CMP_BOUND*2: missed = margin_c <= 0.0 and self.bias < 0.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:96 GUARD_OFF: if missed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:98 RETURN_DEL: return closed or missed or self._verdict() != was
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:103 CMP_BOUND*2: return None if worst is None else int(worst > 0.0) + int(worst >= COMFOR
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:103 RETURN_DEL: return None if worst is None else int(worst > 0.0) + int(worst >= COMFOR
+    ADDED UNPINNED custom_components/heatpump_optimizer/curve_learning.py:211 GUARD_OFF: if (worst := finite_float(data.get("open_worst"))) is not None:  # the d
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:388 GUARD_OFF: if other:
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:390 RETURN_DEL: return other
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:502 GUARD_OFF: if _other_tank(stored, self._tank_entity):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:523 RETURN_DEL: return {**self.draw_stats.as_dict(), "tank_entity": self._tank_entity}
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:546 GUARD_OFF: if _other_tank(profile, self._tank_entity):
+    ADDED UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:585 GUARD_OFF: if not _other_tank(draws, self._tank_entity):
+    ADDED UNPINNED custom_components/heatpump_optimizer/duty_switch.py:669 RETURN_DEL: return rec.learner.stored_record() if rec.loaded else None
+    ADDED UNPINNED custom_components/heatpump_optimizer/duty_switch.py:685 GUARD_OFF: if rec.loaded:
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:424 RETURN_DEL: return {key: cfg.get(key) or "" for key in SENSOR_LEARNERS}
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:433 BOOLOP: return isinstance(was, str) and was != now
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:433 RETURN_DEL: return isinstance(was, str) and was != now
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:438 GUARD_OFF: if not isinstance(was, Mapping):
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:453 GUARD_OFF: if head in HEAT_LOSS_LEARNERS or not kept.get(head):
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:455 BOOLOP: if leaf and isinstance(kept[head], Mapping):
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:455 GUARD_OFF: if leaf and isinstance(kept[head], Mapping):
+    ADDED UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:460 RETURN_DEL: return kept
+    ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:154 CMP_BOUND*2: isinstance(x, (int, float)) and not isinstance(x, bool) and 0.0 <= x <= 
+    ADDED UNPINNED custom_components/heatpump_optimizer/flow_lift.py:156 RETURN_DEL: return [float(x) for x in data[-CHARGE_OFFSET_WINDOW:]]
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:214 GUARD_OFF: if not self.resistive_heat:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:216 BOOLOP: if self.backup_heater is True and self.dhw_booster is True:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:216 GUARD_OFF: if self.backup_heater is True and self.dhw_booster is True:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:218 CLAMP_DROP: compressor_kw = min(actual_kw, asked_kw)
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:219 RETURN_DEL: return compressor_kw, actual_kw - compressor_kw if self.backup_heater is
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_record.py:67 RETURN_DEL: return rec
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_record.py:139 BOOLOP: if rec.loaded and rec.unsaved:
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_record.py:139 GUARD_OFF: if rec.loaded and rec.unsaved:
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_record.py:146 GUARD_OFF: if rec is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/room_source.py:718 RETURN_DEL: return {slot: learned for slot, st in states.items() if (learned := _dum
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:216 CMP_BOUND: domain.kind != "instant" and not (len(value) >= 16 and value[10:11] in (
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:222 GUARD_OFF: if when.tzinfo is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:231 RETURN_DEL: return limit.isoformat()
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:961 GUARD_OFF: if isinstance(value, dict):
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:963 GUARD_OFF: if isinstance(value, list):
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:966 GUARD_OFF: if not isinstance(domain, Domain):
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:969 RETURN_DEL: return None if mistyped else value
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:1241 BOOLOP: while self._reads.latest is not None and not self._reads.latest.done():
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:1313 GUARD_OFF: if asyncio.current_task() not in self._reads.tasks:
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:1316 GUARD_OFF: if self._store_key in _UNREAD:  # said already after a failed read; firs
+    ADDED UNPINNED custom_components/heatpump_optimizer/store.py:1367 GUARD_OFF: if self._reads.latest is not None:
+MUTATION TABLE REFUSED -- 608 unpinned site(s) against 537 at the ratchet base 2b1b3b2912b093d75a15c836cec819531dc6226d, 72 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base 2b1b3b2912b093d75a15c836cec819531dc6226d` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:155 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:164 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:253 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:276 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:284 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:290 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:344 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:386 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:394 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:398 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:439 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/away.py:40 GUARD_OFF: if TYPE_CHECKING:
+    custom_components/heatpump_optimizer/away.py:61 CONST: RECOVERY_MARGIN_HOURS = 1.0
+    custom_components/heatpump_optimizer/away.py:64 CONST: MAX_RECOVERY_HOURS = 24.0

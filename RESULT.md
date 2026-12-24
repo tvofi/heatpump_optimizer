@@ -7,7 +7,7 @@ tree=c4e67187b78921bc8ada2efbc69474b332966f8f
 
 doc_claims rc=0 (333 s, logs/000.log)
 features_plan rc=0 (876 s, logs/001.log)
-mutation_table: NOT RUN
+mutation_table rc=1 (6 s, logs/002.log)
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
@@ -97,6 +97,8 @@ self-test selftest-scope: NOT RUN
 self-test selftest-scope-mutants: NOT RUN
 self-test unread: NOT RUN
 finite_boundary: NOT RUN
+mutation rc=1 (1 of 1 steps)
 
 NOTE the plan names no closures, no coverage, no stress: ask another record or GitHub for these
+REASON: mutation_table rc=1: custom_components/heatpump_optimizer/away.py:64 CONST: MAX_RECOVERY_HOURS = 24.0
 VERDICT: INCOMPLETE
