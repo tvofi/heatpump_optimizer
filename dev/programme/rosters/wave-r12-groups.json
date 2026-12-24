@@ -6670,7 +6670,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "f4351f9564a929c332e5bdcd7db0467d274b201d",
+    "commit": "d9d013efae743b121a2013504e08c3746eebb8e3",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "revision 4: catch-up finder pass",
