@@ -4118,16 +4118,16 @@ def _al_rate(*minutes, flow=False, unread=False, rate=None):
 
 _al_slow = {
     "return": [_al_rate(*[m] * 4).slow for m in (1, 2, 3, 5, 10)],
-    "return, unread between": [_al_rate(*[m] * 4, unread=True).slow for m in (1, 3, 4, 5, 10)],
+    "return, unread between": [_al_rate(*[m] * 4, unread=True).slow for m in (1, 2, 3, 5, 10)],
     "flow": [_al_rate(*[m] * 4, flow=True).slow for m in (1, 3, 5, 6, 7, 10)],
-    "flow, unread between": [_al_rate(*[m] * 4, flow=True, unread=True).slow for m in (1, 3, 4, 5, 10)],
+    "flow, unread between": [_al_rate(*[m] * 4, flow=True, unread=True).slow for m in (1, 2, 3, 5, 10)],
 }
 R.check(
-    "the loop runs on a meter that usually reports within 2 minutes on a return target and 5 on a flow one, and "
-    "within 3 on either where it goes unread in between",
-    _al_slow == {"return": [False, False, True, True, True], "return, unread between": [False, False, True, True, True],
+    "the loop runs on a meter that usually reports within 2 minutes on a return target and 5 on a flow one, and on "
+    "neither where it goes unread between its reports as a rule",
+    _al_slow == {"return": [False, False, True, True, True], "return, unread between": [False, True, True, True, True],
                  "flow": [False, False, False, True, True, True],
-                 "flow, unread between": [False, False, True, True, True]},
+                 "flow, unread between": [False, True, True, True, True]},
     f"{_al_slow}",
 )
 _al_single = [_al_rate(1, 1, 1, 40, unread=u).slow for u in (False, True)] + [_al_rate(5, 5, 5, 40, 5, flow=True).slow,
@@ -4138,6 +4138,17 @@ R.check("one outage of 40 minutes makes no meter slow, whether the entity kept i
 _al_edge = _al_rate(*[2.2] * 4).slow, _al_rate(*[4] * 4 + [2.2] * 8).slow, _al_rate(*[4] * 4 + [2.05] * 8).slow
 R.check("a meter at the limit does not turn the loop on and off: 2.2 minutes keeps a running loop on and a stopped "
         "one off; 2.05 minutes starts it again", _al_edge == (False, True, False), f"{_al_edge}")
+
+
+_al_missed = {}
+for _al_n in (1, 2):
+    _al_seen = _al_rate(1, 1, 1)
+    for _al_i in range(_al_n):
+        _al_seen.note(None, True)
+        _al_seen.note(_al_seen.at + timedelta(minutes=2), True)
+    _al_missed[_al_n] = _al_seen.slow
+R.check("one missed report changes nothing on a one-minute meter; null control: a second within the last eight gives the open-loop target",
+        _al_missed == {1: False, 2: True}, f"{_al_missed}")
 
 
 def _al_metered(minutes, unit, polls=True):
@@ -4174,8 +4185,8 @@ _al_runs = {
                                ("ret_cold", "gone3", 0), ("ret_cold", "gone5", 2), ("ret_cold", "out60-70", None))
     for i in (1, 9)}
 R.check(
-    "a slow meter starts the pump no more often than recorded for main or a one-minute meter, per cell; one that "
-    "goes away costs one start more, two in one cold cell",
+    "a slow meter starts the pump no more often than recorded for main or a one-minute meter, per cell, and one that "
+    "goes unread between its reports no more than main; one outage costs one start more, two in one cold cell",
     all(starts <= limit for starts, limit in _al_runs.values()),
     f"{ {k: v for k, v in _al_runs.items() if v[0] > v[1]} }",
 )

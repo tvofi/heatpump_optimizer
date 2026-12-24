@@ -887,10 +887,10 @@ writes, at every 15-minute plan step:
   Without it, the value is the one written with the option off. The duty
   control diagnostics say why in `feedback_off`.
   - It also needs a power sensor that reports often enough: usually within
-    2 minutes on a *Return* unit and within 5 on a *Flow* unit, or within 3
-    on either if the sensor is unavailable between its reports. On a slower
-    one the value is the one written with the option off, and the pump draws
-    more than planned. In simulation that was 3.0 to 4.0 kW on a planned
+    2 minutes on a *Return* unit and within 5 on a *Flow* unit. A sensor that
+    is unavailable between its reports as a rule does not count as one. On a
+    slower one the value is the one written with the option off, and the pump
+    draws more than planned. In simulation that was 3.0 to 4.0 kW on a planned
     2.5 kW, and on a small pump 2.1 kW on a planned 0.5 kW. A sensor that
     reports only when its value changes counts as read.
   - One missed reading changes nothing: the last value written stands for up
