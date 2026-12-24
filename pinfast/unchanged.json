@@ -1,8 +1,20 @@
 {
+ "tests/assistant.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 4.8,
+  "harmless": "LIVES"
+ },
  "tests/backtest.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 104.8,
+  "harmless": "not needed"
+ },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 7.1,
   "harmless": "not needed"
  },
  "tests/features_model.py": {
@@ -21,6 +33,12 @@
   "rc": 0,
   "failed": 0,
   "seconds": 182.8,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 25.2,
   "harmless": "not needed"
  }
 }
