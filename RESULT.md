@@ -12,7 +12,7 @@ features_model.py rc=0
 features_inputs.py rc=0
 features_dhw.py rc=0
 features.py rc=1
-entities.py <nr>
+entities.py rc=0
 guard_pins.py <nr>
 fold_ledger check (merged tree) <nr>
 policy_lint.mjs <nr>
