@@ -5411,6 +5411,28 @@ R.check(
     f"scalar {_hs_rows} batch {_hs_batch.tolist()}",
 )
 
+# The band the pull is priced on is never narrower than 1 K: three floors under one target,
+# each below every zone temperature the plan reaches, so no floor is breached in any arm.
+_cbf_row = _hs_mat[1]
+_cbf_target = min(float(np.min(t)) for t in _hs_cap_opt._solve_objectives(_hs_hz_off)[0](_cbf_row)[:4]) + 0.2
+
+
+def _cbf_cost(gap):
+    hz = _hs_replace(
+        _hs_hz_off, comfort_targets=np.full(_HS_N, _cbf_target),
+        temp_min_bounds=np.full(_HS_N, _cbf_target - gap), temp_max_bounds=np.full(_HS_N, 90.0))
+    _, scalar, batch, _ = _hs_cap_opt._solve_objectives(hz)
+    return scalar(_cbf_row), float(batch(_cbf_row[None, :])[0])
+
+
+_cbf_near, _cbf_one, _cbf_wide = _cbf_cost(0.4), _cbf_cost(1.0), _cbf_cost(2.0)
+R.check(
+    "a target less than 1 K above the floor prices the comfort pull on a 1 K band, "
+    "and one 2 K above it on its own wider band (#4871)",
+    _cbf_near == _cbf_one and _cbf_wide[0] < _cbf_one[0] and _cbf_wide[1] < _cbf_one[1],
+    f"0.4 K {_cbf_near} 1 K {_cbf_one} 2 K {_cbf_wide}",
+)
+
 # The terminal cap: a deficit is bought back at most at the source's price.
 _hs_tc_opt = _hs_opt()
 _hs_tc_args = (_hs_prices, _hs_out)
