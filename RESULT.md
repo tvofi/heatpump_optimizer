@@ -74,11 +74,11 @@ PLANNED COMMANDS (rc or status):
  63 PASS rc=0 Show the roster queue runner refusing its own fixtures
  64 PASS rc=0 Show the owed-line reader refusing a stale board and a lapsed acknowledgement
  65 PASS rc=0 Show the topic grammar refusing a bare number and a prefix as family members
- 66 NOT RUN
- 67 NOT RUN
- 68 NOT RUN
- 69 NOT RUN
- 70 NOT RUN
+ 66 PASS rc=0 Show the detached launcher refusing its own fixtures
+ 67 PASS rc=0 Show the delivery-row writer refusing its own fixtures
+ 68 PASS rc=0 Show the failure-log reader refusing its own fixtures
+ 69 PASS rc=0 Show the features block refusing its own fixtures
+ 70 PASS rc=0 Show the mutant driver killing, sparing and restoring its own fixtures
  71 NOT RUN
  72 NOT RUN
  73 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 65 of 132 (through step 65)
+STEPS RUN: 70 of 132 (through step 70)
