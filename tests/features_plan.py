@@ -10660,22 +10660,23 @@ R.check("the serving arm runs once and then solves again, from a cap round's pla
         and _cbs_ship(None) == ([(None, False), ("plan 1", False), ("plan 2", True)], "plan 1"))
 
 
-def _cbs_round(unpriced, misses):
+def _cbs_round(unpriced, misses, spent=False):
     """``_cap_round`` on a stub solve whose call k scores 3 - k and misses ``misses[k]``. The calls, what ships, its carried plan."""
     calls = []
 
     def solve(starts=None, serve_from=None):
         calls.append((starts, serve_from))
         return SimpleNamespace(status="optimal", name=len(calls), objective_value=4.0 - len(calls), dhw_breach_cost=misses[len(calls) - 1], unpriced_space=None)
-    got = _dsp_om._cap_round(solve, ("clipped", "ranked"), unpriced)
+    got = _dsp_om._cap_round(solve, ("clipped", "ranked"), unpriced, lambda: spent)
     return calls, got.name, got.unpriced_space
 
 
-R.check("a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, and the lowest ships",
+R.check("a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, none once the work is spent, and the lowest ships",
         _cbs_round(None, (9.0,)) == ([(("clipped", "ranked"), None)], 1, None)
         and _cbs_round("plan", (0.0,)) == ([(("plan",), "clipped")], 1, "plan")
         and _cbs_round("plan", (0.5, 0.0)) == ([(("plan",), "clipped"), (None, None)], 2, None)
-        and _cbs_round("plan", (5.0, 9.0)) == ([(("plan",), "clipped"), (None, None)], 1, "plan"))
+        and _cbs_round("plan", (5.0, 9.0)) == ([(("plan",), "clipped"), (None, None)], 1, "plan")
+        and _cbs_round("plan", (0.5, 0.0), True) == ([(("plan",), "clipped")], 1, "plan"))
 
 # A plan without a miss exists in every one of these cells: the check is that it ships, over the set.
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
@@ -10771,33 +10772,119 @@ R.check("the unpriced descent's starts are clipped to the bound no stop cuts; qu
         _cbs_relaxed(False) == _cbs_rs and _cbs_relaxed(True) == [x for one in _cbs_rs for x in (one, (one[0], [[1.0, 1.0, 0.0, 0.0]]))], repr(_cbs_relaxed(True)))
 
 
-def _cbs_built(*rounds):
-    """``first_build`` over ``rounds`` of ``(serves, pins)`` on one planner: the number of the build each gets."""
-    kept, made = SimpleNamespace(first_builds={}), []
-    return [_dsp_om.first_build(kept, SimpleNamespace(
-        serve_from=serves or None, dhw_pins=pins, valve_targets=None, power_caps_extra=None, dhw_blocked=False, off_steps=None),
-        lambda: (made.append(1), len(made))[1]) for serves, pins in rounds]
+def _cbs_built(change=None):
+    """``_known_build`` twice on one planner, ``change`` applied to its stub inputs in between: how many builds were made."""
+    read = {n: np.full(4, 1.0) for n in _hdr_dp._HORIZON_READS}
+    h = SimpleNamespace(**read, power_caps_extra=np.full(4, 2.0), dhw_blocked=False, off_steps=np.zeros(4), power_caps=np.full(4, 3.0))
+    planner = DhwPlanner(SimpleNamespace(params={"ua": 1.0}), {"weight": 1.0}, np.zeros(4), np.ones(4), (1.0, 2.0))
+    handed, made = {"p_max": 5.0, "space_demand": np.zeros(4), "tank_exo_kw": np.zeros(4), "wood_temps": None}, []
+    with _sa_mk.patch.object(DhwPlanner, "_build_dhw_requirements", lambda *a, **k: (made.append(1), None)):
+        for step in (None, change, change):
+            if step is not None:
+                where, name = step
+                put = {"h": h.__dict__, "planner": planner.__dict__, "handed": handed}[where]
+                put[name] = SimpleNamespace(params={"ua": 2.0}) if name == "model" else 9.0
+            _dsp_om._known_build(planner, h, **handed)
+    return len(made)
 
 
-R.check("a cap round takes the first hot-water build of the ordinary solve before it, never one made under other pins; an ordinary solve builds its own",
-        _cbs_built((False, 1), (True, 1), (True, 1), (True, 2), (False, 1), (True, 1)) == [1, 1, 1, 2, 3, 3])
+_cbs_read = [("h", n) for n in (*_hdr_dp._HORIZON_READS, "power_caps_extra", "dhw_blocked", "off_steps")] + [
+    ("planner", n) for n in ("model", "config", "_pv_surplus", "_price_known", "charge_runs")] + [
+    ("handed", n) for n in ("p_max", "space_demand", "tank_exo_kw", "wood_temps")]
+R.check("a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own",
+        _cbs_built() == 1 and {n: _cbs_built((w, n)) for w, n in _cbs_read} == {n: 2 for _, n in _cbs_read} and len(_cbs_read) >= 28,
+        repr([n for w, n in _cbs_read if _cbs_built((w, n)) != 2]))
+R.check("a lowered space ceiling, which a build does not read, keeps the build", _cbs_built(("h", "power_caps")) == 1)
 
 
-def _cbs_loop(lowered, unpriced, space, score):
-    """The cap repair on stubs: ``lowered`` per round, a plan scoring 5 and rounds scoring ``score``. The rounds run, what ships."""
+def _cbs_known(at=None):
+    """``_descend`` twice on one memo, input ``at`` changed in between: how many multi-starts ran."""
+    ran, memo, opt = [], {}, SimpleNamespace(_evaluations=0, model=SimpleNamespace(params=SimpleNamespace(nzone_active=False)))
+    base = [[(0.0, 5.0)] * 4, np.ones(4), [np.zeros(4)], np.zeros(4), "relaxed"]
+    other = [[(0.0, 4.0)] * 4, np.zeros(4), [np.ones(4)], np.ones(4), "unpriced"]
+    with _sa_mk.patch.multiple(_dsp_om, _descent_pair=lambda *a: (max, max), _multi_start_minimize=lambda *a, **k: (ran.append(1), SimpleNamespace(evaluations=7))[1]):
+        for now in (base, [o if i == at else b for i, (b, o) in enumerate(zip(base, other))]):
+            bounds, avail, starts, plan, descent = now
+            _dsp_om._descend(opt, (bounds, None, None, avail), starts, plan, descent, memo)
+    return len(ran), opt._evaluations
+
+
+R.check("a space search is made once for the same inputs, and again when the bounds, the availability, the starts, the hot-water plan or the descent changes; only a search made counts its evaluations",
+        [_cbs_known(i) for i in (None, 0, 1, 2, 3, 4)] == [(1, 7)] + [(2, 14)] * 5, repr([_cbs_known(i) for i in (None, 0, 1, 2, 3, 4)]))
+
+
+def _cbs_worked(house, plain=False):
+    """``house`` solved: the result, the hot-water builds, tank steps, searches and objective evaluations it took, and what
+    each greedy pass bought for what it was asked. ``plain`` walks the tank to the horizon's end each time and reuses nothing."""
+    volume, loss, out, prices, ceiling = house
+    n, count, bought, om, Model = len(prices), {"builds": 0, "steps": 0, "searches": 0, "evals": 0}, {}, _dsp_om, _dsp_om.ThermalModel
+    build, step, run, greedy = DhwPlanner._build_dhw_requirements, Model.simulate_dhw_step, om._lbfgsb_run, DhwPlanner._plan_dhw_cheapest_first
+    ranked, told = om._price_ranked_start, iter(range(10**6))
+
+    def tally(name, fn):
+        return lambda *a, **k: (count.__setitem__(name, count[name] + 1), fn(*a, **k))[1]
+
+    def searched(*a, **k):
+        res = run(*a, **k)
+        count["evals"] += int(res.nfev)
+        return res
+
+    def buys(self, ctx, **k):
+        got = greedy(self, ctx, **k)
+        asked = tuple(np.asarray(x, dtype=float).tobytes() for x in (ctx.p_dhw_max, *(k[key] for key in sorted(k)), *(() if ctx.tank_exo_kw is None else (ctx.tank_exo_kw,))))
+        bought.setdefault(asked, set()).add(got.tobytes())
+        return got
+
+    with _sa_mk.patch.multiple(om, _lbfgsb_run=tally("searches", searched),
+                               _price_ranked_start=lambda p, *a: ranked(p - 1e-9 * np.arange(len(p)), *a),
+                               _run_once=(lambda minimize, batch, fun, x0, **k: minimize(fun, x0, **k)) if plain else om._run_once), \
+            _sa_mk.patch.multiple(DhwPlanner, _build_dhw_requirements=tally("builds", build), _plan_dhw_cheapest_first=buys,
+                                  build_key=(lambda *a: next(told)) if plain else DhwPlanner.build_key), \
+            _sa_mk.patch.object(_hdr_dp, "_WALK_STEPS", 10**9 if plain else _hdr_dp._WALK_STEPS), \
+            _sa_mk.patch.object(Model, "simulate_dhw_step", tally("steps", step)):
+        res = _PfOpt(Model(_pf_plant("pump outlet 55 C, combi", buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=55.0, heat_loss_coefficient=loss)),
+                     _PfCfg(horizon_hours=n // 4, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling)).optimize(inputs=_pf_inputs(
+                         initial_state=_pf_state(50.0, None), prices=prices, outdoor_temps=np.full(n, out), wind_speeds=np.zeros(n),
+                         precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_pf_dt(2026, 1, 15)))
+    return res, count, bought
+
+
+_cbs_half = np.arange(48) / 4 % 12
+_cbs_slow = _cbs_worked((250.0, 0.22, 9.0, np.where((_cbs_half > 2) & (_cbs_half < 5), 0.4, 1.4), 21.3))
+R.check("the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 60 hot-water builds, 200 000 tank steps and 2400 evaluations; it took 106, 647 000 and 3023",
+        _cbs_slow[1]["builds"] < 60 and _cbs_slow[1]["steps"] < 200_000 and 1000 < _cbs_slow[1]["evals"] < 2400, repr(_cbs_slow[1]))
+R.check("the best of a cap repair's rounds ships: that house's hot water stays served, which its last round misses",
+        _cbs_slow[0].dhw_breach_cost == 0.0, repr((_cbs_slow[0].dhw_breach_cost, _cbs_slow[0].objective_value)))
+_cbs_both = [_cbs_worked((300.0, 0.2, 0.0, np.where(np.arange(48) < 16, 0.1, 6.0), 23.0), plain) for plain in (False, True)]
+R.check("reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit",
+        {k: v for k, v in _cbs_both[1][2].items()} == _cbs_both[0][2] and all(len(v) == 1 for v in _cbs_both[0][2].values()) and len(_cbs_both[0][2]) > 5
+        and all(np.array_equal(getattr(_cbs_both[0][0], n), getattr(_cbs_both[1][0], n)) for n in ("power_schedule", "dhw_power_schedule", "objective_value", "dhw_breach_cost"))
+        and _cbs_both[0][1]["steps"] < 0.6 * _cbs_both[1][1]["steps"], repr([w[1] for w in _cbs_both]))
+
+
+def _cbs_loop(lowered, unpriced, space, score, work=0):
+    """The cap repair on stubs: ``lowered`` per round, a plan scoring 5 and rounds scoring ``score``, the last kept for any
+    further round, a pair the objective and the hot-water miss, each round taking ``work`` evaluations after a solve of 100.
+    The rounds run, what ships."""
     def plan(fun, carried, sp):
-        return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=0.0, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot)
-    ran, told = [], iter(lowered)
-    me = SimpleNamespace(_tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
-    with _sa_mk.patch.object(_dsp_om, "_cap_round", lambda *a: (ran.append(1), plan(score, unpriced, space))[1]):
+        fun, miss = fun if isinstance(fun, tuple) else (fun, 0.0)
+        return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=miss, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot)
+    ran, told, scores = [], iter(lowered), score if isinstance(score, list) else [score] * 3
+    me = SimpleNamespace(_evaluations=100, _tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+    with _sa_mk.patch.object(_dsp_om, "_cap_round", lambda *a: (ran.append(1), setattr(me, "_evaluations", me._evaluations + work), plan(scores[len(ran) - 1], unpriced, space))[2]):
         got = _PfOpt._repair_throttled_buffer_caps(me, None, None, plan(5.0, unpriced, space), np.full(4, 5.0), 0.25, np.ones(4), None, None, None)
     return len(ran), got.objective_value
 
 
-R.check("a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; a lowered ceiling's round ships as before",
+R.check("a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; an ordinary plan's lowered ceiling ships its last round",
         [_cbs_loop(*a) for a in (((False, False), "plan", _cbs_sp, 4.0), ((False, False), "plan", _cbs_sp, 6.0), ((False,), None, _cbs_sp, 4.0),
                                  ((False,), "plan", np.zeros(4), 4.0), ((True, False), "plan", _cbs_sp, 6.0), ((True, False), None, _cbs_sp, 6.0))]
-        == [(1, 4.0), (1, 5.0), (0, 5.0), (0, 5.0), (1, 6.0), (1, 6.0)])
+        == [(1, 4.0), (1, 5.0), (0, 5.0), (0, 5.0), (1, 5.0), (1, 6.0)])
+R.check("of a serving arm's plan and its rounds the lowest ships, first or middle, by the objective and the hot-water miss together",
+        [_cbs_loop((True,) * 3, "plan", _cbs_sp, list(s)) for s in ((6.0, 4.0, 7.0), ((3.0, 9.0), 6.0, 7.0), ((4.5, 0.4), (3.0, 1.9), (4.0, 2.0)))]
+        == [(3, 4.0), (3, 5.0), (3, 3.0)])
+R.check("no round of a serving arm's plan starts once the repair has spent one and a half times the solve's evaluations; an ordinary plan's rounds go on",
+        [_cbs_loop((True,) * 3, carried, _cbs_sp, 4.0, work)[0] for carried, work in (("plan", 74), ("plan", 75), ("plan", 150), (None, 150))] == [3, 2, 1, 3])
 R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
         [n > 0 for _, n in _cbs_got] == [False] * 6 + [True] * 2, repr([n for _, n in _cbs_got]))
 _cbs_cut = [_cbs_solve(*cell, rounds=4)[1] for cell in _cbs_cells[:3]]

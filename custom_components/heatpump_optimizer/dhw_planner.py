@@ -21,6 +21,7 @@ attribute after construction: everything it decides is in what it returns
 from __future__ import annotations
 
 import logging
+import pickle
 from dataclasses import dataclass
 from datetime import datetime
 from functools import partial
@@ -379,6 +380,13 @@ class _Horizon(Protocol):
     def holiday_flags(self) -> np.ndarray | None: ...
 
 
+#: What a build may read of the horizon: the view above, which the type check holds it to.
+_HORIZON_READS = tuple(name for name, read in vars(_Horizon).items() if isinstance(read, property))
+#: Steps the greedy planner's tank walk takes at a time on its way to the
+#: first shortfall. Work only: any length buys the same charges.
+_WALK_STEPS = 8
+
+
 class _PlannerConfig(Protocol):
     """The optimizer settings the planner prices and sizes blocks with."""
 
@@ -410,7 +418,7 @@ class DhwPlanner:
         self.config = config
         self._pv_surplus = pv_surplus
         self._price_known = price_known
-        self.first_builds: dict[bytes, Any] = {}  # of this ``optimize``, for ``dhw_charges.first_build``
+        self.builds: dict[bytes, Any] = {}  # of this ``optimize``, for ``optimizer._known_build``
         self.charge_runs = charge_runs
         self._beside_kw = beside_kw
 
@@ -418,6 +426,11 @@ class DhwPlanner:
         """A planner like this one that sizes beside ``beside_kw``; itself when that is None."""
         return self if beside_kw is None else type(self)(
             self.model, self.config, self._pv_surplus, self._price_known, self.charge_runs, beside_kw=beside_kw)
+
+    def build_key(self, h: _Horizon, handed: tuple[Any, ...]) -> bytes:
+        """Every input of one build: the horizon's, all the planner holds and what the call is ``handed``."""
+        held = {name: value for name, value in vars(self).items() if name not in ("model", "builds")}
+        return pickle.dumps(([getattr(h, name) for name in _HORIZON_READS], self.model.params, held, handed))
 
     def _dhw_planning_prices(
         self,
@@ -2015,6 +2028,22 @@ class DhwPlanner:
             pos = end
         return True
 
+    def _walk_to_shortfall(
+        self, ctx: _DhwPlanContext, temps: np.ndarray, start: int, plan: np.ndarray, draw_rates: np.ndarray,
+        requirement: np.ndarray, unreachable: set[int],
+    ) -> int | None:
+        """Refresh ``temps`` after ``start`` as far as the first step short of ``requirement`` and not ``unreachable``;
+        that step, or ``None`` with the whole horizon walked. ``temps`` up to ``start`` holds, with no such step before it."""
+        while start < plan.size:
+            end = min(start + _WALK_STEPS, plan.size)
+            self._dhw_extend_temps(
+                temps, start, plan[:end], ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw)
+            for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] > SHORTFALL_K):
+                if start + int(i) not in unreachable:
+                    return start + int(i)
+            start = end
+        return None
+
     def _plan_dhw_cheapest_first(
         self,
         ctx: _DhwPlanContext,
@@ -2075,16 +2104,15 @@ class DhwPlanner:
         loss_rate_per_hour = ctx.store.ua_kw_per_c / c_dhw
 
         unreachable: set[int] = set()
-        temps: np.ndarray | None = None
+        temps, walk_from = np.full(n_steps + 1, float(initial_temp)), 0
         for _ in range(400):
-            temps, gaps, k = self._dhw_shortfall(
-                temps, plan, initial_temp, outdoor_temps, draw_rates, dt,
-                humidity, requirement, unreachable, ctx.tank_exo_kw,
-            )
+            # A round reads the tank up to the first step short only, so the
+            # walk ends there.
+            k = self._walk_to_shortfall(ctx, temps, walk_from, plan, draw_rates, requirement, unreachable)
             if k is None:
                 break
 
-            needed_kwh = float(gaps[k]) * c_dhw
+            needed_kwh = float(requirement[k] - temps[k + 1]) * c_dhw
 
             # The tank may not be planned above its ceiling, except that a
             # requirement (an anti-legionella cycle, typically) always has to
@@ -2110,6 +2138,7 @@ class DhwPlanner:
                 # Nothing can fix this step; move on rather than abandoning the
                 # rest of the horizon.
                 unreachable.add(k)
+                walk_from = k + 1
                 continue
 
             def retained_fraction(j: int) -> float:
@@ -2158,13 +2187,14 @@ class DhwPlanner:
                     plan[j] = min_run_power
                 added = take
                 # Charging one slot changes every later tank temperature, so
-                # re-simulate before choosing the next one. This is what keeps
-                # the plan from overshooting the tank's maximum temperature.
-                self._dhw_extend_temps(temps, j, plan, outdoor_temps, draw_rates, dt, humidity, exo_kw=ctx.tank_exo_kw)
+                # the next round walks on from it. This is what keeps the plan
+                # from overshooting the tank's maximum temperature.
+                walk_from = j
                 break
 
             if added <= 1e-9:
                 # No candidate could absorb energy for this step either.
                 unreachable.add(k)
+                walk_from = k + 1
 
         return np.clip(plan, 0.0, p_dhw_max)

@@ -64,7 +64,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, descend_quietened, first_build, off_after_charges
+from .dhw_charges import ChargeRuns, descend_quietened, off_after_charges
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -272,6 +272,7 @@ def _descend(
         free_batch=partial(pair[1], held=False),
         **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
            if opt.model.params.nzone_active else {}))
+    opt._evaluations += res.evaluations
     if memo is not None:
         memo[key] = res
     return res
@@ -509,6 +510,17 @@ def _dhw_build(
         off_steps=h.off_steps,
         **extra,
     )
+
+
+def _known_build(planner: DhwPlanner, h: _Horizon, p_max: float, **extra: Any) -> tuple[Any, np.ndarray]:
+    """:func:`_dhw_build`, or the one already made from the same inputs, every one of them in the key
+    (``DhwPlanner.build_key``). Two serving arms of a solve, and the rounds of a cap repair, whose lowered space
+    ceilings a build does not read, meet the same inputs again; the planner lives for one ``optimize``."""
+    key = planner.build_key(h, (p_max, h.power_caps_extra, h.dhw_blocked, h.off_steps, sorted(extra.items())))
+    if key not in planner.builds:
+        planner.builds[key] = _dhw_build(planner, h, p_max, **extra)
+    built: tuple[Any, np.ndarray] = planner.builds[key]
+    return built
 
 
 def _avoid_priced_switches(
@@ -1710,11 +1722,13 @@ class _Descents:
         self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
         self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
         self.memo: dict[bytes, Any] = {}
+        self.evaluations = 0  # of the runs, their restarts aside
 
     def run(self, x0: np.ndarray) -> Any:
         bounds, args, maxiter = self.scope
         while True:
             res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
+            self.evaluations += int(getattr(res, "nfev", 0))
             res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
             if self.batch is self.law:
                 return res
@@ -1869,6 +1883,7 @@ def _multi_start_minimize(
     ended.sort(key=lambda end: end[0])
     best = ended[0][1]
     best.fun = ended[0][0]  # a failed line search leaves another point's value
+    best.evaluations = descents.evaluations
     best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
     return best
 
@@ -1961,7 +1976,7 @@ def _combi_flux_exchange(
 
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
         opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
-        plan, opt._dhw_requirement = _dhw_build(by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
+        plan, opt._dhw_requirement = _known_build(by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
         return np.asarray(plan.schedule)
 
     def walked(schedule: np.ndarray) -> tuple[float, np.ndarray, tuple[Any, ...]]:
@@ -1969,6 +1984,7 @@ def _combi_flux_exchange(
         return _walked_breach(opt, h, draw_rates, space_power, schedule, opt._dhw_requirement), schedule, _arm_state(opt)
 
     levels = DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
+    levels.builds = planner.builds
     space_net, best = None, walked(dhw_power)
     for _ in range(_COMBI_EXCHANGE_ROUNDS):
         space_net = net_under(dhw_power, space_net)
@@ -2028,16 +2044,18 @@ def _cap_tighten_starts(
     return clipped, np.minimum(_price_ranked_start(prices, energy, p_max, dt), power_caps)
 
 
-def _cap_round(solve: Callable[..., Any], starts: tuple[np.ndarray, np.ndarray], unpriced: np.ndarray | None) -> Any:
+def _cap_round(
+    solve: Callable[..., Any], starts: tuple[np.ndarray, np.ndarray], unpriced: np.ndarray | None, spent: Callable[[], bool],
+) -> Any:
     """One round's re-solve under lowered ceilings, from ``_cap_tighten_starts``' ``(shipped plan, price-ranked)``.
     Where a serving arm made the plan (``unpriced_space``), the ordinary arms do not see its hot-water shortfall
     and lose to it again. So that arm alone is re-solved, from the shipped plan and the ``unpriced`` one, and the
-    ordinary arms run only where it leaves a miss."""
+    ordinary arms run only where it leaves a miss and the repair's work is not ``spent``."""
     if unpriced is None:
         return solve(starts)
     plan = solve((unpriced,), serve_from=starts[0])
     plan.unpriced_space = unpriced
-    return plan if plan.dhw_breach_cost <= 0.0 else _better_objective(plan, solve())
+    return plan if plan.dhw_breach_cost <= 0.0 or spent() else _better_objective(plan, solve())
 
 
 def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> tuple[Any, ...]:
@@ -2596,6 +2614,9 @@ def classify_dhw_steps(
 #: abandoned entirely. Each round costs a full solve, so this trades run time
 #: against how precisely an unsafe plan can be salvaged.
 _SAFETY_REPAIR_ROUNDS = 3
+#: What the cap repair of a plan the serving arm made may spend before it stops starting solves, in the descents'
+#: objective evaluations against those of the solve it repairs. A count, never a clock: the plan does not depend on the machine.
+_CAP_REPAIR_WORK = 1.5
 
 #: Reasons a pinned-on step keeps rather than being relabelled manual: they are
 #: hard requirements it would have run for regardless of the pin.
@@ -3697,6 +3718,8 @@ class HeatPumpOptimizer:
     #: A zone group's linear floor price, as a fraction of its own: 1.0, but for
     #: the run that moves the starts (``_with_group_continuation``).
     _floor_l1_scale = 1.0
+    #: Objective evaluations the current ``optimize``'s descents have taken.
+    _evaluations = 0
 
     def __init__(
         self,
@@ -4701,7 +4724,7 @@ class HeatPumpOptimizer:
         # channel left ``None`` stays fully automatic and costs nothing.
         space_pins = self._normalise_pins(space_pins, n_steps)
         dhw_pins = self._normalise_pins(dhw_pins, n_steps)
-        self._dhw_requirement = None
+        self._dhw_requirement, self._evaluations = None, 0
         released_space: set[int] = set()
         released_dhw: set[int] = set()
 
@@ -5311,8 +5334,16 @@ class HeatPumpOptimizer:
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
         """Re-solve after lowering ceilings where the tank clamp refused heat, each round by ``_cap_round``.
-        A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling."""
+        A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling,
+        and of such a plan's rounds the best ships: a later one can miss hot water an earlier one served. No such round,
+        nor its ordinary arms, starts once the repair has spent ``_CAP_REPAIR_WORK``."""
+        best, first = result, self._evaluations
+
+        def spent() -> bool:
+            return self._evaluations - first >= _CAP_REPAIR_WORK * first
         for repaired in range(_SAFETY_REPAIR_ROUNDS):
+            if repaired and result.unpriced_space is not None and spent():
+                break
             lowered = self._tighten_buffer_caps(
                 weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours)
             if not lowered and (repaired or result.unpriced_space is None or off_after_charges(
@@ -5320,9 +5351,10 @@ class HeatPumpOptimizer:
                 break
             starts = _cap_tighten_starts(
                 np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power)
-            solved = _cap_round(solve, starts, result.unpriced_space)
-            result = solved if lowered else _better_objective(result, solved)
-        return result
+            served = result.unpriced_space is not None
+            result = _cap_round(solve, starts, result.unpriced_space, spent)
+            best = _better_objective(result, best) if served else result
+        return best
 
     def _safety_release_steps(
         self,
@@ -5803,7 +5835,7 @@ class HeatPumpOptimizer:
         # — and the energy-cost term then decides *when* that happens.
         self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
         entry_wood = planner._dhw_coil_wood_forecast(h)
-        dhw_plan, self._dhw_requirement = first_build(planner, h, lambda: _dhw_build(planner, h, p_max, wood_temps=entry_wood))
+        dhw_plan, self._dhw_requirement = _known_build(planner, h, p_max, wood_temps=entry_wood)
 
         dhw_floor_temps = dhw_plan.floor_temps
         dhw_ready_temps = dhw_plan.ready_temps
@@ -5843,7 +5875,7 @@ class HeatPumpOptimizer:
 
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
 
-        memos: dict[tuple[bool, bytes | None], _DescentMemo] = {}  # per combi flux, which the objective carries
+        memos: dict[tuple[bytes | None, ...], _DescentMemo] = {}  # per combi flux, and requirement served, which the objective carries
 
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
@@ -5857,7 +5889,8 @@ class HeatPumpOptimizer:
                 p_max,
                 init_base, anchor_power,
                 *_at_exo(exo, serve, self._dhw_requirement, objective, objective_batch),
-                *((arm, memos.setdefault((serve, None if exo is None else exo.tobytes()), {})) if h.branch_descents
+                *((arm, memos.setdefault((None if exo is None else exo.tobytes(), self._dhw_requirement.tobytes() if serve else None), {}))
+                  if h.branch_descents
                   else () if arm == _BOTH else (arm,)),
             )
 

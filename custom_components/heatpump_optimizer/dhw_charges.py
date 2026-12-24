@@ -336,18 +336,6 @@ class _StoreProgram:
         return None
 
 
-def first_build(planner: DhwPlanner, h: Any, build: Callable[[], Any]) -> Any:
-    """A solve's first hot-water ``build``, or the one the round's ordinary solve made from the same inputs.
-
-    A cap round (``h.serve_from``) lowers space ceilings alone, which the build does not read. The key
-    holds what else differs between two solves of one ``optimize``, whose planner keeps the builds.
-    """
-    key = pickle.dumps((h.dhw_pins, h.valve_targets, h.power_caps_extra, h.dhw_blocked, h.off_steps))
-    if h.serve_from is None or key not in planner.first_builds:
-        planner.first_builds[key] = build()
-    return planner.first_builds[key]
-
-
 def off_after_charges(space: Any, charges: Any, lows: Any = 0.0) -> np.ndarray | None:
     """``space`` at ``lows`` after the last hot-water charge, ``None`` where it is that already or nothing charges.
 
