@@ -302,7 +302,13 @@ class Box:
         left = sorted((s for s in smith if s not in x.todo), key=lambda s: (s in mt.EXCLUSIVE, self.cost.get(s, 0.0)))
         x.readers = [s for s in left if s in READS] + [s for s in left if s == HEADERS]   # HEADERS measures time: no pin rests on it alone
         x.rest = [s for s in left if s not in x.readers]
-        if (was := self.known.get(x.mut["anchor"])) in smith:   # only the order: it must kill here again, else the site goes on as any other
+        for s in self.a.without:   # known to be red on this tree without any change: it can judge nothing, so the site stays open, never a survivor
+            if s in smith:
+                x.unread.append(s)
+                x.todo, x.rest, x.readers = ([d for d in v if d != s] for v in (x.todo, x.rest, x.readers))
+        if self.a.fast:   # the first of two stages: a site these do not kill stays open for the second, which starts with --after
+            x.todo, x.rest, x.readers = [s for s in x.todo if s in self.pre or s == RULER], [], []
+        if (was := self.known.get(x.mut["anchor"])) in smith and was not in x.unread and (not self.a.fast or was in self.pre):   # only the order: it must kill here again, else the site goes on as any other
             x.todo, x.rest, x.readers = [was] + [s for s in x.todo if s != was], [s for s in x.rest if s != was], [s for s in x.readers if s != was]
 
     def ask(self, *drivers: str) -> None:
@@ -693,7 +699,7 @@ class Box:
                     self.first.append(("base", s))
             if self.a.supply:
                 self.ask(*(s for s in drivers if s not in LAST and self.rec.get(s, 0.0) > 600))
-            if len(self.sites) >= 8 and DEAR in drivers and not self.known:
+            if len(self.sites) >= 8 and DEAR in drivers and not self.known and not self.a.fast:
                 self.ask(DEAR)   # some site will need it, and its own two runs are the longest thing here
             log(f"{len(self.sites)} site(s), {len(drivers)} drivers, {len(self.pre)} of them traced first; {workers} workers; "
                 f"harmless edit at {self.null['file']}:{self.null['line']}")
@@ -832,6 +838,31 @@ def warm(a, box: Box) -> None:
         log(f"borrowed from {ref}: {len(box.reach)} drivers timed or traced, {len(box.borrowed)} unchanged runs, {len(box.nulls)} harmless runs")
 
 
+def take_ran(box: Box, tip: str) -> int:
+    """What another start already ran on the open sites of this very tree. A pass taken over can only leave a site open, never pin it."""
+    ran = {r["anchor"] + r["new"]: r for rows in json.loads(git("show", f"{tip}:pinfast/open.json")).values() for r in rows}
+    n = 0
+    for x in box.sites:
+        if r := ran.get(x.mut["anchor"] + x.mut["new"].strip()):
+            x.passed, x.crash, x.timeout = list(r["passed"]), dict(r["crash"]), list(r["timed_out"])
+            n += 1
+    return n
+
+
+def after(a, box: Box) -> None:
+    """The second stage: the first stage's runs are not made again. Its kills are not taken over: such a site does not belong here."""
+    for ref in a.after:
+        tip = git("ls-remote", a.remote, f"refs/heads/{ref}", limit=120).split("\t")[0]
+        if not tip:
+            log(f"nothing to take over: {ref} does not exist")
+            continue
+        git("fetch", "-q", "--no-write-fetch-head", a.remote, tip)
+        if not same_tree(tip, a.head):
+            log(f"nothing to take over: {ref} is of another tree")
+            continue
+        log(f"runs taken over from {ref} for {take_ran(box, tip)} site(s)")
+
+
 def resume(a, box: Box) -> None:
     """Take over what an earlier start of this same shard published at the same head."""
     tip = git("ls-remote", a.remote, f"refs/heads/{a.ref}", limit=120).split("\t")[0]
@@ -846,11 +877,7 @@ def resume(a, box: Box) -> None:
     except (RuntimeError, ValueError):
         return
     borrow(box, tip)
-    ran = {r["anchor"] + r["new"]: r for rows in json.loads(git("show", f"{tip}:pinfast/open.json")).values() for r in rows}
-    for x in box.sites:
-        r = ran.get(x.mut["anchor"] + x.mut["new"].strip())
-        if r:
-            x.passed, x.crash, x.timeout = list(r["passed"]), dict(r["crash"]), list(r["timed_out"])
+    take_ran(box, tip)
     mine = {x.mut["anchor"] for x in box.sites}
     box.entries.update({k: v for k, v in old.items() if k in mine})
     box.sites = [x for x in box.sites if x.mut["anchor"] not in old]
@@ -875,6 +902,9 @@ def main() -> int:
     p.add_argument("--minus", action="append", default=[], help="leave out the sites already unpinned at this commit")
     p.add_argument("--only", help="a JSON list of anchors: drive these and no others, whatever the ledger says")
     p.add_argument("--first", default="", help="a JSON map of anchor to script: the killer measured on an earlier head, tried first")
+    p.add_argument("--fast", action="store_true", help="the first of two stages: only the fast scripts that run the line; the rest is left open")
+    p.add_argument("--after", action="append", default=[], help="the second stage: a first stage's result ref of the same head, whose runs are not made again")
+    p.add_argument("--without", action="append", default=[], help="a script known to be red on this tree without any change: not run, its sites stay open")
     p.add_argument("--harmless", action="store_true", help="with --only: drive the harmless comment as a site too; it must survive")
     p.add_argument("--topic", default="", help="the seat's topic, whose inbox may say STOP")
     p.add_argument("--minutes", type=float, default=0, help="no further driver of the last group starts after this many minutes")
@@ -910,6 +940,7 @@ def main() -> int:
         load_table()
         mine, pool, inv, base, budgets = discover(a)
         box = Box(a, mine, pool, inv, base, budgets)
+        after(a, box)
         resume(a, box)
         warm(a, box)
     except (Exception, SystemExit) as e:  # noqa: BLE001

@@ -206,6 +206,22 @@ sys.exit(p.main())
             del DRIVERS[n]
         t = (d / "drive.py").read_text().splitlines()
         (d / "drive.py").write_text("\n".join(f"SECS = {({f'tests/{n}.py': s for n, (s, _) in DRIVERS.items()})!r}" if x.startswith("SECS = ") else x for x in t))
+        r, show = go("fast", ["named GUARD_OFF", "dear_only GUARD_OFF", "nobody GUARD_OFF"], "--fast")
+        got = {k.split(":")[1].split()[0]: v["killed_by"] for k, v in json.loads(show("pinfast/pins.json") or "{}").items()}
+        ran = [json.loads(x) for x in show("pinfast/runs.jsonl").splitlines()]
+        check("--fast: what a fast script kills is pinned, no long script runs, and the rest is open, not a survivor",
+              set(got) == {"named"} and not any(x["driver"] == "tests/dear.py" for x in ran) and "VERDICT: INCOMPLETE" in show("RESULT.md") and "2 open" in show("RESULT.md")
+              and "0 survived" in show("RESULT.md"), show("RESULT.md") + show("pinfast/run.log"))
+        r, show = go("second", ["dear_only GUARD_OFF", "nobody GUARD_OFF"], "--after", "ciproxy/fast")
+        got = {k.split(":")[1].split()[0]: v["killed_by"] for k, v in json.loads(show("pinfast/pins.json") or "{}").items()}
+        again = {(x["site"], x["driver"]) for x in ran} & {(json.loads(x)["site"], json.loads(x)["driver"]) for x in show("pinfast/runs.jsonl").splitlines()}
+        check("--after: the long script finds its site, no run of the first stage is made again, and what nothing notices is a survivor",
+              got == {"dear_only": "tests/dear.py"} and ran and not again and "1 survived" in show("RESULT.md") and "VERDICT: FAIL" in show("RESULT.md"),
+              f"{again} " + show("RESULT.md") + show("pinfast/run.log"))
+        r, show = go("without", ["nobody GUARD_OFF"], "--without", "tests/dear.py")
+        check("--without: the script is not run and its sites are open, never survivors",
+              "0 survived" in show("RESULT.md") and "1 open" in show("RESULT.md") and "tests/dear.py" not in show("pinfast/runs.jsonl") and "VERDICT: INCOMPLETE" in show("RESULT.md"),
+              show("RESULT.md") + show("pinfast/run.log"))
         r, show = go("live", ["nobody GUARD_OFF", "crashes GUARD_OFF"])
         check("a survivor is named and the verdict is FAIL", "SURVIVORS" in show("RESULT.md") and "m.py:19 GUARD_OFF" in show("pinfast/survivors.txt") and show("RESULT.md").rstrip().endswith("VERDICT: FAIL"), show("RESULT.md") + r.stderr[-800:])
         check("a site that only crashes is listed so, with the table's own verdict beside it", "CRASH ONLY" in show("RESULT.md") and "table's own verdict: killed by tests/crash.py" in show("RESULT.md") and "m.py:13" not in show("pinfast/survivors.txt"), show("RESULT.md"))
