@@ -6413,27 +6413,27 @@ R.check("a ledger read that lands after the unload starts no backfill; control: 
 from collections import Counter  # noqa: E402
 import json as _json  # noqa: E402
 # D16-s2-01: the write half itself crosses a quarter. Step 0, 1 and 2 differ in displace, valve and frequency.
-from dataclasses import replace as _sw_replace  # noqa: E402
-from heatpump_optimizer import heat_curve as _sw_hc, off_restore as _sw_or  # noqa: E402
-from heatpump_optimizer.const import MODE_COMFORT as _SW_COMFORT  # noqa: E402
+from dataclasses import replace as _wh_replace  # noqa: E402
+from heatpump_optimizer import heat_curve as _wh_hc, off_restore as _wh_or  # noqa: E402
+from heatpump_optimizer.const import MODE_COMFORT as _WH_COMFORT  # noqa: E402
 from plants import _r11ar_key  # noqa: E402
 
-_SW_D, _SW_V, _SW_F = [2.0, 9.0, 5.0, 5.0], [20.0, 18.0, 19.0, 19.0], {2.0: 40.0, 9.0: 60.0, 5.0: 50.0}
-_SW_TAIL = ("mqtt:ecl110/displace/set", "mqtt:ecl110/command", "number.offset", "number.freq", "number.valve")
+_WH_D, _WH_V, _WH_F = [2.0, 9.0, 5.0, 5.0], [20.0, 18.0, 19.0, 19.0], {2.0: 40.0, 9.0: 60.0, 5.0: 50.0}
+_WH_TAIL = ("mqtt:ecl110/displace/set", "mqtt:ecl110/command", "number.offset", "number.freq", "number.valve")
 
 
-def _sw_want(step):
-    return dict(zip(_SW_TAIL, (_SW_D[step],) * 3 + (_SW_F[_SW_D[step]], _SW_V[step])))
+def _wh_want(step):
+    return dict(zip(_WH_TAIL, (_WH_D[step],) * 3 + (_WH_F[_WH_D[step]], _WH_V[step])))
 
 
-def _sw_value(service, data):
+def _wh_value(service, data):
     v = (data or {}).get("value", (data or {}).get("payload"))
     if isinstance(v, str) and v.startswith("{"):
         v = _json.loads(v)["command"]["displace"]
     return {"turn_on": 1.0, "turn_off": 0.0}.get(service, None if v is None else float(v))
 
 
-async def _sw_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unload=False, off=False, case=None,
+async def _wh_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unload=False, off=False, case=None,
                   ticks=0, start=(14, 50), **config):
     """One write half from minute 14:50 of step 0, then the minute tick to ``ticks``.
 
@@ -6442,13 +6442,13 @@ async def _sw_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
     ([minute, output, value] per send, the sends of the cycle, the outputs sent after the release).
     """
     hass = _r11ar_hass()
-    c = _r11ar_coord(hass, FakeEntry(data={**_r11ar_config(), **config}, entry_id=f"sw_{next(_R11AR_IDS)}"))
+    c = _r11ar_coord(hass, FakeEntry(data={**_r11ar_config(), **config}, entry_id=f"wh_{next(_R11AR_IDS)}"))
     c._mode, held = _PA_AUTO, _ca_pa.state_for(c)
     on = [True] + [not off] * 3
-    plan = _sw_replace(_r11ar_plan("ssss"), displace_schedule=_SW_D, valve_target_schedule=_SW_V,
+    plan = _wh_replace(_r11ar_plan("ssss"), displace_schedule=_WH_D, valve_target_schedule=_WH_V,
                        heat_pump_on_schedule=on, power_schedule=[1.5 if o else 0.0 for o in on])
-    c._freq_map.recommend = lambda *_a, **_k: _SW_F.get((c._current_action or {}).get("displace_value"), 40.0)
-    sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _sw_or.async_arm
+    c._freq_map.recommend = lambda *_a, **_k: _WH_F.get((c._current_action or {}).get("displace_value"), 40.0)
+    sent, after, down, n, inner, real_arm = [], [], [], Counter(), hass.services.async_call, _wh_or.async_arm
 
     def _minute():
         return (_ca_dt.now() - _R11AR_T0).total_seconds() / 60
@@ -6460,7 +6460,7 @@ async def _sw_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
     async def _call(domain, service, data=None, **kw):
         n["call"] += 1
         i, row = n["call"], len(sent)
-        sent.append((_minute(), _r11ar_key(data), _sw_value(service, data)))
+        sent.append((_minute(), _r11ar_key(data), _wh_value(service, data)))
         if c._entry_released and _asyncio.current_task() not in down:
             after.append(_r11ar_key(data))
         if i == at:
@@ -6486,7 +6486,7 @@ async def _sw_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=15, seconds=1))
         return await real_arm(*args, **kw)
 
-    hass.services.async_call, _sw_or.async_arm = _call, _arm
+    hass.services.async_call, _wh_or.async_arm = _call, _arm
     try:
         _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=14, seconds=50))
         c._optimization_result = plan
@@ -6495,7 +6495,7 @@ async def _sw_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
         if case == "experiment":
             _ca_boost.adopt_plan(c, {**c._current_action, "mode": "system_identification"})
         elif case == "comfort":
-            c._mode = _SW_COMFORT
+            c._mode = _WH_COMFORT
         held.supply = (_R11AR_T0, True)
         _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=start[0], seconds=start[1]))
         await c._actuate_plan()
@@ -6509,48 +6509,48 @@ async def _sw_run(at=None, arm=None, *, minute=15, jumps=None, release=None, unl
             await _tick()
             _r11ar_settle(hass)
     finally:
-        _sw_or.async_arm = real_arm
+        _wh_or.async_arm = real_arm
     return sent, cycle, after
 
 
-def _sw_stale(cycle):
+def _wh_stale(cycle):
     """The outputs sent in step 1 with step 0's value."""
-    return [k for m, k, v in cycle if m >= 15 and k in _SW_TAIL and v == _sw_want(0)[k]]
+    return [k for m, k, v in cycle if m >= 15 and k in _WH_TAIL and v == _wh_want(0)[k]]
 
 
-def _sw_first(sent, key, value):
+def _wh_first(sent, key, value):
     return next((round(m) for m, k, v in sent if (k, v) == (key, value)), None)
 
 
-_sw_never, _sw_before = _as(_sw_run, ticks=30), _as(_sw_run, start=(15, 1), ticks=30)
-_sw_calls = [(k, v) for _m, k, v in _sw_never[1]]
+_wh_never, _wh_before = _as(_wh_run, ticks=30), _as(_wh_run, start=(15, 1), ticks=30)
+_wh_calls = [(k, v) for _m, k, v in _wh_never[1]]
 R.check(
     "D16-s2-01 null: with no quarter during the write half, or one before it, the cycle sends its ten calls once, "
     "each output on the one step's value",
-    [[(k, v) for _m, k, v in r[1] if k in _SW_TAIL] for r in (_sw_never, _sw_before)]
-    == [[(k, 3.0 if (k, s) == ("number.offset", 1) else v) for k, v in _sw_want(s).items()] for s in (0, 1)]
-    and [len(r[1]) for r in (_sw_never, _sw_before)] == [10, 10],
-    f"{_sw_never[1]} {_sw_before[1]}",
+    [[(k, v) for _m, k, v in r[1] if k in _WH_TAIL] for r in (_wh_never, _wh_before)]
+    == [[(k, 3.0 if (k, s) == ("number.offset", 1) else v) for k, v in _wh_want(s).items()] for s in (0, 1)]
+    and [len(r[1]) for r in (_wh_never, _wh_before)] == [10, 10],
+    f"{_wh_never[1]} {_wh_before[1]}",
 )
-_sw_one = _as(_sw_run, 1, ticks=30)
+_wh_one = _as(_wh_run, 1, ticks=30)
 R.check("D16-s2-01: a quarter that begins during the cycle's first call leaves no output on the ended step's value",
-        _sw_stale(_sw_one[1]) == [], f"{_sw_one[1]}")
+        _wh_stale(_wh_one[1]) == [], f"{_wh_one[1]}")
 R.check("D16-s2-01: ... and the frequency of the new step goes out in it, not five minutes behind a stale one",
-        _sw_first(_sw_one[0], "number.freq", 60.0) == 15, f"{_sw_one[0]}")
-_sw_each = {(w, i): _sw_stale(_as(_sw_run, **{w: i})[1]) for w, count in (("at", 10), ("arm", 8)) for i in range(1, count + 1)}
+        _wh_first(_wh_one[0], "number.freq", 60.0) == 15, f"{_wh_one[0]}")
+_wh_each = {(w, i): _wh_stale(_as(_wh_run, **{w: i})[1]) for w, count in (("at", 10), ("arm", 8)) for i in range(1, count + 1)}
 R.check("D16-s2-01: the same in each of the cycle's ten calls, and while any of its restores is saved",
-        not any(_sw_each.values()), str({k: v for k, v in _sw_each.items() if v}))
-_sw_twice = {i: Counter(k for _m, k, _v in _as(_sw_run, i)[1]) for i in range(1, 11)}
+        not any(_wh_each.values()), str({k: v for k, v in _wh_each.items() if v}))
+_wh_twice = {i: Counter(k for _m, k, _v in _as(_wh_run, i)[1]) for i in range(1, 11)}
 R.check("D16-s2-01: a second pass corrects the writers ahead of the boundary, and one boundary owes no third",
-        [_sw_twice[i]["mqtt:ecl110/displace/set"] for i in range(1, 11)] == [1] * 4 + [2] * 6,
-        str(_sw_twice))
-_sw_off = _as(_sw_run, 4, off=True, ticks=30)
+        [_wh_twice[i]["mqtt:ecl110/displace/set"] for i in range(1, 11)] == [1] * 4 + [2] * 6,
+        str(_wh_twice))
+_wh_off = _as(_wh_run, 4, off=True, ticks=30)
 R.check("an off of the step that begins during the supply switch's own call is sent in that step (found in design)",
-        _sw_first(_sw_off[0], "switch.hp", 0.0) == 16, f"{_sw_off[0]}")
+        _wh_first(_wh_off[0], "switch.hp", 0.0) == 16, f"{_wh_off[0]}")
 
 #: Two quarters begin inside one write half, in call i and call j: the output-minutes 16 to 44 in which a topic, the
 #: frequency or the valve stood on another step's value before the re-cut inside the loop (the offset is slewed).
-_SW_CELLS = {
+_WH_CELLS = {
     5: {6: 22, 7: 36, 8: 32, 9: 46, 10: 60, 11: 64},
     6: {7: 36, 8: 32, 9: 46, 10: 60, 11: 64, 12: 50},
     7: {8: 32, 9: 46, 10: 60, 11: 64, 12: 50, 13: 36},
@@ -6560,56 +6560,56 @@ _SW_CELLS = {
 }
 
 
-def _sw_wrong(i, j):
-    sent = _as(_sw_run, jumps={i: 15, j: 30}, ticks=60)[0]
+def _wh_wrong(i, j):
+    sent = _as(_wh_run, jumps={i: 15, j: 30}, ticks=60)[0]
     total = 0
-    for key in set(_SW_TAIL) - {"number.offset"}:
+    for key in set(_WH_TAIL) - {"number.offset"}:
         for m in range(16, 45):
             stood = [v for at, k, v in sent if k == key and round(at, 1) <= m]
-            total += bool(stood) and stood[-1] != _sw_want(m // 15)[key]
+            total += bool(stood) and stood[-1] != _wh_want(m // 15)[key]
     return total
 
 
-_sw_two = {(i, j): (_sw_wrong(i, j), was) for i, row in _SW_CELLS.items() for j, was in row.items()}
+_wh_two = {(i, j): (_wh_wrong(i, j), was) for i, row in _WH_CELLS.items() for j, was in row.items()}
 R.check("D16-s2-01: with a boundary in each pass no pair of calls leaves an output wrong for longer than before",
-        len(_sw_two) == 32 and all(now <= was for now, was in _sw_two.values()),
-        str({k: v for k, v in _sw_two.items() if v[0] > v[1]}))
+        len(_wh_two) == 32 and all(now <= was for now, was in _wh_two.values()),
+        str({k: v for k, v in _wh_two.items() if v[0] > v[1]}))
 R.check("D16-s2-01: ... and over the 32 pairs the wrong output-minutes fall below the 1516 they were",
-        sum(now for now, _was in _sw_two.values()) < 1516 == sum(was for _now, was in _sw_two.values()),
-        str(sum(now for now, _was in _sw_two.values())))
+        sum(now for now, _was in _wh_two.values()) < 1516 == sum(was for _now, was in _wh_two.values()),
+        str(sum(now for now, _was in _wh_two.values())))
 
-_sw_rel = {(i, at): _as(_sw_run, at, release=i)[2] for i in range(1, 11) for at in (i, None)}
+_wh_rel = {(i, at): _as(_wh_run, at, release=i)[2] for i in range(1, 11) for at in (i, None)}
 R.check("a release in any call, at a boundary or not, is followed by no send of the tail",
-        not any(set(v) & {*_SW_TAIL, "switch.vvc"} for v in _sw_rel.values()), str(_sw_rel))
-_sw_down = {(i, at): _as(_sw_run, at, release=i, unload=True)[2] for i in range(1, 11) for at in (i, None)}
+        not any(set(v) & {*_WH_TAIL, "switch.vvc"} for v in _wh_rel.values()), str(_wh_rel))
+_wh_down = {(i, at): _as(_wh_run, at, release=i, unload=True)[2] for i in range(1, 11) for at in (i, None)}
 R.check("an unload begun in any call, at a boundary or not, is followed by no send at all but its own hand-back",
-        not any(_sw_down.values()), str(_sw_down))
+        not any(_wh_down.values()), str(_wh_down))
 
-_sw_gate = {case: [[(k, v) for _m, k, v in _as(_sw_run, at, case=case)[1]] for at in (None, *range(1, 11))]
+_wh_gate = {case: [[(k, v) for _m, k, v in _as(_wh_run, at, case=case)[1]] for at in (None, *range(1, 11))]
             for case in ("experiment", "comfort", "stale")}
 R.check("null: during an experiment, in a mode with no plan and on a stale plan a boundary re-cuts nothing: the calls "
         "are those of a cycle inside one step",
-        all(runs[0] and all(r == runs[0] for r in runs) for runs in _sw_gate.values()), str(_sw_gate))
+        all(runs[0] and all(r == runs[0] for r in runs) for runs in _wh_gate.values()), str(_wh_gate))
 
 #: D12: the re-cut asks the plan, not the plant, and an output not configured is sent nothing in either pass.
-_SW_SETUPS = {
+_WH_SETUPS = {
     "two zones": {"two_zone_enabled": True}, "one zone": {"two_zone_enabled": False},
     "no hot water": {"dhw_enabled": False}, "no heat meter": {"heat_meter_power_entity": None},
     "observe": {"freq_control_mode": "observe"}, "no switch": {"heat_pump_switch_entity": None},
     "no frequency": {"compressor_freq_entity": None}, "no valve": {"mixing_valve_mode": "none"},
     "no curve entity": {"heat_curve_displace_entity": None}, "no topics": {"ecl110_displace_set_topic": "", "ecl110_command_topic": ""},
 }
-_sw_setups = {}
-for _sw_name, _sw_cfg in _SW_SETUPS.items():
-    _sw_null = [k for _m, k, _v in _as(_sw_run, **_sw_cfg)[1]]
-    _sw_got = [_as(_sw_run, at, **_sw_cfg)[1] for at in range(1, len(_sw_null) + 1)]
-    _sw_setups[_sw_name] = (sum(len(_sw_stale(r)) for r in _sw_got), {k for r in _sw_got for _m, k, _v in r} - set(_sw_null))
+_wh_setups = {}
+for _wh_name, _wh_cfg in _WH_SETUPS.items():
+    _wh_null = [k for _m, k, _v in _as(_wh_run, **_wh_cfg)[1]]
+    _wh_got = [_as(_wh_run, at, **_wh_cfg)[1] for at in range(1, len(_wh_null) + 1)]
+    _wh_setups[_wh_name] = (sum(len(_wh_stale(r)) for r in _wh_got), {k for r in _wh_got for _m, k, _v in r} - set(_wh_null))
 R.check("D16-s2-01 over the setups: no stale send in any call, and none to an output the setup does not have",
-        all(v == (0, set()) for v in _sw_setups.values()), str(_sw_setups))
+        all(v == (0, set()) for v in _wh_setups.values()), str(_wh_setups))
 
 
-async def _sw_answers():
-    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"sw_{next(_R11AR_IDS)}"))
+async def _wh_answers():
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"wh_{next(_R11AR_IDS)}"))
     c._mode, c._optimization_result = _PA_AUTO, _r11ar_plan("ssss")
     _ca_dt.freeze(_R11AR_T0)
     c._last_optimization = _ca_dt.now()
@@ -6618,32 +6618,32 @@ async def _sw_answers():
 
 
 R.check("the follower, the topics and the pumps answer nothing, so only the frequency and the valve can owe a write",
-        _as(_sw_answers) == [None] * 3, str(_as(_sw_answers)))
+        _as(_wh_answers) == [None] * 3, str(_as(_wh_answers)))
 
 
-async def _sw_ahead(ends):
+async def _wh_ahead(ends):
     """The persistent arm: the step ends while its record, written ahead, is saved, or does not."""
     hass, running = _r11ar_hass(), [True]
-    entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"sw_{next(_R11AR_IDS)}")
-    real = _sw_or.async_save_state
+    entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"wh_{next(_R11AR_IDS)}")
+    real = _wh_or.async_save_state
 
     async def _save(*args):
         running[0] = not ends
         await real(*args)
-    with _lc_mock.patch.object(_sw_or, "async_save_state", _save):
-        out = await _sw_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2, lambda: running[0])
-    state = _sw_or.consumer_state(entry, _sw_hc.CONSUMER)
-    return out, len(hass.services.calls), {"written", "count"} & set(state), _sw_hc.state_for(entry).send_failed
+    with _lc_mock.patch.object(_wh_or, "async_save_state", _save):
+        out = await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2, lambda: running[0])
+    state = _wh_or.consumer_state(entry, _wh_hc.CONSUMER)
+    return out, len(hass.services.calls), {"written", "count"} & set(state), _wh_hc.state_for(entry).send_failed
 
 
 R.check("a persistent curve write whose step ends while its record is saved sends nothing, keeps the record before it "
         "and stays owed; null: with the step running it is sent and recorded",
-        (_as(_sw_ahead, True), _as(_sw_ahead, False))
+        (_as(_wh_ahead, True), _as(_wh_ahead, False))
         == ((False, 0, set(), True), (True, 1, {"written", "count"}, False)),
-        f"{_as(_sw_ahead, True)} {_as(_sw_ahead, False)}")
+        f"{_as(_wh_ahead, True)} {_as(_wh_ahead, False)}")
 
 
-async def _sw_loop(answers, lasts=()):
+async def _wh_loop(answers, lasts=()):
     """``run_writers`` over writers that answer ``answers``; the n-th write lasts to minute ``lasts[n]``."""
     held, ran, cuts = _ca_pa.ArbiterState(), [], []
     inp = SimpleNamespace(entry_released=False, mode=_PA_AUTO, plan_stale=False, plan=_r11ar_plan("ssssssss"), action={})
@@ -6664,13 +6664,13 @@ async def _sw_loop(answers, lasts=()):
     return await _ca_pa.run_writers(held, lambda: inp, _recut, [_writer(a) for a in answers]), len(ran), cuts
 
 
-_sw_loops = [_as(_sw_loop, *args) for args in (
+_wh_loops = [_as(_wh_loop, *args) for args in (
     ((None, None),), ((True, None),), ((None, True),), ((None, None), (16,)), ((None, None), (1, 16)),
     ((None, None), (16, 16, 31)), ((None, None), (16, 31, 46, 61)))]
 R.check("run_writers: a writer's owed write is answered whichever writer owes it; the step a write outlasts is cut before "
         "the next writer; the writers run twice at most, and a second pass that outlasts its step is owed to the tick",
-        _sw_loops == [(False, 2, []), (True, 2, []), (True, 2, []), (False, 4, [1]), (False, 4, [2]),
-                      (True, 4, [1, 3]), (True, 4, [1, 2, 3])], str(_sw_loops))
+        _wh_loops == [(False, 2, []), (True, 2, []), (True, 2, []), (False, 4, [1]), (False, 4, [2]),
+                      (True, 4, [1, 3]), (True, 4, [1, 2, 3])], str(_wh_loops))
 
 
 async def _lc_steady():
