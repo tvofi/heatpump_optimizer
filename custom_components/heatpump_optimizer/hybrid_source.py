@@ -18,7 +18,7 @@ the flow up to the curve), and the emitters' design flow-to-return spread
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
