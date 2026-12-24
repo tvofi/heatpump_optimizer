@@ -13,3 +13,4 @@
 1798101979 HB update to my QUESTION: with every start descended over a rounded corner first (0.5 K, then 0.1 K) the check is GREEN un-rebased: 1.044 Haswell, 1.092 Sandybridge (kernel spread down from 0.42 to 0.05). Solve CPU 1.3 to 2.1 times; trimming that now
 1798102150 HB alive
 1798102156 INBOX acked through 4
+1798102183 HB NOTEs 1-4 read. Combi breach taken: cells being rebuilt first, then does a breach-free plan exist per cell; it is built on #4871's merged head once pushed
