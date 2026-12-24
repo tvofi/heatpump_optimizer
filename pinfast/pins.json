@@ -19,6 +19,11 @@
     "old": "    return FREQ_MODE_OBSERVE",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/issues.py:clear_issue GUARD_OFF 7e487004": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        elif mine is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/quick_setup.py:tank_answers GUARD_OFF 72552318": {
     "killed_by": "tests/config_flow_steps.py",
     "old": "    elif FIELD_WOOD_BUFFER_TANK in changed:",

@@ -48,3 +48,5 @@
 17:56:37 KILLED custom_components/heatpump_optimizer/quick_setup.py:194 GUARD_OFF by tests/config_flow_steps.py (42s): wood tank no, close: stored, and read back as answered; wood tank no, menu: stored, and read back as answered; wood tank no, a probe alone, close: stored, and r
 17:56:41 KILLED custom_components/heatpump_optimizer/settings_index.py:206 GUARD_OFF by tests/config_flow_steps.py (43s): each of 31 installs: every registry page's index keys equal the keys the driven page renders; each install's text page carries one line per index entry; each of
 17:56:42 unchanged tests/assistant.py: rc=0 failed=0 4s
+17:57:26 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/issues.py:102 GUARD_OFF
+17:57:36 KILLED custom_components/heatpump_optimizer/issues.py:102 GUARD_OFF by tests/features_surface.py (73s): D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's values, and goes with the last hold or a clear naming n
