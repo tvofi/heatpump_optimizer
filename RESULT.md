@@ -8,6 +8,7 @@ tree=cdd4757fc51a80d53e908fe571931069b0cebac3
 ## Commands (rc)
 - setup_merge_driver: rc=0
 - setup_merge: rc=0
+- claims: rc=0
 
 ## FAIL lines
 
