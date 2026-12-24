@@ -24,3 +24,7 @@ ran tests/plan_view.py exit=0 wall=2s
 ran tests/class_ratchet.py exit=0 wall=106s
 ran tests/deployment_shape.py exit=0 wall=3s
 ran tests/finite_boundary.py exit=0 wall=167s
+ran tests/golden.py exit=1 wall=157s
+ran tests/frontend.py exit=0 wall=0s
+ran tests/features_plan.py exit=0 wall=849s
+ran tests/boost_drift_replay.py exit=0 wall=243s
