@@ -25,3 +25,4 @@
 1798087598 HB B code head 96442c21 pushed (main alone, no A needed), scoped run going, body follows. A rename committed b4f24832, class reads 26. C being rebuilt over both
 1798088102 INBOX acked through 7
 1798088120 HB NOTES 6 and 7 taken. Order built: A, B on A, C over both with #4859 and #4878. A body going out now
+1798088815 HB A published b4f24832 with body. B b1ba6677 (on A) and C b7892658 (A, B, #4878 db35ec77, #4859 c8e0dd05) code heads pushed; their bodies follow their runs, B first
