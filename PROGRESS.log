@@ -1,3 +1,4 @@
 1798079361 INIT r12-ciproxy-4859-e540d13d-gate
 1798079396 CKPT merged origin/main, starting gate run snapshot 6f2d1d57f671
 1798079401 HB alive
+1798079627 CKPT gate running, waiting on done marker snapshot e71a71624c22
