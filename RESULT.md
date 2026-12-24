@@ -36,3 +36,4 @@ step 7 (brief_lint): rc=0 :: node tools/policy/brief_lint.mjs
 step 8 (closure no-copies): rc=0 :: python3 tests/closure.py no-copies
 step 9 (mutation_table): rc=0 :: python3 tests/mutation_table.py --base origin/main --max 0
 step 10 (closures derive (full arm) + check): rc=0 :: GOLDEN_REF=origin/main ./tests/derive_closures.sh --out-dir <path> --record-only && python3 -u tests/closure.py check --in-dir <path>
+step 11 (coverage job + ratchet): rc=1 :: tools/coverage/coverage_tree.sh fast; python3 -I -S tests/coverage_ratchet.py --coverage <path>
