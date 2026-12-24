@@ -8155,4 +8155,38 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
          _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
         == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
 
+R.section("D12-s3-04: a pump whose minimum is above 0.8 of nameplate runs hot water at that minimum")
+
+from dataclasses import replace as _pl_replace  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from heatpump_optimizer import dhw_charges as _bl_dc  # noqa: E402
+from plants import _BL_N, _bl_build, _bl_params, _bl_planner  # noqa: E402
+
+_RL_MINS = (1.0, 2.0, 3.5, 4.0)
+_rl_runs = [_bl_dc.run_levels(4.0, low, False, None, None)[0] for low in _RL_MINS]
+R.check(
+    "a 4 kW pump's hot-water run is at or over its floor at every minimum, so the commit never gives up on it",
+    sum(run < low for run, low in zip(_rl_runs, _RL_MINS)) == 0,
+    f"runs {_rl_runs}",
+)
+R.check(
+    "the run is 0.8 of nameplate or the minimum, whichever is higher",
+    _rl_runs == [3.2, 3.2, 3.5, 4.0],
+    f"runs {_rl_runs}",
+)
+_rl_capped = _bl_dc.run_levels(4.0, 3.5, False, [3.3], None)[0]
+R.check("a 3.3 kW cap still bounds a 3.5 kW-minimum pump's run", _rl_capped == 3.3, f"run {_rl_capped}")
+
+_rl_planner = _bl_planner(_pl_replace(_bl_params(0.0), min_electrical_power=3.5, max_electrical_power=4.0),
+                          charge_runs=_bl_dc.ChargeRuns(0.5, False, True))
+_rl_plan = _bl_build(_rl_planner, np.zeros(_BL_N), p_max=4.0)[0]
+_rl_on = _rl_plan[_rl_plan > 1e-6]
+R.check(
+    "at a 3.5 kW minimum every planned charging step runs at 3.5 kW or more",
+    _rl_on.size > 0 and float(_rl_on.min()) >= 3.5 - 1e-9,
+    f"{_rl_on.size} charging steps, lowest {float(_rl_on.min()) if _rl_on.size else 0.0:.3f} kW",
+)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))

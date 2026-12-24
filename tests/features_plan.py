@@ -9066,5 +9066,73 @@ R.check(
     and not np.array_equal(_ro_first.power_schedule, _ro_second.power_schedule),
 )
 
+R.section("#4724: away's unknown state, calendar return time and local comfort")
+import asyncio  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+from zoneinfo import ZoneInfo as _AwZone  # noqa: E402
+
+from homeassistant.util import dt as _wp_dt  # noqa: E402
+
+from heatpump_optimizer import away as _ec_away  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
+
+_aw_none = {e: _ec_away.interpret_presence(None, e) for e in ("person.a", "device_tracker.b")}
+R.check(
+    "#4724: a person or device tracker with no state reads unknown, never away",
+    _aw_none == {"person.a": None, "device_tracker.b": None}, str(_aw_none),
+)
+
+
+async def _aw_recovery(_target):
+    return 1.0
+
+
+def _aw_return(attributes):
+    """The return time ``resolve`` takes from a calendar's attributes."""
+    state = asyncio.run(_ec_away.resolve(
+        _ec_away.AwayConfig(presence_entity="calendar.trip"),
+        now=datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc), presence_raw="on",
+        presence_attributes=attributes, return_raw=None, comfort_temp=21.0,
+        estimate_recovery=_aw_recovery))
+    return None if state.return_time is None else state.return_time.day
+
+
+_aw_days = {key: f"2026-01-{day}T08:00:00+00:00"
+            for key, day in (("end_time", 14), ("end", 15), ("next_event_end", 16))}
+_aw_rows = {
+    "all parse": _aw_return(_aw_days),
+    "first unparseable": _aw_return({**_aw_days, "end_time": "soon"}),
+    "only the last": _aw_return({"next_event_end": _aw_days["next_event_end"]}),
+    "later unparseable": _aw_return({**_aw_days, "end": "soon", "next_event_end": "soon"}),
+}
+R.check(
+    "#4724: a calendar's return time is the first of end_time, end and next_event_end "
+    "that parses; a later key never overrides it",
+    _aw_rows == {"all parse": 14, "first unparseable": 15, "only the last": 16, "later unparseable": 14},
+    str(_aw_rows),
+)
+
+
+def _aw_comfort(zone):
+    """The comfort in force at a 06:30Z return, with the home in ``zone``."""
+    saved = _wp_dt.DEFAULT_TIME_ZONE
+    _wp_dt.DEFAULT_TIME_ZONE = zone
+    try:
+        when = datetime(2026, 1, 14, 6, 30, tzinfo=timezone.utc)
+        return _ec_away.comfort_lookup(
+            OptimizationConfig(comfort_temp_day=21.0, comfort_temp_night=19.5, day_start_hour=7),
+            None, None, when)(when)
+    finally:
+        _wp_dt.DEFAULT_TIME_ZONE = saved
+
+
+_aw_sthlm, _aw_utc = _aw_comfort(_AwZone("Europe/Stockholm")), _aw_comfort(timezone.utc)
+R.check(
+    "#4724: comfort at a return is read on the home's clock: 06:30Z is day comfort in Stockholm",
+    _aw_sthlm == 21.0, f"{_aw_sthlm}",
+)
+R.check("#4724 null control: with the home in UTC the same instant reads the night comfort",
+        _aw_utc == 19.5, f"{_aw_utc}")
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

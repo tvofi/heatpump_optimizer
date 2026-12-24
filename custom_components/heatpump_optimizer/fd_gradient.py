@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import pickle
 from collections.abc import Callable
+from functools import partial
 from typing import Any
 from weakref import WeakKeyDictionary
 
@@ -29,8 +30,10 @@ def run_once(
     """
     if batch is None:
         return minimize(fun, x0, **settings)
-    bound = getattr(batch, "args", ()), getattr(batch, "keywords", {})
-    done = _DESCENTS_RUN.setdefault(getattr(batch, "func", batch), {})
+    func, bound = batch, ((), {})
+    if isinstance(batch, partial):
+        func, bound = batch.func, (batch.args, batch.keywords)
+    done = _DESCENTS_RUN.setdefault(func, {})
     key = pickle.dumps((bound, x0, settings))
     if key not in done:
         done[key] = minimize(fun, x0, **settings)

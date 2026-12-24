@@ -1182,3 +1182,42 @@ def room_instant_trace(
         })
     return rows
 
+from dataclasses import replace as _pl_replace  # noqa: E402
+from datetime import datetime as _bl_dt  # noqa: E402
+from profiles import prices as _bl_prices  # noqa: E402
+from heatpump_optimizer import dhw_planner as _pl_dp  # noqa: E402
+from heatpump_optimizer import thermal_model as _bl_tm  # noqa: E402
+
+_BL_N = 96
+_BL_START = _bl_dt(2026, 1, 15, tzinfo=UTC)
+_BL_STATE = _bl_tm.ThermalState(room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+                                slab_temperature=21.0, buffer_tank_temperature=35.0, dhw_temperature=50.0)
+_bl_hours = np.arange(_BL_N) / 4.0
+
+
+def _bl_params(derate=0.2, **over):
+    return _bl_tm.ThermalParameters(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=5.0,
+                                    cop_partload_derate=derate, **over)
+
+
+def _bl_planner(params, **over):
+    return _pl_dp.DhwPlanner(_bl_tm.ThermalModel(params), SimpleNamespace(pv_export_price=0.0, clamp_planned_levels=False), **over)
+
+
+def _bl_build(planner, space, legionella_hours=None, p_max=5.0, **inputs):
+    """One hot-water build on a 24 h horizon beside ``space``, with the context the program was handed."""
+    state = _pl_replace(_BL_STATE, dhw_hours_since_legionella=legionella_hours)
+    horizon = SimpleNamespace(
+        initial_state=state, prices=np.asarray(_bl_prices("winter_typical", _BL_START), dtype=float)[:_BL_N],
+        n_steps=_BL_N, dt=0.25, step_hours=_bl_hours, start_time=_BL_START, power_caps_extra=None, outdoor_temps=np.full(_BL_N, -5.0),
+        wind_speeds=np.zeros(_BL_N), precipitation=np.zeros(_BL_N), solar_radiation=np.zeros(_BL_N),
+        external_heat_kw=None, valve_targets=None, humidity=None, dhw_pins=None, step_weekdays=None,
+        holiday_flags=None, **inputs)
+    # Patched on the class: at a derate the build runs on a second planner.
+    real, seen = _pl_dp.DhwPlanner._plan_dhw_min_cost, []
+    _pl_dp.DhwPlanner._plan_dhw_min_cost = lambda self, ctx, *a, **k: seen.append(ctx) or real(self, ctx, *a, **k)
+    try:
+        plan = planner._build_dhw_requirements(horizon, p_max=p_max, space_demand=space)[0]
+    finally:
+        _pl_dp.DhwPlanner._plan_dhw_min_cost = real
+    return plan.schedule, seen[0]
