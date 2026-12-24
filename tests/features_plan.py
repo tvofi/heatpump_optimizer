@@ -9851,7 +9851,8 @@ def _m47_scenario_savings() -> None:
 
 _m47_scenario_savings()
 
-# R12 D9-s1-01 / D9-s1-02: within one solve, a descent with the same inputs runs once, and a
+R.section("One solve repeats neither a descent nor a COP column (D9-s1-01, D9-s1-02)")
+# Within one solve, a descent with the same inputs runs once, and a
 # store temperature's COP column is computed once. Priced starts and stops with hot water repeat both.
 import pickle as _ro_pickle  # noqa: E402
 from heatpump_optimizer import dhw_charges as _ro_charges  # noqa: E402

@@ -70793,9 +70793,9 @@ def _p5_feeders(tree):
                        else [x.target] if isinstance(x, (_p5_ast.AugAssign, _p5_ast.AnnAssign))
                        else [])
             for g in targets:
-                hit |= {y.attr for y in _p5_ast.walk(g)
-                        if isinstance(y, _p5_ast.Attribute) and y.attr in sinks
-                        and isinstance(y.ctx, _p5_ast.Store)}
+                hit |= {y.attr for y in (s.value if isinstance(s, _p5_ast.Subscript) else s for s in _p5_ast.walk(g)
+                                         if isinstance(getattr(s, "ctx", None), _p5_ast.Store))
+                        if isinstance(y, _p5_ast.Attribute) and y.attr in sinks}
             if (isinstance(x, _p5_ast.Call) and isinstance(x.func, _p5_ast.Attribute)
                     and isinstance(x.func.value, _p5_ast.Attribute)):
                 owner, meth = x.func.value.attr, x.func.attr
