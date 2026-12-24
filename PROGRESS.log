@@ -44,3 +44,4 @@
 1798102687 HB alive
 1798103208 CKPT physics handoff 11c74a8b taken in; final branch rebuilt on it + tank-credit eacf4814 snapshot c15999c31d1e
 1798103291 HB alive
+1798103753 CKPT final head verified for parity (12 plants), types 0, structure recorded down; suites and mutants running at it snapshot e028a5731065
