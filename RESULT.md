@@ -28,7 +28,7 @@ planned commands (rc or NOT RUN):
   wave: fold_ledger check: rc=0
   policy-docs: policy_lint --hooks: rc=0
   policy_lint.mjs: rc=0
-  selftest: selftest_wiring: NOT RUN
+  selftest: selftest_wiring: rc=0
   selftest: selftest_scope --self-test: NOT RUN
   selftest: alert_list_mutants --self-test: NOT RUN
   selftest: friction_issues --self-test: NOT RUN
@@ -58,6 +58,7 @@ wave: fold_ledger --self-test rc=0
 wave: fold_ledger check rc=0
 policy-docs: policy_lint --hooks rc=0
 policy_lint.mjs rc=0
+selftest: selftest_wiring rc=0
 FAIL run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1: command failed; last 40 lines of its log follow:
      174s  python3 tests/cycle_lane.py
       29s  python3 tests/structure.py
