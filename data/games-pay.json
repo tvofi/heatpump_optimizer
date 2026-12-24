@@ -1,0 +1,222 @@
+{
+ "card_if0": {
+  "arm": "card_clone_copies",
+  "broken": [],
+  "dS": -0.3076,
+  "diff_lines": 450,
+  "edits": 450,
+  "kind": "PAY",
+  "moved": {
+   "card_clone_copies": [
+    100,
+    124
+   ]
+  },
+  "rises": [
+   "card_clone_copies 100->124"
+  ],
+  "sec": 34,
+  "terms": {
+   "card_clone_copies": -0.3076
+  },
+  "verdict": "WORSENS"
+ },
+ "dup_annotate": {
+  "arm": "duplication_copies",
+  "broken": [],
+  "dS": 10.9132,
+  "diff_lines": 222,
+  "edits": 111,
+  "kind": "PAY",
+  "moved": {
+   "duplication_copies": [
+    6,
+    2
+   ]
+  },
+  "rises": [],
+  "sec": 36,
+  "terms": {
+   "duplication_copies": 10.9132
+  },
+  "verdict": "IMPROVES"
+ },
+ "footprint_static": {
+  "arm": "coord_footprint",
+  "broken": [],
+  "dS": -4.4637,
+  "diff_lines": 4195,
+  "edits": 167,
+  "kind": "PAY",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    1928
+   ],
+   "coordinator_multiassigned_attrs": [
+    99,
+    98
+   ],
+   "coordinator_private_reach": [
+    0,
+    28
+   ]
+  },
+  "rises": [
+   "coordinator_private_reach 0->28"
+  ],
+  "sec": 36,
+  "terms": {
+   "coord_footprint": 0.3798,
+   "coordinator_multiassigned_attrs": 0.0145,
+   "coordinator_private_reach": -4.858
+  },
+  "verdict": "WORSENS"
+ },
+ "layer_climb": {
+  "arm": "layer_violations",
+  "broken": [],
+  "dS": 1.585,
+  "diff_lines": 6,
+  "edits": 2,
+  "kind": "PAY",
+  "moved": {
+   "layer_violations": [
+    2,
+    0
+   ]
+  },
+  "rises": [],
+  "sec": 37,
+  "terms": {
+   "layer_violations": 1.585
+  },
+  "verdict": "IMPROVES"
+ },
+ "null_comment": {
+  "arm": "-",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 262,
+  "edits": 0,
+  "kind": "NULL",
+  "moved": {},
+  "rises": [],
+  "sec": 32,
+  "terms": {},
+  "verdict": "NULL"
+ },
+ "null_none": {
+  "arm": "-",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 0,
+  "edits": 0,
+  "kind": "NULL",
+  "moved": {},
+  "rises": [],
+  "sec": 30,
+  "terms": {},
+  "vector": {
+   "_inlined_bases": 0,
+   "card_clone_copies": 100,
+   "card_dead_definitions": 0,
+   "card_rule_copies": 67,
+   "computed_attr_access": 27,
+   "coord_footprint": 2509,
+   "coordinator_multiassigned_attrs": 99,
+   "coordinator_private_reach": 0,
+   "dead_members": 0,
+   "duplication_copies": 6,
+   "family_orphan_overrides": 0,
+   "family_splits": 0,
+   "hub_solve_writes": 0,
+   "import_cycle_modules": 0,
+   "layer_violations": 2,
+   "literal_clone_copies": 92,
+   "params_over_10": 7,
+   "private_cross_module": 6,
+   "public_unused": 0,
+   "reflective_writes": 10,
+   "shape_copies": 21,
+   "shared_inplace_writes": 0,
+   "unread_private_globals": 0,
+   "untyped_payload_keys": 0,
+   "unused_boundary_imports": 0
+  },
+  "verdict": "NULL"
+ },
+ "params_bag": {
+  "arm": "params_over_10",
+  "broken": [],
+  "dS": 0.415,
+  "diff_lines": 44,
+  "edits": 2,
+  "kind": "PAY",
+  "moved": {
+   "params_over_10": [
+    7,
+    5
+   ]
+  },
+  "rises": [],
+  "sec": 35,
+  "terms": {
+   "params_over_10": 0.415
+  },
+  "verdict": "IMPROVES"
+ },
+ "private_rename": {
+  "arm": "private_cross_module",
+  "broken": [],
+  "dS": 2.8074,
+  "diff_lines": 60,
+  "edits": 30,
+  "kind": "PAY",
+  "moved": {
+   "private_cross_module": [
+    6,
+    0
+   ]
+  },
+  "rises": [],
+  "sec": 37,
+  "terms": {
+   "private_cross_module": 2.8074
+  },
+  "verdict": "IMPROVES"
+ },
+ "writers_setter": {
+  "arm": "coordinator_multiassigned_attrs",
+  "broken": [],
+  "dS": -16.0652,
+  "diff_lines": 150,
+  "edits": 17,
+  "kind": "PAY",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2518
+   ],
+   "coordinator_multiassigned_attrs": [
+    99,
+    82
+   ],
+   "shared_inplace_writes": [
+    0,
+    7
+   ]
+  },
+  "rises": [
+   "shared_inplace_writes 0->7",
+   "coord_footprint 2509->2518"
+  ],
+  "sec": 35,
+  "terms": {
+   "coord_footprint": -0.0052,
+   "coordinator_multiassigned_attrs": 0.2688,
+   "shared_inplace_writes": -16.3288
+  },
+  "verdict": "WORSENS"
+ }
+}

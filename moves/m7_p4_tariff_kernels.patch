@@ -1,0 +1,87 @@
+diff --git a/custom_components/heatpump_optimizer/tariff.py b/custom_components/heatpump_optimizer/tariff.py
+index ef20cdb9e9..6c521c89ed 100644
+--- a/custom_components/heatpump_optimizer/tariff.py
++++ b/custom_components/heatpump_optimizer/tariff.py
+@@ -770,6 +770,24 @@ _PEAK_TIE_BAND = 1e-3
+ DESCENT_HINGE_KW = 0.002
+ 
+ 
++def _logistic_weights(x: np.ndarray, mid: Any, scale: Any) -> np.ndarray:
++    """The soft top-k weight of each value at threshold ``mid``: a logistic in
++    ``(x - mid) / scale``, clipped where ``exp`` would overflow.
++
++    The one law of the scalar bisection and its batch twin: the scalar passes
++    ``mid`` and ``scale`` as floats, the twin as per-row columns, and the
++    elementwise operations are the same, so a row is the scalar to the bit.
++    """
++    z = np.clip((x - mid) / scale, -60.0, 60.0)
++    return 1.0 / (1.0 + np.exp(-z))
++
++
++def _rows_with_positive(matrix: np.ndarray) -> np.ndarray:
++    """Indices of the rows of a [B, m] matrix holding anything above zero: the
++    rows a batched charge is computed for, every other row charging 0.0."""
++    return np.flatnonzero(np.any(matrix > 0, axis=1))
++
++
+ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
+     """Differentiable approximation to ``sum(sort(values)[-k:])``.
+ 
+@@ -799,8 +817,7 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
+     lo, hi = float(np.min(x)) - 1.0 - pad, peak + 1.0 + pad
+     mid = 0.5 * (lo + hi)
+     for _ in range(64):
+-        z = np.clip((x - mid) / scale, -60.0, 60.0)
+-        w = 1.0 / (1.0 + np.exp(-z))
++        w = _logistic_weights(x, mid, scale)
+         count = float(np.sum(w))
+         if abs(count - k) < 1e-6:
+             break
+@@ -809,8 +826,7 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
+         else:
+             hi = mid
+         mid = 0.5 * (lo + hi)
+-    z = np.clip((x - mid) / scale, -60.0, 60.0)
+-    w = 1.0 / (1.0 + np.exp(-z))
++    w = _logistic_weights(x, mid, scale)
+     return float(np.sum(w * x))
+ 
+ 
+@@ -837,7 +853,7 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
+     if m == 0 or k <= 0:
+         return out
+     k = max(1, min(int(k), m))
+-    positive = np.flatnonzero(np.any(values > 0, axis=1))
++    positive = _rows_with_positive(values)
+     if positive.size == 0:
+         return out
+     x = values[positive]
+@@ -857,8 +873,7 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
+     mid = 0.5 * (lo + hi)
+     done = np.zeros(positive.size, dtype=bool)
+     for _ in range(64):
+-        z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)
+-        w = 1.0 / (1.0 + np.exp(-z))
++        w = _logistic_weights(x, mid[:, None], scale[:, None])
+         count = row_sums(w)
+         close = np.abs(count - k) < 1e-6
+         done = done | close
+@@ -868,8 +883,7 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
+         lo = np.where(done | ~over, lo, mid)
+         hi = np.where(done | over, hi, mid)
+         mid = np.where(done, mid, 0.5 * (lo + hi))
+-    z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)
+-    w = 1.0 / (1.0 + np.exp(-z))
++    w = _logistic_weights(x, mid[:, None], scale[:, None])
+     out[positive] = row_sums(w * x)
+     return out
+ 
+@@ -1259,7 +1273,7 @@ def peak_cost_batch(
+     windows = billed_windows(windows, bill.window_factors)  # #13; see ``peak_cost``
+     excess = threshold_excess(windows, bill.threshold_kw, hinge_kw)
+     out = np.zeros(n_rows)
+-    above = np.flatnonzero(np.any(excess > 0, axis=1))
++    above = _rows_with_positive(excess)
+     if above.size == 0:
+         return out
+     chargeable = excess[above]

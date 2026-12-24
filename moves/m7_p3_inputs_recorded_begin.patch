@@ -1,0 +1,51 @@
+diff --git a/custom_components/heatpump_optimizer/inputs.py b/custom_components/heatpump_optimizer/inputs.py
+index 85bc66bb04..8a3d540882 100644
+--- a/custom_components/heatpump_optimizer/inputs.py
++++ b/custom_components/heatpump_optimizer/inputs.py
+@@ -1245,9 +1245,9 @@ class InputReader:
+         ``key`` is the configuration key, which also selects the age limit.
+         Temperature and energy values are converted to the model's units (#961).
+         """
+-        reading, state = self._begin(key, max_age_minutes, entity_id)
++        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
+         if state is None:
+-            return self.health.record(reading)
++            return reading
+ 
+         try:
+             raw_state: Any = getattr(state, "state", None)
+@@ -1299,9 +1299,9 @@ class InputReader:
+         cannot mistake an unrecognised word for a meaningful one. Staleness
+         outranks it: an old unrecognised value is stale first.
+         """
+-        reading, state = self._begin(key, max_age_minutes, entity_id)
++        reading, state = _begin_recorded(self, key, max_age_minutes, entity_id)
+         if state is None:
+-            return self.health.record(reading)
++            return reading
+ 
+         reading.text = str(getattr(state, "state", "")).strip()
+         self._age_gate(reading, state)
+@@ -1403,6 +1403,22 @@ class InputReader:
+ ROOM_READING_KEY = "room_temperature"
+ 
+ 
++def _begin_recorded(
++    reader: InputReader, key: str, max_age_minutes: float | _Unbounded | None, entity_id: str | None,
++) -> tuple[InputReading, Any]:
++    """``reader._begin`` for a read that lands in ``InputHealth``.
++
++    A read refused before its content is looked at is recorded here, so
++    ``state is None`` means the caller returns ``reading`` as it stands; the
++    readers that never record (:func:`read_room`, :func:`read_entity_state`)
++    take ``_begin`` itself.
++    """
++    reading, state = reader._begin(key, max_age_minutes, entity_id)
++    if state is None:
++        reader.health.record(reading)
++    return reading, state
++
++
+ def read_room(reader: InputReader, entity_id: str) -> RoomReading:
+     """One room thermometer (#3616), through ``reader``'s entity and age stages.
+ 

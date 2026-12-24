@@ -1,0 +1,781 @@
+{
+ "pages": 24,
+ "errors": [],
+ "merged": 583,
+ "rows": [
+  {
+   "pr": 4855,
+   "title": "R12-SEAM-inputs-freshness: every live entity read passes the input reader's age, unit and plausibility gates",
+   "merged": "2026-12-24T10:26:34Z",
+   "arm": "coord_footprint",
+   "from": 2512,
+   "to": 2522,
+   "why": "`Architecture score: dS -0.0057 WORSENS (inadmissible: coord_footprint 2512->2522)` at `b1ba6677b1` against its merge base `9f4fa043ef`. Before #4907 was merged in, this pull request read `dS +0.0000 NULL`."
+  },
+  {
+   "pr": 4855,
+   "title": "R12-SEAM-inputs-freshness: every live entity read passes the input reader's age, unit and plausibility gates",
+   "merged": "2026-12-24T10:26:34Z",
+   "arm": "coord_footprint",
+   "from": 2512,
+   "to": 2522,
+   "why": "- coord_footprint: 2512 to 2522 comes whole from #4907, which this head contains and which merges first. Its ten statements hand a failed cycle's writes back, report a failed or refused write to the tick, and keep a release to an absent entity owed; they sit with the actuation that owns them. #4855's own code reads 2512 before and after: five statements more in five readers, five fewer in `_update_current_state`. Onc"
+  },
+  {
+   "pr": 4907,
+   "title": "R12-SEAM-actuation-release: count a write as landed only once its entity takes it, and hand back what was take",
+   "merged": "2026-12-24T10:26:34Z",
+   "arm": "coord_footprint",
+   "from": 2513,
+   "to": 2523,
+   "why": "`Architecture score: dS -0.0057 WORSENS (inadmissible: coord_footprint 2513->2523)` (`python3 tools/audit/archscore/score.py --diff origin/main`), the same dS and the same ten statements as at the reviewed head."
+  },
+  {
+   "pr": 4859,
+   "title": "R12-SEAM-plant-laws: one owner per physical law in the plant model",
+   "merged": "2026-12-24T05:55:01Z",
+   "arm": "duplication_copies",
+   "from": 7,
+   "to": 6,
+   "why": "Architecture score: dS +1.7657 IMPROVES (`duplication_copies` 7 to 6, `literal_clone_copies` 95 to 92)"
+  },
+  {
+   "pr": 4859,
+   "title": "R12-SEAM-plant-laws: one owner per physical law in the plant model",
+   "merged": "2026-12-24T05:55:01Z",
+   "arm": "literal_clone_copies",
+   "from": 95,
+   "to": 92,
+   "why": "Architecture score: dS +1.7657 IMPROVES (`duplication_copies` 7 to 6, `literal_clone_copies` 95 to 92)"
+  },
+  {
+   "pr": 4811,
+   "title": "Fix R12-SEAM-inputs-guards (#4501, #4503, #4691, #4720, #4723)",
+   "merged": "2026-12-23T04:14:39Z",
+   "arm": "duplication_copies",
+   "from": 3,
+   "to": 2,
+   "why": "`duplication_copies` improved `3 -> 2` in `tests/structure_budgets.json` (`9 -> 8` in `archscore`) by moving the duplicated `_begin` + `if state is None: return self.health.record(reading)` prologue from `InputReader.read` and `InputReader.read_state` into module-level `_begin_recorded`. No budget raised."
+  },
+  {
+   "pr": 4807,
+   "title": "test(solver): kill surviving mutants on R12-SEAM-solver-publish diff",
+   "merged": "2026-12-21T23:37:11Z",
+   "arm": "coord_footprint",
+   "from": 2520,
+   "to": 2516,
+   "why": "`admissible: true`, `rises: []`, `dS: +0.0023`, `verdict: IMPROVES` (`coord_footprint`: `2520 -> 2516`; `_solve_record`: `17 -> 13`; `_apply_result_payload`: `10 -> 10`; `_whatif_solve`: `13 -> 13`). No budget raised."
+  },
+  {
+   "pr": 4812,
+   "title": "tests(ledger): drop 8 stale mutation anchors moved by R12-SEAM-learners-sysid",
+   "merged": "2026-12-21T23:13:05Z",
+   "arm": "coord_footprint",
+   "from": 2520,
+   "to": 2519,
+   "why": "`Architecture score: dS +0.0006 IMPROVES` (`coord_footprint 2520 -> 2519 +0.0006`; admissible, zero rises) via `tools/audit/archscore/score.py --diff 80bd02f88e8a7acc7e2b1cc13c27b0e7b85d68c2` (on `d92e4f110e6e0d98fd101496329ed59a9f035ed9`)."
+  },
+  {
+   "pr": 4784,
+   "title": "docs: R11-DOCS-TRUTH-DELTA part 2, docs sentences of the stacked two-tank PRs and the #4355 residual",
+   "merged": "2026-12-21T14:11:56Z",
+   "arm": "coord_footprint",
+   "from": 2518,
+   "to": 2521,
+   "why": "`python3 tools/audit/archscore/score.py --diff origin/main` at the head: `Architecture score: dS -0.0017 WORSENS (inadmissible: coord_footprint 2518->2521)`. That is #4333's `coord_footprint` rise, answered in #4333's body under mandate 7761231887, and #4359 carries the same figure. Measured against the merge commit of origin/main into 37cb3cce, which excludes the stacked PRs: `python3 tools/audit/archscore/score.py "
+  },
+  {
+   "pr": 4359,
+   "title": "two tanks P3 and the process view P2, stacked on #4333",
+   "merged": "2026-12-21T11:01:18Z",
+   "arm": "coord_footprint",
+   "from": 2518,
+   "to": 2521,
+   "why": "`score.py --diff b6ef3c1abfd429c1a32d2b95c03d62b27bfcb668` at the head: `dS +0.0000 NULL`. The three-dot `coord_footprint 2518->2521` is #4333's (`## Figures`, reproduced at #4333 merged with main)."
+  },
+  {
+   "pr": 4333,
+   "title": "two tanks: the coupling between the two tanks and its effect on the heat pump's efficiency (part 1)",
+   "merged": "2026-12-21T05:36:11Z",
+   "arm": "coord_footprint",
+   "from": 2520,
+   "to": 2523,
+   "why": "- coord_footprint 2520 -> 2523: `HeatPumpOptimizerCoordinator._cop_reference_curve` 10 -> 12, because `observed = ...` is a new BoolOp statement and `at = dhw_reference_temp(..., float(...), ...)` replaces `tank = float(...)` (counted as plumbing), so the nested call now counts; `coordinator._fold_flow_lift` 16 -> 17, the `fold_charge` and `fold_coupling` calls less the guards it merged. Every other entry of the char"
+  },
+  {
+   "pr": 4333,
+   "title": "two tanks: the coupling between the two tanks and its effect on the heat pump's efficiency (part 1)",
+   "merged": "2026-12-21T05:36:11Z",
+   "arm": "coord_footprint",
+   "from": 2493,
+   "to": 2524,
+   "why": "- `coord_footprint` 2493 -> 2524: the stack's, P1's (#4333) charging-law folds and #4301's room-source wiring; this part's own delta holds it at 2524 (its two feeds are delegations)."
+  },
+  {
+   "pr": 4333,
+   "title": "two tanks: the coupling between the two tanks and its effect on the heat pump's efficiency (part 1)",
+   "merged": "2026-12-21T05:36:11Z",
+   "arm": "params_over_10",
+   "from": 6,
+   "to": 8,
+   "why": "- `params_over_10` 6 -> 8: the stack's (#4333, #4301); this part adds no function over ten parameters (`FlowCurveBias.fold_coupling` takes eight)."
+  },
+  {
+   "pr": 4333,
+   "title": "two tanks: the coupling between the two tanks and its effect on the heat pump's efficiency (part 1)",
+   "merged": "2026-12-21T05:36:11Z",
+   "arm": "coord_footprint",
+   "from": 2521,
+   "to": 2524,
+   "why": "- `coord_footprint` 2521 -> 2524 (2514 -> 2517 before the merges): the charging sample's one fold call and its two probe reads inside `_fold_flow_lift`, and the hot-water reference's observed flag; the separate `_fold_charge(coord, ...)` the previous WIP carried (2514 \u2192 2520) is gone."
+  },
+  {
+   "pr": 4349,
+   "title": "R11-OUTSIDE-WOOD-MASONRY-HEATER-P2: the masonry heater learns its surface coefficient and decay time",
+   "merged": "2026-12-19T08:54:27Z",
+   "arm": "coord_footprint",
+   "from": 2520,
+   "to": 2521,
+   "why": "- coord_footprint 2520 -> 2521: the coefficient folds on the house learner's accepted residual, which exists only inside `_async_learn_house_heat_loss`, so its call is one line there. Moving it out would route the residual through a side channel."
+  },
+  {
+   "pr": 4350,
+   "title": "Climate entity available again within minutes of a restart: a cycle publishes returned readings before its sol",
+   "merged": "2026-12-18T23:35:17Z",
+   "arm": "coord_footprint",
+   "from": 2520,
+   "to": 2521,
+   "why": "`python3 tools/audit/archscore/score.py --diff $(git merge-base origin/main HEAD)` printed `Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2520->2521)`."
+  },
+  {
+   "pr": 4350,
+   "title": "Climate entity available again within minutes of a restart: a cycle publishes returned readings before its sol",
+   "merged": "2026-12-18T23:35:17Z",
+   "arm": "coord_footprint",
+   "from": 2520,
+   "to": 2521,
+   "why": "- `coord_footprint` 2520 -> 2521: the one added logic statement is the `if solve_gate.reads_ahead(...)` guard in `_async_update_data`. The publish under it is delegation, and the decision itself is in `solve_gate`. Payments tried: a coordinator.py helper (the same statement plus six span lines, refused by the ratchet); folding the guard into `_publish_uncycled` (the same statement, inside a function the coordinator i"
+  },
+  {
+   "pr": 4301,
+   "title": "R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side masonry/stove heat sources (part 1, #4244)",
+   "merged": "2026-12-18T13:23:53Z",
+   "arm": "duplication_copies",
+   "from": 10,
+   "to": 9,
+   "why": "Architecture score: dS +0.8875 WORSENS (inadmissible: coord_footprint 2485->2512; params_over_10 6->8; duplication_copies 10 -> 9 +1.2276, literal_clone_copies 114 -> 111 +0.0381, coord_footprint 2485 -> 2512 -0.0156, params_over_10 6 -> 8 -0.3626; coordinator_private_reach = 0, unloaded_package_imports = 0)."
+  },
+  {
+   "pr": 4301,
+   "title": "R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side masonry/stove heat sources (part 1, #4244)",
+   "merged": "2026-12-18T13:23:53Z",
+   "arm": "coord_footprint",
+   "from": 2485,
+   "to": 2512,
+   "why": "Architecture score: dS +0.8875 WORSENS (inadmissible: coord_footprint 2485->2512; params_over_10 6->8; duplication_copies 10 -> 9 +1.2276, literal_clone_copies 114 -> 111 +0.0381, coord_footprint 2485 -> 2512 -0.0156, params_over_10 6 -> 8 -0.3626; coordinator_private_reach = 0, unloaded_package_imports = 0)."
+  },
+  {
+   "pr": 4301,
+   "title": "R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side masonry/stove heat sources (part 1, #4244)",
+   "merged": "2026-12-18T13:23:53Z",
+   "arm": "params_over_10",
+   "from": 6,
+   "to": 8,
+   "why": "Architecture score: dS +0.8875 WORSENS (inadmissible: coord_footprint 2485->2512; params_over_10 6->8; duplication_copies 10 -> 9 +1.2276, literal_clone_copies 114 -> 111 +0.0381, coord_footprint 2485 -> 2512 -0.0156, params_over_10 6 -> 8 -0.3626; coordinator_private_reach = 0, unloaded_package_imports = 0)."
+  },
+  {
+   "pr": 4301,
+   "title": "R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side masonry/stove heat sources (part 1, #4244)",
+   "merged": "2026-12-18T13:23:53Z",
+   "arm": "literal_clone_copies",
+   "from": 114,
+   "to": 111,
+   "why": "Architecture score: dS +0.8875 WORSENS (inadmissible: coord_footprint 2485->2512; params_over_10 6->8; duplication_copies 10 -> 9 +1.2276, literal_clone_copies 114 -> 111 +0.0381, coord_footprint 2485 -> 2512 -0.0156, params_over_10 6 -> 8 -0.3626; coordinator_private_reach = 0, unloaded_package_imports = 0)."
+  },
+  {
+   "pr": 4301,
+   "title": "R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side masonry/stove heat sources (part 1, #4244)",
+   "merged": "2026-12-18T13:23:53Z",
+   "arm": "coord_footprint",
+   "from": 2485,
+   "to": 2512,
+   "why": "- `coord_footprint`: rises (`2485 -> 2512`) solely from coordinator integration hooks (`boost._room_source_store`, `boost.persist_room_source`, `boost.restore_room_source`, `room_source.states_for`, `_observe_hybrid_interval`, `_replay_interval`, `_solve_record`, `_build_data_dict`, `_update_external_heat_detection`) while keeping all estimation, forecast bounds, and serialization inside HA-free `room_source.py`."
+  },
+  {
+   "pr": 4301,
+   "title": "R11-OUTSIDE-WOOD-MASONRY-HEATER: room-side masonry/stove heat sources (part 1, #4244)",
+   "merged": "2026-12-18T13:23:53Z",
+   "arm": "params_over_10",
+   "from": 6,
+   "to": 8,
+   "why": "- `params_over_10`: rises (`6 -> 8`) because verdict `replay-signature` (`4c09497f`) places `room_heat_kw` after `house_heat_kw` on `_replay_step`, and `valve_store.single_valve_rates` appends optional `room_heat_kw: tuple[float, float] | None = None` behind its ten pinned positional arguments (`tests/arch_score_head.py`)."
+  },
+  {
+   "pr": 4325,
+   "title": "AI setup assistant: part 3",
+   "merged": "2026-12-17T11:52:20Z",
+   "arm": "card_clone_copies",
+   "from": 100,
+   "to": 102,
+   "why": "dS +0.0000 NULL at the head. At 6cd9508702 the score read dS -0.0283 WORSENS (`card_clone_copies` 100 -> 102): the card's Validate and new Ask handlers rendered the result identically; they now share one `suggest` helper (commit \"card: Validate and Ask share one result renderer\"), which removed the copies. `tests/structure.py` budgets were paid, not raised (see the departures above)."
+  },
+  {
+   "pr": 4295,
+   "title": "R11-OUTSIDE-HYBRID-SOURCE-P4: settle hybrid fuel and savings in part 4 (#4001)",
+   "merged": "2026-12-17T09:05:23Z",
+   "arm": "coord_footprint",
+   "from": 2487,
+   "to": 2493,
+   "why": "- `coord_footprint` 2487 -> 2493: the settlement needs a replay of each settled interval that the fabric learners' gates drop (`_hybrid_replayed`, `_observe_hybrid_interval`). That replay runs on the coordinator's worker through `_await_off_loop`, which only coordinator-handed functions reach. This round removed `_settlement_span` from the footprint (`2497 -> 2493` against the PR head). The alternatives are under `##"
+  },
+  {
+   "pr": 4308,
+   "title": "R11-N-CONFOUNDED-LEARNER: barrier unplanned DHW learner consumers and add RCA (#3760)",
+   "merged": "2026-12-16T13:59:49Z",
+   "arm": "coord_footprint",
+   "from": 2485,
+   "to": 2487,
+   "why": "`Architecture score: dS -0.0012 WORSENS (inadmissible: coord_footprint 2485->2487)` (`python3 tools/audit/archscore/score.py --diff origin/main`); the PR head merged with main read `dS +0.0000 NULL`."
+  },
+  {
+   "pr": 4308,
+   "title": "R11-N-CONFOUNDED-LEARNER: barrier unplanned DHW learner consumers and add RCA (#3760)",
+   "merged": "2026-12-16T13:59:49Z",
+   "arm": "coord_footprint",
+   "from": 2485,
+   "to": 2487,
+   "why": "- `coord_footprint` 2485 -> 2487: both statements are in `_record_accuracy`. One is the interval's unplanned verdict, read once and handed to the accuracy sample and the derate; computed inside `_settle_defrost` instead it costs the same statement there. The other is `_fold_flow_lift(self, now, pending[\"split\"])`, which carries the closed split and is no longer counted as plumbing: the observation-5 fix itself. Payme"
+  },
+  {
+   "pr": 4154,
+   "title": "R11-D12-tank-ambient-entity: the tank ambient from a room entity",
+   "merged": "2026-12-14T19:08:02Z",
+   "arm": "coord_footprint",
+   "from": 2493,
+   "to": 2489,
+   "why": "- `Architecture score: dS +0.0023 IMPROVES` (`coord_footprint 2493 -> 2489  +0.0023`)"
+  },
+  {
+   "pr": 4273,
+   "title": "R11-OUTSIDE-HYBRID-SOURCE-P3B (#4001): the hybrid second heat source made reachable",
+   "merged": "2026-12-14T06:27:35Z",
+   "arm": "coord_footprint",
+   "from": 2488,
+   "to": 2497,
+   "why": "`coord_footprint` 2488 -> 2497 (re-taken against `2c6ade6f92`; 2485 -> 2494 at the earlier base): the statements of `_observe_hybrid_interval` (handed the coordinator: it reads the thermal model, the weather, the flags and the meter, and records the replay in the side table) and `_solve_record`'s two lines. The computation sits in `hybrid_source.py`, which no function handed the coordinator enters; the hook is glue t"
+  },
+  {
+   "pr": 4175,
+   "title": "R11-OUTSIDE-COP-SOURCE-P2: an observed-COP sensor, and a switch that turns the COP learner off",
+   "merged": "2026-12-13T14:16:32Z",
+   "arm": "coord_footprint",
+   "from": 2488,
+   "to": 2486,
+   "why": "At the merged head `3ffa64bc` against origin/main `5c7dbfa97d`: dS +0.0012 IMPROVES, `coord_footprint 2488 -> 2486`. Earlier: dS +0.0012 IMPROVES (`python3 tools/audit/archscore/score.py --diff origin/main` at `57c8ed3224`, origin/main `cf026a6036`: `coord_footprint 2485 -> 2483`, the one metric that moves; the same at `46f258afed` against `bc53152a0b`). Before the payment, at the starting head `776a7ccd93`, the same"
+  },
+  {
+   "pr": 4155,
+   "title": "R11-D12-peak-guard-lever: the peak guard lever",
+   "merged": "2026-12-13T08:48:46Z",
+   "arm": "coord_footprint",
+   "from": 2469,
+   "to": 2470,
+   "why": "- before, at d54157b08e: `Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2469->2470)`"
+  },
+  {
+   "pr": 4155,
+   "title": "R11-D12-peak-guard-lever: the peak guard lever",
+   "merged": "2026-12-13T08:48:46Z",
+   "arm": "coord_footprint",
+   "from": 2470,
+   "to": 2469,
+   "why": "- `coord_footprint` 2470 -> 2469 (`score.py --diff d54157b08e 708f4fce45`: `dS +0.0006 IMPROVES`); no other metric moved."
+  },
+  {
+   "pr": 4252,
+   "title": "R11-D12-TWOZONE-NO-LOWER-LEARNER: carry the modelled lower zone so two-zone installs without a lower-floor sen",
+   "merged": "2026-12-13T06:51:34Z",
+   "arm": "coord_footprint",
+   "from": 2473,
+   "to": 2478,
+   "why": "- `coord_footprint` 2473 -> 2478 (`python3 tools/audit/archscore/score.py --diff 7f730058b1`: dS -0.0029), unchanged by this round (`--diff 21b32a7d53`: dS +0.0000): the carry's statements orchestrate what only the coordinator holds (the process worker, the live model, the weather and house meter `_replay_interval` reads, the fabric baseline); the value is `fabric_learning.carried_lower_zone`'s and the reader test `l"
+  },
+  {
+   "pr": 4265,
+   "title": "A restart or reload no longer hands the pump select back to Heating + DHW: the unload defers it five minutes",
+   "merged": "2026-12-13T06:03:00Z",
+   "arm": "coord_footprint",
+   "from": 2472,
+   "to": 2470,
+   "why": "- `coord_footprint` 2472 -> 2470: `own`, a function handed the coordinator, lost two statements to the shared `_controls` predicate."
+  },
+  {
+   "pr": 4249,
+   "title": "Hybrid second heat source, part 3a: its state, two switches, store and learning-freeze rows (#4001)",
+   "merged": "2026-12-13T02:17:47Z",
+   "arm": "coord_footprint",
+   "from": 2473,
+   "to": 2486,
+   "why": "- `coord_footprint` 2473 -> 2486: the rise is the new feature's own state and nothing re-homed into the coordinator \u2014 the side-table accessors `hybrid_source.flags_of` (1) and `adopt` (2), the store edge `boost.set_hybrid_source` (5), `boost._hybrid_store` (1) and the restore's adopt in `boost.restore_session` (+2), the facts field in `coordinator._freeze_facts` (+1) and the delegate `async_set_hybrid_source` (+1). M"
+  },
+  {
+   "pr": 4249,
+   "title": "Hybrid second heat source, part 3a: its state, two switches, store and learning-freeze rows (#4001)",
+   "merged": "2026-12-13T02:17:47Z",
+   "arm": "coord_footprint",
+   "from": 2473,
+   "to": 2486,
+   "why": "Architecture score: dS -0.0076 WORSENS, every rise explained above (`python3 tools/audit/archscore/score.py --diff $(git merge-base origin/main HEAD)`: `coord_footprint 2473 -> 2486`)"
+  },
+  {
+   "pr": 4224,
+   "title": "Raise the hot-water leg minimum by an approach learned per install (#3529)",
+   "merged": "2026-12-12T18:33:48Z",
+   "arm": "coord_footprint",
+   "from": 2478,
+   "to": 2477,
+   "why": "`python3 tools/audit/archscore/score.py --diff 44bcd608243a2333aecde2f6be61460c67f2bc58`: dS +0.0006 IMPROVES, `coord_footprint` 2478 -> 2477. Mechanism: `duty_switch.detach` (handed the coordinator) clears the open episodes through the record's own `_Record.drop_episodes`, which owns them. The null: with the clear inline as `rec.learner.episode = rec.approach_ep = None`, the same command printed dS -0.0006, `coord_f"
+  },
+  {
+   "pr": 4136,
+   "title": "R11 D12 no-indoor learners",
+   "merged": "2026-12-09T17:28:03Z",
+   "arm": "coord_footprint",
+   "from": 2471,
+   "to": 2481,
+   "why": "- `coord_footprint` 2471 -> 2481 (36851e27d4, the predecessor's handoff, to 8bb5a0b5fc; 2473 -> 2482 from the merge base f6ac703681 to the head): `rooms.advance` (2) and `rooms.whole_since` (3) are charged because they take the coordinator as their side-table key, as `rooms.record` and `rooms.hold` already are; the class's other +5 is the baseline advance in `_close_fabric_interval` and the list read at the sites the"
+  },
+  {
+   "pr": 4169,
+   "title": "Floor the card's charge slots on the re-intake seeds",
+   "merged": "2026-12-09T10:43:12Z",
+   "arm": "card_clone_copies",
+   "from": 100,
+   "to": 104,
+   "why": "`python3 tools/audit/archscore/score.py --diff 78efa66b59feea611d1b3cb57ff3f090f762a1e4`: `Architecture score: dS +0.0000 NULL`. The first cut read `card_clone_copies 100 -> 104` (inadmissible): a local time formatter copied into `openMenu`, and `slotHitGroups` opening with the same sorted shown-runs walk as `slotHitExtents`. Paid in `7cbf367d96` by sharing what was duplicated: both walks read `shownByX`, and both ti"
+  },
+  {
+   "pr": 4013,
+   "title": "R11-OUTSIDE-COP-SOURCE: measured COP source",
+   "merged": "2026-12-05T01:33:06Z",
+   "arm": "duplication_copies",
+   "from": 11,
+   "to": 11,
+   "why": "Architecture score: dS +0.0023 IMPROVES. One metric moves: coord_footprint 2475 -> 2471, from the baseline-key codec leaving the coordinator. duplication_copies reads 11 -> 11 and literal_clone_copies 114 -> 114, the two rows that rose at `e8a768e2b0`. The mechanisms, each removable as the null control: `cop_law.carnot_ratio` called from `flow_lift_factor` and `_batch_cop` (inline it again and structure.py's clone cl"
+  },
+  {
+   "pr": 4013,
+   "title": "R11-OUTSIDE-COP-SOURCE: measured COP source",
+   "merged": "2026-12-05T01:33:06Z",
+   "arm": "coord_footprint",
+   "from": 2475,
+   "to": 2471,
+   "why": "Architecture score: dS +0.0023 IMPROVES. One metric moves: coord_footprint 2475 -> 2471, from the baseline-key codec leaving the coordinator. duplication_copies reads 11 -> 11 and literal_clone_copies 114 -> 114, the two rows that rose at `e8a768e2b0`. The mechanisms, each removable as the null control: `cop_law.carnot_ratio` called from `flow_lift_factor` and `_batch_cop` (inline it again and structure.py's clone cl"
+  },
+  {
+   "pr": 4013,
+   "title": "R11-OUTSIDE-COP-SOURCE: measured COP source",
+   "merged": "2026-12-05T01:33:06Z",
+   "arm": "literal_clone_copies",
+   "from": 114,
+   "to": 114,
+   "why": "Architecture score: dS +0.0023 IMPROVES. One metric moves: coord_footprint 2475 -> 2471, from the baseline-key codec leaving the coordinator. duplication_copies reads 11 -> 11 and literal_clone_copies 114 -> 114, the two rows that rose at `e8a768e2b0`. The mechanisms, each removable as the null control: `cop_law.carnot_ratio` called from `flow_lift_factor` and `_batch_cop` (inline it again and structure.py's clone cl"
+  },
+  {
+   "pr": 4104,
+   "title": "R11-SEAM-product-text: user-facing text fixes across the catalogues",
+   "merged": "2026-12-07T11:30:42Z",
+   "arm": "coord_footprint",
+   "from": 2476,
+   "to": 2475,
+   "why": "`python3 tools/audit/archscore/score.py --diff 53ff7caacbe4b5e1806c0df61f4209735a83f596` at fc0684e9f5 reads `Architecture score: dS +0.0000 NULL`. At dde4304df7 it read +0.0006 (`coord_footprint` 2476 -> 2475); putting the coordinator's three keys back to the base returned that line."
+  },
+  {
+   "pr": 4108,
+   "title": "R11-OWNER-FLOW-METER-HEAT: r11 owner flow meter heat",
+   "merged": "2026-12-06T21:44:12Z",
+   "arm": "coord_footprint",
+   "from": 2472,
+   "to": 2473,
+   "why": "- `coord_footprint` 2472 -> 2473: the `observe_water` call in `_async_update_data` now hands the guard the compressor's settled class, `running_signal.running_now(running_signal.signal_for(self))`, a nested call `footprint._plumbing` does not read as plumbing; `running_signal` imports Home Assistant, so `flow_meter`, kept free of it, cannot read the class itself. No statement is added to the class (`logic_stmts` 1949"
+  },
+  {
+   "pr": 3907,
+   "title": "R11-OUTSIDE-START-APPROACH: a space run's approach to its floor, learned and priced",
+   "merged": "2026-12-06T16:49:59Z",
+   "arm": "shared_inplace_writes",
+   "from": 2,
+   "to": 1,
+   "why": "- `coord_footprint` 2526 -> 2529 (`python3 tools/audit/archscore/score.py --diff 76dd8811d4` at `c1d1056a0c`, and CI's `arch-score` at `4ded335674`: `Architecture score: dS +3.1822 WORSENS (inadmissible: coord_footprint 2526->2529)`, with `shared_inplace_writes` 2 -> 1) is the predecessor R11-SEAM-learners' (#3835) rise, which this branch merges (`d972dae309`), not this group's. #3835's own body explains it as the ev"
+  },
+  {
+   "pr": 3907,
+   "title": "R11-OUTSIDE-START-APPROACH: a space run's approach to its floor, learned and priced",
+   "merged": "2026-12-06T16:49:59Z",
+   "arm": "coord_footprint",
+   "from": 2526,
+   "to": 2529,
+   "why": "- `coord_footprint` 2526 -> 2529 (`python3 tools/audit/archscore/score.py --diff 76dd8811d4` at `c1d1056a0c`, and CI's `arch-score` at `4ded335674`: `Architecture score: dS +3.1822 WORSENS (inadmissible: coord_footprint 2526->2529)`, with `shared_inplace_writes` 2 -> 1) is the predecessor R11-SEAM-learners' (#3835) rise, which this branch merges (`d972dae309`), not this group's. #3835's own body explains it as the ev"
+  },
+  {
+   "pr": 4114,
+   "title": "R11-D12-cooling-writers: no space-circuit writer writes while the pump reads cooling",
+   "merged": "2026-12-05T22:34:02Z",
+   "arm": "coord_footprint",
+   "from": 2472,
+   "to": 2473,
+   "why": "- `coord_footprint` 2472 -> 2473: the one statement of `_space_let_go`, the single gate the three space-circuit writers read in place of three copies of the cooling read; the hand-back itself sits in `supply_hold`, outside the coordinator."
+  },
+  {
+   "pr": 3805,
+   "title": "Merge remote-tracking branch 'origin/main' into fix/r11-outside-honest-dhw-runs-pr",
+   "merged": "2026-11-30T12:00:35Z",
+   "arm": "private_cross_module",
+   "from": 9,
+   "to": 10,
+   "why": "At `8d63765ef5`: `python3 tools/audit/archscore/score.py --diff 3a98735a7ecc59e7ecc095a0429cdf6251d956ec` prints the line above; the same command with `88909c98443c6b35270c671f8babbe708c91a26d` as the head prints it too. The move against the PR head, `--diff 88909c98443c6b35270c671f8babbe708c91a26d` at `8d63765ef5`: `dS +0.0000 NULL`. With `_SHORT_K` imported private, before the rename (`b638f1ce96`'s first cut): `dS"
+  },
+  {
+   "pr": 4044,
+   "title": "duty ledger: kept across a restart, published as a sensor, no-rise for a flat tank",
+   "merged": "2026-12-04T19:07:58Z",
+   "arm": "coord_footprint",
+   "from": 2475,
+   "to": 2476,
+   "why": "- `coord_footprint` 2475 -> 2476: `coordinator._write_supply` now unpacks the gate chain's `(value, reason)` pair. The reason is the ledger field this group adds (#3849 case 5). The chain is composed in the coordinator because `supply_hold` cannot import `early_cutoff` or `frost_hold`, which import it. The ledger's own logic sits off the coordinator: `pump_arbiter._save_closed_row` takes the record and inputs, and th"
+  },
+  {
+   "pr": 4044,
+   "title": "duty ledger: kept across a restart, published as a sensor, no-rise for a flat tank",
+   "merged": "2026-12-04T19:07:58Z",
+   "arm": "dead_members",
+   "from": 0,
+   "to": 1,
+   "why": "- `dead_members` 0 -> 1: the member is `DutyStepSensor.async_added_to_hass`, the dispatcher subscription Home Assistant's platform awaits on every entity it adds. The gate scores with the base's `tests/structure.py`, whose `HA_ENTITY_METHODS` lacks that root. This diff adds it there, and `python3 tools/audit/archscore/score.py --diff 2bccf085c1 HEAD` with the head's structure.py reads dead_members flat (only `coord_f"
+  },
+  {
+   "pr": 4044,
+   "title": "duty ledger: kept across a restart, published as a sensor, no-rise for a flat tank",
+   "merged": "2026-12-04T19:07:58Z",
+   "arm": "coord_footprint",
+   "from": 2475,
+   "to": 2476,
+   "why": "- `dead_members` 0 -> 1: the member is `DutyStepSensor.async_added_to_hass`, the dispatcher subscription Home Assistant's platform awaits on every entity it adds. The gate scores with the base's `tests/structure.py`, whose `HA_ENTITY_METHODS` lacks that root. This diff adds it there, and `python3 tools/audit/archscore/score.py --diff 2bccf085c1 HEAD` with the head's structure.py reads dead_members flat (only `coord_f"
+  },
+  {
+   "pr": 3872,
+   "title": "Fault hold: suspend actuation while the pump reports a latched fault",
+   "merged": "2026-12-01T18:27:17Z",
+   "arm": "coord_footprint",
+   "from": 2486,
+   "to": 2485,
+   "why": "At `616aa06006`: `python3 tools/audit/archscore/score.py --diff origin/main HEAD` reads `Architecture score: dS +0.0006 IMPROVES`, `coord_footprint 2486 -> 2485 +0.0006` (origin/main `91dff0fd91`)."
+  },
+  {
+   "pr": 3872,
+   "title": "Fault hold: suspend actuation while the pump reports a latched fault",
+   "merged": "2026-12-01T18:27:17Z",
+   "arm": "coord_footprint",
+   "from": 2534,
+   "to": 2533,
+   "why": "At `ea3141f593`: `python3 tools/audit/archscore/score.py --diff 59376231bf HEAD` reads `Architecture score: dS +0.0006 IMPROVES`, `coord_footprint 2534 -> 2533 +0.0006` (origin/main `d33d125f6d`)."
+  },
+  {
+   "pr": 3872,
+   "title": "Fault hold: suspend actuation while the pump reports a latched fault",
+   "merged": "2026-12-01T18:27:17Z",
+   "arm": "coord_footprint",
+   "from": 2534,
+   "to": 2533,
+   "why": "Earlier, at `ad71969758`: `python3 tools/audit/archscore/score.py --diff 59376231bf HEAD` reads `Architecture score: dS +0.0006 IMPROVES`, `coord_footprint 2534 -> 2533 +0.0006` (origin/main `59376231bf`)."
+  },
+  {
+   "pr": 3872,
+   "title": "Fault hold: suspend actuation while the pump reports a latched fault",
+   "merged": "2026-12-01T18:27:17Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2532,
+   "why": "Earlier: at `753d8454af`, `--diff origin/main HEAD` (origin/main `1059c04a8b`) read the same dS, `coord_footprint 2533 -> 2532`."
+  },
+  {
+   "pr": 3984,
+   "title": "cycle seam: part F minute trace and bundle readers (R11-SEAM-cycle-reporting p2)",
+   "merged": "2026-12-01T15:32:49Z",
+   "arm": "coord_footprint",
+   "from": 2529,
+   "to": 2531,
+   "why": "`python3 tools/audit/archscore/score.py --diff 2eaf6b1d29 HEAD` prints \"Architecture score: dS -0.0011 WORSENS (inadmissible: coord_footprint 2529->2531)\"."
+  },
+  {
+   "pr": 3984,
+   "title": "cycle seam: part F minute trace and bundle readers (R11-SEAM-cycle-reporting p2)",
+   "merged": "2026-12-01T15:32:49Z",
+   "arm": "coord_footprint",
+   "from": 2529,
+   "to": 2531,
+   "why": "- `coord_footprint` 2529 -> 2531: `debugger.async_setup_debugger`, a function handed the coordinator, gains the minute sampler's two statements, the callback's body and its timer registration. The trace is new capability and its sampler has to be registered where the collector is, with the coordinator whose arbiter state it reads. Part F's port read 2532; deleting the one-line `pass_record` wrapper took one statement"
+  },
+  {
+   "pr": 3930,
+   "title": "R11-SEAM-inputs-freshness: age and expiry of live inputs at the input boundary, with the reader arm of D7-s1-0",
+   "merged": "2026-12-01T06:59:31Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2529,
+   "why": "At `3442a247c2` (origin/main `dc6e593d50`): `Architecture score: dS +1.2247 IMPROVES`, `coord_footprint 2533 -> 2529 +0.0023`, `layer_violations 6 -> 2 +1.2224`. No gate metric rises."
+  },
+  {
+   "pr": 3930,
+   "title": "R11-SEAM-inputs-freshness: age and expiry of live inputs at the input boundary, with the reader arm of D7-s1-0",
+   "merged": "2026-12-01T06:59:31Z",
+   "arm": "layer_violations",
+   "from": 6,
+   "to": 2,
+   "why": "At `3442a247c2` (origin/main `dc6e593d50`): `Architecture score: dS +1.2247 IMPROVES`, `coord_footprint 2533 -> 2529 +0.0023`, `layer_violations 6 -> 2 +1.2224`. No gate metric rises."
+  },
+  {
+   "pr": 3930,
+   "title": "R11-SEAM-inputs-freshness: age and expiry of live inputs at the input boundary, with the reader arm of D7-s1-0",
+   "merged": "2026-12-01T06:59:31Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2529,
+   "why": "Re-measured at `c5e645f5f3` against origin/main `ef797d7940`: `python3 tools/audit/archscore/score.py --diff origin/main` reads `Architecture score: dS +1.2247 IMPROVES`, with `coord_footprint 2533 -> 2529 +0.0023` and `layer_violations 6 -> 2 +1.2224`, unchanged by the merge."
+  },
+  {
+   "pr": 3930,
+   "title": "R11-SEAM-inputs-freshness: age and expiry of live inputs at the input boundary, with the reader arm of D7-s1-0",
+   "merged": "2026-12-01T06:59:31Z",
+   "arm": "layer_violations",
+   "from": 6,
+   "to": 2,
+   "why": "Re-measured at `c5e645f5f3` against origin/main `ef797d7940`: `python3 tools/audit/archscore/score.py --diff origin/main` reads `Architecture score: dS +1.2247 IMPROVES`, with `coord_footprint 2533 -> 2529 +0.0023` and `layer_violations 6 -> 2 +1.2224`, unchanged by the merge."
+  },
+  {
+   "pr": 3930,
+   "title": "R11-SEAM-inputs-freshness: age and expiry of live inputs at the input boundary, with the reader arm of D7-s1-0",
+   "merged": "2026-12-01T06:59:31Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2538,
+   "why": "`python3 tools/audit/archscore/score.py --diff origin/main` (origin/main `d380053b01`). At `2a2ca2c9` it read `dS +1.2196 WORSENS (inadmissible: coord_footprint 2533->2538)`. At `1ede1fd659` it reads `Architecture score: dS +1.2247 IMPROVES`, with `coord_footprint 2533 -> 2529 +0.0023` and `layer_violations 6 -> 2 +1.2224`. No gate metric rises. `a395c45586` and `af07d95a19` change a test, a triage file and a docstri"
+  },
+  {
+   "pr": 3930,
+   "title": "R11-SEAM-inputs-freshness: age and expiry of live inputs at the input boundary, with the reader arm of D7-s1-0",
+   "merged": "2026-12-01T06:59:31Z",
+   "arm": "layer_violations",
+   "from": 6,
+   "to": 2,
+   "why": "`python3 tools/audit/archscore/score.py --diff origin/main` (origin/main `d380053b01`). At `2a2ca2c9` it read `dS +1.2196 WORSENS (inadmissible: coord_footprint 2533->2538)`. At `1ede1fd659` it reads `Architecture score: dS +1.2247 IMPROVES`, with `coord_footprint 2533 -> 2529 +0.0023` and `layer_violations 6 -> 2 +1.2224`. No gate metric rises. `a395c45586` and `af07d95a19` change a test, a triage file and a docstri"
+  },
+  {
+   "pr": 3897,
+   "title": "R11-SEAM-actuation-writes: one step tick, grid- and delivery-checked actuator writes",
+   "merged": "2026-11-30T23:17:01Z",
+   "arm": "coord_footprint",
+   "from": 2526,
+   "to": 2524,
+   "why": "At 546c4f8cad: `python3 tools/audit/archscore/score.py --diff origin/main` (8f22a3b284, the merge base): `dS +0.0011 IMPROVES` (`coord_footprint 2526 -> 2524`). At def6f6243f: `python3 tools/audit/archscore/score.py --diff 658fcae30b` (the merge base; the same against d9100de781 before the bot merge): Architecture score: dS +0.0011 IMPROVES (coord_footprint 2531 -> 2529). Against the main merge e71435ce60, the block "
+  },
+  {
+   "pr": 3897,
+   "title": "R11-SEAM-actuation-writes: one step tick, grid- and delivery-checked actuator writes",
+   "merged": "2026-11-30T23:17:01Z",
+   "arm": "coord_footprint",
+   "from": 2528,
+   "to": 2529,
+   "why": "- `coord_footprint` 2528 -> 2529 over the block repair: the cycle's `finally` gains one decision, `if not self._entry_released:`, guarding the fenced follower call the regression fix needs. The released-entry check stays because a released or unloading entry must write nothing (#237, and the mid-cycle early return). The tail's follower call became a bare delegation (-1), and the `ctx` alias removed from `_async_updat"
+  },
+  {
+   "pr": 3897,
+   "title": "R11-SEAM-actuation-writes: one step tick, grid- and delivery-checked actuator writes",
+   "merged": "2026-11-30T23:17:01Z",
+   "arm": "coord_footprint",
+   "from": 2531,
+   "to": 2528,
+   "why": "`python3 tools/audit/archscore/score.py --diff 91773476ed HEAD` at bb021c2880: Architecture score: dS +0.0017 IMPROVES (coord_footprint 2531 -> 2528); the same against d3d66c4040 at 0708c57bbf; against f52e700df1 at a41db633a2: dS +0.0017 (2533 -> 2530)"
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "hub_solve_writes",
+   "from": 1,
+   "to": 0,
+   "why": "At `5f00289712`, `python3 tools/audit/archscore/score.py --diff 1059c04a8b 5f00289712` (three-dot, merge base `1059c04a8b`) prints \"Architecture score: dS +5.7671 IMPROVES\": `hub_solve_writes` 1 -> 0 (+5.4429), `private_cross_module` 9 -> 7 (+0.3219), `coord_footprint` 2533 -> 2529 (+0.0023)."
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2529,
+   "why": "At `5f00289712`, `python3 tools/audit/archscore/score.py --diff 1059c04a8b 5f00289712` (three-dot, merge base `1059c04a8b`) prints \"Architecture score: dS +5.7671 IMPROVES\": `hub_solve_writes` 1 -> 0 (+5.4429), `private_cross_module` 9 -> 7 (+0.3219), `coord_footprint` 2533 -> 2529 (+0.0023)."
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "private_cross_module",
+   "from": 9,
+   "to": 7,
+   "why": "At `5f00289712`, `python3 tools/audit/archscore/score.py --diff 1059c04a8b 5f00289712` (three-dot, merge base `1059c04a8b`) prints \"Architecture score: dS +5.7671 IMPROVES\": `hub_solve_writes` 1 -> 0 (+5.4429), `private_cross_module` 9 -> 7 (+0.3219), `coord_footprint` 2533 -> 2529 (+0.0023)."
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "hub_solve_writes",
+   "from": 1,
+   "to": 0,
+   "why": "At this handoff's head, `python3 tools/audit/archscore/score.py --diff 608c95decc94a8240565aba68fa8f0e1dece8c3d eded0bde02` prints \"Architecture score: dS +5.7671 IMPROVES\": `hub_solve_writes` 1 -> 0 (+5.4429), `private_cross_module` 9 -> 7 (+0.3219) and `coord_footprint` 2525 -> 2521 (+0.0023). The figure is the same at `fa1a024782`, before the module_excess payment, so the move reads as neither better nor worse.  `"
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "coord_footprint",
+   "from": 2525,
+   "to": 2521,
+   "why": "At this handoff's head, `python3 tools/audit/archscore/score.py --diff 608c95decc94a8240565aba68fa8f0e1dece8c3d eded0bde02` prints \"Architecture score: dS +5.7671 IMPROVES\": `hub_solve_writes` 1 -> 0 (+5.4429), `private_cross_module` 9 -> 7 (+0.3219) and `coord_footprint` 2525 -> 2521 (+0.0023). The figure is the same at `fa1a024782`, before the module_excess payment, so the move reads as neither better nor worse.  `"
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "private_cross_module",
+   "from": 9,
+   "to": 7,
+   "why": "At this handoff's head, `python3 tools/audit/archscore/score.py --diff 608c95decc94a8240565aba68fa8f0e1dece8c3d eded0bde02` prints \"Architecture score: dS +5.7671 IMPROVES\": `hub_solve_writes` 1 -> 0 (+5.4429), `private_cross_module` 9 -> 7 (+0.3219) and `coord_footprint` 2525 -> 2521 (+0.0023). The figure is the same at `fa1a024782`, before the module_excess payment, so the move reads as neither better nor worse.  `"
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "hub_solve_writes",
+   "from": 1,
+   "to": 0,
+   "why": "- `hub_solve_writes` 1 -> 0 (+5.4429): the planned move (ADR-003, `prototypes.py --only hub`). `_apply_comfort_weight` publishes a new context."
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "private_cross_module",
+   "from": 9,
+   "to": 7,
+   "why": "- `private_cross_module` 9 -> 7 (+0.3219): `away._parse_return_time`'s two crossings (`coordinator.py`, `datetime.py`) read the public `parse_return_time`. ADR-008 banks this only with the new reader: `services.handle_set_away` calls `away_mode.clears_return_time` and `away_mode.parse_return_time` before the write, and its failing test is \"D10-s1-01: set_away refuses each of six return times \u2026\" (M4)."
+  },
+  {
+   "pr": 3845,
+   "title": "R11-SEAM-cycle-reporting: how a failure is reported",
+   "merged": "2026-11-30T15:34:12Z",
+   "arm": "coord_footprint",
+   "from": 2528,
+   "to": 2524,
+   "why": "- `coord_footprint` 2528 -> 2524 (+0.0023)."
+  },
+  {
+   "pr": 3869,
+   "title": "R11-OWNER-MODE-LEGS: minimum heating and DHW mode legs as settings",
+   "merged": "2026-11-29T09:37:40Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2532,
+   "why": "At c06e701d04, `python3 tools/audit/archscore/score.py --diff 1059c04a8b HEAD` (three-dot, from the merge base with `origin/main`): `dS +0.0006 IMPROVES` (`coord_footprint` 2533 -> 2532); no gate rise. The seam move alone (`--diff a71cf17313 aee04b9c6b`) is `dS +0.0000 NULL`. `python3 tests/structure.py` at c06e701d04: `STRUCTURE RATCHET PASSED`."
+  },
+  {
+   "pr": 3882,
+   "title": "Frost hold: keep the pump on below +2 \u00b0C outdoors",
+   "merged": "2026-11-29T04:45:17Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2534,
+   "why": "- coord_footprint rises by one charged statement, the lambda in `frost_hold.freeze_reason`, restored in c80ab260: `score.py --diff origin/main` at 2404b03e reads dS -0.0006 WORSENS, coord_footprint 2533 -> 2534, and nothing else moves. The bound method that scored NULL read `coord.arbiter_inputs` on every learner query, so a host without the builder (`tests/features.py`'s `_SysIdHost`) raised AttributeError and turne"
+  },
+  {
+   "pr": 3882,
+   "title": "Frost hold: keep the pump on below +2 \u00b0C outdoors",
+   "merged": "2026-11-29T04:45:17Z",
+   "arm": "coord_footprint",
+   "from": 2527,
+   "to": 2529,
+   "why": "- Before the payment, at 060c01b0 (main e91329c2): dS -0.0011 WORSENS, coord_footprint 2527 -> 2529. The two charged statements were `frost_hold.freeze_reason`'s `_freeze(state_for(coord), lambda: coord.arbiter_inputs(), now)` and the conditional argument `\"idle\" if held.frost_holding else served` on `pump_arbiter._arbitrate`'s `_note_pass` call. 3b9d76f7 pays both (`## Raise justification` item 7). Earlier records: "
+  },
+  {
+   "pr": 3934,
+   "title": "R11-SEAM-cycle-solve part 2: the four timed duty switches no longer buy a solve",
+   "merged": "2026-11-28T14:40:05Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2535,
+   "why": "`python3 tools/audit/archscore/score.py --diff fd93aa3e9b` at this head printed `Architecture score: dS -0.0011 WORSENS (inadmissible: coord_footprint 2533->2535)`:"
+  },
+  {
+   "pr": 3934,
+   "title": "R11-SEAM-cycle-solve part 2: the four timed duty switches no longer buy a solve",
+   "merged": "2026-11-28T14:40:05Z",
+   "arm": "coord_footprint",
+   "from": 2533,
+   "to": 2535,
+   "why": "- `coord_footprint` 2533 \u2192 2535 (-0.0011): the two statements are `async_apply_held`'s branch (overlay on the held plan, or the ordinary request) and `_publish_uncycled`'s payload assignment. Payments tried, each measured with the same command:"
+  },
+  {
+   "pr": 3835,
+   "title": "R11-SEAM-learners: one freeze predicate owns which interval a learner may ingest; the sysid switch is an argum",
+   "merged": "2026-11-26T13:49:00Z",
+   "arm": "shared_inplace_writes",
+   "from": 2,
+   "to": 1,
+   "why": "- `coord_footprint` 2531 -> 2534, `shared_inplace_writes` 2 -> 1 (`python3 tools/audit/archscore/score.py --diff d3d66c40408e76351ffc528686353cadf815a05c` at bdaf324c4b, and `--diff bb6377b4da` at ee7df28bf3, both -> `Architecture score: dS +3.1822 WORSENS (inadmissible: coord_footprint 2531->2534)`). The +3 is the evidence plumbing design \u00a73.1 places in the coordinator, the only builder of facts: `_freeze_facts`, `_"
+  },
+  {
+   "pr": 3835,
+   "title": "R11-SEAM-learners: one freeze predicate owns which interval a learner may ingest; the sysid switch is an argum",
+   "merged": "2026-11-26T13:49:00Z",
+   "arm": "coord_footprint",
+   "from": 2531,
+   "to": 2534,
+   "why": "- `coord_footprint` 2531 -> 2534, `shared_inplace_writes` 2 -> 1 (`python3 tools/audit/archscore/score.py --diff d3d66c40408e76351ffc528686353cadf815a05c` at bdaf324c4b, and `--diff bb6377b4da` at ee7df28bf3, both -> `Architecture score: dS +3.1822 WORSENS (inadmissible: coord_footprint 2531->2534)`). The +3 is the evidence plumbing design \u00a73.1 places in the coordinator, the only builder of facts: `_freeze_facts`, `_"
+  },
+  {
+   "pr": 3863,
+   "title": "fix(dhw): judge a step-0 DHW run unless a charge is under way (supersedes #3848)",
+   "merged": "2026-11-26T08:38:45Z",
+   "arm": "coord_footprint",
+   "from": 2521,
+   "to": 2522,
+   "why": "- `coord_footprint` 2521 -> 2522: the solve record now asks whether a hot-water charge runs as the solve starts. The coordinator is the one place that holds both the pump signals and the running reading, so it makes that one `pump_signals.with_dhw_under_way` call there; the logic itself lives in `pump_signals`. The module move reads neutral (the same dS with and without it)."
+  },
+  {
+   "pr": 3738,
+   "title": "R11-SEAM-cycle-solve: cycle solve",
+   "merged": "2026-11-25T07:04:49Z",
+   "arm": "coord_footprint",
+   "from": 2529,
+   "to": 2541,
+   "why": "`python3 tools/audit/archscore/score.py --diff 6fdc15354f` at this head printed \"Architecture score: dS +0.0209 WORSENS (inadmissible: coord_footprint 2529->2541)\", with these rows:"
+  },
+  {
+   "pr": 3738,
+   "title": "R11-SEAM-cycle-solve: cycle solve",
+   "merged": "2026-11-25T07:04:49Z",
+   "arm": "coord_footprint",
+   "from": 2529,
+   "to": 2541,
+   "why": "- `coord_footprint` 2529 -> 2541 (-0.0068): the twelve statements are the eight findings' new behaviour on the coordinator and on functions it is handed. They are the request override and its trailing schedule, the stop answers in `_await_optimize` and `async_run_optimization`, the diagnose publish, the user slot around `async_simulate`, and `async_optimize_now`'s fixed-mode solve and failed-refresh reason. Moving th"
+  },
+  {
+   "pr": 3738,
+   "title": "R11-SEAM-cycle-solve: cycle solve",
+   "merged": "2026-11-25T07:04:49Z",
+   "arm": "coordinator_multiassigned_attrs",
+   "from": 104,
+   "to": 102,
+   "why": "- `coordinator_multiassigned_attrs` 104 -> 102 (+0.0277): the drop `## Figures` records from `tests/structure.py --record`."
+  }
+ ]
+}
