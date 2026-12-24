@@ -1,0 +1,2 @@
+da253ec1f3 over 1a9285d3d9: 17 files added, 0 changed, all under tests/mutation_ledger/killed_by/
+thermal_model.py 7, valve_store.py 10; anchors distinct 17 of 17; source text missing 0; also survivors 0
