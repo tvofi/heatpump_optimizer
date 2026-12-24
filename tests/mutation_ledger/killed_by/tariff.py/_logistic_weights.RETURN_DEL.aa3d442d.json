@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_logistic_weights RETURN_DEL aa3d442d",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    return 1.0 / (1.0 + np.exp(-z))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
-}

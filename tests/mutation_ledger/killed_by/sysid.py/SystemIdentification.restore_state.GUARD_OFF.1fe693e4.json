@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.restore_state GUARD_OFF 1fe693e4",
-  "killed_by": "tests/features_model.py",
-  "old": "        if (last_run := stored_instant(raw.get(\"last_run\"), zone)) is not None: self.last_run = last_run",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False: self.last_run = last_run`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}
