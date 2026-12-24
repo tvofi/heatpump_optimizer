@@ -8816,11 +8816,11 @@ _R12SC_QUIET = {
     "silent_mode_power_fraction": 0.5,
 }
 #: What the live half never reads, so a move of it must keep the half: the wood
-#: stove's step, the monthly scaling, a snowfall series no solve is handed, the
-#: series only ``issued_forecasts`` records (the raw rain and sun, and the grid
-#: fee already inside ``prices``: ``precipitation``, ``solar_radiation`` and
-#: ``prices`` are the solve's, and re-solve), and the charge flag the last
-#: scheduled solve's own (``solved_charge``) replaces.
+#: stove's step, the monthly scaling, a snowfall series no solve is handed, and
+#: the charge flag the last scheduled solve's own (``solved_charge``) replaces.
+#: Three more series only ``issued_forecasts`` records: the raw rain and sun, and
+#: the grid fee already inside ``prices``. The solve reads ``precipitation``,
+#: ``solar_radiation`` and ``prices`` instead, and a move of those re-solves.
 _R12SC_UNREAD = {
     "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
     "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
