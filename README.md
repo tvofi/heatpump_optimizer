@@ -1318,8 +1318,8 @@ and saving it reports is the output of a model, not an accounting record.
 Where this documentation says "guaranteed", "safe" or "supported", it describes
 what the plan is solved to achieve or what the integration can interoperate
 with, never a warranty or a commitment to provide support. If the integration
-or Home Assistant stops, the heat pump stays wherever it was last told to be.
-A normal stop does turn back on a power switch the optimizer turned off.
+or Home Assistant stops, the heat pump stays wherever it was last told to be,
+except that a normal stop turns a power switch the optimizer turned off back on.
 
 This project is not affiliated with, endorsed by, or supported by Home
 Assistant, HACS, Tibber, or any heat pump or controller manufacturer; their
