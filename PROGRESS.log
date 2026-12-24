@@ -4,3 +4,4 @@
 1798145664 HB alive
 1798146202 CKPT heartbeat: features run still in progress, features.py first snapshot 26af7715facc
 1798146269 HB alive
+1798146565 CKPT ran tests/features.py rc=0 snapshot ae6d2448d0e4
