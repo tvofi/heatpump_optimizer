@@ -1,0 +1,15 @@
+#!/bin/bash
+# af_cloud.sh <head sha> <dir with these scripts> <out dir>: the hand mutants of actuation-feedback r2, and the proof
+# that a slow meter's runs equal batch B's (4623d0ed production) bit for bit. Run in the repository, any CWD-clean tree.
+set -u
+h=$1; s=$2; out=$3; b=4623d0edbece451292d3d31bd79af3880a78a15b; w=$(mktemp -d); mkdir -p "$out"
+mkdir -p "$w/head" "$w/base"
+git archive "$h" custom_components tests dev/audit/harnesses docs | tar -x -C "$w/head"
+git archive "$b" custom_components tests dev/audit/harnesses | tar -x -C "$w/base"
+cp "$w/head/tests/plants.py" "$w/base/tests/"; cp "$w"/head/dev/audit/harnesses/m4_*.py "$w/base/dev/audit/harnesses/"
+export OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+for t in head base; do python3 "$s/eqc.py" "$w/$t" > "$out/eqc.$t" 2>&1 & python3 "$s/eqf.py" "$w/$t" > "$out/eqf.$t" 2>&1 & done
+wait
+for k in eqc eqf; do cmp "$out/$k.head" "$out/$k.base" && echo "$k SAME $(wc -l < "$out/$k.head") lines" || echo "$k DIFFERS"; tail -1 "$out/$k.head" | cut -c1-100; done
+python3 "$s/afm3.py" "$w/head" 2>&1 | tee "$out/mutants.txt"
+(cd "$w/head" && PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m4_rate.py --phases --check) > "$out/m4_rate.txt" 2>&1; echo "m4_rate --check rc=$?"
