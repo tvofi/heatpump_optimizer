@@ -5,18 +5,19 @@
    "anchor": "custom_components/heatpump_optimizer/config_flow.py:_registry_step.step BOOLOP d1866d7d",
    "new": "return await flow._page(step_id, user_input, placeholders=placeholders or placeholders(flow.hass, flow._shown(flow._current)))",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/config_flow_steps.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable",
+    "tests/assistant.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable"
+   },
    "timed_out": [],
    "cannot_judge": [],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -178,7 +179,9 @@
    "site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/pv.py:surplus_at CMP_BOUND c65f389e",
    "new": "return float(surplus[step]) if 0 < step < len(surplus) else None",
-   "passed": [],
+   "passed": [
+    "tests/config_flow_steps.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -192,7 +195,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -226,7 +228,9 @@
    "site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND",
    "anchor": "custom_components/heatpump_optimizer/pv.py:surplus_at CMP_BOUND c65f389e",
    "new": "return float(surplus[step]) if 0 <= step <= len(surplus) else None",
-   "passed": [],
+   "passed": [
+    "tests/config_flow_steps.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -240,7 +244,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
