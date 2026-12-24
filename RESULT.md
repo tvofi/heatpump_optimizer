@@ -1,0 +1,6 @@
+VERDICT: INCOMPLETE
+head=96442c21724227d5c84905636690d5a3038d10d1
+target=96442c21724227d5c84905636690d5a3038d10d1
+main=8627b00d1ae49bcab5248d731d552b69ad24984c
+tree=c52328439b4ac84098a4fa6a97c27687d854f7bb
+merged origin/main into the head; merge commit recorded
