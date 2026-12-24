@@ -18,7 +18,8 @@ at its own level (``dhw_charges``).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import math
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
@@ -28,6 +29,50 @@ from .const import finite_float
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
+
+
+def _per_cop_curve(cop_at: Callable[[float], float], low: float, high: float) -> Callable[[float], float]:
+    """An antiderivative of ``1 / cop_at(T)``: ``cop_at`` read at whole degrees
+    over ``[low, high]`` and its inverse linear between them, as the Carnot
+    ratio's is; past either end that end's COP holds."""
+    first = math.floor(low)
+    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, max(math.ceil(high), first + 1) + 1)]
+    total = [0.0]
+    for a, b in zip(rate, rate[1:], strict=False):
+        total.append(total[-1] + 0.5 * (a + b))
+
+    def at(temp: float) -> float:
+        i = min(max(math.floor(temp) - first, 0), len(rate) - 2)
+        x = temp - first - i
+        if x < 0.0:
+            return x * rate[0]
+        if x > 1.0:
+            return total[-1] + (x - 1.0) * rate[-1]
+        return total[i] + x * (rate[i] + 0.5 * x * (rate[i + 1] - rate[i]))
+
+    return at
+
+
+def span_heat_per_cop(cop_at: Callable[[float], float], start_c: float, end_c: float) -> float:
+    """Heat over COP to take a tank from ``start_c`` to ``end_c``, per kWh/K of it;
+    negative where it cools.
+
+    A tank is charged through every temperature it spans, each kelvin at the
+    COP met there: the integral of ``1 / cop_at(T)`` (ADR-R12-052). The cap's
+    COP would price the whole span at its dearest kelvin.
+    """
+    at = _per_cop_curve(cop_at, min(start_c, end_c), max(start_c, end_c))
+    return at(end_c) - at(start_c)
+
+
+def tank_refill_per_cop(
+    cop_at: Callable[[float], float], cap_c: float, kwh_per_k: float,
+) -> Callable[[float], float]:
+    """``span_heat_per_cop`` from a deficit in kWh of heat below ``cap_c`` up to it,
+    its curve read once for every plan a solve scores."""
+    at = _per_cop_curve(cop_at, 0.0, cap_c)
+    full = at(cap_c)
+    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if deficit > 0.0 else 0.0
 
 
 def space_cops(
