@@ -4097,7 +4097,8 @@ _cc_fuse = _DsConfig.from_mapping({_cc_c.CONF_MAIN_FUSE_A: 9.13, _cc_c.CONF_MAIN
 _cc_holds(_cc_solve(np.clip(np.full(96, _cc_fuse), 0.0, None)), f"fuse-sourced ({_cc_fuse:.2f} kW, one phase)")
 _cc_env_host = SimpleNamespace(
     _config=SimpleNamespace(capacity_curve_enabled=True),
-    _thermal_params=SimpleNamespace(max_electrical_power=_CC_PMAX),
+    _thermal_params=SimpleNamespace(max_electrical_power=_CC_PMAX, charge_offset_space_k=0.0, pump_max_outlet_c=None),
+    _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
     _capacity_envelope={b: (0.5, 10_000) for b in range(-20, 20)},
 )
 _cc_env_row = _cc_golden.make(param_overrides={"min_electrical_power": _CC_PMIN, "max_electrical_power": _CC_PMAX})
@@ -4204,13 +4205,16 @@ R.check(
 )
 
 # P1/P2: a partial window (the first 32 steps): hot water is re-bought outside
-# it and the tank reports no floor breach.
+# it, and the shortfall the window leaves in the tank is reported (D6-s6-01).
 _cc_part = np.where(np.arange(96) < 32, _CC_CAP, _CC_PMAX)
 _cc_p1 = _cc_solve(_cc_part)
+_cc_p1_short = float(np.max(np.asarray(_cc_p1.sc["optimizer"]._dhw_requirement)
+                            - np.asarray(_cc_p1.res.dhw_temp_trajectory)[1:]))
 R.check(
-    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach",
+    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short",
     _cc_p1.over == 0 and _cc_p1.sub == 0 and float(_cc_p1.dhw[:32].sum()) == 0.0
-    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") is None,
+    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1_short > 0.5
+    and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") == round(_cc_p1_short, 3),
     f"over={_cc_p1.over} sub={_cc_p1.sub} dhw_in={float(_cc_p1.dhw[:32].sum()):.3f} "
     f"dhw_out={float(_cc_p1.dhw[32:].sum()):.3f} floor_breach={_cc_p1.res.predictive_info.get('dhw_floor_breach_c')}",
 )
@@ -4251,7 +4255,8 @@ R.check(
 )
 # A small nameplate (1.5 kW) with no floor handed in: the envelope keeps 0.6 of it, 0.9 kW.
 _cf_env_small = Coord._capacity_caps(SimpleNamespace(
-    _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=SimpleNamespace(max_electrical_power=1.5),
+    _config=SimpleNamespace(capacity_curve_enabled=True), _current_state=_cc_env_host._current_state,
+    _thermal_params=SimpleNamespace(max_electrical_power=1.5, charge_offset_space_k=0.0, pump_max_outlet_c=None),
     _capacity_envelope=_cc_env_host._capacity_envelope), _cc_env_row["outdoor"], None, _cc_env_row["optimizer"].model)
 R.check(
     "clamped floor: with no floor handed in, a 1.5 kW nameplate's envelope is floored at 0.6 of it (0.9 kW)",
@@ -8473,7 +8478,13 @@ _R12SC_QUIET = {
 #: What the live half never reads, so a move of it must keep the half: the wood
 #: stove's step, the monthly scaling, a snowfall series no solve is handed, and
 #: the charge flag the last scheduled solve's own (``solved_charge``) replaces.
-_R12SC_UNREAD = {"snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way"}
+#: Three more series only ``issued_forecasts`` records: the raw rain and sun, and
+#: the grid fee already inside ``prices``. The solve reads ``precipitation``,
+#: ``solar_radiation`` and ``prices`` instead, and a move of those re-solves.
+_R12SC_UNREAD = {
+    "snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way",
+    "horizon.raw_precipitation", "horizon.raw_solar_radiation", "horizon.grid_fee",
+}
 
 
 def _r12sc_moved(value, name):
@@ -8483,6 +8494,7 @@ def _r12sc_moved(value, name):
     if isinstance(value, (int, float)):
         return type(value)(value + 1) if np.isfinite(value) else 1.0
     if isinstance(value, np.ndarray):
+        assert value.size, f"{name} is empty, so no move of it could be seen"
         if value.dtype == bool:  # the last step's flag: all of them off is no_prices, no ask at all
             return np.append(value[:-1], not value[-1])
         return np.where(np.isfinite(value), value, 0.0) + 1.0
@@ -8558,7 +8570,7 @@ async def _r12sc_key_census():
                 f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
 
         def _horizon(at):
-            got = real_horizon(at)
+            got = real_horizon(at)._replace(grid_fee=np.full(n, 0.2))  # this house has no fee: an empty series cannot move
             return got._replace(**{f: _r12sc_moved(getattr(got, f), f) for f in moves.get("horizon", ())})
 
         def _hubs(*a, **k):

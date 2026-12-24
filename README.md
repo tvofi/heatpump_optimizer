@@ -766,7 +766,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | Binary sensor | On when | Notes |
 |---|---|---|
 | Input Problem | An optimizer input is stale or missing | Diagnostic; `problem_inputs` names the failing entities and `problem_messages` carries one readable line per failure (e.g. `sensor.tank: stale (last report 600 min)`); the structured evidence and which learners are frozen are in attributes |
-| Open Window Detected | The house is losing heat as if a window were open | Diagnostic; learning pauses while it is on |
+| Open Window Detected | The house is losing heat as if a window were open | Diagnostic; learning from room air pauses while it is on |
 | External Heat Source | Something other than the heat pump is heating the tanks | Evidence in attributes |
 | Away Mode | The away setback is active | Return time and recovery state in attributes |
 | Mold Floor Breach | The measured room sits below the mold-safe floor the plan promises | Diagnostic; on when the measured room is below the mold floor by the configured margin (default 0.5 °C), typically because space heating is blocked. `floor_c`, `shortfall_c` and `space_blocked` in attributes |
@@ -1125,7 +1125,7 @@ min)`). Then press **Prediction Accuracy Diagnose Last Interval** and read the a
 Some problems are raised as notices under **Settings → System → Repairs**.
 Each clears itself once the cause is gone.
 
-- **Heat pump efficiency has dropped** — the pump delivers noticeably less heat per kWh than it did under the same conditions, with the monthly cost. Check the filter, the refrigerant and defrost.
+- **Heat pump efficiency has dropped** — the pump delivers noticeably less heat per kWh than it did under the same conditions, with the monthly cost once the month holds a day of data. Check the filter, the refrigerant and defrost.
 - **Learned model is drifting** — predictions have been off for several days. Check that the sensors read sensibly; the `restore_learned_snapshot` service rolls the learners back to the last healthy weekly snapshot.
 - **Learned model was restored from a snapshot** — the drift above happened while every input looked healthy, so the learners were rolled back automatically. Nothing is required.
 - **Frequency control stood down** — the compressor frequency kept diverging from the commanded value, so frequency control fell back to observe. Check the entity, then switch the frequency mode to observe, save, and back to control.
@@ -1160,6 +1160,8 @@ Each clears itself once the cause is gone.
 - **Stored learning could not be read** — stored data from another version could not be read, so that part of what was learned starts again from defaults. The integration keeps running.
 - **Silent windows are not enforced** — the capacity-limited slot is not a switch the integration can hold. Assign the pump's own night-mode switch, or remove the silent windows.
 - **The heat pump cannot hold the hot water minimum** — You named a *Hot water start hysteresis* entity, and the hot water minimum sits above the temperature the pump starts a charge at (its hot water target less that hysteresis). The plan places no charge the pump would not start, so it shows the tank falling under the minimum before each charge. Lower the minimum to the start temperature or less, raise the hot water set-point, or reduce the hysteresis on the pump.
+- **The plan lets the house fall below the comfort floor** — within the planned hours the house goes more than 0.5 °C under the floor while a limit is in force: the main-fuse guard, silent hours, the measured capacity, an Off window or the pump's mode. The notice names the limit when only one applies, and clears when the plan recovers or you choose a mode that does not plan (Comfort, Boost or Off).
+- **The plan lets the hot water fall below its minimum** — the same, for the temperature the tank has to hold.
 - **Optional scenario source detected: ha-nuclear-whatif** — raised at start-up while `ha-nuclear-whatif` is installed, no entry has optional Scenario savings enabled and the offer has not yet been answered; until you answer it, it is raised again at each start. Its repair flow lets you connect a hypothetical price sensor directly or decline the offer permanently.
 
 ## Heat-curve control

@@ -988,9 +988,15 @@ writes, at every 15-minute plan step:
   `_kept`, `_median_off_s` and so on; `dhw_space` is hot water to heating).
 - **The mode goes first when the pump is switched on.** When the on/off switch
   turns the pump on, the step's operating mode is written just before it, so
-  the pump does not start on the duty its old mode named.
+  the pump does not start on the duty its old mode named. The set-points
+  follow as soon as the switch reads on. For its first 45 seconds on, a pump
+  may still show the numbers it reports while off. So nothing read then is
+  taken as a write the pump refused. The very first write to the space-heating
+  set-point waits until the pump shows another number, or those seconds are
+  over; the number shown then is the one kept as yours.
 - **Rails.** A hot-water-only stretch lasts at most 90 minutes (30 below
-  -10 °C outdoors), idle steps after it included, then *Heating + DHW*
+  -10 °C outdoors), idle steps after it included, and so does the hot-water
+  share of a step planned for both. Then *Heating + DHW*
   returns — unless the room is already at or above the step's planned room
   temperature, when a warm house needs no space heat. A stale plan, comfort
   mode, a system-identification experiment and unloading the integration
@@ -1574,7 +1580,7 @@ opt-in learners are on **Advanced learning features**.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Staggered recovery after a power cut | off | on/off | After an outage everything restarts at once, which is exactly when a new monthly peak gets set. This opens a two-hour recovery window where hot water queues 45 minutes behind space heating unless the tank is genuinely low. A restart that finds the last saved heartbeat ahead of the clock (the clock was set back, so the gap cannot be known) counts as an outage too. |
-| Ease heating while a window is open | off | on/off | The detector always pauses learning; this additionally lowers the coldest temperature the plan accepts by 1 °C, never below 15 °C, while a window appears open. Off by default because it moves real heat. |
+| Ease heating while a window is open | off | on/off | The detector always pauses the learners that read room air; this additionally lowers the coldest temperature the plan accepts by 1 °C, never below 15 °C, while a window appears open. Off by default because it moves real heat. |
 | Plan around immersion heater use | off | on/off | Repeated immersion use raises the hot-water planning margin so the heat pump gets there first. It also declares the immersion element: when the power meter reads more than the compressor's nameplate can draw, the excess books as its own ledger line. With this off and neither pump heater flag on, nothing books as resistive heat, because the meter alone cannot tell an element from a compressor over its configured nameplate. |
 | Tell snow from rain in the forecast | off | on/off | Rain soaks the envelope and raises heat loss; snow does not. Needs the Open-Meteo connection. |
 | Assume less sun after heavy snowfall | off | on/off | Halves modelled solar gain for two days after heavy snowfall. Deliberately crude. |
@@ -1589,10 +1595,10 @@ opt-in learners are on **Advanced learning features**.
 |---|---|---|---|
 | Main fuse size | 0 A | 0–125 | From your grid contract. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
 | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
-| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
+| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold: `floor_breach_c` on the plan sensor is the worst planned shortfall, `floor_breach_causes` the limits behind it, and past 0.5 °C a repair notice names them. All three are given only in the Auto and Economy modes, the ones that plan. Quiet Off windows and a pump mode that blocks heating report the same way, for the hot water too. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
 | Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
 | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
-| Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
+| Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. On an on/off compressor those windows drop their power ceiling where the pump cannot run under it, so the plan still heats inside them; the pump's silent switch is still held on. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
 | Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so on a pump that can run below its minimum this can trim the plan but never leave the house without heat. On an on/off compressor whose minimum power is above the ceiling the pump stays off inside those hours: the plan reports the shortfall and heats hot water outside them. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
 
 ### Transfer fees and contract
@@ -2000,9 +2006,11 @@ the settings as they stand, and the learners start collecting evidence again
 from there; the plan is recalculated straight away. `learners` names which:
 `house_heat_loss_scale`, `lower_floor_loss_ratio`, or both when left empty. The
 comfort weight and the hot-water, COP and defrost learners are left alone. The
-**Learning Reset Heat Loss** button resets both. Changing the indoor or the
-lower-floor temperature sensor resets the learner fitted on it the same way,
-because evidence fitted against one sensor says nothing about another.
+**Learning Reset Heat Loss** button resets both. Changing a
+temperature sensor (indoor, lower floor, outdoor, supply, buffer or hot water)
+resets every learner fitted on it, because evidence fitted against one sensor
+says nothing about another. One exception: a room heat source keeps its learned
+surface coefficient and decay time when the indoor sensor changes.
 **`factory_reset`** returns one entry's `scope` — `settings`, `learners` or
 `both` — to its defaults, exactly as
 [Reset to factory defaults](#reset-to-factory-defaults) does, and answers with
@@ -2030,16 +2038,19 @@ of every sensor and switch the entry is set up to read. Each reading is stored
 under the entry's own setting name, such as `indoor_temp_entity`, never under
 an entity's name or id. A number is kept to two decimals, and the only text
 kept is an on/off or selector state; anything else is left blank, and so is
-any value the download's own redaction removes. The diagnostics file is kept
-within 8 MiB by dropping, in this order, all but the first and the newest
-daily snapshot, then hours of the recorded-history part, then the oldest days
-of minute readings, then the recorded-history part itself; the file lists what
-it dropped. A week still over 8 MiB is carried as its summary and the name of
+any value the download's own redaction removes. Each plan also leaves one row
+with the prices, grid fee and weather forecast it was made from. The diagnostics
+file is kept within 8 MiB by dropping, in this order, all but the first and the
+newest daily snapshot, then hours of the recorded-history part, then the oldest
+days of minute readings, then the oldest of those forecast rows, then the
+recorded-history part itself; the file lists what it dropped. A week still over 8 MiB is carried as its summary and the name of
 the store file under `.storage/` that holds the rows. The minute readings make
 the stored collection larger, and the whole collection is rewritten once an
 hour: on an entry reading about 27 sensors that is roughly 11 to 17 MB written
-on its seventh day, against under 2 MB without the minute readings, so leave
-the option off when no bug report needs it.
+on its seventh day, against under 2 MB without the minute readings. The forecast
+rows come on top: about 1 kB for each plan, which at 48 plans a day is roughly
+8 MB more written on the seventh day. So leave the option off when no bug report
+needs it.
 
 **`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
 
