@@ -1,3 +1,4 @@
 1798109675 INIT r12-fix-m1-input-boundary
 1798109686 HB alive
 1798109911 CKPT tests written and red on base; design shape applied snapshot 00ac9565d3b5
+1798110148 CKPT fix committed, gate starting snapshot 5c5e570d267e
