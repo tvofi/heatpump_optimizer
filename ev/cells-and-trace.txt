@@ -1,0 +1,45 @@
+# macOS arm64, Python 3.14. First the 21.3 C cell at both heads, with every multi-start result whose value is not its own plan's; then seven ceilings; then the twenty cells
+# 3bc41d87
+stand-in 1.0 99.0 -> [1.0, 1.0, 3.0, 4.0] 1.0
+stand-in 99.0 1.0 -> [1.0, 1.0, 0.0, 0.0] 1.0
+   carries 211.372, own plan scores 154.676
+   carries 146.887, own plan scores 146.913
+   carries 183.315, own plan scores 124.780
+21.3 obj 146.369 cost 42.73 late 9.40 miss 0 cpu 6.0
+# 7bb1af11
+stand-in 1.0 99.0 -> [1.0, 1.0, 0.0, 0.0] 2.0
+stand-in 99.0 1.0 -> [1.0, 1.0, 0.0, 0.0] 2.0
+21.3 obj 122.933 cost 28.57 late 0.00 miss 0 cpu 6.0
+stand-in 1.0 99.0 -> [1.0, 1.0, 0.0, 0.0] 2.0
+stand-in 99.0 1.0 -> [1.0, 1.0, 0.0, 0.0] 2.0
+21.25 obj 153.980 cost 28.63 late 0.00 miss 0 cpu 5.1
+21.35 obj 97.643 cost 28.53 late 0.00 miss 0 cpu 6.0
+21.4 obj 78.103 cost 28.63 late 0.00 miss 0 cpu 5.9
+21.6 obj 40.045 cost 28.64 late 0.00 miss 0 cpu 6.2
+21.8 obj 39.416 cost 28.64 late 0.00 miss 0 cpu 5.3
+22.0 obj 39.416 cost 28.64 late 0.00 miss 0 cpu 5.5
+22.5 obj 39.416 cost 28.64 late 0.00 miss 0 cpu 5.5
+custom_components/heatpump_optimizer/dhw_charges.py:300:    return res if quiet is None else min(res, descend([quiet]), key=lambda found: found.fun)
+custom_components/heatpump_optimizer/optimizer.py:1791:            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
+custom_components/heatpump_optimizer/optimizer.py:1912:            best, best_score, res.fun = res, score, score  # a failed line search leaves another point's value
+r5 cap55 0.5/1.5 21.1 7.7 3 284.7485 0.0 28.039 2.984 -2.78 55.0 26.4 82b90d36
+r5 cap55 0.5/1.5 21.2 5.3 4 190.9838 0.0 28.576 2.983 -3.316 55.0 26.5 89f43e93
+r5 cap55 0.5/1.5 21.3 6.4 4 122.9333 0.0 28.569 2.983 -3.31 55.0 26.5 9cfbc08c
+r5 cap55 0.5/1.5 21.5 5.8 4 51.8125 0.0 28.636 2.983 -3.376 55.0 26.5 aa37fdab
+r5 cap55 0.5/1.5 23.0 5.2 4 39.4164 0.0 28.636 2.983 -3.376 55.0 26.5 3266eb70
+r5 cap55 0.1/6.0 21.1 7.0 5 335.293 0.0 82.596 0.598 20.247 55.0 26.4 93d8950d
+r5 cap55 0.1/6.0 21.2 4.7 4 243.58 0.0 83.722 0.597 19.122 55.0 26.4 4b23f230
+r5 cap55 0.1/6.0 21.3 4.2 2 175.1342 0.0 83.695 0.597 19.149 55.0 26.4 a6405d5a
+r5 cap55 0.1/6.0 21.5 5.1 3 106.31 0.0 85.046 0.597 17.798 55.0 26.5 97c6637c
+r5 cap55 0.1/6.0 23.0 4.8 3 94.3193 0.0 85.288 0.597 17.557 55.0 26.5 1f2d5a62
+r5 nocap 0.5/1.5 21.1 3.6 1 198.2926 0.0 27.811 2.993 0.719 56.0 26.3 2a47a56e
+r5 nocap 0.5/1.5 21.2 2.8 1 168.1137 0.0 27.952 2.99 0.581 55.1 26.4 b6ccba92
+r5 nocap 0.5/1.5 21.3 3.1 1 108.7971 0.0 27.935 2.99 0.598 55.0 26.4 c60f70cc
+r5 nocap 0.5/1.5 21.5 2.8 1 47.537 0.0 27.935 2.99 0.598 55.0 26.4 c60f70cc
+r5 nocap 0.5/1.5 23.0 3.1 1 40.0548 0.0 27.935 2.99 0.598 55.0 26.4 c60f70cc
+r5 nocap 0.1/6.0 21.1 2.4 1 242.771 0.0 88.789 0.599 25.394 55.0 26.3 56b7dcf1
+r5 nocap 0.1/6.0 21.2 1.6 1 244.6782 0.0 86.435 0.598 27.749 55.0 26.4 0a396afe
+r5 nocap 0.1/6.0 21.3 2.2 1 178.0384 0.0 86.692 0.597 27.492 55.6 26.4 05ebabf0
+r5 nocap 0.1/6.0 21.5 2.4 1 107.5525 0.0 86.692 0.597 27.492 55.6 26.4 05ebabf0
+r5 nocap 0.1/6.0 23.0 2.4 1 96.0362 0.0 86.692 0.597 27.492 55.6 26.4 05ebabf0
+done
