@@ -10,3 +10,4 @@
 1798137061 CKPT smooth top-k in the descent only (tariff.py) plus the pooled ends: winter/tariff+cycle 1.2 to 2 percent under main's plan on Linux; per-start polish kept (owner ruling #1208) snapshot 3f65697a85b1
 1798137482 HB alive
 1798137489 INBOX acked through 6
+1798137519 CKPT repair committed on 679dbf48 and pushed on handoff-wip/r12-batchb-evals (second parent); winter/tariff+cycle evals still 10 percent over main in the Linux mean; polish cut needs a ruling snapshot 37c174258cb2
