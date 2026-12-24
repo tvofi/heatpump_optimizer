@@ -75,3 +75,16 @@
 
 -- Combination sweep
   solver-work baseline: solving 54 scenarios from origin/main in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
+  solver-work baseline: 54 scenarios from origin/main (dc1c21243938), captured in 150 s on this machine
+  solve-time guard: reference solve 35.3 ms of CPU on this machine, budget 387x that per scenario (= 13.7 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 54 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 29.4 / 36.4 / 60.2 ms of CPU (min/median/max of 61 samples); the same samples in wall clock: 29.4 / 38.4 / 61.2 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 2.5 s of wall clock for 61 samples
+  worst scenario: shoulder/tariff+pv+cycle used 12212 ms of CPU = 320.9x its 38.1 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  ok   no scenario exceeds its own recorded cost by the budget factor
+  ok   no scenario got dramatically cheaper without a re-record
