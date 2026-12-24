@@ -684,6 +684,13 @@ R.check(
     f"whole {_ms_whole} quarters {_ms_four}",
 )
 
+_ms_lit, _ms_part = _ms_quarters([(_ms_surplus_rows([2.0]), 0.25)]), _ms_quarters([(_ms_surplus_rows([1.0]), 0.25)])
+R.check(
+    "a quarter the sun covers whole buys nothing and books no grid fee; half covered it pays the fee on the other half",
+    "grid_fee" not in _ms_lit and _ms_lit.get("surplus_covered") == (0.5, 0.25) and _ms_part.get("grid_fee", (0, 0))[0] == 0.25,
+    f"covered {_ms_lit} half {_ms_part}",
+)
+
 R.section("R12: the operation score grades when the pump ran, never what the sun covered")
 
 
