@@ -5,3 +5,4 @@
 1798106748 INBOX acked through 1
 1798106757 CKPT STOP received: finishing the stress step in hand, then publish per brief and done snapshot 19b2e168a9b7
 1798106897 HB alive
+1798107074 DONE published PART-PASS stress for 0437a8e4 (rc 0)
