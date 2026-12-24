@@ -63,7 +63,7 @@ from .const import (
     WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import rounded_hinge, row_sums
-from .dhw_charges import ChargeRuns
+from .dhw_charges import ChargeRuns, descend_quietened, first_build, off_after_charges
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps, shortfall_price
 from .drift import utc_step_starts
 from .entry_config import EntryConfig
@@ -271,7 +271,7 @@ def _descend(
 def _relaxed_plans(
     opt: HeatPumpOptimizer, rescope: Callable[[np.ndarray | None], tuple[np.ndarray, _Scope]],
     scope: _Scope, headroom: np.ndarray, starts: list[np.ndarray], dhw_plan: np.ndarray,
-    arm: str = _BOTH, memo: _DescentMemo | None = None,
+    arm: str = _BOTH, memo: _DescentMemo | None = None, quieten: bool = False,
 ) -> tuple[Any, list[np.ndarray]]:
     """The multi-start's result for a space solve beside ``dhw_plan``, and the
     relaxed plans the candidate stage commits.
@@ -284,15 +284,20 @@ def _relaxed_plans(
     on R10-DUTY-SWITCH-PLANNER-PRICE's fixture). The true objective judges
     the candidates of both. ``arm`` drops one descent where a stop is priced
     (R11-SEAM-solver-coopt); the result is then that descent's own.
+    ``quieten`` sends each descent through ``descend_quietened``.
     """
+    def descend(at: _Scope, begin: list[np.ndarray], descent: str) -> Any:
+        if not quieten:
+            return _descend(opt, at, begin, dhw_plan, descent, memo)
+        return descend_quietened(lambda x: _descend(opt, at, x, dhw_plan, descent, memo), begin, dhw_plan, _lower_bound_start(at[0]))
     priced = opt.config.start_price > 0 and _priced_stops(opt) is not None
     res, plans = None, []
     if arm != _UNPRICED or not priced:
-        res = _descend(opt, scope, starts, dhw_plan, _RELAXED, memo)
+        res = descend(scope, starts, _RELAXED)
         plans.append(np.clip(res.x, 0.0, headroom))
     if arm != _OPERAND and priced:
         free_room, free = rescope(None)
-        free_res = _descend(opt, free, [np.minimum(x, free_room) for x in starts], dhw_plan, _UNPRICED, memo)
+        free_res = descend(free, [np.minimum(x, free_room) for x in starts], _UNPRICED)
         plans.append(np.clip(free_res.x, 0.0, free_room))
         res = free_res if res is None else res
     return res, plans
@@ -415,7 +420,6 @@ def _shipped_and_received(
         received = duty_legs.delivered_space(received, dhw, avail, _duty_floor(opt))
     combined = _plus_term(space, dhw)
     return space, dhw, received, combined, combined if received is space else _plus_term(received, dhw)
-
 
 
 def _switch_cost_fn(
@@ -2068,12 +2072,11 @@ def _cap_tighten_starts(
 def _cap_round(solve: Callable[..., Any], starts: tuple[np.ndarray, np.ndarray], unpriced: np.ndarray | None) -> Any:
     """One round's re-solve under lowered ceilings, from ``_cap_tighten_starts``' ``(shipped plan, price-ranked)``.
     Where a serving arm made the plan (``unpriced_space``), the ordinary arms do not see its hot-water shortfall
-    and lose to it again. So that arm alone is re-solved, with the ``unpriced`` plan as a further start, and the
+    and lose to it again. So that arm alone is re-solved, from the shipped plan and the ``unpriced`` one, and the
     ordinary arms run only where it leaves a miss."""
     if unpriced is None:
         return solve(starts)
-    clipped, ranked = starts
-    plan = solve((ranked, unpriced), serve_from=clipped)
+    plan = solve((unpriced,), serve_from=starts[0])
     plan.unpriced_space = unpriced
     return plan if plan.dhw_breach_cost <= 0.0 else _better_objective(plan, solve())
 
@@ -3289,7 +3292,6 @@ class _Horizon:
     @property
     def timestamps(self) -> list[datetime]:
         return utc_step_starts(self.start_time, self.n_steps, timedelta(hours=self.dt))
-
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -5210,7 +5212,7 @@ class HeatPumpOptimizer:
             guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.two_zone_enabled))]
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
-            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm, memo)
+            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm, memo, h.serve_from is not None)
             power, shipped = _commit_runs(
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
@@ -5229,11 +5231,7 @@ class HeatPumpOptimizer:
             # once; a failed candidate pass keeps that status (#2337).
             _LOGGER.debug("Space heating optimization (with DHW) failed: %s", e)
             self._space_avail = scope[3]
-            return (
-                guess,
-                f"failed ({e})",
-                float(objective(guess, dhw_plan)),
-            )
+            return guess, f"failed ({e})", float(objective(guess, dhw_plan))
 
     @staticmethod
     def _normalise_pins(
@@ -5381,17 +5379,18 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat, each round by ``_cap_round``."""
-        for _ in range(_SAFETY_REPAIR_ROUNDS):
-            if not self._tighten_buffer_caps(
-                weather, initial_state, result, power_caps, dt,
-                valve_targets=valve_targets,
-                step_hours=step_hours,
-            ):
+        """Re-solve after lowering ceilings where the tank clamp refused heat, each round by ``_cap_round``.
+        A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling."""
+        for repaired in range(_SAFETY_REPAIR_ROUNDS):
+            lowered = self._tighten_buffer_caps(
+                weather, initial_state, result, power_caps, dt, valve_targets=valve_targets, step_hours=step_hours)
+            if not lowered and (repaired or result.unpriced_space is None or off_after_charges(
+                    result.power_schedule, result.dhw_power_schedule) is None):
                 break
             starts = _cap_tighten_starts(
                 np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power)
-            result = _cap_round(solve, starts, result.unpriced_space)
+            solved = _cap_round(solve, starts, result.unpriced_space)
+            result = solved if lowered else _better_objective(result, solved)
         return result
 
     def _safety_release_steps(
@@ -5865,7 +5864,7 @@ class HeatPumpOptimizer:
         # — and the energy-cost term then decides *when* that happens.
         self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
         entry_wood = planner._dhw_coil_wood_forecast(h)
-        dhw_plan, self._dhw_requirement = _dhw_build(planner, h, p_max, wood_temps=entry_wood)
+        dhw_plan, self._dhw_requirement = first_build(planner, h, lambda: _dhw_build(planner, h, p_max, wood_temps=entry_wood))
 
         dhw_floor_temps = dhw_plan.floor_temps
         dhw_ready_temps = dhw_plan.ready_temps

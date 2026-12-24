@@ -38660,7 +38660,7 @@ _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
-_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None)
+_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None)
 
 
 class _SsRes:
@@ -38713,7 +38713,7 @@ _ss_space_cap, _, _ = _ss_run(
     [2.0, 0.0, 2.0],
     h=_SsNS(
         power_caps=np.array([3.0, 3.0, 3.0]),
-        power_caps_extra=None, space_pins=None, extra_starts=None,
+        power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38728,7 +38728,7 @@ _ss_extra, _, _ = _ss_run(
     h=_SsNS(
         power_caps=None,
         power_caps_extra=np.array([5.0, 5.0, 5.0]),
-        space_pins=None, extra_starts=None,
+        space_pins=None, extra_starts=None, serve_from=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38767,7 +38767,7 @@ R.check(
 
 _ss_pin_h = _SsNS(
     power_caps=None, power_caps_extra=None,
-    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None,
+    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None, serve_from=None,
 )
 _ss_pin, _, _ = _ss_run([0.0, 0.0, 2.0], warm=[1.0, 1.0, 1.0], h=_ss_pin_h)
 _ss_on = _ss_opt._pin_on_power(_ss_pmax)
