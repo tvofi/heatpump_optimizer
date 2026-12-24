@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:_page_submit_as_stored GUARD_OFF 0d825b29",
-  "killed_by": "tests/assistant.py",
-  "old": "                if key in stored:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
