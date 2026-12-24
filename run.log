@@ -1,0 +1,358 @@
+$ bash nzone_learner_probe/run.sh suites
+tree 82c4876480094461c7fe0432fe6ee866000b2a0e
+tests/features_actuation.py rc 0 ok 336 fail 0 107 s
+tests/features_inputs.py rc 0 ok 254 fail 0 51 s
+tests/features_surface.py rc 1 ok 49 fail 0 5 s
+  ok   fabric: the gains fold returns a new list and never writes the one it was handed
+  ok   fabric: the gains fold clips an hour to [0, three times the configured gain], floored at 0.05 kW
+Traceback (most recent call last):
+  File "./tests/features_surface.py", line 1341, in <module>
+    and _fab.fold_internal_gains(None, _FAB_MASSLESS, _FAB_T3, 0.01, 0.25) is None,
+        ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/fabric_learning.py", line 299, in fold_internal_gains
+    capacity = zone_capacity(params)
+  File "./custom_components/heatpump_optimizer/fabric_learning.py", line 232, in zone_capacity
+    return house_loss_terms(params)[1]
+           ~~~~~~~~~~~~~~~~^^^^^^^^
+  File "./custom_components/heatpump_optimizer/fabric_learning.py", line 167, in house_loss_terms
+    if params.nzone_active:
+       ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'nzone_active'
+tests/features_plan.py rc 0 ok 448 fail 0 981 s
+tests/entities.py rc 1 ok 3373 fail 73 1718 s
+  FAIL architecture.md's module map lists every module in the package  [missing from the map: ['zone_learning.py']; named but not on disk: []]
+  FAIL coordinator methods read those hubs through _ctx, not raw self  [left as self._X: _init_thermal_learning:3652]
+  FAIL P2 owners: elapsed_seconds_owner is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live  [SEAM ['zone_learning.py:170 in GroupWatch._rows'] OWNER-MISSING [] STALE-DISPOSITION [] DEAD-RULE False (hits=10)]
+  FAIL and each P2 fact fails on a new sibling outside its owner, and each refusal fires on its planted skip (null controls)  [planted={'two_zone_enabled': {'two_zone_enabled', 'elapsed_seconds_owner'}, 'wood_furnace_on': {'elapsed_seconds_owner', 'wood_furnace_on'}, 'dhw_enabled': {'elapsed_seconds_owner', 'dhw_enabled'}, 'state_age': {'elapsed_seconds_owner', 'state_age'}, 'on_threshold_kw': {'on_threshold_kw', 'elapsed_seconds_owner'}, 'plan_running_rule': {'elapsed_seconds_owner', 'plan_running_rule'}, 'peak_tie_rule': {'peak_tie_rule', 'elapsed_seconds_owner'}, 'cyclic_range_wrap': {'elap
+  FAIL no migrated module reads a key off a mapping outside a dispositioned site; every module with a mapping read is migrated, residual or not an entry reader; no entry is stale  [STRAY [] STALE [] UNCLASSIFIED ['zone_learning.py'] RESIDUAL-STALE [] (hits=312)]
+  FAIL every tracked file is either measured or deliberately classified  [these force the FULL suite when touched: nzone_learner_probe/mut_p2.py, nzone_learner_probe/run.sh]
+  FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.heat_pump_optimizer_open_window_detected', 'binary_sensor.heat_pump_optimizer_wood_cheaper', 'button.heat_pump_optimizer_learning_finalize_debug', 'button.heat_pump_optimizer_learning_measure_power_response', 'button.heat_pump_optimizer_learning_reset_comfort_weight', 'button.heat_pump_optimiz
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+  FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [3 constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=55.0', "sensor.heat_pump_optimizer_dhw_mixed_water:available volume_storage='270.0'", 'climate.heat_pump_optimizer.dhw_temperature=55.0']]
+  FAIL a3:no_constructor_defaults  [empty sweep: no published states were judged]
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]
+  FAIL a4:failed  [last_update_success=True]
+  FAIL a4:unavailable  [0 still published: []]
+  FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
+  FAIL a4:buttons  [no button entity in the enabled roster]
+  FAIL a4:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:no_stale  [no available value before the break]
+  FAIL a4:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:recovered  [last_update_success=False stuck=none-published-before]
+  FAIL a10:no_credential  [token(s) in payload: secret-token]
+  FAIL a10:no_precise_location  [1 coordinate(s) beyond 2 dp; ['config.solar.latitude=59.331234 (6 dp)']]
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.1 for dictionary value @ data['house_thermal_mass']"]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['apply_topology__dup', 'set_away__dup', 'set_thermal_parameters__dup']; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_brief', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan', 'suggest_settings']]
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+
+-- R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent
+  ok   const.PLATFORMS is absent from production
+  ok   __init__._LAZY_ATTRS is absent from production
+  ok   __init__._lazy is absent from production
+  ok   __init__.__getattr__ is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._TOP_MENU is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS is absent from production
+  ok   climate.HeatPumpOptimizerClimate._enable_turn_on_off_backwards_compat is absent from production
+  ok   coordinator.HeatPumpOptimizerCoordinator.dhw_temperature is absent from production
+  ok   pump_signals.PumpSignals.dhw is absent from production
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+15 of 3336 ENTITY CHECKS FAILED
+tests/guard_pins.py rc 0 ok 647 fail 0 19 s
+tests/dst_checks.py rc 1 ok 154 fail 8 61 s
+  FAIL 12:07:33 floors to 12:00:00 with tz and date intact  [got 2026-08-26T10:00:00+00:00]
+  FAIL the fold-night outage stamped its last-good at the pre-fold instant  [stamped 2026-10-24 22:30:00+00:00]
+  FAIL a naive last tick past the gap floor opens the outage window  [recovery until None]
+  FAIL NULL CONTROL: a naive last tick 10 min ago opens nothing  [recovery until datetime.datetime(2026, 8, 26, 12, 0, tzinfo=datetime.timezone.utc)]
+  FAIL the replay lane's price walk labels every true quarter of the day in the zone  [(quarters, steps, labels in zone) {'spring': (104, {900.0}, False), 'autumn': (108, {900.0}, False), 'plain': (108, {900.0}, False)}]
+  FAIL NULL CONTROL: the plain day reads no seam, and the tracer did run  [plain [], exempt label hits 0]
+  FAIL away: hours until a presence end time typed across the fold are the true 4, not the wall 3  [5.0]
+  FAIL spring forward: a 7-minute true run (67 on the wall) is held by MIN_ON, not cut  [(turn_off, held) (0, 'min_on')]
+  ok   wood_fuel.detected_wood_slots: true UTC step width across autumn fold and spring gap
+  ok   wood_fuel.cheaper_windows: contiguous runs stay merged with true UTC endpoints across DST
+  ok   wood_fuel._scan_wood_night: autumn fold compares instants, skipping past fold=0 step
+  ok   plan_step.covering_index: UTC bisect and span across autumn fold and spring gap
+  ok   plan_step.covering_index: a lookup in 1024 datetimes converts at most a bisection's worth
+  ok   coordinator._current_humidity: the nearest row is nearest in UTC across the autumn fold
+  ok   debugger: replay_window, fit_download, and trace gap math use true UTC instants across DST
+  ok   coordinator._fabricated_forecast: hourly rows walk in UTC across spring DST
+  ok   drift.stored_instant and comparable_ts bound overflow edge instants and preserve naive_zone
+  ok   external instant and number parsers reject unrepresentable edge values without OverflowError
+  ok   remaining P7 elapsed/shift sites measure true time across spring DST
+  ok   null control: plain non-DST dhw_approach and in-range stored_instant agree
+  ok   a state's age is 60 real minutes over both 2026 clock changes (D1-s2-79); null: over a January hour, and a naive stamp has no age
+
+8 of 162 DST / QUARTER-GRID CHECKS FAILED
+tests/env_drift.py rc 0 ok 0 fail 0 132 s
+tests/structure.py rc 0 ok 29 fail 0 54 s
+tests/doc_claims.py rc 0 ok 487 fail 0 430 s
+tests/typing_ruler.py rc 1 ok 19 fail 7 35 s
+  FAIL errors did not grow  [recorded 0, measured 6 (+6)]
+  FAIL by_code[assignment] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[call-overload] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[no-any-return] did not grow  [recorded 0, measured 2 (+2)]
+  FAIL by_code[return-value] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[var-annotated] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+  coordinator.py                      1
+  learner_progress.py                 1
+  zone_groups.py                      1
+  FAIL errors did not grow  [recorded 0, measured 6 (+6)]
+  FAIL by_code[assignment] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[call-overload] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[no-any-return] did not grow  [recorded 0, measured 2 (+2)]
+  FAIL by_code[return-value] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[var-annotated] did not grow  [recorded 0, measured 1 (+1)]
+  ok   type_ignores did not grow
+
+6 of 14 typing-ruler checks FAILED
+  FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+
+1 of 12 typing-ruler source checks FAILED
+tests/class_ratchet.py rc 1 ok 26 fail 1 101 s
+FAIL P7: seams=34 above its recorded 31 (#3786): a new seam of the class; close it, or name why it is not one
+CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+CONTROL N-objective-as-money refuse --broken money_prices: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-objective-as-money refuse --broken _solve_objectives: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-step-grid refuse --broken missing --no-card: rc=1 (want non-zero, 'exit status 2')
+CONTROL N-step-grid refuse --broken exit --no-card: rc=1 (want non-zero, 'exit status 3')
+CONTROL N-untracked-task refuse --pkg custom_components/no_such_package: rc=1 (want non-zero, 'missing package directory')
+CONTROL N-untracked-task refuse --pkg custom_components/heatpump_optimizer/translations: rc=1 (want non-zero, 'empty package directory')
+CONTROL N-vocabulary-drift refuse --broken STAGE_KIND: rc=1 (want non-zero, 'STAGE_KIND not found')
+CONTROL N-vocabulary-drift refuse --broken KNOWN_STAGES: rc=1 (want non-zero, 'KNOWN_STAGES not found')
+CONTROL N-vocabulary-drift refuse --broken MECHANICAL_CLASSES: rc=1 (want non-zero, 'MECHANICAL_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken VERDICT_CLASSES: rc=1 (want non-zero, 'VERDICT_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken checkPrBody: rc=1 (want non-zero, 'checkPrBody not found')
+CONTROL N-vocabulary-drift refuse --broken empty: rc=1 (want non-zero, 'MECHANICAL_CLASSES holds no word')
+CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')
+RESULT classes=27 controls_run=24 void=1 failed=1
+tests/finite_boundary.py rc 0 ok 160 fail 0 180 s
+tests/assistant.py rc 0 ok 184 fail 0 4 s
+tests/harness_headers.py rc 1 ok 115 fail 4 253 s
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed='122']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed='1']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT arch_map_missing matches header  [header='0' printed='1']
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   an unrecorded run past half its bound still fails the headroom (null control)
+  ok   and an unrecorded run within it passes
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+  ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+  ok   harness contract refuses a harness missing one pin or importing numpy before pins
+  ok   harness contract refuses comment-only thread_factor/RESULT
+  ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+  ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+  ok   harness contract passes a partial copy with no git that lacks an exempted file
+  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+
+4 of 119 HARNESS HEADER CHECKS FAILED
+[exited with code 0]
+--- features_cycle.py at b8a33ef92862fc386d3c36a20d2d00ad4a8163c5 (rc 0)
+
+=== Feature modules: the cycle seam ===
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+-- #4489: price reply covering no step at now fails instead of replacing held prices
+Price feed covers no step at now; planning on the last published prices
+  ok   stale price reply is rejected, bridges when covered, and raises when uncovered (#4489)
+
+-- #4663: live peak guard, _power_headroom, and peak_threshold_kw respect today_peak
+  ok   live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)
+
+-- #4502: coordinator._fetch_tibber_prices forwards instance currency
+  ok   VND coordinator keeps unitless entity and Tibber prices above 1000 and latches dropped-row warnings (#4502)
+
+-- #4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)
+  ok   #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each
+  ok   #4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands back the same three writes
+  ok   #4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the four entities and the supply stays off
+  ok   #4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+  ok   #4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null control: False on a fresh one
+  ok   #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing
+
+-- #4492: an unavailable weather entity at the first fetch fabricates nothing
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+  ok   null control: an entity with a temperature still fabricates its constant trajectory under the same refusal, stale from birth (#4492)
+
+-- #4446: no-forecast solar sensor supplies only step 0, never night steps
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   null controls: forecast present keeps forecast solar and unset sensor stays 0.0 (#4446)
+
+-- R12: the coordinator books what each stretch cost
+  ok   spot, fee and total cost follow the price step
+  ok   a month boundary books each month its own kWh and price, the closed receipt holding its part
+  ok   a price unpublished at capture is read at settlement
+  ok   an interval still unpriced takes its kWh and no cost
+  ok   null control: no PV and a constant price book bit for bit what one price does
+
+-- R12: each quarter is covered by its own surplus, never by their average
+  ok   one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book
+
+-- R12: the operation score grades when the pump ran, never what the sun covered
+  ok   a constant draw scores 0, with and without solar cover
+  ok   a draw moved to the cheap half scores the same with and without solar cover
+
+-- D3-s1-02: the fuse guard's wiring into the scheduled solve
+  ok   D3-s1-02: a house drawing more than the fuse leaves the pump 0 kW, never a negative ceiling
+  ok   D3-s1-02: a house below the fuse leaves the pump the rest, 5.06 less 2 kW
+  ok   D3-s1-02: with the guard off the same fuse and house set no ceiling
+
+-- R12-NZONE-LEARNER: zone groups learn their level and their shares on the coordinator's own cycle
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   rooms that call apart: every ratio within 0.05 and the level within 0.04 after ten days, on radiators, slabs and both
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   eight groups: every ratio within 0.05 after ten days, and what is configured of a group, its conductances too, stays as it was
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: with the heat split as configured whoever calls, the same house is over 0.25 wrong
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   own thermostats that report no calling: the level stays within 0.04 of the truth whatever the first group's set-point, the open-window detector stays shut, and every ratio stays exactly 1.0
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   first group warmer, calling reported: the level within 0.08 and the ratios within 0.15, learned together with the slabs carried
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a day without calling reports: the ratios stand still through it, and learn on undisturbed after it
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-08T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a window open for three hours in one group trips the detector; null control, no window does not
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-08T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   one group whose calling is unknown, or a verdict other than separable: every ratio stays exactly 1.0 with no sample, each says why, and the level learns on
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: the same house, every group reporting and separable, learns all three
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   no outdoor reading freezes level and ratios by the lower floor's own reason
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-02T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   behind a mixing valve with the pump's heat metered, the ratios are within 0.05
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-16T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-16T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-08T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   two floors stated as two groups that report calling learn the lower floor's own ratio to 0.03, off by 1.4 and right
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-08T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+  ok   ... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat
+
+ALL 44 FEATURE CHECKS (CYCLE SEAM) PASSED
+--- features_cycle.py at 18316ac139aae34ba22847e37cf577de8c60dd02 (rc 0)
+
+=== Feature modules: the cycle seam ===
+
+-- D1-s1-02: the harness runs on_unload callbacks in Home Assistant's order
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+
+-- #4489: price reply covering no step at now fails instead of replacing held prices
+Price feed covers no step at now; planning on the last published prices
+  ok   stale price reply is rejected, bridges when covered, and raises when uncovered (#4489)
+
+-- #4663: live peak guard, _power_headroom, and peak_threshold_kw respect today_peak
+  ok   live guard, headroom, and peak_threshold_kw use 6.0 kW today and 4.5 kW otherwise (#4663)
+
+-- #4502: coordinator._fetch_tibber_prices forwards instance currency
+  ok   VND coordinator keeps unitless entity and Tibber prices above 1000 and latches dropped-row warnings (#4502)
+
+-- #4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)
+  ok   #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each
+  ok   #4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands back the same three writes
+  ok   #4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the four entities and the supply stays off
+  ok   #4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+  ok   #4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null control: False on a fresh one
+  ok   #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing
+
+-- #4492: an unavailable weather entity at the first fetch fabricates nothing
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)
+Error fetching weather forecast: Service call requested response data but did not match any entities. Plans continue on the last forecast, marked stale.
+  ok   null control: an entity with a temperature still fabricates its constant trajectory under the same refusal, stale from birth (#4492)
+
+-- #4446: no-forecast solar sensor supplies only step 0, never night steps
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   null controls: forecast present keeps forecast solar and unset sensor stays 0.0 (#4446)
+
+-- R12: the coordinator books what each stretch cost
+  ok   spot, fee and total cost follow the price step
+  ok   a month boundary books each month its own kWh and price, the closed receipt holding its part
+  ok   a price unpublished at capture is read at settlement
+  ok   an interval still unpriced takes its kWh and no cost
+  ok   null control: no PV and a constant price book bit for bit what one price does
+
+-- R12: each quarter is covered by its own surplus, never by their average
+  ok   one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book
+
+-- R12: the operation score grades when the pump ran, never what the sun covered
+  ok   a constant draw scores 0, with and without solar cover
+  ok   a draw moved to the cheap half scores the same with and without solar cover
+
+-- D3-s1-02: the fuse guard's wiring into the scheduled solve
+  ok   D3-s1-02: a house drawing more than the fuse leaves the pump 0 kW, never a negative ceiling
+  ok   D3-s1-02: a house below the fuse leaves the pump the rest, 5.06 less 2 kW
+  ok   D3-s1-02: with the guard off the same fuse and house set no ceiling
+
+ALL 28 FEATURE CHECKS (CYCLE SEAM) PASSED
