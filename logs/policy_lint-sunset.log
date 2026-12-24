@@ -1,0 +1,9 @@
+WINDOW_CACHE: off -- no --window-cache, so this mode fetched the window itself
+SUNSET: 58 policy file(s) over v11.0.7..origin/main
+SUNSET MARKERS: 58 policy file(s) scanned; REFUSED BY 0, SUNSET: 0, HONOUR: 0 -- no marker is declared in these files, so the (0) counts below are the PARTICIPATION zero -- this class has nothing to read here, which is not the same as a corpus swept clean
+
+proposed for sunset (0) -- this mode changes nothing:
+  (none)
+
+held (0):
+  (none)
