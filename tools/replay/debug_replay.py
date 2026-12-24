@@ -123,23 +123,17 @@ def snapshot_before(stores: dict, start: datetime) -> tuple[datetime, dict] | No
     return (when, documents) if documents and "before_reset" not in snap else None
 
 
-def exported_at(bundle: dict) -> datetime | None:
-    """The replayed clock at which the bundle's stores were read: its newest cycle row,
-    else its replay half's end. ``generated_at`` is the wall clock on a synthetic one."""
-    stamps = [datetime.fromisoformat(row["t"]) for row in bundle.get("cycle_rows") or ()]
-    end = ((bundle.get("replay") or {}).get("window") or {}).get("end")
-    return max(stamps) if stamps else datetime.fromisoformat(end) if end else None
-
-
-def seed_for(bundle: dict, start: datetime, cut: bool) -> tuple[dict, list[str], bool]:
+def seed_for(bundle: dict, start: datetime, end: datetime, cut: bool) -> tuple[dict, list[str], bool]:
     """The stores to seed a window starting at ``start`` with, the lines that say which,
-    and whether the seed voids the window's verdict (a ``cut`` one seeded too late)."""
+    and whether the seed voids the window's verdict (a ``cut`` one seeded too late). The
+    export is dated by the newest cycle row, else by ``end``, the uncut document's:
+    ``generated_at`` is the wall clock on a synthetic bundle."""
     from heatpump_optimizer import store as store_mod
     stores = bundle.get("stores") or {}
     if not stores:
         return {}, ["RESULT seed=none unit=identifier"], False
-    at = exported_at(bundle)
-    late = at is None or at > start
+    at = max((datetime.fromisoformat(row["t"]) for row in bundle.get("cycle_rows", ())), default=end)
+    late = at > start
     if cut and late and (held := snapshot_before(stores, start)):
         when, documents = held
         named = {store_mod.store_name(key) for key in documents}
@@ -148,7 +142,7 @@ def seed_for(bundle: dict, start: datetime, cut: bool) -> tuple[dict, list[str],
             "RESULT seed=snapshot unit=identifier",
             f"RESULT seed_minus_start_s={(when - start).total_seconds():g} unit=s",
             f"RESULT seed_missing={','.join(missing) or 'none'} unit=identifier"], False
-    gap = "unknown" if at is None else f"{(at - start).total_seconds():g}"
+    gap = f"{(at - start).total_seconds():g}"
     lines = ["RESULT seed=export unit=identifier", f"RESULT seed_minus_start_s={gap} unit=s"]
     if late:
         lines.append(f"SEED LATER than the window's start by {gap} s: the learners hold its future")
@@ -396,8 +390,7 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
          tail == tail_held and tail_word == verdict("pass")
          and tail_lines == ["RESULT seed=export unit=identifier", "RESULT seed_minus_start_s=0 unit=s"]
          and not bare and bare_lines == ["RESULT seed=none unit=identifier"] and bare_word == verdict("pass")
-         and norow_lines[1] == "RESULT seed_minus_start_s=64800 unit=s"
-         and exported_at({}) is None and seed_for({"stores": final}, start, True)[2] is True,
+         and norow_lines[1] == "RESULT seed_minus_start_s=64800 unit=s",
          f"{tail_lines} {bare_lines} {norow_lines}"),
     ]
 
@@ -532,7 +525,7 @@ def main(argv: list[str] | None = None) -> int:
         end = datetime.fromisoformat(args.end or replay_doc["window"]["end"])
         replay_doc = trim_replay(replay_doc, start, end)
     first, last = (datetime.fromisoformat(replay_doc["window"][edge]) for edge in ("start", "end"))
-    stores, seed_lines, void = seed_for(bundle, first, cut=first > held[0] or last < held[1])
+    stores, seed_lines, void = seed_for(bundle, first, held[1], cut=first > held[0] or last < held[1])
     verdict = run_seeded(replay_doc, stores or None, args.step_minutes)
     counts = verdict.get("counts") or {}
     print(f"RESULT cycles={verdict.get('cycles')} unit=count")

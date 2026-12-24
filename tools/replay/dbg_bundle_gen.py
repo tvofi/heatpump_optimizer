@@ -149,7 +149,7 @@ def build_bundle(days: int, drop: set[str] | None = None,
     drop = drop or set()
     fixture = extend_fixture(days)
     if restarts:
-        fixture["controls"] = {**(fixture.get("controls") or {}), "cold_restarts": [at for at, _ in restarts]}
+        fixture.setdefault("controls", {})["cold_restarts"] = [at for at, _ in restarts]
     log = LifecycleLog(restarts or [])
     import replay
     from homeassistant.util import dt as dt_util
@@ -327,7 +327,7 @@ def _built_bundle(*argv: str) -> dict:
         first = SimpleNamespace(hass=FakeHass())
         cycles = [(first, start), (first, start + timedelta(minutes=30))] + [
             (SimpleNamespace(hass=FakeHass()), datetime.fromisoformat(at))
-            for at in (fixture.get("controls") or {}).get("cold_restarts", [])]
+            for at in (fixture["controls"]["cold_restarts"] if "controls" in fixture else [])]
         for coordinator, at in cycles:
             dt_util.freeze(at)
             asyncio.run(cm.HeatPumpOptimizerCoordinator._async_update_data(coordinator))
