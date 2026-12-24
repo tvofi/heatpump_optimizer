@@ -369,7 +369,7 @@
     {
      "files": [
       "dev/audit/harnesses/{g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}**",
-      "tests/features_*",
+      "tests/features_{m,p,s}*",
       "tools/audit/{archscore,round4}/**"
      ],
      "steps": [
@@ -455,7 +455,8 @@
    "s8": [
     {
      "files": [
-      "tests/{a,b,c,d,fi,fr,m,r}*"
+      "tests/{a,b,c,d,fi,fr,m,r}*",
+      "tests/features_i*"
      ],
      "steps": [
       "M1",
@@ -483,6 +484,7 @@
       ".claude/workflows/*.js",
       "tools/plan/**",
       "tools/policy/**",
+      "tests/features_{a,c,d}*",
       "tests/g*",
       "tools/pr/**",
       "tools/release/**"
