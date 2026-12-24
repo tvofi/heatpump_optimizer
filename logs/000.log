@@ -6,3 +6,7 @@ ran tests/features_dhw.py exit=0 wall=8s
 ran tests/features_model.py exit=0 wall=140s
 ran tests/block_duty.py exit=0 wall=18s
 ran tests/boost_duration.py exit=0 wall=1s
+ran tests/features.py exit=1 wall=193s
+ran tests/wood_advisor.py exit=0 wall=1s
+ran tests/config_flow_steps.py exit=0 wall=34s
+ran tests/assistant.py exit=0 wall=4s
