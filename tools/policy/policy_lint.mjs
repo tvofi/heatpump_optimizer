@@ -2067,10 +2067,10 @@ function mergedPRs(subjects) {
   const seen = new Set()
   const rows = []
   for (const s of subjects) {
-    const m = s.match(MERGE_SUBJECT_RE)
-    if (!m || seen.has(m[1])) continue
-    seen.add(m[1])
-    rows.push({ pr: m[1], subject: s })
+    const pr = resolvePrFromCommit(s, [])?.pr
+    if (!pr || seen.has(pr)) continue
+    seen.add(pr)
+    rows.push({ pr, subject: s })
   }
   return rows
 }
@@ -2117,9 +2117,8 @@ function enumerateMerges(commits, pullsBySha) {
       if (raw == null || raw === '') continue
       pr = String(raw)
     } else {
-      const m = String(subject).match(MERGE_SUBJECT_RE)
-      if (!m) continue
-      pr = m[1]
+      pr = resolvePrFromCommit(subject, [])?.pr
+      if (!pr) continue
     }
     if (seen.has(pr)) continue
     seen.add(pr)
@@ -8592,7 +8591,9 @@ function cmdSunset(since, cacheFile) {
   const prs = enumerated.prs
   if (enumerated.why) console.log(enumSkipLine(enumerated.why))
   const classes = verdictClasses()
-  const { fetched, fetchError, fromCache } = fetchWindowShared(prs, since, cacheFile)
+  const { fetched, fetchError, fromCache } = enumerated.why
+    ? { fetched: new Map(), fetchError: enumerated.why, fromCache: false }
+    : fetchWindowShared(prs, since, cacheFile)
   console.log(windowCacheLine(cacheFile, [['commit-to-PR map', enumerated.fromCache], ['per-PR reads', fromCache]]))
   const friction = fetchError || !classes ? null : statsHistogram(prs, fetched, classes).friction
   const fires = detectorFires(friction)

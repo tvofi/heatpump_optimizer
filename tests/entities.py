@@ -36856,7 +36856,10 @@ for _wf in sorted(Path(".github/workflows").glob("*.y*ml")):
 _GOV_FILES = [_GOV_WF, ".github/workflows/pr-contract.yml",
               ".github/workflows/budget-raise-gate.yml",
               ".github/workflows/gate-sweep.yml"]
-_GOV_FILE_JOBS: "set[str]" = set()
+_NOT_GOV_CI = {"prelude", "cancel-superseded", "tests", "codeql", "governance",
+               "hassfest", "validate", "kernel-points", "arch-score",
+               "budget-raise-gate", "pr-contract", "gate"}
+_GOV_FILE_JOBS: "set[str]" = _workflow_job_ids(Path(".github/workflows/ci.yml").read_text()) - _NOT_GOV_CI
 for _f in _GOV_FILES:
     _GOV_FILE_JOBS |= _workflow_job_ids(Path(_f).read_text())
 R.check(
