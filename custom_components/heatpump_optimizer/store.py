@@ -61,6 +61,7 @@ from .price_model import (
 )
 from .issues import create_issue
 from .log_latch import log_held
+from .zone_groups import is_valid_group_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -245,7 +246,7 @@ class Domain(NamedTuple):
 
     ``kind`` is ``real``/``int`` (bounded by ``lo``..``hi``, inclusive),
     ``flag``, ``text``, ``choice`` (one of ``choices``), ``instant`` (an ISO
-    date-time), ``day`` or ``month``. ``null``: the writer also stores
+    date-time), ``day``, ``month`` or ``slug`` (a zone group's id). ``null``: the writer also stores
     ``None`` (or ``""``) for "not yet". ``whole``: why one bad cell of this
     grid may change the rest of its row or grid; empty when a bad cell costs
     only itself. ``unread``: why the loader does not install the stored value
@@ -314,6 +315,7 @@ _KINDS: dict[str, Any] = {
     "choice": lambda v, d: any(v == m and isinstance(v, bool) == isinstance(m, bool) for m in d.choices),
     "instant": lambda v, d: _parses(v, datetime.fromisoformat, 16) and v[10] in "T ",
     "day": lambda v, d: is_iso_day(v),
+    "slug": lambda v, d: is_valid_group_id(v),
     "month": lambda v, d: len(str(v)) == 7 and _parses(f"{v}-01", date.fromisoformat, 10),
 }
 
@@ -345,6 +347,7 @@ _UNDECLARED = Domain("text")
 _R, _Z, _N = Domain("real"), Domain("real", 0.0), Domain("real", null=True)
 _Z0 = Domain("real", 0.0, null=True)
 _COUNT, _FLAG, _TEXT = Domain("int", 0), Domain("flag"), Domain("text")
+_LOSS_RATIO = Domain("real", c.LOWER_FLOOR_LOSS_RATIO_MIN, c.LOWER_FLOOR_LOSS_RATIO_MAX)
 _AT, _AT0 = Domain("instant"), Domain("instant", null=True)
 _EPOCH, _COUNT_AT = Domain("real", epoch_s=1.0), Domain("int", 0, epoch_s=1.0)
 _DAY, _DAY0, _MONTH = Domain("day"), Domain("day", null=True), Domain("month")
@@ -502,7 +505,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
         "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
-        "lower_floor_loss_ratio": Domain("real", c.LOWER_FLOOR_LOSS_RATIO_MIN, c.LOWER_FLOOR_LOSS_RATIO_MAX),
+        "lower_floor_loss_ratio": _LOSS_RATIO,
         "lower_floor_loss_anchor": Domain("real", _POS, null=True, unread=(
             "re-derived from the configured lower loss on save, null for one zone; "
             "the load reads it to re-anchor the ratio")),
@@ -514,6 +517,16 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "heat_loss_zone_entities/*": Domain("text", null=True, unread=(
             "re-derived from the configured zone sensors on save; the load reads it to void "
             "a learner whose sensor changed")),
+        # The zone groups' own learned splits, each map keyed by group id: the
+        # lower floor's fields above, once per group.
+        **{f"zone_loss_{k}/~": Domain("slug") for k in ("ratios", "samples", "anchors", "entities")},
+        "zone_loss_ratios/*": _LOSS_RATIO,
+        "zone_loss_samples/*": _COUNT,
+        "zone_loss_anchors/*": Domain("real", _POS, null=True, unread=(
+            "re-derived from the group's configured loss on save; the load reads it to re-anchor the ratio")),
+        "zone_loss_entities/*": Domain("text", null=True, unread=(
+            "re-derived from the group's configured sensor on save; the load reads it to void "
+            "a ratio whose sensor changed")),
         c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX),
         **{f"{k}_samples": _COUNT for k in ("buffer_cooling", "house_heat_loss", "lower_floor_loss", "cop")},
         # MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 before rounding.

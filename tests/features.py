@@ -15136,7 +15136,7 @@ _FR_LISTED = {
     "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes",
     "main_fuse_phases", "room_temperature_entities", "pv_forecast_entities", "room_source_a_kind",
     "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
-    "dhw_combi_tank_type", "buffer_tank_volume",
+    "dhw_combi_tank_type", "buffer_tank_volume", "zone_groups",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -106097,7 +106097,7 @@ def _s2_class(dom):
         return "numeric"
     if dom.kind == "flag":
         return "flag"
-    if dom.kind in ("text", "instant", "day", "month"):
+    if dom.kind in ("text", "instant", "day", "month", "slug"):
         return "other"
     if dom.kind == "choice":
         numbers = [v for v in dom.choices if _s2_is_number(v)]

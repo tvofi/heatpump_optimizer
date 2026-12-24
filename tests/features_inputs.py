@@ -4348,4 +4348,289 @@ R.check("a settings reset keeps every supported setup's zones, tanks, combi stor
         not _reset_moved, str(_reset_moved))
 
 
+import asyncio as _zg_asyncio  # noqa: E402
+import json as _zg_json  # noqa: E402
+import logging as _zg_logging  # noqa: E402
+from dataclasses import fields as _zg_fields  # noqa: E402
+
+import heatpump_optimizer as _zg_integration  # noqa: E402
+from harness import FakeEntry as _ZgEntry  # noqa: E402
+from harness import ha_setup_entry as _zg_setup_entry, ha_unload_entry as _zg_unload_entry  # noqa: E402
+from heatpump_optimizer import rooms as _zg_rooms  # noqa: E402
+from heatpump_optimizer import store as _zg_store  # noqa: E402
+from heatpump_optimizer import zone_groups as _zg  # noqa: E402
+
+R.section("R12-NZONE-SCHEMA: the stored zone groups, their refusals and the house that stores none")
+# zone_groups owns the shape; entry_config reads it, store declares the learned
+# splits keyed by its ids, and envelope_thermal_mass sums its legacy form.
+
+
+def _zg_house():
+    """Three groups with every field stored, one of a single room, the slab one with an actuation slot."""
+    return [
+        {"group_id": "bath", "label": "Bath", "rooms": ["climate.bath"], "thermal_mass_kwh_per_k": 1.5,
+         "ua_share": 0.2, "emitter_share": 0.3, "emitter_kind": "slab", "slab_mass_kwh_per_k": 2.5,
+         "slab_transfer_kw_per_k": 0.4, "bypasses_valve": True, "solar_share": 0.0, "area_share": 0.1,
+         "exposure_factor": 0.0, "sensor_entity": "sensor.bath", "comfort_day_c": 22.0, "comfort_night_c": 21.0,
+         "comfort_min_c": 20.0, "comfort_max_c": 24.0, "adjacency": [["attic", 0.1], ["1-hall_2", 0.3]],
+         "actuation_slot": {"climate_entities": ["climate.bath"], "valve_entities": ["number.bath_valve"],
+                            "control_mode": "valve", "min_flow_share": 1.0}},
+        {"group_id": "attic", "label": "", "rooms": ["sensor.a1", "sensor.a2"], "adjacency": [["bath", 0.3]]},
+        {"group_id": "1-hall_2", "label": "Hall"},
+    ]
+
+
+def _zg_with(at=0, drop=(), **over):
+    house = _zg_house()
+    house[at] = {k: v for k, v in {**house[at], **over}.items() if k not in drop}
+    return house
+
+
+def _zg_error(payload, **plant):
+    """What the reader refuses ``payload`` with, or "" where it admits it; any other error is the check's."""
+    try:
+        _zg.validate_zone_groups_payload(payload, **plant)
+    except ValueError as err:
+        return str(err)
+    return ""
+
+
+def _zg_entity_ids(n):
+    return [f"sensor.r{i}" for i in range(n)]
+
+
+#: Each payload one step outside a rule, with the words its refusal must carry.
+_ZG_REFUSED = {
+    "not a list": ({"group_id": "a"}, "not a list"),
+    "text": ("bath", "not a list"),
+    "no group": ([], "not a list"),
+    "33 groups": ([{"group_id": f"g{i}", "label": ""} for i in range(33)], "not a list"),
+    "a group that is no mapping": (["bath"], "zone group 1 is not a mapping"),
+    "no id": (_zg_with(drop=("group_id",)), "group_id"),
+    "an id with a capital": (_zg_with(group_id="Bath"), "group_id"),
+    "an id of 33 characters": (_zg_with(group_id="b" * 33), "group_id"),
+    "an id that ends in a newline": (_zg_with(group_id="bath\n"), "group_id"),
+    "an id that starts with a dash": (_zg_with(group_id="-bath"), "group_id"),
+    "a number for an id": (_zg_with(group_id=7), "group_id"),
+    "no label": (_zg_with(drop=("label",)), "label"),
+    "a label that is no text": (_zg_with(label=3), "label"),
+    "two groups with one id": (_zg_with(2, group_id="attic"), "share a group_id"),
+    "a room in two groups": (_zg_with(1, rooms=["climate.bath"]), "a room is in two groups"),
+    "a room twice in one": (_zg_with(1, rooms=["sensor.a1", "sensor.a1"]), "a room is in two groups"),
+    "33 rooms over the groups": (_zg_with(1, rooms=_zg_entity_ids(32)), "more than 32 rooms"),
+    "rooms that are one text": (_zg_with(rooms="climate.bath"), "rooms is not a list"),
+    "a room that is no entity": (_zg_with(rooms=["bath"]), "rooms holds something"),
+    "a room that is a number": (_zg_with(rooms=[4]), "rooms holds something"),
+    "no mass": (_zg_with(thermal_mass_kwh_per_k=0.0), "thermal_mass_kwh_per_k is not above 0"),
+    "no area": (_zg_with(area_share=0), "area_share is not above 0"),
+    **{f"{key} below 0": (_zg_with(**{key: -0.1}), f"{key} is below 0") for key in (
+        "ua_share", "emitter_share", "solar_share", "exposure_factor", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k")},
+    **{f"a share that is {name}": (_zg_with(ua_share=bad), "ua_share is not a finite number") for name, bad in (
+        ("nan", float("nan")), ("infinite", float("inf")), ("true", True), ("text", "0.2"), ("null", None),
+        ("past any float", 10 ** 400))},
+    "a comfort temperature that is text": (_zg_with(comfort_day_c="22"), "comfort_day_c is not a finite number"),
+    **{f"a weight, {key}, that nobody carries": (
+        [{**g, key: 0.0} for g in _zg_house()], f"the groups' {key}") for key in ("ua_share", "emitter_share", "solar_share")},
+    "weights past the largest float": ([{**g, "area_share": 1e308} for g in _zg_house()], "the groups' area_share"),
+    "an unknown emitter": (_zg_with(emitter_kind="ceiling"), "emitter_kind is none of"),
+    "a slab without mass": (_zg_with(slab_mass_kwh_per_k=0.0), "slab_mass_kwh_per_k is above 0 for a slab"),
+    "a slab without transfer": (_zg_with(drop=("slab_transfer_kw_per_k",)), "slab_transfer_kw_per_k is above 0 for a slab"),
+    "a direct emitter with a slab's mass": (_zg_with(1, slab_mass_kwh_per_k=1.0), "slab_mass_kwh_per_k is above 0 for a slab"),
+    "a direct emitter with a slab's transfer": (_zg_with(1, slab_transfer_kw_per_k=1.0), "slab_transfer_kw_per_k is above 0"),
+    "a bypass that is 1": (_zg_with(bypasses_valve=1), "bypasses_valve is not a flag"),
+    "a sensor that is no entity": (_zg_with(sensor_entity=""), "sensor_entity holds something"),
+    "a night below the minimum": (_zg_with(comfort_night_c=19.9), "comfort temperatures"),
+    "a day above the maximum": (_zg_with(comfort_day_c=24.1), "comfort temperatures"),
+    "a minimum above the maximum": (
+        _zg_with(comfort_min_c=25.0, drop=("comfort_day_c", "comfort_night_c")), "comfort temperatures"),
+    "an unknown peer": (_zg_with(adjacency=[["cellar", 0.1]]), "unknown group cellar"),
+    "a group beside itself": (_zg_with(adjacency=[["bath", 0.1]]), "names the group itself"),
+    "a peer twice": (_zg_with(adjacency=[["attic", 0.1], ["attic", 0.1]]), "names attic twice"),
+    "a negative conductance": (_zg_with(adjacency=[["attic", -0.1]]), "not a conductance"),
+    "a conductance that is nan": (_zg_with(adjacency=[["attic", float("nan")]]), "not a finite number"),
+    "adjacency that is a mapping": (_zg_with(adjacency={"attic": 0.1}), "adjacency is not a list"),
+    "a peer without a figure": (_zg_with(adjacency=[["attic"]]), "adjacency holds something"),
+    "a peer that is text alone": (_zg_with(adjacency=["ab"]), "adjacency holds something"),
+    "a peer that is no id": (_zg_with(adjacency=[["The attic", 0.1]]), "adjacency holds something"),
+    "a slot that is a list": (_zg_with(actuation_slot=[]), "actuation_slot is not a mapping"),
+    "an unknown control mode": (_zg_with(actuation_slot={"control_mode": "off"}), "control_mode is none of"),
+    "a slot's valve that is no entity": (_zg_with(actuation_slot={"valve_entities": ["valve"]}), "valve_entities holds"),
+    "a flow share above 1": (_zg_with(actuation_slot={"min_flow_share": 1.01}), "min_flow_share is outside"),
+    "a flow share below 0": (_zg_with(actuation_slot={"min_flow_share": -0.01}), "min_flow_share is outside"),
+    "a key this version does not know": (_zg_with(1, floor=2), "zone group attic: unknown floor"),
+    "an unknown key that holds a mapping": (_zg_with(1, floor={"n": 2}), "zone group attic: unknown floor"),
+    "a slot key it does not know": (_zg_with(actuation_slot={"gain": 2}), "unknown actuation_slot.gain"),
+}
+_zg_wrong = {name: got for name, (payload, words) in _ZG_REFUSED.items() if words not in (got := _zg_error(payload))}
+R.check("the reader refuses each payload one step outside a rule, naming the rule", not _zg_wrong, str(_zg_wrong))
+_zg_admitted = {name: got for name, payload in {
+    "the house itself": _zg_house(),
+    "32 groups": [{"group_id": f"g{i}", "label": ""} for i in range(32)],
+    "an id of 32 characters": [{"group_id": "b" * 32, "label": ""}],
+    "32 rooms over the groups": _zg_with(1, rooms=_zg_entity_ids(31)),
+    "a night above the day": _zg_with(comfort_night_c=23.5),
+    "a night at the minimum and a day at the maximum": _zg_with(comfort_night_c=20.0, comfort_day_c=24.0),
+    "a null optional field": _zg_with(sensor_entity=None, comfort_min_c=None, actuation_slot=None),
+    "a conductance of 0": _zg_with(adjacency=[["attic", 0.0]]),
+    "a flow share of 0": _zg_with(actuation_slot={"min_flow_share": 0}),
+}.items() if (got := _zg_error(payload))}
+R.check("null control: the same payloads on the rules' own edges are admitted", not _zg_admitted, str(_zg_admitted))
+R.check("the most groups is the most room thermometers", _zg.ZONE_GROUPS_MAX == _zg_rooms.ROOMS_MAX,
+        f"{_zg.ZONE_GROUPS_MAX} against {_zg_rooms.ROOMS_MAX}")
+
+_zg_bypass = (_zg_error(_zg_house(), wood_tank=True), _zg_error(_zg_with(bypasses_valve=False), wood_tank=True),
+              _zg_error(_zg_house(), wood_tank=False))
+R.check("a save refuses a circuit around the valve beside a wood tank; null control: either alone is admitted",
+        "wood tank" in _zg_bypass[0] and _zg_bypass[1:] == ("", ""), str(_zg_bypass))
+_zg_known = ["climate.bath", "sensor.a1", "sensor.a2"]
+_zg_rooms_got = (_zg_error(_zg_house(), room_entities=_zg_known), _zg_error(_zg_house(), room_entities=_zg_known[:2]),
+                 _zg_error(_zg_house(), room_entities=[]))
+R.check("a save refuses a room that is no configured thermometer, naming it",
+        _zg_rooms_got[0] == "" and _zg_rooms_got[1].endswith("thermometer: sensor.a2")
+        and "climate.bath" in _zg_rooms_got[2], str(_zg_rooms_got))
+
+# -- lossless ----------------------------------------------------------------
+_zg_groups = _zg.deserialize_zone_groups(_zg_house())
+_zg_back = _zg.serialize_zone_groups(_zg_groups)
+_zg_full = _zg_house()[0]
+R.check("a group stored with every field is written back as it was stored, its slot and order included",
+        set(_zg_full) == {f.name for f in _zg_fields(_zg.ZoneGroupSpec)}
+        and set(_zg_full["actuation_slot"]) == {f.name for f in _zg_fields(_zg.ZoneActuationSlot)}
+        and _zg_back[0] == _zg_full and [g["group_id"] for g in _zg_back] == ["bath", "attic", "1-hall_2"],
+        str(_zg_back[0]))
+_zg_bare = _zg_groups[2]
+R.check("a group stored with its id and label alone is a direct-heated zone of one share and 2 kWh/K, bound to nothing",
+        [getattr(_zg_bare, f.name) for f in _zg_fields(_zg_bare)][2:]
+        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, (), None]
+        and _zg.ZoneActuationSlot() == _zg.ZoneActuationSlot((), (), "monitor", 0.0), str(_zg_bare))
+R.check("the groups survive their own JSON, a group of one room among them",
+        _zg.deserialize_zone_groups(_zg_json.loads(_zg_json.dumps(_zg_back))) == _zg_groups
+        and _zg_groups[0].rooms == ("climate.bath",), str(_zg_groups))
+
+_zg_entry = {_in_const.CONF_ZONE_GROUPS: _zg_house(), "comfort_weight": 3.0}
+_zg_config = _br_ec.EntryConfig.from_mapping(_zg_entry)
+R.check("EntryConfig reads the stored groups and keeps the stored list beside them",
+        _zg_config.zone_groups == _zg_groups and _zg_config[_in_const.CONF_ZONE_GROUPS] == _zg_house(),
+        str(_zg_config.zone_groups))
+_zg_reset = _br_ec.factory_settings({}, _zg_entry, two_zone=False, dhw=False, wood=False)
+_zg_undone = _br_ec.undone_settings(*_zg_reset, _br_ec.undo_point("settings", {}, _zg_entry))
+R.check("a settings reset and its undo keep the groups in the options as stored, the hidden slot included",
+        _zg_reset[1].get("zone_groups") == _zg_house() and "comfort_weight" not in _zg_reset[1]
+        and _zg_undone is not None and _zg_undone[1].get("zone_groups") == _zg_house(), str(_zg_reset))
+
+
+def _zg_logged(stored):
+    """(the parsed groups, the parse's log lines, setup's) of an entry storing ``stored``."""
+    lines = []
+    handler = _zg_logging.Handler()
+    handler.emit = lambda record: lines.append(record.getMessage())
+    _br_ec._LOGGER.addHandler(handler)
+    try:
+        entry = {_in_const.CONF_ZONE_GROUPS: stored}
+        groups, parsing = _br_ec.EntryConfig.from_mapping(entry).zone_groups, list(lines)
+        _br_ec.warn_refused_zone_groups(entry)
+        return groups, parsing, lines
+    finally:
+        _br_ec._LOGGER.removeHandler(handler)
+
+
+_zg_bad = _zg_logged(_zg_with(emitter_kind="ceiling"))
+R.check("a stored list the reader refuses reads as no groups; the parse is silent and setup logs the reason once",
+        _zg_bad[:2] == ((), []) and len(_zg_bad[2]) == 1 and "zone group 1: emitter_kind" in _zg_bad[2][0]
+        and len(_zg_logged({})[2]) == 1, str(_zg_bad))
+R.check("null control: an entry with no groups, or with good ones, logs nothing",
+        _zg_logged(None) == _zg_logged([]) == ((), [], []) and _zg_logged(_zg_house()) == (_zg_groups, [], []))
+
+
+
+async def _zg_setup(stored):
+    """The refusals logged by the real setup of an entry storing ``stored``, its first refresh included."""
+    lines = []
+    handler = _zg_logging.Handler()
+    handler.emit = lambda record: lines.append(record.getMessage())
+    hour = _wp_dt.now().replace(minute=0, second=0, microsecond=0)
+    hass = FakeHass({"sensor.prices": FakeState("0.5", attributes={"raw_today": [
+        {"start": (hour + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]})})
+    entry = _ZgEntry(data={"price_source": "entity", "price_entity": "sensor.prices", "weather_entity": "weather.home"},
+                     options={_in_const.CONF_ZONE_GROUPS: stored})
+    _br_ec._LOGGER.addHandler(handler)
+    try:
+        await _zg_setup_entry(_zg_integration, hass, entry)
+        await _zg_unload_entry(_zg_integration, hass, entry)
+    finally:
+        _br_ec._LOGGER.removeHandler(handler)
+    return [line for line in lines if "zone group" in line]
+
+
+_zg_setups = [_zg_asyncio.run(_zg_setup(stored)) for stored in (_zg_with(emitter_kind="ceiling"), _zg_house())]
+R.check("the entry's own setup names refused groups once, and good ones not at all",
+        len(_zg_setups[0]) == 1 and _zg_setups[1] == [], str(_zg_setups))
+
+# -- the conductance matrix --------------------------------------------------
+_zg_g = _zg.build_inter_zone_matrix(_zg_groups)
+R.check("the matrix is symmetric in the stored order: a pair both declare is their mean, one that one declares "
+        "is its figure, the rest is 0",
+        _zg_g.dtype == np.float64
+        and np.array_equal(_zg_g, [[0.0, 0.5 * 0.1 + 0.5 * 0.3, 0.3], [0.5 * 0.1 + 0.5 * 0.3, 0.0, 0.0], [0.3, 0.0, 0.0]]),
+        str(_zg_g))
+
+
+def _zg_matrix_refuses(conductance):
+    try:
+        _zg.build_inter_zone_matrix((_zg.ZoneGroupSpec("a", "", adjacency=(("b", conductance),)), _zg.ZoneGroupSpec("b", "")))
+    except ValueError:
+        return True
+    return False
+
+
+R.check("the matrix refuses a spec's conductance that is not one, without the reader before it",
+        [_zg_matrix_refuses(w) for w in (float("nan"), float("inf"), -1e-9, 0.0, 0.2)] == [True, True, True, False, False])
+
+# -- the house that stores no groups -----------------------------------------
+_ZG_ONE = dict(room_thermal_mass=11.0, heat_loss_coefficient=0.13, slab_thermal_mass=17.0, slab_heat_transfer=1.9)
+_ZG_TWO = dict(two_zone_enabled=True, upper_floor_thermal_mass=5.0, lower_floor_thermal_mass=7.0,
+               upper_floor_heat_loss=0.23, lower_floor_heat_loss=0.29, slab_thermal_mass=17.0, slab_heat_transfer=1.9,
+               inter_zone_transfer=0.31, radiator_power_fraction=0.37, solar_upper_fraction=0.41, upper_floor_area_ratio=0.43)
+_zg_direct = dict(mixing_valve_mode="manual", topology_layout_override=_in_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB)
+_zg_one, _zg_two = (_zg.legacy_zone_groups(_BrTP(**kw)) for kw in (_ZG_ONE, _ZG_TWO))
+R.check("one zone is the group house, its slab heated, every figure the parameter itself",
+        _zg_one == (_zg.ZoneGroupSpec("house", "house", thermal_mass_kwh_per_k=11.0, ua_share=0.13, emitter_kind="slab",
+                                      slab_mass_kwh_per_k=17.0, slab_transfer_kw_per_k=1.9),), str(_zg_one))
+R.check("two floors are the groups upper and lower, every figure the parameter itself or what it leaves of 1",
+        _zg_two == (
+            _zg.ZoneGroupSpec("upper", "upper", thermal_mass_kwh_per_k=5.0, ua_share=0.23, emitter_share=0.37,
+                              solar_share=0.41, area_share=0.43, adjacency=(("lower", 0.31),)),
+            _zg.ZoneGroupSpec("lower", "lower", thermal_mass_kwh_per_k=7.0, ua_share=0.29, emitter_share=1.0 - 0.37,
+                              emitter_kind="slab", slab_mass_kwh_per_k=17.0, slab_transfer_kw_per_k=1.9,
+                              solar_share=1.0 - 0.41, area_share=1.0 - 0.43, exposure_factor=0.5)), str(_zg_two))
+_zg_valve = {name: [g.bypasses_valve for g in _zg.legacy_zone_groups(_BrTP(**kw))] for name, kw in {
+    "slab around the valve": {**_ZG_TWO, **_zg_direct}, "both behind it": _ZG_TWO,
+    "a wood tank beside it": {**_ZG_TWO, **_zg_direct, "wood_tank_configured": True}}.items()}
+R.check("the lower floor bypasses the valve where the slab is fed direct, never beside a wood tank",
+        _zg_valve == {"slab around the valve": [False, True], "both behind it": [False, False],
+                      "a wood tank beside it": [False, False]}, str(_zg_valve))
+_zg_moved = [key for base, held in ((_ZG_ONE, _zg_one), (_ZG_TWO, _zg_two)) for key in base
+             if key != "two_zone_enabled" and _zg.legacy_zone_groups(_BrTP(**{**base, key: base[key] * 1.5})) == held]
+R.check("the legacy form is lossless: each parameter it states moves it", not _zg_moved, str(_zg_moved))
+_zg_written = [_zg.deserialize_zone_groups(_zg.serialize_zone_groups(groups)) == groups for groups in (_zg_one, _zg_two)]
+R.check("both legacy forms are storable as they stand", _zg_written == [True, True], str(_zg_written))
+_zg_mass = [_BrTP(**kw).envelope_thermal_mass for kw in (_ZG_ONE, _ZG_TWO)]
+R.check("the envelope's mass is the groups' masses and their slab", _zg_mass == [28.0, 29.0], str(_zg_mass))
+
+# -- the learned splits' declaration -----------------------------------------
+_zg_table = _zg_store.DOMAINS["thermal_learning"]
+_zg_keys = {k: [_zg_store.in_domain(_zg_table[f"zone_loss_{k}/~"], v, key=True)
+                for v in ("bath", "1-hall_2", "Bath", "", "a b", "b" * 33, 3)]
+            for k in ("ratios", "samples", "anchors", "entities")}
+R.check("each learned map is keyed by a group id and by nothing else",
+        all(got == [True, True, False, False, False, False, False] for got in _zg_keys.values()), str(_zg_keys))
+_zg_ends = (_in_const.LOWER_FLOOR_LOSS_RATIO_MIN, _in_const.LOWER_FLOOR_LOSS_RATIO_MAX)
+_zg_values = {k: [_zg_store.in_domain(_zg_table[f"zone_loss_{k}/*"], v) for v in probes] for k, probes in {
+    "ratios": (*_zg_ends, _zg_ends[0] - 1e-6, _zg_ends[1] + 1e-6, None), "samples": (0, 3, -1, 1.5),
+    "anchors": (0.1, None, 0.0), "entities": ("sensor.bath", None, 3)}.items()}
+R.check("a learned ratio is held to the lower floor's own range, and its count, anchor and sensor to theirs",
+        _zg_values == {"ratios": [True, True, False, False, False], "samples": [True, True, False, False],
+                       "anchors": [True, True, False], "entities": [True, True, False]}, str(_zg_values))
+
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

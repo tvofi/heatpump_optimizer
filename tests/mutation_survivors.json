@@ -357,12 +357,6 @@
     "owner": "debt:D3-s3",
     "run": "47454846151"
   },
-  "custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds CLAMP_DROP 0ce0b9e4": {
-    "head": "fd64c3bec283a15e07e40ca1995738d8a547979f",
-    "old": "    capacity = max(float(volume_litres), 1e-6) * WATER_SPECIFIC_HEAT",
-    "run": "50704142578",
-    "since": "2026-12-21"
-  },
   "custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds CMP_BOUND b75bc590": {
     "head": "94b29e25578a916950e934e108498efac0b157bb",
     "old": "    if area <= 0.0 or capacity <= 0.0:",

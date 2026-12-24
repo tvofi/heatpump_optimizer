@@ -120,6 +120,7 @@ from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_tem
 from .entry_config import EntryConfig
 from .const import finite_float
 from .wood_fuel import wood_furnace_on
+from .zone_groups import legacy_zone_groups
 from .dhw_schedule import (
     DHWWindowError,
     FULL_DAY,
@@ -639,11 +640,8 @@ class ThermalParameters:
         floor-heated house, and on a two-zone house is a mass the two-zone
         step never reads.
         """
-        if self.two_zone_enabled:
-            zones = self.upper_floor_thermal_mass + self.lower_floor_thermal_mass
-        else:
-            zones = self.room_thermal_mass
-        return zones + self.slab_thermal_mass
+        groups = legacy_zone_groups(self)
+        return sum(g.thermal_mass_kwh_per_k for g in groups) + sum(g.slab_mass_kwh_per_k for g in groups)
 
     #: Memo for `buffer_tank_heat_loss_coefficient`, keyed on its own inputs.
     #: `init=False` and `compare=False` so it is neither a constructor argument
