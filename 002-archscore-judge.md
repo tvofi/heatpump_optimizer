@@ -9,6 +9,14 @@ YOUR PART ONLY: Step 3, the one judge (critical path, owner order). Read refs/he
 The verifier's verdict is final except its re-run of S3's games. Do not wait for the games: rule what does not rest on them, and if they arrive on the verify ref during your run, take them as a last delta.
 Rule these: (a) do the weights stay (no proposed table beats today's on the rows it never saw); (b) S3's counter corrections and the +10 form, build or not; (c) public_unused folded into dead_members; (d) coord_footprint keeps its weight and gate (the verifier refutes ungating). Say for each arm how long the ruling holds: which arms are to be read again at round end.
 Write the build order for the fix seat, with files and tests, and one plain page for tvofi (no jargon). Publish on the new branch refs/heads/study/archscore/judge. No home paths, no private data, no names of AI vendors, no session links; nothing from the security dimension DX0 beyond a count. Edit no pull request, issue or other branch. Heartbeat and checkpoint as the comms text says. Post DONE with your head40 and end.
+## Owner's words, 24 December, 14:39 local (binding)
+"Remember that the planner architect can plan refactorings and deduplications that are not related to bug fixes, the judge will have to take that into account."
+What follows from it (the orchestrator's reading):
+- The study tested the arms against later bug fixes only. That measures one benefit of better structure. It does not measure cheaper and safer changes, less code to read and test, or fewer places to keep in step. "Does not predict fixes" is therefore not "worth nothing", and is no reason by itself to drop an arm, lower its weight, or make it gate-only.
+- The score must keep paying for a sound refactoring or deduplication that no bug asks for. Test each option against the planned moves (R12-MOVE-*, all seven parts of M3 among them): a table or counter change under which a sound one reads NULL or REGRESSES needs a stated reason, or is refused.
+- It must still not pay for gaming: a move that only renames, respells or shifts code earns nothing.
+- Say for each arm which benefit it stands for (fewer defects, cheaper change, less duplicated knowledge), and which of these has evidence, which is a judgement, and which nobody measured.
+- The planner may plan such work on its own merit, with the reason and the expected effect on the score and on later work. It is not limited to findings or open issues, and it weighs it against the round's closing time.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
