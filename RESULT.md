@@ -20,7 +20,7 @@ closure.py no-copies rc=0
 derive_closures rc=0
 closure-check rc=0
 mutation_table.py rc=0
-stress.py <nr>
+stress.py rc=0
 run.sh <nr>
 wave-script: Restore the check source from the base commit <nr>
 wave-script: Drive the wave script's branching <nr>
