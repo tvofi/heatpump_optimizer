@@ -8963,7 +8963,7 @@ async def frequency_control_on_an_on_off_compressor_is_refused():
         ("entities_metering", on_off, {**number, mode: "observe"}, {}),
         ("entities_metering", modulating, {**number, **control}, {}),
         ("entities_metering", {}, {**number, **control}, {}),
-        ("thermal_model", {**number, **control}, on_off, {modulation: needs}),
+        ("thermal_model", {**number, **control}, on_off, {"base": needs}),
         ("thermal_model", {**number, **control}, modulating, {}),
         ("thermal_model", {**number, mode: "observe"}, on_off, {}),
         # Stored by an earlier release: it observes, and blocks no other edit here.

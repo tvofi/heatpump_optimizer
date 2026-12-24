@@ -34,7 +34,7 @@ import numpy as np
 # The two stages live in const (entry_config parses them, and this module now
 # reads thermal_model, which reads entry_config); re-exported here, explicitly,
 # for the modules that import them from the frequency map's own module.
-from .const import CONF_COMPRESSOR_MODULATION, CONF_FREQ_CONTROL_MODE
+from .const import CONF_FREQ_CONTROL_MODE
 from .const import FREQ_MODE_CONTROL as FREQ_MODE_CONTROL
 from .const import FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE
 from .const import finite_float
@@ -113,10 +113,11 @@ def mode_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[s
 
 def modulation_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
     """The refusal of a page that saves the compressor's modulation, when this
-    save is what declares it on/off under frequency control. A pair already
-    stored only observes, and does not block another edit of the page."""
+    save is what declares it on/off under frequency control. It refuses the
+    page, not a field: the pair's other half is on another page. A pair
+    already stored only observes, and does not block another edit."""
     if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):
-        return {CONF_COMPRESSOR_MODULATION: "freq_control_needs_modulating"}
+        return {"base": "freq_control_needs_modulating"}
     return {}
 
 
