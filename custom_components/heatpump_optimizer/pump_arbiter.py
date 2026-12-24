@@ -922,27 +922,27 @@ def _controlled_c(inp: ArbiterInputs) -> float | None:
     return _flow_inlet_c(inp, (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY if _return_unit(inp.config) else CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,))
 
 
-def _loop_off(inp: ArbiterInputs) -> str | None:
+def _loop_off(inp: ArbiterInputs, held: ArbiterState) -> str | None:
     """Why the loop cannot run on this install, for the diagnostics; ``None`` where it can."""
     cfg = EntryConfig.from_mapping(inp.config)
     checks = (("indoor_setpoint", _flow_unit(cfg)), ("option_off", cfg.space_setpoint_power_feedback),
-              ("no_power_meter", cfg.heat_pump_power_entity), ("controlled_temperature_unread", _controlled_c(inp) is not None))
+              ("no_power_meter", cfg.heat_pump_power_entity), ("controlled_temperature_unread", _controlled_c(inp) is not None),
+              ("slow_power_meter", not held.meter.slow))
     return next((why for why, ok in checks if not ok), None)
 
 
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool) -> float | None:
     """The space water target under the power-feedback loop, else ``base``, today's open-loop one.
 
-    On a qualifying pass (``on``, :func:`_feedback_on`) with the controlled
-    temperature read (:func:`_controlled_c`). Before the compressor draws, the
-    modulation floor's target, then ``base`` once that started nothing for
-    :data:`FEEDBACK_START_HOLD`; the same on water a hot-water leg left hot
-    (``flow_anchor.settling``). While it draws, the controlled temperature
-    plus the gain on the draw error plus the trim, within :func:`_feedback_bounds`.
-    An unread meter keeps the last state read; with no run known, ``base`` (``arbiter_record.loop_run``).
+    On a qualifying pass (``on``, :func:`_feedback_on`) with the controlled temperature read
+    (:func:`_controlled_c`), a meter that reports often enough (``arbiter_record.MeterRate``) and a run known
+    (``arbiter_record.loop_run``). Before the compressor draws, the modulation floor's target, then ``base`` once that
+    started nothing for :data:`FEEDBACK_START_HOLD`; the same on water a hot-water leg left hot (``flow_anchor.settling``).
+    While it draws, the controlled temperature plus the gain on the draw error plus the trim, within :func:`_feedback_bounds`.
     """
     cv, power = _controlled_c(inp) if on else None, finite_float(inp.measured_power_kw)
-    if base is None or cv is None or (rec := arbiter_record.loop_run(held, now, base, power is not None, FEEDBACK_WINDOW)) is None:
+    slow = held.meter.note(arbiter_record.meter_report(inp.hass, inp.config, now) if power is not None else None, not _return_unit(inp.config))
+    if base is None or cv is None or slow or (rec := arbiter_record.loop_run(held, now, base, power is not None, FEEDBACK_WINDOW)) is None:
         held.feedback = None
         return base
     minutes = arbiter_record.note_reading(held, rec, now, None if power is None else power >= ran_kw(inp), cv, base)
@@ -2403,7 +2403,7 @@ def diagnostics_view(coord: Any) -> dict[str, Any]:
     return {
         "duty_mode": duty_mode(coord.arbiter_inputs().config),
         "last_duty": held.last_duty,
-        "feedback_off": _loop_off(coord.arbiter_inputs()),
+        "feedback_off": _loop_off(coord.arbiter_inputs(), state_for(coord)),
         "misses": dict(held.misses),
         "retrying": sorted(held.retry),
         "written": {k: v for k, (v, _at) in held.written.items()},

@@ -3693,6 +3693,7 @@ R.section("R12-SEAM-actuation-feedback: the set-point loop and the hot-water run
 from heatpump_optimizer import arbiter_record as _al_ar  # noqa: E402
 from heatpump_optimizer import duty_switch as _al_ds  # noqa: E402
 from heatpump_optimizer import flow_anchor as _al_fa  # noqa: E402
+from pathlib import Path as _AlPath  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _AlConfig  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalState as _AlState  # noqa: E402
 
@@ -3823,7 +3824,7 @@ def _al_reason(unit="return", drop=(), power_entity=True, feedback=None, **extra
     coord._config = _AlConfig.from_mapping({k: v for k, v in {**dict(coord._config), **extra}.items() if k not in drop})
     coord.power, held = 1.0, _ca_pa.state_for(coord)
     out = _ca_pa._feedback(held, coord.arbiter_inputs(), _AL_NOW, 30.0, True)
-    return _ca_pa._loop_off(coord.arbiter_inputs()), held.feedback is not None, out
+    return _ca_pa._loop_off(coord.arbiter_inputs(), held), held.feedback is not None, out
 
 
 _al_why = {
@@ -3915,6 +3916,83 @@ R.check(
 _al_still = _al_reads(0.0, None, 0.0)
 R.check("a pump read as stopped keeps its start target through an unread pass",
         _al_still[0][1:] == [31.5] * 3 and not _al_still[1].feedback.running, f"{_al_still[0]}")
+
+
+def _al_rate(*minutes, flow=False, unread=False, rate=None):
+    """A meter whose reports lie ``minutes`` apart, ``unread`` in between: its rate record after the last."""
+    rate, at = rate or _al_ar.MeterRate(), _AL_NOW
+    rate.note(at, flow)
+    for gap in minutes:
+        if unread:
+            rate.note(None, flow)
+        at += timedelta(minutes=gap)
+        rate.note(at, flow)
+    return rate
+
+
+_al_slow = {
+    "return": [_al_rate(*[m] * 4).slow for m in (1, 2, 3, 5, 10)],
+    "return, unread between": [_al_rate(*[m] * 4, unread=True).slow for m in (1, 3, 4, 5, 10)],
+    "flow": [_al_rate(*[m] * 4, flow=True).slow for m in (1, 3, 5, 6, 7, 10)],
+    "flow, unread between": [_al_rate(*[m] * 4, flow=True, unread=True).slow for m in (1, 3, 4, 5, 10)],
+}
+R.check(
+    "the loop runs on a meter that usually reports within 2 minutes on a return target and 6 on a flow one, and "
+    "within 3 on either where it goes unread in between",
+    _al_slow == {"return": [False, False, True, True, True], "return, unread between": [False, False, True, True, True],
+                 "flow": [False, False, False, False, True, True],
+                 "flow, unread between": [False, False, True, True, True]},
+    f"{_al_slow}",
+)
+_al_single = [_al_rate(1, 1, 1, 40, unread=u).slow for u in (False, True)] + [_al_rate(5, 5, 5, 40, 5, flow=True).slow,
+                                                                              _al_rate(40).slow]
+R.check("one outage of 40 minutes makes no meter slow, whether the entity kept its value or went unread; nor does a "
+        "single gap; null control: a second one does",
+        _al_single == [False] * 4 and _al_rate(1, 40, 1, 40).slow, f"{_al_single}")
+_al_edge = _al_rate(*[2.2] * 4).slow, _al_rate(*[4] * 4 + [2.2] * 8).slow, _al_rate(*[4] * 4 + [2.05] * 8).slow
+R.check("a meter at the limit does not turn the loop on and off: 2.2 minutes keeps a running loop on and a stopped "
+        "one off; 2.05 minutes starts it again", _al_edge == (False, True, False), f"{_al_edge}")
+
+
+def _al_metered(minutes, unit, polls=True):
+    """Passes a minute apart on a running pump whose meter last reported every ``minutes``: the last target,
+    the diagnostics' reason and the arbiter's state."""
+    coord = _FbCoord(unit=unit, plan_kw=1.2)
+    _al_pass(power=1.6, cv=31.0, coord=coord, now=_AL_NOW - timedelta(minutes=1))
+    for m in range(4 * minutes + 1):
+        at = _AL_NOW + timedelta(minutes=m - m % minutes)
+        coord.hass.states.set("sensor.fb_power", FakeState(
+            "1.6", unit="kW", last_updated=at - timedelta(seconds=int(polls)), last_reported=at))
+        out = _ca_pa._feedback(_ca_pa.state_for(coord), coord.arbiter_inputs(), _AL_NOW + timedelta(minutes=m), 32.0, True)
+    held = _ca_pa.state_for(coord)
+    return out, _ca_pa._loop_off(coord.arbiter_inputs(), held), held.feedback is not None, held.stop_gap_k
+
+
+_al_meters = [_al_metered(5, "return"), _al_metered(5, "flow"), _al_metered(2, "return"), _al_metered(15, "return", polls=False)]
+R.check(
+    "a five-minute meter on a return target gets the open-loop target and the diagnostics say why, with no stop gap "
+    "taught; on a flow target, at two minutes, and on a report-on-change meter unchanged for an hour the loop runs",
+    _al_meters[0] == (32.0, "slow_power_meter", False, None)
+    and all(why is None and run and out < 32.0 for out, why, run, _gap in _al_meters[1:]),
+    f"{_al_meters}",
+)
+# The replays of dev/audit/harnesses/m4_rate.py: one planned run on a synthetic pump, in the slow and the fast
+# controller's hardest cell. The limits are the harness's record of main and of a one-minute meter.
+sys.path.insert(0, str(_AlPath(__file__).resolve().parents[1] / "dev" / "audit" / "harnesses"))
+import m4_rate as _al_mr  # noqa: E402
+
+_al_runs = {
+    (unit, meter, i): (_al_mr.run(unit, meter, _al_mr.arms.CELLS[i], phase)[1], _al_mr.allowed(unit, meter)[i])
+    for unit, meter, phase in (("flow", "hold6", 1), ("flow", "hold10", 5), ("flow", "gone3", 1), ("flow", "out60-70", None),
+                               ("ret_warm", "hold3", 2), ("ret_cold", "hold2", 0), ("ret_cold", "hold3", 1),
+                               ("ret_cold", "gone3", 0), ("ret_cold", "gone5", 2), ("ret_cold", "out60-70", None))
+    for i in (1, 9)}
+R.check(
+    "a slow meter starts the pump no more often than recorded for main or a one-minute meter, per cell; one that "
+    "goes away costs one start more, two in one cold cell",
+    all(starts <= limit for starts, limit in _al_runs.values()),
+    f"{ {k: v for k, v in _al_runs.items() if v[0] > v[1]} }",
+)
 _al_cvless = _al_reads(1.6, 1.6, cv_lost=(1,))
 R.check("one pass with the controlled temperature unread writes the open-loop target and ends the run, with no stop gap",
         _al_cvless[0] == [30.7, 32.0, 30.7] and _al_cvless[1].stop_gap_k is None, f"{_al_cvless[0]}")

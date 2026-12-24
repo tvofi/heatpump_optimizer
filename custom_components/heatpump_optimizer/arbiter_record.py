@@ -21,6 +21,8 @@ from homeassistant.util import dt as dt_util
 from . import draw_range, duty_ledger, flow_anchor, issues, pump_mode
 from .const import DOMAIN
 from .drift import stored_instant, utc_elapsed_seconds
+from .entry_config import EntryConfig
+from .inputs import source_polls, state_stamp
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -112,6 +114,8 @@ class ArbiterState:
     stop_gap_k: float | None = None
     #: The loop's learned sensor offset, K; memory only.
     trim_k: float = 0.0
+    #: How often the power meter reports, and whether that is too seldom for the loop; memory only.
+    meter: MeterRate = field(default_factory=lambda: MeterRate())
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
     #: Until when (UTC) the learners freeze after ``supply_hold`` held a write.
@@ -152,6 +156,53 @@ class ArbiterState:
 STATES: WeakKeyDictionary[Any, ArbiterState] = WeakKeyDictionary()
 OWN_MODES = frozenset((pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_HEAT_DHW))
 SLOTS = ("mode", "dhw_setpoint", "space_setpoint", "silent")
+
+
+#: The longest usual gap between two power reports the loop runs on, s: on a return target, on a flow one, and on
+#: either where the meter goes unread between its reports. The loop corrects on the last draw read, and
+#: ``dev/audit/harnesses/m4_rate.py`` counts what an old one costs in compressor starts. On a return target a
+#: three-minute meter costs up to five in one planned run, where the open-loop target takes one. On a flow
+#: target the loop starts the pump less often than the plain target step does up to six minutes. An unread gap
+#: past ``pump_arbiter.FEEDBACK_WINDOW`` loses the run each time, up to 19 starts.
+METER_GAP_RETURN_S, METER_GAP_FLOW_S, METER_GAP_UNREAD_S = 120.0, 360.0, 180.0
+#: Too slow above this much of the limit, and fast enough again only at the second, so a poll that runs a few
+#: seconds late or sits at the limit does not turn the loop on and off.
+METER_TOO_SLOW, METER_FAST_AGAIN = 1.15, 1.05
+
+
+@dataclass
+class MeterRate:
+    """The power meter's last eight gaps between reports, each with whether it went unread in between."""
+
+    at: datetime | None = None
+    unread: bool = False
+    slow: bool = False
+    gaps: deque[tuple[float, bool]] = field(default_factory=lambda: deque(maxlen=8))
+
+    def usual_s(self, unread: bool) -> float:
+        """The second longest gap of the kind, s: one outage, however long, moves nothing; 0 before there are two."""
+        gaps = sorted(gap for gap, lost in self.gaps if lost is unread)
+        return gaps[-2] if len(gaps) > 1 else 0.0
+
+    def note(self, at: datetime | None, flow: bool) -> bool:
+        """Fold a pass, the meter's last report ``at`` (``None`` unread); whether it is too slow for the loop."""
+        if at is None or at == self.at:
+            self.unread = self.unread or at is None
+            return self.slow
+        if self.at is not None and (gap := utc_elapsed_seconds(at, self.at)) > 0.0:
+            self.gaps.append((gap, self.unread))
+        self.at, self.unread = at, False
+        load = max(self.usual_s(False) / (METER_GAP_FLOW_S if flow else METER_GAP_RETURN_S), self.usual_s(True) / METER_GAP_UNREAD_S)
+        self.slow = load > (METER_FAST_AGAIN if self.slow else METER_TOO_SLOW)
+        return self.slow
+
+
+def meter_report(hass: Any, config: Any, now: datetime) -> datetime | None:
+    """When the readable power meter last reported: its own stamp for a source that polls, this pass for
+    one that reports on change, whose unchanged value is a reading (``inputs.source_polls``)."""
+    entity = str(EntryConfig.from_mapping(config).heat_pump_power_entity)
+    state = hass.states.get(entity)
+    return state_stamp(state) if source_polls(hass, entity, state) else now
 
 
 def loop_run(held: ArbiterState, now: datetime, base: float, read: bool, window: timedelta) -> FeedbackRun | None:
