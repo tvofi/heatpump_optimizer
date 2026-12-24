@@ -13,3 +13,4 @@
 1798088610 CKPT features green; entities, doc_claims and stress left snapshot 3ca3b81d26e0
 1798089085 HB alive
 1798089145 CKPT one commit; final runs at the head snapshot 089036aa4e74
+1798089631 CKPT body drafted; waiting on entities, then stress snapshot d138e0a9843d
