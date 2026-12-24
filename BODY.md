@@ -72,6 +72,11 @@ Each item was reviewed at the sha in the second column. Its own body has the beh
 - `tools/audit/enumerate.py`: `d1-inputs` reads an `endswith` that takes a tuple; its self-test covers it.
 - `tests/mutation_ledger`: three rows are re-keyed to the reworded line in `quiet_windows.py`, and the triage of a floor that #4809 removes is deleted.
 
+### Not built here
+
+- D16-s2-01 (high) and D9-s2-01 stay open for parts P4 and P5 of R12-MOVE-M2-SOLVE-PIPELINE, as does issue #3794.
+- Ids of these groups without a published section stay open carries on the roster.
+
 ## Items without a pull request of their own
 
 Findings and null controls in full, taken from the bodies named above; those bodies also hold the mutation proofs and figures. "Head" in them is the item's own head, not this one.
