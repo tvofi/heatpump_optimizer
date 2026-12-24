@@ -1027,8 +1027,11 @@ writes, at every 15-minute plan step:
 - **Turning it off restores your space set-point.** Before its first write
   to the space-heating set-point entity, the optimizer reads the value there
   and keeps it, across restarts too. Turning **Optimizer active** off, and
-  every unload (a reload after an options change, a disable, Home Assistant
-  stopping), writes that value back. A value you set on the pump while the
+  every unload (a reload after an options change, or a disable), writes that
+  value back. Home Assistant stopping or restarting writes nothing: the pump
+  keeps the last values it was sent, and your own value is kept for the next
+  time you turn the optimizer off or it unloads. Before a long planned stop,
+  turn **Optimizer active** off first. A value you set on the pump while the
   optimizer is on becomes the one restored, though the optimizer still writes
   over it until you turn it off (outside the entity's own minimum and
   maximum, the nearest value it takes); a value set while it is off is read again

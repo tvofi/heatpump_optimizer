@@ -490,9 +490,9 @@ _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
 _CYCLE_ROW = "a row with a cell outside its domain is dropped whole (debugger._repair)"
 _SNAPSHOT_ROW = "a snapshot with a cell outside its domain is dropped whole (debugger._repair)"
 _FORECAST_ROW = "an issued forecast row with a cell outside its domain is dropped whole (issued_forecasts.repair_row)"
-#: ``off_restore._entry_of``: a baseline is the entity beside its value.
+#: ``off_restore._armed_of``: a baseline is the entity beside its value.
 _COMMAND = "a manual plan is one user command: one unreadable field discards it whole"
-_ARMED = "an entity without its baseline value, or a value without its entity, reads as no baseline"
+_ARMED = "an entity without its baseline value, or a value without its entity, is dropped: nothing is restored"
 #: The longest span two datetimes bound, in hours: a duration summed from runs
 #: between stored instants is no longer, and a timedelta holds it with room
 #: for the next run to be added (``timedelta.max`` is ~270 times as long).
@@ -712,7 +712,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     # off_restore.py: each armed consumer and the baseline its restore writes,
     # null for a consumer with a fixed neutral (the heat-curve offset: 0).
     # An armed entry is the entity beside its baseline (async_arm); a bare
-    # number is an earlier release's entry, which _entry_of still reads.
+    # number is an earlier release's entry, which _armed_of still reads.
     "off_restore": {
         "armed/~": _TEXT, "armed/*": Domain("real", null=True),
         "armed/*/entity_id": _TEXT._replace(whole=_ARMED), "armed/*/value": _R._replace(whole=_ARMED),
