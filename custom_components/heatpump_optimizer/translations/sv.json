@@ -2462,6 +2462,10 @@
       "title": "Värmepumpens verkningsgrad har sjunkit",
       "description": "Värmepumpen har levererat ungefär {shortfall_percent} % mindre värme per kWh än den brukade under samma förhållanden, vilket kostar cirka {cost_month} {currency} per månad med senaste tidens priser. De vanliga misstänkta är ett igensatt filter, låg köldmediefyllning eller ett avfrostningsproblem — värt en titt innan säsongen blir kallare. Meddelandet försvinner av sig självt om verkningsgraden återhämtar sig."
     },
+    "cop_degradation_no_cost": {
+      "title": "Värmepumpens verkningsgrad har sjunkit",
+      "description": "Värmepumpen har levererat ungefär {shortfall_percent} % mindre värme per kWh än den brukade under samma förhållanden. Den här månaden har ännu inte tillräckligt med data för att säga vad det kostar. De vanliga misstänkta är ett igensatt filter, låg köldmediefyllning eller ett avfrostningsproblem — värt en titt innan säsongen blir kallare. Meddelandet försvinner av sig självt om verkningsgraden återhämtar sig."
+    },
     "accuracy_drift": {
       "title": "Den inlärda modellen driver",
       "description": "Optimerarens prognoser har varit konsekvent fel i flera dagar, vilket oftast betyder att något i huset eller systemet ändrats snabbare än inlärningen hinner följa. Kontrollera att sensorerna visar rimliga värden. Om planen blivit märkbart sämre rullar tjänsten \"Återställ inlärd ögonblicksbild\" tillbaka modellen till den senaste kända bra veckokopian. Givaren Råd om omstart av modellen och fliken Rådgivare i kortet erbjuder den kopian och, när tre lugna dagar med underlag finns, en omanpassad skala för husets värmeförlust med en osäkerhet på ungefär ±7-10 %. Ingenting tillämpas förrän du godtar ett av dem."
