@@ -235,6 +235,8 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_DHW_TANK_VOLUME: 180.0,
         # A displace sink: without one the stored curve learner is not loaded.
         const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
+        # System identification on: without it a stored armed phase is refused.
+        const.CONF_SYSID_ENABLED: True,
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
 

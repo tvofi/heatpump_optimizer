@@ -430,7 +430,8 @@ together and rarely diverge, so a passive fit would mostly track noise.
 Without a mixing valve, everything the heat pump makes goes straight to the
 radiators and floor loops. The buffer tank is then a hydraulic separator that
 happens to lose a little heat — whatever enters it leaves immediately, so it can
-never be charged. That is the default, and it is a correct model.
+never be charged. That is the default, and it is a correct model. The plan
+stops counting on more heat as the floor or room nears the heating flow ceiling.
 
 A mixing valve changes this: it limits how much heat reaches the house, so once
 the house has what it needs the surplus has nowhere to go but the tank. The
@@ -1233,9 +1234,12 @@ lacks.
 **Efficiency at part load.** *Heat pump COP loss at max power* (default 0, off)
 lowers the COP linearly from the minimum to the maximum power, to one minus the
 setting at max power, because larger heat flows need larger temperature
-differences across the heat exchangers. The plan then prices each step at its own
-draw, so a kWh of heat bought at high power costs more than one bought near
-the minimum. A value
+differences across the heat exchangers. The plan then prices each step at the
+compressor's draw, space heating and hot water together where both run, so a kWh
+of heat bought at high power costs more than one bought near the minimum. The
+search for the hot-water plan runs before the space plan exists, so it prices a
+charge at the charge's own draw. The loss never takes the COP below 1, a resistive
+heater's. A value
 at or above *band / (band + max power)*, band being max minus min power, would
 make more power buy less heat; the setting is then ignored and treated as 0.
 
