@@ -959,6 +959,7 @@ def _wood_share_vec(
 def valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
     q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
+    c_buf: float | None = None,
 ) -> tuple[float, float, float, float, float]:
     """What the two-zone emitters get from the store behind a valve:
     ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w)``, the last three for the
@@ -969,13 +970,15 @@ def valve_two_zone_delivery(
     store cost it. The caller owns the tank state; nothing here writes back.
     The step's own ``state`` travels as it is: its four temperatures as
     parameters would pass the ten-parameter guard. ``flow_set``
-    is the curve the valve holds (``valve_store.two_zone_flow_set``).
+    is the curve the valve holds (``valve_store.two_zone_flow_set``) and
+    ``c_buf`` the tank's capacity, read here where the caller has not.
     """
     T_upper = state.upper_floor_temperature
     T_slab = state.slab_temperature
     T_buf = state.buffer_tank_temperature
     wood_temp = state.wood_tank_temperature
-    c_buf = buffer_capacity(p)
+    if c_buf is None:
+        c_buf = buffer_capacity(p)
     # The emitter UA is backed out of the nameplate output at a design
     # flow-to-zone difference. So with the valve wide open (tank at or below
     # the curve) this is the unthrottled branch's delivery at the design point.
@@ -1072,18 +1075,20 @@ def valve_two_zone_delivery(
 def valve_two_zone_batch(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
     flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
-    dt: float, two_tank: bool, plant: tuple[float, float, float, float],
+    dt: float, two_tank: bool, plant: tuple[float, float, float, float], *, direct: bool | None = None,
 ) -> tuple[np.ndarray, np.ndarray, Any, Any]:
     """The batch twin of ``valve_two_zone_delivery``'s store law.
 
     ``temps`` is the upper floor, slab, tank and wood tank. ``plant`` is the
     batch's hoisted radiator and floor conductances and tank and wood
-    capacities. Returns ``(q_rad, q_floor, wood_draw, q_wood_loss)``, the
+    capacities, and ``direct`` its ``slab_fed_direct``. Returns ``(q_rad, q_floor, wood_draw, q_wood_loss)``, the
     last two ``None`` off the two-tank topology. Lifted
     out of ``simulate_trajectory_batch`` unchanged (R11-OUTSIDE-HYBRID-SOURCE,
     #4001, Markus8510), every expression in the scalar's order."""
     T_upper, T_slab, T_buf, T_wood = temps
     ua_rad, ua_floor, C_buf, C_w = plant
+    if direct is None:
+        direct = p.slab_fed_direct
     supply = (
         np.maximum(T_wood, T_buf)
         if two_tank and T_wood is not None
@@ -1094,7 +1099,7 @@ def valve_two_zone_batch(
     q_floor = np.maximum(
         0.0,
         ua_floor
-        * ((T_buf if p.slab_fed_direct else t_mix) - T_slab),
+        * ((T_buf if direct else t_mix) - T_slab),
     )
     floor_temp = np.minimum(T_upper, T_slab)
     drawn = q_rad + q_floor

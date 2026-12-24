@@ -416,7 +416,7 @@ def step_legacy_two_zone(
         (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
          C_w) = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
-            emitter_factor=model._emitter_factor,
+            emitter_factor=model._emitter_factor, c_buf=C_buf,
         )
         if source is not None:
             q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(

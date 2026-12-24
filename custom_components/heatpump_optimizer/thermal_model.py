@@ -3727,7 +3727,7 @@ class ThermalModel:
         self._step_wood_refused = 0.0
         self._step_source_kw = 0.0
         self._step_emitter_kwh = 0.0
-        if self.params.nzone_active:
+        if self.params.zone_groups:  # `nzone_active` inlined on the per-step path
             return step_implicit_nzone(
                 self, state, *_step_horizon(
                     self, electrical_power, (outdoor_temp, wind_speed, precipitation, solar_radiation), humidity,
@@ -4140,6 +4140,7 @@ class ThermalModel:
         store = p.dhw_store
         # Two-zone valve geometry: uniform per batch.
         ua_rad, ua_floor = two_zone_uas(p)
+        direct = p.slab_fed_direct
         # The valve's conductance, uniform per batch: the nameplate output's.
         ua_valve = ua if throttled else 0.0
         C_w = p.wood_tank_thermal_mass
@@ -4202,7 +4203,7 @@ class ThermalModel:
                     elif throttled:
                         q_rad, q_floor, wood_draw, q_wood_loss = valve_two_zone_batch(
                             p, (T_upper, T_slab, T_buf, T_wood), flow_set, thermal_power,
-                            q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor, C_buf, C_w),
+                            q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor, C_buf, C_w), direct=direct,
                         )
                     else:
                         q_rad = rad_fraction * thermal_power
