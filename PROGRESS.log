@@ -81,3 +81,4 @@
 1798090976 CKPT ran selftest:prepr rc=1 snapshot 6f3533cf0790
 1798090980 CKPT ran selftest:open-pr rc=1 snapshot ee04ce0c5533
 1798090984 CKPT ran selftest:pr-args rc=1 snapshot e853207b18e4
+1798090987 CKPT ran selftest:beatd rc=1 snapshot 382f26be8de8
