@@ -11638,6 +11638,8 @@ async def quick_setup_takes_every_answer():
     """#4442: Configure's Quick setup suggests what the model runs, stores a
     changed answer in either direction, and writes nothing for the others."""
     R.section("quick setup on Configure: every answer is taken, no unasked one stored (#4442)")
+    from heatpump_optimizer import wood_fuel  # noqa: PLC0415
+
     qs, dhw = config_flow.quick_setup, const.CONF_DHW_ENABLED
     top, bottom, wood = const.CONF_WOOD_TANK_TOP_ENTITY, const.CONF_WOOD_TANK_BOTTOM_ENTITY, const.CONF_WOOD_TANK_VOLUME
     area, furnace = {const.CONF_HEATED_AREA: 200.0}, {qs.FIELD_WOOD_FURNACE: True}
@@ -11680,7 +11682,7 @@ async def quick_setup_takes_every_answer():
             check("opt_quick_setup", "happy", f"{name}, {close}",
                   all(shown[k] is v for k, v in suggested.items())
                   and {k: now.get(k) for k in after} == after and runs is wants
-                  and qs.wood_furnace_on(now) is change.get(qs.FIELD_WOOD_FURNACE, shown[qs.FIELD_WOOD_FURNACE])
+                  and wood_fuel.wood_furnace_on(now) is change.get(qs.FIELD_WOOD_FURNACE, shown[qs.FIELD_WOOD_FURNACE])
                   and qs.suggested_answers(now) == {**{f: shown[f] for f in qs.FIELD_QUESTIONS}, **{
                       f: v for f, v in change.items() if f in qs.FIELD_QUESTIONS}},
                   f"shown={shown} after={ {k: now.get(k) for k in after} } hot water={runs}")
