@@ -342,7 +342,8 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   `__init__` for a construction and `__call__` for a call.
 
 An object keeps the attributes of every object it holds as its own (`common.built`), so any depth is followed, but
-two objects in one chain that name an attribute alike are not told apart. A value sent into a generator is no parameter, and is not followed either.
+two objects in one chain that name an attribute alike are not told apart. That is construction: a store two
+attributes deep (`k.cb.cb = hub`) is residue, and a store through a name for the inner object is followed. A value sent into a generator is no parameter, and is not followed either.
 
 The table names one program per way; a way in none of its rows falls under one of the parts above. `reads` is what one hub write behind the way adds to
 `hub_solve_writes`: 1 is followed, 0 is residue. The programs are `tests/arch_score.py`'s `_REACHES`, whose
