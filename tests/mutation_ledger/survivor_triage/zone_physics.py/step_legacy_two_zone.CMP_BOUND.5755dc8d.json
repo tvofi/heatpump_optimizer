@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/zone_physics.py:step_legacy_two_zone CMP_BOUND 5755dc8d",
   "old": "        if dT_buf > dT_cap:",
-  "reason": "Equivalent (`>=`). At equality the branch books `(dT_buf - dT_cap) * C_buf`, which is 0, over a refusal that is 0 behind a valve, and sets the rate to the value it has. Measured: the zone-group section of tests/features_model.py, which steps two floors behind a valve, is green under the mutant.",
+  "reason": "Equivalent (`>=`). At equality the branch books `(dT_buf - dT_cap) * C_buf`, which is 0, over a refusal that is 0 behind a valve, and sets the rate to the value it has. Measured: the whole of tests/features_model.py, which steps two floors behind a valve, is green under the mutant.",
   "verdict": "equivalent"
 }

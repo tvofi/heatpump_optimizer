@@ -594,8 +594,8 @@ def source_active(source: SourceStep | None) -> bool:
 
 def source_lifts(p: ThermalParameters, throttled: bool, two_tank: bool) -> bool:
     """Whether the plant can carry a source in series on the flow: behind a
-    valve, and on several zones neither with a wood tank nor a circuit around
-    the valve (the layouts the mode refuses, which the kernel reads as no source)."""
+    valve, and on several zones with neither a wood tank nor a circuit around it.
+    The mode refuses those layouts, and the kernel reads no source there."""
     return throttled and not (
         zone_bypasses_valve(p) or (two_tank and (p.two_zone_enabled or p.nzone_active)))
 
@@ -842,10 +842,10 @@ def wood_share(
     in ``w * Q_draw`` across every boundary:
 
     * ``wood_temp >= flow_set`` — all wood, even when the HP tank is hotter.
-    * ``hp_temp > flow_set > wood_temp`` — the maximum-wood blend: the valve
+    * ``hp_temp > flow_set > wood_temp`` — the maximum-wood blend. The valve
       mixes just enough HP water to reach the curve,
-      ``f_w = (hp_temp - flow_set) / (hp_temp - wood_temp)``, derated by how
-      much useful heat the wood side still holds above the coldest zone.
+      ``f_w = (hp_temp - flow_set) / (hp_temp - wood_temp)``. That is derated by
+      how much useful heat the wood side still holds above the coldest zone.
       In this region the modelled outlet is ``flow_set``, so
       ``(t_out - hp_temp) / (wood_temp - hp_temp) == f_w`` — the model
       reproduces exactly the blend fraction the displacement estimator
@@ -855,9 +855,9 @@ def wood_share(
       unidentifiable). The wood side's own usability ramp is scaled by the
       HP tank's share of the two tanks' curve deficiency,
       ``(flow_set - hp_temp) / ((flow_set - wood_temp) +
-      (flow_set - hp_temp))`` — 1 when the wood tank sits at the curve, 0
-      when the HP tank reaches it — so that region 3 arrives at 0 exactly
-      where region 2's all-HP limit meets it (round-4 D2-03, issue #927).
+      (flow_set - hp_temp))``. That is 1 when the wood tank sits at the
+      curve and 0 when the HP tank reaches it. So region 3 arrives at 0
+      exactly where region 2's all-HP limit meets it (round-4 D2-03, issue #927).
 
     Pure energy-priority ("drain the wood tank first, whatever its
     temperature") was considered and rejected: the Euler availability term
@@ -899,10 +899,9 @@ def _wood_share_vec(
     """``wood_share`` element-wise for the batched trajectory (issue #97).
 
     The three regions are disjoint, so every element's value comes from
-    exactly one region's formula -- computed on guarded denominators and
-    selected with ``np.where``, which is bitwise-faithful to the scalar
-    law for each element (the guard never touches the region that
-    element actually lands in).
+    exactly one region's formula, on guarded denominators, selected with
+    ``np.where``. That is the scalar law bit for bit: the guard never touches
+    the region an element lands in.
     """
     r1 = wood_temp >= flow_set
     r2 = (~r1) & (hp_temp > flow_set)
@@ -916,8 +915,8 @@ def _wood_share_vec(
     v2 = np.minimum(1.0, np.maximum(0.0, f_w * useful / span))
     # Region 3: the smooth switch to the hotter source, with the wood
     # usability ramp faded by the HP tank's share of the curve deficiency
-    # (issue #927) -- same operations in the same order as the scalar law,
-    # so the two stay bitwise-identical per element.
+    # (issue #927). The scalar law's operations in its order, so the two
+    # stay bitwise-identical per element.
     m = max(margin, 1e-6)
     hotter = np.minimum(1.0, np.maximum(0.0, (wood_temp - hp_temp) / m))
     usable = np.minimum(
@@ -942,10 +941,9 @@ def _valve_two_zone_delivery(
 
     ``_simulate_step_two_zone``'s throttled branch, called once per step: the
     class it was written in is capped, and this law is the bulk of what the
-    store cost it. The caller owns the tank state; nothing here writes back,
-    and the step's own ``state`` travels as it is -- unpacking its four
-    temperatures into parameters would put this signature over the
-    ten-parameter guard for a record the caller already holds. ``flow_set``
+    store cost it. The caller owns the tank state; nothing here writes back.
+    The step's own ``state`` travels as it is: its four temperatures as
+    parameters would pass the ten-parameter guard. ``flow_set``
     is the curve the valve holds (``valve_store.two_zone_flow_set``).
     """
     T_upper = state.upper_floor_temperature
@@ -954,9 +952,8 @@ def _valve_two_zone_delivery(
     wood_temp = state.wood_tank_temperature
     c_buf = buffer_capacity(p)
     # The emitter UA is backed out of the nameplate output at a design
-    # flow-to-zone difference, so when the valve saturates wide open (tank at
-    # or below the curve) this reproduces the delivery the unthrottled branch
-    # would give at the design point rather than inventing a new balance.
+    # flow-to-zone difference. So with the valve wide open (tank at or below
+    # the curve) this is the unthrottled branch's delivery at the design point.
     ua_rad, ua_floor = two_zone_uas(p)
     # The valve mixes return water into the flow, so the emitters see
     # the curve temperature, never raw tank water -- that is what makes
@@ -987,10 +984,10 @@ def _valve_two_zone_delivery(
     ) * emitter_factor
 
     # ...and the tank cannot deliver heat it does not have. Capping the
-    # emitters at the curve made the discharge physical for any tank big
-    # enough that a step cannot empty it, which is every realistic size
-    # -- but a 10 L separator against a 40 K flow-to-room difference
-    # still overshoots its own Euler step and goes through zero.
+    # emitters at the curve made the discharge physical for any tank a step
+    # cannot empty, which is every realistic size. But a 10 L separator
+    # against a 40 K flow-to-room difference still overshoots its own Euler
+    # step and goes through zero.
     # Measured before this bound, a 10 L tank coasting from 60 C reached
     # -8.04 C with a 34 K single-step swing.
     #
@@ -1005,10 +1002,9 @@ def _valve_two_zone_delivery(
         # Per-tank energy bounds, the same fix generalized: neither
         # tank can deliver heat it does not have, each judged against
         # its own contents and its own input. Every expression here
-        # deliberately mirrors the single-tank branch's arithmetic
-        # (same operations, same order, division not reciprocal
-        # multiplication) so that at w == 0 this path is
-        # bit-identical to it — one ulp of difference moved a
+        # mirrors the single-tank branch's arithmetic: same operations,
+        # same order, division not reciprocal multiplication. So at
+        # w == 0 this path is bit-identical to it. One ulp moved a
         # 96-step solve into a different basin when this was first
         # written with `* (1/dt)`.
         T_w = T_buf if wood_temp is None else wood_temp
