@@ -28,3 +28,4 @@ ran tests/golden.py exit=1 wall=157s
 ran tests/frontend.py exit=0 wall=0s
 ran tests/features_plan.py exit=0 wall=849s
 ran tests/boost_drift_replay.py exit=0 wall=243s
+ran tests/entities.py exit=1 wall=1510s
