@@ -31,3 +31,4 @@
 1798104242 HB suites on the merged base: backtest 25/25, optimality 116/116, physics 38/38, guard_pins 636/636, edge, plan_view, typing all green; three test pins repaired; golden drift running
 1798104579 HB alive
 1798104625 CKPT drift against 00adb22ce8: nothing unclaimed; one commit made on the merge; mutation proofs next snapshot fe693d1c8109
+1798104826 HB mutants of the new lines, last cells on 4 kernels and drift against main running; body being written
