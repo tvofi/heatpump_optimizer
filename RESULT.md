@@ -27,3 +27,4 @@ step 2 (run.sh drift): rc=0 :: GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=orig
   FAIL:   FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
   FAIL:   FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
   FAIL:   FAIL a4:buttons  [no button entity in the enabled roster]
+step 3 (stress): rc=0 :: python3 tests/stress.py
