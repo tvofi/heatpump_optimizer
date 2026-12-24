@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._substeps_and_loss CMP_BOUND d5bb9161",
+  "old": "        return 1 if ratio <= 1.0 else int(np.ceil(ratio)), u_upper, u_lower",
+  "reason": "`ratio <= 1.0` made `< 1.0` differs only at 1.0, where the other branch gives int(np.ceil(1.0)) == 1, the same count.",
+  "verdict": "equivalent"
+}
