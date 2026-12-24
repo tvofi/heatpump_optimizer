@@ -50019,7 +50019,7 @@ _hd_real_def = _hd_opt._deferred_energy_cost
 
 def _hd_record(*a, **k):
     _hd_bounds.append((b := inspect.signature(_hd_real).bind(*a, **k).arguments)["space_baseline_cost"])
-    _hd_ends.append((b["end_cost"], list(_hd_settled)))
+    _hd_ends.append((b["end"].cost, list(_hd_settled)))
     return _hd_real(*a, **k)
 
 
