@@ -11201,8 +11201,8 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-fix-modes-f-r2",
-    "commit": null,
+    "branch": "handoff/r12-fix-modes-f-r3",
+    "commit": "f446439774c80be2bcf35738cde573cd834a6ec7",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
