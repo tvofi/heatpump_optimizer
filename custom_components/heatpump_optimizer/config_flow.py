@@ -2069,7 +2069,9 @@ def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any], _stored
     return cleaned
 
 
-def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
+def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], stored: Any) -> dict[str, Any]:
+    if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT):
+        return cleaned
     applied = grid_fee.apply_catalog(cleaned.get(CONF_DSO_PRODUCT))
     if applied:
         cleaned.update(applied)
@@ -3841,11 +3843,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
 
     async def _grid_fee_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
         errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity)
-        fee_problem = grid_fee.spec_problem(
-            submit.get(CONF_GRID_FEE_RULES, ""),
-            figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None))),
-        )
-        if fee_problem is not None:
+        currency = figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None)))
+        if (fee_problem := grid_fee.spec_problem(submit.get(CONF_GRID_FEE_RULES, ""), currency)) is not None:
             errors[CONF_GRID_FEE_RULES] = fee_problem
         return errors
 
