@@ -5,3 +5,4 @@
 1798155683 CKPT heartbeat: features probe still running snapshot 84c0db1c2820
 1798155702 HB alive
 1798156308 HB alive
+1798156580 CKPT probe done: features rc=1 (expected red), golden rc=0; building RESULT.md snapshot d5ec5b3b4e0d
