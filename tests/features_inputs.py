@@ -2958,8 +2958,8 @@ class _RsStore:
         _rs_saves.append(data)
 
 
-_rs_boost_store = _rs_boost._room_source_store
-_rs_boost._room_source_store = lambda coord: _RsStore()
+_rs_boost_store = _rs_boost.room_source_store
+_rs_boost.room_source_store = lambda coord: _RsStore()
 _rs_cb = _t2_coord(**_rs_cfg_stored)
 _rs_cu0 = _t2_coord()
 _rs_mod._STATES[_rs_cb] = {"a": _rs_mod.SlotState(stored_kwh=5.0, last_at=_rs_t0)}
@@ -2973,7 +2973,7 @@ try:
         _rs_counts.append(len(_rs_saves))
 finally:
     _wp_dt.freeze(None)
-    _rs_boost._room_source_store = _rs_boost_store
+    _rs_boost.room_source_store = _rs_boost_store
     _rs_boost._ROOM_SAVED_AT.pop(_rs_cb, None)
 R.check(
     "persist_room_source: an unconfigured entry gets no state dict; saves at 0s, not again at 3599s, again at exactly 3600s",
