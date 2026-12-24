@@ -6,4 +6,5 @@ Commands and rc:
 rc=0 tests/env_drift.py --claims-only origin/main
 rc=0 tests/closure.py selftest
 rc=0 tests/features.py
-VERDICT: RUNNING quarter1 tests/features.py
+rc=0 tests/features_plan.py
+VERDICT: RUNNING quarter1 tests/features_plan.py
