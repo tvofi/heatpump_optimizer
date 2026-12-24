@@ -1,0 +1,2 @@
+  FAIL every live input the kept what-if half is built from re-solves it when it moves, and nothing else does (#4479)  [rows=360 wrong={'horizon.raw_precipitation': 0, 'horizon.raw_precipitation back': 0, 'horizon.raw_solar_radiation': 0, 'horizon.raw_solar_radiation back': 0, 'horizon.grid_fee': 0, 'horizon.grid_fee back': 0}]
+>>> FAILED: python3 tests/features_plan.py
