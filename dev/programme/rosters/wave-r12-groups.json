@@ -1041,7 +1041,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r12-seam-money-tariff",
     "commit": "b779d7ff06125550829c748155dcf24762bde539",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
@@ -1152,7 +1152,7 @@
     "commit": "4a90d7e9fd14d4eb89a0a6e89a530f5cc5f7d44d",
     "last_step": null,
     "next_step": "coordinator.py slot at once when #4809 has merged (coordinator, 2026-12-24)",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch C (handoff/r12-batch-c at 18316ac1); the batch PR is not open yet."
    },
    "gates_finders": false
   },
@@ -1478,7 +1478,7 @@
     "commit": "a83ac26029bc30bbccfb6e487260f54efc9e2fa9",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs."
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs. Contained in batch C (handoff/r12-batch-c at 18316ac1); the batch PR is not open yet."
    },
    "prework": {
     "4401": "no STATUS line"
@@ -2289,7 +2289,7 @@
     "commit": "11c3a7a8e3da1c4aa9ae067263f3901d81c2b93b",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Contained in batch B (handoff/r12-batch-b at ae0c5f19); the batch PR is not open yet."
    },
    "prework": {
     "4463": "READY"
@@ -2922,7 +2922,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r12-seam-structure-counters-r2",
     "commit": "7830b821b851b1fdc1d0f02a52ff161388e2511c",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
@@ -9044,7 +9044,7 @@
     "commit": "8a9f83efdd1415897ed42241f66e2bb544e3edbd",
     "last_step": null,
     "next_step": "fixer from design/r12-nzone-physics-reconcile 78359e6f99",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room) Contained in batch C (handoff/r12-batch-c at 18316ac1); the batch PR is not open yet."
    }
   },
   {
@@ -9438,12 +9438,12 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r12-seam-plan-breach-surface",
     "commit": "b333f8f2d1e4fb6d4f699d9b21f33f243baddfad",
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-plan-breach-surface-c1 1f98d4285a",
     "next_step": "dispatch fixer.md; merge after #4851 and #4860",
     "pr": 4879,
-    "note": "overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-cycle, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-test-barriers, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-NZONE-CARD-DOCS): late finding D6-s6-01 (ADR-R12-011): a new surface, merges after #4851 and #4860 which share its files"
+    "note": "overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-cycle, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-test-barriers, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-NZONE-CARD-DOCS): late finding D6-s6-01 (ADR-R12-011): a new surface, merges after #4851 and #4860 which share its files Own PR #4879 (b333f8f2), contained in batch A #4915."
    },
    "gates_finders": false,
    "prework": {}
@@ -9503,7 +9503,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r12-seam-climate-state",
     "commit": "0869de2783bab260ac8f5e53090296f22b427fad",
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-climate-state-c1 305eb0a704",
     "next_step": "dispatch fixer.md",
@@ -9680,7 +9680,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-validation, R12-TEXT-comments-tooling, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | set-files files ['custom_components/heatpump_optimizer/inputs.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/open_meteo.py', 'custom_components/heatpump_optimizer/replay_doc.py', 'custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/external_heat.py', 'tests/finite_boundary.py'] -> ['custom_components/heatpump_optimizer/inputs.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/open_meteo.py', 'custom_components/heatpump_optimizer/replay_doc.py', 'custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/external_heat.py', 'tests/finite_boundary.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/early_cutoff.py', 'custom_components/heatpump_optimizer/sysid.py', 'tests/features.py', 'tests/config_flow_steps.py', 'tests/dst_checks.py', 'tests/features_inputs.py', 'tests/open_meteo.py', 'dev/audit/config/class_ratchet.json'] | set-files files ['custom_components/heatpump_optimizer/inputs.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/open_meteo.py', 'custom_components/heatpump_optimizer/replay_doc.py', 'custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/external_heat.py', 'tests/finite_boundary.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/early_cutoff.py', 'custom_components/heatpump_optimizer/sysid.py', 'tests/features.py', 'tests/config_flow_steps.py', 'tests/dst_checks.py', 'tests/features_inputs.py', 'tests/open_meteo.py', 'dev/audit/config/class_ratchet.json'] -> ['custom_components/heatpump_optimizer/inputs.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/open_meteo.py', 'custom_components/heatpump_optimizer/replay_doc.py', 'custom_components/heatpump_optimizer/assistant.py', 'custom_components/heatpump_optimizer/external_heat.py', 'tests/finite_boundary.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/early_cutoff.py', 'custom_components/heatpump_optimizer/sysid.py', 'tests/features.py', 'tests/config_flow_steps.py', 'tests/dst_checks.py', 'tests/features_inputs.py', 'tests/open_meteo.py', 'dev/audit/config/class_ratchet.json', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/valve_store.py', 'tests/features_actuation.py']"
+    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-validation, R12-TEXT-comments-tooling, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | set-files files [custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/payload.py, custom_components/heatpump_optimizer/open_meteo.py, custom_components/heatpump_optimizer/replay_doc.py, custom_components/heatpump_optimizer/assistant.py, custom_components/heatpump_optimizer/external_heat.py, tests/finite_boundary.py] -> [custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/payload.py, custom_components/heatpump_optimizer/open_meteo.py, custom_components/heatpump_optimizer/replay_doc.py, custom_components/heatpump_optimizer/assistant.py, custom_components/heatpump_optimizer/external_heat.py, tests/finite_boundary.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/thermal_model.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/early_cutoff.py, custom_components/heatpump_optimizer/sysid.py, tests/features.py, tests/config_flow_steps.py, tests/dst_checks.py, tests/features_inputs.py, tests/open_meteo.py, dev/audit/config/class_ratchet.json] | set-files files [custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/payload.py, custom_components/heatpump_optimizer/open_meteo.py, custom_components/heatpump_optimizer/replay_doc.py, custom_components/heatpump_optimizer/assistant.py, custom_components/heatpump_optimizer/external_heat.py, tests/finite_boundary.py, custom_components/heatpump_optimizer/coordinator.py, custom_components/heatpump_optimizer/thermal_model.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/early_cutoff.py, custom_components/heatpump_optimizer/sysid.py, tests/features.py, tests/config_flow_steps.py, tests/dst_checks.py, tests/features_inputs.py, tests/open_meteo.py, dev/audit/config/class_ratchet.json] -> [custom_components/heatpump_optimizer/inputs.py, custom_components/heatpump_optimizer/payload.py, custom_components/heatpump_optimizer/open_meteo.py, custom_components/heatpump_optimizer/replay_doc.py, custom_components/heatpump_optimizer/assistant.py, custom_components/heatpump_optimizer/external_heat.py, tests/finite_boundary.py, custom_components/heatpump_optimizer/thermal_model.py, custom_components/heatpump_optimizer/config_flow.py, custom_components/heatpump_optimizer/early_cutoff.py, custom_components/heatpump_optimizer/sysid.py, tests/features.py, tests/config_flow_steps.py, tests/dst_checks.py, tests/features_inputs.py, tests/open_meteo.py, dev/audit/config/class_ratchet.json, custom_components/heatpump_optimizer/const.py, custom_components/heatpump_optimizer/valve_store.py, tests/features_actuation.py] Contained in batch C (handoff/r12-batch-c at 18316ac1); the batch PR is not open yet."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -9930,7 +9930,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch C (handoff/r12-batch-c at 18316ac1); the batch PR is not open yet."
    },
    "prework": {
     "4480": "no STATUS line",
@@ -10588,8 +10588,8 @@
     "commit": "12d93629de2db8c5a1e348295ec056c450e83476",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
-    "pr": null,
-    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "pr": 4915,
+    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) No PR of its own: contained in batch A #4915."
    },
    "gates_finders": false,
    "prework": {}
@@ -10820,7 +10820,7 @@
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-plant-shape-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-money-tariff-F, R12-SEAM-learners-admission-F, R12-SEAM-plant-shape-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch B (handoff/r12-batch-b at ae0c5f19); the batch PR is not open yet."
    },
    "gates_finders": false,
    "prework": {}
@@ -11234,7 +11234,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-SOLVER, R12-MOVE-M3-DUPLICATION, R12-SEAM-test-gates-F, R12-SEAM-plant-shape-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-SOLVER, R12-MOVE-M3-DUPLICATION, R12-SEAM-test-gates-F, R12-SEAM-plant-shape-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) Contained in batch C (handoff/r12-batch-c at 18316ac1); the batch PR is not open yet."
    },
    "gates_finders": false,
    "prework": {}
@@ -11288,8 +11288,8 @@
     "commit": "5bb746c105f3d1a7770afbec8c7f47bd3dc07b58",
     "last_step": null,
     "next_step": "dispatch fixer.md now; the D15 catch-up seats wait for its merge",
-    "pr": null,
-    "note": "plan source: plan/r12 plan move of 2026-12-24, second, late items of the plan review bcac7a17"
+    "pr": 4915,
+    "note": "plan source: plan/r12 plan move of 2026-12-24, second, late items of the plan review bcac7a17 No PR of its own: contained in batch A #4915."
    }
   },
   {
@@ -11799,13 +11799,13 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-fix-cycle-lifecycle",
-    "commit": "69b0f0a4b9fc8551d477d361d73d33ec1c6b091d",
+    "commit": "99b7ade1415a3198dc5af7c8bc16a83647316a89",
     "last_step": null,
     "next_step": "dispatch fixer.md: the design is approved at 85f39dbc53; merge after its `after` groups",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-services-repairs-F, R12-TEXT-verify-comments): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4462 from R12-SEAM-actuation-lifecycle (issues) | move-finding #4478 from R12-SEAM-actuation-lifecycle (issues)"
+    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-services-repairs-F, R12-TEXT-verify-comments): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4462 from R12-SEAM-actuation-lifecycle (issues) | move-finding #4478 from R12-SEAM-actuation-lifecycle (issues) Contained in batch C (handoff/r12-batch-c at 18316ac1); the batch PR is not open yet."
    },
    "prework": {
     "4480": "no STATUS line",
