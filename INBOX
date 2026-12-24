@@ -1,0 +1,1 @@
+1 1798089412 NOTE Report each of the 12 sites as soon as you know it, not only at the end: one PROGRESS line per site, KILLED by <script> or SURVIVED, starting with optimizer.py:5615 CLAMP_DROP. A local edge.py check for 5615 is waiting on that answer.
