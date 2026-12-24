@@ -73,3 +73,4 @@
 1798112151 CKPT batch-a merged and resolved; suite and goldens running on it snapshot 63c4c81dcaa3
 1798112565 INBOX acked through 7
 1798112589 CKPT ack CMD 7: one merge of r12-batch-b f563ce82d0 instead of batch-a, in progress snapshot 3e6d838c94f0
+1798112729 CKPT one merge of batch-b done on 89a40b4e; s4 trimmed under the cap; whole suite running, then the handoff (about 40 min) snapshot 0bbe050df7e0
