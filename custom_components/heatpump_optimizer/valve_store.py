@@ -24,6 +24,11 @@ from .const import (
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
+#: Bisection steps for a held temperature or heat: 2**-40 of the span
+#: searched, far below any sensor's resolution.
+HELD_BISECTIONS = 40
+
+
 def buffer_capacity(p: ThermalParameters) -> float:
     """The buffer tank's heat capacity, kWh/K, as every step integrates it:
     a vanishing configured mass falls back to the 35 L tank's 0.04."""
@@ -370,6 +375,63 @@ def valve_top_equilibrium(
         upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
         slab_temperature=float(slab),
     )
+
+
+def settled_floors(
+    model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
+    rated_kw: float, keeps: Callable[[ThermalState, float], bool],
+) -> ThermalState:
+    """The warmest steady state of a two-zone house that ``keeps`` accepts (ADR-R12-052).
+
+    One pump and a fixed split between radiators and slab hold the floors
+    apart, so a steady house is one number: the tank temperature behind a
+    valve, the pump's heat without, up to ``rated_kw``. Each is an equilibrium of the plant's own
+    rates (``_two_zone_rates``), and ``keeps(held, made_kw)`` says whether the
+    thermostat still asks for, and the pump still makes, the heat that holds
+    it. Both stop once as the house warms, so a bisection finds the last.
+    """
+    p = model.params
+    outdoor, wind, rain, solar = weather0
+    loss = model._zone_loss(wind, rain)
+    valved = mixing_valve.is_throttling(p.mixing_valve_mode)
+    circuits = _valve_draw_circuits(model, state, outdoor, wind, rain)
+
+    def feeds(level: float, x: np.ndarray) -> tuple[float, float]:
+        if not valved:
+            return p.radiator_power_fraction * level, (1.0 - p.radiator_power_fraction) * level
+        rad, floor = (ua * max(0.0, min(level, top) - zone)
+                      for (ua, top, _), zone in zip(circuits, (x[0], x[2])))
+        return rad, floor
+
+    def rates(level: float, x: np.ndarray) -> np.ndarray:
+        return np.array(model._two_zone_rates(x[0], x[1], x[2], outdoor, *feeds(level, x), loss, solar, None))
+
+    def held_at(level: float) -> tuple[ThermalState, float]:
+        # Newton: the rates are affine but for the circuits that draw nothing,
+        # so each pass drops or adds one and the last is exact.
+        x = np.array([state.upper_floor_temperature, state.lower_floor_temperature, state.slab_temperature])
+        for _ in range(4):
+            here = rates(level, x)
+            x = x + np.linalg.solve(
+                np.column_stack([rates(level, x + e) - here for e in 1e-3 * np.eye(3)]), -1e-3 * here)
+        upper, lower, slab = map(float, x)
+        held = replace(
+            state, upper_floor_temperature=upper, lower_floor_temperature=lower, slab_temperature=slab,
+            room_temperature=upper * p.upper_floor_area_ratio + lower * (1.0 - p.upper_floor_area_ratio))
+        if not valved:
+            return held, level
+        held.buffer_tank_temperature = level
+        # A steady draw: the tank at its goal, charged over no finite step.
+        return held, valve_charge_demand(model, held, sum(feeds(level, x)), outdoor, wind, rain, math.inf)
+
+    if valved:
+        low, high = outdoor, max(min(top, p.buffer_max_temp) for _, top, _ in circuits)
+    else:
+        low, high = 0.0, rated_kw
+    for _ in range(HELD_BISECTIONS):
+        mid = 0.5 * (low + high)
+        low, high = (mid, high) if keeps(*held_at(mid)) else (low, mid)
+    return held_at(low)[0]
 
 
 def valve_charge_demand(
