@@ -54,3 +54,7 @@
 17:42:44 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
 17:45:08 unchanged tests/features_plan.py: rc=0 failed=0 1167s
 17:45:44 unchanged tests/features.py: rc=0 failed=0 1691s
+17:46:35 harmless comment under tests/features_surface.py: LIVES 103s
+17:46:35 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF
+17:48:11 unchanged tests/features_surface.py: rc=0 failed=0 96s
+17:48:11 KILLED custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF by tests/features_surface.py (126s): D6-s11-06: set_thermal_parameters, apply_schedule and simulate_plan refuse hot-water windows over a stored off window, as they refuse the off window over stored
