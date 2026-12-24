@@ -139,7 +139,7 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_HYBRID_SOURCE, frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT,
                                       Sample.METERED_SPACE_HEAT}), lambda f, e: f.hybrid_source),
     (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT}), lambda f, e: f.hybrid_store_charge),
-    (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW}), lambda f, e: f.hybrid_owns_dhw),
+    (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW, Sample.PLANT}), lambda f, e: f.hybrid_owns_dhw),
     (REASON_ROOM_SOURCE_UNMODELLED, _ROOM_SOURCE_KINDS,
      lambda f, e: f.room_source_unknown and e.room_heat != ROOM_HEAT_EXCLUDED),
     (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,

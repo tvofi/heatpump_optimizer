@@ -701,6 +701,12 @@ def delivers_to(state: Any) -> bool:
     return state is not None and str(getattr(state, "state", "")) != "unavailable"
 
 
+def step_bounds(hass: Any, entity_id: str, low: float, high: float) -> tuple[float, float]:
+    """The lowest and the highest multiple of the entity's step inside ``[low, high]``, in its own unit; crossed where none is."""
+    step = setpoint_step(hass, entity_id)
+    return _on_step(low, step, "up"), _on_step(high, step, "down")
+
+
 def on_entity_grid(hass: Any, entity_id: str, value: float) -> float:
     """``value``, in the entity's own unit, on its step inside its own range.
 
@@ -1098,6 +1104,22 @@ def reads_on(raw: Any, entity_id: str | None) -> bool | None:
     return token != "off" if str(entity_id or "").startswith("climate.") else parse_bool(token)
 
 
+class _StatesView:
+    __slots__ = ("get",)
+
+    def __init__(self, get: Callable[[str], Any]) -> None:
+        self.get = get
+
+
+class StateLookupHass:
+    """Weak-referenceable ``hass`` shim holding only ``.states.get``."""
+
+    __slots__ = ("states", "__weakref__")
+
+    def __init__(self, get_state: Callable[[str], Any]) -> None:
+        self.states = _StatesView(get_state)
+
+
 def entry_reader(
     hass: Any, config: Any, *, now: Callable[[], datetime] | None = None
 ) -> InputReader:
@@ -1145,14 +1167,10 @@ class InputReader:
     def _age_minutes(self, state: Any) -> float | None:
         """Minutes since the sensor last reported, or ``None`` if not knowable.
 
-        The stamp chain (:func:`state_stamp`) and the comparison are :func:`state_age`'s.
+        Delegates to :func:`age_of`, which refuses stamps ahead of now (#775).
         """
-        age = state_age(state, self._utcnow())
-        # A stamp ahead of now is not freshness. Clamping to 0.0 made a
-        # backward host-clock step report every input as brand new (#775).
-        if age is None or age < timedelta(0):
-            return None
-        return age.total_seconds() / 60.0
+        age = age_of(state, self._utcnow())
+        return None if age is None else age.total_seconds() / 60.0
 
     def _begin(
         self,
@@ -1225,7 +1243,7 @@ class InputReader:
         # cleared by every fresh read, so a stamp ahead again warns again.
         if log_held(
             self.hass, f"future_stamp:{reading.key}:{reading.entity_id}",
-            self.enabled and limit is not None and future,
+            self.enabled and future,
             "Input %s (%s) has a last-reported stamp ahead of the host "
             "clock; treating as stale rather than age 0",
             reading.key,

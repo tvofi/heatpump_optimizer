@@ -2976,6 +2976,7 @@
               "plan_writes_power": "Konfiguriert: Der Plan schreibt die Leistung selbst, der Zähler gibt sie nur wieder",
               "awaiting_probe": "Konfiguriert: Die Obergrenzen-Messung hat noch zu wenige Messwerte",
               "lapsed": "Konfiguriert: Die Messung der Obergrenzen-Messung ist zu alt",
+              "contradicted": "Konfiguriert: Die Messwerte der Obergrenzen-Messung widersprechen sich; die Hauslast hat einige begrenzt",
               "not_below_configured": "Konfiguriert: Das gemessene Maximum stimmt damit überein",
               "measured_below_configured": "Gemessen: Die Pumpe zieht deutlich weniger als ihr konfiguriertes Maximum"
             }
