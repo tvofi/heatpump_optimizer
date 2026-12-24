@@ -52,3 +52,5 @@
 17:57:36 KILLED custom_components/heatpump_optimizer/issues.py:102 GUARD_OFF by tests/features_surface.py (73s): D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's values, and goes with the last hold or a clear naming n
 17:58:47 unchanged tests/features_surface.py: rc=0 failed=0 80s
 18:03:16 unchanged tests/boost_drift_replay.py: rc=0 failed=0 270s
+18:24:28 harmless comment under tests/boost_drift_replay.py: LIVES 300s
+18:24:28 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
