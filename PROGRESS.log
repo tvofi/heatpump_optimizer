@@ -7,3 +7,4 @@
 1798093192 HB DONE 08b3599721568abace8b2964ff72e4875e94269c rows=5 (1 medium, 4 low; 1 verified, 4 weakened) refuted=4 duplicate=1 fixed-at-main=3 same-finding-other-id=4 | carries: D14-s3-93 R12-MOVE-M1-INPUT-BOUNDARY; D14-s2-07 R12-SEAM-learners-sysid-F; D14-s3-04 R12-SEAM-learners-admission-F; D14-s2-05 (class_ratchet self-tests) R12-GOV-selftest-seat; D14-s2-06 R12-GOV-scan-coverage; unparsable-file skips R12-GOV-scan-coverage
 1798093195 DONE finished
 1798093214 HB DONE da482b32d748f7be7be0e764bb143b79cecb00e8 (replaces the earlier head: one word corrected) rows=5 (1 medium, 4 low; 1 verified, 4 weakened) refuted=4 duplicate=1 fixed-at-main=3 same-finding-other-id=4 | carries: D14-s3-93 R12-MOVE-M1-INPUT-BOUNDARY; D14-s2-07 R12-SEAM-learners-sysid-F; D14-s3-04 R12-SEAM-learners-admission-F; D14-s2-05 (class_ratchet self-tests) R12-GOV-selftest-seat; D14-s2-06 R12-GOV-scan-coverage; unparsable-file skips R12-GOV-scan-coverage
+1798093218 DONE finished
