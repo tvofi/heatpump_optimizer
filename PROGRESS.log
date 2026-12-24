@@ -8,3 +8,4 @@
 1798087143 HB alive
 1798087342 CKPT goldens clean (57 scenarios), scoped scripts running 4 wide snapshot d248270cb639
 1798087695 INBOX acked through 1
+1798087733 CKPT mutation sweep over new lines running; finding texts at f6b271e8 snapshot b1260676b0f5
