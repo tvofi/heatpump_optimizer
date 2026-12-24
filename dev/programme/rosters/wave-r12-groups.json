@@ -4236,7 +4236,8 @@
     "R12-SEAM-modes-F",
     "R12-GOV-policy-dedup",
     "R12-TEXT-act-wrong-first",
-    "R12-MOVE-M1-INPUT-BOUNDARY"
+    "R12-MOVE-M1-INPUT-BOUNDARY",
+    "R12-MOVE-M6-SOLVE-FRAME"
    ],
    "files": [
     "docs/heat-curve.md",
@@ -4427,7 +4428,8 @@
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
     "R12-SEAM-card-data",
     "R12-SEAM-card-visual-F",
-    "R12-OWNER-PROCESS-FLOW-CARD"
+    "R12-OWNER-PROCESS-FLOW-CARD",
+    "R12-MOVE-M6-SOLVE-FRAME"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -4917,7 +4919,8 @@
     "R12-SEAM-actuation-release",
     "R12-RATCHET-LOCAL-ROWS",
     "R12-GOV-merge-integrity",
-    "R12-SEAM-inputs-freshness"
+    "R12-SEAM-inputs-freshness",
+    "R12-MOVE-M6-SOLVE-FRAME"
    ],
    "files": [
     "dev/governance/dimensions/D17.md",
@@ -6957,7 +6960,8 @@
     "R12-TEXT-tests-readme",
     "R12-TEXT-act-wrong-first",
     "R12-TEXT-tools-stable",
-    "R12-SEAM-solver-tank-credit"
+    "R12-SEAM-solver-tank-credit",
+    "R12-MOVE-M6-SOLVE-FRAME"
    ],
    "files": [],
    "brief": "Revision 5 (owner ruling 2026-12-20: every open issue not round 11's closes in round 12). Holds the class roll-ups whose members span several groups: #4759 R12-N-move-stale-path, #4739 R12-N-comment-style, #4738 R12-N12-detector-blind-spot, #4737 R12-I3, #4735 R12-I4, #4733 R12-N-structure-blind, #4731 R12-I1, #4730 R12-I5; with round 11's handed class issue of the same class where one exists (#3777, #3778, #3756, #3747, #3755, #3746). It runs after every member group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). A member added by the finder phase is placed by R12-P3-REPLAN, which adds its group to this group's after edges. Revision 13: also closes #4753 (R12-P8), #4734 (R12-N-duplicated-rule) and round 11's #3787, whose last members are in the text groups.",
@@ -11975,7 +11979,8 @@
     "R12-SEAM-modes-F",
     "R12-RATCHET-LOCAL-ROWS",
     "R12-GOV-merge-integrity",
-    "R12-GOV-record-contracts"
+    "R12-GOV-record-contracts",
+    "R12-MOVE-M6-SOLVE-FRAME"
    ],
    "files": [
     "tests/features.py",
@@ -12573,6 +12578,61 @@
     "commit": "a1fdb7079a810a81877428e714ab34aaaf2d9582",
     "pr": 4916
    }
+  },
+  {
+   "group": "R12-MOVE-M6-SOLVE-FRAME",
+   "lane": "CORE",
+   "kind": "refactor",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [],
+   "seam": "solver",
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. Stop dates: R12-NZONE-SOLVER merged by 2026-12-29T00:00Z, design approved by 2026-12-29T12:00Z, handoff by 2026-12-30T18:00Z, merged by 2026-12-31T18:00Z. If one is missed, the group goes to round 13 and the `after` edges of the five groups that wait for it are dropped, without a new plan.",
+   "effort": "medium",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-tank-credit",
+    "R12-NZONE-SOLVER",
+    "R12-MOVE-M3-DUPLICATION"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "brief": "R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. Stop dates: R12-NZONE-SOLVER merged by 2026-12-29T00:00Z, design approved by 2026-12-29T12:00Z, handoff by 2026-12-30T18:00Z, merged by 2026-12-31T18:00Z. If one is missed, the group goes to round 13 and the `after` edges of the five groups that wait for it are dropped, without a new plan.",
+   "source": "programme",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch designer.md",
+    "pr": null,
+    "note": "plan r12 revision 4; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): plan revision 4 approved at 45dd8548; put to tvofi 2026-12-24, no answer within 5 minutes, recommendation taken under the ruling of 2026-11-15, logged by the orchestrator. With it: D10-s1-01 closed as kept (the optimization-interval setting stays); the two stricter merge rules of #4611 wait until after the round"
+   },
+   "prework": {
+    "4480": "no STATUS line",
+    "4496": "READY"
+   },
+   "gates_finders": false
   }
  ]
 }
