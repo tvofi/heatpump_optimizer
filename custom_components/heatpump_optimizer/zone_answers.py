@@ -21,18 +21,16 @@ from .const import (
     CONF_COMFORT_TEMP_NIGHT,
     CONF_MAX_TEMP,
     CONF_MIN_TEMP,
-    CONF_ROOM_TEMPERATURE_ENTITIES,
-    CONF_ZONE_GROUPS,
     DEFAULT_COMFORT_TEMP_DAY,
     DEFAULT_COMFORT_TEMP_NIGHT,
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
     finite_float,
 )
+from .entry_config import EntryConfig
 from .zone_groups import (
     ZONE_GROUPS_MAX,
     ZoneGroupSpec,
-    deserialize_zone_groups,
     serialize_zone_groups,
     validate_zone_groups_payload,
 )
@@ -66,15 +64,12 @@ class ZoneAnswer(NamedTuple):
 
 def stored_groups(config: Mapping[str, Any]) -> tuple[ZoneGroupSpec, ...]:
     """The groups ``config`` stores, or () where it stores none a load would use."""
-    try:
-        return deserialize_zone_groups(config.get(CONF_ZONE_GROUPS))
-    except ValueError:
-        return ()
+    return EntryConfig.from_mapping(config).zone_groups
 
 
 def configured_rooms(config: Mapping[str, Any]) -> tuple[str, ...]:
     """The room thermometers a zone may hold, in their stored order."""
-    return tuple(config.get(CONF_ROOM_TEMPERATURE_ENTITIES) or ())
+    return EntryConfig.from_mapping(config).room_temperature_entities
 
 
 def answers_of(config: Mapping[str, Any]) -> tuple[ZoneAnswer, ...]:
@@ -124,7 +119,7 @@ def _slug(label: str, taken: set[str]) -> str:
     return next(name for name in names if name not in taken)
 
 
-def _comfort(answer: ZoneAnswer, before: ZoneGroupSpec | None, config: Mapping[str, Any]) -> dict[str, float | None]:
+def _comfort(answer: ZoneAnswer, before: ZoneGroupSpec | None, config: Mapping[str, Any]) -> dict[str, Any]:
     """A zone's four comfort temperatures: the house's own band, moved to its target."""
     day = answer.day_c
     night = day if answer.night_c is None else answer.night_c
@@ -152,7 +147,8 @@ def _ids(answers: Sequence[ZoneAnswer], stored: Mapping[str, ZoneGroupSpec]) -> 
     taken = set(stored)
     ids: list[str] = []
     for answer in answers:
-        ids.append(answer.group_id if answer.group_id in stored else _slug(answer.label, taken))
+        held = answer.group_id
+        ids.append(held if held is not None and held in stored else _slug(answer.label, taken))
         taken.add(ids[-1])
     return ids
 
@@ -189,7 +185,9 @@ def _emitter(answer: ZoneAnswer, slab_area: float, house: ThermalParameters) -> 
         }
     part = answer.area_m2 / slab_area
     return {
-        "emitter_kind": "slab", "emitter_share": loss, "bypasses_valve": house.slab_fed_direct,
+        "emitter_kind": "slab", "emitter_share": loss,
+        # A wood tank's layout has no circuit around the valve.
+        "bypasses_valve": house.slab_fed_direct and not house.wood_tank_configured,
         "slab_mass_kwh_per_k": house.slab_thermal_mass * part,
         "slab_transfer_kw_per_k": house.slab_heat_transfer * part,
     }
@@ -232,7 +230,8 @@ def build_groups(
         for group_id, answer in zip(ids, answers, strict=True)
     ]
     payload = serialize_zone_groups(groups)
-    validate_zone_groups_payload(payload, room_entities=configured_rooms(config))
+    validate_zone_groups_payload(
+        payload, wood_tank=house.wood_tank_configured, room_entities=configured_rooms(config))
     return payload
 
 

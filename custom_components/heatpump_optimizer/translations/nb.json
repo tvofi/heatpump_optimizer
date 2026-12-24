@@ -221,7 +221,10 @@
           "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
           "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
           "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
-          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet."
+          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet.",
+          "zone_label": "Ditt eget navn på sonen.",
+          "zone_area_m2": "Bare forholdet mellom sonene teller.",
+          "zone_remove": "Sonen utelates når du lagrer sonene."
         }
       },
       "dhw": {
@@ -2048,7 +2051,8 @@
           "after_save": "Etter lagring"
         },
         "data_description": {
-          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene."
+          "zone_pick": "Velg en sone for å endre den. Ingenting lagres før du velger å lagre sonene.",
+          "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
         }
       },
       "zone_group": {
@@ -2069,7 +2073,10 @@
           "zone_emitter": "Velg ingen varmeavgiver for et rom som bare får varme fra rommene rundt.",
           "zone_loss_factor": "Per kvadratmeter: 1 er som resten, 1,5 passer et hjørnerom med store vinduer.",
           "zone_day_c": "La stå tomt for å følge huset. Trengs for en sone uten varmeavgiver: ellers overoppvarmer planen de andre rommene for å få dette opp til husets mål.",
-          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet."
+          "zone_night_c": "La stå tomt for å beholde dagmålet hele døgnet.",
+          "zone_label": "Ditt eget navn på sonen.",
+          "zone_area_m2": "Bare forholdet mellom sonene teller.",
+          "zone_remove": "Sonen utelates når du lagrer sonene."
         }
       },
       "modbus_prefill": {
@@ -2248,7 +2255,8 @@
           "capacity_curve_enabled": "Typeskiltets maksimum er et laboratorietall. Dette lærer hvor mye varme pumpen faktisk har levert ved hver utetemperatur og planlegger innenfor det, slik at en plan for en kuldeperiode slutter å love effekt maskinen aldri har produsert. Den kan bare dempe optimisme — minst 60 % av typeskiltets verdi er alltid tilgjengelig.",
           "solar_aperture_learning_enabled": "Vindusareal og skygge er konfigurerte gjetninger. Dette sammenligner prediksjoner for solrike timer med det som faktisk skjedde og skalerer solvarmen deretter, mellom en tredjedel og det dobbelte av den konfigurerte verdien.",
           "internal_gains_learning_enabled": "Folk, matlaging og apparater varmer huset i en daglig rytme den flate konstanten ikke kan se. Dette lærer en profil per time fra prediksjonsfeil i mørke timer, løst bundet til den konfigurerte verdien slik at den forblir en finjustering, ikke en omskriving.",
-          "curve_learning_enabled": "De fleste varmekurver ble satt én gang, forsiktig, av en installatør som aldri kom tilbake. Dette lærer en stående korreksjon fra dager som holdt komforten med god margin — som kryper kjøligere med høyst seks tideler av en grad per uke, og hopper øyeblikkelig tilbake til installatørens kurve ved ethvert komfortbrudd. Den kan bare kjøle en for varm kurve, aldri varme."
+          "curve_learning_enabled": "De fleste varmekurver ble satt én gang, forsiktig, av en installatør som aldri kom tilbake. Dette lærer en stående korreksjon fra dager som holdt komforten med god margin — som kryper kjøligere med høyst seks tideler av en grad per uke, og hopper øyeblikkelig tilbake til installatørens kurve ved ethvert komfortbrudd. Den kan bare kjøle en for varm kurve, aldri varme.",
+          "zone_groups": "Lagrer hele den foreslåtte sonelisten; fjern haken for å beholde sonene dine som de er."
         }
       }
     },

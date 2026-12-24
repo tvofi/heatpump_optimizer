@@ -221,7 +221,10 @@
           "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
           "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
           "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
-          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt."
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
+          "zone_label": "Ett eget namn på zonen.",
+          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
+          "zone_remove": "Zonen utelämnas när du sparar zonerna."
         }
       },
       "dhw": {
@@ -2048,7 +2051,8 @@
           "after_save": "Efter sparande"
         },
         "data_description": {
-          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna."
+          "zone_pick": "Välj en zon för att ändra den. Inget sparas förrän du väljer att spara zonerna.",
+          "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
         }
       },
       "zone_group": {
@@ -2069,7 +2073,10 @@
           "zone_emitter": "Välj ingen värmeavgivare för ett rum som bara får värme från rummen omkring.",
           "zone_loss_factor": "Per kvadratmeter: 1 är som resten, 1,5 passar ett hörnrum med stora fönster.",
           "zone_day_c": "Lämna tomt för att följa huset. Behövs för en zon utan värmeavgivare: annars övervärmer planen de andra rummen för att få upp det här till husets mål.",
-          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt."
+          "zone_night_c": "Lämna tomt för att behålla dagmålet dygnet runt.",
+          "zone_label": "Ett eget namn på zonen.",
+          "zone_area_m2": "Bara förhållandet mellan zonerna räknas.",
+          "zone_remove": "Zonen utelämnas när du sparar zonerna."
         }
       },
       "modbus_prefill": {
@@ -2248,7 +2255,8 @@
           "capacity_curve_enabled": "Märkeffekten är ett laboratorievärde. Detta lär sig hur mycket värme pumpen faktiskt levererat vid varje utetemperatur och planerar inom det, så att en köldknäppsplan slutar lova effekt maskinen aldrig producerat. Det kan bara tygla optimism — minst 60 % av märkeffekten är alltid tillgänglig.",
           "solar_aperture_learning_enabled": "Fönsterarea och skuggning är konfigurerade gissningar. Detta jämför soltimmarnas prognoser med vad som faktiskt hände och skalar solvinsten därefter, mellan en tredjedel och det dubbla av det konfigurerade värdet.",
           "internal_gains_learning_enabled": "Människor, matlagning och apparater värmer huset i en dygnsrytm som den platta konstanten inte ser. Detta lär en timprofil ur mörkertimmarnas prognosfel, varsamt förankrad i det konfigurerade värdet så att den förblir en förfining, inte en omskrivning.",
-          "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma."
+          "curve_learning_enabled": "De flesta värmekurvor ställdes in en gång, försiktigt, av en installatör som aldrig kom tillbaka. Detta lär en stående korrigering ur dagar som höll komforten med marginal — kryper svalare med högst sex tiondels grad per vecka, och återgår omedelbart till installatörens kurva vid varje komfortmiss. Den kan bara kyla en för het kurva, aldrig värma.",
+          "zone_groups": "Sparar hela den föreslagna zonlistan; avmarkera för att behålla dina zoner som de är."
         }
       }
     },

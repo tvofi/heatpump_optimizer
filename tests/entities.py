@@ -5618,7 +5618,7 @@ _EC_RESIDUAL = {
 _EC_NOT_ENTRY = {
     "config_flow.py", "quick_setup.py", "modbus_prefill.py", "services.py",
     "device_prefill.py", "prefill_offer.py", "const.py", "repairs.py", "scenario_offer.py",
-    "assistant.py", "assistant_flow.py",
+    "assistant.py", "assistant_flow.py", "zone_flow.py",
 }
 _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
@@ -12277,6 +12277,10 @@ def _collect_flow_form(flow_name, result):
 for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
+# The zone editor's one-zone form is a sub-step of its page, not a page of its own.
+_zone_flow_walk = config_flow.HeatPumpOptimizerOptionsFlow(FakeEntry(entry_id="labels-zone"))
+_zone_flow_walk.hass = FakeHass()
+_collect_flow_form("options", asyncio.run(_zone_flow_walk.async_step_zone_group(None)))
 for _row in config_flow._OPTION_FIELDS:
     _row_keys = (
         list(_row.widget({})) if _row.default is config_flow._DYNAMIC else [_row.key]
