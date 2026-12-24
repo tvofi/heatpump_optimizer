@@ -70,3 +70,4 @@
 1798111769 INBOX acked through 6
 1798111779 CKPT ack CMD 6: pushing 89a40b4e now, then one merge of r12-batch-a 324ee832 snapshot b3cc96dccc12
 1798111890 CKPT handoff/r12-fix-nzone-solver pushed at 89a40b4e; body kept at handoff-wip/r12-fix-nzone-solver-body (lint reads the r11 roster, so the three round-12 carries read BAD-DEST); merging batch-a 324ee832 as the delta, six conflicts snapshot 6fe1e4cf1ecc
+1798112151 CKPT batch-a merged and resolved; suite and goldens running on it snapshot 63c4c81dcaa3
