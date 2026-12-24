@@ -75,6 +75,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 for _t in (
     "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
@@ -1632,7 +1633,6 @@ def _a4_load(key: str, payload: dict) -> tuple[list[str], set]:
 
 def _class_arm() -> None:
     import time
-    from zoneinfo import ZoneInfo
     t_start = time.monotonic()
     # Home Assistant's state, for this arm's duration only: an aware clock AND
     # a configured zone. Under the stub's default (naive clock, no zone) the
@@ -2765,7 +2765,6 @@ def _a6_kept_arm(seeds, savers) -> dict:
 
 def _domain_arm() -> None:
     import time
-    from zoneinfo import ZoneInfo
     t_start = time.monotonic()
     zone_before = _dt_util.DEFAULT_TIME_ZONE
     _dt_util.DEFAULT_TIME_ZONE = ZoneInfo("Europe/Stockholm")
@@ -3401,7 +3400,9 @@ def _boundary_notes_arm(by_name) -> None:
       comma-joined) must be declared one, so a new stamp cannot go unbounded.
       The room ring's ``times`` are its loader's (``features_inputs.py``).
     * Saved back (#4481). After that load no stamp on disk is ahead, ISO or
-      epoch, except in a store declaring ``ahead_told``, kept as written.
+      epoch, except in a store declaring ``ahead_told``, kept as written. A
+      naive stamp is read in its store's ``naive_zone``, as its loader reads
+      it, under the configured zone and under one far from UTC.
     * Logged (#4483). One poisoned leaf, or a root that is no mapping, is named
       in exactly one WARNING with the store's key; a healthy document in none.
     """
@@ -3441,7 +3442,7 @@ def _boundary_notes_arm(by_name) -> None:
 
     async def _recording(self):
         data = await original(self)
-        handed.append((self._store_key, self._lead, data))
+        handed.append((self._store_key, self._lead, self._naive_zone or _dt.timezone.utc, data))
         return data
 
     def _run(name, key, doc):
@@ -3452,7 +3453,7 @@ def _boundary_notes_arm(by_name) -> None:
         coord = _build_coord()
         coord.entry.runtime_data = coord
         asyncio.run(LOADERS[name](coord))
-        return next(d for k, _l, d in handed if k == key), json.loads(_storage._DISK[key])
+        return next(d for k, _l, _z, d in handed if k == key), json.loads(_storage._DISK[key])
 
     undeclared, late, unsaved, told = [], [], [], []
     undriven = {(name, pattern) for name, table in _store.DOMAINS.items() for pattern, d in table.items()
@@ -3465,6 +3466,7 @@ def _boundary_notes_arm(by_name) -> None:
     log.addHandler(tap)
     QuarantiningStore.async_load = _recording
     _dt_util.freeze(t0)
+    configured = _dt_util.DEFAULT_TIME_ZONE
     try:
         for name in LOADERS:
             key, healthy = by_name[name]
@@ -3496,16 +3498,19 @@ def _boundary_notes_arm(by_name) -> None:
             if name not in LEAD_OPT_OUTS:
                 if name == "pump_duty":  # a closed row, which the healthy seed has none of
                     iso["log"] = [{"start": far.isoformat(), "verdict": "ok"}]
-                got, disk = _run(name, key, iso)
-                if any(d is not None and d.ahead_told for _p, _k, d, _v in _store.stored_fields(name, iso)):
-                    told.append(name)
-                    if disk != iso:
-                        unsaved.append(f"{name}: told, yet saved over")
-                else:
-                    lead = next(ld for k, ld, _d in handed if k == key)
+                keeps = any(d is not None and d.ahead_told for _p, _k, d, _v in _store.stored_fields(name, iso))
+                told += [name] * keeps
+                for home in (configured, ZoneInfo("Asia/Kolkata")):
+                    _dt_util.DEFAULT_TIME_ZONE = home
+                    _got, disk = _run(name, key, iso)
+                    if keeps:
+                        unsaved += [f"{name}@{home}: told, yet saved over"] * (disk != iso)
+                        continue
+                    lead, zone = next((ld, z) for k, ld, z, _d in handed if k == key)
                     ahead = _declared_ahead(key, disk)
-                    unsaved += [f"{name}:{'/'.join(map(str, p))}" for p, when in _instants(disk)
-                                if _utc(when, _dt.timezone.utc) > t0 + lead + ahead.get(p, _dt.timedelta(0))]
+                    unsaved += [f"{name}:{'/'.join(map(str, p))}@{home}" for p, when in _instants(disk)
+                                if _utc(when, zone) > t0 + lead + ahead.get(p, _dt.timedelta(0))]
+                _dt_util.DEFAULT_TIME_ZONE = configured
             poisoned = {**json.loads(json.dumps(healthy)), "planted": "NaN"}
             many = {**healthy, **{f"planted{i}": "NaN" for i in range(7)}}
             for what, bad, wanted in (("leaf", poisoned, 1), ("leaves", many, 1), ("root", [1], 1), ("healthy", healthy, 0)):
@@ -3519,6 +3524,7 @@ def _boundary_notes_arm(by_name) -> None:
                     unlogged.append(f"{name}<-{what}: {lines}")
     finally:
         QuarantiningStore.async_load = original
+        _dt_util.DEFAULT_TIME_ZONE = configured
         _dt_util.freeze(None)
         log.removeHandler(tap)
         logging.disable(floor)
