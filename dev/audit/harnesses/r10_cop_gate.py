@@ -45,6 +45,7 @@ sys.path.insert(0, "custom_components")
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 
 from heatpump_optimizer import accuracy, draw_range  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.accuracy import COP_ASK_TOLERANCE, MeasuredCop  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
