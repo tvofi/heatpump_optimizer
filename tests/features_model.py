@@ -6784,7 +6784,7 @@ def _pf_coil(wood_c, draw_kw, tank_c, dt, p=_pf_wp):
     return (spared * dt - (wood_c - s.wood_tank_temperature) * p.wood_tank_thermal_mass, s.wood_tank_temperature, left)
 
 
-_pf_cl = [_pf_coil(w, q, t, dt) for w in (_pf_wi - 2.0, _pf_wi, _pf_wi + 1.0, 55.0, 90.0) for q in (0.0, 1.0, 15.0, 60.0)
+_pf_cl = [_pf_coil(w, q, t, dt) for w in (_pf_wi - 2.0, _pf_wi, _pf_wi + 0.5, 55.0, 90.0) for q in (0.0, 1.0, 15.0, 60.0)
           for t in (_pf_wi, 25.0, 55.0) for dt in (0.25, 1.0)]
 R.check("D2-s1-04: the wood tank loses exactly the heat the coil spares the hot-water tank, and never cools past the inlet",
         _pf_wp.dhw_coil_active and len(_pf_cl) == 120 and all(abs(e) < 1e-9 for e, _, _ in _pf_cl)
@@ -6836,6 +6836,14 @@ for _pf_z in (False, True):
     _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0))
     _pf_fx = _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 0.0), external_heat_kw=np.full(_PF_N, 25.0))
     _pf_fire[_pf_z] = [np.asarray(_pf_m.simulate_trajectory(_pf_state(54.0), np.full(_PF_N, kw), _pf_fx)[4]) for kw in (0.0, 4.0)]
+# The fire's heat is not the pump's in the batch twin either.
+_pf_fb = []
+for _pf_z in (False, True):
+    _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0))
+    _pf_a = _pf_m.simulate_trajectory(_pf_state(54.0), np.full(_PF_N, 4.0), _pf_fx)
+    _pf_b = _pf_m.simulate_trajectory_batch(_pf_state(54.0), np.full((1, _PF_N), 4.0), _pf_fx)
+    _pf_fb.append(np.array_equal(np.asarray(_pf_a[4]), _pf_b["buffer"][0]) and np.array_equal(np.asarray(_pf_a[5]), _pf_b["refused"][0]))
+R.check("D2-s2-04: with a fire burning the batch twin still walks the scalar step's tank", _pf_fb == [True, True], f"{_pf_fb}")
 R.check("D2-s2-04: a wood fire still heats a shared tank past the pump's outlet, and the pump then adds nothing to it",
         all(float(off.max()) > _PF_OUTLET + 1.0 and np.allclose(on[-1], off[-1], atol=0.6) for off, on in _pf_fire.values()),
         f"{ {z: (float(a[-1]), float(b[-1])) for z, (a, b) in _pf_fire.items()} }")
@@ -6847,6 +6855,60 @@ R.check("D2-s2-04: the charge ceiling is the lower of the rating and the outlet,
         and _PsOpt(_pf_tm.ThermalModel(_pf_cm), _PsOptCfg())._buffer_charge_ceiling(15.0) <= _PF_OUTLET
         and _PsOpt(_pf_tm.ThermalModel(replace(_pf_cm, pump_max_outlet_c=None)), _PsOptCfg())._buffer_charge_ceiling(15.0)
         > _PF_OUTLET)
+
+# The clamp itself, C = 0.5 kWh/K over 0.25 h: (rating, outlet, K/h in, pump kW, tank) -> (K/h, kW refused).
+_pf_tc = {
+    "under both": ((70.0, 55.0, 4.0, 3.0, 50.0), (4.0, 0.0)), "at the rating": ((70.0, None, 4.0, 3.0, 70.0), (0.0, 2.0)),
+    "over the rating, cooling": ((70.0, None, -4.0, 0.0, 75.0), (-4.0, 0.0)), "at the outlet": ((70.0, 55.0, 4.0, 3.0, 55.0), (0.0, 2.0)),
+    "at the outlet, a fire beside": ((70.0, 55.0, 4.0, 1.0, 55.0), (2.0, 1.0)),
+    "over the outlet, held by the pump": ((70.0, 55.0, 0.0, 3.0, 56.0), (-4.0, 2.0)),
+}
+_pf_tg = {k: tuple(map(float, _pf_vs.tank_charge_rate(
+    replace(_pf_plant("pump outlet 55 C"), buffer_max_temp=a, pump_max_outlet_c=b), dT, kw, t, 0.5, 0.25)))
+    for k, ((a, b, dT, kw, t), _) in _pf_tc.items()}
+R.check("D2-s2-04: the tank's rate and its refused heat at, under and over each ceiling",
+        _pf_tg == {k: want for k, (_, want) in _pf_tc.items()}, f"{_pf_tg}")
+# What the thermostat holds, the emitters' most and the published store read that ceiling.
+_pf_hot = {ceil: _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=True, buffer_max_temp=70.0,
+                                               pump_max_outlet_c=ceil, mixing_valve_target=30.0)) for ceil in (35.0, None)}
+_pf_hs = _pf_state(40.0)
+_pf_hold = {c: _pf_vs.valve_hold_temperature(m, _pf_hs, 1e3, -15.0, 0.0, 0.0) for c, m in _pf_hot.items()}
+_pf_draw = {c: _pf_vs.valve_top_draw(m, _pf_hs, -15.0, 0.0, 0.0) for c, m in _pf_hot.items()}
+_pf_eq = {c: _pf_vs.valve_top_equilibrium(m, _pf_hs, -15.0, 0.0, 0.0, 0.0) for c, m in _pf_hot.items()}
+_pf_bat = {c: next(x for x in _tr_bat.build(m.params, _pf_hs, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0, dhw_max=60.0,
+                                            cop=3.0).components if x.name == "buffer_tank").max_temperature for c, m in _pf_hot.items()}
+R.check("D2-s2-04: the hold, the top draw, the warmest settled house and the published store stop at the outlet; null: the curve or the rating",
+        _pf_hold[35.0] == 35.0 < _pf_hold[None] and _pf_draw[35.0] < _pf_draw[None] - 1.0
+        and _pf_eq[35.0].upper_floor_temperature < _pf_eq[None].upper_floor_temperature - 1.0
+        and _pf_bat == {35.0: 35.0, None: 70.0}, f"{_pf_hold} {_pf_draw} {_pf_bat}")
+
+
+# The solved plan, end to end, on the combi cell, the tank cell and the small-tank coil cell.
+def _pf_solve(p, wood_c=None):
+    n = 48
+    opt = _PsOpt(_pf_tm.ThermalModel(p), _PsOptCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=21.3))
+    return opt, opt.optimize(inputs=_ps_inputs(
+        initial_state=_pf_state(50.0, wood_c), prices=np.where(np.arange(n) < 16, 0.1, 6.0), outdoor_temps=np.full(n, 0.0),
+        wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_ps_dt(2026, 1, 15)))
+
+
+_pf_sv = {(cell, ceil): _pf_solve(_pf_plant(cell, buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=ceil,
+                                             heat_loss_coefficient=0.2))[1]
+          for cell in ("pump outlet 55 C", "pump outlet 55 C, combi") for ceil in (_PF_OUTLET, None)}
+_pf_pk = {k: float(np.max(r.buffer_temp_trajectory)) for k, r in _pf_sv.items()}
+R.check("the solved plan charges the tank and the combi store up to the outlet and no further; null: none entered, past it",
+        all(v <= _PF_OUTLET + 1e-6 if c else v > _PF_OUTLET + 0.5 for (_, c), v in _pf_pk.items()), f"{_pf_pk}")
+
+# The repair cuts a refusing step to what still fills the tank to the outlet, at the COP of a tank there, not at the rating.
+_pf_rp = _pf_plant("pump outlet 55 C", buffer_tank_volume=300.0, buffer_max_temp=70.0)
+_pf_ro, _pf_rr = _pf_solve(_pf_rp)
+_pf_rs = replace(_pf_state(54.0), slab_temperature=45.0)
+_pf_rx = _pf_tm.WeatherSeries(outdoor_temps=np.zeros(1))
+_pf_rk = np.full(1, 5.0)
+_pf_rc = _pf_ro._tighten_buffer_caps(_pf_rx, _pf_rs, replace(_pf_rr, power_schedule=np.full(1, 5.0)), _pf_rk, 0.25)
+_pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
+R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
+        _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
 
 # D17-s1-03: any value the two-zone page saves turns Automatic on, the rule's set being the page's own rows.
 _pf_page = {f.key for f in _pf_cf._OPTION_FIELDS if f.step == "thermal_model_zones"} - {_pf_c.CONF_TWO_ZONE_MODE}
