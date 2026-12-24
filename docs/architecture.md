@@ -148,6 +148,7 @@ custom_components/heatpump_optimizer/
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
+├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog

@@ -570,7 +570,7 @@ const PAIRS = [
 const SHARED_GRAMMARS = {
   "`([^`\\n]+)`": "identical:a backticked doc span, read as a path citation by two readers over disjoint documents: doc_claims.py's wiring arm (WIRING_DOCS, the HEAD tree only) and brief_lint.mjs's playbook arm (dev/audit/README.md, tag-scoped and basename resolution, pinned by its playbook fixtures)",
   ":\\d+(?:-\\d+)?": "identical:the trailing :line or :start-end those same two readers strip from a cited path before resolving it",
-  "(if|elif|while|until)\\b|^!|\\|\\||&&|": "identical:countermeasure A's errexit safe-producer grammar, in entities.py a disclosed port of the frozen finder harness r10_errexit_capture.py (e1a684789), equal to it on six trees in R10-ERREXIT-COUNTERMEASURES",
+  "(if|elif|while|until)\\b|^!|\\|\\||&&|(^|\\s)(then|do|else|\\{|\\()$|^(fi|done|esac|\\}|\\))\\b|^(else|then|do)\\b": "identical:countermeasure A's errexit safe-producer grammar, in entities.py a disclosed port of the frozen finder harness r10_errexit_capture.py (e1a684789), equal to it on six trees in R10-ERREXIT-COUNTERMEASURES",
   "  ([A-Za-z][\\w-]*):": "identical:the job-id scan of a workflow's jobs: block, a disclosed copy of entities.py _workflow_job_ids in the governance-workflow-jobs reader, null-controlled by the 'briefs' job",
   "wave-.*-groups\\.json": "identical:three directory filters over the wave rosters, one listing rule",
   "const VERDICT_CLASSES = \\[([^\\]]*)\\]": "identical:the wave script's verdict-class list extractor, read in three tools",
@@ -607,6 +607,23 @@ const SHARED_GRAMMARS = {
   "fast\\)\\s+(SCRIPTS=.*?) ;;": "identical:coverage_tree.sh's `fast)` SCRIPTS extractor, entities.py _cir_once_count and the disclosed copy in U5b's script_runs.py null control",
   // R10-HOTFIX-SAV-ESTIMATE: the blueprint's receipt reuses the card's wood note.
   '"savings\\.wood_note": "([^"]+)"': "identical:the card's en savings.wood_note extractor, entities.py's blueprint receipt pin and the render harness r10_sav_receipt_render.py",
+  // #4575: grammars the literal-only extractors did not read.
+  "// DISPATCH:BEGIN[\\s\\S]*?// DISPATCH:END": "identical:audit-find.js's DISPATCH block extractor, check-wave-script.mjs and r11_denominator_planted.py",
+  "docs\\/delivery\\/[^\\/]+\\.md": "identical:stamp.py's and policy_lint.mjs's RECORD_CLASS_RES, the disclosed copy of one record class (no import between node and python)",
+  "dev\\/programme\\/delivery\\/[^\\/]+\\.md": "identical:stamp.py's and policy_lint.mjs's RECORD_CLASS_RES, the disclosed copy of one record class (no import between node and python)",
+  "\\.claude\\/workflows\\/carry-[^\\/]+\\.json": "identical:stamp.py's and policy_lint.mjs's RECORD_CLASS_RES, the disclosed copy of one record class (no import between node and python)",
+  "dev\\/programme\\/carries\\/carry-[^\\/]+\\.json": "identical:stamp.py's and policy_lint.mjs's RECORD_CLASS_RES, the disclosed copy of one record class (no import between node and python)",
+  "docs\\/plan-[^\\/]+\\.md": "identical:stamp.py's and policy_lint.mjs's RECORD_CLASS_RES, the disclosed copy of one record class (no import between node and python)",
+  "dev\\/programme\\/plan-[^\\/]+\\.md": "identical:stamp.py's and policy_lint.mjs's RECORD_CLASS_RES, the disclosed copy of one record class (no import between node and python)",
+  "//[^\\n]*": "identical:the line-comment strip policy_lint.mjs and review_strength.py apply to a wave-script object literal before reading its pairs",
+  "\\W*(?:none|n/a)\\W*$|^\\W*n/a:": "identical:the explicit-none item, policy_lint.mjs FRICTION_NONE_RE and carry_audit.py NONE_ITEM",
+  "(?<=\\.)\\s": "not-a-concept:the sentence-boundary split idiom, over README prose (doc_claims.py) and a carry's text (roster_lib.py)",
+  "SUMMARY_LINE=.*": "identical:run.sh's SUMMARY_LINE extractor, entities.py and merge_train.py",
+  "ended_before_summary\\(\\) \\{.*?^\\}": "identical:run.sh's ended_before_summary() extractor, entities.py and merge_train.py",
+  "\\bself\\._params\\b(?! = params)": "not-a-concept:one source edit made by two archscore plants, controls.py and redteam 19",
+  "(?<![.\\w])_utc_step_starts\\(": "not-a-concept:one call-site rewrite repeated across standalone archscore red-team plants",
+  "\"((?:[^\"\\\\]|\\\\.)*)\"": "identical:the quoted string of a strace line, lane_reads_delivery.py and selftest_scope.py",
+  "(?:[-*][ \\t]+)?Carry (\\d+): (built here|dismissed)\\b(?: \\(([^)\\n]*)\\))?": "identical:postmerge.py's carry disposition line, and the generated overlay copy the r11-carries-open RCA replays",
   // R12-TRIAGE-FRICTION: policy_lint.mjs fetchPullsBySha skips stamp commits ending in (#N).
   "v\\d+\\.\\d+\\.\\d+: stamp\\b": "identical:the release stamp subject prefix, stamp.py STAMP_SUBJECT_RE and policy_lint.mjs STAMP_SUBJECT_RE",
 }
@@ -621,31 +638,189 @@ function governanceCode() {
 // punctuators or `return`. Anything else between two slashes is division or
 // text in a string, which the round-9 seed run showed matching otherwise.
 const JS_RE = /(?:^|[(,=:[!&|?{};>]|\breturn)\s*\/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])*)\/[gimsuy]*/gm
-const PY_RE = /re\.(?:compile|match|search|fullmatch|findall|finditer|sub)\(\s*r?(["'])((?:\\.|(?!\1).)+)\1/g
+// A Python pattern is read by AST: what an `re` call is handed, however it is
+// spelled. Run embedded, so the base's copy of this file (governance.yml's
+// restore) always carries the extractor it was written with. stdin is
+// {file: source}; stdout {file: [pattern]}, null for a file that will not parse.
+const PY_EXTRACT = String.raw`
+import ast, gc, json, multiprocessing, os, re, sys, warnings
+warnings.simplefilter("ignore")
+FNS = {"compile", "match", "search", "fullmatch", "findall", "finditer", "sub", "subn", "split"}
+# No name bound to the re module, no re call: such a file is not parsed.
+IMPORTS_RE = re.compile(r"\bimport\b[^\n]*\bre\b|\bfrom\s+re\b")
+SCOPES = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+
+def patterns(tree):
+    mods, fns, names, calls = set(), set(), {}, []
+    def bind(scope, name, value=None):
+        names.setdefault(scope, {}).setdefault(name, []).append(value)
+    def walk(n, chain):
+        here = chain[-1]
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            for a in n.names:
+                bind(here, a.asname or a.name.split(".")[0])
+                if isinstance(n, ast.Import) and a.name == "re":
+                    mods.add(a.asname or "re")
+                if isinstance(n, ast.ImportFrom) and n.module == "re" and a.name in FNS:
+                    fns.add(a.asname or a.name)
+        elif isinstance(n, (ast.Assign, ast.AnnAssign)):
+            for t in n.targets if isinstance(n, ast.Assign) else [n.target]:
+                if isinstance(t, ast.Name):
+                    bind(here, t.id, n.value)
+                else:
+                    walk(t, chain)
+            if n.value:
+                walk(n.value, chain)
+            return
+        elif isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
+            bind(here, n.id)
+        elif isinstance(n, ast.arg):
+            bind(here, n.arg)
+        elif isinstance(n, ast.Global):
+            for name in n.names:
+                bind(tree, name)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bind(here, n.name)
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            bind(here, n.name)
+        elif isinstance(n, ast.Call):
+            calls.append((n, chain))
+        if isinstance(n, SCOPES):
+            chain = chain + [n]
+        for c in ast.iter_child_nodes(n):
+            walk(c, chain)
+    walk(tree, [tree])
+
+    def value(e, chain, seen=()):
+        if isinstance(e, ast.Constant) and isinstance(e.value, (str, bytes)):
+            return e.value
+        if isinstance(e, ast.BinOp) and isinstance(e.op, ast.Add):
+            a, b = value(e.left, chain, seen), value(e.right, chain, seen)
+            return a + b if a is not None and type(a) is type(b) else None
+        if isinstance(e, ast.Name):
+            for i in range(len(chain) - 1, -1, -1):
+                s = chain[i]
+                # a class body's names are not visible to the functions in it
+                if isinstance(s, ast.ClassDef) and i != len(chain) - 1:
+                    continue
+                v = names.get(s, {}).get(e.id)
+                if v is not None:
+                    if len(v) != 1 or v[0] is None or (s, e.id) in seen:
+                        return None
+                    return value(v[0], chain[:i + 1], seen + ((s, e.id),))
+        return None
+
+    out = []
+    for n, chain in calls:
+        f = n.func
+        if not (isinstance(f, ast.Attribute) and f.attr in FNS and isinstance(f.value, ast.Name) and f.value.id in mods
+                or isinstance(f, ast.Name) and f.id in fns):
+            continue
+        a = n.args[0] if n.args else next((k.value for k in n.keywords if k.arg == "pattern"), None)
+        v = value(a, chain) if a is not None else None
+        if v is not None:
+            out.append(v.decode("latin-1") if isinstance(v, bytes) else v)
+    return out
+
+def extract(item):
+    f, src = item
+    if not IMPORTS_RE.search(src):
+        return f, []
+    # A tree is millions of nodes the collector would rescan while it grows.
+    gc.disable()
+    try:
+        return f, patterns(ast.parse(src.lstrip("\ufeff")))
+    except (SyntaxError, ValueError, RecursionError):
+        return f, None
+    finally:
+        gc.enable()
+
+files = sorted(json.load(sys.stdin).items(), key=lambda i: -len(i[1]))
+jobs = min(4, os.cpu_count() or 1) if sum(len(s) for _, s in files) > 1 << 20 else 1
+if jobs > 1:
+    with multiprocessing.get_context("fork").Pool(jobs) as pool:
+        got = dict(pool.imap_unordered(extract, files))
+else:
+    got = dict(map(extract, files))
+json.dump(got, sys.stdout)
+`
+function pyPatterns(sources, python) {
+  return JSON.parse(execFileSync(python, ['-I', '-c', PY_EXTRACT], { input: JSON.stringify(sources), encoding: 'utf8', maxBuffer: 1 << 26 }))
+}
+// A JS grammar written as a string: `RegExp(...)` of a literal, a slot-free
+// template, a String.raw, or a const this file binds to one. Comments are
+// blanked first; a concatenation or a slot is not read.
+const JS_STR = String.raw`(?:String\.raw\s*${'`'}(?:\\[\s\S]|(?!\$\{)[^\\${'`'}])*${'`'}|'(?:\\[\s\S]|[^\\'\n])*'|"(?:\\[\s\S]|[^\\"\n])*"|${'`'}(?:\\[\s\S]|(?!\$\{)[^\\${'`'}])*${'`'})`
+const JS_REGEXP_CALL = new RegExp(String.raw`(?<![\w$.])RegExp\(\s*(${JS_STR}|[A-Za-z_$][\w$]*)\s*[,)]`, 'g')
+const JS_ESCAPES = { n: '\n', t: '\t', r: '\r', f: '\f', v: '\v', b: '\b', 0: '\0', '\n': '' }
+function jsString(lit) {
+  if (lit.startsWith('String.raw')) return lit.slice(lit.indexOf('`') + 1, -1)
+  return lit.slice(1, -1).replace(/\\(?:x([0-9a-fA-F]{2})|u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|([\s\S]))/g,
+    (_, x, u, v, c) => (c === undefined ? String.fromCodePoint(parseInt(x ?? u ?? v, 16)) : JS_ESCAPES[c] ?? c))
+}
+function jsCode(text) {
+  let out = ''; let from = 0; let st = fresh()
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\n' && !spansLines(st)) { st = fresh(); continue }
+    const n = quoted(st, text, i, 'js')
+    if (n) { i += n - 1; continue }
+    const e = commentEnd('js', text, i)
+    if (e < 0) continue
+    out += text.slice(from, i) + text.slice(i, e).replace(/[^\n]/g, ' ')
+    from = e; i = e - 1
+  }
+  return out + text.slice(from)
+}
+function regExpStrings(text) {
+  if (!text.includes('RegExp(')) return []
+  const code = jsCode(text)
+  return [...code.matchAll(JS_REGEXP_CALL)].flatMap(([, a]) => {
+    if (/^(?:String\.raw|['"`])/.test(a)) return [jsString(a)]
+    const name = a.replaceAll('$', '\\$')
+    const bound = [...code.matchAll(new RegExp(String.raw`(?<![\w$.])(?:const|let|var)\s+${name}(?![\w$])(?:\s*=\s*(${JS_STR})(?=[^\S\n]*(?:;|$)(?!\s*\+)))?`, 'gm'))]
+    return bound.length === 1 && bound[0][1] ? [jsString(bound[0][1])] : []
+  })
+}
+// One key for one grammar, however its language spells it: a control character
+// as its escape, and no backslash before a quote or a slash, which escape the
+// literal's delimiter and not the grammar.
+const CONTROL = { '\n': '\\n', '\t': '\\t', '\r': '\\r', '\f': '\\f', '\v': '\\v' }
+const canonSource = (r) => r.replace(/[\n\t\r\f\v]/g, (c) => CONTROL[c]).replace(/\\([\s\S])/g, (m, c) => ('"\'/`'.includes(c) ? c : m))
 const norm = (r) => r.replace(/^\^/, '').replace(/\$$/, '').replaceAll('\\s*', '').replaceAll('[ \\t]*', '')
 
-function discovery(report, files = governanceCode(), read = rd, registry = SHARED_GRAMMARS, pairNames = PAIRS.map((p) => p.concept), hist = null) {
+function discovery(report, files = governanceCode(), read = rd, registry = SHARED_GRAMMARS, pairNames = PAIRS.map((p) => p.concept), hist = null, python = 'python3') {
   const occ = new Map()
+  const add = (f, raw) => { const r = canonSource(raw); if (r.length < 8) return; const k = norm(r); if (!occ.has(k)) occ.set(k, new Set()); occ.get(k).add(f) }
+  const py = {}
   for (const f of files) {
     const s = read(f)
-    const add = (r) => { if (r.length < 8) return; const k = norm(r); if (!occ.has(k)) occ.set(k, new Set()); occ.get(k).add(f) }
-    if (f.endsWith('.py')) for (const m of s.matchAll(PY_RE)) add(m[2])
-    else for (const m of s.matchAll(JS_RE)) if (!/^\s/.test(m[1])) add(m[1])
+    if (f.endsWith('.py')) { py[f] = s; continue }
+    for (const m of s.matchAll(JS_RE)) if (!/^\s/.test(m[1])) add(f, m[1])
+    for (const r of regExpStrings(s)) add(f, r)
+  }
+  if (Object.keys(py).length) {
+    let got = {}
+    try { got = pyPatterns(py, python) } catch (e) { report.refused.push(`discovery: the Python extractor (${python}) did not run: ${String(e.message).split('\n')[0]}`); return }
+    for (const f of Object.keys(py)) {
+      if (!got[f]) { report.refused.push(`discovery ${f}: not parsed, so its grammars are unread`); continue }
+      for (const r of got[f]) add(f, r)
+    }
   }
   if (!files.length || !occ.size) { report.refused.push('discovery: enumerated no governance code or no grammar'); return }
   const shared = [...occ].filter(([k, fs_]) => fs_.size >= 2 && k.length >= 8)
   const pairs = new Set(pairNames)
+  const keyed = new Map(Object.keys(registry).map((k) => [canonSource(k), k]))
   for (const [k, fs_] of shared) {
-    const d = registry[k]
+    const d = registry[keyed.get(k)]
     if (!d) { report.unregistered.push(`${JSON.stringify(k)} in ${[...fs_].sort().join(', ')}`); continue }
     if (!/^(pair|module|identical|not-a-concept):\S/.test(d)) report.refused.push(`discovery ${JSON.stringify(k)}: disposition ${JSON.stringify(d)} is not pair:, module:, identical: or not-a-concept:`)
     if (d.startsWith('pair:') && !pairs.has(d.slice(5))) report.refused.push(`discovery ${JSON.stringify(k)}: names pair ${d.slice(5)}, which is not registered`)
   }
-  for (const k of Object.keys(registry)) {
+  for (const [c, k] of keyed) {
     const w = AWAITS.exec(registry[k])
-    if (shared.some(([s]) => s === k)) { if (w) report.note.push(`discovery ${JSON.stringify(k)}: a second file reads it, so its (awaits ${w[1]}) clause is spent: drop it`); continue }
+    if (shared.some(([s]) => s === c)) { if (w) report.note.push(`discovery ${JSON.stringify(k)}: a second file reads it, so its (awaits ${w[1]}) clause is spent: drop it`); continue }
     if (!w) { report.dead.push(`SHARED_GRAMMARS ${JSON.stringify(k)} no longer spans two files`); continue }
-    awaiting(report, k, registry[k].slice(0, w.index), w[1], occ.get(k)?.size ?? 0, files, pairs, hist ??= headHistory())
+    awaiting(report, k, registry[k].slice(0, w.index), w[1], occ.get(c)?.size ?? 0, files, pairs, hist ??= headHistory())
   }
   report.note.push(`discovery: ${files.length} governance code files, ${occ.size} distinct grammars, ${shared.length} shared by two or more files`)
 }
@@ -1124,6 +1299,66 @@ async function selfTest() {
   probes.push(['a grammar in one file is not shared', !disc({ 'a.mjs': g, 'b.mjs': 'const B = 1\n' }, {}).unregistered.length])
   probes.push(['an entry that no longer spans two files is DEAD', disc({ 'a.mjs': g, 'b.mjs': 'const B = 1\n' }, { 'some-shared-grammar-(\\d+)-x': 'identical:synthetic' }).dead.length === 1])
   probes.push(['a disposition of no known kind is refused', disc({ 'a.mjs': g, 'b.mjs': g }, { 'some-shared-grammar-(\\d+)-x': 'whatever' }).refused.length === 1])
+  // Every spelling a second copy can be declared in (#4575).
+  const PY_ONE = String.raw`import re
+A = re.compile(r"^some-shared-grammar-(\d+)-x$")
+`
+  const found = (name, file, src) => {
+    const r = disc({ 'a.py': PY_ONE, [file]: src }, {})
+    probes.push([`a second copy ${name} is found unregistered`, r.unregistered.length === 1 && !r.refused.length])
+  }
+  found('as a module constant', 'b.py', String.raw`import re
+P = r"some-shared-grammar-(\d+)-x"
+B = re.compile(P)
+`)
+  found('as a function-local constant', 'b.py', String.raw`import re
+def f(s):
+    p = r"some-shared-grammar-(\d+)-x"
+    return re.search(p, s)
+`)
+  found('through re.split', 'b.py', String.raw`import re
+re.split(r"some-shared-grammar-(\d+)-x", "")
+`)
+  found('through re.subn', 'b.py', String.raw`import re
+re.subn(r"some-shared-grammar-(\d+)-x", "", "")
+`)
+  found('as bytes', 'b.py', String.raw`import re
+re.compile(rb"some-shared-grammar-(\d+)-x")
+`)
+  found('via import re as r', 'b.py', String.raw`import re as r
+r.compile(r"some-shared-grammar-(\d+)-x")
+`)
+  found('via from re import compile', 'b.py', String.raw`from re import compile as c
+c(pattern="some-shared-grammar-(\\d+)-x")
+`)
+  found('by implicit concatenation', 'b.py', String.raw`import re
+re.compile(r"some-shared-"
+           r"grammar-(\d+)-x")
+`)
+  found('by + of constants', 'b.py', String.raw`import re
+H = "some-shared-"
+re.compile(H + r"grammar-(\d+)-x")
+`)
+  found("by new RegExp('...')", 'b.mjs', String.raw`const B = new RegExp('some-shared-grammar-(\\d+)-x')
+`)
+  found('by RegExp of a const bound to String.raw', 'b.mjs', 'const P = String.raw`some-shared-grammar-(\\d+)-x`\nconst B = RegExp(P, \'g\')\n')
+  found('by new RegExp of a template with no slot', 'b.mjs', 'const B = new RegExp(`some-shared-grammar-(\\\\d+)-x`)\n')
+  const none = (name, files) => {
+    const r = disc({ 'a.py': PY_ONE, ...files }, {})
+    probes.push([`null control: ${name}`, !r.unregistered.length && !r.refused.length])
+  }
+  none('a constant imported from the other file counts one file', { 'b.py': 'import re\nfrom a import P\nre.compile(P)\n' })
+  none('a name bound twice is not counted', { 'b.py': 'import re\nP = r"some-shared-grammar-(\\d+)-x"\nP = f()\nre.compile(P)\n' })
+  none('an f-string is not counted', { 'b.py': 'import re\nre.compile(rf"some-shared-grammar-(\\d+)-x{1}")\n' })
+  none('a grammar in a Python comment or docstring is not counted', { 'b.py': '"""re.compile(r"some-shared-grammar-(\\d+)-x")"""\n# re.compile(r"some-shared-grammar-(\\d+)-x")\n' })
+  none('a new RegExp in a JS comment is not counted', { 'b.mjs': "// new RegExp('some-shared-grammar-(\\\\d+)-x')\n/* RegExp('some-shared-grammar-(\\\\d+)-x') */\n" })
+  const badPy = disc({ 'a.py': PY_ONE, 'b.py': 'import re\ndef (:\n' }, {})
+  probes.push(['an unparsable .py is refused, by name', badPy.refused.length === 1 && badPy.refused[0].includes('b.py')])
+  const nopy = { divergent: [], unregistered: [], dead: [], refused: [], note: [] }
+  discovery(nopy, ['a.py'], () => PY_ONE, {}, [], null, 'no-such-interpreter')
+  probes.push(['a Python extractor that does not run is refused', nopy.refused.length === 1 && nopy.refused[0].includes('no-such-interpreter')])
+  probes.push(['a registry key matches a copy that escapes its slash or quote', ((r) => !r.unregistered.length && !r.dead.length)(
+    disc({ 'a.mjs': 'const A = /some\\/shared-grammar-"x"/\n', 'b.py': 'import re\nre.compile("some/shared-grammar-\\"x\\"")\n' }, { 'some\\/shared-grammar-"x"': 'identical:synthetic' }))])
   // AN ENTRY BEFORE ITS SECOND READER. Each verdict is keyed on its message,
   // never a count alone. `h` is HEAD's history as headHistory() reads it.
   const discH = (files, registry, h) => {
