@@ -22,3 +22,4 @@
 1798115886 INBOX acked through 3
 1798116364 CKPT r4: 4623d0ed merged; no-copies red on away._widened fixed by a test rename; suites running snapshot a10661afa592
 1798116370 INBOX acked through 4
+1798116420 DONE finished. DONE f446439774c80be2bcf35738cde573cd834a6ec7 handoff/r12-fix-modes-f-r3, body pushed. STOP obeyed, r4 not pushed. no-copies at batch C 7ead43eb41: rc 0; at f4464397 rc 1, tests/entities.py _widened clashes with away._widened, renaming that test variable clears it
