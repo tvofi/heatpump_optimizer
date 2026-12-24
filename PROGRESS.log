@@ -4,3 +4,4 @@
 1798125355 HB alive
 1798125961 HB alive
 1798125970 INBOX acked through 1
+1798134910 CKPT DONE ciproxy/pins-a0fcecb3-s2 0029e1d state=partial written=6 survivors=0 timed_out=1 rc=1 (store.py:1367 GUARD_OFF skip-timed-out in finite_boundary.py) snapshot 3c5547c80e7d
