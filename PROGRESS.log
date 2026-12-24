@@ -17,3 +17,4 @@
 1798074879 HB alive
 1798075232 CKPT r12 4809 run: gate in stress.py, waiting snapshot fa5dcfc17052
 1798075483 HB alive
+1798075746 DONE r12 ciproxy-4809: VERDICT FAIL pushed to ciproxy/4809-5a7fd4e2 (gate golden/doc_claims failures; stress homeassistant missing)
