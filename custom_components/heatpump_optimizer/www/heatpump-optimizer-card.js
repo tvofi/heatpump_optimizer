@@ -5923,6 +5923,39 @@ function L(key, vars) {
   return text;
 }
 
+/** A value nobody published: null or undefined. */
+const isUnset = (v) => v === null || v === undefined;
+
+/** A published value as a finite number, or null. `Number(null)` and
+ * `Number("")` are 0, and 0 is finite -- without the first test a value the
+ * backend published as None would read as a measured zero. */
+function readNumber(raw) {
+  if (isUnset(raw) || raw === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** True while an entity has no live state: missing, unavailable or unknown. */
+const hasNoState = (st) =>
+  !st || st.state === "unavailable" || st.state === "unknown";
+
+/** An entity's live state as a finite number, or null. */
+function stateNumber(st) {
+  if (hasNoState(st)) return null;
+  const n = Number(st.state);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** The state object of the plan sensor of one kind ("space", "dhw", "solar"). */
+const planState = (plan, kind) => plan.stateOf(plan.resolveEntity(kind));
+
+/** The system layout the integration publishes, or null before it does. */
+const setupTopology = (plan) => plan.attrRaw("setup_topology", null);
+
+/** Whether an entity id is a sensor's and ends in `suffix`. */
+const isSensorNamed = (id, suffix) =>
+  id.startsWith("sensor.") && id.endsWith(suffix);
+
 /** The line a failed service call shows, in the viewer's language
  * (D4-s3-01). Home Assistant formats a raised integration exception's
  * `message` from the English translations before it knows who is looking.
@@ -6524,32 +6557,24 @@ function targetMembers(data) {
   if (data && data.index !== undefined) return [Number(data.index)];
   return null;
 }
-const _coarsePointer = () => {
+/** Whether a media query holds; false where there is no browser to ask. */
+function mediaMatches(query) {
   try {
     return !!(
       typeof window !== "undefined" &&
       window.matchMedia &&
-      window.matchMedia("(pointer: coarse)").matches
+      window.matchMedia(query).matches
     );
   } catch (err) {
     return false;
   }
-};
+}
+const _coarsePointer = () => mediaMatches("(pointer: coarse)");
 // The card's only animation is a decorative fade on the zoom controls; a user
 // who asked the OS for reduced motion gets none of it. Read at render time
 // (the style block is rebuilt on every render), with a CSS media query as the
 // belt to this suspender for changes between renders.
-const _reducedMotion = () => {
-  try {
-    return !!(
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-  } catch (err) {
-    return false;
-  }
-};
+const _reducedMotion = () => mediaMatches("(prefers-reduced-motion: reduce)");
 const PLAN_STEP_MS = 15 * 60000;
 
 // The headline row's sensors, found by entity-id suffix. Unlike the plan
@@ -6962,7 +6987,7 @@ function onePrecision(formatted, unit) {
  */
 function fitSlotRow(label, values, inner, size) {
   const alts = (Array.isArray(values) ? values : [values]).filter(
-    (v) => v !== undefined && v !== null
+    (v) => !isUnset(v)
   );
   const labelW = setupTextW(label, size, false);
   // The label never demands more room than it actually needs, so a short
@@ -7145,6 +7170,41 @@ function stop(ev) {
   if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
 }
 
+/** A gesture the card has answered: no browser default, no outer handler. */
+function consume(ev) {
+  if (ev.preventDefault) ev.preventDefault();
+  stop(ev);
+}
+
+/** The keys that press a button: Enter and Space. */
+const isPressKey = (ev) => ev.key === "Enter" || ev.key === " ";
+
+/** Every element `sel` finds under `root` answers `type` with `handler`. */
+function listen(root, sel, type, handler) {
+  root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, handler));
+}
+
+/** A native button: its click stays inside the panel and runs `run`. */
+const onButton = (root, sel, run) =>
+  listen(root, sel, "click", (ev) => { stop(ev); return run(); });
+
+/** A drawn element that acts as a button: a click, Enter and Space run
+ * `run(ev, viaKeyboard)`, and none of them reaches the card. */
+function onPress(el, run) {
+  el.addEventListener("click", (ev) => { stop(ev); run(ev, false); });
+  el.addEventListener("keydown", (ev) => {
+    if (!isPressKey(ev)) return;
+    consume(ev);
+    run(ev, true);
+  });
+}
+
+/** A form field inside the panel: its click stays there, a change is an edit. */
+function onField(root, sel, onEdit) {
+  listen(root, sel, "click", stop);
+  listen(root, sel, "change", onEdit);
+}
+
 /** True when two measured widths differ enough to be worth re-rendering for.
  *
  * Sub-pixel jitter from fractional layout would otherwise re-render on every
@@ -7195,14 +7255,20 @@ function endOfDayAsMidnight(value) {
  * kept, capitalised as the integration renders it. `null` for anything else. */
 const DAY_TOKENS = ["mo", "tu", "we", "th", "fr", "sa", "su"];
 function daySelector(token) {
-  const t = String(token || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") return "daily";
-  if (t === "weekdays") return "weekdays";
-  if (t === "weekend" || t === "weekends") return "weekend";
+  const t = dayWord(token);
+  if (["daily", "weekdays", "weekend"].includes(t)) return t;
   const compact = t.replace(/\s+/g, "");
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return null;
   if (!compact.split(/[-,]/).every((d) => DAY_TOKENS.includes(d))) return null;
   return compact.replace(/[a-z]{2}/g, (d) => d[0].toUpperCase() + d[1]);
+}
+
+/** A day selector's lower-case form, with the spellings of "daily" and
+ * "weekend" folded; `daySelector` and `daysNamed` read the rest of it. */
+function dayWord(selector) {
+  const t = String(selector || "").trim().toLowerCase();
+  if (!t || t === "everyday" || t === "all") return "daily";
+  return t === "weekends" ? "weekend" : t;
 }
 
 /** '06:00-08:30, 17:00-22:00' -> [{days, start, end}, ...]
@@ -7262,17 +7328,47 @@ function formatWindows(windows) {
     .join(", ");
 }
 
+/** The draft's quiet rows as the two specs the integration stores. */
+function quietSpecs(draft) {
+  const spec = (keep) => formatWindows((draft.quietWindows || []).filter(keep));
+  return {
+    silent: spec((w) => w.action !== "off"),
+    off: spec((w) => w.action === "off"),
+  };
+}
+
+/** Why a draft's windows cannot be sent, in words, or "" when they can. */
+function windowProblemText(draft) {
+  const untimed = (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null;
+  const invalid = draft.dhwWindows.concat(draft.quietWindows || []).find(untimed);
+  if (invalid) {
+    return L("errors.invalid_window_time", { window: windowRange(invalid) });
+  }
+  const { silent, off } = quietSpecs(draft);
+  const clash = quietOverlapProblem(silent, off, formatWindows(draft.dhwWindows));
+  return clash ? quietOverlapText(clash) : "";
+}
+
+/** A windows spec as editor rows, a day's end shown as midnight. */
+const windowRows = (spec) =>
+  parseWindows(spec).map((w) => ({
+    days: w.days,
+    start: endOfDayAsMidnight(w.start),
+    end: endOfDayAsMidnight(w.end),
+  }));
+
+/** True when Home Assistant can take a service call. */
+const canCall = (hass) => !!hass && typeof hass.callService === "function";
+
+/** The line `key` with a failed service call's reason in its `{err}`. */
+const failedCall = (hass, key, err) => L(key, { err: serviceFailureText(hass, err) });
+
 /** Quiet specs the service call should send. Empty strings are the clear:
  * `_canonical_quiet_updates({})` is `{}` (an omitted key leaves the stored
  * spec), and both specs as `""` writes those empties. Same as `dhw_windows`
  * in `overrides()`: an empty draft is the user removing the last window. */
 function quietServiceFields(draft) {
-  const silent = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action !== "off")
-  );
-  const off = formatWindows(
-    (draft.quietWindows || []).filter((w) => w.action === "off")
-  );
+  const { silent, off } = quietSpecs(draft);
   return {
     quiet_silent_windows: silent,
     quiet_off_windows: off,
@@ -7396,12 +7492,10 @@ function hhmmToHour(value) {
 
 /** Monday-first weekday indices for a `parseWindows` day selector. */
 function daysNamed(selector) {
-  const t = String(selector || "").trim().toLowerCase();
-  if (!t || t === "daily" || t === "everyday" || t === "all") {
-    return [0, 1, 2, 3, 4, 5, 6];
-  }
+  const t = dayWord(selector);
+  if (t === "daily") return [0, 1, 2, 3, 4, 5, 6];
   if (t === "weekdays") return [0, 1, 2, 3, 4];
-  if (t === "weekend" || t === "weekends") return [5, 6];
+  if (t === "weekend") return [5, 6];
   const compact = t.replace(/\s+/g, "");
   const tokens = DAY_TOKENS;
   if (!/^[a-z]{2}(?:[-,][a-z]{2})*$/.test(compact)) return [];
@@ -7463,19 +7557,13 @@ function forecastStepMs(fc) {
   return 15 * 60 * 1000;
 }
 
-function finiteProbe(probe) {
-  if (probe === null || probe === undefined || probe === "") return null;
-  const v = Number(probe);
-  return Number.isFinite(v) ? v : null;
-}
-
 /** Display-only DHW overlay: true σ(0) at the probe, then clip in-window
  * `lo` to the guaranteed-window min. Does not mutate `dhwFc`. Option 2
  * (collapse-after-heat) is not applied. */
 function overlayDhwDisplay(dhwFc, opts = {}) {
   const out = (Array.isArray(dhwFc) ? dhwFc : []).map((p) => ({ ...p }));
   const stepMin = Math.round(forecastStepMs(out) / 60000);
-  const probe = finiteProbe(opts.probe);
+  const probe = readNumber(opts.probe);
   const now = Number(opts.now);
   if (probe != null && Number.isFinite(now)) {
     const centre = Math.round(probe * 100) / 100;
@@ -7651,6 +7739,9 @@ function clampNum(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
+/** Whether two dates fall on one calendar day, in the browser's zone. */
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+
 /** An expiry for prose.
  *
  * A pinned plan now lasts 20 hours from the moment it is applied, so the expiry
@@ -7668,22 +7759,22 @@ function fmtExpiry(when) {
     minute: "2-digit",
   });
   const today = new Date();
-  const sameDay =
-    when.getFullYear() === today.getFullYear() &&
-    when.getMonth() === today.getMonth() &&
-    when.getDate() === today.getDate();
-  if (sameDay) return time;
+  if (sameDay(when, today)) return time;
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const isTomorrow =
-    when.getFullYear() === tomorrow.getFullYear() &&
-    when.getMonth() === tomorrow.getMonth() &&
-    when.getDate() === tomorrow.getDate();
-  if (isTomorrow) return L("time.tomorrow", { time });
+  if (sameDay(when, tomorrow)) return L("time.tomorrow", { time });
   return L("time.on_weekday", {
     time,
     weekday: when.toLocaleDateString(ACTIVE_LANG, { weekday: "long" }),
   });
+}
+
+/** The "until ..." a pinned plan's messages end with, or "" with no expiry. */
+function untilSuffix(stamp) {
+  const until = stamp ? new Date(stamp) : null;
+  return until && !Number.isNaN(until.getTime())
+    ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
+    : "";
 }
 
 /** A temperature for prose: no trailing ".0" on whole degrees. */
@@ -10262,7 +10353,7 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
       : spFc;
   const either = (field) => {
     // prefer space forecast, fall back to dhw
-    if (spFc.some((p) => p[field] !== undefined && p[field] !== null))
+    if (spFc.some((p) => !isUnset(p[field])))
       return spFc;
     return dhwFc;
   };
@@ -10300,7 +10391,7 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
         }
         const v = p[field];
         const usable =
-          v !== null && v !== undefined && !Number.isNaN(Number(v));
+          !isUnset(v) && !Number.isNaN(Number(v));
         raw.push({
           t,
           v: usable ? Number(v) : null,
@@ -10544,7 +10635,7 @@ function bandRow(s, t, unit) {
  * (Home Assistant itself is not running yet) or null (today's output). Every
  * doubt is null. `host` is the PlanSource. */
 function startupPhase(host) {
-  const st = host.stateOf(host.resolveEntity("space"));
+  const st = planState(host, "space");
   if (st && st.state === "no plan") {
     const a = st.attributes || {};
     const since = typeof a.first_solve_pending_since === "string" ? Date.parse(a.first_solve_pending_since) : NaN;
@@ -10565,7 +10656,7 @@ function startupText(plan, key) {
 /** The instant the first-solve marker stops holding, or null. */
 function startupDeadline(host) {
   if (startupPhase(host) !== "first_solve") return null;
-  const a = host.stateOf(host.resolveEntity("space")).attributes;
+  const a = planState(host, "space").attributes;
   return Date.parse(a.first_solve_pending_since) + a.first_solve_pending_bound_s * 1000;
 }
 
@@ -10811,7 +10902,7 @@ class PlanSource {
 
   forecast(entityId) {
     const st = this.stateOf(entityId);
-    if (!st || st.state === "unavailable" || st.state === "unknown") return null;
+    if (hasNoState(st)) return null;
     const attrs = st.attributes || {};
     let fc = attrs.forecast;
     if (typeof fc === "string") {
@@ -10836,22 +10927,19 @@ class PlanSource {
   }
 
   attr(name, fallback) {
-    const st = this.stateOf(this.resolveEntity("space"));
-    const raw = ((st && st.attributes) || {})[name];
     // `Number(null)` is 0, and 0 is finite -- so without this guard an
     // attribute the coordinator published as None would read as a real
     // measurement of zero rather than "not known", silently producing a 0 °C
     // comfort target or a hot water ceiling of nothing.
-    if (raw === null || raw === undefined || raw === "") return fallback;
-    const value = Number(raw);
-    return Number.isFinite(value) ? value : fallback;
+    const value = readNumber(this.attrRaw(name, null));
+    return value === null ? fallback : value;
   }
 
   /** A plan-sensor attribute as-is, for the ones that are not numbers. */
   attrRaw(name, fallback) {
-    const st = this.stateOf(this.resolveEntity("space"));
+    const st = planState(this, "space");
     const raw = ((st && st.attributes) || {})[name];
-    return raw === null || raw === undefined ? fallback : raw;
+    return isUnset(raw) ? fallback : raw;
   }
 
   woodFuel() {
@@ -10884,7 +10972,7 @@ class PlanSource {
    */
   manualOverride() {
     for (const which of ["space", "dhw"]) {
-      const st = this.stateOf(this.resolveEntity(which));
+      const st = planState(this, which);
       const info = ((st && st.attributes) || {}).manual_override;
       if (info && info.active) return info;
     }
@@ -10931,7 +11019,7 @@ class PlanSource {
    * sensor.
    */
   lowerFloorModelled() {
-    const topo = this.attrRaw("setup_topology", null);
+    const topo = setupTopology(this);
     const slots = topo && Array.isArray(topo.slots) ? topo.slots : null;
     if (!slots) return false;
     const slot = slots.find(
@@ -10947,7 +11035,7 @@ class PlanSource {
    * (R11-D12-apply-schedule-dhw).
    */
   hotWaterAbsent() {
-    const topo = this.attrRaw("setup_topology", null);
+    const topo = setupTopology(this);
     return !!topo && topo.dhw === false;
   }
 
@@ -10972,7 +11060,7 @@ class PlanSource {
   noPlanHtml() {
     const phase = startupPhase(this);
     if (phase) {
-      const dhw = this.stateOf(this.resolveEntity("dhw"));
+      const dhw = planState(this, "dhw");
       const hideDhw = phase === "ha_starting"
         && (!dhw || (dhw.attributes && dhw.attributes.restored === true));
       return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
@@ -10996,7 +11084,7 @@ class PlanSource {
     if (!st) {
       return prefix + L("errors.diag_not_found", { label, id: esc(id), kind });
     }
-    if (st.state === "unavailable" || st.state === "unknown") {
+    if (hasNoState(st)) {
       return prefix + L("errors.diag_unavailable", {
         label,
         id: esc(id),
@@ -11073,7 +11161,7 @@ class PlanSource {
     // `resolveEntity()` makes.
     for (const cand of candidates) {
       for (const id of Object.keys(states).sort()) {
-        if (!id.startsWith("sensor.") || !id.endsWith(cand)) continue;
+        if (!isSensorNamed(id, cand)) continue;
         this.statCache[suffix] = id;
         delete this.statMissAt[suffix];
         return states[id];
@@ -11103,12 +11191,7 @@ class PlanSource {
 
   /** A headline sensor's state as a finite number, or null. */
   statNumber(suffix) {
-    const st = this.statEntity(suffix);
-    if (!st || st.state === "unavailable" || st.state === "unknown") {
-      return null;
-    }
-    const v = Number(st.state);
-    return Number.isFinite(v) ? v : null;
+    return stateNumber(this.statEntity(suffix));
   }
 }
 
@@ -11246,7 +11329,7 @@ class HistorySource {
       if (!shapes[suffix]) return null;
       for (const form of forms) {
         for (const id of Object.keys(states).sort()) {
-          if (!id.startsWith("sensor.") || !id.endsWith(form)) continue;
+          if (!isSensorNamed(id, form)) continue;
           if (shapes[suffix](((states[id] || {}).attributes) || {})) return id;
         }
       }
@@ -11415,13 +11498,8 @@ class HistorySource {
    * sensor. An unavailable/unknown state is logged as a hole (null), never
    * dropped and never read as zero -- the v5.2.0 rule. */
   absorb(per) {
-    const num = (v) => {
-      if (v === null || v === undefined || v === "") return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
-    };
-    const missing = (row) =>
-      row.state === "unavailable" || row.state === "unknown";
+    const num = readNumber;
+    const missing = hasNoState;
     const add = (field, rows, valueOf) => {
       const log = this.log[field] || (this.log[field] = []);
       for (const row of rows || []) {
@@ -11722,6 +11800,10 @@ function chartWidthPx(host, expanded) {
   return hostW > CARD_CHROME_PX ? hostW - CARD_CHROME_PX : 0;
 }
 
+/** The first element `sel` finds in a card's own markup, or null. */
+const inCard = (host, sel) =>
+  (host && host.shadowRoot ? host.shadowRoot.querySelector(sel) : null);
+
 /** The width the setup diagram is drawn at, in CSS px (D4-01).
  *
  * The row-target floor converts CSS px to viewBox units through the same
@@ -11733,8 +11815,7 @@ function chartWidthPx(host, expanded) {
  * width (the chart's #256 contract).
  */
 function setupWidthPx(host) {
-  const root = host && host.shadowRoot;
-  const svg = root && root.querySelector(".setup-svg");
+  const svg = inCard(host, ".setup-svg");
   if (svg && typeof svg.getBoundingClientRect === "function") {
     const r = svg.getBoundingClientRect();
     if (r && r.width) return r.width;
@@ -11841,7 +11922,7 @@ class ViewWindow {
     // the default view itself. `min` keeps a stale bound from the other
     // direction (a clock tick between the two measurements).
     const leftBound =
-      historyLeft === undefined || historyLeft === null
+      isUnset(historyLeft)
         ? defaultStart
         : Math.min(defaultStart, historyLeft);
     // `defaultEnd` is kept as well as `rightBound`: the two differ whenever the
@@ -11908,7 +11989,7 @@ class ViewWindow {
     const current = this.current();
     const span = clampNum(current.span * factor, lim.minSpan, lim.maxSpan);
     const anchor =
-      anchorT === undefined || anchorT === null
+      isUnset(anchorT)
         ? current.start + current.span / 2
         : clampNum(anchorT, current.start, current.start + current.span);
     // Keep the anchor at the same fraction across the window.
@@ -11985,8 +12066,7 @@ class ViewWindow {
     const sideways = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
     const panning = !zooming && (ev.shiftKey || sideways);
     if (!zooming && !panning) return;
-    if (ev.preventDefault) ev.preventDefault();
-    stop(ev);
+    consume(ev);
 
     if (zooming) {
       const at = timeAtClientX(ev.currentTarget, ev.clientX, geomOfChart(this.host, ev.currentTarget));
@@ -12916,21 +12996,17 @@ function pathPoint(p) {
   return `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
 }
 
+/** Straight strokes through `pts`, as path data. */
+const straightLine = (pts) => `M ${pts.map(pathPoint).join(" L ")}`;
+
+/** Each value held until the next point's time, then stepped. */
 function steppedLine(pts) {
-  let d = `M ${pathPoint(pts[0])}`;
-  for (let i = 1; i < pts.length; i++) {
-    d += ` L ${pathPoint({ x: pts[i].x, y: pts[i - 1].y })}`;
-    d += ` L ${pathPoint(pts[i])}`;
-  }
-  return d;
+  return straightLine(pts.flatMap((p, i) =>
+    (i ? [{ x: p.x, y: pts[i - 1].y }, p] : [p])));
 }
 
 function smoothLine(pts) {
-  if (pts.length < 3) {
-    let d = `M ${pathPoint(pts[0])}`;
-    for (let i = 1; i < pts.length; i++) d += ` L ${pathPoint(pts[i])}`;
-    return d;
-  }
+  if (pts.length < 3) return straightLine(pts);
   let d = `M ${pathPoint(pts[0])}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i];
@@ -13332,7 +13408,7 @@ function idleWhyHtml(rows, ctx) {
     // The tank against the published minimum, only when it is above it.
     const temp = Number(fc[i].dhw_temp);
     const min = ctx.dhwMin;
-    if (ch === "dhw" && min !== null && min !== undefined &&
+    if (ch === "dhw" && !isUnset(min) &&
         Number.isFinite(temp) && Number.isFinite(Number(min)) && temp > min) {
       lines.push(L("why.tank_above", { temp: temp.toFixed(1), min }));
     }
@@ -13564,7 +13640,7 @@ class Legend {
   onChipClick(ev) {
     // A legend click must not also count as a click on the card, or toggling a
     // series would open the expanded view every time.
-    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    stop(ev);
     const el = ev.currentTarget;
     const key = el.getAttribute("data-key");
     if (!key) return;
@@ -13620,13 +13696,6 @@ function indoorState(host) {
   return (id && states && states[id]) || null;
 }
 
-/** An indoor state as a finite number, or null while it has no live value. */
-function indoorValue(st) {
-  if (!st || st.state === "unavailable" || st.state === "unknown") return null;
-  const n = Number(st.state);
-  return Number.isFinite(n) ? n : null;
-}
-
 /** The plan's price for the step covering `now`, or null.
  *
  * The space plan's forecast first and the hot-water plan's after it, the
@@ -13649,7 +13718,7 @@ function priceNow(plan, now) {
       if (!(now < Date.parse(fc[hit].t) + step)) continue;
     }
     const v = Number(fc[hit].price);
-    if (fc[hit].price !== null && fc[hit].price !== undefined && Number.isFinite(v)) {
+    if (!isUnset(fc[hit].price) && Number.isFinite(v)) {
       return v;
     }
   }
@@ -13660,11 +13729,10 @@ function priceNow(plan, now) {
 function planTotal(plan, attr) {
   let sum = null;
   for (const kind of ["space", "dhw"]) {
-    const st = plan.stateOf(plan.resolveEntity(kind));
-    if (!st || st.state === "unavailable" || st.state === "unknown") continue;
-    const raw = st.attributes && st.attributes[attr];
-    const v = Number(raw);
-    if (raw === null || raw === undefined || raw === "" || !Number.isFinite(v)) continue;
+    const st = planState(plan, kind);
+    if (hasNoState(st)) continue;
+    const v = readNumber(st.attributes && st.attributes[attr]);
+    if (v === null) continue;
     sum = (sum === null ? 0 : sum) + v;
   }
   return sum;
@@ -13689,7 +13757,7 @@ function tilesHtml(plan, cfg, indoor, now) {
     tiles.push({ key: "cost", label: L("tiles.cost"), title: L("tiles.cost_title"),
       value: cost.toFixed(2), unit: plan.currency() });
   }
-  const temp = indoorValue(indoor);
+  const temp = stateNumber(indoor);
   if (temp !== null) {
     const unit = (indoor.attributes && indoor.attributes.unit_of_measurement) || "°C";
     tiles.push({ key: "indoor", label: L("tiles.indoor"), value: temp.toFixed(1), unit });
@@ -14046,7 +14114,7 @@ class BoostStrip {
    * (its text shown at once), or BOOST_START_TIMEOUT_MS passes. */
   async press(channel, fields) {
     const hass = this.plan.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     delete this.errors[channel];
     if (fields.duration !== undefined) this._wait(channel, fields.duration);
     this.host.renderForced();
@@ -14136,9 +14204,9 @@ function statusPill(plan, now) {
     return { key: "manual", tone: "accent", title: "",
       text: known ? L("status.manual", { time: fmtExpiry(until) }) : L("status.manual_open") };
   }
-  const usable = (st) => st && st.state !== "unavailable" && st.state !== "unknown" ? st : null;
-  const space = usable(plan.stateOf(plan.resolveEntity("space")));
-  const dhw = usable(plan.stateOf(plan.resolveEntity("dhw")));
+  const usable = (st) => hasNoState(st) ? null : st;
+  const space = usable(planState(plan, "space"));
+  const dhw = usable(planState(plan, "dhw"));
   const plans = [space, dhw].filter(Boolean);
   if (!plans.length) return null;
   if (plans.every((st) => st.state === "no plan")) {
@@ -14192,15 +14260,6 @@ function statusPillHtml(pill) {
 function statusSignature(plan, now) {
   const pill = statusPill(plan, now);
   return pill ? `${pill.key}:${pill.text}` : "-";
-}
-
-/** A published value as a finite number, or null. `Number(null)` and
- * `Number("")` are 0, and 0 is finite -- without the first test a value the
- * backend published as None would read as a measured zero. */
-function readNumber(raw) {
-  if (raw === null || raw === undefined || raw === "") return null;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : null;
 }
 
 /** The score sensor's three sub-scores, in display order.
@@ -14774,7 +14833,7 @@ function feedbackRowHtml(gaps) {
  * there, so nothing to offer), "configured" (only its sensor is still off) or
  * "" (both steps to go). Asks whether it exists, never what it says. */
 function optInProgress(plan, id) {
-  const topo = plan.attrRaw("setup_topology", null);
+  const topo = setupTopology(plan);
   if (id === "wood") {
     if (plan.statEntity("_wood_burn_advisor")) return "on";
     return topo && topo.wood && topo.wood.present ? "configured" : "";
@@ -14931,15 +14990,21 @@ function fmtMinutes(m) {
   return h ? (t % 60 ? `${h} h ${t % 60} min` : `${h} h`) : `${t} min`;
 }
 
+/** The input-problem sensor's attributes, or null while it has no state. */
+function inputProblemAttrs(plan) {
+  const st = planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX);
+  return hasNoState(st) ? null : st.attributes || {};
+}
+
 /** The header pill over every page of the dialog, or "" with no sensor. */
 function healthPillHtml(plan) {
-  const st = planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX);
-  if (!st || st.state === "unavailable" || st.state === "unknown") return "";
+  const a = inputProblemAttrs(plan);
+  if (!a) return "";
   // Every problem kind counts (unavailable, out of range, stale, ...), one
   // per Health-page row, so the words name no single kind: "stale" here
   // contradicted a row whose own pill read "Unavailable"
   // (R10-HOTFIX-CARD-HEALTH-TEXT).
-  const n = ((st.attributes || {}).problems || []).length;
+  const n = (a.problems || []).length;
   const text = n === 0 ? L("health.pill_ok")
     : L(n === 1 ? "health.pill_one" : "health.pill_other", { n });
   return `<span data-health-pill="${n ? "stale" : "fresh"}" class="status-pill tone-${n ? "warn" : "ok"}">${esc(text)}</span>`;
@@ -14975,7 +15040,7 @@ const HEALTH_INPUT_BY_ROLE = {
  * from an input the Input Problem sensor ages. One predicate for the
  * checklist and the model block. */
 function inputAssigned(plan, key) {
-  const topo = plan.attrRaw("setup_topology", null);
+  const topo = setupTopology(plan);
   const ages = (planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX) || { attributes: {} }).attributes.input_ages_minutes || {};
   return !!((topo && topo.slots) || []).find((s) => s.key === key && s.entity) || key in ages;
 }
@@ -14986,12 +15051,11 @@ function healthRow(attrs, title, detail, pill) {
 }
 
 function healthInputsHtml(plan) {
-  const st = planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX);
-  if (!st || st.state === "unavailable" || st.state === "unknown") return "";
-  const a = st.attributes || {};
+  const a = inputProblemAttrs(plan);
+  if (!a) return "";
   const problems = Array.isArray(a.problems) ? a.problems : [];
   const bad = new Set(problems.map((p) => p.input));
-  const topo = plan.attrRaw("setup_topology", null);
+  const topo = setupTopology(plan);
   const entityOf = (key) => (topoSlot(topo, key) || {}).entity || "";
   const pill = (tone, text) => `<span class="status-pill tone-${tone}">${esc(text)}</span>`;
   // A key the table does not name says "Input" and leads with its entity id.
@@ -15048,7 +15112,7 @@ function healthWaiting(st) {
 /** The model status sensor's attributes, or null while it has none to trust. */
 function healthModelAttrs(plan) {
   const st = plan.statEntity(HEALTH_MODEL_SUFFIX);
-  return !st || st.state === "unavailable" || st.state === "unknown" ? null : st.attributes || {};
+  return hasNoState(st) ? null : st.attributes || {};
 }
 
 const SAVINGS_WAIT_CODES = ["open_month_coverage", "old_basis", "below_meter_floor", "fuel_unpriced"];
@@ -15198,7 +15262,7 @@ function copReading(c) {
 function healthModelHtml(plan) {
   const a = healthModelAttrs(plan);
   if (!a) return "";
-  const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
+  const num = (v) => (isUnset(v) || v === "" ? NaN : Number(v));
   const lp = a.learner_progress || {};
   const rows = [];
   const hl = a.heat_loss || {};
@@ -16129,7 +16193,7 @@ class ExpandedDialog {
   }
 
   onDialogClick(ev) {
-    const dlg = this.host.shadowRoot && this.host.shadowRoot.querySelector("dialog");
+    const dlg = inCard(this.host, "dialog");
     if (!dlg) return;
     // A click on the dialog element itself is a click on the backdrop: the
     // content sits in child elements, so anything else has a deeper target.
@@ -16167,7 +16231,7 @@ class ExpandedDialog {
 
   /** Dismiss the dialog without re-rendering, for teardown paths. */
   closeQuietly() {
-    const dlg = this.host.shadowRoot && this.host.shadowRoot.querySelector("dialog");
+    const dlg = inCard(this.host, "dialog");
     this.expanded = false;
     if (dlg && dlg.open && typeof dlg.close === "function") {
       dlg.close(); // triggers onDialogClose, which is idempotent
@@ -16470,11 +16534,7 @@ class ManualPlan {
   overrideHtml() {
     const info = this.host.plan.manualOverride();
     if (!info) return "";
-    const until = info.expires_at ? new Date(info.expires_at) : null;
-    const when =
-      until && !Number.isNaN(until.getTime())
-        ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
-        : "";
+    const when = untilSuffix(info.expires_at);
     const note =
       this.pinNote(info, "released", "slots.released_one", "slots.released_other") +
       this.pinNote(info, "not_run", "slots.not_run_one", "slots.not_run_other");
@@ -16494,7 +16554,7 @@ class ManualPlan {
    * since the backend frees every step past the expiry itself.
    */
   apply() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     const lo = this.editFloor();
     const hi = this.ceilingParts().applyEnd - APPLY_CLOCK_SKEW_MS;
     const runs = this.draft();
@@ -16533,13 +16593,7 @@ class ManualPlan {
         const applied = Object.values(
           (response && response.response && response.response.applied) || {}
         )[0];
-        const until = applied && applied.expires_at
-          ? new Date(applied.expires_at)
-          : null;
-        const when =
-          until && !Number.isNaN(until.getTime())
-            ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
-            : "";
+        const when = untilSuffix(applied && applied.expires_at);
         // Deliberately not a promise that these slots will run: the optimizer
         // releases a pin that would take the house or the tank below its
         // limits, and saying otherwise would be a lie the user acts on.
@@ -16547,14 +16601,14 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_apply", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_apply", err),
           "dearer"
         );
       });
   }
 
   clear() {
-    if (!this.host.hass || !this.host.hass.callService) return;
+    if (!canCall(this.host.hass)) return;
     this.slotResult(L("slots.clearing"));
     Promise.resolve(
       this.host.hass.callService("heatpump_optimizer", "clear_manual_plan", {})
@@ -16566,7 +16620,7 @@ class ManualPlan {
       })
       .catch((err) => {
         this.slotResult(
-          L("errors.could_not_clear", { err: serviceFailureText(this.host.hass, err) }),
+          failedCall(this.host.hass, "errors.could_not_clear", err),
           "dearer"
         );
       });
@@ -16575,34 +16629,17 @@ class ManualPlan {
   /** Wire the buttons that act on today's hand-arranged slots, and the
    * zoom-limit hint's show-the-whole-plan button that sits among them. */
   attach(root) {
-    const viewReset = root.querySelector(".wi-viewreset");
-    if (viewReset) viewReset.addEventListener("click", () => this.host.view.reset());
-    const pin = root.querySelector(".wi-pin");
-    if (pin) {
-      pin.addEventListener("click", (ev) => {
-        stop(ev);
-        this.apply();
-      });
-    }
-    const revert = root.querySelector(".wi-revert");
-    if (revert) {
-      revert.addEventListener("click", (ev) => {
-        stop(ev);
-        this.reset();
-        this.host.render();
-      });
-    }
-    const auto = root.querySelector(".wi-auto");
-    if (auto) {
-      auto.addEventListener("click", (ev) => {
-        stop(ev);
-        this.clear();
-      });
-    }
+    listen(root, ".wi-viewreset", "click", () => this.host.view.reset());
+    onButton(root, ".wi-pin", () => this.apply());
+    onButton(root, ".wi-revert", () => {
+      this.reset();
+      this.host.render();
+    });
+    onButton(root, ".wi-auto", () => this.clear());
   }
 
   slotResult(message, cls) {
-    const box = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-pin-result");
+    const box = inCard(this.host, ".wi-pin-result");
     if (box) box.innerHTML = `<span class="${cls || ""}">${esc(message)}</span>`;
   }
 
@@ -17116,9 +17153,8 @@ class LaneEditor {
     // also be caught at the document (registered below, removed on close).
     const onEscape = (ev) => {
       if (ev.key !== "Escape") return;
-      stop(ev);
       // Or the same key also closes the enlarged view behind the menu.
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
       const origin = this.menuOrigin;
       this.closeMenu();
       // Nothing re-rendered, but a keyboard-opened menu moved focus into
@@ -17198,7 +17234,7 @@ class LaneEditor {
     if (!svg) return;
     const focus = (el) =>
       !!(el && typeof el.focus === "function" && (el.focus(), true));
-    if (index !== null && index !== undefined && index >= 0) {
+    if (!isUnset(index) && index >= 0) {
       // `.slot-hit`, not `.slot`: the drawn slot is ink, and the target that
       // takes focus is the one sized to be operable (D4-02).
       for (const slot of svg.querySelectorAll(".slot-hit")) {
@@ -17291,8 +17327,7 @@ class LaneEditor {
       window.addEventListener("pointercancel", winUp);
       // Remembered so `disconnect` can take them off again (#137).
       this.gesture = { move: winMove, up: winUp };
-      stop(ev);
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
     };
 
     const svgAt = (index) => {
@@ -17426,8 +17461,7 @@ class LaneEditor {
       if (!data.channel) return;
       const at = timeAtClientX(svg, ev.clientX, geomOfChart(this.host, svg));
       if (at === null) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       this.openMenu(
         data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
       );
@@ -17445,13 +17479,12 @@ class LaneEditor {
       if (!data.channel) return;
       const key = ev.key;
       const wantsMenu =
-        key === "Enter" || key === " " || key === "ContextMenu";
+        isPressKey(ev) || key === "ContextMenu";
       const wantsRemove = key === "Delete" || key === "Backspace";
       if (!wantsMenu && !wantsRemove) return;
       const geom = geomOfChart(this.host, svg);
       if (!geom) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
 
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
@@ -17838,12 +17871,7 @@ class WhatIfPanel {
   }
 
   onRemoveWood(ev) {
-    stop(ev);
-    this.onWoodEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.woodSlots.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onWoodEdit(e), "woodSlots");
   }
 
   /** Current comfort target, as the optimizer itself is planning against.
@@ -17888,7 +17916,7 @@ class WhatIfPanel {
    * the card, blaming the schedule the integration had just published.
    */
   currentDhwWindows() {
-    const st = this.host.plan.stateOf(this.host.plan.resolveEntity("dhw"));
+    const st = planState(this.host.plan, "dhw");
     const attrs = (st && st.attributes) || {};
     // The configuration itself when the integration publishes it
     // (`dhw_windows_spec`, v6.2.12+), in the grammar this editor writes back;
@@ -17900,23 +17928,14 @@ class WhatIfPanel {
       typeof attrs.dhw_windows_spec === "string" && attrs.dhw_windows_spec.trim()
         ? attrs.dhw_windows_spec
         : attrs.dhw_windows;
-    return parseWindows(spec).map((w) => ({
-      days: w.days,
-      start: endOfDayAsMidnight(w.start),
-      end: endOfDayAsMidnight(w.end),
-    }));
+    return windowRows(spec);
   }
 
   currentQuietWindows() {
     const silent = this.host.plan.attrRaw("quiet_silent_windows_spec", "") || "";
     const off = this.host.plan.attrRaw("quiet_off_windows_spec", "") || "";
     const asRows = (spec, action) =>
-      parseWindows(spec).map((w) => ({
-        days: w.days,
-        start: endOfDayAsMidnight(w.start),
-        end: endOfDayAsMidnight(w.end),
-        action,
-      }));
+      windowRows(spec).map((w) => ({ ...w, action }));
     return asRows(silent, "silent").concat(asRows(off, "off"));
   }
 
@@ -18015,44 +18034,19 @@ class WhatIfPanel {
         slider.addEventListener("click", stop);
       });
     });
-    root.querySelectorAll("input[type=time]").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onSlotEdit);
-    });
-    const add = root.querySelector(".wi-add");
-    if (add) add.addEventListener("click", this.onAddWindow);
-    const addQuiet = root.querySelector(".wi-add-quiet");
-    if (addQuiet) addQuiet.addEventListener("click", this.onAddQuietWindow);
-    root
-      .querySelectorAll(".wi-quiet-remove")
-      .forEach((el) => el.addEventListener("click", this.onRemoveQuietWindow));
-    root.querySelectorAll(".wi-quiet-days, .wi-quiet-action").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onSlotEdit);
-    });
-    const frac = root.querySelector(".wi-quiet-frac");
-    if (frac) {
-      frac.addEventListener("click", stop);
-      frac.addEventListener("change", this.onSlotEdit);
-    }
-    const addWood = root.querySelector(".wi-add-wood");
-    if (addWood) addWood.addEventListener("click", this.onAddWood);
-    root
-      .querySelectorAll(".wi-remove-wood")
-      .forEach((el) => el.addEventListener("click", this.onRemoveWood));
-    root.querySelectorAll(".wi-wood-start, .wi-wood-end, .wi-wood-liters").forEach((el) => {
-      el.addEventListener("click", stop);
-      el.addEventListener("change", this.onWoodEdit);
-    });
-    root
-      .querySelectorAll(".wi-remove")
-      .forEach((el) => el.addEventListener("click", this.onRemoveWindow));
-    const apply = root.querySelector(".wi-apply");
-    if (apply) apply.addEventListener("click", this.onApplySlots);
-    const save = root.querySelector(".wi-save");
-    if (save) save.addEventListener("click", this.onSaveSchedule);
-    const reset = root.querySelector(".wi-reset");
-    if (reset) reset.addEventListener("click", this.onReset);
+    onField(root, "input[type=time]", this.onSlotEdit);
+    listen(root, ".wi-add", "click", this.onAddWindow);
+    listen(root, ".wi-add-quiet", "click", this.onAddQuietWindow);
+    listen(root, ".wi-quiet-remove", "click", this.onRemoveQuietWindow);
+    onField(root, ".wi-quiet-days, .wi-quiet-action", this.onSlotEdit);
+    onField(root, ".wi-quiet-frac", this.onSlotEdit);
+    listen(root, ".wi-add-wood", "click", this.onAddWood);
+    listen(root, ".wi-remove-wood", "click", this.onRemoveWood);
+    onField(root, ".wi-wood-start, .wi-wood-end, .wi-wood-liters", this.onWoodEdit);
+    listen(root, ".wi-remove", "click", this.onRemoveWindow);
+    listen(root, ".wi-apply", "click", this.onApplySlots);
+    listen(root, ".wi-save", "click", this.onSaveSchedule);
+    listen(root, ".wi-reset", "click", this.onReset);
   }
 
   onInput(ev) {
@@ -18150,13 +18144,19 @@ class WhatIfPanel {
     this.host.renderForced();
   }
 
-  onRemoveWindow(ev) {
+  /** Drop the row a remove button names from the draft's `key` list, the
+   * edits still in the fields read first by `edited`. */
+  removeRow(ev, edited, key) {
     stop(ev);
-    this.onSlotEdit(ev);
+    edited(ev);
     const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.dhwWindows.splice(index, 1);
+    const rows = this.draft()[key];
+    if (Number.isFinite(index)) rows.splice(index, 1);
     this.host.renderForced();
+  }
+
+  onRemoveWindow(ev) {
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "dhwWindows");
   }
 
   onAddQuietWindow(ev) {
@@ -18174,12 +18174,7 @@ class WhatIfPanel {
   }
 
   onRemoveQuietWindow(ev) {
-    stop(ev);
-    this.onSlotEdit(ev);
-    const index = Number(ev.currentTarget.getAttribute("data-index"));
-    const draft = this.draft();
-    if (Number.isFinite(index)) draft.quietWindows.splice(index, 1);
-    this.host.renderForced();
+    this.removeRow(ev, (e) => this.onSlotEdit(e), "quietWindows");
   }
 
   onApplySlots(ev) {
@@ -18214,33 +18209,17 @@ class WhatIfPanel {
     const button = root && root.querySelector(".wi-save");
     if (!out || !button) return;
 
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") {
+    if (!canCall(this.host.hass)) {
       out.className = "wi-result dearer";
       out.textContent = L("errors.not_connected");
       return;
     }
 
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
-      return;
-    }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
+      out.textContent = problem;
       return;
     }
     if (draft.dayStart === draft.dayEnd) {
@@ -18282,9 +18261,7 @@ class WhatIfPanel {
       this.values = null;
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_save", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_save", err);
     } finally {
       button.disabled = false;
     }
@@ -18295,7 +18272,7 @@ class WhatIfPanel {
     this.saveTimer = null;
     this.pendingSave = false;
     const button =
-      this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-save");
+      inCard(this.host, ".wi-save");
     if (button) {
       button.textContent = L("whatif.save_schedule");
       button.classList.remove("confirm");
@@ -18345,31 +18322,15 @@ class WhatIfPanel {
   }
 
   async run() {
-    const out = this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-result");
-    if (!out || !this.host.hass || typeof this.host.hass.callService !== "function") {
+    const out = inCard(this.host, ".wi-result");
+    if (!out || !canCall(this.host.hass)) {
       return;
     }
     const draft = this.draft();
-    const invalid = draft.dhwWindows.find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    ) || (draft.quietWindows || []).find(
-      (w) => hourOf(w.start, null) === null || hourOf(w.end, null) === null
-    );
-    if (invalid) {
+    const problem = windowProblemText(draft);
+    if (problem) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.invalid_window_time", {
-        window: windowRange(invalid),
-      });
-      return;
-    }
-    const clash = quietOverlapProblem(
-      formatWindows((draft.quietWindows || []).filter((w) => w.action !== "off")),
-      formatWindows((draft.quietWindows || []).filter((w) => w.action === "off")),
-      formatWindows(draft.dhwWindows)
-    );
-    if (clash) {
-      out.className = "wi-result dearer";
-      out.textContent = quietOverlapText(clash);
+      out.textContent = problem;
       return;
     }
 
@@ -18398,9 +18359,7 @@ class WhatIfPanel {
       out.innerHTML = this.summary(first);
     } catch (err) {
       out.className = "wi-result dearer";
-      out.textContent = L("errors.could_not_simulate", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      out.textContent = failedCall(this.host.hass, "errors.could_not_simulate", err);
     }
   }
 
@@ -20853,7 +20812,7 @@ class SetupPage {
    * could leave the memo describing a slot that no longer says that. */
   openSlot() {
     if (!this.pickerKey) return null;
-    const topo = this.host.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.host.plan);
     return topoSlot(topo, this.pickerKey);
   }
 
@@ -20939,10 +20898,8 @@ class SetupPage {
   pickerModel(slot) {
     const domains = slot.domains || [];
     const states = (this.host.hass && this.host.hass.states) || {};
-    const nameOf = (id) => {
-      const st = states[id];
-      return (st && st.attributes && st.attributes.friendly_name) || id;
-    };
+    const attrOf = (id, name) => ((states[id] || {}).attributes || {})[name];
+    const nameOf = (id) => attrOf(id, "friendly_name") || id;
     // A slot that wants a temperature says so; a matching device class is
     // ranked first so the probe the slot is for is near the top before a
     // single character is typed. Ranking only -- nothing is hidden by it,
@@ -20954,10 +20911,7 @@ class SetupPage {
     // no test touched and which would have gone quietly stale the first time
     // a slot was added.
     const want = slot.device_class || null;
-    const classOf = (id) => {
-      const st = states[id];
-      return (st && st.attributes && st.attributes.device_class) || "";
-    };
+    const classOf = (id) => attrOf(id, "device_class") || "";
     const all = Object.keys(states).filter((id) =>
       domains.includes(id.split(".")[0])
     );
@@ -20985,7 +20939,7 @@ class SetupPage {
     // What the select must come up on: the user's own pick this time round,
     // otherwise whatever the slot is configured with.
     const chosen =
-      this.pickerChoice === null || this.pickerChoice === undefined
+      isUnset(this.pickerChoice)
         ? slot.entity || ""
         : this.pickerChoice;
     const listed = new Set(shown);
@@ -21095,8 +21049,7 @@ class SetupPage {
   /** Disarm it and put the Assign button back the way it was. */
   disarmClear(picker) {
     this.cancelPendingClear();
-    const root = picker || (this.host.shadowRoot && this.host.shadowRoot.querySelector(
-      ".setup-picker"));
+    const root = picker || (inCard(this.host, ".setup-picker"));
     const save = root && root.querySelector(".sp-save");
     if (save) {
       save.textContent = L("setup.assign");
@@ -21110,7 +21063,7 @@ class SetupPage {
     const st = this.host.hass && this.host.hass.states
       ? this.host.hass.states[slot.entity]
       : null;
-    if (!st || st.state === "unavailable" || st.state === "unknown") {
+    if (hasNoState(st)) {
       return L("setup.unavailable");
     }
     // HA's own formatter applies the user's unit system and any per-entity
@@ -21139,7 +21092,7 @@ class SetupPage {
    * forecast for a roof sensor.
    */
   solarFallback() {
-    const st = this.host.plan.stateOf(this.host.plan.resolveEntity("solar"));
+    const st = planState(this.host.plan, "solar");
     if (!st) return null;
     const v = Number(st.state);
     if (!Number.isFinite(v)) return null;
@@ -21240,22 +21193,22 @@ class SetupPage {
 
   /** The layout key the coordinator published, or undefined. */
   storedLayout() {
-    return (this.host.plan.attrRaw("setup_topology", null) || {}).layout;
+    return (setupTopology(this.host.plan) || {}).layout;
   }
 
   /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
   async applyTopology(data, labelKey, onSaved = () => {}) {
     const hass = this.host.hass;
-    if (!hass || typeof hass.callService !== "function") return;
+    if (!canCall(hass)) return;
     try {
       await hass.callService("heatpump_optimizer", "apply_topology", data);
       onSaved();
       this.note = L("setup.saved_reloading", { label: L(labelKey) });
     } catch (err) {
-      this.note = L("errors.could_not_save_layout", { err: serviceFailureText(hass, err) });
+      this.note = failedCall(hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
-    const note = this.host.shadowRoot && this.host.shadowRoot.querySelector(".setup-result");
+    const note = inCard(this.host, ".setup-result");
     if (note) note.textContent = this.note || "";
   }
 
@@ -21283,7 +21236,7 @@ class SetupPage {
     root.querySelectorAll("[data-tank]").forEach((btn) => {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const topo = this.host.plan.attrRaw("setup_topology", null) || {};
+        const topo = setupTopology(this.host.plan) || {};
         const { tank } = btn.dataset;
         const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
         this.persistTank(tank, !on);
@@ -21304,8 +21257,7 @@ class SetupPage {
     // them (`openHaLink`, R10-DEEPLINK's builder), so the copy that points
     // at a step has to name it -- the chip's aria-label does.
     for (const fold of root.querySelectorAll(".setup-fold-hit")) {
-      const toggle = (ev) => {
-        stop(ev);
+      onPress(fold, (ev) => {
         const keys = String((ev.currentTarget.dataset || {}).fold || "")
           .split(",").filter(Boolean);
         // What the label offers: it reads "Hide" with any row open.
@@ -21315,39 +21267,16 @@ class SetupPage {
           else this.unsetOpen.delete(k);
         }
         this.host.render();
-      };
-      fold.addEventListener("click", toggle);
-      fold.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        toggle(ev);
       });
     }
     for (const btn of root.querySelectorAll(".setup-chip-hit[data-configure]")) {
-      const follow = (ev) => {
-        stop(ev);
-        openHaLink(this.host, "options", null);
-      };
-      btn.addEventListener("click", follow);
-      btn.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        follow(ev);
-      });
+      onPress(btn, () => openHaLink(this.host, "options", null));
     }
     for (const hit of root.querySelectorAll(".setup-hit")) {
-      hit.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        openPicker(ev.currentTarget.dataset.key, false);
-      });
       // The hits are focusable buttons (role="button"), so Enter and Space
       // must do what a click does.
-      hit.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        if (ev.preventDefault) ev.preventDefault();
-        stop(ev);
-        openPicker(ev.currentTarget.dataset.key, true);
-      });
+      onPress(hit, (ev, viaKeyboard) =>
+        openPicker(ev.currentTarget.dataset.key, viaKeyboard));
     }
     const picker = root.querySelector(".setup-picker");
     if (!picker) return;
@@ -21362,8 +21291,7 @@ class SetupPage {
     // preventDefault, or the same key also closes the enlarged view.
     const onEscape = (ev) => {
       if (ev.key !== "Escape" || !this.pickerKey) return;
-      stop(ev);
-      if (ev.preventDefault) ev.preventDefault();
+      consume(ev);
       const key = this.pickerKey;
       this.closePicker();
       this.host.render();
@@ -21439,7 +21367,7 @@ class SetupPage {
         // `null` means "the user did not choose anything this visit", which
         // is a request to keep what the slot already has.
         const chose = this.pickerChoice;
-        const picked = chose === null || chose === undefined ? null : chose;
+        const picked = isUnset(chose) ? null : chose;
         const fromDom =
           select && typeof select.value === "string" && select.value
             ? select.value
@@ -21500,9 +21428,7 @@ class SetupPage {
               ? L("setup.setpoint_reloading", { n: payload.manual_setpoint })
               : L("setup.cleared_reloading");
         } catch (err) {
-          this.note = L("errors.could_not_assign", {
-            err: serviceFailureText(this.host.hass, err),
-          });
+          this.note = failedCall(this.host.hass, "errors.could_not_assign", err);
           // The picker stays open, and the render below rebuilds it.
           this.pickerFocus = true;
         }
@@ -21639,21 +21565,13 @@ function layoutSegCross(ax, ay, bx, by, cx, cy, dx, dy) {
   return t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9;
 }
 
+/** A polyline's segments, as pairs of points. */
+const layoutSegments = (pts) => pts.slice(1).map((p, i) => [pts[i], p]);
+
 function layoutPolylinesCross(ptsA, ptsB) {
-  for (let i = 1; i < ptsA.length; i++) {
-    for (let j = 1; j < ptsB.length; j++) {
-      const a0 = ptsA[i - 1];
-      const a1 = ptsA[i];
-      const b0 = ptsB[j - 1];
-      const b1 = ptsB[j];
-      if (
-        layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)
-      ) {
-        return true;
-      }
-    }
-  }
-  return false;
+  return layoutSegments(ptsA).some(([a0, a1]) =>
+    layoutSegments(ptsB).some(([b0, b1]) =>
+      layoutSegCross(a0.x, a0.y, a1.x, a1.y, b0.x, b0.y, b1.x, b1.y)));
 }
 
 function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
@@ -21675,22 +21593,13 @@ function layoutSegHitsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
 }
 
 function layoutPolylineHitsRect(pts, box) {
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    if (layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h)) {
-      return true;
-    }
-  }
-  return false;
+  return layoutSegments(pts).some(([a, b]) =>
+    layoutSegHitsRect(a.x, a.y, b.x, b.y, box.x, box.y, box.w, box.h));
 }
 
 function layoutPolylineLength(pts) {
-  let len = 0;
-  for (let i = 1; i < pts.length; i++) {
-    len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-  }
-  return len;
+  return layoutSegments(pts).reduce(
+    (len, [a, b]) => len + Math.hypot(b.x - a.x, b.y - a.y), 0);
 }
 
 /** Weighted crossing cost for one box layout and edge list. */
@@ -21801,19 +21710,24 @@ class LayoutEditor {
     return !!(this.edit && this.edit.active);
   }
 
+  /** The edit in progress, or null while the editor is closed. */
+  openEdit() {
+    return this.edit && this.edit.active ? this.edit : null;
+  }
+
   /** True when there is an edit worth writing: a change, and a layout to
    * name it. Either alone is not something to offer to save. */
   saveable() {
-    const ed = this.edit;
-    return !!(ed && ed.active && ed.match && ed.dirty);
+    const ed = this.openEdit();
+    return !!(ed && ed.match && ed.dirty);
   }
 
   /** True when there is something to take back: a change made since the
    * editor opened. An untouched drawing already IS the layout in use, so
    * Undo would do nothing and must not pretend otherwise. */
   undoable() {
-    const ed = this.edit;
-    return !!(ed && ed.active && ed.dirty && ed.baseline);
+    const ed = this.openEdit();
+    return !!(ed && ed.dirty && ed.baseline);
   }
 
   /** A position map copied down to its coordinate pairs. */
@@ -21897,37 +21811,13 @@ class LayoutEditor {
    * listeners live on the wrapper, which survives.
    */
   attach(root) {
-    const toggle = root.querySelector(".layout-edit-toggle");
-    if (toggle) {
-      toggle.addEventListener("click", (ev) => {
-        stop(ev);
-        this.toggle();
-      });
-    }
-    const save = root.querySelector(".layout-save");
-    if (save) {
-      // Returns the promise so a caller (and the tests) can await the call.
-      save.addEventListener("click", (ev) => {
-        stop(ev);
-        return this.save();
-      });
-    }
-    const undo = root.querySelector(".layout-undo");
-    if (undo) {
-      // A plain <button>, so the browser already turns Enter and Space into
-      // this same click; nothing keyboard-specific is needed here.
-      undo.addEventListener("click", (ev) => {
-        stop(ev);
-        this.undo();
-      });
-    }
-    const tidy = root.querySelector(".layout-tidy");
-    if (tidy) {
-      tidy.addEventListener("click", (ev) => {
-        stop(ev);
-        this.tidy();
-      });
-    }
+    onButton(root, ".layout-edit-toggle", () => this.toggle());
+    // Returns the promise so a caller (and the tests) can await the call.
+    onButton(root, ".layout-save", () => this.save());
+    // A plain <button>, so the browser already turns Enter and Space into
+    // this same click; nothing keyboard-specific is needed here.
+    onButton(root, ".layout-undo", () => this.undo());
+    onButton(root, ".layout-tidy", () => this.tidy());
     const canvas = root.querySelector(".setup-canvas");
     if (!canvas) return;
     canvas.addEventListener("pointerdown", this.onDown);
@@ -21949,7 +21839,7 @@ class LayoutEditor {
       // screen would show a system that does not exist.
       this.edit = null;
     } else {
-      const topo = this.host.plan.attrRaw("setup_topology", null) || {};
+      const topo = setupTopology(this.host.plan) || {};
       const positions =
         topo.positions && typeof topo.positions === "object"
           ? topo.positions
@@ -22007,7 +21897,7 @@ class LayoutEditor {
   evaluate() {
     const ed = this.edit;
     if (!ed) return;
-    const topo = this.host.plan.attrRaw("setup_topology", null) || {};
+    const topo = setupTopology(this.host.plan) || {};
     const catalog = Array.isArray(topo.catalog) ? topo.catalog : [];
     const drawn = new Set(ed.edges.map(edgeKey));
     const equals = (set) =>
@@ -22104,7 +21994,7 @@ class LayoutEditor {
   refresh() {
     const root = this.host.shadowRoot;
     if (!root) return;
-    const topo = this.host.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.host.plan);
     const canvas = root.querySelector(".setup-canvas");
     if (canvas && topo && Array.isArray(topo.slots)) {
       // A keyboard move or connect redraws the canvas the same way a drag's
@@ -22115,10 +22005,8 @@ class LayoutEditor {
       // gone, but the place or edge name it stood for is not) and refocus
       // it once the new markup is in.
       const active = root.activeElement;
-      const focusedPlace =
-        active && canvas.contains(active) ? (active.dataset || {}).place : null;
-      const focusedEdge =
-        active && canvas.contains(active) ? (active.dataset || {}).edge : null;
+      const { place: focusedPlace, edge: focusedEdge } =
+        (active && canvas.contains(active) && active.dataset) || {};
       const drawn = this.host.setup.svg(topo, { editing: this.editing(), edit: this.edit });
       this.boxes = drawn.boxes;
       canvas.innerHTML = drawn.html;
@@ -22146,8 +22034,7 @@ class LayoutEditor {
 
   /** Pointer client coordinates as viewBox units on the setup diagram. */
   point(ev) {
-    const root = this.host.shadowRoot;
-    const svg = root && root.querySelector(".setup-svg");
+    const svg = inCard(this.host, ".setup-svg");
     if (!svg || !svg.getBoundingClientRect || !ev) return null;
     const rect = svg.getBoundingClientRect();
     if (!rect || !rect.width) return null;
@@ -22172,8 +22059,8 @@ class LayoutEditor {
   }
 
   onDown(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const pt = this.point(ev);
     if (!pt) return;
     // A new gesture cancels any click still owed from the last one. The click
@@ -22205,13 +22092,12 @@ class LayoutEditor {
         dy: pt.y - box.y,
       };
     }
-    stop(ev);
-    if (ev.preventDefault) ev.preventDefault();
+    consume(ev);
   }
 
   onMove(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active || !ed.drag) return;
+    const ed = this.openEdit();
+    if (!ed || !ed.drag) return;
     const pt = this.point(ev);
     if (!pt) return;
     ed.drag.moved = true;
@@ -22231,8 +22117,8 @@ class LayoutEditor {
   }
 
   onUp(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active || !ed.drag) return;
+    const ed = this.openEdit();
+    if (!ed || !ed.drag) return;
     const drag = ed.drag;
     ed.drag = null;
     if (drag.kind === "edge") {
@@ -22253,8 +22139,8 @@ class LayoutEditor {
   }
 
   onClick(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     if (ed.suppressClick) {
       ed.suppressClick = false;
       stop(ev);
@@ -22279,17 +22165,16 @@ class LayoutEditor {
    * connecting anything.
    */
   onKeyDown(ev) {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const target = ev.target;
     const data = (target && target.dataset) || {};
     if (data.edge) {
-      if (ev.key !== "Enter" && ev.key !== " " &&
+      if (!isPressKey(ev) &&
           ev.key !== "Delete" && ev.key !== "Backspace") {
         return;
       }
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       this.removeEdge(data.edge);
       return;
     }
@@ -22300,15 +22185,13 @@ class LayoutEditor {
     const place = data.place;
     if (ev.key === "Escape") {
       if (!ed.kbConnectFrom) return;
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+      consume(ev);
       ed.kbConnectFrom = null;
       this.refresh();
       return;
     }
-    if (ev.key === "Enter" || ev.key === " ") {
-      if (ev.preventDefault) ev.preventDefault();
-      stop(ev);
+    if (isPressKey(ev)) {
+      consume(ev);
       const pending = ed.kbConnectFrom;
       if (!pending) {
         ed.kbConnectFrom = place;
@@ -22332,8 +22215,7 @@ class LayoutEditor {
     if (!dx && !dy) return;
     const box = (this.boxes || []).find((b) => b.place === place);
     if (!box) return;
-    if (ev.preventDefault) ev.preventDefault();
-    stop(ev);
+    consume(ev);
     // Cosmetic only, same as a drag's onMove: an arrow key never changes
     // which edges are drawn, so it can't change which layout the drawing
     // matches (`evaluate()` reads edges, not positions).
@@ -22404,8 +22286,8 @@ class LayoutEditor {
    * over in-column permutations (at most 72), not a heuristic.
    */
   tidy() {
-    const ed = this.edit;
-    if (!ed || !ed.active) return;
+    const ed = this.openEdit();
+    if (!ed) return;
     const arranged = layoutArrange(this.boxes, ed.edges);
     ed.positions = arranged;
     ed.dirty = true;
@@ -22422,7 +22304,7 @@ class LayoutEditor {
   async save() {
     const ed = this.edit;
     if (!this.saveable()) return;
-    if (!this.host.hass || typeof this.host.hass.callService !== "function") return;
+    if (!canCall(this.host.hass)) return;
     const note = this.host.shadowRoot.querySelector(".setup-result");
     const label = ed.match.label;
     try {
@@ -22436,9 +22318,7 @@ class LayoutEditor {
       this.host.setup.note = L("setup.saved_reloading", { label });
       this.edit = null;
     } catch (err) {
-      this.host.setup.note = L("errors.could_not_save_layout", {
-        err: serviceFailureText(this.host.hass, err),
-      });
+      this.host.setup.note = failedCall(this.host.hass, "errors.could_not_save_layout", err);
     }
     this.host.render();
     if (note) note.textContent = this.host.setup.note || "";
@@ -22999,7 +22879,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // "the card's setup page should not need a solve to draw". Gating the
     // only way in on plan data made the one page that can say WHICH sensor is
     // missing reachable only after a solve the missing sensor was preventing.
-    const topo = this.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.plan);
     const anySetup = !!(topo && Array.isArray(topo.slots) && topo.slots.length);
     // An install with genuinely nothing published stays as it was: no plan
     // and no topology is nothing to expand to, and the diagnostics below are
@@ -23113,15 +22993,7 @@ class HeatpumpOptimizerCard extends PlanCard {
       scoreStat.setAttribute(
         "aria-label", `${L("headline.score")} — ${L("headline.score_click_hint")}`
       );
-      scoreStat.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this._scoreOpen = !this._scoreOpen;
-        this._render();
-      });
-      scoreStat.addEventListener("keydown", (ev) => {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        ev.preventDefault();
-        ev.stopPropagation();
+      onPress(scoreStat, () => {
         this._scoreOpen = !this._scoreOpen;
         this._render();
       });
@@ -23187,7 +23059,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // while the sensor has no live value. The indoor sensor is the upper floor
     // in two-zone mode and the room otherwise (both written from one read), so
     // a single reading is the measured counterpart to the house/upper traces.
-    const nowTemp = indoorValue(indoorState(this));
+    const nowTemp = stateNumber(indoorState(this));
     const { svg, plot, geom, viewH, top } = renderChart(built, {
       expanded,
       spaceBlocked,
@@ -23400,7 +23272,7 @@ class HeatpumpOptimizerCard extends PlanCard {
   // collaborator shape.
 
   _setupPageHtml() {
-    const topo = this.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.plan);
     if (!topo || !Array.isArray(topo.slots)) {
       return `<div class="setup-page"><div class="empty">
         ${L("setup.not_published")}</div></div>`;
@@ -23484,7 +23356,7 @@ class HeatpumpOptimizerCard extends PlanCard {
   }
 
   _onExpandClick(ev) {
-    if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+    stop(ev);
     this.dialog.open();
   }
 
@@ -23608,7 +23480,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // Window from the published series, then overlay. Prepending at wall-clock
     // now before this would drop a historical fixture out of [now, now+hours].
     const dw = defaultWindow(spFc, rawDhw, cfg.hours, Date.now());
-    const dhwSt = plan.stateOf(plan.resolveEntity("dhw"));
+    const dhwSt = planState(plan, "dhw");
     const dhwAttrs = (dhwSt && dhwSt.attributes) || {};
     // Display order (#1260): the resolved per-day schedule the plan was
     // actually made against when per-day overrides are in force, else the
@@ -23792,7 +23664,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
 
   /** Everything the card shows, as text: an update that moves none of it draws nothing. */
   _signature() {
-    const topo = this.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.plan);
     if (topo !== this._topo.value) this._topo = { value: topo, text: JSON.stringify(topo) };
     const states = this._hass.states || {};
     const readings = ((topo && topo.slots) || []).map(({ entity }) => {
@@ -23809,7 +23681,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
 
   /** The plan sensor's own state, undefined where there is no such sensor. */
   _sensorState() {
-    return (this.plan.stateOf(this.plan.resolveEntity("space")) || {}).state;
+    return (planState(this.plan, "space") || {}).state;
   }
 
   _bodyHtml() {
