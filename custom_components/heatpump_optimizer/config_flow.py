@@ -378,7 +378,7 @@ from .const import (
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
 )
 from .entry_config import placed
-from . import cop_law, silent_mode
+from . import cop_law, quiet_windows, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     TWO_ZONE_FIELDS,
@@ -2392,13 +2392,20 @@ def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], f
     return {}
 
 
+def _off_window_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """``quiet_windows.save_overlap``, the services' rule, on a page saving hot-water windows."""
+    if quiet_windows.save_overlap(current, saved) is None:
+        return {}
+    return {CONF_DHW_WINDOWS: "dhw_windows_overlap_off"}
+
+
 def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
     """The refusals of the pages the suggested keys live on, for this save.
 
     A pair rule is judged only when the save carries half of that pair, so a
     stored pair the pre-fill never touched cannot block it.
     """
-    errors: dict[str, str] = {}
+    errors: dict[str, str] = _off_window_errors(saved, current)
     # D12-01: the pre-fill save never passes through the guarded building page,
     # and a GCHV pump under water control offers a flow write target, so the
     # building page's two-zone rule must fire here too -- a flow target saved on
@@ -3678,20 +3685,16 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         self, submit: dict[str, Any], current: dict[str, Any]
     ) -> dict[str, str]:
         errors: dict[str, str] = {}
-        window_problem = dhw_spec_problem(submit.get(CONF_DHW_WINDOWS, ""))
-        if window_problem is not None:
-            errors[CONF_DHW_WINDOWS] = window_problem
-        holiday_spec = submit.get(CONF_HOLIDAY_DHW_WINDOWS, "")
-        if holiday_spec:
-            holiday_problem = dhw_spec_problem(holiday_spec)
-            if holiday_problem is not None:
-                errors[CONF_HOLIDAY_DHW_WINDOWS] = holiday_problem
+        for key in (CONF_DHW_WINDOWS, CONF_HOLIDAY_DHW_WINDOWS):
+            problem = dhw_spec_problem(submit.get(key) or "")
+            if problem is not None:
+                errors[key] = problem
         # #1260: each revealed per-day field gets the ordinary verdicts
         # plus the selector refusal, on its own key.
         errors.update(_dhw_day_field_errors(submit))
         if not errors and _dhw_min_too_close(submit, current):
             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
-        return errors
+        return errors or _off_window_errors(submit, current)
 
     # Tank size, inlet water, advanced DHW learning and the pump's switch.
     async_step_hot_water_tank = _registry_step("hot_water_tank")

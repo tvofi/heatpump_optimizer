@@ -79,7 +79,7 @@ from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
+from .pump_arbiter import (ECHO_GRACE_S, ISSUE_IGNORED, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_on, supply_switch)
 from .runs import MIN_PAUSE, MIN_RUN
 
@@ -313,6 +313,11 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
                     live.label, key)
     return await pump_mode.write_mode(inp.hass, entity, key)
+
+
+def raised_notices(held: ArbiterState) -> dict[str, bool]:
+    """Each notice raised on a change of ``held``, and whether it is up now."""
+    return {ISSUE_IGNORED: bool(held.retry), ISSUE_COOLING: held.cooling_asked, ISSUE_RETURN: held.return_unheld}
 
 
 def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:

@@ -42,7 +42,7 @@ from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfSpeed
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
@@ -319,7 +319,7 @@ from .grid_fee import (
 )
 from .dhw_draws import labels_for
 from .dhw_learning import DhwProfileLearner
-from .legionella import LegionellaGuard
+from .legionella import LegionellaGuard, raised_notices as legionella_notices
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import feed_currency, figure_currency, resolve_currency
@@ -1604,7 +1604,8 @@ async def async_factory_reset(coord: Any, scope: str) -> bool:
 
 async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
     """A reset's undo point back: its stores' documents and the settings it dropped,
-    over the wiring in force; spent, an ordinary snapshot. False where the unload is refused."""
+    over the wiring in force; spent, an ordinary snapshot. Raises where the unload is refused:
+    the point did qualify, which False would deny (D6-s11-09)."""
     undo = snap["before_reset"]
 
     async def spent() -> Mapping[str, Any]:
@@ -1612,7 +1613,14 @@ async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
         await coord._async_save_snapshots()
         return undo.get("stores") or {}
 
-    return await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo))
+    entry = coord.entry
+    if not await _async_rewrite_entry(coord, spent, undone_settings(entry.data, entry.options, undo)):
+        raise HomeAssistantError(
+            f"The factory reset of {entry.entry_id} was not undone: Home Assistant refused to unload "
+            "the entry; settings and learned state are unchanged",
+            translation_domain=DOMAIN, translation_key="restore_learned_snapshot_undo_refused",
+            translation_placeholders={"entry_id": entry.entry_id})
+    return True
 
 #: Which configured entity backs each published temperature -- the table
 #: `_thermal_view` builds its ``reading_ok`` map from. ``ThermalState`` has
@@ -3719,6 +3727,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #1755 r1: a released entry drops its worker-fallback latch, so a removed
         # entry cannot hold the shared repair issue or leak a key after it is gone.
         _clear_worker_fallback(self.hass, self.entry.entry_id)
+        issues.clear_raised(self.hass, {
+            "price_feed_stale": self._tibber_outage_cycles > 0,
+            "pump_mode_unreadable": self._pump_mode_expired_notice,
+            **legionella_notices(self._legionella), **supply_hold.raised_notices(pump_arbiter.state_for(self))})
         self._input_returns.release()
         for name in ("_unsub_ecl110_state", "_unsub_peak_guard", "_unsub_defrost"):
             unsub = getattr(self, name, None)
@@ -5926,31 +5938,22 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         self._pump_mode_expired_notice = expired
         if not expired:
-            try:
-                ir.async_delete_issue(self.hass, DOMAIN, "pump_mode_unreadable")
-            except Exception as err:  # noqa: BLE001 - clearing is best-effort
-                _LOGGER.debug("Could not clear the mode notice: %s", err)
+            issues.clear_issue(self.hass, "pump_mode_unreadable")
             return
         _LOGGER.warning(
             "The heat pump's operating mode entity has been unreadable for "
             "over %.0f min; the mode it last reported (%s) has stopped "
             "acting and the plan is back to assuming full capability",
             MODE_LAST_GOOD_MAX_AGE_MINUTES,
-            self._pump_mode_last_good.label
-            if self._pump_mode_last_good is not None
-            else "unknown",
+            getattr(self._pump_mode_last_good, "label", "unknown"),
         )
-        _create_issue(
+        issues.set_issue(
             self.hass,
-            DOMAIN,
             "pump_mode_unreadable",
-            is_fixable=False,
-            # Derived from the live reading, so it is re-raised for as long
-            # as the entity stays unreadable and clears the moment it returns.
-            severity=ir.IssueSeverity.WARNING,
+            True,
             # One text per mode: the label is English (``ModeCapability.text_key``).
             translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}",
-            translation_placeholders={"hours": f"{MODE_LAST_GOOD_MAX_AGE_MINUTES / 60.0:.0f}"},
+            placeholders={"hours": f"{MODE_LAST_GOOD_MAX_AGE_MINUTES / 60.0:.0f}"},
         )
 
     def _dhw_effective_windows(self, days: int = 0) -> list[Any]:
@@ -9429,7 +9432,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._async_save_snapshots()
 
     async def async_restore_learned_snapshot(self) -> bool:
-        """The one-click rollback service. True when a snapshot applied."""
+        """The one-click rollback service. True when a snapshot applied, False when none qualifies."""
         # ls-r1: every store the restore rewrites is read first, or a startup
         # read still in flight lands on top of the restored learner; and the
         # ring it restores from, or a restore right after setup finds it

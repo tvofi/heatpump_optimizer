@@ -819,3 +819,15 @@ class LegionellaGuard:
         # Not persistent: it is derived from the live mode reading, so it is
         # re-raised on the next cycle for as long as the mode stands.
         self._interval_notice("dhw_legionella_mode_blocked", "overdue_days", overdue_days, params)
+
+
+def raised_notices(guard: LegionellaGuard) -> dict[str, bool]:
+    """Each notice ``guard`` raises on a change, and whether it is up now."""
+    return {
+        "dhw_legionella_off_step": guard.off_step.signature is not None,
+        "dhw_legionella_overdue": guard.overdue_notice is not None,
+        "dhw_legionella_mode_blocked": guard.mode_block_notice is not None,
+        "dhw_legionella_above_setpoint": guard.ceiling_notice is not None,
+        "dhw_disinfection_reverted": guard.reverted_notice,
+        "dhw_disinfection_write_failed": guard.write_failed_notice,
+    }

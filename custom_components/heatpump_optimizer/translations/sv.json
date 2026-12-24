@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} är en {domain}-enhet; {key} accepterar {domains}"
     },
+    "assign_entity_shared": {
+      "message": "{entity_id} är redan kopplad till en annan värmekälla ({key}); välj en egen entitet eller töm den platsen först"
+    },
     "apply_topology_exchanger_tank": {
       "message": "Varmvattnets värmeväxlare gäller bara en separat varmvattentank"
     },
@@ -588,6 +591,12 @@
     "run_optimization_solve_failed": {
       "message": "Optimeringen kördes inte för {entry_ids}: lösaren misslyckades; felet finns i integrationens logg"
     },
+    "run_optimization_sign_in_refused": {
+      "message": "Optimeringen kördes inte för {entry_ids}: Tibber avvisade den konfigurerade token; autentisera integrationen igen"
+    },
+    "run_optimization_refresh_failed": {
+      "message": "Optimeringen kördes inte för {entry_ids}; felet finns i integrationens logg"
+    },
     "simulate_plan_no_plan": {
       "message": "Simuleringen kunde inte köras för {entry_ids}: det finns ingen plan än, så det finns inget att jämföra med; vänta tills den första optimeringen är klar"
     },
@@ -638,6 +647,9 @@
     },
     "restore_learned_snapshot_no_snapshot": {
       "message": "Ingen inlärd ögonblicksbild uppfyller kraven för återställning för {entry_ids}: en ögonblicksbild kräver friska indata och noggrannhet inom bandet när den togs"
+    },
+    "restore_learned_snapshot_undo_refused": {
+      "message": "Fabriksåterställningen av {entry_id} ångrades inte: Home Assistant vägrade avlasta posten; inställningar och inlärt tillstånd är oförändrade"
     },
     "restore_learned_snapshot_no_refit": {
       "message": "Ingen omanpassning av värmeförlusten finns att godta för {entry_ids}: den kräver ett aktivt driftlarm och tre lugna dagar med underlag"
@@ -2149,6 +2161,7 @@
       "cannot_connect": "Kunde inte nå Tibber för att kontrollera token. Kontrollera internetanslutningen och försök igen.",
       "invalid_dhw_windows": "Tiderna kunde inte tolkas. Använd 24-timmarsformat separerat med komma, till exempel \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "En varmvattenperiod är kortare än {min_window_minutes} minuter. Planen görs i steg om {min_window_minutes} minuter, så en kortare period skulle gälla ett helt steg, längre än angivet. För varmvatten till en viss tid, börja perioden på kvarten vid eller före den.",
+      "dhw_windows_overlap_off": "En varmvattenperiod överlappar ett av dina tysta av-fönster. Värmepumpen hålls då avstängd, så vattnet skulle inte värmas. Ändra perioden, eller ändra av-fönstret först.",
       "freq_control_needs_number": "Styrning skriver frekvensen via en number-entitet. Välj en, eller behåll läget observera: en frekvenssensor ensam kan bara observeras.",
       "flow_meter_needs_probes": "En flödesgivare behöver både värmepumpens framlednings- och returgivare, på samma vatten. Ange dem på värmepumpssidan, eller töm flödesgivaren.",
       "cop_entity_needs_power": "En COP-givare behöver värmepumpens effektmätare eller en värmemängdsmätare för att väga sina avläsningar. Ange en, eller töm COP-givaren.",
@@ -2608,10 +2621,14 @@
         "step": {
           "confirm": {
             "title": "Sätt pumpen till {target} °C",
-            "description": "Pumpens varmvattenbörvärde på {entity} ligger under {target} °C. Det här skriver minst {target} °C till den enheten, desinfektions- eller minimumtemperaturen som redan är konfigurerad."
+            "description": "Pumpens varmvattenbörvärde på {entity} ligger under {target} °C. Det här skriver {target} °C till den enheten: desinfektions- eller minimumtemperaturen som redan är konfigurerad, på enhetens eget steg och inom dess maximum."
           }
         }
       }
+    },
+    "dhw_setpoint_maximum_too_low": {
+      "title": "Värmepumpens börvärde för varmvatten kan inte nå den konfigurerade temperaturen",
+      "description": "Varmvattenbörvärdet {entity} går inte högre än {maximum} °C, men desinfektions- eller minimumtemperaturen du har konfigurerat är {target} °C. Optimeraren skriver aldrig över entitetens maximum, så tanken får aldrig en begäran över {maximum} °C. Höj maximum i värmepumpen eller dess integration om det går, eller sänk den konfigurerade temperaturen till högst {maximum} °C om det är varmt nog för dig. Meddelandet försvinner av sig självt när börvärdet kan nå temperaturen."
     },
     "space_setpoint_unreadable": {
       "title": "Börvärdesenheten för rumsuppvärmning rapporterar inte",
