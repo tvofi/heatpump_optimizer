@@ -12,3 +12,4 @@
 1798079643 CKPT entities rerun done; stress.py running alone snapshot 0754e07e7e0e
 1798079987 HB alive
 1798080592 HB alive
+1798080810 HB DONE bf9422e6b2e7f93b3161f231a8523943483e6e47 at handoff/r12-merge2-4809, body handoff-body/r12-merge2-4809; NOTE 1: golden.py clean on head and main; doc_claims.py had one red (comment ratchet, #4888's text), fixed; entities.py had one red (latch owner self._issue_hass), fixed; stress.py green
