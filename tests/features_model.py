@@ -6403,10 +6403,6 @@ R.check(
 )
 
 
-# ---------------------------------------------------------------------------
-# R12-SEAM-plant-laws: preset upper slab mass, energy conservation, bounds,
-# resistive floor after derate, combined leg level, shared laws and copies.
-# ---------------------------------------------------------------------------
 R.section("R12-SEAM-plant-laws")
 from heatpump_optimizer import (  # noqa: E402
     battery as _pl_bat,
@@ -6421,7 +6417,6 @@ from heatpump_optimizer import (  # noqa: E402
 )
 from datetime import datetime as _pl_dt, timezone as _pl_tz  # noqa: E402
 
-# #4729 (D3-k3-7): upper floor heating retains emitter slab mass in derive().
 for _le in (_pl_pre.EMITTER_FLOOR, _pl_pre.EMITTER_RADIATORS):
     _up_fl = _pl_pre.derive(_pl_pre.BuildingPreset(two_zone=True, upper_emitter=_pl_pre.EMITTER_FLOOR, lower_emitter=_le))
     _up_rd = _pl_pre.derive(_pl_pre.BuildingPreset(two_zone=True, upper_emitter=_pl_pre.EMITTER_RADIATORS, lower_emitter=_le))
@@ -6433,8 +6428,6 @@ for _le in (_pl_pre.EMITTER_FLOOR, _pl_pre.EMITTER_RADIATORS):
         repr((_up_fl["upper_floor_thermal_mass"], _up_rd["upper_floor_thermal_mass"])),
     )
 
-# #4648 (D2-k1-2): apply_dhw_coil caps coil debit at wood tank heat above inlet
-# and leaves the excess on draw_kw so no heat is fabricated.
 _cl_p_small = _hm_tm.ThermalParameters.from_config({
     "mixing_valve_mode": "manual", "wood_tank_top_entity": "sensor.w", "wood_tank_volume": 50.0,
     "dhw_enabled": True, "dhw_inlet_temperature": 10.0, "dhw_setpoint": 55.0,
@@ -6467,7 +6460,6 @@ R.check(
     and _hm_tm.dhw_coil_debit(11.0, 10.0, 0.5, 8.0, 0.5, 0.25) == (10.0, 4.0),
 )
 
-# #4649 (D2-k1-3): combi store draw is bounded above min(inlet, ambient).
 _cb_p = _hm_tm.ThermalParameters.from_config({
     "mixing_valve_mode": "manual", "buffer_tank_volume": 100.0, "buffer_max_temperature": 70.0,
     "dhw_enabled": True, "dhw_combi_tank_enabled": True,
@@ -6506,8 +6498,6 @@ R.check(
     == [-5.0, 3.0, -4.4, -0.5, -0.6, 0.0, -0.5],
 )
 
-# The bound is taken inside the stability sub-steps, scalar step and batch twin
-# to the bit: a light valved store that subdivides, on a flux the taps ask for.
 for _tz_on in (False, True):
     _cs_p = replace(_cb_p, two_zone_enabled=_tz_on)
     _cs_m = _hm_tm.ThermalModel(_cs_p)
@@ -6525,7 +6515,6 @@ for _tz_on in (False, True):
         repr((float(np.min(_cs_sc)), _cb_floor)),
     )
 
-# #4650 (D2-k1-4): unvalved direct plants respect flow_heat_c in scalar and batch steps.
 for _tz_on in (False, True):
     _dc_p = replace(_hm_tm.ThermalParameters.from_config({
         "mixing_valve_mode": "none", "heat_pump_max_power": 12.0, "flow_heat_c": 55.0,
@@ -6616,16 +6605,16 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
     _ct_p = np.random.default_rng(4859).uniform(0.0, 12.0 if _hot else 0.5, (5, 24))
     _ct_calls: list[int] = []
 
-    def _ct_law(*a: object, _law: object = _hm_tm.direct_excess_kw, _seen: list[int] = _ct_calls) -> object:
+    def _ct_law(*a: object, _law=_hm_tm.direct_excess_kw, _seen: list[int] = _ct_calls) -> object:
         _seen.append(1)
-        return _law(*a)  # type: ignore[operator]
+        return _law(*a)
 
-    def _ct_uncertified(p: object, dt: float, held: bool = True, _take: object = _hm_tm.direct_limits) -> tuple[float, float, float]:
-        return (*_take(p, dt, held)[:2], 0.0)  # type: ignore[operator]
+    def _ct_uncertified(p: object, dt: float, held: bool = True, _take=_hm_tm.direct_limits) -> tuple[float, float, float]:
+        return (*_take(p, dt, held)[:2], 0.0)
 
-    def _ct_walk(m: object = _ct_m, s0: object = _ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
-        rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]  # type: ignore[attr-defined]
-        bat = m.simulate_trajectory_batch(s0, p, w, dt_hours=0.25)  # type: ignore[attr-defined]
+    def _ct_walk(m=_ct_m, s0=_ct_s, w: object = _ct_w, p: np.ndarray = _ct_p) -> list[np.ndarray]:
+        rows = [m.simulate_trajectory(s0, row, w, dt_hours=0.25) for row in p]
+        bat = m.simulate_trajectory_batch(s0, p, w, dt_hours=0.25)
         return [np.array([r[k] for r in rows]) for k in range(6)] + [
             bat[k] for k in ("room", "slab", "upper", "lower", "buffer", "refused")]
 
@@ -6642,8 +6631,6 @@ for _tz_on, _rad, _hot in ((False, 0.5, True), (True, 0.0, True), (True, 0.3, Tr
         repr((_ct_n, len(_ct_calls), float(_ct_gated[5].max()))),
     )
 
-# Either circuit may be the hot one: with only the upper floor, or only the
-# slab, near the ceiling, the batch still refuses what the scalar walk does.
 _hc_got = {}
 for _hc_up, _hc_sl in ((54.0, 25.0), (25.0, 54.0)):
     _hc_m = _hm_tm.ThermalModel(replace(
@@ -6697,7 +6684,6 @@ R.check(
     repr(_iv_bad),
 )
 
-# #4651 (D2-k2-1), #4652 (D2-k2-2), and #4656 (D2-k2-6): resistive floor after derate, Carnot bound, combined leg level.
 _pf_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=5.0, cop_partload_derate=0.2)
 _pf_p0 = replace(_pf_p, cop_partload_derate=0.0)
 _pf_m = _hm_tm.ThermalModel(_pf_p)
@@ -6735,7 +6721,6 @@ R.check(
     repr((_hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0), _pf_dhw, _pf_both[4][1], _pf_dhw_want, _pf_dhw_solo, _pf_carnot_eq)),
 )
 
-# #4693 (D7-k1-39): shared valve_store helpers match scalar step and batch twin.
 _vs_p = _hm_tm.ThermalParameters(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_area_ratio=0.35)
 R.check(
     "buffer_loss_kw and floor_weighted_room compute the shared laws",
@@ -6743,8 +6728,6 @@ R.check(
     and _hm_tm.floor_weighted_room(22.0, 20.0, 0.35) == 22.0 * 0.35 + 20.0 * 0.65,
 )
 
-# #4706 (D7-k3-11): coordinator._max_pump_rise, scenario_savings._thermostat_weight,
-# and sysid.SystemIdentification.step agree with delivered_heat_kw / power_for_heat_kw.
 _s7_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0, cop_partload_derate=0.2)
 _s7_m = _hm_tm.ThermalModel(_s7_p)
 _s7_fk = _NS_P6(_thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
@@ -6817,8 +6800,6 @@ for _d in (0.0, 0.2, 0.3):
 R.check("a booked draw replays as itself behind a valve at derate 0, 0.2 and 0.3; unvalved the heat goes in as heat",
         not _rt_bad, repr(_rt_bad))
 
-# #4651's inverses: each returns the draw its own forward delivers the heat at,
-# taper and top-up included, over COPs that floor and COPs that do not.
 _iv2_bad = []
 for _c in (0.9, 1.0, 1.05, 1.2, 3.0):
     for _base in (0.0, 1.5, 3.5):
@@ -6835,7 +6816,7 @@ for _c in (0.9, 1.0, 1.05, 1.2, 3.0):
                     _iv2_bad.append(("added", _c, _base, _add, _sp))
         if _base and abs(float(_hm_tm.dhw_power_kw(_iv_p, 50.0, _hm_tm.dhw_heat_kw(_iv_p, _c, 50.0, _base) / _c, _c)) - _base) > 1e-9:
             _iv2_bad.append(("dhw_power", _c, _base))
-for _bs in (0.0, 0.5, 2.0, 4.0):  # beside another leg's draw, at the level of both
+for _bs in (0.0, 0.5, 2.0, 4.0):
     for _c in (1.05, 3.0):
         for _x0, _x1 in ((0.3, 1.0), (1.0, 0.2), (2.5, 0.7)):
             _g = lambda kw, _c=_c, _bs=_bs: float(_hm_tm.delivered_heat_kw(_iv_p, _c, kw, kw + _bs))
@@ -6879,7 +6860,6 @@ R.check("every production call of a power inverse carries the COP that floors it
         and [c[2] for c in _iv_calls(ast.parse("dhw_power_kw(p, t, h)"))] == [False],
         repr([c for c in _iv_all if not c[3]] or len(_iv_all)))
 
-# #4648 on the planner's side: it credits the coil only the relief the walk gives.
 _cr_bad = []
 for _vol in (50.0, 500.0):
     _cr_p = replace(_cl_p_small, wood_tank_volume=_vol)
@@ -6894,8 +6874,6 @@ for _vol in (50.0, 500.0):
                 _cr_bad.append((_vol, _wood, _rate, _plan, _walk))
 R.check("the planner's coil credit is the walk's own, a wood tank too small to give it included", not _cr_bad, repr(_cr_bad))
 
-# #4656 on the solver's side: the hot-water draw beside the schedule sets the
-# level in the scalar walk and the batch to the bit; no derate reads nothing.
 _lv_bad = []
 for _tz_on in (False, True):
     for _d in (0.0, 0.2):
@@ -6923,8 +6901,6 @@ _cl_own = _cl_m.simulate_trajectory_with_dhw(
 _cl_own_want = _cl_m.simulate_step(_cs_st, 1.4, 0.0, dt_hours=0.25, buffer_exo_kw=_cl_flux[1], level_kw=4.4).buffer_tank_temperature
 R.check("a walk of the hot water as planned charges the combi store at its own draw, the space leg still at the level of both",
         _cl_own == _cl_own_want > _cl_got, repr((_cl_own, _cl_own_want, _cl_got)))
-# The buffer-cap repair replays and cuts at that level too: with hot water
-# beside it a step's space heat is smaller, so the tank refuses less.
 _bc_p = replace(_hm_tm.ThermalParameters.from_config({
     "mixing_valve_mode": "manual", "mixing_valve_target": 21.0, "buffer_tank_volume": 100.0, "buffer_max_temperature": 50.0,
     "heat_pump_max_power": 5.0, "heat_pump_min_power": 1.0}), cop_partload_derate=0.2)
@@ -6940,8 +6916,6 @@ R.check("the buffer-cap repair replays and cuts at space + hot water: a two-leg 
         _bc_caps[0.2, None] == _bc_caps[0.2, 0.0] and _bc_caps[0.2, 3.0][0] > _bc_caps[0.2, None][0]
         and max(_bc_caps[0.2, None]) < 5.0 and np.allclose(_bc_caps[0.0, None], _bc_caps[0.0, 3.0], rtol=0, atol=1e-12), repr(_bc_caps))
 
-# dr2-2: the store program's fill to the ceiling, at derate 0.2 and at a COP
-# the floor binds on: the level it asks for lands the tank on the ceiling.
 _fc_bad = []
 for _d in (0.0, 0.2):
     for _c in (1.05, 2.5):
@@ -7103,8 +7077,8 @@ for _tz_on in (False, True):
             "heat_pump_max_power": 6.0}), two_zone_enabled=_tz_on, cop_partload_derate=_d))
         _lx_calls: list[tuple] = []
 
-        def _lx_series(*a: object, _real: object = _pl_opt.combi_dhw_net_series, _seen: list = _lx_calls, **k: object) -> np.ndarray:
-            _seen.append((a, _real(*a, **k)))  # type: ignore[operator]
+        def _lx_series(*a: object, _real=_pl_opt.combi_dhw_net_series, _seen: list = _lx_calls, **k: object) -> np.ndarray:
+            _seen.append((a, _real(*a, **k)))
             return _seen[-1][1]
 
         with mock.patch.object(_pl_opt, "combi_dhw_net_series", _lx_series):
@@ -7144,8 +7118,6 @@ with mock.patch.object(_pl_opt, "_combi_dhw_exo", side_effect=lambda *a, **k: _l
         pass
 R.check("the flux exchange passes the space plan it fixes", len(_lx_seen) == 1 and _lx_seen[0] is _lx_sp, repr(_lx_seen))
 
-# The taper's cap is floored as the law it bounds: where the taper takes
-# nothing (its fraction 1), a floored COP still delivers the draw itself.
 _cf_bad = []
 for _d in (0.0, 0.3):
     _cf_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=3.0, cop_partload_derate=_d,
@@ -7166,22 +7138,22 @@ R.check("the hot-water taper's cap is floored as the forward law is, its per-COP
 # lifted, and the law decides at the run's end what stands.
 
 
-def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.0, *patches: object) -> tuple[int, list[float], float]:
+def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.0, *patches) -> tuple[int, list[float], float]:
     """(solver evaluations, plan, objective) of one 24 h solve, under ``patches``."""
     from contextlib import ExitStack
     evals: list[int] = []
     model = _hm_tm.ThermalModel(replace(
         _hm_tm.ThermalParameters.from_config({"heat_pump_max_power": 6.0, **config}), two_zone_enabled=two_zone))
 
-    def counted(*a: object, _real: object = _pl_opt._scoped_minimize, **k: object) -> object:
-        res = _real(*a, **k)  # type: ignore[operator]
+    def counted(*a: object, _real=_pl_opt._scoped_minimize, **k: object) -> object:
+        res = _real(*a, **k)
         evals.append(int(res.nfev))
         return res
 
     with ExitStack() as stack:
         stack.enter_context(mock.patch.object(_pl_opt, "_scoped_minimize", counted))
         for patch in patches:
-            stack.enter_context(patch)  # type: ignore[arg-type]
+            stack.enter_context(patch)
         res = _pl_opt.HeatPumpOptimizer(model, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
             initial_state=_hm_tm.ThermalState(room_temperature=21.0, slab_temperature=start_c, buffer_tank_temperature=30.0,
                                               upper_floor_temperature=21.0, lower_floor_temperature=21.0),
@@ -7189,9 +7161,9 @@ def _st_solve(config: dict, two_zone: bool, outdoor: float, start_c: float = 23.
     return sum(evals), [float(v) for v in res.power_schedule], float(res.objective_value)
 
 
-def _st_no_free(_real: object = _pl_opt._multi_start_minimize) -> object:
+def _st_no_free(_real=_pl_opt._multi_start_minimize) -> object:
     """Every multi-start under the law from its first descent."""
-    return mock.patch.object(_pl_opt, "_multi_start_minimize", lambda *a, free_batch=None, **k: _real(*a, **k))  # type: ignore[operator]
+    return mock.patch.object(_pl_opt, "_multi_start_minimize", lambda *a, free_batch=None, **k: _real(*a, **k))
 
 
 _st_none = mock.patch.object(_hm_tm, "direct_excess_kw", lambda heat, *a: heat * 0.0)
@@ -7207,8 +7179,6 @@ for _tz_on in (False, True):
 _st_valve = [_st_solve({"mixing_valve_mode": "manual", "buffer_tank_volume": 300.0}, False, 0.0, 23.0, *p) for p in ((), (_st_no_free(),))]
 R.check("a valved plant's solve moves by no evaluation", _st_valve[0] == _st_valve[1], repr([(s[0], s[2]) for s in _st_valve]))
 
-# The lifted batch refuses exactly nothing and stays finite with heat far over
-# the ceiling, where the law refuses; the ceiling is the law's own when held.
 for _tz_on in (False, True):
     _lf_m = _hm_tm.ThermalModel(replace(_hm_tm.ThermalParameters.from_config(
         {"mixing_valve_mode": "none", "heat_pump_max_power": 12.0, "flow_heat_c": 35.0}), two_zone_enabled=_tz_on))
@@ -7249,14 +7219,12 @@ R.check("a run stands where the law reads the lifted batch's value at its own en
                     "heat refused": ([("free", 0), ("law", 0), ("law", 1)], []),
                     "heat refused, memo dropped it": ([("free", 0), ("law", 0), ("law", 0)], [1])}, repr(_ds_out))
 
-# Lifting needs the law's batch: a multi-start given none makes no batch call.
 _nb_calls: list[int] = []
 _nb_res = _pl_opt._multi_start_minimize(
     lambda x: float(np.sum((x - 1.0) ** 2)), [np.zeros(3)], [(0.0, 2.0)] * 3, free_batch=lambda rows: _nb_calls.append(1) or np.sum(rows ** 2, axis=1))
 R.check("a multi-start given no batch objective makes no batch call, a lifted one offered or not",
         _nb_calls == [] and np.allclose(_nb_res.x, 1.0, atol=1e-3), repr((_nb_calls, _nb_res.x)))
 
-# #4549 (D14-k1-5): one owner per whole-body copy.
 _sc_c = _pl_bat.StorageComponent("a", 2.0, 22.0, 20.0, 24.0)
 _sc_vb = _pl_bat.VirtualBattery([_sc_c])
 R.check(
@@ -7573,11 +7541,11 @@ for _d, _valve, _out in ((0.2, "none", 2.0), (0.2, "manual", -8.0), (0.0, "none"
         _rk_house(heat_pump_cop_partload_derate=_d, mixing_valve_mode=_valve)))
     _rk_arms: list[object] = []
 
-    def _rk_lowest(opt: object, through: object, branch: bool, _real: object = _pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
+    def _rk_lowest(opt: object, through, branch: bool, _real=_pl_opt._lowest_arm, _seen: list = _rk_arms) -> object:
         def kept(arm: str, first: object) -> object:
-            _seen.append(through(arm, first))  # type: ignore[operator]
+            _seen.append(through(arm, first))
             return _seen[-1]
-        return _real(opt, kept, branch)  # type: ignore[operator]
+        return _real(opt, kept, branch)
 
     with mock.patch.object(_pl_opt, "_lowest_arm", _rk_lowest):
         _rk_r = _pl_opt.HeatPumpOptimizer(_rk_m, _pl_opt.OptimizationConfig()).optimize(inputs=_lx_inputs(
