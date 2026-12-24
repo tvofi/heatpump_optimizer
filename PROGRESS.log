@@ -19,3 +19,4 @@
 1798081286 CKPT step policy_lint rc=0 snapshot c4df98611a72
 1798081439 CKPT step brief_lint rc=0 snapshot 7d5bda3b74ac
 1798081454 CKPT step no_copies rc=0 snapshot bfbb57217824
+1798081463 CKPT step mutation_table rc=0 snapshot 4e89f94a08d5
