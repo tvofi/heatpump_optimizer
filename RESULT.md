@@ -73,7 +73,7 @@ self-test gh-call-log-shim rc=0 (9 s, logs/064.log)
 self-test state-doc-writer rc=0 (16 s, logs/065.log)
 self-test outside-contract rc=0 (6 s, logs/066.log)
 self-test tick-loop rc=0 (122 s, logs/067.log)
-self-test beat-job-rows: NOT RUN
+self-test beat-job-rows rc=0 (96 s, logs/068.log)
 self-test selftest-absorb: NOT RUN
 self-test hooks-setup: NOT RUN
 self-test agy-local-ports: NOT RUN
