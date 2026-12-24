@@ -60,7 +60,7 @@ from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
     DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
-    WOOD_TANK_MAX_TEMP,
+    PUMP_DUTY_MODES, WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
 from .dhw_charges import ChargeRuns
@@ -69,7 +69,7 @@ from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
 from .entry_config import EntryConfig
-from .fd_gradient import batch_fd_gradient as _batch_fd_gradient
+from .fd_gradient import batch_fd_gradient as _batch_fd_gradient, run_once as _run_once
 from .manual_plan import _pin_is_free
 from .comfort_floor import mark_room_floor, raised_floor
 from .payload import (
@@ -293,7 +293,7 @@ def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
     return duty_legs.entry_rule(duty_legs.leg_rule(
         _priced_stops(opt) or (0.0, 0.0), duty_legs.priced_pair(opt.config.duty_switch_off_seconds),
         opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped,
-        opt.config.dhw_approach_minutes)
+        opt.config.dhw_approach_minutes)._replace(served=opt.config.serves_duty_legs)
 
 
 def _stop_availability(
@@ -728,6 +728,20 @@ def _commit_runs(
     except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships
         _LOGGER.debug("Committing runs failed, the projection ships: %s", err)
         return first, scope
+
+
+def _served_space(
+    opt: HeatPumpOptimizer, space: np.ndarray, scope: _Scope, dhw: np.ndarray, maxiter: int,
+) -> tuple[np.ndarray, _Scope]:
+    """A solved space plan whose every heating draw is served (``duty_legs.serve_solved``), and its scope."""
+    def around(served: np.ndarray, bounds: list[tuple[float, float]]) -> np.ndarray:
+        if _engaged(opt):
+            solved = _resolved_runs(opt, dhw, maxiter, [(served, (bounds, *scope[1:]))])
+            return served if solved is None else solved[1]
+        run = _lbfgsb_run(scope[1], scope[2], served, bounds, (dhw,), maxiter, dict[bytes, Any]())
+        return np.asarray(run.x, dtype=float)
+    space, bounds = duty_legs.serve_solved(space, scope[0], dhw, _duty_floor(opt), _leg_rule(opt), around)
+    return space, (bounds, *scope[1:])
 
 
 def _padded_nonneg(values: Any, n_steps: int) -> np.ndarray:
@@ -1538,8 +1552,8 @@ def _lbfgsb_run(
             batch_objective, bounds, _LBFGSB_FD_EPS, memo,
         )
         jac = True
-    return _scoped_minimize(
-        fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
+    return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
+        _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
         options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
     )
 
@@ -1997,7 +2011,8 @@ def _combi_flux_exchange(
 
     def short(schedule: np.ndarray, net: np.ndarray) -> float:
         """How far the store falls under the requirement at worst, K."""
-        gaps = planner._dhw_shortfall(
+        sized = planner.beside(space_power if model.params.cop_partload_derate else None)
+        gaps = sized._dhw_shortfall(
             None, schedule, float(h.initial_state.dhw_temperature), h.outdoor_temps, draw_rates,
             h.dt, h.humidity, np.asarray(opt._dhw_requirement), set(), net)[1]
         return float(np.max(gaps))
@@ -2061,8 +2076,9 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
 
 
 def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple[Any, ...], candidate: tuple[Any, ...]) -> bool:
-    """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``, on
-    ``_better_objective``'s sum: the score plus the priced shortfall of its realized plan's tank walk."""
+    """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``: the score plus
+    the priced shortfall of its published tank walk, at both legs' level, the tank the planner sizes for. At a derate
+    ``_better_objective`` prices the hot water at its own draw, so a shared step's loss never outbids comfort."""
     def total(score: float, space: Any, dhw: Any, requirement: Any) -> float:
         p = opt.model.params
         space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
@@ -2078,6 +2094,7 @@ def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_m
     """W(S, D): the levels :func:`_realize_joint` ships and the space heat the walk receives through the
     vector the adopted solve scored with, never a rebuilt one (:func:`_shipped_and_received`)."""
     space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, opt.model.params.min_electrical_power, p_max)
+    space = duty_legs.served_heating(space, dhw, _duty_floor(opt), _leg_rule(opt))
     return space, dhw, _shipped_and_received(opt, space, dhw, opt._space_avail)[2]
 
 
@@ -2960,6 +2977,8 @@ class OptimizationConfig:
     #: Default off: a direct config and a fully metered install keep the
     #: duty-cycle bounds, so their plans stay byte-identical.
     clamp_planned_levels: bool = False
+    #: The entry lets the arbiter command the pump's duty: a both step runs only the legs it serves (#4655).
+    serves_duty_legs: bool = False
 
     @property
     def start_price(self) -> float:
@@ -3005,6 +3024,7 @@ class OptimizationConfig:
             price_weight=cfg.price_weight,
             comfort_weight=cfg.comfort_weight,
             clamp_planned_levels=levels_clamped(cfg),
+            serves_duty_legs=cfg.pump_duty_mode == PUMP_DUTY_MODES[2],
         )
 
     def _comfort_pair(
@@ -4309,7 +4329,9 @@ class HeatPumpOptimizer:
                 # A feasibility repair, not a scored candidate (its docstring).
                 return space_power, _combi_flux_exchange(
                     self, h, planner, space_power, dhw_power, draw_rates, p_max), status
-            if not bool(np.any(pinned)) and not coil_replan:
+            # At a part-load derate a charge beside space heat is resized too.
+            shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))
+            if not bool(np.any(pinned)) and not coil_replan and not shared:
                 return space_power, dhw_power, status
 
             kept_avail, kept_requirement = self._space_avail, self._dhw_requirement
@@ -5209,6 +5231,7 @@ class HeatPumpOptimizer:
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
+            power, shipped = _served_space(self, power, shipped, dhw_plan, 300)
             # The adopted plan publishes with the vector it was scored with.
             self._space_avail = shipped[3]
             return (

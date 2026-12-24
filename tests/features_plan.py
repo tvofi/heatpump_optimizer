@@ -30,6 +30,7 @@ from __future__ import annotations
 import asyncio as _asyncio
 import json
 import sys
+from dataclasses import replace
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
@@ -37,7 +38,7 @@ import numpy as np
 from homeassistant.util import dt as _sa_dt
 
 from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC
-from profiles import solve_inputs
+from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
 from heatpump_optimizer import boost as boost_mod
 from heatpump_optimizer import duty_legs as _ds_legs
@@ -50,7 +51,7 @@ from heatpump_optimizer import running_signal as _ds_rs
 from heatpump_optimizer.entry_config import EntryConfig as _DsConfig
 from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg
-from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP
+from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP, ThermalState as _UnState
 
 R = Results("Feature modules: the plan seam")
 
@@ -438,6 +439,118 @@ R.check(
     and _ml_t8_null == [None, None],
     f"{_ml_t8_r1} {_ml_t8_r2} {_ml_t8_clamped} {_ml_t8_dc} {_ml_t8_null}",
 )
+# #4655: a heating draw booked beside hot water that no leg serves. Per case: space, hot water (kW), floor, rule.
+def _un_rule(**kw):
+    """The leg rule of an install whose duty the arbiter commands."""
+    return _ml_rule(**kw)._replace(served=True)
+
+
+_un_cases = {
+    "a 3-min heating share": ([1.0, 0.0], [4.0, 0.0], None, _un_rule()),
+    "a draw under the plan's floor": ([0.9, 0.0], [1.5, 0.0], 1.0, _un_rule()),
+    "a 7.5-min leg a 10-min minimum takes": ([0.0, 2.0, 0.0], [1.0, 2.0, 1.0], None, _un_rule(heat=10)),
+    "null: an even split": ([2.0, 0.0], [2.0, 0.0], None, _un_rule()),
+    "null: the same draw with no floor": ([0.9, 0.0], [1.5, 0.0], None, _un_rule()),
+    "null: the 3-min share where the pump orders its own duties": ([1.0, 0.0], [4.0, 0.0], None, _ml_rule()),
+    "null: a hot-water share too short": ([4.0, 0.0], [1.0, 0.0], None, _un_rule()),
+    "null: merged by the off time, served a step later": (
+        [0.6, 1.0], [0.9, 0.0], None, _ds_legs.LegRule("dhw", 2.5, served=True)),
+}
+_un_read = {name: np.flatnonzero(_ds_legs.unserved_heating(*case)).tolist() for name, case in _un_cases.items()}
+R.check(
+    "#4655: a both step whose heating leg is under 5 min, under the plan's floor or taken by a minimum leg "
+    "is named unserved; null controls, a split step, a pump that orders its own "
+    "duties, a dropped hot-water share and a merged leg are not",
+    list(_un_read.values()) == [[0], [0], [1], [], [], [], [], []],
+    str(_un_read),
+)
+# Clearing step 2's 1.7-min share ends the merge that kept step 1's heating for step 2. Step 1 then splits, and its
+# 6-min heating leg stands between two hot-water legs under the 10-min minimum: it is unserved in its turn.
+_un_chain = (np.array([0.0, 0.6, 0.6, 0.0, 2.0]), np.array([1.0, 0.9, 4.8, 1.0, 0.0]), None,
+             _ds_legs.LegRule("dhw", 2.5, heat_min=10.0, served=True))
+_un_whole = (np.array([0.0, 2.0]), np.array([2.0, 2.0]), None, _un_rule())
+R.check(
+    "#4655: clearing goes on until no draw is unserved, and leaves the served draw; null control, a plan whose "
+    "every draw is served is returned as the same array",
+    _ds_legs.served_heating(*_un_chain).tolist() == [0.0, 0.0, 0.0, 0.0, 2.0]
+    and np.flatnonzero(_ds_legs.unserved_heating(*_un_chain)).tolist() == [2]
+    and _ds_legs.served_heating(*_un_whole) is _un_whole[0],
+    str(_ds_legs.served_heating(*_un_chain)),
+)
+
+
+def _un_kwh(opt, space, dhw):
+    """The heating kWh of a plan that no leg serves, under the solve's own floor and rule."""
+    lost = _ds_legs.unserved_heating(space, dhw, _dsp_om._duty_floor(opt), _dsp_om._leg_rule(opt))
+    return round(float(np.asarray(space)[lost].sum()) * 0.25, 4)
+
+
+_un_stage = []
+
+
+class _UnOpt(_DspOpt):
+    """The production optimizer, noting what each space solve returns unserved, before the published pair."""
+
+    def _solve_space(self, dhw_plan, *args, **kwargs):
+        out = super()._solve_space(dhw_plan, *args, **kwargs)
+        if (args[7] if len(args) > 7 else kwargs.get("arm", _dsp_om._BOTH)) != _dsp_om._OFF:
+            _un_stage.append(_un_kwh(self, out[0], dhw_plan))
+        return out
+
+
+def _un_solve(climate, curve, zones, **cfg):
+    """One production solve of the summer or winter day; the plan's unserved kWh, heating kWh and status."""
+    start = datetime(2026, 1, 15, 0, 0)
+    c = {**_un_house(), "heat_pump_switch_entity": "switch.hp", "space_setpoint_entity": "number.sp",
+         "space_setpoint_unit": "flow", "pump_duty_mode": "control", **cfg}
+    params = _DspTP.from_config(c)
+    params.dhw_enabled, params.two_zone_enabled = True, zones == 2
+    opt = _UnOpt(_DspTM(params), replace(_DspCfg.from_mapping(c), horizon_hours=24, time_step_minutes=15))
+    n = opt.config.n_steps
+    out, wind, rain, sun = (np.asarray(a[:n], dtype=float) for a in _un_weather(climate, start))
+    res = opt.optimize(inputs=solve_inputs(
+        initial_state=_UnState(
+            room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
+            upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=50.0,
+            dhw_hours_since_legionella=20.0, buffer_tank_temperature=40.0),
+        prices=np.asarray(_un_prices(curve, start)[:n], dtype=float), outdoor_temps=out, wind_speeds=wind,
+        precipitation=rain, solar_radiation=sun, start_time=start))
+    space, dhw = np.asarray(res.power_schedule), np.asarray(res.dhw_power_schedule)
+    return _un_kwh(opt, space, dhw), round(float(space.sum()) * 0.25, 2), res.status
+
+
+_un_legs = {"mode_leg_heat_min_minutes": 10.0, "mode_leg_dhw_min_minutes": 10.0}
+_un_plans = {
+    (climate, mod, zones, bool(legs)): _un_solve(
+        climate, f"{climate.split('_')[0]}_typical", zones, compressor_modulation=mod, **legs)
+    for climate, mod, zones, legs in (
+        ("summer_cool", "on_off", 1, {}), ("summer_cool", "modulating", 1, {}),
+        ("winter_cold", "on_off", 1, {}), ("winter_cold", "modulating", 1, {}),
+        ("summer_cool", "on_off", 1, _un_legs), ("winter_cold", "modulating", 1, _un_legs),
+        ("summer_cool", "on_off", 2, {}))
+}
+R.check(
+    "#4655: no whole solve books a heating draw its legs do not serve, over two climates, a clamped and a "
+    "modulating pump, one and two zones, and minimum legs on or off; each solve is optimal, winter still heats",
+    all(lost == 0.0 and status == "optimal" and (heat > 0 or key[0] == "summer_cool")
+        for key, (lost, heat, status) in _un_plans.items()),
+    str(_un_plans),
+)
+R.check(
+    "#4655: each space solve already returns a plan whose heating is served, so its score is the shipped plan's",
+    len(_un_stage) >= len(_un_plans) and not any(_un_stage),
+    str(_un_stage),
+)
+# The published pair holds the rule for a hot-water plan rebuilt beside a kept space plan.
+_un_opt = _dsp_opt()
+_un_opt.config.serves_duty_legs = True
+_un_pair = _dsp_om._walk_inputs(_un_opt, np.array([1.0, 2.0, 2.0]), np.array([4.0, 2.0, 0.0]), 5.5)
+R.check(
+    "#4655: the published pair drops a 3-min heating share and its received heat; null control, the split step "
+    "and the heating step keep theirs",
+    _un_pair[0].tolist() == [0.0, 2.0, 2.0] and _un_pair[2].tolist() == [0.0, 2.0, 2.0],
+    str(_un_pair),
+)
 # T9: the arbiter serves, minute by minute, the legs the planner's leg_ends reads.
 _ml_t9_plans = {
     "R2 sandwich": _ds_plan((0, 7.0, 8.0), (900, 0.0, 1.0)),
@@ -729,6 +842,91 @@ R.check(
     _ml_zero == ["space", "space"],
     str(_ml_zero),
 )
+# #4401 (D16-k1-2): an isolated both step has space 2.5 and hot water 2.0 kW, a 6.67-min hot-water share. Under
+# 10/10 minimum legs R1 lengthens it to hot water 10, heating 5. That is exactly SPLIT_MIN_MINUTES, not under it,
+# so the step splits at every index of a 96-step horizon. Run minutes are differences of a cumulative sum. Before
+# the fix the comparison read float noise, and 44 of the 96 indices served whole hot water. Null control: with the
+# hot-water minimum at 12 the heating leg is 3, and every index serves whole hot water.
+_ml_iso = []
+for _ml_m in (10, 12):
+    _ml_kinds = set()
+    for _ml_i in range(96):
+        _ml_sp, _ml_dh = [0.0] * 96, [0.0] * 96
+        _ml_sp[_ml_i], _ml_dh[_ml_i] = 2.5, 2.0
+        _ml_kinds.add(tuple(d for d, _ in _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_rule(10, _ml_m))[_ml_i]))
+    _ml_iso.append(_ml_kinds)
+R.check(
+    "#4401: an isolated both step lengthened to hot water 10, heating 5 (exactly SPLIT_MIN_MINUTES) splits at "
+    "every one of 96 indices, never decided by the index's float noise; null control, a 12-min hot-water minimum "
+    "(heating 3) serves whole hot water at every index",
+    _ml_iso == [{("dhw", "space")}, {("dhw",)}],
+    str(_ml_iso),
+)
+# #4401: the other leg-minute comparisons against SPLIT_MIN_MINUTES read the same tolerance. Space 1.6 and hot
+# water 0.8 give a 5-min share that computes 4.999999999999999; it still splits. Space 0.35 and hot water 0.7
+# leave heating 4.999999999999998; it still splits. A second share of 7.5 is not merged against SPLIT_MIN_MINUTES
+# plus a 2.5-min off time (space = hot water 0.7, the next step heating). Null controls: a 4-min share goes to
+# heating, a 4-min heating remainder to hot water, and a 6-min second share is merged onto the first leg. For
+# ``under`` itself, half the tolerance short is no shortfall, twice it is one, and exactly the tolerance is none.
+_ml_tie = (
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([1.6, 2.2], [0.8, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.35000000000000003, 2.2], [0.7000000000000001, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.7000000000000001, 1.0], [0.7000000000000001, 0.0],
+                                                    rule=_ds_legs.LegRule("dhw", 2.5))][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([1.1, 2.2], [0.4, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.4, 2.2], [1.1, 0.0])][0],
+    [[d for d, _ in st] for st in _ds_legs.plan_legs([0.6, 1.0], [0.9, 0.0], rule=_ds_legs.LegRule("dhw", 2.5))][0],
+    (bool(_ds_legs.short_of(5.0 - 5e-7, 5.0)), bool(_ds_legs.short_of(5.0 - 2e-6, 5.0)),
+     bool(_ds_legs.short_of(4.0 - _ds_legs.LEG_TOLERANCE_MINUTES, 4.0))),
+)
+R.check(
+    "#4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and "
+    "a 7.5-min second share computing 7.499999999999999 all split; null controls, a 4-min share, a 4-min "
+    "remainder and a 6-min second share collapse; under() reads half the tolerance as no shortfall, twice it as one",
+    _ml_tie == (["dhw", "space"], ["dhw", "space"], ["dhw", "space"], ["space"], ["dhw"], ["dhw"],
+                (False, True, False)),
+    str(_ml_tie),
+)
+# #4401: _kept_minutes' run bounds. Plan (space first): step 0 space 10 then hot water 5, step 1 hot water, step 2
+# heating, step 3 hot water, step 4 heating. With no lateness allowed it reads what is left from now. That is 20
+# min exactly at minute 10, 0 exactly at minute 30 (the run's end), and 14.5 at minute 45.5. Allowed one minute
+# late, the pass at 45.5 is credited the half minute of step 3's run already past (15). It is not credited a
+# minute of the earlier run. A pass at minute 12, two minutes into the run, is credited one (19).
+_ml_kr_plan = _ds_legs.plan_legs([2.0, 0.0, 1.0, 0.0, 1.0], [1.0, 1.0, 0.0, 1.0, 0.0],
+                                 rule=_ds_legs.LegRule("space", None))
+_ml_kr = [_ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=m), "dhw", late)
+          for m, late in ((10, 0.0), (30, 0.0), (45.5, 0.0), (45.5, 1.0), (12, 1.0))]
+R.check(
+    "#4401: the planned hot-water run reads 20, 0 and 14.5 min from now at minutes 10, 30 (its end) and 45.5; "
+    "allowed a minute late it reads 15 at 45.5 (the half minute of its own run past) and 19 at minute 12",
+    _ml_kr == [20.0, 0.0, 14.5, 15.0, 19.0],
+    f"{_ml_kr} {_ml_kr_plan}",
+)
+# #4401 (D16-k2-9): a both step follows a heating step, its hot-water leg stretched by R1 to the 10-min minimum.
+# A pass landing 5 s into the step enters it from the heating leg, at every index 1..95 of a 96-step plan, when a
+# pass may land up to the arbiter's one-minute tick late. Those 5 s of the leg count, and the comparison holds
+# within LEG_TOLERANCE_MINUTES; the stretched leg reads 9.999999999999996 min at some indices. Null controls: with
+# no lateness allowed no index enters it. A plan whose hot-water leg is 6.67 min (minimum legs off in the plan) is
+# entered at none. A pass 2 min into the step, a minute later than a tick, is refused at every index.
+_ml_hb_rec = _ds_mod._Record(None, None, leg=(_ML_H, _DS_T0, None))
+_ml_hb = {"fixed": set(), "no lateness": set(), "short plan": set(), "2 min in": set()}
+for _ml_i in range(1, 96):
+    _ml_sp, _ml_dh = [0.0] * 96, [0.0] * 96
+    _ml_sp[_ml_i - 1], _ml_sp[_ml_i], _ml_dh[_ml_i] = 1.0, 2.5, 2.0
+    _ml_ti = _DS_T0 + timedelta(minutes=15 * _ml_i)
+    for _ml_k, _ml_pr, _ml_at, _ml_late in (("fixed", _ml_rule(10, 10), 5, 1.0), ("no lateness", _ml_rule(10, 10), 5, 0.0),
+                                            ("short plan", _ml_rule(0, 0), 5, 1.0),
+                                            ("2 min in", _ml_rule(10, 10), 120, 1.0)):
+        _ml_hb[_ml_k].add(_ds_mod._kept_leg(_ml_hb_rec, "dhw", _ml_ti + timedelta(seconds=_ml_at), _ml_rule(10, 10),
+                                            _ds_legs.plan_legs(_ml_sp, _ml_dh, rule=_ml_pr)[_ml_i:], _ml_ti,
+                                            late_min=_ml_late))
+R.check(
+    "#4401: a both step after heating, its hot-water leg stretched to the 10-min minimum, is entered from heating "
+    "5 s into the step at every index 1..95 when a pass may land a tick late; null controls, with no lateness, a "
+    "6.67-min planned leg, or a pass 2 min in, it is entered at no index",
+    _ml_hb == {"fixed": {"dhw"}, "no lateness": {"space"}, "short plan": {"space"}, "2 min in": {"space"}},
+    str(_ml_hb),
+)
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
 # stop's lost time of 0.8 of a step, it keeps 0, not -0.13.
@@ -814,6 +1012,83 @@ R.check(
 
 
 # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
+# The arbiter tells the minimum legs that its pass may land a tick late: a both step after heating, its hot-water
+# leg exactly the 10-min minimum, is still entered by a pass 40 s into the step.
+_ml_late_plan = _ds_plan((0, 1.0, 0.0), (900, 2.5, 2.0))
+_ml_late = [_ml_writes({0: _ml_late_plan, s: _ml_late_plan}, until_s=0, every=1) for s in (940, 1000)]
+R.check(
+    "#4401: the arbiter's pass 40 s into a step enters its 10-min hot-water leg; null control, 100 s in, past the "
+    "one-minute tick, it does not",
+    _ml_late == [[(0, _ML_H), (940, _ML_D)], [(0, _ML_H)]],
+    str(_ml_late),
+)
+
+
+R.check(
+    "#4401: a pass exactly at the planned run's end reads nothing left of it, lateness allowed or not",
+    _ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=30), "dhw", 1.0) == 0.0,
+)
+
+
+def _ml_serve(space_kw):
+    """``serve_solved`` over one step beside 3 kW of hot water, ``around`` solving ``space_kw`` again each time."""
+    calls, space, bounds = [], np.array([space_kw]), [(0.0, 5.0)]
+    out, boxed = _ds_legs.serve_solved(space, bounds, np.array([3.0]), None, _ds_legs.DEFAULT_RULE._replace(served=True),
+                                       lambda served, b: calls.append(1) or np.array([space_kw]))
+    return len(calls), out.tolist(), boxed, out is space and boxed is bounds
+
+
+_ml_serves = (_ml_serve(0.5), _ml_serve(3.0))
+R.check(
+    "#4655: a draw no leg serves is re-solved around three times, then cleared inside its bar; null control, a "
+    "served plan is returned as it came, with no re-solve",
+    _ml_serves == ((3, [0.0], [(0.0, 0.0)], False), (0, [3.0], [(0.0, 5.0)], True)),
+    str(_ml_serves),
+)
+
+def _ml_run_once(batch):
+    """How often ``run_once`` minimizes over two calls with the same input."""
+    from heatpump_optimizer import fd_gradient
+    calls = []
+    for _ in range(2):
+        fd_gradient.run_once(lambda fun, x0, **k: calls.append(1) or {}, batch, None, np.zeros(1))
+    return len(calls)
+
+
+R.check(
+    "D9-s1-01: a run with no batch objective is never reused; null control, one with a batch runs once",
+    (_ml_run_once(None), _ml_run_once(lambda rows: rows)) == (2, 1),
+    f"{_ml_run_once(None)} {_ml_run_once(lambda rows: rows)}",
+)
+
+
+def _ml_around(engaged, resolved):
+    """What re-solves the barred plan of ``optimizer._served_space``, on a scope of named stand-ins."""
+    names = ("_engaged", "_resolved_runs", "_lbfgsb_run", "_duty_floor", "_leg_rule")
+    kept, serve, asked = [getattr(_dsp_om, n) for n in names], _ds_legs.serve_solved, []
+    fakes = (lambda opt: engaged, lambda opt, dhw, it, cands: asked.append("runs") or resolved,
+             lambda *a: asked.append(("lbfgsb", a[0], a[1])) or SimpleNamespace(x=np.array([3.0])),
+             lambda opt: None, lambda opt: None)
+    for n, fake in zip(names, fakes):
+        setattr(_dsp_om, n, fake)
+    _ds_legs.serve_solved = lambda space, bounds, dhw, floor, rule, around: (around(np.array([1.0]), bounds), bounds)
+    try:
+        space = _dsp_om._served_space(None, np.zeros(1), ([(0.0, 5.0)], "objective", "batch", None), np.zeros(1), 300)[0]
+    finally:
+        _ds_legs.serve_solved = serve
+        for n, real in zip(names, kept):
+            setattr(_dsp_om, n, real)
+    return asked, space.tolist()
+
+
+_ml_arounds = (_ml_around(True, (0.0, np.array([2.0]))), _ml_around(True, None), _ml_around(False, None))
+R.check(
+    "#4655: the barred plan is re-solved by the commit stage where runs are engaged (the served plan itself where "
+    "it has nothing to move), else by one descent on the solve's objective and its batch",
+    _ml_arounds == ((["runs"], [2.0]), (["runs"], [1.0]), ([("lbfgsb", "objective", "batch")], [3.0])),
+    str(_ml_arounds),
+)
+
 R.section("R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry")
 # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
 from datetime import datetime, timedelta, timezone
@@ -4303,17 +4578,17 @@ R.check(
 # (b) and (c): the run levels' unit rows, then the solve.
 _cf_lv = _cf_dch.run_levels
 _cf_rows = (
-    ("modulating, no cap: 0.8 and 0.6 of the floor, the mask untouched (null)",
-     _cf_lv(3.5, 3.0, False, None, None), (2.8, 1.8, None)),
-    ("clamped, no cap: the same levels (the commit stage lifts them)", _cf_lv(3.5, 3.0, True, None, None), (2.8, 1.8, None)),
+    ("modulating, no cap: the floor over 0.8 of nameplate is the run, 0.6 of it the lowest, the mask untouched",
+     _cf_lv(3.5, 3.0, False, None, None), (3.0, 1.8, None)),
+    ("clamped, no cap: the same levels (the commit stage lifts them)", _cf_lv(3.5, 3.0, True, None, None), (3.0, 1.8, None)),
     ("modulating, caps: a step under the lowest level is off, the rest bound the run",
      _cf_lv(3.5, 3.0, False, [3.5, 0.0, 2.0, 1.0], None), (2.0, 1.8, [False, True, False, True])),
     ("clamped, caps: a step under the floor (2.9 is over the lowest level) is off, the rest bound the run",
-     _cf_lv(3.5, 3.0, True, [3.5, 2.9, 2.5, 3.2], None), (2.8, 1.8, [False, True, True, False])),
-    ("clamped, a cap between 0.8 of nameplate and over the floor bounds nothing",
-     _cf_lv(3.5, 3.0, True, [3.5, 3.0], None), (2.8, 1.8, None)),
+     _cf_lv(3.5, 3.0, True, [3.5, 2.9, 2.5, 3.2], None), (3.0, 1.8, [False, True, True, False])),
+    ("clamped, a cap at the floor, over 0.8 of nameplate, bounds nothing",
+     _cf_lv(3.5, 3.0, True, [3.5, 3.0], None), (3.0, 1.8, None)),
     ("every step capped off: the mask is all off, the run unbounded by them",
-     _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (2.8, 1.8, [True, True])),
+     _cf_lv(3.5, 3.0, True, [0.0, 0.0], None), (3.0, 1.8, [True, True])),
     ("a quiet window's off step keeps its place, its cap not read",
      _cf_lv(3.5, 1.2, False, [3.5, 0.9], np.array([False, True])), (2.8, 0.72, [False, True])),
     ("a cap at the lowest level bounds the run there", _cf_lv(3.5, 0.0, False, [0.15, 3.5], None), (0.15, 0.15, None)),
@@ -9574,6 +9849,155 @@ def _m47_scenario_savings() -> None:
 
 
 _m47_scenario_savings()
+
+# R12 D9-s1-01 / D9-s1-02: within one solve, a descent with the same inputs runs once, and a
+# store temperature's COP column is computed once. Priced starts and stops with hot water repeat both.
+import pickle as _ro_pickle  # noqa: E402
+from heatpump_optimizer import dhw_charges as _ro_charges  # noqa: E402
+
+_RO_PARAMS = _SA_TP(dhw_enabled=True, **_SA_MOD)
+
+
+def _ro_solve(opt, level=0.2):
+    n = opt.config.n_steps
+    state = _sa_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
+    return opt.optimize(inputs=solve_inputs(
+        initial_state=state, prices=level + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+        outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc)))
+
+
+def _ro_opt():
+    return _sa_om.HeatPumpOptimizer(
+        _sa_om.ThermalModel(_RO_PARAMS), _sa_dc.replace(_sa_dsc, clamp_planned_levels=True))
+
+
+def _ro_counted(remember):
+    """One solve: its plans, the reusable runs asked and their distinct inputs, the runs scipy made,
+    and the hot-water COP evaluations. With ``remember`` off, both memos forget before each lookup."""
+    asked, made, cops = [], [], []
+    run, once, scipy_run = _sa_om._lbfgsb_run, _sa_om._run_once, _sa_om._scoped_minimize
+    column, cop = _ro_charges._cop_column, _sa_om.ThermalModel.marginal_cop
+
+    def lbfgsb(objective, batch, x0, bounds, args, maxiter, memo=None):
+        if memo is not None and batch is not None:
+            asked.append((batch.func, _ro_pickle.dumps((batch.keywords, x0, bounds, args, maxiter))))
+        return run(objective, batch, x0, bounds, args, maxiter, memo)
+
+    def forget_run(minimize, batch, *a, **k):
+        if batch is not None and not remember:
+            once.__globals__["_DESCENTS_RUN"].clear()
+        return once(minimize, batch, *a, **k)
+
+    def forget_column(*a):
+        if not remember:
+            _ro_charges._COP_COLUMNS.clear()
+        return column(*a)
+
+    def counted_min(*a, **k):
+        made.append(1)
+        return scipy_run(*a, **k)
+
+    def counted_cop(self, *a, **k):
+        cops.append(1)
+        return cop(self, *a, **k)
+
+    with _sa_mk.patch.object(_sa_om, "_lbfgsb_run", lbfgsb), _sa_mk.patch.object(_sa_om, "_run_once", forget_run), \
+            _sa_mk.patch.object(_sa_om, "_scoped_minimize", counted_min), \
+            _sa_mk.patch.object(_ro_charges, "_cop_column", forget_column), \
+            _sa_mk.patch.object(_sa_om.ThermalModel, "marginal_cop", counted_cop):
+        r = _ro_solve(_ro_opt())
+    plans = (np.asarray(r.power_schedule), np.asarray(r.dhw_power_schedule))
+    return plans, len(asked), len(set(asked)), len(made), len(cops)
+
+
+_ro_on, _ro_off = _ro_counted(True), _ro_counted(False)
+# The runs that move a start pass no memo and are never reused; with none here, scipy's count is the lookups'.
+R.check(
+    "one solve runs each distinct descent once (D9-s1-01)",
+    _ro_on[3] == _ro_on[2] < _ro_on[1] and _ro_off[3] == _ro_off[1] == _ro_on[1],
+    f"asked={_ro_on[1]} distinct={_ro_on[2]} run={_ro_on[3]}; forgetting: asked={_ro_off[1]} run={_ro_off[3]}",
+)
+R.check(
+    "a solve computes a store temperature's COP column once, the plan unmoved (D9-s1-02)",
+    _ro_on[4] < _ro_off[4] and all(map(np.array_equal, _ro_on[0], _ro_off[0])),
+    f"marginal_cop calls={_ro_on[4]}, forgetting={_ro_off[4]}",
+)
+_ro_reused = _ro_opt()
+_ro_first, _ro_second, _ro_fresh = _ro_solve(_ro_reused), _ro_solve(_ro_reused, 0.9), _ro_solve(_ro_opt(), 0.9)
+R.check(
+    "neither a descent nor a COP column crosses a solve: a second solve at other prices is a fresh optimizer's (D9-s1-01)",
+    all(np.array_equal(getattr(_ro_second, f), getattr(_ro_fresh, f)) for f in ("power_schedule", "dhw_power_schedule"))
+    and not np.array_equal(_ro_first.power_schedule, _ro_second.power_schedule),
+)
+
+R.section("#4724: away's unknown state, calendar return time and local comfort")
+import asyncio  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+from zoneinfo import ZoneInfo as _AwZone  # noqa: E402
+
+from homeassistant.util import dt as _wp_dt  # noqa: E402
+
+from heatpump_optimizer import away as _ec_away  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
+
+_aw_none = {e: _ec_away.interpret_presence(None, e) for e in ("person.a", "device_tracker.b")}
+R.check(
+    "#4724: a person or device tracker with no state reads unknown, never away",
+    _aw_none == {"person.a": None, "device_tracker.b": None}, str(_aw_none),
+)
+
+
+async def _aw_recovery(_target):
+    return 1.0
+
+
+def _aw_return(attributes):
+    """The return time ``resolve`` takes from a calendar's attributes."""
+    state = asyncio.run(_ec_away.resolve(
+        _ec_away.AwayConfig(presence_entity="calendar.trip"),
+        now=datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc), presence_raw="on",
+        presence_attributes=attributes, return_raw=None, comfort_temp=21.0,
+        estimate_recovery=_aw_recovery))
+    return None if state.return_time is None else state.return_time.day
+
+
+_aw_days = {key: f"2026-01-{day}T08:00:00+00:00"
+            for key, day in (("end_time", 14), ("end", 15), ("next_event_end", 16))}
+_aw_rows = {
+    "all parse": _aw_return(_aw_days),
+    "first unparseable": _aw_return({**_aw_days, "end_time": "soon"}),
+    "only the last": _aw_return({"next_event_end": _aw_days["next_event_end"]}),
+    "later unparseable": _aw_return({**_aw_days, "end": "soon", "next_event_end": "soon"}),
+}
+R.check(
+    "#4724: a calendar's return time is the first of end_time, end and next_event_end "
+    "that parses; a later key never overrides it",
+    _aw_rows == {"all parse": 14, "first unparseable": 15, "only the last": 16, "later unparseable": 14},
+    str(_aw_rows),
+)
+
+
+def _aw_comfort(zone):
+    """The comfort in force at a 06:30Z return, with the home in ``zone``."""
+    saved = _wp_dt.DEFAULT_TIME_ZONE
+    _wp_dt.DEFAULT_TIME_ZONE = zone
+    try:
+        when = datetime(2026, 1, 14, 6, 30, tzinfo=timezone.utc)
+        return _ec_away.comfort_lookup(
+            OptimizationConfig(comfort_temp_day=21.0, comfort_temp_night=19.5, day_start_hour=7),
+            None, None, when)(when)
+    finally:
+        _wp_dt.DEFAULT_TIME_ZONE = saved
+
+
+_aw_sthlm, _aw_utc = _aw_comfort(_AwZone("Europe/Stockholm")), _aw_comfort(timezone.utc)
+R.check(
+    "#4724: comfort at a return is read on the home's clock: 06:30Z is day comfort in Stockholm",
+    _aw_sthlm == 21.0, f"{_aw_sthlm}",
+)
+R.check("#4724 null control: with the home in UTC the same instant reads the night comfort",
+        _aw_utc == 19.5, f"{_aw_utc}")
+
 
 
 R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")

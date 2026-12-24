@@ -5332,6 +5332,9 @@ R.check("a settings reset keeps every supported setup's zones, tanks, plumbing a
         not _reset_moved, str(_reset_moved))
 
 
+# --- #4724: three away readings --------------------------------------------
+
+
 R.section("R12-SEAM-entry-config-F: the room record at a Home Assistant stop, and a reset's kept entity lists")
 from harness import FakeEntry as _st_entry  # noqa: E402
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP as _ST_STOP  # noqa: E402
