@@ -78,3 +78,4 @@
 1798090842 CKPT ran selftest:gantt-and-verdict-audit rc=1 snapshot e364e4be8c44
 1798090847 CKPT ran selftest:ci-probe-instrument rc=1 snapshot b78f40b6f294
 1798090972 CKPT ran selftest:ci-predictor rc=1 snapshot 699cefc2777f
+1798090976 CKPT ran selftest:prepr rc=1 snapshot 6f3533cf0790
