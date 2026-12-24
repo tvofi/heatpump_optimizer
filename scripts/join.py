@@ -11,6 +11,9 @@ A link is one of, strongest first, and the row keeps which:
   group    the roster group holding the instance names the pull request (fixes, resume), or the
            pull request's title or branch carries the group's id
   issue    the pull request closes the instance's own issue
+A body also names a finding to say it was NOT fixed. RAW/rulings.txt (`round id pr why`) holds those, each ruled by
+reading the sentence: `open`, `refused`, `refuted` or `not-reproduced` (pinned, no production edit for it). Such a pull
+request is no fix of the row: it stays in prs_all and is named in `ruled_out`.
 A row without a link stays, with prs = []. Instances of DX0 are dropped and only counted.
 """
 import collections, json, re, sys
@@ -99,13 +102,17 @@ for g, e in esc.items():
     for q in e.values():
         for n in re.findall(r"\d+", q.get("pr", "") or ""):
             if int(n) in prs: x["links"][int(n)] = "escape"
+ruled = {(int(r), i, int(n)): w for r, i, n, w in (l.split() for l in open(f"{RAW}/rulings.txt"))}
 RANK = ["escape", "body", "body-only", "group", "issue"]
 out = []
 for x in rows.values():
     best = min(x["links"].values(), key=RANK.index, default=None)
     x["link"] = best
     x["prs_all"] = sorted(x["links"])
-    keep = [n for n, k in x["links"].items() if prod(n)]
+    x["ruled_out"] = {str(n): ruled[(x["round"], x["id"], n)] for n in x["links"] if (x["round"], x["id"], n) in ruled}
+    keep = [n for n, k in x["links"].items() if prod(n) and str(n) not in x["ruled_out"]]
+    if set(x["ruled_out"].values()) - {"open"}:  # refused, refuted or not reproduced: the row is closed without a fix
+        keep = []
     top = min((x["links"][n] for n in keep), key=RANK.index, default=None)
     x["prs"] = sorted(n for n in keep if x["links"][n] == top)
     x["link_production"] = top

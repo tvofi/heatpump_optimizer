@@ -13,7 +13,12 @@ share a pull request, a roster group or a site are one cluster. The held-out ids
 `scripts/join.py` against the public register and subtracting. **Do not: a seat that does so voids its own result.**
 
 **Corrected after the first stage 2 commit (`877328c2`):** sweep sites now resolve to the functions they name (before, 182 of them read
-as missing), files created by a fix no longer count as touched code, and `panel-9` is present. Use this commit or a later one.
+as missing), files created by a fix no longer count as touched code, and `panel-9` is present.
+
+**Corrected again after `a85b7a0b`: 33 links were not fixes.** A pull request body also names a finding to say it was not built, was
+refused or did not reproduce, and the first join read those as fixes. Every doubtful `body` link was read by hand; the row now
+carries `ruled_out` with the reason, and six findings point at the pull request that really fixed them. **Anything computed from an
+earlier commit's `fixed`, `prs`, `functions` or `cost` should be run again.** The held-out rows did not change.
 
 ## Reading `defects.jsonl`
 
@@ -74,8 +79,8 @@ The other 1,537 of the 1,891 pull requests merged there changed no production co
 
 ## The sample size to use
 
-**The rows are many and the independent observations are few: the open part's 342 fixed rows come from about 108 distinct pull
-requests** (17, 62, 17 and 12 in rounds 9 to 12). Resample by pull request, not by row. `scripts/coverage.py data` prints this.
+**The rows are many and the independent observations are few: the open part's 321 fixed rows come from 106 distinct pull
+requests** (17, 62, 16, 11 in rounds 9 to 12). Resample by pull request, not by row. `scripts/coverage.py data` prints this.
 
 ## What the record does not hold
 
@@ -84,7 +89,8 @@ requests** (17, 62, 17 and 12 in rounds 9 to 12). Resample by pull request, not 
 - The escapes ledgers cover round 10 only. Rounds 9, 11 and 12 have `escape: null`, which is not "no escape".
 - The ledgers name four causing pull requests, and none of them fixes a row of this table. `refix` is therefore empty
   everywhere: read it as not recorded, not as zero re-fixes.
-- 1,464 of the 1,929 rows link to no production fix: findings still open or refuted, fixes outside production code, sweep
+- 1,490 of the 1,929 rows link to no production fix: findings still open or refuted, fixes outside production code, sweep
   sites, and reports the ledger rules out. A row without a fix must not be read as a function without a defect.
+- A `group` link was not read by hand: that pull request is the group's, and may have left this one finding open.
 - Rounds differ in how they were linked: round 12 leans on `group`, rounds 9 and 11 on `body`. Test any result per round.
 - No row of the security dimension was found in the sources read; the count dropped is 0.
