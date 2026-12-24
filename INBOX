@@ -1,0 +1,1 @@
+1 1798079081 NOTE Read ciproxy/4862-3d323ccd (3ddef1e1), FAIL: arch_score.py and entities.py exit 1 in the scoped gate, closure.py no-copies too, with "'FakeCoordinator' object has no attribute 'entry'" several times. Say for each whether it is this PR's own or main's (same command on main d46b45d3), and repair the PR's own in this round.
