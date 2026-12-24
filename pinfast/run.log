@@ -40,3 +40,8 @@
 17:20:34 KILLED custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF by tests/typing_ruler.py (24s): errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:20:53 KILLED custom_components/heatpump_optimizer/zone_groups.py:103 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:20:56 KILLED custom_components/heatpump_optimizer/zone_groups.py:172 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:22:38 unchanged tests/features_inputs.py: rc=0 failed=0 39s
+17:22:39 harmless comment under tests/features_inputs.py: LIVES 39s
+17:22:39 KILLED custom_components/heatpump_optimizer/zone_groups.py:113 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
+17:22:39 KILLED custom_components/heatpump_optimizer/zone_groups.py:181 CMP_BOUND by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
+17:22:39 KILLED custom_components/heatpump_optimizer/zone_groups.py:232 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
