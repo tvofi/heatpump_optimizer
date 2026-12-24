@@ -7,7 +7,7 @@ state=partial
 written=13
 survivors=0
 
-18 site(s): 14 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 29 min on 4 workers.
+18 site(s): 14 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 33 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -28,5 +28,5 @@ OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own ver
 OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 34 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': 'ValueError: could not broadcast input array from shape (2,) into shape (3,)'}; time limit: none; cannot judge: none; not run: 21 
 
-still running: custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features.py for 17 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features.py for 16 min; custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP tests/features.py for 6 min; custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP tests/features_plan.py for 0 min
+still running: custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features.py for 21 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features.py for 21 min; custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP tests/features.py for 10 min; custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP tests/features_plan.py for 4 min
 VERDICT: INCOMPLETE
