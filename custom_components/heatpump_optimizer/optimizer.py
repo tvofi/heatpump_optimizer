@@ -728,34 +728,18 @@ def _commit_runs(
         return first, scope
 
 
-#: How many times :func:`_served_space` re-solves around the steps it bars before it only clears them.
-_SERVED_ROUNDS = 3
-
-
 def _served_space(
     opt: HeatPumpOptimizer, space: np.ndarray, scope: _Scope, dhw: np.ndarray, maxiter: int,
 ) -> tuple[np.ndarray, _Scope]:
-    """A solved space plan without the draw no leg serves (#4655), and the scope it is scored in.
-
-    Which steps the arbiter collapses to hot water depends on the solved levels, so they are read off
-    the solution. Each is barred, a forced-on pin's too, as its headroom there is 0, and the levels
-    are re-solved around the bars, which only grow. The plan and scope themselves where every heating draw is served."""
-    floor, rule = _duty_floor(opt), _leg_rule(opt)
-    for _ in range(_SERVED_ROUNDS):
-        served = duty_legs.served_heating(space, dhw, floor, rule)
-        if served is space:
-            break
-        bounds = [(0.0, 0.0) if off else b for b, off in zip(scope[0], served != space)]
-        space, scope = served, (bounds, *scope[1:])
+    """A solved space plan whose every heating draw is served (``duty_legs.serve_solved``), and its scope."""
+    def around(served: np.ndarray, bounds: list[tuple[float, float]]) -> np.ndarray:
         if _engaged(opt):
-            solved = _resolved_runs(opt, dhw, maxiter, [(space, scope)])
-            space = space if solved is None else solved[1]
-        else:
-            space = np.asarray(_lbfgsb_run(
-                scope[1], scope[2], space, bounds, (dhw,), maxiter, dict[bytes, Any]()).x, dtype=float)
-    else:
-        space = duty_legs.served_heating(space, dhw, floor, rule)
-    return space, scope
+            solved = _resolved_runs(opt, dhw, maxiter, [(served, (bounds, *scope[1:]))])
+            return served if solved is None else solved[1]
+        run = _lbfgsb_run(scope[1], scope[2], served, bounds, (dhw,), maxiter, dict[bytes, Any]())
+        return np.asarray(run.x, dtype=float)
+    space, bounds = duty_legs.serve_solved(space, scope[0], dhw, _duty_floor(opt), _leg_rule(opt), around)
+    return space, (bounds, *scope[1:])
 
 
 def _padded_nonneg(values: Any, n_steps: int) -> np.ndarray:

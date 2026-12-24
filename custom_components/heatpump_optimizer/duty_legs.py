@@ -21,6 +21,7 @@ hot water)``.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -408,6 +409,28 @@ def served_heating(
     while (unserved := unserved_heating(space, dhw_kw, floor, rule)).any():
         space = np.where(unserved, 0.0, space)
     return space
+
+
+#: How many times :func:`serve_solved` re-solves around the steps it bars before it only clears them.
+_SERVED_ROUNDS = 3
+
+
+def serve_solved(
+    space: np.ndarray, bounds: list[tuple[float, float]], dhw_kw: np.ndarray, floor: float | None,
+    rule: LegRule, around: Callable[[np.ndarray, list[tuple[float, float]]], np.ndarray],
+) -> tuple[np.ndarray, list[tuple[float, float]]]:
+    """A solved space plan with every heating draw served, and the bounds it was solved in.
+
+    Which steps the arbiter collapses to hot water depends on the solved levels, so they are read off
+    the solution. Each is barred, a forced-on pin's too, and ``around`` re-solves the levels between
+    the bars, which only grow. The plan and bounds themselves where every draw is served."""
+    for _ in range(_SERVED_ROUNDS):
+        served = served_heating(space, dhw_kw, floor, rule)
+        if served is space:
+            return space, bounds
+        bounds = [(0.0, 0.0) if off else b for b, off in zip(bounds, served != space)]
+        space = around(served, bounds)
+    return served_heating(space, dhw_kw, floor, rule), bounds
 
 
 def availability(

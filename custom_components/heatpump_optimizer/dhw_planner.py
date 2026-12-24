@@ -1198,14 +1198,9 @@ class DhwPlanner:
         schedule = self._ctx_clamp(
             ctx, initial_state.dhw_temperature, draw_rates, max_temp, schedule)
 
-        # The floor gets the same physics check the rating just got. The LP
-        # and the greedy passes plan on an affine tank; the trajectory the
-        # house actually runs is the simulation's, and the gap between the
-        # two let a plan that satisfied every linear floor drain the real
-        # tank ~1-2 °C below the promised minimum inside an evening demand
-        # window (stress: winter_mild). Top up at the cheapest usable step
-        # before each breach until the simulated trajectory honours the
-        # requirement, then re-apply the rating, which always wins.
+        # The floor gets the same physics check the rating just got: the planners work on an affine tank,
+        # and a plan that satisfied every linear floor drained the real one 1-2 °C under the minimum inside
+        # an evening window (stress: winter_mild). Top up before each breach, then re-apply the rating.
         start_below = dhw_start_temps(params, initial_state, n_steps, legionella_step)
         tank, running = (ctx, initial_state.dhw_temperature, draw_rates), initial_state.dhw_charge_under_way
         schedule = place_startable(schedule, start_below, partial(self._ctx_temps, *tank), partial(
@@ -1218,14 +1213,8 @@ class DhwPlanner:
             forced_off=forced_off,
         ), running)
         schedule = commit_charges(self, schedule, tank, (requirement, max_temp), forced_off, start_below, space_demand, running)
-        # Not re-clamped here, because the repair now carries the clamp
-        # inside its own loop: every top-up it places is followed by one,
-        # so a plan leaves this stage already bounded by the per-step
-        # ceiling and already free of sub-minimum trickles. Doing it there
-        # rather than here is what lets the two agree — the repair sizes its
-        # room on the END of a step, draw and standby loss included, and so
-        # does the clamp, so a block placed to close a breach is no longer
-        # deleted by the very check meant to bound it.
+        # Not re-clamped here: the repair clamps inside its own loop, sizing its room on the END of a
+        # step as the clamp does, so a block placed to close a breach is never deleted by the clamp.
 
         # --- External heat source (item 5) ---------------------------------
         # While something else is charging the tank for free, buying electric
@@ -1416,11 +1405,7 @@ class DhwPlanner:
         cop_temps = np.maximum(requirement, ctx.store.store_temp_for_tap(params.dhw_min_temp))
         cop = self._dhw_cop_profile(outdoor_temps, cop_temps, humidity)
 
-        # --- Capacity contention with space heating -------------------------
-        # Without this the DHW plan happily fills the cheapest hours right up
-        # to the compressor ceiling, and space heating - which wants exactly
-        # the same hours - gets pushed into more expensive ones. Price the
-        # displacement instead of ignoring it.
+        # Capacity contention with space heating, priced rather than ignored (the docstring's displacement).
         demand = np.zeros(n_steps) if space_demand is None else np.clip(np.asarray(space_demand, dtype=float), 0.0, None)
         headroom, premium = None, None
         if space_demand is not None and p_total_max is not None:
