@@ -48,7 +48,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, Debouncer, UpdateFailed
-from .entity import action_heating_channels
+from .entity import action_heating_channels, device_naming
 from .payload import (
     AwayFold,
     Battery,
@@ -138,7 +138,8 @@ from .const import (
     OPERATION_MODES,
     MODE_OFF,
     MODE_BOOST,
-    SOLAR_SOURCE_OPEN_METEO,
+    PRICE_SOURCE_ENTITY, PRICE_SOURCE_TIBBER, SOLAR_SOURCE_OPEN_METEO,
+    SOLVING_MODES,
     CONF_POWER_ENTITY,
     CONF_THERMAL_POWER_ENTITY,
     CONF_COP_ENTITY,
@@ -246,7 +247,7 @@ from .fabric_learning import (
     reset_joint_gains_moments,
     zone_capacity as _zone_capacity,
 )
-from . import circulation
+from . import circulation, issued_forecasts
 from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
@@ -359,7 +360,7 @@ from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
 from . import pump_schedule
 from homeassistant.helpers import issue_registry as ir
-from .open_meteo import OpenMeteoSolar
+from .open_meteo import OpenMeteoSolar, overlay_humidity_snow
 from .wood_fuel import (
     WOOD_SOURCE,
     simulate_wood_slots,
@@ -1658,6 +1659,19 @@ READING_SOURCES: dict[str, str] = {
     "outdoor_temperature": CONF_OUTDOOR_TEMP_ENTITY,
 }
 
+_EMPTY_FLOAT: Final = np.array([], dtype=float)
+_EMPTY_FLOAT.setflags(write=False)
+
+
+def _unpack_priced(priced: tuple[np.ndarray, ...]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    return priced[0], priced[1], priced[2], priced[3] if len(priced) > 3 else _EMPTY_FLOAT
+
+
+def _pad_horizon(n_steps: int, *series_list: list[float]) -> None:
+    for series in series_list:
+        series.extend([series[-1] if series else 0.0] * (n_steps - len(series)))
+
+
 class ForecastArrays(NamedTuple):
     """The horizon, as the optimizer sees it.
 
@@ -1681,21 +1695,20 @@ class ForecastArrays(NamedTuple):
     #: The prior's learned one-sigma dispersion per step (#34), zero on
     #: known steps. Appended, never inserted: the positional consumers
     #: slice by index and an insertion would silently re-map them all.
-    price_sigma: np.ndarray = np.array([], dtype=float)
+    price_sigma: np.ndarray = _EMPTY_FLOAT
     #: Forecast relative humidity per step, % with NaN where unknown (#21).
     #: Appended, never inserted — same rule as above.
-    humidity: np.ndarray = np.array([], dtype=float)
+    humidity: np.ndarray = _EMPTY_FLOAT
     #: Forecast snowfall rate per step, cm/h (#30). Zero when no data.
-    snowfall: np.ndarray = np.array([], dtype=float)
+    snowfall: np.ndarray = _EMPTY_FLOAT
+    raw_precipitation: np.ndarray = _EMPTY_FLOAT
+    raw_solar_radiation: np.ndarray = _EMPTY_FLOAT
+    grid_fee: np.ndarray = _EMPTY_FLOAT
 
     @classmethod
     def empty(cls) -> "ForecastArrays":
         """No usable horizon, so the caller should skip the run."""
-        blank = np.array([], dtype=float)
-        return cls(
-            blank, blank, blank, blank, blank, blank, blank, blank, blank,
-            blank,
-        )
+        return cls(*((_EMPTY_FLOAT,) * 13))
 
     def has_min_prices(self) -> bool:
         """True when at least four steps are backed by published prices (#4454)."""
@@ -2278,7 +2291,9 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     clamp band; both plan sensors publish this one cached answer, where each
     used to re-simulate it on the loop at every state write. An advisory:
     a failed ranking leaves the attribute out and never fails the cycle.
+    The floor-breach notices are read off this same payload, as the sensors' are.
     """
+    issues.note_plan_breaches(coordinator.hass, coordinator.entry, data)
     hp_kw = [  # the numbers only, holes dropped (#1226)
         float(v) for v in data.get("heat_pump_power_series") or ()
         if isinstance(v, (int, float))
@@ -3300,12 +3315,13 @@ def _apply_result_payload(
         data["why_now"] = current_action["why_now"]
 
 
-def _apply_unsolved_payload(data: Payload) -> None:
+def _apply_unsolved_payload(data: Payload, current_action: CurrentAction) -> None:
     """The not-run half: every solved key present and inert.
 
     The payload keys are frozen, so a solve that never ran publishes the
     same key set rather than a shorter one — an entity reading ``data``
-    never has to test for a missing key.
+    never has to test for a missing key. Hot water's flag is the running
+    action's, as in the solved half: a boost runs without a plan.
     """
     data.update(
         {
@@ -3317,7 +3333,7 @@ def _apply_unsolved_payload(data: Payload) -> None:
             "optimization_status": "not_run",
             "solve_time_ms": 0,
             "dhw_heating_cost": 0.0,
-            "dhw_heating_active": False,
+            "dhw_heating_active": current_action.get("dhw_heating_active", False),
             "dhw_schedule": [],
             "predictive_info": {},
             "schedule": [],
@@ -3548,7 +3564,7 @@ def _plan_let_go(coord: Any) -> bool:
     frequency and the valve are all cut from the plan, so all stop being
     written on it, and ``off_restore.async_cycle`` hands them back.
     """
-    return coord._mode in (MODE_AUTO, MODE_ECONOMY) and bool(coord._plan_is_stale())
+    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -4317,7 +4333,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
-            name=self.entry.title or "Heat Pump Optimizer",
+            **device_naming(self.entry.title),
             manufacturer="tvofi", model="MPC Optimizer",
             sw_version=self.integration_version,
             entry_type=DeviceEntryType.SERVICE,
@@ -5996,7 +6012,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         try:
             await self._async_read_inputs()
 
-            if self._mode in (MODE_AUTO, MODE_ECONOMY):
+            if self._mode in SOLVING_MODES:
                 if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
                     await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
@@ -6259,6 +6275,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ),
         ), band)
 
+    def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
+        return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
+
+    def _record_issued_forecast(self, solve_now: datetime, horizon: ForecastArrays, meta: tuple[float | None, bool, str] | None) -> None:
+        if meta is not None and (listener := issued_forecasts.listener_for(self)) is not None:
+            listener(solve_now, horizon, price_source=meta[2], step_minutes=PLAN_STEP_MINUTES, weather_stale_h=meta[0], weather_fabricated=meta[1])
+
     async def async_run_optimization(self) -> str | None:
         """Run the MPC optimization.
 
@@ -6294,25 +6317,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             solve_now = plan_step_start(now)
             horizon = self._forecast_arrays(now)
             prices = horizon.prices
+            weather_meta = self._forecast_meta()
 
             if not horizon.has_min_prices():
                 _LOGGER.debug("Not enough published price data for optimization (got %d steps, %d published)",
                               len(prices), int(np.sum(horizon.price_known)))
                 return "no_prices"
 
-            _LOGGER.debug(
-                "Forecast data: %d steps (%d from published prices), wind "
-                "range=%.1f-%.1f m/s, precip range=%.1f-%.1f mm/h, solar "
-                "range=%.0f-%.0f W/m²",
-                len(prices),
-                int(np.sum(horizon.price_known)),
-                float(np.min(horizon.wind_speeds)),
-                float(np.max(horizon.wind_speeds)),
-                float(np.min(horizon.precipitation)),
-                float(np.max(horizon.precipitation)),
-                float(np.min(horizon.solar_radiation)),
-                float(np.max(horizon.solar_radiation)),
-            )
+            _LOGGER.debug("%s", issued_forecasts.format_horizon_log(len(prices), int(np.sum(horizon.price_known)), horizon.wind_speeds, horizon.precipitation, horizon.solar_radiation))
 
             # Away mode resolves before the record reads it.
             await self._resolve_away()
@@ -6368,6 +6380,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _record_manual_release(result, pinned_override)
 
             self._optimization_result = replace(result, solve_band=record.band.as_dict())
+            self._record_issued_forecast(solve_now, horizon, weather_meta)
             self._last_optimization = dt_util.now()
             ir.async_delete_issue(self.hass, DOMAIN, "solve_failures")  # a restored one too
             self._solve_failures = 0
@@ -6432,11 +6445,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         boost.note_mode_change(self, self._mode, mode)  # #1935: the mode's settling tail
         await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, self._mode, mode)
         self._mode = mode
-        if mode not in (MODE_AUTO, MODE_ECONOMY):
-            # The plan stops being what runs, so its unmatured promises
-            # (T5 #16) are void: scoring them against a room now driven by
-            # fixed-rule comfort/boost/off would charge the model with
-            # errors it never made. The tank's promises are void likewise.
+        if mode not in SOLVING_MODES:
+            # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
+            # scored against a fixed rule's room or tank, they charge the model with errors it never made.
             self._accuracy.void_pending()
             self._dhw_accuracy.void_pending()
         _LOGGER.info("Operation mode set to: %s", mode)
@@ -7025,7 +7036,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _price_series(
         self, n_steps: int, midnight: datetime, step_offset: int
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
         """Per-step prices, and a mask of which came from published data.
 
         Returns ``None`` when there are no prices at all. Inventing a flat
@@ -7069,9 +7080,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # `total` includes tax and VAT but not the DSO transfer fee, so this
         # is additive, never double-counted.
         schedule = self._grid_fee_schedule()
-        if schedule.active:
-            prices = prices + self._fee_series(step_starts)
-        return prices, price_known, price_sigma
+        grid_fee = self._fee_series(step_starts) if schedule.active else _EMPTY_FLOAT
+        return (prices + grid_fee if schedule.active else prices), price_known, price_sigma, grid_fee
 
     def _known_prices_for(self, step_starts: list[datetime]) -> list[float]:
         """Published prices covering a leading run of the step grid.
@@ -7268,7 +7278,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         priced = self._price_series(n_steps, midnight, step_offset)
         if priced is None:
             return ForecastArrays.empty()
-        prices, price_known, price_sigma = priced
+        prices, price_known, price_sigma, grid_fee = _unpack_priced(priced)
 
         outdoor, wind, precipitation, solar, humidity = self._weather_series(
             n_steps, midnight, step_offset
@@ -7276,28 +7286,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         solar = self._apply_open_meteo(solar, n_steps, midnight, step_offset)
 
         # A forecast shorter than the horizon is held flat at its last value.
-        for series in (outdoor, wind, precipitation, solar, humidity):
-            while len(series) < n_steps:
-                series.append(series[-1] if series else 0.0)
+        _pad_horizon(n_steps, outdoor, wind, precipitation, solar, humidity)
 
         # Open-Meteo's hourly humidity and snowfall overlay the weather
         # entity by wall-clock time, exactly like the irradiance above.
         # Humidity keeps the entity's value where Open-Meteo has none;
         # snowfall has no entity fallback — no data reads as no snow.
         snowfall = [0.0] * n_steps
-        if self._open_meteo is not None and self._open_meteo.available:
-            step = timedelta(minutes=PLAN_STEP_MINUTES)
-            for i, step_start in enumerate(
-                utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset)
-            ):
-                rh = self._open_meteo.humidity_for(step_start, step)
-                if rh is not None:
-                    humidity[i] = float(np.clip(rh, 0.0, 100.0))
-                snow = self._open_meteo.snowfall_for(step_start, step)
-                if snow is not None:
-                    snowfall[i] = max(0.0, float(snow))
+        overlay_humidity_snow(self._open_meteo, humidity, snowfall, utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset), timedelta(minutes=PLAN_STEP_MINUTES))
 
-        precip_array = np.array(precipitation[:n_steps], dtype=float)
+        raw_precip = precip_array = np.array(precipitation[:n_steps], dtype=float)
         snow_array = np.array(snowfall[:n_steps], dtype=float)
         # #30 (gated): weight the rain heat-loss effect by the liquid
         # fraction — snow does not wet the building envelope. The array the
@@ -7308,7 +7306,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 precip_array, snow_array
             )
 
-        solar_list = solar[:n_steps]
+        raw_solar = np.array(solar_list := solar[:n_steps], dtype=float)
         # #30 (gated): a roof under fresh snow admits far less sun. Crude by
         # design — a factor and a holding period, not a melt model.
         if self._update_snow_memory(now, snow_array):
@@ -7328,6 +7326,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             price_sigma=price_sigma,
             humidity=np.array(humidity[:n_steps], dtype=float),
             snowfall=snow_array,
+            raw_precipitation=raw_precip, raw_solar_radiation=raw_solar, grid_fee=grid_fee,
         )
 
     def _update_snow_memory(self, now: datetime, snow_array: np.ndarray) -> bool:
@@ -8053,7 +8052,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if result:
             _apply_result_payload(data, result, self._current_action, self._build_plan_views(result, self._current_action, cooling=cooling))
         else:
-            _apply_unsolved_payload(data)
+            _apply_unsolved_payload(data, self._current_action)
 
         return data
 
@@ -9883,7 +9882,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         score will use reads the upper floor.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._mode not in (MODE_AUTO, MODE_ECONOMY):
+        if self._mode not in SOLVING_MODES:
             return
         if self._sysid.active:
             # A step-response experiment overrides the plan for its
@@ -9916,14 +9915,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _predicted_next_room_temp(self) -> float | None:
         """What the plan says the room will be at the next interval.
 
-        Only meaningful while the plan is what is actually running. In
-        comfort, boost and off modes `_optimization_result` still holds the
-        *last* auto-mode plan, whose trajectory assumed powers the fixed-rule
-        action is not applying — pairing that stale prediction against reality
-        would charge the model with errors it never made.
+        Only meaningful while the plan is what is actually running (``SOLVING_MODES``):
+        paired against a fixed rule's reality, the last plan would charge the
+        model with errors it never made.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._mode not in (MODE_AUTO, MODE_ECONOMY):
+        if self._mode not in SOLVING_MODES:
             return None
         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
         # the action, so the gate above cannot see it — the same
