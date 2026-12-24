@@ -4848,4 +4848,192 @@ def _as_ran(share):
 _as_rans = _as_ran(1.0), _as_ran(0.99)
 R.check("a draw exactly at the running line counts as a run; null: one under it does not", _as_rans == ([True], [False]), f"{_as_rans}")
 
+
+# The pass the switch-on starts reads a pump that may still show the number it reports while off (25). The
+# entity leaves it ``lag`` seconds after the switch-on: for the early write where the pump took it, else for
+# the pump's own 45. Passes run at the switch-on, at each change of the entity and at each minute tick.
+def _as_wake(lag=3.0, armed=None, takes=True, restart=False, on="on", off="25", flow=True, own="45", switch=True, awake=None, edit=None):
+    coord = _PaCoord(_PA_TUYA, duties="s" * 16, flow=flow)
+    if switch:
+        coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
+    if not flow:
+        coord.hass.states.set("number.water_set", FakeState(own, attributes={"min": 5, "max": 63}))
+    water, calls, sent = "number.water_set", coord.hass.services.calls, []
+
+    def passed(at, takes_it):
+        _pa_run(coord, at)
+        for _d, _s, data in calls:
+            value = str(data.get("option", data.get("value")))
+            if data["entity_id"] != water:
+                coord.device(data["entity_id"], value)
+            else:
+                sent.append(float(value))
+                if takes_it:
+                    coord.device(water, value)
+        calls.clear()
+
+    if armed is not None:  # an earlier run: the user's ``armed`` captured, the plan's value written
+        coord.device(water, armed)
+        if switch:
+            coord.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0 - timedelta(hours=1)))
+        passed(0, True)
+        sent.clear()
+    t_on = _PA_T0 + timedelta(minutes=10)
+    if switch and not restart:
+        coord.hass.states.set("switch.hp", FakeState("off", last_updated=_PA_T0 + timedelta(minutes=5)))
+        coord.device(water, off)
+        passed(9, False)
+    if restart:  # Home Assistant restarts while the pump is off: a new coordinator reads the stored record
+        old, coord = coord, _PaCoord(_PA_TUYA, duties="s" * 16, flow=flow)
+        coord._config, coord.entry = old._config, FakeEntry(entry_id=old.entry.entry_id)
+        coord.hass.data = old.hass.data
+        calls = coord.hass.services.calls
+        if not flow:
+            coord.hass.states.set(water, FakeState(own, attributes={"min": 5, "max": 63}))
+    coord.device(water, off if awake is None else awake)
+    if switch:
+        coord.hass.states.set("switch.hp", FakeState(on, last_updated=t_on))
+    passed(10, False)
+    early, seen = (sent[-1] if sent else None), len(sent)
+    coord.device(water, str(early) if takes and early is not None else own)
+    passed(10 + lag / 60, True)
+    for minute in (11, 12, 13):
+        passed(minute, True)
+    if edit is not None:  # a person's set-point five minutes on, seen by its own pass and the tick after
+        coord.device(water, edit)
+        passed(15, True)
+        passed(16, True)
+    kept = _asyncio.run(_hc_or.async_armed_entry(coord.hass, coord.entry, _pa.CONSUMER))
+    held = _pa.state_for(coord)
+    return (kept and float(kept["value"]), float(coord.hass.states.get(water).state), seen, bool(held.retry))
+
+
+_as_plan_c = _as_wake(armed="40")[1]
+_as_woken = {
+    "first arm, taken": [_as_wake(lag=v) for v in (3.0, 25.0)],
+    "first arm, dropped": [_as_wake(lag=v, takes=False) for v in (3.0, 25.0)],
+    "armed, dropped": [_as_wake(lag=v, armed="40", takes=False) for v in (3.0, 25.0)],
+    "armed, taken": [_as_wake(lag=v, armed="40") for v in (3.0, 25.0)],
+    "restart, nothing stored": [_as_wake(lag=v, restart=True) for v in (3.0, 25.0)],
+    "restart, stored, dropped": [_as_wake(lag=v, restart=True, armed="40", takes=False) for v in (3.0, 25.0)],
+}
+R.check(
+    "#4411: with nothing armed, the number a pump shows as it wakes is never the baseline: the user's 45 is captured, "
+    "also across a restart, and the plan's value is written once it is",
+    all(v == [(45.0, _as_plan_c, 0, False)] * 2 for k, v in _as_woken.items() if "first" in k or "nothing" in k),
+    f"{_as_woken}",
+)
+R.check(
+    "#4411: with 40 armed, the row is sent at the switch-on; a pump that drops that write gets it again within the "
+    "minute ticks, with no refused-write warning, the baseline still 40, also across a restart",
+    all(v == [(40.0, _as_plan_c, 1, False)] * 2 for k, v in _as_woken.items() if k.startswith(("armed", "restart, stored"))),
+    f"{_as_woken}",
+)
+_as_dead = {
+    "unreadable switch": [_as_wake(on=state) for state in ("unavailable", "unknown")],
+    "unreadable set-point": [_as_wake(off=state, lag=25.0) for state in ("unavailable", "unknown")],
+    "indoor": _as_wake(flow=False, off="16", own="21"),
+    "no switch": _as_wake(switch=False),
+    "awake already": [_as_wake(awake="45"), _as_wake(awake="21", flow=False, off="16", own="21")],
+    "same number off and on": _as_wake(off="45"),
+}
+R.check(
+    "#4411 domain: a switch that is unavailable or unknown captures no baseline and counts no miss; a set-point unread "
+    "at the switch-on is not captured; an indoor 21 is kept against 16; an entity that shows its own number at the switch-on is captured and written "
+    "at once, one that shows the same number off and on by the next tick; null: with no switch configured the first "
+    "reading is the baseline, as before",
+    all(v[0] is None and v[2:] == (0, False) for v in _as_dead["unreadable switch"])
+    and all(v[0] == 45.0 for v in _as_dead["unreadable set-point"])
+    and [v[0::2] for v in _as_dead["awake already"]] == [(45.0, 1), (21.0, 1)]
+    and _as_dead["same number off and on"][0::2] == (45.0, 0) and _as_dead["same number off and on"][1] == _as_plan_c
+    and _as_dead["indoor"][0] == 21.0 and _as_dead["no switch"][0] == 25.0 and _as_dead["no switch"][2] == 1,
+    f"{_as_dead}",
+)
+
+
+_as_edits = {
+    "armed": [_as_wake(lag=v, armed="40", edit="47") for v in (0.0, 3.0, 25.0)],
+    "just captured": [_as_wake(lag=v, edit="47") for v in (0.0, 3.0, 25.0)],
+    "awake already": [_as_wake(awake="45", edit="47")],
+    "unread while off": [_as_wake(off="unavailable", armed="40", edit="47")],
+    "indoor": [_as_wake(flow=False, off="16", own="21", edit="22")],
+    "dropped, then taken": [_as_wake(armed="40", takes=False, edit="47")],
+}
+R.check(
+    "a person's set-point five minutes after a switch-on becomes the baseline Off restores: with 40 armed, with 45 just "
+    "captured, with the entity unread while off, on an indoor set-point, and after a dropped first write",
+    [v[0] for k in _as_edits for v in _as_edits[k]] == [47.0] * 8 + [22.0, 47.0], f"{_as_edits}",
+)
+
+
+def _as_restarted():
+    """A restart on a running pump whose entity shows the stored write; then a reading of 47, which nothing adopts."""
+    coord = _PaCoord(_PA_TUYA, duties="s" * 16)
+    coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
+    coord.device("number.water_set", "40")
+    coord.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0 - timedelta(hours=1)))
+    _pa_settled(coord, 0)
+    shown = coord.hass.states.get("number.water_set").state
+    again = _PaCoord(_PA_TUYA, duties="s" * 16)
+    again._config, again.entry, again.hass.data = coord._config, FakeEntry(entry_id=coord.entry.entry_id), coord.hass.data
+    again.device("number.water_set", shown)
+    again.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0 + timedelta(minutes=10)))
+    for minute in (10, 11, 12):
+        _pa_settled(again, minute)
+    again.device("number.water_set", "47")
+    _pa_settled(again, 15)
+    return _asyncio.run(_hc_or.async_armed_entry(again.hass, again.entry, _pa.CONSUMER))["value"]
+
+
+_as_rest = _as_restarted(), _as_wake(armed="40", takes=False)[0]
+R.check(
+    "null: after a restart nothing is adopted until a write goes out, and a dropped switch-on write is no edit",
+    _as_rest == (40.0, 40.0), f"{_as_rest}",
+)
+
+# The settle rule's own ends, and what the first pass does with a record.
+def _as_age(seconds, on=True):
+    from heatpump_optimizer.runs import supply_settled
+    since = None if seconds is None else _PA_T0 - timedelta(seconds=seconds)
+    return supply_settled(SimpleNamespace(last_changed=since), on, _PA_T0)
+
+
+def _as_first_pass(written_before_s, after_s=30):
+    """The space record after a hold ``after_s`` past the switch-on, the entity reading 25 and the record saying 38."""
+    coord = _PaCoord(_PA_TUYA)
+    coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
+    coord.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0))
+    coord.device("number.water_set", "25")
+    held = _pa.state_for(coord)
+    held.written["space_setpoint"] = (38.0, _PA_T0 - timedelta(seconds=written_before_s))
+    _pa.hold(coord, _PA_T0 + timedelta(seconds=after_s))
+    return "space_setpoint" in held.written, held.dropped.get("space_setpoint"), held.misses.get("space_setpoint")
+
+
+_as_ages = [_as_age(v) for v in (0, 44, 45, None, -5)] + [_as_age(600, on) for on in (False, None)]
+_as_first = _as_first_pass(60), _as_first_pass(0), _as_first_pass(10, 5), _as_first_pass(60, 60)
+R.check(
+    "a switch on for 45 s is settled, for 44 s it is not; an unknowable age is, a switch not reading on is not. A record "
+    "from before the switch-on is sent again and stays known as the arbiter's own; null: one written with it, or less than the 20 s grace ago, is kept, and on a settled pump the difference is a miss",
+    _as_ages == [False, False, True, True, True, False, False] and _as_first == ((False, 38.0, None), (True, None, None), (True, None, None), (False, None, 1)),
+    f"{_as_ages} {_as_first}",
+)
+
+
+def _as_grace(age_s):
+    """The space record and its misses after a hold ``age_s`` past the write, the entity reading otherwise."""
+    coord = _PaCoord(_PA_TUYA)
+    coord.device("number.water_set", "25")
+    held = _pa.state_for(coord)
+    held.written["space_setpoint"] = (38.0, _PA_T0)
+    _pa.hold(coord, _PA_T0 + timedelta(seconds=age_s))
+    return "space_setpoint" in held.written, held.misses.get("space_setpoint")
+
+
+_as_graces = _as_grace(20), _as_grace(19)
+R.check(
+    "a differing reading 20 s after a write is a miss and drops the record; null: at 19 s it proves nothing",
+    _as_graces == ((False, 1), (True, None)), f"{_as_graces}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
