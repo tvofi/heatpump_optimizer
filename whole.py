@@ -131,6 +131,7 @@ class Test:
         self.beat, self.now = 180.0, {}  # a line that runs is reported every `beat` seconds: {its index: (seconds so far, its last line)}
         self.limit = {"ls-remote": 120, "push": 300, "fetch": 1800}  # seconds: a call to the remote that hangs must not stop the test
         self.child = None
+        self.ran: dict = {}  # {"python3 tests/<s>.py": (seconds, its line, its log)}: what tests/run.sh ran and passed in this same tree
         self.inner: dict = {}  # {index of a line: [(script, rc, its log's name)]}: scripts a line ran whose output it keeps in files
         self.env = {**os.environ, "PYTHONPATH": "tests/hastub", "RUNNER_TEMP": str(self.tmp / "rt"), "W5P_WORK": str(self.tmp / "rt/w5p"), "GIT_TERMINAL_PROMPT": "0"}
         for k in ("FRUGAL_ALLOW_INLINE", "FRUGAL_ALLOW_EXPENSIVE"):
@@ -204,6 +205,8 @@ class Test:
         tail = "\n".join(log.splitlines()[-40:])
         if "No space left on device" in tail:
             return "disk space"
+        if rc in (-15, 143):
+            return "a quiet machine (a command was ended by signal 15 twice)"
         if rc in (-9, 137):
             return "memory (a command was killed with signal 9)"
         known = {**pins(self.repo / "tests/requirements-ci.txt"), **pins(self.repo / "tests/requirements-coverage.txt")}
@@ -264,7 +267,7 @@ class Test:
                 out.append(("coverage (the coverage job's measuring step)", COVERAGE, k))
             else:
                 out.append((name, cmd, k))
-        self.plan = sorted(out, key=lambda x: RANK[x[2]])
+        self.plan = sorted(out, key=lambda x: (RANK[x[2]], x[2] == "suite" and "tests/run.sh" not in x[1]))  # run.sh first of its kind: see `ran`
 
     def nested(self, i: int, k: str) -> None:
         """coverage_tree.sh prints only each script's exit code and may end with 0 all the same: its red scripts' logs come into the record too."""
@@ -280,8 +283,12 @@ class Test:
                 self.logs[name] = f.read_text(errors="replace") if f.exists() else "the script left no log"
                 self.inner[i].append((script, rc, name))
 
-    def part(self, i: int) -> None:
+    def part(self, i: int, again: bool = False) -> None:
         name, cmd, k = self.plan[i]
+        if cmd in self.ran:  # run.sh ran this very command to a pass a moment ago: a second run costs minutes and shows nothing new
+            took, said, log = self.ran[cmd]
+            self.logs[f"{i:03d}"], self.rc[i] = f"run by tests/run.sh, {log}: {said}", (0, took)
+            return
         cwd = self.repo
         if k == "wave":
             cwd = self.tmp / "wave"
@@ -307,6 +314,12 @@ class Test:
         self.logs[f"{i:03d}"] = log
         self.nested(i, k)
         self.rc[i] = (rc, int(time.time() - t))
+        if "tests/run.sh" in cmd:
+            self.ran = {m[1]: (int(m[2]), l.strip(), f"logs/{i:03d}.log") for l in log.splitlines()
+                        if (m := re.match(r"\s*\[\d\d:\d\d:\d\d\] ok +(python3 tests/\w+\.py) \((\d+)s\)$", l))}
+        if rc in (-15, 143) and not again and not re.search(r"(?m)^\s*(FAIL|::error::)", log):
+            print(f"{name}: ended by signal 15 without a word on what it judged; once more", flush=True)
+            return self.part(i, again=True)
         if rc:
             lacks = self.blamed(log, rc)
             if lacks:
@@ -340,7 +353,8 @@ class Test:
     def record(self, ended: bool) -> str:
         L = [f"# RESULT: {self.ref.split('/', 1)[-1]}", "", f"head={self.head}", f"target={self.head}", f"main={self.main}", f"tree={self.tree}", ""]
         for i, (name, _, k) in enumerate(self.plan):
-            L.append(f"{name} rc={self.rc[i][0]} ({self.rc[i][1]} s, logs/{i:03d}.log)" if i in self.rc else
+            by = "inside tests/run.sh, " if self.logs.get(f"{i:03d}", "").startswith("run by tests/run.sh, ") else ""
+            L.append(f"{name} rc={self.rc[i][0]} ({self.rc[i][1]} s, {by}logs/{i:03d}.log)" if i in self.rc else
                      f"{name}: NOT RUN" + (f" to its end yet: running for {self.now[i][0] // 60} min, last line: {self.now[i][1]}" if i in self.now and not ended else ""))
         for k, word in SAY.items():
             mine = [i for i, x in enumerate(self.plan) if x[2] == k]
@@ -659,6 +673,30 @@ def self_test() -> int:
               "tests/bad.py exit=1 inside coverage" in r and "    FAIL the hidden one\n    got 7\n" in r and "    | 1 of 2 CHECKS FAILED" in r and "tests/good.py" not in r and "got 7" in log, r)
         check("the ratchet finds the coverage the step before it measured", re.search(r"(?m)^coverage-ratchet rc=0 ", r), r)
         COVERAGE = was
+        (d / "work/tests").mkdir(exist_ok=True)
+        stub = d / "stub"
+        stub.mkdir()
+        (stub / "run.sh").write_text(f"echo '  [10:12:07] ok     python3 tests/good.py (1210s)'; echo '  [10:12:08] FAILED python3 tests/bad.py (3s)'; echo \"note [10:12:09] ok     python3 tests/said.py (4s)\"\n")
+        def runsh(plan):
+            nonlocal n
+            n += 1
+            t = Test(d / "work", f"ciproxy/t{n}", head, plan, ["true"])
+            t.env["PATH"] = f"{d / 'fakebin'}:{t.env['PATH']}"
+            t.checkout, t.ensure = lambda *a: True, lambda: None
+            rc = t.run("refs/heads/handoff/x")
+            return rc, g("show", f"ciproxy/t{n}:RESULT.md", c=d / "origin.git")
+        (d / "fakebin").mkdir()
+        (d / "fakebin/python3").write_text(f"#!/bin/bash\necho \"$*\" >> {d / 'ran.txt'}\n")
+        (d / "fakebin/python3").chmod(0o755)
+        rc, r = runsh(f"good :: python3 tests/good.py\nbad :: python3 tests/bad.py\nsaid :: python3 tests/said.py\nother :: X=1 python3 tests/good.py\nrun.sh :: bash {stub}/run.sh # tests/run.sh")
+        ran = (d / "ran.txt").read_text().split("\n")
+        check("what run.sh ran to a pass is not run again and says so; what failed, was only quoted, or is another command runs",
+              re.search(r"(?m)^good rc=0 \(1210 s, inside tests/run\.sh, logs/", r) and sorted(x for x in ran if x) == ["tests/bad.py", "tests/good.py", "tests/said.py"]
+              and r.count("inside tests/run.sh") == 1 and r.index("run.sh rc=0") < r.index("good rc=0"), r + str(ran))
+        rc, r = runsh(f"once :: test -f {d / 'sig'} || {{ touch {d / 'sig'}; kill -TERM $$; sleep 5; }}\ntwice :: kill -TERM $$; sleep 5")
+        check("ended by signal 15: once more; twice is the box's, never a FAIL", re.search(r"(?m)^once rc=0 ", r) and "BOX: missing a quiet machine" in r and r.endswith("VERDICT: INCOMPLETE"), r)
+        rc, r = runsh("judged :: echo 'FAIL it judged'; kill -TERM $$; sleep 5")
+        check("... but what named a failure first is a FAIL", r.endswith("VERDICT: FAIL"), r)
         rc, r = go("env :: test \"$ENVPP\" = tests/hastub", "pip.sh")
         check("PYTHONPATH is CI's tests/hastub alone", re.search(r"(?m)^env rc=0 ", r), r)
         rc, r = go("mail :: echo 'FAIL " + " ".join(plain) + "'; exit 1", "pip.sh")
