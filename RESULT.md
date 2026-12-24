@@ -7,7 +7,7 @@ tree=f2897fe6a18d22d3742f0b5be1f35ed6fd8d7d74
 
 class_ratchet rc=0 (92 s, logs/000.log)
 features_plan rc=1 (187 s, logs/001.log)
-features: NOT RUN to its end yet: running for 6 min, last line: ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
+features: NOT RUN
 physics_metamorphic: NOT RUN
 guard_pins: NOT RUN
 doc_claims: NOT RUN
@@ -57,5 +57,6 @@ finite_boundary: NOT RUN
     |                        ^^^^^^^^
     | AttributeError: 'types.SimpleNamespace' object has no attribute 'ends'
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 REASON: features_plan rc=1: AttributeError: 'types.SimpleNamespace' object has no attribute 'ends'
-VERDICT: INCOMPLETE
+VERDICT: FAIL
