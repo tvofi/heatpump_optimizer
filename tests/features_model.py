@@ -10864,7 +10864,6 @@ from unittest import mock as _xi_mock  # noqa: E402
 from homeassistant.util import dt as _ca_dt  # noqa: E402
 
 import plants as _xi_pl  # noqa: E402
-from profiles import HousePlant as _XiPlant  # noqa: E402
 from heatpump_optimizer import coordinator as _xi_co  # noqa: E402
 from heatpump_optimizer import draw_range as _mr_dr  # noqa: E402
 from heatpump_optimizer import early_cutoff as _xi_ec  # noqa: E402
@@ -10872,7 +10871,7 @@ from heatpump_optimizer import sysid as _sw_sid  # noqa: E402
 
 _SW_T0 = datetime(2026, 1, 12, 23, 0, tzinfo=UTC)
 _SW_LEVELS = tuple((0, kw) for kw in _sw_sid.sweep_levels_kw(1.0, 4.0))
-_SW_HEAVY = _XiPlant(ua=0.15, capacity=20.0, gains=0.3, slab_mass=10.0, slab_transfer=1.0)
+_SW_HEAVY = _sw_sid.HousePlant(ua=0.15, capacity=20.0, gains=0.3, slab_mass=10.0, slab_transfer=1.0)
 _SW_FLAT, _SW_SPREAD = np.full(96, 0.5), np.linspace(0.5, 2.0, 96)
 _sw_cfg = _sw_sid.SysIdConfig
 _XI_ALL = (10, 15, 20, 25, 30, 35, 45, 60, 90, 95, 120)
