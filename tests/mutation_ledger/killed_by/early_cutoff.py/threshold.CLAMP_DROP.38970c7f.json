@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:threshold CLAMP_DROP 38970c7f",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (_targets(inp, now)[0]) + MARGIN_K`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+}

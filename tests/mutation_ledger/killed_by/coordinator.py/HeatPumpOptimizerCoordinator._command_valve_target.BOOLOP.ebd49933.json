@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._command_valve_target BOOLOP ebd49933",
+  "killed_by": "tests/features_actuation.py",
+  "old": "                    kind == mixing_valve.WRITE_TARGET_FLOW and not params.several_zones,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kind == mixing_valve.WRITE_TARGET_FLOW or not params.several_zones,`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=12."
+}
