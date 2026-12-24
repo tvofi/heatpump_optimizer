@@ -2714,7 +2714,9 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "after": [],
+   "after": [
+    "R12-SEAM-actuation-release"
+   ],
    "files": [
     "tests/entities.py",
     "custom_components/heatpump_optimizer/accuracy.py",
