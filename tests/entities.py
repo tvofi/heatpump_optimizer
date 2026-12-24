@@ -4645,6 +4645,12 @@ _P2_CENSUSES = {
     # R12-SEAM-config-validation (#4465): one plant, one entry, at every write.
     "plant_identity_held": (
         "tests/config_flow_steps.py", "entry-writer census: every writer of a config entry judges the plant's identity"),
+    # D4-k2-A2 (#4417): an ordered numeric pair on one page refuses an
+    # inverted submit; the census drives every name-swapped NumberSelector
+    # pair on every page of both flows.
+    "ordered_pair_refuses_inversion": (
+        "tests/config_flow_steps.py",
+        "ordered-pair census: every name-swapped NumberSelector pair refuses an inverted"),
     # R10-COMBI-TANK-STORE (#3225): the hot-water store is one view, its two
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (

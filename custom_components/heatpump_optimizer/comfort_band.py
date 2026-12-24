@@ -112,6 +112,15 @@ def effective(
     return finite_float(candidate.get(key, current.get(key, default)), float(default))
 
 
+def range_errors(candidate: Mapping[str, Any], current: Mapping[str, Any], fields: tuple[tuple[str, float], ...],
+                 code: str, *, strict: bool = False) -> dict[str, str]:
+    """``{floor key: code}`` when the ``((floor key, default), (ceiling key,
+    default))`` range a save would leave in force has its floor above its
+    ceiling, or at it when ``strict``; else ``{}``."""
+    floor, ceiling = (effective(candidate, current, *field) for field in fields)
+    return {fields[0][0]: code} if floor > ceiling or (strict and floor == ceiling) else {}
+
+
 def dhw_deadband(
     candidate: Mapping[str, Any], current: Mapping[str, Any]
 ) -> tuple[float, float, float]:

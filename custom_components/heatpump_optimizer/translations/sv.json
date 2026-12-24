@@ -2172,6 +2172,7 @@
       "dhw_windows_overlap_off": "En varmvattenperiod överlappar ett av dina tysta av-fönster. Värmepumpen hålls då avstängd, så vattnet skulle inte värmas. Ändra perioden, eller ändra av-fönstret först.",
       "freq_control_needs_number": "Styrning skriver frekvensen via en number-entitet. Välj en, eller behåll läget observera: en frekvenssensor ensam kan bara observeras.",
       "freq_control_needs_modulating": "Kompressorn är angiven som på/av, eller så är dess planerade nivåer begränsade till vad en på/av-kompressor kan köra, så det finns ingen frekvens att styra. Behåll frekvensläget observera, eller ange kompressorn som modulerande bland husets och värmesystemets inställningar.",
+      "freq_min_not_below_max": "Lägsta kompressorfrekvens måste vara lägre än högsta. Ange det lägre värdet som lägsta: med ett tomt eller omvänt intervall lär sig frekvenskartan ingenting.",
       "flow_meter_needs_probes": "En flödesgivare behöver både värmepumpens framlednings- och returgivare, på samma vatten. Ange dem på värmepumpssidan, eller töm flödesgivaren.",
       "cop_entity_needs_power": "En COP-givare behöver värmepumpens effektmätare eller en värmemängdsmätare för att väga sina avläsningar. Ange en, eller töm COP-givaren.",
       "house_flow_meter_needs_probes": "En flödesgivare för huskretsen behöver både huskretsens framlednings- och returgivare, på samma vatten. Ange dem, eller töm flödesgivaren för huskretsen.",

@@ -2176,6 +2176,7 @@
       "dhw_windows_overlap_off": "A hot water time frame overlaps one of your quiet off windows. The heat pump is kept off then, so the water would not be heated. Change the time frame, or change the off window first.",
       "freq_control_needs_number": "Control writes the frequency through a number entity. Choose one, or keep the mode on observe: a frequency sensor alone can only be observed.",
       "freq_control_needs_modulating": "The compressor is declared on/off, or its planned levels are limited to what an on/off compressor can run, so it has no frequency to control. Keep the frequency mode on observe, or set Compressor runs below min power, under House and heating system, to modulating.",
+      "freq_min_not_below_max": "The lowest compressor frequency must be below the highest. Enter the lower value as the lowest: with the range empty or reversed, the frequency map learns nothing.",
       "flow_meter_needs_probes": "A water flow sensor needs both of the heat pump's supply and return temperature sensors, on the same water. Set them on the heat pump page, or clear the flow sensor.",
       "cop_entity_needs_power": "A COP sensor needs the heat pump power meter or a heat energy meter to weigh its readings. Set one, or clear the COP sensor.",
       "house_flow_meter_needs_probes": "A house circuit flow sensor needs both house supply and return temperature sensors, on the same water. Set them, or clear the house flow sensor.",
