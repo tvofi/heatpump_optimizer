@@ -7,3 +7,4 @@
 1798143903 HB alive
 1798143909 INBOX acked through 2
 1798144019 CKPT suites converted; tests and ledger moves being written snapshot ced16c0cfdfd
+1798144044 HB note 1-2 taken: waiting for the repaired p4 head before handoff
