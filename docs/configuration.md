@@ -1955,7 +1955,8 @@ assignable configuration keys (`outdoor_temp_entity`, `solar_radiation_entity`,
 entity to put there — an empty string clears the slot. `manual_setpoint` is an
 optional number, 0–30, stored as the valve's indoor target when the slot is
 `mixing_valve_target_entity` and ignored on any other slot. The entity must
-exist and its domain must be one the slot accepts. This is what clicking a
+exist and its domain must be one the slot accepts. A value that would make two
+entries describe the same heat pump is refused, and nothing is changed. This is what clicking a
 sensor on the card's Setup tab calls; it writes exactly what the options pages
 write.
 
