@@ -8,7 +8,7 @@ Read at batch B `f452357c7f` (its later head `4623d0ed` changes no product file;
 - Two parts. Part 1 moves today's lower-floor learner out of `coordinator.py` with the same numbers. Part 2 makes it learn any number of zone groups.
 - Three departures from the umbrella. The groups its gate admits are those whose thermostats open at different times, and there the replay heats closed rooms: ratios up to 63 % wrong. Weighing each group's heat by its calling brings that to 1 %. The house's level is learned from all groups together, not from the first. And a group whose calling is unknown stops the ratios, also where it has only a thermometer.
 - A house without zone groups keeps every number it has today. No store migration, no budget raise.
-- Revision 2 answers design-verdict `ffba6c6a`. No decision is open.
+- Revision 3 answers design-verdict `84f54b6f`. No decision is open.
 
 ## 1. Owner of the seam
 
@@ -25,7 +25,7 @@ sequenceDiagram
     C->>C: freeze, dark interval, heat measured (_replay_gate)
     C->>Z: measurable(zones, opening, verdicts)
     C->>Z: replay_params(params, call shares)  [Part 2]
-    C->>M: one replay for all ratios
+    C->>M: one replay
     M-->>C: predicted state
     C->>Z: fold_splits(zones, splits, level, observed, predicted)
     Z-->>C: new ratio and count per zone
@@ -37,7 +37,7 @@ sequenceDiagram
 - One and two floors: the level (`house_heat_loss_scale`) on the first zone, the ratio on the other, as today.
 - Groups: the level on the heat balance of the whole house, one ratio on every group but the first.
 - The conductance between groups comes from the configuration and is never fitted.
-- Two replays per interval, as on two floors today: one for the level, one for all ratios.
+- Groups: one replay per interval gives the level and the ratios, and every replay of an interval splits the heat by one rule.
 - A zone without its own thermometer keeps ratio 1.0.
 
 ## 2. What the learner can and cannot tell
@@ -76,7 +76,7 @@ So `separable` is the condition under which fixed shares are wrong. Hence three 
 
 Reports cost this much (the reviewer's plant): 15 to 45 minutes late, ratios 5 to 6 % off; one in ten half misread, 15 %.
 
-**The level** has a replay of its own, in `_async_learn_house_heat_loss`, which also feeds the solar aperture, the internal gains and the open-window detector. With groups that function gets one residual: the groups' own thermometers less the prediction, weighed by thermal mass, over the groups that have a reading. Its temperature difference is weighed by configured loss; its loss and mass are the whole house's. The replay keeps the configured heat shares, because heat sent to the wrong group cancels in the sum. So it needs no calling report, and of the three rules only today's gates apply: freeze, dark, 6 K, 1 K. All four consumers take this residual. `whole.py`, set-points apart, own thermostats, nothing known of the calling, no ratio learned:
+**The level** is learned in `_async_learn_house_heat_loss`, which also feeds the solar aperture, the internal gains, the open-window detector and `room_source.fold_coefficient`. With groups it takes the ratios' replay and one residual: the groups' own thermometers less the prediction, weighed by thermal mass, over the groups that have a reading. Its temperature difference is weighed by configured loss; its loss and mass are the whole house's. It needs no calling report, because heat sent to the wrong group cancels in the sum; only today's gates apply: freeze, dark, 6 K, 1 K. All five consumers take this residual, with the whole house's mass. `whole.py`, set-points apart, own thermostats, nothing known of the calling, no ratio learned:
 
 | House | Level error, first group | Level error, whole house |
 |---|---|---|
@@ -85,6 +85,8 @@ Reports cost this much (the reviewer's plant): 15 to 45 minutes late, ratios 5 t
 | First group 2.5 K cooler | +0.16 | -0.01 |
 | Ratios 0.7, 1.4, 1 | -0.11 | -0.02 |
 | Warmer, third group unread; first unread | -0.22; +0.03 | -0.02; +0.02 |
+
+**One replay, one slab.** Heat sent to the wrong slab cancels only if that slab gives it back in the next interval. So the heat is split by one rule everywhere: weighed when every group's calling is known, by the configured shares when one is not, and then only the level is learned. The slabs follow the same rule: `_propagated_slab` runs every cycle with groups, returns each group's slab, and `zone_learning.observed` writes them to `zone_slab_temperatures`. After a gap in the calling reports the ratios wait three slab time constants (mass over transfer), since the slabs then hold heat split by the configured shares. The reviewer measured, ratios off: two replays on one stored slab, level 40 to 42 % low; one weighed replay, 2 % low and ratios within 0.03; with the first group also warmer, +0.05 and 0.10.
 
 **The open-window detector** stays quiet on the whole house's residual in every row above, 0 false trips in 20 days, three seeds. My plant does not trip falsely on the first group either, so it does not show the difference. The reviewer's does: warm first group, one false trip per seed on the first group's residual, none on the whole house's, by a change of that one line. The price is a real window, three hours, eight times that group's loss, nine events: in the first group 9 of 9 found before and 5 of 9 now; in the third group 0 of 9 before and 7 of 9 now.
 
@@ -102,7 +104,7 @@ Reports cost this much (the reviewer's plant): 15 to 45 minutes late, ratios 5 t
 
 | Step | Files | What |
 |---|---|---|
-| 1 | `zone_learning.py`, `inputs.py` (called, not changed) | `observed(state, params, readings, carried)`: each group's `sensor_entity` through `inputs.read_room`; a group without a reading carries the model's figure. Slabs always carry the model's |
+| 1 | `zone_learning.py`, `inputs.py` (called, not changed) | `observed(state, params, readings, carried)`: each group's `sensor_entity` through `inputs.read_room`; a group without a reading carries the model's figure; the slabs are `_propagated_slab`'s, one per group |
 | 2 | `coordinator.py` | `_update_current_state` calls it, only with groups configured |
 | 3 | `zone_learning.py` | `split_zones` for groups; call shares over the interval; `replay_params`; rule 2, the verdict and neighbour gates |
 | 4 | `fabric_learning.py`, `thermal_model.py` | The re-anchor law and the anchors for any number of ratios; `house_evidence` gives `_async_learn_house_heat_loss` its residual and temperature difference; `house_loss_terms` the whole house's loss and mass |
@@ -160,6 +162,8 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 | 3, 4 and 8 groups; radiators, slabs, mixed | Error under 0.03 after 20 days | Ratios right: under 0.03 |
 | Rooms call apart, duties apart (heat split by share alone) | Error under 0.03; under 0.20 where emitters draw by water less node | Weighing off: over 0.25 |
 | First group 2.5 K warmer, and cooler; no calling reported | Level within 0.04; the detector does not trip | Like set-points: within 0.04. The first group's residual: over 0.12 |
+| Ratios off, first group 2.5 K warmer, calling reported: level and ratios learned together, slabs carried | Level within 0.08, ratios within 0.15 | The same house configured right: the same bounds |
+| Calling lost for a day, then back | The ratios do not move until the slabs have settled | No gap: they learn throughout |
 | A window open three hours in one group | The detector trips | No window: it does not |
 | One group without rooms, without calling, or with sensors only | Every ratio stays exactly 1.0; the level learns | The same group reporting: ratios learn |
 | Rooms: collinear, always, never, too short, no calling | Ratio stays exactly 1.0 | The same house at `separable` learns |
@@ -172,9 +176,9 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 
 `tests/features_surface.py` holds the diagnostics row, `tests/config_flow_steps.py` nothing: no form changes.
 
-**Cost.** The same two replays as two floors have today, off the event loop. The group report runs where the room report runs, on a changed ring only. The fixer measures both at 32 groups.
+**Cost.** Two replays per cycle, the learning one and the slabs', as on two floors, off the event loop. The group report runs where the room report runs, on a changed ring only. The fixer measures both at 32 groups.
 
-**Mutation targets:** each gate in `measurable`; the clip and the finite check in `_apply_split`; the call weight and rule 2; each weight in `house_evidence`; the neighbour gate; the reset loop and the factor order of the law; the NaN row filter; the drop of a removed group's keys.
+**Mutation targets:** each gate in `measurable`; the clip and the finite check in `_apply_split`; the call weight and rule 2; each weight in `house_evidence`; the share rule in both replays; the wait after a gap; the neighbour gate; the reset loop and the factor order of the law; the NaN row filter; the drop of a removed group's keys.
 
 ## 8. Other sites, and why they stay
 
@@ -186,6 +190,8 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 
 **Rejected**
 
+- *A replay of its own for the level*: right only if it also keeps its own slabs, a second stored state.
+- *Fit the level on the first group with weighed heat*: the reviewer measured -0.09 with a cool first group, and it needs every group's calling.
 - *Refuse groups whose rooms call apart, instead of weighing*: leaves only the groups the mandated gate already refuses, so nothing would ever learn.
 - *Drop the verdict gate*: collinear groups learn well in the model, but the brief mandates it, and refusing costs only a ratio left at 1.0.
 - *Let a group learn beside an unread neighbour*: average error 0.18 against 0.24 unlearned in the case above, but it moves a group that was configured right by 11 %.
