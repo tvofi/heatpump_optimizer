@@ -1,0 +1,6 @@
+joined.py, 1.5 kWh pumped in one 15 min step, outlet 55 C: starts where the pump cools the buffer
+  base afc15947 5 of 15, f75908e1 13 of 15, 35745f0f 13 of 15, this head 5 of 15
+  65 C buffer, 40 C wood, this head: buffer 0.000 wood +1.350 refused 0.150 kWh
+grad.py: 40 cases, worst batch-minus-scalar gradient entry 0.0, largest entry 6.725
+null.py and cmp.py, main b669484a against 35745f0f, no outlet entered and no joined tanks: 91 of 93 plants bit-identical;
+  the other two are floor area share and solar orientation on Automatic. With the 55 C outlet entered, 6 of 6 move.
