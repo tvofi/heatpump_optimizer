@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_dhw_weights CMP_BOUND 7435597c",
-  "killed_by": "tests/features_surface.py",
-  "old": "    w_dhw = mean_w * (dhw_kwh / space_kwh) if space_kwh > 0 else 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`w_dhw = mean_w * (dhw_kwh / space_kwh) if space_kwh >= 0 else 0.0`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

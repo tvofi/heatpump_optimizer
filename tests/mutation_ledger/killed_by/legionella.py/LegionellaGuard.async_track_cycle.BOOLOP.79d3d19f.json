@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track_cycle BOOLOP 79d3d19f",
-  "killed_by": "tests/guard_pins.py",
-  "old": "        unhonoured = self.disinfect.controlling and self.disinfect.memo is not True",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`unhonoured = self.disinfect.controlling or self.disinfect.memo is not True`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
