@@ -88,3 +88,16 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [16:43:40] record tests/class_ratchet.py 
   [16:45:46] done   tests/class_ratchet.py (exit 0)
   [16:45:46] record tests/features_actuation.py 
+  [16:48:01] done   tests/features_actuation.py (exit 0)
+  [16:48:01] record tests/manual_plan.py 
+  [16:48:25] done   tests/manual_plan.py (exit 0)
+  [16:48:25] record tests/debug_collect.py 
+  [16:48:30] done   tests/debug_collect.py (exit 0)
+  [16:48:30] record tests/golden.py --only __no_such_scenario__
+  [16:48:31] done   tests/golden.py (exit 0)
+  [16:48:31] record tests/typing_ruler.py 
+  [16:49:19] done   tests/typing_ruler.py (exit 0)
+  [16:49:19] record tests/frontend.py 
+  [16:49:20] done   tests/frontend.py (exit 0)
+
+recorded into $TMP/rt/closures; tests/closures.json left untouched (--record-only)
