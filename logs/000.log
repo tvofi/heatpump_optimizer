@@ -21,3 +21,6 @@ ran tests/solar_alignment.py exit=0 wall=1s
 ran tests/guard_pins.py exit=0 wall=14s
 ran tests/debug_collect.py exit=0 wall=3s
 ran tests/features_plan.py exit=0 wall=1068s
+ran tests/class_ratchet.py exit=0 wall=149s
+ran tests/deployment_shape.py exit=0 wall=5s
+ran tests/finite_boundary.py exit=0 wall=220s
