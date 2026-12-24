@@ -299,6 +299,11 @@ def _scan_wood_night(
     return best_i, expensive_next
 
 
+def _no_advice() -> NightAdvice:
+    """The advice record when there is nothing to light or skip: a fresh dict per call."""
+    return {"action": "none", "text": "", "when": None, "reason": ""}
+
+
 def night_advice(
     *,
     now: datetime,
@@ -310,11 +315,11 @@ def night_advice(
 ) -> NightAdvice:
     """48 h light/skip advice. Advisory only — never lights the stove."""
     if wood_sek <= 0.0 or not prices or not timestamps:
-        return {"action": "none", "text": "", "when": None, "reason": ""}
+        return _no_advice()
     cop_n = len(cops) if cops else len(prices)
     n = min(len(prices), len(timestamps), cop_n)
     if n <= 0:
-        return {"action": "none", "text": "", "when": None, "reason": ""}
+        return _no_advice()
     best_i, expensive_next = _scan_wood_night(
         now, prices, timestamps, cops, wood_sek, n
     )
@@ -334,7 +339,7 @@ def night_advice(
             "when": nxt.date().isoformat(),
             "reason": "expensive next day and a full tank",
         }
-    return {"action": "none", "text": "", "when": None, "reason": ""}
+    return _no_advice()
 
 
 def _iso(ts: object) -> str:
