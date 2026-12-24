@@ -11,7 +11,7 @@ Show the local alert lister (tools/pr/local_alerts.py) refusing its own fixtures
 Show the alert lister's mutants each refused by its self-test rc=0 (1 s)
 Show the pre-PR self-check refusing its own fixtures rc=0 (881 s)
 Show the PR opener (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures rc=0 (0 s)
-Show the PR argument builder refusing its own fixtures: NOT RUN
+Show the PR argument builder refusing its own fixtures rc=0 (0 s)
 Show the supervised beat refusing its own fixtures: NOT RUN
 Show the PR updater (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures: NOT RUN
 Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures: NOT RUN
