@@ -8343,8 +8343,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             plan_step_start(dt_util.now()), getattr(self, "_ctx", self)._opt_config.n_steps
         )
         return {
-            "expires_at": override.expires_at.isoformat(),
-            **({} if (asked := override.requested_expires_at) is None else {"requested_expires_at": asked.isoformat()}),
+            **override.expiry_reply(),
             "space_slots": override.normalized_slots(CHANNEL_SPACE),
             "dhw_slots": override.normalized_slots(CHANNEL_DHW),
             "pinned_space_steps": override.pinned_step_count(CHANNEL_SPACE, step_starts),

@@ -16228,6 +16228,14 @@ class ManualPlan {
     if (box) box.innerHTML = this.deltaHtml();
   }
 
+  /** How many steps `kind` lists over both channels, as a sentence, or "". */
+  pinNote(info, kind, one, other) {
+    const n =
+      (info[`${kind}_space`] || []).length + (info[`${kind}_dhw`] || []).length;
+    if (!n) return "";
+    return ` <span class="dearer">${esc(L(n === 1 ? one : other, { n }))}</span>`;
+  }
+
   /** How the override is going, in the user's terms.
    *
    * A pinned slot is not a guarantee: the optimizer releases pins that would
@@ -16244,26 +16252,9 @@ class ManualPlan {
       until && !Number.isNaN(until.getTime())
         ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
         : "";
-    const count = (key) =>
-      (info[`${key}_space`] || []).length + (info[`${key}_dhw`] || []).length;
-    const released = count("released");
-    const notRun = count("not_run");
-    const noteOf = (text) => ` <span class="dearer">${esc(text)}</span>`;
     const note =
-      (released
-        ? noteOf(
-            L(released === 1 ? "slots.released_one" : "slots.released_other", {
-              n: released,
-            })
-          )
-        : "") +
-      (notRun
-        ? noteOf(
-            L(notRun === 1 ? "slots.not_run_one" : "slots.not_run_other", {
-              n: notRun,
-            })
-          )
-        : "");
+      this.pinNote(info, "released", "slots.released_one", "slots.released_other") +
+      this.pinNote(info, "not_run", "slots.not_run_one", "slots.not_run_other");
     return `<div class="wi-row wi-override" role="status">${L(
       "slots.pinned_status",
       { until: esc(when) }

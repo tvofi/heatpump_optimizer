@@ -204,6 +204,13 @@ class ManualOverride:
     def slots_for(self, channel: str) -> list[Slot] | None:
         return self.space_slots if channel == CHANNEL_SPACE else self.dhw_slots
 
+    def expiry_reply(self) -> dict[str, str]:
+        """The expiry in force, and the one asked for where the window shortened it."""
+        reply = {"expires_at": self.expires_at.isoformat()}
+        if self.requested_expires_at is not None:
+            reply["requested_expires_at"] = self.requested_expires_at.isoformat()
+        return reply
+
     def is_expired(self, now: datetime) -> bool:
         """Whether the override no longer applies as of ``now``."""
         return _instant(_coerce_awareness(now, self.expires_at)) >= _instant(self.expires_at)
