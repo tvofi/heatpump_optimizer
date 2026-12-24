@@ -338,7 +338,6 @@ _OPT_FIELDS = (
     "comfort_temp_day_weekend", "comfort_temp_night_weekend",
     "holiday_comfort_day", "holiday_comfort_night",
 )
-_DHW_FIELDS = ("dhw_min_temp", "dhw_idle_min_temp")
 
 
 def _setback_target(state: AwayState | None) -> float | None:
@@ -414,11 +413,12 @@ def solve_bands(
     while it runs survives (#1517).
     """
     config = _setback_fields(opt_config, state)
-    dhw: dict[str, float | None] = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
+    floors = {"dhw_min_temp": thermal_params.dhw_min_temp, "dhw_idle_min_temp": thermal_params.dhw_idle_min_temp}
+    dhw: dict[str, float | None] = {**floors}
     if _setback_target(state) is not None and state is not None:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
-        dhw = {n: min(getattr(thermal_params, n), floor) for n in _DHW_FIELDS}
-        dhw.update(dhw_daily_consumption=0.0, dhw_window_ready_energy=None, dhw_ready_margin_c=0.0)
+        dhw = {**{n: min(v, floor) for n, v in floors.items()},
+               "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
     if widen_by:
         floor = config["unwidened_min_temp"] = config["min_temp"]
         config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
