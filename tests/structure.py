@@ -1475,6 +1475,12 @@ def normalized_window(stmts: list[ast.stmt], local: set[str], modalias: set[str]
         ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0])) for s in stmts)
 
 
+def _statement_nodes(stmt: ast.stmt) -> int:
+    """AST nodes of ``stmt`` as ``normalized_window`` reads it: ``x: T = v`` weighs what ``x = v`` does."""
+    return sum(1 for _ in ast.walk(stmt)) - sum(
+        1 for n in ast.walk(stmt) if isinstance(n, ast.AnnAssign) for _ in ast.walk(n.annotation))
+
+
 def function_windows(trees: list[tuple[Path, ast.Module]],
                      window: int = DUP_WINDOW_STATEMENTS,
                      min_nodes: int = DUP_MIN_NODES):
@@ -1512,7 +1518,7 @@ def function_windows(trees: list[tuple[Path, ast.Module]],
                         if any(isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
                                for s in stmts):
                             continue
-                        if sum(1 for s in stmts for _ in ast.walk(s)) < min_nodes:
+                        if sum(map(_statement_nodes, stmts)) < min_nodes:
                             continue
                         digest = hashlib.sha1(
                             normalized_window(stmts, local, modalias).encode()).hexdigest()
@@ -6532,7 +6538,13 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
             (PACKAGE_DIR / "p.py", ast.parse(plain)),
             (PACKAGE_DIR / "s.py", ast.parse(split)),
         ])
-        return len(clones) == 1 and len(clones[0]) == 2 and len(parted) == 1 and len(parted[0]) == 2
+        # Two empty starts are too small to be a copy, whatever their annotations cost.
+        small = [duplicate_clones([
+            (PACKAGE_DIR / f"{f}.py", ast.parse(f"def {f}(xs):\n    a{ann} = {{}}\n    b{ann} = {{}}\n    {end}\n"))
+            for f, end in (("g1", "return a, b, xs"), ("g2", "xs(b, a)"))
+        ]) for ann in ("", ": dict[str, dict[int, dict[int, float]]]")]
+        return (len(clones) == 1 and len(clones[0]) == 2 and len(parted) == 1 and len(parted[0]) == 2
+                and small == [[], []])
 
     run_ok("D7-k1-31: duplicate_clones treats AnnAssign identically to Assign", check_ann_assign_clone)
 
