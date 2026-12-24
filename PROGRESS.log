@@ -4,3 +4,4 @@
 1798083010 HB alive
 1798083345 CKPT tests written, committed; gate next snapshot f0a96a766ba9
 1798083613 HB alive
+1798083917 CKPT store mutants killed; gate and reset-block mutants running snapshot 2e3a649bfee6
