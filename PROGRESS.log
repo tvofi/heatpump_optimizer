@@ -38,3 +38,4 @@
 1798105788 HB alive
 1798106056 CKPT deeper cause found on the 504 L house: the flux exchange alternates between two plans and shipped the last one; it now keeps the round whose joint walk misses least snapshot 0f734873b34e
 1798106313 CKPT all 20 briefed cells: breach 0 on Haswell. SIZE NOTE: one wider house (504 L combi, 3 kW, 9 C, 24 h) keeps 1.9 K at one step (107735 to 2416). Cause: the hot-water planner's tank walk under the exchanged flux reads 60.0 C where the joint walk reads 53.6, also when settled. That is the planner's model of the shared store, its own group; not built here snapshot 99eccd94acf6
+1798106392 HB alive
