@@ -6,7 +6,7 @@ Scope: selftests input empty, every gated step chosen; SELFTEST_TRACE empty (pus
 Setup, not one of the ten: step 'Start the five slowest self-tests beside the rest of the job' (writes the waiter library) is listed above as its own line.
 Environment: PYTHONPATH=tests/hastub; PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 (scoped, owner ruling 2026-12-23); homeassistant not installed.
 Start the five slowest self-tests beside the rest of the job rc=0 (0 s)
-Show the CI predictor (tools/pr/ci_predict.py) predicting pr-contract's carry refusal: NOT RUN
+Show the CI predictor (tools/pr/ci_predict.py) predicting pr-contract's carry refusal rc=0 (211 s)
 Show the local alert lister (tools/pr/local_alerts.py) refusing its own fixtures: NOT RUN
 Show the alert lister's mutants each refused by its self-test: NOT RUN
 Show the pre-PR self-check refusing its own fixtures: NOT RUN
