@@ -53,3 +53,6 @@
 16:29:30 unchanged tests/features_plan.py: rc=0 failed=0 867s
 16:30:54 harmless comment under tests/features_plan.py: LIVES 858s
 16:30:54 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
+17:19:55 unchanged tests/entities.py: rc=0 failed=0 1416s
+17:20:20 harmless comment under tests/entities.py: LIVES 1441s
+17:20:20 KILLED custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP by tests/entities.py (1346s): a3:roster; a3:orjson; a3:finite

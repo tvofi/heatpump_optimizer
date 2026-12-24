@@ -1,51 +1,5 @@
 {
- "open": [
-  {
-   "site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP",
-   "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power CLAMP_DROP 188d58a2",
-   "new": "if drawn is None or abs(drawn[0] - commanded_total) / (commanded_total) > COP_TRACKING_ERROR_GATE:",
-   "passed": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ],
-   "crash": {
-    "tests/features_model.py": "ZeroDivisionError: division by zero",
-    "tests/features_inputs.py": "ZeroDivisionError: division by zero",
-    "tests/features_surface.py": "homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero",
-    "tests/features.py": "ZeroDivisionError: division by zero",
-    "tests/boost_drift_replay.py": "ZeroDivisionError: division by zero"
-   },
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "killed by tests/features_model.py",
-   "not_run": [
-    "tests/entities.py",
-    "tests/harness_headers.py"
-   ]
-  }
- ],
+ "open": [],
  "survivors": [],
  "crash_only": [],
  "timed_out": [],
