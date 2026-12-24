@@ -6829,7 +6829,8 @@
     "stress.py's check 'cheaper than holding the setpoint' leaves out stored heat: on the shoulder day 2.5 kWh, worth about 0.68 SEK; the 3.96 it shows is the thermostat's cost. Found by the fix review of tank-credit at d41af7ab (probe/pre-solver-tank-credit-d41af7ab-local).",
     "SEVERITY HIGH, build first when this group starts. A what-if made while away (no planned return) caps the mold floor at the lowered away target; the live plan caps at the configured one (_whatif_solve in coordinator.py, same line on main; 21 C in, -5 C out, 70 % humidity). All readers measured (house away, no planned return, 70 % humidity): card what-if (coldest room 20.76 against 16.0; cost 26.77 against 1.05); price tiles one degree lower and higher (16.0 and 17.0); fuse advisor 20 A to 16 A (its margin of 8.93 kW comes from a plan without the mold floor; near the limit it could call a fuse enough that is not: from reading, not measured). At home, or with a planned return, equal. Harness: tip of branch probe/r12-whatif-mold-away with READERS=1 (not 55bc44a8). The fixer must also check the price tiles monthly money (-35.74 and +35.74), which is worked out another way and was not verified. Repair idea: cap at the asked or configured target as it stood before away.",
     "#4809 (R12-SEAM-money-tariff, f51da01d) makes two capacity-tariff scenarios work harder at practically the same objective. winter/tariff+cycle: Mac 1828 to 2046 evaluations (objective 156.4275 to 156.1825), Linux 1800 to 2056 evaluations (objective 155.2059 to 155.2198, so on Linux slightly worse). shoulder/tariff+pv+cycle: 2758 to 3432 evaluations (counted on macOS, objective 16.4032 unchanged). Counted with stress.py work probe, not timed. Probable place: the smooth blend of tied peaks in tariff.py (#4659); a reading, not measured. A second look runs as fix-batchb-evals; its cause or repair supersedes this reading.",
-    "Open after batch A (#4915, merge 451b4804), from groups now done: ids the merged bodies do not say are built. D10-s1-02 and D12-s2-02 (R12-SEAM-entry-config-F: no finding text on origin). D17-s3-04 and D8-s1-04 (R12-SEAM-climate-state: named in no merged body). #4760 (R12-SEAM-learners-admission-F: issue still open, named in no merged body; a user-set state does not survive a restart). D10-s1-01 (remove the recalculation-interval option) and D10-s1-07 (the climate entity unique id) wait for a ruling by tvofi and are built by nobody until then. Read each at your base: build it, or close it with the number that shows it does not hold."
+    "Open after batch A (#4915, merge 451b4804), from groups now done: ids the merged bodies do not say are built. D10-s1-02 and D12-s2-02 (R12-SEAM-entry-config-F: no finding text on origin). D17-s3-04 and D8-s1-04 (R12-SEAM-climate-state: named in no merged body). #4760 (R12-SEAM-learners-admission-F: issue still open, named in no merged body; a user-set state does not survive a restart). D10-s1-01 (remove the recalculation-interval option) and D10-s1-07 (the climate entity unique id) wait for a ruling by tvofi and are built by nobody until then. Read each at your base: build it, or close it with the number that shows it does not hold.",
+    "From the tank-credit r5 review (merge at 7bb1af11, probe/pre-solver-tank-credit-7bb1af11-local 25ddafa2): start the second descent of a cap round at 0.9 of the quiet plan; it read 0.2 to 0.5 SEK cheaper in eleven ceilings of the 300 l house. Not part of that repair."
    ],
    "wave": 12,
    "resume": {
@@ -10356,9 +10357,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": "18316ac139aae34ba22847e37cf577de8c60dd02",
+    "stage": "review",
+    "branch": "handoff/r12-fix-eval-regret-installs-f",
+    "commit": "0eccfb377e2cdc5733d5462735bac680ea743da0",
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-eval-regret-installs-f, stacked on batch C",
     "pr": null,
