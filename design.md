@@ -6,9 +6,9 @@ Read at batch B `f452357c7f` (its later head `4623d0ed` changes no product file;
 **In short**
 
 - Two parts. Part 1 moves today's lower-floor learner out of `coordinator.py` with the same numbers. Part 2 makes it learn any number of zone groups.
-- One change to the umbrella: its gate alone is not enough. The groups it admits are the ones whose thermostats open and close at different times, and there the replay sends heat to rooms that were closed. The learned ratios then come out up to 63 % wrong. Weighing each group's heat by how much it called brings that to 1 %.
+- Three departures from the umbrella. The groups its gate admits are those whose thermostats open at different times, and there the replay heats closed rooms: ratios up to 63 % wrong. Weighing each group's heat by its calling brings that to 1 %. The house's level is learned from all groups together, not from the first. And a group whose calling is unknown stops the ratios, also where it has only a thermometer.
 - A house without zone groups keeps every number it has today. No store migration, no budget raise.
-- Four decisions for the orchestrator, none for the owner.
+- Revision 2 answers design-verdict `ffba6c6a`. No decision is open.
 
 ## 1. Owner of the seam
 
@@ -25,7 +25,7 @@ sequenceDiagram
     C->>C: freeze, dark interval, heat measured (_replay_gate)
     C->>Z: measurable(zones, opening, verdicts)
     C->>Z: replay_params(params, call shares)  [Part 2]
-    C->>M: one replay for all zones
+    C->>M: one replay for all ratios
     M-->>C: predicted state
     C->>Z: fold_splits(zones, splits, level, observed, predicted)
     Z-->>C: new ratio and count per zone
@@ -34,9 +34,10 @@ sequenceDiagram
 
 **Kept true**
 
-- The level (`house_heat_loss_scale`) is fitted on the first zone only. Every other zone fits one ratio. Two measurements, two unknowns.
+- One and two floors: the level (`house_heat_loss_scale`) on the first zone, the ratio on the other, as today.
+- Groups: the level on the heat balance of the whole house, one ratio on every group but the first.
 - The conductance between groups comes from the configuration and is never fitted.
-- One replay per interval, however many zones there are.
+- Two replays per interval, as on two floors today: one for the level, one for all ratios.
 - A zone without its own thermometer keeps ratio 1.0.
 
 ## 2. What the learner can and cannot tell
@@ -56,32 +57,42 @@ Probes in `proto/`, on the physics head's own step; half-hour steps, 0.05 K sens
 
 A joint fit of loss and heat share per group was tried and is worse everywhere: 0.28 to 0.73, and 0.31 on the null.
 
-**The level at the same time** (`level.py`): with the level 30 % off and the ratios off too, every group's effective loss is within 0.7 % after 10 days.
-
 **The gate** (`gate.py`, `gate2.py`), true ratios 0.7, 1.4 and 1.0 for the learned groups:
 
 | Rooms | Room report says | Worst error, fixed heat shares | Worst error, shares weighed by calling |
 |---|---|---|---|
-| No thermostat reports calling; loops in fact open | `no_action` | 0.018 | not weighed |
 | Always calling | `always_calling` | 0.018 | 0.011 |
 | All call together | `collinear` | 0.013 | 0.022 |
 | Call apart, same duty | `separable` | 0.276 | 0.011 |
 | Call apart, duties 0.5, 0.3, 0.7, 0.5 | `separable` | **0.628** | **0.010** |
-| Same, one in ten calls half misread | `separable` | | 0.088 |
 | Same, one group reports no calling | `separable` | | 0.362 |
 | Same duties, configuration right | `separable` | 0.484 | |
 
-So `separable` is the condition under which fixed shares are wrong. Hence three rules, all in Part 2:
+So `separable` is the condition under which fixed shares are wrong. Hence three rules for the ratios, all in Part 2:
 
 1. The replay weighs each group's `emitter_share` by the part of the interval its rooms called. Behind a valve the circuits' total conductance shrinks by the same open part, because a closed circuit draws nothing (`emitter_design_delta_t` over the open part, for the replay only). Measured behind a manual valve with the buffer's heat metered (`valve.py`): worst error 0.81 with fixed shares, 0.20 with the shares alone, 0.007 with both, and 0.007 on the null.
-2. If any group with an emitter and mapped rooms does not report calling over the whole interval, no group learns from it. A group without rooms counts as always open, as the lower floor does today.
+2. One rule for unknown: a group with an emitter whose calling is not known over the whole interval stops every ratio of the house. That is a group whose thermostats Home Assistant cannot see, one that reports no calling, and one with only temperature sensors. No group counts as always open. The umbrella's section 3.5 lets a group with a thermometer and no rooms learn; this design does not. The level still learns.
 3. The mandated gate stays: a group with rooms learns only at `separable`. It then also proves that the rooms mapped to a group respond to that group's calling.
 
-**Two floors stated as two groups** (`valve.py floors`, 30 days, truth on today's two-floor step): true ratio 1.4 is learned as 1.38 to 1.41 either way, 1.0 as 0.98 to 1.02; the two never differ by more than 0.01.
+Reports cost this much (the reviewer's plant): 15 to 45 minutes late, ratios 5 to 6 % off; one in ten half misread, 15 %.
+
+**The level** has a replay of its own, in `_async_learn_house_heat_loss`, which also feeds the solar aperture, the internal gains and the open-window detector. With groups that function gets one residual: the groups' own thermometers less the prediction, weighed by thermal mass, over the groups that have a reading. Its temperature difference is weighed by configured loss; its loss and mass are the whole house's. The replay keeps the configured heat shares, because heat sent to the wrong group cancels in the sum. So it needs no calling report, and of the three rules only today's gates apply: freeze, dark, 6 K, 1 K. All four consumers take this residual. `whole.py`, set-points apart, own thermostats, nothing known of the calling, no ratio learned:
+
+| House | Level error, first group | Level error, whole house |
+|---|---|---|
+| Null: like set-points | -0.10 | -0.02 |
+| First group 2.5 K warmer; 4 K warmer | -0.22; -0.28 | -0.01; -0.02 |
+| First group 2.5 K cooler | +0.16 | -0.01 |
+| Ratios 0.7, 1.4, 1 | -0.11 | -0.02 |
+| Warmer, third group unread; first unread | -0.22; +0.03 | -0.02; +0.02 |
+
+**The open-window detector** stays quiet on the whole house's residual in every row above, 0 false trips in 20 days, three seeds. My plant does not trip falsely on the first group either, so it does not show the difference. The reviewer's does: warm first group, one false trip per seed on the first group's residual, none on the whole house's, by a change of that one line. The price is a real window, three hours, eight times that group's loss, nine events: in the first group 9 of 9 found before and 5 of 9 now; in the third group 0 of 9 before and 7 of 9 now.
+
+**Two floors stated as two groups** learn the ratio within 0.01 of today's learner (`valve.py floors`), but only where both report calling. Without thermostats, rule 2 stops the ratio there, while the two-floor setting keeps learning it.
 
 **A neighbour without a thermometer** (`level.py`): its error leaks into the groups next to it, 0.13 and 0.11 here, one of them a group whose configuration was right. So a group learns only while every group it borders is read.
 
-**Sun.** The brief asks for a solar response from `room_history.py`. That record has no sun column, and the umbrella rejected adding one. Giving the regression a sun column (`sun.py`, 14 days, four seeds) finds a group with twice the sun at t = 2.6 on radiators, and the slope it reports per group has little to do with the share. It moves `b`, the response to heat, by under 4 %. So the solar split stays configured, no solar figure is reported, and learning stays on dark intervals. The report gives `a_per_h`, `b_k_per_h` and `t` per group. `a_per_h` must not be read as loss over mass: it came out at 0.001 to 0.015 where the true value is 0.025, since the coupling and the slab are not in it. The field's description says so.
+**Sun.** The brief asks for a solar response from `room_history.py`. That record has no sun column, and the umbrella rejected one. With one added (`sun.py`), a group with twice the sun reaches t = 2.6, under the gate of 3.0. So the solar split stays configured, and learning stays on dark intervals. The report's `a_per_h` is not loss over mass (0.001 to 0.015 where the truth is 0.025); its description says so.
 
 ## 3. Part 1: the move, same numbers
 
@@ -100,7 +111,7 @@ Measured on the prototype:
 - **Structure:** no metric rises. `max_class_loc` 7212 to 7122, `class_excess_loc` 16040 to 15986, `module_excess_loc` 21169 to 21092, `seam_cut_total` 408 to 404, `coordinator_attrs` 130 to 129, `coordinator_multiassigned_attrs` 98 to 96. A method called `temperature` on the zone record raised `name_kept_members` by one; it is called `air_c`.
 - **Architecture score:** not measured; the run did not finish on a busy machine. The fixer owes it for both parts.
 
-**Tests that must move.** `tests/features.py` names the retired method, setter and attributes on about 120 lines. Two helpers in `tests/harness.py`, one that reads a split and one that sets it, replace them, so later changes touch one place. The rest: `dst_checks.py` (`_loss_residual_rejected` patched by name at 2484 to 2511, and the call at 2130), `guard_pins.py` 6828 to 6844, `features_model.py` 612 and 4372, `entities.py` (the class rows at 51540 and 51545, and 5358), `seam_map.json`, and the ledger records of the two retired functions, re-keyed to where their lines went. No thin delegate stays: it would be a method kept only for tests.
+**Tests:** about 120 lines of `tests/features.py`, and a few in four other scripts, reach the learner through three helpers in `tests/harness.py`. No thin delegate stays: it would be a method kept only for tests.
 
 ## 4. Part 2: zone groups
 
@@ -108,8 +119,8 @@ Measured on the prototype:
 |---|---|---|
 | 1 | `zone_learning.py`, `inputs.py` (called, not changed) | `observed(state, params, readings, carried)`: each group's `sensor_entity` through `inputs.read_room`; a group without a reading carries the model's figure. Slabs always carry the model's |
 | 2 | `coordinator.py` | `_update_current_state` calls it, only with groups configured |
-| 3 | `zone_learning.py` | `split_zones` for groups; call shares over the interval; `replay_params`; the verdict and neighbour gates |
-| 4 | `fabric_learning.py`, `thermal_model.py` | The re-anchor law and the anchors for any number of ratios; `learned_zone_temperature` and `house_loss_terms` answer the first group's figures |
+| 3 | `zone_learning.py` | `split_zones` for groups; call shares over the interval; `replay_params`; rule 2, the verdict and neighbour gates |
+| 4 | `fabric_learning.py`, `thermal_model.py` | The re-anchor law and the anchors for any number of ratios; `house_evidence` gives `_async_learn_house_heat_loss` its residual and temperature difference; `house_loss_terms` the whole house's loss and mass |
 | 5 | `coordinator.py` | Load, save, void and snapshot restore of `zone_loss_*` |
 | 6 | `zone_learning.py`, `room_history.py` | `group_identifiability_report` as the umbrella defines it, with its carry dr2-5; `room_history`'s helpers get public names |
 | 7 | `learner_progress.py`, `sysid.py` | A row per group; section 5 |
@@ -132,7 +143,7 @@ At the physics head a house with groups is treated as one zone, which is wrong i
 | Within a factor 1.5 | 1.11 median, 1.50 worst |
 | Within a factor 2.5 | 1.73 median, 3.62 worst |
 
-- **The fit** (`KIND_FIT`): refused by name on a house with several groups. It would adopt one thermometer's answer as the whole house's, and the passive learner reaches the level within 0.3 % in 10 days anyway. Whether a fit over groups could be made good was not measured.
+- **The fit** (`KIND_FIT`): refused by name on a house with several groups. It would adopt one thermometer's answer as the whole house's, and the passive learner reaches the level anyway. A fit over groups was not measured.
 - **The pump probe and the sweep**: predicted on the groups, and bounded by the hottest one. `_two_zone_plant` becomes the plant of any `several_zones` house, and `_held_equilibrium` gets the groups' linear balance.
 - **One group** counts as one zone, as `several_zones` already says.
 - `adoption_decision` and `seed_from_plant` read `house_heat_loss_base`'s parts for groups. Two floors keep today's lines.
@@ -145,10 +156,13 @@ At the physics head a house with groups is treated as one zone, which is wrong i
 | Too little data | The ratio stays 1.0, the count 0; the group's row says `short_history` with the pairs it has |
 | Rooms that always call together | Ratio stays 1.0, `collinear`, and which group it cannot be told from |
 | Rooms that always or never call | Ratio stays 1.0, `always_calling` or `never_calling` |
-| Thermostats without calling | Ratio stays 1.0, `no_action`, for the whole house |
+| A group whose calling is unknown | Every ratio of the house stays 1.0; the level learns. `calling_unknown` names the group that holds the others back |
+| One group stuck at heating | It stops itself (`always_calling`); its neighbours learn up to 13 % wrong. Documented, as is a valve that modulates while it says heating (45 %) |
 | No thermometer in the group, or in a neighbour | Ratio stays 1.0; `no_sensor` or `neighbour_unread` |
 
-The report is cached under a key of its own in `room_record.report_of`'s dict. The room sensor picks its three keys and does not change. `diagnostics.py` line 400 exports the dict whole, so the export gains the group ids, never the labels. Showing any of this on a page is CYCLE-SURFACE's.
+What is shown with today's texts: each group's learner row is `frozen`, and the card then says "Paused until its inputs are usable again." The Room Separability sensor already lists `no_action` for each room without a calling report. No new text is needed; the row itself comes with CYCLE-SURFACE.
+
+The report is cached under a key of its own in `room_record.report_of`'s dict. The room sensor picks its three keys and does not change. `diagnostics.py` line 400 exports the dict whole, so the export gains the group ids, never the labels.
 
 ## 7. Setups (D12)
 
@@ -157,9 +171,12 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 | Setup | Claim | Null control |
 |---|---|---|
 | One zone; two floors with and without a lower thermometer | Same | The pin fails if a gate is dropped |
-| Two floors stated as two groups | The learned ratio agrees with the lower floor's to 0.02 | Ratios right: stays within 0.02 of 1.0 |
+| Two floors stated as two groups, both reporting calling | The learned ratio agrees with the lower floor's to 0.02 | Ratios right: stays within 0.02 of 1.0 |
 | 3, 4 and 8 groups; radiators, slabs, mixed | Error under 0.03 after 20 days | Ratios right: under 0.03 |
-| Rooms call apart, duties apart | Error under 0.03 | Weighing off: over 0.25 |
+| Rooms call apart, duties apart (heat split by share alone) | Error under 0.03; under 0.20 where emitters draw by water less node | Weighing off: over 0.25 |
+| First group 2.5 K warmer, and cooler; no calling reported | Level within 0.04; the detector does not trip | Like set-points: within 0.04. The first group's residual: over 0.12 |
+| A window open three hours in one group | The detector trips | No window: it does not |
+| One group without rooms, without calling, or with sensors only | Every ratio stays exactly 1.0; the level learns | The same group reporting: ratios learn |
 | Rooms: collinear, always, never, too short, no calling | Ratio stays exactly 1.0 | The same house at `separable` learns |
 | One group unread; its neighbour | Both stay exactly 1.0 | Read again: both learn |
 | Valve, buffer, wood tank as its own store, circuit around the valve | Learns with a heat meter; error under 0.05 | No meter and no power reading: frozen as today |
@@ -170,9 +187,9 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 
 `tests/features_surface.py` holds the diagnostics row, `tests/config_flow_steps.py` nothing: no form changes.
 
-**Cost.** One replay per interval as today, off the event loop. The group report runs where the room report runs, on a changed ring only. The fixer measures both at 32 groups.
+**Cost.** The same two replays as two floors have today, off the event loop. The group report runs where the room report runs, on a changed ring only. The fixer measures both at 32 groups.
 
-**Mutation targets:** each gate in `measurable`; the clip and the finite check in `_apply_split`; the call weight and rule 2; the neighbour gate; the reset loop and the factor order of the law; the NaN row filter; the drop of a removed group's keys.
+**Mutation targets:** each gate in `measurable`; the clip and the finite check in `_apply_split`; the call weight and rule 2; each weight in `house_evidence`; the neighbour gate; the reset loop and the factor order of the law; the NaN row filter; the drop of a removed group's keys.
 
 ## 8. Other sites, and why they stay
 
@@ -180,7 +197,6 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 
 - `topology.py`, `sensor.py`, `payload.py`, `assistant.py`: show the lower floor. Groups are CYCLE-SURFACE's.
 - `entry_config.py`, `store.py`, `const.py`: keys and bounds, already there.
-- The solar aperture, internal gains and vent detector: whole-house, on the first zone, unchanged.
 - `tools/audit/archscore/planted/perturb/G2` and `G5` name the retired method. They patch a frozen older tree, whose signature already differs from today's. The fixer confirms by running them.
 
 **Rejected**
@@ -189,6 +205,7 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 - *Drop the verdict gate, since collinear and always-calling groups learn well here*: true in the model, but the brief and the umbrella mandate it, and refusing costs only a ratio left at 1.0.
 - *Let a group learn beside an unread neighbour*: average error 0.18 against 0.24 unlearned in the case above, but it moves a group that was configured right by 11 %.
 - *Keep the two lower-floor attributes and add a dictionary for groups*: spares the test edits and leaves two write paths into one quantity.
+- *Fit the level on the first group with weighed heat*: the reviewer measured -0.09 with a cool first group, and it needs every group's calling.
 - *Everything in one pull request*: Part 1 can be checked by equal bits, and Part 2 needs R12-NZONE-PHYSICS.
 
 ## 9. Against the groups in flight
@@ -205,17 +222,12 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 
 ## 10. Decisions and carries
 
-decision: orchestrator, each with my recommendation:
-
-1. **Two parts**, 1 of 2 and 2 of 2 of the same group. Recommended: yes.
-2. **New `after` edges**: Part 1 on R12-SEAM-learners-sysid-F, Part 2 also on R12-NZONE-PHYSICS. The roster row lists neither. Recommended: dispatch Part 1 now on batch B; it merges learners-sysid-F before its handoff.
-3. **Coordinator slot**: both parts edit `coordinator.py`, one after the other, so one slot. As critical-path work it goes above the cap of 3. Recommended: count it, do not wait for a slot.
-4. **The reading of `sensor_entity` moves here** from R12-NZONE-CYCLE-SURFACE (section 4). Recommended: yes, and its brief gets the first carry below.
+Decided by the coordinator: two parts; Part 1 on batch B, merging learners-sysid-F before its handoff if that exists; Part 2 also after R12-NZONE-PHYSICS; one coordinator slot, above the cap; the reading of `sensor_entity` is here; the level on the whole house; one rule for unknown.
 
 Received carries: the four owed mutation tests. The two of the joint fit are re-read against learners-sysid-F's head, since it rewrites that fit; `_slab_drift_bias_halfwidth`'s two go into Part 1; `CMP_BOUND 90acd163` goes to `survivor_triage`. Carry dr2-5: step 6. The text rule (ADR-R12-049): a listed sentence that the diff changes is rewritten in the same pull request.
 
 - Carry: R12-NZONE-CYCLE-SURFACE (item nzl-1): the state holds each group's read temperature; do not read `sensor_entity` again. Emit the group report from `room_record.report_of`; label `a_per_h` as not a loss.
-- Carry: R12-NZONE-CONFIG-FLOW (item nzl-2): the group editor says that a group without a thermometer, or beside one, does not learn its loss, and that a wrong emitter share shows up as a wrong loss (20 % gives 15 %).
+- Carry: R12-NZONE-CONFIG-FLOW (item nzl-2): the group editor says that a group without a thermometer, or beside one, does not learn its loss, and that a wrong emitter share (20 % gives 15 %) or a wrong coupling (half gives 19 %) shows up as a wrong loss, and that ratios need a calling report from every group.
 - Carry: R12-NZONE-CARD-DOCS (item nzl-3): document section 6's codes.
 
 **Not run:** the architecture score, the test suites on the prototype (the retired names fail there by design), a wood tank as its own store or a circuit around the valve, and a real installation's record.
