@@ -1,0 +1,6 @@
+review_packet: ADVISORY hot-file: unread: HPO_BUS_TRAIN_STATE is unset, so whether this merge verdict is boarded is unread: #4888 holds an unboarded merge verdict and shares tools/audit/seat/orchestrator_tick.py
+review_packet: REFUSE hot-file: own-pr: ambiguous, #4878 and #4859 and #4855 and #4809 both qualify; neither is excluded from the hot-file rule
+review-packet handoff: no group at b78926586bb6, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
