@@ -4,3 +4,4 @@
 1798146941 HB alive
 1798146950 INBOX acked through 1
 1798147022 CKPT STOP received: batch C has a new head, measurement void, publishing nothing more snapshot c564634aa2af
+1798147164 CKPT stopped pinfast driver per STOP; no result published snapshot 43ce19d1f539
