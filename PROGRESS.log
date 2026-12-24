@@ -3,3 +3,4 @@
 1798086303 CKPT closures job started at db35ec77; waiting on derive snapshot ca1a4e7407c4
 1798086757 CKPT derive still recording at db35ec77 snapshot 290a92596664
 1798086859 HB alive
+1798087437 CKPT closures derive still running snapshot 44cc34f3783a
