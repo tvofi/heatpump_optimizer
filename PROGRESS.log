@@ -3,3 +3,4 @@
 1798089318 HB alive
 1798089486 CKPT base re-verified, all roster findings reproduce snapshot f6d0628c1cad
 1798089597 CKPT production edits done, harnesses move, suites running snapshot aabf7d4174ff
+1798089852 CKPT checks written: red at base, green at head; paying structure budget snapshot fac54935288e
