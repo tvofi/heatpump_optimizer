@@ -7,3 +7,4 @@
 1798132959 CKPT production of part 1 committed; structure 20224 of 20244 snapshot fb00b3ff9e0d
 1798133241 CKPT arch: layer_violations level, coord_footprint 2445 to 2452; tests ported, suites running snapshot e3258550837b
 1798133363 HB alive
+1798133724 CKPT mutants running; m4_drop and m4_freq read at both ends snapshot ca97c322c862
