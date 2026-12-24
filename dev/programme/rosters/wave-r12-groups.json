@@ -10175,7 +10175,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff/r12-fix-learners-admission-f-r2",
-    "commit": "a0fcecb386756d1ebf08e13d0d79550722095b0c",
+    "commit": "e418c45ad1fb3ca828f1c48f082181d10790b838",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4915,
@@ -10592,7 +10592,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff/r12-fix-entry-config-f-r2",
-    "commit": "a0fcecb386756d1ebf08e13d0d79550722095b0c",
+    "commit": "e418c45ad1fb3ca828f1c48f082181d10790b838",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": 4915,
@@ -11292,7 +11292,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "handoff/r12-fix-harn-d15-replay-r2",
-    "commit": "a0fcecb386756d1ebf08e13d0d79550722095b0c",
+    "commit": "e418c45ad1fb3ca828f1c48f082181d10790b838",
     "last_step": null,
     "next_step": "dispatch fixer.md now; the D15 catch-up seats wait for its merge",
     "pr": 4915,
