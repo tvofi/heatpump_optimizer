@@ -2,3 +2,4 @@
 1798075221 HB alive
 1798075437 CKPT D14-s2-04 re-run: 11/1 at baseline, 10/0 on main
 1798075509 CKPT #4700 re-counted on main: 73 unpinned (31, 13, 29) snapshot 4c2838fcada0
+1798075680 CKPT store group merged with six register findings unnamed; checking the other done groups snapshot 954d7cd1ac75
