@@ -3,5 +3,15 @@
     "killed_by": "tests/features_actuation.py",
     "old": "        if not held:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    st = hass.states.get(ent_id) if ent_id and _reads_entity(cfg) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input BOOLOP 38906fcb": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    kept = was.scenario_entity if was.scenario_savings_enabled and _reads_entity(was) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kept = was.scenario_entity if was.scenario_savings_enabled or _reads_entity(was) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

@@ -49,3 +49,5 @@
 18:48:07 harmless comment under tests/features_actuation.py: LIVES 10s
 18:48:07 KILLED custom_components/heatpump_optimizer/issues.py:100 GUARD_OFF by tests/features_actuation.py (10s): cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the ON la
 18:48:19 harmless comment under tests/guard_pins.py: LIVES 16s
+18:49:08 KILLED custom_components/heatpump_optimizer/scenario_offer.py:269 BOOLOP by tests/guard_pins.py (13s): R12-MUTATION scenario_offer switching the scenario on over a stored entity that is gone is refused
+18:49:20 KILLED custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP by tests/guard_pins.py (15s): R12-MUTATION scenario_offer an entity scenario with no entity asks for no state; R12-MUTATION scenario_offer a flat scenario does not read the entity stored bes
