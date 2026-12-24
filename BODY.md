@@ -33,7 +33,7 @@ Measured 2026-12-24T22:44:09Z; base 663c82dd84f4ed1196b5969c27a4129339192082.
 
 ## Mutation proof
 
-- `tests/structure.py`, by hand: 63 single edits, each reverting one rule of the new code, run on the script's own counting rules. 63 turn a rule red, the unedited file none. Earlier passes left 13 alive; added cases kill 12 and the last was a line that did nothing, now deleted.
+- `tests/structure.py`, by hand: 63 single edits, each reverting one rule of the new code, run on the script's own counting rules. 63 turn a rule red, the unedited file none. Earlier passes left 12 alive; added cases kill 11 and the last was a line that did nothing, now deleted.
 - `tools/audit/seat/mutant_run.py --diff 663c82dd...HEAD` over the three metric files, killed by the three new checks of `tests/arch_score.py`: 1 survivor, `layering.py:284 CONST_SWAP` (`e = read[1]`). Equivalent: the expression inside the read is a node of the same walk and is counted on its own visit.
 - Annotations: each of the 148 entry parameters of the package set to `Any` alone; the census refuses 148.
 - `price_rows`: `tests/debug_collect.py` drives the property with 3 rows, none and `None`.
@@ -50,7 +50,7 @@ Measured 2026-12-24T22:44:09Z; base 663c82dd84f4ed1196b5969c27a4129339192082.
 - The finder's own harnesses are on no ref this seat could find, so this one is written from the finding texts and lands here. It reads what they describe, and D7-s1-04's 11 fields and D7-s1-06's 6 match the texts exactly.
 - Cost of the engine on today's tree, CPU seconds, base then head: roles 3.4, 2.2; reach and writers 1.2, 1.3. A unit is read again only when something it reads has changed. The version before that change took 9.2 and 4.4; both give the same roles, slots, sites and writers on four trees, the calibration's pinned one among them.
 - `python3 tests/structure.py`: `class_excess_loc` 16040 to 16037, `max_class_loc` 7212 to 7174, `module_excess_loc` 21160 to 21122, `name_kept_members` 35 to 34, `coordinator_module_reach` new at 12, every other row as it was.
-- `python3 tools/audit/archscore/vector.py .`, base then head: `coord_footprint` 2499, 2500; every other metric equal.
+- `python3 tools/audit/archscore/vector.py .`, base then head: `coord_footprint` 2499, 2500; `coordinator_private_reach` 6, 2, which the batch cured and not this diff; every other metric equal.
 - Scoped suite: the scripts `python3 tests/closure.py select` names, but `tests/stress.py`, which is left to CI. `tests/finite_boundary.py`, `tests/debug_collect.py`, `tests/structure.py`, `tests/typing_ruler.py --mypy` and `tests/arch_score.py --stored` (94 checks): exit 0 at the head. `tests/arch_score.py` in full: 286 checks passed, no recorded verdict moved, run before `CoordinatorRoles` was made cheaper. The rest ran on e3454034a6 or, for `backtest`, `optimality`, `boost_drift_replay`, `cycle_lane` and `edge`, on this branch before it moved up the batch: all exit 0. No production file of this diff has changed since; `tests/structure.py` changed by that rewrite, whose output is identical (the cost line above), and `tests/finite_boundary.py` by one stand-in field, its only red.
 
 - `node tools/policy/field_coverage.mjs --only census`: `read=11 blind=0 dead=0 refused=0`, exit 0.
