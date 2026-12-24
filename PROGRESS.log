@@ -4,3 +4,4 @@
 1798145322 CKPT ruling built. MEASURED: the ruling's note 'which clears it today' is false on 72bbd506: all 15 conditional slots KEEP a shown slot emptied while its switch goes off. Building the stated outcome (cleared); NOTE me if keep was meant snapshot 07d211dcc173
 1798145525 HB alive
 1798145531 INBOX acked through 1
+1798145604 CKPT NOTE 1 applied: shown+emptied is cleared, 15 slots, checks written per kind snapshot 4987f8876787
