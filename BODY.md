@@ -30,6 +30,8 @@ Known limits: `home-shim` does not follow a bare `HOME=x` statement, or later st
 
 ## Head
 
+`0bab94530b2166e47b26fddbd50b9c57f5d8b262` adds to `6dd7579000d7acb58a0baf7a5bf847a242408d69`. The figures below were taken at the earlier heads named here.
+
 `a9eca8bb69fcea22e4d3f1f6fced4df83a1069cc`: the reviewed merge head `bc300ffae0c8e399e64c20774898a86a2f6d74d0` with `origin/main` at `0bd38e01a5251f362eaae2743c6cb3df727f6787` merged in. This merge had no conflict. The one conflict with main, in `tools/policy/agreement.mjs`, was resolved in `bc300ffa` by keeping both sides' `SHARED_GRAMMARS` entries: the #4575 entries and main's stamp-subject entry.
 
 Of this pull request's files, only `tests/entities.py` and `tools/ci/selftest_closures.json` differ from `bc300ffa`, both by main's own changes. The zero-context changed lines against main are the same as those of `bc300ffa` against its main parent.
