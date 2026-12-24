@@ -2,6 +2,33 @@
  "_rule": "One-sided count ratchet per audit class (round-11 closeout, R11-CLASS-RATCHET). tests/class_ratchet.py runs each enumerator at the tree and refuses a count above `count`; a count below it asks for a re-record (lower `count` to the new reading in the same pull request), never a refusal. tools/audit/classes/ratchet.py reads this file: `args` is the tree run, `reads` the scopes of tracked files that run reads (`_scope_matches` in tools/pr/ci_predict.py holds the vocabulary, and its `--class-reads` measures them), `key` the `key=N` the count is read from, `seam` the regex whose group 1 names a residual seam, `null` the known-clean run (reads 0), `perturb` one planted instance (reads the `base` run plus one, or the literal `expect` where the enumerator checks its own plants). `gate_self_test` false leaves a slow class's controls to `python3 tests/class_ratchet.py --self-test`. `void` lists the classes whose harness does not move under its own perturbation (judge.md step 2): no count is held for them.",
  "measured_at": "c6dc0116ea",
  "classes": {
+  "I2": {
+   "issue": 3761,
+   "enumerator": "tools/audit/classes/i2_scope_divergence.py",
+   "args": [],
+   "reads": [
+    "README.md",
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "dev/audit/config/bundles.json",
+    "tests/*",
+    "tools/*"
+   ],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 0
+  },
   "N-dropped-refresh": {
    "issue": 3768,
    "enumerator": "tools/audit/classes/n_dropped_refresh.py",
@@ -39,6 +66,7 @@
      "--null"
     ]
    },
+<<<<<<< HEAD
    "perturb": [
     {
      "args": [
@@ -53,6 +81,42 @@
      "expect": 14
     }
    ],
+=======
+   "perturb": {
+    "args": [
+     "--reintroduce"
+    ],
+    "base": "tree"
+   },
+   "gate_self_test": false,
+   "count": 0
+  },
+  "N-instrument-locator": {
+   "issue": 3770,
+   "enumerator": "tools/audit/classes/n_instrument_locator.py",
+   "args": [],
+   "reads": [
+    ".claude/*",
+    "custom_components/heatpump_optimizer/www/*",
+    "dev/*",
+    "docs/*",
+    "tests/*",
+    "tools/*"
+   ],
+   "key": "mislocated",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+>>>>>>> origin/main
    "gate_self_test": true,
    "count": 0
   },
@@ -111,6 +175,111 @@
    },
    "gate_self_test": true,
    "count": 0
+  },
+  "N-objective-as-money": {
+   "issue": 3771,
+   "enumerator": "tools/audit/classes/n_objective_as_money.py",
+   "args": [],
+   "reads": [
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "result-prices"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "space-baseline"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "space-predicted"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "combined-settle"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "dhw-economics"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "closure-series"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "closure-name"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "money-property"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "deferred"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "start-gap"
+     ],
+     "base": "null"
+    }
+   ],
+   "gate_self_test": true,
+   "count": 0,
+   "refuse": [
+    {
+     "args": [
+      "--broken",
+      "money_prices"
+     ],
+     "says": "no booking site found for"
+    },
+    {
+     "args": [
+      "--broken",
+      "_solve_objectives"
+     ],
+     "says": "no booking site found for"
+    }
+   ]
   },
   "N-order-coupling": {
    "issue": 3772,
@@ -186,6 +355,30 @@
    ],
    "gate_self_test": true,
    "count": 5
+  },
+  "N-orphan-doc": {
+   "issue": 3792,
+   "enumerator": "tools/audit/classes/n_orphan_doc.py",
+   "args": [],
+   "reads": [
+    "README.md",
+    "docs/*"
+   ],
+   "key": "orphan_doc",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": {
+    "args": [
+     "--perturb"
+    ],
+    "base": "null"
+   },
+   "gate_self_test": true,
+   "count": 0
   },
   "N-record-before-send": {
    "enumerator": "tools/audit/classes/n_record_before_send.py",
@@ -644,14 +837,109 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "tree"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb"
+     ],
+     "base": "tree"
+    },
+    {
+     "args": [
+      "--perturb-modules"
+     ],
+     "base": "null"
+    }
+   ],
    "gate_self_test": true,
    "count": 10
+  },
+  "N-vocabulary-drift": {
+   "issue": 3766,
+   "enumerator": "tools/audit/classes/n_vocabulary_drift.py",
+   "args": [],
+   "reads": [
+    "tools/audit/seat/roster_lib.py",
+    ".claude/workflows/web-fix-wave.js",
+    "tools/audit/seat/bus.sh",
+    "tools/policy/policy_lint.mjs"
+   ],
+   "key": "seams",
+   "seam": "^SEAM (.+)$",
+   "null": {
+    "args": [
+     "--null"
+    ]
+   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "stage"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "verdict"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "friction"
+     ],
+     "base": "null"
+    }
+   ],
+   "gate_self_test": true,
+   "count": 0,
+   "refuse": [
+    {
+     "args": [
+      "--broken",
+      "STAGE_KIND"
+     ],
+     "says": "STAGE_KIND not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "KNOWN_STAGES"
+     ],
+     "says": "KNOWN_STAGES not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "MECHANICAL_CLASSES"
+     ],
+     "says": "MECHANICAL_CLASSES not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "VERDICT_CLASSES"
+     ],
+     "says": "VERDICT_CLASSES not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "checkPrBody"
+     ],
+     "says": "checkPrBody not found"
+    },
+    {
+     "args": [
+      "--broken",
+      "empty"
+     ],
+     "says": "MECHANICAL_CLASSES holds no word"
+    }
+   ]
   },
   "P1": {
    "issue": 3757,

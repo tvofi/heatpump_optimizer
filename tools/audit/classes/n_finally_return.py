@@ -7,21 +7,32 @@ every tracked JavaScript file the repository runs (`JS_TREES`; #4550), each one
 a seam; key = the statement, not the file name. Python is read from its AST,
 JavaScript from its tokens (`js_seams`).
 
+<<<<<<< HEAD
 Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --js | --controls]
   --null         CLEAN and JS_CLEAN: finally blocks that only clean up -> seams=0
   --reintroduce  CLEAN, and coordinator.py with a `return` planted in its first
                  finally, in memory -> seams=1
   --js           JS_JUMPS: one escaping jump per line -> one seam per line
 Expected:  RESULT seams_baseline=0; RESULT refind_prefix_957f4a1ed7=1 when a .git
+=======
+Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --include-archive | --controls]
+Expected:  RESULT seams_baseline=0 (exact; dev/archive/ excluded per R11-N-finally-return.md); RESULT refind_prefix_957f4a1ed7=1 when a .git
+>>>>>>> origin/main
            is present (else n/a); RESULT seams_reintroduced=1 (exact);
            RESULT runtime_swallowed=1 for the in-memory re-introduction, 0 at baseline.
 Hooked symbol: tests/nightly_ha.py:_async_check_a4 (the R9 D7-s3-51 seam), driven
+<<<<<<< HEAD
            with an in-flight CancelledError; and every finally body the walks read.
 Elsewhere: the card. tests/entities.py, whose closure holds it already, reads it
            with this module's `js_seams`; reading it here would make the class
            ratchet run on every card change (#1218's closure pin refuses that).
 Not read:  JavaScript under dev/, docs/ and tools/audit/, which no lane runs; a
            statement ended by a line break alone after a loop with no braces.
+=======
+           with an in-flight CancelledError; and every finally body the AST walk reads.
+Perturbation (--reintroduce, in memory): `return` placed in the first finally of
+           custom_components/heatpump_optimizer/coordinator.py -> RESULT seams 0 -> 1 (up).
+>>>>>>> origin/main
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
@@ -234,10 +245,21 @@ def tracked(*spec):
 
 
 def files():
+<<<<<<< HEAD
     """The tracked .py and JavaScript files (git ls-files), or every .py under ROOT in a pure export."""
     try:
         yield from tracked("*.py")
         yield from (f for f in tracked(*JS_TREES) if f.endswith((".js", ".mjs", ".cjs")))
+=======
+    """The tracked .py files (git ls-files), or every .py under ROOT in a pure export."""
+    include_archive = "--include-archive" in sys.argv
+    def keep(rel):
+        return include_archive or not rel.startswith("dev/archive/")
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "*.py"], cwd=ROOT, capture_output=True, text=True,
+                             check=True).stdout
+        yield from sorted(f for f in out.split("\0") if f and keep(f) and os.path.isfile(os.path.join(ROOT, f)))
+>>>>>>> origin/main
         return
     except (OSError, subprocess.CalledProcessError):
         pass
@@ -245,7 +267,9 @@ def files():
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for fn in sorted(fns):
             if fn.endswith(".py"):
-                yield os.path.relpath(os.path.join(dp, fn), ROOT)
+                rel = os.path.relpath(os.path.join(dp, fn), ROOT)
+                if keep(rel):
+                    yield rel
 
 
 def reintroduced():
