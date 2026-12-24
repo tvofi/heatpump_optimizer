@@ -1136,7 +1136,7 @@ def parse_bool(raw: Any, *, strict: bool = False) -> bool | None:
     return None if number is None else number != 0.0
 
 
-def switch_reads(hass: HomeAssistant, entity_id: str) -> bool | None:
+def switch_reads(hass: Any, entity_id: str) -> bool | None:
     """An on/off target's own reading (:func:`reads_on`): on, off, or ``None`` unreadable or missing."""
     return reads_on(getattr(hass.states.get(entity_id), "state", None), entity_id)
 
