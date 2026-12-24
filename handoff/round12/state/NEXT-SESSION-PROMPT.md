@@ -13,7 +13,6 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R12-SEAM-inputs-freshness (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-SEAM-money-tariff (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-money-settlement (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -32,18 +31,17 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-CATCHUP-D15-M1 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M8 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SCHEMA (stage in-progress, branch `fix/r12-fix-nzone-schema`): `git fetch origin fix/r12-fix-nzone-schema && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-NZONE-LEARNER (stage design): no branch pushed yet, so nothing to fetch
+- R12-NZONE-LEARNER (stage in-progress, branch `design/r12-nzone-learner`): `git fetch origin design/r12-nzone-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-PHYSICS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SOLVER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-climate-state (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M1-INPUT-BOUNDARY (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-MOVE-M3-DUPLICATION (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-card-visual-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-learners-sysid-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-learners-admission-F (stage handoff, branch `handoff/r12-fix-learners-admission-f-r2`): `git fetch origin handoff/r12-fix-learners-admission-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-money-scenario-hybrid-F (stage carries-open, branch `fix/r12-fix-money-hybrid-f`): `git fetch origin fix/r12-fix-money-hybrid-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-plant-shape-F (stage carries-open, branch `fix/r12-fix-plant-shape-f-p2`): `git fetch origin fix/r12-fix-plant-shape-f-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-release-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-entry-config-F (stage handoff, branch `handoff/r12-fix-entry-config-f-r2`): `git fetch origin handoff/r12-fix-entry-config-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-inputs-freshness-F (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -53,11 +51,11 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-HARN-D15-REPLAY (stage handoff, branch `handoff/r12-fix-harn-d15-replay-r2`): `git fetch origin handoff/r12-fix-harn-d15-replay-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M5-CARD-SPLIT (stage design): no branch pushed yet, so nothing to fetch
-- R12-SEAM-cycle-lifecycle (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-cycle-lifecycle (stage handoff, branch `handoff/r12-fix-cycle-lifecycle`): `git fetch origin handoff/r12-fix-cycle-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M2-SOLVE-PIPELINE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-tank-credit (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-selftest-policy, R12-HARN-D15-REPLAY, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-OWNER-PROCESS-FLOW-CARD, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-feedback, R12-SEAM-actuation-release-F, R12-SEAM-actuation-step, R12-SEAM-card-visual-F, R12-SEAM-climate-state, R12-SEAM-config-validation, R12-SEAM-cycle-lifecycle, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness, R12-SEAM-learners-admission-F, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-scenario-hybrid-F, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-plant-shape-F, R12-SEAM-services-repairs-F, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
+Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-selftest-policy, R12-HARN-D15-REPLAY, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-OWNER-PROCESS-FLOW-CARD, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-feedback, R12-SEAM-actuation-release-F, R12-SEAM-actuation-step, R12-SEAM-card-visual-F, R12-SEAM-climate-state, R12-SEAM-config-validation, R12-SEAM-cycle-lifecycle, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-learners-admission-F, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-services-repairs-F, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable
 
 ## Resume steps
 
