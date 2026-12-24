@@ -23,22 +23,29 @@ Review note: this changes what `CLAUDE.md` rule 2's ratchet reads for a row main
 
 ## Re-cut
 
-This body replaces the earlier rounds' text; the figures below were taken in this pass. It answers the block at `1f907121c58764a4819bb1a00f64c783093ccc39`: a new row whose `recorded_at` names a side-branch commit was settled at its written number once it landed.
+This body replaces the earlier rounds' text. It answers the block at `53fb9802fced404dbf612545f7614d020213d5b3`: reading the branch's `recorded_at` on main's line was pinned by no check. The delta since that head is `tests/structure.py`'s self-check only, three added checks and no production line. A figure below that was taken at `53fb9802fc` and not re-taken says so.
+
+- Both survivors of the reviewer's `mutants.py` are now killed (`## Null control`).
+- The reviewer judged the second one, `settled_rows(main_recorded, base)`, equivalent. It is not. When the landed branch had merged a main that dropped and restored the row, the swap refuses a pull request that moves nothing (`would unsettle module_excess_loc`). `cut from merged restore` drives that.
+
+The block before it, at `1f907121c58764a4819bb1a00f64c783093ccc39`, was a new row whose `recorded_at` names a side-branch commit, settled at its written number once it landed.
 
 - That sequence is closed at its cause, in `settled_rows()`, not by a further refusal. The reviewer's suggested refusal stops the second pull request; reading main's own line also holds the cap if that request is forced onto main.
 - The same seam was open where a branch is cut from the planted commit, so that the merge base is the side commit. That is closed in `unsettled_caps()`.
 
 One reading stays on the merge base itself: a PR-local row's cap is the measure of the merge base's tree, which is a side commit for a stacked branch. It bounds what this pull request adds. Once landed, the cap is the lower of the landed tree and main just before it.
 
+A stacked branch that shrinks a newly landed row and re-records it at the landed branch's tip needs a second `--record` once it is on main's line: its own head is rc 0, the merged tree is rc 2 (`gain`), and one `--record` there is rc 0. It lets no growth through.
+
 ## Head
 
-`53fb9802fced404dbf612545f7614d020213d5b3`
+`7da062700f7823dfc4240cdeb405b184e7cea888`
 
 Base (`git merge-base origin/main HEAD`): `7aaeca63f4714c93fc586e68efb0b3bde8ec762a`; main is not merged in, `git merge-tree` reports no conflict.
 
 ## Mutation proof
 
-`mutant_run.py` draws nothing under `tests/`, so each predicate was mutated by hand in a scratch clone and judged by `structure.unsettled_row_self_check()`. The unmutated control passes all 91 checks; 63 of 63 mutants are killed. Mutant, then the first checks that failed:
+`mutant_run.py` draws nothing under `tests/`, so each predicate was mutated by hand in a scratch clone and judged by `structure.unsettled_row_self_check()`. The unmutated control passes all 94 checks. The last two rows are new at this head and were run on it. The other 63 were killed at `53fb9802fc` and not re-run: the lines they mutate are byte-identical here and no check was removed. 65 of 65 mutants are killed. Mutant, then the first checks that failed:
 
 ```
 REVERT: settle by the side commit's own table  =>  a side commit without a row main settled does not unsettle it | planted: the next pull request's growth is refused
@@ -104,6 +111,8 @@ rev: PACKAGE_DIR  =>  a PR-local row nobody moved passes | hidden-growth: a PR's
 ratchet: caps not applied  =>  main-fell: own growth back up to the recorded number is refused | false-red: main's own growth does not redden a PR that moves nothing
 ratchet: local gains owed  =>  gains: a PR-local gain owes nothing
 record: recorded numbers  =>  main-fell: --record refuses that growth too
+branch's recorded_at: settles on base  =>  cut from landed: re-recording at its tip does not carry growth | cut from merged main: main's re-record settles the row for the branch
+main's recorded_at: settles on base  =>  cut from merged restore: a restored row is not settled for the branch
 ```
 
 The checks were written before the fix they drive. These failed first:
@@ -121,9 +130,20 @@ cut from no table: the row is not absolute at its number
 
 ## Null control
 
-`planted_sim.py` is the reviewer's own script, unchanged (`probe/pre-4849-1f907121`). Main measures 150, the new row says 190, and the third pull request grows by 40:
+`mutants.py`, the reviewer's own script, unchanged (`probe/pre-4849-53fb9802`), at both ends. 16 mutants and the control at each:
 
-| `recorded_at` of the new row | reviewed head `1f907121c5` | this head |
+| mutant | blocked head `53fb9802fc` | this head |
+|---|---|---|
+| control, no mutation | passes, 91 checks | passes, 94 checks |
+| `settled_rows(recorded, base)` | survives | killed, 3 checks fail |
+| `settled_rows(main_recorded, base)` | survives | killed, 1 check fails |
+| the other 14 | 14 killed | 14 killed |
+
+`survivor_sim.py`, the reviewer's, unchanged, gives the same verdicts at both heads, because no production line changed: unmutated, the stacked raise is rc 1 (`190 > 150 (+40) [PR-local row`) and the branch that moves nothing is rc 0. With the first swap they are rc 0 and rc 1.
+
+`planted_sim.py` is the earlier reviewer's own script, unchanged (`probe/pre-4849-1f907121`), re-run at this head; its other column was taken in the round before. Main measures 150, the new row says 190, and the third pull request grows by 40:
+
+| `recorded_at` of the new row | earlier head `1f907121c5` | this head |
 |---|---|---|
 | a planted side commit | rc 0, `190 <= 190` | rc 1, `190 > 150 (+40) [landed at` |
 | control: a main commit without the row | rc 1, `190 > 150 (+40)` | rc 1, same line |
@@ -145,13 +165,13 @@ cut from no table: the row is not absolute at its number
   9. `tests/typing_budgets.json` — `tests/typing_ruler.py` `ratchet()`: absolute (`current > budget`; missing `by_code` key has budget 0)
   10. `tests/mutation_budgets.json` — `tests/mutation_table.py`: mixed (`max_survivor_fraction` absolute; `max_unpinned_sites` both absolute and `cap > base_cap` in `total_cap_refusal()`; `unpinned_sites` merge-base-relative in `ratchet_refusal()`)
   11. `tests/structure_budgets.json` — `tests/structure.py` `ratchet()`: absolute for a settled row; main's measured trees for a PR-local or landed, not re-recorded row (this PR)
-- `recorded_at` census, the reviewer's `census.py`: of the last 300 first-parent commits of main that touch the table, 196 move `recorded_at` and 1 is refused, the real rollback `d25e5333d7` (#1140).
-- Of those 300 tables, 0 name a `recorded_at` off main's first-parent line, so no recorded value in that history depended on a side commit.
-- Seams through which a written `recorded_at` reaches a cap: `git grep -n -E 'settled_rows|recorded_at' -- tests/structure.py`. `settled_rows()` is the only function that turns one into a cap; its three callers in `unsettled_caps()` (the branch's value, main's value, the values main held since the landing) all pass main's line.
+- `recorded_at` census, the reviewer's `census.py`, taken at `53fb9802fc`: of the last 300 first-parent commits of main that touch the table, 196 move `recorded_at` and 1 is refused, the real rollback `d25e5333d7` (#1140).
+- Of those 300 tables, at `53fb9802fc`, 0 name a `recorded_at` off main's first-parent line, so no recorded value in that history depended on a side commit.
+- Seams through which a written `recorded_at` reaches a cap: `git grep -n -E 'settled_rows|recorded_at' -- tests/structure.py`. `settled_rows()` is the only function that turns one into a cap; its three callers in `unsettled_caps()` all pass main's line, and each has a mutant that reads the merge base instead. The branch's value is pinned by `cut from landed` and `cut from merged main`, main's value by `cut from merged restore`, the values main held since the landing by `cut from restored`.
 - `python3 -I tests/throwaway_git.py --check`: `0 raw git init or clone site(s) refused`.
 - `python3 tools/audit/archscore/score.py --diff <merge base>`: `Architecture score: dS +0.0000 NULL`.
 - `python3 tools/pr/ci_predict.py --base origin/main`: no closures, fast, governance or instrument red predicted, rc 0.
-- `unsettled_row_self_check()`: 91 checks, about 12 s, added to each `tests/structure.py` run.
+- `unsettled_row_self_check()`: 94 checks, about 14 s, added to each `tests/structure.py` run.
 - `GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=<merge base> ./tests/run.sh` at this head: `13 TEST SCRIPT(S) PASSED; 33 SCOPED OUT AND NOT RUN`, rc 0.
 
 ## Red checks
