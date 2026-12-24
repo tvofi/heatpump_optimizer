@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import math
 from typing import TYPE_CHECKING, Any, Final
 
@@ -748,7 +748,7 @@ async def run_config_scenario_step(
     errors: dict[str, str] = {}
     if user_input is not None:
         cleaned = flatten_fn(user_input)
-        errors = validate_scenario_input(flow.hass, cleaned, {})
+        errors = validate_scenario_input(flow.hass, cleaned, flow._data)
         if not errors:
             if bool(cleaned.get(c.CONF_SCENARIO_SAVINGS_ENABLED)):
                 flow._data.update(cleaned)
