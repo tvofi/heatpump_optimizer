@@ -24,11 +24,11 @@ PLANNED COMMANDS (rc or status):
  13 PASS rc=0 Show the scorecard holding each of its lines to its null control
  14 PASS rc=0 Show the stable tools ref promoting only a machinery-green commit of main, fast-forward
  15 PASS rc=0 Show replay_draws passing gh's escape flag only where this gh has it
- 16 NOT RUN
- 17 NOT RUN
- 18 NOT RUN
- 19 NOT RUN
- 20 NOT RUN
+ 16 PASS rc=0 Show the round metrics reading unread on an empty input and each read on a planted one
+ 17 PASS rc=0 Show the token ledger keying usage per seat and leaving an unledgered class unread
+ 18 PASS rc=0 Show the session reads counting rule loads, refusals with their outcome and workflow runs
+ 19 PASS rc=0 Show planted-defect recall refusing an unsound plant and reading unread on no input
+ 20 PASS rc=0 Show the two-finder overlap estimate counting after the judge and reading unread on no input
  21 NOT RUN
  22 NOT RUN
  23 NOT RUN
@@ -143,4 +143,4 @@ PLANNED COMMANDS (rc or status):
 132 NOT RUN
 
 FAIL lines: 0
-STEPS RUN: 15 of 132 (through step 15)
+STEPS RUN: 20 of 132 (through step 20)
