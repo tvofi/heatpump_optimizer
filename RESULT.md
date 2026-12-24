@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 35 min on 4 workers.
+15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 39 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND -- killed by tests/assistant.py: a refused integer is shown up to 64 bits signed, by its type past that
 pinned   custom_components/heatpump_optimizer/config_flow.py:470 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -25,5 +25,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:135 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/zone_groups.py:162 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitt
 pinned   custom_components/heatpump_optimizer/zone_groups.py:234 CMP_BOUND -- killed by tests/features_inputs.py: null control: the same payloads on the rules' own edges are admitted; the matrix refuses a spec's conductance that is not one, without the r
 
-still running: null tests/boost_drift_replay.py for 1 min
+still running: null tests/boost_drift_replay.py for 5 min
 VERDICT: INCOMPLETE
