@@ -14,8 +14,8 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R12-SEAM-inputs-freshness (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-plant-laws (stage in-review): no branch pushed yet, so nothing to fetch
-- R12-SEAM-learners-admission (stage in-review): no branch pushed yet, so nothing to fetch
+- R12-SEAM-plant-laws (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-learners-admission (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-learners-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-money-tariff (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
