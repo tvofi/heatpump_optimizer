@@ -2479,7 +2479,7 @@ R.section("R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump dr
 from datetime import timezone  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
-from plants import _t2_coord  # noqa: E402
+from plants import _t2_coord, plan_views_of, solved_slice  # noqa: E402
 
 # Figures are one install's; the checks pin the mechanism, not the install.
 from types import SimpleNamespace as _sa_NS  # noqa: E402
@@ -6363,7 +6363,7 @@ R.check(
 
 # Views: the rows carry the finished price; the coordinator divides nothing else.
 _hp_c = _hp_coord()
-_hp_v = _hp_c._build_plan_views(_hp_dr)
+_hp_v = plan_views_of(_hp_c, _hp_dr)
 _hp_rows = _hp_v["space_plan"]["forecast"], _hp_v["dhw_plan"]["forecast"]
 R.check(
     "each space and hot-water forecast row carries price over that channel's planned COP (#4167)",
@@ -6371,8 +6371,8 @@ R.check(
     and [r["heat_price"] for r in _hp_rows[1]] == [round(p / c, 3) for p, c in zip(_hp_dr.prices, _hp_dr.dhw_cop)],
     str([r["heat_price"] for r in _hp_rows[0][:3]]),
 )
-_hp_nodhw = _hp_c._build_plan_views(_hp_cases["nameplate law"][1])
-_hp_short = _hp_c._build_plan_views(_hp_replace(_hp_dr, price_known=[False] * 10, pv_surplus=[1.0] * 10))
+_hp_nodhw = plan_views_of(_hp_c, _hp_cases["nameplate law"][1])
+_hp_short = plan_views_of(_hp_c, _hp_replace(_hp_dr, price_known=[False] * 10, pv_surplus=[1.0] * 10))
 R.check(
     "past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)",
     [r["price_known"] for r in _hp_short["space_plan"]["forecast"]] == [False] * 10 + [True] * 86
@@ -6403,7 +6403,7 @@ R.check(
 # negative prices keep their sign.
 _hp_known = [True] * 32 + [False] * 64
 _hp_pm, _hp_pr, _hp_pw = _hp_solve(price_known=_hp_known)
-_hp_pv = _hp_coord()._build_plan_views(_hp_pr)["space_plan"]["forecast"]
+_hp_pv = plan_views_of(_hp_coord(), _hp_pr)["space_plan"]["forecast"]
 R.check(
     "a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)",
     all(r["heat_price"] is not None for r in _hp_pv) and [r["price_known"] for r in _hp_pv] == _hp_known,
@@ -6411,7 +6411,7 @@ R.check(
 )
 _hp_sun = np.where(np.arange(96) % 96 >= 40, 3.0, 0.0) * (np.arange(96) < 64)
 _hp_vm, _hp_vr, _hp_vw = _hp_solve(pv_surplus=_hp_sun)
-_hp_vv = _hp_coord()._build_plan_views(_hp_vr)["space_plan"]["forecast"]
+_hp_vv = plan_views_of(_hp_coord(), _hp_vr)["space_plan"]["forecast"]
 _hp_cov = [(r, p, c) for r, p, c in zip(_hp_vv, _hp_vr.prices, _hp_vr.space_cop) if (r["pv_surplus"] or 0) > 0]
 R.check(
     "a step PV surplus covers carries the import price over its COP, not the export price (#4167)",
@@ -6419,7 +6419,7 @@ R.check(
     str([(r["pv_surplus"], r["heat_price"]) for r, _p, _c in _hp_cov[:3]]),
 )
 _hp_nm, _hp_nr, _hp_nw = _hp_solve(profile="summer_negative")
-_hp_nv = _hp_coord()._build_plan_views(_hp_nr)["space_plan"]["forecast"]
+_hp_nv = plan_views_of(_hp_coord(), _hp_nr)["space_plan"]["forecast"]
 R.check(
     "a negative price gives a negative heat price (#4167)",
     any(p < 0 for p in _hp_nr.prices)
@@ -6430,7 +6430,7 @@ R.check(
 # The view divides the unrounded plan price, not the row's 2-decimal one: a
 # price 0.0049 off a cent moves the 3-decimal quotient on some step.
 _hp_fine = _hp_replace(_hp_dr, prices=[p + 0.0049 for p in _hp_dr.prices])
-_hp_fv = _hp_coord()._build_plan_views(_hp_fine)["space_plan"]["forecast"]
+_hp_fv = plan_views_of(_hp_coord(), _hp_fine)["space_plan"]["forecast"]
 _hp_fine_rows = list(zip(_hp_fv, _hp_fine.prices, _hp_fine.space_cop))
 R.check(
     "a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)",
@@ -7696,7 +7696,7 @@ def _p3c_plan_step(**cfg):
         heat_pump_on_schedule=[True] * 4,
         status="optimal",
     )
-    view = c._build_plan_views(res, {"power": 1.0, "mode": "auto"}, cooling=bool(cfg.get("_cooling")))
+    view = plan_views_of(c, res, {"power": 1.0, "mode": "auto"}, cooling=bool(cfg.get("_cooling")))
     return view["space_plan"]["forecast"][0]
 
 
@@ -7951,7 +7951,6 @@ from heatpump_optimizer import (  # noqa: E402
     quiet_windows as _rsp_qw,
     runs as _rsp_runs,
 )
-from heatpump_optimizer.coordinator import _apply_result_payload as _rsp_apply  # noqa: E402
 from heatpump_optimizer.optimizer import (  # noqa: E402
     SolveLimits as _RspLimits,
     classify_space_steps as _rsp_classify,
@@ -8154,18 +8153,15 @@ R.check(
 )
 
 # #4361: schedule row carries dhw_power (0.0 when absent or past shorter array).
-_rsp_d1 = {}
-_rsp_apply(_rsp_d1, _rsp_2z_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_d1 = solved_slice(_rsp_2z_res)
 _rsp_dhw_res = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
     initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
 ))
 _rsp_dhw_res.power_schedule = [0.0] * 8
 _rsp_dhw_res.dhw_power_schedule = [4.0] + [0.0] * 7
-_rsp_d2 = {}
-_rsp_apply(_rsp_d2, _rsp_dhw_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_d2 = solved_slice(_rsp_dhw_res)
 _rsp_dhw_res.dhw_power_schedule = [4.0]
-_rsp_d3 = {}
-_rsp_apply(_rsp_d3, _rsp_dhw_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_d3 = solved_slice(_rsp_dhw_res)
 R.check(
     "#4361: schedule row carries dhw_power matching dhw_power_schedule (0.0 when empty or past end)",
     _rsp_d2["schedule"][0].get("dhw_power") == 4.0

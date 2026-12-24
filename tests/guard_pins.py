@@ -1879,6 +1879,8 @@ def _crp_pin_ac6bedc7():
 
 
 def _crp_plan_views(n, **kw):
+    from heatpump_optimizer import published_plan
+    from heatpump_optimizer.accuracy import AccuracyTracker
     from heatpump_optimizer.optimizer import OptimizationResult
     t0 = datetime(2026, 1, 10, 0, 0, tzinfo=timezone.utc)
     base = dict(
@@ -1892,12 +1894,9 @@ def _crp_plan_views(n, **kw):
         dhw_temp_trajectory=[50.0] * (n + 1),
     )
     base.update(kw)
-    me = SimpleNamespace(
-        _opt_config=SimpleNamespace(dt_hours=0.25),
-        _thermal_params=ThermalParameters(),
-        _dhw_confidence_band=lambda temps, dt: ([None] * len(temps), [None] * len(temps)))
-    return _crp_mod().HeatPumpOptimizerCoordinator._build_plan_views(
-        me, OptimizationResult(**base))
+    return published_plan.plan_views(
+        OptimizationResult(**base), active=(False, False), params=ThermalParameters(), dt_hours=0.25,
+        dhw_accuracy=AccuracyTracker(), source_field={}, cooling=False)
 
 
 def _crp_pin_4498461f():

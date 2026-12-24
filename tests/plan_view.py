@@ -7,7 +7,8 @@ from profiles import prices, weather, house, DT
 from profiles import solve_inputs  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
-from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
+from heatpump_optimizer.entity import action_heating_channels
+from heatpump_optimizer.published_plan import plan_views
 
 START = datetime(2026,1,15,0,0)
 # Single-zone by default, which is what every gate lane wants: a one-zone house
@@ -15,7 +16,7 @@ START = datetime(2026,1,15,0,0)
 # drops them and the payload exercises the duplicate rule. `HPO_PLAN_TWO_ZONE`
 # asks for the other house, whose zones genuinely diverge -- the only way to
 # render the card's house-zone dashes at all. It exists so a figure generator
-# does not have to keep its own copy of the `_build_plan_views` shim below;
+# does not have to keep its own copy of the `plan_views` call below;
 # that copy is exactly the drift #101 cost the card harnesses once already.
 _two_zone = os.environ.get("HPO_PLAN_TWO_ZONE") == "1"
 cfg = house(two_zone=_two_zone, dhw=True)
@@ -49,16 +50,11 @@ for lead, err in ((1.0, 0.4), (3.0, 0.9), (6.0, 1.5), (12.0, 2.2), (24.0, 3.0)):
     dhw_acc.lead_sigma[lead] = err
     dhw_acc.lead_counts[lead] = 20
 
-class Fake:
-    _opt_config = oc
-    # The model's flag the plan view's floors read (D12-s1-01).
-    _thermal_params = p
-    _dhw_accuracy = dhw_acc
-    _build_plan_views = Coord._build_plan_views
-    _dhw_confidence_band = Coord._dhw_confidence_band
 # The action a solve at START cuts: what the coordinator publishes at the
 # solve instant, so the plan views' active_now is the climate's own reading.
-views = Fake()._build_plan_views(r, opt.get_current_action(r, START))
+views = plan_views(
+    r, active=action_heating_channels(opt.get_current_action(r, START)), params=p, dt_hours=oc.dt_hours,
+    dhw_accuracy=dhw_acc, source_field={}, cooling=False)
 
 for key in ("space_plan","dhw_plan"):
     v = views[key]
