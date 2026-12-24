@@ -58,6 +58,10 @@ def dear_only(x):
     return x
 
 
+def divides(x):
+    return 1 / max(x, 0.5)
+
+
 def reader_only(x):
     if x == 44:
         return 45
@@ -68,6 +72,7 @@ DRIVERS = {
     # name: (recorded seconds, body)
     "fast": (1, HEAD + "R = Results('fast')\nR.check('caps at three', m.named(9) == 3, 'got other')\nR.check('zero ends', m.hangs(0) == 0)\nm.nobody(1)\nsys.exit(R.close('CHECKS'))\n"),
     "crash": (2, HEAD + "R = Results('crash')\nm.crashes(None)\nR.check('went through', True)\nsys.exit(R.close('CHECKS'))\n"),
+    "divide": (6, HEAD + "R = Results('divide')\nm.divides(0)\nR.check('went through', True)\nsys.exit(R.close('CHECKS'))\n"),
     "broken": (3, HEAD + "R = Results('broken')\nR.check('red before anything', False)\nR.check('b', m.broken_only(77) == 78)\nsys.exit(R.close('CHECKS'))\n"),
     "judge": (4, HEAD + "R = Results('judge')\nR.check('the file is as it was', 'null control' not in Path('" + PKG + "/m.py').read_text())\n"
                         "R.check('j', m.broken_only(77) == 78)\nsys.exit(R.close('CHECKS'))\n"),
@@ -145,7 +150,7 @@ sys.exit(p.main())
                                cwd=w, capture_output=True, text=True, timeout=900, env={**os.environ, "WANT": json.dumps(want), "PLANT": str(d)})
             show = lambda f: subprocess.run(["git", "show", f"ciproxy/{ref}:{f}"], cwd=d / "origin.git", capture_output=True, text=True).stdout  # noqa: E731
             return r, show
-        r, show = go("all", ["named GUARD_OFF", "crashes GUARD_OFF", "nobody GUARD_OFF", "hangs GUARD_OFF", "broken_only GUARD_OFF", "dear_only GUARD_OFF", "reader_only GUARD_OFF"], "--harmless")
+        r, show = go("all", ["named GUARD_OFF", "crashes GUARD_OFF", "nobody GUARD_OFF", "hangs GUARD_OFF", "broken_only GUARD_OFF", "dear_only GUARD_OFF", "reader_only GUARD_OFF", "divides CLAMP_DROP"], "--harmless")
         res, runlog = show("RESULT.md"), show("pinfast/run.log")
         more = res + runlog + r.stderr[-1500:]
         pins = json.loads(show("pinfast/pins.json") or "{}")
@@ -154,6 +159,9 @@ sys.exit(p.main())
         check("its record is the table's own sentence", by.get("named", {}).get("reason") ==
               "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/fast.py from rc=0 failed=0 to rc=1 failed=1.", by.get("named"))
         check("a run that only crashes is no kill", "crashes" not in by and "crash only" in runlog, more)
+        d_ = by.get("divides", {})
+        check("an uncaught error at the mutated line itself is a kill, and the record says so", d_.get("killed_by") == "tests/divide.py" and d_.get("reason", "").endswith("the run ended in ZeroDivisionError at the mutated line.")
+              and "divides" in show("pinfast/at-the-line.txt") and len(show("pinfast/at-the-line.txt").splitlines()) == 1, str(d_) + more)
         check("a site no driver notices survives, after every driver ran", "nobody" not in by and "nobody" in show("pinfast/open.json"), more)
         check("a driver whose unchanged run is red kills nothing", "UNCHANGED RUN RED tests/broken.py" in res and all(v["killed_by"] != "tests/broken.py" for v in by.values()), more)
         check("a driver that notices the harmless comment kills nothing", "HARMLESS COMMENT NOT LET THROUGH tests/judge.py: killed" in res and all(v["killed_by"] != "tests/judge.py" for v in by.values()), more)

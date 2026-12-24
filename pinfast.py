@@ -12,8 +12,8 @@ harmless comment every driver must let live, and the record (`pin_results`, `row
   * env_drift, entities, stress and the source ratchets run last, only for sites nothing else killed, and only while --minutes last.
   * a dear driver's mutated run is ended at its first failed check, when that same check passes in the unchanged run.
 A kill needs: the driver's unchanged run green on this tree on this box, its harmless-comment run not killed, the mutated run red under
-the table's rule, and at least one failed check BY NAME. A run that only crashes is listed as "crash only" and the next driver is tried. A run
-that hits its time limit is never a kill. Results are published after every site; a second start on the same ref goes on where the first ended.
+the table's rule, and at least one failed check BY NAME, or a ZeroDivisionError whose trace ends at the mutated line itself where a
+divisor's bound was removed (pinfast/at-the-line.txt lists those pins). Any other run that only crashes is listed as "crash only" and the next driver is tried. A run that hits its time limit is never a kill. Results are published after every site; a second start on the same ref goes on where the first ended.
 """
 from __future__ import annotations
 
@@ -75,6 +75,7 @@ class Run:
 
     def __init__(self) -> None:
         self.proc, self.cancelled, self.stopped, self.res = None, False, "", None
+        self.error = ""   # the uncaught error at the mutated line that ended the run
 
     def end(self) -> None:
         if self.proc and self.proc.poll() is None:
@@ -115,7 +116,17 @@ class Run:
         return self
 
 
-def judge(script: str, run: Run, base) -> tuple[str, str]:
+def at_the_line(run: Run, mut: dict) -> str:
+    """The error's name when an uncaught error ended the run and the LAST line of its trace is the mutated line itself; else ''."""
+    head, _, tail = run.res.stderr.rpartition("Traceback (most recent call last):")
+    frames = re.findall(r'(?m)^  File "([^"]+)", line (\d+), in ', tail)
+    m = re.search(r"(?m)^([A-Za-z_][\w.]*)(?::|$)", tail)
+    if not frames or not m or not frames[-1][0].endswith("/" + mut["file"]) or int(frames[-1][1]) != mut["line"]:
+        return ""
+    return m[1]
+
+
+def judge(script: str, run: Run, base, mut: dict | None = None) -> tuple[str, str]:
     """(verdict, detail) of one mutated run against the driver's green unchanged run: pass, killed, crash, timeout or again."""
     r = run.res
     if r.timed_out:
@@ -132,6 +143,12 @@ def judge(script: str, run: Run, base) -> tuple[str, str]:
         planted = [bare(n) for n in mt.failed_checks(base._replace(rc=1))]   # a green run prints the failures it plants
         return "killed", "; ".join([n for n in (bare(x) for x in mt.failed_checks(r)) if n not in planted][:3] or ["see the driver's own summary"])
     tail = [x.strip() for x in r.stderr.splitlines() if x.strip()]
+    error = at_the_line(run, mut) if mut else ""
+    if (mut or {}).get("kind") == "CLAMP_DROP" and error == "ZeroDivisionError":   # a removed bound of a divisor: the error follows from the change
+        run.error = error
+        return "killed", f"ended in {error} at the mutated line"
+    if error:
+        return "crash", f"{error} AT THE MUTATED LINE, to be read: {(tail or [''])[-1][:160]}"
     return "crash", (tail or ["no output"])[-1][:200]
 
 
@@ -192,6 +209,7 @@ class Box:
         self.seen: dict[str, dict[str, set]] = {}   # borrowed driver -> check -> the sites under which it passed on this box
         self.first: list[tuple[str, str]] = []  # ("base"|"null", driver) tasks, taken before any site
         self.asked: set[tuple[str, str]] = set()
+        self.hoped: list[str] = []          # dear drivers whose harmless run another box of this tree may bring
         self.pre: list[str] = []
         self.now: dict[int, tuple] = {}
         self.running = 0
@@ -276,7 +294,41 @@ class Box:
             for kind in ("base", "null"):
                 if (kind, s) not in self.asked:
                     self.asked.add((kind, s))
-                    self.first.append((kind, s))
+                    if kind == "null" and self.a.warm and s not in self.pre and s not in LAST:
+                        self.hoped.append(s)
+                    else:
+                        self.first.append((kind, s))
+
+    def hope(self) -> None:
+        """Take the harmless runs awaited from the --warm refs; after --patience minutes this box makes them itself."""
+        found = {}
+        for ref in self.a.warm if self.hoped else []:
+            try:
+                tip = git("ls-remote", self.a.remote, f"refs/heads/{ref}", limit=60).split("\t")[0]
+                if not tip:
+                    continue
+                git("fetch", "-q", "--no-write-fetch-head", self.a.remote, tip, limit=120)
+                if not same_tree(tip, self.a.head):
+                    continue
+                for s in list(self.hoped):
+                    try:
+                        if json.loads(git("show", f"{tip}:pinfast/unchanged/{Path(s).name}.json"))["harmless"] == "LIVES":
+                            found[s] = ref
+                    except RuntimeError:
+                        pass
+            except Exception as e:  # noqa: BLE001
+                log(f"{ref} not read: {clean(str(e))[:120]}")
+        with self.lock:
+            for s, ref in found.items():
+                if s in self.hoped:
+                    self.hoped.remove(s)
+                    self.nulls[s] = "LIVES"
+                    log(f"harmless comment under {s}: LIVES, from {ref}")
+                    self.reread(s)
+            if self.hoped and time.time() - self.t0 > 60 * self.a.patience:
+                self.first += [("null", s) for s in self.hoped]
+                self.hoped = []
+            self.lock.notify_all()
 
     def unusable(self, s: str) -> bool:
         return s in self.base and self.base[s].rc != 0 or self.nulls.get(s, "LIVES") != "LIVES"
@@ -294,7 +346,7 @@ class Box:
             x.unread.append(s)
             self.dirty.set()
             return
-        v, why = judge(s, run, self.base.get(s))
+        v, why = judge(s, run, self.base.get(s), x.mut)
         if s in self.borrowed:
             # Another box's green run does not show that THIS box can pass the check that failed. A second site's run here in which it passes
             # does, and so does an unchanged run of this box's own.
@@ -342,6 +394,8 @@ class Box:
         for k, e in entries.items():
             if twins[0].kill[1].stopped:   # the run did not reach its own summary, so its count is not claimed
                 e["reason"] = e["reason"].replace("to rc=1 failed=1.", "to a failed check, at which the run was ended.", 1)
+            if twins[0].kill[1].error:
+                e["reason"] += f" No check failed by name: the run ended in {twins[0].kill[1].error} at the mutated line."
             self.entries[k] = e
         if rc:
             log(f"not pinned: {x.key}: the record rule refused its anchor")
@@ -377,6 +431,10 @@ class Box:
             return x, s
         if self.running:
             return None
+        if self.hoped:   # nothing else to do: make it here
+            self.first += [("null", s) for s in self.hoped]
+            self.hoped = []
+            return "again"
         if not self.tail and live:
             self.tail = True
             log(f"{len(live)} site(s) not killed by the first drivers; the rest of the table's drivers follow")
@@ -496,6 +554,7 @@ class Box:
                  "pinfast/pins.json": json.dumps(self.entries, indent=2, sort_keys=True), "pinfast/head": self.a.head + "\n",
                  "pinfast/status": ("measured" if self.entries else "skip-nothing-killed") + "\n",
                  "pinfast/survivors.txt": "".join(f"{r['site']}\n" for r in st["survivors"]),
+                 "pinfast/at-the-line.txt": "".join(f"{k}\n" for k, e in sorted(self.entries.items()) if "at the mutated line." in e["reason"]),
                  "pinfast/open.json": clean(json.dumps(st, indent=1)), "pinfast/runs.jsonl": "".join(json.dumps(r) + "\n" for r in self.runlog),
                  "pinfast/unchanged.json": json.dumps({s: dict(rc=b.rc, failed=b.failed, seconds=round(b.seconds, 1), harmless=self.nulls.get(s, "not needed"))
                                                        for s, b in sorted(self.base.items())}, indent=1)}
@@ -561,6 +620,7 @@ class Box:
         while not quit_.wait(self.a.tick):
             if time.time() - read > 180:
                 read = time.time()
+                self.hope()
                 if self.told_to_stop():
                     self.halt("STOP from the inbox")
             if self.dirty.is_set() or time.time() - last > 240:
@@ -607,6 +667,8 @@ class Box:
                 if s not in self.reach and ("base", s) not in self.asked:
                     self.asked.add(("base", s))
                     self.first.append(("base", s))
+            if self.a.supply:
+                self.ask(*(s for s in drivers if s not in LAST and self.rec.get(s, 0.0) > 600))
             if len(self.sites) >= 8 and DEAR in drivers:
                 self.ask(DEAR)   # some site will need it, and its own two runs are the longest thing here
             log(f"{len(self.sites)} site(s), {len(drivers)} drivers, {len(self.pre)} of them traced first; {workers} workers; "
@@ -728,6 +790,10 @@ def borrow(box: Box, tip: str) -> None:
             box.borrowed.add(s)
 
 
+def same_tree(tip: str, head: str) -> bool:
+    return git("rev-parse", git("show", f"{tip}:pinfast/head") + "^{tree}") == git("rev-parse", head + "^{tree}")
+
+
 def warm(a, box: Box) -> None:
     for ref in a.warm:
         tip = git("ls-remote", a.remote, f"refs/heads/{ref}", limit=120).split("\t")[0]
@@ -735,7 +801,7 @@ def warm(a, box: Box) -> None:
             log(f"nothing to borrow: {ref} does not exist")
             continue
         git("fetch", "-q", "--no-write-fetch-head", a.remote, tip)
-        if git("rev-parse", git("show", f"{tip}:pinfast/head") + "^{tree}") != git("rev-parse", a.head + "^{tree}"):
+        if not same_tree(tip, a.head):
             log(f"nothing to borrow: {ref} is of another tree")
             continue
         borrow(box, tip)
@@ -788,6 +854,8 @@ def main() -> int:
     p.add_argument("--topic", default="", help="the seat's topic, whose inbox may say STOP")
     p.add_argument("--minutes", type=float, default=0, help="no further driver of the last group starts after this many minutes")
     p.add_argument("--warm", action="append", default=[], help="a result ref of the same head: borrow its unchanged and harmless runs")
+    p.add_argument("--patience", type=float, default=35, help="minutes to wait for a dear script's harmless run from a --warm ref")
+    p.add_argument("--supply", action="store_true", help="make the dear scripts' unchanged and harmless runs at the start, for the other shards")
     p.add_argument("--bases", action="store_true", help="make only the unchanged and harmless runs, for --warm")
     p.add_argument("--prove", action="store_true", help="run selftest.py beside this file first; without its PASS nothing is measured")
     p.add_argument("--base", default="origin/main")
