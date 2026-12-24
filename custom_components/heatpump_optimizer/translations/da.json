@@ -2169,6 +2169,7 @@
       "cop_map_outdoor_range": "Udetemperaturer i kortet skal være mellem -40 og 40 °C.",
       "cop_map_supply_range": "Fremløbstemperaturer i kortet skal være mellem 20 og 80 °C.",
       "cop_map_cop_range": "COP-værdier i kortet skal være mellem 1,0 og 10,0.",
+      "cop_map_above_carnot": "En COP-værdi i kortet overstiger Carnot-grænsen for sin fremløbs- og udetemperatur.",
       "grid_fee_rules_negative": "En gebyrregel har en negativ sats. Et transportgebyr er en afgift, så hver sats skal være nul eller derover — et minustegn her ville få planen til at behandle de timer som subsidierede.",
       "grid_fee_rules_implausible": "En gebyrregel har en sats over {fee_bound} {currency}/kWh. Transportgebyrer ligger på nogle få tiendedele pr. kWh, så en værdi i den størrelse er næsten altid øre eller cent skrevet, hvor hele {currency} var ment — 25 i stedet for 0,25.",
       "invalid_peak_months": "Disse måneder kunne ikke læses. Brug intervaller som \"Nov-Mar\" eller enkelte måneder som \"Jul\".",

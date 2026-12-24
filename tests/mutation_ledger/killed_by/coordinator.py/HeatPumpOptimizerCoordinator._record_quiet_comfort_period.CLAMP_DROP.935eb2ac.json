@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._record_quiet_comfort_period CLAMP_DROP 935eb2ac",
-  "killed_by": "tests/features.py",
-  "old": "        band = max(0.5, ctx._opt_config.comfort_temp_day - ctx._opt_config.min_temp)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`band = (0.5)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-}

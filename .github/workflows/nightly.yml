@@ -1086,14 +1086,18 @@ jobs:
             # An open record pull request the automerge guard passes at its
             # live head -- row-only, generated from API facts, no conflict,
             # no required check failed -- is left alone: it merges, and the
-            # beat its merge fires rows what landed meanwhile. One the guard
-            # refuses is rebuilt as before.
+            # beat its merge fires rows what landed meanwhile. So is one whose
+            # only wait is a deferred gate (exit 3). One the guard refuses is
+            # rebuilt as before.
             OPEN_PR=$(GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_row.py \
               --find-open --repo "$REPO" --owner "$OWNER") || OPEN_PR=0
-            if [ "$OPEN_PR" != 0 ] && GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_row.py \
-                 --automerge-check --hold --repo "$REPO" --pr "$OPEN_PR"; then
-              status="held"
-              echo "pr=$OPEN_PR" >> "$GITHUB_OUTPUT"
+            if [ "$OPEN_PR" != 0 ]; then
+              hold=0
+              GH_TOKEN="$TOKEN" python3 -I tools/audit/seat/record_row.py \
+                --automerge-check --hold --repo "$REPO" --pr "$OPEN_PR" || hold=$?
+              case "$hold" in
+                0|3) status="held"; echo "pr=$OPEN_PR" >> "$GITHUB_OUTPUT" ;;
+              esac
             fi
             for try in 1 2 3; do
               [ "$status" = held ] && break
