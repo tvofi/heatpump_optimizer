@@ -1,0 +1,1 @@
+{"site": "custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 8.6, "verdict": "killed", "detail": "learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)", "rc": 1, "failed": 2, "ended_early": false}

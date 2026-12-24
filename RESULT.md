@@ -4,14 +4,14 @@ head=dbf2bd908aeb5ab9f3774f41d580150909cf2c86
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 shard=11/12
 state=partial
-written=0
+written=1
 survivors=0
 
-16 site(s): 0 killed, 16 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+16 site(s): 1 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 1 min on 4 workers.
 
+pinned   custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF -- killed by tests/features_actuation.py: learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)
 OPEN custom_components/heatpump_optimizer/config_flow.py:908 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:2778 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/freq_control.py:100 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/issues.py:102 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/quick_setup.py:194 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
@@ -26,5 +26,5 @@ OPEN custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND -- table'
 OPEN custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: 
+still running: custom_components/heatpump_optimizer/zone_groups.py:89 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/zone_groups.py:146 GUARD_OFF tests/features_inputs.py for 0 min; base tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:168 GUARD_OFF tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE

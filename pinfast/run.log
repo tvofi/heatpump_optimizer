@@ -28,3 +28,6 @@
 17:53:19 SELF-TEST PASS
 17:53:29 nothing to borrow: ciproxy/pinfast-bases-dbf2bd90 does not exist
 17:53:31 borrowed from ciproxy/pinfast-b-dbf2bd90-t2: 24 drivers timed or traced, 6 unchanged runs, 8 harmless runs
+17:53:50 16 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/assistant.py:43
+17:54:08 unchanged tests/features_actuation.py: rc=0 failed=0 9s
+17:54:08 KILLED custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF by tests/features_actuation.py (9s): learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)
