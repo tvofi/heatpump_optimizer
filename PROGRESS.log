@@ -27,3 +27,4 @@
 1798103805 CKPT structure green, no raise (class_excess_loc 4 below its budget); suites running
 1798103971 HB alive
 1798103976 INBOX acked through 6
+1798104002 CKPT refactored production code byte-equal in plans; test pins repaired; golden drift against 00adb22ce8 next snapshot c3e0ad9e86c6
