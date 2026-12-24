@@ -896,8 +896,6 @@
               "space_setpoint_unit": "Hva den settpunkt-entiteten forventer",
               "flow_min_lift_k": "Minste løft over tilløpsvannet (K)",
               "flow_heat_c": "Tak for turvann ved oppvarming (°C)",
-              "frost_hold": "Frostvern: hold pumpen på når det er kaldt eller uten utemåling",
-              "frost_hold_below_c": "Frostvern under (°C)",
               "space_setpoint_power_feedback": "Følg planlagt effekt etter målt forbruk",
               "space_setpoint_low_limit_entity": "Regulatorens sensor for minste settpunkt (valgfritt)",
               "space_setpoint_high_limit_entity": "Regulatorens sensor for høyeste settpunkt (valgfritt)",
@@ -910,8 +908,6 @@
               "space_setpoint_unit": "Innetemperatur er riktig for et romsettpunkt eller et termostatsettpunkt. Turtemperatur er for en regulator der settpunktet er en vanntemperatur den holder tilførselen på. Returtemperatur er for en regulator som tar settpunktet som sitt mål for returvann (en Luxtronik gjennom Smart Home Interface, for eksempel, antas å være en slik); den skrives som et turvannssettpunkt, med den vurderte holdingen, værkurven og 25 °C-grensen flyttet 5 K ned til returverdier. En versjon før dette alternativet leser Returtemperatur som Innetemperatur: sett den tilbake til Turtemperatur før du går ned i versjon. Å peke et innemål mot en turentitet ville gi omtrent 21 °C som kommando til noe som forventer 35–45 °C og gi huset kraftig underoppvarming. Enheten er en erklæring: optimalisereren utleder den aldri fra entiteten, og bare forhåndsutfyllingen fra varmepumpen foreslår en. Med Styring av pumpedrift satt til Styr skriver optimalisereren planens romtemperatur (Innetemperatur) eller vanntemperatur (Turtemperatur, Returtemperatur) til denne entiteten.",
               "flow_min_lift_k": "Med Styring av pumpedrift satt til Styr er vannsettpunktet som skrives ved planens laveste effekt det målte tilløpsvannet pluss dette: varmepumpens retur, buffertank, gulvretur eller ventilutløp, og for en Returtemperatur-entitet bare de tre første. 5 K passer for en regulator som holder tilførselen på settpunktet. En regulator som tar tallet som mål for returvann antas å kjøre kompressoren hardere jo lenger målet ligger over returen, så den vil trolig ha mindre; 1–2 K er et utgangspunkt å sjekke mot kompressorens målte frekvens og effekt, ikke en målt verdi.",
               "flow_heat_c": "Vannsettpunktet som skrives ved full planlagt effekt, og det høyeste som skrives mens planen styrer. 55 °C passer for et tilførselsmål. For en Returtemperatur-entitet velg det over den høyeste returen du ser i normal oppvarming pluss løftet, og ikke høyere enn regulatoren godtar; ved lavtemperatur gulvvarme kan 35–40 °C være et utgangspunkt å sjekke mot målinger. Under 30 °C tilbys ikke: grensen som betyr av er 25 °C for et turmål og 20 °C for et returmål. En romboost eller Boost-modus skriver i stedet settpunkt-entitetens eget maksimum (opptil 70 °C) i hvert trinn; en annen verdi enn 55 °C satt her begrenser også det, så sett en ved lavtemperatur gulvvarme.",
-              "frost_hold": "På som standard; virker bare der en strømbryter for varmepumpen er konfigurert. I et ledig trinn under terskelen nedenfor, eller mens utemålingen er foreldet eller mangler (uten utesensor: værprognosen), blir strømbryteren stående på, og slås på igjen hvis den viser av, slik at pumpen kan avrime og beskytte seg selv; den slås av igjen når målingen er 1 K over terskelen. Med Styring av pumpedrift satt til Styr holdes romsettpunktet på pumpens eget minimum; ellers går pumpen på sin egen kurve mens den holdes, noe som kan bruke energi planen ikke priser, og læringen settes på pause for disse kjøringene (for hele holdingen uten effektsensor). Slå den av for å fortsette å slå pumpen av i ledige trinn. Advarsel: med den av kan pumpen stå av i timevis i frostvær, og varmepumpen og vannfylte rør kan fryse.",
-              "frost_hold_below_c": "Utetemperaturen under hvilken et ledig trinn holder pumpen på. +2 °C som standard.",
               "space_setpoint_power_feedback": "På som standard. Virker bare med Styring av pumpedrift satt til Styr, en enhet for Turtemperatur eller Returtemperatur og en effektsensor for varmepumpen; ellers endres ingenting. Etter en startholding på 5 minutter justeres vannsettpunktet ned mens det målte forbruket er over det planlagte nivået og opp mens det er under, og holdes mens det er innenfor 10 %, i stedet for å følge det stigende tilløpsvannet. Når det er av, følger settpunktet bare den planlagte effekten: tilløpet pluss løftet ved laveste effekt, stigende til taket for varmeturledningen ved full effekt. Krav til regulatoren: dens oppvarmingshysterese høyst løftet (for eksempel 0,5 K på en Luxtronik), ellers startes ikke en stoppet kompressor; dens minste returmål under returen i fyringssesongen; at integrasjonen leser den minst hvert 10. minutt, og gjenoppretter oppvarmingsmodusen etter en omstart av regulatoren, siden en regulator kan miste det som ble satt når den ikke leses (en Luxtronik Smart Home Interface, for eksempel, mister alle satte verdier etter 600 s uten tilgang); og ingen annen tjeneste som skriver de samme registrene (en Luxtronik, for eksempel, forkaster da skrivingene uten varsel).",
               "space_setpoint_low_limit_entity": "Valgfritt. En temperatursensor som melder den laveste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). Med den sender Følg planlagt effekt etter målt forbruk aldri en verdi under den, i stedet for å finne grensen når regulatoren avviser en skriving. Brukes bare av det alternativet; står den tom, endres ingenting.",
               "space_setpoint_high_limit_entity": "Valgfritt. En temperatursensor som melder den høyeste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return limit\", input 10103). Ingen vannsettpunkt for romoppvarming over den skrives: Følg planlagt effekt etter målt forbruk, en boost og hvert oppvarmingstrinn holder seg under den, i stedet for å finne grensen når regulatoren avviser en skriving. Er et høyeste settpunkt også skrevet inn nedenfor, gjelder den laveste av de to; står den tom, endres ingenting.",
@@ -933,6 +929,17 @@
               "floor_return_temp_entity": "Valgfritt. En sensor i selve gulvkretsen (i en nedre etasje varmet av radiatorer, i radiatorkretsen): vannet som kommer tilbake fra den kretsen, etter eventuell buffertank eller shuntventil. Den måler hvor mye varme den kretsen holder. Ikke bruk varmepumpens egen returføler: på et anlegg med buffertank viser den varmepumpens krets, langt varmere enn den kretsen, og planen ville tro at den allerede er full og ikke planlegge noen oppvarming. En måling mer enn 12 K over rommet ignoreres og gir et reparasjonsvarsel. La feltet stå tomt hvis det ikke finnes sensor i den kretsen.",
               "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer.",
               "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig."
+            }
+          },
+          "frost": {
+            "name": "Frostvern",
+            "data": {
+              "frost_hold": "Frostvern: hold pumpen på når det er kaldt eller uten utemåling",
+              "frost_hold_below_c": "Frostvern under (°C)"
+            },
+            "data_description": {
+              "frost_hold": "På som standard; virker bare der en strømbryter for varmepumpen er konfigurert. I et ledig trinn under terskelen nedenfor, eller mens utemålingen er foreldet eller mangler (uten utesensor: værprognosen), blir strømbryteren stående på, og slås på igjen hvis den viser av, slik at pumpen kan avrime og beskytte seg selv; den slås av igjen når målingen er 1 K over terskelen. Med Styring av pumpedrift satt til Styr holdes romsettpunktet på pumpens eget minimum; ellers går pumpen på sin egen kurve mens den holdes, noe som kan bruke energi planen ikke priser, og læringen settes på pause for disse kjøringene (for hele holdingen uten effektsensor). Slå den av for å fortsette å slå pumpen av i ledige trinn. Advarsel: med den av kan pumpen stå av i timevis i frostvær, og varmepumpen og vannfylte rør kan fryse.",
+              "frost_hold_below_c": "Utetemperaturen under hvilken et ledig trinn holder pumpen på. +2 °C som standard."
             }
           }
         }
@@ -1042,7 +1049,7 @@
             },
             "data_description": {
               "dhw_schedule_enabled": "På: planen sikter bare mot varmtvann i tidene nedenfor, og tanken kan kjøles ned imellom. Av: tanken holdes varm døgnet rundt, noe som koster merkbart mer.",
-              "dhw_windows": "Tidene varmtvann må være tilgjengelig, f.eks. 06:00-08:30, 17:00-22:00. Ulike dager kan få ulike tider med en dagvelger: 'weekdays 06:00-08:30, weekend 08:00-09:30', eller bestemte dager: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Uten dagvelger gjelder tidene hver dag.",
+              "dhw_windows": "Tidene varmtvann må være tilgjengelig, f.eks. 06:00-08:30, 17:00-22:00. Ulike dager kan få ulike tider med en dagvelger: 'weekdays 06:00-08:30, weekend 08:00-09:30', eller bestemte dager: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Uten dagvelger gjelder tidene hver dag. Tømmes feltet, læres tidene av forbruket ditt.",
               "holiday_dhw_windows": "Samme grammatikk som de vanlige tidsrommene. Brukes på dager da helligdagskalenderen er på, i stedet for hverdag/helg. La stå tomt for å beholde den vanlige planen.",
               "dhw_windows_by_day": "På: hvert ukedagsfelt nedenfor overstyrer både helligdagstidsrommene og de vanlige for sin dag. Av: helligdagstidsrommene gjelder på dager da helligdagskalenderen er på, de vanlige ellers. Prioritet, på én linje: ukedagsfelt, deretter helligdagstidsrom, deretter de vanlige tidsrommene."
             }
@@ -1436,7 +1443,7 @@
       },
       "thermal_model": {
         "title": "Termisk modell (ekspert)",
-        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et felt som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}",
+        "description": "De rå tallene bak den termiske modellen, ellers bare spurt om under oppsettet. Et tall som står tomt beholder sin nåværende verdi og lagres aldri, så et hus med én sone forblir ett med én sone. Verdiene for to soner ligger på siden Tosonemodell: med Tosonemodell satt til Automatisk slår lagring av en soneverdi på tosonemodellen, og På eller Av tvinger den den ene eller andre veien.\n\n{preset_warning}",
         "data": {
           "house_thermal_mass": "Husets termiske masse (kWh/°C)",
           "house_heat_loss_coefficient": "Varmetapskoeffisient (kW/°C)",
@@ -1464,7 +1471,7 @@
           "heat_pump_max_outlet_temp": "Det varmeste vannet pumpen leverer. En varmtvannslading går saktere når tanken nærmer seg den, og stopper der; la stå tomt hvis ukjent.",
           "compressor_modulation": "Om kompressoren kan gå under minste effekt ovenfor. På/av: hvert planlagte trinn er enten av eller mellom minste og største effekt, der varmtvann og romoppvarming deler den ene kompressoren. Modulerende: et nivå under minste effekt planlegges som et gjennomsnitt pumpen når ved å gå en del av trinnet. Automatisk avgjør ut fra de tilordnede entitetene: en strømbryter pluss et settpunkt og ingen frekvensentitet regnes som på/av, alt annet som modulerende.",
           "heat_pump_cop_partload_derate": "Andelen effektivitet som går tapt ved å kjøre på maks effekt i stedet for minste effekt, som en brøk (0,1 = 10 %). Større varmestrømmer krever større temperaturforskjeller over varmevekslerne. 0 holder effekt utenfor COP-en; typiske luft-til-vann-enheter taper 0,05 til 0,15. En varmemåler trengs ikke. Hold den under bånd / (bånd + maks effekt), der bånd er maks minus minste effekt, ellers ville varmen falle når effekten stiger.",
-          "heat_pump_cop_map": "Valgfritt. Erstatter den nominelle COP-kurven med varmepumpens egne tall. Første linje: utetemperaturer i °C. Deretter én linje per turtemperatur: turtemperaturen i °C, så COP ved hver utetemperatur. Skill med mellomrom, tabulatorer eller semikolon. Tomt bruker nominell COP. Endring av kartet starter den lærte COP-korreksjonen på nytt.",
+          "heat_pump_cop_map": "Valgfritt. Erstatter den nominelle COP-kurven med varmepumpens egne tall. Første linje: utetemperaturer i °C. Deretter én linje per turtemperatur: turtemperaturen i °C, så COP ved hver utetemperatur. Skill med mellomrom, tabulatorer eller semikolon. I motsetning til tallene på denne siden fjernes kartet når feltet tømmes og lagres, og nominell COP brukes. Endring av kartet starter den lærte COP-korreksjonen på nytt.",
           "heat_pump_cop_map_includes_defrost": "På når tallene allerede inneholder avrimingstap, slik EN 14511-tabeller og målte tall gjør; da brukes ikke det lærte avrimingstapet i tillegg. Av for en tabell for stasjonær drift.",
           "cop_learning_enabled": "På som standard: COP-en planen bruker, korrigeres med en faktor lært fra effektmåleren, en varmemåler eller en COP-sensor. Av læres ingenting, og planen bruker kartet ditt eller nominell COP ved den konfigurerte COP-skalaen; slås den på igjen, starter læringen på nytt.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
@@ -1651,14 +1658,10 @@
             }
           },
           "compressor": {
-            "name": "Kompressorfrekvens og strøm",
+            "name": "Kompressorfrekvens",
             "data": {
               "compressor_freq_entity": "Entitet for kompressorfrekvens",
               "compressor_freq_sensor": "Sensor for faktisk frekvens (anbefalt for styring)",
-              "flow_meter_entity": "Vannstrømsensor (valgfritt)",
-              "house_flow_meter_entity": "Vannstrømsensor for huskretsen (valgfri)",
-              "house_supply_temp_entity": "Turtemperatur for huskretsen (valgfri)",
-              "house_return_temp_entity": "Returtemperatur for huskretsen (valgfri)",
               "freq_control_mode": "Frekvensmodus",
               "compressor_freq_min_hz": "Laveste kompressorfrekvens",
               "compressor_freq_max_hz": "Høyeste kompressorfrekvens"
@@ -1666,13 +1669,24 @@
             "data_description": {
               "compressor_freq_entity": "En number-entitet som viser kompressorfrekvensen, vanligvis fra en Modbus- eller ESPHome-integrasjon. Når den er konfigurert lærer optimalisereren et kW-per-Hz-kart og anbefaler en frekvens — bare observasjon, til du eksplisitt bytter modusen nedenfor til styring.",
               "compressor_freq_sensor": "En sensor som viser kompressorens FAKTISKE frekvens, hvis integrasjonen din eksponerer en separat. Mange number-entiteter er settpunktregistre som bare gjentar siste skrevne verdi — leses fra et ekko kan vakten aldri se avvik, og det lærte kartet følger settpunktet i stedet for maskinen. La stå tomt bare hvis number-entitetens tilstand faktisk følger den reelle frekvensen. Uten en number-entitet er denne sensoren alene nok til å observere; styring trenger number-entiteten.",
-              "flow_meter_entity": "En sensor som viser vannstrømmen i varmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samme vann som varmepumpens sensorer for tur- og returtemperatur, som den trenger, oppstrøms for en eventuell shuntventil eller vedtank. Med en omkoblingsventil, plasser den etter ventilen på romoppvarmingssiden (anbefalt: den ser da aldri varmtvann), eller før den og slå på \"dekker varmtvann\". Den gir den målte varmen pumpen leverer, ved siden av et effekt- eller frekvenssignal; en varmeenergimåler eller en termisk effektmåler går foran den.",
-              "house_flow_meter_entity": "En sensor som viser vannstrømmen i huskretsen, etter en eventuell shuntventil eller buffertank, på varmeavgivernes eget vann. Med begge huskretsens temperatursensorer gir den varmen radiatorene eller gulvet faktisk fikk, som husets læring av varmetap leser i stedet for den modellerte leveransen. Den trenger begge huskretsens temperatursensorer.",
-              "house_supply_temp_entity": "Temperaturen på vannet ut til radiatorene eller gulvet, etter en eventuell ventil. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
-              "house_return_temp_entity": "Temperaturen på vannet tilbake fra radiatorene eller gulvet. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
               "freq_control_mode": "Observer lærer og anbefaler, men skriver aldri. Bytt til styr først etter at du har validert entiteten mot din reelle maskinvare: skrivinger går via number.set_value, høyst én per fem minutter, begrenset til entitetens eget område, og en meldt frekvens som avviker fra den kommanderte i tre tikk setter regulatoren tilbake til observer. Styring trenger number-entiteten.",
               "compressor_freq_min_hz": "Kompressorens frekvensområde, brukt når bare sensoren er konfigurert, eller når number-entiteten ikke publiserer sitt eget minimum og maksimum. Det lærte kartet deles over dette området.",
               "compressor_freq_max_hz": "Toppen av det området. En number-entitets eget maksimum vinner alltid over denne."
+            }
+          },
+          "flow": {
+            "name": "Vannstrømsmålere",
+            "data": {
+              "flow_meter_entity": "Vannstrømsensor (valgfritt)",
+              "house_flow_meter_entity": "Vannstrømsensor for huskretsen (valgfri)",
+              "house_supply_temp_entity": "Turtemperatur for huskretsen (valgfri)",
+              "house_return_temp_entity": "Returtemperatur for huskretsen (valgfri)"
+            },
+            "data_description": {
+              "flow_meter_entity": "En sensor som viser vannstrømmen i varmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samme vann som varmepumpens sensorer for tur- og returtemperatur, som den trenger, oppstrøms for en eventuell shuntventil eller vedtank. Med en omkoblingsventil, plasser den etter ventilen på romoppvarmingssiden (anbefalt: den ser da aldri varmtvann), eller før den og slå på \"dekker varmtvann\". Den gir den målte varmen pumpen leverer, ved siden av et effekt- eller frekvenssignal; en varmeenergimåler eller en termisk effektmåler går foran den.",
+              "house_flow_meter_entity": "En sensor som viser vannstrømmen i huskretsen, etter en eventuell shuntventil eller buffertank, på varmeavgivernes eget vann. Med begge huskretsens temperatursensorer gir den varmen radiatorene eller gulvet faktisk fikk, som husets læring av varmetap leser i stedet for den modellerte leveransen. Den trenger begge huskretsens temperatursensorer.",
+              "house_supply_temp_entity": "Temperaturen på vannet ut til radiatorene eller gulvet, etter en eventuell ventil. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
+              "house_return_temp_entity": "Temperaturen på vannet tilbake fra radiatorene eller gulvet. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt."
             }
           }
         }
@@ -1791,15 +1805,22 @@
               "dhw_disinfection_switch_entity": "Pumpens desinfeksjonsbryter (valgfritt)",
               "dhw_elastic_legionella_enabled": "La antilegionella-syklusen velge en billig dag",
               "dhw_free_disinfection_enabled": "Godskriv desinfeksjon fra enhver varmekilde",
-              "dhw_legionella_min_interval_days": "Tidligste ny kjøring av antilegionella",
-              "dhw_quantile_targets_enabled": "Lær varmtvannsmål for travle dager"
+              "dhw_legionella_min_interval_days": "Tidligste ny kjøring av antilegionella"
             },
             "data_description": {
               "dhw_disinfection_mode": "Observer leser bryteren og skriver den aldri. Styr slår den på når en antilegionella-syklus starter og av når syklusen slutter, men slår den aldri på mens pumpens modus ikke lager varmtvann. Den slår bare av en bryter den selv slo på: en bryter som allerede var på da syklusen begynte, blir latt være. En begrensning: hvis du slår bryteren på for hånd mens en syklus optimalisereren startet pågår, slås den av når syklusen slutter, fordi de to ikke kan skilles. Styr trenger bryteren ovenfor.",
               "dhw_disinfection_switch_entity": "En bryter eller hjelper som starter varmepumpens eget antilegionella-program. I observer-modus leses bare tilstanden; i styr-modus slår integrasjonen den på når en desinfeksjonssyklus starter og av når syklusen slutter.",
               "dhw_elastic_legionella_enabled": "La antilegionella-syklusen kjøre tidlig når strømmen er uvanlig billig, på en hvilken som helst dag etter at \"Tidligste ny kjøring av antilegionella\" er passert, i stedet for alltid å vente på fristen. Med et intervall på 14 dager og standardverdien 5 dager er det opptil 9 dager tidlig. Fristen overholdes fortsatt alltid.",
               "dhw_free_disinfection_enabled": "En vedkjel, solspiral eller elkolbe som får tanken til antilegionella-temperaturen telles som en fullført syklus uansett. Av teller den med en gang; på, først etter at tanken har holdt den temperaturen i 20 minutter, så en kort topp godskriver ingenting.",
-              "dhw_legionella_min_interval_days": "Med La antilegionella-syklusen velge en billig dag på kan en syklus kjøre tidlig på en billig dag bare etter så mange dager siden forrige. Den utsetter aldri en syklus som er forfalt ved det vanlige intervallet, og gjør ingenting mens det alternativet er av.",
+              "dhw_legionella_min_interval_days": "Med La antilegionella-syklusen velge en billig dag på kan en syklus kjøre tidlig på en billig dag bare etter så mange dager siden forrige. Den utsetter aldri en syklus som er forfalt ved det vanlige intervallet, og gjør ingenting mens det alternativet er av."
+            }
+          },
+          "heavy_days": {
+            "name": "Dager med stort varmtvannsforbruk",
+            "data": {
+              "dhw_quantile_targets_enabled": "Lær varmtvannsmål for travle dager"
+            },
+            "data_description": {
               "dhw_quantile_targets_enabled": "Lær hvor mye varmtvann hvert tidsrom faktisk bruker på en travel dag, og gjør tanken klar for det i stedet for for en gjennomsnittsdag. Trenger en tanktemperatursensor, konfigurerte tidsrom for varmtvann og et par uker med data."
             }
           }

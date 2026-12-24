@@ -114,7 +114,7 @@ def ecl110_topic_defaults() -> dict[str, str]:
         const.CONF_ECL110_COMMAND_TOPIC,
         const.CONF_ECL110_STATE_TOPIC,
     )
-    return {row.key: row.default for row in config_flow._OPTION_FIELDS if row.key in keys}
+    return {row.key: row.default.fallback for row in config_flow._OPTION_FIELDS if row.key in keys}
 
 
 def manifest_requirement_names() -> list[str]:
@@ -4908,7 +4908,7 @@ def check_surface_coverage() -> None:
     # A `_Suggested` default's fallback is the default a fresh entry shows; read as <computed>, its Default cell
     # would be compared against nothing (fix review of r10-user-docs-verify, block 2).
     suggested = {f.key: f.default.fallback for f in config_flow._OPTION_FIELDS
-                 if isinstance(f.default, config_flow._Suggested)}
+                 if isinstance(f.default, config_flow._Suggested) and f.default.fallback is not None}
     by_id = {r["id"]: r["value"] for r in rows if r["class"] == "option"}
     R.check("every _Suggested option enumerates its fallback as its default, never <computed> (anchor: one exists)",
             bool(suggested) and all(by_id.get(k) == v and v != _COMPUTED for k, v in suggested.items()),

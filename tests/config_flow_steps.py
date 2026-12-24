@@ -9987,9 +9987,9 @@ async def options_rejected_page_rerenders_the_clear():
             f"placeholders={result.get('description_placeholders')}",
         )
 
-    # The clear is judged over the submit merged onto the stored config:
-    # turning the wood block off hides its rows, so their absent entities are
-    # kept, not nulled -- the save stores the switch, not a wipe of the block.
+    # Turning the wood block off keeps its entities: the form held them, so the
+    # browser posts them beside the switch. One it leaves out was emptied
+    # (switched_slots_keep_what_the_form_did_not_show).
     wood = {
         const.CONF_WOOD_FURNACE_ENABLED: True,
         const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
@@ -9998,7 +9998,7 @@ async def options_rejected_page_rerenders_the_clear():
     entry = FakeEntry(data=dict(wood))
     flow = options_over(entry, FakeHass())
     await flow.async_step_building(None)
-    result = await submit(flow, "building", {const.CONF_WOOD_FURNACE_ENABLED: False})
+    result = await submit(flow, "building", {**wood, const.CONF_WOOD_FURNACE_ENABLED: False})
     check(
         "opt_building",
         "happy",
@@ -10006,8 +10006,8 @@ async def options_rejected_page_rerenders_the_clear():
         shows(result, "building") is False
         and result.get("type") == "menu"
         and entry.options.get(const.CONF_WOOD_FURNACE_ENABLED) is False
-        and const.CONF_WOOD_TANK_TOP_ENTITY not in entry.options
-        and const.CONF_WOOD_TANK_BOTTOM_ENTITY not in entry.options,
+        and all({**entry.data, **entry.options}.get(key) == wood[key]
+                for key in (const.CONF_WOOD_TANK_TOP_ENTITY, const.CONF_WOOD_TANK_BOTTOM_ENTITY)),
         f"type={result.get('type')} options={entry.options}",
     )
 
@@ -11894,6 +11894,253 @@ async def money_fields_take_the_currency():
                   and (scale > 1) is (currency == "HUF"), f"{config}")
 
 
+def _browser_post(schema, change):
+    """The post of a form with ``change`` typed over what it shows; ``None`` empties a field.
+
+    A browser leaves an empty box out, so what comes back for one is the
+    schema's doing: run the result through the form's own schema.
+    """
+    def fill(level):
+        out = {}
+        for marker, value in level.schema.items():
+            key = str(marker)
+            inner = _nested_schema(value)
+            if inner is not None:
+                out[key] = fill(inner)
+                continue
+            shown = marker.default() if marker.default is not vol.UNDEFINED else (
+                marker.description or {}).get("suggested_value")
+            typed = change.get(key, shown)
+            if typed is not None and typed != "":
+                out[key] = typed
+        return out
+    return schema(fill(schema))
+
+
+async def _page_walk(step, stored, *changes):
+    """The settings in force after the page's form took each of ``changes`` in turn, or its errors."""
+    flow, entry, _ = fresh_options(pre_options=stored)
+    form = await getattr(flow, f"async_step_{step}")(None)
+    for change in changes:
+        form = await submit(flow, step, _browser_post(form["data_schema"], change))
+    return {**entry.data, **entry.options} if form.get("type") == "menu" else {"errors": form.get("errors")}
+
+
+def _number_config(row):
+    widget = row.widget.of(FakeHass(), {}) if isinstance(row.widget, config_flow._ByHass) else row.widget
+    return widget.config if isinstance(widget, selector.NumberSelector) else None
+
+
+def _is_text_row(row):
+    return row.widget is str or isinstance(row.widget, selector.TextSelector)
+
+
+def _room_kind(slot, kind):
+    return {f"room_source_{slot}_kind": kind, f"room_source_{slot}_surface_entity": f"sensor.surface_{slot}",
+            f"room_source_{slot}_power_entity": f"sensor.power_{slot}",
+            f"room_source_{slot}_flag_entity": f"binary_sensor.flag_{slot}"}
+
+
+_HYBRID_ON = {const.CONF_HYBRID_SOURCE_ENABLED: True, const.CONF_MIXING_VALVE_MODE: "manual",
+              const.CONF_HYBRID_SOURCE_CAPACITY_KW: 10.0}
+_COP_MAP_TEXT = "-7 7\n35 2.5 4.5\n50 2.0 3.5"
+_TEXT_VALUES = {
+    const.CONF_DHW_WINDOWS: "05:00-07:00", const.CONF_HOLIDAY_DHW_WINDOWS: "08:00-10:00",
+    **dict.fromkeys(const.CONF_DHW_WINDOWS_DAY, "06:00-08:00"), const.CONF_COP_MAP: _COP_MAP_TEXT,
+    const.CONF_PEAK_TARIFF_MONTHS: "nov-mar", const.CONF_PEAK_TARIFF_HOURS: "07:00-19:00",
+    const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00", const.CONF_GRID_FEE_RULES: "06:00-22:00 = 0.5",
+    const.CONF_ECL110_DISPLACE_SET_TOPIC: "topic/set", const.CONF_ECL110_COMMAND_TOPIC: "topic/command",
+    const.CONF_ECL110_STATE_TOPIC: "topic/state",
+}
+
+
+async def emptied_fields_store_what_their_row_declares():
+    """D17-s1-05: a field the user empties is stored as its row declares, one they leave alone is not touched."""
+    section_of = "opt_emptied"
+    rows = [r for r in config_flow._OPTION_FIELDS if isinstance(r.default, config_flow._Suggested)]
+    declared = [r for r in rows if r.default.emptied is not config_flow._STORED]
+    seeds = [{}, {const.CONF_WOOD_FURNACE_ENABLED: True}, _HYBRID_ON,
+             {**_room_kind("a", "masonry"), **_room_kind("b", "masonry")},
+             {**_room_kind("a", "air-to-air"), **_room_kind("b", "air-to-air")}]
+    stuck, moved, unseen, kept = [], [], [], []
+    for row in rows:
+        number = _number_config(row)
+        value = _TEXT_VALUES.get(row.key) if number is None else (number["min"] + number["max"]) / 2
+        if value is None:
+            continue  # a select or a switch: the browser has no way to empty it
+        stored = next((s for s in ({**seed, row.key: value} for seed in seeds)
+                       if row in config_flow._page_rows(row.step, s)), None)
+        if stored is None:
+            unseen.append(row.key)
+            continue
+        emptied = (await _page_walk(row.step, stored, {row.key: None})).get(row.key, "absent")
+        if row in declared:
+            if emptied != row.default.emptied:
+                stuck.append((row.key, emptied))
+        elif emptied == value:
+            kept.append(row.step)
+        else:
+            stuck.append((row.key, emptied))
+        after = await _page_walk(row.step, stored, {})
+        if any(after.get(k) != v for k, v in stored.items()):
+            moved.append(row.key)
+    check(section_of, "happy", "an emptied field is stored as its row declares, or kept where it declares nothing",
+          bool(declared) and not stuck and not unseen, f"stuck={stuck} unseen={unseen}")
+    check(section_of, "happy", "both kinds are driven: texts and numbers emptied, the thermal pages' numbers kept",
+          any(_is_text_row(r) for r in declared) and any(_number_config(r) for r in declared)
+          and set(kept) == {"thermal_model", "thermal_model_zones"}, f"kept={sorted(set(kept))}")
+    check(section_of, "happy", "the same pages submitted untouched keep every stored value", not moved, f"{moved}")
+
+    # No hot water: an emptied window text must not read as a hot-water house.
+    hass = FakeHass()
+    entry = FakeEntry(data={k: v for k, v in BASE_ENTRY_DATA.items() if "dhw" not in k}, options={})
+    hass.config_entries.entries.append(entry)
+    flow = options_over(entry, hass)
+    before = config_flow.dhw_enabled_from_config({**entry.data})
+    form = await flow.async_step_hot_water(None)
+    await submit(flow, "hot_water", _browser_post(form["data_schema"], {const.CONF_DHW_WINDOWS: None}))
+    check(section_of, "happy", "emptying the times on a house without hot water stores nothing and leaves it off",
+          before is False and const.CONF_DHW_WINDOWS not in entry.options
+          and config_flow.dhw_enabled_from_config({**entry.data, **entry.options}) is False,
+          f"before={before} options={dict(entry.options)}")
+
+    # What counts as emptied is the last form, not the stored settings.
+    windows, by_day, holiday = const.CONF_DHW_WINDOWS, const.CONF_DHW_WINDOWS_BY_DAY, const.CONF_HOLIDAY_DHW_WINDOWS
+    days = const.CONF_DHW_WINDOWS_DAY
+    texts = {k: _TEXT_VALUES[k] for k in (windows, holiday, *days)}
+    got = await _page_walk("hot_water", {**texts, by_day: True},
+                           {by_day: False, windows: "junk"}, {by_day: True, windows: "05:00-07:00"})
+    check(section_of, "happy", "day times survive a refused submit that hid them and a second that shows them again",
+          all(got.get(k) == texts[k] for k in days), f"{got.get('errors') or [got.get(k) for k in days]}")
+    got = await _page_walk("hot_water", {**texts, by_day: False}, {by_day: True, windows: "junk"},
+                           {windows: "05:00-07:00", days[0]: None})
+    check(section_of, "happy", "a day field that a refused submit revealed can be emptied, and it alone",
+          got.get(days[0]) == "" and got.get(days[1]) == texts[days[1]], f"{got.get('errors') or got.get(days[0])!r}")
+    got = await _page_walk("hot_water", {**texts, by_day: True}, {windows: None, holiday: "junk"},
+                           {holiday: "08:00-10:00"})
+    check(section_of, "happy", "an emptied text stays emptied when another field was refused",
+          got.get(windows) == "", f"{got.get('errors') or got.get(windows)!r}")
+    got = await _page_walk("hot_water", {**texts, by_day: True}, {by_day: False, days[0]: None})
+    check(section_of, "happy", "a day text emptied while its switch goes off keeps its value: the save no longer shows it",
+          got.get(days[0]) == texts[days[0]], f"{got.get(days[0])!r}")
+
+
+async def switched_slots_keep_what_the_form_did_not_show():
+    """Turning a switch on never empties a stored sensor the page did not show (tvofi's ruling
+    on R12-MOVE-M4-OPTIONS-SCHEMA); one it showed, emptied while its switch goes off, is cleared."""
+    switches = [({**_HYBRID_ON, const.CONF_HYBRID_SOURCE_COST: 1.0}, const.CONF_HYBRID_SOURCE_ENABLED, False, True),
+                ({}, const.CONF_WOOD_FURNACE_ENABLED, False, True),
+                ({const.CONF_SPACE_SETPOINT_ENTITY: "number.setpoint"}, const.CONF_SPACE_SETPOINT_UNIT, "indoor", "flow"),
+                *((_room_kind(s, "none"), f"room_source_{s}_kind", "none", kind)
+                  for s in "ab" for kind in ("masonry", "air-to-air"))]
+    slots = [r for r in config_flow._OPTION_FIELDS if r.default is config_flow._STORED and r.when is not None]
+    undriven, lost, stayed, dropped = [], [], [], []
+    for row in slots:
+        value = 45.0 if _number_config(row) else "sensor.stored"
+        driven = False
+        for base, switch, off, on in switches:
+            hidden, shown = {**base, row.key: value, switch: off}, {**base, row.key: value, switch: on}
+            if row.when(hidden) or not row.when(shown):
+                continue
+            driven = True
+            for change, start, want, into in (({switch: on}, hidden, value, lost),
+                                              ({switch: off, row.key: None}, shown, None, stayed),
+                                              ({switch: off}, shown, value, dropped)):
+                got = await _page_walk(row.step, start, change)
+                if "errors" in got or got.get(row.key) != want:
+                    into.append((row.key, switch, got.get("errors", got.get(row.key))))
+        if not driven:
+            undriven.append(row.key)
+    check("opt_slots", "happy", "every entity slot under a switch is driven", bool(slots) and not undriven, f"{undriven}")
+    check("opt_slots", "happy", "turning a switch on keeps the stored sensor its form did not show", not lost, f"{lost}")
+    check("opt_slots", "happy", "a slot emptied while its switch is turned off is cleared", not stayed, f"{stayed}")
+    check("opt_slots", "happy", "a slot left alone while its switch is turned off keeps its sensor", not dropped, f"{dropped}")
+    # A slot emptied on a refused form stays emptied, though the next form no longer held it.
+    wood, top = const.CONF_WOOD_FURNACE_ENABLED, const.CONF_WOOD_TANK_TOP_ENTITY
+    flow, entry, _ = fresh_options(pre_options={wood: True, top: "sensor.stored"})
+    form = await flow.async_step_building(None)
+    first = _browser_post(form["data_schema"], {wood: False, top: None, **_room_kind("a", "masonry"),
+                                                "room_source_a_surface_entity": None, "room_source_a_flag_entity": None})
+    form = await submit(flow, "building", first)
+    refused = bool(form.get("errors"))
+    form = await submit(flow, "building", _browser_post(form["data_schema"], {wood: True, "room_source_a_kind": "none"}))
+    check("opt_slots", "happy", "a slot emptied on a refused form stays emptied when its switch comes back on",
+          refused and form.get("type") == "menu" and entry.options.get(top) is None,
+          f"refused={refused} type={form.get('type')} top={entry.options.get(top)!r}")
+
+
+#: The number rows that are fractions, counts, hours of the day, weights or factors, so show no unit.
+_UNITLESS_NUMBERS = frozenset((
+    "price_vat", "day_start_hour", "day_end_hour", "day_start_hour_weekend", "day_end_hour_weekend",
+    "holiday_day_start_hour", "holiday_day_end_hour", "thermal_bridge_frsi", "greywater_recovery_effectiveness",
+    "combi_dhw_effectiveness", "room_source_a_factor", "room_source_b_factor", "heat_pump_cop_nominal",
+    "heat_pump_cop_partload_derate", "radiator_power_fraction", "upper_floor_area_ratio", "solar_orientation_factor",
+    "price_weight", "comfort_weight", "price_risk_lambda", "compressor_rated_starts", "ecl110_mqtt_qos",
+    "heat_curve_persistent_writes_per_day", "solar_heat_gain_coefficient", "wind_sensitivity_factor",
+    "rain_heat_loss_multiplier", "peak_tariff_peaks_averaged", "peak_tariff_offpeak_factor", "main_fuse_phases",
+    "silent_mode_power_fraction", "scenario_scale", "scenario_currency_factor", "pv_system_efficiency",
+    "staleness_max_age_scale",
+))
+
+
+def options_rows_declare_unit_and_clearing():
+    """D4-s2-01 and D17-s1-05, on the table: a number states its unit, a text what emptying it stores."""
+    rows = config_flow._OPTION_FIELDS
+
+    def undeclared(table):
+        return [r.key for r in table if _is_text_row(r) and r.step != "modbus_prefill"
+                and not (isinstance(r.default, config_flow._Suggested) and r.default.emptied == "")]
+
+    def unitless(table):
+        return {r.key for r in table if (n := _number_config(r)) and not n.get("unit_of_measurement")}
+
+    text = next(r for r in rows if r.key == const.CONF_HOLIDAY_DHW_WINDOWS)
+    check("opt_registry", "happy", "every text row declares what emptying it stores", undeclared(rows) == [], f"{undeclared(rows)}")
+    check("opt_registry", "error", "a text row with a plain default is refused by that check",
+          undeclared([text._replace(default="")]) == [text.key], "planted")
+    check("opt_registry", "happy", "every number row states a unit or is listed as dimensionless, and no listed one is stale",
+          unitless(rows) == _UNITLESS_NUMBERS, f"{sorted(unitless(rows) ^ _UNITLESS_NUMBERS)}")
+    fee = next(r for r in rows if r.key == const.CONF_PRICE_SURCHARGE)
+    planted = [fee._replace(widget=config_flow._number(0.0, 2.0, 0.01)) if r is fee else r for r in rows]
+    check("opt_registry", "error", "a price without a unit is refused by that check",
+          unitless(planted) - _UNITLESS_NUMBERS == {fee.key}, "planted")
+    offset = _number_config(next(r for r in rows if r.key == const.CONF_SCENARIO_OFFSET))
+    fixed = _number_config(next(r for r in rows if r.key == const.CONF_CONTRACT_FIXED_PRICE))
+    check("opt_registry", "happy", "the scenario offset alone reaches below zero, by as much as above it",
+          offset["min"] == -offset["max"] < 0 == fixed["min"], f"offset={offset} fixed={fixed}")
+
+
+async def moved_fields_render_under_their_own_heading():
+    """D4-s2-05: frost hold, the flow meters and the heavy-day switch, each in a section named for it."""
+    wanted = {
+        ("entities", "frost"): {const.CONF_FROST_HOLD, const.CONF_FROST_HOLD_BELOW_C},
+        ("entities_metering", "flow"): {const.CONF_FLOW_METER_ENTITY, const.CONF_HOUSE_FLOW_METER_ENTITY,
+                                        const.CONF_HOUSE_SUPPLY_TEMP_ENTITY, const.CONF_HOUSE_RETURN_TEMP_ENTITY},
+        ("hot_water_tank", "heavy_days"): {const.CONF_DHW_QUANTILE_TARGETS_ENABLED},
+    }
+    texts = {p.name: json.loads(p.read_text(encoding="utf-8"))["options"]["step"]
+             for base in [pathlib.Path(config_flow.__file__).parent]
+             for p in (base / "strings.json", *sorted((base / "translations").glob("*.json")))}
+    for (step, group), keys in wanted.items():
+        flow, _entry, _ = fresh_options(pre_options={const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.pump"})
+        form = await getattr(flow, f"async_step_{step}")(None)
+        sections = {str(m): {str(k) for k in inner.schema} for m, v in form["data_schema"].schema.items()
+                    if (inner := _nested_schema(v)) is not None}
+        elsewhere = {g for g, held in sections.items() if g != group and held & keys}
+        check("opt_registry", "happy", f"{step} renders the {group} fields in a section of their own",
+              sections.get(group) == keys and not elsewhere, f"{group}={sections.get(group)} elsewhere={elsewhere}")
+        unnamed = [name for name, steps in texts.items()
+                   if not (s := steps[step]["sections"].get(group, {})).get("name")
+                   or set(s.get("data", {})) != keys
+                   or any(set(o.get("data", {})) & keys for g, o in steps[step]["sections"].items() if g != group)]
+        check("opt_registry", "happy", f"the {group} section and its labels are in every language",
+              len(texts) > 2 and not unnamed, f"{unnamed}")
+    flow, _entry, _ = fresh_options(pre_options={const.CONF_HEAT_PUMP_SWITCH_ENTITY: None})
+    form = await flow.async_step_entities(None)
+    check("opt_registry", "happy", "without a power switch the frost section is not drawn",
+          "frost" not in {str(m) for m in form["data_schema"].schema}, "")
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -11985,6 +12232,10 @@ async def main() -> int:
     stored_options_of_the_wrong_type()
     await helper_boundaries()
     await options_room_source_steps()
+    await emptied_fields_store_what_their_row_declares()
+    await switched_slots_keep_what_the_form_did_not_show()
+    options_rows_declare_unit_and_clearing()
+    await moved_fields_render_under_their_own_heading()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)
@@ -12032,7 +12283,9 @@ async def options_room_source_steps():
     })
     res2 = await submit(flow2, "building", {
         const.CONF_WOOD_FURNACE_ENABLED: False,
+        const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.stove",
         const.CONF_HYBRID_SOURCE_ENABLED: False,
+        const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler_avail",
         const.CONF_ROOM_SOURCE_A_KIND: "stove",
         const.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove",
         const.CONF_ROOM_SOURCE_B_KIND: "air-to-air",

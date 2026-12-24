@@ -896,8 +896,6 @@
               "space_setpoint_unit": "Vad den börvärdesentiteten förväntar sig",
               "flow_min_lift_k": "Minsta höjning över inkommande vatten (K)",
               "flow_heat_c": "Högsta framledning vid värme (°C)",
-              "frost_hold": "Frostskydd: håll pumpen på när det är kallt eller utan utomhusvärde",
-              "frost_hold_below_c": "Frostskydd under (°C)",
               "space_setpoint_power_feedback": "Följ planerad effekt efter uppmätt förbrukning",
               "space_setpoint_low_limit_entity": "Givare för styrenhetens lägsta börvärde (valfri)",
               "space_setpoint_high_limit_entity": "Givare för styrenhetens högsta börvärde (valfri)",
@@ -910,8 +908,6 @@
               "space_setpoint_unit": "Inomhustemperatur är rätt för ett rums- eller termostatbörvärde. Framledningstemperatur är för en styrenhet vars börvärde är en vattentemperatur som den håller framledningen på. Returtemperatur är för en styrenhet som tar börvärdet som mål för returvattnet (antaget till exempel för en Luxtronik via dess Smart Home Interface); den skrivs som ett framledningsbörvärde, med det nominella hållvärdet, värmekurvan och grinden på 25 °C flyttade 5 K ned till returnivå. En version från före det här valet läser Returtemperatur som Inomhustemperatur: byt tillbaka till Framledningstemperatur innan du nedgraderar. Att peka ett inomhusmål mot en framledningsentitet skulle kommendera ungefär 21 °C till något som förväntar sig 35–45 °C och undervärma huset kraftigt. Enheten är en deklaration: optimeraren härleder den aldrig från entiteten, och bara förifyllningen från en värmepumpsenhet föreslår en. Med Styrning av pumpens uppgift på Styrning skriver optimeraren planens rumstemperatur (Inomhustemperatur) eller vattentemperatur (Framledningstemperatur, Returtemperatur) till den här entiteten.",
               "flow_min_lift_k": "Med Styrning av pumpens uppgift på Styrning skrivs vattenbörvärdet vid planens lägsta effekt som det uppmätta inkommande vattnet plus detta: värmepumpens retur, bufferttank, golvretur eller ventilens utlopp, och för en entitet med Returtemperatur bara de tre första. 5 K passar en styrenhet som håller sin framledning på börvärdet. En styrenhet som tar börvärdet som mål för returvattnet antas köra kompressorn hårdare ju högre målet ligger över returen och vill troligen ha mindre; 1–2 K är en startpunkt att kontrollera mot kompressorns uppmätta frekvens och effekt, inte ett uppmätt värde.",
               "flow_heat_c": "Vattenbörvärdet som skrivs vid full planerad effekt, och det högsta som skrivs medan planen styr. 55 °C passar ett framledningsmål. För en entitet med Returtemperatur väljs det över den högsta retur du ser vid normal uppvärmning plus höjningen, och inte högre än styrenheten accepterar; för en lågtemperatur-golvvärme kan 35–40 °C vara en startpunkt att kontrollera mot mätningar. Under 30 °C erbjuds inte: grinden som betyder av är 25 °C för ett framledningsmål och 20 °C för ett returmål. En rumsvärmeboost eller Boost-läget skriver i stället börvärdesentitetens eget maximum (högst 70 °C) vid varje steg; ett annat värde än 55 °C här begränsar även det, så ange ett för en lågtemperatur-golvvärme.",
-              "frost_hold": "På som standard; verkar bara när en strömbrytare för värmepumpen är konfigurerad. Vid ett vilosteg under tröskeln nedan, eller medan utomhusvärdet är inaktuellt eller saknas (utan utomhusgivare: väderprognosen), lämnas strömbrytaren på, och slås på igen om den visar av, så att pumpen kan avfrosta och skydda sig själv; den slås av igen när värdet är 1 K över tröskeln. Med Styrning av pumpens uppgift på Styrning hålls rumsvärmens börvärde på pumpens eget minimum; annars går pumpen på sin egen kurva medan den hålls, vilket kan använda energi som planen inte prissätter, och inlärningen pausar för de körningarna (för hela hållningen utan effektgivare). Stäng av för att fortsätta slå av pumpen vid vilosteg. Varning: avstängt kan pumpen vara av i timmar när det fryser ute, och värmepumpen och vattenfyllda rör kan frysa sönder.",
-              "frost_hold_below_c": "Utomhustemperaturen under vilken ett vilosteg håller pumpen på. +2 °C som standard.",
               "space_setpoint_power_feedback": "På som standard. Verkar bara med Styrning av pumpens uppgift på Styrning, enheten Framlednings- eller Returtemperatur och en effektgivare för värmepumpen; annars ändras ingenting. Efter 5 minuters starthållning sänks vattenbörvärdet medan den uppmätta förbrukningen ligger över planerad nivå, höjs medan den ligger under och hålls inom 10 %, i stället för att följa det stigande inkommande vattnet. Av låter börvärdet följa enbart den planerade effekten: inkommande vatten plus höjningen vid lägsta effekt, stigande till taket för värmeframledningen vid full effekt. Krav på styrenheten: dess värmehysteres högst höjningen (0,5 K på till exempel en Luxtronik), annars startas inte en stoppad kompressor; dess lägsta returmål under returen under eldningssäsongen; dess integration läser den minst var 10:e minut och återställer värmeläget efter en omstart av styrenheten, eftersom en styrenhet kan släppa det som satts när den inte läses (ett Luxtronik Smart Home Interface till exempel släpper alla satta värden efter 600 s utan åtkomst); och inget annat verktyg skriver samma register (en Luxtronik till exempel kastar då skrivningar tyst).",
               "space_setpoint_low_limit_entity": "Valfri. En temperaturgivare som rapporterar det lägsta värde styrenheten tar emot för börvärdesentiteten ovan (till exempel en Luxtronik via ha-luxtronik-shi: \"Temperature: return target minimum\", ingång 10104). Med den skickar Följ planerad effekt efter uppmätt förbrukning aldrig ett värde under det, i stället för att hitta gränsen först när styrenheten kapar en skrivning. Används bara av det alternativet; lämnas den tom ändras ingenting.",
               "space_setpoint_high_limit_entity": "Valfri. En temperaturgivare som rapporterar det högsta värde styrenheten tar emot för börvärdesentiteten ovan (till exempel en Luxtronik via ha-luxtronik-shi: \"Temperature: return limit\", ingång 10103). Inget framledningsbörvärde över det skrivs: Följ planerad effekt efter uppmätt förbrukning, en boost och varje uppvärmningssteg håller sig under det, i stället för att hitta gränsen först när styrenheten kapar en skrivning. Med ett högsta börvärde inskrivet nedan också gäller det lägre av de två; lämnas den tom ändras ingenting.",
@@ -933,6 +929,17 @@
               "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
               "heat_pump_switch_entity": "Valfritt. En strömbrytare som används för att stänga av värmepumpen under dyra timmar.",
               "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte."
+            }
+          },
+          "frost": {
+            "name": "Frostskydd",
+            "data": {
+              "frost_hold": "Frostskydd: håll pumpen på när det är kallt eller utan utomhusvärde",
+              "frost_hold_below_c": "Frostskydd under (°C)"
+            },
+            "data_description": {
+              "frost_hold": "På som standard; verkar bara när en strömbrytare för värmepumpen är konfigurerad. Vid ett vilosteg under tröskeln nedan, eller medan utomhusvärdet är inaktuellt eller saknas (utan utomhusgivare: väderprognosen), lämnas strömbrytaren på, och slås på igen om den visar av, så att pumpen kan avfrosta och skydda sig själv; den slås av igen när värdet är 1 K över tröskeln. Med Styrning av pumpens uppgift på Styrning hålls rumsvärmens börvärde på pumpens eget minimum; annars går pumpen på sin egen kurva medan den hålls, vilket kan använda energi som planen inte prissätter, och inlärningen pausar för de körningarna (för hela hållningen utan effektgivare). Stäng av för att fortsätta slå av pumpen vid vilosteg. Varning: avstängt kan pumpen vara av i timmar när det fryser ute, och värmepumpen och vattenfyllda rör kan frysa sönder.",
+              "frost_hold_below_c": "Utomhustemperaturen under vilken ett vilosteg håller pumpen på. +2 °C som standard."
             }
           }
         }
@@ -1042,7 +1049,7 @@
             },
             "data_description": {
               "dhw_schedule_enabled": "På: planen siktar på varmvatten bara under tiderna nedan, och beredaren får svalna däremellan. Av: beredaren hålls varm dygnet runt, vilket kostar märkbart mer.",
-              "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: 'weekdays 06:00-08:30, weekend 08:00-09:30' eller 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Utan väljare gäller tiderna varje dag.",
+              "dhw_windows": "Tider då varmvatten måste finnas, t.ex. 06:00-08:30, 17:00-22:00. Olika dagar kan få olika tider med en dagväljare: 'weekdays 06:00-08:30, weekend 08:00-09:30' eller 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Utan väljare gäller tiderna varje dag. Töms fältet lärs tiderna in från din användning.",
               "holiday_dhw_windows": "Samma grammatik som de vanliga fönstren. Används de dagar lovkalendern är på, i stället för vardag/helg. Lämna tomt för att behålla det vanliga schemat.",
               "dhw_windows_by_day": "På: varje veckodagsfält nedan ersätter både lov-fönstren och de vanliga fönstren för sin dag. Av: lov-fönstren gäller dagar lovtkalendern är på, de vanliga fönstren alla andra dagar. Ordningen, på en rad: veckodagsfält, sedan lov-fönster, sedan de vanliga fönstren."
             }
@@ -1436,7 +1443,7 @@
       },
       "thermal_model": {
         "title": "Termisk modell (expert)",
-        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt fält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}",
+        "description": "Råvärdena bakom den termiska modellen, som annars bara efterfrågas vid installationen. Ett tomt talfält behåller sitt nuvarande värde och sparas aldrig, så ett enzonshus förblir enzons. Tvåzonsvärdena finns på sidan Tvåzonsmodell: med Tvåzonsmodell satt till Automatiskt slår sparandet av ett zonvärde på tvåzonsmodellen, och På eller Av tvingar den åt endera hållet.\n\n{preset_warning}",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
           "house_heat_loss_coefficient": "Värmeförlustkoefficient (kW/°C)",
@@ -1464,7 +1471,7 @@
           "heat_pump_max_outlet_temp": "Det varmaste vatten pumpen levererar. En varmvattenladdning går långsammare när tanken närmar sig den och stannar där; lämna tomt om okänt.",
           "compressor_modulation": "Om kompressorn kan gå under min effekt ovan. Av/på: varje planerat steg är antingen avstängt eller mellan min- och maxeffekt, och varmvatten och rumsvärme delar den enda kompressorn. Modulerande: en nivå under min effekt planeras som ett medelvärde som pumpen når genom att gå en del av steget. Automatiskt avgör utifrån de kopplade entiteterna: en strömbrytare plus ett börvärde och ingen frekvensentitet räknas som av/på, allt annat som modulerande.",
           "heat_pump_cop_partload_derate": "Andel av verkningsgraden som går förlorad vid maxeffekt jämfört med mineffekt, som bråkdel (0,1 = 10 %). Större värmeflöden kräver större temperaturskillnad över värmeväxlarna. 0 låter effekten vara utan inverkan på COP; vanliga luft/vatten-pumpar förlorar 0,05 till 0,15. Ingen värmemätare behövs. Håll den under band / (band + maxeffekt), där bandet är max- minus mineffekt, annars sjunker värmen när effekten stiger.",
-          "heat_pump_cop_map": "Valfritt. Ersätter kurvan för nominell COP med din värmepumps egna värden. Första raden: utetemperaturer i °C. Sedan en rad per framledningstemperatur: framledningstemperaturen i °C, sedan COP vid varje utetemperatur. Separera med mellanslag, tabbar eller semikolon. Tomt använder nominell COP. En ändrad karta startar om den inlärda COP-korrigeringen.",
+          "heat_pump_cop_map": "Valfritt. Ersätter kurvan för nominell COP med din värmepumps egna värden. Första raden: utetemperaturer i °C. Sedan en rad per framledningstemperatur: framledningstemperaturen i °C, sedan COP vid varje utetemperatur. Separera med mellanslag, tabbar eller semikolon. Till skillnad från talen på den här sidan tas kartan bort när fältet töms och sparas, och nominell COP används. En ändrad karta startar om den inlärda COP-korrigeringen.",
           "heat_pump_cop_map_includes_defrost": "På när värdena redan innehåller avfrostningsförluster, som tabeller enligt EN 14511 och uppmätta värden gör; då läggs den inlärda avfrostningsförlusten inte till ovanpå. Av för en tabell vid stationär drift.",
           "cop_learning_enabled": "På som standard: den COP planen använder korrigeras med en faktor som lärs från effektmätaren, en värmemätare eller en COP-givare. Av lärs ingenting och planen använder din karta eller nominell COP vid den inställda COP-skalan; slås den på igen börjar inlärningen om.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
@@ -1651,14 +1658,10 @@
             }
           },
           "compressor": {
-            "name": "Kompressorfrekvens och flöde",
+            "name": "Kompressorfrekvens",
             "data": {
               "compressor_freq_entity": "Entitet för kompressorfrekvens",
               "compressor_freq_sensor": "Sensor för faktisk frekvens (rekommenderas för styrning)",
-              "flow_meter_entity": "Givare för vattenflöde (valfri)",
-              "house_flow_meter_entity": "Flödesgivare för huskretsen (valfri)",
-              "house_supply_temp_entity": "Framledningstemperatur för huskretsen (valfri)",
-              "house_return_temp_entity": "Returtemperatur för huskretsen (valfri)",
               "freq_control_mode": "Frekvensläge",
               "compressor_freq_min_hz": "Lägsta kompressorfrekvens",
               "compressor_freq_max_hz": "Högsta kompressorfrekvens"
@@ -1666,13 +1669,24 @@
             "data_description": {
               "compressor_freq_entity": "En number-entitet som exponerar kompressorfrekvensen, oftast från en Modbus- eller ESPHome-integration. Med den konfigurerad lär sig optimeraren en kW-per-Hz-karta och rekommenderar en frekvens — enbart observation tills du uttryckligen byter läget nedan till styrning.",
               "compressor_freq_sensor": "En sensor som bär kompressorns FAKTISKA frekvens, om din integration exponerar en separat. Många number-entiteter är börvärdesregister som bara ekar det senast skrivna värdet — läst från ett eko kan väktaren aldrig se någon avvikelse och den inlärda kartan följer börvärdet i stället för maskinen. Lämna tomt bara om number-entitetens tillstånd verkligen följer den riktiga frekvensen. Utan en number-entitet räcker den här sensorn ensam för att observera; styrning kräver number-entiteten.",
-              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
-              "house_flow_meter_entity": "En givare för vattenflödet i huskretsen, efter en shuntventil eller ackumulatortank, på värmekretsens eget vatten. Med båda huskretsens temperaturgivare ger den värmen som radiatorerna eller golvet faktiskt fick, och husets värmeförlustinlärning läser den i stället för den modellerade leveransen. Den behöver båda huskretsens temperaturgivare.",
-              "house_supply_temp_entity": "Temperaturen på vattnet ut till radiatorerna eller golvet, efter en ventil. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
-              "house_return_temp_entity": "Temperaturen på vattnet tillbaka från radiatorerna eller golvet. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
               "freq_control_mode": "Observera lär sig och rekommenderar men skriver aldrig. Byt till styrning först när du har validerat entiteten mot din verkliga hårdvara: skrivningar går via number.set_value, högst en per fem minuter, begränsade till entitetens eget intervall, och en rapporterad frekvens som avviker från den kommenderade i tre cykler ställer ner styrningen till observation igen. Styrning kräver number-entiteten.",
               "compressor_freq_min_hz": "Kompressorns frekvensintervall, som används när bara sensorn är konfigurerad eller när number-entiteten inte publicerar sitt eget minimum och maximum. Den inlärda kartan delas upp över det här intervallet.",
               "compressor_freq_max_hz": "Intervallets övre gräns. En number-entitets eget maximum går alltid före det här."
+            }
+          },
+          "flow": {
+            "name": "Vattenflödesmätare",
+            "data": {
+              "flow_meter_entity": "Givare för vattenflöde (valfri)",
+              "house_flow_meter_entity": "Flödesgivare för huskretsen (valfri)",
+              "house_supply_temp_entity": "Framledningstemperatur för huskretsen (valfri)",
+              "house_return_temp_entity": "Returtemperatur för huskretsen (valfri)"
+            },
+            "data_description": {
+              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
+              "house_flow_meter_entity": "En givare för vattenflödet i huskretsen, efter en shuntventil eller ackumulatortank, på värmekretsens eget vatten. Med båda huskretsens temperaturgivare ger den värmen som radiatorerna eller golvet faktiskt fick, och husets värmeförlustinlärning läser den i stället för den modellerade leveransen. Den behöver båda huskretsens temperaturgivare.",
+              "house_supply_temp_entity": "Temperaturen på vattnet ut till radiatorerna eller golvet, efter en ventil. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
+              "house_return_temp_entity": "Temperaturen på vattnet tillbaka från radiatorerna eller golvet. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen."
             }
           }
         }
@@ -1791,15 +1805,22 @@
               "dhw_disinfection_switch_entity": "Pumpens desinfektionsbrytare (valfri)",
               "dhw_elastic_legionella_enabled": "Låt legionellacykeln välja en billig dag",
               "dhw_free_disinfection_enabled": "Tillgodoräkna desinfektion från andra värmekällor",
-              "dhw_legionella_min_interval_days": "Tidigaste omkörning av legionellacykel",
-              "dhw_quantile_targets_enabled": "Lär in varmvattenbehov för tunga dagar"
+              "dhw_legionella_min_interval_days": "Tidigaste omkörning av legionellacykel"
             },
             "data_description": {
               "dhw_disinfection_mode": "Observera läser brytaren och skriver aldrig till den. Styra slår på den när en legionellacykel börjar och av den när cykeln är slut, men slår aldrig på den medan pumpens driftläge inte gör varmvatten. Den slår bara av en brytare som den själv slog på: en brytare som redan var på när cykeln började lämnas i fred. En begränsning: om du slår på brytaren för hand medan en cykel som optimeraren startade pågår, slås den av när cykeln är slut, eftersom de två inte går att skilja åt. Styra kräver brytaren ovan.",
               "dhw_disinfection_switch_entity": "En brytare eller hjälpare som startar värmepumpens eget legionellaprogram. I läget observera läses bara dess tillstånd; i läget styra slår integrationen på den när en desinfektionscykel börjar och av den när cykeln är slut.",
               "dhw_elastic_legionella_enabled": "Låt legionellacykeln köras tidigare när elen är ovanligt billig, vilken dag som helst efter att \"Tidigaste omkörning av legionellacykel\" har passerat, i stället för att alltid vänta till sista dagen. Med 14 dagars intervall och standardvärdet 5 dagar är det upp till 9 dagar tidigare. Sista dagen hålls alltid.",
               "dhw_free_disinfection_enabled": "En vedpanna, solslinga eller elpatron som får tanken till legionellatemperatur räknas som en genomförd cykel i båda lägena. Av: direkt; på: först när tanken har hållit den temperaturen i 20 minuter, så en kort topp räknas inte.",
-              "dhw_legionella_min_interval_days": "Med Låt legionellacykeln välja en billig dag på får en cykel köras tidigt en billig dag först efter så här många dagar sedan den förra. Den fördröjer aldrig en cykel som är förfallen enligt det vanliga intervallet och gör ingenting medan det valet är av.",
+              "dhw_legionella_min_interval_days": "Med Låt legionellacykeln välja en billig dag på får en cykel köras tidigt en billig dag först efter så här många dagar sedan den förra. Den fördröjer aldrig en cykel som är förfallen enligt det vanliga intervallet och gör ingenting medan det valet är av."
+            }
+          },
+          "heavy_days": {
+            "name": "Dagar med stor varmvattenåtgång",
+            "data": {
+              "dhw_quantile_targets_enabled": "Lär in varmvattenbehov för tunga dagar"
+            },
+            "data_description": {
               "dhw_quantile_targets_enabled": "Lär in hur mycket varmvatten varje tidsfönster faktiskt använder en tung dag, och gör tanken redo för det i stället för för genomsnittsdagen. Kräver tanktemperaturgivare, konfigurerade varmvattenfönster och ett par veckors underlag."
             }
           }
