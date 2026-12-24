@@ -25,3 +25,4 @@
 1798096292 HB alive
 1798096896 HB alive
 1798097475 HB alive
+1798097974 CKPT PINS: 12 of 12 KILLED, no survivor, ledger-only commit 7c4039cbaa55c91e9ffc2e07dc8c07d55fd95667 at handoff/r12-fix-4871-pins. 258 BOOLOP plan_view; 258 GUARD_OFF features_plan; 263 GUARD_OFF features_plan; 265 RETURN_DEL plan_view; 365 RETURN_DEL plan_view; 397 BOOLOP typing_ruler; 397 GUARD_OFF features; 400 RETURN_DEL plan_view; 3886 CLAMP_DROP x2 plan_view; 5310 RETURN_DEL guard_pins; 5615 CLAMP_DROP features_model. Body follows snapshot 4ac524ca97fd
