@@ -1,2 +1,10 @@
 solve-1-group rc=0
 solve-3-groups rc=0
+physics_metamorphic rc=0
+features_surface rc=1
+features_actuation rc=0
+features_model rc=0
+env_drift rc=0
+features_plan rc=0
+features rc=0
+entities rc=1
