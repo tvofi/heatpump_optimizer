@@ -12,10 +12,20 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-job-nzone-learner-p1-final-features: NZONE-LEARNER part 1 on its final head, `features` (critical path)
+# ciproxy-batchc-f1745e2e-r-fast: one of three parallel parts of the whole cloud test of f1745e2e (batch C trial head, critical path)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/probe/r12-nzone-learner-p1-final`; detached checkout of exactly e93c4201dfdbae6fefa6afd0325e55f2c2156e84 (handoff head 5da34abdfbfb26a9a574146ef233ab577648a3d1 plus one script). Set up as .github/workflows/ci.yml does (the canonical environment); PYTHONPATH=tests/hastub and nothing else.
-Run `bash nzone_learner_probe/run.sh features` from the repository root. Push to refs/heads/ciproxy/job-nzone-learner-p1-final-features: RESULT.md with `head=e93c4201dfdbae6fefa6afd0325e55f2c2156e84`, the printed lines including every FAIL line, the rc, and the full console text as run.log; last line `DONE`. Then end.
+tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. THE SCRIPT EXISTS (binding; overrides "write ONE script", the order of the commands and the shape of the record in this brief): `git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:whole.py > $HOME/whole.py`. It does the checkout and the merge, checks and repairs the box (every pinned module, the coverage job's tracer, node, strace), runs the plan in a fixed order with the short required steps first, publishes RESULT.md and the logs to your result ref as it goes and from a trap, and writes the one VERDICT line. Do not write a script of your own and do not change this one.
+1. Write $HOME/plan.txt, outside the checkout: every command this brief names, one a line, none left out; `<name> :: <command>` names a line. `@wave` stands for all steps of governance.yml's wave-script job with the fold_ledger check, `@coverage` for the coverage job's measuring step, `@selftests` for the instrument self-tests the diff selects (do not list them yourself). Name the closures lines `derive_closures :: ...` and `closure-check :: ...`, the second reading the folder the first wrote under $RUNNER_TEMP. For "<main>" write $PINNED. A WHOLE test also holds `@wave` and `@selftests`. A plan that lacks a step every whole test owes ends in PART-PASS and names it; that is no pass.
+2. `python3 $HOME/whole.py order $HOME/plan.txt` prints the order: read that nothing is missing.
+3. Start it once, in the background, from the repository: `python3 $HOME/whole.py run --ref ciproxy/<your result ref> --head <the full sha> --from <the branch the brief names, or refs/pull/<n>/head> --plan $HOME/plan.txt > $HOME/whole.log 2>&1; touch $HOME/done-whole`. Add --no-merge only when the brief says to test the head without main. Then wait as CLAIM.md says (wait_for.sh on $HOME/done-whole) until DONE. Never set FRUGAL_ALLOW_INLINE.
+4. A `BOX: missing <name>` line means this machine lacked a program or a module: that is never a FAIL of the pull request, and the record says INCOMPLETE. Do not edit the record. If a step cannot be said in a plan line, say so in your DONE line.
+A test script run outside tests/run.sh needs PYTHONPATH=tests/hastub and nothing more; whole.py sets it. homeassistant is never installed.
+
+
+
+This part: ref ciproxy/batchc-f1745e2e-r-fast, head f1745e2e5111b3aaf3c76e79d2b21185f9ddddc5, from handoff-wip/r12-batch-c-next. Its plan holds ONLY these lines (the other parts run the rest; a PART-PASS that names what it lacks is the expected result): `@selftests`, tests/finite_boundary.py, tests/doc_claims.py, tests/features_plan.py.
+No test has run on this head: publish the no-copies and structure.py results first; tests/structure_budgets.json was merged by a driver and may need its rows recorded.
+Heartbeat as the comms text says; a STOP ends the script. Post DONE with the record ref and end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -25,4 +35,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-job-nzone-learner-p1-final-features`
+Comms topic `ciproxy-batchc-f1745e2e-r-fast`

@@ -12,10 +12,10 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-job-nzone-learner-p1-final-score: NZONE-LEARNER part 1 on its final head, `score` (critical path)
+# ciproxy-job-nzone-learner-p2-step1-suites: NZONE-LEARNER part 2, work in progress, `suites`
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/probe/r12-nzone-learner-p1-final`; detached checkout of exactly e93c4201dfdbae6fefa6afd0325e55f2c2156e84 (handoff head 5da34abdfbfb26a9a574146ef233ab577648a3d1 plus one script). Set up as .github/workflows/ci.yml does (the canonical environment); PYTHONPATH=tests/hastub and nothing else.
-Run `bash nzone_learner_probe/run.sh score` from the repository root. Push to refs/heads/ciproxy/job-nzone-learner-p1-final-score: RESULT.md with `head=e93c4201dfdbae6fefa6afd0325e55f2c2156e84`, the printed lines including every FAIL line, the rc, and the full console text as run.log; last line `DONE`. Then end.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/probe/r12-nzone-learner-p2-step1`; detached checkout of exactly fecde1d8e2160c73458ff8168d3c6388a4b5d9cd. Set up as .github/workflows/ci.yml does (the canonical environment); PYTHONPATH=tests/hastub and nothing else.
+Run `bash nzone_learner_probe/run.sh suites` from the repository root. Red results are expected: let it run to its end, do not stop at the first red. Push to refs/heads/ciproxy/job-nzone-learner-p2-step1-suites: RESULT.md with `head=fecde1d8e2160c73458ff8168d3c6388a4b5d9cd`, the rc, every FAIL line, and the full console text as run.log; last line `DONE`. Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -25,4 +25,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-job-nzone-learner-p1-final-score`
+Comms topic `ciproxy-job-nzone-learner-p2-step1-suites`
