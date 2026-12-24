@@ -145,7 +145,7 @@ from .tariff import (
 )
 from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
-from .lockstep import run_in_order
+from .lockstep import ranked_starts, run_in_order
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1798,22 +1798,6 @@ def _gil_yield() -> None:
     _time_mod.sleep(0)
 
 
-def _ranked_starts(score_of: Callable[[np.ndarray], float], candidates: list[np.ndarray]) -> list[np.ndarray]:
-    """The candidates that score finite, best first."""
-    scored = []
-    for guess in candidates:
-        try:
-            score = score_of(guess)
-        except Exception:
-            _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
-            continue
-        if np.isfinite(score):
-            scored.append((score, guess))
-    if not scored:
-        raise ValueError("no usable starting point")
-    return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
-
-
 def _multi_start_minimize(
     objective: Callable[..., float],
     candidates: list[np.ndarray],
@@ -1850,7 +1834,7 @@ def _multi_start_minimize(
             _memo_val = float(objective(x, *a))
         return _memo_val
 
-    starts = _ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
+    starts = ranked_starts(lambda guess: float(memoized(guess, *args)), candidates)
 
     def descend(index: int, law: bool, shared: Any) -> tuple[Any, bool]:
         own = _Descents(memoized, shared(batch_objective), None if law else shared(free_batch), bounds, args, maxiter)

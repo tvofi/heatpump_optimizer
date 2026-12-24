@@ -10,6 +10,7 @@ batches are evaluated in the caller's thread. No result depends on timing.
 from __future__ import annotations
 
 import contextvars
+import logging
 import queue
 import threading
 import time
@@ -18,6 +19,8 @@ from functools import partial
 from typing import Any
 
 import numpy as np
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Slept each time a run ends beside others, seconds. A run is Python-heavy and
 #: holds the GIL even from an executor thread, so on the weak hardware Home
@@ -153,6 +156,22 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
         if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):
             raise lane.outcome
     return [lane.outcome for lane in lanes]
+
+
+def ranked_starts(score_of: Callable[[np.ndarray], float], candidates: Sequence[np.ndarray]) -> list[np.ndarray]:
+    """The candidates that score finite, best first."""
+    scored = []
+    for guess in candidates:
+        try:
+            score = score_of(guess)
+        except Exception:
+            _LOGGER.debug("Start candidate skipped: its objective raised", exc_info=True)
+            continue
+        if np.isfinite(score):
+            scored.append((score, guess))
+    if not scored:
+        raise ValueError("no usable starting point")
+    return [guess for _, guess in sorted(scored, key=lambda item: item[0])]
 
 
 def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
