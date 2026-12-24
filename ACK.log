@@ -1,0 +1,1 @@
+ack 1 1798125407 NOTE One more false count to check: draw_range.update_floor is read as two shared writes, but only DrawRange.observe calls it on its own object. Making it a method would read +8.63 and change nothing. Close it with a case of its own if the fix is small and moves no corpus verdict; otherwise record it as known-open.
