@@ -9,6 +9,7 @@ merge rc=0: git -c user.name=hpo-fixer -c user.email=70032254+tvofi@users.norepl
 merged head: a979fabd8f434dc93c5a713214a8121043881d8d (pinned 5a7fd4e2) main=0bd38e01a5251f362eaae2743c6cb3df727f6787 tree=802585117933e981b18795a1be9e8ca279564808
 gate rc=1: env GATE_SCOPE=auto GATE_SCOPE_BASE=origin/main ./tests/run.sh
 stress rc=1: python3 tests/stress.py
+structure rc=0: python3 tests/structure.py
 FAIL: gate rc=1 (see /root/r12-4809/logs/gate.log)
 FAIL: stress rc=1 (see /root/r12-4809/logs/stress.log)
-VERDICT: RUNNING stress
+VERDICT: RUNNING structure
