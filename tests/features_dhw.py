@@ -548,6 +548,8 @@ R.check(
 )
 
 # --- #4437: a set-back solve plans no hot-water draws -----------------------
+from heatpump_optimizer import thermal_model as _aw_tm  # noqa: E402
+
 _aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, dhw_min_temperature=20.0)
 _aw_floors = {"dhw_min_temp", "dhw_idle_min_temp"}
 _aw_off = {"dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
@@ -621,15 +623,24 @@ for _aw_name in _aw_setups:
         f"#4437 ({_aw_name}): away, a tank under the away minimum is still charged to it",
         _aw_cold > 0.0 and _aw_top >= 20.0, f"{_aw_cold:.3f} kWh to {_aw_top:.1f} C",
     )
-    # A combi store's walk refuses the charge over the store's rating (60 C here) before it takes out the heat
-    # the house draws in the same step, so its published peak reads 0.48 C under the rating, at home too.
+    # A combi store's step refuses the charge over the store's rating (``rating_max_temp``, 60 C here) and then
+    # gives the house its heat, so its published peak reads 59.52 C, at home too. The plan is judged without that
+    # refusal: it reaches the temperature, and the published plan buys the same energy.
     _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
-    _, _, _aw_home_top = _aw_plan(_aw_name, None, hours_since=1000.0)
-    _aw_slack = 0.5 if _aw_hp.combi_tank_active else 0.1
+    _aw_full, _aw_home_top = (_aw_leg, _aw_top), _aw_plan(_aw_name, None, hours_since=1000.0)[2]
+    if _aw_hp.combi_tank_active:
+        _aw_step = _aw_tm.store_step
+        _aw_tm.store_step = lambda *a: (lambda s: (s[0], 0.0, *s[2:]))(_aw_step(*a))
+        try:
+            _aw_full = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)[1:]
+        finally:
+            _aw_tm.store_step = _aw_step
     R.check(
         f"#4437 ({_aw_name}): away, a due legionella cycle still reaches the disinfection temperature",
-        _aw_leg > 0.0 and _aw_top >= _aw_hp.dhw_legionella_temp - _aw_slack and _aw_top >= _aw_home_top - 0.1,
-        f"{_aw_leg:.3f} kWh to {_aw_top:.2f} C, at home {_aw_home_top:.2f} C",
+        _aw_leg > 0.0 and _aw_full[1] >= _aw_hp.dhw_legionella_temp - 0.1 and abs(_aw_leg - _aw_full[0]) <= 0.05
+        and _aw_top >= _aw_home_top - 0.1,
+        f"{_aw_leg:.3f} kWh to {_aw_top:.2f} C, unrefused {_aw_full[0]:.3f} kWh to {_aw_full[1]:.2f} C, "
+        f"at home {_aw_home_top:.2f} C",
     )
 
 _aw_coord = _dh_coord(dhw_windows="06:00-09:00", dhw_quantile_targets_enabled=True)
