@@ -491,6 +491,7 @@ _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
 #: cell leaves a row no single cycle wrote.
 _CYCLE_ROW = "a row with a cell outside its domain is dropped whole (debugger._repair)"
 _SNAPSHOT_ROW = "a snapshot with a cell outside its domain is dropped whole (debugger._repair)"
+_FORECAST_ROW = "an issued forecast row with a cell outside its domain is dropped whole (issued_forecasts.repair_row)"
 #: ``off_restore._entry_of``: a baseline is the entity beside its value.
 _COMMAND = "a manual plan is one user command: one unreadable field discards it whole"
 _ARMED = "an entity without its baseline value, or a value without its entity, reads as no baseline"
@@ -877,6 +878,13 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "trace/#/start": _AT, "trace/#/n": _COUNT, "trace/#/gap": _TEXT,
         "trace/#/cols/~": _TEXT, "trace/#/cols/*": _TEXT,
         "lifecycle/#/t": _AT, "lifecycle/#/event": _TEXT, "lifecycle/#/version": _TEXT,
+        **{f"issued_forecasts/#/{k}": d._replace(whole=_FORECAST_ROW) for k, d in {
+            "t": _AT, "n": Domain("int", 1), "step_minutes": Domain("int", 1, 60),
+            "price_source": Domain("choice", choices=c.PRICE_SOURCES),
+            "weather_stale_h": _Z, "weather_fabricated": _FLAG,
+        }.items()},
+        "issued_forecasts/#/cols/~": _TEXT._replace(whole=_FORECAST_ROW),
+        "issued_forecasts/#/cols/*": _TEXT._replace(whole=_FORECAST_ROW),
     },
     "scenario_offer": {
         "install_declined": _FLAG,
