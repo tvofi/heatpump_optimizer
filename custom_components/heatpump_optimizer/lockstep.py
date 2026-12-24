@@ -2,7 +2,8 @@
 
 A row of a batch objective does not read the other rows, and most of a
 batch's cost is per call, not per row. scipy's minimiser does not return
-between evaluations, so each runs in a thread of its own; the threads are
+between evaluations (its stepping interface is private and changes between
+releases), so each runs in a thread of its own; the threads are
 coroutines, not parallelism: one runs at a time, in a fixed order, and the
 batches are evaluated in the caller's thread. No result depends on timing.
 """
@@ -12,6 +13,7 @@ import contextvars
 import threading
 import time
 from collections.abc import Callable, Sequence
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -25,6 +27,10 @@ PAUSE_S = 0.002
 Batch = Callable[..., np.ndarray]
 
 
+class _Stopped(BaseException):
+    """Raised inside a run whose caller is gone; no ``except Exception`` on its way holds it."""
+
+
 class _Lane:
     """One run: its thread, the batch it waits for, and how it ended."""
 
@@ -33,6 +39,7 @@ class _Lane:
         self.asked: tuple[Batch, np.ndarray, tuple[Any, ...]] | None = None
         self.answer: Any = None
         self.outcome: Any = None
+        self.ended = False
         context = contextvars.copy_context()
         self.thread = threading.Thread(target=context.run, args=(self._run, work), daemon=True)
         self.thread.start()
@@ -40,24 +47,31 @@ class _Lane:
     def _run(self, work: Callable[[], Any]) -> None:
         self.go.acquire()
         try:
-            self.outcome = work()
-        except Exception as err:  # noqa: BLE001 - handed to the caller, who decides
+            if not isinstance(self.answer, _Stopped):
+                self.outcome = work()
+        except BaseException as err:  # noqa: BLE001 - handed to the caller, who decides
             self.outcome = err
-        finally:
-            self.back.release()
+        self.ended = True
+        self.back.release()
 
     def proceed(self) -> None:
         """Run until the next batch it asks for, or its end."""
-        self.asked = None
         self.go.release()
         self.back.acquire()
+
+    def stop(self) -> None:
+        """End the run where it stands, and its thread."""
+        self.answer = _Stopped()
+        while not self.ended:
+            self.proceed()
+        self.thread.join()
 
     def ask(self, batch: Batch, rows: np.ndarray, args: tuple[Any, ...]) -> np.ndarray:
         """From the lane's own thread: hand over a batch and wait for its values."""
         self.asked = (batch, rows, args)
         self.back.release()
         self.go.acquire()
-        if isinstance(self.answer, Exception):
+        if isinstance(self.answer, BaseException):
             raise self.answer
         values: np.ndarray = self.answer
         return values
@@ -87,25 +101,37 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     are evaluated with the other works' calls of the same objective. No
     objective stays none.
     """
+    if len(works) == 1:  # nothing to share: no thread
+        try:
+            return [works[0](lambda batch: batch)]
+        except Exception as err:  # noqa: BLE001 - as beside others
+            return [err]
     lanes: list[_Lane] = []
-    for index, work in enumerate(works):
-        def shared(batch: Batch | None, index: int = index) -> Batch | None:
-            return None if batch is None else lambda rows, *args: lanes[index].ask(batch, rows, args)
-        lanes.append(_Lane(lambda work=work, shared=shared: work(shared)))  # type: ignore[misc]
-    running, left = lanes, len(lanes)
-    while running:
-        for lane in running:
-            lane.proceed()
-            if lane.asked is None:
-                left -= 1
-                if left:
-                    time.sleep(PAUSE_S)
-        running = [lane for lane in running if lane.asked is not None]
-        groups: dict[int, list[_Lane]] = {}
-        for lane in running:
-            groups.setdefault(id(lane.asked[0]), []).append(lane)  # type: ignore[index]
-        for group in groups.values():
-            _evaluate(group)
+
+    def shares(index: int) -> Callable[[Batch | None], Batch | None]:
+        return lambda batch: None if batch is None else lambda rows, *args: lanes[index].ask(batch, rows, args)
+
+    try:
+        for index, work in enumerate(works):
+            lanes.append(_Lane(partial(work, shares(index))))
+        running, left = lanes, len(lanes)
+        while running:
+            for lane in running:
+                lane.proceed()
+                if lane.ended:
+                    left -= 1
+                    if left:
+                        time.sleep(PAUSE_S)
+            running = [lane for lane in running if not lane.ended]
+            groups: dict[int, list[_Lane]] = {}
+            for lane in running:
+                groups.setdefault(id(lane.asked[0]), []).append(lane)  # type: ignore[index]
+            for group in groups.values():
+                _evaluate(group)
+    finally:  # an interrupted caller leaves no thread behind
+        for lane in lanes:
+            lane.stop()
     for lane in lanes:
-        lane.thread.join()
+        if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):
+            raise lane.outcome
     return [lane.outcome for lane in lanes]

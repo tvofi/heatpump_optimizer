@@ -5101,12 +5101,64 @@ def _pin_lockstep():
         return False
     told = contextvars.ContextVar("told", default=0)
     told.set(5)
-    if run_together([lambda shared: told.get()]) != [5]:
+    if run_together([lambda shared: told.get()] * 2) != [5, 5]:
         return False
     mixed = run_together([partial(work, 1, 1), lambda shared: float(shared(double)(np.array([[-1.0]]), 2.0)[0]), refuse,
                           partial(work, 1, 1, batch=other), lambda shared: shared(None)])
     return (mixed[0] == 2.0 and isinstance(mixed[1], ValueError) and isinstance(mixed[2], KeyError)
             and mixed[3:] == [1.0, None] and run_together([]) == [] and threading.active_count() == before)
+
+
+def _pin_lockstep_leaves_no_thread():
+    """run_together: an exception, a caller interrupted in a batch or while a thread starts, and a run that asks to exit
+    leave no thread; the interruption reaches the caller; a run cannot swallow its stop; one work starts no thread."""
+    import threading
+    from heatpump_optimizer import lockstep
+    before, reached, began = threading.active_count(), [], []
+
+    def asks(shared):
+        began.append(1)
+        try:
+            shared(batch)(np.zeros((1, 1)))
+            reached.append("answered")
+        except Exception:  # noqa: BLE001 - what the solver's restart does
+            reached.append("swallowed")
+        return 1.0
+
+    def leaves(shared):
+        raise SystemExit(3)
+
+    def interrupted(works, kind):
+        try:
+            lockstep.run_together(works)
+        except kind:
+            return threading.active_count() == before
+        return False
+
+    def batch(rows):
+        raise KeyboardInterrupt
+    if not interrupted([asks, asks, asks], KeyboardInterrupt) or reached:
+        return False
+    started, real = [], threading.Thread
+    began.clear()
+
+    def second_fails(*a, **k):
+        started.append(k["daemon"])
+        if len(started) == 2:
+            raise RuntimeError("can't start new thread")
+        return real(*a, **k)
+    with mock.patch.object(lockstep.threading, "Thread", second_fails):
+        if not interrupted([asks, asks], RuntimeError) or reached or began or started != [True, True]:
+            return False
+
+    def batch(rows):  # noqa: F811 - the next case's
+        return rows[:, 0]
+    if not interrupted([asks, leaves, asks], SystemExit) or reached != ["answered"] * 2:
+        return False
+    with mock.patch.object(lockstep.threading, "Thread", side_effect=AssertionError):
+        alone = lockstep.run_together([lambda shared: (shared(batch) is batch, shared(None))])
+        failed = lockstep.run_together([lambda shared: 1 / 0])
+    return alone == [(True, None)] and isinstance(failed[0], ZeroDivisionError) and threading.active_count() == before
 
 
 def _pin_lockstep_law():
@@ -5260,6 +5312,7 @@ def _solver_pins_F() -> dict[str, bool]:
         "a multi-start keeps every end": _pin_ends_kept,
         "runs side by side share a batch and nothing else": _pin_lockstep,
         "the law holds from the first refused end on": _pin_lockstep_law,
+        "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
         "the cheapest end with its starts priced ships": _pin_ends_committed,
         "both solve paths commit every end": _pin_ends_reach_commit,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
