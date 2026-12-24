@@ -703,7 +703,7 @@ defrost / online / fault are on **Heat pump telemetry**.
 | Heating flow ceiling (`flow_heat_c`) | 55 °C | 30–70 °C, 0.5 steps | Shown when the unit above is *Flow* or *Return temperature*. The heating value at full planned power, and the highest heating value written while the plan is in charge. A space boost or Boost mode writes the set-point entity's own maximum instead (up to 70 °C), capped by a value here other than 55 °C. A stored value at or below the 25 °C gate is read as 55 °C. |
 | Frost hold: keep the pump on when cold or without an outdoor reading (`frost_hold`) | On | on / off | Shown when a heat pump power switch is configured. An idle step below the threshold below, or with the outdoor reading stale or missing, leaves the power switch on instead of switching it off, so the pump can defrost; with *Pump duty control* at Control the space set-point is held at the pump's own minimum. Off keeps switching the pump off on idle steps ([Frost hold](how-it-works.md#frost-hold)). **Warning:** off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze. |
 | Frost hold below (`frost_hold_below_c`) | +2 °C | −15–10 °C | Shown when a heat pump power switch is configured. The hold ends 1 K above it. |
-| Follow the planned power on the measured draw (`space_setpoint_power_feedback`) | On | on / off | Shown when the unit above is *Flow* or *Return temperature*; acts only when a heat-pump power sensor is configured too. Closes the heating value on the measured draw (see [Pump duty control](#pump-duty-control)). Off writes the inlet plus the lift. |
+| Follow the planned power on the measured draw (`space_setpoint_power_feedback`) | On | on / off | Shown when the unit above is *Flow* or *Return temperature*; acts only when a heat-pump power sensor is configured and the controller's water temperature is read: supply on *Flow*, return on *Return*. Closes the heating value on the measured draw (see [Pump duty control](#pump-duty-control)). Off writes the inlet plus the lift. |
 | Controller's minimum set-point sensor (`space_setpoint_low_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the lowest value the controller accepts for the set-point entity (for example a Luxtronik through ha-luxtronik-shi: “Temperature: return target minimum”, input 10104). *Follow the planned power* then never sends a value below it (see [Pump duty control](#pump-duty-control)). Empty changes nothing. |
 | Controller's maximum set-point sensor (`space_setpoint_high_limit_entity`) | none | a temperature sensor | Shown when the unit above is *Flow* or *Return temperature*. Optional: the highest value the controller accepts (for example a Luxtronik: “Temperature: return limit”, input 10103). No space water set-point above it is written: *Follow the planned power*, a boost and every heating step stay under it. With a maximum set-point typed in the next row as well, the lower of the two applies. Empty changes nothing. |
 | Controller's maximum set-point (`space_setpoint_high_limit_c`) | none | 30–70 °C, 0.5 steps | Shown when the unit above is *Flow* or *Return temperature*. Optional: the highest value the pump accepts, typed by hand, for a set-point entity whose own maximum is higher than what the pump takes. No space water set-point above it is written, a boost's included. With the sensor in the row above as well, the lower of the two applies; one below the lowest heating value (the gate plus one step of the set-point entity) is left out and logged, and so is one below the entity's own minimum, which the gate already sits above. Empty: the entity's own maximum applies. |
@@ -876,23 +876,38 @@ writes, at every 15-minute plan step:
     *Indoor temperature* and writes the planned room temperature to the
     entity. Switch the unit back to *Flow temperature* before downgrading.
 - **Power feedback (*Flow* or *Return temperature*, with a heat-pump power
-  sensor).** A controller that integrates on target minus inlet keeps
-  speeding up for as long as the target sits above the water, and the
+  sensor).** A controller that integrates on target minus its controlled
+  temperature keeps speeding up while the target sits above the water. The
   inlet-plus-lift value above rises with the inlet, so the planned level is
-  never reached: on the install that reported it, a planned 0.53 kW drew
-  1.1–1.6 kW. With **Follow the planned power on the measured draw** on (the
-  default), a space-only step below full power writes the inlet-plus-lift
-  value for the first 5 minutes of a run (the controller's start
-  programme), then nudges the heating value 0.2 K per minute down while the
-  draw, averaged over 3 minutes, is above the planned level and up while it
-  is below, and holds it while the two are within 10 % of the planned level
-  (of the pump's minimum power, where the plan asks less).
-  It goes no lower than 0.3 K below the inlet, no higher than the ceiling,
-  and never to the gate. Hot water, both duties, a boost, a defrost, the
-  system-identification experiment and full power write the value above
-  unchanged and start the loop over. Where the controller cuts a written
-  value to its own limits, that cut is taken as the run's limit and no
-  repair is raised. Preconditions on the controller:
+  never reached. On the install that reported it, a planned 0.53 kW drew
+  1.1–1.6 kW. **Follow the planned power on the measured draw** (on by
+  default) closes the value on the draw of a space-only step below full power.
+  It needs the temperature the controller holds: *Supply (flow) water
+  temperature* on a *Flow* unit, *Return water temperature* on a *Return* unit.
+  Without it, the value is the one written with the option off. The duty
+  control diagnostics say why in `feedback_off`.
+  - Before the compressor draws, the value is that of the lowest heating
+    level, for up to 5 minutes of waiting. If nothing has started by then,
+    the value written with the option off follows. A *Flow* unit also holds
+    the lowest level for the 5 minutes after hot water, while the loop water
+    is still hot.
+  - While the compressor draws, the value is the controlled temperature
+    plus 2 K per kW of the planned level minus the latest measured draw, plus
+    a trim.
+  - The trim corrects a sensor offset. It learns 0.1 K per kW-minute and stays
+    within 1.5 K either way. It learns nothing in the first 5 minutes of a run
+    and starts at zero after a restart.
+  - The value goes no lower than 0.3 K below the controlled temperature. A
+    negative trim lowers this bound with it. After a stop that a lowered value
+    caused, the bound is held closer.
+  - The value is never above the one written with the option off, never above
+    the upper limit, and never at the gate.
+
+  Hot water, both duties, a boost, a defrost, the system-identification
+  experiment and full power write the value above unchanged and end the run.
+  Where the controller cuts a written value to its own limits, that cut is
+  taken as the run's limit and no repair is raised. Preconditions on the
+  controller:
   - its heating hysteresis is at most the lift (on a Luxtronik, for
     example, 0.5 K, its minimum), or the first write of a run does not start a stopped
     compressor — the same limitation as without the loop;
@@ -911,8 +926,8 @@ writes, at every 15-minute plan step:
     lower is not below the upper. An upper limit below the lowest heating
     value (the gate plus one step of the set-point entity) is left out
     too: the gate is the value that means off, and no heating step writes
-    it. They bound the loop alone: the first
-    write of a run is the inlet plus the lift either way. Without them the
+    it. They bound the loop alone. The start
+    value keeps to the lower limit too. Without them the
     two limits are taken from the value the controller reports back after
     a write.
 - **For an *Indoor temperature* entity** each of the three is the step's

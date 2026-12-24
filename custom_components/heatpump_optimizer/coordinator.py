@@ -10481,7 +10481,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # path that stopped listening — three cycles of routine MPC
             # idle must not stand control down.
             watch_active = (
-                planned_draw_runs(self._commanded_power()) and reported >= hz_min
+                planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported >= hz_min
                 and not defrost_interval(self._pump_signals.defrosting)
             )
             if self._freq_watchdog.note_report(reported, active=watch_active):
@@ -10531,7 +10531,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
         target = self._freq_map.recommend(
-            self._commanded_power() or 0.0, hz_min, hz_max
+            pump_arbiter.served_kw(self, self._commanded_split()), hz_min, hz_max
         )
         if target is None:
             return False
@@ -10570,7 +10570,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         recommended = None
         exhausted = False
         if mode != "unconfigured":
-            target = self._commanded_power() or 0.0
+            target = pump_arbiter.served_kw(self, self._commanded_split())
             recommended = self._freq_map.recommend(target, hz_min, hz_max)
             # "Running flat out on faith" must be visible: the flat-out
             # answer above the map's evidence is deliberate, but the user
