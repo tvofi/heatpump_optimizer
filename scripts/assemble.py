@@ -32,6 +32,23 @@ def arms(t):
 def at(d, field, key):
     return {a: v[key] for a, v in d[field].items() if v.get(key)}
 
+def named(site, size):
+    """The functions a sweep site's text names in its file: by qualified name, else by a last name that is unique there."""
+    file, _, text = site.partition("::")
+    here = [f.partition("::")[2] for f in size if f.startswith(file + "::") and "<" not in f]
+    last = collections.defaultdict(set)
+    for q in here:
+        last[q.split(".")[-1]].add(q)
+    out = set()
+    for part in text.split("|"):
+        words = re.findall(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*", part)
+        for w in [y for x in words for y in (x, x.rstrip("_"))]:
+            hit = {w} & set(here) or (last[w.split(".")[-1]] if len(last[w.split(".")[-1]]) == 1 else set())
+            if hit:
+                out |= hit
+                break
+    return sorted(f"{file}::{q}" for q in out)
+
 gaps = collections.Counter()
 rows = load("table.jsonl")
 order = sorted(range(len(rows)), key=lambda i: tree(rows[i]["before"]))
@@ -45,8 +62,14 @@ for i in order:
         out[i] = r | {"error": "tree not measured"}
         continue
     fs = list(x["functions"])
+    if x["kind"] == "sweep-site" and fs:
+        got = named(fs[0], d["size"])
+        r["site_level"] = "function" if got else "file"
+        fs = got
+        if not got:
+            r["site_file"] = x["site"].split("::")[0]
     known = [f for f in fs if f in d["size"]]
-    mods = sorted({f.split("::")[0] for f in fs})
+    mods = sorted({f.split("::")[0] for f in fs} | ({r["site_file"]} if "site_file" in r else set()))
     out[i] = r | {"tree": tree(x["before"]), "arms": {f: at(d, "local", f) for f in known}, "size": {f: d["size"][f] for f in known},
                   "modules": {m: at(d, "module", m) for m in mods}, "missing": sorted(set(fs) - set(known))}
     gaps["functions"] += len(fs)
@@ -117,12 +140,12 @@ with open(f"{RAW}/merges.jsonl", "w") as f:
         for src, name in ((review, "review_ci"), (conf, "conflicts")):
             row[name] = {q: v for q, v in src[n].items() if q != "pr"} if n in src else None
         f.write(json.dumps(row, sort_keys=True) + "\n")
-for r, c in ((9, git("log", "--first-parent", "--until=2026-09-27", "-1", "--format=%H", PIN)), (10, "v7.0.0"), (11, "v10.0.0"), (12, "v11.0.0"), ("pin", PIN)):
+for r, c in ((9, "fdcc9a08f8d0143693576de8bd2a27924c49f358"), (10, "v7.0.0"), (11, "v10.0.0"), (12, "v11.0.0"), ("pin", PIN)):
     d = arms(tree(c))
     if d is None:
         gaps[f"panel {r}"] += 1
         continue
     with open(f"{RAW}/panel-{r}.jsonl", "w") as f:
         for q in sorted(d["size"]):
-            f.write(json.dumps({"function": q, "size": d["size"][q], "arms": at(d, "local", q)}, sort_keys=True) + "\n")
+            f.write(json.dumps({"function": q, "size": d["size"][q], "arms": at(d, "local" if "::" in q else "module", q)}, sort_keys=True) + "\n")
 print("merges with vectors", n_ok, dict(gaps))

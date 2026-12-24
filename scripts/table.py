@@ -18,12 +18,12 @@ import collections, json, subprocess, sys
 from datetime import datetime
 RAW, OUT = sys.argv[1:3]
 PIN = "d38f3c78617cb8970231010a68a910e42bffddb5"
-START = {9: "2026-09-27", 10: "v7.0.0", 11: "v10.0.0", 12: "v11.0.0"}
+START = {9: "fdcc9a08f8d0143693576de8bd2a27924c49f358", 10: "v7.0.0", 11: "v10.0.0", 12: "v11.0.0"}
 git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
 load = lambda n: [json.loads(l) for l in open(f"{RAW}/{n}")]
 prs = {p["number"]: p for p in json.load(open(f"{RAW}/m9.json"))}
 touch = {t["pr"]: t for t in load("touch.jsonl")}
-opening = {r: git("log", "--first-parent", f"--until={s}", "-1", "--format=%H", PIN) if s[0] == "2" else git("rev-parse", f"{s}^{{commit}}") for r, s in START.items()}
+opening = {r: git("rev-parse", f"{s}^{{commit}}") for r, s in START.items()}  # round 9: main on its first day, 2026-09-27
 T = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
 hours = lambda a, b: round((T(b) - T(a)).total_seconds() / 3600, 2)
 first = {}
@@ -34,6 +34,15 @@ def first_commit(n):
         d = git("log", "--no-merges", "--format=%aI", f"{t['base']}..{t['merge']}").split("\n") if t["parents"] == 2 else []
         first[n] = min((x for x in d if x), key=T, default=None)
     return first[n]
+
+known = {}
+
+def at(n, file):
+    """Does the file exist before the fix? A pull request that creates it touched no code there."""
+    k = (touch[n]["base"], file)
+    if k not in known:
+        known[k] = bool(git("rev-parse", "-q", "--verify", f"{k[0]}:custom_components/heatpump_optimizer/{file}"))
+    return known[k]
 
 rows = load("instances.jsonl")
 lead = collections.Counter(min(x["prs"], key=lambda n: prs[n]["merged_at"]) for x in rows if x["prs"])
@@ -52,6 +61,8 @@ for x in rows:
                     lines += a + d
                     if side == "touched":
                         f[f"{file}::{q}"] += a + d
+    x["new_files"] = sorted({k.split("::")[0] for k in f if ps and not at(ps[0], k.split("::")[0])})
+    f = collections.Counter({k: v for k, v in f.items() if k.split("::")[0] not in x["new_files"]})
     x["new_functions"] = sum(len(v) for n in ps for v in touch[n].get("new", {}).values())
     x["site"] = None
     if x["id"].startswith("sw:"):

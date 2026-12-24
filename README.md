@@ -5,12 +5,15 @@ The code read is main at `d38f3c78617cb8970231010a68a910e42bffddb5` (PIN). Publi
 | stage | file | state |
 |---|---|---|
 | 1 | `data/defects.jsonl` one row per defect instance of rounds 9 to 12: id, class, what the fix touched, cost | in this commit |
-| 2 | `data/defects_arms.jsonl` every arm's local value, per function and module, before the fix | measuring: 466 trees |
+| 2 | `data/defects_arms.jsonl` every arm's local value, per function and module, before the fix | in this commit |
 | 3 | `data/merges.jsonl` every production merge of rounds 10 to 12: vector before and after, review rounds, reds, conflicts | in this commit, most vectors still missing |
 
 `data/COUNTS.json` holds the published and held-out row counts. 532 of 1,929 rows are held out: whole clusters, where rows that
 share a pull request, a roster group or a site are one cluster. The held-out ids could be recovered by running
 `scripts/join.py` against the public register and subtracting. **Do not: a seat that does so voids its own result.**
+
+**Corrected after the first stage 2 commit (`877328c2`):** sweep sites now resolve to the functions they name (before, 182 of them read
+as missing), files created by a fix no longer count as touched code, and `panel-9` is present. Use this commit or a later one.
 
 ## Reading `defects.jsonl`
 
@@ -30,10 +33,12 @@ share a pull request, a roster group or a site are one cluster. The held-out ids
 Same rows and order keys (`round`, `id`) as `defects.jsonl`, read in the tree at `before`.
 
 - `arms`: for each touched function, the arms with a value there; an arm that is absent is 0. `size`: `[lines, statements, branches]`,
-  the size control. `modules`: the arms summed per touched file, for the arms that only exist there. `missing`: touched places with
-  no function entry, all of them changes to the card, which the diff charges to the file.
+  the size control. `modules`: the arms summed per touched file, for the arms that only exist there. `missing`: changes to the
+  card, which the diff charges to the whole file. Files a fix created are in `defects.jsonl` as `new_files`, not as touched code.
+- `site_level`: for a sweep site, `function` when the register's free text names functions that exist in that tree, else `file`: 139
+  sites are file-level, many of them comment-style findings ("sentence over 40 words"), which say nothing about code structure.
 - `panel-9`, `panel-10`, `panel-11`, `panel-12` (each round's opening tree) and `panel-pin`: **every** function with its size and
-  arms, touched or not. This is the population a defect rate needs; the defect table alone holds only functions that were fixed.
+  arms, touched or not; an entry without `::` is a whole file. This is the population a defect rate needs; the defect table alone holds only functions that were fixed.
 
 Every value comes from the scorer's own code: `scripts/arms.py` wraps its functions and keeps what passes through. Checked: the vector
 equals the scorer's on three trees (the PIN, v10.0.0, v7.0.0), each local sum equals the vector where it should, and
