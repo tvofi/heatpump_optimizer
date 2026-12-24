@@ -16,7 +16,7 @@ closure no-copies rc=0 (10 s, logs/007.log)
 structure rc=0 (41 s, logs/008.log)
 class_ratchet rc=0 (74 s, logs/009.log)
 run.sh rc=1 (5471 s, logs/010.log)
-features: NOT RUN to its end yet: running for 9 min, last line: ok   past the comfort schedule's end the thermostat holds the default setpoint; with no weather the held state is the measured one
+features: NOT RUN to its end yet: running for 12 min, last line: ok   #1752 persistence: through a price outage a cancelled boost never actuates -- every cycle publishes the plan's own mode and writes the pump command that mo
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
