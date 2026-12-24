@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:watch_booster._on_event GUARD_OFF 34352b11",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        elif parse_bool(new_raw) is False:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

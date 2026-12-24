@@ -872,3 +872,57 @@
 # --hpo-text-2 / --hpo-plot, and fixes themeFallbacks nested parens on
 # dark .model-bar. All 49 states injecting <style> move on stylesheet text
 # only; editor_schema is byte-identical.
+
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 3 (tvofi's v11.0.3 review and the visual
+# pass): the Process view's stylesheet is rewritten. All 49 states injecting
+# <style> move on the .pv-* rules only: with main's .pv-* block put back in the
+# head's card every state is identical. editor_schema is byte-identical.
+no_plan # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+no_plan_expanded # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+plan_inline # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+plan_inline_sv # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+plan_short_window # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+custom_title_currency # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+hidden_series # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+score_open # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+expanded_plan # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+what_if_off # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+expanded_zoomed # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+draft_dirty_menu_open # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+draft_mid_drag # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+whatif_edited # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+whatif_weekly # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+override_active # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+shared_steps # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+shared_steps_hover # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+tooltip_hover # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+coarse_pointer # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+reduced_motion # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+setup_single_buffer # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+setup_two_tank # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+setup_coil # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+advisor_page # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+savings_page # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+savings_empty # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+health_page # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+setup_not_published # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+advisor_empty # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+layout_editing_dragged # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+layout_editing_tidy # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+picker_open_filtered # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+wood_alert # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+wood_lane # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+wood_whatif # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+away_toggle # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+away_return # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+away_status # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+boost_off # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+boost_running # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+boost_expiring # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+boost_no_dhw # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+boost_running_sv # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+history_panned # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+history_deep_panned # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+history_no_power # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+history_unavailable # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+history_pending # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only

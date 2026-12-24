@@ -1059,9 +1059,7 @@ the hot-water windows and silent or off windows, price the change with **Simulat
 it with **Save as my schedule**. A Setup tab draws your configured system with
 live sensor readings in place, where clicking a sensor assigns or clears it, and
 its Process switch (**BETA**) draws the plant as a process mimic with live
-flows — it is scheduled for a visual and hydraulic redesign in Round 12
-(mockup fidelity, pipework routing, closed-circuit hydraulics, and full
-telemetry density). A
+flows and every tank to the scale of its volume. A
 Savings tab settles the months so far in one table, and an Advisor tab ranks the
 temperature sensors you have not configured by how much they would tighten the
 model — clicking a row opens the picker that assigns that sensor.

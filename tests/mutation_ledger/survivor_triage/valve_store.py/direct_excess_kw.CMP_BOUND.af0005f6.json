@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:direct_excess_kw CMP_BOUND af0005f6",
+  "old": "    return over * (over > 0.0)",
+  "reason": "`over > 0.0` made `>=` differs only at over 0.0, where 0.0 times either truth value is 0.0.",
+  "verdict": "equivalent"
+}

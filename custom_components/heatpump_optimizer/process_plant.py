@@ -18,7 +18,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from . import hybrid_source, room_source
+from . import hybrid_source, pump_mode, room_source
 from .const import (
     TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
@@ -147,14 +147,19 @@ def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
 
 def _add_sources(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, places: set[str]) -> None:
     """The heat pump, its series source, the buffer and the wood tank with its boiler."""
-    b.part("heat_pump", "heat_pump", ("out", "in"))
+    # The mode words that mean cooling, so the card reads the entity by the mode table's own vocabulary.
+    words = {"cooling_modes": pump_mode.cooling_spellings()} if config.get(CONF_HEAT_PUMP_MODE_ENTITY) else {}
+    b.part("heat_pump", "heat_pump", ("out", "in"), **words)
     if hybrid_source.configured(config):
         b.part("hybrid_source", "hybrid_source", ("in", "out"))
     presence = buffer_presence(config, p)
-    b.part("buffer_tank", "buffer", ("supply", "return") if presence == BUFFER_ABSENT else ("top", "mid", "bottom"), presence=presence)
+    if presence == BUFFER_ABSENT:
+        b.part("buffer_tank", "buffer", ("supply", "return"), presence=presence)
+    else:
+        b.part("buffer_tank", "buffer", ("top", "mid", "bottom"), presence=presence, volume_l=p.buffer_tank_volume)
     if "wood_tank" in places:
         coil = ("coil_in", "coil_out") if ("wood_tank", "dhw_tank") in b.edges else ()
-        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil))
+        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil), volume_l=EntryConfig.from_mapping(config).wood_tank_volume)
         b.part("wood_boiler", "wood_boiler", ("out", "in"), host="wood_tank")
         b.part("pump_boiler", "pump", ("in", "out"), role="boiler_charging", host="wood_boiler")
 
@@ -198,6 +203,7 @@ def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> No
         exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
         typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
+        volume_l=p.dhw_tank_volume if separate else p.combi_potable_volume_l,
     )
     if has_vvc:
         b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
