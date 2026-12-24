@@ -15,3 +15,114 @@ DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from 
     platform         d18bc0c43a77
     sensitive        541346c5f2b4
 ==========================================================================
+  captured 57 scenarios from branch
+  captured 57 scenarios from baseline
+  cached   the origin/main baseline under key 578ecb95d2f7f185 in ~/.cache/heatpump_optimizer/drift-baseline/578ecb95d2f7f1859d21d59d57c7f5a1d42a81c39fff1d27ad73e2f873b3cb08.json
+
+########## committed fixtures: staleness (#347) ##########
+  57 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
+
+  values (reported, never failed): 56 fixture(s), 35882 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  ok    away_setback is byte-identical to origin/main here
+  ok    building_preset is byte-identical to origin/main here
+  ok    capacity_curve is byte-identical to origin/main here
+  ok    capacity_tariff is byte-identical to origin/main here
+  MAY-DRIFT capacity_tariff_15min: 633 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner)
+         capacity_tariff_15min.compressor_starts: 4 vs 5
+         capacity_tariff_15min.deferred_energy_cost: 27.812905 vs 35.460547
+         capacity_tariff_15min.dhw_reasons[40]: 'idle_other_channel' vs 'idle_coasting'
+         capacity_tariff_15min.dhw_reasons[41]: 'idle_other_channel' vs 'idle_coasting'
+         capacity_tariff_15min.dhw_reasons[42]: 'idle_other_channel' vs 'idle_coasting'
+         capacity_tariff_15min.dhw_reasons[43]: 'idle_other_channel' vs 'idle_coasting'
+         capacity_tariff_15min.dhw_reasons[44]: 'idle_other_channel' vs 'idle_coasting'
+         capacity_tariff_15min.dhw_reasons[45]: 'idle_other_channel' vs 'idle_coasting'
+         capacity_tariff_15min.dhw_reasons[46]: 'idle_other_channel' vs 'idle_coasting'
+         capacity_tariff_15min.dhw_reasons[47]: 'idle_other_channel' vs 'idle_coasting'
+  may-drift confidence_margins: did not move here (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+  ok    config_flow is byte-identical to origin/main here
+  ok    cool_rainy_summer is byte-identical to origin/main here
+  ok    coord_all_features is byte-identical to origin/main here
+  ok    coord_dhw is byte-identical to origin/main here
+  ok    coord_grid_fee is byte-identical to origin/main here
+  ok    coord_minimal is byte-identical to origin/main here
+  ok    coord_pv_forecast_sensor is byte-identical to origin/main here
+  ok    coord_two_zone is byte-identical to origin/main here
+  ok    cop_scale_learned is byte-identical to origin/main here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    dhw_cold_tank is byte-identical to origin/main here
+  ok    dhw_large_tank is byte-identical to origin/main here
+  ok    dhw_learned_windows is byte-identical to origin/main here
+  ok    dhw_schedule_off is byte-identical to origin/main here
+  may-drift direct_flow_carnot: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened)
+  MAY-DRIFT everything_on: 737 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner)
+         everything_on.deferred_energy_cost: 13.586781 vs 13.621799
+         everything_on.dhw_reasons[40]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.dhw_reasons[41]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.dhw_reasons[42]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.dhw_reasons[43]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.dhw_reasons[44]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.dhw_reasons[45]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.dhw_reasons[46]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.dhw_reasons[47]: 'idle_coasting' vs 'idle_other_channel'
+         everything_on.displace_schedule[3]: 3.0 vs 2.9
+  ok    external_heat_active is byte-identical to origin/main here
+  ok    extreme_prices is byte-identical to origin/main here
+  may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  may-drift fuse_guard: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    horizon_48h is byte-identical to origin/main here
+  ok    horizon_6h is byte-identical to origin/main here
+  ok    legionella_due is byte-identical to origin/main here
+  ok    legionella_due_low_setpoint is byte-identical to origin/main here
+  ok    legionella_off is byte-identical to origin/main here
+  ok    mild_windy_rain is byte-identical to origin/main here
+  may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    negative_prices is byte-identical to origin/main here
+  ok    peak_masked is byte-identical to origin/main here
+  may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    price_risk is byte-identical to origin/main here
+  may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  may-drift shoulder_two_zone: did not move here (#1208 polish-every-candidate, third name)
+  ok    start_above_band is byte-identical to origin/main here
+  ok    start_below_band is byte-identical to origin/main here
+  ok    summer_dhw_only is byte-identical to origin/main here
+  MAY-DRIFT tariff_plus_two_zone: 746 leaves moved (#1207 keep-gate (2e-2 -> 2e-5),)
+         tariff_plus_two_zone.compressor_starts: 1 vs 4
+         tariff_plus_two_zone.deferred_energy_cost: 9.83877 vs 10.069566
+         tariff_plus_two_zone.dhw_reasons[28]: 'idle_other_channel' vs 'idle_coasting'
+         tariff_plus_two_zone.dhw_reasons[29]: 'idle_other_channel' vs 'idle_coasting'
+         tariff_plus_two_zone.dhw_reasons[30]: 'idle_other_channel' vs 'idle_coasting'
+         tariff_plus_two_zone.dhw_reasons[31]: 'idle_other_channel' vs 'idle_coasting'
+         tariff_plus_two_zone.dhw_reasons[32]: 'idle_other_channel' vs 'idle_coasting'
+         tariff_plus_two_zone.dhw_reasons[33]: 'idle_other_channel' vs 'idle_coasting'
+         tariff_plus_two_zone.dhw_reasons[34]: 'idle_other_channel' vs 'idle_coasting'
+         tariff_plus_two_zone.dhw_reasons[35]: 'idle_other_channel' vs 'idle_coasting'
+  may-drift valve_storage: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to)
+  ok    valve_storage_flat_prices is byte-identical to origin/main here
+  ok    valve_storage_low_target is byte-identical to origin/main here
+  ok    valve_storage_small_tank is byte-identical to origin/main here
+  may-drift valve_storage_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  ok    wide_band is byte-identical to origin/main here
+  ok    winter_single_dhw is byte-identical to origin/main here
+  ok    winter_single_no_dhw is byte-identical to origin/main here
+  may-drift winter_two_zone_dhw: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift winter_two_zone_no_dhw: did not move here (#1208 polish-every-candidate, owner)
+  may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+
+3 MAY-DRIFT SCENARIO(S) MOVED, plan only
+These fixtures are non-reproducible across BLAS builds; only
+diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+is printed rather than judged:
+  capacity_tariff_15min: #1207 keep-gate (2e-2 -> 2e-5), owner
+  everything_on: #1207 keep-gate (2e-2 -> 2e-5), owner
+  tariff_plus_two_zone: #1207 keep-gate (2e-2 -> 2e-5),
+Read the leaf diffs above. Never re-record them on a
+machine where golden.py already reports them as DIFF.
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against origin/main
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
