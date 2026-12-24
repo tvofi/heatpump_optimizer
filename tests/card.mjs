@@ -13485,6 +13485,59 @@ check("without an indoor reading the corner now label is absent",
   check("OWNER-EXTHEAT pill: the sensor turning on redraws the pill with nothing else changing",
     !!flipBefore && flipBefore.key === "heating" && !!flipAfter && flipAfter.key === "external_heat",
     `${JSON.stringify(flipBefore)} -> ${JSON.stringify(flipAfter)}`);
+  // R12 S4: comfort, boost and a running boost switch write the supply switch
+  // with no plan at all, so the pill may not say the pump runs on its own.
+  {
+    const MODE_SW = "switch.heat_pump_optimizer_optimizer_active";
+    const BOOSTS = ["switch.heat_pump_optimizer_dhw_boost", "switch.heat_pump_optimizer_boost_space"];
+    const states = (mode, { planned = false, pending = false, boost = null } = {}) => {
+      let st = idle();
+      if (!planned) {
+        const a = pending ? { first_solve_pending_since: new Date(FROZEN - 60e3).toISOString(),
+          first_solve_pending_bound_s: 900 } : {};
+        st = withPlan(withPlan(st, "space", { state: "no plan", attributes: a }), "dhw", { state: "no plan" });
+      }
+      st[MODE_SW] = { state: mode === "off" ? "off" : "on", attributes: { mode } };
+      for (const id of BOOSTS) st[id] = { state: id === boost ? "on" : "off", attributes: {} };
+      return st;
+    };
+    const WANT = { comfort: "Comfort: running without a plan", boost: "Boost: running without a plan" };
+    for (const mode of ["auto", "comfort", "economy", "off", "boost"]) {
+      const p = pillOf(build(states(mode)));
+      check(`R12-S4 pill: ${mode} with no plan reads ${WANT[mode] ? `'${WANT[mode]}'` : "fallback"}`,
+        !!p && (WANT[mode] ? p.text === WANT[mode] && p.tone === "accent" : p.key === "fallback" && p.tone === "crit"),
+        JSON.stringify(p));
+      const planned = pillOf(build(states(mode, { planned: true })));
+      check(`R12-S4 pill: ${mode} with a plan reads the plan`, !!planned && planned.key === "idle", JSON.stringify(planned));
+      const first = pillOf(build(states(mode, { pending: true })));
+      check(`R12-S4 pill: ${mode} before the first solve reads planning`, !!first && first.key === "planning",
+        JSON.stringify(first));
+      for (const id of BOOSTS) {
+        const b = pillOf(build(states(mode, { boost: id })));
+        const want = mode === "comfort" ? WANT.comfort : mode === "off" ? null : WANT.boost;
+        check(`R12-S4 pill: ${mode}, ${id.split("_optimizer_")[1]} on, no plan reads ${want ? `'${want}'` : "fallback"}`,
+          !!b && (want ? b.text === want : b.key === "fallback"), JSON.stringify(b));
+      }
+    }
+    const hidden = pillOf(build(states("auto", { boost: BOOSTS[1] }), { show_boost: false }));
+    check("R12-S4 pill: a hidden boost strip does not turn a running boost into fallback",
+      !!hidden && hidden.text === WANT.boost, JSON.stringify(hidden));
+    const flip = build(states("auto"));
+    flip.hass = { states: states("auto", { boost: BOOSTS[0] }) };
+    check("R12-S4 pill: a boost switch turning on redraws the pill", (pillOf(flip) || {}).text === WANT.boost,
+      JSON.stringify(pillOf(flip)));
+    const keys = ["status.comfort_unplanned", "status.boost_unplanned"];
+    const en = keys.map((k) => vm.runInContext(`L(${JSON.stringify(k)})`, ctx));
+    for (const lang of ["sv", "de", "fi", "nb", "da"]) {
+      let got;
+      try {
+        vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+        got = keys.map((k) => vm.runInContext(`L(${JSON.stringify(k)})`, ctx));
+      } finally { vm.runInContext('setLanguage("en")', ctx); }
+      check(`R12-S4 pill: ${lang} carries its own text for each new pill string`,
+        got.every((t, i) => t && t !== keys[i] && t !== en[i]), got.join(" | "));
+    }
+  }
   const pillKeys = ["status.external_heat", "status.external_heat_title", "status.heating_space",
     "status.heating_dhw", "status.heating_both"];
   const enText = pillKeys.map((k) => vm.runInContext(`L(${JSON.stringify(k)})`, ctx));
@@ -15709,6 +15762,145 @@ check("without an indoor reading the corner now label is absent",
       shown(hs) === shown(keepAll) && edgeModes.every(([a, b]) => a === b && a !== null) &&
         Object.values(hs.log).every((a) => !a.length || a[0].t < cutMs) && hs.actionLog[0].t < cutMs,
       `modes ${JSON.stringify(edgeModes)}; first rows ${Object.values(hs.log).map((a) => a.length && a[0].t - cutMs).join(",")}`);
+  } finally { ctx.Date = savedDate; }
+}
+
+// --- R12 S4: the duty entity's words (pump_mode._DUTY_WORDS) ----------------
+// The words come from the payload plan_view.py reads off the backend's own
+// table, so a word added there and not here goes red.
+{
+  const runState = fn("processRunState");
+  const reader = fn("processReader");
+  const words = plan.duty_words || {};
+  const run = (duty, diverter, extra = {}, dhwActive = false) => {
+    const vals = { heat_pump_duty_entity: duty, ...extra };
+    const states = {};
+    const slots = Object.entries(vals).map(([key, state]) => {
+      states[`sensor.r12_${key}`] = { state, attributes: {} };
+      return { key, entity: `sensor.r12_${key}` };
+    });
+    return runState({ parts: diverter ? [{ kind: "diverter" }] : [] }, reader({ slots }, states), { dhwActive });
+  };
+  const mine = vm.runInContext("Object.fromEntries(PROCESS_DUTY_WORDS)", ctx);
+  const sorted = (o) => JSON.stringify(Object.entries(o).sort());
+  check("R12-S4 duty: the card's table is the backend's, word for word", sorted(mine) === sorted(words),
+    `${sorted(mine)} vs ${sorted(words)}`);
+  check("R12-S4 duty: the payload carries the backend's words for all four duties",
+    new Set(Object.values(words)).size === 4 && Object.keys(words).length >= 10, JSON.stringify(words));
+  // Probes that alone would say "stopped" and "not charging".
+  const still = { heat_pump_power_entity: "0", heat_pump_supply_temp_entity: "20", dhw_temp_entity: "50" };
+  const busy = { heat_pump_power_entity: "2" };
+  for (const [word, duty] of Object.entries(words)) {
+    for (const raw of [word, ` ${word.toUpperCase()} `, word.split("").join("_"), word.split("").join("-")]) {
+      for (const diverter of [true, false]) {
+        const idleDuty = duty === "idle";
+        const got = run(raw, diverter, duty === "defrost" ? busy : idleDuty ? busy : still);
+        const want = duty === "defrost" ? [true, false] : idleDuty ? [false, false]
+          : [true, duty === "dhw" && diverter];
+        check(`R12-S4 duty: '${raw}' (${duty}), ${diverter ? "with" : "without"} a diverter`,
+          got.hp === want[0] && got.dhw === want[1], `hp ${got.hp} dhw ${got.dhw}, want ${want}`);
+      }
+    }
+  }
+  for (const word of ["heating", "heat", "space heating"]) {
+    const got = run(word, true, {}, true);
+    check(`R12-S4 duty: '${word}' is not charging the tank, whatever the plan says`, got.hp === true && got.dhw === false,
+      JSON.stringify(got));
+  }
+  check("R12-S4 duty: without a named duty the plan still says the tank charges", run("on", true, {}, true).dhw === true);
+  for (const word of ["dhw", "heating"]) {
+    const off = run(word, true, { heat_pump_switch_entity: "off" });
+    check(`R12-S4 duty: the on/off switch off wins over '${word}'`, off.hp === false && off.dhw === false,
+      JSON.stringify(off));
+  }
+  for (const [word, hp] of [["space", false], ["banana", false], ["constructor", false], ["on", true], ["off", false]]) {
+    const got = run(word, true, still);
+    check(`R12-S4 duty: '${word}' is none of the words and reads as before`, got.hp === hp && got.dhw === false,
+      `hp ${got.hp} dhw ${got.dhw}`);
+    const metered = run(word, true, busy);
+    check(`R12-S4 duty: '${word}' with the power meter drawing`, metered.hp === (word !== "off"), `hp ${metered.hp}`);
+  }
+}
+
+// --- R12 S5: one refused history fetch is retried after 60 s ----------------
+{
+  const HistorySource = fn("HistorySource");
+  const HOUR_ = 3600000;
+  let now = FROZEN;
+  const savedDate = ctx.Date;
+  ctx.Date = class extends RealDate {
+    constructor(...a) { super(...(a.length ? a : [now])); }
+    static now() { return now; }
+  };
+  try {
+    const states = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
+    const note = vm.runInContext('L("plan.history_unavailable")', ctx);
+    const mk = ({ fail = () => false, entries = realisticHistory(FROZEN), onRender = () => {} } = {}) => {
+      const api = historyApi(entries);
+      const calls = [];
+      const hs = new HistorySource({
+        hass: { states, callApi: async (method, path) => {
+          calls.push(path);
+          if (fail(path, calls.length)) throw new Error("refused");
+          return api.callApi(method, path);
+        } },
+        plan: { resolveEntity: (k) => (k === "space" ? DEFAULT_SPACE : k === "dhw" ? DEFAULT_DHW : null) },
+        renderForced() { onRender(); },
+      });
+      return { hs, calls };
+    };
+    const look = (hs) => hs.ensure(FROZEN - 30 * HOUR_, FROZEN);
+
+    const { hs, calls } = mk({ fail: (path, n) => n === 1 });
+    look(hs);
+    const asked = hs.chunks.size;
+    await flushHistory();
+    check("R12-S5 history: one refused chunk drops alone and the others are kept",
+      asked >= 3 && hs.chunks.size === asked - 1 && hs.covered.size === asked - 1 &&
+        [...hs.chunks.values()].every((v) => v === "loaded"),
+      `asked ${asked}, kept ${hs.chunks.size}, covered ${hs.covered.size}`);
+    check("R12-S5 history: during the wait the status line says so and the left bound is the live edge",
+      hs.noteHtml().includes(note) && hs.leftBound() === null, hs.noteHtml());
+    const before = calls.length;
+    now = FROZEN + 59000;
+    look(hs);
+    await flushHistory();
+    check("R12-S5 history: 59 s later nothing is asked again", calls.length === before, `${calls.length - before} call(s)`);
+    now = FROZEN + 61000;
+    look(hs);
+    await flushHistory();
+    check("R12-S5 history: 61 s later only the refused chunk is fetched again",
+      hs.chunks.size === asked && calls.length - before === 2 && hs.noteHtml() === "" && hs.leftBound() !== null,
+      `chunks ${hs.chunks.size}/${asked}, ${calls.length - before} call(s), note '${hs.noteHtml()}'`);
+
+    now = FROZEN;
+    const stale = mk({ fail: () => true });
+    look(stale.hs);
+    stale.hs.disconnect();
+    await flushHistory();
+    check("R12-S5 history: a failure that lands after disconnect sets no wait",
+      stale.hs.noteHtml() === "" && stale.hs.leftBound() !== null && stale.hs.chunks.size === 0,
+      `note '${stale.hs.noteHtml()}', chunks ${stale.hs.chunks.size}`);
+
+    const empty = mk({ entries: {} });
+    look(empty.hs);
+    await flushHistory();
+    const emptyCalls = empty.calls.length;
+    now = FROZEN + 3600000;
+    look(empty.hs);
+    await flushHistory();
+    check("R12-S5 history: an empty recorder still switches history off for good",
+      empty.calls.length === emptyCalls && empty.hs.leftBound() === null && empty.hs.noteHtml().includes(note),
+      `${empty.calls.length - emptyCalls} call(s) after an hour`);
+
+    now = FROZEN;
+    let renders = 0;
+    const loop = mk({ fail: () => true, onRender: () => { if (++renders < 50) look(loop.hs); } });
+    look(loop.hs);
+    const first = loop.hs.chunks.size;
+    for (let i = 0; i < 5; i++) await flushHistory();
+    check("R12-S5 history: a render that calls ensure does not loop on a refusing API",
+      renders === first && loop.calls.length === first, `${renders} render(s), ${loop.calls.length} call(s), ${first} chunk(s)`);
   } finally { ctx.Date = savedDate; }
 }
 

@@ -70,8 +70,9 @@ precedence:
 | Pill | When |
 |---|---|
 | **Manual plan until HH:MM** | You applied a plan by hand; it holds until the time shown. |
-| **Fallback: pump's own curve** | Neither plan sensor has a plan, so the optimizer actuates nothing and the pump follows its own heating curve. |
-| **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would read Fallback. |
+| **Comfort** or **Boost: running without a plan** | Neither plan sensor has a plan, but comfort mode, boost mode or a running boost still switches the pump on. |
+| **Fallback: pump's own curve** | Neither plan sensor has a plan and nothing above applies, so the optimizer actuates nothing and the pump follows its own heating curve. |
+| **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would treat it as having no plan. |
 | **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
 | **External heat detected** | The External Heat Source sensor is on: something other than the heat pump, such as a stove, is warming the tanks, and planned heating is held back while they stay warm enough. |
 | **Heating space**, **Heating DHW** or **Heating space+DHW** | A space heating step, a hot water step, or both, is heating right now. |
@@ -473,7 +474,8 @@ per stretch you pan into, so a quick glance back costs one small request
 rather than the whole span. If the recorder answers nothing — it is off, or
 the past was never recorded — the card says so in a notice above the chart
 and snaps the window back to now rather than show a past it has no evidence
-for. Panning back needs the recorder's history API, so a frontend without it
+for. If a request is refused instead, the same notice and snap-back last a
+minute, after which panning back asks again. Panning back needs the recorder's history API, so a frontend without it
 keeps the forward-only pan.
 
 Zooming changes the axis the lanes are drawn against, not just their appearance,

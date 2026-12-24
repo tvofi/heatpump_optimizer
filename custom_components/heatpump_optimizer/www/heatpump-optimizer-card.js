@@ -1143,6 +1143,8 @@ const STRINGS = {
       "No new plan for more than {minutes} min. In auto and economy mode " +
       "the pump runs on its own curve until a solve succeeds.",
     "status.fallback": "Fallback: pump's own curve",
+    "status.comfort_unplanned": "Comfort: running without a plan",
+    "status.boost_unplanned": "Boost: running without a plan",
     "status.fallback_title":
       "The integration has no plan yet, so the pump runs on its own curve.",
     "status.manual": "Manual plan until {time}",
@@ -2226,6 +2228,8 @@ const STRINGS = {
       "Ingen ny plan på mer än {minutes} min. I läget auto och ekonomi går " +
       "pumpen på sin egen kurva tills en beräkning lyckas.",
     "status.fallback": "Reserv: pumpens egen kurva",
+    "status.comfort_unplanned": "Komfort: körs utan plan",
+    "status.boost_unplanned": "Forcering: körs utan plan",
     "status.fallback_title":
       "Integrationen har ingen plan än, så pumpen går på sin egen kurva.",
     "status.manual": "Manuell plan till {time}",
@@ -3129,6 +3133,8 @@ const STRINGS = {
     "status.stale": "Plan veraltet",
     "status.stale_title": "Seit mehr als {minutes} min kein neuer Plan. Im Automatik- und Sparmodus läuft die Wärmepumpe auf ihrer eigenen Kurve, bis eine Berechnung gelingt.",
     "status.fallback": "Rückfall: eigene Kurve der Wärmepumpe",
+    "status.comfort_unplanned": "Komfort: läuft ohne Plan",
+    "status.boost_unplanned": "Schnellheizen: läuft ohne Plan",
     "status.fallback_title": "Die Integration hat noch keinen Plan, daher läuft die Wärmepumpe auf ihrer eigenen Kurve.",
     "status.manual": "Manueller Plan bis {time}",
     "status.manual_open": "Manueller Plan",
@@ -4017,6 +4023,8 @@ const STRINGS = {
     "status.stale": "Suunnitelma vanhentunut",
     "status.stale_title": "Uutta suunnitelmaa ei ole tullut yli {minutes} min. Auto- ja economy-tilassa pumppu käy omalla käyrällään, kunnes ratkaisu onnistuu.",
     "status.fallback": "Varatila: pumpun oma käyrä",
+    "status.comfort_unplanned": "Mukavuus: käy ilman suunnitelmaa",
+    "status.boost_unplanned": "Tehostus: käy ilman suunnitelmaa",
     "status.fallback_title": "Integraatiolla ei ole vielä suunnitelmaa, joten pumppu käy omalla käyrällään.",
     "status.manual": "Manuaalinen suunnitelma asti {time}",
     "status.manual_open": "Manuaalinen suunnitelma",
@@ -4905,6 +4913,8 @@ const STRINGS = {
     "status.stale": "Planen er utdatert",
     "status.stale_title": "Ingen ny plan på mer enn {minutes} min. I auto- og økonomimodus går pumpen på sin egen kurve til en beregning lykkes.",
     "status.fallback": "Reserve: pumpens egen kurve",
+    "status.comfort_unplanned": "Komfort: går uten plan",
+    "status.boost_unplanned": "Forsterkning: går uten plan",
     "status.fallback_title": "Integrasjonen har ingen plan ennå, så pumpen går på sin egen kurve.",
     "status.manual": "Manuell plan til {time}",
     "status.manual_open": "Manuell plan",
@@ -5793,6 +5803,8 @@ const STRINGS = {
     "status.stale": "Planen er forældet",
     "status.stale_title": "Ingen ny plan i mere end {minutes} min. I auto- og økonomitilstand kører pumpen efter sin egen kurve, indtil en beregning lykkes.",
     "status.fallback": "Reserve: pumpens egen kurve",
+    "status.comfort_unplanned": "Komfort: kører uden plan",
+    "status.boost_unplanned": "Forstærkning: kører uden plan",
     "status.fallback_title": "Integrationen har endnu ingen plan, så pumpen kører efter sin egen kurve.",
     "status.manual": "Manuel plan indtil {time}",
     "status.manual_open": "Manuel plan",
@@ -6591,6 +6603,8 @@ const VIEW_ZOOM_STEP = 1.4;
 // peek back costs one 12 h window, never the whole span.
 const HISTORY_SPAN_MS = 48 * 3600 * 1000;
 const HISTORY_CHUNK_MS = 12 * 3600 * 1000;
+// How long a refused history fetch waits before anything is asked again.
+const HISTORY_RETRY_MS = 60000;
 
 // The temperature axis never spans less than this many kelvin, so the
 // recorder's 0.1 K steps read as the small moves they are.
@@ -11029,11 +11043,12 @@ class HistorySource {
     // Every chunk that has ever landed: the grid is drawn over these only,
     // and a live-edge refetch in flight does not blank the one it replaces.
     this.covered = new Set();
-    // Set when a fetched window came back with no states for ANY entity, or
-    // the API refused: there is no recorded past to show, and no point
-    // asking again. The view's left bound returns to the live edge, which
-    // is the snap-back.
+    // Set when a fetched window came back with no states for ANY entity:
+    // there is no recorded past to show, and no point asking again. The
+    // view's left bound returns to the live edge, which is the snap-back.
     this.unavailable = false;
+    // After a refused fetch: nothing is asked, and nothing offered, before this.
+    this.retryAt = 0;
     // Fetches in flight, for the loading note.
     this.loading = 0;
     // Bumped by `disconnect`; a fetch that lands after it belongs to a
@@ -11066,12 +11081,17 @@ class HistorySource {
     return hass && typeof hass.callApi === "function" ? hass.callApi : null;
   }
 
+  /** No past to offer now: an empty recorder, or a refused fetch's wait. */
+  paused() {
+    return this.unavailable || Date.now() < this.retryAt;
+  }
+
   /** The leftmost instant the view may be panned to, or null to keep the
    * default (forward-only) floor. Optimistic by design: the bound extends
    * as soon as a callApi exists, the chunks fetch when the pan actually
    * enters them, and an empty recorder snaps the bound back to now. */
   leftBound() {
-    if (!this.api() || this.unavailable) return null;
+    if (!this.api() || this.paused()) return null;
     return Date.now() - HISTORY_SPAN_MS;
   }
 
@@ -11144,8 +11164,7 @@ class HistorySource {
    * at the 48 h span. Called from `_buildSeries`, so a pan that enters new
    * territory fetches it on the render the pan itself caused. */
   ensure(viewStart, liveEdge) {
-    if (!this.api() || this.unavailable) return;
-    if (!(viewStart < liveEdge)) return;
+    if (this.leftBound() === null || !(viewStart < liveEdge)) return;
     this.prune(liveEdge);
     // The live edge moves, and the chunk that contains it was fetched
     // THROUGH the live edge of that moment. A card left open on a wall
@@ -11281,8 +11300,10 @@ class HistorySource {
       this.loadedAny = true;
       this.fetchedThrough = Math.max(this.fetchedThrough || 0, end);
     } catch (e) {
-      this.unavailable = true;
-      this.chunks.clear();
+      // Only this chunk: what landed stays. The wait is needed because
+      // `finish` renders and a render calls `ensure`.
+      this.chunks.delete(chunk);
+      if (gen === this.generation) this.retryAt = Date.now() + HISTORY_RETRY_MS;
     }
     finish();
   }
@@ -11418,7 +11439,7 @@ class HistorySource {
   /** The status line over the chart: unavailable, or loading (styled by
    * `.hist-note` in cardStyleBlock). */
   noteHtml() {
-    if (this.unavailable) {
+    if (this.paused()) {
       return `<div class="hist-note" role="status">${esc(
         L("plan.history_unavailable")
       )}</div>`;
@@ -13684,6 +13705,12 @@ const BOOST_START_TIMEOUT_MS = 15000;
 // The countdown's minute resolution needs no faster tick than this.
 const BOOST_TICK_MS = 30000;
 
+/** One of this entry's boost or block switches: the twin id first, else the
+ * plan sensor's device (`deviceTwin`). */
+function boostSwitch(plan, suffix, key) {
+  return planTwin(plan, "switch", suffix) || deviceTwin(plan, "switch", key);
+}
+
 /** A running boost's window from its switch's attributes, or null. */
 function boostWindow(st) {
   const a = (st && st.attributes) || {};
@@ -13776,8 +13803,7 @@ class BoostStrip {
     const plan = this.plan;
     if (!this.host.config || this.host.config.show_boost === false) return [];
     const rows = [];
-    // The twin id first, else the plan sensor's device (`deviceTwin`).
-    const find = (suffix, key) => planTwin(plan, "switch", suffix) || deviceTwin(plan, "switch", key);
+    const find = (suffix, key) => boostSwitch(plan, suffix, key);
     for (const row of BOOST_ROWS) {
       const sw = find(row.suffix, row.key);
       if (!sw || sw.state === "unavailable") continue;
@@ -14024,6 +14050,17 @@ function statusPill(plan, now) {
     if (startupPhase(plan) === "first_solve") {
       return { key: "planning", tone: "idle", text: L("startup.pill_planning"),
         title: L("startup.pill_planning_title") };
+    }
+    // Comfort and boost, and a boost switch outside off, write the supply switch
+    // with no plan, so the pump is not left to its own curve. The switches are
+    // read whether or not this card draws the boost strip.
+    const sw = planTwin(plan, "switch", "_optimizer_active");
+    const mode = sw && sw.attributes ? sw.attributes.mode : null;
+    const boosted = mode === "boost" || ((mode === "auto" || mode === "economy")
+      && BOOST_ROWS.some((row) => (boostSwitch(plan, row.suffix, row.key) || {}).state === "on"));
+    if (boosted || mode === "comfort") {
+      return { key: "unplanned", tone: "accent", title: "",
+        text: L(boosted ? "status.boost_unplanned" : "status.comfort_unplanned") };
     }
     return { key: "fallback", tone: "crit", text: L("status.fallback"),
       title: L("status.fallback_title") };
@@ -19124,6 +19161,17 @@ function processOn(st) {
   return Number.isFinite(v) ? v > 0 : null;
 }
 
+/** Lowercase, alphanumerics only: the backend's `pump_mode._fold`. */
+const foldWord = (raw) => String(raw).trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+// `pump_mode._DUTY_WORDS`, folded; tests/card.mjs holds the two equal.
+const PROCESS_DUTY_WORDS = new Map([
+  ["dhw", ["hotwater", "dhw", "domestichotwater", "waterheating"]],
+  ["space", ["heating", "spaceheating", "heat"]],
+  ["defrost", ["defrost", "defrosting"]],
+  ["idle", ["idle", "norequest", "standby"]],
+].flatMap(([duty, words]) => words.map((word) => [word, duty])));
+
 /** Live slot reader: `temp(key)` normalizes °F/K to °C via `tempToCelsius`. */
 function processReader(topo, states) {
   const entityOf = (key) => (topoSlot(topo, key) || {}).entity || "";
@@ -19145,6 +19193,8 @@ function processReader(topo, states) {
       return typeof raw === "string" && !["unknown", "unavailable", ""].includes(raw) ? raw : "";
     },
     on: (key) => processOn(state(key)),
+    // The duty a status reading names, or null for any other word.
+    duty: (key) => PROCESS_DUTY_WORDS.get(foldWord((state(key) || {}).state)) || null,
     unit,
   };
 }
@@ -19161,7 +19211,7 @@ function processLift(read, cooling = false) {
 /** Whether the heat pump's operating mode reads as cooling; false when unread or a word the mode table does not hold. */
 function processCoolingMode(plant, read) {
   const words = (processPart(plant, "heat_pump") || {}).cooling_modes || [];
-  return words.includes(read.str("heat_pump_mode_entity").toLowerCase().replace(/[^a-z0-9]+/g, ""));
+  return words.includes(foldWord(read.str("heat_pump_mode_entity")));
 }
 
 /** The heat pump's output, for the tile and the cabinet alike: `{ kw, label }`, kw null when nothing gives it. */
@@ -19280,13 +19330,16 @@ function processFlows(plant, net, read, opts = {}) {
 function processRunState(plant, read, opts) {
   const sw = read.on("heat_pump_switch_entity");
   const duty = read.on("heat_pump_duty_entity");
+  const named = read.duty("heat_pump_duty_entity");
   const meter = read.num("flow_meter_entity");
   const power = processKw(read, "heat_pump_power_entity");
   const heat = processKw(read, "heat_pump_thermal_power_entity");
   const whole = processWholeMeter(plant);
   const coolingMode = processCoolingMode(plant, read);
   let hp = null;
-  if (duty !== null) hp = duty;
+  if (named === "dhw" || named === "space") hp = true;
+  else if (named === "idle") hp = false;
+  else if (duty !== null) hp = duty;
   else if (meter !== null && (whole || meter > 0)) hp = meter > 0;
   else if (power !== null || heat !== null) hp = (power || 0) > 0 || (heat || 0) > 0 || (coolingMode && (heat || 0) < 0);
   if (sw === false) hp = false;
@@ -19303,8 +19356,10 @@ function processRunState(plant, read, opts) {
   else if (sup !== null && indoor !== null) house = sup > indoor + 1;
   const dhwTemp = read.temp("dhw_temp_entity");
   const supply = read.temp("heat_pump_supply_temp_entity");
-  const dhw = hp === true && !!opts.dhwActive && plant.parts.some((p) => p.kind === "diverter")
-    && (supply === null || dhwTemp === null || supply > dhwTemp);
+  // A pump that names its duty outranks the plan and the probes.
+  const charging = named === "dhw" || (named !== "space" && !!opts.dhwActive
+    && (supply === null || dhwTemp === null || supply > dhwTemp));
+  const dhw = hp === true && charging && plant.parts.some((p) => p.kind === "diverter");
   return { hp, house, dhw, coolingMode, cooling: coolingMode && hp === true && !dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
 }
 
