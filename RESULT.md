@@ -46,7 +46,7 @@ self-test review-strength-enumerator rc=0 (8 s, logs/037.log)
 self-test critical-path-and-flow rc=0 (1 s, logs/038.log)
 self-test body-patch rc=0 (37 s, logs/039.log)
 self-test regret-oracle rc=0 (38 s, logs/040.log)
-self-test self-tests-outside-seat: NOT RUN to its end yet: running for 3 min, last line: gate self-test: all cases pass
+self-test self-tests-outside-seat rc=1 (250 s, logs/041.log)
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
 self-test obligations-ledger: NOT RUN
@@ -103,7 +103,16 @@ mutation rc=1 (1 of 1 steps)
     ok   replay_cuts: and its emptied evidence still red
     ok   a derived check DECLARED lacks is REFUSED as unregistered
     ok   a DECLARED key the set does not yield is DEAD
+    FAIL D1 mode=cells seats=3 universe=132 [s1:132f/96075loc, s2:132f/96075loc, s3:132f/96075loc]
+    owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M1', None) by ['s1', 's2']
+    owned twice ('custom_components/heatpump_optimizer/__init__.py', 'M4', None) by ['s1', 's2']
+    owned twice ('custom_components/heatpump_optimizer/accuracy.py', 'M1', None) by ['s1', 's2']
+    FAIL D2 mode=cells seats=3 universe=132 [s1:132f/96075loc, s2:132f/96075loc, s3:132f/96075loc]
+    unowned ('custom_components/heatpump_optimizer/__init__.py', 'M3', None)
+    unowned ('custom_components/heatpump_optimizer/__init__.py', 'M4', None)
+    unowned ('custom_components/heatpump_optimizer/__init__.py', 'M5', None)
 NOTE the plan names no closures, no coverage, no stress: ask another record or GitHub for these
 REASON: mutation_table rc=1: custom_components/heatpump_optimizer/away.py:64 CONST: MAX_RECOVERY_HOURS = 24.0
 REASON: self-test field-coverage rc=1: FAIL replay_cuts: a second synthetic cut leaves the unperturbed first cut green
+REASON: self-test self-tests-outside-seat rc=1: FAIL D1 mode=cells seats=3 universe=132 [s1:132f/96075loc, s2:132f/96075loc, s3:132f/96075loc]
 VERDICT: INCOMPLETE
