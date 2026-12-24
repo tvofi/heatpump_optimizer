@@ -72,7 +72,7 @@ self-test seat-venv-recipe rc=0 (1 s, logs/063.log)
 self-test gh-call-log-shim rc=0 (8 s, logs/064.log)
 self-test state-doc-writer rc=0 (14 s, logs/065.log)
 self-test outside-contract rc=0 (5 s, logs/066.log)
-self-test tick-loop: NOT RUN
+self-test tick-loop rc=0 (118 s, logs/067.log)
 self-test beat-job-rows: NOT RUN
 self-test selftest-absorb: NOT RUN
 self-test hooks-setup: NOT RUN
