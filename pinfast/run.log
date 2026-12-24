@@ -36,3 +36,7 @@
 17:20:10 harmless comment under tests/typing_ruler.py: LIVES 23s
 17:20:10 KILLED custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF by tests/typing_ruler.py (23s): errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:20:10 KILLED custom_components/heatpump_optimizer/config_flow.py:3909 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:20:31 KILLED custom_components/heatpump_optimizer/scenario_offer.py:168 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:20:34 KILLED custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF by tests/typing_ruler.py (24s): errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:20:53 KILLED custom_components/heatpump_optimizer/zone_groups.py:103 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:20:56 KILLED custom_components/heatpump_optimizer/zone_groups.py:172 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
