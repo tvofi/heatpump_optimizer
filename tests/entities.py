@@ -5470,6 +5470,9 @@ _EC_DISPOSITIONS = {
 _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY")] = (
     "the cycle's InputHealth readings, keyed by the slot's name; the slot itself is "
     "read through EntryConfig")
+_EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
+    "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
+    "there and says neither that a list is stored nor why it is refused")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -5519,6 +5522,7 @@ _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
     "disinfection.py", "legionella.py", "pump_arbiter.py", "pump_signals.py", "sensor.py",
     "setpoint_check.py", "silent_mode.py", "early_cutoff.py", "frost_hold.py",
+    "entry_config.py",
 }
 
 
@@ -49355,6 +49359,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
         ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
+        # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
+        ("entry_config.py", "warn_refused_zone_groups"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
