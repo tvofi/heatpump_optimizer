@@ -31,3 +31,5 @@
 17:18:13 harmless comment under tests/assistant.py: LIVES 4s
 17:18:13 KILLED custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND by tests/assistant.py (5s): a refused integer is shown up to 64 bits signed, by its type past that
 17:18:16 unchanged tests/features_actuation.py: rc=0 failed=0 7s
+17:18:20 harmless comment under tests/features_actuation.py: LIVES 8s
+17:18:20 KILLED custom_components/heatpump_optimizer/number_restore.py:76 BOOLOP by tests/features_actuation.py (11s): the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, a modulating one's cycle restores nothing; a latched fa

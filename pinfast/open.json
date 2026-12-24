@@ -39,7 +39,9 @@
    "site": "custom_components/heatpump_optimizer/config_flow.py:3907 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused GUARD_OFF 82bf8985",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -66,8 +68,7 @@
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
+    "tests/structure.py"
    ]
   },
   {
@@ -75,7 +76,8 @@
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF 70fa2866",
    "new": "if False:",
    "passed": [
-    "tests/features_actuation.py"
+    "tests/features_actuation.py",
+    "tests/typing_ruler.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -114,7 +116,6 @@
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/validate.py",
     "tests/wood_advisor.py"
    ]
@@ -164,49 +165,6 @@
     "tests/structure.py",
     "tests/typing_ruler.py",
     "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/number_restore.py:76 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off BOOLOP f30308ff",
-   "new": "if stands_down_on_off(config) or not fault_hold.held(entry):",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
     "tests/wood_advisor.py"
    ]
   },
