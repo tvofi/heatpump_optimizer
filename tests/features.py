@@ -91702,7 +91702,7 @@ def _fz_cut(fault_since, frost=False):
         state=SimpleNamespace(dhw_temperature=50.0, lower_floor_temperature=21.0),
         thermal=None, params=SimpleNamespace(dhw_enabled=False, two_zone_enabled=False),
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
-        opt_config=SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0))
+        opt_config=SimpleNamespace(zones=(), zone_bands=(), zone_shift_c=0.0, away_until=None, get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
     _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, spawn=lambda coro, **_k: inp.hass.async_create_task(coro), frost_off=lambda: frost))
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=12))
