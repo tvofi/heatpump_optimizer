@@ -114,3 +114,9 @@ CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import
 Full logs are not published; the commands above reproduce them.
 
 VERDICT: FAIL
+
+## Supplementary checks (run after the gate, requested by the orchestrator NOTE)
+- golden alone (tests/golden.py): rc=0. 57 of 57 scenarios checked, NO UNCLAIMED DRIFT, NO STALE FIXTURE. The FAILED golden line in the gate lane did not reproduce; its lane output was not captured.
+- features alone (tests/features.py): rc=1 reproduces. "1 of 6487 FEATURE CHECKS FAILED", the one failing check is `_bootstrap drops the package directory so datetime is stdlib`. Cause not determined. Not yet checked whether origin/main fails the same check.
+- self-test of changed tools (tools/policy/field_coverage.mjs, the only changed tool): rc=0.
+- Not run: the full --self-test sweep beyond changed tools (none other changed).
