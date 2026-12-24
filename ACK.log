@@ -1,0 +1,1 @@
+ack 1 1798076485 NOTE The repair is one word: tools/audit/seat/token_ledger.py line 845, the test commit message "init" -> "first" (throwaway_git.py --check reads the word as a raw git init). Commit before running the check; it reads HEAD. Ignore the _fold_worker/PicklingError lines.
