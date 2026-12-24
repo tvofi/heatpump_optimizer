@@ -16,7 +16,7 @@ policy_lint rc=0 (70 s, logs/007.log)
 structure rc=0 (50 s, logs/008.log)
 class_ratchet rc=0 (84 s, logs/009.log)
 run.sh rc=1 (5947 s, logs/010.log)
-features: NOT RUN to its end yet: running for 6 min, last line: ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
+features: NOT RUN to its end yet: running for 9 min, last line: ok   and the child is dead and reaped, not abandoned (#533)
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
