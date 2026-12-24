@@ -42,3 +42,8 @@
 {"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 20.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 51.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/structure.py", "seconds": 58.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 101.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/arch_score_head.py", "seconds": 122.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/class_ratchet.py", "seconds": 184.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 158.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 169.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
