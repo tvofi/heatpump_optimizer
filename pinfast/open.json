@@ -12,6 +12,7 @@
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
+    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -33,7 +34,6 @@
    "why": "",
    "table_says": "killed by tests/assistant.py",
    "not_run": [
-    "tests/entities.py",
     "tests/harness_headers.py"
    ]
   }

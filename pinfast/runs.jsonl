@@ -48,3 +48,4 @@
 {"site": "custom_components/heatpump_optimizer/assistant.py:472 BOOLOP", "driver": "tests/finite_boundary.py", "seconds": 154.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/assistant.py:472 BOOLOP", "driver": "tests/doc_claims.py", "seconds": 396.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/assistant.py:472 BOOLOP", "driver": "tests/env_drift.py", "seconds": 369.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:472 BOOLOP", "driver": "tests/entities.py", "seconds": 1695.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
