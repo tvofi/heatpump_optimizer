@@ -873,3 +873,11 @@
 # leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
 # entities page, bare and seeded, the seeded weather_entity, and their entries in
 # find_setting's option list. Every other fixture is byte-identical to main.
+
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 3: each tank part of setup_topology.plant
+# publishes its configured volume_l. Over env_drift.py --all against 27de281a29
+# exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
+# coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
+# The other captures draw no tank with a volume and are byte-identical.
+coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
+coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
