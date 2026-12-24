@@ -14,3 +14,4 @@ FAIL-LINE:   ok   layout_errors names a legacy recorded table, an unsorted list 
 FAIL-LINE:   ok   layout_errors refuses a legacy recorded table and passes it removed (null control)
 FAIL-LINE: === the batch proof's recordings fail closed (round-9 C2) ===
 FAIL-LINE:   ok   a script recorded by no lane fails the derive loudly
+python3 tests/structure.py rc=0
