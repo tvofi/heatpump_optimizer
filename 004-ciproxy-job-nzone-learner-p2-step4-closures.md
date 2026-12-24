@@ -12,11 +12,11 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-job-nzone-learner-p2-step3-features: NZONE-LEARNER part 2, step 3 (critical path)
+# ciproxy-job-nzone-learner-p2-step4-closures: NZONE-LEARNER part 2, step 4 (critical path)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/probe/r12-nzone-learner-p2-step3`; detached checkout of exactly 2752112e82b120bf052a64cc99d897bdb31ba8a0. Set up as .github/workflows/ci.yml does (the canonical environment); PYTHONPATH=tests/hastub and nothing else. Red results are expected: run to the end. tests/entities.py is red on the base until its pins are in: report its FAIL lines, do not stop.
-Run, from the repository root: `bash nzone_learner_probe/run.sh features`
-Push (updating as the output grows) to refs/heads/ciproxy/job-nzone-learner-p2-step3-features: RESULT.md with `head=e3131a444cf94ef5b4d2dc64c4168fbb7cba0eac`, the rc, every FAIL line, and the full console text as run.log; last line `DONE`. Then end.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/probe/r12-nzone-learner-p2-step4`; detached checkout of exactly b8a33ef92862fc386d3c36a20d2d00ad4a8163c5. Set up as .github/workflows/ci.yml does (the canonical environment); PYTHONPATH=tests/hastub and nothing else. Red results are expected: run to the end. tests/entities.py is red on the base until its pins are in: report its FAIL lines, do not stop.
+Run the closure derivation as .github/workflows/tests.yml's closures job does (tests/derive_closures.sh, on Linux), then publish `git diff tests/closures.json` as closures.diff and say in RESULT.md which entries would change. Change nothing else.
+Push (updating as the output grows) to refs/heads/ciproxy/job-nzone-learner-p2-step4-closures: RESULT.md with `head=b8a33ef92862fc386d3c36a20d2d00ad4a8163c5`, the rc, every FAIL line, and the full console text as run.log; last line `DONE`. Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -26,4 +26,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-job-nzone-learner-p2-step3-features`
+Comms topic `ciproxy-job-nzone-learner-p2-step4-closures`
