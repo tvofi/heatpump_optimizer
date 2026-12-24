@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:_grid_refusal CMP_BOUND ae4c0d63",
+  "killed_by": "tests/features_model.py",
+  "old": "            if v > carnot_cop(s, o):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if v >= carnot_cop(s, o):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

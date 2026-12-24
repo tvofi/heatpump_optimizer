@@ -38819,7 +38819,7 @@ from heatpump_optimizer.dhw_schedule import (  # noqa: E402
 )
 
 _wf_params = ThermalParameters.from_config(_mb_profiles.house())
-_wf_params.dhw_enabled = True
+_wf_params.dhw_enabled, _wf_params.wood_tank_volume = True, 500.0  # the tank _wf_wood reads
 _wf_opt = _MbOpt(ThermalModel(_wf_params), _MbCfg(horizon_hours=1))
 _wf_windows, _ = _dhw_planner(_wf_opt)._effective_dhw_windows()
 _wf_hours = np.array([0.0, 1.0, 2.0, 6.0, 7.0, 17.0, 22.0])
@@ -38892,7 +38892,7 @@ R.check(
 
 _wf_wood = np.full(_wf_n, 70.0)
 _wf_c2, _, _, _wf_raw2, _wf_dr2, _, _ = _wf_run(wood=_wf_wood)
-_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood)
+_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood, _wf_dt)
 R.check(
     "wood_temps goes through the production planner-draw helper",
     np.array_equal(_wf_dr2, _wf_coil) and not np.array_equal(_wf_dr2, _wf_raw2),
@@ -40105,11 +40105,11 @@ R.check(
 
 R.section("v5.3.0 review 2 — the what-if and the fuse advisor see the block")
 
-_wf_src = inspect.getsource(_Coord._whatif_solve)
+_wf_src = inspect.getsource(_Coord._whatif_solve) + inspect.getsource(inspect.getmodule(_Coord)._capture_whatif)
 R.check(
-    "the shadow solve inherits the block, like every other input it inherits",
-    "space_blocked=self._pump_signals.space_blocked" in _wf_src
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _wf_src,
+    "the shadow solve inherits the block from the call snapshot, like every other live input",
+    all(f"{b}=snap.{b}" in _wf_src and f"coord._pump_signals.{b}" in _wf_src
+        for b in ("space_blocked", "dhw_blocked")),
     "the what-if is DIFFERENCED against the live plan, so an input that "
     "shaped one and not the other turns the difference into a comparison of "
     "two different questions",
@@ -46536,8 +46536,8 @@ R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
     and "lambda:" not in _g3_sim
-    and "space_blocked=self._pump_signals.space_blocked" in _g3_sim
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _g3_sim,
+    and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
+            for b in ("space_blocked", "dhw_blocked")),
 )
 R.check(
     "async_diagnose_interval submits diagnose_record, not a bound method",
@@ -74716,7 +74716,7 @@ _R9P5_AXES = {
     "house_gains": ("true_gains", (-_r9p5_band, _r9p5_band, 0.4, 0.8)),
     "house_slab_mass": ("true_slab_mass", (0.5, 2.0)), "house_slab_transfer": ("true_slab_transfer", (0.5, 2.0)),
     "cop": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)), float(np.exp(_r9p5_cop_band)))),
-    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)),
+    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)), "house_pump": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)),)),
 }
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
@@ -74725,7 +74725,7 @@ _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "le
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K",
+    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
@@ -100539,7 +100539,7 @@ import inspect as _hsr_inspect  # noqa: E402
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    "**duty_switch.solved_fields(snap, state)" in _hsr_inspect.getsource(Coord._whatif_solve) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._capture_whatif)
     and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
     "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
     in _hsr_inspect.getsource(Coord._solve_record),

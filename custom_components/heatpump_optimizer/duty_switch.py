@@ -810,7 +810,7 @@ def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
     return {"state": state, "compressor_running": running}
 
 
-def solved_fields(rec: _Record, state: Any) -> dict[str, Any]:
+def solved_fields(rec: Any, state: Any) -> dict[str, Any]:
     """A what-if's ``state`` (a copy) and ``compressor_running``: the last scheduled solve's (:func:`solve_fields`).
 
     Its start count and kept first-step charge stand beside that plan's on the

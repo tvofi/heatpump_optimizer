@@ -1485,7 +1485,7 @@ P
   run() { (cd "$W/seat" && HPO_BUS_STATE=$W/state HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r \
            HPO_BUS_LEDGER=$W/ledger/cloud-relay.log HPO_BUS_GH="${BUS_GH:-bash $W/ghstub}" HPO_BUS_PACKER="bash $W/packer" \
            HPO_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" HPO_BUS_POSTED="bash $W/posted" HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} HOME=$W \
-           HPO_IDENTITY_DIR=${BUS_ID:-$W/ap} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
+           HPO_IDENTITY_DIR=${BUS_ID:-$W/ap} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }  # home-ok: HPO_STATE_DIR keeps the seat shim's venv root
   seat() { BUS_ID=$W/noid run "$@"; }
   calls() { grep -c . "$W/calls"; }
   tip() { git -C "$W/origin.git" rev-parse "$1"; }
@@ -1582,12 +1582,12 @@ bus-nonce: $N1b" ] && [ "$(grep -c " $N1b " "$W/state/dispatched")" = 2 ] \
   expect "dispatch --nonce refuses a nonce minted for another pull request, and records nothing" $?
   # seat_gen: a superseded generation dispatches nothing; the current one (null control) records as before.
   mkdir -p "$W/gen" && printf '2 1\n' > "$W/gen/roster.gen"
-  nb=$(wc -l < "$W/state/dispatched")
+  nb=$(wc -l < "$W/state/dispatched" | tr -d ' ')
   out=$(HPO_STATE_DIR=$W/gen HPO_SEAT_GEN=roster=1 run dispatch 7 "$h1" cmsg_G1); rc=$?
-  [ $rc != 0 ] && outhas -q "SUPERSEDED roster gen=1 held=2" && [ "$(wc -l < "$W/state/dispatched")" = "$nb" ]
+  [ $rc != 0 ] && outhas -q "SUPERSEDED roster gen=1 held=2" && [ "$(wc -l < "$W/state/dispatched" | tr -d ' ')" = "$nb" ]
   expect "dispatch under a superseded HPO_SEAT_GEN refuses and records nothing" $?
   out=$(HPO_STATE_DIR=$W/gen HPO_SEAT_GEN=roster=2 run dispatch 7 "$h1" cmsg_G2); rc=$?
-  [ $rc = 0 ] && [ "$(wc -l < "$W/state/dispatched")" = "$((nb + 1))" ]
+  [ $rc = 0 ] && [ "$(wc -l < "$W/state/dispatched" | tr -d ' ')" = "$((nb + 1))" ]
   expect "dispatch under the current HPO_SEAT_GEN records as before (null control)" $?
   # Card C4: once verdict/<pr> holds a merge verdict at the head, a dispatch there is refused. The
   # arms below that need a fresh dispatch for such a pull request set the verdict ref aside for it.

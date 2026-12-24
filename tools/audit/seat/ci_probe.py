@@ -5,7 +5,7 @@
         push <ref> <sha>                    only refs/heads/ci-probe/*
         dispatch <workflow> --ref ci-probe/... [-f k=v]...
         rerun-job <job-id>
-        cancel <run-id>
+        cancel <run-id>                     only a run of this repository's ci-probe/* branch
         label <pr> (--add|--remove) <name>
         retarget <pr> <base>
         close <pr>                          PATCH state=closed (the seat token is hpo-author's)
@@ -43,7 +43,10 @@ probe never moves `main`, `handoff/*` or `probe/*` (cloud_relay.sh owes the
 latter). The ref, every commit the push publishes first (its message and
 emails, ref_privacy.published: a trailer or session link refuses, so no commit
 rides a probe ref into a pull request unjudged) and the log line go through
-ref_privacy.refusal. A `ci-probe/*`
+ref_privacy.refusal. `cancel` reads the run first and holds its head branch to the
+same rule, so the operator's credential never cancels a run at a pull request's
+live head (cancel_superseded.py's rule); a run that does not read back is refused.
+A `ci-probe/*`
 ref is invisible to cloud_relay.sh's probe arm (it lists `probe/*`) and to
 bus.sh orphans (it fetches main, handoff, handoff-body, fix); --self-test plants
 one and compares both outputs, with a `probe/foo` null that cloud_relay reports.
@@ -139,6 +142,12 @@ class Probe:
         self.now = now or (lambda: datetime.datetime.now(datetime.timezone.utc).strftime("%FT%TZ"))
         self.rate_ok = False
 
+    def budget(self) -> None:
+        """One `rate_check` per run, before its first API call."""
+        if not self.rate_ok:
+            self.rate_check()
+            self.rate_ok = True
+
     def rate_check(self) -> None:
         """/rate_limit first; below 20 % remaining is a refusal, and so is a read that fails."""
         rc, out = self.api("GET", "/rate_limit")
@@ -169,9 +178,7 @@ class Probe:
             fh.write(line + "\n")
 
     def write(self, sub: str, target: str, method: str, path: str, fields=None, owner=False) -> str:
-        if not self.rate_ok:
-            self.rate_check()
-            self.rate_ok = True
+        self.budget()
         if owner:
             self.owner_check()
         if self.dry:
@@ -205,9 +212,7 @@ class Probe:
         held = content_guard.refusal(".", sha, strict=True)
         if held:
             raise Refuse("the commits hold what may not be published: " + "; ".join(held))
-        if not self.rate_ok:
-            self.rate_check()
-            self.rate_ok = True
+        self.budget()
         if self.dry:
             print(f"dry-run: git push {self.remote} {sha}:refs/heads/{short}")
             self.record("push", short, "dry-run")
@@ -230,7 +235,18 @@ class Probe:
         return self.write("rerun-job", job, "POST", self.r(f"actions/jobs/{self.num(job)}/rerun"))
 
     def do_cancel(self, run: str) -> str:
-        return self.write("cancel", run, "POST", self.r(f"actions/runs/{self.num(run)}/cancel"))
+        path = self.r(f"actions/runs/{self.num(run)}")
+        self.budget()
+        rc, out = self.api("GET", path)
+        try:
+            doc = json.loads(out)
+            branch, home = doc["head_branch"], doc["head_repository"]["full_name"]
+        except (ValueError, KeyError, TypeError):
+            raise Refuse(f"run {run} does not read back (rc {rc}); an unread run is not a probe's")
+        if home != self.repo:
+            raise Refuse(f"run {run} heads another repository's branch, not a probe of {self.repo}")
+        probe_ref(str(branch))
+        return self.write("cancel", run, "POST", path + "/cancel")
 
     def do_label(self, pr: str, add: str | None, remove: str | None) -> str:
         n = self.num(pr)
@@ -384,16 +400,22 @@ ROOT = SELF_DIR.parents[2]
 
 
 class Fake:
-    """An injected `gh api`: records every call, answers /rate_limit and /user."""
+    """An injected `gh api`: records every write, answers /rate_limit, /user and a run (a probe's by default)."""
 
-    def __init__(self, remaining=5000, limit=5000, login=OWNER, rc=0):
+    def __init__(self, remaining=5000, limit=5000, login=OWNER, rc=0, run=None):
+        self.run = {"head_branch": "ci-probe/u3", "head_repository": {"full_name": REPO}} if run is None else run
+        self.reads, self.budgets = [], 0
         self.calls, self.remaining, self.limit, self.login, self.rc = [], remaining, limit, login, rc
 
     def __call__(self, method, path, fields=None):
         if path == "/rate_limit":
+            self.budgets += 1
             return 0, json.dumps({"resources": {"core": {"remaining": self.remaining, "limit": self.limit, "reset": 1}}})
         if path == "/user":
             return 0, json.dumps({"login": self.login})
+        if method == "GET" and "/actions/runs/" in path:
+            self.reads.append(path)
+            return 0, json.dumps(self.run)
         self.calls.append((method, path, fields))
         return self.rc, "" if self.rc == 0 else "boom"
 
@@ -454,6 +476,23 @@ def self_test() -> int:
         ck("each subcommand makes its one call", f.calls == want)
         ck("a non-numeric id is refused", refused(p.do_cancel, "1;rm") and refused(p.do_close, "x"))
         ck("dispatch refuses a non-probe ref", refused(p.do_dispatch, "tests.yml", "main", {}) and len(f.calls) == 7)
+
+        # cancel reads the run first: only a ci-probe/* head of this repository (#4582)
+        home = {"full_name": REPO}
+        for what, doc in (("a fix/ live head", {"head_branch": "fix/x", "head_repository": home}),
+                          ("main", {"head_branch": "main", "head_repository": home}),
+                          ("a run with no head branch", {"head_branch": None, "head_repository": home}),
+                          ("a fork's ci-probe/ branch", {"head_branch": "ci-probe/u3", "head_repository": {"full_name": "x/y"}}),
+                          ("a run whose head repository is gone", {"head_branch": "ci-probe/u3", "head_repository": None}),
+                          ("a run that does not read back", {"message": "Not Found"})):
+            p, f = mk(Fake(run=doc))
+            ck(f"cancel refuses {what}, and posts nothing", refused(p.do_cancel, "12") and not f.calls)
+        p, f = mk()
+        ck("null: a ci-probe/ run is cancelled, on one budget read",
+           refused(p.do_cancel, "12") is None and len(f.calls) == 1 and f.budgets == 1)
+
+        p, f = mk(Fake(remaining=999, limit=5000))
+        ck("cancel below 20 % rate limit refuses before it reads the run", refused(p.do_cancel, "12") and not f.reads + f.calls)
 
         # review runs as the owner only
         p, f = mk(Fake(login="hpo-author"))
@@ -548,6 +587,8 @@ def self_test() -> int:
         cwd = os.getcwd()
         os.chdir(work)
         try:
+            ck("push below 20 % rate limit refuses",
+               refused(Probe(REPO, log, False, api=Fake(remaining=999), remote="origin").do_push, "ci-probe/low", head))
             ck("push refuses a short sha", refused(p.do_push, "ci-probe/z", head[:12]))
             ck("push refuses an upper-case sha", refused(p.do_push, "ci-probe/z", head.upper()))
             f0 = len(p.api.calls)
