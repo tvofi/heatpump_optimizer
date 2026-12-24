@@ -12,3 +12,4 @@
 1798077535 CKPT waiting on features.py and env_drift at the final head snapshot b4546db18eca
 1798078258 HB alive
 1798078863 HB alive
+1798079386 HB DONE 3fd246fc14627ede8b3a34258e12caf61a5e0e81 body handoff-body/r12-merge2-4843 328e908982250b3ba673ae6f9179ccf07f765645; merges 9e8d9ab5, plus one commit declaring room_source in the undo point (finite_boundary was red without it); no budget above both parents
