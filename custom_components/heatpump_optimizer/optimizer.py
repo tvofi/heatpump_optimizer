@@ -60,7 +60,7 @@ from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
     DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
-    WOOD_TANK_MAX_TEMP,
+    PUMP_DUTY_MODES, WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
 from .dhw_charges import ChargeRuns
@@ -291,7 +291,7 @@ def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
     return duty_legs.entry_rule(duty_legs.leg_rule(
         _priced_stops(opt) or (0.0, 0.0), duty_legs.priced_pair(opt.config.duty_switch_off_seconds),
         opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped,
-        opt.config.dhw_approach_minutes)
+        opt.config.dhw_approach_minutes)._replace(served=opt.config.serves_duty_legs)
 
 
 def _stop_availability(
@@ -2978,6 +2978,8 @@ class OptimizationConfig:
     #: Default off: a direct config and a fully metered install keep the
     #: duty-cycle bounds, so their plans stay byte-identical.
     clamp_planned_levels: bool = False
+    #: The entry lets the arbiter command the pump's duty: a both step runs only the legs it serves (#4655).
+    serves_duty_legs: bool = False
 
     @property
     def start_price(self) -> float:
@@ -3023,6 +3025,7 @@ class OptimizationConfig:
             price_weight=cfg.price_weight,
             comfort_weight=cfg.comfort_weight,
             clamp_planned_levels=levels_clamped(cfg),
+            serves_duty_legs=cfg.pump_duty_mode == PUMP_DUTY_MODES[2],
         )
 
     def _comfort_pair(

@@ -440,21 +440,28 @@ R.check(
     f"{_ml_t8_r1} {_ml_t8_r2} {_ml_t8_clamped} {_ml_t8_dc} {_ml_t8_null}",
 )
 # #4655: a heating draw booked beside hot water that no leg serves. Per case: space, hot water (kW), floor, rule.
+def _un_rule(**kw):
+    """The leg rule of an install whose duty the arbiter commands."""
+    return _ml_rule(**kw)._replace(served=True)
+
+
 _un_cases = {
-    "a 3-min heating share": ([1.0, 0.0], [4.0, 0.0], None, _ml_rule()),
-    "a draw under the plan's floor": ([0.9, 0.0], [1.5, 0.0], 1.0, _ml_rule()),
-    "a 7.5-min leg a 10-min minimum takes": ([0.0, 2.0, 0.0], [1.0, 2.0, 1.0], None, _ml_rule(heat=10)),
-    "null: an even split": ([2.0, 0.0], [2.0, 0.0], None, _ml_rule()),
-    "null: the same draw with no floor": ([0.9, 0.0], [1.5, 0.0], None, _ml_rule()),
-    "null: a hot-water share too short": ([4.0, 0.0], [1.0, 0.0], None, _ml_rule()),
+    "a 3-min heating share": ([1.0, 0.0], [4.0, 0.0], None, _un_rule()),
+    "a draw under the plan's floor": ([0.9, 0.0], [1.5, 0.0], 1.0, _un_rule()),
+    "a 7.5-min leg a 10-min minimum takes": ([0.0, 2.0, 0.0], [1.0, 2.0, 1.0], None, _un_rule(heat=10)),
+    "null: an even split": ([2.0, 0.0], [2.0, 0.0], None, _un_rule()),
+    "null: the same draw with no floor": ([0.9, 0.0], [1.5, 0.0], None, _un_rule()),
+    "null: the 3-min share where the pump orders its own duties": ([1.0, 0.0], [4.0, 0.0], None, _ml_rule()),
+    "null: a hot-water share too short": ([4.0, 0.0], [1.0, 0.0], None, _un_rule()),
     "null: merged by the off time, served a step later": (
-        [0.6, 1.0], [0.9, 0.0], None, _ds_legs.LegRule("dhw", 2.5)),
+        [0.6, 1.0], [0.9, 0.0], None, _ds_legs.LegRule("dhw", 2.5, served=True)),
 }
 _un_read = {name: np.flatnonzero(_ds_legs.unserved_heating(*case)).tolist() for name, case in _un_cases.items()}
 R.check(
     "#4655: a both step whose heating leg is under 5 min, under the plan's floor or taken by a minimum leg "
-    "is named unserved; null controls, a split step, a dropped hot-water share and a merged leg are not",
-    list(_un_read.values()) == [[0], [0], [1], [], [], [], []],
+    "is named unserved; null controls, a split step, a pump that orders its own "
+    "duties, a dropped hot-water share and a merged leg are not",
+    list(_un_read.values()) == [[0], [0], [1], [], [], [], [], []],
     str(_un_read),
 )
 _un_share = {name: _ds_legs.availability(np.array(sp), np.array(dh), 0.0, fl, rule)
@@ -467,8 +474,8 @@ R.check(
 # Clearing step 2's 1.7-min share ends the merge that kept step 1's heating for step 2. Step 1 then splits, and its
 # 6-min heating leg stands between two hot-water legs under the 10-min minimum: it is unserved in its turn.
 _un_chain = (np.array([0.0, 0.6, 0.6, 0.0, 2.0]), np.array([1.0, 0.9, 4.8, 1.0, 0.0]), None,
-             _ds_legs.LegRule("dhw", 2.5, heat_min=10.0))
-_un_whole = (np.array([0.0, 2.0]), np.array([2.0, 2.0]))
+             _ds_legs.LegRule("dhw", 2.5, heat_min=10.0, served=True))
+_un_whole = (np.array([0.0, 2.0]), np.array([2.0, 2.0]), None, _un_rule())
 R.check(
     "#4655: clearing goes on until no draw is unserved, and leaves the served draw; null control, a plan whose "
     "every draw is served is returned as the same array",
@@ -502,7 +509,7 @@ def _un_solve(climate, curve, zones, **cfg):
     """One production solve of the summer or winter day; the plan's unserved kWh, heating kWh and status."""
     start = datetime(2026, 1, 15, 0, 0)
     c = {**_un_house(), "heat_pump_switch_entity": "switch.hp", "space_setpoint_entity": "number.sp",
-         "space_setpoint_unit": "flow", **cfg}
+         "space_setpoint_unit": "flow", "pump_duty_mode": "control", **cfg}
     params = _DspTP.from_config(c)
     params.dhw_enabled, params.two_zone_enabled = True, zones == 2
     opt = _UnOpt(_DspTM(params), replace(_DspCfg.from_mapping(c), horizon_hours=24, time_step_minutes=15))
@@ -543,6 +550,7 @@ R.check(
 )
 # The published pair holds the rule for a hot-water plan rebuilt beside a kept space plan.
 _un_opt = _dsp_opt()
+_un_opt.config.serves_duty_legs = True
 _un_pair = _dsp_om._walk_inputs(_un_opt, np.array([1.0, 2.0, 2.0]), np.array([4.0, 2.0, 0.0]), 5.5)
 R.check(
     "#4655: the published pair drops a 3-min heating share and its received heat; null control, the split step "
@@ -945,9 +953,9 @@ _dsp_ml_opt.config.mode_leg_heat_min_minutes = 10.0
 _dsp_ml = (_dsp_om._stop_availability(_dsp_ml_opt, np.array([0.0, 2.0, 0.0]), np.array([1.0, 2.0, 1.0]), 5.5),
            _dsp_om._stop_availability(_dsp_opt(), np.array([0.0, 2.0, 0.0]), np.array([1.0, 2.0, 1.0]), 5.5))
 R.check(
-    "a solve with no stop priced reads the minimum legs' availability (a both step merged onto hot water "
-    "leaves heating nothing); null control, the same solve with the options at 0 reads None, today's arrays",
-    _dsp_ml[0] is not None and _dsp_ml[0].tolist() == [1.0, 0.0, 1.0] and _dsp_ml[1] is None,
+    "a solve with no stop priced reads the minimum legs' availability (half of a merged both step's heating "
+    "minutes gone); null control, the same solve with the options at 0 reads None, today's arrays",
+    _dsp_ml[0] is not None and _dsp_ml[0].tolist() == [1.0, 0.5, 1.0] and _dsp_ml[1] is None,
     str(_dsp_ml),
 )
 

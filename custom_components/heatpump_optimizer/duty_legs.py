@@ -68,6 +68,8 @@ class LegRule(NamedTuple):
     dhw_min: float = 0.0
     before: int = IDLE
     stopped: bool = False
+    #: The arbiter commands the pump's duty, so a draw with no leg is never run (:func:`unserved_heating`).
+    served: bool = False
 
 
 #: The legs of one step, in order, each with its minutes.
@@ -394,8 +396,11 @@ def unserved_heating(
     space_kw: Any, dhw_kw: Any, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
     step_minutes: float = PLAN_STEP_MINUTES,
 ) -> np.ndarray:
-    """The steps of one plan that book a heating draw the arbiter serves as hot water for the whole step."""
+    """The steps of one plan that book a heating draw the arbiter serves as hot water for the whole step;
+    none where the pump orders its own duties (``rule.served``)."""
     space, dhw, rule = np.asarray(space_kw, dtype=float), np.asarray(dhw_kw, dtype=float), LegRule(*rule)
+    if not rule.served:
+        return np.zeros(space.shape, dtype=bool)
     split = _split(space, dhw, floor, step_minutes, rule)
     first, _, two, _ = _with_minimums(*split, rule, step_minutes)
     return _unserved(space, dhw, floor, step_minutes, split[2], first, two)
@@ -427,8 +432,8 @@ def availability(
     under ``rule``, the profile the solve starts from, because which step that
     is is the solve's own variable. The minimum legs move a step's heating
     minutes to hot water at its fixed draw (R11-OWNER-MODE-LEGS), so the
-    house gets fewer: those minutes over the step come off it too. A both step
-    served whole hot water, because its heating leg is under
+    house gets fewer: those minutes over the step come off it too. Under
+    ``rule.served``, a both step served whole hot water, because its heating leg is under
     :data:`SPLIT_MIN_MINUTES` or a minimum leg took it, runs no heating at all:
     its share is 0 (#4655). A share the rule's off time merges onto the first
     leg is served in the next step and keeps its own. ``None``
@@ -441,7 +446,7 @@ def availability(
     first, last, two, first_min = _with_minimums(*split, rule, step_minutes)
     moved = (_space_minutes(split[0], split[2], split[3], step_minutes)
              - _space_minutes(first, two, first_min, step_minutes)) / step_minutes
-    unserved = _unserved(space, dhw, floor, step_minutes, split[2], first, two)
+    unserved = _unserved(space, dhw, floor, step_minutes, split[2], first, two) & rule.served
     charged = two & (first == DHW)
     charged[1:] |= (last[:-1] == DHW) & (first[1:] == SPACE)
     charged &= lost > 0
