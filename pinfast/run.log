@@ -70,3 +70,4 @@
 17:24:00 KILLED custom_components/heatpump_optimizer/settings_index.py:154 GUARD_OFF by tests/config_flow_steps.py (38s): a stored value out of range is named by label and by the range declared, not widened; a range is written as both ends, one end, options, or not at all
 17:27:10 harmless comment under tests/features_surface.py: LIVES 87s
 17:27:10 KILLED custom_components/heatpump_optimizer/issues.py:48 GUARD_OFF by tests/features_surface.py (106s): D6-s6-03: an entry's release clears each notice it holds that a restart would drop, and keeps the persistent one; another entry's release clears none of them; D
+17:33:59 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
