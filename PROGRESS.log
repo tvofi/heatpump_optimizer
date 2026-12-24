@@ -37,3 +37,4 @@
 1798091722 HB entities.py last; then handoff push
 1798091957 HB alive
 1798091976 HB entities.py finishing
+1798092316 CKPT scopes D5 s2 re-cut; entities rerunning at the final head snapshot 26aae3fd6efe
