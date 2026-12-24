@@ -1,0 +1,1 @@
+1 1798108858 NOTE Merge base before your handoff: refs/heads/handoff-wip/r12-stack-next at 740a5e5f5e578543ec35194c3b8c7b0c1f1e7742 (main b3809bfe + #4908 da253ec1 + actuation-step 7174152c + #4909 ab8f1d38). Merge it, by union, both sides' clauses read back, then hand off.
