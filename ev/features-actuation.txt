@@ -1,0 +1,10 @@
+  ok   a block shows what still draws: idle at zero, hot_water with space blocked; no block keeps the plan's (D8-s1-02)
+  ok   no row shows heating at 0.0 kW (D8-s1-02)
+  ok   Heat Pump Action states the mode the climate shows (D8-s1-02)
+  ok   a hot-water boost reads active with and without a plan, on installs with hot water only (D8-s1-03)
+  ok   the displacement in force shows where the action names none, and nothing without an output (D8-s1-05)
+  ok   the hot-water set-point is empty without hot water and the configured one with it (D8-s1-06)
+-- #4481: a boost or block a clock ahead stamped is not re-armed at every restart
+  ok   #4481: a boost or block stamped 3 h or 48 h ahead runs its own two hours once, on either channel
+  ok   #4481 (control): an honest stamp is restored without a write; an ahead one is written back
+ALL 221 FEATURE CHECKS (ACTUATION SEAM) PASSED
