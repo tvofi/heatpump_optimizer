@@ -263,4 +263,56 @@ R.check(
     _fh_answers == [True, False], f"{_fh_answers!r}",
 )
 
+
+async def _fh_order_scn():
+    """Each step of a failing cycle's finally, with whether the refresh handle is still this task there."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398o_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    c._last_optimization = now - timedelta(hours=10)
+    seen, follower, gate = [], c._legionella.follower, _fh_coordinator.solve_gate
+    real_back, real_follow, real_trail = _fh_restore.async_cycle, follower.async_follow_missed, gate.take_trailing
+
+    def _note(step):
+        seen.append((step, c._refresh_task is _asyncio.current_task()))
+
+    async def _back(*args, **kw):
+        _note("hand-back")
+        await _asyncio.sleep(0)
+        return await real_back(*args, **kw)
+
+    async def _follow(*args, **kw):
+        _note("follower")
+        return await real_follow(*args, **kw)
+
+    def _trail(*args, **kw):
+        _note("take_trailing")
+        return real_trail(*args, **kw)
+
+    async def _reads_fail():
+        raise RuntimeError("injected read failure")
+
+    c._async_read_inputs = _reads_fail
+    follower.async_follow_missed = _follow
+    _fh_dt.freeze(now)
+    _fh_restore.async_cycle, gate.take_trailing = _back, _trail
+    try:
+        await c._async_update_data()
+    except _fh_update_failed:
+        seen.append(("raised", c._refresh_task is not None))
+    finally:
+        _fh_restore.async_cycle, gate.take_trailing = real_back, real_trail
+        _fh_dt.freeze(None)
+    return seen
+
+
+_fh_order = _asyncio.run(_fh_order_scn())
+R.check(
+    "#4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle "
+    "still set, and clears it before take_trailing",
+    _fh_order == [("hand-back", True), ("follower", True), ("take_trailing", False), ("raised", False)],
+    f"{_fh_order!r}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

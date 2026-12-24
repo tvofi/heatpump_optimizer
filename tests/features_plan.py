@@ -8287,5 +8287,543 @@ R.check(
     f"raise {_r12sg_lr}; null {_r12sg_lr_null}",
 )
 
+# R12-SEAM-cycle (#4454, #4479, #4548, #4565, #4687, #4688, #4696)
+R.section("R12-SEAM-cycle: cycle timing, snapshot isolation, and off-loop copies")
+import asyncio as _r12sc_aio  # noqa: E402
+import copy as _r12sc_copy  # noqa: E402
+import threading as _r12sc_thr  # noqa: E402
+from concurrent.futures import ThreadPoolExecutor as _r12sc_Pool  # noqa: E402
+from datetime import datetime as _r12sc_dt, timedelta as _r12sc_td  # noqa: E402
+from unittest import mock as _r12sc_mock  # noqa: E402
+from harness import FakeEntry as _r12sc_Entry  # noqa: E402
+from plants import _LC_DATA as _r12sc_LC  # noqa: E402
+from heatpump_optimizer import coordinator as _r12sc_cm  # noqa: E402
+from heatpump_optimizer import mixing_valve as _r12sc_mv  # noqa: E402
+from heatpump_optimizer import solve_gate as _r12sc_sg  # noqa: E402
+from heatpump_optimizer.optimizer import optimize_in_process as _r12sc_oip  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _r12sc_TS  # noqa: E402
+
+
+def _r12sc_coord(now, extra={}, pool=None):
+    """A coordinator at 21 °C in and -5 °C out with a day of published prices from ``now``."""
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-5.0"))
+    hass.async_add_executor_job = lambda fn, *a: _r12sc_aio.get_running_loop().run_in_executor(pool, fn, *a)
+    coord = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, _r12sc_Entry(data={
+        **_r12sc_LC, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}))
+    coord._prices = [
+        {"starts_at": (now + _r12sc_td(hours=h)).isoformat(), "total": 0.5 + 0.2 * (h % 4)}
+        for h in range(24)
+    ]
+    coord._ctx.publish(coord, _r12sc_cm.replace(_r12sc_cm._ctx_of(coord)._current_state, room_temperature=21.0, outdoor_temperature=-5.0))
+    return hass, coord
+
+
+# 1) #4454: fewer than four published price steps must refuse with no_prices
+#    even though extend_price_series pads the horizon to n_steps.
+_r12sc_t0 = _r12sc_dt(2026, 12, 15, 12, 20, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
+_r12sc_saved_tz = _sa_dt.DEFAULT_TIME_ZONE
+_sa_dt.freeze(_r12sc_t0)
+try:
+    def _r12sc_price_rows(n_hours):
+        base = _r12sc_t0.replace(minute=0, second=0, microsecond=0)
+        return [{"starts_at": (base + _r12sc_td(hours=h)).isoformat(), "total": 0.5 + 0.1 * (h % 3)} for h in range(n_hours)]
+
+    _r12sc_c_p = _r12sc_coord(_r12sc_t0)[1]
+    _r12sc_c_p._prices = _r12sc_price_rows(1)  # at :20 -> 3 published quarters, 93 prior-filled
+    _r12sc_fa1 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
+    _r12sc_run1 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
+    _r12sc_c_p._optimization_result = _r12sc_oip(
+        _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
+            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).optimizer(),
+        _r12sc_c_p._solve_record(_r12sc_cm.plan_step_start(_r12sc_t0), _r12sc_cm.ForecastArrays(
+            np.ones(8), np.zeros(8), np.zeros(8), np.zeros(8), np.zeros(8), np.ones(8, dtype=bool), np.zeros(8))).inputs,
+    )
+    _r12sc_cm.whatif.state_for(_r12sc_c_p).last_at = None
+    _r12sc_sim1 = _r12sc_aio.run(_r12sc_c_p.async_simulate({"target_temp": 20.5})).get("error")
+
+    _r12sc_c_p._prices = _r12sc_price_rows(2)  # at :20 -> 7 published quarters
+    _r12sc_fa2 = _r12sc_c_p._forecast_arrays(_r12sc_t0)
+    _r12sc_run2 = _r12sc_aio.run(_r12sc_c_p.async_run_optimization())
+    _r12sc_cm.whatif.state_for(_r12sc_c_p).last_at = None
+    _r12sc_sim2 = _r12sc_aio.run(_r12sc_c_p.async_simulate({"target_temp": 20.5})).get("error")
+finally:
+    _sa_dt.freeze(None)
+    _sa_dt.DEFAULT_TIME_ZONE = _r12sc_saved_tz
+
+R.check(
+    "fewer than four published price steps refuse with no_prices even when padded (#4454)",
+    len(_r12sc_fa1.prices) > 4 and int(np.sum(_r12sc_fa1.price_known)) == 3
+    and _r12sc_run1 == "no_prices" and _r12sc_sim1 == "no_prices"
+    and int(np.sum(_r12sc_fa2.price_known)) >= 4
+    and _r12sc_run2 is None and _r12sc_sim2 is None,
+    f"fa1_len={len(_r12sc_fa1.prices)} fa1_known={int(np.sum(_r12sc_fa1.price_known))} "
+    f"run1={_r12sc_run1!r} sim1={_r12sc_sim1!r} fa2_known={int(np.sum(_r12sc_fa2.price_known))} "
+    f"run2={_r12sc_run2!r} sim2={_r12sc_sim2!r}",
+)
+
+_r12sc_known = {k: _r12sc_fa1._replace(price_known=np.arange(96) < k).has_min_prices() for k in (0, 3, 4, 5)}
+R.check(
+    "the published-price floor sits at four steps: three refuse, four solve (#4454)",
+    _r12sc_known == {0: False, 3: False, 4: True, 5: True},
+    f"{_r12sc_known}",
+)
+
+# 2) #4479: what-if steady pair reads one snapshot per call and keys the cache on it.
+def _r12sc_wi_coord(now, pool, extra={}):
+    """``_r12sc_coord`` with the mold guard's humidity sensor and a plan in force."""
+    hass, coord = _r12sc_coord(now, {"indoor_humidity_entity": "sensor.rh", "mold_guard_enabled": True, **extra}, pool)
+    hass.states.set("sensor.rh", FakeState("50", last_updated=_sa_dt.utcnow()))
+    rec = coord._solve_record(_r12sc_cm.plan_step_start(now), coord._forecast_arrays(now))
+    coord._optimization_result = _r12sc_oip(rec.optimizer(), rec.inputs)
+    return hass, coord
+
+#: What moves between the two asks of a sequential arm, beside the humidity.
+_R12SC_MOVES = {
+    "seq": lambda c: c.hass.states.set("sensor.rh", FakeState("68", last_updated=_sa_dt.utcnow())),
+    "seq_null": lambda c: None,
+    "seq_prices": lambda c: setattr(c, "_prices", [{**r, "total": 1.5 * r["total"]} for r in c._prices]),
+    "seq_ua": lambda c: setattr(_r12sc_cm._ctx_of(c)._thermal_params, "heat_loss_coefficient", 1.3 * _r12sc_cm._ctx_of(c)._thermal_params.heat_loss_coefficient),
+}
+
+async def _r12sc_steady_case(mode):
+    _r12sc_tz = _sa_dt.DEFAULT_TIME_ZONE
+    _sa_dt.DEFAULT_TIME_ZONE = _r12sc_cm.dt_util.DEFAULT_TIME_ZONE
+    now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_r12sc_tz)
+    _sa_dt.freeze(now)
+    orig_proc, orig_oip = _r12sc_cm._await_process, _r12sc_cm.optimize_in_process
+    pool = _r12sc_Pool(max_workers=2)
+    try:
+        hass, coord = _r12sc_wi_coord(now, pool)
+
+        async def _no_worker(*_a, **_k):
+            raise _r12sc_cm.ProcessWorkerUnavailable("r12sc")
+
+        held_inputs = []
+        paused, resume = _r12sc_thr.Event(), _r12sc_thr.Event()
+
+        def _hooked(opt, inp):
+            if inp.held_start:
+                held_inputs.append(inp)
+                if len(held_inputs) == 1 and mode == "race":
+                    paused.set()
+                    resume.wait(30)
+            return _r12sc_oip(opt, inp)
+
+        _r12sc_cm._await_process = _no_worker
+        _r12sc_cm.optimize_in_process = _hooked
+        overrides = {"power_cap_kw": 1000.0}
+        if mode in _R12SC_MOVES:
+            resume.set()
+            await coord.async_simulate(dict(overrides), limited=False, steady=True)
+            _R12SC_MOVES[mode](coord)
+            held_inputs.clear()
+        task = _r12sc_aio.ensure_future(coord.async_simulate(dict(overrides), limited=False, steady=True))
+        if mode == "race":
+            while not paused.is_set() and not task.done():
+                await _r12sc_aio.sleep(0.005)
+            hass.states.set("sensor.rh", FakeState("68", last_updated=_sa_dt.utcnow()))
+            resume.set()
+        payload = await task
+        gap = 0.0
+        if len(held_inputs) >= 2:
+            a, b = held_inputs[0].limits.min_temp_floors, held_inputs[1].limits.min_temp_floors
+            gap = 0.0 if a is None and b is None else float(np.max(np.abs(np.asarray(a) - np.asarray(b))))
+        return len(held_inputs), gap, float(payload.get("monthly_steady_cost_delta") or 0.0)
+    finally:
+        _r12sc_cm._await_process, _r12sc_cm.optimize_in_process = orig_proc, orig_oip
+        pool.shutdown(wait=True)
+        _sa_dt.freeze(None)
+        _sa_dt.DEFAULT_TIME_ZONE = _r12sc_tz
+
+_r12sc_wi_race = _r12sc_aio.run(_r12sc_steady_case("race"))
+_r12sc_wi_seq = _r12sc_aio.run(_r12sc_steady_case("seq"))
+_r12sc_wi_null = _r12sc_aio.run(_r12sc_steady_case("seq_null"))
+_r12sc_wi_moved = {m: _r12sc_aio.run(_r12sc_steady_case(m)) for m in ("seq_prices", "seq_ua")}
+R.check(
+    "what-if steady pair reads one snapshot during an in-call race and re-solves after a state change (#4479)",
+    _r12sc_wi_race[0] == 2 and _r12sc_wi_race[1] == 0.0 and _r12sc_wi_race[2] == 0.0
+    and _r12sc_wi_seq[0] == 2 and _r12sc_wi_seq[1] == 0.0 and _r12sc_wi_seq[2] == 0.0
+    and _r12sc_wi_null[0] == 1 and _r12sc_wi_null[2] == 0.0,
+    f"race={_r12sc_wi_race} seq={_r12sc_wi_seq} null={_r12sc_wi_null}",
+)
+R.check(
+    "a price or a house parameter that moves between two asks reprices the live half: an ask that changes nothing reads 0 (#4479)",
+    all(n == 2 and delta == 0.0 for n, _gap, delta in _r12sc_wi_moved.values()),
+    f"{_r12sc_wi_moved}",
+)
+
+# 2b) #4479's class: every input the kept half's solve is built from, one at a
+#     time. The rows are the dataclasses' own fields, never a list kept here, so
+#     a field added later is driven without an edit. The two solves are stubbed:
+#     what is counted is whether the live half ran again.
+import dataclasses as _r12sc_dc  # noqa: E402
+
+from heatpump_optimizer import draw_range as _r12sc_dr  # noqa: E402
+from heatpump_optimizer import rooms as _r12sc_rooms  # noqa: E402
+from heatpump_optimizer.valve_store import SecondSource as _r12sc_Src  # noqa: E402
+
+_R12SC_NIGHT = {f"number.hp_night_mode_{e}_{u}": "0" for e in ("start", "end") for u in ("hour", "minute")}
+_R12SC_QUIET = {
+    "heat_pump_capacity_limited_entity": "binary_sensor.hp_night_mode_frequency_reduction_active",
+    "quiet_silent_windows": "13:00-20:00",
+    "silent_mode_power_fraction": 0.5,
+}
+#: What the live half never reads, so a move of it must keep the half: the wood
+#: stove's step, the monthly scaling, a snowfall series no solve is handed, and
+#: the charge flag the last scheduled solve's own (``solved_charge``) replaces.
+_R12SC_UNREAD = {"snapshot.dt_hours", "snapshot.horizon_hours", "horizon.snowfall", "state.dhw_charge_under_way"}
+
+
+def _r12sc_moved(value, name):
+    """``value`` changed, type kept: what one field reads after a live write."""
+    if isinstance(value, bool):
+        return not value
+    if isinstance(value, (int, float)):
+        return type(value)(value + 1) if np.isfinite(value) else 1.0
+    if isinstance(value, np.ndarray):
+        if value.dtype == bool:  # the last step's flag: all of them off is no_prices, no ask at all
+            return np.append(value[:-1], not value[-1])
+        return np.where(np.isfinite(value), value, 0.0) + 1.0
+    if isinstance(value, str):
+        return value + "x"
+    if isinstance(value, frozenset):
+        return value | {_r12sc_dt(2026, 12, 16).date()}
+    if isinstance(value, tuple):
+        return tuple(_r12sc_moved(v, name) for v in value) or (1.0,)
+    if isinstance(value, list):
+        return [*value, *(value[:1] or [(1.0, 2.0)])]
+    if value is None:
+        return 1.0
+    if isinstance(value, dict):
+        key = next(iter(value), None)
+        return {**value, key: 1.0 if key is None else _r12sc_moved(value[key], name)}
+    learner = _r12sc_copy.deepcopy(value)  # a learner: the first thing it holds moves, its type does not
+    slots = [f.name for f in _r12sc_dc.fields(learner)] if _r12sc_dc.is_dataclass(learner) else list(getattr(learner, "__slots__", ())) or list(vars(learner))
+    object.__setattr__(learner, slots[0], _r12sc_moved(getattr(learner, slots[0]), slots[0]))
+    return learner
+
+
+def _r12sc_drawn(params, first_kw):
+    """A draw range that learned five runs opening at ``first_kw`` over the floor."""
+    draw, t, lo = _r12sc_dr.DrawRange(), _r12sc_t0.timestamp() - 86400.0, float(params.min_electrical_power)
+    run = [(lo + first_kw * (1 - i / 12), lo, 0.0) for i in range(12)] + [(lo, lo, 0.0)] * 12 + [(0.02, 0.0, 0.0)] * 12
+    for drawn, space, dhw in [(0.02, 0.0, 0.0)] + run * 5:
+        _r12sc_dr.fold(draw, drawn, (space, dhw), params, span=_r12sc_dr.Span(t, t + 300.0), frozen=False, distorted=False, defrost=False)
+        t += 300.0
+    return draw
+
+
+async def _r12sc_key_census():
+    now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
+    _sa_dt.freeze(now)
+    try:
+        hass, coord = _r12sc_wi_coord(now, None, _R12SC_QUIET)
+        for eid, reading in _R12SC_NIGHT.items():
+            hass.states.set(eid, FakeState(reading))
+        plan, live_runs, moves = coord._optimization_result, [], {}
+        real_horizon, real_hubs, real_capture = coord._forecast_arrays, coord._solve_hubs, _r12sc_cm._capture_whatif
+        n = len(real_horizon(now).prices)
+
+        def _source(kw, cost):
+            return {"second_source": _r12sc_Src(capacity_kw=np.full(n, kw), design_spread_k=5.0), "source_cost": np.full(n, cost)}
+
+        params = _r12sc_cm._ctx_of(coord)._thermal_params
+        base = {
+            "source": _source(3.0, 0.4), "draw": _r12sc_drawn(params, 0.8), "margins": np.full(n, 0.1),
+            "lift": _r12sc_rooms.HeldLift(lift_c=0.4, anchor_c=0.5),
+        }
+        # Each snapshot field's move, by hand: most are not numbers.
+        snap_moves = {
+            "config_raw": lambda v: {**v, "quiet_silent_windows": "13:00-21:00"},
+            "quiet_states": lambda v: {},
+            "source": lambda v: _source(3.0, 0.5),
+            "draw": lambda v: _r12sc_drawn(params, 0.6),
+            "lift": lambda v: _r12sc_dc.replace(v, lift_c=0.3),
+        }
+
+        async def _off_loop(_hass, fn, *args):
+            if fn is not _r12sc_cm.optimize_in_process:
+                return (((0.0,), 0.0), ((0.0,), 0.0))  # reference_days: no setpoint moved
+            live_runs.append(args)
+            return plan
+
+        async def _shadow(*_a, **_k):
+            return plan
+
+        def _capture(c, horizon):
+            snap = _r12sc_dc.replace(real_capture(c, horizon), **base)
+            return _r12sc_dc.replace(snap, **{
+                f: snap_moves.get(f, lambda v, f=f: _r12sc_moved(v, f))(getattr(snap, f)) for f in moves.get("snapshot", ())})
+
+        def _horizon(at):
+            got = real_horizon(at)
+            return got._replace(**{f: _r12sc_moved(getattr(got, f), f) for f in moves.get("horizon", ())})
+
+        def _hubs(*a, **k):
+            hubs = dict(zip(("config", "params", "state"), real_hubs(*a, **k)))
+            for owner, hub in hubs.items():
+                for f in moves.get(owner, ()):
+                    setattr(hub, f, _r12sc_moved(getattr(hub, f), f))
+            return tuple(hubs.values())
+
+        async def _live_solves():
+            live_runs.clear()
+            answer = await coord.async_simulate({"power_cap_kw": 1000.0}, limited=False, steady=True)
+            return len(live_runs) - 1 if _r12sc_cm.whatif.STEADY_KEY in answer else None
+
+        coord._forecast_arrays, coord._solve_hubs = _horizon, _hubs
+        rows = {
+            "snapshot": [f.name for f in _r12sc_dc.fields(_r12sc_cm.whatif.WhatIfSnapshot)],
+            "horizon": list(_r12sc_cm.ForecastArrays._fields),
+        }
+        for owner, hub in zip(("config", "params", "state"), real_hubs(n, banded=False)):
+            rows[owner] = [f.name for f in _r12sc_dc.fields(hub) if not f.name.endswith("_cache")]
+        out = {}
+        with _r12sc_mock.patch.multiple(_r12sc_cm, _await_off_loop=_off_loop, _await_optimize=_shadow, _capture_whatif=_capture):
+            out["first"], out["again"] = await _live_solves(), await _live_solves()
+            for owner, names in rows.items():
+                for name in names:
+                    moves[owner] = (name,)
+                    out[f"{owner}.{name}"] = await _live_solves()
+                    moves.clear()
+                    out[f"{owner}.{name} back"] = await _live_solves()
+        return out
+    finally:
+        _sa_dt.freeze(None)
+
+_r12sc_census = _r12sc_aio.run(_r12sc_key_census())
+_r12sc_want = {
+    k: 0 if k == "again" or k.removesuffix(" back") in _R12SC_UNREAD else 1 for k in _r12sc_census
+}
+R.check(
+    "every live input the kept what-if half is built from re-solves it when it moves, and nothing else does (#4479)",
+    len(_r12sc_census) > 300 and _r12sc_census == _r12sc_want,
+    f"rows={len(_r12sc_census)} wrong={ {k: v for k, v in _r12sc_census.items() if v != _r12sc_want[k]} }",
+)
+
+_r12sc_out = np.array([-20.0, 10.0])
+_r12sc_mf = _r12sc_cm.whatif.mold_floors_for(_r12sc_out, 60.0, 21.0, 0.7)
+_r12sc_no_mf = [_r12sc_cm.whatif.mold_floors_for(_r12sc_out, rh, room, 0.7) for rh, room in ((None, 21.0), (60.0, None), (60.0, float("nan")))]
+_r12sc_cap = float(np.mean(_r12sc_mf))
+_r12sc_capped = _r12sc_cm.whatif.WhatIfSnapshot.capped_mold_floors(SimpleNamespace(mold_floors=_r12sc_mf), _r12sc_cap)
+R.check(
+    "a what-if's mold floor is higher the colder it is outside and stops at the simulated target; no humidity or no room reading is no floor (#4479)",
+    _r12sc_mf[0] > _r12sc_mf[1] and _r12sc_capped.tolist() == [_r12sc_cap, _r12sc_mf[1]] and _r12sc_no_mf == [None] * 3,
+    f"floors={_r12sc_mf} capped at {_r12sc_cap}: {_r12sc_capped} none={_r12sc_no_mf}",
+)
+
+# 2c) a live half whose job has no digest is solved every time and never kept.
+_r12sc_held = _r12sc_cm.whatif.WhatIfState()
+_r12sc_nokey_runs = []
+
+async def _r12sc_nokey(job, anchor=_R12SC_QUIET):
+    async def _solve(j):
+        _r12sc_nokey_runs.append(j)
+        return j
+    return await _r12sc_cm.whatif.steady_pair(_r12sc_held, anchor, lambda _asked: job, _solve, {})
+
+_r12sc_nk = [_r12sc_aio.run(_r12sc_nokey((lambda: 0, 1))) for _ in range(2)]
+_r12sc_nk_kept, _r12sc_nk_runs = _r12sc_held.live_steady, len(_r12sc_nokey_runs)
+_r12sc_aio.run(_r12sc_nokey((0, 1)))
+_r12sc_aio.run(_r12sc_nokey((0, 1)))
+_r12sc_same_plan = len(_r12sc_nokey_runs)
+_r12sc_aio.run(_r12sc_nokey((0, 1), dict(_R12SC_QUIET)))  # an equal plan, another object
+R.check(
+    "a live half that cannot be digested still prices the ask and is never kept; one that can is (#4479)",
+    None not in _r12sc_nk and _r12sc_nk_kept is None and _r12sc_nk_runs == 4 and _r12sc_same_plan == 4 + 2 + 1,
+    f"pairs={len(_r12sc_nk)} kept={_r12sc_nk_kept} runs={_r12sc_nk_runs}/{_r12sc_same_plan}",
+)
+R.check(
+    "a new plan object solves its own live half, whatever its inputs equal (#4479)",
+    len(_r12sc_nokey_runs) - _r12sc_same_plan == 2,
+    f"runs under a second plan: {len(_r12sc_nokey_runs) - _r12sc_same_plan}",
+)
+
+# 3) #4548: a refresh request arriving during the disinfection-follower await
+#    in _async_update_data's finally must be absorbed and trigger a trailing refresh.
+async def _r12sc_follower_case(send_request):
+    hass = FakeHass()
+    entry = _r12sc_Entry(data={**_r12sc_LC, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"})
+    coord = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, entry)
+    entries = {"n": 0}
+    rec = {"flag_set": None, "absorbed": None}
+    spawned = []
+    orig_update = coord._async_update_data
+
+    async def _counted():
+        entries["n"] += 1
+        return await orig_update()
+
+    async def _fail_read():
+        raise RuntimeError("r12sc: stop before solve")
+
+    async def _fake_follow(_lock):
+        if send_request and entries["n"] == 1:
+            rec["flag_set"] = coord._refresh_task is not None
+            await coord.async_request_refresh()
+            rec["absorbed"] = _r12sc_sg.gate_for(coord).trailing
+
+    coord._async_update_data = _counted
+    coord._async_read_inputs = _fail_read
+    coord._legionella.follower.async_follow_missed = _fake_follow
+    coord.entry.async_create_background_task = lambda _h, coro, **_k: spawned.append(coro)
+    await coord.async_request_refresh()
+    while spawned:
+        await spawned.pop(0)
+    return entries["n"], rec
+
+_r12sc_fol_req = _r12sc_aio.run(_r12sc_follower_case(True))
+_r12sc_fol_null = _r12sc_aio.run(_r12sc_follower_case(False))
+R.check(
+    "refresh request during disinfection-follower await is absorbed as trailing (#4548)",
+    _r12sc_fol_req == (2, {"flag_set": True, "absorbed": True})
+    and _r12sc_fol_null[0] == 1,
+    f"req={_r12sc_fol_req} null={_r12sc_fol_null}",
+)
+
+# 4) #4565: off-loop replay, recovery, and sysid jobs never pass the live model/experiment.
+async def _r12sc_offloop_copies():
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-5.0"))
+    cfg = {**_r12sc_LC, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "mixing_valve_mode": _r12sc_mv.MODE_MANUAL}
+    coord = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, _r12sc_Entry(data=cfg))
+    seen = []
+    orig_proc = _r12sc_cm._await_process
+
+    async def _no_worker(*_a, **_k):
+        raise _r12sc_cm.ProcessWorkerUnavailable("r12sc")
+
+    async def _capture(fn, *args):
+        seen.append((fn.__name__, args))
+        return fn(*args)
+
+    _r12sc_cm._await_process = _no_worker
+    hass.async_add_executor_job = _capture
+    try:
+        st = _r12sc_TS(room_temperature=21.0, slab_temperature=26.0, outdoor_temperature=-5.0, buffer_tank_temperature=40.0)
+        now = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
+        iv = _r12sc_cm.FabricInterval(st, now - _r12sc_td(minutes=15), now, 0.25, 1.2)
+        await _r12sc_cm._replay_interval(coord, st, 1.2, iv.start, 0.25, "test", None)
+        await _r12sc_cm._hybrid_replayed(coord, iv, object(), None)
+        est = _r12sc_cm._recovery_off_loop(hass, coord._thermal_model, st)
+        await est(21.0)
+        try:
+            await _r12sc_cm._sysid_step_off_loop(hass, coord._sysid, now=now)
+        except Exception:  # noqa: BLE001
+            pass
+    finally:
+        _r12sc_cm._await_process = orig_proc
+    return coord, seen
+
+_r12sc_ol_coord, _r12sc_ol_seen = _r12sc_aio.run(_r12sc_offloop_copies())
+_r12sc_ol_bad = [
+    name for name, args in _r12sc_ol_seen
+    if args and (args[0] is _r12sc_ol_coord._thermal_model or args[0] is _r12sc_ol_coord._sysid)
+]
+R.check(
+    "off-loop replay, recovery, and sysid jobs hand copies, never live coordinator objects (#4565)",
+    len(_r12sc_ol_seen) == 4 and _r12sc_ol_bad == [],
+    f"seen={[n for n, _ in _r12sc_ol_seen]} live_leaks={_r12sc_ol_bad}",
+)
+
+# 5) #4687: _known_prices_for reads ingress's 'total' key, never private _raw_value fallbacks.
+_r12sc_kp_t0 = _r12sc_dt(2026, 12, 15, 12, 0, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
+_r12sc_kp_coord = _r12sc_coord(_r12sc_kp_t0)[1]
+_r12sc_kp_coord._prices = [
+    {"starts_at": _r12sc_kp_t0.isoformat(), "total": 1.25},
+    {"starts_at": (_r12sc_kp_t0 + _r12sc_td(hours=1)).isoformat(), "value": 9.99},
+    {"starts_at": (_r12sc_kp_t0 + _r12sc_td(hours=2)).isoformat(), "price": 8.88},
+]
+_r12sc_kp_got = _r12sc_kp_coord._known_prices_for([_r12sc_kp_t0, _r12sc_kp_t0 + _r12sc_td(hours=1)])
+R.check(
+    "_known_prices_for reads only ingress's 'total' key and drops _raw_value (#4687)",
+    _r12sc_kp_got == [1.25] and not hasattr(_r12sc_cm, "_raw_value"),
+    f"got={_r12sc_kp_got} has_raw_value={hasattr(_r12sc_cm, '_raw_value')}",
+)
+
+# 6) #4688: async_shutdown leaves tasks still running after the wait cap tracked
+#    until their own done callbacks remove them.
+async def _r12sc_shutdown_keeps_inflight():
+    c = _r12sc_coord(_r12sc_t0)[1]
+    c.hass.async_create_task = lambda coro, **_k: _r12sc_aio.get_running_loop().create_task(coro)
+    gate = _r12sc_aio.Event()
+
+    async def _slow():
+        await gate.wait()
+
+    task = c._spawn(_slow())
+    orig_wait = _r12sc_aio.wait
+
+    async def _fast_wait(tasks, timeout=None):
+        return await orig_wait(tasks, timeout=0.02)
+
+    with _r12sc_mock.patch.object(_r12sc_aio, "wait", _fast_wait):
+        await c.async_shutdown()
+    kept_while_running = task in c._background_tasks
+    gate.set()
+    await task
+    await _r12sc_aio.sleep(0)
+    dropped_when_done = task not in c._background_tasks
+    return kept_while_running, dropped_when_done
+
+_r12sc_sd_res = _r12sc_aio.run(_r12sc_shutdown_keeps_inflight())
+R.check(
+    "async_shutdown keeps in-flight background tasks tracked until their done callback runs (#4688)",
+    _r12sc_sd_res == (True, True),
+    f"kept_while_running, dropped_when_done = {_r12sc_sd_res}",
+)
+
+# 7) #4696: _update_current_state reads the context after each await, never republishing a replaced one.
+class _R12ScMsg:
+    def __init__(self, payload):
+        self.payload = payload
+
+def _r12sc_repub_case(event, seam):
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.4"))
+    hass.states.set("sensor.outdoor", FakeState("-3.0"))
+    c = _r12sc_cm.HeatPumpOptimizerCoordinator(hass, _r12sc_Entry(data={
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
+
+    async def _noop():
+        return None
+
+    c.async_request_refresh = _noop
+    calls = {"n": 0}
+    orig = getattr(c.slab_keep, seam)
+
+    async def _wrapped(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            if event == "params":
+                await c.async_update_thermal_params({"house_heat_loss_coefficient": 0.4242})
+            else:
+                c._async_handle_ecl110_state_message(_R12ScMsg('{"displace": 1.0, "effective_displace": 2.5}'))
+        return await orig(*a, **k)
+
+    setattr(c.slab_keep, seam, _wrapped)
+    if seam == "async_note_cycle":
+        c.slab_keep.saved_at = None
+    _r12sc_aio.run(c._update_current_state())
+    ctx = _r12sc_cm._ctx_of(c)
+    if event == "params":
+        return ctx._thermal_params.heat_loss_coefficient == 0.4242
+    return ctx._current_state.ecl110_effective_displace == 2.5
+
+_r12sc_rp = [
+    _r12sc_repub_case("params", "async_first_seed"),
+    _r12sc_repub_case("ecl110", "async_first_seed"),
+    _r12sc_repub_case("ecl110", "async_note_cycle"),
+]
+R.check(
+    "_update_current_state never republishes a replaced context or pre-await state (#4696)",
+    _r12sc_rp == [True, True, True],
+    f"outcomes={_r12sc_rp}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
