@@ -142,7 +142,7 @@ def law(held, inp, now, base, on):
         held.feedback = None
         return base
     power, rec = pa.finite_float(inp.measured_power_kw), held.feedback
-    if rec is not None and pa.utc_elapsed_seconds(now, rec.seen) > pa.FEEDBACK_WINDOW.total_seconds():
+    if rec is not None and pa.utc_elapsed_seconds(now, rec.seen) > pa.arbiter_record.FEEDBACK_WINDOW.total_seconds():
         rec = None
     if rec is None:
         rec = held.feedback = FeedbackRun(now, base, now)

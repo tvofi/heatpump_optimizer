@@ -80460,7 +80460,7 @@ def _r11awb_fb(power, on=True, passes=((60, True),)):
     return rec, held.feedback, out
 
 
-_r11awb_w = _r11ar_pa.FEEDBACK_WINDOW.total_seconds()
+_r11awb_w = _r11ar_pa.arbiter_record.FEEDBACK_WINDOW.total_seconds()
 # one stop pass; a next pass exactly one window later (still kept); one past the window
 _r11awb_a = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0),)))
 _r11awb_b = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0), (60 + _r11awb_w, 0))))
@@ -97042,7 +97042,7 @@ def _fb_running(start_s, seen_s, now=_FB_T0 + timedelta(hours=1), **fields):
 
 
 _FB_NOW = _FB_T0 + timedelta(hours=1)
-_FB_WIN_S = _fb_pa.FEEDBACK_WINDOW.total_seconds()
+_FB_WIN_S = _fb_pa.arbiter_record.FEEDBACK_WINDOW.total_seconds()
 _FB_HOLD_S = _fb_pa.FEEDBACK_START_HOLD.total_seconds()
 # A run last seen exactly one window ago is the same run (the reset is for a longer gap).
 _fb_c, _fb_h, _fb_i = _fb_unit()

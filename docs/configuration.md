@@ -888,11 +888,15 @@ writes, at every 15-minute plan step:
   control diagnostics say why in `feedback_off`.
   - It also needs a power sensor that reports often enough: usually within
     2 minutes on a *Return* unit and within 5 on a *Flow* unit. A sensor that
-    is unavailable between its reports as a rule does not count as one. On a
-    slower one the value is the one written with the option off, and the pump
-    draws more than planned. In simulation that was 3.0 to 4.0 kW on a planned
-    2.5 kW, and on a small pump 2.1 kW on a planned 0.5 kW. A sensor that
     reports only when its value changes counts as read.
+  - On a slower sensor the value starts at the one written with the option
+    off, for 5 minutes. It then moves by 0.2 K a minute against the difference
+    between the measured draw and the planned level, and stands still while
+    the two are within 10 % of each other.
+  - With a sensor that is regularly unavailable between its reports, it is the
+    value written with the option off. The pump then draws more than planned:
+    in simulation 3.0 to 4.0 kW on a planned 2.5 kW, and on a small pump
+    2.1 kW on a planned 0.5 kW.
   - One missed reading changes nothing: the last value written stands for up
     to 3 minutes.
   - Before the compressor draws, the value is that of the lowest heating

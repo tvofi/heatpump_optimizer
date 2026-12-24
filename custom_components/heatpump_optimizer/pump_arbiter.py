@@ -191,6 +191,7 @@ from .arbiter_record import (
     OWN_MODES as _OWN_MODES,
     SLOTS as _SLOTS,
     STATES as _STATES,
+    FEEDBACK_START_HOLD, FEEDBACK_STOP_MARGIN_K,
     ArbiterState as ArbiterState,
     FeedbackRun,
     state_for as state_for,
@@ -265,16 +266,6 @@ _TICK = timedelta(minutes=1)
 #: Sent with the entry id when a ledger row closes (:mod:`duty_ledger`).
 DUTY_STEP_SIGNAL = "heatpump_optimizer_duty_step_{}"
 
-#: The power-feedback loop on a water set-point (R10-WATER-SETPOINT-FEEDBACK,
-#: outside report #3380; R12-SEAM-actuation-feedback): a controller that
-#: integrates on target minus its controlled temperature holds its draw where
-#: the two are equal, so the target is that temperature plus a gain on the
-#: draw error. Passes further apart than this end a run.
-FEEDBACK_WINDOW = timedelta(minutes=3)
-#: How long the start target is held with no draw, and how long a run's start
-#: programme (about 3 minutes at a fixed speed, measured on the reporting
-#: install) teaches the trim nothing.
-FEEDBACK_START_HOLD = timedelta(minutes=5)
 #: The gain, K per kW of error; the trim, K per kW-minute, and its bound, K:
 #: what a sensor reading off the controller's own leaves.
 FEEDBACK_GAIN_K_PER_KW = 2.0
@@ -287,10 +278,6 @@ FEEDBACK_TRIM_MAX_K = 1.5
 #: 0.1 K rise between passes, 0.3 K alone cannot stop it, because a loop write is
 #: sent below :data:`SETPOINT_TOLERANCE` too (``arbiter_record.note_sent``).
 FEEDBACK_DOWN_K = 0.3
-#: After a stop the loop caused, how much closer to the inlet than the gap
-#: that stopped the compressor the target is held for the rest of this
-#: arbiter state's life, K: two 0.1 K entity steps.
-FEEDBACK_STOP_MARGIN_K = 0.2
 #: Past the gate by any amount the entity's step rounding does not absorb,
 #: so the loop's lowest write is the gate plus one entity step (I2).
 FEEDBACK_GATE_CLEAR_K = 0.01
@@ -932,7 +919,7 @@ def _loop_off(inp: ArbiterInputs, held: ArbiterState) -> str | None:
     cfg = EntryConfig.from_mapping(inp.config)
     checks = (("indoor_setpoint", _flow_unit(cfg)), ("option_off", cfg.space_setpoint_power_feedback),
               ("no_power_meter", cfg.heat_pump_power_entity), ("controlled_temperature_unread", _controlled_c(inp) is not None),
-              ("slow_power_meter", not held.meter.slow))
+              ("power_meter_often_unread", not held.meter.gone))
     return next((why for why, ok in checks if not ok), None)
 
 
@@ -940,14 +927,19 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
     """The space water target under the power-feedback loop, else ``base``, today's open-loop one.
 
     On a qualifying pass (``on``, :func:`_feedback_on`) with the controlled temperature read
-    (:func:`_controlled_c`), a meter that reports often enough (``arbiter_record.MeterRate``) and a run known
-    (``arbiter_record.loop_run``). Before the compressor draws, the modulation floor's target, then ``base`` once that
-    started nothing for :data:`FEEDBACK_START_HOLD`; the same on water a hot-water leg left hot (``flow_anchor.settling``).
+    (:func:`_controlled_c`), a meter that reports often enough (``arbiter_record.MeterRate``; for one that keeps its
+    value longer, :func:`_sampled_target`) and a run known (``arbiter_record.loop_run``). Before the compressor draws, the modulation floor's target, then
+    ``base`` once that started nothing for :data:`FEEDBACK_START_HOLD`; the same on water a hot-water leg left hot (``flow_anchor.settling``).
     While it draws, the controlled temperature plus the gain on the draw error plus the trim, within :func:`_feedback_bounds`.
     """
     cv, power = _controlled_c(inp) if on else None, finite_float(inp.measured_power_kw)
-    slow = held.meter.note(arbiter_record.meter_report(inp.hass, inp.config, now) if power is not None else None, not _return_unit(inp.config))
-    if base is None or cv is None or slow or (rec := arbiter_record.loop_run(held, now, base, power is not None, FEEDBACK_WINDOW)) is None:
+    held.meter.note(arbiter_record.meter_report(inp.hass, inp.config, now) if power is not None else None, not _return_unit(inp.config))
+    if base is None or cv is None:
+        held.feedback = None
+        return base
+    if arbiter_record.sampled_pace(held):
+        return _sampled_target(held, inp, now, base, power)
+    if held.meter.gone or (rec := arbiter_record.loop_run(held, now, base, power is not None)) is None:
         held.feedback = None
         return base
     minutes = arbiter_record.note_reading(held, rec, now, None if power is None else power >= ran_kw(inp), cv, base)
@@ -957,6 +949,18 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
     else:
         error = None if power is None else (_step_kw(inp, now) or 0.0) - power
         out = _running_target(held, rec, inp, cv, base, error, 0.0 if young else minutes) or base
+    arbiter_record.note_sent(held, rec, out, base)
+    return out
+
+
+def _sampled_target(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float, power: float | None) -> float | None:
+    """The target on a meter that reports too seldom for the loop, else ``base`` (``arbiter_record.sampled_run``)."""
+    live = arbiter_record.sampled_run(held, now, base, _flow_inlet_c(inp), power, power is not None and power < ran_kw(inp))
+    if live is None:
+        return base
+    (rec, minutes), (lo, hi) = live, _feedback_bounds(held, live[0], inp, live[0].cv_c, math.inf)
+    rec.w_c = min(max(arbiter_record.sampled_nudge(rec, _step_kw(inp, now) or 0.0, finite_float(_band_kw(inp)[0]) or 0.0, minutes), lo), hi)
+    out = _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=lo, hi=hi)
     arbiter_record.note_sent(held, rec, out, base)
     return out
 
@@ -974,8 +978,7 @@ def _running_target(
     """The law of a running pass; ``minutes`` teach the trim, none while the gate holds the target.
     With no ``error`` read the last target stands, within this pass's bounds, and nothing is learned."""
     if error is not None and cv > _heating_floor_c(inp)[1]:
-        trim = held.trim_k + FEEDBACK_TRIM_RATE * minutes * error
-        held.trim_k = min(max(trim, -FEEDBACK_TRIM_MAX_K), FEEDBACK_TRIM_MAX_K)
+        held.trim_k = min(max(held.trim_k + FEEDBACK_TRIM_RATE * minutes * error, -FEEDBACK_TRIM_MAX_K), FEEDBACK_TRIM_MAX_K)
     lo, hi = _feedback_bounds(held, rec, inp, cv, base)
     if error is not None:
         rec.cv_c, rec.w_c = cv, min(max(cv + FEEDBACK_GAIN_K_PER_KW * error + held.trim_k, lo), hi)
@@ -990,21 +993,18 @@ def _feedback_bounds(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, c
     lowered by a negative trim. Nor past a stop bound, a controller cut, the
     controller's limits (:func:`_setpoint_limits_c`) or the gate (I2). Never above
     ``base``, or the lower bound where that is higher; the ceiling and the upper
-    limits outrank both.
+    limits outrank both. A ``SampledRun`` has its own terms (``arbiter_record.bound_terms``) and no ``base``.
 
     The gate is the value a step that does not heat writes, so a heating
     write at or below it tells the controller the step is off. A cut under the lowest heating write
     (:func:`_heating_floor_c`) is left out; the upper limit is :func:`_space_limit_c`'s, under the same rule.
     """
     clear, lowest = _heating_floor_c(inp)
-    lows = [cv + max(0.0, cv - rec.cv_c) + min(held.trim_k, 0.0) - FEEDBACK_DOWN_K,
-            rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0]]
-    if held.stop_gap_k is not None:
-        lows.append(cv - held.stop_gap_k + FEEDBACK_STOP_MARGIN_K)
+    raised, gap = arbiter_record.bound_terms(held, rec, cv)
+    lows = (cv + raised - FEEDBACK_DOWN_K, rec.cut_lo_c, clear, _setpoint_limits_c(inp)[0], None if gap is None else cv - gap + FEEDBACK_STOP_MARGIN_K)
     lo = max(v for v in lows if v is not None)
-    highs = [max(base, lo), _heat_ceiling_c(inp.config)]
-    highs += [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest]
-    return lo, min(highs)
+    highs = [_heat_ceiling_c(inp.config), max(base, lo)]
+    return lo, min(highs + [v for v in (rec.cut_hi_c, _space_limit_c(inp)) if v is not None and v >= lowest])
 
 
 def _heating_floor_c(inp: ArbiterInputs) -> tuple[float, float]:

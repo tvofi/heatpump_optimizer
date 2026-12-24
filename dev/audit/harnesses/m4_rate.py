@@ -7,13 +7,14 @@
 #   PYTHONPATH=tests/hastub python3 dev/audit/harnesses/m4_rate.py [--arm NAME] [--meter NAME] [--phases] [--check]
 # Meters: each1 every minute; holdN every N minutes, the entity keeping the old value in between;
 #   goneN every N minutes, unavailable in between; change on a move of more than 50 W; outA-B
-#   every minute but for the minutes A to B.
+#   every minute but for the minutes A to B; paceA-B every minute, every five between the minutes A and B.
 # --phases: each holdN and goneN at every minute its report can fall on, the worst of them per cell.
 # --check: exit 1 where a cell starts more often than LIMITS has it. LIMITS is a record, not a reading of
 #   the code: per cell the higher of the starts at main 29be5a7849 and of the one-minute meter's when it
-#   was set, and main's alone where the meter goes unread between its reports. One outage may cost one
-#   start more than main's, and two in one cell, the slow controller with a 0.5 K stop margin and a 0.5 K
-#   entity step on a cold return.
+#   was set, and main's alone where the meter goes unread between its reports, or keeps its value for more
+#   than two minutes on a return target or five on a flow one. One outage, or a change of pace, may cost
+#   one start more than main's, and two in one cell, the slow controller with a 0.5 K stop margin and a
+#   0.5 K entity step on a cold return.
 # Null control: meter each1 equals m4_arms.py --law today but for the 20 W of meter noise added here.
 # Expected at main 29be5a7849, most starts in a cell, flow / return: each1 11/2, hold5 9/2, gone5 4/1.
 import argparse
@@ -29,7 +30,7 @@ import m4_effect as m4  # noqa: E402
 from harness import FakeState  # noqa: E402
 
 METERS = ("each1", "hold2", "gone2", "hold3", "hold4", "hold5", "hold6", "hold10", "gone3", "gone4", "gone5", "gone6", "gone10",
-          "change", "out60-70", "out60-90")
+          "change", "out60-70", "out60-90", "pace60-100")
 UNITS = ("flow", "ret_warm", "ret_cold")
 METER = "sensor.m4_power"
 
@@ -42,6 +43,9 @@ def reading(meter, m, drawn, last, phase=None):
     if meter.startswith("out"):
         a, b = map(int, meter[3:].split("-"))
         return (None, False) if a <= m < b else (drawn, True)
+    if meter.startswith("pace"):
+        a, b = map(int, meter[4:].split("-"))
+        return (drawn, True) if m % (5 if a <= m < b else 1) == 0 else (last, False)
     n = int(meter[4:])
     if m % n == (n // 2 if phase is None else phase):
         return drawn, True
@@ -83,20 +87,25 @@ def run(unit, meter, cell, phase=None):
 #: Starts allowed per cell, in the order of ``arms.CELLS``, by (unit, how the meter goes away): see the header.
 LIMITS = {
     ("flow", ""): (6, 6, 4, 5, 7, 7, 2, 2, 8, 8, 1, 1),
+    ("flow", "late"): (6, 6, 5, 5, 8, 8, 3, 4, 9, 9, 1, 1),
     ("flow", "gone"): (4, 3, 1, 1, 4, 3, 1, 1, 1, 1, 1, 1),
     ("flow", "out"): (4, 3, 2, 2, 4, 3, 2, 2, 2, 2, 2, 2),
     ("ret_warm", ""): (2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1),
     ("ret_warm", "gone"): (1,) * 12,
+    ("ret_warm", "late"): (1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1),
     ("ret_warm", "out"): (2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2),
     ("ret_cold", ""): (2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1),
     ("ret_cold", "gone"): (1,) * 12,
+    ("ret_cold", "late"): (1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1),
     ("ret_cold", "out"): (2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2),
 }
 
 
 def allowed(unit, meter):
     """The recorded limit of each cell."""
-    return LIMITS[unit, next((k for k in ("gone", "out") if meter.startswith(k)), "")]
+    if meter.startswith("hold") and int(meter[4:]) > (5 if unit == "flow" else 2):
+        return LIMITS[unit, "late"]
+    return LIMITS[unit, next((v for k, v in (("gone", "gone"), ("out", "out"), ("pace", "out")) if meter.startswith(k)), "")]
 
 
 def phases(meter, every):

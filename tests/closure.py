@@ -1203,6 +1203,11 @@ INERT_EXCEPT = (
     # tests/entities.py runs, execute the restart reader over planted tags and a
     # planted restart, so an edit to it can turn that script red.
     "dev/audit/harnesses/d15_restart_gaps.py",
+    # R12-SEAM-actuation-feedback: tests/features_actuation.py replays the slow-meter cells of m4_rate.py, which
+    # drives the pump and the plans of the other two, so an edit to any of them can turn that script red.
+    "dev/audit/harnesses/m4_arms.py",
+    "dev/audit/harnesses/m4_effect.py",
+    "dev/audit/harnesses/m4_rate.py",
 )
 
 
