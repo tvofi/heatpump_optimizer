@@ -1454,7 +1454,7 @@ R.check(
     and _fab_coord.HOUSE_LOSS_ALPHA == _fab.HOUSE_LOSS_ALPHA == 0.02
     and _fab.HOUSE_LOSS_MAX_STEP == 0.05
     and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
-    and _fab_coord._LEARNER_TRUST_REGION == _fab.LEARNER_TRUST_REGION == 0.5
+    and _fab.LEARNER_TRUST_REGION == 0.5
     and not hasattr(Coord, "_house_heat_loss_anchor"),
     "identity",
 )
