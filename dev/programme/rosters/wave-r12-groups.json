@@ -1311,7 +1311,7 @@
     "commit": "1d8f7cf7803437ba84e21ad6212e92a7fbfd172e",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs.",
     "pr": 4871
    },
    "gates_finders": false
@@ -1472,12 +1472,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-solver-dhw-legs",
     "commit": null,
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs."
    },
    "prework": {
     "4401": "no STATUS line"
@@ -11184,8 +11184,8 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-modes-f",
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-modes-f-r2",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -12473,7 +12473,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md now, stacked on #4871",
     "pr": null,
-    "note": "overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-SOLVER, R12-MOVE-M3-DUPLICATION, R12-TEXT-verify-comments): overlap admitted: optimizer.py and ledger.py by the hot-file order of ADR-R12-052"
+    "note": "Ruling 2026-12-24: solver-dhw-legs lands before #4871; #4871 may be signed, posted and approved but merges only right before solver-tank-credit-r2 (no release carries it without that repair); tank-credit lands after dhw-legs."
    },
    "gates_finders": false,
    "prework": {}
