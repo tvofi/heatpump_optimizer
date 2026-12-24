@@ -17,3 +17,4 @@
 1798150907 CKPT published: after manual_plan snapshot 6ca9e8bbe26c
 1798154486 CKPT ran tests/entities.py rc=1 snapshot 660fee2ec575
 1798154494 CKPT published: after entities snapshot a650ddd79113
+1798154505 CKPT ran tests/golden.py rc=1 snapshot dc1c0914fe00
