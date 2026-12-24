@@ -879,3 +879,15 @@
 # exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
+
+# R12-SEAM-card-visual-F: ADD-ONLY, base -> head, two leaves on each of the six
+# coordinator captures: sensors.model_status heat_loss.observable and
+# sensors.optimization_status control_connected, the two predicates the card
+# reads instead of guessing from slots. The committed files gain exactly those
+# leaves; every other leaf, and every plan and solver fixture, is untouched.
+coord_minimal  # adds heat_loss.observable and control_connected
+coord_dhw  # adds heat_loss.observable and control_connected
+coord_two_zone  # adds heat_loss.observable and control_connected
+coord_grid_fee  # adds heat_loss.observable and control_connected
+coord_all_features  # adds heat_loss.observable and control_connected
+coord_pv_forecast_sensor  # adds heat_loss.observable and control_connected
