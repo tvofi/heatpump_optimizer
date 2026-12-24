@@ -11,3 +11,4 @@
 1798131350 HB alive
 1798131956 HB alive
 1798132562 HB alive
+1798132657 CKPT DONE: pinfast-proof-live3 published, VERDICT FAIL (expected: 3 sites survived, 1 killed and pinned boost.py:325) snapshot 1a21fb7c7b7a
