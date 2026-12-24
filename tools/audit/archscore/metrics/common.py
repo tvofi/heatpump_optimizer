@@ -515,8 +515,6 @@ class Pkg:
             if r and r[0] == "func":
                 c.methods[name] = r[1]
                 c.kinds[name] = kind or ("method" if self.funcs[r[1]].kind == "function" else self.funcs[r[1]].kind)
-                if kind and own and e.id == name:
-                    self.funcs[own].kind = kind
 
     def _add_cls(self, m: Mod, node: ast.ClassDef, outer: str = "") -> None:
         key = (m.name, outer + node.name)

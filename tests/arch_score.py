@@ -1124,6 +1124,14 @@ def footprint_methods() -> None:
             "return h.Op.f(self)", f"def _f(owner: Any):\n    {_FOOT_BODY.format(i='    ')}\n\nclass Op:\n    f = _f\n"),
         "a decorator of its own that binds nothing": ("return h.Op().f(self)", under("kept", kept)),
         "...its argument given by name": ("return h.Op().f(owner=self)", under("kept", kept)),
+        "...read off a named instance": ("return h._op.f(self)", under("kept", kept) + "\n\n_op = Op()\n"),
+        "...bound to a name": ("return h.f(self)", under("kept", kept) + "\n\nf = Op().f\n"),
+        "...and called in its own module": ("return h.g(self)", under("kept", kept) + "\n\nf = Op().f\n\n\ndef g(who: Any):\n    f(who)\n"),
+        "names for staticmethod that go round": ("return h.Op.f(self)", under("sm", "sm = _s\n_s = sm\n\n\n")),
+        **{f"{name}, with room for a receiver": (call, helper.replace("owner: Any", "owner: Any, k=1")) for name, call, helper in (
+            ("an alias of staticmethod", "return h.Op().f(self)", under("sm", "sm = staticmethod\n\n\n")),
+            ("f = staticmethod(f)", "return h.Op().f(self)", bare + "\n    f = staticmethod(f)\n"),
+            ("g = staticmethod(f)", "return h.Op().g(self)", bare + "\n    g = staticmethod(f)\n"))},
         "a static method of a nested class": ("return h.Outer.Op.f(self)", outer.replace("        def", "        @staticmethod\n        def")),
         "a method of a nested class, with no decorator": ("return h.Outer.Op.f(self)", outer),
         "a method of an instance's nested class": ("return h.Outer().Op.f(self)", outer),
@@ -1134,6 +1142,24 @@ def footprint_methods() -> None:
             all(on == alone + 2 for on, _, alone in got.values()), f"plain {plain}: {got}")
     R.check("...and each read lower with C27 off, which is the game",
             all(o < on for on, o, _ in got.values()), f"plain {plain}: {got}")
+    with tempfile.TemporaryDirectory(prefix="archscore-bind-") as tmp:
+        pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+        pkg.mkdir(parents=True)
+        (pkg / "coordinator.py").write_text(_FOOT_PKG % "pass")
+        (pkg / "h.py").write_text(
+            "def _late(me, owner, k=1):\n    return owner\n\n\ndef _free(who, k=1):\n    return who\n\n\ndef _mine(me):\n    return me\n\n\n"
+            "class Op:\n    late = _late\n    free = staticmethod(_free)\n    mine = _mine\n\n\n"
+            "def a(x):\n    pass\n\n\ndef b(x):\n    pass\n\n\ndef c(x):\n    pass\n\n\n"
+            "def go(coord):\n    late, free = Op().late, Op().free\n    late(coord)\n    free(coord)\n"
+            "    a(Op().late(coord))\n    b(Op().free(coord))\n    c(Op().mine())\n")
+        common.reset_caches()
+        common.load.cache_clear()
+        env, _ = common.engine(common.load(tmp), indirect=True).propagate(None)
+    hub = {f"{f}.{p}": common.COORD in env[f"h:{f}"].get(p, ()) for f, p in (
+        ("_late", "me"), ("_late", "owner"), ("_free", "who"), ("_free", "k"), ("a", "x"), ("b", "x"))}
+    R.check("a function a class body names binds a receiver, one it wraps in staticmethod does not, called or held as a value",
+            hub == {"_late.me": False, "_late.owner": True, "_free.who": True, "_free.k": False, "a.x": True, "b.x": True}
+            and bool(env["h:c"].get("x")), f"{hub} {env['h:c']}")
     # ``twin`` is the coordinator's own method and is handed one: its class counts it, and nothing counts it again.
     own, own_off = reading("return self.twin(self) + 1", "X = 1\n")
     R.check("coord_footprint (C27) control: the coordinator's own method handed a coordinator is counted once",
@@ -1197,8 +1223,8 @@ def annotated_clones() -> None:
     small = "x = cast(dict[str, dict[str, tuple[int, float, str]]], box.f(k))\nx.go(k)"
     R.check("clone window (C26): a cast lifts no small pair over the threshold",
             copies(small, small) == 0 and copies(small, small, on=False) == 2, f"{copies(small, small)}")
-    R.check("clone window (C26) control: another function of two arguments is no label",
-            copies(plain, plain.replace("box.third(k, 2)", "box.cast(float, box.third(k, 2))")) == 0)
+    others = [copies(plain, plain.replace("box.third(k, 2)", o)) for o in ("box.cast(float, box.third(k, 2))", "cast(float, box.third(k, 2), k)")]
+    R.check("clone window (C26) control: another function, or another number of arguments, is no label", others == [0, 0], f"{others}")
     a, b = "x = box.f(k)\nx.go()", "x: dict[str, dict[str, tuple[int, float, str]]] = box.f(k)\nx.go()"
     a, b = a.replace("()", "(k)"), b.replace("()", "(k)")
     wide = "Union[" + ", ".join(f"T{i}" for i in range(12)) + "]"
@@ -1293,6 +1319,8 @@ def shared_helpers() -> None:
         ("its helper", "w(self)", "\n\ndef w(o):\n    o.c.box['k'] = 1\n"),
         ("its helper, by a local", "w(self)", "\n\ndef w(o):\n    box = o.c.box\n    box['k'] = 1\n"),
         ("its helper, by a local that is the coordinator", "w(self)", "\n\ndef w(o):\n    c = o.c\n    c.box['k'] = 1\n"),
+        ("its helper, by setattr", "w(self)", "\n\ndef w(o):\n    setattr(o.c.box, 'k', 1)\n"),
+        ("its helper, by a mutation", "w(self)", "\n\ndef w(o):\n    o.c.box.update(k=1)\n"),
         ("a helper handed the coordinator", "w(self.c)", "\n\ndef w(o):\n    o.box['k'] = 1\n"),
         ("its method", "self.c.box['k'] = 1", ""))}
     R.check("shared_inplace_writes (C29): a write into the coordinator's state counts, through whichever object it goes",
