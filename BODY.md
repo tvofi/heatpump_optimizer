@@ -84,21 +84,50 @@ Against the unfixed merge `0d57b250282` the census refuses exactly the verdict's
 
 ## Figures
 
-At this head (`b78926586b`), 11 scripts:
+At this head (`b78926586b`), 40 scripts:
 
+- `python3 tests/arch_score.py`: exit 0, `ALL 280 ARCHITECTURE SCORE CHECKS PASSED`
+- `python3 tests/arch_score_head.py`: exit 0, `ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED`
+- `python3 tests/assistant.py`: exit 0, `ALL 174 assistant checks PASSED`
+- `python3 tests/backtest.py`: exit 0, `ALL 25 BACKTEST CHECKS PASSED`
 - `python3 tests/block_duty.py`: exit 0, `ALL 285 BLOCK DUTY CHECKS PASSED`
+- `python3 tests/boost_drift_replay.py`: exit 0, `ALL 46 BOOST DRIFT CHECKS PASSED`
+- `python3 tests/boost_duration.py`: exit 0, `ALL 72 BOOST DURATION CHECKS PASSED`
+- `node tests/card.mjs`: exit 0, `ALL CARD CHECKS PASSED`
+- `node tests/card_drift.mjs`: exit 0
 - `python3 tests/class_ratchet.py`: exit 0, `RESULT classes=27 controls_run=24 void=1 failed=0`
+- `python3 tests/config_flow_steps.py`: exit 0, `ALL 1041 checks PASSED`
+- `python3 tests/cycle_lane.py`: exit 0, `ALL 25 checks PASSED`
+- `python3 tests/debug_collect.py`: exit 0, `ALL 201 DEBUG COLLECT CHECKS PASSED`
+- `python3 tests/deployment_shape.py`: exit 0, `ALL DEPLOYMENT SHAPE CHECKS PASSED`
+- `python3 tests/doc_claims.py`: exit 0, `ALL 478 checks PASSED`
+- `python3 tests/edge.py`: exit 0
+- `python3 tests/entities.py`: exit 0, `ALL 3295 ENTITY CHECKS PASSED`
+- `GOLDEN_MODE=drift python3 tests/env_drift.py --all b1ba6677b1`: exit 0
+- `python3 tests/features.py`: exit 0, `ALL 6487 FEATURE CHECKS PASSED`
 - `python3 tests/features_actuation.py`: exit 0, `ALL 227 FEATURE CHECKS (ACTUATION SEAM) PASSED`
+- `python3 tests/features_cycle.py`: exit 0, `ALL 17 FEATURE CHECKS (CYCLE SEAM) PASSED`
 - `python3 tests/features_dhw.py`: exit 0, `ALL 29 FEATURE CHECKS (DHW SEAM) PASSED`
 - `python3 tests/features_inputs.py`: exit 0, `ALL 207 FEATURE CHECKS (inputs) PASSED`
 - `python3 tests/features_model.py`: exit 0, `ALL 438 FEATURE CHECKS (MODEL SEAM) PASSED`
+- `python3 tests/features_plan.py`: exit 0, `ALL 391 FEATURE CHECKS (PLAN SEAM) PASSED`
 - `python3 tests/features_surface.py`: exit 0, `ALL 872 FEATURE CHECKS (surface) PASSED`
+- `python3 tests/finite_boundary.py`: exit 0, `ALL 153 FINITE BOUNDARY CHECKS PASSED`
+- `python3 tests/frontend.py`: exit 0, `ALL FRONTEND CHECKS PASSED`
+- `python3 tests/golden.py`: exit 0
 - `python3 tests/guard_pins.py`: exit 0, `ALL 647 GUARD PIN CHECKS PASSED`
+- `python3 tests/manual_plan.py`: exit 0, `ALL 174 manual plan checks PASSED`
+- `node tests/md_tables.mjs`: exit 0
+- `python3 tests/open_meteo.py`: exit 0, `ALL OPEN-METEO CHECKS PASSED`
+- `python3 tests/optimality.py`: exit 0, `ALL 97 OPTIMALITY CHECKS PASSED`
+- `python3 tests/plan_view.py`: exit 0
 - `python3 tests/solar_alignment.py`: exit 0, `ALL SOLAR ALIGNMENT CHECKS PASSED`
+- `python3 tests/structure.py`: exit 0, `STRUCTURE RATCHET PASSED`
 - `python3 tests/typing_ruler.py`: exit 0, `ALL 12 typing-ruler source checks PASSED`
+- `python3 tests/validate.py`: exit 0
 - `python3 tests/wood_advisor.py`: exit 0, `ALL 38 wood-advisor checks PASSED`
 - `tests/stress.py` and `tests/harness_headers.py` are not run here: both bound CPU cost and need the machine to themselves. They are left to CI.
-- The diff selects `MODE: FULL`; the scripts above are the ones #4854's and #4855's diffs select, and the rest is left to CI. Not finished when this was written, and claimed by nothing here: 29 of those 40 (stress.py and harness_headers.py aside).
+- The diff selects `MODE: FULL`; the scripts above are the ones #4854's and #4855's diffs select, and the rest is left to CI.
 
 At the earlier heads named under `## Head`:
 
