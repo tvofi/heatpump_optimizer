@@ -16,5 +16,17 @@
   "failed": 0,
   "seconds": 1045.1,
   "harmless": "LIVES"
+ },
+ "tests/finite_boundary.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 202.5,
+  "harmless": "LIVES"
+ },
+ "tests/optimality.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 337.1,
+  "harmless": "LIVES"
  }
 }

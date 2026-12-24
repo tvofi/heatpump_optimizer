@@ -34,3 +34,7 @@
 21:56:31 harmless comment under tests/boost_drift_replay.py: LIVES 309s
 22:00:04 unchanged tests/features.py: rc=0 failed=0 1568s
 22:00:04 harmless comment under tests/features.py: LIVES 1549s
+22:02:06 unchanged tests/optimality.py: rc=0 failed=0 337s
+22:02:06 harmless comment under tests/optimality.py: LIVES 312s
+22:03:27 unchanged tests/finite_boundary.py: rc=0 failed=0 202s traced
+22:03:27 harmless comment under tests/finite_boundary.py: LIVES 187s
