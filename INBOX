@@ -3,3 +3,4 @@
 3 1798096741 STOP Main moved and #4908 gets a new head, so this result can no longer be used. Stop your script, publish nothing, end the session. This replaces my note 2. Thank you.
 4 1798100756 STOP The head you test is replaced and its record cannot be used. Publish nothing further and end.
 5 1798101857 STOP Second STOP: your head is replaced or your job withdrawn. End now; publish nothing further.
+6 1798105213 STOP Your head is superseded and this run is of no use. Kill the running scripts now, publish nothing further, post DONE and end.
