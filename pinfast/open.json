@@ -1,50 +1,6 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/coordinator.py:993 CMP_BOUND",
-   "anchor": "custom_components/heatpump_optimizer/coordinator.py:_fold_flow_lift CMP_BOUND 534cc99e",
-   "new": "if admitted(CONF_BUFFER_TANK_TEMP_ENTITY if share < coord._COP_CURVE_SHARE else CONF_DHW_TEMP_ENTITY):",
-   "passed": [
-    "tests/features_inputs.py",
-    "tests/guard_pins.py",
-    "tests/typing_ruler.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP",
    "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power CLAMP_DROP 188d58a2",
    "new": "if drawn is None or abs(drawn[0] - commanded_total) / (commanded_total) > COP_TRACKING_ERROR_GATE:",
@@ -53,7 +9,8 @@
     "tests/typing_ruler.py"
    ],
    "crash": {
-    "tests/features_inputs.py": "ZeroDivisionError: division by zero"
+    "tests/features_inputs.py": "ZeroDivisionError: division by zero",
+    "tests/features_model.py": "ZeroDivisionError: division by zero"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -77,7 +34,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -183,6 +139,8 @@
    "new": "if False:",
    "passed": [
     "tests/features_inputs.py",
+    "tests/features_surface.py",
+    "tests/guard_pins.py",
     "tests/typing_ruler.py"
    ],
    "crash": {},
@@ -210,9 +168,7 @@
     "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
