@@ -11150,5 +11150,17 @@ R.check("D6-s1-88, driven: the last command of every experiment kind stands half
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
+
+R.section("R12-SEAM-solver-tank-credit: the comfort bounds' corner, rounded or sharp")
+# The run that moves a start rounds the comfort bounds' corners; every other evaluation keeps them sharp.
+_tkc_x = np.linspace(-1.0, 1.0, 2001)
+from heatpump_optimizer.batchmath import rounded_hinge as _tkc_hinge  # noqa: E402
+_tkc_h = _tkc_hinge(_tkc_x, 0.1)
+R.check("a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit",
+        np.array_equal(_tkc_hinge(_tkc_x, 0.0), np.maximum(0, _tkc_x))
+        and np.allclose(_tkc_h[np.abs(_tkc_x) >= 0.05], np.maximum(0, _tkc_x)[np.abs(_tkc_x) >= 0.05], atol=1e-12)
+        and abs(_tkc_h[1000] - 0.0125) < 1e-12 and float(np.max(np.abs(np.diff(_tkc_h, 2)))) < 1.1e-5, repr(_tkc_h[1000]))
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
