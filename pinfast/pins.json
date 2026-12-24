@@ -14,6 +14,11 @@
     "old": "    return current.get(CONF_PRICE_ENTITY) if current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/entry_config.py:_read_zone_groups GUARD_OFF d024f32b": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if value in (None, [], ()):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:modulation_errors RETURN_DEL 5e4fa825": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {}",
