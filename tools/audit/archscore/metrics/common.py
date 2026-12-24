@@ -1750,3 +1750,5 @@ class Engine:
 
 def site_key(fn: Fn, pkg: Pkg, s: dict) -> str:
     return f"{pkg.mods[fn.mod].rel.split('/')[-1]}:{s['line']}"
+
+# mutant_run vacuity probe: an inert edit
