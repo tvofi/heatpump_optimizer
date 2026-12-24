@@ -5,7 +5,7 @@ VERDICT: INCOMPLETE
 head=858965462243bf857608ee04154ce03711103231
 base=72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1 (72bbd506, worktree of the one commit below head)
 tree=9a10e87d00b1881e967f894a51e32b789e322830
-stage=after optimality
+stage=after manual_plan
 env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 
 ## Planned commands
@@ -14,7 +14,7 @@ env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 - tests/features_model.py: rc=1 ok=0 FAIL-lines=0
 - tests/guard_pins.py: rc=1 ok=0 FAIL-lines=0
 - tests/optimality.py: rc=0 ok=0 FAIL-lines=0
-- tests/manual_plan.py: NOT RUN
+- tests/manual_plan.py: rc=0 ok=0 FAIL-lines=0
 - tests/entities.py: NOT RUN
 - tests/golden.py: NOT RUN
 
