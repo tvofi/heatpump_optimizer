@@ -29,6 +29,12 @@
   "seconds": 4.6,
   "harmless": "not needed"
  },
+ "tests/features.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1426.3,
+  "harmless": "LIVES"
+ },
  "tests/features_model.py": {
   "rc": 0,
   "failed": 0,

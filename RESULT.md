@@ -7,9 +7,9 @@ state=partial
 written=0
 survivors=0
 
-1 site(s): 0 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 25 min on 4 workers.
+1 site(s): 0 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 29 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 18 
+OPEN custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 10 
 
-still running: custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF tests/features.py for 21 min; base tests/features.py for 21 min; null tests/features.py for 20 min
+still running: custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF tests/block_duty.py for 0 min; custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF tests/structure.py for 0 min; custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF tests/class_ratchet.py for 0 min
 VERDICT: INCOMPLETE
