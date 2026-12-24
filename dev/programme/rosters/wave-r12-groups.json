@@ -3909,7 +3909,8 @@
     "R12-MOVE-M5-CARD-SPLIT",
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
     "R12-SEAM-card-visual",
-    "R12-SEAM-card-visual-F"
+    "R12-SEAM-card-visual-F",
+    "R12-OWNER-PROCESS-FLOW-CARD"
    ],
    "files": [
     "custom_components/heatpump_optimizer/translations/en.json",
@@ -4410,7 +4411,8 @@
     "R12-MOVE-M5-CARD-SPLIT",
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
     "R12-SEAM-card-data",
-    "R12-SEAM-card-visual-F"
+    "R12-SEAM-card-visual-F",
+    "R12-OWNER-PROCESS-FLOW-CARD"
    ],
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
@@ -9262,7 +9264,8 @@
     "R12-SEAM-card-data",
     "R12-SEAM-card-visual",
     "R12-OWNER-PROCESS-FLOW-OVERHAUL",
-    "R12-MOVE-M5-CARD-SPLIT"
+    "R12-MOVE-M5-CARD-SPLIT",
+    "R12-OWNER-PROCESS-FLOW-CARD"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
@@ -11350,7 +11353,8 @@
    "reviewerModel": "opus",
    "after": [
     "R12-SEAM-card-visual-F",
-    "R12-OWNER-PROCESS-FLOW-OVERHAUL"
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL",
+    "R12-OWNER-PROCESS-FLOW-CARD"
    ],
    "files": [
     "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
