@@ -27,7 +27,7 @@ from .const import (
     SCENARIO_SOURCE_EXTERNAL,
     finite_float,
 )
-from .currency import figure_currency
+from .currency import adopted_currency, figure_currency
 from .inputs import write_setpoint
 from .issues import clear_issue
 from .price_model import price_feed
@@ -132,7 +132,7 @@ class ScenarioExternalOfferRepairFlow(RepairsFlow):
             if entry is not None
             else {}
         )
-        feed_cur = figure_currency(self.hass, price_feed(merged))
+        feed_cur = figure_currency(self.hass, price_feed(merged), adopted_currency(entry))
         errors: dict[str, str] = {}
 
         if user_input is not None:

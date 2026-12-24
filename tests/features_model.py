@@ -5303,7 +5303,7 @@ R.check("the hot-water solve settles against caps that room heat lowers: the sla
 def _rh_settle(rk):
     h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None,
                         second_source=None, source_cost=None)
-    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"]), \
+    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"] if caps else 0.0), \
             mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
         return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
 

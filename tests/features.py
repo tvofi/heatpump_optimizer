@@ -22425,15 +22425,13 @@ import homeassistant.util.dt as _cop_dt_mod
 from heatpump_optimizer.ledger import month_key as _cop_month_key
 
 _sek_coord = _t2_coord()
-_sek_now = _cop_dt_mod.now()
-_sek_month = _cop_month_key(_sek_now)
-# 900 kWh/month scaled down to month-to-date the same way the real ledger
-# is read, so the ``* 30.0 / now.day`` re-scale in ``_raise_cop_issue``
-# lands back on 900.0 regardless of what day this runs.
-_sek_coord._ledger._month(_sek_month)["lines"]["spot"] = {
-    "kwh": 900.0 * _sek_now.day / 30.0,
-    "sek": 0.0,
-}
+_cop_dt_mod.freeze(datetime(2026, 1, 16, 12, 0, tzinfo=timezone.utc))
+_sek_month = _cop_month_key(_cop_dt_mod.now())
+# 900 kWh/month, of which half of January's 744 h are settled: the ledger's
+# coverage factor (2) scales the 450 booked kWh back to 900.
+_sek_entry = _sek_coord._ledger._month(_sek_month)
+_sek_entry["meta"]["settled_hours"] = {"sum": 372.0, "count": 1}
+_sek_entry["lines"]["spot"] = {"kwh": 450.0, "sek": 0.0}
 _sek_coord._prices = [{"total": 1.2}]
 
 
@@ -22448,6 +22446,7 @@ def _raise_and_read(coord, baseline, current):
 
 _shortfall_1pct, _sek_1pct = _raise_and_read(_sek_coord, baseline=3.0, current=2.97)
 _shortfall_20pct, _sek_20pct = _raise_and_read(_sek_coord, baseline=3.0, current=2.4)
+_cop_dt_mod.freeze(None)
 R.check(
     "a modest 1% shortfall claims roughly monthly_kwh*price*shortfall, not the full bill",
     abs(_shortfall_1pct - 1.0) < 0.5 and abs(_sek_1pct - (900.0 * 1.2 * 0.01)) < 2.0,
@@ -29789,10 +29788,10 @@ _d_c = _opt5._deferred_energy_cost(
     _base_end, _opt_end_c, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
 _exp_buf = (
-    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"])
+    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=49.0)
 )
 R.check(
-    "and a buffer deficit at the flow-derated COP of its settlement ceiling",
+    "and a buffer deficit at the flow-derated COP midway between its two ends",
     abs((_d_c - _d_a) - _exp_buf) < 1e-9,
     f"settled {(_d_c - _d_a):.4f} vs expected {_exp_buf:.4f} SEK",
 )
@@ -34021,8 +34020,8 @@ _pw_cl = np.full(_n_cl, 1.0)
 _pr_cl = np.linspace(0.5, 2.0, _n_cl)
 _room_cl = np.full(_n_cl + 1, 21.0)
 _min_cl = np.full(_n_cl, 19.0)
-_hl_cl = np.full(_n_cl, 1.0)  # ordinary weather: nothing to anticipate
-_reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl)
+_hl_cl, _wx_cl = np.full(_n_cl, 1.0), {"outdoor": np.zeros(_n_cl), "targets": np.full(_n_cl, 21.0)}
+_reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl, **_wx_cl)
 R.check(
     "an ordinary mid-price step is no longer called weather pre-heating",
     _R_PREHEAT not in _reasons_cl,
@@ -34039,14 +34038,14 @@ R.check(
     f"{_reasons_cl}",
 )
 
-# The genuine branch must survive: a step whose heat-loss factor says the
-# weather is turning still reports weather pre-heating.
+# The genuine branch must survive: a step ahead of a harsher one reports
+# weather pre-heating, and the harsh step itself does not.
 _hl_hot = _hl_cl.copy()
 _hl_hot[5] = 1.4
-_reasons_hl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_hot, None, _n_cl)
+_reasons_hl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_hot, None, _n_cl, **_wx_cl)
 R.check(
-    "a real high-heat-loss step still says weather pre-heating",
-    _reasons_hl[5] == _R_PREHEAT,
+    "steps ahead of a real high-heat-loss step say weather pre-heating; it does not",
+    _reasons_hl[:5] == [_R_PREHEAT] * 5 and _R_PREHEAT not in _reasons_hl[5:],
     f"{_reasons_hl}",
 )
 
@@ -34082,10 +34081,10 @@ R.check(
 )
 R.check(
     "a forecast wind spell still labels weather pre-heating, at scale 1.0 and "
-    "1.24, and only on the spell's steps",
+    "1.24, and only on steps ahead of the spell",
     all(
         _R_PREHEAT in _pw_windy[s]
-        and all(12 <= i < 30 for i, r in enumerate(_pw_windy[s]) if r == _R_PREHEAT)
+        and all(i < 12 for i, r in enumerate(_pw_windy[s]) if r == _R_PREHEAT)
         for s in (1.0, 1.24)
     ),
     f"{_pw_windy}",
@@ -49047,6 +49046,7 @@ def _sb_wood_free_row(free_meter, fire_meter, *, wood=True, flag=True, free_hour
         led.observe_spot_and_settle_savings(
             _SavDT(2026, 2, 9, hour, 0), price, pending, fire_meter if fire else free_meter, 1.0
         )
+    flag or led.months["2026-02"]["meta"].pop("fuel_account", None)  # an earlier release's month
     return led.savings_months(_SavDT(2026, 3, 2, 0, 0), wood_configured=wood)[0]
 
 
@@ -50053,7 +50053,7 @@ R.check(
 _hd_end, _hd_before = _hd_ends[0] if len(_hd_ends) == 1 else (None, [])
 R.check(
     "the hot-water path hands the start the house's end settlement, not the tank-inclusive one",
-    [v for dhw, v in _hd_before if not dhw] == [_hd_end]
+    [v for dhw, v in _hd_before if not dhw] == [_hd_end] * 2  # the end, then the uncapped held-over gap
     and [v for dhw, v in _hd_before if dhw] != [_hd_end],
     f"end handed {_hd_end!r}, settled before it {_hd_before!r}",
 )
@@ -85791,7 +85791,7 @@ R.check(
 _fd_acc_priced = _fd_coord()
 _fd_acc_priced._accumulate_energy(
     AccuracySample(when=_FD_T0, predicted_power_kw=2.0, actual_power_kw=2.0),
-    0.5, {"when": _FD_T0, "price": 2.0, "spot_price": 1.5,
+    0.5, {"when": _FD_T0, "price": 2.0, "spot_price": 1.5, "grid_fee": 0.5,
           "space_power": 2.0, "dhw_power": 0.0})
 R.check(
     "#2229 null control: a priced interval still books its cost and spot sample",
@@ -85808,8 +85808,8 @@ _fd_dt.freeze(_FD_T0 + timedelta(minutes=30))
 _fd_ac._record_accuracy()
 _fd_ac_priced = _fd_coord()
 _fd_ac_priced._measured_power = 1.0
-_fd_ac_priced._pending_prediction = {"when": _FD_T0, "power": 2.0, "price": 2.0,
-                                     "predicted_temp": None, "outdoor": None}
+_fd_ac_priced._pending_prediction = {"when": _FD_T0, "power": 2.0, "price": 2.0, "spot_price": 1.5,
+                                     "grid_fee": 0.5, "predicted_temp": None, "outdoor": None}
 _fd_ac_priced._record_accuracy()
 _fd_dt.freeze(None)
 _fd_ac_last = _fd_ac._accuracy.samples[-1] if _fd_ac._accuracy.samples else None

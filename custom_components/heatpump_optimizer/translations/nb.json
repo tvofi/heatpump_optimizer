@@ -2462,6 +2462,10 @@
       "title": "Varmepumpens effektivitet har falt",
       "description": "Varmepumpen har levert omtrent {shortfall_percent} % mindre varme per kWh enn den pleide under de samme forholdene, noe som koster omtrent {cost_month} {currency} per måned til nylige priser. De vanlige mistenkte er et tett filter, lite kjølemiddel eller et avrimingsproblem — verdt en titt før sesongen blir kaldere. Dette varselet fjernes av seg selv hvis effektiviteten kommer seg."
     },
+    "cop_degradation_no_cost": {
+      "title": "Varmepumpens effektivitet har falt",
+      "description": "Varmepumpen har levert omtrent {shortfall_percent} % mindre varme per kWh enn den pleide under de samme forholdene. De vanlige mistenkte er et tett filter, lite kjølemiddel eller et avrimingsproblem — verdt en titt før sesongen blir kaldere. Dette varselet fjernes av seg selv hvis effektiviteten kommer seg."
+    },
     "accuracy_drift": {
       "title": "Den lærte modellen driver",
       "description": "Optimalisererens prediksjoner har vært jevnt feil i flere dager, noe som vanligvis betyr at noe ved huset eller systemet endret seg raskere enn lærerne kan følge. Sjekk at sensorene viser fornuftige verdier. Hvis planen har blitt merkbart dårligere, ruller tjenesten \"Gjenopprett lært øyeblikksbilde\" den lærte modellen tilbake til det siste kjente gode ukentlige øyeblikksbildet. Sensoren Modellomstartsrådgiver og kortets fane Rådgiver tilbyr det øyeblikksbildet og, når tre rolige dager med data finnes, en ny tilpasning av skalaen for husets varmetap med en usikkerhet på omtrent ±7-10 %. Ingenting brukes før du godtar en."

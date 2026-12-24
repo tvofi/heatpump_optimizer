@@ -312,7 +312,7 @@ from .price_model import (
 )
 from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
-from .plan_slots import plan_slots
+from .plan_slots import paid_prices, plan_slots, solar_share, spend
 from .plan_step import PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
@@ -327,15 +327,21 @@ from .dhw_learning import DhwProfileLearner
 from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
-from .currency import feed_currency, figure_currency, resolve_currency
+from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
 from .drift import utc_shift
 from .drift import Cusum, EvidenceLog, comparable_ts, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
     MonthlyLedger,
-    explain_metered,
+    PriceReads,
+    book_metered,
+    drawn,
+    coverage_factor,
     freeze_month_report,
+    interval_paid_price,
+    interval_parts,
     month_key,
+    price_steps,
     roll_receipts,
     stored_reports,
 )
@@ -2927,9 +2933,18 @@ def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> fl
     return _entity_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))
 
 
-def _current_grid_fee_value(schedule: GridFeeSchedule, when: datetime, entity_value: float | None) -> float | None:
-    """Current fee, or ``None`` when ``MODE_ENTITY`` has no readable entity value (#4487)."""
-    return None if schedule.mode == MODE_ENTITY and entity_value is None else schedule.current_fee(when, entity_value)
+def _current_grid_fee_value(schedule: GridFeeSchedule, when: datetime, entity_value: float | None, until: datetime | None = None) -> float | None:
+    """Fee at ``when`` (its mean to ``until``), or ``None`` when ``MODE_ENTITY`` has no readable entity value (#4487)."""
+    if schedule.mode == MODE_ENTITY and entity_value is None:
+        return None
+    point = schedule.current_fee(when, entity_value)
+    return point if until is None else schedule.settled_fee(when, until, point, entity_value)
+
+
+def _price_reads(coord: Any) -> PriceReads:
+    """The price reads ``ledger`` settles on: spots, fee over a span, scenario price."""
+    return PriceReads(coord._known_prices_for, coord._current_grid_fee, lambda spot, at: scenario_offer.pending_scenario_field(
+        coord.hass, _ctx_of(coord)._config, spot, at, owner=coord.entry).get("scenario_price"))
 
 
 def _entity_price(reading: InputReading) -> float | None:
@@ -4033,7 +4048,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._outage_dhw_until: datetime | None = None
 
         # --- PV self-consumption (item 9) ----------------------------------
-        self._pv_surplus: np.ndarray | None = None
+        self._pv_surplus: tuple[datetime | None, np.ndarray] | None = None
         self._pv_summary: Pv = {}
 
     def _init_frequency(self) -> None:
@@ -4921,14 +4936,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             dhw_temp, dt_hours
         )
 
-        raw_prices = [p if p is not None else 0.0 for p in prices]
-        raw_space = [p if p is not None else 0.0 for p in space_power]
-        raw_dhw = [p if p is not None else 0.0 for p in dhw_power]
+        # Money and energy come from the unrounded plan; only published figures round.
+        paid = paid_prices(result)
+        raw_space = list(result.power_schedule[:n])
+        raw_dhw = list(result.dhw_power_schedule[:n])
+        raw_space += [0.0] * (n - len(raw_space))
+        raw_dhw += [0.0] * (n - len(raw_dhw))
 
         space_slots = plan_slots(
             timestamps,
             raw_space,
-            raw_prices,
+            paid,
             dt_hours,
             reasons=result.space_reasons,
             other_powers=raw_dhw,
@@ -4936,7 +4954,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         dhw_slots = plan_slots(
             timestamps,
             raw_dhw,
-            raw_prices,
+            paid,
             dt_hours,
             reasons=result.dhw_reasons,
             other_powers=raw_space,
@@ -4986,9 +5004,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "forecast": space_forecast,
             "slots": space_slots,
             "total_energy_kwh": round(sum(raw_space) * dt_hours, 2),
-            "total_cost": round(
-                sum(p * pr for p, pr in zip(raw_space, raw_prices)) * dt_hours, 2
-            ),
+            "total_cost": round(spend(raw_space, paid, dt_hours), 2),
             "active_now": action_heating_channels(action)[0],
         }
         # Only when a hold schedule was adopted (smart_write), so every
@@ -5003,9 +5019,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "forecast": dhw_forecast,
                 "slots": dhw_slots,
                 "total_energy_kwh": round(sum(raw_dhw) * dt_hours, 2),
-                "total_cost": round(
-                    sum(p * pr for p, pr in zip(raw_dhw, raw_prices)) * dt_hours, 2
-                ),
+                "total_cost": round(spend(raw_dhw, paid, dt_hours), 2),
                 "active_now": action_heating_channels(action)[1],
             },
         }
@@ -6395,7 +6409,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
 
             _LOGGER.info(
-                "Optimization complete: savings=%.1f%%, cost=%.2f, status=%s, "
+                "Optimization complete: savings=%s%%, cost=%.2f, status=%s, "
                 "dhw_enabled=%s, starts=%d, peak=%.1f kW",
                 result.savings_percentage,
                 result.predicted_cost,
@@ -6769,7 +6783,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 else async_get_clientsession(hass)
             )
             verdict, payload = await pull_prices(
-                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg)), owner=self.entry
+                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg), adopted_currency(self.entry)), owner=self.entry
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
@@ -7217,7 +7231,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         at all, however trivial.
         """
         surplus, _ = self._pv_forecast(solar, n_steps, midnight=midnight, step_offset=step_offset)
-        self._pv_surplus = surplus
+        first = None if midnight is None else utc_shift(midnight, timedelta(minutes=step_offset * PLAN_STEP_MINUTES))
+        self._pv_surplus = (first, surplus)
         return surplus
 
     def _forecast_arrays(self, now: datetime | None = None) -> ForecastArrays:
@@ -7338,9 +7353,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The current price of a consumed kWh: spot plus the DSO fee.
 
         The second of the fee chokepoint's three sites (#1): everything that
-        prices the present — the settlement's pending dict, the published
-        current price, the comfort learner's relative price — goes through
-        here, so the fee can never diverge between them. None when no
+        prices the present — the published current price, the comfort
+        learner's relative price — goes through here, so the fee can never diverge between them. None when no
         published price covers now.
         """
         spot = self._current_spot_price()
@@ -7448,10 +7462,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                     comfort_band.variant_key(found, "comfort_band_contradiction"))
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
-    def _current_grid_fee(self, when: datetime) -> float | None:
+    def _current_grid_fee(self, when: datetime, until: datetime | None = None) -> float | None:
         return _current_grid_fee_value(
             self._grid_fee_schedule(), when,
-            _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config),
+            _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config), until,
         )
 
     async def async_publish_ecl110_command(
@@ -9156,17 +9170,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _raise_cop_issue(self, baseline: float) -> None:
         """One repair issue with the money the shortfall costs per month."""
         now = dt_util.now()
-        monthly_kwh = 0.0
+        monthly_kwh = None  # no figure until the month has enough settled hours
         try:
-            summary = self._ledger.month_summary(month_key(now))
-            monthly_kwh = float((summary.get("spot") or {}).get("kwh", 0.0))
-            # The ledger holds month-to-date; a trip on the 2nd would
-            # otherwise price a month off two days of receipts. Scale to
-            # a full month — a rough estimate, honestly labelled "~".
-            monthly_kwh = monthly_kwh / max(1, now.day) * 30.0
+            month = month_key(now)
+            factor = coverage_factor((self._ledger.months.get(month) or {}).get("meta") or {}, now)
+            if factor is not None:
+                summary = self._ledger.month_summary(month)
+                monthly_kwh = float((summary.get("spot") or {}).get("kwh", 0.0)) * factor
         except Exception:  # noqa: BLE001 - the estimate is best-effort
-            _LOGGER.debug("Monthly COP-issue estimate unavailable; 0 kWh used", exc_info=True)
-            monthly_kwh = 0.0
+            _LOGGER.debug("Monthly COP-issue estimate unavailable", exc_info=True)
         mean_price = (
             float(np.mean([p.get("total", 0.0) for p in self._prices]))
             if self._prices
@@ -9174,14 +9186,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         current = self._measured_cop.cop or baseline
         shortfall = max(0.0, (baseline - float(current)) / baseline)
-        # The price feed's currency: its prices are (audit D4-04, #168).
-        cost_month = monthly_kwh * mean_price * shortfall
+        placeholders = {"shortfall_percent": f"{shortfall * 100.0:.0f}"}
+        cost = ""
+        if monthly_kwh is not None:
+            # The price feed's currency: its prices are (audit D4-04, #168).
+            placeholders["cost_month"] = f"{monthly_kwh * mean_price * shortfall:.0f}"
+            placeholders["currency"] = self.currency
+            cost = f" (~{placeholders['cost_month']} {self.currency}/month at current usage)"
         _LOGGER.warning(
-            "Compressor efficiency has drifted %.0f%% below its own "
-            "baseline (~%.0f %s/month at current usage)",
-            shortfall * 100.0,
-            cost_month,
-            self.currency,
+            "Compressor efficiency has drifted %s%% below its own baseline%s",
+            placeholders["shortfall_percent"],
+            cost,
         )
         _create_issue(
             self.hass,
@@ -9192,12 +9207,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # store, so the notice must too.
             is_persistent=True,
             severity=ir.IssueSeverity.WARNING,
-            translation_key="cop_degradation",
-            translation_placeholders={
-                "shortfall_percent": f"{shortfall * 100.0:.0f}",
-                "cost_month": f"{cost_month:.0f}",
-                "currency": self.currency,
-            },
+            translation_key="cop_degradation" if cost else "cop_degradation_no_cost",
+            translation_placeholders=placeholders,
         )
 
     # -- #42: the weekly snapshots and the drift alarm ---------------------
@@ -9692,7 +9703,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Only pair up predictions with the interval they were actually
             # about; a restart or a long gap makes the pairing meaningless.
             if pairs_interval(elapsed):
-                price = pending.get("price")  # None: no price covered it (#2229)
+                parts = interval_parts(pending, elapsed, _price_reads(self))  # None: no price covered it (#2229)
+                price = interval_paid_price(pending, parts, pending.get("power") or 0.0)
+                paid = interval_paid_price(pending, parts, self._measured_power or 0.0)
                 sample = AccuracySample(
                     when=now,
                     predicted_power_kw=pending.get("power"),
@@ -9708,8 +9721,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                         else None
                     ),
                     actual_cost=(
-                        self._measured_power * elapsed * price
-                        if self._measured_power is not None and price is not None
+                        self._measured_power * elapsed * paid
+                        if self._measured_power is not None and paid is not None
                         else None
                     ),
                     outdoor_temp=pending.get("outdoor"),
@@ -9762,12 +9775,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # whatever plan exists when the interval settles.
             "space_reason": self._current_action.get("space_reason"),
             "dhw_reason": self._current_action.get("dhw_reason"),
-            "price": self._get_current_price(),
             # The third fee-chokepoint site (#1): the settlement books spot
-            # and fee as separate lines, so the ledger can itemise the bill
-            # while "price" above stays what the kWh actually cost.
+            # and fee as separate lines, so the ledger can itemise the bill.
             "spot_price": self._current_spot_price(),
             "grid_fee": self._current_grid_fee(now),
+            **pv_model.step_snapshot(price_steps(now, _price_reads(self)), self._pv_surplus, self._pv_config()),
             "predicted_temp": self._predicted_next_room_temp(),
             # #1935: the interval this prediction governs runs under a boost
             # overlay — either surface — so the sample it becomes is tagged.
@@ -9872,7 +9884,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         space = draw_range.received_schedule(self._accuracy.draw, ctx._thermal_params, result.power_schedule, result.dhw_power_schedule, solve_time, dt_h)
         self._accuracy.note_promise(  # R9-UX-6: the day-ahead replay's promise, on the draw the pump takes
-            solve_time, dt_h, trajectory, space, result.dhw_power_schedule, result.prices,
+            solve_time, dt_h, trajectory, space, result.dhw_power_schedule,
+            paid_prices(result, space),
         )
         partial = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) == ROOMS_PARTIAL_FREEZE
         for lead in () if partial else LEAD_BUCKETS:  # no lead promise from a house a partial room list set
@@ -9938,101 +9951,67 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         the line and ``resistive_carve_out`` measures the kWh over the latch
         threshold, never over the plan's ask (#2729).
         """
-        # No price covered the interval (#2229): the energy totals take its
-        # kWh and no cost; NaN, which the ledger refuses line by line, keeps
-        # its priced lines and spot sample out rather than booking 0.0.
-        known_price = pending.get("price")
-        price = float("nan") if known_price is None else float(known_price)
         planned_space, planned_dhw = _planned_split(pending)
-
         when = pending.get("when") or dt_util.now()
-        spot = finite_float(pending.get("spot_price"), float("nan"))
-
-        # T6 #40: a settlement landing in a new month means the old month
-        # just closed — freeze its receipt before anything else books.
-        self._roll_month(when)
-
-        # The månadsspot shadow column (#23) settles on the month's *average*
-        # spot price, so the average must sample every interval — including
-        # the ones where nothing was consumed. Savings uses the same spot
-        # sample; both book before the energy gate below.
         actual = sample.actual_power_kw
         if actual is None:
             actual = planned_space + planned_dhw
         energy = max(0.0, actual * elapsed_hours)
         ctx = getattr(self, "_ctx", self)
-        settled = self._ledger.observe_spot_and_settle_savings(when, spot, {**pending, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}, energy, elapsed_hours)
-        scenario_savings.maybe_book_interval(self._ledger, when, ctx._config, pending, energy, elapsed_hours, settled, clock=dt_util.utcnow)
-        # T6 #65: the operation score's day book samples every interval
-        # too — the flat-consumer baseline it replays against is the
-        # time-mean spot price, idle hours included, but only hours whose
-        # price was actually known.
-        self._fold_score_sample(
-            when,
-            energy,
-            energy * spot,
-            spot,
-            elapsed_hours,
-            pending.get("spot_price") is not None,
-        )
-        if energy <= 0:
-            self._schedule_ledger_save()
-            return
+        snapshot = {**pending, "when": when, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}
+        parts = interval_parts(snapshot, elapsed_hours, _price_reads(self))
 
-        # The interval ``pending`` governed, read at this cycle's close: an
-        # unplanned charge books as hot water (the whole-unit rule).
-        dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw))
-        dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))
-        space_energy = energy - dhw_energy
+        dhw_energy = space_energy = 0.0
+        resistive = ("", 0.0)
+        dhw_share = 0.0
+        if energy > 0:
+            # The interval ``pending`` governed, read at this cycle's close: an
+            # unplanned charge books as hot water (the whole-unit rule).
+            dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw))
+            dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))
+            space_energy = energy - dhw_energy
+            self._energy_totals["space_energy_kwh"] += space_energy
+            self._energy_totals["dhw_energy_kwh"] += dhw_energy
+            self._energy_totals["total_energy_kwh"] += energy
+            # T4a #11: resistive kWh are CARVED OUT of the spot line, not
+            # booked on top of it: the lines must sum to the metered energy.
+            resistive = resistive_carve_out(
+                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
+                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
+            ) or resistive
 
-        self._energy_totals["space_energy_kwh"] += space_energy
-        self._energy_totals["dhw_energy_kwh"] += dhw_energy
-        self._energy_totals["total_energy_kwh"] += energy
-        if known_price is not None:
-            self._energy_totals["space_cost"] += space_energy * price
-            self._energy_totals["dhw_cost"] += dhw_energy * price
-            self._energy_totals["total_cost"] += energy * price
-        # Per-channel monthly lines, so the accumulators can state a period
-        # smaller than "lifetime" without a second store. Same numbers the
-        # accumulators just folded, booked where the month's other receipts
-        # live; the wear and immersion lines below book the same way.
-        self._ledger.add(when, "dhw", kwh=dhw_energy, sek=dhw_energy * price)
-        self._ledger.add(when, "space", kwh=space_energy, sek=space_energy * price)
-
-        # The monthly ledger (T1): spot and DSO fee booked as separate lines,
-        # so every later SEK claim can reconcile against the month's
-        # receipts, and the fee never contaminates the spot column the
-        # contract comparison settles on.
-        fee = finite_float(pending.get("grid_fee"), float("nan"))
-        # T4a #11: resistive kWh are CARVED OUT of the spot line, not booked
-        # on top of it — the lines must sum to the metered energy, or every
-        # cross-line total overstates. The fee line keeps the full energy:
-        # resistive kWh pay the grid fee like any other.
-        resistive_line, resistive_kwh = resistive_carve_out(
-            self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
-            actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
-        ) or ("", 0.0)
-        metered = energy - resistive_kwh
-        self._ledger.add(when, "spot", kwh=metered, sek=metered * spot)
-        # T6: the same metered kWh again, partitioned by WHY the plan drew
-        # them — the duty split's space share under the space slot's reason,
-        # its DHW share under the DHW slot's, never the combi recount. A partition, not a bonus column: the
-        # reason lines must sum to the spot line, or every receipt built
-        # from them overstates. A reason names WHY the plan ran a channel, so
-        # a channel the plan was drawing nothing on books outside the plan
-        # (#2256); ``IDLE_REASONS`` is that grouping's one owner.
-        metered_dhw = metered * dhw_share
-        metered_space = metered - metered_dhw
-        for reason, kwh in explain_metered(metered_space, metered_dhw, space_reason=pending.get("space_reason"), dhw_reason=pending.get("dhw_reason")):
-            self._ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * spot)
-        if np.isfinite(fee) and fee != 0.0:
-            self._ledger.add(when, "grid_fee", kwh=energy, sek=energy * fee)
-        if resistive_line:
-            self._ledger.add(when, resistive_line, kwh=resistive_kwh, sek=resistive_kwh * spot)
+        for part in parts:
+            share = part.hours / elapsed_hours if len(parts) > 1 else 1.0
+            part_kwh = energy * share
+            # T6 #40: a part landing in a new month closes the old one, which
+            # must already hold its own part.
+            self._roll_month(part.when)
+            spot = float("nan") if part.spot is None else part.spot
+            priced = {**snapshot, "spot_price": part.spot, "grid_fee": part.fee, "scenario_price": part.scenario_price,
+                      "paid_pieces": part.priced("spot"), "scenario_pieces": part.priced("scenario_price")}
+            # The månadsspot shadow column (#23) settles on the month's
+            # average spot, so idle intervals sample it too.
+            settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)
+            scenario_savings.maybe_book_interval(self._ledger, part.when, ctx._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
+            # T6 #65: the operation score's day book samples idle hours too,
+            # but only hours whose price was actually known.
+            paid = drawn(part.priced("spot", fee=False), pending.get("pv_export_price"), actual)[0]
+            self._fold_score_sample(part.when, part_kwh, part_kwh * paid, spot, part.hours, part.spot is not None)
+            if energy <= 0:
+                continue
+            costs = book_metered(
+                self._ledger, part, space_kwh=space_energy * share, dhw_kwh=dhw_energy * share,
+                metered_kwh=(energy - resistive[1]) * share, dhw_share=dhw_share,
+                resistive=(resistive[0], resistive[1] * share), draw_kw=actual,
+                export_price=pending.get("pv_export_price"),
+                space_reason=pending.get("space_reason"), dhw_reason=pending.get("dhw_reason"),
+            )
+            for key, sek in costs.items():
+                self._energy_totals[key] += sek
         self._schedule_ledger_save()
 
     def _contract_comparison(self, month: str | None = None) -> ContractComparison:
-        """This month's metered consumption settled under each contract (#23).
+        """This month's bought kWh settled under each contract (#23).
 
         ``month`` defaults to the current month; the month-freeze receipt
         (T6 #40) passes the month that just closed so the shadow settlement
@@ -10046,8 +10025,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         shifting, and this is the proof, either way.
         """
         month = month or month_key(dt_util.now())
-        # The settlement is over ALL metered kWh, the immersion carve-out
-        # (#11) included: the ledger's one energy figure (#2255).
+        # The settlement is over all bought kWh, the immersion carve-out (#11)
+        # included and PV-covered kWh not: the ledger's one energy figure (#2255).
         energy = self._ledger.metered_energy(month)
         kwh, spot_cost = energy["kwh"], energy["sek"]
         out: ContractComparison = {
@@ -10231,7 +10210,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if result is None or not result.timestamps:
             return {"items": [], "lines": [], "language": "en"}
         dt_hours = max(getattr(self, "_ctx", self)._opt_config.time_step_minutes, 1.0) / 60.0
-        prices = list(result.prices or [])
+        prices, covered = paid_prices(result), solar_share(result)
         items = narrative.build(
             {
                 "powers": list(result.power_schedule or []),
@@ -10244,6 +10223,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "reasons": list(result.dhw_reasons or []),
             },
             dt_hours,
+            covered=covered,
+            export_price=getattr(result, "pv_export_price", 0.0),
         )
         hass = self.hass
         language = str(getattr(getattr(hass, "config", None), "language", "en") or "en")
@@ -10877,7 +10858,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     if "power_cap_kw" in overrides and simulated.predictive_info
                     else {}
                 ),
-                "savings_percentage": round(simulated.savings_percentage, 1),
+                "savings_percentage": None if simulated.savings_percentage is None else round(simulated.savings_percentage, 1),
                 "min_room_temperature": _sim_coldest(simulated),
                 # The comfort consequence, alongside the money. A cheaper plan that
                 # is colder or leaves the tank short is not the same trade, and a

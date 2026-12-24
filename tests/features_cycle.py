@@ -607,4 +607,383 @@ R.check(
     f"forecast {_s0_fc!r}, unset {_s0_unset_ser!r}",
 )
 
+# -- R12-SEAM money: a settled interval books its own prices, month and PV cover ------
+
+from datetime import datetime as _ms_dt, timezone as _ms_tz
+from zoneinfo import ZoneInfo as _MsZone
+
+import numpy as _ms_np
+
+from heatpump_optimizer import ledger as _ms_l, pv as _ms_pv, scenario_savings as _ms_ss
+from heatpump_optimizer.accuracy import AccuracySample as _MsSample
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _MsCoord
+
+_MS_Z = _MsZone("Europe/Stockholm")
+
+
+def _ms_at(month, day, hour, minute=0):
+    return _ms_dt(2026, month, day, hour, minute, tzinfo=_MS_Z)
+
+
+def _ms_coord(**extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home",
+           "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", **extra}
+    return _MsCoord(FakeHass(), FakeEntry(data=cfg))
+
+
+def _ms_pending(when, rows=None, **extra):
+    spot = rows[0][1] if rows else extra.get("spot_price", 1.0)
+    out = {"when": when, "spot_price": spot, "grid_fee": rows[0][2] if rows else 0.25,
+           "price": None, "space_power": 1.5, "dhw_power": 0.5, "power": 2.0,
+           "space_reason": "cheap_price", "dhw_reason": "dhw_preheat", **extra}
+    if rows:
+        out["price_steps"] = [r if len(r) == 5 else (*r, extra.get("pv_surplus_kw")) for r in rows]
+    return out
+
+
+def _ms_settle(pending, hours, kw=2.0, coord=None):
+    coord = coord or _ms_coord()
+    coord._accumulate_energy(_MsSample(when=pending["when"], actual_power_kw=kw), hours, pending)
+    return coord
+
+
+def _ms_line(coord, name, month="2026-01"):
+    return coord._ledger.line(month, name)
+
+
+def _ms_close(a, b):
+    return abs(a - b) < 1e-9
+
+
+R.section("R12: what a kWh costs at a draw (pv.paid_price)")
+R.check(
+    "full, part and no cover price the covered share at export, either sign of the margin",
+    [_ms_pv.paid_price(2.0, 0.5, 2.0, s) for s in (3.0, 1.0, 0.0, None)] == [0.5, 1.25, 2.0, 2.0]
+    and _ms_pv.paid_price(-1.0, 0.5, 2.0, 1.0) == -0.25 and _ms_pv.covered_share(0.0, 1.0) == 0.0,
+)
+_ms_arr = _ms_pv.paid_price(_ms_np.array([2.0, float("nan"), 0.1]), 0.5, _ms_np.array([2.0, 2.0, 0.0]),
+                            _ms_np.array([1.0, 0.0, 4.0]))
+R.check(
+    "it is elementwise, an uncovered price is itself and NaN stays NaN",
+    _ms_arr[0] == 1.25 and bool(_ms_np.isnan(_ms_arr[1])) and _ms_arr[2] == 0.1,
+    repr(_ms_arr),
+)
+
+R.section("R12: an interval is cut at price rows and the month start (ledger.interval_parts)")
+_ms_t = _ms_at(1, 10, 10, 50)
+_ms_hourly = [(_ms_t, 1.0, 0.2, None), (_ms_at(1, 10, 11), 3.0, 0.2, None)]
+_ms_parts = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.5)
+R.check(
+    "a price step inside the interval weighs each price by its own minutes",
+    len(_ms_parts) == 1 and _ms_close(_ms_parts[0].spot, 1.0 / 3 + 3.0 * 2 / 3)
+    and _ms_parts[0].fee == 0.2 and _ms_parts[0].hours == 0.5,
+    repr(_ms_parts),
+)
+_ms_q = [(_ms_at(1, 10, 10, m), v, f, None) for m, v, f in ((0, 1.0, 0.1), (15, 2.0, 0.1), (30, 4.0, 0.7))]
+_ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(1, 10, 10), _ms_q), 0.75)
+R.check(
+    "quarter prices and a fee step each fold at their own minutes",
+    _ms_close(_ms_parts[0].spot, 7.0 / 3) and _ms_close(_ms_parts[0].fee, 0.3),
+    repr(_ms_parts),
+)
+_ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(1, 31, 23, 52), [(_ms_at(1, 31, 23, 52), 1.0, 0.2, None)]), 0.5)
+R.check(
+    "23:52 to 00:22 is 8 minutes of January and 22 of February",
+    [_ms_l.month_key(p.when) for p in _ms_parts] == ["2026-01", "2026-02"]
+    and _ms_close(_ms_parts[0].hours, 8 / 60) and _ms_close(_ms_parts[1].hours, 22 / 60),
+    repr(_ms_parts),
+)
+# Spring forward: 01:45 to 03:15 wall is half an hour, the 03:00 row a quarter hour in.
+_ms_dst = [(_ms_at(3, 29, 1, 45), 1.0, 0.0, None), (_ms_at(3, 29, 3), 5.0, 0.0, None)]
+_ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(3, 29, 1, 45), _ms_dst), 0.5)
+R.check("the DST night is cut in real minutes", _ms_parts[0].spot == 3.0, repr(_ms_parts))
+
+R.section("R12: the coordinator books what each stretch cost")
+_ms_c = _ms_settle(_ms_pending(_ms_t, _ms_hourly), 0.5)
+_ms_mean = 1.0 / 3 + 3.0 * 2 / 3
+R.check(
+    "spot, fee and total cost follow the price step",
+    _ms_close(_ms_line(_ms_c, "spot")["sek"], _ms_mean) and _ms_close(_ms_line(_ms_c, "grid_fee")["sek"], 0.2)
+    and _ms_close(_ms_c._energy_totals["total_cost"], _ms_mean + 0.2),
+    repr((_ms_line(_ms_c, "spot"), _ms_c._energy_totals)),
+)
+_ms_c = _ms_settle(_ms_pending(_ms_at(1, 31, 23, 52), [(_ms_at(1, 31, 23, 52), 1.0, 0.2, None),
+                                                       (_ms_at(2, 1, 0), 2.0, 0.2, None)]), 0.5)
+_ms_jan = _ms_c._month_reports.get("2026-01", {}).get("lines", {}).get("spot", {})
+R.check(
+    "a month boundary books each month its own kWh and price, the closed receipt holding its part",
+    _ms_close(_ms_line(_ms_c, "spot")["kwh"], 16 / 60) and _ms_close(_ms_line(_ms_c, "spot", "2026-02")["sek"], 2 * 44 / 60)
+    and _ms_jan.get("kwh") == round(16 / 60, 3),
+    repr((_ms_jan, _ms_c._ledger.months)),
+)
+_ms_c = _ms_coord()
+_ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, 11).isoformat()}]
+_ms_settle(_ms_pending(_ms_t, [(_ms_t, 1.0, 0.0, None), (_ms_at(1, 10, 11), None, 0.0, None)]), 0.5, coord=_ms_c)
+R.check(
+    "a price unpublished at capture is read at settlement",
+    _ms_close(_ms_line(_ms_c, "spot")["sek"], 1.0 / 3 + 4.0 * 2 / 3),
+    repr(_ms_line(_ms_c, "spot")),
+)
+_ms_c = _ms_settle(_ms_pending(_ms_t, [(_ms_t, None, 0.2, None)]), 0.5)
+R.check(
+    "an interval still unpriced takes its kWh and no cost",
+    _ms_c._energy_totals["total_energy_kwh"] == 1.0 and _ms_c._energy_totals["total_cost"] == 0.0
+    and _ms_line(_ms_c, "spot")["kwh"] == 0.0,
+)
+
+_ms_flat = [(_ms_t, 0.3, 0.1, None), (_ms_at(1, 10, 11), 0.3, 0.1, None)]
+_ms_a = _ms_settle(_ms_pending(_ms_t, _ms_flat, baseline_kw=1.7, pv_surplus_kw=None), 0.3137, kw=1.9)
+_ms_b = _ms_settle(_ms_pending(_ms_t, spot_price=0.3, grid_fee=0.1, baseline_kw=1.7), 0.3137, kw=1.9)
+R.check(
+    "null control: no PV and a constant price book bit for bit what one price does",
+    _ms_a._ledger.months == _ms_b._ledger.months and _ms_a._energy_totals == _ms_b._energy_totals
+    and _ms_a._energy_totals["total_cost"] == 1.9 * 0.3137 * (0.3 + 0.1),
+    repr(_ms_a._energy_totals),
+)
+
+R.section("R12: kWh under PV surplus are booked at the export price")
+for _ms_spot in (1.0, -1.0):
+    for _ms_sur, _ms_share in ((3.0, 1.0), (1.0, 0.5), (0.0, 0.0)):
+        _ms_c = _ms_settle(_ms_pending(_ms_t, [(_ms_t, _ms_spot, 0.2, None)], baseline_kw=4.0,
+                                       pv_surplus_kw=_ms_sur, pv_export_price=0.5,
+                                       space_reason="solar_surplus", dhw_reason="solar_surplus"), 0.5)
+        _ms_total = (1 - _ms_share) * (_ms_spot + 0.2) + _ms_share * 0.5
+        _ms_lines = sum(_ms_line(_ms_c, n)["sek"] for n in ("spot", "grid_fee"))
+        _ms_bought = _ms_c._ledger.metered_energy("2026-01")
+        _ms_solar = _ms_line(_ms_c, "reason:solar_surplus")["kwh"]
+        _ms_base = 2.0 * ((1 - min(4.0, _ms_sur) / 4) * (_ms_spot + 0.2) + min(4.0, _ms_sur) / 4 * 0.5)
+        R.check(
+            f"spot {_ms_spot}, surplus {_ms_sur}: cost, lines, contracts, reasons and savings take the cover",
+            _ms_close(_ms_c._energy_totals["total_cost"], _ms_total) and _ms_close(_ms_lines, _ms_total)
+            and _ms_close(_ms_bought["kwh"], 1.0 - _ms_share)
+            and _ms_close(_ms_bought["sek"], (1 - _ms_share) * _ms_spot)
+            and _ms_close(_ms_solar, _ms_share)
+            and _ms_close(_ms_line(_ms_c, "reason:scheduled")["kwh"], 1.0 - _ms_share)
+            and _ms_close(_ms_line(_ms_c, "savings_baseline")["sek"], _ms_base)
+            and _ms_close(_ms_line(_ms_c, "savings_actual")["sek"], _ms_total)
+            and _ms_close(_ms_c._score_day["sek"], _ms_total - (1 - _ms_share) * 0.2)
+            and (_ms_l.SURPLUS_LINE in _ms_c._ledger.months["2026-01"]["lines"]) == bool(_ms_share)
+            and _ms_l.SURPLUS_LINE not in _ms_l.billed_total(_ms_c._ledger.month_summary("2026-01"))[1],
+            repr((_ms_c._ledger.months["2026-01"]["lines"], _ms_c._energy_totals)),
+        )
+
+_ms_led = _ms_l.MonthlyLedger()
+_ms_cfg = SimpleNamespace(scenario_savings_enabled=True, scenario_source="template", scenario_template="flat",
+                          scenario_flat_price=2.0, scenario_scale=1.0, scenario_offset=0.0, scenario_entity=None)
+_ms_keep = _ms_ss.scenario_basis
+_ms_ss.scenario_basis = lambda cfg: 1  # input: the basis hash reads a whole EntryConfig
+_ms_ss.book_interval(_ms_led, _ms_t, _ms_cfg, {"baseline_kw": 4.0, "scenario_price": 2.0, "grid_fee": 0.0,
+                                              "pv_surplus_kw": 2.0, "pv_export_price": 0.5},
+                     1.0, 0.5, True, utc_now=_ms_t.astimezone(_ms_tz.utc))
+_ms_ss.scenario_basis = _ms_keep
+R.check(
+    "the scenario rows price their covered kWh at export too",
+    _ms_led.line("2026-01", "scenario_baseline")["sek"] == 2.0 * 1.25
+    and _ms_led.line("2026-01", "scenario_actual")["sek"] == 1.0 * 0.5,
+    repr(_ms_led.months),
+)
+
+R.section("R12: the pending snapshot carries the interval's prices and surplus")
+_ms_c = _ms_coord(pv_enabled=True, pv_peak_kw=5.0, pv_export_price=0.5, grid_fee_mode="rules",
+                  grid_fee_rules="09:55-23:00 = 0.4")
+_ms_c._prices = [{"total": 1.0, "starts_at": _ms_at(1, 10, h).isoformat()} for h in (10, 11)]
+_ms_c._pv_surplus = (_ms_at(1, 10, 10, 30), _ms_np.array([9.0, 0.7]))
+_fh_dt.freeze(_ms_t)
+try:
+    _ms_c._record_accuracy()
+finally:
+    _fh_dt.freeze(None)
+_ms_snap = _ms_c._pending_prediction
+_ms_rows = _ms_snap.get("price_steps") or []
+R.check(
+    "rows run from now over quarter edges two hours on, fee piecewise, the unpublished hour unknown",
+    len(_ms_rows) == 9 and _ms_rows[0][0] == _ms_t and _ms_rows[-1][0] >= _ms_at(1, 10, 12, 45)
+    and _ms_rows[0][1] == 1.0 and _ms_close(_ms_rows[0][2], 0.2) and _ms_rows[1][2] == 0.4 and _ms_rows[-1][1] is None,
+    repr(_ms_rows),
+)
+R.check(
+    "it holds the surplus of the step containing now and the export price; PV off holds neither",
+    ([r[4] for r in _ms_rows[:3]], _ms_snap.get("pv_export_price")) == ([0.7, None, None], 0.5)
+    and _ms_pv.step_snapshot([(_ms_t,)], _ms_c._pv_surplus, _ms_pv.PVConfig())["price_steps"][0][1] is None,
+    repr(_ms_rows[:3]),
+)
+_ms_c = _ms_coord()
+_ms_c._measured_power = 2.0
+_ms_c._pending_prediction = _ms_pending(_ms_t, _ms_hourly, power=4.0, pv_surplus_kw=1.0, pv_export_price=0.0,
+                                       predicted_temp=None, outdoor=None)
+_fh_dt.freeze(_ms_at(1, 10, 11, 20))
+try:
+    _ms_c._record_accuracy()
+finally:
+    _fh_dt.freeze(None)
+_ms_smp = _ms_c._accuracy.samples[-1]
+R.check(
+    "predicted and actual cost take the interval's mean price at each one's own draw",
+    _ms_close(_ms_smp.predicted_cost, 4.0 * 0.5 * (_ms_mean + 0.2) * 0.75)
+    and _ms_close(_ms_smp.actual_cost, 2.0 * 0.5 * (_ms_mean + 0.2) * 0.5),
+    repr((_ms_smp.predicted_cost, _ms_smp.actual_cost)),
+)
+
+R.section("R12: the savings row, fuel accounting and receipts")
+
+
+def _ms_row(baseline_kwh, actual_kwh, names):
+    led = _ms_l.MonthlyLedger()
+    led.add_savings_settlement(_ms_t, baseline_kw=2.0, actual_kwh=2.0, spot=1.0, dt=1.0)
+    for name, kwh in zip(names, (baseline_kwh, actual_kwh)):
+        led.add(_ms_t, name, kwh=kwh, sek=kwh)
+    led.add(_ms_t, "savings_actual", kwh=8.0, sek=8.0)
+    return led
+
+
+def _ms_below(led):
+    return _ms_l.build_savings_row(led, "2026-01", _ms_at(3, 1, 0), baseline_name="ref",
+                                   actual_name="used")["below_meter_floor"]
+
+
+R.check(
+    "the meter floor judges the rows the row publishes, not the literal savings lines (#4571)",
+    _ms_below(_ms_row(2.0, 8.0, ("ref", "used"))) is True
+    and _ms_below(_ms_row(8.0, 8.0, ("ref", "used"))) is False,
+)
+
+
+def _ms_fuel(first, later, wood=True):
+    led = _ms_l.MonthlyLedger()
+    for i, snap in enumerate((first, later)):
+        led.observe_spot_and_settle_savings(_ms_t + timedelta(hours=i), 1.0, {"baseline_kw": 2.0, **snap}, 1.0, 1.0)
+    return led.savings_months(_ms_at(3, 1, 0), wood_configured=wood)[0]["savings_sek"]
+
+
+_ms_wood = {"wood_heated": True, "fuel": {"wood": [1.0, 0.5]}}
+R.check("a source added mid-month keeps the month's saving, its fuel charged",
+        _ms_fuel({}, _ms_wood) == 1.5, repr(_ms_fuel({}, _ms_wood)))
+R.check("a source held all month is charged the same way", _ms_fuel(_ms_wood, _ms_wood) == 1.0)
+R.check("unpriced hours still state no saving",
+        _ms_fuel({}, {"wood_heated": True, "fuel": {"wood": [1.0, None]}}) is None)
+_ms_old = _ms_l.MonthlyLedger()
+_ms_old.add(_ms_t, "savings_baseline", kwh=2.0, sek=2.0)
+_ms_old.add(_ms_t, "savings_actual", kwh=1.0, sek=1.0)
+_ms_old.observe_meta_mean(_ms_t, _ms_l.REFERENCE_BASIS_META, _ms_l.REFERENCE_BASIS)
+_ms_old.observe_spot_and_settle_savings(_ms_t, 1.0, {"baseline_kw": 2.0, **_ms_wood}, 1.0, 1.0)
+R.check(
+    "a month booked before the fuel line still states no saving, also after a reload",
+    _ms_l.MonthlyLedger.from_dict(_ms_old.as_dict()).savings_months(
+        _ms_at(3, 1, 0), wood_configured=True)[0]["savings_sek"] is None,
+)
+R.check(
+    "solar narrated only for the covered share; unknown cover leaves it whole",
+    _ms_l.explain_metered(2.0, 0.0, space_reason="solar_surplus", dhw_reason=None, covered=0.25)
+    == [("scheduled", 1.5), ("solar_surplus", 0.5)]
+    and _ms_l.explain_metered(2.0, 0.0, space_reason="solar_surplus", dhw_reason=None) == [("solar_surplus", 2.0)],
+)
+_ms_led = _ms_l.MonthlyLedger()
+_ms_led.add(_ms_t, "spot", kwh=1.0, sek=1.0)
+_ms_led.add(_ms_t, "reason:cheap_price", kwh=1.0, sek=1.0)
+_ms_rep = _ms_l.freeze_month_report(_ms_led, "2026-01", compressor_starts=0, contract_comparison={})
+R.check("a frozen receipt's lines hold no reason: key (#4721)",
+        list(_ms_rep["lines"]) == ["spot"] and list(_ms_rep["reasons"]) == ["cheap_price"], repr(_ms_rep["lines"]))
+_ms_held = {f"{2000 + i // 12}-{i % 12 + 1:02d}": {} for i in range(_ms_l.KEEP_MONTHS)}
+_ms_kept, _ms_closed = _ms_l.roll_receipts(_ms_led, _ms_held, "2026-02", lambda month: {"month": month})
+R.check("one more closed month keeps KEEP_MONTHS receipts and drops the oldest (#4721)",
+        _ms_closed and len(_ms_kept) == _ms_l.KEEP_MONTHS and "2000-01" not in _ms_kept and "2026-01" in _ms_kept)
+
+R.section("R12: the backfilled scenario prices covered kWh as live booking does")
+from heatpump_optimizer.entry_config import EntryConfig as _MsEntry
+from heatpump_optimizer.grid_fee import GridFeeSchedule as _MsFees
+
+_ms_scen = _MsEntry.from_mapping({"scenario_savings_enabled": True, "scenario_source": "template",
+                                  "scenario_template": "flat", "scenario_flat_price": 2.0})
+_ms_t0 = _ms_dt(2026, 1, 1, tzinfo=_ms_tz.utc)
+
+
+def _ms_scen_month(surplus, live):
+    led = _ms_l.MonthlyLedger()
+    for h in range(4):
+        when = _ms_t0 + timedelta(hours=h)
+        snap = {"baseline_kw": 4.0, "comfort_kw": 1.0, "grid_fee": 0.0, "scenario_price": 2.0,
+                "pv_surplus_kw": surplus, "pv_export_price": 0.6}
+        led.observe_spot_and_settle_savings(when, 1.0, snap, 4.0, 1.0)
+        if live:
+            _ms_ss.book_interval(led, when, _ms_scen, snap, 4.0, 1.0, True, utc_now=_ms_t0)
+    return led
+
+
+def _ms_scen_lines(led):
+    return [(led.line("2026-01", n)["kwh"], led.line("2026-01", n)["sek"])
+            for n in ("scenario_baseline", "scenario_actual", "scenario_comfort")]
+
+
+def _ms_backfill(surplus, analytical):
+    led = _ms_scen_month(surplus, False)
+    coord = _ms_coord()
+    after = _ms_dt(2026, 2, 10, tzinfo=_ms_tz.utc)
+    if analytical:
+        _ms_ss.backfill_analytical(led, _ms_scen, _MsFees.from_config({}), after)
+    else:
+        ctx = _ms_ss.BackfillContext(_ms_scen, _MsFees.from_config({}), coord._ctx._opt_config, coord._thermal_model)
+        hours = [int((_ms_t0 + timedelta(hours=h)).timestamp()) for h in range(4)]
+        _ms_ss.backfill_from_hourly(led, ctx, {"actual_kwh": {t: 4.0 for t in hours},
+                                               "outdoor_temp": {t: 0.0 for t in hours}},
+                                    {"2026-01": after}, after)
+    return led
+
+
+for _ms_analytical in (True, False):
+    _ms_live, _ms_back = _ms_scen_lines(_ms_scen_month(2.0, True)), _ms_scen_lines(_ms_backfill(2.0, _ms_analytical))
+    R.check(
+        f"half cover: the {'analytical' if _ms_analytical else 'hourly'} month equals the live one",
+        all(_ms_close(a[0], b[0]) and _ms_close(a[1], b[1]) for a, b in zip(_ms_live, _ms_back))
+        and _ms_close(_ms_live[1][1], 16.0 * (0.5 * 2.0 + 0.5 * 0.6)),
+        f"live {_ms_live} backfilled {_ms_back}",
+    )
+    _ms_nopv = _ms_backfill(None, _ms_analytical)
+    R.check(
+        f"no PV: the {'analytical' if _ms_analytical else 'hourly'} month is its scenario price alone, no memo booked",
+        all(_ms_close(sek, 2.0 * kwh) for kwh, sek in _ms_scen_lines(_ms_nopv))
+        and not [n for n in _ms_nopv.months["2026-01"]["lines"] if n.endswith("_covered")],
+        repr(_ms_nopv.months["2026-01"]["lines"]),
+    )
+
+R.section("R12: each quarter is covered by its own surplus, never by their average")
+
+
+def _ms_surplus_rows(surpluses, first=0):
+    return [(_ms_at(1, 10, 10, 15 * (first + i)), 1.0 + first + i, 0.2, None, s) for i, s in enumerate(surpluses)]
+
+
+def _ms_quarters(groups):
+    coord = _ms_coord()
+    for rows, hours in groups:
+        _ms_settle(_ms_pending(rows[0][0], rows, baseline_kw=2.0, pv_export_price=0.5), hours, coord=coord)
+    return {name: (round(v["kwh"], 9), round(v["sek"], 9))
+            for name, v in coord._ledger.months["2026-01"]["lines"].items()}
+
+
+_ms_steps = (0.0, 1.0, 2.0, 3.0)
+_ms_whole = _ms_quarters([(_ms_surplus_rows(_ms_steps), 1.0)])
+_ms_four = _ms_quarters([(_ms_surplus_rows([s], i), 0.25) for i, s in enumerate(_ms_steps)])
+R.check(
+    "one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book",
+    all(_ms_whole.get(n) == v for n, v in _ms_four.items() if not n.startswith("reason:"))
+    and _ms_whole.get("surplus_covered") == (1.25, 0.625),
+    f"whole {_ms_whole} quarters {_ms_four}",
+)
+
+R.section("R12: a wholly covered month settles no contract on a float residue")
+_ms_c = _ms_coord(contract_fixed_price=1.0)
+for _ms_name, _ms_kwh in (("spot", 0.1), ("spot", 0.2), ("surplus_covered", 0.3)):
+    _ms_c._ledger.add(_ms_t, _ms_name, kwh=_ms_kwh, sek=_ms_kwh * 0.5)
+_ms_c._ledger.observe_meta_mean(_ms_t, "spot_price", 1.0)
+_ms_cmp = _ms_c._contract_comparison("2026-01")
+R.check(
+    "no load profile value and no cheapest contract",
+    _ms_cmp["kwh"] == 0.0 and "load_profile_value_per_kwh" not in _ms_cmp and "cheapest" not in _ms_cmp,
+    repr(_ms_cmp),
+)
+R.check(
+    "a surplus series with no start gives no surplus",
+    _ms_pv.surplus_at((None, _ms_np.array([3.0])), _ms_t, _ms_pv.PVConfig(enabled=True)) is None,
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

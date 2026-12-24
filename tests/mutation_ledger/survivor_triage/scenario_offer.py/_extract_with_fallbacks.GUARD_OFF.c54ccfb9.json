@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_extract_with_fallbacks GUARD_OFF c54ccfb9",
+  "old": "        if not sid:",
+  "reason": "Equivalent: the guard skips a falsy sid, and _extract_series returns {} for a falsy sid before touching stats or meta (`if not sid or sid not in stats`), so without the guard the inner loop has nothing to iterate and out is unchanged.",
+  "verdict": "equivalent"
+}

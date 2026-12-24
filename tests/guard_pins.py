@@ -3919,10 +3919,10 @@ def _solver_safe(fn):
 
 
 def _pin_e670e7e0():
-    """_savings_percentage: savings beyond the baseline read +/-100 %, never more (e670e7e0)."""
-    from heatpump_optimizer.optimizer import _savings_percentage
-    return (_savings_percentage(2.0, 1.0) == 100.0 and _savings_percentage(-3.0, 1.0) == -100.0
-            and abs(_savings_percentage(0.4, 1.0) - 40.0) < 1e-9)
+    """The plan's savings percentage is unclipped: beyond the baseline it reads past +/-100 % (e670e7e0)."""
+    from heatpump_optimizer.optimizer import savings_pct
+    return (savings_pct(1.0, 2.0) == 200.0 and savings_pct(1.0, -3.0) == -300.0
+            and abs(savings_pct(1.0, 0.4) - 40.0) < 1e-9)
 
 
 def _svd_opt(n=4, **params):
@@ -4074,14 +4074,14 @@ def _pin_09e80cfe():
 
 
 def _pin_8206a42b():
-    """_savings_percentage: a baseline of exactly 0.01 is still too small to quote a percentage (8206a42b)."""
-    from heatpump_optimizer.optimizer import _savings_percentage
-    return _savings_percentage(0.005, 0.01) == 0.0 and abs(_savings_percentage(0.005, 0.02) - 25.0) < 1e-9
+    """savings_pct: a baseline of exactly 0.01 is still too small to quote a percentage (8206a42b)."""
+    from heatpump_optimizer.optimizer import savings_pct
+    return savings_pct(0.01, 0.005) is None and abs(savings_pct(0.02, 0.005) - 25.0) < 1e-9
 
 
 def _solver_pins_D() -> dict[str, bool]:
     names = {
-        "e670e7e0 savings percentage stays in [-100, 100]": _pin_e670e7e0,
+        "e670e7e0 savings percentage is unclipped": _pin_e670e7e0,
         "eee37674 near-zero price mean takes the rank guess": _pin_eee37674,
         "23b144fb 0.15 kW band graded in-band": _pin_23b144fb,
         "68ef00f4 manual plan repaired at most three rounds": _pin_68ef00f4,
@@ -4097,7 +4097,7 @@ def _solver_pins_D() -> dict[str, bool]:
         "9e9ab1d6 one-step rank weight is 1.0": _pin_9e9ab1d6,
         "01e740ed zero dt gives the all-off start": _pin_01e740ed,
         "09e80cfe no step written after the energy is placed": _pin_09e80cfe,
-        "8206a42b baseline of exactly 0.01 reads 0 %": _pin_8206a42b,
+        "8206a42b baseline of exactly 0.01 states no percentage": _pin_8206a42b,
     }
     return {name: _solver_safe(fn) for name, fn in names.items()}
 # <<< R11-D3-PINS-solver D
@@ -4140,7 +4140,7 @@ def _svb_hold(prices):
     return ["hold" if v == 19.0 else "default" if v == top else "other" for v in out]
 
 
-def _svb_reason(room1=22.0, surplus0=None, loss0=1.0):
+def _svb_reason(room1=22.0, surplus0=None, later_loss=1.0):
     """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
     from heatpump_optimizer.optimizer import classify_space_steps
     power = np.zeros(20)
@@ -4154,8 +4154,9 @@ def _svb_reason(room1=22.0, surplus0=None, loss0=1.0):
         surplus = np.zeros(20)
         surplus[0] = surplus0
     loss = np.ones(20)
-    loss[0] = loss0
-    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), loss, surplus, 20)[0]
+    loss[5] = later_loss
+    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), loss, surplus, 20,
+                                outdoor=np.zeros(20), targets=np.full(20, 20.0))[0]
 
 
 def _pin_00298af0():
@@ -4247,13 +4248,14 @@ def _pin_8171db17():
 
 
 def _pin_2aff1f5c():
-    """classify_space_steps: a PV surplus of exactly 1e-6 kW is not solar_surplus (2aff1f5c)."""
-    return _svb_reason(surplus0=1e-6) == "cheap_price" and _svb_reason(surplus0=0.5) == "solar_surplus"
+    """classify_space_steps: a surplus covering exactly half the step's 2 kW draw is solar_surplus, less is not (2aff1f5c)."""
+    return _svb_reason(surplus0=1.0) == "solar_surplus" and _svb_reason(surplus0=0.999) == "cheap_price"
 
 
 def _pin_000221f3():
-    """classify_space_steps: a heat-loss factor of exactly 1.1 is not preheat_weather (000221f3)."""
-    return _svb_reason(loss0=1.1) == "cheap_price" and _svb_reason(loss0=1.3) == "preheat_weather"
+    """classify_space_steps: a later step needing exactly 1.1x this step's heat is not preheat_weather (000221f3)."""
+    return (_svb_reason(later_loss=1.1) == "cheap_price"
+            and _svb_reason(later_loss=1.1000001) == "preheat_weather")
 
 
 def _solver_pins_B() -> dict[str, bool]:

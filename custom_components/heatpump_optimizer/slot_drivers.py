@@ -40,6 +40,59 @@ MIN_HALF_BAND_C = 0.5
 NEUTRAL_BELOW_PCT = 0.5
 
 
+#: How far ahead harsher weather counts as pre-heated for: about as long as a
+#: building holds the heat.
+WEATHER_PREHEAT_LOOKAHEAD_H = 12.0
+#: A step stores heat when the room ends it this much warmer, above solver noise.
+PREHEAT_MIN_ROOM_RISE_C = 0.01
+
+
+def stores_heat(room_temps: np.ndarray, n_steps: int) -> np.ndarray:
+    """Steps the room ends warmer than it started."""
+    out = np.zeros(n_steps, dtype=bool)
+    rise = np.diff(np.asarray(room_temps, dtype=float))[:n_steps]
+    out[: len(rise)] = rise > PREHEAT_MIN_ROOM_RISE_C
+    return out
+
+
+def solar_steps(surplus: np.ndarray | None, draw: np.ndarray, n_steps: int) -> np.ndarray:
+    """Steps whose surplus covers at least half of their draw."""
+    out = np.zeros(n_steps, dtype=bool)
+    if surplus is not None:
+        sun = np.asarray(surplus, dtype=float)[:n_steps]
+        out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])
+    return out
+
+
+def harsher_ahead(
+    heat_loss_factors: np.ndarray,
+    outdoor: np.ndarray | None,
+    targets: np.ndarray | None,
+    n_steps: int,
+    dt_hours: float,
+) -> np.ndarray:
+    """Steps after which the weather asks more heat than now, by over 10 % of the
+    larger of this step's need and the horizon's mean need.
+
+    Each comparison holds the step's own target, so a setpoint change is not weather.
+    """
+    ahead = np.zeros(n_steps, dtype=bool)
+    if outdoor is None or targets is None:
+        return ahead
+    factor = np.ones(n_steps)
+    m = min(n_steps, len(heat_loss_factors))
+    factor[:m] = heat_loss_factors[:m]
+    out = np.asarray(outdoor, dtype=float)[:n_steps]
+    span = int(round(WEATHER_PREHEAT_LOOKAHEAD_H / dt_hours))
+    mean = float(np.mean(factor * np.maximum(np.asarray(targets, dtype=float)[:n_steps] - out, 0.0)))
+    for i in range(n_steps - 1):
+        later = slice(i + 1, i + 1 + span)
+        need = factor[later] * np.maximum(targets[i] - out[later], 0.0)
+        now = factor[i] * max(targets[i] - out[i], 0.0)
+        ahead[i] = need.max() - now > 0.1 * max(now, mean)
+    return ahead
+
+
 def away_floor_drops(
     config: OptimizationConfig, step_hours: np.ndarray, times: list[datetime],
     away_floor_drop_c: float | None,
