@@ -20,3 +20,4 @@
 1798115641 CKPT handoff/r12-fix-modes-f-r3 pushed at f4464397; body push running snapshot 4dfc5eb5a3ff
 1798115881 HB alive
 1798115886 INBOX acked through 3
+1798116364 CKPT r4: 4623d0ed merged; no-copies red on away._widened fixed by a test rename; suites running snapshot a10661afa592
