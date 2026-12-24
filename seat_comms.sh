@@ -95,7 +95,24 @@ init() {
 }
 hb() { _env; _line "HB ${*:-alive}"; _push "comms: hb ${SEAT_TOPIC}"; }
 ckpt() { _env; local snap; snap=$(_snapshot); _line "CKPT ${*:-checkpoint}${snap:+ snapshot ${snap:0:12}}"; _push "comms: ckpt ${SEAT_TOPIC}" "$snap"; }
-loop() { _env; local secs=${1:-600}; while [ ! -f "$ST/done" ]; do _line "HB alive"; _push "comms: hb ${SEAT_TOPIC}" || true; inbox || true; sleep "$secs"; done; }
+_final() { # the topic's own result ref reads a final VERDICT (cloud tests only)
+  local t=${SEAT_TOPIC#[rR]*-} ref r
+  case "$t" in ciproxy-*) ref=ciproxy/${t#ciproxy-};; main-*) ref=ciproxy/$t;; *) return 1;; esac
+  _g fetch -q origin "refs/heads/$ref" 2>/dev/null || return 1
+  r=$(_g show FETCH_HEAD:RESULT.md 2>/dev/null) || return 1
+  printf '%s\n' "$r" | grep -qE '^VERDICT: RUNNING' && return 1
+  printf '%s\n' "$r" | grep -qE '^VERDICT: (PASS|FAIL)'
+}
+loop() { # overlay r12: exits on done, on a STOP command, or once the result is final
+  _env; local secs=${1:-600} out
+  while [ ! -f "$ST/done" ]; do
+    _line "HB alive"; _push "comms: hb ${SEAT_TOPIC}" || true
+    out=$(inbox) || true; [ -z "$out" ] || printf '%s\n' "$out"
+    if printf '%s\n' "$out" | grep -qE '^CMD [0-9]+ STOP'; then echo "loop: STOP, exiting"; return 0; fi
+    if _final; then done_ "finished: result is final"; echo "loop: result final, exiting"; return 0; fi
+    sleep "$secs"
+  done
+}
 done_() { _env; touch "$ST/done"; _line "DONE ${*:-}"; _push "comms: done ${SEAT_TOPIC}"; }
 
 send() { # <topic> <command...>
@@ -155,6 +172,17 @@ self_test() {
   t "resume: a re-fired seat restores its ACK log and finds its snapshot" 'echo "$out" | grep -q "^resumed" && echo "$out" | grep -q "^snapshot $snap" && [ -z "$(cd $R/seat2 && HOME=$H ROUND=11 bash $SELF inbox)" ]'
   (cd "$R/seat2" && HOME="$H" bash "$SELF" done "handed off") >/dev/null
   t "done: the final line lands, and the env file carried the topic into a fresh shell" 'git -C $R/seat fetch -q origin refs/heads/handoff-wip/r11-fx-comms && git -C $R/seat show FETCH_HEAD:PROGRESS.log | tail -1 | grep -q "DONE handed off"'
+  mk seat4; H4="$R/home4"; mkdir -p "$H4"
+  (cd "$R/seat4" && HOME="$H4" ROUND=11 bash "$SELF" init fy) >/dev/null
+  O_ send fy STOP >/dev/null
+  out=$(cd "$R/seat4" && HOME="$H4" ROUND=11 perl -e 'alarm 20; exec @ARGV' bash "$SELF" loop 1) || true
+  t "loop: a STOP command ends it" 'echo "$out" | grep -q "loop: STOP"'
+  mk seat3; H3="$R/home3"; mkdir -p "$H3"
+  (cd "$R/seat3" && HOME="$H3" ROUND=11 bash "$SELF" init main-x) >/dev/null
+  printf 'VERDICT: PASS\n' > "$R/seat/RESULT.md"; rb=$(git -C "$R/seat" hash-object -w RESULT.md); rt=$(printf '100644 blob %s\tRESULT.md\n' "$rb" | git -C "$R/seat" mktree)
+  git -C "$R/seat" push -q origin "$(git -C "$R/seat" -c user.name=t -c user.email=t@e commit-tree "$rt" -m r):refs/heads/ciproxy/main-x"
+  out=$(cd "$R/seat3" && HOME="$H3" ROUND=11 perl -e 'alarm 20; exec @ARGV' bash "$SELF" loop 1) || true
+  t "loop: a final result ends it" 'echo "$out" | grep -q "loop: result final"'
   t "fast-forward throughout: init's first commit is an ancestor of the tip" 'git -C $R/seat rev-list --first-parent FETCH_HEAD | tail -1 | xargs -I{} git -C $R/seat merge-base --is-ancestor {} FETCH_HEAD'
   t "a topic already round-scoped is kept (R11-VALVE-REFERENCE), a bare one is prefixed (rev-3659)" '[ "$(ROUND=11 bash $SELF --norm R11-VALVE-REFERENCE)" = "R11-VALVE-REFERENCE" ] && [ "$(ROUND=11 bash $SELF --norm rev-3659)" = "r11-rev-3659" ]'
   t "a bad topic is refused" '! ROUND=11 bash $SELF --norm "../handoff" 2>/dev/null'
