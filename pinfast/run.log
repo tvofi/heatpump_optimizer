@@ -30,3 +30,6 @@
 17:19:14 unchanged tests/assistant.py: rc=0 failed=0 4s
 17:19:17 harmless comment under tests/assistant.py: LIVES 4s
 17:19:17 KILLED custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF by tests/assistant.py (4s): each of 228 hostile key and value pairs is one answer, its refusal a value the service can send; a container is shown by its type whichever reason refuses it; a
+17:19:24 unchanged tests/features_actuation.py: rc=0 failed=0 7s
+17:19:24 harmless comment under tests/features_actuation.py: LIVES 7s
+17:19:24 KILLED custom_components/heatpump_optimizer/number_restore.py:76 GUARD_OFF by tests/features_actuation.py (7s): the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, a modulating one's cycle restores nothing; a latched fa
