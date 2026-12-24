@@ -6861,6 +6861,17 @@ for _cf_name, (_cf_cfg, _cf_obs, _cf_ctl) in _CF_ROWS.items():
         _cf_hl.get("observable") is _cf_obs and _cf_st.get("control_connected") is _cf_ctl,
         f"observable={_cf_hl.get('observable')!r} control={_cf_st.get('control_connected')!r}",
     )
+# Before the first refresh the status sensor says so and has no attributes; a
+# refresh that lacks the counts reads them as nothing found.
+_cf_none, _cf_thin = (sensor.OptimizationStatusSensor(FakeCoordinator(d), ENTRY) for d in ({}, {"solved": 1}))
+R.check(
+    "S2: the status sensor before the first refresh, and one whose data lacks its counts",
+    (_cf_none.native_value, _cf_none.extra_state_attributes, _cf_thin.native_value) == ("not_run", {}, "not_run")
+    and _cf_thin.extra_state_attributes == {
+        "solve_time_ms": 0, "prices_available": 0, "weather_forecast_available": 0,
+        "two_zone_enabled": False, "control_connected": False},
+    f"{_cf_none.native_value!r} {_cf_none.extra_state_attributes!r} {_cf_thin.extra_state_attributes!r}",
+)
 _ux7_states = {
     "learned": _ux7_s.native_value if _ux7_s else None,
     "learning": getattr(

@@ -8151,6 +8151,13 @@ R.check("replay: a priced sample without a length leaves no hours and no promise
 _rp_bare = _rp_measured([(0.5, 1.0, 0.5), (1.0, None, None)])
 R.check("replay null: an unpriced sample without a length does not withhold the promise",
         (_rp_bare.get("hours"), _rp_bare.get("promised")) == (0.5, 0.5), f"{_rp_bare}")
+_rp_dry = _rp_measured([(0.5, None, 0.5), (1.0, None, 0.5)])
+R.check("replay: without a power meter there is no cost, no measured hours and no promise to compare",
+        (_rp_dry["cost"], _rp_dry["hours"], _rp_dry["promised"], _rp_dry["h"]) == (None, None, None, [0.5, 0.5]),
+        f"{_rp_dry}")
+_rp_fine = _rp_measured([(0.3337, 0.12345, 0.33372)])
+R.check("replay: cost, length and measured hours are published to three decimals",
+        (_rp_fine["cost"], _rp_fine["h"], _rp_fine["hours"]) == ([0.123], [0.334], 0.334), f"{_rp_fine}")
 _rp_stored = _rp_Sample(when=_rp_mid, actual_cost=1.0, interval_h=0.5).as_dict()
 _rp_prev = {k: v for k, v in _rp_stored.items() if k != "interval_h"}
 R.check("replay: a sample's length survives the store",
@@ -8158,6 +8165,11 @@ R.check("replay: a sample's length survives the store",
 R.check("replay: a sample stored by the previous release loads, without a length",
         _rp_Sample.from_dict(_rp_prev) is not None and _rp_Sample.from_dict(_rp_prev).interval_h is None
         and _rp_Sample.from_dict(_rp_prev).actual_cost == 1.0)
+from heatpump_optimizer import store as _rp_store  # noqa: E402
+
+R.check("replay: the store admits a sample's length, and a null one",
+        [_rp_store.in_domain(_rp_store._ACCURACY["samples/#/interval_h"], v) for v in (0.5, None, 0.0, -1.0)]
+        == [True, True, False, False])
 _rp_bad = [_rp_Sample.from_dict({**_rp_stored, "interval_h": v}).interval_h
            for v in (0.0, -0.5, float("nan"), float("inf"), "x", None)]
 R.check("replay: a stored length that is not finite and positive is dropped",
