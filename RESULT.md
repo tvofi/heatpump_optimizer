@@ -34,7 +34,7 @@ instrument: Refuse a corpus or record-mode check that survives its own deletion 
 instrument: Show the fragment check refusing its own perturbation rc=0
 instrument: Show the lane-skip decision refusing every unsafe skip rc=0
 instrument: Show the probe bridge deriving the reference and refusing without a probed run rc=0
-instrument: Show the plan page stager refusing a page it may not publish <nr>
+instrument: Show the plan page stager refusing a page it may not publish rc=0
 instrument: Show the outside intake owing, answering once and refusing its fixtures <nr>
 instrument: Show the bottleneck alert tripping each rule once and silent on its null control <nr>
 instrument: Show the scorecard holding each of its lines to its null control <nr>
