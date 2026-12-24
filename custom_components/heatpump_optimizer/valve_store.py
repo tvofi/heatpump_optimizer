@@ -27,9 +27,6 @@ if TYPE_CHECKING:
 #: Bisection steps for a held temperature or heat: 2**-40 of the span
 #: searched, far below any sensor's resolution.
 HELD_BISECTIONS = 40
-#: Above any COP a machine or a map row reads (``cop_law.MAP_COP_RANGE``), so
-#: the pump's rated draw times it bounds the heat a search has to reach.
-COP_CEILING = 10.0
 
 
 def buffer_capacity(p: ThermalParameters) -> float:
@@ -382,13 +379,13 @@ def valve_top_equilibrium(
 
 def settled_floors(
     model: "ThermalModel", state: ThermalState, weather0: tuple[float, float, float, float],
-    keeps: Callable[[ThermalState, float], bool],
+    rated_kw: float, keeps: Callable[[ThermalState, float], bool],
 ) -> ThermalState:
     """The warmest steady state of a two-zone house that ``keeps`` accepts (ADR-R12-052).
 
     One pump and a fixed split between radiators and slab hold the floors
     apart, so a steady house is one number: the tank temperature behind a
-    valve, the pump's heat without. Each is an equilibrium of the plant's own
+    valve, the pump's heat without, up to ``rated_kw``. Each is an equilibrium of the plant's own
     rates (``_two_zone_rates``), and ``keeps(held, made_kw)`` says whether the
     thermostat still asks for, and the pump still makes, the heat that holds
     it. Both stop once as the house warms, so a bisection finds the last.
@@ -430,7 +427,7 @@ def settled_floors(
     if valved:
         low, high = outdoor, max(min(top, p.buffer_max_temp) for _, top, _ in circuits)
     else:
-        low, high = 0.0, p.max_electrical_power * COP_CEILING
+        low, high = 0.0, rated_kw
     for _ in range(HELD_BISECTIONS):
         mid = 0.5 * (low + high)
         low, high = (mid, high) if keeps(*held_at(mid)) else (low, mid)

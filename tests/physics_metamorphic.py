@@ -530,11 +530,13 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         )
 
     for label, valve, direct in (("no valve", "none", False), ("valve", "smart_read", False), ("slab shunt", "manual", True)):
-        moved, spread, power = _held_drift(True, valve, 0.0, direct=direct)
+        # A mild day, a winter day, and one past the pump, where the house has sagged to what the rating holds.
+        moved, spread, power = (list(v) for v in zip(*(
+            _held_drift(True, valve, out, direct=direct) for out in (12.0, 0.0, -32.0))))
         rec.check(
             f"two-floor held state ({label}): the reference's own step leaves it where it starts, floors apart",
-            moved <= 1e-3 and spread > 0.1 and power > 0.1,
-            f"moved={moved:.2e} K spread={spread:.3f} K power={power:.3f} kW",
+            max(moved) <= 2e-3 and min(spread) > 0.02 and 0.1 < power[0] < power[1] < power[2] <= 6.0,
+            f"moved={moved} K spread={spread} K power={power} kW",
         )
     saved, kept = _uncapped_two_floor(0.0)
     rec.check(

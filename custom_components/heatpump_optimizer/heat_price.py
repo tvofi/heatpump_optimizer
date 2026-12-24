@@ -34,7 +34,7 @@ HEAT_PRICE_DECIMALS = 3
 def _per_cop_curve(cop_at: Callable[[float], float], low: float, high: float) -> Callable[[float], float]:
     """An antiderivative of ``1 / cop_at(T)``: ``cop_at`` read at whole degrees
     over ``[low, high]`` and its inverse linear between them, as the Carnot
-    ratio's is; past either end that end's COP holds."""
+    ratio's is. Past either end the end's line goes on."""
     first = math.floor(low)
     rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, max(math.ceil(high), first + 1) + 1)]
     total = [0.0]
@@ -44,10 +44,6 @@ def _per_cop_curve(cop_at: Callable[[float], float], low: float, high: float) ->
     def at(temp: float) -> float:
         i = min(max(math.floor(temp) - first, 0), len(rate) - 2)
         x = temp - first - i
-        if x < 0.0:
-            return x * rate[0]
-        if x > 1.0:
-            return total[-1] + (x - 1.0) * rate[-1]
         return total[i] + x * (rate[i] + 0.5 * x * (rate[i + 1] - rate[i]))
 
     return at

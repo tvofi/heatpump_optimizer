@@ -1155,7 +1155,8 @@ def _thermostat_held_state(
     if _thermostat_demand_two_zone(
             model, _held_zones(model, held, weather0, target), target, *weather0, dt, k_slab) <= 0.0:
         return held
-    return settled_floors(model, held, weather0, lambda h, made: (
+    rated_kw = model.params.max_electrical_power * _reference_cop(model, held, weather0[0], humidity)
+    return settled_floors(model, held, weather0, rated_kw, lambda h, made: (
         _thermostat_demand(model, h, target, *weather0, dt, k_slab) >= made
         and not _pump_unreachable(model, h, made, weather0[0], humidity)))
 

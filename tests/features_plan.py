@@ -8927,7 +8927,7 @@ def _tkc_case(two_zone, valve, prices, volume=500.0, target=21.0):
         start_time=datetime(2026, 1, 15, tzinfo=UTC))
 
 
-_tkc_spread = np.r_[np.full(8, 0.3), np.full(16, 3.0)]
+_tkc_spread = np.r_[np.full(4, 3.0), np.full(6, 0.2), np.full(14, 4.0)]
 _tkc_peak = {}
 for _tkc_name, _tkc_px in (("spread", _tkc_spread), ("flat", np.full(24, 1.5))):
     _tkc_opt, _tkc_in = _tkc_case(False, "manual", _tkc_px)
@@ -9005,12 +9005,10 @@ from heatpump_optimizer import heat_price as _tkc_hp  # noqa: E402
 _tkc_lin = [_tkc_hp.span_heat_per_cop(lambda t: 100.0 / t, a, b) for a, b in ((30.25, 50.5), (50.5, 30.25), (41.2, 41.7), (40.0, 40.0))]
 _tkc_out = _tkc_hp.tank_refill_per_cop(lambda t: 100.0 / max(t, 1e-9), 40.5, 2.0)
 R.check(
-    "the span price is the integral of 1 / COP: exact where 1 / COP is linear, signed, zero on no span, "
-    "and past its last whole degree on that degree's COP",
+    "the span price is the integral of 1 / COP: exact where 1 / COP is linear, signed, zero on no span",
     np.allclose(_tkc_lin, [(50.5**2 - 30.25**2) / 200, (30.25**2 - 50.5**2) / 200, (41.7**2 - 41.2**2) / 200, 0.0], atol=1e-12)
-    and _tkc_out(0.0) == 0.0 and abs(_tkc_out(21.0) - 2.0 * (40.5**2 - 30.0**2) / 200) < 1e-12
-    and abs(_tkc_out(91.0) - 2.0 * 40.5**2 / 200) < 1e-6,
-    repr((_tkc_lin, _tkc_out(21.0), _tkc_out(91.0))),
+    and _tkc_out(0.0) == 0.0 and abs(_tkc_out(21.0) - 2.0 * (40.5**2 - 30.0**2) / 200) < 1e-12,
+    repr((_tkc_lin, _tkc_out(21.0))),
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
