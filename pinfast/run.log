@@ -69,3 +69,4 @@
 22:01:50 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_surface.py: TypeError: 'NoneType' object is not subscriptable
 22:02:33 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:03:13 KILLED custom_components/heatpump_optimizer/scenario_savings.py:631 CMP_BOUND by tests/features_surface.py (91s): with no live hours the covered memo is all pre-cutoff
+22:07:14 KILLED custom_components/heatpump_optimizer/slot_drivers.py:54 CMP_BOUND by tests/features_surface.py (96s): a step stores heat only above 0.01 K of rise
