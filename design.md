@@ -1,6 +1,6 @@
 # R12-NZONE-CYCLE-SURFACE: the cycle and the entities read the zone groups
 
-**Read at:** nzone-solver `8c4cc0581d0b` merged with nzone-learner part 2 `b8a33ef92862`, which stands on batch C `18316ac139aa`. Roster `fc89ffd3427a`, plan `85eb16f2da36` (ADR-R12-035), umbrella `b41ce49608a7`, M2's design `4c03bf2c1a4d`. Paths without a directory are under `custom_components/heatpump_optimizer/`. **Prototype:** `spike.patch` beside this note, on that merge with the solver's side taken in every conflict. It holds parts 1 and 2 and the `zones` rows of part 3. It never merges.
+**Read at:** nzone-solver `8c4cc0581d0b` merged with nzone-learner part 2 `b8a33ef92862`, which stands on batch C `18316ac139aa`. Roster `fc89ffd3427a`, plan `85eb16f2da36` (ADR-R12-035), umbrella `b41ce49608a7`, M2's design `4c03bf2c1a4d`. Paths without a directory are under `custom_components/heatpump_optimizer/`. **Prototype:** `spike.patch` beside this note, on that merge with the solver's side taken in every conflict. It holds parts 1 and 2 and the `zones` rows of part 3. It never merges, and it has three faults this note corrects: the factory reset reads `two_floors`, the cut's hold skips the first heated group instead of the first, and `_sim_coldest` takes every group.
 
 **Problem.** Physics, solver and learner run any number of groups. The cycle around them still knows one room and two floors: the comfort rails hold every zone to the house's one floor, the early cut-off looks at one other floor, the room lift is gated off, a room source has two columns, and no entity shows a group.
 
@@ -20,15 +20,16 @@ Solver against batch C alone conflicts in the same nine files, so **the solver's
 
 ## Shape
 
-**One predicate.** `ThermalParameters.two_floors` (`thermal_model.py`): `two_zone_enabled and not nzone_active`. An entry can store groups and still have the two-floor flag. Of the coordinator's 22 readings of the flag, the ones that mean "the older two floors" read `two_floors`, and the three that mean "more than one zone" (the blended-flow fold, the valve's flow target, the layout check in `services.py`) read `several_zones`. The flag itself stays: `zone_loss_bases` takes the house's loss from it.
+**One predicate.** `ThermalParameters.two_floors` (`thermal_model.py`): `two_zone_enabled and not nzone_active`. An entry can store groups and still have the two-floor flag. Of the coordinator's 22 readings of the flag, the ones that mean "the older two floors" read `two_floors`, `async_factory_reset` keeps the raw flag, and the three that mean "more than one zone" (the blended-flow fold, the valve's flow target, the layout check in `services.py`) read `several_zones`. The flag itself stays: `zone_loss_bases` takes the house's loss from it. That is also why the factory reset must see it raw: `factory_settings` writes the zone mode from it and keeps `zone_groups`, so `two_floors` there would store "off" and change every group's loss.
 
 | Module (owner) | Interface | Behaviour with groups |
 |---|---|---|
 | `away.py` | `delivered_floors_c(...) -> tuple[float, ...]`, over today's `delivered_floor_c` | one floor per group, from its own figures through `own_figures` and `zone_configs`; without groups the one figure of today |
 | `pump_schedule.py` | `floor_rails(params, state, floors) -> list[(temperature, floor)]` replaces `zone_temps`; `space_pump_should_run(rails=)` | a zone's temperature and its floor travel together. **A group no emitter heats is left out:** the pump cannot warm it, and its cold would hold the pump on for ever |
 | `manual_plan.py` | `judge_now(..., rails, dhw_below_min)` | the same pairs; an empty list still counts as cold |
-| `early_cutoff.py` | `threshold` and the `zone_cold` hold | listens to the first group's thermometer, or the indoor one where it has none; its limit is that group's target and plan (`sensor_trajectory`). Any other heated group under its own target holds the cut |
+| `early_cutoff.py` | `threshold` and the `zone_cold` hold | listens to the first group's thermometer, or the indoor one where it has none; its limit is that group's target and plan (`sensor_trajectory`). Any other heated group under its own target holds the cut; the first group is skipped by its place, before the groups without emitter are, or an unheated first group would hide the first heated one |
 | `room_source.py` | `_zone_weights(zone, params) -> tuple`, `interval_kw`, `forecast` | one column per group. A source names a group's id; `upper` and `lower` are the first and second; `both`, or an id that is gone, goes by floor area |
+| `optimizer.py` | `_horizon_weather`, `_day_mean_weather` | both take room heat of any width: today `_horizon_weather` drops every series that has not exactly two columns, and the day mean reads columns 0 and 1, so a source's heat would vanish from the plan at one group and from three on |
 | `entry_config.py` | the room-source zone's reader | takes a stored group's id beside the three names; anything else falls back to `both`, as today |
 | `battery.py` | `build(..., bands)`, `label_measured` | one store per group, named `zone_place(id)`, on its own mass, loss and band |
 | `payload.py` | `ZoneView`, `ZonesView` (`TypedDict`) | `zones`: a list, absent without groups |
@@ -94,7 +95,7 @@ sequenceDiagram
 | Part | Holds | Needs | Release note |
 |---|---|---|---|
 | 1 | `two_floors`, rails, cut-off, lift, held level, demand | solver, learner part 2, **P3** (moves the solve's assembly out of the function that calls `resolve`) and **P4** (the write half that calls `judge_now` and the space pump) | none: no form stores groups yet |
-| 2 | `room_source.py`, `entry_config.py` | solver only; **no line of `coordinator.py`**, can run now beside anything | none |
+| 2 | `room_source.py`, `entry_config.py`, the two weather functions of `optimizer.py` | the solver's join with batch C, since `optimizer.py` conflicts there; **no line of `coordinator.py`** | none |
 | 3 | `zones`, `zone_forecast`, sensors, battery, services, diagnostics, `strings.json` and six translations | part 1, **P5** (the horizon the series joins) | yes, with CONFIG-FLOW's form |
 
 If M2 slips, parts 1 and 3 still build on the base above; the two calls then move with P3 and P4 as text, and `zone_forecast` is built in `plan_views` instead. The order in `after` stays.
@@ -112,7 +113,7 @@ If M2 slips, parts 1 and 3 still build on the base above; the two calls then mov
 
 ## Evidence
 
-**Failing tests first.** Part 1, `tests/features_actuation.py`: three groups, one under its own floor and the house warm, keeps the space pump on; the store at 3 °C does not; a cold second group holds the cut, a cold store does not; the calls of the actuation test above. `tests/features_cycle.py`: a cycle with a short room in the second group lifts that group's row only, end to end; its null is the same cycle with two old floors, gate `two_zone`. Part 2, `tests/features_model.py`: a source in the third of three groups heats that one only. Part 3, `tests/entities.py` and `tests/features_surface.py`: the sensors at 1, 2, 3, 4 and 5 groups, with and without a thermometer; one device; a removed group's entity is gone; the refused service; no label in a diagnostics export.
+**Failing tests first.** Part 1, `tests/features_actuation.py`: three groups, one under its own floor and the house warm, keeps the space pump on; the store at 3 °C does not; a cold second group holds the cut, a cold store does not; the calls of the actuation test above. `tests/features_cycle.py`: a cycle with a short room in the second group lifts that group's row only, end to end; its null is the same cycle with two old floors, gate `two_zone`. Part 2, `tests/features_plan.py`, through `optimize()` and not the model alone: a source in the third of three groups warms that group in the plan and no other, and with one group the plan equals, to rounding, the house's without groups; the day-mean reference reads the same columns. Its null is two floors with a source upstairs, equal to the bit. Part 3, `tests/entities.py` and `tests/features_surface.py`: the sensors at 1, 2, 3, 4 and 5 groups, with and without a thermometer; one device; a removed group's entity is gone; the refused service; no label in a diagnostics export.
 
 **Null controls.** Goldens and both claim files untouched in every part. A payload of one zone and one of two floors, equal byte for byte before and after. One group equal to no group for rails, cut and lift.
 
@@ -126,7 +127,7 @@ If M2 slips, parts 1 and 3 still build on the base above; the two calls then mov
 
 | Site | Disposition |
 |---|---|
-| `coordinator.py`, 22 readings of the flag | covered: 16 read `two_floors`, 2 `several_zones`, 3 are gone into the rails, and the demand reads `house_heat_loss_base` |
+| `coordinator.py`, 22 readings of the flag | covered: 15 read `two_floors`, 2 `several_zones`, 3 are gone into the rails, the demand reads `house_heat_loss_base`, and **one keeps the raw flag**: `async_factory_reset`, tested by a reset of a house with groups and floors, whose `zone_loss_bases` stay |
 | payload `two_zone_enabled`, `climate.py`'s floor attributes | false with groups, so the card draws one house until CARD-DOCS |
 | `coordinator.py` comfort learner's quiet period, `scenario_savings.py`, the fixed modes' set-points | the house's one figure by intent: they judge the house |
 | `accuracy` promises | through `sensor_trajectory`, the first group's |
