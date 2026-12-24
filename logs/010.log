@@ -47,3 +47,5 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
   [12:43:13] start  python3 tests/features_surface.py
   [12:44:40] ok     python3 tests/features_surface.py (87s)
   [12:44:40] start  python3 tests/features_inputs.py
+  [12:45:37] ok     python3 tests/features_inputs.py (57s)
+  [12:45:37] start  python3 tests/features_model.py
