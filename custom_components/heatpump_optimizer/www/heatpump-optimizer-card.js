@@ -102,7 +102,7 @@ const STRINGS = {
     "process.electric_n": "electric {n} kW",
     "process.set_n": "set {n}",
     "process.legend": "color: temperature · tee dot: junction · bridge: crossing · arrows & dashes move with flow",
-    "process.legend_valves": "valves: a filled way lets water through, an outlined way is closed or has no flow",
+    "process.legend_valves": "valves: a filled way lets water through, in its pipe's color; an outlined way is closed or has no flow",
     "process.valve_ways": "{name}: Open {ways}",
     "process.valve_still": "no flow",
     "process.vessel_scale": "tanks drawn to scale from {lo} to {hi} L",
@@ -1250,7 +1250,7 @@ const STRINGS = {
     "process.electric_n": "el {n} kW",
     "process.set_n": "bör {n}",
     "process.legend": "färg: temperatur · punkt: T-koppling · bro: korsning · pilar och streck följer flödet",
-    "process.legend_valves": "ventiler: fylld väg är öppen, väg med bara kontur är stängd eller utan flöde",
+    "process.legend_valves": "ventiler: fylld väg är öppen och har rörets färg, väg med bara kontur är stängd eller utan flöde",
     "process.valve_ways": "{name}: {ways} öppen",
     "process.valve_still": "inget flöde",
     "process.vessel_scale": "tankar ritade i skala från {lo} till {hi} L",
@@ -2343,7 +2343,7 @@ const STRINGS = {
     "process.electric_n": "Strom {n} kW",
     "process.set_n": "Soll {n}",
     "process.legend": "Farbe: Temperatur · Punkt: T-Stück · Brücke: Kreuzung · Pfeile und Striche folgen dem Fluss",
-    "process.legend_valves": "Ventile: gefüllter Weg ist offen, nur umrandeter Weg ist zu oder ohne Durchfluss",
+    "process.legend_valves": "Ventile: gefüllter Weg ist offen und hat die Farbe seines Rohrs, nur umrandeter Weg ist zu oder ohne Durchfluss",
     "process.valve_ways": "{name}: {ways} offen",
     "process.valve_still": "kein Durchfluss",
     "process.vessel_scale": "Speicher maßstäblich von {lo} bis {hi} L",
@@ -3251,7 +3251,7 @@ const STRINGS = {
     "process.electric_n": "sähkö {n} kW",
     "process.set_n": "asetus {n}",
     "process.legend": "väri: lämpötila · piste: haara · silta: risteys · nuolet ja viivat seuraavat virtausta",
-    "process.legend_valves": "venttiilit: täytetty haara on auki, pelkkä ääriviiva on kiinni tai ilman virtausta",
+    "process.legend_valves": "venttiilit: täytetty haara on auki ja putkensa värinen, pelkkä ääriviiva on kiinni tai ilman virtausta",
     "process.valve_ways": "{name}: {ways} auki",
     "process.valve_still": "ei virtausta",
     "process.vessel_scale": "säiliöt piirretty mittakaavaan välillä {lo}–{hi} L",
@@ -4150,7 +4150,7 @@ const STRINGS = {
     "process.electric_n": "strøm {n} kW",
     "process.set_n": "settpunkt {n}",
     "process.legend": "farge: temperatur · prikk: T-ledd · bro: kryss · piler og streker følger strømmen",
-    "process.legend_valves": "ventiler: fylt vei er åpen, vei med bare omriss er stengt eller uten strømning",
+    "process.legend_valves": "ventiler: fylt vei er åpen og har rørets farge, vei med bare omriss er stengt eller uten strømning",
     "process.valve_ways": "{name}: {ways} åpen",
     "process.valve_still": "ingen strømning",
     "process.vessel_scale": "tanker tegnet i skala fra {lo} til {hi} L",
@@ -5049,7 +5049,7 @@ const STRINGS = {
     "process.electric_n": "strøm {n} kW",
     "process.set_n": "setpunkt {n}",
     "process.legend": "farve: temperatur · prik: T-stykke · bro: krydsning · pile og streger følger flowet",
-    "process.legend_valves": "ventiler: fyldt vej er åben, vej med kun omrids er lukket eller uden flow",
+    "process.legend_valves": "ventiler: fyldt vej er åben og har rørets farve, vej med kun omrids er lukket eller uden flow",
     "process.valve_ways": "{name}: {ways} åben",
     "process.valve_still": "intet flow",
     "process.vessel_scale": "tanke tegnet i målestok fra {lo} til {hi} L",
@@ -9492,7 +9492,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-shell { fill: none; stroke: var(--hpo-ink-2); stroke-width: 3; }
       .pv-coil { fill: none; stroke: var(--hpo-accent); stroke-width: 1.5; stroke-linejoin: round; }
       .pv-valve { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-linejoin: round; }
-      .pv-valve.flowing { fill: var(--hpo-ink); stroke: var(--hpo-ink); }
+      .pv-valve.flowing { fill: var(--hpo-ink-2); }
       .pv-actuator { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump.on { fill: var(--hpo-ok); }
@@ -19464,7 +19464,7 @@ function processFlows(plant, net, read, opts = {}) {
 function processMoves(m) { return Math.abs(m) >= PROCESS_GRID.minFlowVis; }
 
 /**
- * Each port of a valve, as `{ port, face, flowing, label }`. A way is open when
+ * Each port of a valve, as `{ port, face, seg, flowing, label }`. A way is open when
  * the pipe on it is drawn moving, so a valve cannot disagree with its pipes:
  * a mixing valve has both inlets open until one carries less than
  * `minFlowVis`, which is its end position.
@@ -19473,7 +19473,7 @@ function processValveWays(part, net, flows) {
   return Object.entries((processPlace(part) || {}).ports || {}).map(([port, [face]]) => {
     const ref = `${part.id}.${port}`;
     const seg = net.segments.find((s) => s.from === ref || s.to === ref);
-    return { port, face, flowing: !!seg && processMoves(flows.flows[seg.id]), label: seg ? flows.labels[seg.id] : "" };
+    return { port, face, seg, flowing: !!seg && processMoves(flows.flows[seg.id]), label: seg ? flows.labels[seg.id] : "" };
   });
 }
 
@@ -20222,9 +20222,9 @@ const PROCESS_SYMBOLS = {
   buffer: (b, p, st) => (p.presence === "absent" ? processHeaderSvg(b) : processTankSvg(b, p, st)),
   wood_tank: (b, p, st) => processTankSvg(b, p, st),
   dhw_tank: (b, p, st) => processTankSvg(b, p, st),
-  mixing_valve: (b, p, st) => processValveSvg(b, p, true, st.ways),
-  slab_shunt: (b, p, st) => processValveSvg(b, p, true, st.ways),
-  diverter: (b, p, st) => processValveSvg(b, p, false, st.ways),
+  mixing_valve: (b, p, st) => processValveSvg(b, p, true, st),
+  slab_shunt: (b, p, st) => processValveSvg(b, p, true, st),
+  diverter: (b, p, st) => processValveSvg(b, p, false, st),
   pump: (b, p, st) => processPumpSvg(b, p, st.running),
   wood_boiler: (b, p, st) => processBoilerSvg(b, st.burning),
   hybrid_source: (b) => processBoilerSvg(b, false),
@@ -20271,15 +20271,15 @@ function processTankSvg(b, p, st) {
     + `<path class="pv-eq pv-hollow" d="${processDomePath(b)}" />${sight}${probes}${jacket}${coil}${nested}${feet}`;
 }
 
-/** Valve symbol: one triangle per way of the part's own port map, filled where the way is open. */
-function processValveSvg(b, p, actuator, ways) {
+/** Valve symbol: one triangle per way of the part's own port map, filled in its pipe's colour where the way is open. */
+function processValveSvg(b, p, actuator, { ways, paint }) {
   const { cx, cy, r: s } = processBoxGeom(b, 0.24, 16);
   const reach = { x: b.w * 0.5, y: b.h * 0.5 };
   const vec = { left: [-1, 0], right: [1, 0], bottom: [0, 1], top: [0, -1] };
-  const tris = ways.map(({ port, face, flowing, label }) => {
+  const tris = ways.map(({ port, face, seg, flowing, label }) => {
     const [dx, dy] = vec[face];
     return `<path class="pv-valve${flowing ? " flowing" : ""}" data-ways="${ways.length}" data-port="${port}" data-label="${label}" `
-      + `d="M${cx} ${cy} L${cx + reach.x * dx - s * dy} ${cy + reach.y * dy - s * dx} L${cx + reach.x * dx + s * dy} ${cy + reach.y * dy + s * dx} Z" />`;
+      + `d="M${cx} ${cy} L${cx + reach.x * dx - s * dy} ${cy + reach.y * dy - s * dx} L${cx + reach.x * dx + s * dy} ${cy + reach.y * dy + s * dx} Z"${flowing ? paint(seg, "fill") : ""} />`;
   }).join("");
   const act = actuator
     ? `<rect class="pv-actuator" x="${cx - PROCESS_GRID.valveTagW * 0.5}" y="${cy - PROCESS_GRID.valveTagH * 0.5}" width="${PROCESS_GRID.valveTagW}" height="${PROCESS_GRID.valveTagH}" rx="3" />`
@@ -20375,13 +20375,16 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
         + `<stop offset="100%" stop-color="${ramp(tBot ?? tTop)}" data-ramp="${tBot ?? tTop}" /></linearGradient>`);
     }
   }
+  // The one place a pipe's temperature becomes a colour; none reads leaves the neutral grey.
+  const paint = (seg, prop) => {
+    const t = processSegTemp(net, read, seg);
+    return t === null ? "" : ` style="${prop}:${ramp(t)}" data-ramp="${t}"`;
+  };
   const pipes = processOrder(net, geom.paths).map((s) => {
     const pts = geom.paths[s.id];
     const d = processRoundedPath(pts, S.elbow);
     const m = flows.flows[s.id] || 0;
     const label = flows.labels[s.id];
-    const t = processSegTemp(net, read, s);
-    const paint = t === null ? "" : ` style="stroke:${ramp(t)}" data-ramp="${t}"`;
     const still = processMoves(m) ? "" : " still";
     const cls = `pv-pipe pv-side-${s.side}${s.from === "cold" ? " pv-mains" : ""}${still}`;
     const pipeW = S[s.side] || S.return;
@@ -20395,7 +20398,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const chev = processChevron(pts, m);
     return `<g class="pv-seg" data-seg="${s.id}" data-side="${s.side}" data-label="${label}" data-m="${m.toFixed(3)}">`
       + `${bridge}<path class="pv-casing${still}" d="${d}" stroke-width="${pipeW + (still ? S.outline : S.casing)}" />${core}`
-      + `<path class="${cls}" d="${d}"${paint} />${dots}${chev}</g>`;
+      + `<path class="${cls}" d="${d}"${paint(s, "stroke")} />${dots}${chev}</g>`;
   }).join("");
   const tees = Object.values(geom.junctions).map((j) =>
     `<circle class="pv-junction" cx="${j.x}" cy="${j.y}" r="${G.teeR}" />`).join("");
@@ -20412,7 +20415,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const indoor = zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
     const st = {
       top: p.kind === "zone" ? indoor : top, bottom, ramp, tMax,
-      cooling: flows.run.cooling, ways: processValveWays(p, net, flows),
+      cooling: flows.run.cooling, ways: processValveWays(p, net, flows), paint,
       running: p.kind === "pump" ? processPumpRunning(p, flows, net) : p.kind === "heat_pump" ? flows.run.hp === true : false,
       burning: read.on("external_heat_entity") === true,
     };

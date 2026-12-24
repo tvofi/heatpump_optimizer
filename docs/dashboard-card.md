@@ -1074,8 +1074,10 @@ sensor reads (neutral grey without one, except the cold mains, which is blue), w
 connecting junctions, and localized bridge cutouts at non-connecting crossings.
 Each valve is drawn as one triangle per way, meeting in the middle: three for a
 3-way valve or a diverter, four for a 4-way valve. A **filled** triangle is a way
-that is open, an **outlined** one is closed or has no water moving through it. The
-valve and its pipes are read from the same flow, so a filled way always has a
+that is open, in the colour of the pipe that meets it, so a mixing valve shows a
+warm inlet, a cooler one and the mix between them; without a temperature the
+pipe and the way are both neutral grey. An **outlined** triangle is closed or has
+no water moving through it. The valve and its pipes are read from the same flow, so a filled way always has a
 moving pipe on it. A mixing valve that is part-way open has both inlets filled;
 an inlet that carries less than 0.6 L/min counts as closed. The line under the
 drawing says the same in words, for example `Diverter: Open AB + A`, with
@@ -1087,7 +1089,7 @@ outlined.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/process-valves-dark.png">
-  <img src="img/card/process-valves-light.png" alt="Four close-ups of valves from the process view. The diverter while heating: the ways AB and A are filled, B is an outline. The diverter while charging hot water: AB and B are filled, A is an outline. The 4-way valve on the wood tank: A, C and AB are filled, B is an outline. The 4-way valve with the pumps stopped: all four ways are outlines.">
+  <img src="img/card/process-valves-light.png" alt="Four close-ups of valves from the process view. The diverter while heating: the ways AB and A are filled in their pipes' colours, B is an outline. The diverter while charging hot water: AB and B are filled, A is an outline. The 4-way valve on the wood tank: A, C and AB are filled, B is an outline. The 4-way valve with the pumps stopped: all four ways are outlines.">
 </picture>
 
 Subtle animated dashes and static arrowheads show flow direction and speed and

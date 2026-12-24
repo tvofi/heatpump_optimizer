@@ -888,8 +888,9 @@
 # R12-OWNER-PROCESS-FLOW-CARD: a valve of the Process view fills its open ways,
 # so .pv-valve.flowing replaces .pv-valve.active-a and .active-b in the shared
 # stylesheet. All 49 states injecting <style> move on that rule only: with the
-# two old rules put back every state is identical. No state opens the Process
-# view; tests/card.mjs pins its drawing.
+# two old rules put back every state is identical. The rule fills an open way in
+# the neutral grey of a pipe without a temperature; a known one's colour stands
+# in the drawing. No state opens the Process view; tests/card.mjs pins its drawing.
 no_plan  # stylesheet only; .pv-valve.flowing replaces .active-a/.active-b
 no_plan_expanded  # stylesheet only; .pv-valve.flowing replaces .active-a/.active-b
 plan_inline  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b

@@ -1557,12 +1557,14 @@ async function processCard({ browser, check, plan }) {
     const hint = root.querySelector(".pv-scroll-hint");
     const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
       .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
-    const fill = (sel) => lum(getComputedStyle(root.querySelector(sel)).fill);
-    const [on, off] = [fill(".pv-valve.flowing"), fill(".pv-valve:not(.flowing)")];
+    const over = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const styles = (sel) => [...root.querySelectorAll(sel)].map((e) => getComputedStyle(e));
+    const [open, shut] = [styles(".pv-valve.flowing"), styles(".pv-valve:not(.flowing)")];
     const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
     return { font: Math.min(...[...svg.querySelectorAll("text")].map((t) => parseFloat(getComputedStyle(t).fontSize))) * scale,
       scrolls: canvas.scrollWidth > canvas.clientWidth + 1, hint: !hint.hidden, spill: card.scrollWidth - card.clientWidth,
-      contrast: (Math.max(on, off) + 0.05) / (Math.min(on, off) + 0.05) };
+      fill: Math.min(...open.flatMap((o) => shut.map((c) => over(lum(o.fill), lum(c.fill))))),
+      outline: Math.min(...[...open, ...shut].map((v) => over(lum(v.stroke), lum(shut[0].fill)))) };
   });
   for (const theme of ["light", "dark"]) {
     for (const [vw, w] of [[375, 359], [1280, 480], [1280, 1240]]) {
@@ -1572,7 +1574,7 @@ async function processCard({ browser, check, plan }) {
       if (m.font < 8) fonts.push(tag);
       if (m.hint !== m.scrolls || m.scrolls !== (w < 840)) hints.push(tag);
       if (m.spill > 0) spills.push(tag);
-      if (m.contrast < 4.5) fills.push(tag);
+      if (!(m.fill >= 3 && m.outline >= 4.5)) fills.push(tag);
       if (w === 480 && !unstyled) {
         await page.evaluate(() => { window.__card.shadowRoot.querySelectorAll("style")[1].remove(); });
         unstyled = await measure(page);
@@ -1584,7 +1586,7 @@ async function processCard({ browser, check, plan }) {
   check("process card browser null control: with the shared stylesheet alone a section-wide card shrinks its text under that", unstyled.font < 8, JSON.stringify(unstyled));
   check("process card browser: it scrolls sideways, with the hint, exactly where it is narrower than the drawing", !hints.length, hints.join(" | "));
   check("process card browser: nothing but the drawing scrolls sideways", !spills.length, spills.join(" | "));
-  check("process card browser: an open way stands out from a closed one by lightness alone (4.5:1), in both themes", !fills.length, fills.join(" | "));
+  check("process card browser: an open way stands out from a closed one by lightness alone (3:1), and both have a dark outline (4.5:1), in both themes", !fills.length, fills.join(" | "));
 
   // Off screen and with reduced motion the dashes stand still.
   const page = await mount("light", 1280, 1240, "no-preference");

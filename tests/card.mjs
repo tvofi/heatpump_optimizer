@@ -17587,8 +17587,13 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("process view (a) null control: the owner plant holds no entity id", leak.length === 0, leak.join(","));
     // The golden: the owner cell's process view, both themes, on synthetic states.
     const { topo, states } = pvRead(owner.setup_topology, PV_RUN.metered);
-    const digest = [false, true].map((darkMode) => crypto.createHash("sha256").update(pvView(topo, states, { darkMode })).digest("hex").slice(0, 16));
-    check("process view (a) golden: the owner cell's view in both themes", digest.join(",") === "69054196f2aecb3c,3a83f64a2846ee81", digest.join(","));
+    const views = [false, true].map((darkMode) => pvView(topo, states, { darkMode }));
+    const sha = (html) => crypto.createHash("sha256").update(html).digest("hex").slice(0, 16);
+    check("process view (a) golden: the owner cell's view in both themes", views.map(sha).join(",") === "331e61c5b3bb2d18,1459cafa6053fb53", views.map(sha).join(","));
+    // Without the ways' paint and its words in the legend it is the drawing that filled every open way black.
+    const bare = views.map((html) => sha(html.replace(/(<path class="pv-valve[^>]*?) style="fill:[^"]*" data-ramp="[^"]*"/g, "$1").replace(/ in its pipe[^;]*?s color; an outlined/, " an outlined")));
+    check("process view (a) null control: the colour of the open ways, and the legend's words for it, are all that moved in the drawing",
+      bare.join(",") === "69054196f2aecb3c,3a83f64a2846ee81", bare.join(","));
   }
   // (b2): the owner fixture is its enumerated cell, built from the same answers.
   {
@@ -17937,18 +17942,21 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     + "t['plant']=describe_plant(c,replace(ThermalParameters.from_config(c),topology_layout_override='slab_shunt'),e,{'upper_zone':'radiators','lower_zone':'floor'});"
     + "print(json.dumps(t))"], { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
   const pvValveCells = [...pvCells, { label: "slab shunt", setup_topology: pvSlabShunt }];
-  /** The valves of a drawing as the picture shows them: `{ id: { port: { filled, moving } } }`, `moving` from the pipe on the port. */
+  /** The valves of a drawing as the picture shows them: `{ id: { port: { filled, moving, fill, pipe } } }`, `moving` and `pipe`, its colour, from the pipe on the port. */
   const pvValvesDrawn = (topo, vals, opts = {}, svg = null) => {
     const r = pvRead(topo, vals);
     svg = svg || pvView(r.topo, r.states, opts);
-    const moving = new Map([...svg.matchAll(/data-seg="(\w+)"[^>]*>(.*?)<\/g>/g)].map((m) => [m[1], m[2].includes('class="pv-dots"')]));
+    const drawnPipes = [...svg.matchAll(/data-seg="(\w+)"[^>]*>(.*?)<\/g>/g)];
+    const moving = new Map(drawnPipes.map((m) => [m[1], m[2].includes('class="pv-dots"')]));
+    const colour = (tag) => (/ style="(?:fill|stroke):([^"]+)"/.exec(tag || "") || [])[1] || "neutral";
+    const painted = new Map(drawnPipes.map((m) => [m[1], colour((/<path class="pv-pipe[^>]*>/.exec(m[2]) || [])[0])]));
     const net = pvNet(topo.plant);
     const out = {};
     for (const p of topo.plant.parts) {
       const g = svg.slice(svg.indexOf(`data-part="${p.id}"`)).split("</g>")[0];
-      for (const m of g.matchAll(/<path class="pv-valve([^"]*)" data-ways="(\d)" data-port="(\w+)"/g)) {
+      for (const m of g.matchAll(/<path class="pv-valve([^"]*)" data-ways="(\d)" data-port="(\w+)"[^>]*>/g)) {
         const seg = net.segments.find((s) => [s.from, s.to].includes(`${p.id}.${m[3]}`));
-        (out[p.id] = out[p.id] || {})[m[3]] = { filled: m[1].includes("flowing"), moving: !!seg && moving.get(seg.id) };
+        (out[p.id] = out[p.id] || {})[m[3]] = { filled: m[1].includes("flowing"), moving: !!seg && moving.get(seg.id), fill: colour(m[0]), pipe: seg && painted.get(seg.id) };
       }
     }
     return { valves: out, svg };
@@ -17966,6 +17974,8 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const wrong = [];
     const bothLegs = [];
     const backward = [];
+    const offColour = [];
+    const colours = new Set();
     const seen = new Set();
     let drawn = 0;
     const pvSvg = P("processSvgHtml");
@@ -17982,7 +17992,11 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
           for (const s of net.segments) if (/^(dhw_tank\.coil_in|mixing_valve\.[abc])$/.test(s.to) && flows.flows[s.id] < 0) backward.push(`${c.label} ${run} dhw=${dhwActive} ${s.to}`);
           for (const [id, ways] of Object.entries(pvValvesDrawn(c.setup_topology, vals, {}, svg).valves)) {
             drawn++;
-            for (const [port, w] of Object.entries(ways)) if (w.filled !== w.moving) wrong.push(`${c.label} ${run} dhw=${dhwActive} ${id}.${port}`);
+            for (const [port, w] of Object.entries(ways)) {
+              if (w.filled !== w.moving) wrong.push(`${c.label} ${run} dhw=${dhwActive} ${id}.${port}`);
+              if (w.fill !== (w.filled ? w.pipe : "neutral")) offColour.push(`${c.label} ${run} dhw=${dhwActive} ${id}.${port}: ${w.fill} on ${w.pipe}`);
+              if (w.filled) colours.add(w.fill);
+            }
             seen.add(`${c.setup_topology.plant.parts.find((p) => p.id === id).kind}${Object.keys(ways).length} ${pvOpen(ways)}`);
             // A meter on the A leg that reads flow while hot water charges is two readings that disagree: both are drawn.
             if (id === "diverter" && ways.a.filled && ways.b.filled && !(run === "metered" && dhwActive)) bothLegs.push(`${c.label} ${run} dhw=${dhwActive}`);
@@ -17992,11 +18006,34 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     }
     check(`process view valves: over every plant and state (${drawn} valves) a way is filled exactly when the pipe on it is drawn moving`,
       drawn > 10000 && wrong.length === 0, `${wrong.length}: ${wrong.slice(0, 3).join(" | ")}`);
+    check("process view valves: every open way has its own pipe's colour, the pipe's neutral grey where no temperature reads, and a closed way none",
+      offColour.length === 0 && colours.has("neutral") && colours.size > 3, `${colours.size} colours; ${offColour.length}: ${offColour.slice(0, 3).join(" | ")}`);
     check("process view valves: a diverter never shows both legs open while its readings agree", bothLegs.length === 0, `${bothLegs.length}: ${bothLegs.slice(0, 3).join(" | ")}`);
     check("process view: no plant and state draws water backwards through the hot-water coil or a mixing valve's inlet", backward.length === 0, `${backward.length}: ${backward.slice(0, 3).join(" | ")}`);
     check("process view valves precondition: the walk met every valve kind, at rest and open, a mixing valve on one inlet and on both",
       ["diverter3 ", "diverter3 a+ab", "diverter3 ab+b", "mixing_valve3 ", "mixing_valve3 a+ab+b", "mixing_valve3 ab+b", "mixing_valve4 ", "mixing_valve4 a+ab+c", "slab_shunt3 "]
         .every((k) => seen.has(k)) && [...seen].some((k) => /^slab_shunt3 a/.test(k)), [...seen].sort().join(" | "));
+  }
+  {
+    // Two temperatures: the ways follow their pipes, and only what the reading colours moves.
+    const at = (supply) => pvValvesDrawn(owner.setup_topology, { ...PV_CHARGING, heat_pump_supply_temp_entity: String(supply) });
+    const [cool, warm] = [at(30), at(50)];
+    const ways = (d) => ["ab", "a"].map((k) => d.valves.diverter[k]);
+    check("process view valves: a diverter's open ways turn from the 30 °C pipe's colour to the 50 °C pipe's, and its closed way stays unfilled",
+      [cool, warm].every((d) => ways(d).every((w) => w.filled && w.fill !== "neutral" && w.fill === w.pipe) && !d.valves.diverter.b.filled && d.valves.diverter.b.fill === "neutral")
+        && ways(cool)[0].fill !== ways(warm)[0].fill, JSON.stringify([cool.valves.diverter, warm.valves.diverter]));
+    const mixed = pvValvesDrawn(owner.setup_topology, PV_RUN.metered).valves.mixing_valve;
+    const open = Object.values(mixed).filter((w) => w.filled);
+    check("process view valves: a mixing valve shows each open way in its own pipe's colour",
+      open.length === 3 && open.every((w) => w.fill === w.pipe) && new Set(open.map((w) => w.fill)).size > 1, JSON.stringify(mixed));
+    // Open and closed are told apart by lightness as well: the ramp over a closed way's fill, 3:1 for a graphic (WCAG 1.4.11).
+    const [ramp, tokens] = [P("processRamp"), vm.runInContext("CARD_TOKENS", ctx)];
+    const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const hex = (name, theme) => light([1, 3, 5].map((i) => parseInt(tokens[name][theme].slice(i, i + 2), 16)));
+    const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const least = ["light", "dark"].map((theme) => Math.min(ratio(hex("--hpo-ink-2", theme), hex("--hpo-surface-2", theme)),
+      ...Array.from({ length: 56 }, (_, i) => ratio(light(ramp(10 + i, theme === "dark", 60).match(/\d+/g).map(Number)), hex("--hpo-surface-2", theme)))));
+    check("process view valves: every colour a way can take is 3:1 or more against a closed way, in both themes", least.every((r) => r >= 3), least.map((r) => r.toFixed(2)).join());
   }
   {
     // End positions: 10 L/min leaves the valve; an inlet under 0.01 kg/s (0.6 L/min) is closed, for the valve as for its pipe.
