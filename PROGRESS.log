@@ -4,3 +4,4 @@
 1798151739 CKPT relaunch pending: floor run had PYTHONPATH stub set by mistake, checking state snapshot bb0f4762e31b
 1798151777 CKPT floor 2025.6.0 running detached; stable venv rebuilt on py3.14 (HA 2026.12.3 verified); then stable run snapshot d04dd3b2dbe4
 1798151979 CKPT both nightly arms reported done; reading results snapshot 5b8e423a9ed7
+1798151989 CKPT awaiting arm readout from scout; no push yet snapshot 18a1e7e50746
