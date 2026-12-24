@@ -28,3 +28,5 @@ ran tests/golden.py exit=1 wall=168s
 ran tests/frontend.py exit=0 wall=0s
 ran tests/features.py exit=1 wall=1234s
 ran tests/boost_drift_replay.py exit=0 wall=252s
+ran tests/entities.py exit=1 wall=1511s
+wrote /tmp/tmp.0D8JxYEKcS/out/coverage.json
