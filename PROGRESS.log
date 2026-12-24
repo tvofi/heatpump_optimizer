@@ -32,3 +32,4 @@
 1798104579 HB alive
 1798104625 CKPT drift against 00adb22ce8: nothing unclaimed; one commit made on the merge; mutation proofs next snapshot fe693d1c8109
 1798104826 HB mutants of the new lines, last cells on 4 kernels and drift against main running; body being written
+1798105104 HB found by a wider cell: the serving arm makes one combi solve take over 110 s against 6 (504 L, 3 kW, 24 h). Not handed off like that; cutting it to a single descent from the shipped plan
