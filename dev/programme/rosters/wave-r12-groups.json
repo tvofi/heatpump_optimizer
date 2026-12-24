@@ -1303,7 +1303,8 @@
    "source": "audit",
    "carry": [
     "From the fix review of #4859 at e540d13d (refs/heads/probe/pre-4859-r3-e540d13d, read the note there), owed by that merge. items dr3-5 and dr1-5 of the #4859 body.",
-    "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2)."
+    "Ruling (orchestrator, 2026-12-24): no stamp carries #4871 without the hot-water repair of fix-solver-tank-credit-r2 (the #4871 seat measured it worse in 4 of 8 combi cells on Haswell, better in 2).",
+    "Finding ids this group holds, unnamed in its row until now: D0-s1-02, D0-s1-03, D0-s3-02, D2-s3-06, D7-s2-06. Each is named in the merged body, or goes to a live group before this group is set done."
    ],
    "wave": 12,
    "resume": {
@@ -2735,7 +2736,9 @@
    ],
    "brief": "Each barrier in tests/entities.py, tests/features.py and tests/finite_boundary.py recognises every spelling of its rule, with a planted positive per spelling the finding names; two barriers are new (broad except below WARNING, a jump out of finally). 9 issues (0 merged in), 9 finding ids, size L; class tags N-finally-return, N-move-stale-path, N-structure-blind, N-swallowed-failure. Plan: ADR-R12-013 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut.",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "Finding ids this group holds, unnamed in its row until now: D3-s1-01 (high), D3-s3-02, D3-s3-03, D3-s3-04, D3-s3-05, D9-s3-03. Review asks whether 7ed69ac4 builds each; one it does not build goes to a live group before this group is set done."
+   ],
    "wave": 12,
    "resume": {
     "stage": "in-progress",
@@ -6816,7 +6819,8 @@
     "From the approved M1 design (verdict 14f996af, ba2e8070): five of the age-through-results comparisons are this group's (named in the note), and item m1-counts-at-new-main: at b3809bfe the two commands list 59 and 20; read both again at the build base.",
     "Unjudged leads of late-c 118d903a (from R12-SEAM-plant-shape-F) are with opus job judge-late-c-plant-leads (probe/judge-late-c-plant-leads): its confirmed findings are this group's, or nzone-physics / learners-sysid-F where the seam is theirs and not handed off.",
     "From the M1 fix review (merge at f07477bf, probe/pre-m1-input-boundary-f07477bf-local), notes m1-1 and m1-3: ten windows still outlast a clock set back; heat_energy._close first, since it books 9.7 kWh to 1.42 h where the null books 5.7 and gives a learner a wrong number. M1's body also dismisses five carries only because the check reads the round 11 list: beside this one and _fold_away (R12-SEAM-inputs-freshness-F), the four findings without a text and the shared one-hour limit in account_provenance are this group's to triage.",
-    "Beside the #4908 disinfection carry: a due disinfection either reaches its target or the user is told that it did not, combi store and away included (a643: combi store away with no return or a return in 60 h plans 48.7 C where a separate tank reaches 60.0). A test that fails today belongs to it."
+    "Beside the #4908 disinfection carry: a due disinfection either reaches its target or the user is told that it did not, combi store and away included (a643: combi store away with no return or a return in 60 h plans 48.7 C where a separate tank reaches 60.0). A test that fails today belongs to it.",
+    "Carried from round 11: #3768 (D1-s1-03, medium, verified; harness: set up on rl.RealHass, wait for the first solve), #3789 (D7-s1-06, low; dev/audit/rounds/round11/D7/s1/m7_layer_edges.py: 13 CARRIER lines, TARGET accuracy carries 5 edges, inputs 4, tariff 2), #3790 (D16-s1-02, low, weakened; dev/audit/rounds/round11/D16/s1/cells.py --no-gates, grep min-cold-tank)."
    ],
    "wave": 12,
    "resume": {
@@ -9224,11 +9228,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "ea9f52cb1c7e313eb499221595ceb0de757918df",
     "last_step": null,
-    "next_step": "dispatch when its after edges have merged (revision 7)",
+    "next_step": "fixer queued as q12 job fix-nzone-config-flow on a trial merge of ea9f52cb with 18316ac1; lands after batch D",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
    }
   },
@@ -9819,7 +9823,8 @@
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-11, D5-s4-12, D5-s4-16, D5-s4-18, D5-s4-20, D6-s4-01, D6-s5-14, #4532, #4525, #4387, #4388, #4393, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Behaviour part of D6-s1-96 (low; handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the click-to-assign hint is shown to a user who is not an admin, for whom it does nothing. Show it to an admin only. The finding stays with R12-TEXT-docs-mechanics.",
     "Duplicate D6-s1-93 of D6-s4-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the same statement in docs/dashboard-card.md:73; the pill still reads Fallback at main while boost writes the switch.",
-    "Duplicate D6-s4-81 of D6-s4-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): it happens on the default install: 60 degC is recommended with covers_heaviest_window false, and on 3 of 5 tank sizes with all else default."
+    "Duplicate D6-s4-81 of D6-s4-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): it happens on the default install: 60 degC is recommended with covers_heaviest_window false, and on 3 of 5 tank sizes with all else default.",
+    "Added to this group's r2: D4-s1-01 (high), D4-s1-02 (high), D4-s3-03. Each is named in the body."
    ],
    "wave": 12,
    "resume": {
@@ -10557,7 +10562,8 @@
     "Behaviour D6-s6-13/fault-text-reset (low; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): A settings reset drops the fault text entities. Where: entry_config.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
     "Unjudged leads of handoff/audit-r12-judge-d5d6-late-c 118d903a (JUDGE.json `leads`, numbered by position): (4) room_record.py:115 async_flush: Every Home Assistant restart drops the unsaved closed rows (up to 11 periods: about 6 h at 30 min, 24 h at 120 min) of the 14-day room record. Reproduce each first; one that does not reproduce is closed with the number, and none is a defect until then.",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-09, D5-s4-11, D5-s4-12, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-16, D5-s5-03, D5-s5-13, D5-s5-14, D5-s9-01, D5-s9-02, D6-s4-01, D6-s5-14, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-08, D6-s11-14, #4532, #4423, #4545, #4376, #4519, #4521, #4367, #4368, #4369, #4370, #4522, #4387, #4388, #4389, #4393, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
-    "Two notes of the reviews of #4897 that named the merged R12-SEAM-store: (a) test-gap: taking the in-flight mark off `async_peek` leaves the checks green; the reviewer's ev/peek_migration_arm.py on the #4897 verdict ref is a working check. (b) silent-block: an owner's read that is cancelled blocks later saves with no WARNING, only a debug line. Build or answer both."
+    "Two notes of the reviews of #4897 that named the merged R12-SEAM-store: (a) test-gap: taking the in-flight mark off `async_peek` leaves the checks green; the reviewer's ev/peek_migration_arm.py on the #4897 verdict ref is a working check. (b) silent-block: an owner's read that is cancelled blocks later saves with no WARNING, only a debug line. Build or answer both.",
+    "D10-s1-01 is built by nobody until the owner tvofi has ruled on it; it is not closed by this group's merge."
    ],
    "wave": 12,
    "resume": {
@@ -10637,7 +10643,8 @@
     "Design review of design/m1-input-boundary at 04128174 (verdict 544e81a3), ruled by the orchestrator: D7-s3-05 fourth site, _fold_away in coordinator.py, and the step-back staleness of the plan (_plan_is_stale through _plan_age_minutes) are fixed in this group.",
     "From actuation-feedback r2 d3749a35 (measured): with the power meter unread, external_heat._pump_idle decides from the commanded power, so a pump running on its own while the plan commands nothing reads as off and a tank it warms counts as outside heat. Wanted: _pump_idle answers unknown, and unknown is no evidence for or against outside heat. Failing test first: meter unread, nothing commanded, tank warming gives no learned external heat; null control: meter reads 0 and the tank warms, external heat counted as today.",
     "From the approved M1 design (verdict 14f996af, ba2e8070): the plan-staleness comparison and coordinator _fold_away (D7-s3-05) are this group's.",
-    "From batch A's review (coordinator, 2026-12-24): coordinator._forecast_arrays always works out the step times for overlay_humidity_snow, 28 times about 100 steps an update, also in a house without Open-Meteo. Work them out only when self._open_meteo is there; null control: the same bits with Open-Meteo; measurement: the saved calls."
+    "From batch A's review (coordinator, 2026-12-24): coordinator._forecast_arrays always works out the step times for overlay_humidity_snow, 28 times about 100 steps an update, also in a house without Open-Meteo. Work them out only when self._open_meteo is there; null control: the same bits with Open-Meteo; measurement: the saved calls.",
+    "The rest of #4490 (not covered by the merged R12-SEAM-inputs-freshness work) is this group's."
    ],
    "wave": 12,
    "resume": {
