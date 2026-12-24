@@ -34,9 +34,13 @@ import numpy as np
 # The two stages live in const (entry_config parses them, and this module now
 # reads thermal_model, which reads entry_config); re-exported here, explicitly,
 # for the modules that import them from the frequency map's own module.
-from .const import FREQ_MODE_CONTROL as FREQ_MODE_CONTROL
-from .const import FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE
-from .const import finite_float
+from .const import (
+    CONF_COMPRESSOR_FREQ_ENTITY,
+    FREQ_MODE_CONTROL as FREQ_MODE_CONTROL,
+    FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE,
+    finite_float,
+)
+from .inputs import InputReader, StateLookupHass
 from .payload import FreqMapBucket
 from .thermal_model import planned_draw_runs
 
@@ -88,6 +92,8 @@ def resolve_reading(
     get_state: Callable[[str], Any],
     hz_min_opt: float,
     hz_max_opt: float,
+    *,
+    reader: InputReader | None = None,
 ) -> tuple[float | None, float, float, str | None]:
     """(reported Hz, range min, range max, source) for the configured entities.
 
@@ -109,20 +115,21 @@ def resolve_reading(
     if source is None:
         return (None, 0.0, 0.0, None)
     hz_min, hz_max = float(hz_min_opt), float(hz_max_opt)
-    reading = None
     if number_id:
-        reading = get_state(number_id)
-        if reading is None:
+        num_state = get_state(number_id)
+        if num_state is None:
             return (None, 0.0, 0.0, source)
-        attrs = getattr(reading, "attributes", {}) or {}
+        attrs = getattr(num_state, "attributes", {}) or {}
         lo, hi = finite_float(attrs.get("min")), finite_float(attrs.get("max"))
         hz_min = hz_min if lo is None else lo
         hz_max = hz_max if hi is None else hi
-    if sensor_id:
-        reading = get_state(sensor_id)
-    if reading is None:
-        return (None, hz_min, hz_max, source)
-    return (finite_float(reading.state), hz_min, hz_max, source)
+    r = reader if reader is not None else InputReader(
+        StateLookupHass(get_state),
+        {CONF_COMPRESSOR_FREQ_ENTITY: number_id},
+    )
+    # One quantity, one key: the sensor's report wins over the number's echo.
+    reading = r.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=sensor_id or number_id)
+    return (reading.value if reading.ok else None, hz_min, hz_max, source)
 
 
 @dataclass

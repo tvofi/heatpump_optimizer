@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import asyncio as _asyncio
 import sys
+from datetime import timedelta
 from types import SimpleNamespace
 
 from homeassistant.config_entries import ConfigEntryState as _OU_State
+from homeassistant.util import dt as _fh_dt
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed as _OU_AuthFailed,
     ConfigEntryNotReady as _OU_NotReady,
@@ -25,7 +27,18 @@ from homeassistant.exceptions import (
 
 from harness import FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
-from plants import _LC_DATA
+from plants import (  # the shared fixture plants, not local copies
+    _LC_DATA,
+    _R11AR_FOUR,
+    _R11AR_IDS,
+    _R11AR_T0,
+    _r11ar_config,
+    _r11ar_coord,
+    _r11ar_drive,
+    _r11ar_hass,
+    _r11ar_n,
+    _r11ar_settle,
+)
 
 from heatpump_optimizer.const import DOMAIN as _DOMAIN
 
@@ -100,5 +113,285 @@ for _ou_err, _ou_state in ((_OU_NotReady("not yet"), _OU_State.SETUP_RETRY),
         f"raised {_ou_raised!r}, ran {_ou_order}, left {len(_ou_entry._on_unload)}, "
         f"state {_ou_entry.state}",
     )
+
+R.section("#4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)")
+# The update-failure hold (``_fail_update_held``) and the price latch both
+# raise inside ``_async_read_inputs``, before ``_apply_action``. The stale half
+# of ``off_restore.async_cycle`` must still run: otherwise a plan gone stale
+# under the outage keeps its last writes until a cycle succeeds. The plant is
+# tests/plants.py's R11-SEAM-actuation-release one; its drive leaves the supply off.
+from homeassistant.helpers.update_coordinator import UpdateFailed as _fh_update_failed  # noqa: E402
+from heatpump_optimizer import coordinator as _fh_coordinator  # noqa: E402
+
+_fh_restore = _fh_coordinator.off_restore
+
+
+async def _fh_scn(raiser, *, fresh=False, released=False):
+    """(supply before, stale, raised class, calls, the four entities after) for one failing cycle."""
+    hass = _r11ar_hass()
+    entry = FakeEntry(data=_r11ar_config(), entry_id=f"fh4398_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    await _r11ar_drive(c)
+    supply_before = hass.states.get("switch.hp").state
+    now = _R11AR_T0 + timedelta(minutes=61)
+    _fh_dt.freeze(now)
+    try:
+        c._last_optimization = now - (timedelta(minutes=5) if fresh else timedelta(hours=10))
+        c._entry_released = released
+        stale = c._plan_is_stale()
+
+        async def _reads_fail():
+            raise raiser
+
+        c._async_read_inputs = _reads_fail
+        raised = None
+        try:
+            await c._async_update_data()
+        except Exception as err:  # noqa: BLE001 -- the class is the measurement
+            raised = type(err).__name__
+        calls = _r11ar_settle(hass)
+    finally:
+        _fh_dt.freeze(None)
+    return supply_before, stale, raised, calls, {e: hass.states.get(e).state for e in _R11AR_FOUR}
+
+
+def _fh_run(*args, **kw):
+    try:
+        return _asyncio.run(_fh_scn(*args, **kw))
+    except Exception as err:  # noqa: BLE001 -- a raise fails each check by name
+        return err
+
+
+def _fh_handed_back(r):
+    return (not isinstance(r, BaseException) and r[0] == "off" and r[1] is True and r[2] == "UpdateFailed"
+            and r[4]["switch.hp"] == "on" and r[4]["number.freq"] == "70" and r[4]["number.valve"] == "22"
+            and all(_r11ar_n(r[3], e) == 1 for e in ("switch.hp", "number.freq", "number.valve")))
+
+
+def _fh_untouched(r, stale):
+    return (not isinstance(r, BaseException) and r[1] is stale and r[2] == "UpdateFailed"
+            and r[4]["switch.hp"] == "off" and all(_r11ar_n(r[3], e) == 0 for e in _R11AR_FOUR))
+
+
+_fh_upd = _fh_run(RuntimeError("injected read failure"))
+_fh_price = _fh_run(_fh_update_failed("Price entity is empty"))
+_fh_fresh = _fh_run(RuntimeError("injected read failure"), fresh=True)
+_fh_rel = _fh_run(RuntimeError("injected read failure"), released=True)
+R.check(
+    "#4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the "
+    "supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each",
+    _fh_handed_back(_fh_upd), f"{_fh_upd!r}",
+)
+R.check(
+    "#4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands "
+    "back the same three writes",
+    _fh_handed_back(_fh_price), f"{_fh_price!r}",
+)
+R.check(
+    "#4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the "
+    "four entities and the supply stays off",
+    _fh_untouched(_fh_fresh, False), f"{_fh_fresh!r}",
+)
+R.check(
+    "#4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or "
+    "unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them",
+    _fh_untouched(_fh_rel, True), f"{_fh_rel!r}",
+)
+
+
+async def _fh_count_scn(overlay_raises):
+    """How many times one cycle whose reads succeed runs the hand-back, and what it raised."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398n_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    c._last_optimization = now - timedelta(hours=10)
+    seen, real = [], _fh_restore.async_cycle
+
+    async def _count(*args, **kw):
+        seen.append(1)
+        return await real(*args, **kw)
+
+    async def _reads_ok():
+        return None
+
+    def _raise():
+        raise RuntimeError("injected overlay failure")
+
+    c._async_read_inputs = _reads_ok
+    if overlay_raises:
+        c._overlay_boost = _raise
+    _fh_dt.freeze(now)
+    _fh_restore.async_cycle = _count
+    raised = None
+    try:
+        await c._async_update_data()
+    except Exception as err:  # noqa: BLE001 -- the class is the measurement
+        raised = type(err).__name__
+    finally:
+        _fh_restore.async_cycle = real
+        _fh_dt.freeze(None)
+    return len(seen), raised
+
+
+_fh_once = [_asyncio.run(_fh_count_scn(raises)) for raises in (False, True)]
+R.check(
+    "#4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally "
+    "where the plan overlay raised before it",
+    _fh_once == [(1, None), (1, "UpdateFailed")], f"{_fh_once!r}",
+)
+
+
+async def _fh_answer_scn(fresh):
+    """What the hand-back answers after a driven cycle."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398a_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    _fh_dt.freeze(now)
+    try:
+        c._last_optimization = now - (timedelta(minutes=5) if fresh else timedelta(hours=10))
+        return await _fh_coordinator._async_hand_back(c)
+    finally:
+        _fh_dt.freeze(None)
+
+
+_fh_answers = [_asyncio.run(_fh_answer_scn(fresh)) for fresh in (False, True)]
+R.check(
+    "#4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null "
+    "control: False on a fresh one",
+    _fh_answers == [True, False], f"{_fh_answers!r}",
+)
+
+
+async def _fh_order_scn():
+    """Each step of a failing cycle's finally, with whether the refresh handle is still this task there."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fh4398o_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c)
+    now = _R11AR_T0 + timedelta(minutes=61)
+    c._last_optimization = now - timedelta(hours=10)
+    seen, follower, gate = [], c._legionella.follower, _fh_coordinator.solve_gate
+    real_back, real_follow, real_trail = _fh_restore.async_cycle, follower.async_follow_missed, gate.take_trailing
+
+    def _note(step):
+        seen.append((step, c._refresh_task is _asyncio.current_task()))
+
+    async def _back(*args, **kw):
+        _note("hand-back")
+        await _asyncio.sleep(0)
+        return await real_back(*args, **kw)
+
+    async def _follow(*args, **kw):
+        _note("follower")
+        return await real_follow(*args, **kw)
+
+    def _trail(*args, **kw):
+        _note("take_trailing")
+        return real_trail(*args, **kw)
+
+    async def _reads_fail():
+        raise RuntimeError("injected read failure")
+
+    c._async_read_inputs = _reads_fail
+    follower.async_follow_missed = _follow
+    _fh_dt.freeze(now)
+    _fh_restore.async_cycle, gate.take_trailing = _back, _trail
+    try:
+        await c._async_update_data()
+    except _fh_update_failed:
+        seen.append(("raised", c._refresh_task is not None))
+    finally:
+        _fh_restore.async_cycle, gate.take_trailing = real_back, real_trail
+        _fh_dt.freeze(None)
+    return seen
+
+
+_fh_order = _asyncio.run(_fh_order_scn())
+R.check(
+    "#4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle "
+    "still set, and clears it before take_trailing",
+    _fh_order == [("hand-back", True), ("follower", True), ("take_trailing", False), ("raised", False)],
+    f"{_fh_order!r}",
+)
+
+R.section("#4492: an unavailable weather entity at the first fetch fabricates nothing")
+# D1-k2-13. Home Assistant refuses weather.get_forecasts with a
+# HomeAssistantError while the weather entity is unavailable (boot, reload,
+# outage). With no forecast held, the fetch fabricated 48 constant rows from
+# that state, which has no temperature attribute, so every row was an invented
+# 5.0 C that replaced _weather_series's no-forecast path, the measured outdoor
+# temperature, for the whole horizon. Driven through the production fetch and
+# series. Null control: an available entity at -8.0 C under the same refusal
+# still fabricates its constant trajectory, stale from birth.
+from homeassistant.exceptions import HomeAssistantError as _FF_HAError  # noqa: E402
+from harness import FakeState as _FF_State  # noqa: E402
+from datetime import datetime, timezone as _ff_tz  # noqa: E402
+from heatpump_optimizer import const as _ff_const  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _FF_Coord  # noqa: E402
+
+_FF_WX = "weather.home"
+
+
+def _ff_first_fetch(weather_state):
+    """A coordinator whose first forecast fetch is refused, thermometer at -15 C."""
+    async def _refused(domain, service, data=None, **kwargs):
+        raise _FF_HAError("Service call requested response data but did not match any entities")
+
+    coord = _FF_Coord(FakeHass(), FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _FF_WX}))
+    coord.hass.services.async_call = _refused
+    coord.hass.states.set(_FF_WX, weather_state)
+    _asyncio.run(coord._fetch_weather_forecast())
+    coord._ctx._current_state.outdoor_temperature = -15.0
+    return coord, list(coord._weather_series(8, datetime.now(), 0)[0])
+
+
+_ff_unav, _ff_unav_series = _ff_first_fetch(_FF_State("unavailable"))
+R.check(
+    "an unavailable weather entity at the first fetch fabricates nothing: the "
+    "solve plans on the measured outdoor temperature, marked stale (#4492)",
+    not _ff_unav._weather_forecast and not _ff_unav._solar_radiation_forecast
+    and _ff_unav._weather_stale_since is not None and _ff_unav_series == [-15.0] * 8,
+    f"entries {len(_ff_unav._weather_forecast)}, series {_ff_unav_series}",
+)
+_ff_live, _ff_live_series = _ff_first_fetch(
+    _FF_State("cloudy", attributes={"temperature": -8.0, "temperature_unit": "°C"}))
+R.check(
+    "null control: an entity with a temperature still fabricates its constant "
+    "trajectory under the same refusal, stale from birth (#4492)",
+    len(_ff_live._weather_forecast) == 48 and _ff_live._solar_radiation_forecast == [0.0] * 48
+    and _ff_live._weather_stale_since is not None and set(_ff_live_series) == {-8.0},
+    f"entries {len(_ff_live._weather_forecast)}, series {_ff_live_series}",
+)
+
+R.section("#4446: no-forecast solar sensor supplies only step 0, never night steps")
+_s0_coord = _FF_Coord(FakeHass(), FakeEntry(data={
+    _ff_const.CONF_WEATHER_ENTITY: _FF_WX,
+    _ff_const.CONF_SOLAR_RADIATION_ENTITY: "sensor.ghi",
+}))
+_s0_coord._ctx._current_state.solar_radiation = 600.0
+_s0_coord._solar_radiation = 600.0
+_s0_t0 = datetime(2026, 6, 1, 12, 0, tzinfo=_ff_tz.utc)
+_s0_none = list(_s0_coord._weather_series(8, _s0_t0, 0)[3])
+_s0_empty = list(_s0_coord._weather_series(0, _s0_t0, 0)[3])
+R.check(
+    "without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)",
+    _s0_none == [600.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] and _s0_empty == [],
+    f"series {_s0_none!r}, empty {_s0_empty!r}",
+)
+# Null controls: forecast present ignores live sensor across later steps; sensor unset stays 0.0.
+_s0_coord._weather_forecast = [
+    {"datetime": (_s0_t0.replace(hour=12 + i)).isoformat(), "temperature": 15.0}
+    for i in range(4)
+]
+_s0_coord._solar_radiation_forecast = [120.0, 0.0, 0.0, 0.0]
+_s0_fc = list(_s0_coord._weather_series(8, _s0_t0, 0)[3])
+_s0_unset = _FF_Coord(FakeHass(), FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _FF_WX}))
+_s0_unset_ser = list(_s0_unset._weather_series(4, _s0_t0, 0)[3])
+R.check(
+    "null controls: forecast present keeps forecast solar and unset sensor stays 0.0 (#4446)",
+    _s0_fc[0] == 120.0 and _s0_fc[4:] == [0.0, 0.0, 0.0, 0.0] and _s0_unset_ser == [0.0, 0.0, 0.0, 0.0],
+    f"forecast {_s0_fc!r}, unset {_s0_unset_ser!r}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
