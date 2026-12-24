@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:_validate_parsed_entry RETURN_DEL 2fe36a42",
-  "killed_by": "tests/assistant.py",
-  "old": "    return None, AcceptedSuggestion(key=key, value=val, reason=_sanitize_reason(reason_raw), page=item.page), None, None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
