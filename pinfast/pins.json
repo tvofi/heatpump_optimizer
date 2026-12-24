@@ -33,5 +33,10 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    if not isinstance(value, str) or _ENTITY_ID.fullmatch(value) is None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:deserialize_zone_groups RETURN_DEL bd516a8e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return tuple(groups)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
