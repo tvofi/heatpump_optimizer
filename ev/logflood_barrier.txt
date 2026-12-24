@@ -1,0 +1,6 @@
+# head
+RESULT logflood_barrier base unlatched=81 refused={} passes
+RESULT logflood_barrier head unlatched=82 refused={} passes
+# merged
+RESULT logflood_barrier base unlatched=81 refused={} passes
+RESULT logflood_barrier head unlatched=82 refused={} passes

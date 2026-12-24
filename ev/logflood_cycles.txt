@@ -1,0 +1,6 @@
+No electricity price data available; skipping optimization until prices can be fetched
+RESULT logflood_cycles absent setup=0 per_cycle=[0, 0, 0] ten_target_temperature_reads=0
+No electricity price data available; skipping optimization until prices can be fetched
+RESULT logflood_cycles valid setup=0 per_cycle=[0, 0, 0] ten_target_temperature_reads=0
+No electricity price data available; skipping optimization until prices can be fetched
+RESULT logflood_cycles refused setup=0 per_cycle=[0, 0, 0] ten_target_temperature_reads=0

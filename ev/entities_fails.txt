@@ -1,0 +1,8 @@
+# head
+  FAIL no migrated module reads a key off a mapping outside a dispositioned site; every module with a mapping read is migrated, residual or not an entry reader; no entry is stale  [STRAY [] STALE [] UNCLASSIFIED ['entry_config.py'] RESIDUAL-STALE [] (hits=315)]
+  ok   R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held
+1 of 3291 ENTITY CHECKS FAILED
+# merged
+  FAIL no migrated module reads a key off a mapping outside a dispositioned site; every module with a mapping read is migrated, residual or not an entry reader; no entry is stale  [STRAY [] STALE [] UNCLASSIFIED ['entry_config.py'] RESIDUAL-STALE [] (hits=317)]
+  ok   R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held
+1 of 3293 ENTITY CHECKS FAILED

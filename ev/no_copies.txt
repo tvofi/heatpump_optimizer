@@ -1,0 +1,9 @@
+RESULT no_copies 9e8d9ab5f87b0ee0675a2e0323313b6158453bba rc=0
+RESULT no_copies 9f4fa043ef2479bdf117be9265ed451635d18163 rc=0
+COPY-CLAIMED: tests/features.py defines '_lost', which is production's zone_groups._lost
+COPY-CLAIMED: tests/manual_plan.py defines '_slot', which is production's zone_groups._slot
+RESULT no_copies 561637d958df51bc9b29685e0d6a99090be6342c rc=1
+COPY-CLAIMED: tests/features.py defines '_lost', which is production's zone_groups._lost
+COPY-CLAIMED: tests/manual_plan.py defines '_slot', which is production's zone_groups._slot
+RESULT no_copies ca6960e5ec2e94eb214b86d15866045b3ddac130 rc=1
+RESULT no_copies head-with-both-renamed rc=0
