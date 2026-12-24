@@ -1,109 +1,157 @@
 head=47d1ccda4ec6353cfe235dab2b845db5c85165de
 tree=3157bcefcefd055293f19d272eeca6281e9fa2de
 main=47d1ccda4ec6353cfe235dab2b845db5c85165de
-STATUS: PARTIAL snapshot; runner still running (PID 31676)
-Step | rc | time | note
-002 scope Choose the self-tests this diff reaches	0	0s	no if
-004 launch Start the five slowest self-tests beside the rest of the job	0	0s	if treated as true: ${{ !cancelled() }}
-005 policy-lint-mutants Refuse a corpus or record-mode check that survives its own d	0	231s	scope gate policy-lint-mutants true
-006 fragment-check Show the fragment check refusing its own perturbation	0	0s	scope gate fragment-check true
-007 lane-skip-decision Show the lane-skip decision refusing every unsafe skip	0	0s	scope gate lane-skip-decision true
-008 probe-bridge Show the probe bridge deriving the reference and refusing wi	0	0s	scope gate probe-bridge true
-009 plan-public Show the plan page stager refusing a page it may not publish	0	1s	scope gate plan-public true
-010 outside-intake Show the outside intake owing, answering once and refusing i	0	13s	scope gate outside-intake true
-011 bottleneck-alert Show the bottleneck alert tripping each rule once and silent	0	0s	scope gate bottleneck-alert true
-012 scorecard Show the scorecard holding each of its lines to its null con	0	3s	scope gate scorecard true
-013 toolchain Show the stable tools ref promoting only a machinery-green c	0	1s	scope gate toolchain true
-014 replay_draws Show replay_draws passing gh's escape flag only where this g	0	0s	scope gate replay_draws true
-015 round-metrics Show the round metrics reading unread on an empty input and 	0	62s	scope gate round-metrics true
-016 token-ledger Show the token ledger keying usage per seat and leaving an u	0	2s	scope gate token-ledger true
-017 session-yield Show the session reads counting rule loads, refusals with th	0	3s	scope gate session-yield true
-018 plant-recall Show planted-defect recall refusing an unsound plant and rea	0	3s	scope gate plant-recall true
-019 finder-overlap Show the two-finder overlap estimate counting after the judg	0	2s	scope gate finder-overlap true
-020 owner-only-launcher Show the owner-only launcher's probe refusing an account tha	0	75s	scope gate owner-only-launcher true
-021 corpus-mirror Show the corpus mirror pausing at its cursor under a rate li	0	119s	scope gate corpus-mirror true
-022 leak-detectors Show the leak detectors firing on a planted twin and quiet o	0	1s	scope gate leak-detectors true
-023 owner-only-channel Show a planted owner-only canary reaching no public path of 	0	95s	scope gate owner-only-channel true
-024 loop-ledger Show the loop ledger reading unread on an empty or partial l	0	29s	scope gate loop-ledger true
-025 field-coverage Show field coverage refusing each shape it exists to refuse	0	16s	scope gate field-coverage true
-026 day-chart Show the product page's day generator holding its planner in	0	0s	scope gate day-chart true
-027 comment-poster Show the comment poster refusing every body it cannot vouch 	0	0s	scope gate comment-poster true
-028 record-predicate-sweep Show the record-predicate sweep refusing its own perturbatio	0	0s	scope gate record-predicate-sweep true
-029 push-script-decisions Show the push script's decisions refusing their own fixtures	0	1s	scope gate push-script-decisions true
-030 app-push Show the App push refusing its own fixtures	0	53s	scope gate app-push true
-031 app-approval Show the App approval refusing its own fixtures	0	44s	scope gate app-approval true
-032 merge-main-bot Show the merge-main bot refusing its own fixtures	0	0s	scope gate merge-main-bot true
-033 superseded-run-canceller Show the superseded-run canceller refusing its own fixtures	0	1s	scope gate superseded-run-canceller true
-034 figure-block Show the figure-block renderer refusing its own fixtures	0	0s	scope gate figure-block true
-035 dependabot-merge-decision Show the Dependabot merge decision refusing its own fixtures	0	0s	scope gate dependabot-merge-decision true
-036 dependency-graph-census Show the dependency-graph census refusing its own fixtures	0	0s	scope gate dependency-graph-census true
-037 app-verdict-poster Show the App verdict poster refusing its own fixtures	0	5s	scope gate app-verdict-poster true
-038 verdict-bus Show the verdict bus refusing its own fixtures	0	155s	scope gate verdict-bus true
-039 budget-raise-gate Show the budget-raise gate refusing its own fixtures	0	5s	scope gate budget-raise-gate true
-040 machinery-ratchet Show the machinery ratchet refusing its own fixtures	0	8s	scope gate machinery-ratchet true
-041 codeql-leg-scope Show the CodeQL leg scope refusing every unsafe skip	0	0s	scope gate codeql-leg-scope true
-042 merge-fast-path Show the merge fast path refusing its own fixtures	0	0s	scope gate merge-fast-path true
-043 p3-move-ledger-and Show the P3 move ledger and holdout check refusing their own	0	0s	scope gate p3-move-ledger-and true
-044 temp-or-machine-path Refuse a temp or machine path in a tracked script or decisio	0	0s	scope gate temp-or-machine-path true
-045 bare-array-expansion Refuse a bare array expansion in a set -u script	0	1s	scope gate bare-array-expansion true
-046 push-names-the-host Refuse a push that names the host, and an unregistered pushe	0	13s	scope gate push-names-the-host true
-047 sweep-template Render the sweep template, and the policy re-read predicate	0	0s	scope gate sweep-template true
-048 orchestrator-tick Show the orchestrator tick deciding its own fixtures	0	6s	scope gate orchestrator-tick true
-049 selftest-wiring Refuse a self-testing seat instrument that no step runs	0	0s	scope gate selftest-wiring true
-050 review-strength-enumerator Show the review-strength enumerator deciding its own fixture	0	7s	scope gate review-strength-enumerator true
-051 critical-path-and-flow Show the critical-path and flow instruments deciding their o	0	1s	scope gate critical-path-and-flow true
-052 body-patch Show the body PATCH refusing its own fixtures	0	36s	scope gate body-patch true
-054 regret-oracle Show the regret oracle reading its planted and null controls	0	39s	scope gate regret-oracle true
-055 self-tests-outside-seat Show the self-tests outside tools/audit/seat/ refusing their	0	515s	scope gate self-tests-outside-seat true
-056 ci-watcher Show the CI watcher refusing its own fixtures	0	2s	scope gate ci-watcher true
-057 cloud-dispatcher Show the cloud dispatcher refusing its own fixtures	0	13s	scope gate cloud-dispatcher true
-058 cloud-relay Show the cloud relay refusing its own fixtures	0	231s	scope gate cloud-relay true
-059 obligations-ledger Show the obligations ledger refusing its own fixtures	0	3s	scope gate obligations-ledger true
-060 post-merge-record-line Show the post-merge record line refusing its own fixtures	0	0s	scope gate post-merge-record-line true
-061 post-merge-bookkeeping Show the post-merge bookkeeping refusing its own fixtures	0	4s	scope gate post-merge-bookkeeping true
-062 roster-queue-runner Show the roster queue runner refusing its own fixtures	0	3s	scope gate roster-queue-runner true
-063 owed-line-reader Show the owed-line reader refusing a stale board and a lapse	0	0s	scope gate owed-line-reader true
-064 topic-grammar Show the topic grammar refusing a bare number and a prefix a	0	0s	scope gate topic-grammar true
-065 detached-launcher Show the detached launcher refusing its own fixtures	0	0s	scope gate detached-launcher true
-066 delivery-row-writer Show the delivery-row writer refusing its own fixtures	0	0s	scope gate delivery-row-writer true
-067 failure-log-reader Show the failure-log reader refusing its own fixtures	0	0s	scope gate failure-log-reader true
-068 features-block Show the features block refusing its own fixtures	0	0s	scope gate features-block true
-069 mutant-driver Show the mutant driver killing, sparing and restoring its ow	0	36s	scope gate mutant-driver true
-070 handoff-push Show the handoff push refusing its own fixtures	0	2s	scope gate handoff-push true
-071 handover-prompt Show the handover prompt refusing its own fixtures	0	0s	scope gate handover-prompt true
-072 pr-merger Show the PR merger refusing its own fixtures	0	21s	scope gate pr-merger true
-073 moved-path-reader Show the moved-path reader refusing its own fixtures	0	0s	scope gate moved-path-reader true
-074 plan-table Show the plan table refusing its own fixtures	0	0s	scope gate plan-table true
-075 gantt-drift Show the gantt drift reader refusing its own fixtures	0	0s	scope gate gantt-drift true
-076 plan-page Show the plan page refusing its own fixtures	0	0s	scope gate plan-page true
-077 dispatch-cap Show the dispatch cap refusing its own fixtures	0	0s	scope gate dispatch-cap true
-078 ci-priority Show the CI-priority rule and the train pause refusing their	0	0s	scope gate ci-priority true
-079 open-driver Show the open driver refusing its own fixtures	0	1s	scope gate open-driver true
-080 seat-gen Show the seat generation token and session lock refusing the	0	6s	scope gate seat-gen true
-081 proof-watcher Show the proof watcher refusing its own fixtures	0	0s	scope gate proof-watcher true
-082 ref-pruner Show the ref pruner refusing its own fixtures	0	1s	scope gate ref-pruner true
-083 round-closeout Show the round closeout refusing its own fixtures	0	1s	scope gate round-closeout true
-084 programme-pulse Show the programme pulse refusing its own fixtures	0	1s	scope gate programme-pulse true
-085 record-row-generator Show the record-row generator refusing its own fixtures	0	0s	scope gate record-row-generator true
-086 gh-read-run Show the workflow read runner refusing its own fixtures	0	0s	scope gate gh-read-run true
-087 resume-renderer Show the resume renderer refusing its own fixtures	0	0s	scope gate resume-renderer true
-088 review-packet Show the review packet refusing its own fixtures	0	4s	scope gate review-packet true
-089 review-carry Show the review carry deciding its own fixtures	0	4s	scope gate review-carry true
-090 roster-editor Show the roster editor refusing its own fixtures	0	23s	scope gate roster-editor true
-091 roster-ops-mutation-harness Show the roster-ops mutation harness pinning its own plants	0	3s	scope gate roster-ops-mutation-harness true
-092 stamp-round-close-mutation Show the stamp round-close mutation harness pinning its own 	0	0s	scope gate stamp-round-close-mutation true
-093 ledger-mutation-harness Show the ledger mutation harness pinning its own plants	0	1s	scope gate ledger-mutation-harness true
-094 mandate-guard-mutation-harness Show the mandate-guard mutation harness pinning its own plan	0	0s	scope gate mandate-guard-mutation-harness true
-095 roster-library Show the roster library refusing its own fixtures	0	3s	scope gate roster-library true
-096 roster-sync-reconciler Show the roster-sync reconciler refusing its own fixtures	0	1s	scope gate roster-sync-reconciler true
-097 twin-run-reader Show the twin-run reader refusing its own fixtures	0	0s	scope gate twin-run-reader true
-098 seat-venv-recipe Show the seat venv recipe refusing its own fixtures	0	0s	scope gate seat-venv-recipe true
-099 gh-call-log-shim Show the gh call-log shim refusing its own fixtures	0	6s	scope gate gh-call-log-shim true
-100 cloud-setup-profile Show the cloud setup profile refusing its own fixtures	0	0s	scope gate cloud-setup-profile true
-101 state-doc-writer Show the state-doc writer refusing its own fixtures	0	11s	scope gate state-doc-writer true
-102 outside-contract Show the outside-contributor contract (tools/pr/outside.py) 	0	4s	scope gate outside-contract true
-103 tick-loop Show the tick loop refusing its own fixtures	0	115s	scope gate tick-loop true
-104 heartbeat-andon Show the heartbeat andon refusing its own fixtures	0	1s	scope gate heartbeat-andon true
-105 beat-job-rows Show the beat's job rows refusing their own fixtures	0	56s	scope gate beat-job-rows true
-106 selftest-absorb Show the selftest-absorb beat row absorbing main's red runs 	0	2s	scope gate selftest-absorb true
-VERDICT: RUNNING partial
+Scope: instrument-self-tests job of .github/workflows/governance.yml, 145 steps, run in order as the runner does (bash -eo pipefail, repo root, PYTHONPATH=tests/hastub:custom_components:tests, SELFTEST_TRACE empty, all gated steps run).
+Not run here: steps that run only on a push to main (SELFTEST_TRACE: strace, read-set drift and absorb, unread-check only from main) are recorded as SKIP with their reason; uses: steps (checkout, setup-node, upload-artifact) are runner actions, not commands.
+Process: the first run lacked PYTHONPATH and was stopped at step 22; it was restarted with PYTHONPATH set and this result is from the restarted run only.
+Every command and rc:
+000 -  | SKIP | uses actions/checkout (runner action, not a command)
+001 -  | SKIP | uses actions/setup-node (runner action, not a command)
+002 scope Choose the self-tests this diff reaches | rc=0 | 0s  expr-to-empty: inputs.selftests
+003 strace Install strace for the read-set measurement | SKIP | trace-only (push to main); not run here
+004 launch Start the five slowest self-tests beside the rest of the job | rc=0 | 0s if treated as true: ${{ !cancelled() }}
+005 policy-lint-mutants Refuse a corpus or record-mode check that survives its own d | rc=0 | 231s scope gate policy-lint-mutants true
+006 fragment-check Show the fragment check refusing its own perturbation | rc=0 | 0s scope gate fragment-check true
+007 lane-skip-decision Show the lane-skip decision refusing every unsafe skip | rc=0 | 0s scope gate lane-skip-decision true
+008 probe-bridge Show the probe bridge deriving the reference and refusing wi | rc=0 | 0s scope gate probe-bridge true
+009 plan-public Show the plan page stager refusing a page it may not publish | rc=0 | 1s scope gate plan-public true
+010 outside-intake Show the outside intake owing, answering once and refusing i | rc=0 | 13s scope gate outside-intake true
+011 bottleneck-alert Show the bottleneck alert tripping each rule once and silent | rc=0 | 0s scope gate bottleneck-alert true
+012 scorecard Show the scorecard holding each of its lines to its null con | rc=0 | 3s scope gate scorecard true
+013 toolchain Show the stable tools ref promoting only a machinery-green c | rc=0 | 1s scope gate toolchain true
+014 replay_draws Show replay_draws passing gh's escape flag only where this g | rc=0 | 0s scope gate replay_draws true
+015 round-metrics Show the round metrics reading unread on an empty input and  | rc=0 | 62s scope gate round-metrics true
+016 token-ledger Show the token ledger keying usage per seat and leaving an u | rc=0 | 2s scope gate token-ledger true
+017 session-yield Show the session reads counting rule loads, refusals with th | rc=0 | 3s scope gate session-yield true
+018 plant-recall Show planted-defect recall refusing an unsound plant and rea | rc=0 | 3s scope gate plant-recall true
+019 finder-overlap Show the two-finder overlap estimate counting after the judg | rc=0 | 2s scope gate finder-overlap true
+020 owner-only-launcher Show the owner-only launcher's probe refusing an account tha | rc=0 | 75s scope gate owner-only-launcher true
+021 corpus-mirror Show the corpus mirror pausing at its cursor under a rate li | rc=0 | 119s scope gate corpus-mirror true
+022 leak-detectors Show the leak detectors firing on a planted twin and quiet o | rc=0 | 1s scope gate leak-detectors true
+023 owner-only-channel Show a planted owner-only canary reaching no public path of  | rc=0 | 95s scope gate owner-only-channel true
+024 loop-ledger Show the loop ledger reading unread on an empty or partial l | rc=0 | 29s scope gate loop-ledger true
+025 field-coverage Show field coverage refusing each shape it exists to refuse | rc=0 | 16s scope gate field-coverage true
+026 day-chart Show the product page's day generator holding its planner in | rc=0 | 0s scope gate day-chart true
+027 comment-poster Show the comment poster refusing every body it cannot vouch  | rc=0 | 0s scope gate comment-poster true
+028 record-predicate-sweep Show the record-predicate sweep refusing its own perturbatio | rc=0 | 0s scope gate record-predicate-sweep true
+029 push-script-decisions Show the push script's decisions refusing their own fixtures | rc=0 | 1s scope gate push-script-decisions true
+030 app-push Show the App push refusing its own fixtures | rc=0 | 53s scope gate app-push true
+031 app-approval Show the App approval refusing its own fixtures | rc=0 | 44s scope gate app-approval true
+032 merge-main-bot Show the merge-main bot refusing its own fixtures | rc=0 | 0s scope gate merge-main-bot true
+033 superseded-run-canceller Show the superseded-run canceller refusing its own fixtures | rc=0 | 1s scope gate superseded-run-canceller true
+034 figure-block Show the figure-block renderer refusing its own fixtures | rc=0 | 0s scope gate figure-block true
+035 dependabot-merge-decision Show the Dependabot merge decision refusing its own fixtures | rc=0 | 0s scope gate dependabot-merge-decision true
+036 dependency-graph-census Show the dependency-graph census refusing its own fixtures | rc=0 | 0s scope gate dependency-graph-census true
+037 app-verdict-poster Show the App verdict poster refusing its own fixtures | rc=0 | 5s scope gate app-verdict-poster true
+038 verdict-bus Show the verdict bus refusing its own fixtures | rc=0 | 155s scope gate verdict-bus true
+039 budget-raise-gate Show the budget-raise gate refusing its own fixtures | rc=0 | 5s scope gate budget-raise-gate true
+040 machinery-ratchet Show the machinery ratchet refusing its own fixtures | rc=0 | 8s scope gate machinery-ratchet true
+041 codeql-leg-scope Show the CodeQL leg scope refusing every unsafe skip | rc=0 | 0s scope gate codeql-leg-scope true
+042 merge-fast-path Show the merge fast path refusing its own fixtures | rc=0 | 0s scope gate merge-fast-path true
+043 p3-move-ledger-and Show the P3 move ledger and holdout check refusing their own | rc=0 | 0s scope gate p3-move-ledger-and true
+044 temp-or-machine-path Refuse a temp or machine path in a tracked script or decisio | rc=0 | 0s scope gate temp-or-machine-path true
+045 bare-array-expansion Refuse a bare array expansion in a set -u script | rc=0 | 1s scope gate bare-array-expansion true
+046 push-names-the-host Refuse a push that names the host, and an unregistered pushe | rc=0 | 13s scope gate push-names-the-host true
+047 sweep-template Render the sweep template, and the policy re-read predicate | rc=0 | 0s scope gate sweep-template true
+048 orchestrator-tick Show the orchestrator tick deciding its own fixtures | rc=0 | 6s scope gate orchestrator-tick true
+049 selftest-wiring Refuse a self-testing seat instrument that no step runs | rc=0 | 0s scope gate selftest-wiring true
+050 review-strength-enumerator Show the review-strength enumerator deciding its own fixture | rc=0 | 7s scope gate review-strength-enumerator true
+051 critical-path-and-flow Show the critical-path and flow instruments deciding their o | rc=0 | 1s scope gate critical-path-and-flow true
+052 body-patch Show the body PATCH refusing its own fixtures | rc=0 | 36s scope gate body-patch true
+053 regret-oracle-python  | SKIP | uses actions/setup-python (runner action, not a command)
+054 regret-oracle Show the regret oracle reading its planted and null controls | rc=0 | 39s scope gate regret-oracle true
+055 self-tests-outside-seat Show the self-tests outside tools/audit/seat/ refusing their | rc=0 | 515s scope gate self-tests-outside-seat true
+056 ci-watcher Show the CI watcher refusing its own fixtures | rc=0 | 2s scope gate ci-watcher true
+057 cloud-dispatcher Show the cloud dispatcher refusing its own fixtures | rc=0 | 13s scope gate cloud-dispatcher true
+058 cloud-relay Show the cloud relay refusing its own fixtures | rc=0 | 231s scope gate cloud-relay true
+059 obligations-ledger Show the obligations ledger refusing its own fixtures | rc=0 | 3s scope gate obligations-ledger true
+060 post-merge-record-line Show the post-merge record line refusing its own fixtures | rc=0 | 0s scope gate post-merge-record-line true
+061 post-merge-bookkeeping Show the post-merge bookkeeping refusing its own fixtures | rc=0 | 4s scope gate post-merge-bookkeeping true
+062 roster-queue-runner Show the roster queue runner refusing its own fixtures | rc=0 | 3s scope gate roster-queue-runner true
+063 owed-line-reader Show the owed-line reader refusing a stale board and a lapse | rc=0 | 0s scope gate owed-line-reader true
+064 topic-grammar Show the topic grammar refusing a bare number and a prefix a | rc=0 | 0s scope gate topic-grammar true
+065 detached-launcher Show the detached launcher refusing its own fixtures | rc=0 | 0s scope gate detached-launcher true
+066 delivery-row-writer Show the delivery-row writer refusing its own fixtures | rc=0 | 0s scope gate delivery-row-writer true
+067 failure-log-reader Show the failure-log reader refusing its own fixtures | rc=0 | 0s scope gate failure-log-reader true
+068 features-block Show the features block refusing its own fixtures | rc=0 | 0s scope gate features-block true
+069 mutant-driver Show the mutant driver killing, sparing and restoring its ow | rc=0 | 36s scope gate mutant-driver true
+070 handoff-push Show the handoff push refusing its own fixtures | rc=0 | 2s scope gate handoff-push true
+071 handover-prompt Show the handover prompt refusing its own fixtures | rc=0 | 0s scope gate handover-prompt true
+072 pr-merger Show the PR merger refusing its own fixtures | rc=0 | 21s scope gate pr-merger true
+073 moved-path-reader Show the moved-path reader refusing its own fixtures | rc=0 | 0s scope gate moved-path-reader true
+074 plan-table Show the plan table refusing its own fixtures | rc=0 | 0s scope gate plan-table true
+075 gantt-drift Show the gantt drift reader refusing its own fixtures | rc=0 | 0s scope gate gantt-drift true
+076 plan-page Show the plan page refusing its own fixtures | rc=0 | 0s scope gate plan-page true
+077 dispatch-cap Show the dispatch cap refusing its own fixtures | rc=0 | 0s scope gate dispatch-cap true
+078 ci-priority Show the CI-priority rule and the train pause refusing their | rc=0 | 0s scope gate ci-priority true
+079 open-driver Show the open driver refusing its own fixtures | rc=0 | 1s scope gate open-driver true
+080 seat-gen Show the seat generation token and session lock refusing the | rc=0 | 6s scope gate seat-gen true
+081 proof-watcher Show the proof watcher refusing its own fixtures | rc=0 | 0s scope gate proof-watcher true
+082 ref-pruner Show the ref pruner refusing its own fixtures | rc=0 | 1s scope gate ref-pruner true
+083 round-closeout Show the round closeout refusing its own fixtures | rc=0 | 1s scope gate round-closeout true
+084 programme-pulse Show the programme pulse refusing its own fixtures | rc=0 | 1s scope gate programme-pulse true
+085 record-row-generator Show the record-row generator refusing its own fixtures | rc=0 | 0s scope gate record-row-generator true
+086 gh-read-run Show the workflow read runner refusing its own fixtures | rc=0 | 0s scope gate gh-read-run true
+087 resume-renderer Show the resume renderer refusing its own fixtures | rc=0 | 0s scope gate resume-renderer true
+088 review-packet Show the review packet refusing its own fixtures | rc=0 | 4s scope gate review-packet true
+089 review-carry Show the review carry deciding its own fixtures | rc=0 | 4s scope gate review-carry true
+090 roster-editor Show the roster editor refusing its own fixtures | rc=0 | 23s scope gate roster-editor true
+091 roster-ops-mutation-harness Show the roster-ops mutation harness pinning its own plants | rc=0 | 3s scope gate roster-ops-mutation-harness true
+092 stamp-round-close-mutation Show the stamp round-close mutation harness pinning its own  | rc=0 | 0s scope gate stamp-round-close-mutation true
+093 ledger-mutation-harness Show the ledger mutation harness pinning its own plants | rc=0 | 1s scope gate ledger-mutation-harness true
+094 mandate-guard-mutation-harness Show the mandate-guard mutation harness pinning its own plan | rc=0 | 0s scope gate mandate-guard-mutation-harness true
+095 roster-library Show the roster library refusing its own fixtures | rc=0 | 3s scope gate roster-library true
+096 roster-sync-reconciler Show the roster-sync reconciler refusing its own fixtures | rc=0 | 1s scope gate roster-sync-reconciler true
+097 twin-run-reader Show the twin-run reader refusing its own fixtures | rc=0 | 0s scope gate twin-run-reader true
+098 seat-venv-recipe Show the seat venv recipe refusing its own fixtures | rc=0 | 0s scope gate seat-venv-recipe true
+099 gh-call-log-shim Show the gh call-log shim refusing its own fixtures | rc=0 | 6s scope gate gh-call-log-shim true
+100 cloud-setup-profile Show the cloud setup profile refusing its own fixtures | rc=0 | 0s scope gate cloud-setup-profile true
+101 state-doc-writer Show the state-doc writer refusing its own fixtures | rc=0 | 11s scope gate state-doc-writer true
+102 outside-contract Show the outside-contributor contract (tools/pr/outside.py)  | rc=0 | 4s scope gate outside-contract true
+103 tick-loop Show the tick loop refusing its own fixtures | rc=0 | 115s scope gate tick-loop true
+104 heartbeat-andon Show the heartbeat andon refusing its own fixtures | rc=0 | 1s scope gate heartbeat-andon true
+105 beat-job-rows Show the beat's job rows refusing their own fixtures | rc=0 | 56s scope gate beat-job-rows true
+106 selftest-absorb Show the selftest-absorb beat row absorbing main's red runs  | rc=0 | 2s scope gate selftest-absorb true
+107 hooks-setup Show the hook installer refusing its own fixtures | rc=0 | 143s scope gate hooks-setup true
+108 offline-spy Show the offline spy refusing its own fixtures | rc=0 | 0s scope gate offline-spy true
+109 agy-local-ports Show the Antigravity local ports refusing unset env, host pa | rc=0 | 2s scope gate agy-local-ports true
+110 throwaway-git-helper Refuse a throwaway git repository built without the shared h | rc=0 | 0s scope gate throwaway-git-helper true
+111 merge-train Show the merge train refusing its own fixtures | rc=0 | 81s scope gate merge-train true
+112 head-readiness Show the head-readiness table answering its own fixtures | rc=0 | 0s scope gate head-readiness true
+113 carry-check-and-the Show the carry check and the queue pre-flight refusing their | rc=0 | 0s scope gate carry-check-and-the true
+114 train-launcher Show the train launcher refusing its own fixtures | rc=0 | 36s scope gate train-launcher true
+115 figure-check Show the figure check refusing its own fixtures | rc=0 | 0s scope gate figure-check true
+116 figure-census Show the figure census pinning its counting rule | rc=0 | 0s scope gate figure-census true
+117 pin-rule Show the pin rule refusing every probe and admitting its con | rc=0 | 0s scope gate pin-rule true
+118 github-rest-client Show the GitHub REST client (tools/ci/ghapi.py) refusing its | rc=0 | 0s scope gate github-rest-client true
+119 ci-prelude Show the CI prelude (tools/ci/prelude.py) refusing its own f | rc=0 | 0s scope gate ci-prelude true
+120 ci-shards Show the fast-lane shard planner (tools/ci/shards.py) refusi | rc=0 | 0s scope gate ci-shards true
+121 gate-predicate Show the gate predicate (tools/ci/gate.py) refusing its own  | rc=0 | 0s scope gate gate-predicate true
+122 gate-sweep Show the gate sweep (tools/ci/sweep.py) refusing its own fix | rc=0 | 0s scope gate gate-sweep true
+123 code-scanning-alert-lister Show the code-scanning alert lister (tools/ci/alert_list.py) | rc=0 | 0s scope gate code-scanning-alert-lister true
+124 ruleset-cut-over-instrument Show the ruleset cut-over instrument (tools/ci/ruleset_cutov | rc=0 | 0s scope gate ruleset-cut-over-instrument true
+125 sweep-driver Show the sweep driver (tools/audit/seat/sweep_driver.py) ref | rc=0 | 0s scope gate sweep-driver true
+126 gantt-and-verdict-audit Show the beat's Gantt, verdict-audit, owed-watch and churn-g | rc=0 | 24s scope gate gantt-and-verdict-audit true
+127 survivor-list Show the survivor-list check (tools/audit/seat/survivor_list | rc=0 | 0s scope gate survivor-list true
+128 mutant-router Show the mutant router (tools/audit/seat/mutant_router.py) r | rc=0 | 0s scope gate mutant-router true
+129 ci-probe-instrument Show the CI probe instrument (tools/audit/seat/ci_probe.py)  | rc=0 | 3s scope gate ci-probe-instrument true
+130 code-scanning-wait Show the code-scanning wait (tools/ci/codescan_wait.py) driv | rc=0 | 0s scope gate code-scanning-wait true
+131 ci-predictor Show the CI predictor (tools/pr/ci_predict.py) predicting pr | rc=0 | 122s scope gate ci-predictor true
+132 local-alert-lister Show the local alert lister (tools/pr/local_alerts.py) refus | rc=0 | 0s scope gate local-alert-lister true
+133 alert-lister-mutants Show the alert lister's mutants each refused by its self-tes | rc=0 | 0s scope gate alert-lister-mutants true
+134 prepr Show the pre-PR self-check refusing its own fixtures | rc=2 | 0s scope gate prepr true
+135 open-pr Show the PR opener (delivery_row.sh's and pr_args.sh's self- | rc=0 | 0s scope gate open-pr true
+136 pr-args Show the PR argument builder refusing its own fixtures | rc=0 | 0s scope gate pr-args true
+137 beatd Show the supervised beat refusing its own fixtures | rc=0 | 0s scope gate beatd true
+138 update-pr Show the PR updater (delivery_row.sh's and pr_args.sh's self | rc=0 | 0s scope gate update-pr true
+139 selftest-scope Show the self-test scope (tools/ci/selftest_scope.py) refusi | rc=0 | 15s scope gate selftest-scope true
+140 selftest-scope-mutants Show the self-test scope refusing each mutant of its trace r | rc=0 | 37s scope gate selftest-scope-mutants true
+141 drift Refuse a self-test read set the committed table misses | SKIP | trace-only (push to main); not run here
+142 - Keep this run's measured read sets | SKIP | uses actions/upload-artifact (runner action, not a command)
+143 - Keep the absorbed table to commit | SKIP | uses actions/upload-artifact (runner action, not a command)
+144 unread Refuse a detached self-test whose status no step read | rc=0 | 0s if treated as true: ${{ !cancelled() }}
+FAIL 134 prepr Show the pre-PR self-check refusing its own fixtures | rc=2
+Failing check: prepr self-test, "6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED (got , wanted 1:failed while being recorded)"; 627 passed, 1 failed.
+Red at tag v11.0.5: yes. The same step at v11.0.5 (same environment, background helper copied from this run) reports the same single failure, 627 passed, 1 failed, so the failure predates this commit.
+Totals: 138 run, 1 failed, 7 skipped.
+VERDICT: FAIL
