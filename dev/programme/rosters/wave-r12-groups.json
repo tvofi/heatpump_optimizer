@@ -8967,7 +8967,8 @@
     "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  fabric_learning.py:<module> CONST 62bcfcce -- the joint fit answers at a dT variance between 4 and 8 K^2 and stays silent under 4 (JOINT_GAINS_MIN_DT_VAR). fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 7007a09e -- with no stored profile, a fitted gain below 0 or above the ceiling fills the new profile clamped to 0..ceiling. sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP dd37b134 -- a four-parameter fit whose cost is exactly 0 gives a finite half-width, not a division by zero. By reading, not driven. sysid.py:_slab_drift_bias_halfwidth GUARD_OFF ad24faa5 -- a non-finite cost with finite parameters answers 0.0. The other half of the guard (cost not improved) is equivalent: f_eff is then <= 0 and the last line answers 0.0. By reading, not driven. EQUIVALENT, to be recorded under survivor_triage with this reason:  fabric_learning.py:fold_joint_heat_loss_and_gains CMP_BOUND 90acd163 -- the arms differ only at a count of exactly 192.0; the decayed count starts at 0 in memory, is never stored, and does not hit 192.0 in 20000 folds (driven).",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-05, D5-s4-06, D5-s4-09, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-20, D5-s5-03, D5-s5-13, D5-s5-14, D5-s9-01, D5-s9-02, D6-s4-01, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4372, #4526, #4522, #4387, #4388, #4389, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Moved from R12-NZONE-CYCLE-SURFACE: reading each group's thermometer.",
-    "From R12-SEAM-test-barriers (7ed69ac4 does not build it): D3-s1-01 (high) is built in part 2 of this group."
+    "From R12-SEAM-test-barriers (7ed69ac4 does not build it): D3-s1-01 (high) is built in part 2 of this group.",
+    "Owner order, 24 December: the per-group emitter learner uses the shared emitter code of R12-OWNER-EMITTER-CONDUCTANCE."
    ],
    "wave": 12,
    "resume": {
@@ -12652,7 +12653,7 @@
    "group": "R12-OWNER-EMITTER-CONDUCTANCE",
    "lane": "IN",
    "source": "user",
-   "size": "L",
+   "size": "XL",
    "kind": "defect",
    "severity": "high",
    "wave": 12,
@@ -12668,8 +12669,11 @@
    "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.",
    "resume": {
     "stage": "in-progress",
-    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December"
-   }
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December | set-size L -> XL"
+   },
+   "carry": [
+    "Owner order, 24 December: every zone chooses radiators or floor heating freely, no zone locked to one kind, and each zone gets its own emitter learner; it lands on today's one- and two-zone model first, ahead of the zone-group model. Two parts: part 1, right start values per zone and emitter type; part 2, learners per zone, for radiators and floor heating. R12-NZONE-CONFIG-FLOW and the open part of R12-NZONE-LEARNER come after part 1 only where they share the emitter code: the designer says where before any edge is set."
+   ]
   },
   {
    "group": "R12-OWNER-SLOW-DEVICE-FALLBACK",
