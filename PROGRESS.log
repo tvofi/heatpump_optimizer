@@ -21,3 +21,4 @@
 1798087691 CKPT final code dbb1ce18; body next snapshot 8a30ffc69c1c
 1798088006 CKPT body written; prepr running snapshot c6e3d8693f3b
 1798088123 HB alive
+1798088583 CKPT final head built; entities rerun, then handoff snapshot 010321cd4be4
