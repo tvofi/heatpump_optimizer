@@ -276,7 +276,7 @@ R.check("... and a nameplate install's by the Carnot lift factor, into the lift 
 _cm_wmap._cop_baseline[(4, "maplift")] = (3.1, 12)
 _cm_wmap._cop_baseline[(4, "lift")] = (2.9, 7)
 asyncio.run(_cm_wmap._async_save_thermal_learning())
-_cm_back = _cm_coord(True, "cm5")
+_cm_back = _cm_coord(True, "cm5", heat_pump_supply_temp_entity="sensor.supply")
 asyncio.run(_cm_back._async_load_thermal_learning())
 R.check("a map's COP baseline survives a store round-trip under its own tag",
         {k: tuple(v) for k, v in _cm_back._cop_baseline.items()} == {(4, "maplift"): (3.1, 12), (4, "lift"): (2.9, 7)},
@@ -543,7 +543,7 @@ def _nl_outputs(c):
     out = {"health": c._inputs_unhealthy()}
     # Curve comfort: a day's margin recorded or not (before the close, as the cycle runs it).
     _nl_at(c, lambda: c._track_curve_comfort(_NL_T1))
-    out["curve"] = c._curve_day_worst is not None
+    out["curve"] = c._curve_learner.open_worst is not None
     # One-step sample and lead score: a promise 0.6 K warm settles now.
     c._accuracy.note_lead_prediction(_NL_T1, 3.0, ctx._current_state.room_temperature + 0.6)
     c._pending_prediction = {"when": _NL_T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
@@ -2124,7 +2124,7 @@ def _cls_cell(surface, learning, rooms, stored):
     c._track_curve_comfort(_tr_dt.now().replace(hour=12))
     offered = any(row.key == "curve_learning_enabled"
                   for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
-    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+    return {"tracked": c._curve_learner.open_day != "", "bias": c._curve_learner.bias, "offered": offered}
 
 
 _cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)
@@ -3080,8 +3080,8 @@ _HY_ALL = tuple(_HY_K)
 
 _HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.METERED_SPACE_HEAT}
 _HY_ADD = [
-    (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE),
-    (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT}),
+    (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE | {_HY_K.STORE}),
+    (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT, _HY_K.STORE}),
     (_hy_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_HY_K.TANK_DRAW, _HY_K.PLANT}),
 ]
 _hy_add_bad = [
@@ -5002,7 +5002,7 @@ for _deliv, _cc in _p3c_wl_c.items():
     _cc._current_action = {"power": 2.5, "dhw_heating": False}
     _cc._commanded_power = lambda: 2.5
     _hy.observe(_cc, interval=(2.0, 0.0) if _deliv else (0.0, 0.0))
-    _p3c_fold(_cc, _HB_NEW, _cc._commanded_split())
+    _p3c_fold(_cc, _cc._commanded_split())
 _p3c_wl0, _p3c_wl1 = _p3c_wl(_p3c_wl_c[False], False), _p3c_wl(_p3c_wl_c[True], False)
 R.check(
     "dr3-loop: _watch_lift divisor is unchanged by source delivery and _fold_flow_lift stays frozen while delivering",
@@ -5017,7 +5017,7 @@ _sx_c._flow_bias.last_supply_c, _sx_c._flow_bias.heat_output_kw = 38.0, 6.0
 _sx_c._current_action = {"power": 0.0, "dhw_power": 3.0, "dhw_heating": True}
 _sx_seen, _sx_real = [], _hy_cm.pump_heat_now_kw
 with mock.patch.object(_hy_cm, "pump_heat_now_kw", lambda m, kw, *a: _sx_seen.append(kw) or _sx_real(m, kw, *a)):
-    _p3c_fold(_sx_c, _HB_NEW, (3.0, 0.0))
+    _p3c_fold(_sx_c, (3.0, 0.0))
 _sx_meter = _hy_cm.heat_energy.meter_of(_sx_c)
 R.check(
     "_fold_flow_lift: the coupling fold reads the closing interval's measured heat on its split, not the current step's",
@@ -5032,7 +5032,7 @@ for _sx_d in (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, _hy_cm.HeatP
     _sx_k = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
     _sx_k._flow_bias.last_supply_c = 38.0
     _sx_sp = (3.0 * (1.0 - _sx_d), 3.0 * _sx_d)
-    _p3c_fold(_sx_k, _HB_NEW, _sx_sp)
+    _p3c_fold(_sx_k, _sx_sp)
     _sx_at[_sx_d] = (_hy_cm.heat_energy.dhw_share(_hy_cm.heat_energy.meter_of(_sx_k).attribution(_sx_sp)), _sx_k._flow_bias.samples)
 R.check(
     "_fold_flow_lift: a curve sample at exactly the reference hot-water share folds, one above it does not",
