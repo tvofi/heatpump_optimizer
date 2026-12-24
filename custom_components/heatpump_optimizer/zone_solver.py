@@ -1,26 +1,51 @@
-"""The solver's arithmetic over zone groups: each group's own comfort figures.
+"""The solver's arithmetic over the zones of a house: any number of groups, or its older one or two floors.
 
-A group may store its own day, night, lowest and highest temperature
-(``zone_groups.ZoneGroupSpec``). ``own_figures`` states what those figures
-decide in one solve, after the rules of a mode. A figure the group does not
-store is not in its answer, so it follows the house, whatever writes the
+THE FIGURES. A group may store its own day, night, lowest and highest
+temperature (``zone_groups.ZoneGroupSpec``). ``own_figures`` states what those
+figures decide in one solve, after the rules of a mode, and ``zone_configs``
+reads them back as one configuration per group. A figure the group does not
+store is not in its entry, so it follows the house, whatever writes the
 house's figure later.
+
+THE TABLE. ``zone_table`` states the house as rows, one per zone, and the cost,
+the stored heat and the reference thermostat run over the rows. The rows of a
+house without groups carry the parameters' own figures, and every sum keeps
+the order the two-floor code had: the floats are the goldens'.
 
 Pure: no Home Assistant import and no state. It imports neither the optimizer
 nor the thermal model at runtime.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable
-from dataclasses import dataclass
-from typing import TYPE_CHECKING
+import math
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any
 
+import numpy as np
+
+from .batchmath import row_sums
 from .comfort_floor import BAND_GAP_C
 from .const import ECONOMY_ABSOLUTE_FLOOR
+from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
 
 if TYPE_CHECKING:
-    from .optimizer import OptimizationConfig
+    from .optimizer import OptimizationConfig, _Horizon
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
     from .zone_groups import ZoneGroupSpec
+
+#: A comfort target: the house's one, or one per zone group.
+Target = float | tuple[float, ...]
+
+#: One step's outdoor temperature, wind, rain and sun, as the forecast has them.
+StepWeather = tuple[float, float, float, float]
+
+#: The targets of a period, by the group's figure that decides them: the
+#: everyday, the weekend and the holiday one, and what else follows the day.
+_TARGETS = {
+    "day_c": ("comfort_temp_day", "comfort_temp_day_weekend", "holiday_comfort_day", "target_temp"),
+    "night_c": ("comfort_temp_night", "comfort_temp_night_weekend", "holiday_comfort_night"),
+}
 
 
 @dataclass(frozen=True)
@@ -33,6 +58,11 @@ class ZoneComfort:
     night_c: float | None = None
     min_c: float | None = None
     max_c: float | None = None
+
+    @property
+    def own(self) -> bool:
+        """Whether the group stores a figure of its own."""
+        return (self.day_c, self.night_c, self.min_c, self.max_c) != (None, None, None, None)
 
 
 def zone_comforts(groups: Iterable[ZoneGroupSpec]) -> tuple[ZoneComfort, ...]:
@@ -81,18 +111,17 @@ def own_figures(
         return min(max(value, bottom), top)
 
     out: dict[str, float] = {} if low is None else {"min_temp": low}
-    for period, own in (("day", zone.day_c), ("night", zone.night_c)):
-        if own is None:
+    for figure, (everyday, weekend, holiday, *day_only) in _TARGETS.items():
+        if (own := getattr(zone, figure)) is None:
             continue
-        everyday, holiday = f"comfort_temp_{period}", f"holiday_comfort_{period}"
         moved = own - getattr(config, everyday)
         out[everyday] = inside(own)
-        if (weekend := getattr(config, f"{everyday}_weekend")) is not None:
-            out[f"{everyday}_weekend"] = inside(weekend + moved)
-        if (saved := getattr(config, holiday)) is not None:
-            out[holiday] = min(saved, out[everyday])
-        if period == "day":
-            out["target_temp"] = inside(config.target_temp + moved)
+        if (house := getattr(config, weekend)) is not None:
+            out[weekend] = inside(house + moved)
+        if (house := getattr(config, holiday)) is not None:
+            out[holiday] = min(house, out[everyday])
+        for name in day_only:
+            out[name] = inside(getattr(config, name) + moved)
     mold_cap = out.get("target_temp", high)
     if away_target is not None:
         out = {name: min(value, away_target) for name, value in out.items()}
@@ -104,3 +133,415 @@ def own_figures(
     if mold_cap is not None:
         out["mold_cap_c"] = mold_cap
     return out
+
+
+def _entries(config: OptimizationConfig) -> tuple[Mapping[str, float], ...]:
+    """Each group's entry: ``solve_bands``', or without bands the one no mode touched.
+
+    ``zone_shift_c`` has already moved ``config``'s own targets. The entry is
+    taken from where they stood, because its reader adds the shift.
+    """
+    if config.zone_bands:
+        return config.zone_bands
+    if shift := config.zone_shift_c:
+        config = replace(config, **{
+            name: value - shift for names in _TARGETS.values() for name in names
+            if (value := getattr(config, name)) is not None})
+    return tuple(own_figures(config, zone, None, ()) for zone in config.zones)
+
+
+def _band(
+    config: OptimizationConfig, entry: Mapping[str, float], low: float | None, high: float | None,
+) -> dict[str, float | None]:
+    """The bounds of a group that stores ``low`` and ``high``, the house's for one it does not."""
+    if low is not None:
+        return {
+            "min_temp": entry["min_temp"], "unwidened_min_temp": entry.get("unwidened_min_temp"),
+            "max_temp": max(config.max_temp, low + BAND_GAP_C) if high is None else high}
+    if high is None:
+        return {}
+    unwidened = config.unwidened_min_temp
+    return {
+        "min_temp": min(config.min_temp, high - BAND_GAP_C),
+        "unwidened_min_temp": None if unwidened is None else min(unwidened, high - BAND_GAP_C),
+        "max_temp": high}
+
+
+def _zone_config(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[str, float]) -> OptimizationConfig:
+    """``config`` as ``zone`` reads it: the entry's figure where the group's own
+    decides one, else ``config``'s inside the bounds the group stores."""
+    if not zone.own:
+        return config
+    shift = config.zone_shift_c
+    low, high = entry.get("unwidened_min_temp", entry.get("min_temp")), entry.get("max_temp")
+
+    def kept(name: str) -> float | None:
+        """The house's own target inside the group's bounds. The clip comes
+        before the shift, or it would undo a tile's degree."""
+        if (value := getattr(config, name)) is None:
+            return None
+        asked = value - shift
+        floor = -math.inf if low is None or name.startswith("holiday") else low
+        inside = min(max(asked, floor), math.inf if high is None else high)
+        return float(value if inside == asked else inside + shift)
+
+    out: dict[str, Any] = {}
+    for figure, names in _TARGETS.items():
+        if getattr(zone, figure) is None:
+            out |= {name: kept(name) for name in names}
+        else:
+            out |= {name: entry[name] + shift if name in entry else None for name in names}
+    out |= _band(config, entry, low, high)
+    return replace(config, **out)
+
+
+def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
+    """One configuration per stored group, each with the comfort that group is
+    held to, a mode and an override included; ``()`` on a house without groups."""
+    return tuple(_zone_config(config, zone, entry) for zone, entry in zip(config.zones, _entries(config)))
+
+
+def zone_mold_floors(config: OptimizationConfig, floors: np.ndarray | None) -> list[np.ndarray | None]:
+    """The mold guard's ``floors`` per group, cut at the group's own target before away."""
+    caps = [entry.get("mold_cap_c") for entry in _entries(config)]
+    return [floors if floors is None or cap is None else np.minimum(floors, cap + config.zone_shift_c) for cap in caps]
+
+
+def zone_away_drops(config: OptimizationConfig, house_drop: float | None) -> list[float | None]:
+    """How far away lowered each group's floor, before any widening, where it
+    lowered the house's by ``house_drop``; None for each while no setback is in force."""
+    if house_drop is None:
+        return [None] * len(config.zones)
+
+    def before(floor: float) -> float:
+        return floor if floor_c is None else floor_c
+
+    drops: list[float | None] = []
+    for zone, own in zip(config.zones, zone_configs(config)):
+        floor_c = zone.min_c
+        after = own.min_temp if own.unwidened_min_temp is None else own.unwidened_min_temp
+        house = config.min_temp if config.unwidened_min_temp is None else config.unwidened_min_temp
+        top = before(house + house_drop)
+        if floor_c is None and zone.max_c is not None:
+            top = min(top, zone.max_c - BAND_GAP_C)
+        drops.append(max(0.0, top - after))
+    return drops
+
+
+@dataclass(frozen=True, slots=True)
+class Zone:
+    """One row of the zone table. The names are its tracks in a simulated batch
+    and its keys among the settlement's caps."""
+
+    air: str
+    air_cap: str
+    slab: str | None
+    air_mass: float  # kWh/K
+    slab_mass: float  # kWh/K, 0 without a slab
+    slab_transfer: float  # kW/K, 1 without a slab
+    ua: float  # kW/K, after the learned split and before the learned scale
+    cost_weight: float  # of the quadratic breach and the pull; the rows' add up to 1
+    solar_share: float
+    gain_share: float
+    exposure: float  # of the wind and rain the house stands in
+    neighbours: tuple[tuple[int, float], ...]  # (row, kW/K)
+
+
+def zone_table(p: ThermalParameters) -> tuple[Zone, ...]:
+    """The house as rows: its stored groups, or its two floors, or its one zone."""
+    groups = p.zone_groups or legacy_zone_groups(p)
+    arrays = zone_arrays(groups)
+    neighbours = [
+        tuple((j, g) for j, g in enumerate(row) if g != 0.0) for row in arrays.conductance.tolist()]
+    if p.nzone_active:
+        return tuple(
+            Zone(
+                f"air:{g.group_id}", f"air:{g.group_id}", f"slab:{g.group_id}" if slab else None,
+                g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k, g.slab_transfer_kw_per_k if slab else 1.0,
+                ua, area, solar, area, g.exposure_factor, near)
+            for g, slab, ua, area, solar, near in zip(
+                groups, arrays.is_slab.tolist(), p.zone_heat_losses, arrays.area_share.tolist(),
+                arrays.solar_share.tolist(), neighbours))
+    names = ("upper", "lower") if p.two_zone_enabled else ("room",)
+    losses = ((p.upper_floor_heat_loss, p.lower_floor_heat_loss_learned) if p.two_zone_enabled
+              else (p.heat_loss_coefficient,))
+    return tuple(
+        Zone(
+            name, "room", "slab" if slab else None, g.thermal_mass_kwh_per_k, g.slab_mass_kwh_per_k,
+            p.slab_heat_transfer_floored if slab else 1.0,
+            ua, 1.0 / len(groups), g.solar_share, g.area_share, g.exposure_factor, near)
+        for name, g, slab, ua, near in zip(names, groups, arrays.is_slab.tolist(), losses, neighbours))
+
+
+def per_zone(target: Target, zones: Sequence[Zone]) -> tuple[float, ...]:
+    """``target`` for each row: the groups' own, or the house's one for all."""
+    return target if isinstance(target, tuple) else (target,) * len(zones)
+
+
+def zone_state(p: ThermalParameters, state: ThermalState) -> tuple[list[float], list[float]]:
+    """Each row's air and slab temperature in ``state``; a row without a slab repeats a figure nothing reads."""
+    if p.nzone_active:
+        air, slab = zone_temperatures(p, state)
+        return air.tolist(), slab.tolist()
+    air_c = [state.upper_floor_temperature, state.lower_floor_temperature] if p.two_zone_enabled else [state.room_temperature]
+    return air_c, [state.slab_temperature] * len(air_c)
+
+
+def zone_room_heat(zones: Sequence[Zone], columns: Sequence[float]) -> tuple[float, ...]:
+    """The rooms' own heat per row, kW: a figure per row as given, and two
+    floors' over another number of rows summed and shared by area."""
+    if len(columns) == len(zones):
+        return tuple(columns)
+    total = 0.0
+    for kw in columns:
+        total = total + kw
+    return tuple(total * zone.gain_share for zone in zones)
+
+
+def _exchange_kw(zone: Zone, own: float, air: Sequence[float]) -> float:
+    """What the other rows give this one at ``air`` when it stands at ``own``, kW."""
+    gained = 0.0
+    for j, conductance in zone.neighbours:
+        gained = gained + conductance * (air[j] - own)
+    return gained
+
+
+# -- The comfort cost ---------------------------------------------------------
+
+
+def comfort_terms(
+    air: np.ndarray, comfort: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+    zones: Sequence[Zone], weight: float, prices: tuple[float, float],
+) -> tuple[np.ndarray, np.ndarray]:
+    """The breach penalty and the pull to the target of ``[B, K, n]`` air, one entry per plan.
+
+    ``comfort`` is the target, the floor, the ceiling and the pull's band,
+    ``[K, n]`` or one series for every row. ``prices`` is what a kelvin-step
+    outside the bounds and a full band off the target cost. The quadratic breach
+    and the pull are averaged by the rows' cost weights. The linear price is
+    not: a small cold room pays it whole. The additions run left to right in
+    the rows' order, which the two floors' floats need.
+    """
+    target, low, high, band = comfort
+    breach_price, pull = prices
+    plans, rows, n = air.shape
+    under, over = np.maximum(0, low - air), np.maximum(0, air - high)
+
+    def sums(series: np.ndarray) -> np.ndarray:
+        return row_sums(series.reshape(plans * rows, n)).reshape(plans, rows)
+
+    under_sq, over_sq, under_l1, over_l1, off = (
+        sums(series) for series in (under ** 2, over ** 2, under, over, ((air - target) / band) ** 2))
+    quadratic = linear = near = np.zeros(plans)
+    for k, zone in enumerate(zones):
+        quadratic = quadratic + zone.cost_weight * under_sq[:, k] * 10.0 + zone.cost_weight * over_sq[:, k] * 10.0
+        linear = linear + under_l1[:, k]
+        near = near + zone.cost_weight * off[:, k]
+    for k in range(rows):
+        linear = linear + over_l1[:, k]
+    return weight * quadratic + weight * linear * breach_price, pull * weight * near
+
+
+# -- The heat the zones store -------------------------------------------------
+
+
+def stores(zones: Sequence[Zone]) -> list[tuple[float, str, str]]:
+    """Every air and slab as (kWh/K, track, cap key), the airs first."""
+    return [(z.air_mass, z.air, z.air_cap) for z in zones] + [
+        (z.slab_mass, z.slab, z.slab) for z in zones if z.slab is not None]
+
+
+def stored_heat_kwh(p: ThermalParameters, state: ThermalState, caps: Mapping[str, float]) -> float:
+    """The building's heat in ``state``, each store no warmer than its cap: the slabs, then the airs."""
+    zones = zone_table(p)
+    air, slab = zone_state(p, state)
+
+    def capped(value: float, key: str) -> float:
+        cap = caps.get(key)
+        return value if cap is None else min(value, cap)
+
+    total = 0.0
+    for zone, value in zip(zones, slab):
+        if zone.slab is not None:
+            total = total + zone.slab_mass * capped(value, zone.slab)
+    for zone, value in zip(zones, air):
+        total = total + zone.air_mass * capped(value, zone.air_cap)
+    return total
+
+
+def named_tracks(p: ThermalParameters, tracks: Mapping[str, Any]) -> Mapping[str, Any]:
+    """``simulate_trajectory_batch``'s tracks, the groups' own under their rows' names as well."""
+    if not p.nzone_active:
+        return tracks
+    named = dict(tracks)
+    for k, zone in enumerate(zone_table(p)):
+        named[zone.air] = tracks["zone_air"][:, k]
+        if zone.slab is not None:
+            named[zone.slab] = tracks["zone_slab"][:, k]
+    return named
+
+
+def zone_caps(
+    p: ThermalParameters, target: Target, out_mean: float, room_kw: Sequence[float] | None = None,
+) -> dict[str, float]:
+    """The temperature past which each row's air and slab hold no useful heat.
+
+    The air's is its own target. A slab has to run above its room to heat it,
+    so its cap is the temperature that sustains the row's own target at
+    ``out_mean``, the heat its neighbours take included. The store water that
+    feeds it is the upper bound: a weak slab transfer raises the cap without
+    limit, to a heat no slab can hold (#87).
+    """
+    zones = zone_table(p)
+    targets = per_zone(target, zones)
+    room = None if room_kw is None else zone_room_heat(zones, room_kw)
+    caps: dict[str, float] = {}
+    for k, (zone, own) in enumerate(zip(zones, targets)):
+        caps[zone.air_cap] = own
+        if zone.slab is None:
+            continue
+        need = (zone.ua * p.house_heat_loss_scale * (own - out_mean) - p.internal_gains * zone.gain_share
+                - _exchange_kw(zone, own, targets))
+        if room is not None:
+            need -= max(0.0, room[k])
+        caps[zone.slab] = min(own + max(0.0, need) / zone.slab_transfer, p.buffer_max_temp)
+    return caps
+
+
+# -- The reference thermostat -------------------------------------------------
+
+
+def demand_terms(
+    model: ThermalModel, zones: Sequence[Zone], wind: float, rain: float, sun: float,
+) -> list[tuple[float, float, float]]:
+    """``(u, a, b)`` per row: its steady need at ``T``, exchange aside, is ``u*(T - out) - a - b`` kW."""
+    solar, gains = model.compute_solar_gain(sun), model.params.internal_gains
+    rows = [(
+        model.effective_heat_loss_coefficient(zone.ua, wind * zone.exposure, rain * zone.exposure),
+        solar * zone.solar_share, gains * zone.gain_share,
+    ) for zone in zones]
+    # One zone subtracts its gains before its sun; the order is part of its floats.
+    return [(u, b, a) for u, a, b in rows] if len(rows) == 1 else rows
+
+
+def thermostat_demand_kw(
+    model: ThermalModel, state: ThermalState, target: Target, weather: StepWeather, dt: float,
+) -> float:
+    """The heat a thermostat's emitters need this step, summed over the rows, kW.
+
+    A row with a direct emitter reaches its air within the step, so its need
+    is met directly, the pull-back on any drift included. A slab is driven to
+    the temperature that sustains its room and charged over the step. One
+    control cannot hold every row exactly, which is true of the real system
+    as well: the sum is what an outdoor-reset curve on one valve would ask.
+    """
+    p = model.params
+    zones = zone_table(p)
+    out, *sky = weather
+    air, slab = zone_state(p, state)
+    total = 0.0
+    for k, (zone, own, (u, a, b)) in enumerate(zip(zones, per_zone(target, zones), demand_terms(model, zones, *sky))):
+        need = u * (own - out) - a - b - _exchange_kw(zone, air[k], air)
+        if zone.slab is None:
+            need = need + zone.air_mass * (own - air[k]) / dt
+        else:
+            goal = own + max(0.0, need) / zone.slab_transfer + 2.0 * (own - air[k])
+            need = zone.slab_transfer * (slab[k] - air[k]) + zone.slab_mass * (goal - slab[k]) / dt
+        total = total + max(0.0, need)
+    return total
+
+
+def shortfall_kw(
+    model: ThermalModel, target: Target, air: tuple[Sequence[float], Sequence[float]], weather: StepWeather,
+    room_kw: Sequence[float] | None,
+) -> float:
+    """The heat a plan left out by standing under ``target`` this step, kW.
+
+    ``air`` is the zones' temperatures at the step's two ends, and a zone's
+    share is its steady need at its target less that at their midpoint. The
+    groups are all judged; a house without groups by its slab-fed zone alone,
+    as its published history has been.
+    """
+    zones = zone_table(model.params)
+    out, *sky = weather
+    room = (0.0,) * len(zones) if room_kw is None else zone_room_heat(zones, room_kw)
+    judged = range(len(zones)) if model.params.nzone_active else range(len(zones) - 1, len(zones))
+    terms, targets = demand_terms(model, zones, *sky), per_zone(target, zones)
+    short = 0.0
+    for k, before, after in zip(judged, *air):
+        u, a, b = terms[k]
+        asked = u * (targets[k] - out) - a - b - room[k]
+        given = u * (0.5 * (before + after) - out) - a - b - room[k]
+        short = short + (max(asked, 0.0) - max(given, 0.0))
+    return short
+
+
+def held_zones(
+    model: ThermalModel, state: ThermalState, weather: StepWeather, target: Target,
+) -> ThermalState:
+    """``state`` with every row's air at its ``target`` and its slab at the
+    temperature that delivers the row's steady need there, its exchange with
+    the others included: the cascade's own slab target with no pull-back."""
+    p = model.params
+    zones = zone_table(p)
+    out, *sky = weather
+    air = per_zone(target, zones)
+    slab = [
+        own + max(0.0, u * (own - out) - a - b - _exchange_kw(zone, own, air)) / zone.slab_transfer
+        if zone.slab is not None else own
+        for zone, own, (u, a, b) in zip(zones, air, demand_terms(model, zones, *sky))]
+    if p.nzone_active:
+        return with_zone_temperatures(p, state, np.array(air), np.array(slab))
+    return replace(
+        state, room_temperature=air[0], upper_floor_temperature=air[0], lower_floor_temperature=air[0],
+        slab_temperature=slab[-1])
+
+
+def own_temperatures(p: ThermalParameters, held: ThermalState) -> Target:
+    """The temperatures a held state stands at, as the targets that ask it for no pull-back."""
+    return tuple(zone_state(p, held)[0]) if p.nzone_active else held.room_temperature
+
+
+def steady_loss_kw(p: ThermalParameters, target: Target, out_mean: Any) -> Any:
+    """What the house loses held at ``target``, kW: each group at its own, or the house at one."""
+    if isinstance(target, tuple):
+        lost = 0.0
+        for zone, own in zip(zone_table(p), target):
+            lost = lost + zone.ua * p.house_heat_loss_scale * (own - out_mean)
+        return lost
+    return p.house_heat_loss_base * p.house_heat_loss_scale * (target - out_mean)
+
+
+def ua_mean(p: ThermalParameters, target: Target) -> float:
+    """``target`` as one figure for the house: its groups' weighed by their loss."""
+    if not isinstance(target, tuple):
+        return target
+    losses = [zone.ua for zone in zone_table(p)]
+    return sum(ua * own for ua, own in zip(losses, target)) / sum(losses)
+
+
+# -- The binding zone ---------------------------------------------------------
+
+
+def _binding(air: np.ndarray, floors: np.ndarray) -> np.ndarray:
+    """Per step, the group with the least margin over its own floor, the first of equals."""
+    return np.argmin(air[:, 1:] - floors, axis=0)
+
+
+def binding_room(air: np.ndarray, floors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The binding group's temperature, ``[n + 1]``, and its floor, ``[n]``, of
+    ``[K, n + 1]`` air and ``[K, n]`` floors."""
+    group = _binding(air, floors)
+    steps = np.arange(group.size)
+    return np.concatenate([air[group[:1], 0], air[group, steps + 1]]), floors[group, steps]
+
+
+def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
+    """``h`` with one series for each comfort figure: the binding group's at each step."""
+    group = _binding(air, h.temp_min_bounds)
+    steps = np.arange(group.size)
+    return replace(h, **{
+        name: series[group, steps]
+        for name in ("comfort_targets", "temp_min_bounds", "temp_max_bounds", "comfort_floors", "mold_floors",
+                     "away_floor_drops", "room_lifts")
+        if (series := getattr(h, name)) is not None})
