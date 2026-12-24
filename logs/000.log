@@ -6,3 +6,6 @@ ran tests/features_dhw.py exit=0 wall=1s
 ran tests/features_model.py exit=0 wall=134s
 ran tests/block_duty.py exit=0 wall=20s
 ran tests/boost_duration.py exit=0 wall=2s
+ran tests/doc_claims.py exit=0 wall=488s
+ran tests/plan_view.py exit=0 wall=1s
+ran tests/wood_advisor.py exit=0 wall=1s
