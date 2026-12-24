@@ -58,3 +58,11 @@
 19:22:59 KILLED custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF by tests/assistant.py (4s): brief scalar/enum/source/size-cap guards raise ValueError; flow handles export/review/setup error branches and dynamic stored save cleanly; admin services raise
 19:23:07 harmless comment under tests/features_actuation.py: LIVES 5s
 19:23:07 KILLED custom_components/heatpump_optimizer/issues.py:107 RETURN_DEL by tests/features_actuation.py (7s): D1-s3-80: a notice whose delete failed once is deleted on the next cycle and then left; null: a delete that lands is made once; one that keeps failing stays not
+19:23:39 harmless comment under tests/typing_ruler.py: LIVES 20s
+19:23:39 KILLED custom_components/heatpump_optimizer/config_flow.py:446 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:23:39 KILLED custom_components/heatpump_optimizer/config_flow.py:2312 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:23:39 KILLED custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:23:39 KILLED custom_components/heatpump_optimizer/freq_control.py:100 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:23:40 KILLED custom_components/heatpump_optimizer/price_model.py:1000 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:23:41 KILLED custom_components/heatpump_optimizer/scenario_offer.py:199 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:23:45 KILLED custom_components/heatpump_optimizer/services.py:485 RETURN_DEL by tests/typing_ruler.py (18s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
