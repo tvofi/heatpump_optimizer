@@ -13,3 +13,4 @@
 1798131938 HB alive
 1798132272 CKPT ranked start dropped, first build reused in rounds: plans equal, 0.1/6.0 cells 4.4 to 3.5 s; timing repeats running snapshot 0ecb9a342860
 1798132544 HB alive
+1798132603 CKPT fix committed locally, controls and suites running snapshot 1c381970134a
