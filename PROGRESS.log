@@ -13,3 +13,4 @@
 1798147672 HB alive
 1798147830 CKPT merged db95a7dd; suite restarted on the merged head. For batch D: tests/guard_pins.py has one sentence over 40 words, doc_claims.py is red on it snapshot 03852b185c55
 1798148278 HB alive
+1798148569 CKPT pinning own sites. For batch D: ledger row killed_by/quick_setup.py/tank_answers.RETURN_DEL.cc61074a names a line db95a7dd does not generate snapshot 98462b69000c
