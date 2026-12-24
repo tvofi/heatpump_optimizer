@@ -164,7 +164,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_legs, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
+from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -200,8 +200,12 @@ from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
+from .pump_slots import (
+    SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed as _observed,
+    service as _service, slot_entity as _slot_entity,
+)
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, on_entity_grid, parse_bool, read_dhw_running, read_setpoint, reads_back, reads_on, setpoint_grid,
+    InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, reads_back, reads_on, setpoint_grid,
     setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
@@ -254,7 +258,6 @@ FLOW_HOLD_C = 35.0
 #: not ``thermal_model.FLOW_MIN_LIFT_K``, which is the floor's default lift
 #: and may change on its own.
 RETURN_SUPPLY_OFFSET_K = 5.0
-SETPOINT_TOLERANCE = 0.3
 ISSUE_IGNORED = "pump_write_ignored"
 #: How long an ignored write waits before it is sent again.
 RETRY_MINUTES = 5.0
@@ -369,8 +372,6 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
-    #: The rule the plan's legs are served by, set by the pass (:func:`_arbitrate`).
-    leg_rule: duty_legs.LegRule = duty_legs.DEFAULT_RULE
 
     @property
     def entry_id(self) -> str | None:
@@ -383,30 +384,6 @@ class ArbiterInputs:
 
 
 _NIGHT_SLOTS = tuple(_NIGHT_KEYS)
-
-
-def _entities(config: Any) -> dict[str, Any]:
-    """Slot -> the configured entity id.
-
-    The silent slot is the capacity-limited entity only while that entity
-    is a switch the arbiter can hold. A binary sensor stays a reading.
-    """
-    cfg = EntryConfig.from_mapping(config)
-    silent = cfg.heat_pump_capacity_limited_entity
-    return {
-        "mode": cfg.heat_pump_mode_entity,
-        "dhw_setpoint": cfg.dhw_setpoint_entity,
-        "space_setpoint": cfg.space_setpoint_entity,
-        "silent": silent if quiet_windows.silent_control_usable(silent) else None,
-    }
-
-
-def _slot_entity(config: Any, slot: str) -> Any:
-    """The entity id for ``slot``, including the GCHV night-mode numbers."""
-    if slot in _NIGHT_KEYS:
-        prefix = package_prefix(EntryConfig.from_mapping(config).heat_pump_capacity_limited_entity)
-        return None if not prefix else night_mode_write_ids(prefix).get(_NIGHT_KEYS[slot])
-    return _entities(config).get(slot)
 
 
 def _flow_unit(config: Any) -> bool:
@@ -578,13 +555,9 @@ def _space_target(
     return _bounded(inp, "space_setpoint", room if lifted is None else lifted)
 
 
-def _step_kw(inp: ArbiterInputs, now: datetime) -> float | None:
-    """The heating leg's level for the step covering ``now`` (``duty_legs.leg_level``), or ``None``."""
-    i, space = plan_step_index(inp.plan, now), list(getattr(inp.plan, "power_schedule", None) or [])
-    if i is None or i >= len(space):
-        return None
-    dhw = getattr(inp.plan, "dhw_power_schedule", None) or []
-    return duty_legs.leg_level(space, dhw, i, getattr(inp.plan, "duty_floor_kw", None), inp.leg_rule)
+def _step_kw(result: Any, now: datetime) -> float | None:
+    """The plan's space power for the step covering ``now``, or ``None``."""
+    return finite_float(_planned_room(result, now, "power_schedule"))
 
 
 def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
@@ -602,7 +575,7 @@ def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
         return kw
     if boosted:
         return finite_float(_band_kw(inp)[1])
-    return _step_kw(inp, now)
+    return _step_kw(inp.plan, now)
 
 
 def _experiment_kw(inp: ArbiterInputs) -> float | None:
@@ -919,7 +892,7 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
     cfg = EntryConfig.from_mapping(inp.config)
     if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
         return False
-    planned, top = _step_kw(inp, now), _band_kw(inp)[1]
+    planned, top = _step_kw(inp.plan, now), _band_kw(inp)[1]
     return bool(
         not defrost_interval(inp.defrosting) and _experiment_kw(inp) is None
         and not boosts.active(boost.CHANNEL_SPACE, now)
@@ -994,7 +967,7 @@ def _nudged(rec: FeedbackRun, inp: ArbiterInputs, now: datetime, minutes: float)
     The plan's ``power_schedule`` is electrical kW, the unit of the band it
     is mapped on (:func:`_band_kw`) and of the meter.
     """
-    planned = float(_step_kw(inp, now) or 0.0)
+    planned = float(_step_kw(inp.plan, now) or 0.0)
     floor = finite_float(_band_kw(inp)[0]) or 0.0
     error = sum(kw for _at, kw in rec.samples) / len(rec.samples) - planned
     if abs(error) <= FEEDBACK_DEADBAND_SHARE * max(planned, floor):
@@ -1490,39 +1463,6 @@ def _lapsed(inp: ArbiterInputs, held: ArbiterState, now: datetime) -> bool:
             and not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now))
 
 
-def _differs(slot: str, observed: Any, value: Any) -> bool:
-    """``observed`` is the select's state for the mode, degC for a set-point."""
-    if slot in _NIGHT_KEYS:
-        if observed is None or value is None:
-            return False
-        return int(observed) != int(value)
-    if slot == "mode":
-        return bool(pump_mode.resolve(observed) != value)
-    if slot == "silent":
-        return bool(observed is not value)
-    if observed is None or value is None:
-        return False
-    return bool(abs(observed - value) > SETPOINT_TOLERANCE)
-
-
-def _observed(inp: ArbiterInputs, slot: str) -> Any:
-    """The reading, or ``None`` when there is none: an unavailable select is not a mode."""
-    entity = _slot_entity(inp.config, slot)
-    raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
-    if slot in _NIGHT_KEYS:
-        if raw is None:
-            return None
-        try:
-            return int(round(float(raw)))
-        except (TypeError, ValueError, OverflowError):
-            return None
-    if slot == "mode":
-        return raw if pump_mode.resolve(raw) is not None else None
-    if slot == "silent":
-        return None if raw is None else parse_bool(raw)
-    return read_setpoint(inp.hass, entity)
-
-
 def hold(coord: Any, now: datetime) -> None:
     """Drop the record of every slot the pump does not hold, so it is rewritten.
 
@@ -1623,17 +1563,6 @@ def _own_space_write(held: ArbiterState) -> Any:
     ``held.dropped`` keeps across the run's end and an Off (:func:`_forget`)."""
     record = held.written.get("space_setpoint")
     return record[0] if record is not None else held.dropped.get("space_setpoint")
-
-
-def _service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | None:
-    """The service and its data that write ``value`` to ``slot``; ``None`` for a set-point (``inputs.write_setpoint_c``)."""
-    if slot == "mode":
-        return "select_option", {"option": pump_mode.option_for(state, value)}
-    if slot == "silent":
-        return ("turn_on" if value else "turn_off"), {}
-    if slot in _NIGHT_KEYS:
-        return "set_value", {"value": value}
-    return None
 
 
 async def _write(
@@ -1900,8 +1829,9 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if inp.mode == MODE_OFF:
             return
     rec = duty_switch.record_for(coord)
-    booked = replace(inp, leg_rule=duty_switch.leg_rule(rec, EntryConfig.from_mapping(inp.config)))
-    inp = _effective(rec, boost.held_for(coord), booked, now) if mode == DUTY_CONTROL else booked
+    booked = inp
+    if mode == DUTY_CONTROL:
+        inp = _effective(rec, boost.held_for(coord), booked, now)
     duty = _step_duty(coord, inp, now)
     closed = _observe(held, booked, _step_duty(coord, booked, now), now, faulted, dropped=inp is not booked)
     await _save_closed_row(held, coord.hass, coord.entry, closed)
