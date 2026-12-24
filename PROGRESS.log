@@ -3,3 +3,4 @@
 1798146040 CKPT driver started: 8 scripts on 85896546 snapshot 72e398752b93
 1798146327 HB alive
 1798146655 HB alive
+1798147603 CKPT ran tests/features_plan.py rc=1 snapshot 5ece6e838939
