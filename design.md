@@ -184,7 +184,7 @@ Class checks: `N-leaf-imports-solver` (imports above), `N-unordered-tiebreak` (b
 |---|---|---|
 | K = 1 | Same | No tank modelled without a valve; one zone, the group's own band |
 | K = 2 to 32 | Same (two floors) | Table, bounds and lift per group |
-| Buffer: none, small, store | Same | One tank row; its cap uses the summed UA |
+| Buffer: none, small, store | Same | One tank row; its cap uses the summed demand of 5 |
 | Valve: none, manual, smart read, smart write, slab direct | Same | Cost reads zones only; the reference's valve top comes from PHYSICS |
 | Wood tank absent, present | Same | Wood row unchanged in the settlement, still absent from the objective |
 | Hot water off, separate, combi | Same | Both solve paths take zones from the one-row batch call |
@@ -195,7 +195,7 @@ Class checks: `N-leaf-imports-solver` (imports above), `N-unordered-tiebreak` (b
 | Room list present, lift on | Same; two floors stay gated | Lift per group; ungrouped rooms ignored |
 | Group sensor absent, present | Same | Zone temperature comes from the state; none gates the lift |
 | Solar and humidity sensors absent, present | Same | Solar by `solar_share`; humidity unchanged |
-| Economy, open window | Same | Each group's own floor is widened, never below 15 °C and never raised; no lift |
+| Economy, open window | Same | Each group's own floor is widened: the widening stops at 15 °C, and a floor already under 15 °C stays; no lift |
 | Away, holiday | Same | The target caps every group: a warmer one comes down to it, a cooler one keeps its own figures; no lift |
 | Boost | Same | No band change from this group |
 
