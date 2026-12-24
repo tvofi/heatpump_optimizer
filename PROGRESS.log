@@ -6,3 +6,4 @@
 1798133918 CKPT pinfast shard 8/12 still running (17:38); waiting on done-pinfast snapshot f60a91c6dc75
 1798133925 INBOX acked through 1
 1798134050 CKPT STOP received; DONE ciproxy/pinfast-b-dbf2bd90-t8 (12acffa7, state=partial written=15 survivors=0, VERDICT: INCOMPLETE) snapshot 6bf0ac86e04d
+1798134074 HB alive
