@@ -5,3 +5,4 @@
 1798141901 HB alive
 1798141951 CKPT features.py rerun still running, waiting snapshot b257c2bc5f03
 1798142507 HB alive
+1798143050 CKPT DONE: record ref ciproxy/features-2731b30f, head 2731b30f, features rc=0, VERDICT PART-PASS (plan holds only tests/features.py) snapshot 9477e0787945
