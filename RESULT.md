@@ -7,7 +7,7 @@ state=partial
 written=11
 survivors=0
 
-12 site(s): 11 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 21 min on 4 workers.
+12 site(s): 11 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 25 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:533 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/coordinator.py:993 CMP_BOUND -- killed by tests/features_model.py: ... an interval at exactly the space share limit is judged on the buffer, not on the tank
@@ -22,5 +22,5 @@ pinned   custom_components/heatpump_optimizer/room_record.py:139 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/store.py:1313 GUARD_OFF -- killed by tests/finite_boundary.py: a save from another task waits for the store's read in flight, and lands after it
 OPEN custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': 'ZeroDivisionError: division by zero', 'tests/features_model.py': 'ZeroDivisionError: division by zero', 'tests/features_surface.py': 'homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero'}; time limit: none; cannot judge: none; not run: 25 
 
-still running: base tests/features.py for 18 min; null tests/features.py for 18 min; custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP tests/features.py for 3 min; custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP tests/features_plan.py for 1 min
+still running: base tests/features.py for 22 min; null tests/features.py for 22 min; custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP tests/features.py for 7 min; custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP tests/features_plan.py for 5 min
 VERDICT: INCOMPLETE
