@@ -42,7 +42,6 @@ class _Lane:
         self.ended = False
         context = contextvars.copy_context()
         self.thread = threading.Thread(target=context.run, args=(self._run, work), daemon=True)
-        self.thread.start()
 
     def _run(self, work: Callable[[], Any]) -> None:
         self.go.acquire()
@@ -61,6 +60,8 @@ class _Lane:
 
     def stop(self) -> None:
         """End the run where it stands, and its thread."""
+        if self.thread.ident is None:
+            return
         self.answer = _Stopped()
         while not self.ended:
             self.proceed()
@@ -78,7 +79,7 @@ class _Lane:
 
 
 def _evaluate(lanes: Sequence[_Lane]) -> None:
-    """Answer lanes that ask the same batch: together, or each alone where together raises."""
+    """Answer lanes that ask the same batch of the same arguments: together, or each alone where together raises."""
     batch, _, args = lanes[0].asked  # type: ignore[misc]
     rows = [lane.asked[1] for lane in lanes]  # type: ignore[index]
     try:
@@ -98,8 +99,8 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     """Each work's result, or the exception it raised, in order.
 
     A work gets ``shared``: it wraps a batch objective into one whose calls
-    are evaluated with the other works' calls of the same objective. No
-    objective stays none.
+    are evaluated with the other works' calls of the same objective and
+    arguments. No objective stays none.
     """
     if len(works) == 1:  # nothing to share: no thread
         try:
@@ -114,6 +115,7 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     try:
         for index, work in enumerate(works):
             lanes.append(_Lane(partial(work, shares(index))))
+            lanes[index].thread.start()
         running, left = lanes, len(lanes)
         while running:
             for lane in running:
@@ -123,9 +125,10 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
                     if left:
                         time.sleep(PAUSE_S)
             running = [lane for lane in running if not lane.ended]
-            groups: dict[int, list[_Lane]] = {}
+            groups: dict[tuple[int, ...], list[_Lane]] = {}
             for lane in running:
-                groups.setdefault(id(lane.asked[0]), []).append(lane)  # type: ignore[index]
+                batch, _, args = lane.asked  # type: ignore[misc]
+                groups.setdefault((id(batch), *map(id, args)), []).append(lane)
             for group in groups.values():
                 _evaluate(group)
     finally:  # an interrupted caller leaves no thread behind
@@ -135,3 +138,27 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
         if isinstance(lane.outcome, BaseException) and not isinstance(lane.outcome, Exception):
             raise lane.outcome
     return [lane.outcome for lane in lanes]
+
+
+def run_in_order(work: Callable[[int, bool, Any], tuple[Any, bool]], count: int) -> list[Any]:
+    """What ``count`` works give one after the other, most of them run side by side.
+
+    ``work(index, turned, shared)`` returns its result and whether it is
+    turned; once one is, every later work runs turned. The first runs alone,
+    as it mostly tells which way the others go; one that finished unturned
+    behind a later turn runs again.
+    """
+    ran: list[Any] = []
+    for part in (range(1), range(1, count)):
+        if part.start and part:
+            time.sleep(PAUSE_S)
+        ran += run_together([partial(work, i, _turned(ran)) for i in part])
+    overtaken = [i for i in range(count) if _turned(ran[:i]) and not _turned(ran[i:i + 1])]
+    for i, again in zip(overtaken, run_together([partial(work, i, True) for i in overtaken])):
+        ran[i] = again
+    return ran
+
+
+def _turned(ran: list[Any]) -> bool:
+    """Whether any of these runs turned; one that raised did not."""
+    return any(not isinstance(outcome, Exception) and outcome[1] for outcome in ran)

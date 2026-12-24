@@ -5099,6 +5099,10 @@ def _pin_lockstep():
         return False
     if calls != [(3, True), ("other", 1)]:
         return False
+    calls.clear()
+    if run_together([lambda shared, by=by: float(shared(double)(np.ones((1, 1)), by)[0]) for by in (2.0, 3.0, 2.0)]) != [
+            2.0, 3.0, 2.0] or [rows for rows, _ in calls] != [2, 1]:
+        return False
     told = contextvars.ContextVar("told", default=0)
     told.set(5)
     if run_together([lambda shared: told.get()] * 2) != [5, 5]:
@@ -5110,84 +5114,150 @@ def _pin_lockstep():
 
 
 def _pin_lockstep_leaves_no_thread():
-    """run_together: an exception, a caller interrupted in a batch or while a thread starts, and a run that asks to exit
-    leave no thread; the interruption reaches the caller; a run cannot swallow its stop; one work starts no thread."""
+    """run_together: an exit in a batch, an exit set on the solving thread from outside, a run that exits and a third
+    thread that cannot start all reach the caller and leave no thread; no run can swallow its stop, none begins after
+    the caller is gone, and one work starts no thread."""
+    import ctypes
     import threading
     from heatpump_optimizer import lockstep
-    before, reached, began = threading.active_count(), [], []
+    before, reached, began, hold = threading.active_count(), [], [], {}
 
     def asks(shared):
         began.append(1)
-        try:
-            shared(batch)(np.zeros((1, 1)))
-            reached.append("answered")
-        except Exception:  # noqa: BLE001 - what the solver's restart does
-            reached.append("swallowed")
+        for _ in range(3):
+            try:
+                shared(hold["batch"])(np.zeros((1, 1)))
+                reached.append("answered")
+            except Exception:  # noqa: BLE001 - what the solver's restart does
+                reached.append("swallowed")
         return 1.0
 
     def leaves(shared):
         raise SystemExit(3)
 
-    def interrupted(works, kind):
+    def raised(works):
+        reached.clear()
+        began.clear()
         try:
             lockstep.run_together(works)
-        except kind:
-            return threading.active_count() == before
-        return False
+        except BaseException as err:  # noqa: BLE001 - the kind is the check
+            return type(err), threading.active_count() - before
+        return None, threading.active_count() - before
 
-    def batch(rows):
-        raise KeyboardInterrupt
-    if not interrupted([asks, asks, asks], KeyboardInterrupt) or reached:
-        return False
-    started, real = [], threading.Thread
-    began.clear()
+    def exits(rows):
+        raise SystemExit
 
-    def second_fails(*a, **k):
-        started.append(k["daemon"])
-        if len(started) == 2:
-            raise RuntimeError("can't start new thread")
-        return real(*a, **k)
-    with mock.patch.object(lockstep.threading, "Thread", second_fails):
-        if not interrupted([asks, asks], RuntimeError) or reached or began or started != [True, True]:
-            return False
-
-    def batch(rows):  # noqa: F811 - the next case's
+    def told_to_exit(rows):
+        ctypes.pythonapi.PyThreadState_SetAsyncExc(ctypes.c_ulong(threading.get_ident()), ctypes.py_object(SystemExit))
         return rows[:, 0]
-    if not interrupted([asks, leaves, asks], SystemExit) or reached != ["answered"] * 2:
+    for batch, answered in ((exits, 0), (told_to_exit, None)):
+        hold["batch"] = batch
+        if raised([asks] * 3) != (SystemExit, 0) or "swallowed" in reached or answered not in (None, len(reached)):
+            return False
+        if len(reached) > 3:  # stopped where it stood, not run to its end
+            return False
+    hold["batch"] = lambda rows: rows[:, 0]
+    if raised([asks, leaves, asks]) != (SystemExit, 0):
         return False
+    daemons = []
+
+    class Third(threading.Thread):
+        def start(self):
+            daemons.append(self.daemon)
+            if len(daemons) == 3:
+                raise RuntimeError("can't start new thread")
+            super().start()
+    with mock.patch.object(lockstep.threading, "Thread", Third):
+        if raised([asks] * 4) != (RuntimeError, 0) or began or reached or daemons != [True] * 3:
+            return False
     with mock.patch.object(lockstep.threading, "Thread", side_effect=AssertionError):
-        alone = lockstep.run_together([lambda shared: (shared(batch) is batch, shared(None))])
+        alone = lockstep.run_together([lambda shared: (shared(exits) is exits, shared(None))])
         failed = lockstep.run_together([lambda shared: 1 / 0])
-    return alone == [(True, None)] and isinstance(failed[0], ZeroDivisionError) and threading.active_count() == before
+    return alone == [(True, None)] and isinstance(failed[0], ZeroDivisionError)
+
+
+def _pin_lockstep_blas():
+    """_multi_start_minimize: BLAS stands at one thread in every batch and value of runs that overlap, and is given back
+    as it was, after an error too."""
+    import contextlib as ctx
+    import heatpump_optimizer.optimizer as om
+    threads, read = [4], []
+
+    class Controller:  # threadpoolctl's rule: a limit saves the count at its start and restores that at its end
+        @ctx.contextmanager
+        def limit(self, limits):
+            held, threads[0] = threads[0], limits
+            try:
+                yield
+            finally:
+                threads[0] = held
+    goal = np.array([1.0, 2.0])
+
+    def cost(x, *a):
+        return float(np.sum((x - goal) ** 4))
+
+    def batch(m, *a):
+        read.append(threads[0])
+        return np.array([cost(x) for x in m])
+
+    def broken(m, *a):
+        read.append(threads[0])
+        raise SystemExit
+    starts, bounds = [np.array(v) for v in ([1.0, 2.0], [0.0, 0.0], [3.9, 0.1], [2.0, 3.0])], [(0.0, 4.0)] * 2
+    with mock.patch.object(om, "_blas_threads", Controller()):
+        om._multi_start_minimize(cost, starts, bounds, batch_objective=batch)
+        if threads != [4] or set(read) != {1} or len(read) < 9:
+            return False
+        try:
+            om._multi_start_minimize(cost, starts, bounds, batch_objective=broken)
+        except SystemExit:
+            return threads == [4] and set(read) == {1}
+    return False
 
 
 def _pin_lockstep_law():
-    """_multi_start_minimize: the starts after one that ends on refused heat run under the law, those before it as they
-    were, and what ships is what one start after the other gives."""
+    """_multi_start_minimize: the first start runs alone and tells which way the others go; one that a later refusal overtakes runs
+    again under the law; what each start ends on is what one start after the other gives, and the others share batches."""
     import heatpump_optimizer.optimizer as om
-    # Refused heat lies over 2; the free batch does not see it, the law and the scored cost do.
+    # Under x1 = 2 heat over x0 = 2 is refused, which the free batch does not see; over it nothing is refused.
     def cost(x, *a):
+        if x[1] > 2.0:
+            return float((x[0] - 1.0) ** 2 + 0.1 * (x[1] - 3.0) ** 2)
         return float((min(x[0], 2.0) - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2 + (0.5 if x[0] > 2.0 else 0.0))
-    rows = {"law": [], "free": []}
+
+    def lifted(x):
+        return cost(x) if x[1] > 2.0 else float((x[0] - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2)
+    rows, seen, init, bounds, in_order = {}, [], om._Descents.__init__, [(0.0, 4.0), (0.0, 4.0)], om.run_in_order
+
     def law(m, *a):
         rows["law"].append(len(m))
         return np.array([cost(x) for x in m])
+
     def free(m, *a):
         rows["free"].append(len(m))
-        return np.array([float((x[0] - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2) if x[1] > 0.0 else cost(x) for x in m])
-    starts, bounds = [np.array(v) for v in ([1.9, 1.0], [0.5, 3.0], [1.0, 0.5])], [(0.0, 4.0), (0.0, 4.0)]
-    seen, init = [], om._Descents.__init__
+        return np.array([lifted(x) for x in m])
+
     def spy(self, objective, law_batch, free_batch, *rest):
         init(self, objective, law_batch, free_batch, *rest)
         seen.append(free_batch is None)
-    with mock.patch.object(om._Descents, "__init__", spy):
-        res = om._multi_start_minimize(cost, starts, bounds, batch_objective=law, free_batch=free)
-    if rows["free"][0] != 9 or 6 not in rows["law"]:  # three starts' value and gradient rows at once, then two
-        return False
-    one = om._Descents(cost, law, free, bounds, (), 300)
-    alone = [one.run(x) for x in sorted(starts, key=cost)]
-    want = min(alone, key=lambda r: cost(r.x))
-    return seen == [False] * 3 + [True] * 2 and res.x.tobytes() == want.x.tobytes()
+    refused, clear = np.array([1.9, 1.0]), [np.array([1.1, 3.0]), np.array([2.4, 3.1])]
+    for starts, route, held, shared in (
+        ([refused, np.array([1.0, 0.5]), np.array([0.5, 0.8])], [False, True, True], [True] * 3, "law"),
+        ([clear[0], refused, clear[1]], [False, False, False, True], [False, True, True], "free"),
+        ([clear[0], clear[1]], [False, False], [False, False], None),
+    ):
+        rows.update(law=[], free=[])
+        seen.clear()
+        ran = []
+        with mock.patch.object(om._Descents, "__init__", spy), mock.patch.object(
+                om, "run_in_order", lambda *a: ran.extend(in_order(*a)) or ran):
+            om._multi_start_minimize(cost, starts, bounds, batch_objective=law, free_batch=free)
+        if seen != route or [o[1] for o in ran] != held or rows["free"][0] != 3 or (shared and 6 not in rows[shared]):
+            return False
+        one = om._Descents(cost, law, free, bounds, (), 300)
+        if [o[0].x.tobytes() for o in ran] != [one.run(x).x.tobytes() for x in starts]:
+            return False
+    return True
 
 
 def _ends_optimizer(cycling_cost, clamp=False):
@@ -5313,6 +5383,7 @@ def _solver_pins_F() -> dict[str, bool]:
         "runs side by side share a batch and nothing else": _pin_lockstep,
         "the law holds from the first refused end on": _pin_lockstep_law,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
+        "runs side by side hold one BLAS limit": _pin_lockstep_blas,
         "the cheapest end with its starts priced ships": _pin_ends_committed,
         "both solve paths commit every end": _pin_ends_reach_commit,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
