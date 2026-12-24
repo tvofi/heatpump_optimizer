@@ -1,0 +1,22 @@
+## head
+round 2 clean, round 1 clean (null): SENT
+round 2 clean, round 1 holds a scratch root: SENT
+round 2 clean, round 1 holds an address: SENT
+with --over the ref's tip: round 2 clean, round 1 holds a scratch root: SENT
+with --over the ref's tip: round 3 adds an address: refused (CONTENT email)
+-- bus_arm
+bus append_commit, no hook in the clone: refused (CONTENT host-path)
+bus append_commit, hook installed: refused (CONTENT host-path)
+bus append_commit, hook installed, checkout without the guard: refused (CONTENT host-path)
+control: the guard with --commits on such a tree: rc=3
+## prev
+round 2 clean, round 1 clean (null): SENT
+round 2 clean, round 1 holds a scratch root: SENT
+round 2 clean, round 1 holds an address: SENT
+with --over the ref's tip: round 2 clean, round 1 holds a scratch root: SENT
+with --over the ref's tip: round 3 adds an address: refused (CONTENT email)
+-- bus_arm
+bus append_commit, no hook in the clone: refused (CONTENT host-path)
+bus append_commit, hook installed: refused (CONTENT host-path)
+bus append_commit, hook installed, checkout without the guard: refused (CONTENT host-path)
+control: the guard with --commits on such a tree: rc=3

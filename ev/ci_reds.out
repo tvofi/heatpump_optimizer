@@ -1,0 +1,57 @@
+# reviewed head 50a225b2 against merge base d92805c8; each command run in a detached worktree of that commit
+## merge_train.py classify --pr 4899 dfa75e93 (the pull request's CI, over the previous code head bab690e1)
+RED dfa75e936b0a69a121ba3641f5f865cdb0847e05 pending: none red: gate introduced: 5
+INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline
+INTRODUCED Show the CI predictor (tools/pr/ci_predict.py) predicting pr-contract's carry refusal
+INTRODUCED Show the pre-PR self-check refusing its own fixtures
+INTRODUCED Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures
+INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
+## head: tests/throwaway_git.py --check
+REFUSE .claude/hooks/session-start.sh:221: T=$(mktemp -d); git init -q "$T"; mkdir -p "$T/tools/audit/seat"; cp tools/audit/seat/{content_guard,ref_privacy}.py "$T/tools/audit/seat/"
+REFUSE tools/audit/seat/content_guard.py:329: g("init", "-q", "-b", "main")
+REFUSE tools/audit/seat/content_guard.py:406: g("init", "-q", "--bare", bare)
+REFUSE tools/audit/seat/origin_scan.py:202: subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare], check=True)
+REFUSE tools/audit/seat/origin_scan.py:204: subprocess.run(["git", "init", "-q", "-b", "main", w], check=True)
+throwaway_git: 5 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+## head: agreement_py.py --restore, selftest_scope.py static
+### head restore
+  UNRESTORED tools/audit/seat/content_guard.py: no wave-script restore pathspec covers it
+agreement_py restore: 29 closure file(s), 28 covered by the wave-script restore list, 1 missing
+### head static
+  STALE tools/ci/selftest_closures.json: run text changed since it was recorded: ['push-names-the-host'] -- re-record the changed step(s) with `python3 tools/ci/selftest_scope.py record --step ID`
+selftest_scope static: 134 gated step(s), 1 problem(s)
+## head: owner_only_channel.py
+FAIL P7 null: a guarded push whose commit message carries the canary under a D15 id lands on the scratch origin
+OWNER-ONLY CHANNEL BROKEN: P7 null: a guarded push whose commit message carries the canary under a D15 id lands on the scratch origin
+rc=1
+## head: ci_predict.py --self-test
+  FAIL a grammar registered only in the head's copy is predicted red (rc 1)
+  FAIL a grammar the base tip shares and registers, under a HEAD that only edits the lane, is predicted green (CI merges HEAD into the tip) (rc 1)
+  FAIL a lane edit under a branch merge, main already past it, is predicted green (null control: CI's origin/main is the base) (rc 1)
+  FAIL a comment in the lane is predicted green (null control) (rc 1)
+  FAIL a head copy of the lane that exits 1 is predicted green (null control: CI runs the base's) (rc 1)
+ci_predict self-test: 5 failed
+rc=1
+## head: prepr.sh --self-test (raw-git arms only)
+  FAIL a tree with no raw repository build passes the raw-git check (null control) (got 1, wanted 0)
+  FAIL and the ok line is the check's own, so it ran (got 0, wanted 1)
+  FAIL and the refusal names the file, the line and the helper (got 0, wanted 1)
+## base: tests/throwaway_git.py --check
+throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+## base: agreement_py.py --restore, selftest_scope.py static
+### base restore
+agreement_py restore: 28 closure file(s), 28 covered by the wave-script restore list, 0 missing
+### base static
+selftest_scope static: 134 gated step(s), 0 problem(s)
+## base: owner_only_channel.py
+OWNER-ONLY CHANNEL HELD
+rc=0
+## base: ci_predict.py --self-test
+ci_predict self-test: 0 failed
+rc=0
+## base: prepr.sh --self-test (raw-git arms only)
+  ok   a tree with no raw repository build passes the raw-git check (null control)
+  ok   and the ok line is the check's own, so it ran
+## tests / closures at dfa75e93 (job log)
+UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+    tools/audit/seat/content_guard.py

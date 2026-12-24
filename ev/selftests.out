@@ -1,0 +1,11 @@
+bus: bus self-test: 276 checks, 0 failed rc=0 173s 
+roster: roster_edit self-test: 333 checks, 0 failed rc=0 33s 
+body: body_push self-test: 81 checks, 0 failed rc=0 21s 
+state: state_docs self-test: all checks passed rc=0 18s 
+queue: roster_queue self-test: 114 checks, 0 failed rc=0 4s 
+guard: SELF-TEST PASS rc=0 4s 
+scan: SELF-TEST PASS rc=0 1s 
+cloud: cloud_dispatch self-test: 268 checks, 0 failed rc=0 18s 
+sync: roster_sync self-test: 100 checks, 0 failed rc=0 3s 
+priv: ref_privacy self-test: 168 checks, 0 failed rc=0 16s 
+check: ref_privacy --check at HEAD: 36 file(s) with a push site, 13 guarded, 1456 line(s) added since d92805c868dc judged, 0 refused rc=0 3s 

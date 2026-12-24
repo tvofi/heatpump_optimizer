@@ -1,0 +1,22 @@
+## head 50a225b2
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at 82a741113b53e56758e956ee2bcd7aac2c699461
+null, branch live and holding the address: fetch returned; stale ref held True; write rc 0; leak on origin after: True
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at c19d58625fd03d247c0f9cd452f3ea2f67e142f2
+branch deleted on the remote, still tracked: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at db3e1cee04fcb375aa9299b7cf52d4f721b44971
+the same, the pre-push hook installed: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at 365625eb1338d304d84df9c26e1f96dbc96ad646
+the same, hook installed, a host path in place of the address: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at f80a06bf400c331dcae204e607c6315f43c31675
+repair sketch: the tracking ref dropped when the remote has no such branch: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+state_docs.fetched_tip of a deleted, still tracked ref: None

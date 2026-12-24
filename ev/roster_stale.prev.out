@@ -1,0 +1,21 @@
+## previous head b5bc7cb2
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at 82a741113b53e56758e956ee2bcd7aac2c699461
+null, branch live and holding the address: fetch returned; stale ref held True; write rc 0; leak on origin after: True
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at 82a741113b53e56758e956ee2bcd7aac2c699461
+branch deleted on the remote, still tracked: fetch returned; stale ref held True; write rc 0; leak on origin after: True
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at e10203fefc63774691835af16da72efbd2c49a85
+the same, the pre-push hook installed: fetch returned; stale ref held True; write rc 0; leak on origin after: True
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+the same, hook installed, a host path in place of the address: fetch returned; stale ref held True; write rc Refuse git -C <tmp> fetch -q origin +refs/heads/ed:refs/remotes/origin/ed (in .) failed: fatal: couldn't find remote ref refs/heads/ed; leak on origin after: False
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at f80a06bf400c331dcae204e607c6315f43c31675
+repair sketch: the tracking ref dropped when the remote has no such branch: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+state_docs.fetched_tip of a deleted, still tracked ref: None
