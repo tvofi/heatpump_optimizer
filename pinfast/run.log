@@ -83,3 +83,5 @@
 19:27:36 KILLED custom_components/heatpump_optimizer/zone_groups.py:210 GUARD_OFF by tests/features_inputs.py (46s): the reader refuses each payload one step outside a rule, naming the rule
 19:27:47 KILLED custom_components/heatpump_optimizer/zone_groups.py:227 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule
 19:27:50 KILLED custom_components/heatpump_optimizer/zone_groups.py:251 CMP_BOUND by tests/features_inputs.py (47s): null control: the same payloads on the rules' own edges are admitted
+19:28:16 KILLED custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF by tests/features_inputs.py (46s): the reader refuses each payload one step outside a rule, naming the rule
+19:28:20 KILLED custom_components/heatpump_optimizer/zone_groups.py:302 GUARD_OFF by tests/features_inputs.py (43s): a save refuses a room that is no configured thermometer, naming it
