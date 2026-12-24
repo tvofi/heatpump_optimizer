@@ -69,3 +69,4 @@
 1798113655 HB alive
 1798113659 INBOX acked through 12
 1798113683 HB one body check started unscoped by mistake (the skip variables were not in that shell); stopped, scoped from here
+1798113717 CKPT entities 3295/3295, plan 413/413, model 479/479 on the final code; body clean but for the roster lookup (the linter reads r11's roster); stress running for the solve-cost budgets snapshot a305d748587c
