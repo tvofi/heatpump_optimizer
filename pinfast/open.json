@@ -8,6 +8,7 @@
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/debug_collect.py",
+    "tests/deployment_shape.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -21,7 +22,8 @@
     "tests/features_surface.py": "KeyError: 'errors'",
     "tests/features.py": "KeyError: 'errors'",
     "tests/doc_claims.py": "KeyError: 'errors'",
-    "tests/env_drift.py": "subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-7ibuq681/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-7ibuq681/w3', '$TMP/env_drift_gvd167ui/branch.json', "
+    "tests/env_drift.py": "subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-7ibuq681/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-7ibuq681/w3', '$TMP/env_drift_gvd167ui/branch.json', ",
+    "tests/entities.py": "KeyError: 'errors'"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -30,45 +32,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
-    "tests/entities.py",
-    "tests/harness_headers.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e",
-   "new": "if False:",
-   "passed": [
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/debug_collect.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/manual_plan.py"
-   ],
-   "crash": {
-    "tests/config_flow_steps.py": "NameError: name 'error' is not defined"
-   },
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "killed by tests/config_flow_steps.py",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
@@ -163,6 +126,7 @@
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/debug_collect.py",
+    "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features_actuation.py",
@@ -176,7 +140,8 @@
     "tests/config_flow_steps.py": "NameError: name 'key' is not defined",
     "tests/assistant.py": "NameError: name 'key' is not defined",
     "tests/features_surface.py": "NameError: name 'key' is not defined",
-    "tests/features.py": "NameError: name 'key' is not defined"
+    "tests/features.py": "NameError: name 'key' is not defined",
+    "tests/entities.py": "NameError: name 'key' is not defined"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -185,8 +150,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"

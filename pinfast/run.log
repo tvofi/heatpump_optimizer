@@ -56,3 +56,8 @@
 19:08:57 unchanged tests/env_drift.py: rc=0 failed=0 393s
 19:11:02 harmless comment under tests/env_drift.py: LIVES 396s
 19:11:02 crash only custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP under tests/env_drift.py: subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-7ibuq681/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-7ibuq681/w3', '$TMP/env_drift_gvd167ui/branch.json', 
+19:40:49 unchanged tests/entities.py: rc=0 failed=0 1782s
+19:41:55 harmless comment under tests/entities.py: LIVES 1800s
+19:41:55 crash only custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP under tests/entities.py: KeyError: 'errors'
+19:41:55 KILLED custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF by tests/entities.py (219s): see the driver's own summary
+19:41:55 crash only custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF under tests/entities.py: NameError: name 'key' is not defined
