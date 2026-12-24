@@ -1186,7 +1186,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
     # The comfort band's cross-field rules, the same ones the config flow
     # runs. This service writes `comfort_temp_day` and the day window
     # straight into the entry options, and the only thing standing between
-    # a call and stored configuration was the schema's 5-30 range: a
+    # a call and stored configuration was the schema's own range: a
     # daytime temperature below the stored night one, or a day window that
     # never opens, went in unremarked and left the plan in a contradiction
     # nothing downstream reports.
