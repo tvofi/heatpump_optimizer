@@ -14,7 +14,8 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -22,7 +23,7 @@ import numpy as np
 from .const import finite_float
 
 if TYPE_CHECKING:
-    from .thermal_model import ThermalParameters
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 #: The most groups, and the most rooms over all of them. ``rooms.ROOMS_MAX``'s
 #: value, held equal by a test: ``rooms`` imports the payload contract, which
@@ -334,3 +335,129 @@ def legacy_zone_groups(p: ThermalParameters) -> tuple[ZoneGroupSpec, ...]:
         exposure_factor=0.5,  # partly underground: half the wind and rain, as ``_zone_loss`` takes it
     )
     return upper, lower
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class ZoneArrays:
+    """A house's groups as the arrays the zone physics runs on, in the groups' order.
+
+    Every share is its part of the sum over the groups. A direct emitter's slab
+    mass and transfer are 0. Read-only: :func:`zone_arrays` hands one record to
+    every caller of the same groups.
+    """
+
+    c_air: np.ndarray  # kWh/K
+    c_slab: np.ndarray  # kWh/K
+    k_slab: np.ndarray  # kW/K, slab to air
+    is_slab: np.ndarray
+    bypasses_valve: np.ndarray
+    ua_share: np.ndarray
+    emitter_share: np.ndarray
+    solar_share: np.ndarray
+    area_share: np.ndarray
+    exposure: np.ndarray
+    conductance: np.ndarray  # [K, K], kW/K, group to group
+
+    @property
+    def c_node(self) -> np.ndarray:
+        """The mass each group's emitter heats: its slab, or its air."""
+        return np.where(self.is_slab, self.c_slab, self.c_air)
+
+    def node(self, air: np.ndarray, slab: np.ndarray) -> np.ndarray:
+        """The temperature each group's emitter heats, of ``[..., K]`` air and slab."""
+        return np.where(self.is_slab, slab, air)
+
+
+@lru_cache(maxsize=8)
+def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
+    """``groups`` as arrays, built once per configuration: a solve asks at every step."""
+
+    def column(name: str) -> np.ndarray:
+        return np.array([getattr(group, name) for group in groups], dtype=np.float64)
+
+    def share(name: str) -> np.ndarray:
+        weights = column(name)
+        return weights / weights.sum()
+
+    arrays = ZoneArrays(
+        c_air=column("thermal_mass_kwh_per_k"), c_slab=column("slab_mass_kwh_per_k"),
+        k_slab=column("slab_transfer_kw_per_k"),
+        is_slab=np.array([group.emitter_kind == "slab" for group in groups]),
+        bypasses_valve=np.array([group.bypasses_valve for group in groups]),
+        ua_share=share("ua_share"), emitter_share=share("emitter_share"),
+        solar_share=share("solar_share"), area_share=share("area_share"),
+        exposure=column("exposure_factor"), conductance=build_inter_zone_matrix(groups),
+    )
+    for name in arrays.__slots__:
+        getattr(arrays, name).setflags(write=False)
+    return arrays
+
+
+def fold_groups(values: np.ndarray) -> Any:
+    """``values`` summed over its last axis, the groups, strictly left to right.
+
+    ``np.sum`` pairs its terms by the array's memory layout, so one row would
+    sum to another float alone than inside a batch.
+    """
+    return np.add.accumulate(values, axis=-1)[..., -1]
+
+
+def zone_loss(model: ThermalModel, wind_speeds: Sequence[float], precipitation: Sequence[float]) -> np.ndarray:
+    """Each group's weather-adjusted loss coefficient, ``[n, K]`` kW/K, over ``n`` steps.
+
+    The weather factor is ``effective_heat_loss_coefficient`` of 1 kW/K, taken
+    once per step for each exposure the groups have.
+    """
+    p = model.params
+    zones = zone_arrays(p.zone_groups)
+    exposures, group_exposure = np.unique(zones.exposure, return_inverse=True)
+    factor = np.array([
+        [model.effective_heat_loss_coefficient(1.0, wind * e, rain * e) for e in exposures.tolist()]
+        for wind, rain in zip(wind_speeds, precipitation)
+    ])
+    return factor[:, group_exposure] * np.array(p.zone_heat_losses)
+
+
+def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.ndarray, np.ndarray]:
+    """Each group's air and slab temperature in ``state``, ``[K]`` each.
+
+    A state that holds none, or holds them for another number of groups, puts
+    every group at the house's one room and one slab temperature.
+    """
+    k = len(p.zone_groups)
+
+    def read(values: tuple[float, ...] | None, house: float) -> np.ndarray:
+        return np.full(k, house) if values is None or len(values) != k else np.array(values, dtype=np.float64)
+
+    return read(state.zone_temperatures, state.room_temperature), read(
+        state.zone_slab_temperatures, state.slab_temperature)
+
+
+def house_temperatures(
+    zones: ZoneArrays, air: np.ndarray, slab: np.ndarray,
+) -> tuple[Any, Any, Any, Any | None]:
+    """The house's room, upper and lower floor and slab, of ``[..., K]`` groups.
+
+    The room is the groups by area and the slab the slabs by mass, ``None``
+    where no group has one. The two floors are the first two groups, or the
+    only one twice.
+    """
+    slab_mass = zones.c_slab.sum()
+    return (
+        fold_groups(air * zones.area_share), air[..., 0], air[..., min(1, air.shape[-1] - 1)],
+        fold_groups(slab * zones.c_slab) / slab_mass if slab_mass > 0.0 else None,
+    )
+
+
+def with_zone_temperatures(
+    p: ThermalParameters, state: ThermalState, air: np.ndarray, slab: np.ndarray, **changes: Any,
+) -> ThermalState:
+    """``state`` with its groups at ``air`` and ``slab``, and the house's own temperatures to match."""
+    room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zone_groups), air, slab)
+    return replace(
+        state,
+        zone_temperatures=tuple(air.tolist()), zone_slab_temperatures=tuple(slab.tolist()),
+        room_temperature=float(room), upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
+        slab_temperature=state.slab_temperature if house_slab is None else float(house_slab),
+        **changes,
+    )
