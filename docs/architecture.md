@@ -148,6 +148,7 @@ custom_components/heatpump_optimizer/
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
+├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
@@ -270,6 +271,8 @@ custom_components/heatpump_optimizer/
 │                         #   the heat/DHW split from the pump's mode dwell
 ├── silent_mode.py        # The pump's silent-mode schedule as a ceiling on
 │                         #   the plan's power
+├── plan_breach.py        # What a plan under a floor says: the figure's reader, its
+│                         #   cause, when it is worth a notice
 ├── quiet_windows.py      # The user's silent and off windows: per-step
 │                         #   actions, the silent cap, the off mask, and
 │                         #   the save-time overlap rules
@@ -320,6 +323,9 @@ custom_components/heatpump_optimizer/
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
+├── issued_forecasts.py   # The price and weather horizon each committed solve
+│                         #   used, one row per solve: encode, check and read
+│                         #   it for the debug bundle
 ├── replay_doc.py         # The replay document's allowlist and sanitiser, one
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included

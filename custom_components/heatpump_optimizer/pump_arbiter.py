@@ -1623,23 +1623,20 @@ async def _write(
     coord: Any, inp: ArbiterInputs, slot: str, value: Any, now: datetime, command: PumpCommand | None = None,
     *, release: bool = False, reason: str = "step",
 ) -> bool:
-    """Send one slot's value where it differs; False while a differing write is still owed.
-
-    ``release`` is the off restore's own write (:func:`_release_row`): it arms nothing.
-    A landed mode write is noted with ``reason`` (:func:`_report_write`).
-    """
+    """Send one slot's value if changed; False while still owed (``release`` arms nothing; ``reason`` feeds ``_report_write``)."""
     held = state_for(coord)
     entity = _slot_entity(inp.config, slot)
     state = inp.hass.states.get(entity) if entity else None
     recorded = held.written.get(slot)
-    if value is None or entity is None or not delivers_to(state) or (
-        recorded and not _differs(slot, recorded[0], value)
-    ):
+    if value is None or entity is None or (recorded and not _differs(slot, recorded[0], value)):
         return True
+    if not delivers_to(state):
+        return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
     if await _held_back(inp, coord.entry, held, slot, entity, now, release):
         return slot not in held.retry
     domain = entity.split(".", 1)[0]
     service = _service(slot, state, value)
+    key = f"arbiter_write:{slot}"
     try:
         if service is None:
             await write_setpoint_c(coord.hass, entity, value)
@@ -1648,8 +1645,9 @@ async def _write(
                 domain, service[0], {"entity_id": entity, **service[1]}, blocking=True,
             )
     except Exception as err:  # noqa: BLE001 - retried on the next tick
-        _LOGGER.warning("Pump duty: writing %s to %s failed: %s", value, entity, err)
+        log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
         return False
+    log_held(coord.entry, key, False)
     held.written[slot] = (int(value) if slot in _NIGHT_KEYS else value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)
@@ -2001,22 +1999,17 @@ async def _send_supply(hass: Any, entity_id: str, on: float) -> None:
 
 
 async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: bool, reason: str) -> None:
-    """Write the pump's power switch; a refused write is logged, never raised.
-
-    The one writer of that switch: the coordinator's cycle and the early
-    cut-off both call it, so neither re-spells the routing or the fence. An
-    off write arms the switch's restore first (:data:`SUPPLY`): off, unload
-    and a stale plan switch it back on. A write that landed is noted with
-    ``reason`` on the entry's arbiter record (:func:`duty_ledger.note_write`).
-    """
+    """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched."""
+    key = f"supply_write:{entity_id}"
     try:
         if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
             await _send_supply(hass, entity_id, on)
+            log_held(entry, key, False)
             coord = getattr(entry, "runtime_data", None)
             if coord is not None:
                 duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
-        _LOGGER.error("Error toggling heat pump switch %s: %s", entity_id, err)
+        log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
 
 
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
@@ -2173,15 +2166,15 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
 
 
 async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, **tail: Any) -> bool:
-    """Under ``tail_lock``: where :func:`step_gate` holds, re-cut a new step's
-    action and run the tail; stamp the step either way. False where the gate
-    (a mode, a stale plan, an experiment, a released entry) refused: Off and a
-    stale plan are the release's (D16-s2-01, D16-s2-02)."""
+    """Under ``tail_lock``: where :func:`step_gate` holds, re-cut a new step's action and run the tail;
+    stamp the step either way. False where the gate (a mode, a stale plan, an experiment, a released
+    entry) refused: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
     step, inp = plan_step_start(now), wiring.inputs()
     run = wiring.tail if not inp.entry_released and step_gate(inp, now) else None
     if run is not None and held.step_cut != step:
         wiring.recut()
-    held.step_cut, held.step_pending = step, bool(run is not None and await run(**tail))
+    held.step_cut = step
+    await held.run_tail(run, **tail)
     return run is not None
 
 

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.extend_dhw_temps BOOLOP f457c3bf",
-  "killed_by": "tests/features_model.py",
-  "old": "        tank_law = p.pump_max_outlet_c is None and charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`tank_law = p.pump_max_outlet_c is None or charging_outlet_c(0.0, p.charge_offset_dhw_k) == 0.0`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

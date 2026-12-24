@@ -25,12 +25,34 @@ import numpy as np
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import ENTITY_FAMILY_OVERRIDES
-from .payload import Payload
+from .const import (
+    CONF_ECL110_COMMAND_TOPIC,
+    CONF_ECL110_DISPLACE_SET_TOPIC,
+    CONF_ECL110_STATE_TOPIC,
+    CONF_HEAT_CURVE_DISPLACE_ENTITY,
+    ENTITY_FAMILY_OVERRIDES,
+)
+from . import heat_curve
+from .payload import REASON_BLOCK, Payload
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
     from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
+
+
+#: The entry title the setup form offers, and the English device name.
+DEFAULT_DEVICE_NAME = "Heat Pump Optimizer"
+
+
+def device_naming(title: str | None) -> DeviceInfo:
+    """The device's name fields: the entry's title, as the user typed it.
+
+    A title left at the default follows the language instead. Home Assistant
+    lets ``translation_key`` win over ``name``, so a chosen title carries none.
+    """
+    if title and title != DEFAULT_DEVICE_NAME:
+        return DeviceInfo(name=title)
+    return DeviceInfo(name=DEFAULT_DEVICE_NAME, translation_key="heat_pump_optimizer")
 
 
 def commanded_power_kw(action: Any) -> float | None:
@@ -68,15 +90,50 @@ def commanded_power_kw(action: Any) -> float | None:
 
 
 def action_heating(action: Mapping[str, Any] | None) -> bool:
-    """Whether the running action heats: its switch, or a power fraction over 0.1."""
-    action = action or {}
+    """Whether the running action heats: its switch, or a power fraction over 0.1.
+
+    Under a block the switch alone is no evidence: a single-channel block
+    leaves ``heat_pump_on`` as planned, because the supply command reads it
+    (``boost._zero_blocked``), so a channel must still draw.
+    """
+    if _under_block(action):
+        return any(action_heating_channels(action))
+    return _switched_on(action or {})
+
+
+def _switched_on(action: Mapping[str, Any]) -> bool:
+    """The action's own switch, or a power fraction over 0.1."""
     return float(action.get("power_normalized") or 0.0) > 0.1 or bool(action.get("heat_pump_on"))
+
+
+def _under_block(action: Mapping[str, Any] | None) -> bool:
+    """Whether the block overlay holds a channel of this action at zero."""
+    action = action or {}
+    return REASON_BLOCK in (action.get("space_reason"), action.get("dhw_reason"))
+
+
+def action_mode(action: Mapping[str, Any] | None) -> Any:
+    """The mode the running action delivers: the climate's ``optimizer_mode``, Heat Pump Action.
+
+    The action's own mode, unless a block stopped a channel after the plan
+    named it: then what still draws decides, as it does for ``action_heating``.
+    ``None`` when the action names no mode.
+    """
+    if not _under_block(action):
+        return (action or {}).get("mode")
+    space, dhw = action_heating_channels(action)
+    if space:
+        mode = (action or {}).get("mode")
+        # The plan names a space draw under the running floor by its hot water;
+        # with that blocked, "eco" is the plan's own word for the least one.
+        return "eco" if mode == "hot_water" else mode
+    return "hot_water" if dhw else "idle"
 
 
 def action_heating_channels(action: Mapping[str, Any] | None) -> tuple[bool, bool]:
     """Which channels (space, hot water) the running action heats.
 
-    ``action_heating``, the climate's ``hvac_action`` rule, as the pump's
+    The action's switch (``_switched_on``), as the pump's
     switch to ``channel_heating_steps`` over the action's own draws: the plan
     views' ``active_now`` reads this, so the card's status pill and the
     climate cannot disagree. The live action, never the plan's step 0, which
@@ -85,7 +142,7 @@ def action_heating_channels(action: Mapping[str, Any] | None) -> tuple[bool, boo
     """
     action = action or {}
     space, dhw = (float(action.get(key) or 0.0) for key in ("power", "dhw_power"))
-    runs = [action_heating(action)]
+    runs = [_switched_on(action)]
     return channel_heating_steps([space], runs=runs)[0], channel_heating_steps([dhw], runs=runs)[0]
 
 
@@ -384,6 +441,21 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         return self.coordinator.data or Payload()
 
 
+class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
+    """A device entity whose identity is its key, for the platform bases."""
+
+    def __init__(
+        self,
+        coordinator: HeatPumpOptimizerCoordinator,
+        entry: Any,
+        key: str,
+        translation_key: str,
+    ) -> None:
+        super().__init__(coordinator)
+        self._key = key
+        self._pin_identity(entry, key, translation_key)
+
+
 def publish_then_refresh(
     entity: Any, then: Callable[[], Awaitable[None]] | None = None
 ) -> None:
@@ -465,6 +537,29 @@ def input_configured(coordinator: Any, slot: str) -> bool:
     because the registry asks before the first refresh builds a payload."""
     config = getattr(coordinator, "effective_config", None) or {}
     return bool(config.get(slot))
+
+
+#: The heat-curve outputs: any one stored means the displace is commanded.
+ECL110_COMMAND_SLOTS = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
+#: Any stored heat-curve topic or entity (R10-GENERIC-HEAT-CURVE); the state topic only reads.
+ECL110_TOPIC_SLOTS = (*ECL110_COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
+
+
+def published_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> float | None:
+    """The heat-curve displacement every entity shows: the payload's own.
+
+    The payload falls back to the last displacement known where the action
+    names none. Without a command output no displacement leaves the
+    integration, so none is in force and none is shown (#4589).
+    """
+    value: float | None = data.get("ecl110_displace") if heat_curve.commanded(config) else None
+    return value
+
+
+def dhw_setpoint(data: Mapping[str, Any]) -> float | None:
+    """The hot-water set-point, or ``None`` without hot water, where it is only a default."""
+    value: float | None = data.get("dhw_setpoint") if data.get("dhw_enabled") else None
+    return value
 
 
 class ConfiguredInputMixin(HeatPumpOptimizerEntity):

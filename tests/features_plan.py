@@ -1079,9 +1079,7 @@ from heatpump_optimizer import pump_arbiter as _rb_pa  # noqa: E402
 from heatpump_optimizer.const import CONF_ECL110_DISPLACE_SET_TOPIC as _rb_set_key  # noqa: E402
 
 
-def _rb_coord(states=None, **extra):
-    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
-    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
+from plants import _rb_coord  # noqa: E402
 
 
 def _rb_freq(attrs=True, **extra):
@@ -1195,6 +1193,45 @@ R.check(
     "with no fault the same boundary value is sent once and then deduplicated",
     _rb_fh == {"fault": ["5", "6"], "no fault": ["5", "6"]},
     repr(_rb_fh),
+)
+
+# #4406 over that dedup: a boundary displace an arm failed to take was never in
+# force, so heat_curve.publish answers False and the next boundary re-sends it;
+# once taken, the third is deduplicated. Null controls: a boundary repeating the
+# cycle's value sends nothing, and with no failure the boundary value is sent once.
+_RB_HC_ENT = "number.hc_offset"
+
+
+def _rb_arm_seq(fail):
+    """(MQTT payloads, entity values) that landed when ``fail``'s arm raises once at the first boundary of three."""
+    hc = FakeState("0", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0})
+    c = _rb_coord({_RB_HC_ENT: hc}, **{_rb_set_key: "ecl110/displace/set", "heat_curve_displace_entity": _RB_HC_ENT})
+    real, armed = c.hass.services.async_call, {"on": False}
+
+    async def flaky(domain, service, data=None, **kw):
+        if armed["on"] and service == {"mqtt": "publish", "entity": "set_value"}[fail]:
+            armed["on"] = False
+            raise RuntimeError("device timeout (injected once)")
+        return await real(domain, service, data, **kw)
+
+    c.hass.services.async_call = flaky
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True))
+    _rb_asyncio.run(c.async_publish_ecl110_command(1.0, True, boundary=True))  # the cycle's own: deduplicated
+    armed["on"] = fail is not None
+    for _ in range(3):
+        _rb_asyncio.run(c.async_publish_ecl110_command(2.0, True, boundary=True))
+    calls = c.hass.services.calls
+    return ([d["payload"] for dom, svc, d in calls if (dom, svc) == ("mqtt", "publish")],
+            [d["value"] for _dom, svc, d in calls if svc == "set_value"])
+
+
+_rb_arm = {fail: _rb_arm_seq(fail) for fail in (None, "mqtt", "entity")}
+R.check(
+    "a boundary displace whose MQTT or entity arm raised is re-sent at the next boundary, the arm that took it "
+    "not rewritten; null control, with no failure the same boundary value is sent once and then deduplicated",
+    _rb_arm == {None: (["1", "2"], [1.0, 2.0]), "mqtt": (["1", "2"], [1.0, 2.0]),
+                "entity": (["1", "2", "2"], [1.0, 2.0])},
+    repr(_rb_arm),
 )
 
 # coordinator._cut_action: the re-cut (no optimizer) re-lays the boost overlay;
@@ -4167,13 +4204,16 @@ R.check(
 )
 
 # P1/P2: a partial window (the first 32 steps): hot water is re-bought outside
-# it and the tank reports no floor breach.
+# it, and the shortfall the window leaves in the tank is reported (D6-s6-01).
 _cc_part = np.where(np.arange(96) < 32, _CC_CAP, _CC_PMAX)
 _cc_p1 = _cc_solve(_cc_part)
+_cc_p1_short = float(np.max(np.asarray(_cc_p1.sc["optimizer"]._dhw_requirement)
+                            - np.asarray(_cc_p1.res.dhw_temp_trajectory)[1:]))
 R.check(
-    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach",
+    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short",
     _cc_p1.over == 0 and _cc_p1.sub == 0 and float(_cc_p1.dhw[:32].sum()) == 0.0
-    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") is None,
+    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1_short > 0.5
+    and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") == round(_cc_p1_short, 3),
     f"over={_cc_p1.over} sub={_cc_p1.sub} dhw_in={float(_cc_p1.dhw[:32].sum()):.3f} "
     f"dhw_out={float(_cc_p1.dhw[32:].sum()):.3f} floor_breach={_cc_p1.res.predictive_info.get('dhw_floor_breach_c')}",
 )

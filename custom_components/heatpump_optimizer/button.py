@@ -37,9 +37,10 @@ from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
     ProcessWorkerUnavailable,
+    async_arm_sysid,
 )
 from .solve_gate import async_optimize_now
-from .entity import HeatPumpOptimizerEntity, off_the_action
+from .entity import KeyedHeatPumpOptimizerEntity, off_the_action
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,21 +73,10 @@ async def async_setup_entry(
     async_add_entities(buttons)
 
 
-class _OptimizerButtonBase(HeatPumpOptimizerEntity, ButtonEntity):
+class _OptimizerButtonBase(KeyedHeatPumpOptimizerEntity, ButtonEntity):
     """Shared plumbing so the buttons land on the existing device."""
 
     _platform_domain = "button"
-
-    def __init__(
-        self,
-        coordinator: HeatPumpOptimizerCoordinator,
-        entry: HeatPumpOptimizerConfigEntry,
-        key: str,
-        translation_key: str,
-    ) -> None:
-        super().__init__(coordinator)
-        self._key = key
-        self._pin_identity(entry, key, translation_key)
 
 
 class ForceOptimizationButton(_OptimizerButtonBase):
@@ -167,7 +157,7 @@ class SystemIdentificationButton(_OptimizerButtonBase):
         the refresh that publishes the armed phase runs off the action, as
         the optimize-now press's does.
         """
-        refused = self.coordinator.arm_system_identification(sweep=self._sweep)
+        refused = await async_arm_sysid(self.coordinator, sweep=self._sweep)
         off_the_action(self, self.coordinator.async_request_refresh())
         if refused == sysid.ARM_REFUSED_DISABLED:
             raise ServiceValidationError(

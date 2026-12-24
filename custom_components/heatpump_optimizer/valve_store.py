@@ -22,7 +22,7 @@ from .const import (
 )
 
 if TYPE_CHECKING:
-    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
+    from .thermal_model import DhwStore, ThermalModel, ThermalParameters, ThermalState
 
 def buffer_capacity(p: ThermalParameters) -> float:
     """The buffer tank's heat capacity, kWh/K, as every step integrates it:
@@ -30,6 +30,40 @@ def buffer_capacity(p: ThermalParameters) -> float:
     c_buf = p.buffer_tank_thermal_mass
     return 0.04 if c_buf < 1e-6 else c_buf
 
+
+def buffer_loss_kw(p: ThermalParameters, tank_temp: Any) -> Any:
+    """The buffer tank's standing loss, kW, to the room it stands in, at
+    ``tank_temp`` (a float for a step, an array for a batch): the one law
+    every step, its batch twin and the valve's hold draw integrate."""
+    return p.buffer_tank_heat_loss_coefficient * (tank_temp - p.buffer_room_temp)
+
+
+def floor_weighted_room(upper: Any, lower: Any, area_ratio: Any) -> Any:
+    """The two-zone room temperature: the floors weighted by area, for the
+    scalar step, its batch twin and the valve equilibrium."""
+    return upper * area_ratio + lower * (1.0 - area_ratio)
+
+
+def combi_net_floored_kw(store: DhwStore, temp: Any, net_kw: Any, dt_hours: float) -> Any:
+    """A combi store's net hot-water flux ``net_kw`` at ``temp``, the draw in
+    it held to what the store has over ``dt_hours`` above ``store_step``'s
+    cold-water floor (#4649): its own float where that floor is not reached.
+    Elementwise for the batch twin."""
+    held = np.maximum(temp - min(store.inlet_c, store.ambient_c), 0.0) * store.capacity_kwh_per_c
+    loss = store.ua_kw_per_c * (temp - store.ambient_c)
+    return np.maximum(net_kw, np.minimum(loss - held / max(dt_hours, 1e-6), 0.0))
+
+
+def dhw_coil_debit(
+    wood: float, inlet: float, mass: float, coil_kw: float, scale: float, dt_hours: float,
+) -> tuple[float, float]:
+    """A refill coil's debit of ``coil_kw * scale`` from a wood tank, as
+    ``(its new temperature, the coil kW it could not serve)``. The tank gives
+    what it holds above ``inlet`` (#4648). The rest stays on the hot-water
+    draw, exactly 0 where the tank serves it all."""
+    asked = coil_kw * scale * dt_hours
+    served = min(asked, max(0.0, wood - inlet) * mass)
+    return wood - served / mass, (asked - served) / max(scale * dt_hours, 1e-9)
 
 
 #: A charging offset below this, kelvin, prices the store itself: a learner
@@ -147,6 +181,41 @@ def valve_ua(p: ThermalParameters) -> float:
     )
 
 
+def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True) -> tuple[float, float, float]:
+    """What bounds an unvalved plant's delivery, taken once per trajectory:
+    the emitters' conductance, kW/K, the ceiling, degC, and the kW per kelvin
+    under it that every circuit is sure to pass in ``dt_hours`` or less.
+
+    The ceiling is the hottest flow the pump may send: the configured heating
+    flow, or its own maximum outlet where that is lower. The third figure
+    certifies a step. Pump heat at or under it, times what the hottest circuit
+    is under the ceiling, refuses nothing, so the law is skipped there. The
+    1e-9 keeps the certificate on the safe side of the law's own rounding.
+
+    Not ``held``, there is no ceiling: the slope a descent takes over heat the
+    law refuses (``optimizer._Descents``)."""
+    ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
+    ceiling = ceiling if held else np.inf
+    ua, rad = valve_ua(p), p.radiator_power_fraction if p.two_zone_enabled else 0.0
+    sure = min(ua, p.upper_floor_thermal_mass / max(rad * dt_hours, 1e-6),
+               p.slab_thermal_mass / max((1.0 - rad) * dt_hours, 1e-6))
+    return ua, ceiling, sure * (1.0 - 1e-9)
+
+
+def direct_excess_kw(
+    heat_kw: Any, temp: Any, ua: float, ceiling_c: float, mass: float, dt_hours: float,
+) -> Any:
+    """The part of ``heat_kw`` an unvalved circuit cannot pass into a store at
+    ``temp`` (#4650): the valved branch's ``ua * (flow - store)`` at the
+    hottest flow, the conductance held to what one step can take without
+    passing the ceiling. Exactly 0 under the bound.
+
+    One spelling for a float and for the batch twin's rows."""
+    room = ceiling_c - temp
+    over = heat_kw - (ua if ua * dt_hours <= mass else mass / dt_hours) * (room * (room > 0.0))
+    return over * (over > 0.0)
+
+
 def valve_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float,
     heat_loss_coefficient: float, emitter_ua: float,
@@ -235,9 +304,7 @@ def single_valve_rates(
     ua = valve_ua(p)
     c_buf = buffer_capacity(p)
     flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua, room_heat_kw=room_heat_kw)
-    q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
-        T_buf - p.buffer_room_temp
-    )
+    q_buf_loss = buffer_loss_kw(p, T_buf)
     source_kw: Any = 0.0
     lifted = source_active(source)
     if lifted:
@@ -365,8 +432,7 @@ def valve_top_equilibrium(
         return None
     return replace(
         state,
-        room_temperature=float(upper * p.upper_floor_area_ratio
-                               + lower * (1.0 - p.upper_floor_area_ratio)),
+        room_temperature=float(floor_weighted_room(upper, lower, p.upper_floor_area_ratio)),
         upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
         slab_temperature=float(slab),
     )
@@ -397,8 +463,8 @@ def valve_charge_demand(
     tank = state.buffer_tank_temperature
     goal = valve_hold_temperature(
         model, state, need_kw, outdoor_temp, wind_speed, precipitation)
-    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.buffer_room_temp)
-    return (
+    loss = buffer_loss_kw(p, tank)
+    return float(
         _circuit_draw(circuits, tank) + loss
         + buffer_capacity(p) * (goal - tank) / dt_hours
     )

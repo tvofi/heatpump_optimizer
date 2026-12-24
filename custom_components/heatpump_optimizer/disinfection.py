@@ -61,6 +61,7 @@ from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .freq_control import FREQ_MODE_CONTROL
 from .inputs import UNBOUNDED, parse_bool
+from .log_latch import log_held
 from .payload import DisinfectionView
 
 _LOGGER = logging.getLogger(__name__)
@@ -201,9 +202,11 @@ class DisinfectionSwitch:
             if flag is not None:
                 self._unreadable_since.pop(owned, None)
                 if flag:
-                    await self._write(owned, "turn_off")
+                    if await self._write(owned, "turn_off"):
+                        self.owned.remove(owned)
                     continue
                 self.owned.remove(owned)
+                log_held(self, f"disinfection_write:{owned}", False)
                 continue
             if owned == self.entity_id and problem != "missing_entity":
                 # The configured switch, unavailable: wait for it.
@@ -213,6 +216,7 @@ class DisinfectionSwitch:
                 continue
             self._unreadable_since.pop(owned, None)
             self.owned.remove(owned)
+            log_held(self, f"disinfection_write:{owned}", False)
             self.lost.append(owned)
             _LOGGER.warning(
                 "Disinfection switch %s has been unreadable for %.0f min; the "
@@ -235,6 +239,7 @@ class DisinfectionSwitch:
 
     async def _write(self, entity_id: str, service: str) -> bool:
         want = service == "turn_on"
+        key = f"disinfection_write:{entity_id}"
         if self._flag_now(entity_id) is None:
             # Nothing to act on: a call to an id with no usable state returns
             # without raising and changes nothing. Not a failed write -- the
@@ -248,20 +253,19 @@ class DisinfectionSwitch:
         except Exception as err:  # noqa: BLE001 - a switch must never kill the cycle
             self.failed = True
             self.failed_entity = entity_id
-            _LOGGER.warning(
-                "Could not %s the disinfection switch %s: %s", service, entity_id, err
-            )
+            log_held(self, key, True, "Could not %s the disinfection switch %s: %s", service, entity_id, err)
             return False
         if self._flag_now(entity_id) is not want:
             self.failed = True
             self.failed_entity = entity_id
-            _LOGGER.warning(
+            log_held(
+                self, key, True,
                 "The disinfection switch %s did not read back %s after %s",
-                entity_id,
-                "on" if want else "off",
-                service,
+                entity_id, "on" if want else "off", service,
             )
             return False
+        self._readings[entity_id] = (want, None)
+        log_held(self, key, False)
         self.failed = False
         _LOGGER.info("Disinfection switch %s → %s", entity_id, service)
         return True
