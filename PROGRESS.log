@@ -4,3 +4,4 @@
 1798128346 CKPT af_cloud.sh still running, waiting on done marker snapshot 545859a5b41a
 1798128723 HB alive
 1798128731 INBOX acked through 1
+1798128908 DONE finished: head replaced, STOP obeyed, partial result pushed as VERDICT: INCOMPLETE
