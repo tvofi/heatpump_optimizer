@@ -11257,6 +11257,35 @@ R.check(
     f"{_nz_rows.tolist()} {_nz_drops} {_nz_tiled}",
 )
 
+
+# Through a whole solve, at one group and at three: the weather ahead is judged at the target of
+# the group a step is judged on. The outdoor air falls from 6 to -10 C half way.
+def _nz_weather_asked(groups):
+    """The targets ``harsher_ahead`` got from one solve, the binding group's own by hand, and the plan."""
+    opt, seen, real = _nz_opt(groups), [], _nz_sd.harsher_ahead
+    try:
+        _nz_sd.harsher_ahead = lambda *args: (seen.append(np.array(args[2])), real(*args))[1]
+        plan = _nz_solve(opt, n=24, out=np.repeat([6.0, -10.0], 12), prices=np.ones(24))
+    finally:
+        _nz_sd.harsher_ahead = real
+    when, hours = _dsp_om._step_clock(datetime(2026, 1, 15), 24, opt.config.dt_hours)
+    targets, floors = opt._build_comfort_bounds(hours, 24, None, None, when)[:2]
+    margin = np.array(list(plan.zone_temps.values()))[:, 1:] - floors
+    return seen, targets[np.argmin(margin, axis=0), np.arange(24)], plan
+
+
+_nz_own = [_NzSpec(g, g, comfort_day_c=day, comfort_night_c=day, comfort_min_c=low)
+           for g, day, low in (("a", 21.0, 17.0), ("b", 19.0, 18.5), ("c", 14.0, 11.0))]
+_nz_ahead = [_nz_weather_asked(groups) for groups in ([_NzSpec("a", "a")], _nz_own)]
+R.check(
+    "a solve with one group and with three says why its steps run: the weather ahead is judged at the binding "
+    "group's target, and heat stored before the cold is named",
+    all(len(seen) == 1 and np.array_equal(seen[0], asked) and plan.status == "optimal"
+        and "preheat_weather" in plan.space_reasons for seen, asked, plan in _nz_ahead)
+    and 19.0 in _nz_ahead[1][1],
+    f"{[(np.shape(s), a.tolist(), p.status, p.space_reasons) for s, a, p in _nz_ahead]}",
+)
+
 # The valve holds one target for all groups: a solve on a day with a price peak proposes the warmest floor.
 _nz_hold_opt = _nz_opt(_nz_pair(True), **{**_NZ_VALVED, "mixing_valve_mode": "smart_write"})
 _nz_hold_opt.model.params.valve_write_configured = True
