@@ -1,0 +1,14 @@
+STOCK False False none None 88600b7e09b60b12 15.151117151 6.943486 | cpu 0.1
+STOCK False False manual None 5a0be6d5236d1877 20.762903907 6.943486 | cpu 0.3
+STOCK False False smart_write None 5a0be6d5236d1877 20.762903907 6.943486 | cpu 0.2
+STOCK False True none None bb0ecd04e30bce8d 16.617014397 7.610464 | cpu 0.2
+STOCK False True manual None 66c06596fa70eacc 22.160134083 7.610464 | cpu 0.3
+STOCK False True smart_write None 66c06596fa70eacc 22.160134083 7.610464 | cpu 0.3
+STOCK True False none None ccfec4b3429d9776 13.051264532 7.619887 | cpu 2.9
+STOCK True False manual None e243b991a78c936c 19.980713447 4.832023 | cpu 0.8
+STOCK True False smart_write None e243b991a78c936c 19.980713447 4.832023 | cpu 0.8
+STOCK True True none None 49f2b6bf07baaea6 14.901138004 9.496863 | cpu 2.6
+STOCK True True manual None ddefde0cb8af756c 21.156779559 6.013190 | cpu 1.1
+STOCK True True smart_write None ddefde0cb8af756c 21.156779559 6.013190 | cpu 1.1
+STOCK True False smart_write 45.0 5c1e7aaa9f0c23b7 16.331882112 4.871598 | cpu 0.9
+STOCK True True manual 45.0 56f14bcd9e93e067 60.430667993 48.272724 | cpu 2.0
