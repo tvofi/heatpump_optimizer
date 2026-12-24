@@ -57,7 +57,7 @@ from harness import (
     Results,
     ha_setup_component,
     ha_setup_entry,
-    ha_unload_entry,
+    ha_unload_entry, horizon, with_rows,
 )
 
 # #1495: the Mold Floor Breach sensor reads its floor from the coordinator's
@@ -510,7 +510,7 @@ DATA = {
     "solar_source": "open_meteo",
     "solar_forecast": [{"t": "2026-02-01T10:00:00", "ghi": 210.0}],
     "space_plan": {},
-    "dhw_plan": {},
+    "dhw_plan": {}, "horizon": {},
     # The horizon the plan sensors publish (#4): the projection attribute
     # reads it off the optimizer's own configuration.
     "horizon_hours": 24.0,
@@ -6912,7 +6912,7 @@ _ux7_wait = {
     "no_plan": _ux7_attrs(_ux7_p_off).get("waiting_for"),
     "not_in_control": _ux7_attrs(
         _ux7_pred_cls(FakeCoordinator(
-            {**DATA, "space_plan": {"forecast": [{"room": 21.0}]}},
+            {**DATA, "space_plan": {"slots": []}, "horizon": horizon(space=[{"room": 21.0}])},
             _predicted_next_room_temp=lambda: None), ENTRY)
     ).get("waiting_for") if _ux7_pred_cls else None,
 }
@@ -7825,12 +7825,12 @@ def _plan_covering_now(outdoor, stale=False):
     now = dt_util.utcnow()
     return {
         "plan_stale": stale,
-        "space_plan": {
-            "forecast": [
+        "horizon": horizon(
+            space=[
                 {"t": (now - timedelta(minutes=5)).isoformat(), "outdoor": outdoor},
                 {"t": (now + timedelta(minutes=10)).isoformat(), "outdoor": 20.0},
             ]
-        },
+        ),
     }
 
 
@@ -7956,7 +7956,7 @@ _stale_coord, _stale_entity = _breach_sensor(
 )
 _unplanned_coord, _unplanned_entity = _breach_sensor(_breach_config, _breach_states)
 _unplanned_coord.data = {
-    k: v for k, v in _unplanned_coord.data.items() if k != "space_plan"
+    k: v for k, v in _unplanned_coord.data.items() if k not in ("space_plan", "horizon")
 }
 # The step covering now, not the plan's first: now falls in the second step,
 # whose -3 °C forecast fires the cold damp room, while the first step's
@@ -7964,11 +7964,11 @@ _unplanned_coord.data = {
 # at the second step's outdoor.
 _later_coord, _later_entity = _breach_sensor(_breach_config, _breach_states)
 _later_now = dt_util.utcnow()
-_later_coord.data["space_plan"]["forecast"] = [
+_later_coord.data["horizon"] = horizon(space=[
     {"t": (_later_now - timedelta(minutes=20)).isoformat(), "outdoor": 20.0},
     {"t": (_later_now - timedelta(minutes=5)).isoformat(), "outdoor": -3.0},
     {"t": (_later_now + timedelta(minutes=10)).isoformat(), "outdoor": 20.0},
-]
+])
 _later_expected = _later_coord._mold_floor_series(_np_breach.array([-3.0]))
 _later_attrs = _later_entity.extra_state_attributes
 R.check(
@@ -7992,7 +7992,7 @@ R.check(
 # A plan step whose label does not parse covers no instant: no floor, and no
 # crash (the entity sweeps' contract for a malformed payload).
 _unlabelled_coord, _unlabelled_entity = _breach_sensor(_breach_config, _breach_states)
-_unlabelled_coord.data["space_plan"]["forecast"][0]["t"] = None
+_unlabelled_coord.data["horizon"]["t"][0] = None
 R.check(
     "a plan step with no parseable label publishes no floor",
     _unlabelled_entity.extra_state_attributes["floor_c"] is None,
@@ -8016,11 +8016,11 @@ _edge_coord, _edge_entity = _breach_sensor(_breach_config, _breach_states)
 # Taken after the humidity reading is stamped: a clock frozen before that
 # stamp reads the reading as from the future, which publishes no floor.
 _edge_now = dt_util.utcnow()
-_edge_coord.data["space_plan"]["forecast"] = [
+_edge_coord.data["horizon"] = horizon(space=[
     {"t": (_edge_now - timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
     {"t": _edge_now.isoformat(), "outdoor": -3.0},
     {"t": (_edge_now + timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
-]
+])
 _edge_expected = _edge_coord._mold_floor_series(_np_breach.array([-3.0]))
 dt_util.freeze(_edge_now)
 try:
@@ -8131,7 +8131,7 @@ try:
     _thermometer_floor = _solve_series(_np_breach.array([8.0]))
 finally:
     dt_util.freeze(None)
-_solve_forecast = (_solve_coord.data.get("space_plan") or {}).get("forecast") or []
+_solve_forecast = (with_rows(_solve_coord.data).get("space_plan") or {}).get("forecast") or []
 _solve_index = next(
     (
         i
@@ -13928,7 +13928,7 @@ def _numpy_twin(value):
 
 
 _np_data = _numpy_twin(DATA)
-_np_data["schedule"] = [
+_np_data["horizon"] = horizon(schedule=[
     {
         "time": "2026-01-15T00:00:00",
         "power": _np.float64(1.5),
@@ -13937,7 +13937,7 @@ _np_data["schedule"] = [
         "solar_gain": _np.float64(0.25),
         "heat_pump_on": _np.bool_(True),
     }
-]
+])
 # Round-5 D3-07 (#1315): one real ndarray in the payload, because every other
 # numpy leaf above is a SCALAR -- an array that fell through _finite's ndarray
 # arm returned raw and nothing observed it (the mutant disabling that arm
@@ -14691,11 +14691,17 @@ _ATTR_RICH = {
     # total_energy_kwh, total_cost, active_now); two slots with
     # ``active_now`` so ``next_slot_start`` resolves through the
     # ``slots[1]`` arm rather than staying None on an empty list.
-    "space_plan": {
-        "forecast": [
+    "horizon": horizon(
+        space=[
             {"t": "2026-02-01T10:00:00", "price": 1.2, "space_power": 1.4},
             {"t": "2026-02-01T11:00:00", "price": 0.9, "space_power": 0.0},
         ],
+        dhw=[
+            {"t": "2026-02-01T10:00:00", "price": 1.2, "dhw_power": 2.0},
+            {"t": "2026-02-01T11:00:00", "price": 0.9, "dhw_power": 0.0},
+        ],
+    ),
+    "space_plan": {
         "slots": [
             {"start": "2026-02-01T10:00:00", "end": "2026-02-01T11:00:00"},
             {"start": "2026-02-01T14:00:00", "end": "2026-02-01T15:00:00"},
@@ -14705,10 +14711,6 @@ _ATTR_RICH = {
         "active_now": True,
     },
     "dhw_plan": {
-        "forecast": [
-            {"t": "2026-02-01T10:00:00", "price": 1.2, "dhw_power": 2.0},
-            {"t": "2026-02-01T11:00:00", "price": 0.9, "dhw_power": 0.0},
-        ],
         "slots": [
             {"start": "2026-02-01T05:00:00", "end": "2026-02-01T06:00:00"},
         ],
@@ -30997,8 +30999,8 @@ _ux7_entry.runtime_data.data = {
         *DATA["problem_messages"], f"{_UX7_PERSON}: unavailable",
         f"{_UX7_TRACKER}: unavailable",
     ],
+    "horizon": horizon(space=[dict(_UX7_STEP) for _ in range(4)]),
     "space_plan": {
-        "forecast": [dict(_UX7_STEP) for _ in range(4)],
         "slots": [{"start": "2026-02-01T10:00:00+01:00", "kwh": 1.5}],
         "total_energy_kwh": 6.2,
         "total_cost": 8.4,
@@ -31233,10 +31235,10 @@ R.section("#284 singular schedule and plan states")
 _dhw_one = sensor.DHWScheduleSensor(
     FakeCoordinator(
         {
-            "dhw_schedule": [
+            "horizon": horizon(dhw_schedule=[
                 {"dhw_power": 1.0},
                 {"dhw_power": 0.0},
-            ],
+            ]),
             "dhw_plan": {"slots": [{"start": "t0"}]},
         }
     ),
@@ -31250,11 +31252,11 @@ R.check(
 _dhw_two = sensor.DHWScheduleSensor(
     FakeCoordinator(
         {
-            "dhw_schedule": [
+            "horizon": horizon(dhw_schedule=[
                 {"dhw_power": 1.0},
                 {"dhw_power": 0.0},
                 {"dhw_power": 1.0},
-            ],
+            ]),
             "dhw_plan": {"slots": [{"start": "t0"}, {"start": "t2"}]},
         }
     ),
@@ -31308,12 +31310,12 @@ R.check(
 # reads the plan's own slot list, so the two cannot diverge. Null control:
 # the #284 checks above, whose single-step periods agree at both countings.
 _multi_run_payload = {
-    "dhw_schedule": [
+    "horizon": horizon(dhw_schedule=[
         {"dhw_power": 2.0},
         {"dhw_power": 1.5},
         {"dhw_power": 0.0},
         {"dhw_power": 1.0},
-    ],
+    ]),
     # What the coordinator itself builds for this schedule: a three-step
     # run collapses to one slot, the trailing step is a second
     # (plan_slots.plan_slots, merged on thermal_model.channel_heating_steps).
@@ -31336,7 +31338,7 @@ R.check(
     "and a schedule with no plan dict has no period count: unknown, not a "
     "count from raw draws (#1644, D8-s1-01)",
     sensor.DHWScheduleSensor(
-        FakeCoordinator({"dhw_schedule": [{"dhw_power": 2.0}, {"dhw_power": 1.5}]}),
+        FakeCoordinator({"horizon": horizon(dhw_schedule=[{"dhw_power": 2.0}, {"dhw_power": 1.5}])}),
         ENTRY,
     ).native_value
     is None,
@@ -32526,9 +32528,9 @@ R.section("#558 D6 numeric schedule companion")
 # is that the shipped value did not move.
 _SHIPPED_SCHEDULE_STATES = (
     (None, "no schedule"),
-    ({"schedule": []}, "no schedule"),
-    ({"schedule": [{"hour": 0}]}, "1 steps"),
-    ({"schedule": [{"hour": _h} for _h in range(24)]}, "24 steps"),
+    ({"horizon": horizon(schedule=[])}, "no schedule"),
+    ({"horizon": horizon(schedule=[{"time": 0}])}, "1 steps"),
+    ({"horizon": horizon(schedule=[{"time": _h} for _h in range(24)])}, "24 steps"),
 )
 _shipped_moved = []
 for _data, _want in _SHIPPED_SCHEDULE_STATES:
@@ -32545,16 +32547,16 @@ R.check(
 R.check(
     "including the ungrammatical '1 steps', which is shipped and so is frozen",
     sensor.ScheduleSensor(
-        FakeCoordinator({"schedule": [{"hour": 0}]}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[{"time": 0}])}), ENTRY
     ).native_value
     == "1 steps",
 )
 
 _steps_cases = (
     (None, None),
-    ({"schedule": []}, 0),
-    ({"schedule": [{"hour": 0}]}, 1),
-    ({"schedule": [{"hour": _h} for _h in range(24)]}, 24),
+    ({"horizon": horizon(schedule=[])}, 0),
+    ({"horizon": horizon(schedule=[{"time": 0}])}, 1),
+    ({"horizon": horizon(schedule=[{"time": _h} for _h in range(24)])}, 24),
 )
 _steps_wrong = []
 for _data, _want in _steps_cases:
@@ -32573,25 +32575,25 @@ R.check(
     "and separates no-data from an empty schedule, which the sentence cannot",
     sensor.ScheduleStepsSensor(FakeCoordinator(None), ENTRY).native_value is None
     and sensor.ScheduleStepsSensor(
-        FakeCoordinator({"schedule": []}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[])}), ENTRY
     ).native_value
     == 0
     and sensor.ScheduleSensor(FakeCoordinator(None), ENTRY).native_value
     == sensor.ScheduleSensor(
-        FakeCoordinator({"schedule": []}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[])}), ENTRY
     ).native_value,
 )
 
 # Both read the same coordinator key, so they cannot drift apart into two
 # answers about one schedule.
 _steps_entity = sensor.ScheduleStepsSensor(
-    FakeCoordinator({"schedule": [{"hour": _h} for _h in range(7)]}), ENTRY
+    FakeCoordinator({"horizon": horizon(schedule=[{"time": _h} for _h in range(7)])}), ENTRY
 )
 R.check(
     "the two sensors describe the same schedule",
     f"{_steps_entity.native_value} steps"
     == sensor.ScheduleSensor(
-        FakeCoordinator({"schedule": [{"hour": _h} for _h in range(7)]}), ENTRY
+        FakeCoordinator({"horizon": horizon(schedule=[{"time": _h} for _h in range(7)])}), ENTRY
     ).native_value,
 )
 # A count that is nearly always the horizon would write one identical
