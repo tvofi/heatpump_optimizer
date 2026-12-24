@@ -6,3 +6,4 @@ head:backtest rc=1 secs=90
 base:backtest rc=1 secs=91
 head:harness_headers rc=1 secs=220
 base:harness_headers rc=1 secs=210
+head:class_ratchet rc=1 secs=98

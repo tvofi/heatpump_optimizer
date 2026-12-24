@@ -1,12 +1,12 @@
 # RESULT: ciproxy-job-cycle-surface-p1-closures-r2
 
-VERDICT: INCOMPLETE
+VERDICT: INCOMPLETE -- ended before the last step; NOT RUN lists the commands that did not run
 head=e99f8edad0a8fa456d93d75e94181a2c191a00bd
 target=e99f8edad0a8fa456d93d75e94181a2c191a00bd
 base=37b1d71b55b40c929bc026e57fbfbebca4f203ed
 main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
 tree=42f254fa5bdc586ee8bb42f6e69b1abf9322c857
-stage=after tests/harness_headers.py
+stage=after tests/class_ratchet.py
 
 ## Commands and rc (NOT RUN = never started)
 - head:layout: 1
@@ -17,7 +17,7 @@ stage=after tests/harness_headers.py
 - base:backtest: 1
 - head:harness_headers: 1
 - base:harness_headers: 1
-- head:class_ratchet: NOT RUN
+- head:class_ratchet: 1
 - base:class_ratchet: NOT RUN
 - head:entities: NOT RUN
 - base:entities: NOT RUN
@@ -546,11 +546,80 @@ stage=after tests/harness_headers.py
     |   ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
     | 
     | 4 of 119 HARNESS HEADER CHECKS FAILED
-### head:class_ratchet rc=NOT RUN
+### head:class_ratchet rc=1
     | -- every FAIL line with the 3 lines after it --
+    | 314:FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one
+    | 315-SEAM P2 F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1907 _shutdown_process_pool -- wait() with no timeout
+    | 316-SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/coordinator.py:710 _valve_write_problem -- value written as handed in; no entity range in the writer
+    | 317-SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/heat_curve.py:483 _send -- value written as handed in; no entity range in the writer
+    | --
+    | 593:CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+    | 594-CONTROL N-objective-as-money refuse --broken money_prices: rc=1 (want non-zero, 'no booking site found for')
+    | 595-CONTROL N-objective-as-money refuse --broken _solve_objectives: rc=1 (want non-zero, 'no booking site found for')
+    | 596-CONTROL N-step-grid refuse --broken missing --no-card: rc=1 (want non-zero, 'exit status 2')
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
-    | (none matched)
+    | SEAM P11 heat_curve.py::_send_recorded write@678 record@681
+    | SEAM P11 legionella.py::LegionellaGuard.async_track_cycle write@379 record@386
+    | SEAM P11 legionella.py::LegionellaGuard._drive_switch write@528 record@554
+    | SEAM P11 mixing_valve.py::ValveTarget.command write@251 record@253
+    | SEAM P11 off_restore.py::async_arm write@399 record@401
+    | SEAM P11 off_restore.py::_arm_restorer write@420 record@427
+    | SEAM P11 off_restore.py::async_restore write@523 record@526
+    | SEAM P11 off_restore.py::async_unload write@571 record@575
+    | SEAM P11 pump_arbiter.py::_listen write@2325 record@2333
+    | SEAM P11 services.py::handle_run_optimization write@656 record@658
+    | FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one
+    | SEAM P2 F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1907 _shutdown_process_pool -- wait() with no timeout
+    | SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/coordinator.py:710 _valve_write_problem -- value written as handed in; no entity range in the writer
+    | SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/heat_curve.py:483 _send -- value written as handed in; no entity range in the writer
+    | SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/pump_arbiter.py:1596 _write -- value written as handed in; no entity range in the writer
+    | SEAM P2 F06_setpoint_range custom_components/heatpump_optimizer/repairs.py:65 DhwSetpointRepairFlow.async_step_confirm -- value written as handed in; no entity range in the writer
+    | SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/boost.py:838 _restored_length -- refusal drops the whole row/record
+    | SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:2983 _stored_fuse_advisor -- refusal drops the whole row/record
+    | SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:222 _repair -- refusal drops the whole row/record
+    | SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:409 _blocks -- refusal drops the whole row/record
+    | SEAM P2 F07_domain_refuse custom_components/heatpump_optimizer/fault_log.py:183 loaded -- refusal drops the whole row/record
     | -- last 40 lines --
+    | CONTROL P11 perturb --perturb outside-callee: flagged=1 rc=0 (want 1)
+    | CONTROL P11 perturb --perturb text-after-write: flagged=1 rc=0 (want 1)
+    | CONTROL P11 perturb --perturb text-before-write: flagged=1 rc=0 (want 1)
+    | CONTROL P11 perturb --perturb guard-elsewhere: flagged=1 rc=0 (want 1)
+    | CONTROL P11 perturb --perturb guard-inverted: flagged=1 rc=0 (want 1)
+    | CONTROL P11 perturb --perturb guard-namesake: flagged=1 rc=0 (want 1)
+    | CONTROL P11 perturb --perturb second-write: flagged=1 rc=0 (want 1)
+    | CONTROL P7 null --null: seams=0 rc=0 (want 0)
+    | CONTROL P7 perturb --perturb lt: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb lte: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb gt: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb gte: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb helper-return: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb subscript: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb subscript-span: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb attribute: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb min-elements: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb sorted-key: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb sort-method: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb sort-method-key: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb bisect: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb bisect-key: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb min-key: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb max-args: seams=1 rc=0 (want 1)
+    | CONTROL P7 perturb --perturb untyped: untyped=1 rc=0 (want 1)
+    | CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+    | CONTROL N-objective-as-money refuse --broken money_prices: rc=1 (want non-zero, 'no booking site found for')
+    | CONTROL N-objective-as-money refuse --broken _solve_objectives: rc=1 (want non-zero, 'no booking site found for')
+    | CONTROL N-step-grid refuse --broken missing --no-card: rc=1 (want non-zero, 'exit status 2')
+    | CONTROL N-step-grid refuse --broken exit --no-card: rc=1 (want non-zero, 'exit status 3')
+    | CONTROL N-untracked-task refuse --pkg custom_components/no_such_package: rc=1 (want non-zero, 'missing package directory')
+    | CONTROL N-untracked-task refuse --pkg custom_components/heatpump_optimizer/translations: rc=1 (want non-zero, 'empty package directory')
+    | CONTROL N-vocabulary-drift refuse --broken STAGE_KIND: rc=1 (want non-zero, 'STAGE_KIND not found')
+    | CONTROL N-vocabulary-drift refuse --broken KNOWN_STAGES: rc=1 (want non-zero, 'KNOWN_STAGES not found')
+    | CONTROL N-vocabulary-drift refuse --broken MECHANICAL_CLASSES: rc=1 (want non-zero, 'MECHANICAL_CLASSES not found')
+    | CONTROL N-vocabulary-drift refuse --broken VERDICT_CLASSES: rc=1 (want non-zero, 'VERDICT_CLASSES not found')
+    | CONTROL N-vocabulary-drift refuse --broken checkPrBody: rc=1 (want non-zero, 'checkPrBody not found')
+    | CONTROL N-vocabulary-drift refuse --broken empty: rc=1 (want non-zero, 'MECHANICAL_CLASSES holds no word')
+    | CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')
+    | RESULT classes=27 controls_run=24 void=1 failed=1
 ### base:class_ratchet rc=NOT RUN
     | -- every FAIL line with the 3 lines after it --
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
