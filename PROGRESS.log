@@ -75,3 +75,4 @@
 1798090829 CKPT ran selftest:merge-train rc=1 snapshot 241d072c160a
 1798090833 CKPT ran selftest:pin-rule rc=0 snapshot 0f7b01ad8091
 1798090838 CKPT ran selftest:ci-shards rc=1 snapshot 57eab17ef6ac
+1798090842 CKPT ran selftest:gantt-and-verdict-audit rc=1 snapshot e364e4be8c44
