@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=3e7dd8f4b75ec05e0268e110c4086301e9201ec2
 target=3e7dd8f4b75ec05e0268e110c4086301e9201ec2
 main=29be5a78490e575a46c17cc2798f3d868a6f12c8
@@ -381,4 +381,4 @@ FAIL instrument-self-tests[141] Refuse a self-test read set the committed table 
   UNMEASURED step selftest-scope-mutants: this run left no trace of it
 selftest_scope check: 135 gated step(s), 135 refusal(s)
 
-stage=E-wave-script
+stage=final
