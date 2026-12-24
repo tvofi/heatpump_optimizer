@@ -8,7 +8,7 @@ handed what it reads and what it causes as callables and never holds the coordin
 from __future__ import annotations
 
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -85,6 +85,7 @@ class SolveEffects:
     adopt: Callable[[CurrentAction, datetime], None]
     stamp: Callable[[datetime], None]
     overlay: Callable[[], None]
+    recut_late: Callable[[], bool]
     tail: Callable[[Any, np.ndarray], Awaitable[None]]
     failed: Callable[[Exception], None]
 
@@ -103,6 +104,21 @@ class SolvePipeline:
         self.effects.stamp(now)
         if by is None:
             self.effects.overlay()
+
+    async def write_step(self, writers: Sequence[Callable[[bool], Awaitable[Any]]], boundary: bool) -> bool:
+        """Run the step's writers in order, each on the action of the step it starts in.
+
+        A step that begins between two of them re-cuts the action and starts over once, as a
+        boundary, so what was already sent for the old step is sent again only where it changed.
+        True while a writer still owes its write.
+        """
+        owed, i, restarted = [False] * len(writers), 0, False
+        while i < len(writers):
+            if self.effects.recut_late() and i and not restarted:
+                i, boundary, restarted = 0, True, True
+            owed[i] = bool(await writers[i](boundary))
+            i += 1
+        return any(owed)
 
     def _optimizer(self, record: SolveRecord) -> HeatPumpOptimizer:
         """The record's optimizer, warm-started from the plan in hand (#1295)."""

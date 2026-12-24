@@ -2060,11 +2060,14 @@ def stamp_step(held: ArbiterState, now: datetime) -> None:
     held.step_cut = plan_step_start(now)
 
 
-def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None], now: datetime) -> None:
+def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None], now: datetime) -> bool:
     """Cut the action again where a step began since the cut: the solve's own tail (the experiment, the
-    advisors) runs before the cycle writes, and step k-1's displace belongs to step k-1 (#4410)."""
-    if held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now):
+    advisors) runs before the cycle writes, and step k-1's displace belongs to step k-1 (#4410).
+    True where it cut."""
+    late = held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now)
+    if late:
         recut()
+    return late
 
 
 def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None = None) -> bool:

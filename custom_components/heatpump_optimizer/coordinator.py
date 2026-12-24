@@ -6036,10 +6036,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def _actuate_plan(self) -> None:
         """Overlay on the plan base, cut again past a step boundary, apply the action, then run the step tail."""
-        held = pump_arbiter.state_for(self)
-        pump_arbiter.recut_late(held, self.arbiter_inputs, self._cut_action, dt_util.now())
+        self._pipeline.effects.recut_late()
         self._overlay_boost()
         await self._apply_action()
+        held = pump_arbiter.state_for(self)
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
 
@@ -6259,6 +6259,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             adopt=lambda action, now: boost.adopt_plan(self, action),
             stamp=lambda now: pump_arbiter.stamp_step(pump_arbiter.state_for(self), now),
             overlay=lambda: self._overlay_boost(),
+            recut_late=lambda: pump_arbiter.recut_late(pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, dt_util.now()),
             tail=lambda record, prices: self._solve_tail(record, prices),
             failed=lambda err: _note_solve_failure(self, err),
         ))
@@ -7417,14 +7418,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                              float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min)))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
-        """Step-derived writers (best-effort); True if freq or valve still owes a write (#4409)."""
-        await _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")
-        await _best_effort_cycle_step(
-            functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s")
-        pending = await _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s")
-        valve_pending = await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")
-        await _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")
-        return bool(pending or valve_pending)
+        """Step-derived writers (best-effort), each in the step it writes in; True if freq or valve still owes a write (#4409)."""
+        return await self._pipeline.write_step((
+            lambda _boundary: _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
+            lambda late: _best_effort_cycle_step(
+                functools.partial(self.async_publish_current_action, reason, boundary=late), "ECL110 publish skipped: %s"),
+            lambda _boundary: _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s"),
+            lambda _boundary: _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s"),
+            lambda _boundary: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s"),
+        ), boundary)
 
     async def _command_valve_target(self) -> bool:
         """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
