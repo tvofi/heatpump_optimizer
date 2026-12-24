@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-15 site(s): 14 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
+15 site(s): 14 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND -- killed by tests/assistant.py: a refused integer is shown up to 64 bits signed, by its type past that
 pinned   custom_components/heatpump_optimizer/config_flow.py:470 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -25,5 +25,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:162 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:234 CMP_BOUND -- killed by tests/features_inputs.py: null control: the same payloads on the rules' own edges are admitted; the matrix refuses a spec's conductance that is not one, without the r
 OPEN custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 27 
 
-still running: base tests/features.py for 8 min; custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF tests/features_surface.py for 2 min; custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF tests/features.py for 0 min; custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF tests/features_plan.py for 0 min
+still running: base tests/features.py for 12 min; custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF tests/features.py for 4 min; custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF tests/features_plan.py for 4 min; base tests/features_plan.py for 4 min
 VERDICT: INCOMPLETE
