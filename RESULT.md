@@ -14,6 +14,8 @@ policy_lint rc=0: node tools/policy/policy_lint.mjs
 brief_lint rc=0: node tools/policy/brief_lint.mjs
 no_copies rc=0: python3 tests/closure.py no-copies
 mutation_table rc=0: python3 tests/mutation_table.py --base 0bd38e01a5251f362eaae2743c6cb3df727f6787 --max 0
+finite_boundary: not selected by closure
+did not run: none
 FAIL: gate rc=1 (see /root/r12-4809/logs/gate.log)
 FAIL: stress rc=1 (see /root/r12-4809/logs/stress.log)
-VERDICT: RUNNING mutation_table
+VERDICT: FAIL
