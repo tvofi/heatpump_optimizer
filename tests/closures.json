@@ -4723,6 +4723,8 @@
    "custom_components/heatpump_optimizer/zone_groups.py",
    "custom_components/heatpump_optimizer/zone_learning.py",
    "custom_components/heatpump_optimizer/zone_physics.py",
+   "docs/configuration.md",
+   "docs/heat-curve.md",
    "tests/features_actuation.py",
    "tests/golden.py",
    "tests/harness.py",

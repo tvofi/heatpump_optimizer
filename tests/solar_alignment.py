@@ -27,6 +27,7 @@ import numpy as np
 from harness import FakeEntry, FakeHass
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.entry_config import EntryConfig
+from heatpump_optimizer.setpoint_check import ConfigNotices
 from heatpump_optimizer.open_meteo import IrradianceSeries, OpenMeteoSolar
 from heatpump_optimizer.optimizer import OptimizationConfig
 from heatpump_optimizer.price_model import PriceShapeLearner
@@ -67,6 +68,7 @@ def make_coordinator(open_meteo, weather_solar: float = 0.0, n_steps: int = 96):
     # Added in v4.0.0 T1: the grid-fee layer's parse cache (#1) is consulted
     # by the fee chokepoint inside ``_price_series``.
     c._grid_fee_cache = None
+    c.hass, c.currency, c._config_notices = FakeHass(), "SEK", ConfigNotices()
     c._pv_surplus = None
     c._pv_summary = {}
     c._measured_power = None
