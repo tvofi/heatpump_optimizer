@@ -59,7 +59,7 @@ instrument: Show the App push refusing its own fixtures rc=0
 instrument: Show the App approval refusing its own fixtures rc=0
 instrument: Show the merge-main bot refusing its own fixtures rc=0
 instrument: Show the superseded-run canceller refusing its own fixtures rc=0
-instrument: Show the figure-block renderer refusing its own fixtures <nr>
+instrument: Show the figure-block renderer refusing its own fixtures rc=0
 instrument: Show the Dependabot merge decision refusing its own fixtures <nr>
 instrument: Show the dependency-graph census refusing its own fixtures <nr>
 instrument: Show the App verdict poster refusing its own fixtures <nr>
