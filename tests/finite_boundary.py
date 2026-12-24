@@ -89,6 +89,7 @@ import numpy as np  # noqa: E402
 
 from harness import Results, FakeHass, FakeEntry, FakeState  # noqa: E402
 from heatpump_optimizer import const  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
 from heatpump_optimizer import store as _store  # noqa: E402
@@ -235,6 +236,59 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+
+
+def _solve_prices_are_finite() -> None:
+    """The solve's own price terms carry no per-step guard (#4708).
+
+    ``dhw_planner._plan_dhw_min_cost`` and ``optimizer``'s terminal
+    ``row_cost`` divide the horizon's prices by a COP without one. The
+    coordinator guarantees them finite prices; this drives that guarantee over
+    every input it is built from: the published rows, the tail past them, the
+    risk sigma, the grid-fee entity and the export-price entity.
+    """
+    now = _dt.datetime(2026, 12, 1, tzinfo=_dt.timezone.utc)
+    bads = (None, "n/a", *(float(t) for t in ("nan", "inf", "-inf")), "NaN", "Infinity", True)
+    got: dict[str, tuple[bool, bool, bool]] = {}
+    wired: dict[str, tuple[float, int, bool]] = {}
+    # The control ``0.5`` proves each input is wired: the fee moves the price,
+    # the trained prior fills the tail with a sigma.
+    for bad in (0.5, *bads):
+        for at in (0, 5):
+            coord = _build_coord()
+            coord._price_model.days = [60] * len(coord._price_model.days)
+            coord._price_model.residual_var = [[0.04] * 24 for _ in coord._price_model.residual_var]
+            coord.hass.states.set("sensor.fee", FakeState(str(bad), attributes={"unit_of_measurement": "SEK/kWh"}))
+            coord._config = EntryConfig.from_mapping({
+                **coord.entry.data,
+                const.CONF_GRID_FEE_MODE: "entity",
+                const.CONF_GRID_FEE_ENTITY: "sensor.fee",
+                const.CONF_PV_EXPORT_PRICE_ENTITY: "sensor.fee",
+                const.CONF_PV_EXPORT_PRICE: bad,
+            })
+            coord._prices = [
+                {"starts_at": (now + _dt.timedelta(hours=h)).isoformat(), "total": bad if h == at else 1.0 + h / 24}
+                for h in range(24)
+            ]
+            series = coord._price_series(192, now, 0)  # 48 h of quarters, 24 h published
+            finite = series is None or all(np.isfinite(np.asarray(x, dtype=float)).all() for x in series)
+            got[f"{bad!r}@{at}"] = (series is None, finite, math.isfinite(coord._pv_export_price()))
+            if series is not None:
+                wired[f"{bad!r}@{at}"] = (float(series[0][1]), int(series[1].sum()), float(series[2].max()) > 0.0)
+    R.check(
+        "a non-finite price, fee or export price never reaches the solve's price series (#4708)",
+        all(finite and export for _, finite, export in got.values()),
+        repr(got),
+    )
+    R.check(
+        "and that drive reaches the fee, the tail and its sigma, and refuses where no price covers now (#4708)",
+        wired == {
+            "0.5@0": (0.5 + 0.5, 96, True), "0.5@5": (1.0 + 0.5, 96, True),
+            # the dropped hour is covered by the row before it
+            **{f"{bad!r}@5": (1.0, 96, True) for bad in bads},
+        },
+        repr(wired),
+    )
 
 
 def _healthy_payloads() -> dict[str, dict]:
@@ -3757,6 +3811,7 @@ def _main() -> int:
     _number_state_arm()
     _i1_pins_arm()
     _version_arm(by_name)
+    _solve_prices_are_finite()
     return R.close("FINITE BOUNDARY CHECKS")
 
 

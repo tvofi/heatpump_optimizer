@@ -15,8 +15,8 @@ WHAT IS READ. Every file under EVIDENCE_DIR, for the survivor lines the three
 drivers print:
   mutant_run.py --diff     `SURVIVED <file>:<line> <OPERATOR>  <mutated line>`
   mutant_run.py --spec     `SURVIVED <name>` (its automatic NULL is not one)
-  mutation_table.py        `  LIVES <file>:<line> <kind>`, less a site its own
-                           survivor list marks `[triaged equivalent]`
+  mutation_table.py        `  LIVES <file>:<line> <kind>`, less a site and kind
+                           its own survivor list marks `[triaged equivalent]`
   mutation_table.py --pin-killed  `  UNPINNED <file>:<line> <kind> -- lives`
 A survivor is LISTED when the verdict holds its key -- `<file>:<line>`, or the
 spec name -- as a whole token. Only the review's own driver output is counted:
@@ -41,11 +41,11 @@ import mutation_table  # noqa: E402  the --pin-killed survivor grammar's owner
 CLASS = re.compile(r"^Fix review: blocked [0-9a-f]{40} mutation-vacuous:")
 SITE = r"(\S+:\d+)"
 DRIVER_LINES = (
-    re.compile(rf"^SURVIVED {SITE} [A-Z_]+\b", re.M),          # mutant_run --diff
-    re.compile(r"^SURVIVED (?!NULL$)([^\s:]+)$", re.M),       # mutant_run --spec
-    re.compile(rf"^  LIVES {SITE} \S+", re.M),                # mutation_table
+    re.compile(rf"^SURVIVED {SITE} ([A-Z_]+)\b", re.M),        # mutant_run --diff
+    re.compile(r"^SURVIVED (?!NULL$)([^\s:]+)()$", re.M),     # mutant_run --spec
+    re.compile(rf"^  LIVES {SITE} (\S+)", re.M),              # mutation_table
 )  # --pin-killed's `UNPINNED ... -- lives` is read by its owner, mutation_table.survivor_sites
-TRIAGED = re.compile(rf"^    {SITE} \S+: .*\[triaged equivalent\]$", re.M)
+TRIAGED = re.compile(rf"^    {SITE} (\S+): .*\[triaged equivalent\]$", re.M)
 PRODUCERS = {
     "tools/audit/seat/mutant_run.py": (
         'print(f"SURVIVED {rel}:{n} {op}  {new}"',
@@ -59,14 +59,15 @@ PRODUCERS = {
 
 
 def survivors(texts: list[str]) -> list[str]:
-    """Every survivor key the driver outputs report, less triaged-equivalent sites."""
+    """Every survivor key the driver outputs report, less triaged-equivalent mutants: a mark
+    speaks for its own operator, so a line's other survivor keeps the line listed."""
     found, triaged = set(), set()
     for t in texts:
         for rx in DRIVER_LINES:
             found.update(rx.findall(t))
-        found.update(k.split(" ", 1)[0] for k in mutation_table.survivor_sites(t))
+        found.update(tuple(k.split(" ")) for k in mutation_table.survivor_sites(t))
         triaged.update(TRIAGED.findall(t))
-    return sorted(found - triaged)
+    return sorted({site for site, _ in found - triaged})
 
 
 def unlisted(verdict: str, texts: list[str]) -> list[str]:
@@ -141,6 +142,10 @@ def _self_test() -> int:
              "    custom_components/x/b.py:11 const: n = 3  [triaged equivalent]\n")
     t("mutation_table: LIVES read, a triaged-equivalent site and a kill are not",
       survivors([table]) == ["custom_components/x/b.py:7"])
+    t("a triaged operator does not hide the line's other survivor",
+      survivors(["  LIVES a.py:7 GUARD_OFF\n  LIVES a.py:7 CMP_BOUND\n"
+                 "    a.py:7 GUARD_OFF: if x < y:\n"
+                 "    a.py:7 CMP_BOUND: if x < y:  [triaged equivalent]\n"]) == ["a.py:7"])
     t("--pin-killed: an UNPINNED ... -- lives line is read",
       survivors(["  UNPINNED custom_components/x/c.py:3 guard -- lives\n"]) == ["custom_components/x/c.py:3"])
     t("evidence with no driver output counts nothing",
