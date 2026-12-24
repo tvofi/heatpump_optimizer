@@ -75,10 +75,10 @@ self-test outside-contract rc=0 (6 s, logs/066.log)
 self-test tick-loop rc=0 (122 s, logs/067.log)
 self-test beat-job-rows rc=0 (96 s, logs/068.log)
 self-test selftest-absorb rc=0 (6 s, logs/069.log)
-self-test hooks-setup: NOT RUN to its end yet: running for 3 min, last line: no output yet
-self-test agy-local-ports: NOT RUN
-self-test throwaway-git-helper: NOT RUN
-self-test merge-train: NOT RUN
+self-test hooks-setup rc=0 (189 s, logs/070.log)
+self-test agy-local-ports rc=0 (2 s, logs/071.log)
+self-test throwaway-git-helper rc=0 (0 s, logs/072.log)
+self-test merge-train rc=0 (102 s, logs/073.log)
 self-test carry-check-and-the: NOT RUN
 self-test pin-rule: NOT RUN
 self-test ci-prelude: NOT RUN

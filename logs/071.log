@@ -1,0 +1,128 @@
+=== agy_cloud_dispatch.py --self-test ===
+  ok   call_service builds POST JSON request with csrf header cleanly
+  ok   expected_return_refs maps designer and design-reviewer roles cleanly
+  ok   status refuses fail-closed when HPO_STATE_DIR unset
+  ok   require_cloud_config refuses fail-closed when config env/flag unset
+  ok   build_service_request refuses fail-closed when LS tokens unset
+  ok   refuses fire without cloud_config
+  ok   refuses empty environmentId
+  ok   discover --save writes cloud config
+  ok   saved env-cloud-99
+  ok   fire succeeds
+  ok   CreateConversation passed pro + environmentId
+  ok   ledger updated
+  ok   status reads seat state
+  ok   archive marks archived=true
+  ok   init-queue creates dispatch/agy-cloud-queue
+  ok   enqueue refuses host path leak
+  ok   enqueue refuses hidden config dir leak
+  ok   same-role prompt cache prefix byte-identical up to SEAT_MARKER
+  ok   enqueue pushes manifest+prompt
+  ok   ledger logs via=agy-cloud-queue
+  ok   queue-status lists pending job-rev-4240
+  ok   ci-runner enqueue succeeds with probe/ci-4271 ref
+  ok   load_prompt_or_payload extracts cloud_dispatch.render nested content and inline Bus nonce
+  ok   enqueue --payload --dry-run succeeds with probe/rev-4299-<nonce8>
+  ok   load_prompt_or_payload preserves flat content + bus-nonce line fallback
+  ok   load_prompt_or_payload preserves messages.text fallback
+  ok   enqueue --payload refuses empty nested content
+  ok   enqueue --payload refuses non-dict event/data/message
+  ok   enqueue --payload refuses empty json object
+  ok   enqueue --payload refuses non-dict ccr
+  ok   enqueue --payload refuses non-list events/messages
+agy_cloud_dispatch self-test: 31 checks, 0 failed
+  ok   reports CLOUD-OK for fresh cloud-2
+  ok   reports CLOUD-STALE for 40m-old cloud-1
+  ok   reports CLOUD-NO-HEARTBEAT for missing cloud-3
+  ok   distinguishes ACTIVE-CLAIM vs STALE-CLAIM
+  ok   reports UNCLAIMED and REQUEUE-OWED
+  ok   counts exact 5 alerts
+  ok   null control: fresh workers with empty queue -> 0 alerts
+  CLOUD-STALE cloud-1: age=241.1h state=busy free=0/3 active=[none]
+  CLOUD-STALE cloud-2: age=240.5h state=polling free=2/3 active=[j1:testing]
+  CLOUD-NO-HEARTBEAT cloud-3 (no heartbeats/cloud-3.json)
+  STALE-CLAIM j-active: worker=cloud-2 age=240.6h note=
+  REQUEUE-OWED j-requeue: orphaned on cloud-1
+  STALE-CLAIM j-stale: worker=cloud-1 age=245.8h note=
+  UNCLAIMED j-wait: waiting=240.7h role=reviewer
+  ok   CLI --dir --strict exits 1 when stale alerts exist
+  ok   _clone_queue fetches queue branch with --no-tags (no tags fetched)
+agy_cloud_health self-test: 9 checks, 0 failed
+=== agy_cloud_admin_merge.py --self-test ===
+  ok   require_state_dir refuses fail-closed when unset
+  ok   require_state_dir returns explicit path
+  ok   legacy receipt helpers deleted (dr-9)
+  ok   refuse classify (missing/pending) without touching ruleset
+  ok   refuse classify (invalid/unsigned/P843/P844) without touching ruleset
+  ok   refuse classify (github-only refuses unnecessary toggle) without touching ruleset
+  ok   refuse classify (both refuses unnecessary toggle) without touching ruleset
+  ok   refuse DIRTY without touching ruleset
+  ok   refuse verdict (blocked quoting merge on line 2) without touching ruleset
+  ok   refuse verdict (Merge review: blocked) without touching ruleset
+  ok   refuse verdict (Merge review: approve) without touching ruleset
+  ok   refuse verdict (Fix review: blocked single-line) without touching ruleset
+  ok   refuse verdict (leading blank line before merge) without touching ruleset
+  ok   refuse verdict (trailing token after 40-hex head) without touching ruleset
+  ok   refuse verdict (unverified different head) without touching ruleset
+  ok   refuse preflight rejection without touching ruleset
+MERGED #4271 @ aaaaaaaa (ruleset 23698884 restored to active)
+postmerge: ok
+  ok   routes exclusively through classify --stage merge --ciproxy-lane --json
+  ok   summary carries ci_source/receipt_ref/receipt_head/carried_from without legacy keys (dr-9)
+  ok   happy path toggles disabled then active
+  ok   happy path logs MERGED to seat-ledger with receipt_ref
+  ok   merge failure still restores ruleset active
+agy_cloud_admin_merge self-test: 21 checks, 0 failed
+  ok   resolve_repo fails closed when HPO_REPO/HPO_REPO_DIR unset
+  ok   resolve_state fails closed when HPO_STATE_DIR unset
+  ok   resolve_repo returns explicit path when given
+  ok   resolve_state returns explicit path when given
+  ok   extracts PROMPT.md commit sha from payload
+  ok   reads verified PROMPT.md from git commit
+  ok   builds self-contained Antigravity subagent brief with hpo_exec wrapper and zero host paths
+  ok   missing commit returns None (null control)
+agy_dispatch_brief self-test: 8 checks, 0 failed
+  ok   CLI fails closed when required plugin/repo/state env vars are unset
+  ok   check before first sync reports drift (rc=1)
+  ok   initial sync writes all generated files (rc=0)
+  ok   AGENTS.md and orchestrator SKILL embed master CLAUDE.md verbatim, stay < 24KB, and omit host paths
+  ok   steward skill synced from .claude/skills/steward/SKILL.md
+  ok   strip_frontmatter quoted colon description
+  ok   strip_frontmatter null control returns empty description
+  ok   policy rule alpha.md synced to references/
+  ok   role table row fixer.md does not leak into hpo-policy-rules index
+  ok   check after sync is clean (rc=0)
+  ok   if-changed hits fast cache when origin/main unchanged
+  ok   if-changed stays cached across unrelated commits on origin/main
+  ok   sync across different commit SHAs produces wrote=0 byte-identical outputs
+  ok   check detects master CLAUDE.md update + new rule (rc=1)
+  ok   if-changed auto-syncs on origin/main move
+  ok   check detects orphaned rule reference
+  ok   sync removes orphaned rule reference
+agy_sync_from_claude self-test: 17 checks, 0 failed
+=== agy_capacity_sample.py --self-test ===
+  ok   refuses unset HPO_CAPACITY_DIR / HPO_STATE_DIR
+  ok   refuses unset HPO_AGY_BRAIN_DIR
+  ok   resolve_cap_dir accepts explicit path
+  ok   resolve_brain_dir accepts explicit path
+  ok   seeds hourly history + latest C sample
+  ok   weighted pct matches 35.0%
+  ok   throttles duplicate auto-sample inside interval
+  ok   owner anchor calibrates pct accurately (17.5%)
+agy_capacity_sample self-test: 8 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   prints status sections and resume summary offline
+agy_board self-test: 2 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   refuses missing s9/wake.sh
+  ok   runs wake.sh and emits AGY_WAKE banner + full output
+agy_wake self-test: 3 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   refuses mismatched sha12 and preserves compact-owed
+  ok   valid sha12 clears compact-owed and appends seat-ledger
+agy_compact_done self-test: 3 checks, 0 failed
+  ok   refuses unset HPO_STATE_DIR
+  ok   refuses unset HPO_REPO/HPO_REPO_DIR
+  ok   --env-only prints configured paths and tvofi identity
+  ok   -- executes command with HPO_REPO_DIR fallback
+hpo_exec self-test: 4 checks, 0 failed
