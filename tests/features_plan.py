@@ -4204,13 +4204,16 @@ R.check(
 )
 
 # P1/P2: a partial window (the first 32 steps): hot water is re-bought outside
-# it and the tank reports no floor breach.
+# it, and the shortfall the window leaves in the tank is reported (D6-s6-01).
 _cc_part = np.where(np.arange(96) < 32, _CC_CAP, _CC_PMAX)
 _cc_p1 = _cc_solve(_cc_part)
+_cc_p1_short = float(np.max(np.asarray(_cc_p1.sc["optimizer"]._dhw_requirement)
+                            - np.asarray(_cc_p1.res.dhw_temp_trajectory)[1:]))
 R.check(
-    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach",
+    "clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, and reports the tank it leaves short",
     _cc_p1.over == 0 and _cc_p1.sub == 0 and float(_cc_p1.dhw[:32].sum()) == 0.0
-    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") is None,
+    and float(_cc_p1.dhw[32:].sum()) > 0.0 and _cc_p1_short > 0.5
+    and _cc_p1.res.predictive_info.get("dhw_floor_breach_c") == round(_cc_p1_short, 3),
     f"over={_cc_p1.over} sub={_cc_p1.sub} dhw_in={float(_cc_p1.dhw[:32].sum()):.3f} "
     f"dhw_out={float(_cc_p1.dhw[32:].sum()):.3f} floor_breach={_cc_p1.res.predictive_info.get('dhw_floor_breach_c')}",
 )

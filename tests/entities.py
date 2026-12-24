@@ -4194,7 +4194,7 @@ def _p2_registry(sources):
              dispositions={
                  # R11-OWNER-STATUS-PILL moved hvac_action's test into the one
                  # reader it shares with the plan views' active_now.
-                 "entity.py::action_heating":
+                 "entity.py::_switched_on":
                      "a fraction of the plan's power range, ORed with the "
                      "action's heat_pump_on, which planned_draws_run set",
                  # R10-START-COUNTER-EDGES moved the over test out of
@@ -10169,7 +10169,7 @@ class _AdvHass(FakeHass):
 
 def _adv_cycle(data, config):
     return asyncio.run(coordinator_module._with_sensor_advisor(
-        FakeCoordinator(data, _config=dict(config), hass=_AdvHass()), dict(data)
+        FakeCoordinator(data, _config=dict(config), hass=_AdvHass(), entry=ENTRY), dict(data)
     ))
 
 
@@ -10218,7 +10218,7 @@ R.check(
 _adv_sv_hass = _AdvHass()
 _adv_sv_hass.config.language = "sv"
 _adv_sv_rows = asyncio.run(coordinator_module._with_sensor_advisor(
-    FakeCoordinator({}, _config=dict(_adv_two_zone), hass=_adv_sv_hass),
+    FakeCoordinator({}, _config=dict(_adv_two_zone), hass=_adv_sv_hass, entry=ENTRY),
     {"heat_pump_power_series": [3.0, 3.0]},
 ))["sensor_advisor"]["candidates"]
 _adv_en_rows = _adv_attr_rows
@@ -16100,6 +16100,55 @@ R.check(
     "every declared family sorts as one contiguous run in every shipped language (#1760)",
     not _FAM_SPLIT,
     "; ".join(_FAM_SPLIT),
+)
+# R12-SEAM-climate-state (D8-s2-01): the rows above read the catalogues, and
+# an entity whose class sets ``_attr_name = None`` shows its DEVICE's name
+# instead (Home Assistant's rule for a main feature). The names below are the
+# ones shown: each catalogue row through its class, the device's through
+# ``device_info``'s own translation key.
+_FAM_UNNAMED = {
+    (_p, _e._attr_translation_key)
+    for _p in integration.PLATFORM_LIST
+    for _e in collect(_importlib.import_module(f"heatpump_optimizer.{_p}"))
+    if any("_attr_name" in vars(_c) and vars(_c)["_attr_name"] is None
+           for _c in type(_e).__mro__ if _c.__module__.startswith("heatpump_optimizer"))
+}
+
+
+def _fam_device_name(_lang: str) -> str:
+    _info = _dev_coord.device_info
+    _key = _info.get("translation_key")
+    if _key is None:
+        return _info["name"]
+    return json.loads((ROOT / "translations" / f"{_lang}.json").read_text())["device"][_key]["name"]
+
+
+def _fam_shown(_lang: str, _row: tuple) -> str:
+    return _fam_device_name(_lang) if _row[:2] in _FAM_UNNAMED else _fam_name(_lang, _row)
+
+
+_FAM_SHOWN_SPLIT = []
+for _lang in SHIPPED_LANGS:
+    _order = [_r[:2] for _r in sorted(_FAM_ROWS, key=lambda _r: _FAM_COLLATION[_lang](_fam_shown(_lang, _r)))]
+    _FAM_SHOWN_SPLIT += [f"{_lang} {_tok}" for _tok, _m in sorted(_FAM_FAMILIES.items()) if _fam_runs(_order, _m) > 1]
+R.check(
+    "every family is one run by the names Home Assistant shows, in every language (D8-s2-01)",
+    not _FAM_SHOWN_SPLIT and ("climate", "heat_pump_optimizer") in _FAM_UNNAMED,
+    f"split: {_FAM_SHOWN_SPLIT}; device-named: {sorted(_FAM_UNNAMED)}",
+)
+_FAM_REPEATED = [
+    f"{_lang} {_r[1]}" for _lang in SHIPPED_LANGS for _r in _FAM_ROWS
+    if _r[:2] not in _FAM_UNNAMED and _fam_name(_lang, _r).startswith(_fam_device_name(_lang))
+]
+R.check(
+    "no entity repeats the device's name, which Home Assistant already puts before it",
+    not _FAM_REPEATED, f"{_FAM_REPEATED}",
+)
+R.check(
+    "the device carries the climate entity's catalogue name, and English keeps today's",
+    all(_fam_device_name(_lang) == _fam_name(_lang, next(_r for _r in _FAM_ROWS if _r[0] == "climate"))
+        for _lang in SHIPPED_LANGS) and _fam_device_name("en") == "Heat Pump Optimizer",
+    f"{[_fam_device_name(_lang) for _lang in SHIPPED_LANGS]}",
 )
 # Null control: the counter measures the sort, not the files' mtime. Renaming
 # one family member in memory must re-split its family -- the same perturbation
@@ -51965,6 +52014,19 @@ R.check(
     and len(_r12_name_null) == 1
     and _r12_dn == ["North House", "South House", "North House", "Heat Pump Optimizer"],
     f"dups={_r12_name_dups} null={_r12_name_null} dn={_r12_dn}",
+)
+# Home Assistant lets a device's translation_key win over its name, so a title
+# the user chose must carry none, and the default title must (D8-s2-01).
+_r12_e5 = FakeEntry(entry_id="r12_5")
+_r12_e5.title = None
+_r12_dk = [
+    HeatPumpOptimizerCoordinator(FakeHass(), _e).device_info.get("translation_key")
+    for _e in (_r12_e1, _r12_e2, _r12_e4, _r12_e5, FakeEntry(entry_id="r12_6"))
+]
+R.check(
+    "a chosen entry title is shown as typed, and only the default title follows the language (#4365, D8-s2-01)",
+    _r12_dk == [None, None] + ["heat_pump_optimizer"] * 3,
+    f"dk={_r12_dk}",
 )
 
 R.section("R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent")
