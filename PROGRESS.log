@@ -5,3 +5,4 @@
 1798145363 CKPT heartbeat: batch C detached run still fetching full history snapshot 0d6fbf0d61c1
 1798145598 CKPT ran doc_claims rc=0 snapshot affe2a59d110
 1798145606 CKPT published RESULT (after doc_claims) snapshot 8d6b46016816
+1798145646 CKPT ran config_flow_steps rc=0 snapshot 2a68202f9ae0
