@@ -47,3 +47,4 @@
 1798145137 CKPT LOCKSTEP (1), whole solve over the reference, three readings, this box. winter/tariff+cycle: batch B 282.1 267.9 188.4, peak cut 233.8 285.5 273.4, lockstep 188.8 185.7 184.1 (budget 207.3). winter/tariff+pv+cycle: batch B 168.3 284.3 302.6, peak cut 153.7 268.7 263.2, lockstep 175.0 188.9 189.2 (budget about 212). All six lockstep readings inside; evaluations 2618 throughout snapshot 50f0ff265c6a
 1798145142 CKPT LOCKSTEP (5): scipy.optimize.minimize does not return between evaluations; its callback can stop a run but not resume it with its history. Stepping it means calling scipy's private _lbfgsb.setulb. Its argument list has changed: scipy 1.18.1 keeps the old one as a comment above the new call. The manifest accepts any scipy>=1.10, so an own loop would need a copy per release, which is also a second copy of the descent. Threads as coroutines use only the public call snapshot 6e324e7229be
 1798145147 INBOX acked through 13
+1798145397 HB alive
