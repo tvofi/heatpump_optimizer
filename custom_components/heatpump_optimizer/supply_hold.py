@@ -137,7 +137,7 @@ def tank_reason(inp: ArbiterInputs) -> str | None:
         return "disinfecting"
     params = inp.params
     cold = getattr(params, "dhw_enabled", False) and float(inp.state.dhw_temperature) < float(
-        params.dhw_min_temp
+        params.dhw_store.store_temp_for_tap(params.dhw_min_temp)  # the minimum is the tap's
     )
     return "tank_cold" if cold else None
 
