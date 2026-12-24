@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-15 site(s): 14 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 39 min on 4 workers.
+15 site(s): 14 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 43 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF -- killed by tests/config_flow_steps.py: an entity source without a price sensor is price_entity_required; an entity price source with no price sensor is price_entity_required; clea
 pinned   custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP -- killed by tests/config_flow_steps.py: no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02); and a typed prefix that found nothing is not writ
@@ -25,5 +25,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:166 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:195 RETURN_DEL -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; a group stored with every field is written back as it was stored, 
 OPEN custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- table's own verdict: killed by tests/assistant.py; crash: {'tests/assistant.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'", 'tests/config_flow_steps.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'"}; time limit: none; cannot judge: none; not run: 2 
 
-still running: custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/entities.py for 8 min
+still running: custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/entities.py for 12 min
 VERDICT: INCOMPLETE
