@@ -3394,7 +3394,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Stille effektandel",
-          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi heves til 0,6); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting."
+          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi avvises); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting."
         },
         "entry_id": {
           "name": "Konfigurasjonsoppføring",
@@ -3480,7 +3480,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Stille effektandel",
-          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi heves til 0,6); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting; utelat feltet for å prise den lagrede andelen."
+          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi avvises); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting; utelat feltet for å prise den lagrede andelen."
         }
       }
     },
@@ -3582,7 +3582,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Stille effektandel",
-          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi heves til 0,6); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting, og å sende den erstatter en lagret lavere andel; utelat feltet for å beholde den lagrede."
+          "description": "Andelen av typeskiltets elektriske effekt varmepumpen beholder innenfor et stille tidsrom, 0,6 til 1,0 (en lavere verdi avvises); et målt tak for stille modus, der pumpen oppgir ett, tar dens plass. 1,0 begrenser ingenting, og å sende den erstatter en lagret lavere andel; utelat feltet for å beholde den lagrede."
         },
         "dhw_setpoint": {
           "name": "Settpunkt for varmtvann",

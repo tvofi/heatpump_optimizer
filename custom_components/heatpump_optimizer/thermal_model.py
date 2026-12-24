@@ -275,8 +275,8 @@ class ThermalParameters:
 
         # Neither of these is a divisor -- 0 does not produce inf/NaN, it
         # produces a house with no windows or two zones with no coupling,
-        # which is not a real building. The service schema has rejected 0
-        # here since _positive() existed; this closes the gap for the two
+        # which is not a real building. The service schema rejects 0
+        # here, as the options pages do; this closes the gap for the two
         # paths that never go through it: a value stored before validation
         # existed, and one carried forward across a restart (D6-03, #274).
         # NOT a restored snapshot -- snapshots.py stores learner payloads,
@@ -1157,9 +1157,6 @@ class ThermalParameters:
             values[key] = config.get(key) if config.get(key) in allowed else None
         values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
         values["flow_heat_c"] = configured_flow_heat_c(config)
-        values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
-            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
-            bool(config.get(const.CONF_DHW_COMBI_TANK_ENABLED, False)), values["pump_max_outlet_c"])
         values["dhw_enabled"] = dhw_enabled_from_config(config)
 
         # Demand windows: fall back to the default schedule when the stored
@@ -1188,7 +1185,10 @@ class ThermalParameters:
         # the same reason they are: one place, every loader.
         values["dhw_day_windows"] = parse_day_overrides(config)
 
-        return cls(**values)
+        params = cls(**values)
+        params.charge_offset_space_k, params.charge_offset_dhw_k = charge_offset_priors(
+            bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)
+        return params
 
 #: The fields only one topology reads. On two zones every reader takes the
 #: floors' masses and losses instead of the whole house's (D17-s1-03,
