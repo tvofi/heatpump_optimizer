@@ -160,7 +160,7 @@ instrument: Show the local alert lister (tools/pr/local_alerts.py) refusing its 
 instrument: Show the alert lister's mutants each refused by its self-test rc=0
 instrument: Show the pre-PR self-check refusing its own fixtures rc=0
 instrument: Show the PR opener (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures rc=0
-instrument: Show the PR argument builder refusing its own fixtures <nr>
+instrument: Show the PR argument builder refusing its own fixtures rc=0
 instrument: Show the supervised beat refusing its own fixtures <nr>
 instrument: Show the PR updater (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures <nr>
 instrument: Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures <nr>
