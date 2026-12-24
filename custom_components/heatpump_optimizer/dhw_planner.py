@@ -863,11 +863,8 @@ class DhwPlanner:
         wood_temps: np.ndarray | None,
         dt: float,
     ) -> np.ndarray:
-        """Coil-reduced draws for planning. Caller keeps the raw array for physics.
-
-        The credit is bounded by the nominal heat the wood tank holds
-        (``coil_held_kw``). The walk debits a tank below the mixed-use
-        temperature less than nominal, so this never credits more than it."""
+        """Coil-reduced draws for planning, never crediting more than the walk's
+        coil gives (``coil_held_kw``). Caller keeps the raw array for physics."""
         if wood_temps is None:
             return raw_draw_rates
         p = self.model.params

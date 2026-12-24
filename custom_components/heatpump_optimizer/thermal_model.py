@@ -45,11 +45,10 @@ from . import const
 from . import cop_law
 from . import mixing_valve
 from .valve_store import (
-    MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, outlet_rate_cap,
-    single_valve_rates,
-    source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
-    two_zone_uas, valve_flow_set,
-    valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
+    PLUMBING_ANSWERS, MeteredStep, SecondSource, SourceStep, buffer_capacity, charging_outlet_c, dhw_heat_cap_kw,
+    lift_delivery, metered_step, single_valve_rates, source_lifts, source_steps, source_track, tank_charge_rate,
+    tanks_coupled, two_tank_active, two_tank_coupling_kw, two_zone_flow_set, two_zone_lift, two_zone_uas,
+    valve_flow_set, valve_ua, _tank_bounded_draw,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -654,10 +653,8 @@ class ThermalParameters:
 
     @property
     def buffer_charge_max_c(self) -> float:
-        """The hottest the pump charges the buffer, °C: the tank's rating, or
-        the pump's maximum outlet where that is lower."""
-        ceiling = self.pump_max_outlet_c
-        return self.buffer_max_temp if ceiling is None else min(self.buffer_max_temp, ceiling)
+        """The hottest the pump charges the buffer, °C: its rating, or the pump's outlet limit if lower."""
+        return min(self.buffer_max_temp, self.pump_max_outlet_c or self.buffer_max_temp)
 
     @property
     def buffer_tank_thermal_mass(self) -> float:
@@ -2471,31 +2468,13 @@ def _valve_two_zone_batch(
         avail_wood = ext - q_wood_loss + C_w * np.maximum(
             0.0, T_wood - floor_temp
         ) / max(dt, 1e-6)
-        avail_hp = (
-            thermal_power
-            - q_buf_loss
-            + C_buf
-            * np.maximum(0.0, T_buf - floor_temp)
-            / max(dt, 1e-6)
-        )
         wood_draw = np.minimum(
             w * drawn, np.maximum(avail_wood, 0.0)
         )
-        hp_draw = np.minimum(
-            drawn - wood_draw, np.maximum(avail_hp, 0.0)
-        )
-        delivered = wood_draw + hp_draw
+        delivered = wood_draw + _tank_bounded_draw(
+            drawn - wood_draw, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
     else:
-        available = (
-            thermal_power
-            - q_buf_loss
-            + C_buf
-            * np.maximum(0.0, T_buf - floor_temp)
-            / max(dt, 1e-6)
-        )
-        delivered = np.minimum(
-            drawn, np.maximum(available, 0.0)
-        )
+        delivered = _tank_bounded_draw(drawn, thermal_power, q_buf_loss, C_buf, T_buf, floor_temp, dt)
     # The scalar three-way branch, as multiplicative
     # selectors on already-computed values: bit-identical
     # in every arm (q*scale, q*1.0, or 0.0 exactly). The
@@ -2978,8 +2957,7 @@ def dhw_coil_draw_reduction(
 
 
 def coil_held_kw(p: ThermalParameters, wood_temp: float, dt_hours: float) -> float:
-    """The most heat the wood tank gives the coil in one step, kW: what it
-    holds above the inlet the coil cools it towards."""
+    """The most heat the wood tank gives the coil in one step, kW: what it holds above the inlet."""
     return max(0.0, wood_temp - p.dhw_inlet_reference) * p.wood_tank_thermal_mass / max(dt_hours, 1e-6)
 
 
@@ -3982,21 +3960,7 @@ class ThermalModel:
             dT_buf = (thermal_power - q_rad_from_buf - q_floor_from_buf - q_buf_loss) / C_buf
         self._step_buffer_refused = 0.0
         if throttled:
-            # Physical ceiling: heat that would push the tank past its safe
-            # temperature cannot go there.
-            # Charging must not push past the cap — but only the charging
-            # direction is clamped. An unconditional min() forced a tank read
-            # *above* the cap down to it within one step, deleting the excess
-            # stored energy from the model (13.4 kWh in a 15-minute step for a
-            # 75 °C reading against a 60 °C cap) instead of letting it cool at
-            # its physical rate.
-            dT_cap = max(0.0, p.buffer_max_temp - T_buf) / max(dt_hours, 1e-6)
-            if p.pump_max_outlet_c is not None:
-                dT_cap = min(dT_cap, float(outlet_rate_cap(
-                    p.pump_max_outlet_c, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours)))
-            if dT_buf > dT_cap:
-                self._step_buffer_refused = (dT_buf - dT_cap) * C_buf
-                dT_buf = dT_cap
+            dT_buf, self._step_buffer_refused = map(float, tank_charge_rate(p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours))
         # The tank paid its share above; the zones get the source's too.
         self._step_source_kw = src_rad + src_floor
 
@@ -4515,21 +4479,9 @@ class ThermalModel:
         area_ratio = p.upper_floor_area_ratio
         # Two-zone valve geometry: uniform per batch.
         if p.two_zone_enabled and throttled:
-            design_power = p.max_electrical_power * p.cop_nominal_floored
-            design_dt = p.emitter_design_delta_t_floored
-            ua_rad = rad_fraction * design_power / design_dt
-            ua_floor = (1.0 - rad_fraction) * design_power / design_dt
-        # The single-zone valve's conductance, uniform per batch: every
-        # emitter sits on the slab, so the valve's UA is the nameplate
-        # output's. Written out rather than `valve_ua(p)` because this is a
-        # solver hot path and the production-call channel counts the call;
-        # the conditional evaluates nothing on an unvalved batch.
-        ua_valve = (
-            p.max_electrical_power * p.cop_nominal_floored
-            / p.emitter_design_delta_t_floored
-            if throttled and not p.two_zone_enabled
-            else 0.0
-        )
+            ua_rad, ua_floor = two_zone_uas(p)
+        # The single-zone valve's conductance, every emitter on the slab; asked once per batch.
+        ua_valve = valve_ua(p) if throttled and not p.two_zone_enabled else 0.0
         C_w = p.wood_tank_thermal_mass
 
         T_upper = upper[:, 0].copy()
@@ -4610,15 +4562,9 @@ class ThermalModel:
                     else:
                         dT_buf = (thermal_power - q_rad - q_floor - q_buf_loss) / C_buf
                     if throttled:
-                        dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / max(dt, 1e-6)
-                        if p.pump_max_outlet_c is not None:
-                            dT_cap = np.minimum(dT_cap, outlet_rate_cap(
-                                p.pump_max_outlet_c, dT_buf, cop * heat_per_cop_i, T_buf, C_buf, dt))
-                        over = dT_buf > dT_cap
-                        # Accumulated per substep, averaged at record time --
-                        # exactly the scalar path's refused += / n_sub.
-                        refused_acc = refused_acc + np.where(over, (dT_buf - dT_cap) * C_buf, 0.0)
-                        dT_buf = np.where(over, dT_cap, dT_buf)
+                        # Accumulated per substep, averaged at record time, as the scalar path does.
+                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, cop * heat_per_cop_i, T_buf, C_buf, dt)
+                        refused_acc = refused_acc + refused_sub
                     if src_i is not None:
                         q_rad = q_rad + src_rad
                         q_floor = q_floor + src_floor
@@ -4853,9 +4799,10 @@ class ThermalModel:
         half. The wood tank gives up exactly that share -- debiting it the
         nominal coil heat deleted ``(1 - scale) * coil`` per step below the
         mixed-use temperature (R9 D2-s1-02). It never gives up more than it
-        holds above the inlet; the rest stays in the draw. The mains temperature is the
-        shared inlet reference, the number the draw was computed from, so
-        the coil's cold-side base and the wood tank's floor are one value.
+        holds above the inlet; the rest stays in the draw. The mains
+        temperature is the shared inlet reference, the number the draw was
+        computed from, so the coil's cold-side base and the wood tank's floor
+        are one value.
         Mutates ``state.wood_tank_temperature``.
         """
         wood = state.wood_tank_temperature
