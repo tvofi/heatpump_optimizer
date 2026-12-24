@@ -42,7 +42,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  instrument self-test 23: python3 -I tools/pr/depgraph.py --self-test  (log: logs/031.log)
 - rc=0  instrument self-test 24: if test -f tools/audit/app_comment.sh; then bash tools/audit/app_comment.sh --self-test; e  (log: logs/032.log)
 - rc=1  instrument self-test 25: bash tools/audit/seat/bus.sh --self-test  (log: logs/033.log)
-- NOT RUN  instrument self-test 26: bash tools/audit/seat/train.sh --self-test
+- rc=0  instrument self-test 26: bash tools/audit/seat/train.sh --self-test  (log: logs/034.log)
 - NOT RUN  instrument self-test 27: if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs 
 - NOT RUN  instrument self-test 28: if test -f .claude/workflows/figure_census.mjs; then node .claude/workflows/figure_census.
 - NOT RUN  instrument self-test 29: if test -f tools/audit/round6/D11/fix/codeowners_gap.py; then python3 -I tools/audit/round
