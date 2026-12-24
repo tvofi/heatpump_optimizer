@@ -48,7 +48,8 @@ from heatpump_optimizer import pump_arbiter as _sa_pa
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer import running_signal as _ds_rs
 from heatpump_optimizer.entry_config import EntryConfig as _DsConfig
-from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES
+from heatpump_optimizer import dhw_start as _bl_start, duty_legs as _bl_legs
+from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES, FrequencyMap
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg
 from heatpump_optimizer.thermal_model import ThermalModel as _DspTM, ThermalParameters as _DspTP
 
@@ -8786,6 +8787,55 @@ R.check(
     "_update_current_state never republishes a replaced context or pre-await state (#4696)",
     _r12sc_rp == [True, True, True],
     f"outcomes={_r12sc_rp}",
+)
+
+R.section("R12-SEAM-actuation-feedback: the booked level is the level delivered")
+# D16-k2-8, 4654 and D3-k3-4: the frequency between two evidenced mids, the level of a step's
+# heating leg, and the frequency map's first folds.
+_bl_map = FrequencyMap()
+for _ in range(FREQ_MIN_SAMPLES):
+    _bl_map.observe(45.0, 2.0, 20.0, 120.0)
+    _bl_map.observe(95.0, 6.0, 20.0, 120.0)
+_bl_hz = [_bl_map.recommend(kw, 20.0, 120.0) for kw in (4.0, 3.0, 6.0, 2.0, 1.0, 6.1)]
+R.check(
+    "between two evidenced mids the frequency is their linear crossing (#4405); null control: at a mid, and below "
+    "the lowest, that mid, and above the highest the entity's maximum",
+    _bl_hz == [70.0, 57.5, 95.0, 45.0, 45.0, 120.0],
+    f"{_bl_hz}",
+)
+_bl_fold, _bl_seen = FrequencyMap(), []
+for _kw in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0):
+    _bl_fold.observe(50.0, _kw, 0.0, 100.0)
+    _bl_seen.append(next(iter(_bl_fold.buckets.values()))[0])
+R.check(
+    "a frequency bucket's first five folds are a plain mean and the sixth is its first weighted one (#4728)",
+    FREQ_MIN_SAMPLES == 5 and all(abs(a - b) < 1e-12 for a, b in zip(_bl_seen, (0.02, 0.03, 0.04, 0.05, 0.06)))
+    and 0.06 < _bl_seen[5] < 0.07 - 1e-4,
+    f"{_bl_seen}",
+)
+
+
+def _bl_level(space, dhw, i=0, floor=None, **rule):
+    return _bl_legs.leg_level(space, dhw, i, floor, _bl_legs.DEFAULT_RULE._replace(**rule))
+
+
+_bl_rows = {
+    "two legs": _bl_level([1.5, 1.5], [2.0, 0.0]), "a space step": _bl_level([1.5, 1.5], [2.0, 0.0], 1),
+    "a hot-water step": _bl_level([0.0], [2.0]), "short share, whole": _bl_level([2.0], [0.6]),
+    "30-minute minimum legs, whole": _bl_level([1.5, 1.5, 1.5], [2.0, 0.0, 0.0], heat_min=30.0, dhw_min=30.0),
+    "hot water under the floor": _bl_level([1.5], [0.8], floor=1.0), "no hot-water plan": _bl_level([1.5], []),
+}
+R.check(
+    "a step with two legs heats at its whole draw, a step served whole at its space draw (4654)",
+    _bl_rows == {"two legs": 3.5, "a space step": 1.5, "a hot-water step": 0.0, "short share, whole": 2.0,
+                 "30-minute minimum legs, whole": 1.5, "hot water under the floor": 1.5, "no hot-water plan": 1.5},
+    f"{_bl_rows}",
+)
+_bl_run = [0.0, 2.0, 2.0, 0.0, 2.0]
+R.check(
+    "a dropped run is zero from the step served to its end, and a later run stays",
+    _bl_start.without_run(_bl_run, 1) == [0.0, 0.0, 0.0, 0.0, 2.0] and _bl_start.without_run(_bl_run, 2) == [0.0, 2.0, 0.0, 0.0, 2.0]
+    and _bl_start.without_run(_bl_run, 4) == [0.0, 2.0, 2.0, 0.0, 0.0],
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

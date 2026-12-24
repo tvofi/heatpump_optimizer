@@ -263,6 +263,14 @@ def leg_ends(
     return first, last, two
 
 
+def leg_level(space_kw: Any, dhw_kw: Any, i: int, floor: float | None, rule: LegRule = DEFAULT_RULE) -> float | None:
+    """The level step ``i``'s heating leg runs at, kW (#4654): the whole draw where the step has
+    two legs (:func:`leg_ends`), each taking the pump for its share of it, else the space draw."""
+    space, dhw = np.asarray(space_kw, dtype=float), np.zeros(len(space_kw))
+    dhw[: len(dhw_kw)] = dhw_kw[: len(space_kw)]
+    return finite_float(space[i] + dhw[i] if leg_ends(space, dhw, floor, rule=rule)[2][i] else space[i])
+
+
 def plan_legs(
     space_kw: Any, dhw_kw: Any, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
     step_minutes: float = PLAN_STEP_MINUTES,

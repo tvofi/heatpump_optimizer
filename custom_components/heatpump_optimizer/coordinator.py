@@ -4242,6 +4242,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             defrosting=self._pump_signals.defrosting,
             opt_config=ctx._opt_config,
             draw=self._accuracy.draw,
+            leg_rule=duty_switch.leg_rule(duty_switch.record_for(self), ctx._config),
             disinfecting=self._legionella.disinfect.memo is True,
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
@@ -10481,7 +10482,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # path that stopped listening — three cycles of routine MPC
             # idle must not stand control down.
             watch_active = (
-                planned_draw_runs(self._commanded_power()) and reported >= hz_min
+                planned_draw_runs(pump_arbiter.served_kw(self, self._commanded_split())) and reported >= hz_min
                 and not defrost_interval(self._pump_signals.defrosting)
             )
             if self._freq_watchdog.note_report(reported, active=watch_active):
@@ -10531,7 +10532,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
         target = self._freq_map.recommend(
-            self._commanded_power() or 0.0, hz_min, hz_max
+            pump_arbiter.served_kw(self, self._commanded_split()), hz_min, hz_max
         )
         if target is None:
             return False
@@ -10567,10 +10568,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         reported, hz_min, hz_max, source = self._freq_entity_reading()
         mode = self._freq_mode()
-        recommended = None
-        exhausted = False
+        recommended, exhausted = None, False
+        range_hz: list[float] | None = None
+        evidence: dict[str, Any] = {}
         if mode != "unconfigured":
-            target = self._commanded_power() or 0.0
+            range_hz, evidence = [round(hz_min, 1), round(hz_max, 1)], self._freq_map.summary(hz_min, hz_max)
+            target = pump_arbiter.served_kw(self, self._commanded_split())
             recommended = self._freq_map.recommend(target, hz_min, hz_max)
             # "Running flat out on faith" must be visible: the flat-out
             # answer above the map's evidence is deliberate, but the user
@@ -10585,16 +10588,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "recommended_hz": recommended,
             "evidence_exhausted": exhausted,
             "commanded_hz": self._freq_watchdog.commanded,
-            "range_hz": (
-                [round(hz_min, 1), round(hz_max, 1)]
-                if mode != "unconfigured"
-                else None
-            ),
-            "map": (
-                self._freq_map.summary(hz_min, hz_max)
-                if mode != "unconfigured"
-                else {}
-            ),
+            "range_hz": range_hz,
+            "map": evidence,
         }
         if source is not None:
             # Only a configured view gains the key, so the unconfigured
