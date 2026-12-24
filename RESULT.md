@@ -38,7 +38,7 @@ instrument: Show the plan page stager refusing a page it may not publish rc=0
 instrument: Show the outside intake owing, answering once and refusing its fixtures rc=0
 instrument: Show the bottleneck alert tripping each rule once and silent on its null control rc=0
 instrument: Show the scorecard holding each of its lines to its null control rc=0
-instrument: Show the stable tools ref promoting only a machinery-green commit of main, fast-forward <nr>
+instrument: Show the stable tools ref promoting only a machinery-green commit of main, fast-forward rc=0
 instrument: Show replay_draws passing gh's escape flag only where this gh has it <nr>
 instrument: Show the round metrics reading unread on an empty input and each read on a planted one <nr>
 instrument: Show the token ledger keying usage per seat and leaving an unledgered class unread <nr>
