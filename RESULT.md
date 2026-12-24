@@ -18,7 +18,7 @@ fold_ledger check (merged tree) rc=0
 policy_lint.mjs rc=0
 closure.py no-copies rc=0
 derive_closures rc=0
-closure-check <nr>
+closure-check rc=0
 mutation_table.py <nr>
 stress.py <nr>
 run.sh <nr>
