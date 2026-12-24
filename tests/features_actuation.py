@@ -4421,15 +4421,16 @@ async def _lc_registry():
     ticked = _asyncio.ensure_future(tasks.run(_work("tick", 30.0)))
     refresh = _asyncio.ensure_future(_work("refresh", 30.0))
     await _asyncio.sleep(0)
+    began = _lc_time.monotonic()
     await tasks.end(_landed(), refresh)
-    over = list(log)
+    over, prompt = list(log), _lc_time.monotonic() - began < 2.0
     await tasks.run(_work("late tick", 0.0))
-    return over, tasks.spawn(_work("late save", 0.0)), ticked.done() and refresh.done(), log[len(over):]
+    return over, tasks.spawn(_work("late save", 0.0)), ticked.done() and refresh.done() and prompt, log[len(over):]
 
 
 _lc_got = _lc_run(_lc_registry())
 R.check("an unload waits at most 5 s for work that will not end", _lc_et.END_WAIT_S == 5.0)
-R.check("the end waits for the write, then cancels stop work, ticks and the refresh, and lets loads and saves finish",
+R.check("the end waits for the write, then cancels stop work, ticks and the refresh, and lets loads and saves finish, promptly",
         _lc_got[0][:2] == ["landed", "stop taken False"] and _lc_got[0][-2:] == ["save", "load"]
         and set(_lc_got[0][2:-2]) == {"search cancelled", "tick cancelled", "refresh cancelled"}
         and _lc_got[1:] == (None, True, []), str(_lc_got))
