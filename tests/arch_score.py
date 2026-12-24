@@ -1136,6 +1136,10 @@ def _num_by(fn: float, cfg):
     fn(cfg)
 
 
+def _num_calls(fn: float):
+    fn(HeatPumpOptimizerCoordinator()._opt_config)
+
+
 def _maybe_num(cfg: "float | None"):
     cfg.x = 1
 
@@ -1270,6 +1274,7 @@ _REACHES = {
     "call: through a callable whose parameter is annotated a number": (0, "_num_by(_bump, {H})"),
     "call: field annotated a number": (1, "_Numbered({H}).go()"),
     "call: dataclass field annotated a number": (1, "_Data(None, {H}).n.x = 1"),
+    "call: hub held three objects deep": (0, "_bump(_Keep(_Keep(_Keep({H}))).cb.cb.cb)"),
     "call: coroutine": (1, "asyncio.create_task(_awaited({H}))"),
     "call: method": (1, "_Bumper().apply({H})"),
     "call: unbound method": (1, "_Bumper.apply(_Bumper(), {H})"),
@@ -1305,6 +1310,11 @@ _REACHES = {
     "caller: callable in a `**` splat": (1, 'threading.Thread(**{"target": _bump, "args": ({H},)}).start()'),
     "caller: callable inside an argument": (1, "run_all([(_bump, {H})])"),
     "caller: hub before the callable": (1, "json.dumps({H}, default=_bump)"),
+    "caller: callable before the callback": (1, "sorted([_bump], key=lambda g: g({H}))"),
+    "caller: object before the callback": (1, "json.dumps(_Bumper(), default=lambda s: s.apply({H}))"),
+    "caller: callable a callable beside it returns": (1, "list(map(operator.call, map(lambda _: _bump, [1]), [{H}]))"),
+    "caller: callable the calling function was handed":
+        (1, "def _by(f):\n    sorted([f], key=lambda g: g({H}))\n_by(_bump)"),
     "caller: method of an object beside the hub": (0, "json.dump({H}, _Bumper())"),
     "caller: hub in a container before the callable": (1, 'json.dumps({"a": [{H}]}, default=_bump)'),
     "caller: hub under a keyword of the caller's own": (1, 'urllib.parse.urlencode({"a": 1}, safe={H}, quote_via=_two)'),
@@ -1380,6 +1390,26 @@ def hub_reaches() -> None:
         ("an annotated number read off a hub is no part of it", "json.dumps({H}.w, default=_bump)", 0),
         ("a part of a hub only a method sets", "json.dumps({H}.v, default=_bump)", 1),
         ("an object built on a hub is not the hub", "self.hass.run(_bump, _Holder({H}))", 0),
+        ("a callable two objects deep", "_Keep(_Keep(_bump)).cb.cb({H})", 1),
+        ("a hub two objects deep", "_Keep(_Keep({H})).cb.cb.x = 1", 1),
+        ("a write through what an object three deep holds", "_Keep(_Keep(_Keep({H}))).cb.cb.x = 1", 1),
+        ("a wrapper three objects deep calls what it holds", "_Wrap(_Wrap(_Wrap(_bump)))({H})", 1),
+        ("a bound method two objects deep keeps its object", "_Keep(_Keep(_Holder({H}).apply)).cb.cb()", 1),
+        ("an object built on itself in a recursive call ends", "def _in(c):\n    c.cb.x = 1\n    _in(_Keep(c))\n_in(_Keep({H}))", 1),
+        ("an object built on a container of itself ends", "def _in(c):\n    c.cb.x = 1\n    _in(_Keep([c]))\n_in(_Keep({H}))", 1),
+        ("a namespace built on itself ends",
+         "def _in(c):\n    c.cb.x = 1\n    _in(SimpleNamespace(cb=c))\n_in(SimpleNamespace(cb={H}))", 1),
+        ("a bound method built on itself ends",
+         "def _in(f):\n    f(1)\n    _in(_Wrap(f).__call__)\n_in(_Wrap(lambda e: _bump({H})).__call__)", 1),
+        ("a partial built on itself ends",
+         "def _in(f):\n    f()\n    _in(functools.partial(_Wrap(f).__call__, 1))\n_in(lambda: _bump({H}))", 1),
+        ("callables that hand each other on end", "self.hass.run(lambda f: _Keep(f), lambda k: _Keep(k), _bump, {H})", 1),
+        ("a sort key is not put into what it sorts", "c = [object()]\nc.sort(key=_bump)\nc[0]({H})", 0),
+        ("a container keeps a callable put into it", "c = []\nc.extend([_bump])\nc[0]({H})", 1),
+        ("a lambda's body is not what it is given", "self.hass.run(_bump, lambda: 1 if {H} is None else 2)", 0),
+        ("a callback given a callable and no hub writes none", "sorted([_bump], key=lambda g: g(object()))", 0),
+        ("a callable in a parameter annotated a number is not called", "sorted([_bump], key=_num_calls)", 0),
+        ("a part of a hub before a callable that takes a number", "json.dumps({H}.y, default=_num)", 1),
         ("a hub in a call in a container", "self.hass.run(_bump, [self.hass.wrap({H})])", 1),
         ("a callable in a container held first", "jobs = [(_bump, 1)]\nself.hass.run(jobs, {H})", 1),
         ("a callable returns a container of hubs", "self.hass.run(_bump, lambda: [{H}])", 1),
@@ -1431,7 +1461,7 @@ _CALLEES = {
 #: Each way ``ast.Call`` passes an argument: its two fields, plain and splatted.
 _PASSED = {"args": "({H})", "args, Starred": "(*({H},))", "keywords": "(cfg={H})", "keywords, no arg": '(**{"cfg": {H}})'}
 #: Each ``inspect`` parameter kind, as the signature that has it.
-_KINDS = {"POSITIONAL_ONLY": "cfg, /", "POSITIONAL_OR_KEYWORD": "cfg", "KEYWORD_ONLY": "*, cfg", "VAR_POSITIONAL": "*cfg",
+_PARAM_KINDS = {"POSITIONAL_ONLY": "cfg, /", "POSITIONAL_OR_KEYWORD": "cfg", "KEYWORD_ONLY": "*, cfg", "VAR_POSITIONAL": "*cfg",
           "VAR_KEYWORD": "**cfg"}
 
 #: Where the callable stands in a call of outside code, and where the hub does: the two are planted in either order.
@@ -1442,6 +1472,18 @@ _HUB_AT = {"plain": "{H}", "in a list": "[{H}]", "in a dict": '{"h": {H}}', "in 
            "y.wrap({H})", "in a splat": "*(1, {H})", "returned": "lambda: {H}", "in a set": "{1, {H}}",
            "in a comprehension": "[h for h in ({H},)]", "in an object": "_Holder({H}).cfg", "chosen": "({H} if 1 else None)",
            "keyword": "k2={H}", "keyword splat": '**{"k3": {H}}', "receiver": ""}
+
+
+#: What a callback may be handed that is no hub, and how it takes a hub from there to a write: per ``ast.expr`` class a
+#: call can name its callee by (``_CALLEES``), the value given and the callee over it, as the parameter ``g``.
+_GIVEN = {
+    "Name": [("_bump", "g"), ("lambda c: _bump(c)", "g"), ("_Bumper().apply", "g"), ("_Runs()", "g"),
+             ("functools.partial(_two, 1)", "g")],
+    "Attribute": [("_Bumper()", "g.apply"), ("_Keep(_bump)", "g.cb")], "Call": [("lambda: _bump", "g()")],
+    "Subscript": [("(1, _bump)", "g[1]"), ('{"f": _bump}', 'g["f"]')], "Lambda": [("_bump", "(lambda c: g(c))")],
+    "IfExp": [("_bump", "(g if 1 else None)")], "BoolOp": [("_bump", "(g or None)")], "NamedExpr": [("_bump", "(q := g)")],
+    "Await": [("_picked", "(await g())")],
+}
 
 
 def outside_signatures() -> tuple[set[str], set[tuple[str, str]]]:
@@ -1499,12 +1541,12 @@ def hub_ways_in() -> None:
     R.check("hub_solve_writes ways in: ast.Call passes by its two fields and by nothing else",
             set(ast.Call._fields) - {"func"} == {p.split(",")[0] for p in _PASSED}, f"{ast.Call._fields}")
     R.check("hub_solve_writes ways in: every parameter kind has a signature",
-            {k.name for k in inspect._ParameterKind} == set(_KINDS), f"{list(inspect._ParameterKind)}")
+            {k.name for k in inspect._ParameterKind} == set(_PARAM_KINDS), f"{list(inspect._ParameterKind)}")
     picked = "\n\nasync def _picked():\n    return _bump\n"
     judge("callee by argument form", {(c, p): f + how for c, f in _CALLEES.items() if f for p, how in _PASSED.items()},
           picked, 36)
     bound, hub = {}, object()
-    for kind, sig in _KINDS.items():
+    for kind, sig in _PARAM_KINDS.items():
         body = {"VAR_POSITIONAL": "cfg[0].x = 1", "VAR_KEYWORD": 'cfg["cfg"].x = 1'}.get(kind, "cfg.x = 1")
         for default in ("", "=None") if not kind.startswith("VAR") else ("",):
             here = sig.replace("cfg", f"cfg{default}")
@@ -1528,6 +1570,27 @@ def hub_ways_in() -> None:
             late = sorted(order, key=lambda a: (a.startswith("**"), a.startswith(("k1=", "k2="))))
             placed[c, h, order[0] == fs] = f"x.run({', '.join(late)})"
     judge("place of the callable by place of the hub in a call of outside code", placed, least=250)
+
+    R.check("hub_solve_writes ways in: a callback calls what it is handed by every callee class",
+            set(_GIVEN) == {c for c, f in _CALLEES.items() if f}, f"{sorted(_GIVEN)}")
+    handed, blank = {}, {}
+    for (kind, given), (at, place) in itertools.product(_GIVEN.items(), _HUB_AT.items()):
+        for value, callee in given:
+            back = f"lambda g: {callee}({{H}})"
+            lead = ""
+            if kind == "Await":  # a lambda cannot await
+                lead, back = f"async def _k(g):\n    {callee}({{H}})\n", "_k"
+            at_ = place.replace("{H}", value)
+            for first in (True, False):
+                order = (at_, back) if first else (back, at_)
+                late = sorted(order, key=lambda a: (a.startswith("**"), a.startswith("k2=")))
+                prog = f"x.run({', '.join(late)})" if at_ else f"y.wrap({value}).run({back})"
+                handed[value, callee, at, first] = lead + prog
+                blank[value, callee, at, first] = lead + prog.replace(value, "object()", 1) if value not in back else lead + "pass"
+    judge("value a callback calls by its place in a call of outside code", handed, picked, least=350)
+    false = [k for k, prog in blank.items() if sites(prog, HUB, picked)]
+    R.check("hub_solve_writes ways in null: a callback handed a plain object in the callable's place calls nothing",
+            not false, f"{len(false)}: {false[:8]}")
 
     names, pairs = outside_signatures()
     names -= {"partial"}  # it binds in order: ``hub_reaches`` plants it
