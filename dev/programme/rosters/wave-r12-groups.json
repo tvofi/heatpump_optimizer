@@ -469,7 +469,7 @@
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
-    "pr": 4897
+    "pr": 4913
    },
    "prework": {
     "4480": "no STATUS line",
@@ -1971,7 +1971,8 @@
     "commit": "3fc2b8a5ddc7066781cf9c03592201ec33379dec",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json'] -> ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json', 'docs/heat-curve.md']"
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json'] -> ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json', 'docs/heat-curve.md']",
+    "pr": 4914
    },
    "prework": {
     "4408": "no STATUS line",
@@ -10149,7 +10150,7 @@
     "commit": "ab86d4493bc50d3a1df6d2aaaa809ab3aca2e299",
     "last_step": null,
     "next_step": "dispatch fixer.md",
-    "pr": null,
+    "pr": 4915,
     "note": "plan source: plan/r12 revision 13; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW, R12-NZONE-CARD-DOCS, R12-MOVE-M3-DUPLICATION, R12-SEAM-card-visual-F, R12-SEAM-learners-sysid-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
    "prework": {},
@@ -10981,7 +10982,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md now, ahead of every other text group",
-    "pr": null,
+    "pr": 4912,
     "note": "plan source: plan/r12 plan move 2026-12-23, late D5 and D6 findings; overlap admitted (R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-NZONE-CONFIG-FLOW, R12-NZONE-CARD-DOCS, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-SEAM-services-repairs-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2) | move-finding #4533 from R12-TEXT-product-strings (issues)"
    },
    "gates_finders": false,
