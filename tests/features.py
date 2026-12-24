@@ -15545,8 +15545,6 @@ async def _fr_failed_unload(scope="both"):
     return entry, hass.config_entries, (disk, after), c, (done, said)
 
 
-from homeassistant.exceptions import HomeAssistantError as _FrRefused  # noqa: E402
-
 _fr_nu_entry, _fr_nu_mgr, _fr_nu_disk, _fr_nu_c, (_fr_nu_done, _fr_nu_said) = _aio.run(_fr_failed_unload())
 R.check(
     "a refused unload changes nothing but the undo point: settings, every store and the heat-loss pair as before",
@@ -15563,14 +15561,11 @@ R.check(
 _fr_nu_c.hass.config_entries.async_unload = _fr_nu_mgr.async_unload
 try:
     _fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
-except _FrRefused as _fr_nu_err:
-    _fr_nu_undo = _fr_nu_err.translation_key
-R.check(
-    "a refused unload refuses the undo too, saying so and not that no snapshot qualifies, and the undo point stays",
-    _fr_nu_undo == "restore_learned_snapshot_undo_refused" and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
-    and _fr_nu_mgr.set_up == [],
-    f"undo {_fr_nu_undo}",
-)
+except Exception as _fr_nu_err:  # noqa: BLE001 - the refusal is the reading
+    _fr_nu_undo = getattr(_fr_nu_err, "translation_key", repr(_fr_nu_err))
+R.check("a refused unload refuses the undo too, saying so and not that no snapshot qualifies, and the undo point stays",
+        _fr_nu_undo == "restore_learned_snapshot_undo_refused" and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
+        and _fr_nu_mgr.set_up == [], f"undo {_fr_nu_undo}")
 # Once a weekly snapshot is newer, the restore is the ordinary one again.
 _fr_w_before, _fr_w_entry, _, _ = _fr_case("learners", "fr_weekly")
 _fr_w_ring = _fr_w_entry.runtime_data._snapshot_ring
@@ -27549,13 +27544,6 @@ for _ in range(FREQ_WATCHDOG_TICKS + 1):
 R.check(
     "persistent divergence stands control down to observe and latches",
     _ct7._freq_fallback and _ct7._freq_mode() == FREQ_MODE_OBSERVE,
-)
-_ct7_notice = [kw for _d, i, kw in getattr(_ct7.hass, "issues", []) if i == "freq_watchdog"]
-R.check(
-    "the stand-down raises one persistent notice naming the entity",
-    [(kw["translation_key"], kw.get("is_persistent"), kw["translation_placeholders"]) for kw in _ct7_notice]
-    == [("freq_watchdog", True, {"entity": "number.freq"})],
-    f"{_ct7_notice}",
 )
 _n7 = len(_ct7.hass.services.calls)
 _ct7._freq_last_write = None
@@ -42587,9 +42575,7 @@ _ET_KEYS = {
     "set_thermal_params_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "set_thermal_params_house_field_two_zone": {"field"},
     "set_thermal_params_zone_field_one_zone": {"field"},
-    "assign_entity_missing": {"entity_id"},
-    "assign_entity_shared": {"entity_id", "key"},
-    "manual_plan_no_hot_water": {"entry_ids"},
+    "assign_entity_missing": {"entity_id"}, "assign_entity_shared": {"entity_id", "key"}, "manual_plan_no_hot_water": {"entry_ids"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
@@ -42613,14 +42599,12 @@ _ET_KEYS = {
     # D10-s1-02: the system-identification press's refusals; one key per sysid.ARM_REFUSAL_KEYS cause, its text's fields.
     "system_identification_disabled": {"entry_ids"},
     **{f"system_identification_not_armed_{k}": {"entry_ids", *_et_re.findall(r"\{(\w+)\}", _r9f41_sysid._ARM_CAUSE_TEXT[k])} for k in _r9f41_sysid.ARM_REFUSAL_KEYS},
-    "run_optimization_solve_failed": {"entry_ids"},
-    "run_optimization_sign_in_refused": {"entry_ids"}, "run_optimization_refresh_failed": {"entry_ids"},
+    **{f"run_optimization_{k}": {"entry_ids"} for k in ("solve_failed", "sign_in_refused", "refresh_failed")},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
     "simulate_plan_invalid_wood_slots": {"entry_ids"}, "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
     "simulate_plan_failed": {"entry_ids"}, "diagnose_interval_failed": {"entry_ids"},
-    "restore_learned_snapshot_undo_refused": {"entry_id"},
-    "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
+    "restore_learned_snapshot_undo_refused": {"entry_id"}, "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
@@ -85237,8 +85221,7 @@ _df_missing = {
 }
 _df_space_hass = _df_strict_hass({"number.space": FakeState("unavailable")})
 _df_sc.evaluate(_DfNS(
-    hass=_df_space_hass,
-    entry=_DfNS(entry_id="df"),
+    hass=_df_space_hass, entry=_DfNS(entry_id="df"),
     effective_config={"space_setpoint_entity": "number.space"},
     thermal_params=_r9f12_tp(dhw_min_temp=45.0, dhw_legionella_enabled=False,
                              dhw_legionella_temp=60.0),

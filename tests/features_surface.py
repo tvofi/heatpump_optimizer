@@ -8657,6 +8657,24 @@ async def _sf_log_counts():
     return counts
 
 
+async def _sf_stand_down():
+    """The watchdog's notice after a commanded 45 Hz the entity never follows."""
+    coord = _sf_failing()[1]
+    coord._commanded_power = lambda: 2.0
+    coord._freq_last_write = None  # the boot stamp blocks the first five minutes
+    coord._freq_map.recommend = lambda *_a: 45.0
+    await coord._command_frequency()
+    coord.hass.states.set("number.freq", _SfState("90", attributes={"min": 20.0, "max": 120.0}))
+    for _ in range(6):
+        coord._observe_frequency()
+    return [(i[2].get("is_persistent"), i[2]["translation_placeholders"]) for i in coord.hass.issues if i[1] == "freq_watchdog"]
+
+
+_sf_stood = _fl_aio.run(_sf_stand_down())
+R.check(
+    "the frequency watchdog's stand-down raises one persistent notice naming the entity",
+    _sf_stood == [(True, {"entity": "number.freq"})], f"{_sf_stood}",
+)
 _sf_counts = _fl_aio.run(_sf_log_counts())
 R.check(
     "D1-s3-79: an ECL110 publish, a supply write and a frequency write that fail five cycles running log one ERROR, "
