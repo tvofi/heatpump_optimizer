@@ -453,6 +453,7 @@ const STRINGS = {
     "savings.hybrid_note": "The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.",
     "savings.hybrid_estimated": "The saving subtracts the second heat source's fuel cost.",
     "savings.empty": "No settled savings months yet.",
+    "savings.unavailable": "The monthly savings sensor is unavailable.",
     "savings.col_scenario_savings": "Scenario savings",
     "savings.toggle_scenario": "Show scenario",
     "savings.scenario_estimated": "partial ({pct}%)",
@@ -1588,6 +1589,7 @@ const STRINGS = {
     "savings.hybrid_note": "Sparandet inkluderar värme från den extra värmekällan. Dess kostnad räknas inte: priset eller intervallets modellerade värme saknas.",
     "savings.hybrid_estimated": "Sparandet drar av den extra värmekällans bränslekostnad.",
     "savings.empty": "Inga avräknade sparandemånader ännu.",
+    "savings.unavailable": "Sensorn för månadsbesparing är otillgänglig.",
     "savings.col_scenario_savings": "Scenariobesparing",
     "savings.toggle_scenario": "Visa scenario",
     "savings.scenario_estimated": "delvis ({pct}%)",
@@ -2664,6 +2666,7 @@ const STRINGS = {
     "savings.hybrid_note": "Die Einsparung enthält Wärme des zweiten Wärmeerzeugers. Seine Kosten werden nicht gezählt: Preis oder modellierte Intervallwärme fehlen.",
     "savings.hybrid_estimated": "Die Einsparung zieht die Brennstoffkosten des zweiten Wärmeerzeugers ab.",
     "savings.empty": "Noch keine abgeschlossenen Einsparungsmonate.",
+    "savings.unavailable": "Der Sensor für die monatliche Einsparung ist nicht verfügbar.",
     "savings.col_scenario_savings": "Szenario-Einsparung",
     "savings.toggle_scenario": "Szenario anzeigen",
     "savings.scenario_estimated": "teilweise ({pct}%)",
@@ -3566,6 +3569,7 @@ const STRINGS = {
     "savings.hybrid_note": "Säästö sisältää toisen lämmönlähteen lämmön. Sen kustannusta ei lasketa: hinta tai välin mallinnettu lämpö puuttuu.",
     "savings.hybrid_estimated": "Säästöstä vähennetään toisen lämmönlähteen polttoainekustannus.",
     "savings.empty": "Ei vielä päättyneitä säästökuukausia.",
+    "savings.unavailable": "Kuukausisäästön anturi ei ole saatavilla.",
     "savings.col_scenario_savings": "Skenaariosäästö",
     "savings.toggle_scenario": "Näytä skenaario",
     "savings.scenario_estimated": "osittainen ({pct}%)",
@@ -4461,6 +4465,7 @@ const STRINGS = {
     "savings.hybrid_note": "Besparelsen inkluderer varme fra den ekstra varmekilden. Kostnaden regnes ikke med: pris eller intervallets modellerte varme mangler.",
     "savings.hybrid_estimated": "Besparelsen trekker fra brenselkostnaden til den ekstra varmekilden.",
     "savings.empty": "Ingen avregnede besparelsesmåneder ennå.",
+    "savings.unavailable": "Sensoren for månedlig besparelse er utilgjengelig.",
     "savings.col_scenario_savings": "Scenariobesparelse",
     "savings.toggle_scenario": "Vis scenario",
     "savings.scenario_estimated": "delvis ({pct}%)",
@@ -5356,6 +5361,7 @@ const STRINGS = {
     "savings.hybrid_note": "Besparelsen inkluderer varme fra den ekstra varmekilde. Dens omkostning tælles ikke med: pris eller intervallets modellerede varme mangler.",
     "savings.hybrid_estimated": "Besparelsen trækker brændstofomkostningen for den ekstra varmekilde fra.",
     "savings.empty": "Endnu ingen afsluttede besparelsesmåneder.",
+    "savings.unavailable": "Sensoren for månedlig besparelse er utilgængelig.",
     "savings.col_scenario_savings": "Scenariebesparelse",
     "savings.toggle_scenario": "Vis scenarie",
     "savings.scenario_estimated": "delvis ({pct}%)",
@@ -23152,7 +23158,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
       // The one empty-state shape the no-plan, setup and advisor pages
       // use (H3c).
       const emptyBanner = scenStatus ? `<style>${themeFallbacks(SCENARIO_SAVINGS_CSS, darkMode)}</style>${scenarioBannerHtml(scenStatus)}` : "";
-      return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, "savings.empty"))}</div>`;
+      const unread = st && st.state === "unavailable";
+      return `${emptyBanner}<div class="empty">${esc(startupText(this.plan, unread ? "savings.unavailable" : "savings.empty"))}</div>`;
     }
     // The rows come from the monthly savings sensor, so the unit they are
     // denominated in is that sensor's own declaration -- the rule the

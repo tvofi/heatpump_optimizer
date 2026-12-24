@@ -838,7 +838,8 @@ Home Assistant hides an entity's attributes while it is unavailable, so that
 row has no reason to show. While the first plan is still being calculated, this
 row, the empty advisor text, the Health tab's Plan and Still learning rows and
 the savings page's empty text all read "Waiting for the first plan." When there is nothing to do, the page says "Nothing
-to do: the plan is already as cheap as your settings allow."
+to do: the plan is already as cheap as your settings allow." While
+the monthly savings sensor is unavailable, the savings page says that.
 
 **More advice, once turned on** offers the price of a degree (while its tiles are off), wood-stove timing,
 fuse size and compressor frequency. These advisors are off by default, so the card never
