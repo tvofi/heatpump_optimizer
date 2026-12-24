@@ -215,7 +215,6 @@ from .inputs import (
     price_per_kwh,
     setpoint_grid,
     stale_summary,
-    state_power_kw,
     state_unit,
     step_bounds,
     temperature_c,
@@ -8503,7 +8502,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         fuse = self._fuse_kw()
         if not tariff.enabled and fuse is None:
             return
-        kw = state_power_kw(new_state)
+        house, pump = ctx._config.house_power_entity, ctx._config.heat_pump_power_entity
+        # The event's own state, under the rules every other meter read has (#4490).
+        kw = entry_reader(StateLookupHass(lambda _id: new_state), ctx._config, now=dt_util.utcnow).read_state_power_kw(
+            CONF_HOUSE_POWER_ENTITY if house else CONF_POWER_ENTITY, entity_id=str(house or pump), sign="signed")
         if kw is None:
             return
 

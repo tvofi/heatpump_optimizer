@@ -5496,6 +5496,37 @@ R.check(
     f"{_ff_bare_walks} {_ff_sky_walks} {set(_ff_sky.humidity)}",
 )
 
+# --- #4490: the peak guard's meter event reads its state under the reader's rules
+
+
+def _ff_event(state, **config):
+    """The kW the peak tracker folds from one meter event carrying ``state``, or ``None`` when it is refused."""
+    c = _SlCoord(FakeHass({}), _SlEntry(data={
+        "tibber_token": "x", "peak_tariff_enabled": True, "peak_tariff_price_per_kw": 50.0, **config}))
+    folded = []
+    c._peak_tracker.observe = lambda now, kw, tariff, dt_hours=None: folded.append(kw)
+    c._spawn = lambda coro: coro.close()
+    c._on_power_event(_qs_NS(data={"new_state": state}))
+    return folded[0] if folded else None
+
+
+_FF_HOUSE, _FF_PUMP = {"house_power_entity": "sensor.house"}, {_in_const.CONF_POWER_ENTITY: "sensor.hp"}
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_events = {
+        "live": _ff_event(_ff_at("3000", unit="W"), **_FF_HOUSE), "pump only": _ff_event(_ff_at("3", unit="kW"), **_FF_PUMP),
+        "exporting": _ff_event(_ff_at("-2", unit="kW"), **_FF_HOUSE), "stopped": _ff_event(_ff_at("3", 180, True, "kW"), **_FF_HOUSE),
+        "ahead": _ff_event(_ff_at("3", -60, unit="kW"), **_FF_HOUSE), "watchdog off": _ff_event(
+            _ff_at("3", 180, True, "kW"), staleness_watchdog_enabled=False, **_FF_HOUSE),
+    }
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "a meter event stamped ahead or three hours old on a polling meter is no reading; a live one folds, signed (#4490)",
+    _ff_events == {"live": 3.0, "pump only": 3.0, "exporting": -2.0, "stopped": None, "ahead": None, "watchdog off": 3.0},
+    repr(_ff_events),
+)
+
 # --- D12 matrix: the group's inputs lost, live and unconfigured on each supported setup
 _FF_SETUPS = {
     "no hot water, one zone": {"dhw_enabled": False}, "separate tanks, one zone": {"dhw_enabled": True, "buffer_tank_volume": 300.0},
