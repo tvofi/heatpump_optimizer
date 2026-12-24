@@ -18,7 +18,7 @@ planned commands (rc or NOT RUN):
   run.sh GATE_SCOPE=auto GOLDEN_MODE=drift: rc=1
   derive_closures rc: rc=0
   closure-check rc: rc=0
-  mutation_table.py: NOT RUN
+  mutation_table.py: rc=1
   stress.py: NOT RUN
   wave: check-wave-script.mjs: NOT RUN
   wave: agreement_py: NOT RUN
@@ -48,6 +48,7 @@ guard_pins.py rc=0
 run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1
 derive_closures rc rc=0
 closure-check rc rc=0
+mutation_table.py rc=1
 FAIL run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1: command failed; last 40 lines of its log follow:
      174s  python3 tests/cycle_lane.py
       29s  python3 tests/structure.py
@@ -89,3 +90,44 @@ FAIL run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1: command failed; last 40 line
   Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
 
 1 TEST SCRIPT(S) FAILED
+FAIL mutation_table.py rc=1: command failed; last 40 lines of its log follow:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:241 RETURN_DEL: return matrix
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:246 GUARD_OFF: if len({group.group_id for group in groups}) != len(groups):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:249 GUARD_OFF: if len(set(rooms)) != len(rooms):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:251 CMP_BOUND: if len(rooms) > ZONE_GROUPS_MAX:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF: if len(rooms) > ZONE_GROUPS_MAX:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:260 CMP_BOUND*2: if not 0.0 < total < math.inf:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF: if not 0.0 < total < math.inf:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND*2: if not isinstance(payload, (list, tuple)) or not 1 <= len(payload) <= ZO
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF: if not isinstance(payload, (list, tuple)) or not 1 <= len(payload) <= ZO
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF: if not isinstance(item, Mapping):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF: if lost := _lost_keys(item, back):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:287 RETURN_DEL: return tuple(groups)
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:300 BOOLOP: if wood_tank and any(group.bypasses_valve for group in groups):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF: if wood_tank and any(group.bypasses_valve for group in groups):
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:302 GUARD_OFF: if room_entities is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:304 GUARD_OFF: if unknown:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:306 RETURN_DEL: return groups
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF: if not p.two_zone_enabled:
+    ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:336 RETURN_DEL: return upper, lower
+MUTATION TABLE REFUSED -- 617 unpinned site(s) against 539 at the ratchet base origin/main, 79 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base 29be5a78490e575a46c17cc2798f3d868a6f12c8` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:157 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:166 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:253 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:276 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:284 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:290 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:344 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:345 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:386 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:394 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:398 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:439 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/accuracy.py:651 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+    custom_components/heatpump_optimizer/away.py:40 GUARD_OFF: if TYPE_CHECKING:
+    custom_components/heatpump_optimizer/away.py:61 CONST: RECOVERY_MARGIN_HOURS = 1.0
+    custom_components/heatpump_optimizer/away.py:64 CONST: MAX_RECOVERY_HOURS = 24.0
