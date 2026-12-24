@@ -5289,6 +5289,13 @@ const restartStates = (patch = {}) => {
       /Separate slab shunt/.test(c.layoutEditor.edit.verdict) &&
       /no model variant exists yet/.test(c.layoutEditor.edit.verdict),
       `verdict was ${JSON.stringify(c.layoutEditor.edit.verdict)}`);
+    // One pipe away from the shunt, the answer is the layout Save would take.
+    c.layoutEditor.edit.edges = [...EDGES.slab_shunt, ["buffer_tank", "lower_zone"]];
+    c.layoutEditor.evaluate();
+    check("a drawing near the unmodelled layout is steered to a storable one",
+      /Closest: Valve on the radiators, slab fed direct/.test(c.layoutEditor.edit.verdict) &&
+      c.layoutEditor.edit.invalid.join() === "buffer_tank>slab_shunt,slab_shunt>lower_zone",
+      `verdict was ${JSON.stringify(c.layoutEditor.edit.verdict)}`);
   }
 
   {
@@ -16613,6 +16620,37 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
 
   const pvCells = JSON.parse(execFileSync("python3", ["tests/plant_cells.py"], { cwd: path.join(testsDir, ".."), encoding: "utf8",
     maxBuffer: 1 << 30 }));
+  {
+    // The layout editor over the same installs: one pipe added to or removed from every catalog layout.
+    // "Closest" may only name a layout apply_topology stores for that install (D5-s4-16's lead).
+    const edgeKey = (e) => `${e[0]}>${e[1]}`;
+    const cats = [...new Set(pvCells.map((c) => JSON.stringify(c.setup_topology.catalog)))].map((c) => JSON.parse(c));
+    const wrong = [];
+    let named = 0;
+    let nearUnstorable = 0;
+    for (const catalog of cats) {
+      const editor = Object.create(fn("LayoutEditor").prototype);
+      editor.host = { plan: { attrRaw: () => ({ catalog }) } };
+      const pipes = new Map(catalog.flatMap((l) => l.edges).map((e) => [edgeKey(e), e]));
+      pipes.set("heat_pump>upper_zone", ["heat_pump", "upper_zone"]);
+      for (const layout of catalog) {
+        for (const [k, pipe] of pipes) {
+          const without = layout.edges.filter((e) => edgeKey(e) !== k);
+          editor.edit = { edges: without.length < layout.edges.length ? without : [...layout.edges, pipe] };
+          editor.evaluate();
+          const closest = /Closest: (.*?)\./.exec(editor.edit.verdict);
+          if (!closest) continue;
+          named++;
+          if (!layout.valid) nearUnstorable++;
+          if (!catalog.find((l) => l.label === closest[1]).valid) wrong.push(`${layout.key} ~ ${k}: ${closest[1]}`);
+        }
+      }
+    }
+    check("precondition: every install can store a layout, and drawings near an unstorable one were made",
+      cats.length > 1 && cats.every((c) => c.some((l) => l.valid)) && nearUnstorable > 0, `${cats.length} catalogs, ${nearUnstorable}`);
+    check("the layout editor's closest layout is one this install can store, on every plant cell",
+      named > 0 && wrong.length === 0, `${wrong.length} of ${named}, first ${wrong.slice(0, 3).join("; ")}`);
+  }
   const pvSetLang = (lang) => vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
   // A reader over synthetic states: `vals` maps slot keys to states, every other slot unassigned.
   const pvRead = (topo, vals, attrs = {}) => {

@@ -413,6 +413,18 @@ def self_test():
             ("c/card.js", "comment", "// card comment\n// continued") in k5 and any(t.startswith("/* block") for _, _, t in k5))
         sh = sorted(t for f, _, t in k5 if f == "t/run.sh")
         arm("D5 shell: shebang, quoted # and ${#} are not comments", sh == ["# does a thing", "# trailing"])
+        # #4551: every reported line holds the reported text, over each way a string meets a newline.
+        lost = []
+        cases = [(q + body + end, False) for q in "'\"`" for body in ("x", "x\\\ny", "x\\\\", "\\\n", "x\\\r\n", "")
+                 for end in (q, "") if q != "`" or end] + [("'a\nb'", True), ('"a\\\nb"', True), ("`a\nb`", False)]
+        for lit, sh_like in cases:
+            mark = "# c" if sh_like else "// c"
+            src = f"a={lit}\n{mark}\nb={lit}\n{mark}2\n"
+            want = [(n, t) for n, t in enumerate(src.split("\n"), 1) if t.startswith(mark)]
+            if [(ln, t) for ln, _, t in scan_c_like(src, sh_like)[0]] != want:
+                lost.append(src)
+        lost += [t for t in ('// c\na = "x\\', "// c\na = 'x") if scan_c_like(t, False)[0] != [(1, "comment", "// c")]]
+        arm(f"a comment after an unterminated string or an escaped newline keeps its line ({len(cases)} spellings)", not lost)
         files6 = ["docs/a.md", "c/strings.json", "c/mod.py", "c/card.js", "img/x.png"]
         good = "\n".join(["\t".join(HEADER)] + [
             "\t".join([u[0], str(u[1]), "claim", "grep -n x const.py", "x = 1", "true", ""]) if i % 2 else
