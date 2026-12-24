@@ -15,7 +15,7 @@ policy_lint rc=0 (100 s, logs/006.log)
 closure no-copies rc=0 (17 s, logs/007.log)
 structure rc=0 (67 s, logs/008.log)
 class_ratchet rc=0 (164 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 24 min, last line: [11:56:39] start  python3 tests/optimality.py
+run.sh: NOT RUN to its end yet: running for 27 min, last line: [12:06:41] start  node tests/card.mjs
 features: NOT RUN
 features_actuation: NOT RUN
 features_cycle: NOT RUN
