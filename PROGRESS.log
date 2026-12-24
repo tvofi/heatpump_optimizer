@@ -1,2 +1,3 @@
 1798113313 INIT r12-ciproxy-batcha-324ee832-r-closures
 1798113343 CKPT whole test started: closures lines snapshot 4b498259aa5e
+1798113468 CKPT retry whole test with GOLDEN_REF fixed (first run: shell read <main as redirect)
