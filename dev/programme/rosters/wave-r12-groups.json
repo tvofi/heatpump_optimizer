@@ -9214,7 +9214,8 @@
    "after": [
     "R12-NZONE-SCHEMA",
     "R12-SEAM-config-flow-input",
-    "R12-SEAM-config-validation"
+    "R12-SEAM-config-validation",
+    "R12-NZONE-SOLVER"
    ],
    "files": [
     "custom_components/heatpump_optimizer/config_flow.py",
