@@ -158,6 +158,7 @@
   "name:homeassistant.core:ServiceCall": true,
   "name:homeassistant.core:SupportsResponse": true,
   "name:homeassistant.core:callback": true,
+  "name:homeassistant.data_entry_flow:AbortFlow": true,
   "name:homeassistant.data_entry_flow:FlowResult": true,
   "name:homeassistant.data_entry_flow:section": true,
   "name:homeassistant.exceptions:ConfigEntryAuthFailed": true,
