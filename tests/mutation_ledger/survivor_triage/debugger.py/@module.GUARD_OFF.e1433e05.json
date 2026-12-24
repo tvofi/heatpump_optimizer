@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). TYPE_CHECKING is False whenever debugger.py runs, so the import under it is skipped either way, and `from __future__ import annotations` keeps the name it binds out of evaluation. Measured: tests/typing_ruler.py, the one check that reads the annotation, is green under the mutant.",
+  "verdict": "equivalent"
+}

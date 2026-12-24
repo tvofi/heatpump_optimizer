@@ -1644,7 +1644,7 @@ async def reauth_round_trip():
     round_trip_done = (
         fixed == {"type": "abort", "reason": "reauth_successful"}
         and {**entry.data, **entry.options}[const.CONF_TIBBER_TOKEN] == "brand-new-token"
-        and set(entry.data) <= {"name"}
+        and set(entry.data) <= __import__("heatpump_optimizer.entry_config", fromlist=["DATA_ONLY"]).DATA_ONLY
         and hass.config_entries.reloaded == ["reauth-1"]
     )
     check(
@@ -2316,54 +2316,8 @@ async def options_advanced_pages():
     """The seven advanced pages, each on its own entry (they seed their own)."""
     R.section("options: the advanced pages")
 
-    # entities: the token verdicts, the clearing, and the roster scope.
+    # entities: cleared slots stick as None, identity re-derives, and other pages survive.
     real = install_session(config_flow, FakeSession([TIBBER_VIEWER_OK]))
-    # The fixed page keeps the stored token: unchanged, so it is never probed.
-    ENTITIES_FIXED = {
-        const.CONF_TIBBER_TOKEN: BASE_ENTRY_DATA[const.CONF_TIBBER_TOKEN],
-        const.CONF_WEATHER_ENTITY: "weather.home",
-        **SAVE_CLOSE,
-    }
-    refused = fresh_options()
-    config_flow.async_get_clientsession = lambda hass, verify_ssl=True: FakeSession([(401, None)])
-    result = await submit(
-        refused[0],
-        "entities",
-        {const.CONF_TIBBER_TOKEN: "tok-wrong", const.CONF_WEATHER_ENTITY: "weather.home"},
-    )
-    check(
-        "opt_entities",
-        "error",
-        "a changed but refused token re-shows the entities page as invalid_tibber_token",
-        shows(result, "entities")
-        and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "invalid_tibber_token"
-        and not refused[1].options,
-        str(result.get("errors")),
-    )
-    await recover(refused[0], "entities", ENTITIES_FIXED)
-    unreachable = fresh_options()
-    config_flow.async_get_clientsession = lambda hass, verify_ssl=True: FakeSession(
-        [OSError("router rebooting")]
-    )
-    result = await submit(
-        unreachable[0],
-        "entities",
-        {const.CONF_TIBBER_TOKEN: "tok-wrong", const.CONF_WEATHER_ENTITY: "weather.home"},
-    )
-    check(
-        "opt_entities",
-        "error",
-        "an unreachable Tibber is cannot_connect on the entities page too",
-        shows(result, "entities")
-        and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "cannot_connect"
-        and not unreachable[1].options,
-        str(result.get("errors")),
-    )
-    await recover(unreachable[0], "entities", ENTITIES_FIXED)
-
-    # An UNCHANGED token skips the probe entirely (the session counts zero
-    # POSTs); cleared slots stick as None; and the entities this page does
-    # not render -- the PV, away and external-heat slots -- survive the save.
     quiet_session = FakeSession([TIBBER_VIEWER_OK])
     config_flow.async_get_clientsession = lambda hass, verify_ssl=True: quiet_session
     flow, entry, _ = fresh_options(
@@ -2374,18 +2328,11 @@ async def options_advanced_pages():
         }
     )
     await flow.async_step_entities(None)
-    result = await submit(
-        flow,
-        "entities",
-        {
-            const.CONF_TIBBER_TOKEN: BASE_ENTRY_DATA[const.CONF_TIBBER_TOKEN],
-            const.CONF_WEATHER_ENTITY: "weather.home",
-        },
-    )
+    result = await submit(flow, "entities", {})
     check(
         "opt_entities",
         "happy",
-        "an unchanged token skips the probe and cleared slots stick as None",
+        "an entities save does not probe Tibber and cleared slots stick as None",
         shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_INDOOR_TEMP_ENTITY) is None
         and entry.options.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY) is None
@@ -2408,11 +2355,7 @@ async def options_advanced_pages():
     await submit(
         flow_close,
         "entities",
-        {
-            const.CONF_TIBBER_TOKEN: BASE_ENTRY_DATA[const.CONF_TIBBER_TOKEN],
-            const.CONF_WEATHER_ENTITY: "weather.home",
-            const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE,
-        },
+        {const.CONF_AFTER_SAVE: const.AFTER_SAVE_CLOSE},
     )
     check(
         "opt_entities",
@@ -2456,8 +2399,6 @@ async def options_advanced_pages():
         flow,
         "entities",
         {
-            const.CONF_TIBBER_TOKEN: BASE_ENTRY_DATA[const.CONF_TIBBER_TOKEN],
-            const.CONF_WEATHER_ENTITY: "weather.home",
             const.CONF_SPACE_SETPOINT_ENTITY: "number.space_sp",
             const.CONF_SPACE_SETPOINT_UNIT: "flow",
         },
@@ -2479,14 +2420,7 @@ async def options_advanced_pages():
         }
     )
     await flow.async_step_entities(None)
-    result = await submit(
-        flow,
-        "entities",
-        {
-            const.CONF_TIBBER_TOKEN: BASE_ENTRY_DATA[const.CONF_TIBBER_TOKEN],
-            const.CONF_WEATHER_ENTITY: "weather.home",
-        },
-    )
+    result = await submit(flow, "entities", {})
     check(
         "opt_entities",
         "happy",
@@ -2494,27 +2428,6 @@ async def options_advanced_pages():
         shows_menu(result, "menu_sensors")
         and entry.options.get(const.CONF_SPACE_SETPOINT_ENTITY) is None,
         f"got {entry.options.get(const.CONF_SPACE_SETPOINT_ENTITY)!r}",
-    )
-
-    # A changed token that validates saves through.
-    rotated_session = FakeSession([TIBBER_VIEWER_OK])
-    config_flow.async_get_clientsession = lambda hass, verify_ssl=True: rotated_session
-    flow, entry, _ = fresh_options()
-    await flow.async_step_entities(None)
-    result = await submit(
-        flow,
-        "entities",
-        {const.CONF_TIBBER_TOKEN: "tok-rotated", const.CONF_WEATHER_ENTITY: "weather.home"},
-    )
-    check(
-        "opt_entities",
-        "happy",
-        "a changed token that validates is written to the options",
-        shows_menu(result, "menu_sensors")
-        and entry.options.get(const.CONF_TIBBER_TOKEN) == "tok-rotated"
-        and rotated_session.posts == 1,
-        f"token={entry.options.get(const.CONF_TIBBER_TOKEN)!r} "
-        f"posts={rotated_session.posts}",
     )
     config_flow.async_get_clientsession = real
 
@@ -4388,17 +4301,17 @@ async def residual_statement_branches():
         f"stored={stored_window!r}",
     )
     flow, entry, _ = fresh_options(
-        pre_options={const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER}
+        pre_options={const.CONF_SPACE_SETPOINT_UNIT: "flow"}
     )
     await flow.async_step_entities(None)
-    result = await submit(flow, "entities", {const.CONF_PRICE_SOURCE: 5})
+    result = await submit(flow, "entities", {const.CONF_SPACE_SETPOINT_UNIT: 5})
     check(
         "opt_entities",
         "happy",
         "a posted number that is not the stored string's value keeps the posted value",
         shows_menu(result, "menu_sensors")
-        and entry.options.get(const.CONF_PRICE_SOURCE) == 5,
-        f"stored={entry.options.get(const.CONF_PRICE_SOURCE)!r}",
+        and entry.options.get(const.CONF_SPACE_SETPOINT_UNIT) == 5,
+        f"stored={entry.options.get(const.CONF_SPACE_SETPOINT_UNIT)!r}",
     )
     flow, entry, _ = fresh_options(pre_options={const.CONF_PRICE_VAT: 0.25})
     await flow.async_step_entities(None)
@@ -4425,38 +4338,13 @@ async def residual_statement_branches():
         f"stored={entry.options.get(const.CONF_PRICE_VAT)!r}",
     )
 
-    # The options entities page's own credential guards, over an entry that
-    # holds none at all -- the walk's entry always has a token, so both
-    # required-errors and the stored-half of each lookup had never run.
-    tokenless_entry = FakeEntry(data={})
-    tokenless = options_over(tokenless_entry, FakeHass())
-    await tokenless.async_step_entities(None)
-    result = await submit(
-        tokenless, "entities", {const.CONF_WEATHER_ENTITY: "weather.home"}
+    # The options entities page's price-entity guard when price_source is entity in entry.data (#4505).
+    entityless_entry = FakeEntry(
+        data={const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_WEATHER_ENTITY: "weather.home"}
     )
-    check(
-        "opt_entities",
-        "error",
-        "an options save with no token anywhere is tibber_token_required",
-        shows(result, "entities")
-        and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
-        == "tibber_token_required"
-        and not tokenless_entry.options,
-        f"errors={result.get('errors')} options={sorted(tokenless_entry.options)}",
-    )
-    use_good_token()
-    await recover(tokenless, "entities", {const.CONF_TIBBER_TOKEN: "tok-new", const.CONF_WEATHER_ENTITY: "weather.home", **SAVE_CLOSE})
-    entityless_entry = FakeEntry(data={})
     entityless = options_over(entityless_entry, FakeHass())
     await entityless.async_step_entities(None)
-    result = await submit(
-        entityless,
-        "entities",
-        {
-            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-            const.CONF_WEATHER_ENTITY: "weather.home",
-        },
-    )
+    result = await submit(entityless, "entities", {})
     check(
         "opt_entities",
         "error",
@@ -4470,33 +4358,18 @@ async def residual_statement_branches():
     await recover(
         entityless,
         "entities",
-        {
-            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-            const.CONF_PRICE_ENTITY: "sensor.nordpool",
-            const.CONF_WEATHER_ENTITY: "weather.home",
-            **SAVE_CLOSE,
-        },
+        {const.CONF_PRICE_ENTITY: "sensor.nordpool", **SAVE_CLOSE},
     )
     stored_price_entry = FakeEntry(
-        data={},
-        options={
-            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-            const.CONF_PRICE_ENTITY: "sensor.stored_price",
-        },
+        data={const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_WEATHER_ENTITY: "weather.home"},
+        options={const.CONF_PRICE_ENTITY: "sensor.stored_price"},
     )
     stored_price = options_over(stored_price_entry, FakeHass())
     await stored_price.async_step_entities(None)
-    # An untouched picker is re-submitted as its suggested value; a cleared
-    # one is absent, and that case is refused
-    # (``options_cleared_price_entity_is_refused``).
     result = await submit(
         stored_price,
         "entities",
-        {
-            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-            const.CONF_PRICE_ENTITY: "sensor.stored_price",
-            const.CONF_WEATHER_ENTITY: "weather.home",
-        },
+        {const.CONF_PRICE_ENTITY: "sensor.stored_price"},
     )
     check(
         "opt_entities",
@@ -6195,7 +6068,7 @@ async def reconfigure_flow():
         result == {"type": "abort", "reason": "reconfigure_successful"}
         and {**entry.data, **entry.options}[const.CONF_TARGET_TEMP] == 21.5
         and {**entry.data, **entry.options}[const.CONF_TIBBER_TOKEN] == "stale-token"
-        and set(entry.data) <= {"name"}
+        and set(entry.data) <= __import__("heatpump_optimizer.entry_config", fromlist=["DATA_ONLY"]).DATA_ONLY
         and hass.config_entries.reloaded == ["plant_a"]
         and entry.unique_id == config_flow.entry_identity(RC_ENTRY_DATA)
     )
@@ -6218,7 +6091,7 @@ async def reconfigure_flow():
         result == {"type": "abort", "reason": "reconfigure_successful"}
         and {**entry.data, **entry.options}[const.CONF_TIBBER_TOKEN] == "tok-fresh"
         and {**entry.data, **entry.options}[const.CONF_TARGET_TEMP] == 21.5
-        and set(entry.data) <= {"name"}
+        and set(entry.data) <= __import__("heatpump_optimizer.entry_config", fromlist=["DATA_ONLY"]).DATA_ONLY
         and hass.config_entries.reloaded == ["plant_a"]
         and entry.unique_id
         == config_flow.entry_identity({**RC_ENTRY_DATA, const.CONF_TIBBER_TOKEN: "tok-fresh"}),
@@ -6251,7 +6124,7 @@ async def reconfigure_flow():
         "a slot the user cleared is dropped, not silently kept",
         result == {"type": "abort", "reason": "reconfigure_successful"}
         and const.CONF_INDOOR_TEMP_ENTITY not in {**entry.data, **entry.options}
-        and set(entry.data) <= {"name"},
+        and set(entry.data) <= __import__("heatpump_optimizer.entry_config", fromlist=["DATA_ONLY"]).DATA_ONLY,
         f"{result} indoor={({**entry.data, **entry.options}).get(const.CONF_INDOOR_TEMP_ENTITY)!r}",
     )
 
@@ -6646,14 +6519,13 @@ async def token_surfaces_agree():
     masks = {
         "user": _token_mask(user.get("data_schema")),
         "reauth_confirm": _token_mask(reauth.get("data_schema")),
-        "entities": _token_mask(options.get("data_schema")),
     }
     password = ("TextSelector", repr(selector.TextSelectorType.PASSWORD))
     check(
         "token_surfaces",
         "happy",
-        "the three tibber_token surfaces agree on the same mask",
-        len(set(masks.values())) == 1,
+        "the two tibber_token surfaces agree on the same mask and options omits it",
+        len(set(masks.values())) == 1 and not _token_marker(schema_fingerprint(options.get("data_schema"))),
     )
     check(
         "token_surfaces",
@@ -7658,6 +7530,61 @@ async def options_modbus_prefill():
             config_flow._PREFILL_DEVICE, prefix_key, const.CONF_PREFILL_OFFER,
         },
         f"{rendered_keys(reopened)}",
+    )
+
+    # R12-SEAM-plant-shape (#4433): saving a hot-water window on pre-fill or
+    # Hot water turns an entry stored with dhw_enabled=False on, while an
+    # untouched Hot water save (with or without stored windows) leaves it off.
+    for _pw_lbl, _pw_data, _pw_win, _pw_want in (
+        ("prefill non-default", {const.CONF_DHW_ENABLED: False}, "05:30-07:00", True),
+        ("prefill default", {const.CONF_DHW_ENABLED: False, const.CONF_DHW_WINDOWS: const.DEFAULT_DHW_WINDOWS}, const.DEFAULT_DHW_WINDOWS, True),
+        ("prefill blank", {const.CONF_DHW_ENABLED: False}, "", False),
+    ):
+        _pw_entry = FakeEntry(data={**_G7_ENTRY, **_pw_data})
+        _pw_hass = FakeHass(states=_g7_states())
+        _pw_hass.config_entries.entries.append(_pw_entry)
+        _pw_flow = options_over(_pw_entry, _pw_hass)
+        await _pw_flow.async_step_modbus_prefill(None)
+        await submit(_pw_flow, step, {prefix_key: "hp"})
+        await submit(_pw_flow, step, {const.CONF_DHW_WINDOWS: _pw_win, const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
+        _pw_on = config_flow.dhw_enabled_from_config({**_pw_entry.data, **_pw_entry.options})
+        check(
+            f"opt_{step}", "happy", f"{_pw_lbl} -> dhw_enabled={_pw_want} (#4433)",
+            _pw_on is _pw_want,
+            f"options={_pw_entry.options} dhw_enabled={_pw_on}",
+        )
+    for _hw_lbl, _hw_data, _hw_win, _hw_want in (
+        ("hot_water changed", {const.CONF_DHW_ENABLED: False}, "05:30-07:00", True),
+        ("hot_water changed over default", {const.CONF_DHW_ENABLED: False, const.CONF_DHW_WINDOWS: const.DEFAULT_DHW_WINDOWS}, "05:30-07:00", True),
+        ("hot_water untouched no windows", {const.CONF_DHW_ENABLED: False}, const.DEFAULT_DHW_WINDOWS, False),
+        ("hot_water untouched with default", {const.CONF_DHW_ENABLED: False, const.CONF_DHW_WINDOWS: const.DEFAULT_DHW_WINDOWS}, const.DEFAULT_DHW_WINDOWS, False),
+    ):
+        _hw_entry = FakeEntry(data={**_G7_ENTRY, **_hw_data})
+        _hw_hass = FakeHass(states=_g7_states())
+        _hw_hass.config_entries.entries.append(_hw_entry)
+        _hw_flow = options_over(_hw_entry, _hw_hass)
+        await _hw_flow.async_step_hot_water(None)
+        await submit(_hw_flow, "hot_water", {const.CONF_DHW_WINDOWS: _hw_win, const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
+        _hw_on = config_flow.dhw_enabled_from_config({**_hw_entry.data, **_hw_entry.options})
+        check(
+            "opt_hot_water", "happy", f"{_hw_lbl} -> dhw_enabled={_hw_want} (#4433)",
+            _hw_on is _hw_want,
+            f"options={_hw_entry.options} dhw_enabled={_hw_on}",
+        )
+    # Hot water already on by its keys: a new window is stored alone. Writing the
+    # switch too would keep hot water on after the keys that enabled it are cleared.
+    _hp_entry = FakeEntry(data={**{k: v for k, v in _G7_ENTRY.items() if k != const.CONF_DHW_ENABLED},
+                                const.CONF_DHW_TANK_VOLUME: 200.0})
+    _hp_hass = FakeHass(states=_g7_states())
+    _hp_hass.config_entries.entries.append(_hp_entry)
+    _hp_flow = options_over(_hp_entry, _hp_hass)
+    await _hp_flow.async_step_hot_water(None)
+    await submit(_hp_flow, "hot_water", {const.CONF_DHW_WINDOWS: "05:30-07:00", const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
+    check(
+        "opt_hot_water", "happy", "a window saved over hot water enabled by its keys writes no switch (#4433)",
+        _hp_entry.options.get(const.CONF_DHW_WINDOWS) == "05:30-07:00"
+        and const.CONF_DHW_ENABLED not in _hp_entry.options,
+        f"options={_hp_entry.options}",
     )
 
     # A prefix other than the default is written with what it found, and a
@@ -9150,6 +9077,8 @@ async def setup_widgets_are_the_registry_rows():
         if name.startswith("async_step_")
     )
     in_registry, twice, unrendered = 0, [], []
+    registry = (*config_flow._OPTION_FIELDS, *getattr(config_flow, "_SETUP_FIELDS", ()))
+    pickers, loose = set(), set()
     for step in steps:
         flow = config_flow.HeatPumpOptimizerConfigFlow()
         flow.hass = FakeHass()
@@ -9167,7 +9096,9 @@ async def setup_widgets_are_the_registry_rows():
             continue
         for marker, widget in _schema_leaves(schema):
             key = str(marker)
-            rows = [row for row in config_flow._OPTION_FIELDS if row.key == key]
+            rows = [row for row in registry if row.key == key]
+            if isinstance(widget, config_flow.selector.EntitySelector):
+                (pickers if rows else loose).add(key)
             if not rows:
                 continue
             in_registry += 1
@@ -9204,6 +9135,23 @@ async def setup_widgets_are_the_registry_rows():
         not twice,
         f"{len(twice)} spelled twice: {twice[:12]}",
     )
+    check(
+        "user",
+        "happy",
+        "every entity picker the setup flow renders is a registry row's, the weather one a weather picker",
+        not loose and const.CONF_WEATHER_ENTITY in pickers
+        and [row.widget.config["filter"] for row in registry if row.key == const.CONF_WEATHER_ENTITY]
+        == [[{"domain": ["weather"]}]],
+        f"loose={sorted(loose)} pickers={len(pickers)}",
+    )
+    doubled = {r.key for r in getattr(config_flow, "_SETUP_FIELDS", ())} & {r.key for r in config_flow._OPTION_FIELDS}
+    check(
+        "user",
+        "happy",
+        "no key is both a setup-only field and an options field",
+        not doubled,
+        f"{sorted(doubled)}",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -9216,8 +9164,8 @@ async def setup_widgets_are_the_registry_rows():
 #: make the page refuse). No rejection here reaches the network.
 PAGE_REJECTIONS = {
     "entities": (
-        {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER},
-        {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER},
+        {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_PRICE_ENTITY: "sensor.price"},
+        {},
     ),
     "entities_metering": ({}, {const.CONF_FREQ_CONTROL_MODE: FREQ_MODE_CONTROL}),
     "comfort": ({}, {const.CONF_MIN_TEMP: 25.0, const.CONF_MAX_TEMP: 18.0}),
@@ -9236,7 +9184,7 @@ PAGE_REJECTIONS = {
 }
 #: page -> the answers that clear that page's rejection above.
 PAGE_FIXES = {
-    "entities": {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok-new"},
+    "entities": {const.CONF_PRICE_ENTITY: "sensor.price"},
     "entities_metering": {const.CONF_FREQ_CONTROL_MODE: "observe"},
     "comfort": COMFORT_PAGE_ANSWERS,
     "hot_water": HOT_WATER_PAGE_ANSWERS,
@@ -9409,16 +9357,10 @@ async def options_cleared_price_entity_is_refused():
     source with no price sensor. It now judges what would be stored.
     """
     R.section("options: a cleared price entity under an entity source is refused")
-    stored = {
-        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-        const.CONF_PRICE_ENTITY: "sensor.price",
-    }
-    entry = FakeEntry(data={}, options=dict(stored))
-    result = await submit(
-        options_over(entry, FakeHass()),
-        "entities",
-        {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY},
-    )
+    stored_data = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_WEATHER_ENTITY: "weather.home"}
+    stored = {const.CONF_PRICE_ENTITY: "sensor.price"}
+    entry = FakeEntry(data=dict(stored_data), options=dict(stored))
+    result = await submit(options_over(entry, FakeHass()), "entities", {})
     check(
         "opt_entities",
         "error",
@@ -9430,17 +9372,10 @@ async def options_cleared_price_entity_is_refused():
         f"stored={entry.options.get(const.CONF_PRICE_ENTITY)!r}",
     )
     # Null control: a replacement entity saves, with no error.
-    entry = FakeEntry(data={}, options=dict(stored))
+    entry = FakeEntry(data=dict(stored_data), options=dict(stored))
     flow = options_over(entry, FakeHass())
     await flow.async_step_entities(None)
-    result = await submit(
-        flow,
-        "entities",
-        {
-            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
-            const.CONF_PRICE_ENTITY: "sensor.other",
-        },
-    )
+    result = await submit(flow, "entities", {const.CONF_PRICE_ENTITY: "sensor.other"})
     check(
         "opt_entities",
         "happy",
@@ -9450,41 +9385,6 @@ async def options_cleared_price_entity_is_refused():
         and entry.options.get(const.CONF_PRICE_ENTITY) == "sensor.other",
         f"type={result.get('type')} errors={result.get('errors')} "
         f"stored={entry.options.get(const.CONF_PRICE_ENTITY)!r}",
-    )
-    # Second control: switching to Tibber with a token raises no error and
-    # saves the token; the absent price entity is still nulled, as before.
-    entry = FakeEntry(data={}, options=dict(stored))
-    flow = options_over(entry, FakeHass())
-    await flow.async_step_entities(None)
-    real_validate = config_flow.validate_tibber_token
-
-    async def _accept(_hass, _token):
-        return "ok"
-
-    config_flow.validate_tibber_token = _accept
-    try:
-        result = await submit(
-            flow,
-            "entities",
-            {
-                const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER,
-                const.CONF_TIBBER_TOKEN: "t",
-            },
-        )
-    finally:
-        config_flow.validate_tibber_token = real_validate
-    check(
-        "opt_entities",
-        "happy",
-        "switching to Tibber with a token saves it and nulls the cleared price entity",
-        shows_menu(result, "menu_sensors")
-        and not result.get("errors")
-        and entry.options.get(const.CONF_TIBBER_TOKEN) == "t"
-        and const.CONF_PRICE_ENTITY in entry.options
-        and entry.options[const.CONF_PRICE_ENTITY] is None,
-        f"type={result.get('type')} errors={result.get('errors')} "
-        f"token={entry.options.get(const.CONF_TIBBER_TOKEN)!r} "
-        f"price_entity={entry.options.get(const.CONF_PRICE_ENTITY, 'ABSENT')!r}",
     )
 
 

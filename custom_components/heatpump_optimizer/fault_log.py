@@ -28,7 +28,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
@@ -39,6 +39,9 @@ from .const import DOMAIN, FAULT_TEXT_ENTITIES_MAX
 from .entry_config import EntryConfig
 from .inputs import AMBIGUOUS_ACTIVITY_TOKENS, BOOL_FALSE, is_flag_domain, parse_bool
 from .store import QuarantiningStore, admitted, load_mapping, save_held
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 FAULT_LOG_STORE_VERSION = 1
 #: Closed rows kept, oldest evicted first (a row is at most ~361 B in memory).
@@ -288,7 +291,7 @@ async def _save(rec: _Record) -> None:
     await save_held(rec.store, "the fault record", lambda: rec.store.async_save(stored(rec.log)))
 
 
-async def async_setup(hass: HomeAssistant, entry: Any, config: EntryConfig) -> None:
+async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> None:
     """Build the entry's record afresh, load it, read once, subscribe, hook the stop."""
     old = _RECORDS.pop(entry, None)
     if old is not None and old.ending is not None:

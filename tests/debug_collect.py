@@ -80,6 +80,43 @@ R.check(
     and json.loads(debugger._dumps({1})) == [1]
     and json.loads(debugger._dumps(Path("x"))) == "x",
 )
+
+
+def _reject_nonfinite(tok):
+    raise ValueError(f"non-finite token {tok}")
+
+
+_nf_raw = debugger._dumps({
+    "peak_threshold_kw": float("inf"),
+    "free_headroom_threshold_kw": float("-inf"),
+    "bad_nan": float("nan"),
+    "nested": [1.5, float("inf"), {"x": float("-inf")}],
+    "ok": 2.0,
+})
+try:
+    _nf_loaded = json.loads(_nf_raw, parse_constant=_reject_nonfinite)
+except ValueError as _nf_err:
+    _nf_loaded = str(_nf_err)
+_nf_parsed_old = debugger._parsed(
+    '{"peak_threshold_kw": Infinity, "free_headroom_threshold_kw": -Infinity, "x": NaN, "ok": 2.0}'
+)
+R.check(
+    "#4466: debugger._dumps and _parsed map non-finite floats to None so strict JSON accepts them",
+    _nf_loaded == {
+        "peak_threshold_kw": None,
+        "free_headroom_threshold_kw": None,
+        "bad_nan": None,
+        "nested": [1.5, None, {"x": None}],
+        "ok": 2.0,
+    }
+    and _nf_parsed_old == {
+        "peak_threshold_kw": None,
+        "free_headroom_threshold_kw": None,
+        "x": None,
+        "ok": 2.0,
+    },
+    f"raw={_nf_raw!r} loaded={_nf_loaded!r} parsed_old={_nf_parsed_old!r}",
+)
 bare = debugger.cycle_row(_coord(), {"mode": "auto"}, T0, None)
 R.check(
     "a cycle row omits fields the cycle did not carry",
@@ -1327,7 +1364,18 @@ try:
          _pv_drift.utc_instant(datetime.fromisoformat(v) if isinstance(v, str) else v))
         for v in _pv_time_probes
     ]
-    _pv_time_bad = [replay_doc._pv_time(v) for v in ("not-a-time", "", None, 123)]
+    _pv_time_bad = [
+        replay_doc._pv_time(v)
+        for v in (
+            "not-a-time",
+            "",
+            None,
+            123,
+            "0001-01-01T00:00:00+05:00",
+            "9999-12-31T23:00:00-05:00",
+            datetime(1, 1, 1, 0, 0, tzinfo=timezone(timedelta(hours=5))),
+        )
+    ]
 finally:
     if _pv_old_tz is None:
         _pv_os.environ.pop("TZ", None)
@@ -1338,7 +1386,7 @@ finally:
 R.check(
     "replay_doc._pv_time matches drift.utc_instant on every probe",
     all(a == b and a is not None and a.tzinfo is timezone.utc for _, a, b in _pv_time_got)
-    and _pv_time_bad == [None, None, None, None],
+    and _pv_time_bad == [None] * 7,
     f"{[(v, a, b) for v, a, b in _pv_time_got if a != b]} bad={_pv_time_bad}",
 )
 # R11-LATE-P2-REPLAY-FINITE: _number is the shape of every numeric attribute

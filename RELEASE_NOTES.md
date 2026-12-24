@@ -1,3 +1,53 @@
+## v11.0.6
+
+**Fixes for how your plant settings, times, modes, prices and sensors are read.**
+
+**If an automation or template compares these sensor values, update it.** Predictive Optimization Insight reports "no_forecast" instead of "no forecast". Second Heat Source Status reports "availability_unknown" instead of "unknown". Pump Duty Step reports "unmeasured" instead of "unknown".
+
+**The price source, Tibber token and weather forecast are now changed under Reconfigure**, not on the Sensors and entities page. Your stored settings are moved there automatically when the integration starts (config entry 1.2 to 1.3); you do not need to enter them again.
+
+Nothing else needs doing.
+
+### Integration changes
+
+- #4852 Plant setup: features, weather curves, learning and sensor suggestions now follow the plant you have configured, for example two heating zones, hot water, or a pump that can only be switched on and off.
+- #4808 Times and dates: stored and incoming times are read the same way everywhere, including across the summer-time changes, and absurd values no longer cause errors.
+- #4853 Settings: each stored setting is read in one way everywhere, a damaged choice no longer stops the integration from starting, a settings reset keeps your sensor choices and tank set-up, and a climate entity used as the on/off switch is read and restored correctly around a block.
+- #4842 Money and second heat source: savings scenarios use the right units and flag a currency mismatch, and the comparison with a second heat source prices the pump the same way the rest of the plan does.
+- #4857 Modes: away, holiday, comfort and manual each keep their own temperature limits, the return from away aims at the comfort level for the time you come home, and manual pins now act in comfort and boost modes too.
+- #4851 Sensors: names, icons, categories and values match what each entity reports, and the device is named after your setup's name. Entity IDs do not change.
+- #4897 Saved learning: a stored file that cannot be read is no longer overwritten, damaged entries are dropped with a warning instead of stopping setup, and a factory reset is refused while stored learning cannot be read.
+
+### CI, governance, and tooling
+
+- Tooling, audit and record work with no change to the integration: #4779, #4780, #4782, #4814, #4830, #4831, #4834, #4839, #4840, #4841, #4844, #4846, #4848, #4850, #4856, #4861, #4863, #4864, #4865, #4866, #4868, #4869, #4873, #4874, #4875, #4877, #4881, #4882, #4883, #4884, #4886, #4889, #4890, #4891, #4893, #4894, #4895, #4900.
+
+## v11.0.5
+
+**Fixes for notifications, services, repairs and unusable input values (12 merges since v11.0.4).**
+
+**One step if you use the blueprints.** Home Assistant does not update a blueprint you have already imported. To get the fixes below, open Settings, Automations & scenes, Blueprints, and choose Re-import blueprint for each one you use: notifications, notify when a manual plan takes over, charge an EV from grid headroom, economy mode through the evening price peak, and notify when wood beats the heat pump today. Your automations and their settings are kept.
+
+Nothing else needs doing. Option keys and setup page ids are unchanged, so stored settings carry over.
+
+### Integration changes
+
+- #4847 Notifications and blueprints: the manual-plan notification is sent once per manual plan and no longer repeats each time a slot is released (#4459). The monthly receipt now says when wood could not be counted because it has no price; that sentence could never appear before (#4460). The stale-input notification handles a sensor whose time stamp is ahead of the clock (#4461). The blueprints' sensor pickers list only this integration's sensors (#4428).
+- #4860 Services and repairs: a failed service call or a failed update is reported once in the log instead of twice (#4467, #4468). The setup tab's tank buttons keep the stored plumbing layout, and `apply_topology` accepts a call without `layout` (#4453). Number settings share one range check, so the limits read the same everywhere (#4694). Debug snapshots no longer contain values that are not valid JSON (#4466). The repair shown when a learned accuracy correction was undone now says what to check (#4470).
+- #4811 Input values: a reading that overflows when its unit is converted is treated as missing instead of being passed on as infinity (#4501). The wood what-if refuses prices and amounts that give no finite answer (#4503). Tests now cover a set-point step of 0 and a missing mode sensor (#4720, #4723).
+
+### CI, governance, and tooling
+
+- #4825 `R12-INSTR-PREPR-SIMPLIFY`: opening or updating a pull request runs the scoped checks by default.
+- #4827 Absorbed `main` measured self-test reads.
+- #4829 `R12-INSTR-OWED-LINES`: a bookkeeping step after each merge and one contract for owed lines.
+- #4832 `R12-OWNER-GENERALITY-MATRIX`: a deterministic all-pairs runner for setup combinations.
+- #4833 Replay: declared the #3147 cost shift and widened the level-shift checks.
+- #4835 A seeded suite of physical invariants for the thermal model, run in its own process.
+- #4836 `R12-EVAL-CONVERGENCE-FIELDS`: a round cannot close while a group's convergence fields are missing.
+- #4837 Delivery rows for #4826 and #4828.
+- #4838 A mechanical verdict class for a red class ratchet.
+
 ## v11.0.4
 
 **Process Flow overhaul PR 2 and the 0018 definition trim (2 merges since v11.0.3).**

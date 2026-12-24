@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.4
+# claims-for: 11.0.6
 #
-# v11.0.4: Process flow card CSS and contrast fixes. The stamp empties the list; the
+# v11.0.6: Fixes for plant settings, times, modes, prices and sensors. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 

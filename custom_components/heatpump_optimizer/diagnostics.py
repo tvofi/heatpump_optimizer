@@ -338,7 +338,7 @@ def _published_sections(coord: Any, now: datetime) -> dict[str, Any]:
 
 
 def redacted_published_sections(
-    hass: HomeAssistant, entry: Any, now: datetime
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, now: datetime
 ) -> dict[str, Any]:
     """Published coordinator sections filtered through diagnostics redaction."""
     coord = getattr(entry, "runtime_data", None)

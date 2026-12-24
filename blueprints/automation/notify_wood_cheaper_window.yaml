@@ -25,7 +25,9 @@ blueprint:
       default: binary_sensor.heat_pump_optimizer_wood_cheaper
       selector:
         entity:
-          domain: binary_sensor
+          filter:
+            integration: heatpump_optimizer
+            domain: binary_sensor
     notify_device:
       name: Phone
       description: >-

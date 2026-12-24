@@ -53,7 +53,7 @@ from collections.abc import Callable, Coroutine, Iterator, Mapping
 from datetime import date, datetime, timedelta
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.components.recorder import get_instance
@@ -68,8 +68,12 @@ from . import const, pump_arbiter, replay_doc
 from .accuracy import AccuracyTracker
 from .const import (
     CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+    finite_float,
 )
-from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds
+from .drift import stored_age_seconds, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 from .store import (
     DOMAINS,
     QuarantiningStore,
@@ -149,8 +153,19 @@ def _wire(value: Any) -> Any:
     return str(value)
 
 
+def _finite(value: Any) -> Any:
+    """Replace non-finite floats with None recursively so JSON stays strict (#4466)."""
+    if isinstance(value, float):
+        return finite_float(value)
+    if isinstance(value, Mapping):
+        return {k: _finite(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_finite(v) for v in value]
+    return value
+
+
 def _dumps(value: Any) -> str:
-    return json.dumps(value, default=_wire)
+    return json.dumps(_finite(value), default=_wire, allow_nan=False)
 
 
 def cycle_row(
@@ -245,7 +260,7 @@ def _read_stores(folder: Path, keys: list[str]) -> dict[str, tuple[Any, Any]]:
 
 def _parsed(text: str) -> Any:
     try:
-        return json.loads(text)
+        return _finite(json.loads(text))
     except ValueError:
         return None
 
@@ -332,9 +347,9 @@ def trace_add(block: dict[str, Any], minute: datetime, cells: Mapping[str, str])
     if minute.date() != block["start"].date():
         return False
     at = block["at"]
-    if at is not None and minute <= at:
+    if at is not None and utc_instant(minute) <= utc_instant(at):
         return True
-    block["gap"].append("0" if at is None else str(int((minute - at) / TRACE_EVERY) - 1 or ""))
+    block["gap"].append("0" if at is None else str(int(utc_elapsed_seconds(minute, at) / TRACE_EVERY.total_seconds()) - 1 or ""))
     cols, last = block["cols"], block["last"]
     for key in cols.keys() | cells.keys():
         if key not in cols:
@@ -362,7 +377,7 @@ def _block_span(block: dict[str, Any]) -> tuple[datetime, datetime, int] | None:
     if start is None:
         return None
     skipped = sum(int(cell) for cell in block["gap"].split(",") if cell.isdigit())
-    return start, start + TRACE_EVERY * (block["n"] - 1 + skipped), block["n"]
+    return start, utc_shift(start, TRACE_EVERY * (block["n"] - 1 + skipped)), block["n"]
 
 
 def trace_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
@@ -374,11 +389,12 @@ def trace_summary(blocks: list[dict[str, Any]]) -> dict[str, Any]:
     if not spans:
         return {"first_minute": None, "minutes": 0, "missing_minutes": 0, "columns": [],
                 "arbiter": "absent: no minute was traced"}
-    first, last = min(f for f, _l, _n in spans), max(l for _f, l, _n in spans)
+    first = min((f for f, _l, _n in spans), key=utc_instant)
+    last = max((l for _f, l, _n in spans), key=utc_instant)
     arbiter = any(key.startswith(ARBITER_PREFIX) for key in keys)
     return {
         "first_minute": first.isoformat(), "minutes": minutes,
-        "missing_minutes": int((last - first) / TRACE_EVERY) + 1 - minutes, "columns": keys,
+        "missing_minutes": int(utc_elapsed_seconds(last, first) / TRACE_EVERY.total_seconds()) + 1 - minutes, "columns": keys,
         "arbiter": "present" if arbiter else _ARBITER_ABSENT,
     }
 
@@ -476,7 +492,7 @@ def feed_health(
         "weather_stale_h_max": max(stale, default=None),
         "solve_failures_added": max(failures) - min(failures) if failures else 0,
         "row_gaps_h": spread([
-            (later - earlier).total_seconds() / 3600.0
+            utc_elapsed_seconds(later, earlier) / 3600.0
             for earlier, later in zip(stamps, stamps[1:])
         ]),
         "tibber_outage_cycles": outage_cycles,
@@ -580,9 +596,9 @@ def capped(bundle: dict[str, Any], store_key: str, cap: int | None = None) -> di
 # -- the replay half (#2271): ``replay_doc``'s document from the recorder ------
 def replay_window(started_at: datetime | None, now: datetime) -> tuple[datetime, datetime]:
     """The collection's own window, at most ``REPLAY_SPAN`` long and ending by ``now``."""
-    end = now if started_at is None else min(now, started_at + COLLECT_SPAN)
-    start = end - REPLAY_SPAN
-    return (start if started_at is None else max(start, started_at)), end
+    end = now if started_at is None else min(now, utc_shift(started_at, COLLECT_SPAN), key=utc_instant)
+    start = utc_shift(end, -REPLAY_SPAN)
+    return (start if started_at is None else max(start, started_at, key=utc_instant)), end
 
 
 def _public(node: Any) -> Any:
@@ -731,7 +747,7 @@ def fit_download(bundle: dict[str, Any], build: Callable[[datetime], dict[str, A
     it is returned and ``capped`` makes it the summary.
     """
     docs = [] if build is None else [build(since) for since in dict.fromkeys(
-        max(start, end - span) for span in REPLAY_SPANS)]
+        max(start, utc_shift(end, -span), key=utc_instant) for span in REPLAY_SPANS)]
     limit = INLINE_CAP_BYTES if limit is None else limit
     attempts = list(_attempts(bundle, docs))
     return next((attempt for attempt in attempts if _fits(attempt, limit)), attempts[-1])
@@ -804,7 +820,7 @@ class DebugCollector:
         self.lifecycle = [*self.lifecycle, {k: v for k, v in row.items() if v is not None}
                           ][-LIFECYCLE_ROWS:]
 
-    def begin(self, entry: Any, version: str | None) -> None:
+    def begin(self, entry: HeatPumpOptimizerConfigEntry, version: str | None) -> None:
         """At setup: the release, the columns the entry maps, and the load row."""
         self.version = version
         self.columns = trace_columns({**entry.data, **entry.options})
@@ -814,7 +830,7 @@ class DebugCollector:
         """One minute of the trace: each mapped input's cell, and ``extra``'s."""
         if self._closed or self.final or self.started_at is None:
             return
-        if now - self.started_at >= COLLECT_SPAN:
+        if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():
             return
         minute = now.replace(second=0, microsecond=0)
         states = self._hass.states
@@ -852,15 +868,15 @@ class DebugCollector:
         if self.started_at is None:
             self.started_at = now
             self.mark("start", now)
-        if now - self.started_at >= COLLECT_SPAN:
+        if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():
             self.finalize(coordinator)
             return
         last = stored_instant(self.snapshots[-1]["t"]) if self.snapshots else None
-        if last is None or now - last >= SNAPSHOT_EVERY:
+        if last is None or utc_elapsed_seconds(now, last) >= SNAPSHOT_EVERY.total_seconds():
             self.snapshots.append({"t": now.isoformat(), "cycle": len(self.rows), "data": _dumps(data)})
         self.rows.append(cycle_row(coordinator, data, now, self._solve_wall_ms))
         self._solve_wall_ms = None
-        if self._saved_at is None or now - self._saved_at >= SAVE_EVERY:
+        if self._saved_at is None or utc_elapsed_seconds(now, self._saved_at) >= SAVE_EVERY.total_seconds():
             self._saved_at = now
             self._spawn(self.async_save())
 
@@ -975,7 +991,7 @@ class DebugCollector:
         return bundle
 
     async def _async_history(
-        self, entry: Any, start: datetime, end: datetime
+        self, entry: HeatPumpOptimizerConfigEntry, start: datetime, end: datetime
     ) -> tuple[Callable[[datetime], dict[str, Any]] | None, str | None]:
         """The replay half's builder over the recorder's history, or why there is none."""
         if "recorder" not in self._hass.config.components:
@@ -1006,7 +1022,7 @@ def collector_for(coordinator: Any) -> DebugCollector | None:
     return _COLLECTORS.get(coordinator)
 
 
-async def async_setup_debugger(hass: HomeAssistant, entry: Any, coordinator: Any) -> None:
+async def async_setup_debugger(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, coordinator: Any) -> None:
     """Start the entry's collection when its option is on; delete it when off."""
     if not entry.options.get(CONF_DEBUG_COLLECT, DEFAULT_DEBUG_COLLECT):
         await _store(hass, entry.entry_id).async_remove()
@@ -1039,7 +1055,7 @@ async def async_unload_debugger(coordinator: Any) -> None:
         await collector.async_close()
 
 
-def async_command(hass: HomeAssistant, entry: Any, action: str) -> dict[str, Any]:
+def async_command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, action: str) -> dict[str, Any]:
     """The ``debug_collect`` action for one entry: its status after ``action``."""
     collector = collector_for(entry.runtime_data)
     if collector is None and action == "start":

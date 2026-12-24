@@ -2136,6 +2136,12 @@ function confirmGapMerge(sha, pr, get = ghGet, slug = repoSlug()) {
   return Boolean(res.ok && res.data && res.data.merge_commit_sha === sha)
 }
 
+// Stamp commits (tools/release/stamp.py STAMP_SUBJECT_RE) are direct commits,
+// never PR merges, even when the release-note summary ends with `(#N)` (e.g.
+// 62a4f29c3d, v10.4.10). Skip them when `/commits/<sha>/pulls` returns `[]`
+// instead of passing them to subject-gap confirmation and aborting the window.
+const STAMP_SUBJECT_RE = /^v\d+\.\d+\.\d+: stamp\b/
+
 // `get` and `slug` are parameters, as `confirmGapMerge`'s are, so the acceptance
 // drives the enumeration (and its refusal) offline.
 function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
@@ -2146,6 +2152,7 @@ function fetchPullsBySha(commits, get = ghGet, slug = repoSlug()) {
     const res = get(`/repos/${slug}/commits/${sha}/pulls`)
     if (!res.ok) return { ok: false, why: res.why }
     const rows = Array.isArray(res.data) ? res.data : []
+    if (!rows.length && STAMP_SUBJECT_RE.test(String(subject))) continue
     const resolved = resolvePrFromCommit(subject, rows)
     if (!resolved) continue
     if (resolved.source === 'subject-gap' && !confirmGapMerge(sha, resolved.pr, get, slug)) {
@@ -4207,6 +4214,25 @@ function assertAcceptance(derived) {
       console.log(`\nFIXTURE VACUOUS: the Dependabot contract's control(s) stayed silent: ${silent.join(', ')}`)
       return 1
     }
+    // Clause 4 reads the owed set the full contract reads (owedReds): a red
+    // outside it refuses nothing, a required one or an alert still does, and
+    // an unreadable set owes the red again once the diff touches its input.
+    const REPORTER = 'tests / nightly-status'
+    const ALERT = 'code-scanning alert 7 (py/x)'
+    const redCase = (red, required, paths = bump.paths) => checkPrBody(rel, { ...bump, author: 'dependabot[bot]', red, required, paths })
+      .map((e) => /are red at this Dependabot head \((.*)\); no one/.exec(e.message)?.[1] ?? e.message).join('|')
+    const need = new Set(['tests / fast (3.14)'])
+    const redRows = {
+      'a non-required red': [redCase([REPORTER, 'docs / links'], () => need), ''],
+      'a mix': [redCase([REPORTER, 'tests / fast (3.14)', ALERT], () => need), `tests / fast (3.14), ${ALERT}`],
+      'an unreadable set': [redCase([REPORTER, 'docs / links'], () => null), 'docs / links'],
+      'an unreadable set, the reporter\'s input touched': [redCase([REPORTER], () => null, ['.github/workflows/nightly.yml']), REPORTER],
+    }
+    const wrong = Object.entries(redRows).filter(([, [got, want]]) => got !== want)
+    if (wrong.length) {
+      console.log(`\nFIXTURE VACUOUS: the Dependabot contract's red clause is not the owed set: ${wrong.map(([k, [got, want]]) => `${k} refused "${got}", not "${want}"`).join('; ')}`)
+      return 1
+    }
   }
 
   // The figure-block arm: a body stores no block. Each stored shape draws
@@ -4249,6 +4275,66 @@ function assertAcceptance(derived) {
     }
     if (quiet.length) {
       console.log(`\nFIXTURE VACUOUS: the attribution arm fired on good-claude-ai.md, which names claude.ai in another sense (${quiet.length} error(s)); it would refuse an ordinary body`)
+      return 1
+    }
+    // R12-INSTR-REF-PRIVACY-ATTRIB (P805): standalone parity checks for non-Claude
+    // tool trailers, agent session links, CR isolation, and human numbered noreply.
+    const coauth = 'Co-Authored-' + 'By:'
+    const attribWant = [
+      ['fix\n\n' + coauth.toLowerCase() + ' Cursor <cursoragent@cursor.com>', 'co-author-trailer'],
+      ['see https://cursor.com/' + 'agents/abc123', 'session-link'],
+      ['fix\rCursor-' + 'Session: abc', 'session-trailer'],
+      ['body\nGenerated ' + 'with Codex', 'generated-footer'],
+    ]
+    const attribNull = [
+      'fix\n\n' + coauth.toLowerCase() + ' tvofi <70032254+tvofi@users.noreply.github.com>',
+      'fix\n\n' + coauth.toLowerCase() + ' hpo-author[bot] <331381602+hpo-author[bot]@users.noreply.github.com>',
+      'fix\n\n' + coauth + ' Devin Smith <12345+devinsmith@users.noreply.github.com>',
+      'fix\n\n' + coauth + ' Alice <alice@example.com>\rcursoragent@cursor.com',
+      'see https://notcursor.com/agents/abc123',
+      'body\nGenerated ' + 'by python3 tools/audit/seat/state_docs.py --roster-ref',
+    ]
+    for (const [sample, cls] of attribWant) {
+      const got = attributionClasses(sample)
+      if (!got.includes(cls)) {
+        console.log(`\nFIXTURE VACUOUS: widened attribution missed ${cls} (${JSON.stringify(got)})`)
+        return 1
+      }
+    }
+    for (const sample of attribNull) {
+      const got = attributionClasses(sample)
+      if (got.length) {
+        console.log(`\nFIXTURE VACUOUS: widened attribution false-positived (${JSON.stringify(got)}) on ${JSON.stringify(sample.slice(0, 40))}`)
+        return 1
+      }
+    }
+    // The probe's walk, on the fixture ref_privacy.py's self-test pins too.
+    const walked = JSON.stringify(backtrackingCases('^x:[ %]*@'))
+    const leads = [...new Set(backtrackingCases('^x(?:b[x-z]+|c)?(?<!q)[0-9]?(?=[%_]*)@[e%]+$').map(([lead]) => lead))]
+    const unread = ['a{2}', 'a+?', 'a++', '\\w+', 'a.b', '(a', 'a)'].filter((src) => {
+      try { backtrackingCases(src); return true } catch { return false }
+    })
+    if (walked !== JSON.stringify(['%', ' ', '%a', '%:', '%@', 'x:'].map((unit) => ['x:', unit])) || leads.join() !== 'xb,x,x@' || unread.length) {
+      console.log(`\nFIXTURE VACUOUS: the backtracking walk derived ${walked} on leads ${leads.join()} and read ${unread.join(' ')}`)
+      return 1
+    }
+    // In a child, so an expression that never returns is refused rather than hung on. The planted
+    // pair is the null control: the two quadratic shapes co-author-trailer has had, each to be named.
+    const redosProbe = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e',
+        'const { slowCases } = await import(process.argv[1])\n' +
+        'const { slow, probed } = slowCases()\n' +
+        'const counts = Object.values(probed)\n' +
+        'if (slow.length || !counts.length || Math.min(...counts) < 1) { console.error(JSON.stringify({ slow, probed })); process.exit(1) }\n' +
+        'const planted = [/^x:[ \\t]*(?:[ \\t]*y|[^\\r\\n]*z)/m, /^x:[^\\r\\n]*(?<![a-z])[a-z%]+@/m]\n' +
+        'for (const re of planted) if (!slowCases([["planted", re]], 30000).slow.length) { console.error("missed " + re.source); process.exit(1) }\n',
+        import.meta.url],
+      { timeout: 60000, encoding: 'utf8' },
+    )
+    if (redosProbe.error || redosProbe.status !== 0) {
+      const why = redosProbe.error ? redosProbe.error.code || redosProbe.error.message : (redosProbe.stderr || '').trim()
+      console.log(`\nFIXTURE VACUOUS: attribution ReDoS guard failed (${why})`)
       return 1
     }
   }
@@ -5311,6 +5397,17 @@ function assertAcceptance(derived) {
   if (!gapEnumOk.ok || gapEnumOk.map.get(gapSha) !== '900' || gapEnumOk.gapShas.join() !== gapSha) gapFail.push('an enumeration gap whose pull request merge_commit_sha equals the sha was not recovered and listed in gapShas')
   const gapEnumBad = fetchPullsBySha(gapEnumCommits, gapEnumGet([], 'b'.repeat(40)), 'o/r')
   if (gapEnumBad.ok !== false || !/could not be read/.test(String(gapEnumBad.why))) gapFail.push('an enumeration gap whose pull request merged at a different commit was trusted, or its refusal does not name both causes')
+  // A stamp commit whose subject happens to end in `(#N)` (62a4f29c3d, v10.4.10)
+  // is not a pull request merge; when /commits/<sha>/pulls answers [], skip it
+  // instead of refusing the whole window (R11-FRICTION-RED-AT-REVIEW section 0).
+  pins += 3
+  const stampCommit = [{ sha: gapSha, subject: 'v10.4.10: stamp buffer-room ambient fallback (#4154), DHW guess seed (#4293), cold-rank cleanup (#4289), CI flake hardening (#4291)' }]
+  const gapEnumStamp = fetchPullsBySha(stampCommit, gapEnumGet([], 'b'.repeat(40)), 'o/r')
+  if (!gapEnumStamp.ok || gapEnumStamp.map.size !== 0 || gapEnumStamp.gapShas.length !== 0) gapFail.push('a stamp commit ending in (#N) whose API answer is [] refused the window or recovered a PR number')
+  const gapEnumStampApi = fetchPullsBySha(stampCommit, gapEnumGet([{ number: 4291 }], 'b'.repeat(40)), 'o/r')
+  if (!gapEnumStampApi.ok || gapEnumStampApi.map.get(gapSha) !== '4291' || gapEnumStampApi.gapShas.length !== 0) gapFail.push('a stamp-shaped subject with a real API row did not trust the API row')
+  const gapEnumSquashBad = fetchPullsBySha([{ sha: gapSha, subject: 'fix: a squash (#900)' }], gapEnumGet([], 'b'.repeat(40)), 'o/r')
+  if (gapEnumSquashBad.ok !== false || !/could not be read/.test(String(gapEnumSquashBad.why))) gapFail.push('a non-stamp squash-shaped subject whose pull request merged at a different commit was trusted')
   if (gapFail.length) {
     console.log(`\nFIXTURE VACUOUS: resolvePrFromCommit ${JSON.stringify(gapFail)}. Measured D13-s1-01: 52 of 253 window merges answered [] and were dropped rather than recovered.`)
     return 1
@@ -7180,6 +7277,13 @@ function redOwed(name, required) {
   return false
 }
 
+// The reds of `names` that owe an answer, for either contract. `required` is the
+// set or the thunk that reads it, called only when there is a red to judge.
+function owedReds(names, required, touched) {
+  const req = names.length && typeof required === 'function' ? required() : required
+  return names.filter((name) => (req instanceof Set ? redOwed(name, req) : !MAIN_STATE_REPORTERS.has(name) || touched.length > 0))
+}
+
 // The live set, through its owner; { names } or { why }. `--required-file`
 // (one name per line) replaces the read for a caller that already holds it.
 // `root` is the tree whose merge_train.py answers: the checkout (in CI, the
@@ -7354,24 +7458,174 @@ function redHistorySkipLine(why) {
   return `  skip     red-history           ${why}; every head before the one this ran on is UNCHECKED this run, not confirmed clean -- a red a later push cleared would not be named here`
 }
 
-// TOOL ATTRIBUTION IS REFUSED (R10-FLY-NO-FOOTERS). The owner's ruling (tvofi,
-// 2026-10-22): "please have your seats not post claude code footers, especially
+// TOOL ATTRIBUTION IS REFUSED (R10-FLY-NO-FOOTERS, widened by R12-INSTR-REF-PRIVACY-ATTRIB / P805).
+// The owner's ruling (tvofi, 2026-10-22): "please have your seats not post claude code footers, especially
 // not with direct links to sessions", then "make this ban persistent". The
 // grammar's first reader is tools/audit/seat/ref_privacy.py's ATTRIBUTION,
 // which the push guard judges commit messages with; this one is kept here
 // because pr-contract runs only programs restored from the base, and
 // agreement.mjs's `attribution` pair holds the two to one answer. Hence the
-// same terms as there: ASCII case folding and explicit word edges. JavaScript's
-// `^` already opens a line after \r, U+2028 and U+2029; the Python reader
-// rewrites them to \n to match.
+// same terms as there: ASCII case folding, explicit word edges, and
+// [^\r\n\u2028\u2029] so JS matches Python after line-separator normalisation.
+const ATTRIB_TOOL_NAME =
+  '(?:Claude|Cursor|Codex|ChatGPT|Copilot|GitHub[ \\t]+Copilot|OpenAI[ \\t]+Codex' +
+  '|Gemini|Antigravity|Google[ \\t]+Antigravity|Google[ \\t]+Jules|google-labs-jules' +
+  '|copilot-swe-agent|devin-ai-integration|chatgpt-codex-connector|gemini-code-assist|gemini-cli' +
+  '|cursor-agent|cursoragent|Devin[ \\t]+AI|Aider|Roo[ \\t]*Code|Roomote|OpenCode|Windsurf|Codeium' +
+  '|Qwen[ \\t-]?Coder|Kilo[ \\t]*Code|Factory[ \\t]+Droid|Sweep[ \\t]+AI|sweep-ai|ZCode' +
+  '|Sourcegraph[ \\t]+Cody|GPT-[0-9]+)'
+const ATTRIB_AMBIG_TOOL = '(?:Devin|Jules|Cline|Cody|Amp|Kiro|Droid|Cascade|Augment)'
+const ATTRIB_TOOL_BOT_NAME =
+  '(?:claude|copilot|cursor|codex|devin|jules|gemini|antigravity' +
+  '|aider|cline|opencode|windsurf|augment|sweep|factory|qwen|zcode)[A-Za-z0-9_-]*\\[bot\\]'
+// The lookbehind names the local part's own characters, as ref_privacy.py's does, so a run is entered once.
+const ATTRIB_EMAIL_AGENT_DOMAIN =
+  '(?<![A-Za-z0-9._%+\\[\\]-])[A-Za-z0-9._%+\\[\\]-]+@(?:[A-Za-z0-9-]+\\.)*' +
+  '(?:aider\\.chat|cline\\.bot|roocode\\.com|opencode\\.ai|ampcode\\.com|devin\\.ai|sweep\\.dev)'
+const ATTRIB_EMAIL_VENDOR =
+  '(?:noreply|no-reply|agent|bot|ai|swe-agent|claude|codex|chatgpt|cursoragent|cursor-agent' +
+  '|cursor|copilot|devin|jules|gemini|antigravity|windsurf|codeium|augment|droid|cody|qwen-coder|zcode)' +
+  '(?:[-_]?(?:bot|agent|ai|cli|code|swe-agent))?(?:\\[bot\\])?' +
+  '@(?:[A-Za-z0-9-]+\\.)*(?:anthropic\\.com|openai\\.com|chatgpt\\.com|cursor\\.(?:com|sh)|anysphere\\.co' +
+  '|cognition(?:-labs)?\\.ai|cognition-labs\\.com|codeium\\.com|windsurf\\.(?:com|ai)|augmentcode\\.com' +
+  '|factory\\.ai|sourcegraph\\.com|alibabacloud\\.com|z\\.ai)'
+const ATTRIB_EMAIL_EXPLICIT =
+  '(?:cursoragent|cursor-agent|copilot-swe-agent|devin-ai-integration|google-labs-jules' +
+  '|chatgpt-codex-connector|gemini-code-assist|gemini-cli|claude-code|factory-droid|sweep-ai)' +
+  '(?:\\[bot\\])?@[A-Za-z0-9.-]+' +
+  '|(?:gemini|jules|antigravity)@google\\.com' +
+  '|copilot(?:\\[bot\\])?@github\\.com'
+const ATTRIB_EMAIL_GH_NOREPLY =
+  '(?:[0-9]+\\+)?(?:' +
+  '(?:claude|claude-code|copilot|copilot-swe-agent|cursor|cursor-agent|cursoragent' +
+  '|codex|chatgpt-codex-connector|devin-ai-integration|google-labs-jules' +
+  '|gemini-code-assist|gemini-cli|antigravity|aider|opencode|windsurf' +
+  '|codeium|augmentcode|factory-droid|sweep-ai|qwen-coder|zcode)(?:\\[bot\\])?' +
+  '|(?:devin|jules|cline|cody|amp|kiro)\\[bot\\]' +
+  ')@users\\.noreply\\.github\\.com'
+const ATTRIB_TOOL_EMAIL =
+  '(?<![A-Za-z0-9._+-])(?:' +
+  ATTRIB_EMAIL_AGENT_DOMAIN + '|' + ATTRIB_EMAIL_VENDOR + '|' +
+  ATTRIB_EMAIL_EXPLICIT + '|' + ATTRIB_EMAIL_GH_NOREPLY +
+  ')(?![A-Za-z0-9.-])'
 const ATTRIBUTION = [
-  ['session-link', /claude\.ai\/code\/session_/i],
-  ['session-trailer', /^[ \t]*Claude-Session[ \t]*:/im],
-  ['co-author-trailer', /^[ \t]*Co-Authored-By[ \t]*:[ \t]*Claude(?![A-Za-z0-9_])/im],
-  ['generated-footer', /^[^A-Za-z0-9\n]*Generated (?:with|by) \[?Claude Code(?![A-Za-z0-9_])/im],
+  ['session-link', new RegExp(
+    '(?<![A-Za-z0-9-])(?:' +
+    'claude\\.ai/code/session_' +
+    '|cursor\\.com/agents/[A-Za-z0-9_]' +
+    '|chatgpt\\.com/(?:codex/tasks|share)/[A-Za-z0-9_]' +
+    '|chatgpt\\.com/s/t_[A-Za-z0-9_]' +
+    '|codex\\.openai\\.com/tasks/[A-Za-z0-9_]' +
+    '|devin\\.ai/sessions/[A-Za-z0-9_]' +
+    '|jules\\.google\\.com/(?:session|task)s?/[A-Za-z0-9_]' +
+    '|opencode\\.ai/s/[A-Za-z0-9_]' +
+    '|ampcode\\.com/threads/[A-Za-z0-9_]' +
+    '|factory\\.ai/sessions/[A-Za-z0-9_]' +
+    '|github\\.com/copilot/tasks/[A-Za-z0-9_]' +
+    '|copilot-workspace\\.githubnext\\.com/[A-Za-z0-9_]' +
+    '|github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/tasks/[A-Za-z0-9_]' +
+    ')', 'i')],
+  ['session-trailer', new RegExp(
+    '^[ \\t]*(?:Claude|Cursor|Codex|ChatGPT|Copilot|Gemini|Antigravity' +
+    '|Devin|Jules|Aider|Cline|OpenCode|Windsurf|Amp|Augment|ZCode)-Session[ \\t]*:', 'im')],
+  ['co-author-trailer', new RegExp(
+    '^[ \\t]*Co-Authored-By[ \\t]*:(?:' +
+    '[ \\t]*(?:' + ATTRIB_TOOL_NAME + '|' + ATTRIB_TOOL_BOT_NAME + ')(?![A-Za-z0-9_])' +
+    '|[ \\t]*' + ATTRIB_AMBIG_TOOL + '(?=[ \\t]*(?:\\[bot\\]|(?:AI|Bot|Agent|CLI|Code)(?![A-Za-z0-9_])|$))' +
+    '|[^\\r\\n\\u2028\\u2029]*' + ATTRIB_TOOL_EMAIL +
+    ')', 'im')],
+  ['generated-footer', new RegExp(
+    '^[^A-Za-z0-9\\r\\n\\u2028\\u2029]*Generated (?:with|by) \\[?(?:' +
+    'Claude(?:[ \\t]+Code)?|Cursor|Codex|OpenAI[ \\t]+Codex|ChatGPT|Copilot|GitHub[ \\t]+Copilot' +
+    '|Gemini(?:[ \\t]+(?:CLI|Code[ \\t]+Assist))?|Antigravity|Google[ \\t]+Antigravity' +
+    '|Devin|Google[ \\t]+Jules|Aider|Cline|Roo[ \\t]*Code|OpenCode|Windsurf' +
+    '|Augment(?:[ \\t]+Code)?|Amp(?:[ \\t]+Code)?|Factory[ \\t]+Droid|Sweep[ \\t]+AI|ZCode' +
+    ')(?![A-Za-z0-9_])', 'im')],
 ]
 export function attributionClasses(text) {
   return ATTRIBUTION.filter(([, re]) => re.test(String(text))).map(([c]) => c)
+}
+
+// THE BACKTRACKING PROBE'S CASES COME FROM THE EXPRESSION (P805): a hand-written
+// list of runs passed two quadratic shapes. backtrackingCases returns the
+// [lead, unit] pairs whose `lead + unit * n` drives every repeated class of
+// `src`, on ref_privacy.py backtracking_cases's rule: each character the class
+// accepts, that character's kind against every other kind, and the lead itself,
+// where a kind is the characters the expression cannot tell apart. Syntax the
+// walk does not read throws, so a new construct is never left unprobed.
+const PROBE_CHARS = [...new Set(['a', ...Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)), ' ', '\t', '\u00e9'])]
+const GROUP_OPENERS = ['(?<!', '(?<=', '(?:', '(?=', '(?!', '(']
+function backtrackingCases(src) {
+  const contexts = [], classes = [], literals = new Set()
+  let pos = 0
+  const accepts = (cls, c) => new RegExp(`^${cls}$`, 'i').test(c)
+  const take = (re) => { re.lastIndex = pos; const m = re.exec(src); if (m) pos = re.lastIndex; return m?.[0] }
+  const branch = (lead) => {
+    let text = lead
+    while (pos < src.length && !'|)'.includes(src[pos])) {
+      const opened = GROUP_OPENERS.find((o) => src.startsWith(o, pos))
+      let atom, cls = null
+      if (opened) {
+        pos += opened.length
+        const reached = group(text)
+        atom = opened === '(' || opened === '(?:' ? reached.slice(text.length) : ''
+      } else {
+        const token = take(/\[\^?(?:\\.|[^\]\\])+\]|\\[^A-Za-z0-9]|[^\\[.{}*+?]/y)
+        if (!token) throw new Error(`unread syntax at ${src.slice(pos, pos + 12)}`)
+        if (token[0] === '[') {
+          classes.push(cls = token)
+          atom = PROBE_CHARS.find((c) => accepts(cls, c))
+        } else {
+          atom = '^$'.includes(token) ? '' : token.at(-1)
+          if (atom) literals.add(atom)
+        }
+      }
+      const quant = take(/[*+?]/y)
+      if (quant && quant !== '?' && cls) contexts.push([text, cls])
+      if (quant && quant !== '+') atom = ''
+      text += atom
+    }
+    return text
+  }
+  const group = (lead) => {
+    const found = [branch(lead)]
+    while (src[pos] === '|') { pos++; found.push(branch(lead)) }
+    pos++
+    return found.reduce((a, b) => (b.length < a.length ? b : a))
+  }
+  group('')
+  if (pos !== src.length + 1) throw new Error(`unbalanced group at ${pos}`)
+  const kinds = new Map()
+  for (const c of PROBE_CHARS) {
+    const key = JSON.stringify([/\W|_/.test(c) && literals.has(c) && c, ...classes.map((k) => accepts(k, c))])
+    if (!kinds.has(key)) kinds.set(key, c)
+  }
+  const cases = new Map()
+  for (const [lead, cls] of contexts) {
+    const units = PROBE_CHARS.filter((c) => accepts(cls, c))
+    for (const x of kinds.values()) if (accepts(cls, x)) for (const y of kinds.values()) if (x !== y) units.push(x + y)
+    for (const unit of lead ? [...units, lead] : units) cases.set(JSON.stringify([lead, unit]), [lead, unit])
+  }
+  return [...cases.values()]
+}
+
+const PROBE_LEN = 60000
+const PROBE_CPU_MS = 250
+// The first case of each [name, regex] that costs PROBE_CPU_MS of CPU, and the cases run per name.
+export function slowCases(patterns = ATTRIBUTION, len = PROBE_LEN) {
+  const slow = [], probed = {}
+  for (const [name, re] of patterns) {
+    const cases = backtrackingCases(re.source)
+    probed[name] = cases.length
+    for (const [lead, unit] of cases) {
+      const text = lead + unit.repeat(Math.ceil(len / unit.length)).slice(0, len) + '!'
+      const start = process.cpuUsage()
+      re.test(text)
+      const { user, system } = process.cpuUsage(start)
+      if (user + system >= PROBE_CPU_MS * 1000) { slow.push([name, lead, unit, Math.round((user + system) / 1000)]); break }
+    }
+  }
+  return { slow, probed }
 }
 
 // THE RAISE JUSTIFICATION IS THE GATE'S OWN READ (Triage P-F;
@@ -7521,7 +7775,8 @@ function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], pat
   // (tools/policy/dependabot_contract.mjs); every other author, the full one.
   if (author != null && DEPENDABOT_AUTHORS.has(author)) {
     notes.push('DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)')
-    return dependencyBumpProblems({ paths, commits, red, manifests: dependabotManifests(dependabotYmlAt(base)) })
+    const owed = owedReds(red, required, reporterInputsTouched(paths, existing))
+    return dependencyBumpProblems({ paths, commits, red: owed, manifests: dependabotManifests(dependabotYmlAt(base)) })
       .map((message) => ({ severity: 'error', check: 'pr-body', where: bodyPath, message }))
   }
   const out = []
@@ -7642,10 +7897,7 @@ function checkPrBody(bodyPath, { base = '', head = '', title = '', red = [], pat
   const redSec = (secs.get('Red checks') ?? '').trim()
   const touched = reporterInputsTouched(paths, existing)
   const silent = red.filter((name) => !redSec.includes(name))
-  const req = silent.length && typeof required === 'function' ? required() : required
-  for (const name of silent) {
-    if (req instanceof Set && !redOwed(name, req)) continue
-    if (!(req instanceof Set) && MAIN_STATE_REPORTERS.has(name) && !touched.length) continue
+  for (const name of owedReds(silent, required, touched)) {
     const why = MAIN_STATE_REPORTERS.has(name)
       ? ` It grades \`main\`, but this diff touches what it reads (${touched.join(', ')}), so the red may be this pull request's own.`
       : ''
