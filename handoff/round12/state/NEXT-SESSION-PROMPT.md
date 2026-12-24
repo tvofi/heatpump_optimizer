@@ -28,6 +28,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-EVAL-COVERAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M1 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M8 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-CATCHUP-D15-M9 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CLASS-CLOSE-PRODUCT (stage in-progress, branch `handoff/r12-class-close-product-p1`): `git fetch origin handoff/r12-class-close-product-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SCHEMA (stage in-progress, branch `handoff/r12-merge8-nzone`): `git fetch origin handoff/r12-merge8-nzone && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-LEARNER (stage in-progress, branch `design/r12-nzone-learner`): `git fetch origin design/r12-nzone-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
