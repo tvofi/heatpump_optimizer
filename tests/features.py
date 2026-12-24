@@ -14908,9 +14908,8 @@ R.check(
     _li_both == (1.0, 1.0, 0, 0),
     f"(scale, ratio, samples) {_li_both}",
 )
-# Null control: an options change touching neither zone sensor.
-_li_null, _li_null_saves, _ = _li_swap(dict(_LI_CFG, outdoor_temp_entity="sensor.other_outdoor",
-                                            comfort_weight=3.0))
+# Null control: an options change touching no sensor the learners are fitted on.
+_li_null, _li_null_saves, _ = _li_swap(dict(_LI_CFG, comfort_weight=3.0))
 R.check(
     "an unrelated options change keeps both learners verbatim and writes nothing",
     _li_null == _LI_LEARNED and _li_null_saves == 0,
@@ -15328,7 +15327,7 @@ _FR_FACTS = {
         "lower_floor_loss_anchor", "heat_loss_zone_entities", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
-    "accuracy": {"peaks", "mode"},
+    "accuracy": {"peaks", "mode", "learner_entities"},
     "dhw_profile": set(), "dhw_draws": set(), "price_model": set(), "duty_switch": set(),
 }
 _fr_l_setup = _fr_l_before["at_setup"]
@@ -24348,8 +24347,8 @@ _c2c._track_curve_comfort(datetime(2026, 1, 15, 18, 0, tzinfo=UTC))
 _floor_now = float(_c2c._opt_config.get_temp_bounds(18.0)[0])
 R.check(
     "the day's evidence is the WORST margin, not the last one",
-    _c2c._curve_day_worst is not None
-    and abs(_c2c._curve_day_worst - (20.2 - _floor_now)) < 1e-9,
+    _c2c._curve_learner.open_worst is not None
+    and abs(_c2c._curve_learner.open_worst - (20.2 - _floor_now)) < 1e-9,
 )
 _c2c._curve_learner.bias = -1.0
 _c2c._current_state.room_temperature = _floor_now - 0.1
@@ -24363,7 +24362,7 @@ _c2d = _t2_coord()
 _c2d._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 R.check(
     "with the flag off no comfort evidence is even collected",
-    _c2d._curve_day == "" and _c2d._curve_day_worst is None,
+    _c2d._curve_learner.open_day == "" and _c2d._curve_learner.open_worst is None,
 )
 
 # --- persistence: the T4b learners ride the thermal store -------------------------
@@ -24478,7 +24477,7 @@ _c2e._current_state.room_temperature = 15.0  # deep in the away setback
 _c2e._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 R.check(
     "an away setback is not a comfort miss — the bias survives vacations",
-    _c2e._curve_learner.bias == -1.0 and _c2e._curve_day_worst is None,
+    _c2e._curve_learner.bias == -1.0 and _c2e._curve_learner.open_worst is None,
     "the tracker reads the normal floor; away lowers it only inside the "
     "solve envelope",
 )
@@ -24489,7 +24488,7 @@ _c2f._current_state.room_temperature = 15.0
 _c2f._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 R.check(
     "an open window's dip is the window's doing, not the curve's",
-    _c2f._curve_learner.bias == -1.0 and _c2f._curve_day_worst is None,
+    _c2f._curve_learner.bias == -1.0 and _c2f._curve_learner.open_worst is None,
 )
 
 # #30's arithmetic, now a named helper with its own numbers.
@@ -53520,10 +53519,10 @@ def _curve_gate_arm(defrost_on, *, dip):
         hass.states.set("sensor.defrost", FakeState("on"))
     if dip:
         hass.states.set("sensor.indoor", FakeState(f"{floor - 0.4:.2f}"))
-    coord._curve_day_worst = None
+    coord._curve_learner.open_worst = None
     _asyncio.run(coord._update_current_state())
     dt_util.freeze(None)
-    return coord._curve_learner.resets, coord._curve_day_worst
+    return coord._curve_learner.resets, coord._curve_learner.open_worst
 
 
 _t2_cg_defrost = _curve_gate_arm(defrost_on=True, dip=True)
@@ -53893,7 +53892,7 @@ def _t2_room_readers(**config):
     return {
         "lead_scored": not c._accuracy.lead_pending,
         "sample_room": [s.actual_temp for s in c._accuracy.samples],
-        "curve_worst": c._curve_day_worst,
+        "curve_worst": c._curve_learner.open_worst,
     }
 
 
@@ -53929,8 +53928,8 @@ except Exception as _t2_nan_err:  # noqa: BLE001 - the check reports it
     _t2_nan_tick = _t2_nan_err
 R.check(
     "#2508: a curve-comfort tick with no finite zone books nothing and raises nothing",
-    _t2_nan_tick is None and _t2_nan_zones._curve_day_worst is None,
-    f"tick {_t2_nan_tick!r} day worst {_t2_nan_zones._curve_day_worst!r}",
+    _t2_nan_tick is None and _t2_nan_zones._curve_learner.open_worst is None,
+    f"tick {_t2_nan_tick!r} day worst {_t2_nan_zones._curve_learner.open_worst!r}",
 )
 
 _t2_hl_mild = _t2_house(outdoor=16.0)
@@ -64541,14 +64540,10 @@ R.check(
 _p8s_cc = _Coord(_FakeHass(), _FakeEntry(data={**_P8_CFG, "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set"}))
 _p8s_cc._learning_frozen = lambda key, **_kw: None
 _p8s_days = []
-_p8s_cc._curve_learner = _p8s_ns(
-    bias=0.0,
-    record_day=lambda now, worst: _p8s_days.append((now.date().isoformat(), worst)),
-    record_miss=lambda margin: None,
-)
+_p8s_cc._curve_learner.record_day = lambda now, worst: _p8s_days.append((now.date().isoformat(), worst))
 _p8s_cc._current_state.room_temperature = 21.5
 _p8s_cc._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
-_p8s_first = _p8s_cc._curve_day_worst
+_p8s_first = _p8s_cc._curve_learner.open_worst
 _p8s_cc._track_curve_comfort(datetime(2026, 1, 16, 12, 0, tzinfo=UTC))
 R.check(
     "a new day folds the previous day's worst margin into the curve learner once",

@@ -202,6 +202,20 @@ class PumpElectricHeat:
         """
         return self.resistive_heat or self.capacity_limited is True
 
+    def split_draw(self, actual_kw: float, asked_kw: float) -> tuple[float, float] | None:
+        """``(compressor, space element)`` kW of a metered draw, or ``None`` (D17-s1-02).
+
+        With an element on, the draw over the plan's ask is the element's.
+        The backup heater's reaches the rooms; the booster's goes into the
+        tank and is no space heat. Both at once cannot be apportioned.
+        """
+        if not self.resistive_heat:
+            return actual_kw, 0.0
+        if self.backup_heater is True and self.dhw_booster is True:
+            return None
+        compressor_kw = min(actual_kw, asked_kw)
+        return compressor_kw, actual_kw - compressor_kw if self.backup_heater is True else 0.0
+
     def as_dict(self) -> ElectricHeatSignals:
         """The diagnostics view, so a user can see what was read."""
         return {

@@ -543,7 +543,7 @@ def _nl_outputs(c):
     out = {"health": c._inputs_unhealthy()}
     # Curve comfort: a day's margin recorded or not (before the close, as the cycle runs it).
     _nl_at(c, lambda: c._track_curve_comfort(_NL_T1))
-    out["curve"] = c._curve_day_worst is not None
+    out["curve"] = c._curve_learner.open_worst is not None
     # One-step sample and lead score: a promise 0.6 K warm settles now.
     c._accuracy.note_lead_prediction(_NL_T1, 3.0, ctx._current_state.room_temperature + 0.6)
     c._pending_prediction = {"when": _NL_T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
@@ -2124,7 +2124,7 @@ def _cls_cell(surface, learning, rooms, stored):
     c._track_curve_comfort(_tr_dt.now().replace(hour=12))
     offered = any(row.key == "curve_learning_enabled"
                   for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
-    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+    return {"tracked": c._curve_learner.open_day != "", "bias": c._curve_learner.bias, "offered": offered}
 
 
 _cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)

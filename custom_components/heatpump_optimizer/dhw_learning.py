@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Awaitable, Callable, Collection
+from collections.abc import Awaitable, Callable, Collection, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any
@@ -389,7 +389,11 @@ class DhwProfileLearner:
         heating_active: Callable[[], bool],
         external_heat_active: Callable[[], bool],
         holidays: Callable[[datetime], Collection[date]] = lambda _now: (),
+        tank_entity: str | None = None,
     ) -> None:
+        #: The tank sensor both stores are fitted on, saved with each: a
+        #: record of another one is not read (D2-s3-04).
+        self._tank_entity = tank_entity or None
         self._params = params
         self._holidays = holidays
         self._publish = publish
@@ -469,6 +473,8 @@ class DhwProfileLearner:
         except Exception as err:
             _LOGGER.debug("Could not load learned DHW profile: %s", err)
             return
+        if self._other_tank(stored):
+            return
 
         profile = stored.get("hourly_profile")
         if isinstance(profile, list) and len(profile) == 24:
@@ -486,6 +492,17 @@ class DhwProfileLearner:
         """
         await self.profile_store.async_wait_for_read()
 
+    def _other_tank(self, stored: Mapping[str, Any]) -> bool:
+        """Whether ``stored`` was fitted on another tank sensor; a record from before the id is this one's."""
+        other = "tank_entity" in stored and stored["tank_entity"] != self._tank_entity
+        if other:
+            _LOGGER.warning("Learned hot-water record not used: the tank sensor changed")
+        return other
+
+    def draws_payload(self) -> dict[str, Any]:
+        """The draw store's save shape, for the store and the weekly snapshot."""
+        return {**self.draw_stats.as_dict(), "tank_entity": self._tank_entity}
+
     def payload(self) -> dict[str, Any]:
         """The DHW profile store's exact save shape.
 
@@ -502,10 +519,13 @@ class DhwProfileLearner:
             "profile_weekend": self.profile_weekend,
             "profile_weekday_samples": self.daytype_samples[0],
             "profile_weekend_samples": self.daytype_samples[1],
+            "tank_entity": self._tank_entity,
         }
 
     def apply_payload(self, profile: dict[str, Any]) -> None:
         """Restore the profile half of a learner snapshot (#42 rollback)."""
+        if self._other_tank(profile):
+            return
         hourly = profile.get("hourly_profile")
         if isinstance(hourly, list) and len(hourly) == 24:
             self.hourly_profile = self.normalize_profile(hourly)
@@ -542,8 +562,9 @@ class DhwProfileLearner:
                 self.daytype_samples[idx] = 0
 
     def apply_draws(self, draws: dict[str, Any]) -> None:
-        """Restore the draw-statistics half of a learner snapshot."""
-        self.draw_stats = DrawStats.from_dict(draws)
+        """Restore the draw statistics, from the store or a learner snapshot."""
+        if not self._other_tank(draws):
+            self.draw_stats = DrawStats.from_dict(draws)
 
     async def async_save_profile(self) -> None:
         """Persist learned DHW profile to Home Assistant storage."""
@@ -560,11 +581,11 @@ class DhwProfileLearner:
         """Load the per-window draw statistics (#32)."""
         stored = await load_mapping(self.draws_store, "DHW draw statistics")
         if stored is not None:
-            self.draw_stats = DrawStats.from_dict(stored)
+            self.apply_draws(stored)
 
     async def async_save_draws(self) -> None:
         async def save() -> None:
-            await self.draws_store.async_save(self.draw_stats.as_dict())
+            await self.draws_store.async_save(self.draws_payload())
         await save_held(self.draws_store, "DHW draw statistics", save)
 
     def pattern_for(self, weekend: bool) -> list[float]:

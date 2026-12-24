@@ -664,6 +664,25 @@ async def _persist(rec: _Record) -> None:
         rec.dirty = False  # a failed save stays dirty: saved on the next pass
 
 
+def learned_payload(coord: Any) -> dict[str, Any] | None:
+    """The learner for the weekly snapshot; ``None`` until it is read, when it holds nothing a restore may apply."""
+    rec = _RECORDS.get(coord)
+    return rec.learner.stored_record() if rec is not None and rec.loaded else None
+
+
+def restore_learned(coord: Any, raw: Any) -> None:
+    """The learner as a snapshot held it; an episode open under the replaced one is dropped uncounted."""
+    rec = record_for(coord)
+    rec.drop_episodes()
+    rec.learner, rec.loaded, rec.dirty = DutySwitchLearner.from_record(raw), True, True
+
+
+async def async_persist(coord: Any) -> None:
+    """Save a learner that was read; one never read would write an empty record over the stored one."""
+    if (rec := _RECORDS.get(coord)) is not None and rec.loaded:
+        await _persist(rec)
+
+
 def starts_attributes(coord: Any) -> dict[str, float]:
     """The compressor-starts sensor's duty-switch attributes; a pump never arbitrated reads empty."""
     rec = _RECORDS.get(coord)
