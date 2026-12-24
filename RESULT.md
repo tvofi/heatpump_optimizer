@@ -116,4 +116,4 @@ NOTE the plan names no closures, no coverage, no stress: ask another record or G
 REASON: mutation_table rc=1: custom_components/heatpump_optimizer/away.py:64 CONST: MAX_RECOVERY_HOURS = 24.0
 REASON: self-test field-coverage rc=1: FAIL replay_cuts: a second synthetic cut leaves the unperturbed first cut green
 REASON: self-test self-tests-outside-seat rc=1: FAIL D1 mode=cells seats=3 universe=132 [s1:132f/96075loc, s2:132f/96075loc, s3:132f/96075loc]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
