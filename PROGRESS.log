@@ -5,3 +5,4 @@
 1798142135 HB alive
 1798142741 HB alive
 1798143350 HB alive
+1798143851 CKPT DONE batchb-2731b30f-b2 head 2731b30f: VERDICT FAIL. 7 of 8 lines rc=0; typing_ruler_mypy rc=1 (mypy 2.4.1 and homeassistant-stubs 2026.9.3 not installed, scipy-stubs absent). Record ref ciproxy/batchb-2731b30f-b2, RESULT.md. snapshot 3a0ad42894f5
