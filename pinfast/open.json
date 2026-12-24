@@ -36,14 +36,15 @@
     "tests/features_surface.py": "TypeError: '<' not supported between instances of 'NoneType' and 'float'"
    },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "killed by tests/features_surface.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
     "tests/stress.py",
     "tests/structure.py",
@@ -86,14 +87,15 @@
     "tests/boost_drift_replay.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
-   "cannot_judge": [],
+   "cannot_judge": [
+    "tests/entities.py"
+   ],
    "why": "",
    "table_says": "killed by tests/features_inputs.py",
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
     "tests/stress.py",
     "tests/structure.py",

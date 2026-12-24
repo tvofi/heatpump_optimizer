@@ -89,3 +89,5 @@
 22:51:17 unchanged tests/optimality.py: rc=0 failed=0 325s
 22:56:26 KILLED custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND by tests/features_plan.py (980s): no covered hour and nothing to spread books zero energy without dividing
 22:56:32 2 site(s) not killed by the first drivers; the rest of the table's drivers follow
+23:40:14 unchanged tests/entities.py: rc=1 failed=2 1814s -- a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.h
+23:40:17 harmless comment under tests/entities.py: LIVES 1817s
