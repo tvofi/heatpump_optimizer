@@ -26,7 +26,7 @@ self-test field-coverage rc=0 (17 s, logs/017.log)
 self-test comment-poster rc=0 (0 s, logs/018.log)
 self-test push-script-decisions rc=0 (1 s, logs/019.log)
 self-test app-push rc=0 (65 s, logs/020.log)
-self-test app-approval: NOT RUN
+self-test app-approval rc=-15 (0 s, logs/021.log)
 self-test merge-main-bot: NOT RUN
 self-test figure-block: NOT RUN
 self-test dependency-graph-census: NOT RUN
@@ -99,4 +99,5 @@ self-test unread: NOT RUN
 finite_boundary: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+REASON: self-test app-approval rc=-15: no output
 VERDICT: INCOMPLETE
