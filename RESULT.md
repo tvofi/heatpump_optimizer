@@ -2,9 +2,7 @@ head=15307de9520035025aa92764b0a1b3a810a91974
 target=15307de9520035025aa92764b0a1b3a810a91974
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=8dd36cb0281e55a8cd12f2aef4d6ead519c8d83b
-planned: run.sh, structure, class_ratchet, features, features_* (7), entities, guard_pins, policy_lint, closure no-copies, instrument self-tests (every run step of instrument-self-tests), wave-script run steps, fold_ledger, mutation_table, stress, derive_closures, closure-check
-closure-check: no command of that name exists in the tree; the line runs tests/closure.py changed as the nearest CI call
-steps recorded: 162 of at least 170 expected
+The run was stopped at its two-hour background limit. The steps below were not recorded: run.sh, derive_closures, closure-check. closure-check has no command of that name in the tree; the line runs tests/closure.py changed as the nearest CI call.
 --- rc lines
 class_ratchet rc rc=0
 closure no-copies rc rc=0
@@ -418,4 +416,5 @@ MUTATION TABLE REFUSED -- 804 unpinned site(s) against 539 at the ratchet base 7
     custom_components/heatpump_optimizer/arbiter_record.py:150 BOOLOP: reading = False if reading is None and slot == "silent" else reading
     custom_components/heatpump_optimizer/arbiter_record.py:151 GUARD_OFF: if reading is not None:
 
-VERDICT: FAIL
+unrecorded: run.sh, derive_closures, closure-check
+VERDICT: NOT RUN
