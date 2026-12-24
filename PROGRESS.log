@@ -1,3 +1,4 @@
 1798144189 INIT r12-fix-m6-solve-frame
 1798144210 HB alive
 1798144287 HB QUESTION base of part B: the brief names handoff-wip/r12-batch-d-next (tip c74c9d8a3207), but the design's base 02aa84cfa6e4 is NOT an ancestor of it: NZONE-SOLVER and SOLVER-TANK-CREDIT are absent there and present on handoff-wip/r12-batch-d-solver (tip 72bbd506fb82, which contains c74c9d8a3207 and M3). The design lands B after both. Which base for B? Building part A on the named base meanwhile. Answer with NOTE BASE next | NOTE BASE solver.
+1798144350 CKPT part A committed; waiting on the base answer for part B snapshot a379fdb5fe91
