@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=4863a5fc632e6b45a934b56db5ff7616ca70bf9b
 
 structure rc=1 (106 s, logs/000.log)
-entities: NOT RUN to its end yet: running for 27 min, last line: ok   the timed replay runs on a pull request whose diff reaches it, and on nothing else in tests.yml (nightly runs it in full)
+entities: NOT RUN to its end yet: running for 30 min, last line: -- The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)
 
     FAIL dead_class_constants: the cap in force could not be measured (PR-local row: main at merge base 451b4804ef09: could not measure 451b4804ef09: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['coordinator._store_admitted', 'coordinator.predicted_next_room_temp'], stale [], unknown 
     ok   dead_methods 0 <= 0
