@@ -41,7 +41,7 @@ class _Coord:
     def __init__(self, **kw):
         self.accuracy = type("A", (), {"samples": []})()
         self.solve_failures = 0
-        self.prices = ()
+        self.price_rows = 0
         self.optimization_running = False
         self.data = None
         self.integration_version = None
