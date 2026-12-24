@@ -2,3 +2,4 @@
 1798149000 CKPT setup done: checkout 663c82dd, closures derivation next snapshot 14bf79918ae2
 1798149047 CKPT step pip_install rc=0 snapshot 3cb03a9980d7
 1798149049 CKPT closures re-record started detached (full case) snapshot 9a4d5a599782
+1798149070 CKPT step host_probe rc=0 snapshot 23faccad2eef
