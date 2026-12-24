@@ -177,9 +177,9 @@ class ArbiterState:
         """Let go of the pump: every record goes, the hot-water lease too, but the arbiter's own last space write.
 
         That value stays on ``dropped`` until a restore replaces it on the
-        entity (``pump_arbiter._space_restored``): with no baseline armed, Off
-        writes nothing there, so the entity still reads the optimizer's number,
-        and the arm after On must not capture it as the person's (``pump_arbiter._arm_space``).
+        entity (``pump_arbiter._space_restored``). With no baseline armed, Off
+        writes nothing there, so the entity still reads the optimizer's number.
+        The arm after On must not take it as the person's (``pump_arbiter._arm_space``).
         """
         own = self.own_space_write()
         self.written, self.misses, self.retry, self.space_before, self.dhw_since = {}, {}, {}, None, None
