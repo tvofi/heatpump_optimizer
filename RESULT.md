@@ -10,8 +10,9 @@ tree=6ac4e22b36e803487a520bd8ca46866d700bb29c
 python3 tests/env_drift.py --install-merge-driver rc=0
 git merge --no-edit origin/main rc=0
 GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=merge-base ./tests/run.sh rc=0
+PYTHONPATH=tests/hastub python3 tests/stress.py rc=0
 
 ## FAIL lines
 (none)
 
-VERDICT: RUNNING stress
+VERDICT: RUNNING structure
