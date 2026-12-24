@@ -1,1 +1,2 @@
 tests/dst_checks.py exit=1
+tests/dst_checks.py exit=1

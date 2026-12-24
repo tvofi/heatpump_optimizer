@@ -3,10 +3,10 @@ VERDICT: INCOMPLETE
 head=0339d2253b5a914cba7cd4d3d9b01b2c43db0a04
 target=37b1d71b55b40c929bc026e57fbfbebca4f203ed
 main=dc1c212439
-tree=d552e66eff973c59955219ce7e8e82c2fa540eb0
+tree=9519725c0f6c98cc64ed9818c73e5bd9e676a7f4
 
 ## Planned commands
-- dst_checks NOT RUN
+- dst_checks rc=1
 - layout NOT RUN
 - entities NOT RUN
 - derive_closures NOT RUN
