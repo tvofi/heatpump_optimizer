@@ -1,0 +1,32 @@
+Structure budgets at 1a24eebb8e: 21 budgets, 21 measured equal
+D5 seat s2 at 1a24eebb8e: 4471 units, cap 4500
+P7 at 1a24eebb8e: RESULT comparisons_checked=71 untyped=23 seams=31
+
+Class counts at bdd0df732e, the top of the stack:
+I2 recorded 0 measured 0 rc 0  106s
+N-dropped-refresh recorded 0 measured 0 rc 0  14s
+N-finally-return recorded 0 measured 0 rc 0  102s
+N-instrument-locator recorded 0 measured 0 rc 0  3s
+N-leaf-imports-solver recorded 0 measured 0 rc 0  78s
+N-mode-coupled-write recorded 0 measured 0 rc 0  3s
+N-objective-as-money recorded 0 measured 0 rc 0  0s
+N-order-coupling recorded 5 measured 5 rc 0  10s
+N-orphan-doc recorded 0 measured 0 rc 0  0s
+N-record-before-send recorded 3 measured 3 rc 0  3s
+N-registry-leak recorded 1 measured 1 rc 0  48s
+N-restore-race recorded 17 measured 16 rc 0 <-- RESULT seams=16 4s
+N-silent-zero recorded 52 measured 51 rc 0 <-- RESULT seams=51 A=1 B=1 C1=2 C2=21 D2=25 D3=1 14s
+N-solve-recompute recorded 29 measured 29 rc 0  2s
+N-stale-step-actuation recorded 26 measured 26 rc 0  24s
+N-staleness recorded 18 measured 18 rc 0  1s
+N-step-grid recorded 1 measured 1 rc 0  9s
+N-swallowed-failure recorded 54 measured 54 rc 0  6s
+N-unbudgeted-background recorded 1 measured 1 rc 0  2s
+N-uncleared-issue recorded 10 measured 10 rc 0  7s
+N-unreleased-hold recorded 1 measured 1 rc 0  9s
+N-untracked-task recorded 9 measured 9 rc 0  13s
+N-vocabulary-drift recorded 0 measured 0 rc 0  0s
+P1 recorded 75 measured 75 rc 0  6s
+P11 recorded 19 measured 19 rc 0  19s
+P2 recorded 33 measured 33 rc 0  104s
+P7 recorded 31 measured 33 rc 0 <-- RESULT comparisons_checked=73 untyped=23 seams=33 13s
