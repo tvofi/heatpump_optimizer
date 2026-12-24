@@ -6925,7 +6925,8 @@ for _d in (0.0, 0.2):
     for _c in (1.05, 2.5):
         _fc_p = replace(_iv_p, cop_partload_derate=_d)
         _fc = SimpleNamespace(params=_fc_p, knots=np.array([30.0, 70.0]), cop=np.full((2, 1), _c), levels=[1.0, 5.0],
-                              ceilings=np.array([55.0]), draws=None, ctx=SimpleNamespace(dt=0.25, c_dhw=0.35, coast=lambda d, k, t: t))
+                              ceilings=np.array([55.0]), draws=None,
+                              ctx=SimpleNamespace(dt=0.25, c_dhw=0.35, beside_kw=None, coast=lambda d, k, t: t))
         _fc._rise = lambda k, t, lv, _fc=_fc: _pl_dc._StoreProgram._rise(_fc, k, t, lv)
         for _t0 in (52.0, 53.5):
             _lv, _ok = _pl_dc._StoreProgram._to_ceiling(_fc, 0, np.array([_t0]))

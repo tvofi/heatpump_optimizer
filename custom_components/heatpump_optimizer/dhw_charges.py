@@ -89,6 +89,21 @@ def whole_charges(charge_runs: ChargeRuns | None, plan: np.ndarray, mask: np.nda
     return kept
 
 
+def beside_series(derate: float, space_demand: np.ndarray | None, n_steps: int) -> np.ndarray | None:
+    """The space draw planned in each step's hot water, kW: ``space_demand``
+    clipped at 0, cut or padded to ``n_steps``, at a part-load derate; else
+    ``None``, and every charge is sized at its own draw."""
+    if not derate or space_demand is None:
+        return None
+    drawn = np.clip(np.asarray(space_demand, dtype=float)[:n_steps], 0.0, None)
+    return np.pad(drawn, (0, n_steps - drawn.size))
+
+
+def walk_beside(beside_kw: np.ndarray | None) -> dict[str, np.ndarray]:
+    """The tank walk's space draw beside the charge, passed only where there is one."""
+    return {} if beside_kw is None else {"beside_kw": beside_kw}
+
+
 #: How far either side of a contended step space heating may look for spare
 #: compressor capacity when hot water displaces it, hours. Beyond a few hours
 #: the building has lost the heat, so a cheap slot that far off is no substitute.
@@ -208,7 +223,8 @@ class _StoreProgram:
 
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
-        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), temp, level)
+        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
+        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), temp, level, level + beside)
         return heat * self.ctx.dt / self.ctx.c_dhw
 
     def _to_ceiling(self, k: int, temp: Any) -> tuple[Any, Any]:
@@ -219,8 +235,9 @@ class _StoreProgram:
         share = room / self._rise(k, temp, self.levels[-1])
         fills = (share > 0.0) & (share < 1.0)
         cop = np.interp(temp, self.knots, self.cop[:, k])
-        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1], cop)
-        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop), fills
+        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
+        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1], cop, beside)
+        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop, beside), fills
 
     def _actions(self, k: int) -> tuple[list[runs.Action], list[runs.Action]]:
         """What step ``k`` may do in a run and in a pause. In a run: each

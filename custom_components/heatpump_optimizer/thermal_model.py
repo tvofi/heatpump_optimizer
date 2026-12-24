@@ -2673,10 +2673,10 @@ def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any, cop: Any = None) ->
                            params.charge_offset_dhw_k, params.pump_max_outlet_c)
 
 
-def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any, cop: Any = None) -> Any:
+def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any, cop: Any = None, beside_kw: Any = 0.0) -> Any:
     """:func:`heat_per_cop_kw` of a hot-water draw into a tank at ``temp``,
     under the taper."""
-    per_cop, cap = heat_per_cop_kw(params, power_kw, cop), dhw_cap_per_cop_kw(params, temp, cop)
+    per_cop, cap = heat_per_cop_kw(params, power_kw, cop, beside_kw), dhw_cap_per_cop_kw(params, temp, cop)
     return per_cop if cap is None else np.minimum(per_cop, cap)
 
 
@@ -2690,20 +2690,20 @@ def dhw_heat_kw(
     return heat if cap is None else np.minimum(heat, cop * cap)
 
 
-def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any, cop: Any = None) -> Any:
+def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any, cop: Any = None, beside_kw: Any = 0.0) -> Any:
     """The inverse: the draw for a heat per unit of COP at ``temp``; asking past
     the taper buys only the taper, so no plan books a charge that ends short.
     The top-up from zero power: ``heat_per_cop_kw`` of 0 is 0."""
-    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop, cop)
+    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop, cop, beside_kw)
 
 
-def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any, cop: Any = None) -> Any:
+def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any, cop: Any = None, beside_kw: Any = 0.0) -> Any:
     """The inverse for a top-up of a step already at ``power_kw``: the increment
     buys only the room left under the taper."""
     cap = dhw_cap_per_cop_kw(params, temp, cop)
     if cap is not None:
-        heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop), 0.0))
-    return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop)
+        heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop, beside_kw), 0.0))
+    return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop, beside_kw)
 
 
 def delivered_heat_kw(
@@ -3708,7 +3708,7 @@ class ThermalModel:
         draw_rates: np.ndarray,
         dt_hours: float = 0.25,
         humidity: np.ndarray | None = None,
-        exo_kw: np.ndarray | None = None,
+        exo_kw: np.ndarray | None = None, beside_kw: np.ndarray | None = None,
     ) -> np.ndarray:
         """Simulate the DHW tank alone (used for fast schedule planning).
 
@@ -3727,7 +3727,7 @@ class ThermalModel:
             draw_rates,
             dt_hours=dt_hours,
             humidity=humidity,
-            exo_kw=exo_kw,
+            exo_kw=exo_kw, **({} if beside_kw is None else {"beside_kw": beside_kw}),
         )
 
     def extend_dhw_temps(
@@ -3739,7 +3739,7 @@ class ThermalModel:
         draw_rates: np.ndarray,
         dt_hours: float = 0.25,
         humidity: np.ndarray | None = None,
-        exo_kw: np.ndarray | None = None,
+        exo_kw: np.ndarray | None = None, beside_kw: np.ndarray | None = None,
     ) -> np.ndarray:
         """Refresh ``temps[from_step + 1:]`` after the schedule changed there."""
         power = np.asarray(dhw_power_schedule, dtype=float)
@@ -3754,7 +3754,8 @@ class ThermalModel:
             temp = self.simulate_dhw_step(
                 dhw_temp=temp,
                 dhw_power_thermal=(self.compute_cop_dhw(outdoor[i], temp, humidity=h) * power[i] if tank_law
-                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, power[i])),
+                                   else dhw_heat_kw(p, self.marginal_cop(outdoor[i], "dhw", temp, h), temp, power[i],
+                                                    None if beside_kw is None else power[i] + beside_kw[i])),
                 hour_of_day=0.0,
                 dt_hours=dt_hours,
                 draw_power=draws[i],
