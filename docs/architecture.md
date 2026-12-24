@@ -182,6 +182,7 @@ custom_components/heatpump_optimizer/
 ├── running_signal.py     # Whether the compressor runs: one listener per pump
 │                         #   in every mode, its debounced edges to the start
 │                         #   counter and the duty-switch learner
+├── cycle_draw.py         # The meter's mean draw over a cycle: one owner, three readers
 ├── whatif.py             # The what-if's scratch copies, user slot and steady figure's two branches
 ├── wood_fuel.py          # Firewood price and the cheaper-than-pump rule
 │
@@ -368,7 +369,7 @@ custom_components/heatpump_optimizer/
 These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
-and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `debugger`, `defrost`,
+and the supporting modules `accuracy`, `arbiter_record`, `assistant_flow`, `away`, `boost`, `circulation`, `currency`, `cycle_draw`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `slab_keep`,
 `store`, `supply_hold`. No module outside that set touches it: `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
