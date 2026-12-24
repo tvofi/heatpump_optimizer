@@ -3667,6 +3667,45 @@ check("the hand-scheduled reason has a label",
     (rcpPage.match(/stroke-dasharray="6 4"/g) || []).length >= 2);
   check("UX-6: the monthly table and its estimate badge still draw",
     /2026-02/.test(rcpPage) && /estimated/.test(rcpPage) && /12%/.test(rcpPage));
+  {
+    // S3 (row 8): cost and promise over the same measured intervals.
+    const replayOf = (measured) => {
+      const s = JSON.parse(JSON.stringify(rcpStates));
+      s["sensor.heat_pump_optimizer_monthly_savings"].attributes.plan_replay.measured = measured;
+      const c = build(s);
+      c._onCardClick({});
+      c.dialog.page = "savings";
+      c._render();
+      const page = collect(c.shadowRoot).join("\n");
+      const at = page.indexOf('class="replay"');
+      return page.slice(at, page.indexOf("06:00</text>", at) + 2000).split("</svg></div>")[0];
+    };
+    // The measured (solid) lines of one panel colour: their path data.
+    const solid = (r, series) => (new RegExp(`<path d="([^"]*)" fill="none" stroke="var\\(--hpo-series-${series}[^>]*stroke-linejoin="round"/>`).exec(r) || ["", ""])[1];
+    const day = { t: [], room: [], cost: [], h: [] };
+    for (let i = 1; i <= 96; i++) {
+      day.t.push(i / 4); day.room.push(20.5); day.cost.push(i / 2); day.h.push(0.25);
+    }
+    const old = replayOf({ t: day.t, room: day.room, cost: day.cost });
+    const full = replayOf({ ...day, hours: 24, promised: rcpCost[rcpCost.length - 1] });
+    check("S3 null: a full measured day renders byte-identical to before",
+      old.length > 500 && full === old, `${old.length} ${full.length}`);
+    const two = replayOf({ t: [0.25, 0.5], room: [20.5, 20.5], cost: [0.4, 0.8], h: [0.25, 0.25], hours: 0.5, promised: 1.0 });
+    check("S3: 2 of 96 samples state the promise for those intervals and how much was measured",
+      /It cost 0\.80 SEK against 1\.00 SEK promised\. Measured over 0\.5 of 24 hours\./.test(two), two.slice(0, 400));
+    const gap = replayOf({ t: [1, 2, 12, 13], room: [20.5, 20.5, 20.5, 20.5], cost: [1, 2, 3, 4], h: [1, 1, 1, 1], hours: 4, promised: 8 });
+    check("S3: a 10 h gap starts a new path, no line across it",
+      ["house_temp", "price"].every((k) => (solid(gap, k).match(/M/g) || []).length === 2), `${solid(gap, "house_temp")} | ${solid(gap, "price")}`);
+    const unpriced = replayOf({ t: [1, 2, 3, 4, 5], room: [20.5, 20.5, 20.5, 20.5, 20.5], cost: [1, 2, null, 3, 4], h: [1, 1, 1, 1, 1], hours: 4, promised: 8 });
+    check("S3: an unpriced interval breaks the cost line and not the temperature line",
+      (solid(unpriced, "price").match(/M/g) || []).length === 2 && (solid(unpriced, "house_temp").match(/M/g) || []).length === 1,
+      `${solid(unpriced, "price")} | ${solid(unpriced, "house_temp")}`);
+    const lengthless = replayOf({ t: [6, 12, 24], room: [20.7, 20.4, 20.0], cost: [13, 25, 50], h: [null, null, null], hours: null, promised: null });
+    check("S3: without every priced length the measured cost is stated alone",
+      /It cost 50\.00 SEK\./.test(lengthless) && !/promised\.|Measured over/.test(lengthless), lengthless.slice(0, 400));
+    check("S3 null: a sample without a length draws no break",
+      (solid(lengthless, "price").match(/M/g) || []).length === 1, solid(lengthless, "price"));
+  }
   delete rcpStates["sensor.heat_pump_optimizer_monthly_savings"].attributes.plan_replay.measured.cost;
   const rcpNoMeter = build(rcpStates);
   rcpNoMeter._onCardClick({});
@@ -13649,7 +13688,7 @@ check("without an indoor reading the corner now label is absent",
     && /No sign of degradation/.test(rowOf(mp, "cop")), rowOf(mp, "tank") + rowOf(mp, "cop"));
   check("UX-7: an unlearned lower floor has no row; a learned one does",
     !/data-model-row="lower"/.test(mp)
-    && /20 % slower than the settings estimated/.test(rowOf(modelOf(modelStates({
+    && /14 % slower than the settings estimated/.test(rowOf(modelOf(modelStates({
       lower_floor: { ratio: 0.8, samples: 14, learned: true } })), "lower")));
   const strip = (mp.match(/class="gains-bar"/g) || []).length;
   check("UX-7: the internal-gains strip draws 24 hourly bars and names the peak hour",
@@ -13677,6 +13716,39 @@ check("without an indoor reading the corner now label is absent",
     moved[MODEL].last_updated = "t9";
     hm.c.hass = { states: moved, callService: async () => {} };
     check("UX-7: the render signature follows the model status sensor", hm.c._signature() !== sigA);
+  }
+
+  {
+    // S2 (rows 5 to 7): the backend says whether a meter makes the heat loss
+    // observable and whether anything can control the pump.
+    const bare = (over) => { const s = modelStates(over); s[DEFAULT_SPACE].attributes.setup_topology.slots[2].entity = null; return s; };
+    const flagged = (observable, states) => rowOf(modelOf(states({
+      heat_loss: { scale: 1.08, samples: 50, learned: true, observable } })), "heat_loss");
+    check("S2: a heat meter alone reads as observable when the backend says so",
+      /50 samples/.test(flagged(true, bare)) && !/Not observable/.test(flagged(true, bare)), flagged(true, bare));
+    check("S2: the backend's false wins over an assigned power meter",
+      /Not observable without a power or heat meter\./.test(flagged(false, modelStates)), flagged(false, modelStates));
+    check("S2 null: an old backend (no flag) keeps the power-meter test",
+      /Not observable/.test(rowOf(modelOf(bare()), "heat_loss"))
+      && !/Not observable/.test(rowOf(modelOf(modelStates()), "heat_loss")));
+    const lower = (scale) => rowOf(modelOf(modelStates({
+      heat_loss: { scale, samples: 21, learned: true },
+      lower_floor: { ratio: 1.2, samples: 14, learned: true } })), "lower");
+    check("S2: the lower floor is compared with the settings as ratio x house scale",
+      /4 % slower than the settings estimated/.test(lower(0.8)) && /120 % of the house-wide estimate/.test(lower(0.8)), lower(0.8));
+    check("S2 null: a house scale that is not a finite number counts as 1",
+      [null, undefined, "x"].every((v) => /20 % faster than the settings estimated/.test(lower(v))), lower(null));
+    const control = (flag, hasSwitch) => {
+      const s = healthStates();
+      if (flag !== undefined) s[`${PFX}_optimization_status`].attributes.control_connected = flag;
+      if (!hasSwitch) s[DEFAULT_SPACE].attributes.setup_topology.slots[1].entity = null;
+      return (/data-check="control" data-done="(true|false)"/.exec(pageOf(mkHealth(s).html())) || [])[1];
+    };
+    check("S2: the checklist ticks control from the backend's flag, set-point control included",
+      control(true, false) === "true" && control(false, true) === "false",
+      `${control(true, false)} ${control(false, true)}`);
+    check("S2 null: without the flag the switch slot still decides",
+      control(undefined, true) === "true" && control(undefined, false) === "false");
   }
 
   const sv = mkHealth(healthStates(), "sv-SE").html();
@@ -13901,7 +13973,7 @@ check("without an indoor reading the corner now label is absent",
     }
     const nometer = rowOf(modelOf(unmetered), "heat_loss");
     check("UX-HEALTH D: with no power meter the heat loss is not called learned",
-      /Not observable without a power meter/.test(nometer) && !/Learned from/.test(nometer), nometer);
+      /Not observable without a power or heat meter/.test(nometer) && !/Learned from/.test(nometer), nometer);
     check("UX-HEALTH D: a metered install's learned heat loss still says learned (null control)",
       /Learned from 21 samples/.test(rowOf(modelOf(metered()), "heat_loss")));
     // #2499's residual: the bar is the row's "how far learned", so a full bar
@@ -13919,7 +13991,7 @@ check("without an indoor reading the corner now label is absent",
     unmeteredSettling[DEFAULT_SPACE].attributes.setup_topology.slots[2].entity = null;
     const unconverged = rowOf(modelOf(unmeteredSettling), "heat_loss");
     check("UX-HEALTH D: with no power meter a still-learning heat loss draws no learned bar either (#2499)",
-      barOf(unconverged) === "0" && /Not observable without a power meter/.test(unconverged), `bar ${barOf(unconverged)}%`);
+      barOf(unconverged) === "0" && /Not observable without a power or heat meter/.test(unconverged), `bar ${barOf(unconverged)}%`);
     const meteredSettling = rowOf(modelOf(settlingAt40()), "heat_loss");
     check("UX-HEALTH D: a metered still-learning heat loss draws its progress as the bar (null control)",
       barOf(meteredSettling) === "40", `bar ${barOf(meteredSettling)}%`);
