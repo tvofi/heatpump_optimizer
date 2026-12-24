@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input BOOLOP 38906fcb",
    "new": "kept = was.scenario_entity if was.scenario_savings_enabled or _reads_entity(was) else None",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/config_flow_steps.py",
     "tests/features_surface.py"
    ],
@@ -17,7 +18,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
