@@ -40,3 +40,4 @@
 1798090363 CKPT instrument self-test 22: python3 -I tools/pr/dependabot_merge.py --self-test rc=0 snapshot 506f2fe31378
 1798090370 CKPT instrument self-test 23: python3 -I tools/pr/depgraph.py --self-test rc=0 snapshot 2c1ef689abbb
 1798090379 CKPT instrument self-test 24: if test -f tools/audit/app_comment.sh; then bash tools/audit/app_comment.sh --self-test; e rc=0 snapshot c4b788c4ba89
+1798090503 CKPT instrument self-test 25: bash tools/audit/seat/bus.sh --self-test rc=1 snapshot d2a7d4ee7609
