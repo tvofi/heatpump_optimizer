@@ -18,6 +18,8 @@ python3 tests/guard_pins.py rc=0
 python3 -I tools/audit/fold_ledger.py check (merged tree as is) rc=0
 node tools/policy/policy_lint.mjs rc=0
 python tests/closure.py no-copies rc=0
+derive_closures.sh (full, record-only) rc=0
+closure.py check (full) rc=0
 
 FAIL python3 tests/features.py rc=1
 --- last 40 lines of python3 tests/features.py log ---
@@ -62,4 +64,4 @@ heatpump_optimizer_f32_lead: stored instant 2027-07-06T12:00:00 is ahead of the 
   _ap_unload()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 
-stage=A-direct
+stage=B-closures
