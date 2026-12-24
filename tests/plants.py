@@ -1221,3 +1221,13 @@ def _bl_build(planner, space, legionella_hours=None, p_max=5.0, **inputs):
     finally:
         _pl_dp.DhwPlanner._plan_dhw_min_cost = real
     return plan.schedule, seen[0]
+
+
+
+# The coordinator the plan and the actuation seam scripts both build on a few entity states.
+from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
+
+
+def _rb_coord(states=None, **extra):
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
+    return Coord(_rb_hass(dict(states or {})), _rb_entry(data=cfg))
