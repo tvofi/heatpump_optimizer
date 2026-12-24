@@ -9643,6 +9643,26 @@ R.check("the learner folds and saves on the tenth sample; no thermometer in the 
         and all(_zl_runs[k] == ({False}, 0, True, []) for k in ("lower unread", "outdoor unread")), f"{_zl_runs}")
 
 
+def _zl_house_run(fell):
+    """(samples, scale moved) of one dark half hour of the house learner that ends ``fell`` K under the model's own room."""
+    c, opened = _zl_coord(), replace(_zl_state(21.0, -5.0), slab_temperature=27.0)
+    interval = _zl_cm.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
+    told = asyncio.run(_zl_cm._replay_fabric(c, interval, None, "House heat loss")).room_temperature
+    c._current_state = replace(opened, room_temperature=told - fell, upper_floor_temperature=told - fell)
+    asyncio.run(c._async_learn_house_heat_loss(interval))
+    return c._house_heat_loss_samples, c._house_heat_loss_scale != 1.0
+
+
+_zl_gate = {fell: _zl_house_run(fell) for fell in (0.9, 1.1, -1.1)}
+_zl_flag = []
+for _zl_n in (0, 1):
+    set_lower_split(_zl_set, 1.4, _zl_n)
+    _zl_flag.append(_zl_set._learning_view()["lower_floor_loss_learned"])
+R.check("the house learner takes a residual inside the shared 1 K gate and refuses one outside it on either side; "
+        "the lower floor reads learned from its first sample on",
+        _zl_gate == {0.9: (1, True), 1.1: (0, False), -1.1: (0, False)} and _zl_flag == [False, True], f"{_zl_gate} {_zl_flag}")
+
+
 # --- R12-SEAM-learners-sysid-F ----------------------------------------------
 import math as _sf_math  # noqa: E402
 from dataclasses import replace as _sf_replace  # noqa: E402
