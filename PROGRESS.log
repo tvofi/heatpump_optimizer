@@ -1,3 +1,4 @@
 1798113448 INIT r12-ciproxy-batcha-324ee832-r-mutation
 1798113461 CKPT whole test started for mutation batch snapshot fe12bdd61bf3
 1798113465 HB alive
+1798113913 CKPT whole test running: doc_claims rc=0, others pending snapshot 6e3e258df012
