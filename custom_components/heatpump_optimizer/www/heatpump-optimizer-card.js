@@ -683,6 +683,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Back to automatic planning.",
     "slots.released_one": "{n} plan step was released to protect the house or the tank.",
     "slots.released_other": "{n} plan steps were released to protect the house or the tank.",
+    "slots.not_run_one": "{n} pinned step could not run: a mode, a quiet window, a power limit, the other channel or a full tank left it no power.",
+    "slots.not_run_other": "{n} pinned steps could not run: a mode, a quiet window, a power limit, the other channel or a full tank left them no power.",
     "slots.pinned_status": "Your slots are pinned{until}.",
 
     // what-if panel
@@ -1779,6 +1781,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Tillbaka till automatisk planering.",
     "slots.released_one": "{n} plansteg släpptes för att skydda huset eller tanken.",
     "slots.released_other": "{n} plansteg släpptes för att skydda huset eller tanken.",
+    "slots.not_run_one": "{n} låst steg kunde inte köras: ett driftläge, ett tyst fönster, en effektgräns, den andra kanalen eller en full tank lämnade ingen effekt.",
+    "slots.not_run_other": "{n} låsta steg kunde inte köras: ett driftläge, ett tyst fönster, en effektgräns, den andra kanalen eller en full tank lämnade ingen effekt.",
     "slots.pinned_status": "Dina pass är låsta{until}.",
 
     "whatif.todays_slots": "Dagens pass",
@@ -2809,6 +2813,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Zurück zur automatischen Planung.",
     "slots.released_one": "{n} Planschritt wurde freigegeben, um das Haus oder den Speicher zu schützen.",
     "slots.released_other": "{n} Planschritte wurden freigegeben, um das Haus oder den Speicher zu schützen.",
+    "slots.not_run_one": "{n} fixierter Schritt konnte nicht laufen: Eine Betriebsart, ein Ruhefenster, eine Leistungsgrenze, der andere Kanal oder ein voller Speicher ließ keine Leistung übrig.",
+    "slots.not_run_other": "{n} fixierte Schritte konnten nicht laufen: Eine Betriebsart, ein Ruhefenster, eine Leistungsgrenze, der andere Kanal oder ein voller Speicher ließ keine Leistung übrig.",
     "slots.pinned_status": "Deine Slots sind fixiert{until}.",
     "whatif.todays_slots": "Heutige Slots",
     "whatif.slots_hint": "Zieh einen Slot unten im Diagramm entlang seiner Spur, um ihn zu verschieben, zieh eine Kante, um die Größe zu ändern, oder füge per Rechtsklick auf eine Spur Slots hinzu oder entferne sie. Mit „Anwenden“ werden sie für die nächsten {hours} Stunden fixiert.",
@@ -3698,6 +3704,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Takaisin automaattiseen suunnitteluun.",
     "slots.released_one": "{n} suunnitelman vaihe vapautettiin talon tai varaajan suojaamiseksi.",
     "slots.released_other": "{n} suunnitelman vaihetta vapautettiin talon tai varaajan suojaamiseksi.",
+    "slots.not_run_one": "{n} lukittua vaihetta ei voitu ajaa: käyttötila, hiljainen jakso, tehoraja, toinen kanava tai täysi varaaja ei jättänyt tehoa.",
+    "slots.not_run_other": "{n} lukittua vaihetta ei voitu ajaa: käyttötila, hiljainen jakso, tehoraja, toinen kanava tai täysi varaaja ei jättänyt tehoa.",
     "slots.pinned_status": "Jaksosi on lukittu{until}.",
     "whatif.todays_slots": "Tämän päivän jaksot",
     "whatif.slots_hint": "Vedä jaksoa sen kaistaa pitkin kaavion alareunassa siirtääksesi sitä, vedä reunasta muuttaaksesi sen kokoa tai napsauta kaistaa hiiren kakkospainikkeella lisätäksesi ja poistaaksesi jaksoja. Käyttöönotto lukitsee ne seuraaviksi {hours} tunniksi.",
@@ -4580,6 +4588,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Tilbake til automatisk planlegging.",
     "slots.released_one": "{n} plantrinn ble frigitt for å beskytte huset eller beholderen.",
     "slots.released_other": "{n} plantrinn ble frigitt for å beskytte huset eller beholderen.",
+    "slots.not_run_one": "{n} låst trinn kunne ikke kjøres: en driftsmodus, et stille vindu, en effektgrense, den andre kanalen eller en full beholder etterlot ingen effekt.",
+    "slots.not_run_other": "{n} låste trinn kunne ikke kjøres: en driftsmodus, et stille vindu, en effektgrense, den andre kanalen eller en full beholder etterlot ingen effekt.",
     "slots.pinned_status": "Periodene dine er låst{until}.",
     "whatif.todays_slots": "Dagens perioder",
     "whatif.slots_hint": "Dra en periode langs banen nederst i diagrammet for å flytte den, dra i en av kantene for å endre lengden, eller høyreklikk på en bane for å legge til og fjerne perioder. Når du bruker dem, låses de de neste {hours} timene.",
@@ -5462,6 +5472,8 @@ const STRINGS = {
     "slots.back_to_auto_result": "Tilbage til automatisk planlægning.",
     "slots.released_one": "{n} plantrin blev frigivet for at beskytte huset eller beholderen.",
     "slots.released_other": "{n} plantrin blev frigivet for at beskytte huset eller beholderen.",
+    "slots.not_run_one": "{n} fastlåst trin kunne ikke køre: en driftstilstand, et stille vindue, en effektgrænse, den anden kanal eller en fuld beholder efterlod ingen effekt.",
+    "slots.not_run_other": "{n} fastlåste trin kunne ikke køre: en driftstilstand, et stille vindue, en effektgrænse, den anden kanal eller en fuld beholder efterlod ingen effekt.",
     "slots.pinned_status": "Dine tidsrum er fastlåst{until}.",
     "whatif.todays_slots": "Dagens tidsrum",
     "whatif.slots_hint": "Træk et tidsrum langs dets bane nederst i diagrammet for at flytte det, træk i en af kanterne for at ændre størrelsen, eller højreklik på en bane for at tilføje og fjerne tidsrum. Anvend låser dem de næste {hours} timer.",
@@ -16221,7 +16233,8 @@ class ManualPlan {
    * A pinned slot is not a guarantee: the optimizer releases pins that would
    * take the house below its comfort floor or the tank below its minimum. That
    * has to be said out loud, because the whole point of pinning is that the
-   * user believes the plan they see is the plan that will run.
+   * user believes the plan they see is the plan that will run. So does a pin
+   * that could not run because nothing was left to run it with.
    */
   overrideHtml() {
     const info = this.host.plan.manualOverride();
@@ -16231,16 +16244,26 @@ class ManualPlan {
       until && !Number.isNaN(until.getTime())
         ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
         : "";
-    const released =
-      (info.released_space || []).length + (info.released_dhw || []).length;
-    const note = released
-      ? ` <span class="dearer">${esc(
-          L(
-            released === 1 ? "slots.released_one" : "slots.released_other",
-            { n: released }
+    const count = (key) =>
+      (info[`${key}_space`] || []).length + (info[`${key}_dhw`] || []).length;
+    const released = count("released");
+    const notRun = count("not_run");
+    const noteOf = (text) => ` <span class="dearer">${esc(text)}</span>`;
+    const note =
+      (released
+        ? noteOf(
+            L(released === 1 ? "slots.released_one" : "slots.released_other", {
+              n: released,
+            })
           )
-        )}</span>`
-      : "";
+        : "") +
+      (notRun
+        ? noteOf(
+            L(notRun === 1 ? "slots.not_run_one" : "slots.not_run_other", {
+              n: notRun,
+            })
+          )
+        : "");
     return `<div class="wi-row wi-override" role="status">${L(
       "slots.pinned_status",
       { until: esc(when) }

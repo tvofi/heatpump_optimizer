@@ -3517,7 +3517,7 @@
         },
         "expires_at": {
           "name": "Läuft ab um",
-          "description": "ISO-8601-Datum mit Uhrzeit, zu dem die Übersteuerung nicht mehr gilt und die Planung wieder automatisch wird. Standard sind 20 Stunden ab jetzt, bei jedem Anwenden neu gestartet. Das ist bewusst kürzer als der 24-Stunden-Horizont des Optimierers, sodass immer ein Rest bleibt, den der Optimierer weiterhin steuert."
+          "description": "ISO-8601-Datum mit Uhrzeit, zu dem die Übersteuerung nicht mehr gilt und die Planung wieder automatisch wird. Standard sind 20 Stunden ab jetzt, bei jedem Anwenden neu gestartet. Das ist bewusst kürzer als der 24-Stunden-Horizont des Optimierers, sodass immer ein Rest bleibt, den der Optimierer weiterhin steuert. Ein späterer Zeitpunkt wird auf 20 Stunden ab jetzt gekürzt; die Antwort nennt dann den gewünschten Zeitpunkt als `requested_expires_at`."
         },
         "entry_id": {
           "name": "Konfigurationseintrag",

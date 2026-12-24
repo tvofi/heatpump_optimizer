@@ -2520,7 +2520,7 @@ def _band_fields(band: draw_range.SolveBand) -> dict[str, float]:
 def _record_manual_release(
     result: "OptimizationResult", override: "ManualOverride | None"
 ) -> None:
-    """Fold the solve's safety releases onto the override it pinned (#1754).
+    """Fold what the solve made of the pins onto the override it pinned (#1754).
 
     ``override`` is the one this solve's pins were built from, captured
     before the await and passed by identity; reading the live
@@ -2528,22 +2528,17 @@ def _record_manual_release(
     """
     if override is None:
         return
-    override.released_space = [
-        {"step": i, "reason": "safety"} for i in result.manual_released_space
-    ]
-    override.released_dhw = [
-        {"step": i, "reason": "safety"} for i in result.manual_released_dhw
-    ]
+    override.record_solve(result)
 
 
 def _whatif_banded(state: Any) -> bool:
     """Whether the card's what-if plans with the away setback (R9-UX-5).
 
-    True only while away is in force and recovery has not started, which is
-    when the live solve lowers the floor. Otherwise the flag is false and
-    the what-if prices the configured band, as it does with no setback.
+    True while away is in force and the return is still ahead, which is when
+    the live solve lowers the floor. Otherwise the flag is false and the
+    what-if prices the configured band, as it does with no setback.
     """
-    return bool(state.active and not state.recovery_active)
+    return bool(state.active and (not state.recovery_active or (state.hours_until_return or 0.0) > 0.0))
 
 
 def _fold_away(state: away_mode.AwayState, data: Mapping[str, object]) -> AwayFold:
@@ -8349,11 +8344,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         return {
             "expires_at": override.expires_at.isoformat(),
+            **({} if (asked := override.requested_expires_at) is None else {"requested_expires_at": asked.isoformat()}),
             "space_slots": override.normalized_slots(CHANNEL_SPACE),
             "dhw_slots": override.normalized_slots(CHANNEL_DHW),
-            "pinned_space_steps": override.pinned_step_count(
-                CHANNEL_SPACE, step_starts
-            ),
+            "pinned_space_steps": override.pinned_step_count(CHANNEL_SPACE, step_starts),
             "pinned_dhw_steps": override.pinned_step_count(CHANNEL_DHW, step_starts),
         }
 
