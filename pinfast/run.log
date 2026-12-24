@@ -79,3 +79,6 @@
 22:17:26 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:22:53 KILLED custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP by tests/features.py (792s): classify_space_steps reads a short surplus and heat-loss series inside them and classifies past them as if absent
 22:32:50 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:39:58 unchanged tests/features_plan.py: rc=0 failed=0 1028s
+22:39:58 KILLED custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND by tests/features_plan.py (1000s): matrix: 16 pairwise cells keep kWh, cost, bill, reason, month-share and savings laws
+22:39:58 crash only custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND under tests/features_plan.py: IndexError AT THE MUTATED LINE, to be read: IndexError: index 2 is out of bounds for axis 0 with size 2
