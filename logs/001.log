@@ -88,3 +88,41 @@
   ok   every scenario has a per-scenario budget on record
   ok   no scenario exceeds its own recorded cost by the budget factor
   ok   no scenario got dramatically cheaper without a re-record
+  kernel doubt band: re-solved 1 scenario(s) 3x on both trees in 23.9 s (a worktree of origin/main); winter_mild/2z/space median 2445 ms against 2525 ms
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 48 of 54 scenarios judged against the baseline captured beside this run, at 1.80x; 6 re-planned by this branch, 0 new here, 0 dropped
+    re-planned by this branch: shoulder/tariff (objective 15.35716371 here vs 15.33618478 at the baseline; 1870 evaluations vs 2212)
+    re-planned by this branch: shoulder/tariff+cycle (objective 18.78067003 here vs 18.79747288 at the baseline; 2122 evaluations vs 2070)
+    re-planned by this branch: winter/tariff (objective 154.3549244 here vs 154.8503271 at the baseline; 2142 evaluations vs 1772)
+    re-planned by this branch: winter/tariff+cycle (objective 155.2198205 here vs 155.2058754 at the baseline; 2056 evaluations vs 1800)
+    re-planned by this branch: winter/tariff+pv (objective 154.3549244 here vs 154.8503271 at the baseline; 2142 evaluations vs 1772)
+    re-planned by this branch: winter/tariff+pv+cycle (objective 155.2198205 here vs 155.2058754 at the baseline; 2056 evaluations vs 1800)
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median 1.058x of the baseline beside this run over 48 of 48 covered scenarios, on work the counts vouch for; factor 1.414x
+  ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 16 of 20 family members judged against origin/main (dc1c21243938) in 115 s; re-planned: ['winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  ok   no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)
+  ok   the production-call check covers at least 15 of 20 families
+  warm production calls: 16 of 20 family members judged; re-planned: ['winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  ok   no warm scenario's production calls grew past what its work counts vouch for
+  ok   the warm production-call check covers at least 15 of 20 families
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  ok   no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR
+  ok   the warm solver-work check covers at least 15 of 20 families
+  ok   the solver-work check still covers most of the sweep
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 114.1 MiB of RSS, subtracted from every probe below
