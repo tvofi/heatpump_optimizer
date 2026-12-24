@@ -10057,7 +10057,9 @@
    "class": "production",
    "severity": "high",
    "size": "M",
-   "issues": [],
+   "issues": [
+    4760
+   ],
    "fixes": [],
    "findings": [
     "D2-s2-02",
