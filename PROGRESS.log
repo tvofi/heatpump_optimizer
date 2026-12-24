@@ -23,3 +23,4 @@
 1798089144 CKPT ran selftest:owner-only-channel rc=0 snapshot 2b440af4ed38
 1798089162 CKPT ran selftest:field-coverage rc=0 snapshot 1dd5188c6e92
 1798089166 CKPT ran selftest:comment-poster rc=0 snapshot 1d9196944812
+1798089172 CKPT ran selftest:push-script-decisions rc=0 snapshot 435369a9e8bf
