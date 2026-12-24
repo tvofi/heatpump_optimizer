@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results
+from harness import CapturingOptimizer, FakeEntry, FakeHass, FakeState, Results, learn_lower
 from profiles import solve_inputs  # noqa: E402
 
 import numpy as np
@@ -2127,7 +2127,7 @@ def _house_dt(prev, now, lower):
     c._thermal_model.simulate_step = _sim
     dt_util.freeze(now)
     asyncio.run(
-        c._async_learn_lower_floor_loss(c._close_fabric_interval()) if lower
+        learn_lower(c, c._close_fabric_interval()) if lower
         else c._async_learn_house_heat_loss(c._close_fabric_interval())
     )
     dt_util.freeze(None)
@@ -2481,12 +2481,13 @@ class _C2238Gate(Exception):
 
 
 # P2: a fabric-loss residual too large to be a heat-loss error -- both loss
-# learners consult _loss_residual_rejected and nothing else.
+# learners consult loss_residual_rejected and nothing else.
 _c2238_gated = []
 for _lower, _name in ((False, "house"), (True, "lower-floor")):
     try:
         with _c2238_mock.patch.object(
-            _c2238_cmod, "_loss_residual_rejected", create=True, side_effect=_C2238Gate
+            _c2238_cmod if _name == "house" else _c2238_cmod.zone_learning, "loss_residual_rejected",
+            side_effect=_C2238Gate,
         ):
             _house_dt(_FOLD_LAST, _FOLD_NOW, _lower)
     except _C2238Gate:
@@ -2495,7 +2496,7 @@ for _lower, _name in ((False, "house"), (True, "lower-floor")):
         dt_util.freeze(None)
 R.check(
     "R10-CLONE-2238 P2: the house and lower-floor loss learners both gate the "
-    "residual through _loss_residual_rejected",
+    "residual through loss_residual_rejected",
     _c2238_gated == ["house", "lower-floor"],
     f"{_c2238_gated}",
 )
@@ -2505,12 +2506,12 @@ R.check(
 _c2238_max = _c2238_cmod.HOUSE_LOSS_MAX_RESIDUAL
 _c2238_past = float(np.nextafter(_c2238_max, np.inf))
 R.check(
-    "R10-CLONE-2238 P2: _loss_residual_rejected keeps a residual at the bound "
+    "R10-CLONE-2238 P2: loss_residual_rejected keeps a residual at the bound "
     "(either sign) and refuses one just past it",
-    not _c2238_cmod._loss_residual_rejected(_c2238_max, "house heat loss")
-    and not _c2238_cmod._loss_residual_rejected(-_c2238_max, "house heat loss")
-    and _c2238_cmod._loss_residual_rejected(_c2238_past, "house heat loss") is True
-    and _c2238_cmod._loss_residual_rejected(-_c2238_past, "house heat loss") is True,
+    not _c2238_cmod.loss_residual_rejected(_c2238_max, "house heat loss")
+    and not _c2238_cmod.loss_residual_rejected(-_c2238_max, "house heat loss")
+    and _c2238_cmod.loss_residual_rejected(_c2238_past, "house heat loss") is True
+    and _c2238_cmod.loss_residual_rejected(-_c2238_past, "house heat loss") is True,
     f"bound {_c2238_max}, past {_c2238_past}",
 )
 

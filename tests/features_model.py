@@ -40,7 +40,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, FakeState, Results
+from harness import FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
@@ -612,8 +612,8 @@ R.check(
 def _nl_lower(**row):
     c = _nl_coord(**row)
     interval = _nl_at(c, c._close_fabric_interval)
-    clean = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(interval)))
-    return c._lower_floor_loss_samples, c._learner_freezes.last, clean
+    clean = _nl_at(c, lambda: _nl_aio.run(learn_lower(c, interval)))
+    return lower_split(c).samples, c._learner_freezes.last, clean
 
 
 _NL_LOWER_ROWS = {  # indoor x lower-floor sensor x list x zones
@@ -4394,9 +4394,9 @@ def _nc_unmetered_heat(rise_k, *, dhw_kw=0.0, observed_space=False, observed_mix
     iv = _nl_cm.FabricInterval(st_open, _NL_T1 - timedelta(minutes=30), _NL_T1, 0.5, 2.0)
     imh = _nl_cm._interval_measured_heat_kw(c)
     freeze = _nl_cm._replay_gate(c, iv, None, _nl_tm.UNMETERED_POWER_FREEZE)[2]
-    clean_low = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(iv)))
+    clean_low = _nl_at(c, lambda: _nl_aio.run(learn_lower(c, iv)))
     clean_house = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(iv)))
-    return imh, c._house_heat_loss_samples, c._lower_floor_loss_samples, freeze, clean_house and clean_low
+    return imh, c._house_heat_loss_samples, lower_split(c).samples, freeze, clean_house and clean_low
 
 
 _NC_RISE = _nc_he.UNPLANNED_CHARGE_RISE_K + 0.5
@@ -10206,6 +10206,175 @@ _la_none = _la_tr.cost_accuracy()
 _la_tr.record(_la_acc.AccuracySample(when=_LA_T0.isoformat(), predicted_cost=12.0, actual_cost=10.0))
 R.check("cost accuracy is None with no paired cost, and the signed percentage with one (39de6bac)",
         _la_none is None and _la_tr.cost_accuracy() == 20.0, f"{_la_none} {_la_tr.cost_accuracy()}")
+
+
+# R12-NZONE-LEARNER part 1: the lower floor's learner leaves the coordinator with
+# the numbers it had. The ratios below were read at 4623d0ed, before the move.
+R.section("R12-NZONE-LEARNER: one zone and two floors learn as before the learner moved")
+import random as _zl_random  # noqa: E402
+from harness import set_lower_split  # noqa: E402
+from homeassistant.util import dt as _zl_dt  # noqa: E402
+
+_ZL_ROOM = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+            "outdoor_temp_entity": "sensor.outdoor"}
+_ZL_FLOORS = {"upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
+_ZL_SENSOR = {"lower_floor_temp_entity": "sensor.lower"}
+
+
+def _zl_coord(**extra):
+    states = {f"sensor.{n}": FakeState(v, unit="°C") for n, v in (("indoor", "21.0"), ("outdoor", "-5.0"), ("lower", "20.0"))}
+    return Coord(FakeHass(states), FakeEntry(data={**_ZL_ROOM, **extra}))
+
+
+def _zl_learned(start, **extra):
+    """The split after 60 drawn intervals from the ratio ``start``: mild, sunlit, oversized and NaN ones among them."""
+    rng, c = _zl_random.Random(7), _zl_coord(**extra)
+    set_lower_split(c, ratio=start)
+    _zl_dt.freeze(datetime(2026, 1, 12, 2, 0, tzinfo=UTC))
+    try:
+        for _ in range(60):
+            low = rng.uniform(17.0, 23.0)
+            opened = _tr_tm.ThermalState(
+                room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=low,
+                slab_temperature=rng.uniform(22.0, 30.0), outdoor_temperature=rng.uniform(-15.0, 18.0),
+                solar_radiation=rng.choice((0.0, 0.0, 0.0, 200.0)))
+            c._last_house_sample, c._last_house_sample_time = opened, _zl_dt.now() - timedelta(hours=0.5)
+            c._current_state = replace(opened, lower_floor_temperature=rng.choice(
+                (low + rng.gauss(0.0, 0.3), low + 3.0, float("nan"))))
+            c._current_action = {"power": rng.uniform(0.0, 3.0)}
+            asyncio.run(learn_lower(c, c._close_fabric_interval()))
+    finally:
+        _zl_dt.freeze(None)
+    return lower_split(c)
+
+
+_ZL_BEFORE = {1.0: (1.1069252923980226, 16), 0.4: (0.45758414492562993, 16), 2.7: (2.8191495028540574, 16)}
+_zl_now = {start: _zl_learned(start, **_ZL_FLOORS, **_ZL_SENSOR) for start in _ZL_BEFORE}
+R.check("two floors with a lower thermometer learn the ratio and the count they learned before the move",
+        all(got.samples == n and abs(got.ratio - ratio) < 1e-9 for got, (ratio, n) in zip(_zl_now.values(), _ZL_BEFORE.values())),
+        f"{_zl_now}")
+_zl_still = {name: _zl_learned(1.3, **cfg) for name, cfg in (
+    ("two floors, no lower thermometer", _ZL_FLOORS), ("one zone", {}), ("one zone, a stray lower thermometer", _ZL_SENSOR))}
+R.check("null control: no second zone, or no thermometer in it, leaves the ratio where it was, with no sample",
+        all(tuple(got) == (1.3, 0) for got in _zl_still.values()), f"{_zl_still}")
+
+
+# Two survivors the group was handed (dd37b134, ad24faa5): the sensor-ramp width
+# where the ramp explains the path exactly, and where its fit answers no cost.
+def _zl_ramp_width(ramped):
+    """The width with the four-parameter fit at +0.1 on log UA and a 0.015 C/h ramp; ``ramped`` is that fit's path error."""
+    dts = np.full(12, 0.5)
+    drift = -0.015 * np.cumsum(dts)
+    with mock.patch.object(_tr_sysid, "_lm_solve", lambda *a, **k: (np.array([0.1, 0.0, 0.0, 0.015]), None)):
+        return _tr_sysid._slab_drift_bias_halfwidth(
+            np.zeros(3), lambda x: ramped(drift) if x[0] else drift, dts, 0.3, 0.3)
+
+
+_zl_widths = (_zl_ramp_width(lambda drift: drift), _zl_ramp_width(lambda drift: np.full(drift.size, np.inf)))
+R.check("a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing",
+        abs(_zl_widths[0] - 0.1) < 1e-12 and _zl_widths[1] == 0.0, f"{_zl_widths}")
+
+
+# The learner itself, driven without a coordinator: it is the module's own.
+R.section("R12-NZONE-LEARNER: zone_learning fits a zone's share of the loss from states alone")
+from heatpump_optimizer import coordinator as _zl_cm  # noqa: E402
+from heatpump_optimizer import zone_learning as _zl  # noqa: E402
+
+_zl_house = _tr_tm.ThermalParameters(two_zone_enabled=True)
+_zl_has = SimpleNamespace(lower_floor_temp_entity="sensor.lower")
+_zl_zones = _zl.split_zones(_zl_house, _zl_has)
+R.check("the lower floor is a measurable zone with two floors and its own thermometer, on its configured loss and mass; "
+        "null controls, one zone or no thermometer has none",
+        [(z.zone_id, z.base_u, z.capacity) for z in _zl_zones]
+        == [("lower", _zl_house.lower_floor_heat_loss, _zl_house.lower_floor_thermal_mass)]
+        and _zl.split_zones(_tr_tm.ThermalParameters(), _zl_has) == ()
+        and _zl.split_zones(_zl_house, SimpleNamespace(lower_floor_temp_entity=None)) == (), f"{_zl_zones}")
+
+
+def _zl_state(lower, outdoor=0.0, sun=0.0):
+    return _tr_tm.ThermalState(room_temperature=21.0, lower_floor_temperature=lower, outdoor_temperature=outdoor, solar_radiation=sun)
+
+
+_zl_open = {
+    "dark, 6 K": len(_zl.measurable(_zl_zones, _zl_state(6.0))), "dark, under 6 K": len(_zl.measurable(_zl_zones, _zl_state(5.99))),
+    "sunlit": len(_zl.measurable(_zl_zones, _zl_state(20.0, sun=200.0))), "dark, 20 K": len(_zl.measurable(_zl_zones, _zl_state(20.0)))}
+R.check("an interval teaches a zone in the dark, from 6 K above the outdoor temperature on",
+        _zl_open == {"dark, 6 K": 1, "dark, under 6 K": 0, "sunlit": 0, "dark, 20 K": 1}, f"{_zl_open}")
+
+
+def _zl_fold(residual, held=_zl.Split(1.2, 5)):
+    return list(_zl.fold_splits(_zl_zones, {"lower": held}, 1.0, _zl_state(20.0), _zl_state(20.0 + residual), _zl_state(20.0), 0.5))
+
+
+_zl_folds = {r: _zl_fold(r) for r in (-0.1, 0.0, 0.1, 1.0, 1.01, -1.01, float("nan"), float("inf"))}
+R.check("a zone colder than predicted loses more than configured and a warmer one less, one sample each; "
+        "a residual past 1 K or not a number teaches nothing",
+        _zl_folds[-0.1][0][1].ratio > 1.2 > _zl_folds[0.1][0][1].ratio and abs(_zl_folds[0.0][0][1].ratio - 1.2) < 1e-12
+        and all(len(_zl_folds[r]) == 1 and _zl_folds[r][0][1].samples == 6 for r in (-0.1, 0.0, 0.1, 1.0))
+        and not any(_zl_folds[r] for r in (1.01, -1.01)) and [len(v) for v in _zl_folds.values()][-2:] == [0, 0], f"{_zl_folds}")
+_zl_ends = (_zl_fold(-0.9, _zl.Split(3.0, 5))[0][1].ratio, _zl_fold(0.9, _zl.Split(_zl.clipped(0.0), 5))[0][1].ratio)
+R.check("a fold never leaves the ratio's bounds, from either one",
+        _zl_ends == (_zl.clipped(99.0), _zl.clipped(0.0)), f"{_zl_ends}")
+
+_zl_set = _zl_coord(**_ZL_FLOORS, **_ZL_SENSOR)
+set_lower_split(_zl_set, 1.4, 9)
+_zl_cm._apply_split(_zl_set, "lower", _zl.Split(float("nan"), 50))
+_zl_kept = (tuple(lower_split(_zl_set)), _zl_set._thermal_params.lower_floor_loss_ratio)
+_zl_cm._apply_split(_zl_set, "lower", _zl.Split(99.0, 10))
+R.check("a ratio that is not a number leaves the split and the model as they were; one past the bounds is held at the bound in both",
+        _zl_kept == ((1.4, 9), 1.4) and lower_split(_zl_set).ratio == _zl_set._thermal_params.lower_floor_loss_ratio == _zl.clipped(99.0),
+        f"{_zl_kept} {lower_split(_zl_set)}")
+
+
+def _zl_run(times=1, unread=None, sun=0.0, blown=False, **cfg):
+    """``times`` equal dark intervals: what each run answers, the split, the freeze noted and the saves."""
+    c, saves = _zl_coord(**{**_ZL_FLOORS, **_ZL_SENSOR, **cfg}), []
+
+    async def saved():
+        saves.append(lower_split(c).samples)
+
+    c._async_save_thermal_learning = saved
+    if unread:
+        c._input_health = SimpleNamespace(readings={unread: SimpleNamespace(problem="stale", key=unread, entity_id="sensor.x", value=1.0, ok=False)})
+    if blown:
+        c._thermal_model.simulate_step = mock.Mock(side_effect=RuntimeError("planted"))
+    opened = replace(_zl_state(20.0, -5.0, sun), upper_floor_temperature=21.0, slab_temperature=27.0)
+    c._current_state = replace(opened, lower_floor_temperature=19.9)
+    interval = _zl_cm.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
+    answers = {asyncio.run(learn_lower(c, interval)) for _ in range(times)}
+    return answers, lower_split(c).samples, dict(c._learner_freezes).get("lower") is not None, saves
+
+
+_zl_runs = {
+    "folds": _zl_run(), "ten": _zl_run(10), "no thermometer": _zl_run(lower_floor_temp_entity=None),
+    "sunlit": _zl_run(sun=200.0), "replay fails": _zl_run(blown=True), "lower unread": _zl_run(unread="lower_floor_temp_entity"),
+    "outdoor unread": _zl_run(unread="outdoor_temp_entity")}
+R.check("the learner folds and saves on the tenth sample; no thermometer in the zone answers False and notes nothing; a frozen input is noted and "
+        "folds nothing; a sunlit interval or a failed replay folds nothing and leaves the span clean",
+        _zl_runs["folds"] == ({True}, 1, False, []) and _zl_runs["ten"] == ({True}, 10, False, [10])
+        and _zl_runs["no thermometer"] == ({False}, 0, False, [])
+        and all(_zl_runs[k] == ({True}, 0, False, []) for k in ("sunlit", "replay fails"))
+        and all(_zl_runs[k] == ({False}, 0, True, []) for k in ("lower unread", "outdoor unread")), f"{_zl_runs}")
+
+
+def _zl_house_run(fell):
+    """(samples, scale moved) of one dark half hour of the house learner that ends ``fell`` K under the model's own room."""
+    c, opened = _zl_coord(), replace(_zl_state(21.0, -5.0), slab_temperature=27.0)
+    interval = _zl_cm.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
+    told = asyncio.run(_zl_cm._replay_fabric(c, interval, None, "House heat loss")).room_temperature
+    c._current_state = replace(opened, room_temperature=told - fell, upper_floor_temperature=told - fell)
+    asyncio.run(c._async_learn_house_heat_loss(interval))
+    return c._house_heat_loss_samples, c._house_heat_loss_scale != 1.0
+
+
+_zl_gate = {fell: _zl_house_run(fell) for fell in (0.9, 1.1, -1.1)}
+_zl_flag = []
+for _zl_n in (0, 1):
+    set_lower_split(_zl_set, 1.4, _zl_n)
+    _zl_flag.append(_zl_set._learning_view()["lower_floor_loss_learned"])
+R.check("the house learner takes a residual inside the shared 1 K gate and refuses one outside it on either side; "
+        "the lower floor reads learned from its first sample on",
+        _zl_gate == {0.9: (1, True), 1.1: (0, False), -1.1: (0, False)} and _zl_flag == [False, True], f"{_zl_gate} {_zl_flag}")
 
 
 # --- R12-SEAM-learners-sysid-F ----------------------------------------------

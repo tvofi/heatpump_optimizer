@@ -58,6 +58,8 @@ from harness import (
     ha_setup_component,
     ha_setup_entry,
     ha_unload_entry,
+    learn_lower,
+    lower_split,
 )
 
 # #1495: the Mold Floor Breach sensor reads its floor from the coordinator's
@@ -4436,7 +4438,7 @@ def _p2_registry(sources):
         dict(fact="loss_residual_gate", finding="R10-CLONE-2238",
              match=_p2_match_node(
                  ast.Compare, r"HOUSE_LOSS_MAX_RESIDUAL", lambda n: True),
-             owners=["coordinator.py::_loss_residual_rejected"], dispositions={}),
+             owners=["fabric_learning.py::loss_residual_rejected"], dispositions={}),
         dict(fact="sensor_trajectory", finding="R10-CLONE-2238",
              match=_p2_match_node(
                  ast.BoolOp, r"two_zone\w* and [\w.]*upper_temp_trajectory",
@@ -5437,8 +5439,8 @@ if _EntryConfig is not None:
         c._current_state = _ec_replace(prev, room_temperature=20.9, upper_floor_temperature=20.9,
                                        lower_floor_temperature=19.9)
         c._current_action = {"power": 2.0}
-        asyncio.run(c._async_learn_lower_floor_loss(c._close_fabric_interval()))
-        return c._lower_floor_loss_samples
+        asyncio.run(learn_lower(c, c._close_fabric_interval()))
+        return lower_split(c).samples
 
     def _ec_widening(tripped):
         _, c = _ec_build({const.CONF_OPEN_WINDOW_RELAX_ENABLED: True})
@@ -51623,12 +51625,10 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_cop_scale'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_house_heat_loss_scale'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_learner_payloads'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_lower_floor_loss_ratio'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_first_refresh_light'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_buffer_cooling'): ('guarded', ('frozen', 'heated'), 'features_model.py', 'D7-s2-02'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'): ('guarded', ('frozen', 'HOUSE_LOSS_MIN_DELTA', 'np.isfinite(residual)'), 'features.py', '_async_learn_house_heat_loss'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_interval'): ('routed', (('coordinator.py', '_closed_carrying_lower_zone'), ('coordinator.py', '_observe_hybrid_interval'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss')), 'dispatches the interval to the fabric learners, each guarded'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss'): ('guarded', ('frozen', 'is_sunlit_interval', 'np.isfinite(residual)'), 'features.py', '_async_learn_lower_floor_loss'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_interval'): ('routed', (('coordinator.py', '_closed_carrying_lower_zone'), ('coordinator.py', '_observe_hybrid_interval'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'), ('coordinator.py', '_async_learn_splits')), 'dispatches the interval to the fabric learners, each guarded'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_price_shape'): ('non_parameter', 'exogenous spot-price day profile; not coupled to thermal/DHW covariates'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_manual_plan'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_load_thermal_learning'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -51694,6 +51694,8 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_async_earn_heat_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('coordinator.py', '_apply_split'): ('learner', _R11_CL_WHY["learn"]),
+    ('coordinator.py', '_async_learn_splits'): ('guarded', ('frozen', 'zone_learning.measurable'), 'features.py', '_async_learn_splits'),
     ('coordinator.py', '_async_learn_heat_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_heat_span'),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
@@ -51898,6 +51900,7 @@ _R11_CL_REGISTRY = {
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('tariff.py', 'PeakTracker._keep_ranked'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('tariff.py', 'PeakTracker.observe'): ('non_parameter', 'billing peak-power tariff tracker; learns no physical parameter'),
+    ('zone_learning.py', 'fold_splits'): ('guarded', ('np.isfinite(residual)', 'loss_residual_rejected'), 'features_model.py', 'fold_splits'),
     ('thermal_model.py', 'learner_newton_step'): ('guarded', ('base_u <= 1e-06', 'np.isfinite(target)'), 'features.py', 'learner_newton_step'),
     ('thermal_model.py', 'learner_room_unread'): ('non_parameter', 'room-sensor availability predicate upstream of learners'),
     ('thermal_model.py', 'learner_unmetered'): ('non_parameter', 'unmetered install capability predicate'),

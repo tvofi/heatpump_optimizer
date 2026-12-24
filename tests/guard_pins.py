@@ -29,7 +29,7 @@ sys.path.insert(0, "tests")
 sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC
+from harness import FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -3426,8 +3426,8 @@ class _LrnRecords(logging.Handler):
 
 
 def _lrn_logged(needle, fn):
-    """``fn()`` with the coordinator's logger open to DEBUG; the matching records' levels."""
-    lg, h = coordinator_mod._LOGGER, _LrnRecords(needle)
+    """``fn()`` with the integration's loggers open to DEBUG; the matching records' levels."""
+    lg, h = logging.getLogger(coordinator_mod.__name__.rpartition(".")[0]), _LrnRecords(needle)
     old = lg.level
     lg.addHandler(h)
     lg.setLevel(logging.DEBUG)
@@ -6831,7 +6831,7 @@ def _pin_mpc_16fff8db_house():
 
 
 def _mpc_lower_logged(lower1):
-    """_async_learn_lower_floor_loss on a two-zone house over a 30-minute interval ending with the lower
+    """_async_learn_splits on a two-zone house over a 30-minute interval ending with the lower
     floor at ``lower1``; the levels of its "too large to be a heat loss error" records."""
     c = _mpc_coord({"sensor.lower": FakeState("20.0", unit="°C")}, upper_floor_thermal_mass=3.0,
                    lower_floor_thermal_mass=8.0, lower_floor_temp_entity="sensor.lower")
@@ -6843,11 +6843,11 @@ def _mpc_lower_logged(lower1):
     c._current_action = {"power": 2.0}
     interval = c._close_fabric_interval()
     return _lrn_logged("too large to be a heat loss error",
-                       lambda: asyncio.run(c._async_learn_lower_floor_loss(interval)))
+                       lambda: asyncio.run(learn_lower(c, interval)))
 
 
 def _pin_mpc_16fff8db_lower():
-    """_async_learn_lower_floor_loss: a NaN residual is dropped silently, never reported as an oversized one;
+    """_async_learn_splits: a NaN residual is dropped silently, never reported as an oversized one;
     a 10 K residual is reported (16fff8db)."""
     return _mpc_lower_logged(float("nan")) == [] and _mpc_lower_logged(11.0) == ["DEBUG"]
 

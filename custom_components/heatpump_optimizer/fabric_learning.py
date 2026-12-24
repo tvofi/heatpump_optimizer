@@ -91,6 +91,29 @@ HOUSE_LOSS_MAX_STEP = 0.05
 # in UA is the same whether the learned value sits in the settings or in
 # the multiplier.
 LEARNER_TRUST_REGION = 0.5
+# Below this indoor/outdoor difference the residual says almost nothing about
+# UA and dividing by it amplifies sensor noise without limit.
+HOUSE_LOSS_MIN_DELTA = 6.0
+# Residuals beyond this are a door left open, a wood stove, or a sensor glitch
+# rather than a heat loss error.
+HOUSE_LOSS_MAX_RESIDUAL = 1.0  # °C
+
+
+def loss_residual_rejected(residual: float, what: str) -> bool:
+    """Whether a fabric-loss residual is too large to be a heat-loss error.
+
+    The one magnitude gate both loss learners fold behind; a refusal is
+    logged naming the learner (``what``), so the two cannot disagree on the
+    bound or on whether a refused sample is reported.
+    """
+    if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:
+        return False
+    _LOGGER.debug(
+        "Ignoring %s sample: residual %.2f°C is too large to be a heat loss error",
+        what,
+        residual,
+    )
+    return True
 
 
 def house_loss_confidence(samples: int) -> float:
