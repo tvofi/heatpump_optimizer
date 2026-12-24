@@ -68,3 +68,5 @@
 21:59:27 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features_surface.py: AttributeError: 'str' object has no attribute '_ledger'
 21:59:27 KILLED custom_components/heatpump_optimizer/ledger.py:351 CMP_BOUND by tests/features_surface.py (92s): a price step inside the interval weighs each price by its own minutes; quarter prices and a fee step each fold at their own minutes; the DST night is cut in rea
 21:59:29 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features_cycle.py: UnboundLocalError: cannot access local variable 'known' where it is not associated with a value
+21:59:40 KILLED custom_components/heatpump_optimizer/ledger.py:1052 CMP_BOUND by tests/features_surface.py (99s): a solar step covered 0.0 narrates one reason, with no empty share
+21:59:43 KILLED custom_components/heatpump_optimizer/ledger.py:913 GUARD_OFF by tests/features_cycle.py (1s): an interval still unpriced takes its kWh and no cost

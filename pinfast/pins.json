@@ -14,6 +14,16 @@
     "old": "        if all(p.surplus is None for p in self.pieces):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered GUARD_OFF 00a4db82": {
+    "killed_by": "tests/features_cycle.py",
+    "old": "    if not np.isfinite(price):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:explain_metered CMP_BOUND 18f3c85f": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            if kwh <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kwh < 0.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/ledger.py:interval_parts CMP_BOUND d3475544": {
     "killed_by": "tests/features_surface.py",
     "old": "        row = next((r for r, x in zip(reversed(rows), reversed(offsets)) if x <= lo), rows[0])",
