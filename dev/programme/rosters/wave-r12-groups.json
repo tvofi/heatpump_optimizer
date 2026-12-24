@@ -463,7 +463,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": null,
     "commit": "7b9f96e939c26b0cd0415e524d447892548e01e7",
     "last_step": null,
@@ -10977,7 +10977,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-act-wrong-first",
     "commit": "3e7dd8f4b75ec05e0268e110c4086301e9201ec2",
     "last_step": null,
@@ -12521,7 +12521,7 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-owner-process-flow-card",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
     "commit": "d6aa05d97bb9130a1bb1bbafe8db0fbea959228e"
