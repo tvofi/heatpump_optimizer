@@ -4433,6 +4433,7 @@ async def _lc_registry():
 
 
 _lc_got = _lc_run(_lc_registry())
+R.check("an unload waits at most 5 s for work that will not end", _lc_et.END_WAIT_S == 5.0)
 R.check("the end waits for the write, then cancels stop work, ticks and the refresh, and lets loads and saves finish",
         _lc_got[0][:2] == ["landed", "stop taken False"] and _lc_got[0][-2:] == ["save", "load"]
         and set(_lc_got[0][2:-2]) == {"search cancelled", "tick cancelled", "refresh cancelled"}
@@ -4474,6 +4475,23 @@ R.check("work a setup stopped waiting for arms and sends nothing, after an unloa
         _lc_got == [(True, [False], 0)] * 2, str(_lc_got))
 
 
+async def _lc_ended_twice():
+    """What an unload callback after a whole unload starts, and what a second end cancels."""
+    hass, entry, coord, _landed = await _lc_setup()
+    await _lc_unload(hass, entry)
+    started, late = [], _asyncio.ensure_future(_asyncio.sleep(0.05))
+    make = hass.async_create_task
+    hass.async_create_task = lambda coro, **_k: started.append(1) or make(coro)
+    coord._release_failed_setup()
+    await coord.tasks.end(_asyncio.sleep(0), late)
+    await _asyncio.wait({late})
+    return len(started), late.cancelled(), entry in _lc_et._LEFT
+
+
+R.check("once an unload has ended the entry's work, its unload callbacks start and cancel nothing more",
+        _lc_run(_lc_ended_twice()) == (0, False, False), str(_lc_run(_lc_ended_twice())))
+
+
 async def _lc_circulation():
     hass = FakeHass({"switch.circ": FakeState("on")})
     entry = FakeEntry(data={"space_circulation_pump_entity": "switch.circ"}, entry_id="lc_circ")
@@ -4505,7 +4523,12 @@ async def _lc_released():
     async def _load(*_a, **_k):
         await gate.wait()
         return None
+    async def _broken(*_a):
+        raise RuntimeError("no plan")
     coord.async_add_listener(lambda: heard.append(coord._entry_released))
+    with _lc_mock.patch.object(_lc_cm, "_await_optimize", _broken):
+        await coord.async_run_optimization()
+    loud = list(heard)
     with _lc_mock.patch.object(_lc_so, "_external_installed", _slow_installed), \
             _lc_mock.patch.object(_lc_cm, "_await_optimize", _solve), \
             _lc_mock.patch.object(_lc_cm, "load_mapping", _load), \
@@ -4526,12 +4549,13 @@ async def _lc_released():
         state = (len(searches), sum(not t.done() for t in searches), refresh.done(), sum(heard))
         gate.set()
         await ledger
-    return state, backfills
+    return state, backfills, loud
 
 
 _lc_got = _lc_run(_lc_released())
-R.check("an unload ends both offer searches and the running refresh, and no listener hears of the released entry",
-        _lc_got[0] == (2, 0, True, 0), str(_lc_got))
+R.check("an unload ends both offer searches and the running refresh, and no listener hears of the released entry; "
+        "control: a loaded entry's listener hears a solve begin and end",
+        _lc_got[0] == (2, 0, True, 0) and _lc_got[2] == [False, False], str(_lc_got))
 R.check("a ledger read that lands after the unload starts no backfill", _lc_got[1] == [], str(_lc_got))
 
 
