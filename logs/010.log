@@ -1,0 +1,135 @@
+lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) Processor @ 2.10GHz
+  blas     Haswell
+  stack    numpy 2.5.5, scipy 1.18.1
+########## scoped gate ##########
+  MODE: SCOPED -- 43 script(s) run, 1 scoped out.
+  changed files (944), measured against the recorded closures in tests/closures.json:
+      README.md
+      custom_components/heatpump_optimizer/__init__.py
+      custom_components/heatpump_optimizer/accuracy.py
+      custom_components/heatpump_optimizer/arbiter_record.py
+      custom_components/heatpump_optimizer/assistant.py
+      custom_components/heatpump_optimizer/assistant_flow.py
+      custom_components/heatpump_optimizer/away.py
+      custom_components/heatpump_optimizer/boost.py
+      custom_components/heatpump_optimizer/button.py
+      custom_components/heatpump_optimizer/circulation.py
+      custom_components/heatpump_optimizer/climate.py
+      custom_components/heatpump_optimizer/comfort_band.py
+      custom_components/heatpump_optimizer/config_flow.py
+      custom_components/heatpump_optimizer/const.py
+      custom_components/heatpump_optimizer/coordinator.py
+      custom_components/heatpump_optimizer/currency.py
+      custom_components/heatpump_optimizer/debugger.py
+      custom_components/heatpump_optimizer/dhw_charges.py
+      custom_components/heatpump_optimizer/dhw_planner.py
+      custom_components/heatpump_optimizer/dhw_start.py
+      custom_components/heatpump_optimizer/diagnosis.py
+      custom_components/heatpump_optimizer/disinfection.py
+      custom_components/heatpump_optimizer/drift.py
+      custom_components/heatpump_optimizer/duty_legs.py
+      custom_components/heatpump_optimizer/duty_switch.py
+      custom_components/heatpump_optimizer/early_cutoff.py
+      custom_components/heatpump_optimizer/entity.py
+      custom_components/heatpump_optimizer/entry_config.py
+      custom_components/heatpump_optimizer/entry_tasks.py
+      custom_components/heatpump_optimizer/external_heat.py
+      custom_components/heatpump_optimizer/fabric_learning.py
+      custom_components/heatpump_optimizer/fault_log.py
+      custom_components/heatpump_optimizer/fd_gradient.py
+      custom_components/heatpump_optimizer/flow_lift.py
+      custom_components/heatpump_optimizer/flow_meter.py
+      custom_components/heatpump_optimizer/freq_control.py
+      custom_components/heatpump_optimizer/grid_fee.py
+      custom_components/heatpump_optimizer/heat_curve.py
+      custom_components/heatpump_optimizer/inputs.py
+      custom_components/heatpump_optimizer/issues.py
+      custom_components/heatpump_optimizer/ledger.py
+      custom_components/heatpump_optimizer/legionella.py
+      custom_components/heatpump_optimizer/log_latch.py
+      custom_components/heatpump_optimizer/manual_plan.py
+      custom_components/heatpump_optimizer/narrative.py
+      custom_components/heatpump_optimizer/notifier.py
+      custom_components/heatpump_optimizer/number_restore.py
+      custom_components/heatpump_optimizer/off_restore.py
+      custom_components/heatpump_optimizer/open_meteo.py
+      custom_components/heatpump_optimizer/optimizer.py
+      custom_components/heatpump_optimizer/payload.py
+      custom_components/heatpump_optimizer/plan_slots.py
+      custom_components/heatpump_optimizer/price_model.py
+      custom_components/heatpump_optimizer/price_tiles.py
+      custom_components/heatpump_optimizer/process_plant.py
+      custom_components/heatpump_optimizer/published_plan.py
+      custom_components/heatpump_optimizer/pump_arbiter.py
+      custom_components/heatpump_optimizer/pump_slots.py
+      custom_components/heatpump_optimizer/pv.py
+      custom_components/heatpump_optimizer/quick_setup.py
+      ... and 884 more
+
+      RUN   tests/arch_score.py
+      RUN   tests/arch_score_head.py (its tests/closures.json entry changed)
+      RUN   tests/assistant.py (its tests/closures.json entry changed)
+      RUN   tests/backtest.py (its tests/closures.json entry changed)
+      RUN   tests/block_duty.py (its tests/closures.json entry changed)
+      RUN   tests/boost_drift_replay.py (its tests/closures.json entry changed)
+      RUN   tests/boost_duration.py (its tests/closures.json entry changed)
+      RUN   tests/class_ratchet.py (its tests/closures.json entry changed)
+      RUN   tests/config_flow_steps.py (its tests/closures.json entry changed)
+      RUN   tests/cycle_lane.py (its tests/closures.json entry changed)
+      RUN   tests/debug_collect.py (its tests/closures.json entry changed)
+      RUN   tests/deployment_shape.py (its tests/closures.json entry changed)
+      RUN   tests/doc_claims.py (its tests/closures.json entry changed)
+      RUN   tests/edge.py (its tests/closures.json entry changed)
+      RUN   tests/entities.py (its tests/closures.json entry changed)
+      RUN   tests/env_drift.py (its tests/closures.json entry changed)
+      RUN   tests/features.py (its tests/closures.json entry changed)
+      RUN   tests/features_actuation.py (its tests/closures.json entry changed)
+      RUN   tests/features_cycle.py (its tests/closures.json entry changed)
+      RUN   tests/features_dhw.py (its tests/closures.json entry changed)
+      RUN   tests/features_inputs.py (its tests/closures.json entry changed)
+      RUN   tests/features_model.py (its tests/closures.json entry changed)
+      RUN   tests/features_plan.py (its tests/closures.json entry changed)
+      RUN   tests/features_surface.py (its tests/closures.json entry changed)
+      RUN   tests/finite_boundary.py (its tests/closures.json entry changed)
+      RUN   tests/frontend.py
+      RUN   tests/golden.py (its tests/closures.json entry changed)
+      RUN   tests/guard_pins.py (its tests/closures.json entry changed)
+      RUN   tests/ha_contract.py
+      RUN   tests/harness_headers.py (its tests/closures.json entry changed)
+      RUN   tests/manual_plan.py (its tests/closures.json entry changed)
+      RUN   tests/md_tables.mjs
+      RUN   tests/open_meteo.py
+      RUN   tests/optimality.py (its tests/closures.json entry changed)
+      RUN   tests/plan_view.py (its tests/closures.json entry changed)
+      RUN   tests/card.mjs (its tests/closures.json entry changed)
+      RUN   tests/card_drift.mjs (its tests/closures.json entry changed)
+      RUN   tests/solar_alignment.py (its tests/closures.json entry changed)
+      RUN   tests/stress.py (its tests/closures.json entry changed)
+      RUN   tests/structure.py (its tests/closures.json entry changed)
+      RUN   tests/typing_ruler.py (its tests/closures.json entry changed)
+      RUN   tests/validate.py (its tests/closures.json entry changed)
+      RUN   tests/wood_advisor.py (its tests/closures.json entry changed)
+
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+
+########## 3 lanes in parallel: units golden e2e ##########
+  [19:55:32] start  python3 tests/env_drift.py --claims-only origin/main
+  [19:55:32] start  python3 tests/validate.py
+  [19:55:32] start  python3 tests/env_drift.py --all origin/main
+  [19:55:32] ok     python3 tests/env_drift.py --claims-only origin/main (0s)
+  [19:55:32] start  python3 tests/closure.py selftest
+  [19:55:37] ok     python3 tests/closure.py selftest (5s)
+  [19:55:37] start  python3 tests/features.py
+  [19:56:12] ok     python3 tests/validate.py (40s)
+  [19:56:12] start  python3 tests/edge.py
+  [19:57:09] ok     python3 tests/edge.py (57s)
+  [19:57:09] start  python3 tests/backtest.py
