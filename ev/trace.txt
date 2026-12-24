@@ -1,0 +1,12 @@
+23.0 C, prices 0.5/1.5, outlet limit 55 C. "late" is the space heat planned after the last hot-water need, kWh.
+as built
+  ordinary arms            -> 20.98, late 0.0
+  serving arm, one start (869059.5, late 0.0)                         -> 60.43, late 12.4
+  solve 1 ships 58.94, miss 0, end tank 55.0
+  cap round, starts 685502.1 (late 7.4), 869059.5 (0.0), 52.0 (9.4)   -> 52.05, late 9.4
+  solve 2 ships 51.51, miss 0, end tank 53.7
+with the first start of the serving arm cut off after the last hot-water charge
+  solve 1 the same
+  cap round                                                          -> 45.37, late 0.0
+  solve 2 ships 44.66, end tank 26.4
+  solve 3 ships 40.34, end tank 26.4

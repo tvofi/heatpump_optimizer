@@ -1,0 +1,4 @@
+import sys,re
+t=open("four.py").read(); exec(t[:t.index("a,t=run(21.1)")])
+run(23.0,(0.1,6.0))
+for c in (21.1,21.2): print(sys.argv[1],c,*(f"{run(c,(0.1,6.0))[1]:.2f}" for _ in range(3)),flush=True)

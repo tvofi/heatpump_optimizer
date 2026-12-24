@@ -1,0 +1,2 @@
+cap55 as_is   0 cpu  57.1 solves 5 descents 122 serving 13 plan-miss 1263 missed-K 0.00 room 20.99 tank 45.8 planned-peak 55.0
+cap55 as_is   1 cpu  78.6 solves 5 descents 138 serving 13 plan-miss 13525 missed-K 0.00 room 21.23 tank 55.0 planned-peak 55.0

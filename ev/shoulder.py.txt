@@ -1,0 +1,11 @@
+import sys,time
+sys.path[:0]=["tests","tests/hastub","custom_components"]
+import numpy as np, stress as S
+from heatpump_optimizer import optimizer as O
+for season in ("shoulder","winter","winter_extreme"):
+    t=time.process_time(); run=S.case(season=season,two_zone=False,dhw=False); t=time.process_time()-t; r=run["result"]
+    W=O.WeatherSeries(outdoor_temps=run["outdoor"],wind_speeds=run["wind"],precipitation=run["rain"],solar_radiation=run["solar"])
+    p,end=run["optimizer"]._compute_baseline_power(W,run["initial"],S.DT)
+    p=np.asarray(p); i=run["initial"]; q=np.asarray(r.power_schedule)
+    thermo=float(np.sum(run["prices"]*p*S.DT))
+    print(sys.argv[1],season,f"plan {r.predicted_cost:.2f} thermostat {thermo:.2f} | booked baseline {r.baseline_cost:.2f} deferred {r.deferred_energy_cost:.2f} saving {r.predicted_savings:.2f} | kWh plan {q.sum()*S.DT:.2f} thermostat {p.sum()*S.DT:.2f} | start room {i.room_temperature} slab {i.slab_temperature} tank {i.buffer_tank_temperature} | plan end room {r.room_temp_trajectory[-1]:.2f} slab {r.slab_temp_trajectory[-1]:.2f} tank {(r.buffer_temp_trajectory or [float('nan')])[-1]:.1f} min room {min(r.room_temp_trajectory):.2f} | thermostat end {end!r:.330} | cpu {t:.1f}",flush=True)

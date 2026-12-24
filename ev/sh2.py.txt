@@ -1,0 +1,11 @@
+import sys
+sys.path[:0]=["tests","tests/hastub","custom_components"]
+import numpy as np, stress as S
+from heatpump_optimizer import optimizer as O
+run=S.case(season="shoulder",two_zone=False,dhw=False); r=run["result"]; m=run["optimizer"].model; p=run["params"]; i=run["initial"]
+W=O.WeatherSeries(outdoor_temps=run["outdoor"],wind_speeds=run["wind"],precipitation=run["rain"],solar_radiation=run["solar"])
+b,e=run["optimizer"]._compute_baseline_power(W,run["initial"],S.DT); b=np.asarray(b)
+cr,cs=p.room_thermal_mass,p.slab_thermal_mass
+d=cr*(r.room_temp_trajectory[-1]-e.room_temperature)+cs*(r.slab_temp_trajectory[-1]-e.slab_temperature)
+cop=m.marginal_cop(float(np.mean(run["outdoor"])),"slab") if True else 3
+print(f"{sys.argv[1]} objective {r.objective_value:.4f} plan {r.predicted_cost:.3f} thermostat {float(np.sum(run['prices']*b*S.DT)):.3f} heat left by the plan above the thermostat's end {d:.2f} kWh, COP {cop:.2f}, mean price {np.mean(run['prices']):.3f}, worth {d/cop*np.mean(run['prices']):.2f}; mean room plan {np.mean(r.room_temp_trajectory):.2f}")
