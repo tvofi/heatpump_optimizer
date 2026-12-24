@@ -35341,6 +35341,42 @@ R.check(
     "re-baring the gate call must kill the step with exit 4 -- or the check "
     "ran a shell that is not the runner's",
 )
+# The hold, run the same way: `--automerge-check --hold` exits 3 while a
+# deferred gate is still being judged, and that pull request is left alone as
+# on 0; a refusal (1) is rebuilt.
+def _raf_hold_outcomes(job: str) -> dict[int, str]:
+    lines = job.split("\n")
+    at = next((i for i, l in enumerate(lines) if "OPEN_PR=$(" in l), -1)
+    end = next((i for i in range(max(at, 0), len(lines))
+                if "for try in 1 2 3" in lines[i]), -1)
+    if at < 0 or end < 0:
+        return {}
+    script = ('set -uo pipefail\n'
+              'python3() { case "$*" in *--find-open*) echo 7 ;; '
+              '*) return "$STUB_RC" ;; esac; }\n'
+              'status=none\n' + "\n".join(lines[at:end])
+              + '\necho "RECORD AUTOFIX: $status"\n')
+    out = {}
+    for rc in (0, 3, 1, 2):
+        run = subprocess.run(
+            ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+            capture_output=True, text=True, timeout=30,
+            env={"PATH": os.environ.get("PATH", ""), "STUB_RC": str(rc),
+                 "TOKEN": "t", "REPO": "o/r", "OWNER": "o",
+                 "GITHUB_OUTPUT": os.devnull})
+        m = re.search(r"RECORD AUTOFIX: (\S+)", run.stdout)
+        out[rc] = (m.group(1) if run.returncode == 0 and m
+                   else f"died:{run.returncode}")
+    return out
+
+
+_RAF_HOLD_GOT = _raf_hold_outcomes(_RAF_JOB_RAW)
+R.check(
+    "nightly.yml's hold, run under `bash -e`: exit 0 and 3 hold the open "
+    "record pull request, a refusal does not",
+    _RAF_HOLD_GOT == {0: "held", 3: "held", 1: "none", 2: "none"},
+    f"got {_RAF_HOLD_GOT}",
+)
 # The open-or-update lookup keys GET /pulls on `head=<owner>:<branch>`; the
 # API answers [] for `<owner>/<repo>:<branch>`, so the lookup missed the open
 # record pull request and the create POST was refused 422 "A pull request
