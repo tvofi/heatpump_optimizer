@@ -3,11 +3,11 @@
 head=c40a9ce5799baf6e26dbd117a20d75baee85b29c
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=1/5
-state=partial
-written=35
+state=complete
+written=37
 survivors=0
 
-37 site(s): 35 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 11 min on 4 workers.
+37 site(s): 37 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 14 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF -- killed by tests/assistant.py: each of 228 hostile key and value pairs is one answer, its refusal a value the service can send; a container is shown by its type whichever 
 pinned   custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError
@@ -26,6 +26,8 @@ pinned   custom_components/heatpump_optimizer/number_restore.py:76 GUARD_OFF -- 
 pinned   custom_components/heatpump_optimizer/quick_setup.py:194 GUARD_OFF -- killed by tests/config_flow_steps.py: wood tank no, close: stored, and read back as answered; wood tank no, menu: stored, and read back as answered; wood tank no, a probe alone, 
 pinned   custom_components/heatpump_optimizer/quiet_windows.py:761 BOOLOP -- killed by tests/manual_plan.py: a service call whose off window overlaps hot water is refused
 pinned   custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP -- killed by tests/guard_pins.py: R12-MUTATION scenario_offer an entity scenario with no entity asks for no state; R12-MUTATION scenario_offer a flat scenario does not read t
+pinned   custom_components/heatpump_optimizer/services.py:983 GUARD_OFF -- killed by tests/features_surface.py: assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot that holds it; its own sensor
+pinned   custom_components/heatpump_optimizer/services.py:1046 GUARD_OFF -- killed by tests/features_surface.py: assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot that holds it; its own sensor
 pinned   custom_components/heatpump_optimizer/settings_index.py:160 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF -- killed by tests/assistant.py: null control 4: dropping DHW, wood, PV, or zone shrinks catalog; buffer registry-copy controls kill unmark and shape guard separately; zone 
 pinned   custom_components/heatpump_optimizer/solve_gate.py:242 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -44,8 +46,4 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:241 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:287 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_groups.py:306 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/services.py:983 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/services.py:1046 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-
-still running: custom_components/heatpump_optimizer/services.py:983 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/services.py:1046 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/services.py:983 GUARD_OFF tests/config_flow_steps.py for 1 min; custom_components/heatpump_optimizer/services.py:1046 GUARD_OFF tests/config_flow_steps.py for 0 min
-VERDICT: INCOMPLETE
+VERDICT: PASS

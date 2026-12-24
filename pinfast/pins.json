@@ -84,6 +84,16 @@
     "old": "    st = hass.states.get(ent_id) if ent_id and _reads_entity(cfg) else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/services.py:_refuse_shared_entity GUARD_OFF 42a09f00": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if shared({**stored, key: entity_id}) - shared(stored):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF 98984d97#2": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if raw:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/settings_index.py:_fields GUARD_OFF ff4c937a": {
     "killed_by": "tests/assistant.py",
     "old": "        elif str(marker) != CONF_AFTER_SAVE:",
