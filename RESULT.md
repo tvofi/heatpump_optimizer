@@ -3,14 +3,12 @@
 head=139858e66b6d99e83b0952e17694190f6b140898
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=1/1
-state=partial
-written=0
+state=complete
+written=2
 survivors=0
 
-2 site(s): 0 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
+2 site(s): 2 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/entity.py:498 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 28 
-OPEN custom_components/heatpump_optimizer/switch.py:90 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 16 
-
-still running: custom_components/heatpump_optimizer/switch.py:90 RETURN_DEL tests/finite_boundary.py for 1 min; custom_components/heatpump_optimizer/entity.py:498 RETURN_DEL tests/finite_boundary.py for 1 min; null tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/entity.py:498 RETURN_DEL tests/features.py for 0 min
-VERDICT: INCOMPLETE
+pinned   custom_components/heatpump_optimizer/entity.py:498 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/switch.py:90 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+VERDICT: PASS
