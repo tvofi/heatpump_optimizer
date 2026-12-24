@@ -1752,8 +1752,8 @@ async def _r9f12_walk(choices, form_overrides):
             continue
         step = result["step_id"]
         trail.append(step)
-        if step == "user":
-            answers = dict(_r9f12_required)
+        if step in ("user", "price_tibber"):
+            answers = {k: v for k, v in _r9f12_required.items() if k in map(str, result["data_schema"].schema)}
         else:
             answers = _r9f12_untouched(result.get("data_schema"))
         answers.update(form_overrides.get(step) or {})
@@ -48370,7 +48370,7 @@ R.check(
 # R11-SEAM-money (D14-s1-03): every money figure the options dialog labels,
 # bounds and validates is in the currency the price feed declares, the one the
 # sensors publish (currency.figure_currency): a HUF instance priced by a EUR/kWh
-# entity labelled its four money fields and the fee page in HUF and let a
+# entity labelled its then four money fields and the fee page in HUF and let a
 # 50/kWh fee through under the HUF bound. Finder harness:
 # D14/s1/currency_precedence.py (money_seams 5, 6 under --instance HUF).
 from heatpump_optimizer import config_flow as _r11m_cf  # noqa: E402
@@ -48404,7 +48404,7 @@ _r11m_eur = _r11m_money_units("EUR/kWh")
 _r11m_huf = _r11m_money_units(None)
 R.check(
     "R11-SEAM-money: on a HUF instance priced in EUR the money fields, the fee page and its bound are in EUR",
-    _r11m_eur == (["EUR", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/kWh", "EUR/m³"], "EUR", "10",
+    _r11m_eur == (["EUR", "EUR", "EUR/kW", *["EUR/kWh"] * 7, "EUR/m³"], "EUR", "10",
                   {"grid_fee_rules": _r11m_gf.ERROR_IMPLAUSIBLE}),
     repr(_r11m_eur),
 )
@@ -48415,7 +48415,7 @@ R.check(
 _r11m_stale = _r11m_money_units("EUR/kWh", source="tibber")
 R.check(
     "R11-SEAM-money: with no feed code, or a Tibber source, the options dialog keeps the instance currency",
-    _r11m_huf == (["HUF", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/kWh", "HUF/m³"], "HUF", "500", {})
+    _r11m_huf == (["HUF", "HUF", "HUF/kW", *["HUF/kWh"] * 7, "HUF/m³"], "HUF", "500", {})
     and _r11m_money_units("öre/kWh") == _r11m_huf
     and _r11m_stale == _r11m_huf,
     f"{_r11m_huf!r} / {_r11m_money_units('öre/kWh')!r} / {_r11m_stale!r}",
@@ -64082,12 +64082,12 @@ R.check(
 )
 _qs_suggested = getattr(_qs, "suggested_answers", None)
 R.check(
-    "the suggestions are the shipped answers with the stored ones over them",
+    "the suggestions are the stored answers over what the model runs, no hot water on an empty entry",
     _qs_suggested is not None
-    and _qs_suggested({}) == _qs.SHIPPED_ANSWERS
+    and _qs_suggested({}) == {**_qs.SHIPPED_ANSWERS, _qs.FIELD_DHW_TANK: False}
     and _qs_suggested(_qs.derive({**_qs_base, **_qs_grid[1]})) == _qs_grid[1],
-    "the Configure page suggests exactly what a fresh page shows on an "
-    "unanswered entry, and the entry's own answers on a configured one",
+    "the Configure page suggests what an unanswered entry runs, and the "
+    "entry's own answers on a configured one",
 )
 # The buffer question's bound is inclusive: a volume of exactly the store
 # minimum is the "yes" derive writes, one litre under it a recorded "no".

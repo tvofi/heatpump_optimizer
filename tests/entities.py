@@ -3453,7 +3453,7 @@ class _FlowOKSession:
         return self._Resp()
 
 
-#: The three fields the first screen marks `vol.Required`. Everything else on
+#: The fields the first screens mark `vol.Required`. Everything else on
 #: every page is left exactly as the form pre-fills it -- which is what an
 #: untouched browser submits.
 _FLOW_REQUIRED = {
@@ -3509,10 +3509,7 @@ async def _walk_flow_untouched():
                 continue
             step = result["step_id"]
             result = await getattr(flow, f"async_step_{step}")(
-                _untouched_answers(
-                    result.get("data_schema"),
-                    _FLOW_REQUIRED if step == "user" else {},
-                )
+                _untouched_answers(result.get("data_schema"), _FLOW_REQUIRED)
             )
         raise AssertionError("the initial flow did not reach create_entry")
     finally:
@@ -4092,6 +4089,8 @@ def _p2_registry(sources):
                  "quiet_windows.py::_hot_water_week":
                      "overlap validation: the owner answers first, the spec is read only with hot water",
                  "coordinator.py::_thermal_param_changes": "windows update",
+                 "quick_setup.py::reanswer":
+                     "not a decision: leaves the key out where the hot water answer did not change (#4442)",
                  "quick_setup.py::stored_answers": answer,
                  # F1.2's two reads (its carry-in to this registry):
                  "config_flow.py::HeatPumpOptimizerConfigFlow.async_step_dhw":
@@ -4713,6 +4712,12 @@ _P2_CENSUSES = {
     # R12-SEAM-config-validation (#4465): one plant, one entry, at every write.
     "plant_identity_held": (
         "tests/config_flow_steps.py", "entry-writer census: every writer of a config entry judges the plant's identity"),
+    # D4-k2-A2 (#4417): an ordered numeric pair on one page refuses an
+    # inverted submit; the census drives every name-swapped NumberSelector
+    # pair on every page of both flows.
+    "ordered_pair_refuses_inversion": (
+        "tests/config_flow_steps.py",
+        "ordered-pair census: every name-swapped NumberSelector pair refuses an inverted"),
     # R10-COMBI-TANK-STORE (#3225): the hot-water store is one view, its two
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (
@@ -5993,7 +5998,17 @@ def _p6_prefill_universe():
     return set(mp._hot_water({})) | set(mp._plant({}, {})) | (set(mp._NAMED) - {"unit_capacity"})
 
 
-def _p6_arm_f(catalogues, universe):
+def _p6_setup_reach():
+    """The fields setup's page can render: ``infer`` over each role a device can
+    fill, by a source table or by name. A register role is the package's (#4448)."""
+    from heatpump_optimizer import device_prefill, name_match
+
+    tabled = {role for table, *_ in device_prefill._SOURCES.values() for role, _scale in table.values()}
+    return {field for role in tabled | set(name_match.ROLE_FILTERS)
+            for field in _p6_modbus_prefill.infer({role: ("sensor.x", "5", 1.0)}, {})}
+
+
+def _p6_arm_f(catalogues, universe, reach=None):
     seams = []
     for cat_name, cat in catalogues.items():
         for flow, step in (("config", "device_prefill"), ("options", "modbus_prefill")):
@@ -6001,7 +6016,7 @@ def _p6_arm_f(catalogues, universe):
             for kind in ("data", "data_description"):
                 seams += [
                     f"{cat_name}:{flow}.step.{step}.{kind}.{key}"
-                    for key in sorted(universe)
+                    for key in sorted(universe if flow == "options" or reach is None else reach)
                     if not (node.get(kind) or {}).get(key)
                 ]
     return seams
@@ -6123,7 +6138,8 @@ _p6_p_offered, _p6_p = _p6_arm_p(_P6_TREES, _P6_CATALOGUES, _P6_ICONS)
 _p6_built = _p6_built_ids()
 _p6_b = _p6_arm_b(_p6_built)
 _p6_universe = _p6_prefill_universe()
-_p6_f = _p6_arm_f(_P6_CATALOGUES, _p6_universe)
+_p6_reach = _p6_setup_reach()
+_p6_f = _p6_arm_f(_P6_CATALOGUES, _p6_universe, _p6_reach)
 _p6_seeds = _p6_seed_log()
 _p6_s = _p6_seed_seams(_p6_seeds)
 _p6_s_open = sorted(set(_p6_s) - set(P6_SEED_DEFAULTS_DECLARED))
@@ -6168,7 +6184,7 @@ R.check(
 R.check(
     "every field the pre-fill preview can render has a label and a description, "
     "in both flows and every catalogue (P6 F)",
-    len(_p6_universe) > 0 and not _p6_f,
+    bool(_p6_reach) and bool(_p6_universe - _p6_reach) and not _p6_f,
     f"{len(_p6_f)} of {len(_p6_universe)} keys x 2 flows x 2 kinds x 3 catalogues "
     f"render raw: {_p6_f[:6]}",
 )
@@ -12297,6 +12313,8 @@ _lrc_flow.context = {
 }
 try:
     _collect_flow_form("config", asyncio.run(_lrc_flow.async_step_reconfigure(None)))
+    _collect_flow_form("config", asyncio.run(_lrc_flow.async_step_price_tibber(None)))
+    _collect_flow_form("config", asyncio.run(_lrc_flow.async_step_price_sensor(None)))
     _collect_flow_form("config", asyncio.run(_lrc_flow.async_step_user_sensors(None)))
 except Exception as err:  # noqa: BLE001 - reported below, never swallowed
     _setup_render_errors.append(f"reconfigure: {type(err).__name__}: {err}")
@@ -17019,9 +17037,15 @@ async def _accept_any_token(hass, token):
     return "ok"
 
 
-def _run_user_step(flow, answers):
+def _run_user_step(flow, answers, step="user"):
+    """The first page, then the Tibber source's own page (#4424)."""
+    page = {k: v for k, v in answers.items() if k != const.CONF_TIBBER_TOKEN}
+    token = {k: v for k, v in answers.items() if k == const.CONF_TIBBER_TOKEN}
     try:
-        return asyncio.run(flow.async_step_user(dict(answers)))
+        result = asyncio.run(getattr(flow, f"async_step_{step}")(page))
+        if result.get("step_id") != "price_tibber":
+            return result
+        return asyncio.run(flow.async_step_price_tibber(token))
     except _AbortFlow as err:
         return {"type": "abort", "reason": err.reason}
 
@@ -30621,7 +30645,7 @@ def _run_reconfigure(flow, answers):
             return asyncio.run(flow.async_step_reconfigure(None))
         credentials = {k: v for k, v in answers.items() if k in _rc_credential_keys}
         sensors = {k: v for k, v in answers.items() if k not in credentials}
-        result = asyncio.run(flow.async_step_reconfigure(credentials))
+        result = _run_user_step(flow, credentials, "reconfigure")
         if result.get("type") != "form" or result.get("step_id") != "user_sensors":
             return result
         return asyncio.run(flow.async_step_user_sensors(sensors))
@@ -30636,6 +30660,7 @@ config_flow.validate_tibber_token = _accept_any_token
 try:
     _rc_flow_open = _rc_flow()
     _rc_form = asyncio.run(_rc_flow_open.async_step_reconfigure(None))
+    _rc_token_form = asyncio.run(_rc_flow_open.async_step_price_tibber(None))
     _rc_sensors_form = asyncio.run(_rc_flow_open.async_step_user_sensors(None))
 finally:
     config_flow.validate_tibber_token = _rc_real_validate
@@ -30653,13 +30678,13 @@ _rc_suggested = (
         str(getattr(k, "schema", k)): (getattr(k, "description", None) or {}).get(
             "suggested_value"
         )
-        for k in _rc_schema.schema
+        for k in (*_rc_schema.schema, *_rc_token_form["data_schema"].schema)
     }
     if _rc_schema is not None
     else {}
 )
 R.check(
-    "the reopened screen is prefilled with this entry's answers",
+    "the reopened screens are prefilled with this entry's answers",
     _rc_suggested.get(_CONF_NAME) == "Annex pump"
     and _rc_suggested.get(const.CONF_TIBBER_TOKEN) == "tok-a",
     f"suggested name {_rc_suggested.get(_CONF_NAME)!r}, "

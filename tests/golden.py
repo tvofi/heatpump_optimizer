@@ -1270,6 +1270,8 @@ def capture_config_flow() -> dict:
     initial_pages = {}
     for step in (
         "user",
+        "price_tibber",
+        "price_sensor",
         "user_sensors",
         "finish_setup",
         # The quick-setup path off the finish menu: five house questions plus
@@ -1289,6 +1291,9 @@ def capture_config_flow() -> dict:
         "weather_sensitivity",
         "setup_overview",
     ):
+        # env_drift.py runs this on the reference tree too, which may lack a page.
+        if not hasattr(initial, f"async_step_{step}"):
+            continue
         result = asyncio.run(getattr(initial, f"async_step_{step}")())
         if result.get("type") == "menu":
             initial_pages[step] = {
