@@ -13,5 +13,10 @@
     "killed_by": "tests/config_flow_steps.py",
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:live_price_errors GUARD_OFF 99296bb1": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not entity_id or not new:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=29."
   }
 }
