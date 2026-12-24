@@ -1966,7 +1966,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-actuation-step-m1",
     "commit": "03bf6dfca329559f2b0bd9f97d009a060a1c3e82",
     "last_step": null,
@@ -10145,7 +10145,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-learners-admission-f-r2",
     "commit": "a0fcecb386756d1ebf08e13d0d79550722095b0c",
     "last_step": null,
@@ -12547,7 +12547,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "2396ff814826cb22fe12169d346436bae00ce485",
+    "commit": "a1fdb7079a810a81877428e714ab34aaaf2d9582",
     "pr": 4916
    }
   }
