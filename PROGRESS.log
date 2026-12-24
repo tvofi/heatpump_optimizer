@@ -1,3 +1,4 @@
 1798142483 INIT r12-ciproxy-structure-c2566b9b8-d410bd7
 1798142510 CKPT structure driver started: unshallow, C then D snapshot 884e10492822
 1798142538 HB alive
+1798143062 CKPT structure.py done: C rc0 PASSED, D rc2 (module_excess_loc -2 improved, unrecorded); RESULT pushed dd1958dc snapshot 03598bec831c
