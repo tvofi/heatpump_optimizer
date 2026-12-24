@@ -1,2 +1,3 @@
 1798100331 INIT r12-fix-solver-tank-credit-r2
 1798100334 HB alive
+1798100390 CKPT trial merge built locally (7c4039cb + 1a9285d3 -> c877f7eddc), merged into eacf4814 aac6b46b45; measuring the backtest next snapshot 373e7b1068a7
