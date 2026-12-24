@@ -3,3 +3,4 @@
 1798107924 HB alive
 1798108090 CKPT test run in progress: features_plan passed so far with no FAIL lines; class_ratchet, doc_claims, entities, mutation pending snapshot 0631c37bdb5a
 1798108529 HB alive
+1798108949 CKPT features_plan rc=0 (378 ok), class_ratchet rc=0, doc_claims and entities running or done; mutation pending snapshot b1956c0e608f
