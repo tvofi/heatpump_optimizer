@@ -401,12 +401,10 @@ def step_legacy_two_zone(
     T_slab = state.slab_temperature
     T_buf = state.buffer_tank_temperature
 
-    # --- Buffer tank dynamics ---
     C_buf = buffer_capacity(p)
 
     rad_fraction = p.radiator_power_fraction
 
-    # Buffer tank loss to the room it stands in
     q_buf_loss = buffer_loss_kw(p, T_buf)
 
     # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
@@ -483,13 +481,11 @@ def step_legacy_two_zone(
         q_floor_from_buf + src_floor, (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw,
     )
 
-    # Euler integration
     new_upper = T_upper + dT_upper * dt_hours
     new_lower = T_lower + dT_lower * dt_hours
     new_slab = T_slab + dT_slab * dt_hours
     new_buf = T_buf + dT_buf * dt_hours
 
-    # Weighted average for legacy room_temperature field
     avg_room = floor_weighted_room(new_upper, new_lower, area_ratio)
 
     # Same ``replace`` discipline as the single-zone step: fields not

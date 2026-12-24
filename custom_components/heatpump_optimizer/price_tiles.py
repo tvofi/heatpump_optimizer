@@ -90,7 +90,6 @@ SHIFTED_KEY = "monthly_steady_cost_delta_shifted"
 #: the rotation took one every third solve.
 STEADY_REFRESH_HOURS = 6.0
 
-#: The tiles, in rotation order.
 TILE_NAMES = ("target_minus_1", "target_plus_1", "power_cap_75")
 
 
@@ -118,7 +117,6 @@ class Rotation:
     """One coordinator's tile rotation; not persisted, so a restart starts at
     the first tile and waits one clock before a steady refresh."""
 
-    #: The position of the next spec.
     cursor: int = 0
     #: When the steady tile last took its turn, or first came up for one.
     steady_taken: datetime | None = None
