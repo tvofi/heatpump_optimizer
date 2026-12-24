@@ -1,8 +1,0 @@
-commit        self-test                 escaped newline  broken string   plain (null)   units misplaced of 6612
-              (text_ledger.py)          (true line 3)    (true line 3)   (true line 2)
-9e8d9ab5f8    19 checks, 0 failed       2                1               2              2936   main before #4870
-d46b45d398    22 checks, 0 failed       3                3               2              0      main now, #4870 in it
-a9eca8bb69    20 checks, 0 failed       3                3               2              0      this pull request before the merge
-6dd7579000    23 checks, 2 failed       4                5               2              2937   this head
-repair A      23 checks, 0 failed       3                3               2              0      this head, main's counting kept
-repair B      23 checks, 0 failed       3                3               2              0      this head, this branch's counting kept
