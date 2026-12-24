@@ -5344,9 +5344,6 @@ async def options_cross_page_save_scope():
                 answers[str(getattr(marker, "schema", marker))] = default()
             except Exception:
                 pass
-        if page == "zone_groups":
-            # Its default pick on an empty list opens a new zone; Save here is "done".
-            answers["zone_pick"] = "done"
         result = await submit(flow, page, answers)
         if result.get("type") == "form" and result.get("step_id") == page and not result.get("errors"):
             # A page whose submit opens a preview of its own step (the Modbus
@@ -6871,8 +6868,8 @@ _NOOP_ALT = {
 # diagnostics.py echoes the stored entry verbatim, so every key differs there
 # by construction; config_flow.py is the writer under test; const.py names.
 # device_prefill.py reads no configuration: it is handed registry records, and
-# a key there is a role its tables resolve. zone_flow.py is the writer under
-# test too: the zones page's submit moved there.
+# a key there is a role its tables resolve.
+# The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
 _NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
@@ -7314,11 +7311,17 @@ async def ordered_pairs_refuse_inversion():
                 result = await getattr(flow, f"async_step_{step}")(posted)
                 if not (shows(result, step) and result.get("errors")):
                     accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
+                elif (tag, step) == ("config", "zone_group"):
+                    # The wizard goes on from the zone list to hot water and the end.
+                    await recover(flow, step, {"zone_label": "Zone", "zone_emitter": "direct"},
+                                  (("zone_groups", {"zone_pick": "done"}), ("dhw", DHW_SCREEN_ANSWERS), *DHW_FINISH))
                 elif tag == "options":
                     # One submit finishes an options page; the config pages'
                     # codes are recovered by the walks that reach them.
-                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
-                                               **SAVE_CLOSE})
+                    # A zone is one page of its editor: the list's "done" finishes it.
+                    rest = (("zone_groups", {"zone_pick": "done", **SAVE_CLOSE}),) if step == "zone_group" else ()
+                    untouched = shown["data_schema"](_post_with(shown["data_schema"], {"zone_label": "Zone"}))
+                    await recover(flow, step, {**untouched, **SAVE_CLOSE}, rest)
     check(
         "_census",
         "happy",
