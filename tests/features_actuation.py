@@ -6627,6 +6627,23 @@ R.check("a publish outside the tail (a mode change, the peak guard) asks no step
         _as(_wh_answers)[1] == 2, str(_as(_wh_answers)))
 
 
+async def _wh_held():
+    data = {**_r11ar_config(), "compressor_freq_entity": None}  # with one the plan writes the power itself
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=data, entry_id=f"wh_{next(_R11AR_IDS)}"))
+    c._mode, c._optimization_result = _PA_AUTO, _r11ar_plan("ssss")
+    _ca_dt.freeze(_R11AR_T0)
+    c._last_optimization = _ca_dt.now()
+    before = _ca_pa.flow_command(c)
+    c._cut_action()
+    await c._actuate_plan()
+    sent = [d["value"] for _d, _s, d in c.hass.services.calls if _r11ar_key(d) == "number.water_set"]
+    return before, sent, getattr(_ca_pa.flow_command(c), "written_c", None)
+
+
+R.check("the held flow set-point is the one the cycle sent; null: before a write there is none",
+        (lambda before, sent, held: before is None and sent == [held])(*_as(_wh_held)), str(_as(_wh_held)))
+
+
 async def _wh_ahead(ends):
     """The persistent arm: the step ends while its record, written ahead, is saved, or does not."""
     hass, running = _r11ar_hass(), [True]
@@ -6651,7 +6668,10 @@ R.check("a persistent curve write whose step ends while its record is saved send
 
 async def _wh_raised(prior):
     """The record after a call that never reached the entity, and how often it was saved."""
-    entry, state, saves = FakeEntry(data={}, entry_id=f"wh_{next(_R11AR_IDS)}"), {**prior, "misses": 7}, []
+    hass, saves = _r11ar_hass(), []
+    entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"wh_{next(_R11AR_IDS)}")
+    state = await _wh_or.async_consumer_state(hass, entry, _wh_hc.CONSUMER)
+    state.update(prior, entity_id="number.offset")
 
     async def _save(*_a):
         saves.append(state["misses"])
@@ -6659,11 +6679,11 @@ async def _wh_raised(prior):
     async def _send(*_a):
         return False
     with _lc_mock.patch.object(_wh_or, "async_save_state", _save), _lc_mock.patch.object(_wh_hc, "_send", _send):
-        return await _wh_hc._send_recorded(None, entry, "number.x", 2.0, state, prior, lambda: True), saves
+        return await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2), saves
 
 
 R.check("a persistent write that never reached the entity is no miss: the count before it is saved again",
-        [_as(_wh_raised, prior) for prior in ({"misses": 1}, {})] == [(False, [7, 1]), (False, [7, 0])],
+        [_as(_wh_raised, prior) for prior in ({"misses": 1}, {})] == [(False, [0, 1]), (False, [0, 0])],
         str([_as(_wh_raised, prior) for prior in ({"misses": 1}, {})]))
 
 
