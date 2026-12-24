@@ -7,7 +7,8 @@
    "passed": [],
    "crash": {
     "tests/config_flow_steps.py": "KeyError: 'errors'",
-    "tests/assistant.py": "KeyError: 'errors'"
+    "tests/assistant.py": "KeyError: 'errors'",
+    "tests/features_surface.py": "KeyError: 'errors'"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -28,7 +29,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -76,7 +76,9 @@
    "site": "custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808",
    "new": "st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None",
-   "passed": [],
+   "passed": [
+    "tests/features_surface.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -103,7 +105,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
