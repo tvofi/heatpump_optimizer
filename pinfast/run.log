@@ -49,3 +49,8 @@
 19:22:25 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
 19:22:26 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 19:22:31 unchanged tests/finite_boundary.py: rc=0 failed=0 211s traced
+19:23:00 unchanged tests/typing_ruler.py: rc=0 failed=0 35s traced
+19:23:06 harmless comment under tests/assistant.py: LIVES 5s
+19:23:06 KILLED custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF by tests/assistant.py (4s): each of 228 hostile key and value pairs is one answer, its refusal a value the service can send; a container is shown by its type whichever reason refuses it; a
+19:23:06 KILLED custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF by tests/assistant.py (5s): brief scalar/enum/source/size-cap guards raise ValueError
+19:23:06 KILLED custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF by tests/assistant.py (1s): null control 4: dropping DHW, wood, PV, or zone shrinks catalog; buffer registry-copy controls kill unmark and shape guard separately; zone key refused by gate 

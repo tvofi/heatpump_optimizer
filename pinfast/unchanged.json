@@ -3,7 +3,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 4.4,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/backtest.py": {
   "rc": 0,
@@ -111,6 +111,12 @@
   "rc": 0,
   "failed": 0,
   "seconds": 1.5,
+  "harmless": "not needed"
+ },
+ "tests/typing_ruler.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 34.8,
   "harmless": "not needed"
  },
  "tests/validate.py": {
