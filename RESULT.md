@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-16 site(s): 15 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 21 min on 4 workers.
+16 site(s): 15 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 25 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:908 GUARD_OFF -- killed by tests/config_flow_steps.py: a stored value out of range is named by label and by the range declared, not widened; options: a refused scenario number is named, its key w
 pinned   custom_components/heatpump_optimizer/config_flow.py:2778 GUARD_OFF -- killed by tests/config_flow_steps.py: an entity source without a price sensor is price_entity_required; an entity price source proceeds without a Tibber token; an unreadable pric
@@ -26,5 +26,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF -- killed by tests/features_inputs.py: a save refuses a circuit around the valve beside a wood tank; null control: either alone is admitted
 OPEN custom_components/heatpump_optimizer/scenario_offer.py:269 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 26 
 
-still running: custom_components/heatpump_optimizer/scenario_offer.py:269 BOOLOP tests/features.py for 17 min
+still running: custom_components/heatpump_optimizer/scenario_offer.py:269 BOOLOP tests/features.py for 21 min
 VERDICT: INCOMPLETE
