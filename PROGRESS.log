@@ -76,3 +76,4 @@
 1798112729 CKPT one merge of batch-b done on 89a40b4e; s4 trimmed under the cap; whole suite running, then the handoff (about 40 min) snapshot 0bbe050df7e0
 1798113005 CKPT CMD 7: batch-b's f563ce82 fails structure (its _store_admitted unmapped, fixed on its tip), so its tip f452357c is the one merge; s4 4499, s7 4472; suite running snapshot 3af4571af1f2
 1798113011 HB alive
+1798113615 HB alive
