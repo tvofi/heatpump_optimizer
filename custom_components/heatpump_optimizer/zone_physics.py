@@ -370,22 +370,21 @@ def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
 
 
 def step_legacy_two_zone(
-    model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float], air: tuple[float, float, float | None],
-    dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
-    source: SourceStep | None = None, room_heat_kw: tuple[float, float] | None = None,
-    limits: tuple[float, float, float] | None = None, metered: bool = False,
+    model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
+    air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
+    source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
 ) -> ThermalState:
     """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
 
     ``heat_kw`` is the pump's, the free hydronic and a combi store's net
-    hot-water heat; ``air`` the outdoor temperature, the sun in W/m2 and the
-    hour of the internal gains; ``zone_loss_kw_k`` the floors' weather-adjusted
+    hot-water heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
+    the internal gains and each floor's own room heat; ``zone_loss_kw_k`` the floors' weather-adjusted
     losses. ``metered`` says a meter read the pump's heat. It books the step's
     refusals and flows on ``model`` as ``simulate_step`` reads them. Every
     expression keeps its order: its floats are the two-zone goldens'.
     """
     pump_heat_kw, ext, buffer_exo_kw = heat_kw
-    outdoor_temp, solar_radiation, hour_of_day = air
+    outdoor_temp, solar_radiation, hour_of_day, room_heat_kw = air
     u_upper, u_lower = zone_loss_kw_k
     p = model.params
     throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES  # inlined as in the single-zone step

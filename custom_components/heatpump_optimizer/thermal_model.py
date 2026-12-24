@@ -3626,14 +3626,13 @@ class ThermalModel:
         # inferred from the draw and this step's COP everywhere else. Free
         # thermal input (a wood furnace, item 28) is heat, not electricity, so it
         # never touches the COP: it joins the pump's at the hydronic mix.
-        metered = measured_heat_kw is not None
         pump_heat_kw = measured_heat_kw if measured_heat_kw is not None else float(
             delivered_heat_kw(p, cop, electrical_power, level_kw))
         return step_legacy_two_zone(
             self, state, (pump_heat_kw, max(0.0, external_heat_kw), buffer_exo_kw),
-            (outdoor_temp, solar_radiation, hour_of_day), dt_hours,
+            (outdoor_temp, solar_radiation, hour_of_day, room_heat_kw), dt_hours,
             self._zone_loss(wind_speed, precipitation) if _loss is None else _loss,
-            valve_target, source, room_heat_kw, limits, metered,
+            valve_target, source, limits, measured_heat_kw is not None,
         )
 
     # ------------------------------------------------------------------
