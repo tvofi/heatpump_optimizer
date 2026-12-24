@@ -381,8 +381,9 @@ from .thermal_model import (
     plan_step_runs,
     planned_draw_runs,
     flow_setpoint_driven, probe_install,
+    delivered_heat_kw,
     partload_factor,
-    power_for_heat_per_cop_kw,
+    power_for_heat_kw,
     pump_heat_now_kw,
 )
 from .dhw_schedule import (
@@ -1409,7 +1410,8 @@ def _settle_interval_diag(
 def _restored_stores(coord: Any) -> tuple[Any, ...]:
     """The stores ``_async_save_restored`` writes, each read before a restore applies."""
     return (coord._thermal_learning_store, coord._dhw_learner.profile_store, coord._dhw_learner.draws_store,
-            coord._price_model_store, coord._accuracy_store, duty_switch.record_for(coord).store)
+            coord._price_model_store, coord._accuracy_store, duty_switch.record_for(coord).store,
+            boost.room_source_store(coord))
 
 
 async def _async_save_restored(coord: Any) -> None:
@@ -1419,6 +1421,7 @@ async def _async_save_restored(coord: Any) -> None:
     await coord._dhw_learner.async_save_draws()
     await coord._async_save_price_model()
     await coord._async_save_accuracy()
+    await boost.persist_room_source(coord, coord.effective_config, throttle=False)
 
 
 def predicted_next_room_temp(coord: Any) -> float | None:
@@ -1540,9 +1543,20 @@ _FACTORY_VOID: Final[tuple[tuple[str, tuple[str, ...] | None], ...]] = (
     ("dhw_profile", None),
     ("dhw_draws", None),
     ("price_model", None),
-    ("accuracy", ("accuracy", "dhw_accuracy", "defrost", "comfort")),
+    ("accuracy", ("accuracy", "dhw_accuracy", "defrost", "comfort", "sysid")),
     ("duty_switch", None),
+    ("room_source", None),
 )
+
+
+async def async_arm_sysid(coord: HeatPumpOptimizerCoordinator, sweep: bool = False) -> sysid.ArmCause | None:
+    """Wait for the reads the press judges, arm an experiment, and persist it before returning (#4456)."""
+    for store in (coord._accuracy_store, coord._thermal_learning_store):
+        await store.async_wait_for_read()
+    refused = coord.arm_system_identification(sweep=sweep)
+    if refused is None:
+        await coord._async_save_accuracy()
+    return refused
 
 
 async def _async_store_documents(coord: Any) -> dict[str, Any]:
@@ -4327,31 +4341,27 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The user's configured target: never a solve's away setback (D1-s3-04)."""
         return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
 
-    async def async_set_target_temperature(self, temperature: float) -> None:
-        """Change the comfort target and persist it across restarts.
+    async def async_set_target_temperature(self, temperature: float, *, override: bool = False) -> None:
+        """Check the target against the comfort band, then persist it in the entry options.
 
-        Writing it back to the entry options is what makes the change survive
-        a reload; updating only the in-memory optimizer config meant the value
-        silently reverted the next time the entry was reloaded.
-
-        Checked against the comfort band first (v5.1.7). This is a write to the
-        same config entry the options flow guards, and it used to arrive with
-        nothing checking it at all — the thermostat's own slider ran to
-        ``max_temp + 1``, so its top notch stored a target above the ceiling by
-        construction. A band the plan can never satisfy is not rejected
-        downstream, because the bounds are priced rather than fenced; it just
-        plans in permanent violation.
+        The band runs first (v5.1.7): its bounds are priced, not fenced, so a
+        target outside it would plan in permanent violation. The options write
+        reloads the entry, and the reload saves no learner, so a thermostat
+        ``override`` is recorded once the band accepts it and saved before that
+        write (#4457); in memory alone it was gone with this coordinator.
         """
         ctx = getattr(self, "_ctx", self)
-        found = comfort_band.violations(
-            {CONF_TARGET_TEMP: float(temperature)}, ctx._config
-        )
+        found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, ctx._config)
         if found:
             raise ServiceValidationError(
                 comfort_band.describe(found), translation_domain=DOMAIN,
                 translation_key=f"comfort_band_{found[0].variant}",
                 translation_placeholders=comfort_band.numbers(found))
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
+        if override:  # the learner's own gate refuses it with learning off
+            await self._accuracy_store.async_wait_for_read()
+            self.record_setpoint_override(float(temperature))
+            await self._async_save_accuracy()
         self.hass.config_entries.async_update_entry(
             self.entry,
             options={**self.entry.options, CONF_TARGET_TEMP: temperature},
@@ -4543,8 +4553,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 * 24.0
             )
             cop = max(float(self._thermal_model.marginal_cop(outdoor, "dhw", t)), 0.5)
-            cost_day = mean_price * power_for_heat_per_cop_kw(
-                params, (standby_kwh + draw_day_kwh) / cop, hours=24.0)
+            cost_day = mean_price * power_for_heat_kw(params, cop, standby_kwh + draw_day_kwh, hours=24.0)
             # Can a tank at this setpoint cover the heaviest window from
             # its usable band at all?
             usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)
@@ -4683,6 +4692,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "back to control to re-arm it"
             )
         self._load_t4b_learners(stored)
+        self._refresh_model_corrections()  # published at the read like the scalars above; a restored fit is seeded from it
         # Last: the store's read fence is every save's and restore's load barrier only while nothing between
         # the read and here awaits; mid-load, this save wrote the COP and T4b defaults (R10-LEARNED-STORE-LOAD).
         if save:
@@ -5146,7 +5156,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cop = self._thermal_model.compute_cop(
             ctx._current_state.outdoor_temperature
         )
-        thermal_kw = params.max_electrical_power * max(cop, 1.0)
+        thermal_kw = float(delivered_heat_kw(params, max(cop, 1.0), params.max_electrical_power))
         if tank == "dhw":
             capacity = params.dhw_store.capacity_kwh_per_c
         else:
@@ -6467,15 +6477,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = _ctx_of(self)
         self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
 
-        # D1-s2-53: entry options persist the call; the write reloads the entry.
-        self.hass.config_entries.async_update_entry(
-            self.entry, options={**self.entry.options, **params})
-
-        # One write for either reset: a call with both used to save twice.
+        # One write for either reset, saved before the options write reloads the entry.
         if resets_fabric:
             await self._async_save_thermal_learning()
         if CONF_DHW_COOLING_RATE in params:
             await self._dhw_learner.async_save_profile()
+
+        # D1-s2-53: entry options persist the call; the write reloads the entry.
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**self.entry.options, **params})
 
         _LOGGER.info("Thermal parameters updated, re-running optimization")
         await self.async_request_refresh()
@@ -6731,13 +6741,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._refresh_model_corrections()
 
     def _refresh_model_corrections(self) -> None:
-        """Carry this cycle's corrections on the live model (#1736).
+        """Carry this cycle's corrections on the live model (#1736), and a waiting experiment's seed with it.
 
-        After the learners, so their next residuals are judged against the
-        scale they just learned. A solve takes its own copy into its record
-        and writes none of them here.
+        After the learners, so their next residuals are judged against the scale they
+        just learned. A solve takes its own copy into its record and writes none here.
         """
         _publish_params(self, **self._model_corrections(dt_util.now()))
+        self._sysid.follow_plant(_ctx_of(self)._thermal_params)
 
     def _learning_frozen(
         self,
@@ -8157,15 +8167,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._defrost = DefrostDerate.from_dict(stored.get("defrost"))
         _publish_params(self, defrost_derate=self._defrost)
         self._peak_tracker = PeakTracker.from_dict(stored.get("peaks"))
-        stored_mode = stored.get("mode")
-        if isinstance(stored_mode, str) and stored_mode in OPERATION_MODES:
+        if isinstance(stored_mode := stored.get("mode"), str) and stored_mode in OPERATION_MODES:
             self._mode = stored_mode
             boost.note_mode_change(self, None, stored_mode)  # ADR-005: boost is told a restored mode
-        self._comfort_learner = ComfortLearner.from_dict(
-            stored.get("comfort"),
-            _ctx_of(self)._config.comfort_weight,
-        )
+        ctx = _ctx_of(self)
+        self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight)
         self._apply_comfort_weight()
+        self._sysid.restore_state(
+            stored.get("sysid"), now=dt_util.now(), config=ctx._config, plant=ctx._thermal_params, draw=self._accuracy.draw)
     async def _async_save_accuracy(self) -> None:
         async def save() -> None:
             await self._accuracy_store.async_wait_for_read()  # D1-s2-52
@@ -8180,6 +8189,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     "comfort": self._comfort_learner.as_dict(),
                     # Mode resets to auto on every reload; persist it.
                     "mode": self._mode,
+                    "sysid": self._sysid.state_dict(),
                 },
             )
         await save_held(self._accuracy_store, "accuracy history", save)
@@ -9062,7 +9072,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 continue
             hum = float(humidity[i]) if humidity is not None and i < len(humidity) else None
             cop_i = max(model.compute_cop(float(outdoor), humidity=hum), 1e-6)
-            cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_i), floor, p_max))
+            cap_i = float(np.clip(power_for_heat_kw(model.params, cop_i, float(entry[0])), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i
         return caps if bool(np.any(caps < p_max)) else None
@@ -10618,36 +10628,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def record_setpoint_override(self, requested: float) -> None:
         """Note that the user overrode the plan's setpoint.
 
-        Called from the climate entity. Every override is the user saying the
-        plan went too far in one direction, which is the only evidence anyone
-        ever produces about what ``comfort_weight`` should be.
+        Every override is the user saying the plan went too far in one
+        direction, the only evidence anyone ever produces about what
+        ``comfort_weight`` should be; one a freeze refuses is logged.
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.comfort_learning_enabled:
             return
-        planned = float(self._current_action.get("setpoint", requested))
-        delta = float(requested) - planned
-        prices = [p.get("total", 0.0) for p in self._prices] or [1.0]
-        mean_price = float(np.mean([finite_float(p, 0.0) for p in prices]))
-        # Spot on BOTH sides of the ratio: the denominator is a mean over raw
-        # Tibber entries, so a fee-inclusive numerator (T1's #1) would inflate
-        # every override's price-weight by the fee regardless of hour.
-        # A near-zero or negative mean has no "relative price" to learn
-        # from — a negative denominator flips the sign, filing an
-        # expensive-hour override as a cheap-hour complaint, and a tiny one
-        # lets a single override swamp the learner. Recorded neutral
-        # instead, same guard style as ``_record_quiet_comfort_period``.
-        spot = self._current_spot_price()  # None: no price, no relative (#2229)
-        relative = spot / mean_price if spot is not None and mean_price > 1e-6 else 1.0
-        self._comfort_learner.record_override(
-            OverrideEvent(
-                when=dt_util.now(),
-                delta_c=delta,
-                indoor_temp=ctx._current_state.room_temperature,
-                planned_setpoint=planned,
-                relative_price=relative,
-            )
-        )
+        if frozen := self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT):
+            _LOGGER.debug("Setpoint override not learned from: %s", frozen)
+            return
+        self._comfort_learner.record_override(OverrideEvent.from_setpoint(
+            requested, planned_setpoint=float(self._current_action.get("setpoint", requested)),
+            prices=self._prices, spot=self._current_spot_price(),
+            indoor_temp=ctx._current_state.room_temperature, when=dt_util.now()))
         self._apply_comfort_weight()
     def _record_quiet_comfort_period(self) -> None:
         """Feed the learner the "nobody complained" half of the signal."""
@@ -10664,29 +10658,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if result is None or not result.room_temp_trajectory:
             return
 
-        # Flatness only says the weight might be too high when swinging would
-        # actually have paid: with near-flat prices there is nothing to trade
-        # comfort against, and with no planned heating there is nothing being
-        # held flat at any cost. Counting those periods ratcheted the weight
-        # down to its floor over mild spells — every quiet day was read as
-        # evidence, even the ones where flatness was free.
-        prices = np.asarray(result.prices, dtype=float) if result.prices else None
-        if prices is None or prices.size == 0:
-            return
-        mean_price = float(np.mean(prices))
-        if mean_price <= 1e-6:
-            return
-        if float(np.max(prices) - np.min(prices)) / mean_price < 0.15:
-            return
-        heating_kwh = float(np.sum(np.asarray(result.power_schedule, dtype=float)) * ctx._opt_config.dt_hours)
-        if heating_kwh < 1.0:
-            return
-
-        trajectory = np.asarray(result.room_temp_trajectory, dtype=float)
-        span = float(np.max(trajectory) - np.min(trajectory))
-        band = max(0.5, ctx._opt_config.comfort_temp_day - ctx._opt_config.min_temp)
-        interval_days = ctx._config.optimization_interval / 1440.0
-        self._comfort_learner.record_quiet_period(dt_util.now(), span, band, days=interval_days)
+        self._comfort_learner.observe_quiet_period(
+            dt_util.now(), prices=result.prices, power_schedule=result.power_schedule,
+            trajectory=result.room_temp_trajectory, dt_hours=ctx._opt_config.dt_hours,
+            comfort_temp_day=ctx._opt_config.comfort_temp_day, min_temp=ctx._opt_config.min_temp,
+            days=ctx._config.optimization_interval / 1440.0)
         self._apply_comfort_weight()
     async def async_reset_comfort_weight(self) -> None:
         """Return the comfort weight to the configured value; the button refreshes."""
@@ -10765,6 +10741,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         params = getattr(self, "_ctx", self)._thermal_params
         decision = adoption_decision(result, params)
         self._sysid.result = replace(result, completed=False, reason=decision.reason)
+        self._spawn(self._async_save_accuracy())
         if not decision.admit:
             _LOGGER.info("System identification not adopted: %s", decision.reason)
             return
