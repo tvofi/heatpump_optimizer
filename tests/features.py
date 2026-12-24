@@ -20996,7 +20996,7 @@ from heatpump_optimizer.dhw_schedule import parse_windows as _parse_w
 
 _c6._thermal_params.dhw_windows = _parse_w("06:00-08:30")
 # The pump entity exists: a write to one with no state is never sent (D16-s1-05, inputs.delivers_to).
-_c6.hass.states.set("switch.vvc", "off")
+_c6.hass.states.set("switch.vvc", FakeState("off"))
 _asyncio.run(_c6._async_drive_pumps())
 _first_calls = len(_c6.hass.services.calls)
 _asyncio.run(_c6._async_drive_pumps())
@@ -21021,7 +21021,7 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _c6b = _t2_coord(vvc_pump_entity="switch.vvc")
 _c6b._thermal_params.dhw_enabled = False
 _circ.commanded(_c6b.entry)["switch.vvc"] = False  # last schedule-driven command
-_c6b.hass.states.set("switch.vvc", "off")  # a write to a stateless entity is never sent
+_c6b.hass.states.set("switch.vvc", FakeState("off"))  # a write to a stateless entity is never sent
 _asyncio.run(_c6b._async_drive_pumps())
 R.check(
     "hot water disabled leaves the loop pump ON, never stuck off",
@@ -57003,7 +57003,7 @@ R.check(
 )
 
 _t5_pump_twice = _t5_coord(vvc_pump_entity="switch.vvc")
-_t5_pump_twice.hass.states.set("switch.vvc", "off")  # delivers_to: a stateless entity gets no write
+_t5_pump_twice.hass.states.set("switch.vvc", FakeState("off"))  # delivers_to: a stateless entity gets no write
 dt_util.freeze(_T5_NOW)
 try:
     _t5_drive(_t5_pump_twice, "_async_drive_pumps")
