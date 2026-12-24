@@ -36,6 +36,7 @@ from homeassistant.util import dt as dt_util
 
 from profiles import DT, house, prices, weather
 from heatpump_optimizer.dhw_schedule import hour_in_windows, parse_windows
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import accuracy as accuracy_mod
 from heatpump_optimizer.const import CONF_INDOOR_TEMP_ENTITY
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
