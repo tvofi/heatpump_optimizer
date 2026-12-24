@@ -28,3 +28,16 @@ ran tests/golden.py exit=1 wall=194s
 ran tests/frontend.py exit=0 wall=0s
 ran tests/features.py exit=0 wall=1481s
 ran tests/boost_drift_replay.py exit=0 wall=317s
+ran tests/entities.py exit=1 wall=1786s
+wrote $TMP/rt/cov/out/coverage.json
+  ok   pragmas 10 <= 10
+       custom_components/heatpump_optimizer/config_flow.py: 1
+       custom_components/heatpump_optimizer/coordinator.py: 1
+       custom_components/heatpump_optimizer/dhw_planner.py: 2
+       custom_components/heatpump_optimizer/inputs.py: 1
+       custom_components/heatpump_optimizer/optimizer.py: 5
+  ok   package coverage 99.65 % >= 96.0 % (36801/36932 statements, at or above the ceiling)
+  ok   config_flow.py coverage 100.00 % >= 100.0 %
+  ok   every module >= 95.0 %  (0 below)
+
+COVERAGE RATCHET PASSED
