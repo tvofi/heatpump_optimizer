@@ -42,7 +42,8 @@
    "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e",
    "new": "if False:",
    "passed": [
-    "tests/features.py"
+    "tests/features.py",
+    "tests/features_plan.py"
    ],
    "crash": {
     "tests/config_flow_steps.py": "NameError: name 'error' is not defined"
@@ -65,7 +66,6 @@
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
