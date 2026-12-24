@@ -19,3 +19,12 @@ WAITING otherwise. After about every fifth WAITING append your heartbeat. Do not
 ## When your result is published
 
 Publish RESULT, then end your session: no more heartbeats or other signs of life. A finished seat that stays alive holds a place another job needs.
+
+## The body lint reads no red history in a box
+
+`policy_lint.mjs --pr-body` (also inside `prepr.sh`, `body_push.sh` and `review_packet.py`) reads the check runs of every commit between main and
+your head, one GitHub call each, on a quota all seats share: on 24 December that emptied it several times. `claim.sh` therefore installs `boxlint.sh`:
+in your box the lint prints `skip red-history ... UNCHECKED` and does all its other checks. That line is no pass and no finding: say in your body or
+report that the red history was not read here; it is read once per head before the merge. Do not work round it. A box that claimed before this rule runs, once:
+`git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:boxlint.sh | bash`, and follows the line it prints.
+Never poll GitHub in a loop with gh or curl; to wait for a ref use `git ls-remote`, which costs no quota.
