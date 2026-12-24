@@ -365,6 +365,7 @@ and took over nine times as long.
 | call: through a callable whose parameter is annotated a number | 0 |
 | call: field annotated a number | 1 |
 | call: dataclass field annotated a number | 1 |
+| call: hub held three objects deep | 0 |
 | call: coroutine | 1 |
 | call: method | 1 |
 | call: unbound method | 1 |
@@ -400,6 +401,10 @@ and took over nine times as long.
 | caller: callable in a `**` splat | 1 |
 | caller: callable inside an argument | 1 |
 | caller: hub before the callable | 1 |
+| caller: callable before the callback | 1 |
+| caller: object before the callback | 1 |
+| caller: callable a callable beside it returns | 1 |
+| caller: callable the calling function was handed | 1 |
 | caller: method of an object beside the hub | 0 |
 | caller: hub in a container before the callable | 1 |
 | caller: hub under a keyword of the caller's own | 1 |
