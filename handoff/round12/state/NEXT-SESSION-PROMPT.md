@@ -32,6 +32,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-CATCHUP-D15-M1 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M8 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SCHEMA (stage in-progress, branch `fix/r12-fix-nzone-schema`): `git fetch origin fix/r12-fix-nzone-schema && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-LEARNER (stage design): no branch pushed yet, so nothing to fetch
 - R12-NZONE-PHYSICS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SOLVER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -42,7 +43,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-learners-admission-F (stage handoff, branch `handoff/r12-fix-learners-admission-f-r2`): `git fetch origin handoff/r12-fix-learners-admission-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-money-scenario-hybrid-F (stage carries-open, branch `fix/r12-fix-money-hybrid-f`): `git fetch origin fix/r12-fix-money-hybrid-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-plant-shape-F (stage in-progress, branch `fix/r12-fix-plant-shape-f-p2`): `git fetch origin fix/r12-fix-plant-shape-f-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-plant-shape-F (stage carries-open, branch `fix/r12-fix-plant-shape-f-p2`): `git fetch origin fix/r12-fix-plant-shape-f-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-release-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-entry-config-F (stage handoff, branch `handoff/r12-fix-entry-config-f-r2`): `git fetch origin handoff/r12-fix-entry-config-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-inputs-freshness-F (stage in-progress): no branch pushed yet, so nothing to fetch

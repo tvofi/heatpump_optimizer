@@ -241,7 +241,7 @@ gantt
 | R12-RESERVE-36 | CORE | 4 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-LEDGERED-SURVIVORS | CORE | 4 | not-started | #4700 | opus/opus | - | Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a lite... |  |
 | R12-NZONE-SCHEMA | CORE | 1 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
-| R12-NZONE-LEARNER | CORE | 2 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
+| R12-NZONE-LEARNER | CORE | 2 | design | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-PHYSICS | CORE | 2 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone bounda... |  |
 | R12-NZONE-SOLVER | CORE | 3 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-read... |  |
 | R12-NZONE-CYCLE-SURFACE | CORE | 4 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-035; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
@@ -259,7 +259,7 @@ gantt
 | R12-SEAM-test-gates-F | GOV | 1 | handoff | #3800 | opus/opus | - | R12-SEAM-test-gates-F (plan/r12 revision 11). |  |
 | R12-SEAM-learners-admission-F | CORE | 1 | handoff | #4760 | opus/opus | - | R12-SEAM-learners-admission-F (plan/r12 revision 13). |  |
 | R12-SEAM-money-scenario-hybrid-F | CORE | 1 | carries-open | - | opus/opus | - | R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). |  |
-| R12-SEAM-plant-shape-F | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-plant-shape-F (plan/r12 revision 13). |  |
+| R12-SEAM-plant-shape-F | CORE | 1 | carries-open | - | opus/opus | - | R12-SEAM-plant-shape-F (plan/r12 revision 13). |  |
 | R12-EVAL-REGRET-INSTALLS-F | CORE | 2 | not-started | - | opus/opus | - | R12-EVAL-REGRET-INSTALLS-F (plan/r12 revision 13). |  |
 | R12-FINDERS-LATE | F | 1 | done | - | opus/opus | - | The 20 finder seats left out at the cutoff finish inside round 12 (owner order 2026-12-23): D5 s4 to s10, D6 s4 to s11, D11 s2 and s3, D13 s1 to s3. |  |
 | R12-SEAM-actuation-release-F | CORE | 1 | in-progress | #3749, #4765 | opus/opus | - | R12-SEAM-actuation-release-F (plan/r12 revision 14). |  |
