@@ -16,7 +16,7 @@ policy_lint rc=0 (70 s, logs/007.log)
 structure rc=0 (50 s, logs/008.log)
 class_ratchet rc=0 (84 s, logs/009.log)
 run.sh rc=1 (5947 s, logs/010.log)
-features: NOT RUN to its end yet: running for 18 min, last line: 1 of 6488 FEATURE CHECKS FAILED
+features rc=1 (1109 s, logs/011.log)
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
@@ -72,6 +72,11 @@ wave-script rc=0 (5 of 5 steps)
     FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
     FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=4/1/1]
     and 31 more FAIL lines, all in logs/010.log
+    FAIL #1523 class check: every learner feeder in coordinator.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['_apply_split']; feeders 30]
+    ok   #1523 class check null control: dropping the experiment's consult re-opens exactly its seam
+    
+    -- Actuation routing: every accepted domain reaches its consumer (#1526)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: run.sh rc=1: FAIL #1523 class check: every learner feeder in coordinator.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['_apply_split']; feeders 30]
+REASON: features rc=1: FAIL #1523 class check: every learner feeder in coordinator.py consults the freeze or carries a disposition, and no disposition is stale  [undispositioned []; stale ['_apply_split']; feeders 30]
 VERDICT: INCOMPLETE
