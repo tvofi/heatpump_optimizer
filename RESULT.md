@@ -21,7 +21,7 @@ planned commands (rc or NOT RUN):
   mutation_table.py: rc=1
   stress.py: rc=1
   wave: check-wave-script.mjs: rc=0
-  wave: agreement_py: NOT RUN
+  wave: agreement_py: rc=0
   wave: agreement.mjs --py-json: NOT RUN
   wave: agreement.mjs --self-test: NOT RUN
   wave: fold_ledger --self-test: NOT RUN
@@ -51,6 +51,7 @@ closure-check rc rc=0
 mutation_table.py rc=1
 stress.py rc=1
 wave: check-wave-script.mjs rc=0
+wave: agreement_py rc=0
 FAIL run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1: command failed; last 40 lines of its log follow:
      174s  python3 tests/cycle_lane.py
       29s  python3 tests/structure.py
