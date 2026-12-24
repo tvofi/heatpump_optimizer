@@ -4,7 +4,6 @@ The owner's brief is quoted in `D4.md`. Each statement below quotes the words it
 
 Drafted by a fixer seat under mandate 6893738184 (scope all);
 binding as the owner's words until the owner rewrites them.
-A finding names the statement it fails.
 
 Surfaces: every state `node tests/card_drift.mjs --list` prints, at the
 viewports, themes, languages and input modes `D4.md` step 1 names; every
