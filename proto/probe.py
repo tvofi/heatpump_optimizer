@@ -96,5 +96,22 @@ def leads():
     return out
 
 
-for k, fn in (("D1-s2-10", s2_10), ("D1-s2-79", s2_79), ("D1-s3-84", s3_84), ("D7-s3-05", s7_05), ("leads", leads)):
+def text_and_numpy():
+    """Text and numpy scalars at the three sites: refused at main, and still refused with the patch."""
+    import numpy as np
+    c, t, f = mod("coordinator"), mod("thermal_model"), mod("config_flow")
+    away = NS(as_dict=lambda: {"away_active": True, "away_recovery_active": False, "away_target_temperature": 16.0})
+    out = {}
+    for v in ("20", np.float32(20), np.int64(20), 20.0, 20, float("nan")):
+        p = t.ThermalParameters()
+        p.dhw_inlet_current = v
+        try:
+            grid = f._on_grid(0.0, 27.0, 0.0, v, math.floor)
+        except Exception as e:  # report, never hide
+            grid = "RAISED " + type(e).__name__
+        out[repr(v)] = ("configured_min_temperature" in c._fold_away(away, {"min_temperature": v}), p.dhw_inlet_reference, grid)
+    return out
+
+
+for k, fn in (("D1-s2-10", s2_10), ("D1-s2-79", s2_79), ("D1-s3-84", s3_84), ("D7-s3-05", s7_05), ("text (folded, inlet, grid)", text_and_numpy), ("leads", leads)):
     show(k, fn)
