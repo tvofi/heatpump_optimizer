@@ -1,0 +1,13 @@
+$ python3 dev/audit/rounds/round12/D14/catchup/registry_sweep.py --rounds 4 --bytes --drop-wiring
+RESULT retained_kib_per_reload=24 KiB
+RESULT rounds=4 count
+RESULT arm=reload
+RESULT containers=178 count
+RESULT torn_alive=0 count
+RESULT registries_holding_torn=0 count 
+RESULT registry_seams=0 count
+RESULT deliberate_thread_cpu=16.907 s
+RESULT thread_factor=1.014
+RESULT load1=0.80
+RESULT swapins=0
+exit 0

@@ -1,0 +1,8 @@
+RESULT rounds=4 count
+RESULT note_supply_calls=4 count
+RESULT alive=4 coordinators
+RESULT pinned_by_wiring=4 coordinators
+RESULT thread_factor=1.000
+RESULT load1=1.42
+RESULT swapins=0
+exit 0

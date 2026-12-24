@@ -1,0 +1,9 @@
+ORPHAN r12-real-work 815e59287a49ad44f6f8aeb98f9b441fd451d463 25.0h uncovered=1 repair=opener
+ORPHAN r12-x-r2 3ef05b5988c6e9b58262c5f7ee9700b4b0f8c061 25.0h uncovered=1 repair=opener
+orphans: 2 stranded, 0 superseded; skipped no-body=2 named=0 ancestor=0 young=0 merged-pr=0; origin main 0da6667
+RESULT owed_lines=1 lines
+RESULT false_lines=1 lines
+RESULT thread_factor=1.000
+RESULT load1=1.87
+RESULT swapins=0
+exit 0

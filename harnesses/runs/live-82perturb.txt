@@ -1,0 +1,26 @@
+undecided              r12-eval-regret-installs
+undecided              r12-fix-4809
+undecided              r12-fix-4843
+undecided              r12-fix-4845
+undecided              r12-fix-4854-rebuild
+undecided              r12-fix-4859
+undecided              r12-fix-4859-rebuild
+undecided              r12-fix-4862
+undecided              r12-fix-4862-r2
+undecided              r12-fix-4872
+undecided              r12-fix-4885
+undecided              r12-fix-4892
+undecided              r12-owner-home-path-r2
+undecided              r12-seam-learners-admission
+undecided              r12-seam-learners-dhw
+undecided              r12-seam-test-barriers
+RESULT orphan_lines=16 lines
+RESULT false_lines=0 lines
+RESULT evidence_family=0 lines
+RESULT superseded=0 lines
+RESULT undecided=16 lines
+RESULT evidence_family_pr_heads=0 of 800 pull requests
+RESULT thread_factor=0.999
+RESULT load1=1.25
+RESULT swapins=0
+exit 0
