@@ -436,6 +436,10 @@ def step_legacy_two_zone(
         thermal_power -= refused
 
     new_wood, q_x = state.wood_tank_temperature, None
+    # Reset before the wood block, whose booking must survive it, and so that a
+    # step without a wood reading clears a stale figure. The ceiling clamps only
+    # a real burn, and what it refuses is booked, never deleted: 12 kW for 6 h into
+    # 200 L once lost 18.35 kWh from every balance (R5-D2-01).
     model._step_wood_refused = model._step_wood_draw_kw = model._step_wood_loss_kw = 0.0
     if two_tank and wood_temp is not None:
         model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss
