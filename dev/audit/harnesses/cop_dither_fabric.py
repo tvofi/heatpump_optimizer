@@ -3,7 +3,7 @@
 
 #3662 item 26742487: on an admitted install the fabric replays
 (``thermal_model.simulate_step`` through ``_async_learn_house_heat_loss`` and
-``_async_learn_lower_floor_loss``) price pump heat at the COP scale in force
+``_async_learn_splits``) price pump heat at the COP scale in force
 over the interval they replay, which while the heat-ask probe runs is a dither
 level. This is the full-cycle instrument that item lacked: a real plant
 (``ThermalModel`` with its own heat loss and the pump's true COP scale) advanced
@@ -59,7 +59,7 @@ from datetime import datetime, timedelta
 import numpy as np
 
 sys.path.insert(0, "tests")
-from harness import FakeEntry, FakeHass  # noqa: E402
+from harness import FakeEntry, FakeHass, lower_split  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 from profiles import house  # noqa: E402
 
@@ -136,8 +136,8 @@ def run(true: float, cycles: int = CYCLES, outdoor_c: float = 2.0, two_zone: boo
         "refusals": ",".join(f"{k.replace(' ', '_')}:{v}" for k, v in sorted(tally.items()) if v),
         "house_scale": coord._house_heat_loss_scale,
         "house_samples": coord._house_heat_loss_samples,
-        "lower_ratio": coord._lower_floor_loss_ratio,
-        "lower_samples": coord._lower_floor_loss_samples,
+        "lower_ratio": lower_split(coord).ratio,
+        "lower_samples": lower_split(coord).samples,
         "cop_scale": coord._cop_scale,
         "verdict": coord._measured_cop.scale_response,
     }, trace
