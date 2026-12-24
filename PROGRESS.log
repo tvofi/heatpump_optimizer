@@ -14,3 +14,4 @@
 1798085211 HB NOTE 2 applied in A, B, C: D5 s2 4000, s3 4109. A final but for its last scripts
 1798085814 INBOX acked through 3
 1798086048 HB alive
+1798086050 HB NOTE 3: this job's brief keeps each pull request's product diff unchanged, so no finding is built in the stack; the carried ids are named unbuilt in the bodies. A is pushed, its body follows the last test
