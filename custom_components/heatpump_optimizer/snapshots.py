@@ -284,8 +284,7 @@ class SnapshotRing:
             ring._bias_days = 0
         ring._last_day = str(data.get("last_day", ""))
         ring._streak_started = str(data.get("streak_started", ""))
-        ring._drift_inputs_healthy = bool(
-            data.get("drift_inputs_healthy", True)
-        )
-        ring.alarmed = bool(data.get("alarmed", False))
+        # Absent is an older record, healthy; unreadable is no evidence of health.
+        ring._drift_inputs_healthy = data.get("drift_inputs_healthy", True) is True
+        ring.alarmed = data.get("alarmed") is True
         return ring

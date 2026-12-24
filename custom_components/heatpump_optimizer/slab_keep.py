@@ -76,6 +76,6 @@ class SlabKeep:
             await self._persist(slab_c, now)
 
     async def async_flush(self) -> None:
-        """Save the last noted estimate at unload, a Home Assistant stop included."""
+        """Save the last noted estimate at unload. A Home Assistant stop unloads nothing: it loses up to :data:`SAVE_EVERY_H`."""
         if self.noted is not None and self.saved_at != self.noted[1]:
             await self._persist(*self.noted)
