@@ -149,9 +149,9 @@ def run_levels(
     a block no room.
 
     The block runs at 0.8 of nameplate, or at the pump's minimum where that is
-    higher (a minimum over nameplate raises nothing), and is planned down to 0.6 of the floor
-    (at least 0.15 kW); the commit stage lifts a clamped install's charges onto
-    its floor (:func:`commit_charges`). A step capped under the floor (clamped)
+    higher; a minimum over nameplate raises nothing. It is planned down to 0.6
+    of the floor (at least 0.15 kW), and the commit stage lifts a clamped
+    install's charges onto its floor (:func:`commit_charges`). A step capped under the floor (clamped)
     or under that lowest level is off for hot water, its energy bought
     elsewhere. The rest bound the run by their minimum (never over the line),
     and the 0.1 kW planning floor still wins below it.
