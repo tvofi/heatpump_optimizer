@@ -2975,6 +2975,7 @@
               "plan_writes_power": "Konfigureret: planen skriver selv effekten, så måleren kun gentager den",
               "awaiting_probe": "Konfigureret: loftsonden har endnu for få prøver",
               "lapsed": "Konfigureret: loftsondens måling er for gammel",
+              "contradicted": "Konfigureret: loftsondens prøver er uenige, så husets last begrænsede nogle",
               "not_below_configured": "Konfigureret: det målte maksimum stemmer overens med det",
               "measured_below_configured": "Målt: pumpen trækker tydeligt mindre end sit konfigurerede maksimum"
             }
