@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_bound_instants RETURN_DEL d78a0d21",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    return kept",
+  "reason": "RETURN_DEL (`pass`) fails tests/finite_boundary.py's check 'a minute-precision stamp (16 characters) beyond the clock is bounded; inside it, and a date-only key, are kept', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
+}
