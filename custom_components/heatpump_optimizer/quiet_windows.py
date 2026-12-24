@@ -37,9 +37,10 @@ Two option keys, one spec per action, both in the unchanged
   ``compose`` says so, so the card and one repair issue can say it too.
 
 Where the capacity figure comes from (tvofi, 2026-10-04): a measured figure
-is preferred over the configured fraction. A heat-pump power entity (W or
-kW) supplies the in-window ceiling directly, else a compressor-frequency
-reading scales nameplate by ``hz / hz_max``. Otherwise the configured fraction
+is preferred over the configured fraction, while the pump runs with its
+capacity-limited entity on. A heat-pump power entity (W or kW) supplies the
+in-window ceiling directly, else a compressor-frequency reading scales
+nameplate by ``hz / hz_max``. Otherwise the configured fraction
 is used exactly as configured, including 1.0 meaning "rows shown,
 nothing capped".
 
@@ -109,8 +110,8 @@ class QuietCompose:
     DHW planner's horizon-minimum run cap, so off rides ``off_steps`` and
     the space-heating caps array instead. ``actions`` is the resolved
     per-step action array for publication; ``silent_dropped`` says silent
-    rows existed and were not enforceable, which is the card's "not
-    enforced" marker and the repair issue's trigger.
+    rows existed and this solve does not hold them all. The card's "not
+    enforced" marker and the repair issue ask :func:`silent_unenforceable`.
     """
 
     caps: np.ndarray | None
@@ -233,9 +234,9 @@ def gchv_schedule_ready(
 
 
 def gchv_fits_pump(spec: str | None) -> bool:
-    """Whether ``spec`` is one daily window the same every day.
+    """Whether ``spec`` is one daily window the same every day, shorter than the day.
 
-    Registers 518/519 hold one start/end pair for every day. Two windows
+    Registers 518/519 hold one start/end pair for every day, and an equal pair is no window. Two windows
     on one day, or days that differ, cannot be stored; the next window is
     still written and the rest are marked not enforced (#1913).
     """
@@ -243,7 +244,7 @@ def gchv_fits_pump(spec: str | None) -> bool:
     if days is None or any(len(day) != 1 for day in days):
         return False
     first = days[0][0]
-    return all(day[0] == first for day in days)
+    return wall_clock(first[0]) != wall_clock(first[1]) and all(day[0] == first for day in days)
 
 
 def next_gchv_window(
@@ -271,7 +272,8 @@ def next_gchv_window(
     for offset in range(8):
         day = now.date() + timedelta(days=offset)
         for start, end in days[day.weekday()]:
-            begin = _gchv_at(day, start, tz)
+            if wall_clock(start) == wall_clock(end):
+                continue  # a whole day: the registers cannot hold one
             finish = (
                 _gchv_at(day, end, tz) if start < end
                 else _gchv_at(day + timedelta(days=1), end, tz)
@@ -334,8 +336,8 @@ def wall_clock(hour: float) -> tuple[int, int]:
 
 
 def _gchv_at(day: Any, hour: float, tz: Any) -> datetime:
-    """``day`` at ``hour`` (hours past midnight) in ``tz``."""
-    return datetime.combine(day, time(*wall_clock(hour)), tzinfo=tz)
+    """``day`` at ``hour`` (hours past midnight, 24 being the next midnight) in ``tz``."""
+    return datetime.combine(day + timedelta(days=round(hour * 60.0) // (24 * 60)), time(*wall_clock(hour)), tzinfo=tz)
 
 
 def _silent_plan_spec(
@@ -396,6 +398,16 @@ def _within_nameplate(kw: float | None, p_max: float) -> float | None:
     return kw if kw is not None and 0.0 < kw <= p_max else None
 
 
+def _runs_silent(reader: InputReader) -> bool:
+    """Whether the capacity-limited entity says the pump is in silent mode now.
+
+    A flag its source pushes on change holds until it changes, so one that is
+    ``quiet`` past its age limit still answers.
+    """
+    limited = reader.read_bool(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)
+    return bool(limited.flag) and (limited.ok or limited.quiet)
+
+
 def measured_ceiling_kw(
     config: Mapping[str, Any],
     get_state: Callable[[str], Any] | None,
@@ -403,25 +415,31 @@ def measured_ceiling_kw(
     *,
     reader: InputReader | None = None,
 ) -> float | None:
-    """The measured in-window ceiling in kW, or ``None`` when unmetered.
+    """The ceiling measured in silent mode, in kW, or ``None`` when nothing measures it now.
 
     Preference order (tvofi, 2026-10-04): a heat-pump power entity first,
     then a compressor-frequency reading scaled by ``hz / hz_max`` over the
     range the frequency configuration carries. The figure is read once, on
-    the loop, when the solve's inputs are assembled; it is the install's
-    answer to "what does silent cost", not a time series. Either figure is
-    held to :func:`_within_nameplate`, so one the nameplate does not admit
-    falls through to the next source.
+    the loop, when the solve's inputs are assembled. It answers "what does
+    silent cost" only while the capacity-limited entity reads on and the
+    compressor runs: an unlimited pump's draw is no silent ceiling, and
+    neither is a standby draw (D6-s11-07). Either figure is held to
+    :func:`_within_nameplate`, so one the nameplate does not admit falls
+    through to the next source.
     """
+    from .thermal_model import ThermalParameters, on_threshold_kw
+
     if get_state is None or p_max <= 0.0:
         return None
     cfg = EntryConfig.from_mapping(config)
     r = reader if reader is not None else entry_reader(StateLookupHass(get_state), cfg)
+    if not _runs_silent(r):
+        return None
     power_id = config.get(CONF_POWER_ENTITY)
     if isinstance(power_id, str) and power_id:
         kw = _within_nameplate(_power_entity_kw(power_id, get_state, reader=r), float(p_max))
         if kw is not None:
-            return kw
+            return kw if kw >= on_threshold_kw(ThermalParameters.from_config(config)) else None
     hz, _, hz_max, _ = freq_control.resolve_reading(
         config.get(CONF_COMPRESSOR_FREQ_ENTITY),
         config.get(CONF_COMPRESSOR_FREQ_SENSOR),
@@ -444,7 +462,7 @@ def silent_cap_kw(
 ) -> float | None:
     """The in-window electrical ceiling a silent step carries, in kW.
 
-    A measured figure when the install exposes one, raised to the same
+    A figure measured in silent mode (:func:`measured_ceiling_kw`), raised to the same
     floor the configured fraction answers to -- the floor is the capacity
     envelope's, not the fraction's, so it holds for both. Otherwise the
     configured ``silent_mode_power_fraction`` exactly as configured:
@@ -645,7 +663,8 @@ def apply_config_keys(config: dict[str, Any], params: Mapping[str, Any]) -> None
 def state_snapshot(config: Mapping[str, Any], get_state: Callable[[str], Any]) -> dict[str, Any]:
     """Capture every entity state read by ``compose_with_silent`` (#4479)."""
     ids: set[str] = {
-        eid for key in (CONF_POWER_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR)
+        eid for key in (CONF_POWER_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR,
+                        CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY)
         if (eid := config.get(key))
     }
     prefix = package_prefix(config.get(CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY))

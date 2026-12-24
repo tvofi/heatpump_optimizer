@@ -1155,10 +1155,8 @@ class FloorReturnTempSensor(
 ):
     """The floor heating return temperature, straight from the sensor.
 
-    ``_floor_return_temp`` holds the last good reading and is never cleared,
-    so a sensor that dies mid-winter left this entity publishing the last
-    temperature it ever saw, indefinitely and without a mark. The state is
-    the same either way; only availability can tell the two apart.
+    ``_floor_return_temp`` clears with the reading, so a sensor that dies
+    mid-winter leaves this entity unavailable, never on its last temperature.
     """
 
     _reading_key = "floor_return_temperature"
