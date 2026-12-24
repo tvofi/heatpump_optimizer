@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
-index a31e4323a6..74329bba1b 100644
+index a31e4323a6..1bd61184ab 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
 +++ b/custom_components/heatpump_optimizer/optimizer.py
 @@ -3642,6 +3642,104 @@ def _comfort_bounds(
@@ -55,7 +55,7 @@ index a31e4323a6..74329bba1b 100644
 +    stamped: Mapping[str, Any] = field(default_factory=dict)
 +
 +
-+def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Horizon, _Reference], _Solved]) -> OptimizationResult:
++def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _Solved]) -> OptimizationResult:
 +    """The steps both solve paths take around ``solve``, once (ADR-R12-053): the reference and the
 +    objectives before it; the settlement, the fuel, the saving and the result after it."""
 +    weather = WeatherSeries.from_horizon(h)
@@ -66,7 +66,7 @@ index a31e4323a6..74329bba1b 100644
 +    # own recovery transient.
 +    baseline_power, baseline_end = opt._compute_baseline_power(weather, h.initial_state, h.dt, h.comfort_targets)
 +    baseline_cost = float(paid_cost_of(baseline_power))
-+    plan = solve(h, _Reference(
++    plan = solve(_Reference(
 +        weather=weather,
 +        anticipatory_weights=opt._anticipatory_weights(h.n_steps, h.dt, h.solar_gains, h.heat_loss_factors),
 +        space_traj=space_traj, objective=objective, objective_batch=objective_batch, paid_cost_of=paid_cost_of,
@@ -111,7 +111,7 @@ index a31e4323a6..74329bba1b 100644
  
      def _optimize_space_only(self, h: _Horizon) -> OptimizationResult:
          """Optimize space heating only (no DHW)."""
-+        return _framed(self, h, self._solve_space_only)
++        return _framed(self, h, lambda ref: self._solve_space_only(h, ref))
  
 -        # Unpacked rather than accessed through ``h`` throughout: the body is
 -        # dense numpy, and ``h.prices * h.dt`` forty times over reads far worse
@@ -250,9 +250,9 @@ index a31e4323a6..74329bba1b 100644
      ) -> OptimizationResult:
 -        """Optimize coordinated space heating + DHW heating.
 +        """Optimize coordinated space heating + DHW heating."""
-+        return _framed(self, h, partial(self._solve_with_dhw, planner))
++        return _framed(self, h, lambda ref: self._solve_with_dhw(h, planner, ref))
 +
-+    def _solve_with_dhw(self, planner: DhwPlanner, h: _Horizon, ref: _Reference) -> _Solved:
++    def _solve_with_dhw(self, h: _Horizon, planner: DhwPlanner, ref: _Reference) -> _Solved:
 +        """The hot-water path's solve: the planner's schedule and the space descent, iterated.
  
          Decision variables: [P_space[0..n-1], P_dhw[0..n-1]]

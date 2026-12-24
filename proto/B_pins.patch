@@ -1,5 +1,5 @@
 diff --git a/tests/entities.py b/tests/entities.py
-index fde21cfdc7..bf7f66741d 100644
+index fde21cfdc7..467e9fba49 100644
 --- a/tests/entities.py
 +++ b/tests/entities.py
 @@ -4215,7 +4215,7 @@ def _p2_registry(sources):
@@ -11,11 +11,10 @@ index fde21cfdc7..bf7f66741d 100644
                       "DHW-active step counts for the log and the out-of-window "
                       "figure: the DHW circuit's activity",
               }),
-@@ -51888,8 +51888,8 @@ _R11_CL_REGISTRY = {
-     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
+@@ -51889,7 +51889,8 @@ _R11_CL_REGISTRY = {
      ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
      ('optimizer.py', 'HeatPumpOptimizer._co_optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
--    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
+     ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
 -    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
 +    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
 +    ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),

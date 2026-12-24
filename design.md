@@ -8,7 +8,7 @@ Plan ADR-R12-053 (plan/r12 45dd8548a043). Read and prototyped at 02aa84cfa6e4 (b
 
 | part | what | files | lands |
 |---|---|---|---|
-| A | the money enumerator can read a bill that a frame hands on | `tools/audit/classes/n_objective_as_money.py`, `dev/audit/config/class_ratchet.json` | first, alone; may start now |
+| A | the money enumerator can read a bill that a frame hands on | `tools/audit/classes/n_objective_as_money.py`, `dev/audit/config/class_ratchet.json` | first, alone; may start now. `proto/A.patch` holds the enumerator, not the ratchet rows |
 | B | the frame, both paths on it | `optimizer.py` and the pins listed below | after A, solver-tank-credit, NZONE-SOLVER and M3 |
 | C | the space path settles the house its bill paid for | `optimizer.py` (one line), a check | after B, if ruled in (`decision: orchestrator`) |
 
@@ -17,7 +17,7 @@ Plan ADR-R12-053 (plan/r12 45dd8548a043). Read and prototyped at 02aa84cfa6e4 (b
 
 ## The seam
 
-**Owner: `optimizer.py`,** alone. The frame is a function there and not a new module: it calls seven methods of `HeatPumpOptimizer`, and a second module would import the optimizer back. `dhw_planner.py`, `valve_store.py` and `thermal_model.py` are called as today and not edited. No caller changes: `_optimize_space_only(h)` and `_optimize_with_dhw(h, planner)` keep name, arguments and result, since `tests/features_plan.py`, `tests/features.py` and `tests/guard_pins.py` patch and call them; each becomes one line.
+**Owner: `optimizer.py`,** alone. The frame is a function there and not a new module: it calls seven methods of `HeatPumpOptimizer`, and a second module would import the optimizer back. `dhw_planner.py`, `valve_store.py` and `thermal_model.py` are called as today and not edited. No caller changes: `_optimize_space_only(h)` and `_optimize_with_dhw(h, planner)` keep name, arguments and result, since `tests/features_plan.py`, `tests/features.py` and `tests/guard_pins.py` patch and call them; each becomes one line, `return _framed(self, h, lambda ref: self._solve_space_only(h, ref))` and its twin. **The lambda is part of the design:** handed over as a bare method reference, the solve is no call, and the N-confounded-learner census of `tests/entities.py` lost sight of `optimize`, its `_solve` and `optimize_in_process` (330 seams to 327).
 
 New, all private to the module:
 
@@ -30,14 +30,14 @@ class _Solved      # path -> frame
     baseline_power, baseline_cost, predicted_cost   # the bill, with every load the path carries
     log                                             # the path's own template and arguments
     dhw_power=None, store_flux=None, end_caps=None, reported={}, stamped={}
-def _framed(opt, h, solve: Callable[[_Horizon, _Reference], _Solved]) -> OptimizationResult
+def _framed(opt, h, solve: Callable[[_Reference], _Solved]) -> OptimizationResult
 HeatPumpOptimizer._solve_space_only(h, ref) -> _Solved
-HeatPumpOptimizer._solve_with_dhw(planner, h, ref) -> _Solved
+HeatPumpOptimizer._solve_with_dhw(h, planner, ref) -> _Solved
 ```
 
 ```
 optimize -> _optimize_* -> _framed: weather, objectives, baseline and its bill, weights, anchor, pump range
-                             -> solve(h, ref): starts, descent, walk, end, bill            (the path's own)
+                             -> solve(ref): starts, descent, walk, end, bill            (the path's own)
                            _framed: settle, fuel, saving, log, zone walk, _build_result, stamp
 ```
 
@@ -53,15 +53,15 @@ optimize -> _optimize_* -> _framed: weather, objectives, baseline and its bill, 
 |---|---|---|
 | shared steps with more than one call site (`proto/fitness.py`, of nine) | 9 | 0 |
 | `tests/structure.py`: `duplication_copies` / `class_excess_loc` / `module_excess_loc` / `methods_over_200` | 2 / 15500 / 20087 / 6 | 1 / 15399 / 20084 / 5 |
-| architecture score, `score.py --diff` | | +3.7054, no rise (copies 3 to 2) |
+| architecture score, `score.py --diff` | | +3.7054, no rise (copies 3 to 2: the scorer also counts a shared window of two statements, so its count is one above the row above) |
 | the same with M3's package diff under both | | +5.2224 (copies 2 to 1), the ADR's figure |
 | 50 golden scenarios, every result field by `repr`, and the log line (`proto/ab.py`) | | 2750 fields and 52 lines, 0 differ |
 | 30 installs the goldens leave out (`proto/extra.py`) | | 1650 fields and 35 lines, 0 differ |
-| process CPU of those solves in seconds, both trees running at once, golden / other | 211.4 / 82.0 | 213.4 / 80.7 |
+| process CPU of those solves in seconds, both trees running at once, golden / other | 240.9 / 92.2 | 240.5 / 92.5 |
 
-The base already breaks two budgets, `class_excess_loc` (15483) and `module_excess_loc` (20068); B clears the first and lowers the second. That breach is the batch's to settle, not a raise for this group. B records its rows down on the base it lands on.
+The base already breaks two budgets, `class_excess_loc` (budget 15483) and `module_excess_loc` (budget 20068); B clears the first and lowers the second. That breach is the batch's to settle, not a raise for this group. B records its rows down on the base it lands on.
 
-**Controls.** Each planted fault moves the comparison where its term is live: no tank caps (5 differences), the reference's tank left as measured (4), the fuel dropped from the saving (4), the breach not stamped (3); a sign flipped on the settlement breaks a golden invariant. On the goldens alone the first two move nothing: no golden ends with the tank below its requirement. `coldwin_*` in `proto/extra.py` does. **Not proven here:** dropping `store_flux` moves no install tried, so B pins it directly (below).
+**Controls.** Each planted fault moves the comparison where its term is live: no tank caps (5 differences), the reference's tank left as measured (4), the fuel dropped from the saving (4), the breach not stamped (3); a sign flipped on the settlement breaks a golden invariant. On the goldens they were run on, the first two move nothing: those end with the tank above its requirement. `coldwin_*` in `proto/extra.py` ends below it. **Not proven here:** dropping `store_flux` moves no install tried, so B pins it directly (below).
 
 | D12 setup | cells, one and two floors unless said | result |
 |---|---|---|
@@ -73,8 +73,8 @@ The base already breaks two budgets, `class_excess_loc` (15483) and `module_exce
 
 Sensors present or absent reach this seam only as a filled or empty `_Horizon` field; no field is read anew. **Null control:** the whole group is one, an install's plan and figures do not move.
 
-**Suites on the prototype, exit 0:** `tests/features_model.py`, `tests/features_inputs.py`, `tests/guard_pins.py`, `tests/optimality.py`, `tests/typing_ruler.py`, `tests/edge.py`. `tests/features.py`, `tests/features_plan.py` and `tests/entities.py` were still running at this SHA. Two pins fail on the prototype so far and on nothing else than the moved text: the P2 disposition of `tests/entities.py`, cleared by `proto/B_pins.patch`, and the source-text check of `tests/features.py` named in the pin list below. Their end is posted on this seat's comms ref.
-**Stress lane:** not run on the prototype before this note went up. The solve is measured above; the ADR's stop on the lane is read by the fixer at B's head, with the base as its control, before the handoff.
+**Suites on the prototype.** Exit 0: `tests/features_plan.py`, `tests/features_model.py`, `tests/features_inputs.py`, `tests/guard_pins.py`, `tests/optimality.py`, `tests/typing_ruler.py`, `tests/edge.py`, `tests/manual_plan.py`, `tests/physics_metamorphic.py`, `tests/rolling.py`, `tests/class_ratchet.py`; these ran before the lambda, the only change since. `tests/features.py` fails one check of 6489, the source-text pin below. `tests/backtest.py` fails "storage pays where the spread is wide" with the same figures at the base. `tests/entities.py`, on the final prototype with `proto/B_pins.patch`: the same eight checks fail as at the base. Two of them read one thing more: the census names `_optimize_with_dhw`, a seam beside `_solve_with_dhw` now, whose row the patch has gained since that run; and twelve more sites count as unpinned, the twelve kill records below.
+**Stress lane:** its result on the prototype is posted on this seat's comms ref, since the run is longer than the note could wait. The solve is measured above; the ADR's stop on the lane is read by the fixer at B's head, with the base as its control, before the handoff.
 
 ## Evidence the fixer owes
 
@@ -82,7 +82,7 @@ Sensors present or absent reach this seam only as a filled or empty `_Horizon` f
 - **B, failing test** in `tests/features_plan.py`: each of the nine shared steps has one call site in `optimizer.py` (`proto/fitness.py` as the check; it reads 9 today), with a refusal when a step is not found. Beside it, by spying on real solves: `_zone_walk` receives the combi flux the solve settled on, and `_settle_horizon` the tank caps on `coldwin_*`.
 - **B, comparison:** `proto/ab.py` and `proto/extra.py` at the merge base and the head, then `tests/golden.py` in its default mode. No fixture moves; both claim files stay as they are.
 - **B, mutation:** target lines are `_framed`'s saving, `end_caps`, `reference_end` and `stamped`. The kill rate of `optimizer.py` may not fall.
-- **B, pins that follow a renamed body:** in `tests/entities.py` the P2 disposition of `_optimize_with_dhw` and its two rows in the learner registry become `_solve_with_dhw`; three records of `_optimize_space_only` and nine of `_optimize_with_dhw` under `tests/mutation_ledger/killed_by/optimizer.py/` are re-keyed the same way. `proto/B_pins.patch` holds the first three. In `tests/features.py`, "both solve paths pass the baseline array into _build_result" searches the source for two literal arguments the frame no longer spells. It becomes a check on two real solves: the space plan's `baseline_power_schedule` is the thermostat's draw, the hot-water plan's is that plus the always-hot tank's; dropping either load from `_Solved.baseline_power` must fail it. The scripts under `dev/audit/harnesses/` that patch either method keep working, because both methods keep their signature; so do the two planted perturbations of `tools/audit/archscore/planted/` that look `_optimize_with_dhw` up.
+- **B, pins that follow a renamed body:** in `tests/entities.py` the P2 disposition of `_optimize_with_dhw` and its two rows in the learner registry become `_solve_with_dhw`, and `_optimize_with_dhw` keeps a registry row of its own; three records of `_optimize_space_only` and nine of `_optimize_with_dhw` under `tests/mutation_ledger/killed_by/optimizer.py/` are re-keyed the same way. `proto/B_pins.patch` holds the `tests/entities.py` rows. In `tests/features.py`, "both solve paths pass the baseline array into _build_result" searches the source for two literal arguments the frame no longer spells. It becomes a check on two real solves: the space plan's `baseline_power_schedule` is the thermostat's draw, the hot-water plan's is that plus the always-hot tank's; dropping either load from `_Solved.baseline_power` must fail it. The scripts under `dev/audit/harnesses/` that patch either method keep working, because both methods keep their signature; so do the two planted perturbations of `tools/audit/archscore/planted/` that look `_optimize_with_dhw` up.
 
 ## C. The space path settles a house it did not heat
 
