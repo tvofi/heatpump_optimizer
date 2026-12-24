@@ -492,6 +492,9 @@
     "assign_entity_wrong_domain": {
       "message": "{entity_id} on {domain}-entiteetti; {key} hyväksyy: {domains}"
     },
+    "assign_entity_shared": {
+      "message": "{entity_id} on jo määritetty toiselle lämmönlähteelle ({key}); valitse toinen entiteetti tai tyhjennä ensin se paikka"
+    },
     "apply_topology_exchanger_tank": {
       "message": "Käyttöveden lämmönsiirrin koskee vain erillistä käyttövesivaraajaa"
     },
@@ -588,6 +591,12 @@
     "run_optimization_solve_failed": {
       "message": "Optimointia ei ajettu kohteelle {entry_ids}: ratkaisu epäonnistui; virhe on integraation lokissa"
     },
+    "run_optimization_sign_in_refused": {
+      "message": "Optimointia ei ajettu kohteelle {entry_ids}: Tibber hylkäsi määritetyn tunnuksen; todenna integraatio uudelleen"
+    },
+    "run_optimization_refresh_failed": {
+      "message": "Optimointia ei ajettu kohteelle {entry_ids}; virhe on integraation lokissa"
+    },
     "simulate_plan_no_plan": {
       "message": "Mitä jos -simulaatiota ei voitu ajaa kohteelle {entry_ids}: suunnitelmaa ei vielä ole, joten ei ole mihin verrata; odota ensimmäisen optimoinnin valmistumista"
     },
@@ -638,6 +647,9 @@
     },
     "restore_learned_snapshot_no_snapshot": {
       "message": "Kohteelle {entry_ids} ei ole palautukseen kelpaavaa oppijan tilannekuvaa: tilannekuva vaatii terveet syötteet ja alueella olevan tarkkuuden tallennushetkellään"
+    },
+    "restore_learned_snapshot_undo_refused": {
+      "message": "Kohteen {entry_id} tehdasasetusten palautusta ei kumottu: Home Assistant kieltäytyi poistamasta kohdetta käytöstä; asetukset ja opittu tila ovat ennallaan"
     },
     "restore_learned_snapshot_no_refit": {
       "message": "Kohteelle {entry_ids} ei ole tarjolla lämpöhäviön uudelleensovitusta: uudelleensovitus vaatii aktiivisen ajautumishälytyksen ja kolme vakiintunutta päivää todistusaineistoa"
@@ -2151,6 +2163,7 @@
       "cannot_connect": "Tibberiin ei saatu yhteyttä tunnuksen tarkistamiseksi. Tarkista internetyhteys ja yritä uudelleen.",
       "invalid_dhw_windows": "Noita aikajaksoja ei voitu lukea. Käytä 24 tunnin kellonaikoja pilkuilla erotettuna, esimerkiksi \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "Lämpimän veden aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso olisi voimassa koko askeleen, pidempään kuin annettu. Jos lämmintä vettä tarvitaan tiettyyn aikaan, aloita jakso sitä edeltävältä tai samalta varttitunnilta.",
+      "dhw_windows_overlap_off": "Lämpimän veden aikajakso menee päällekkäin hiljaisen poiskytkentäjakson kanssa. Lämpöpumppu pidetään silloin pois päältä, joten vesi ei lämpenisi. Muuta aikajaksoa tai muuta ensin poiskytkentäjaksoa.",
       "freq_control_needs_number": "Ohjaus kirjoittaa taajuuden numeroentiteetin kautta. Valitse sellainen tai pidä tila arvossa Tarkkaile: pelkkää taajuusanturia voi vain tarkkailla.",
       "flow_meter_needs_probes": "Vesivirtausanturi tarvitsee sekä lämpöpumpun menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne lämpöpumppusivulla tai tyhjennä virtausanturi.",
       "cop_entity_needs_power": "COP-anturi tarvitsee lämpöpumpun tehomittarin tai lämpöenergiamittarin lukemiensa painottamiseen. Aseta jompikumpi tai tyhjennä COP-anturi.",
@@ -2608,10 +2621,14 @@
         "step": {
           "confirm": {
             "title": "Aseta pumpuksi {target} °C",
-            "description": "Pumpun käyttöveden asetusarvo kohteessa {entity} on alle {target} °C. Tämä kirjoittaa vähintään {target} °C kyseiseen entiteettiin, jo määritettyyn desinfiointi- tai vähimmäislämpötilaan."
+            "description": "Pumpun käyttöveden asetusarvo kohteessa {entity} on alle {target} °C. Tämä kirjoittaa {target} °C kyseiseen entiteettiin: jo määritetyn desinfiointi- tai vähimmäislämpötilan, entiteetin omalla askeleella ja sen enimmäisarvon rajoissa."
           }
         }
       }
+    },
+    "dhw_setpoint_maximum_too_low": {
+      "title": "Lämpöpumpun lämpimän veden asetusarvo ei voi saavuttaa määritettyä lämpötilaa",
+      "description": "Lämpimän veden asetusarvo {entity} ei nouse yli {maximum} °C:n, mutta määrittämäsi desinfiointi- tai vähimmäislämpötila on {target} °C. Optimoija ei koskaan kirjoita entiteetin enimmäisarvoa korkeampaa arvoa, joten varaajalta ei pyydetä yli {maximum} °C:ta. Nosta enimmäisarvoa lämpöpumpussa tai sen integraatiossa, jos se on mahdollista, tai laske määritetty lämpötila enintään arvoon {maximum} °C, jos se on sinulle tarpeeksi kuuma. Tämä ilmoitus poistuu itsestään, kun asetusarvo voi saavuttaa lämpötilan."
     },
     "space_setpoint_unreadable": {
       "title": "Tilalämmityksen asetusarvoentiteetti ei raportoi",

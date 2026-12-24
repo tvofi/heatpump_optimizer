@@ -4087,7 +4087,8 @@ def _p2_registry(sources):
                  # #1910: the quiet-overlap refusal reads the stored
                  # hot-water SPEC to judge an off window against it; it
                  # never answers whether hot water is enabled.
-                 "services.py::_refuse_quiet_conflicts": "overlap validation",
+                 "quiet_windows.py::save_overlap": "overlap validation",
+                 "quiet_windows.py::_hot_water_week": "overlap validation",
                  "coordinator.py::_thermal_param_changes": "windows update",
                  "quick_setup.py::stored_answers": answer,
                  # F1.2's two reads (its carry-in to this registry):
@@ -4097,6 +4098,13 @@ def _p2_registry(sources):
                      "guarded: normalises the flag through dhw_enabled_from_config "
                      "when an options save supplies non-empty dhw_windows (#4433)",
              }),
+        # D6-s11-06: three services and two options pages write hot-water or
+        # quiet windows, and only the calls naming a quiet row were judged.
+        # Every writer asks save_overlap; none calls the pair rule itself.
+        dict(fact="window_overlap", finding="D6-s11-06",
+             match=_p2_match_node(
+                 (ast.Call,), r"^(quiet_windows\.)?overlap_problem\(", lambda n: True),
+             owners=["quiet_windows.py::save_overlap"], dispositions={}),
         # D1-s3-04: a killed worker's reap. The transport arm waited without a
         # bound, holding the lock every peer's solve waits on, where its
         # timeout sibling bounded the same wait.
@@ -4616,7 +4624,7 @@ def _p2_registry(sources):
              match=_p2_match_option_reparse, owners=[], dispositions={
                  **{site: "parses what a form or a service call submitted, before it is stored" for site in (
                      "config_flow.py::_fault_text_errors", "config_flow.py::_room_list_errors",
-                     "presets.py::preset_from_config", "quick_setup.py::derive", "services.py::_refuse_quiet",
+                     "presets.py::preset_from_config", "quick_setup.py::derive",
                      "repairs.py::ScenarioExternalOfferRepairFlow._apply_connect",
                      "repairs.py::ScenarioExternalOfferRepairFlow._offer_schema")},
                  "quick_setup.py::stored_answers":

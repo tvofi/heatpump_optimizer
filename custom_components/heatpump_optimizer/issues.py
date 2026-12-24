@@ -8,6 +8,7 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 from homeassistant.helpers import issue_registry as ir
@@ -67,6 +68,21 @@ def clear_issue(hass: Any, issue_id: str) -> None:
         ir.async_delete_issue(hass, DOMAIN, issue_id)
     except Exception as err:  # noqa: BLE001 - clearing is best-effort
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
+
+
+def clear_raised(hass: Any, raised: Mapping[str, bool]) -> None:
+    """At an entry's release, clear each notice its own memory still holds raised.
+
+    A notice raised on a change is cleared on the opposite change, by the
+    instance that remembers raising it. Saving an option reloads the entry, so
+    the next instance never raised it and would leave it up (D6-s6-03). It goes
+    here instead, and a cause that stands raises it again from the empty
+    memory. ``raised`` is the releasing entry's own, so a second entry's
+    notice stays.
+    """
+    for issue_id, up in raised.items():
+        if up:
+            clear_issue(hass, issue_id)
 
 
 def note_price_outage(

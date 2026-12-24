@@ -1434,9 +1434,9 @@ _r9f13_press_no_cover = _r9f13_press(None, failed_key="tibber_fetch_failed")
 _r9f13_press_cycle_failed = _r9f13_press(None, failed_key="update_failed")
 R.check(
     "D17-s3-01: a refresh failed on prices that cover no step is the no-prices "
-    "refusal, any other failed refresh the solve-failed one; neither solved",
+    "refusal, any other failed refresh the one that blames no solve (D6-s8-01); neither solved",
     _r9f13_press_no_cover == ("run_optimization_no_prices", 0, 1)
-    and _r9f13_press_cycle_failed == ("run_optimization_solve_failed", 0, 1),
+    and _r9f13_press_cycle_failed == ("run_optimization_refresh_failed", 0, 1),
     f"no cover {_r9f13_press_no_cover}, other {_r9f13_press_cycle_failed}",
 )
 _r9f13_press_fixed = _r9f13_press(None, mode=_r9f13_const.MODE_COMFORT)

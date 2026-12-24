@@ -1089,7 +1089,8 @@ writes, at every 15-minute plan step:
   entity's maximum: on a 5 °C step a 62 °C cycle writes 60 °C. Because the
   optimizer writes the cycle's temperature itself, the "set-point below the
   disinfection temperature" notice does not fire on any hot water set-point
-  the optimizer wrote; it still fires on a value set by anybody else, and,
+  the optimizer wrote (a separate notice says when the entity's maximum is
+  under the disinfection temperature); it still fires on a value set by anybody else, and,
   with *Control* off, on the pump's own set-point.
 - **The pump's start hysteresis, if you name it.** *Hot water start hysteresis*
   (K): the pump starts a charge only once the tank is below its target less
@@ -1876,18 +1877,20 @@ refused the same way: the per-floor thermal masses, the inter-zone transfer and 
 still run one zone with them, and the whole-house thermal mass or heat loss on
 an entry running two zones. The three quiet-window fields (`quiet_silent_windows`,
 `quiet_off_windows`, `silent_mode_power_fraction`) are configuration rather
-than physics: they are stored and take effect on the next solve, with the
-same overlap refusals `apply_schedule` applies. The ranges below are the
+than physics: they are stored and take effect on the next solve. Naming them
+or `dhw_windows` is refused where an off window, given or stored, would overlap
+a hot-water window, the same rule `apply_schedule`, `simulate_plan` and the
+**Hot water** options page apply. The ranges below are the
 physics bounds rather than the UI's convenience sliders, so several are wider
 than the options pages allow — an automation calling with a zero thermal mass
 would otherwise divide by zero inside the model:
 
 - **House and slab:** `house_thermal_mass` and `slab_thermal_mass` (each
-  0.01–200), `house_heat_loss_coefficient` (0.01–10), `slab_heat_transfer`
+  0.1–200), `house_heat_loss_coefficient` (0.01–10), `slab_heat_transfer`
   (0.01–50).
 - **Heat pump:** `heat_pump_cop_nominal` (1.0–8.0).
 - **Two zones:** `upper_floor_thermal_mass`, `lower_floor_thermal_mass`
-  (0.01–200), `inter_zone_heat_transfer` (0.01–50), `radiator_power_fraction`
+  (0.1–200), `inter_zone_heat_transfer` (0.01–50), `radiator_power_fraction`
   (0–1).
 - **Solar:** `window_area` (0.01–500), `solar_heat_gain_coefficient` (0–1).
 - **Hot water:** `dhw_tank_volume` (0.01–2000), `dhw_setpoint` (30–75),

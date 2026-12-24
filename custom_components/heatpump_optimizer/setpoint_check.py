@@ -16,6 +16,7 @@ from .const import MIXING_VALVE_WRITE_EPSILON
 from .entry_config import EntryConfig
 from .issues import clear_issue, set_issue
 from .inputs import (
+    SetpointGrid,
     read_temperature_delta_k,
     read_setpoint,
     setpoint_and_unit,
@@ -28,6 +29,9 @@ from .thermal_model import dhw_start_below_c, dhw_step_target_c
 _LOGGER = logging.getLogger(__name__)
 
 ISSUE_DHW = "dhw_setpoint_below_disinfection"
+#: The set-point entity's own maximum is under the disinfection or minimum
+#: temperature, so no write can reach it (D6-s6-07).
+ISSUE_DHW_MAX = "dhw_setpoint_maximum_too_low"
 ISSUE_SPACE = "space_setpoint_unreadable"
 #: #1910 (SW-1): silent rows configured with no control that can hold
 #: them. A warning, not a fix -- the remedy is an assignment only the
@@ -188,19 +192,40 @@ def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None) -> N
         and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON
         and not (gated and gated(pump))
     )
-    # ``target`` is degC for the notice's text; ``value`` is what Fix writes:
-    # the floor on the step. An on-step floor at or below the ceiling is unchanged.
+    # ``value`` is what Fix writes, the floor on the step inside the entity's
+    # range; ``target`` is the same in degC, so the text states the write.
     data = None
     if active:
         value = round(temperature_from_c(on_step_c, unit), 6)
-        data = {"entity_id": entity_id, "target": floor, "value": value}
+        data = {"entity_id": entity_id, "target": on_step_c, "value": value}
     placeholders = {
         "pump": f"{pump:.1f}" if pump is not None else "",
-        "target": f"{floor:.0f}",
+        "target": f"{on_step_c:.4g}",
         "entity": entity_id,
     }
     set_issue(
         hass, ISSUE_DHW, active, fixable=True, placeholders=placeholders, data=data
+    )
+    _dhw_maximum(hass, params, entity_id, grid)
+
+
+def _dhw_maximum(hass: Any, params: Any, entity_id: str, grid: SetpointGrid | None) -> None:
+    """One warning while the set-point entity cannot reach the configured temperature.
+
+    Not fixable: a write at the maximum clears :data:`ISSUE_DHW` and still
+    leaves the tank short. A gap between two steps is ``dhw_legionella_off_step``'s.
+    """
+    floor = _dhw_floor(params)
+    top_c = None if grid is None or grid.high_c is None else grid.on_step(grid.high_c, rounding="down")
+    set_issue(
+        hass,
+        ISSUE_DHW_MAX,
+        bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,
+        placeholders={
+            "entity": entity_id,
+            "maximum": "" if top_c is None else f"{top_c:.4g}",
+            "target": f"{floor:.4g}",
+        },
     )
 
 
