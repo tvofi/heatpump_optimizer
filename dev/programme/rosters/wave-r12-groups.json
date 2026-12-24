@@ -9217,7 +9217,8 @@
    "source": "owner-ruling",
    "gates_finders": false,
    "carry": [
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-12, D5-s4-14, D5-s8-09, D5-s9-01, D6-s5-14, D6-s6-04, D6-s6-08, D6-s6-10, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-08, D6-s11-14, #4423, #4432, #4521, #4367, #4368, #4369, #4370, #4388, #4393, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-12, D5-s4-14, D5-s8-09, D5-s9-01, D6-s5-14, D6-s6-04, D6-s6-08, D6-s6-10, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-08, D6-s11-14, #4423, #4432, #4521, #4367, #4368, #4369, #4370, #4388, #4393, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
+    "From the nzone-solver fix review (merge at 8c4cc058, probe/pre-nzone-solver-8c4cc058-local2): the form should ask for a target for a room without an emitter, or the plan heats the rest of the house to 24.7 C to keep that room at 21."
    ],
    "wave": 12,
    "resume": {
