@@ -50,3 +50,6 @@
 17:20:39 KILLED custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP by tests/config_flow_steps.py (32s): no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02); and a typed prefix that found nothing is not written either; #1107: a
 17:21:14 KILLED custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF by tests/config_flow_steps.py (35s): a range is written as both ends, one end, options, or not at all
 17:21:18 KILLED custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF by tests/features_inputs.py (37s): a stored list the reader refuses reads as no groups; the parse is silent and setup logs the reason once; the entry's own setup names refused groups once, and go
+17:24:00 harmless comment under tests/features_surface.py: LIVES 90s
+17:24:00 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF
+17:24:00 KILLED custom_components/heatpump_optimizer/services.py:1399 GUARD_OFF by tests/features_surface.py (75s): D17-s3-05: apply_manual_plan refuses hot-water slots on an entry without hot water; with a tank, or with space slots or an empty hot-water list, the plan is pin

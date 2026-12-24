@@ -24,6 +24,11 @@
     "old": "    if not quiet and _hot_water_week(after) == _hot_water_week(stored):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not quiet or _hot_water_week(after) == _hot_water_week(stored):`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/services.py:handle_apply_manual_plan GUARD_OFF 263dfb5e": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if data.get(\"dhw_slots\"):  # an empty list pins nothing on",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # an empty list pins nothing on`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/settings_index.py:named_range GUARD_OFF 8e50978b": {
     "killed_by": "tests/config_flow_steps.py",
     "old": "    elif low is not None or high is not None:",
