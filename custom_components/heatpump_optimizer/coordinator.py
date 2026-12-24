@@ -207,6 +207,7 @@ from .inputs import (
     normalize_price_per_kwh,
     on_entity_grid,
     parse_bool,
+    read_groups,
     read_rooms,
     read_start_hysteresis,
     reading_price,
@@ -236,7 +237,7 @@ from .fabric_learning import (
     fold_buffer_cooling,
     fold_house_heat_loss_step,
     fold_internal_gains,
-    heat_loss_anchors, learner_entities, swapped_learners, without_swapped,
+    heat_loss_anchors, learner_entities, sensor_changed, swapped_learners, without_swapped,
     house_loss_confidence,
     house_loss_terms as _house_loss_terms,
     joint_gains_moments,
@@ -249,6 +250,7 @@ from .fabric_learning import (
     zone_capacity as _zone_capacity,
 )
 from . import circulation, issued_forecasts, zone_learning
+from .zone_groups import zone_place, zone_temperatures
 from .zone_learning import LOWER
 from . import cop_law
 from . import driving_grade
@@ -396,6 +398,7 @@ from .thermal_model import (
     partload_factor,
     power_for_heat_kw,
     pump_heat_now_kw,
+    heat_loss_basis_voids,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -1103,7 +1106,7 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
     return cast(tuple[float, float] | None, await async_call_held(
         coord, "replay_failed:hybrid_source", "Hybrid source learning simulation failed: %s",
         lambda: _await_off_loop(
-            coord.hass, _hybrid_replay, copy.deepcopy(coord._thermal_model), interval.state, interval.power,
+            coord.hass, _hybrid_replay, _replay_model(coord, interval.start, interval.dt_h), interval.state, interval.power,
             interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
             interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step,
             *((room_kw,) if room_kw is not None else ()),
@@ -1141,6 +1144,16 @@ class FabricInterval(NamedTuple):
     power: float
 
 
+def _replay_model(coord: Any, start: datetime, dt_h: float) -> ThermalModel:
+    """The live model's copy for a replay of ``dt_h`` from ``start``: with zone groups, its heat split by who called."""
+    model: ThermalModel = copy.deepcopy(coord._thermal_model)
+    if model.params.nzone_active:
+        opened = dt_util.as_utc(start)
+        model.params = zone_learning.replay_params(
+            model.params, zone_learning.watch_of(coord).over(opened, opened + timedelta(hours=dt_h))[0])
+    return model
+
+
 async def _replay_interval(
     coord: Any,
     previous_state: Any,
@@ -1150,17 +1163,27 @@ async def _replay_interval(
     label: str,
     heat_kw: float | None,
 ) -> Any:
-    """Replay the elapsed interval through the model off the loop, or None on failure (#4500)."""
+    """Replay the elapsed interval through the model off the loop, or None on failure (#4500).
+
+    With zone groups the learners of one interval read one replay: the last one's, of the same interval at the same level.
+    """
     room_kw = room_source.interval_kw(room_source.states_for(coord), (ctx := _ctx_of(coord))._config, ctx._thermal_params)
-    return await async_call_held(
+    asked = (previous_power, previous_time, dt_h, heat_kw, ctx._thermal_params.house_heat_loss_scale)
+    watch = zone_learning.watch_of(coord) if ctx._thermal_params.nzone_active else None
+    if watch is not None and watch.replayed is not None and watch.replayed[0] == asked:
+        return watch.replayed[1]
+    end = await async_call_held(
         coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
         lambda: _await_off_loop(
-            coord.hass, _replay_step, copy.deepcopy(coord._thermal_model), previous_state,
+            coord.hass, _replay_step, _replay_model(coord, previous_time, dt_h), previous_state,
             previous_power, previous_state.outdoor_temperature, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
             heat_kw, coord._flow_bias.house_heat_kw, *((None, room_kw) if room_kw is not None else ()),
         ),
     )
+    if watch is not None and end is not None:
+        watch.replayed = (asked, end)
+    return end
 
 
 async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
@@ -1170,14 +1193,51 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
     for its readers, the house learner and a counter span opened here, neither folding without a room (``learner_room_unread``).
     Until a replay has carried it this setup (``LOWER_ZONE_CARRIED``), the interval opens at ``lower_zone_at_rest``.
     """
-    ctx, opening = _ctx_of(coord), coord._last_house_sample
+    ctx, opening, opened_at = _ctx_of(coord), coord._last_house_sample, coord._last_house_sample_time
     interval: FabricInterval | None = coord._close_fabric_interval()
-    if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
+    if ctx._thermal_params.nzone_active:
+        await _carry_groups(coord, opening, opened_at, interval)
+    elif opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
         interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))
         coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end, coord._thermal_model)
     return interval
+
+
+async def _carry_groups(
+    coord: Any, opening: ThermalState | None, opened_at: datetime | None, interval: FabricInterval | None,
+) -> None:
+    """What no thermometer gives of the zone groups (``zone_learning.carried``), in this cycle's state and the new baseline.
+
+    The replay is the learners' own where they have an ``interval``. Where they
+    have none (hot water, no usable reading) it is of the space heat measured or, without a reading, commanded.
+    """
+    now = coord._last_house_sample_time
+    if interval is None and opening is not None and opened_at is not None:
+        dt_h = utc_elapsed_seconds(now, opened_at) / 3600.0
+        if 0.0 < dt_h <= _longest_h(coord):
+            kw, split = _space_draw(coord)
+            interval = FabricInterval(opening, opened_at, now, dt_h, kw if kw is not None else split.space if split.served else 0.0)
+    end = interval and await _replay_interval(
+        coord, interval.state, interval.power, interval.start, interval.dt_h, "Zone groups", _interval_measured_heat_kw(coord))
+    ctx = _ctx_of(coord)
+    state = zone_learning.carried(ctx._thermal_params, ctx._current_state, end, zone_learning.watch_of(coord).read)
+    ctx.publish(coord, state)
+    coord._last_house_sample = replace(state)
+
+
+def _space_draw(coord: Any) -> tuple[float | None, heat_energy.SlabSplit]:
+    """The space circuit's metered draw over the interval, ``None`` without a usable reading, and its split."""
+    signals = coord._pump_signals
+    split = heat_energy.meter_of(coord).slab_space_split(coord._commanded_split(), signals.space_heat, signals.mode_observed, _ctx_of(coord)._thermal_params.dhw_store.capacity_kwh_per_c)
+    return draw_range.space_draw_kw(
+        coord._accuracy.draw,
+        coord._measured_power,
+        (split.space, split.dhw),
+        shared=coord._immersion_active or signals.electric_heat.resistive_heat,
+        space_served=split.served,
+    ), split
 
 
 async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, interval: FabricInterval | None = None) -> float | None:
@@ -1186,19 +1246,13 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
     The plan's trajectory advances it by the heat COMMANDED; a pump drawing
     less left the difference in the slab, for the house learner to book as
     loss (#2499). No usable reading, or past the learners' sample window:
-    the plan's prediction.
+    the plan's prediction. Zone groups' slabs are carried already (``_carry_groups``).
     """
+    if (carried := zone_learning.house_slab_c((ctx := _ctx_of(coord))._thermal_params, ctx._current_state)) is not None:
+        return carried
     now = dt_util.now()
     dt_h = 0.0 if prior_at is None else utc_elapsed_seconds(now, prior_at) / 3600.0
-    signals = coord._pump_signals
-    split = heat_energy.meter_of(coord).slab_space_split(coord._commanded_split(), signals.space_heat, signals.mode_observed, _ctx_of(coord)._thermal_params.dhw_store.capacity_kwh_per_c)
-    kw = draw_range.space_draw_kw(
-        coord._accuracy.draw,
-        coord._measured_power,
-        (split.space, split.dhw),
-        shared=coord._immersion_active or signals.electric_heat.resistive_heat,
-        space_served=split.served,
-    )
+    kw, _split = _space_draw(coord)
     if kw is not None and prior_at is not None and 0.0 < dt_h <= _longest_h(coord) and (state := await _replay_interval(
         coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
         _interval_measured_heat_kw(coord),
@@ -1283,7 +1337,8 @@ async def _async_learn_splits(coord: Any, interval: FabricInterval | None, span_
     """Each zone's share of the loss, from its own thermometer (``zone_learning``), on the house learner's contract.
 
     Frozen with no indoor entity, as the house learner is: the replay couples
-    every zone to the first, which then starts at a stand-in.
+    every zone to the first, which then starts at a stand-in. A zone group also
+    waits for what ``zone_learning.held_back`` names.
     """
     ctx = _ctx_of(coord)
     zones = zone_learning.split_zones(ctx._thermal_params, ctx._config)
@@ -1291,14 +1346,14 @@ async def _async_learn_splits(coord: Any, interval: FabricInterval | None, span_
         return False
     heat_kw, clean, frozen, fold = _replay_gate(coord, interval, span_heat_kw, learner_room_unread(
         ctx._config, rooms.whole_since(coord, ctx._thermal_params.two_zone_enabled)) or coord._learning_frozen(
-        CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *(z.sensor_key for z in zones), CONF_THERMAL_POWER_ENTITY,
+        CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *(key for z in zones for key in z.sensor_keys), CONF_THERMAL_POWER_ENTITY,
         sample=learning_freeze.Sample.SPACE_HEAT,
         evidence=_space_evidence(coord, coord._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED)))
     if frozen:
         coord._learner_freezes.note_freeze("lower", frozen)
         return clean
-    observed = ctx._current_state
-    if interval is None or not fold or not (open_ := zone_learning.measurable(zones, interval.state)):
+    observed, save = ctx._current_state, False
+    if interval is None or not fold or not (open_ := zone_learning.measurable(zones, interval.state, _held_groups(coord, interval))):
         return clean
     if (predicted := await _replay_fabric(coord, interval, heat_kw, "Lower floor loss")) is None:
         return clean
@@ -1307,16 +1362,56 @@ async def _async_learn_splits(coord: Any, interval: FabricInterval | None, span_
         _apply_split(coord, zone_id, split)
         _LOGGER.debug("Learned %s loss split: residual %.3f°C over %.2fh suggests ratio %.3f, model now %.3f (%d samples)",
                       zone_id, residual, interval.dt_h, target, split.ratio, split.samples)
-        if split.samples % 10 == 0:
-            await coord._async_save_thermal_learning()
+        save |= split.samples % 10 == 0
+    if save:
+        await coord._async_save_thermal_learning()
     return clean
+
+
+def _held_groups(coord: Any, interval: FabricInterval) -> dict[str, str]:
+    """The zone groups whose ratio may not learn from ``interval``, each with why, kept for the card's rows."""
+    params, watch = _ctx_of(coord)._thermal_params, zone_learning.watch_of(coord)
+    if params.nzone_active:
+        watch.held = zone_learning.held_back(params, *watch.over(interval.start, interval.end), room_record.report_of(coord))
+    return watch.held
 
 
 def _apply_split(coord: Any, zone_id: str, split: zone_learning.Split) -> None:
     """Hold ``split`` and publish its ratio; a non-finite one leaves the split as it was."""
     if math.isfinite(split.ratio):
-        coord._splits[zone_id] = split = split._replace(ratio=zone_learning.clipped(split.ratio))
-        _publish_params(coord, lower_floor_loss_ratio=split.ratio)
+        coord._splits[zone_id] = split._replace(ratio=zone_learning.clipped(split.ratio))
+        _publish_params(coord, **zone_learning.published(coord._thermal_params, coord._splits))
+
+
+def _void_groups(coord: Any, groups: Sequence[str], why: str) -> None:
+    """The named zone groups' ratios at 1.0, no samples."""
+    for group in groups:
+        _apply_split(coord, group, zone_learning.Split())
+        _LOGGER.warning("Learned loss ratio of %s reset to the configuration: %s", group, why)
+
+
+def _reanchor_groups(coord: Any, stored: Mapping[str, Any], total_then: float) -> bool:
+    """``_reanchor_house_heat_loss_scale`` with zone groups, ``total_then`` the stored loss of the house; whether anything changed.
+
+    A group's own thermometer changed voids its ratio, and another outdoor sensor every one.
+    """
+    params, live = _ctx_of(coord)._thermal_params, coord._heat_loss_anchors()
+    was, held = stored.get("heat_loss_zone_entities"), stored.get("zone_loss_anchors")
+    outdoor = isinstance(was, Mapping) and sensor_changed(was.get(CONF_OUTDOOR_TEMP_ENTITY), live["heat_loss_zone_entities"][CONF_OUTDOOR_TEMP_ENTITY])
+    swapped = tuple(g.group_id for g in params.zone_groups[1:]) if outdoor else zone_learning.swapped_groups(params, stored)
+    if isinstance(held, Mapping):
+        total_then -= sum((held.get(g) or 0.0) * (coord._splits[g].ratio - 1.0) for g in swapped)
+    _void_groups(coord, swapped, "its temperature sensor changed")
+    new = zone_learning.reanchor_groups(
+        _ctx_of(coord)._thermal_params, (coord._house_heat_loss_scale, coord._house_heat_loss_samples), coord._splits, stored,
+        total_then, heat_loss_basis_voids(stored.get("house_heat_loss_basis"), live["house_heat_loss_basis"]))
+    if new is None:
+        return bool(swapped)
+    (scale, coord._house_heat_loss_samples), splits = new
+    coord._apply_house_heat_loss_scale(scale)
+    for group, split in splits.items():
+        _apply_split(coord, group, split)
+    return True
 
 
 async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
@@ -1829,6 +1924,7 @@ def learner_progress_view(
     snapshots: Sequence[Mapping[str, Any]],
     samples: tuple[float, float, float],
     frozen: Mapping[str, Freeze | None] | None = None,
+    groups: Mapping[str, tuple[int, str | None]] | None = None,
 ) -> dict[str, LearnerProgress]:
     """Each thermal learner's phase, progress and wait (R10-IDENT Q3).
 
@@ -1836,12 +1932,13 @@ def learner_progress_view(
     non-finite one (a corrupted store) counts as none. ``frozen``: the
     freeze each learner recorded this cycle, with its end, by learner; a
     card learner reads its own (``HELD_BY``).
+    ``groups``: per zone group that has a ratio, its count and what holds it back.
     ``learner_progress`` owns the phases, this only gathers their inputs.
     """
     counts = {
         name: int(n) if np.isfinite(n) else 0
         for name, n in zip(("house", "lower", "solar"), samples)
-    }
+    } | {zone_place(group): count for group, (count, _held) in (groups or {}).items()}
     rates = snapshot_rates(snapshots, dt_util.now(), counts)
     outdoor = state.outdoor_temperature
 
@@ -1864,7 +1961,7 @@ def learner_progress_view(
             house_wait, rates["house"],
         ),
         "lower": LearnerInputs(
-            params.two_zone_enabled and bool(config.lower_floor_temp_entity),
+            params.two_zone_enabled and not params.nzone_active and bool(config.lower_floor_temp_entity),
             counts["lower"], None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
             colder(state.lower_floor_temperature) or darker, rates["lower"],
         ),
@@ -1880,7 +1977,13 @@ def learner_progress_view(
             internal_gains_gate_open, None, house_wait, rates["house"],
         ),
     }
-    return {name: learner_progress(inputs, (frozen or {}).get(HELD_BY[name])) for name, inputs in learners.items()}
+    held = dict(frozen or {})
+    for spec, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
+        if (row := (groups or {}).get(spec.group_id)) is not None:
+            name = zone_place(spec.group_id)
+            learners[name] = LearnerInputs(True, row[0], None, house_loss_confidence, colder(air) or darker, rates[name])
+            held[name] = held.get("lower") or ((row[1], None) if row[1] else None)
+    return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}
 
 
 THERMAL_LEARNING_STORE_VERSION = 1
@@ -3956,7 +4059,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._last_house_sample: ThermalState | None = None
         self._last_house_sample_time: datetime | None = None
         #: Each zone's learned share of the loss, by zone id (``zone_learning``).
-        self._splits: dict[str, zone_learning.Split] = {LOWER: zone_learning.Split()}
+        self._splits: dict[str, zone_learning.Split] = {LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, thermal_params.zone_groups)}
 
         self._thermal_learning_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass,
@@ -4711,6 +4814,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cur = (self._buffer_cooling_samples, self._house_heat_loss_samples, self._splits[LOWER].samples, self._cop_samples)
         self._buffer_cooling_samples, self._house_heat_loss_samples, lower, self._cop_samples = (c if v is None else v for v, c in zip(n, cur))
         self._splits[LOWER] = self._splits[LOWER]._replace(samples=lower)
+        for group, split in zone_learning.stored_splits(stored, getattr(self, "_ctx", self)._thermal_params.zone_groups).items():
+            _apply_split(self, group, split)
 
     def _load_t4b_learners(self, stored: dict[str, Any]) -> None:
         """Parse the additive learners' keys (#12 #17 #36 #53 #2).
@@ -5521,6 +5626,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The reset action: void ``learners`` and save; the button and the service refresh."""
         await self._thermal_learning_store.async_wait_for_read()
         self._void_heat_loss_learners(learners, "reset on request")
+        if HEAT_LOSS_LEARNERS[1] in learners:
+            _void_groups(self, tuple(g for g in self._splits if g != LOWER), "reset on request")
         await self._async_save_thermal_learning()
 
     def _heat_loss_anchors(self) -> dict[str, Any]:
@@ -5528,15 +5635,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         return heat_loss_anchors(
             ctx._thermal_params, ctx._config, heat_energy.meter_of(self).earned, self._splits[LOWER].ratio
-        )
+        ) | zone_learning.saved_splits(ctx._thermal_params, self._splits)
 
     def _reanchor_house_heat_loss_scale(self, stored: Mapping[str, Any]) -> bool:
         """Re-express the learned scale and ratio against the UA now configured.
 
         Restoring corrections fitted against other nameplates verbatim left
         the model up to 1.94x wrong (#86), re-expressing the scale alone
-        mis-split the zones (#2239). The law is ``reanchor_heat_loss``'s, on
-        the nameplates ``heat_loss_anchor_pair`` reads from the stored anchors:
+        mis-split the zones (#2239). The law is ``reanchor_zone_losses``'s, on
+        the nameplates ``zone_anchor_pair`` reads from the stored anchors:
 
         * **Threshold gate.** Below a ``fabric_learning.HOUSE_LOSS_MAX_STEP`` change of the
           total and of the nameplate split the store is kept verbatim: below
@@ -5560,6 +5667,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         fitted = swapped_learners(stored.get("heat_loss_zone_entities"), self._heat_loss_anchors()["heat_loss_zone_entities"])
         swapped = self._void_heat_loss_learners([k for k in HEAT_LOSS_LEARNERS if k in fitted], "its temperature sensor changed")
         anchor = finite_float(stored.get("house_heat_loss_anchor"), 0.0) - lower_then * (ratio_was - self._splits[LOWER].ratio)
+        if getattr(self, "_ctx", self)._thermal_params.nzone_active:
+            return _reanchor_groups(self, stored, anchor) or swapped
         learned = reanchor_learned(
             HeatLossLearned(self._house_heat_loss_scale, self._house_heat_loss_samples, *self._splits[LOWER]),
             (anchor, lower_then), stored.get("house_heat_loss_basis"), self._heat_loss_anchors(),
@@ -5661,6 +5770,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._last_house_sample = replace(_ctx_of(self)._current_state)
         self._last_house_sample_time = now
         rooms.advance(self, _ctx_of(self)._thermal_params.two_zone_enabled)  # with the baseline, F1
+        zone_learning.watch_of(self).close(now)
         if previous_state is None or previous_time is None or power is None:
             return None
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
@@ -5714,7 +5824,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Same zone as the residual, or the Newton step is taken about a temperature
         # difference the residual does not describe; one params read spans the await.
         params = ctx._thermal_params
-        driving_temp = _learned_zone_temperature(previous_state, params)
+        read = zone_learning.watch_of(self).over(interval.start, now)[1] if params.nzone_active else None
+        if read is not None:
+            if not any(read):
+                return log_skip(clean, "house heat loss", "no zone group's temperature read")
+            observed = _learned_zone_temperature(ctx._current_state, params, read)
+        driving_temp = _learned_zone_temperature(previous_state, params, read, by_loss=True)
         delta_t = driving_temp - outdoor
         if delta_t < HOUSE_LOSS_MIN_DELTA:
             return log_skip(clean, "house heat loss", "indoor-outdoor %.1f K below %s K", delta_t, HOUSE_LOSS_MIN_DELTA)
@@ -5724,8 +5839,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return log_skip(clean, "house heat loss", "the replay failed")
 
         # Compare like with like: in two-zone mode the indoor sensor is the upper floor, not the
-        # area-weighted average (+0.53 K systematic residual at a 1.5 K split).
-        predicted_room = _learned_zone_temperature(predicted_state, params)
+        # area-weighted average (+0.53 K systematic residual at a 1.5 K split). Zone groups compare as one house.
+        predicted_room = _learned_zone_temperature(predicted_state, params, read)
         residual = observed - predicted_room
         if not np.isfinite(residual):
             return clean
@@ -5895,7 +6010,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             actuated = True
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
             await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
-                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, room_record.identifiability_report, history)), "Room history skipped: %s")
+                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.report, history, _ctx_of(self)._thermal_params.zone_groups)), "Room history skipped: %s")
             # Close the loop: pair the previous interval's prediction with what
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
@@ -6428,6 +6543,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         state.room_temperature = state.upper_floor_temperature = house_level(
             indoor, rooms.readings_of(self), self._optimization_result,
             _ctx_of(self)._thermal_params.two_zone_enabled, dt_util.now(), state.room_temperature)
+
+        if ctx._thermal_params.nzone_active:
+            zone_learning.watch_of(self).observe(state, ctx._thermal_params, read_groups(
+                reader, ctx._thermal_params.zone_groups, indoor.value if indoor.ok else None), rooms.readings_of(self))
 
         outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
         if outdoor.ok:
@@ -7626,7 +7745,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "learner_progress": learner_progress_view(
                 ctx._current_state, ctx._thermal_params, ctx._config, snaps,
                 (self._house_heat_loss_samples, lower.samples, self._solar_aperture["n"]),
-                {k: boost.learning_freeze(self, r) for k, r in self._learner_freezes.items()}),
+                {k: boost.learning_freeze(self, r) for k, r in self._learner_freezes.items()},
+                {g: (split.samples, zone_learning.watch_of(self).held.get(g)) for g, split in self._splits.items() if g != LOWER}),
             "cop_scale": round(self._cop_scale, 3),
             **cop_law.basis_view(ctx._thermal_params.cop_map),
             "cop_samples": self._cop_samples,

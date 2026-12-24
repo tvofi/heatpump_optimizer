@@ -10198,7 +10198,11 @@ R.check(
 # The pair's own refusals: a total not positive on either side has nothing
 # to re-express against, the guard ``_reanchor_house_heat_loss_scale`` used
 # to hold on both anchors (a zero live total divides the law by zero).
-from heatpump_optimizer.thermal_model import heat_loss_anchor_pair as _ra_pair  # noqa: E402
+from heatpump_optimizer.zone_groups import reanchor_zone_losses as _ra_zones, zone_anchor_pair as _ra_zpair  # noqa: E402
+
+
+def _ra_pair(stored, live, ratio, **gate):
+    return _ra_zpair((stored[0], stored[1:]), (live[0], live[1:]), (ratio,), **gate)
 
 _ra_refused = {
     label: _ra_v
@@ -10219,7 +10223,10 @@ R.check(
 # below the gate, on the total and on the split alike. The ``1e-9`` floors
 # are exclusive: an anchor on the floor is no lower zone. Each input is exact
 # in binary, so the boundary is hit, not approached.
-from heatpump_optimizer.thermal_model import reanchor_heat_loss as _ra_law  # noqa: E402
+def _ra_law(then, now, scale, ratio, phi, **bounds):
+    level, ratios, *reset = _ra_zones((then[0], then[1:]), (now[0], now[1:]), scale, (ratio,), (phi[0], phi[1:]), **bounds)
+    return level, *ratios, *map(bool, reset)
+
 
 _RA_BOUNDS = {"scale_bounds": (0.3, 3.0), "ratio_bounds": (0.3, 3.0)}
 _ra_edges = {
@@ -10235,7 +10242,7 @@ _ra_edges = {
     "split moved exactly step": _ra_pair((2.0, 1.0), (2.25, 1.25), 1.0, void=False, step=0.25) is None,
     "lower anchor on the floor": _ra_pair((3.0, 1e-9), (3.0, 1.0), 1.0, void=False, step=0.05) is None,
     "upper zone on the floor": _ra_pair((3.0, 1.0), (2e-9, 1e-9), 1.0, void=False, step=0.05)
-    == ((3.0, 0.0), (2e-9, 0.0)),
+    == ((3.0, (0.0,)), (2e-9, (0.0,))),
 }
 R.check(
     "a bound is inclusive and a step is below the gate, on every learner and zone",
@@ -104515,7 +104522,7 @@ R.check(
 )
 R.check(
     "three common rows are enough to read a correlation; the always-calling fraction is published to three decimals",
-    _rh._correlations({"a": np.array([0.0, 0.5, 1.0]), "b": np.array([0.0, 0.5, 1.0])})[0, 1] == 1.0
+    _rh.correlations({"a": np.array([0.0, 0.5, 1.0]), "b": np.array([0.0, 0.5, 1.0])})[0, 1] == 1.0
     and _rh_code(_rh_grid([0] * 7 + [10000] * 194))["calling_fraction"] == 0.965,
 )
 _rh_flat144 = _rh.History(

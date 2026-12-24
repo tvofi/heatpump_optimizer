@@ -41,7 +41,7 @@ _LOGGER = logging.getLogger(__name__)
 MIN_RATE_WINDOW_DAYS = 1.0
 
 #: Where each learner's sample count sits in the thermal-learning payload
-#: a snapshot stores under ``learners`` (``_thermal_learning_payload``).
+#: a snapshot stores under ``learners`` (``_thermal_learning_payload``). A zone group's is by its id.
 SNAPSHOT_COUNT_PATHS: Mapping[str, tuple[str, ...]] = {
     "house": ("house_heat_loss_samples",),
     "lower": ("lower_floor_loss_samples",),
@@ -101,7 +101,8 @@ def snapshot_rates(
 def _snapshot_count(snap: Mapping[str, Any], name: str) -> float | None:
     """One learner's sample count in a snapshot, None if absent or malformed."""
     value: Any = snap
-    for key in ("learners", "thermal_learning", *SNAPSHOT_COUNT_PATHS[name]):
+    path = SNAPSHOT_COUNT_PATHS.get(name) or ("zone_loss_samples", name.removeprefix("zone_"))
+    for key in ("learners", "thermal_learning", *path):
         if not isinstance(value, Mapping):
             return None
         value = value.get(key)
