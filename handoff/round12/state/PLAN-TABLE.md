@@ -251,20 +251,20 @@ gantt
 | R12-SEAM-plan-breach-surface | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-plan-breach-surface (plan/r12 revision 14 deviation, ADR-R12-011). |  |
 | R12-SEAM-climate-state | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-climate-state (plan/r12 revision 11). |  |
 | R12-INSTR-CLASS-BARRIERS | GOV | 1 | done | - | opus/opus | - | R12-INSTR-CLASS-BARRIERS (plan/r12 revision 11). |  |
-| R12-MOVE-M1-INPUT-BOUNDARY | CORE | 1 | design | - | opus/opus | - | R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). |  |
+| R12-MOVE-M1-INPUT-BOUNDARY | CORE | 1 | in-progress | - | opus/opus | - | R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). |  |
 | R12-MOVE-M3-DUPLICATION | CORE | 2 | not-started | - | opus/opus | - | R12-MOVE-M3-DUPLICATION (plan/r12 revision 13). |  |
 | R12-SEAM-card-visual-F | CARD | 1 | in-progress | - | opus/opus | - | R12-SEAM-card-visual-F (plan/r12 revision 11). |  |
-| R12-SEAM-learners-sysid-F | CORE | 1 | not-started | - | opus/opus | - | R12-SEAM-learners-sysid-F (plan/r12 revision 11). |  |
+| R12-SEAM-learners-sysid-F | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-learners-sysid-F (plan/r12 revision 11). |  |
 | R12-SEAM-money-tariff-F | CORE | 2 | not-started | - | opus/opus | - | R12-SEAM-money-tariff-F (plan/r12 revision 11). |  |
 | R12-SEAM-test-gates-F | GOV | 1 | handoff | #3800 | opus/opus | - | R12-SEAM-test-gates-F (plan/r12 revision 11). |  |
-| R12-SEAM-learners-admission-F | CORE | 1 | in-progress | #4760 | opus/opus | - | R12-SEAM-learners-admission-F (plan/r12 revision 13). |  |
-| R12-SEAM-money-scenario-hybrid-F | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). |  |
+| R12-SEAM-learners-admission-F | CORE | 1 | handoff | #4760 | opus/opus | - | R12-SEAM-learners-admission-F (plan/r12 revision 13). |  |
+| R12-SEAM-money-scenario-hybrid-F | CORE | 1 | carries-open | - | opus/opus | - | R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). |  |
 | R12-SEAM-plant-shape-F | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-plant-shape-F (plan/r12 revision 13). |  |
 | R12-EVAL-REGRET-INSTALLS-F | CORE | 2 | not-started | - | opus/opus | - | R12-EVAL-REGRET-INSTALLS-F (plan/r12 revision 13). |  |
 | R12-FINDERS-LATE | F | 1 | done | - | opus/opus | - | The 20 finder seats left out at the cutoff finish inside round 12 (owner order 2026-12-23): D5 s4 to s10, D6 s4 to s11, D11 s2 and s3, D13 s1 to s3. |  |
-| R12-SEAM-actuation-release-F | CORE | 1 | not-started | #3749, #4765 | opus/opus | - | R12-SEAM-actuation-release-F (plan/r12 revision 14). |  |
+| R12-SEAM-actuation-release-F | CORE | 1 | in-progress | #3749, #4765 | opus/opus | - | R12-SEAM-actuation-release-F (plan/r12 revision 14). |  |
 | R12-SEAM-entry-config-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-entry-config-F (plan/r12 revision 14). |  |
-| R12-SEAM-inputs-freshness-F | CORE | 2 | not-started | - | opus/opus | - | R12-SEAM-inputs-freshness-F (plan/r12 revision 14). |  |
+| R12-SEAM-inputs-freshness-F | CORE | 2 | in-progress | - | opus/opus | - | R12-SEAM-inputs-freshness-F (plan/r12 revision 14). |  |
 | R12-SEAM-structure-counters-F | D3 | 2 | not-started | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-SEAM-structure-counters-F (plan/r12 revision 14). |  |
 | R12-SEAM-services-repairs-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-services-repairs-F (plan/r12 revision 14). |  |
 | R12-GOV-inherited-red | IN | 1 | not-started | - | opus/opus | - | R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). |  |
