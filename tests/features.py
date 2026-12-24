@@ -45961,8 +45961,7 @@ _gpa_armed = _asyncio.run(_ghc_restore._armed_record(_gpa_parse.hass, _gpa_parse
 R.check(
     "a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's "
     "number, anything else is dropped and restores nothing (D1-s2-08)",
-    _gpa_armed == {"bare": 21.0,
-                   "entry": {"entity_id": "number.q", "value": 21.0}},
+    _gpa_armed == {"bare": 21.0, "entry": {"entity_id": "number.q", "value": 21.0}},
     repr(_gpa_armed),
 )
 _ghcp_disk["heatpump_optimizer_ghcp_legacy_number_off_restore"] = '{"armed": {"stand_in_no_service": 30}}'
