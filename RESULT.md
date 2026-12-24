@@ -1,9 +1,12 @@
-head=5a7fd4e22427956b6a614df0ef65f7a1a32e993c
-target=5a7fd4e22427956b6a614df0ef65f7a1a32e993c
-main=unknown
-tree=unknown
+head=a979fabd8f434dc93c5a713214a8121043881d8d
+target=a979fabd8f434dc93c5a713214a8121043881d8d
+main=0bd38e01a5251f362eaae2743c6cb3df727f6787
+tree=802585117933e981b18795a1be9e8ca279564808
 fetch rc=0: bash -c git fetch -q --unshallow --tags origin 2>/dev/null; git fetch -q origin +refs/heads/main:refs/remotes/origin/main && git fetch -q origin refs/heads/handoff/r12-fix-4809-w2b
 checkout rc=0: git checkout -q --detach 5a7fd4e2
 install_driver rc=0: python3 tests/env_drift.py --install-merge-driver
 merge rc=0: git -c user.name=hpo-fixer -c user.email=70032254+tvofi@users.noreply.github.com merge --no-edit origin/main
-VERDICT: RUNNING merge
+merged head: a979fabd8f434dc93c5a713214a8121043881d8d (pinned 5a7fd4e2) main=0bd38e01a5251f362eaae2743c6cb3df727f6787 tree=802585117933e981b18795a1be9e8ca279564808
+gate rc=1: env GATE_SCOPE=auto GATE_SCOPE_BASE=origin/main ./tests/run.sh
+FAIL: gate rc=1 (see /root/r12-4809/logs/gate.log)
+VERDICT: RUNNING gate
