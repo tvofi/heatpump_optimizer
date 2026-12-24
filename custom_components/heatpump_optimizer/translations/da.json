@@ -583,7 +583,7 @@
       "message": "Optimeringen kørte ikke for {entry_ids}: der var færre end fire elprisintervaller til rådighed"
     },
     "factory_reset_not_applied": {
-      "message": "Fabriksnulstillingen af {entry_id} blev ikke gennemført: Home Assistant afviste at fjerne posten; indstillinger og indlært tilstand er uændrede, og kun fortryd-snapshottet, som nulstillingen tager først, blev gemt"
+      "message": "Fabriksnulstillingen af {entry_id} blev ikke gennemført: Home Assistant afviste at fjerne posten, eller lagret indlæring kunne ikke læses (loggen nævner filen); indstillinger og indlært tilstand er uændrede"
     },
     "run_optimization_solve_failed": {
       "message": "Optimeringen kørte ikke for {entry_ids}: beregningen mislykkedes; fejlen står i integrationens log"
@@ -2218,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Nulstillingen er udført. Integrationen er genindlæst og planlægger igen. For at fortryde nulstillingen skal du køre handlingen Gendan indlært snapshot.",
       "factory_reset_not_loaded": "Integrationen kører ikke, så der er intet at nulstille. Ret det, der stoppede den, og prøv igen.",
-      "factory_reset_not_applied": "Ikke udført: Home Assistant afviste at fjerne integrationen, så intet blev ændret. Prøv igen, eller genstart først Home Assistant."
+      "factory_reset_not_applied": "Ikke udført: Home Assistant afviste at fjerne integrationen, eller lagret indlæring kunne ikke læses (loggen nævner filen), så intet blev ændret. Prøv igen, eller genstart først Home Assistant."
     }
   },
   "selector": {
