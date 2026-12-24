@@ -23,3 +23,4 @@
 1798104624 HB M2 12/13 conflicts with the prototype's first cut: fb6a588c none; cycle-lifecycle 07eac4e9 coordinator.py (button.py conflicts with base too); learners-F 184f5c22 and money 84872743 in coordinator.py, as with base already
 1798104624 HB M2 13/13 not looked at: actuation-release-F, inputs-freshness-F and M1. Late obedience: notes 1 and 2 were acked by the loop but not acted on by the seat
 1798104624 CKPT STOP obeyed: prototype snapshot and numbers above snapshot 05baa2294c5e
+1798104628 DONE stopped by orchestrator; snapshot and numbers pushed, design ref not written
