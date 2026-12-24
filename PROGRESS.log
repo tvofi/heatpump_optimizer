@@ -52,3 +52,4 @@
 1798090278 CKPT ran selftest:delivery-row-writer rc=1 snapshot 0e9cdc912ce1
 1798090284 CKPT ran selftest:handoff-push rc=1 snapshot dd06f51b941e
 1798090288 CKPT ran selftest:plan-page rc=1 snapshot 38b2cfbb3488
+1798090294 CKPT ran selftest:ref-pruner rc=1 snapshot ba261405ba17
