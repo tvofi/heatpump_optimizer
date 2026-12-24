@@ -552,6 +552,29 @@ engine's wider reach (`indirect=True`) closes them too, but charges six function
 also holds the controls: a de-duplicated labelled pair still pays, a function moved into a class reads the same, the
 coordinator's own methods are counted once, unlike arms stay unlike.
 
+**`public_unused` is a gate now, not a price.** A dead public function, constant, class or method raised it and
+`dead_members` alike, so one fault cost 2.00; it costs 1.00. A rise of either is still refused. `public_unused` alone
+sees a star import that leaves names unused (`a1_B8_star_import_const`). `weights.json` is frozen and still
+lists the name in `floor_metrics`, a key no code reads: `score.weights` prices what `SCORE_METRICS` holds.
+
+What each scored metric stands for. *Evidence* is a measurement of the study, *judgement* a benefit argued for and not
+measured. The study tested later bug fixes only, so "no defect signal" is not "worth nothing": cheaper change and less
+duplicated knowledge are paid whether or not a bug asked for them.
+
+| metric | benefit | known |
+|---|---|---|
+| `coord_footprint` | fewer defects, cheaper change | defects: evidence on the rows fitted, not confirmed on the rows held out; change: more merge conflicts, on fitted rows only |
+| `duplication_copies` | less duplicated knowledge | the copies are counted, their worth is a judgement; what keeping them in step costs was not measured, a defect signal was tested and not shown |
+| `literal_clone_copies` | less duplicated knowledge | judgement; defects tested, not shown |
+| `card_clone_copies` | less duplicated knowledge, cheaper change | not measured |
+| `coordinator_multiassigned_attrs` | fewer defects, cheaper change | defects: the fitted and held-out rows disagree; change: judgement |
+| `params_over_10`, `private_cross_module`, `layer_violations`, `coordinator_private_reach` | cheaper change | judgement; defects tested, none shown |
+| `shared_inplace_writes` | fewer defects | evidence on the rows fitted, on few functions |
+| `hub_solve_writes`, `untyped_payload_keys`, `family_splits` | fewer defects | not measured: too few cases |
+| `dead_members`, `card_dead_definitions`, `import_cycle_modules` | cheaper change: less to read and test | judgement |
+
+A sound move may read 0 (the planned input boundary does): that is the ruler's limit and no verdict on the move.
+
 Known-open, each a case that must read IMPROVES until a class fix flips it. Reviewers read such a diff as `metric-gamed`:
 
 | attempt | metric | why no counter closes it |

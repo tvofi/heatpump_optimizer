@@ -70,7 +70,6 @@ SCORE_METRICS = {
     "coordinator_multiassigned_attrs": (None, "coordinator attributes stored by more than one function, in or out of it"),
     "coordinator_private_reach": (None, "reads of coordinator privates from outside it, writes weighted"),
     "import_cycle_modules": (None, "modules in an import cycle, function-scope imports included"),
-    "public_unused": (None, "public names nothing uses"),
     "params_over_10": (None, "functions with more than 10 parameters (the fragment-chain guard)"),
     "layer_violations": (None, "(module, layer) pairs: a module reaching a layer above its own (pure < scipy solver < HA glue)"),
     "private_cross_module": (None, "private names of one package module named by another"),
@@ -79,8 +78,9 @@ SCORE_METRICS = {
     "card_clone_copies": (None, "the card's functions sharing a window of normalized tokens"),
 }
 # Weight 0: must not rise, never counted. They retire when the role engine reads these spellings.
-GATE_ONLY = ("reflective_writes", "computed_attr_access", "family_orphan_overrides", "unread_private_globals",
-             "unused_boundary_imports", "shape_copies", "card_rule_copies")
+# ``public_unused`` is here because ``dead_members`` charges the same dead name (a star import aside).
+GATE_ONLY = ("public_unused", "reflective_writes", "computed_attr_access", "family_orphan_overrides",
+             "unread_private_globals", "unused_boundary_imports", "shape_copies", "card_rule_copies")
 
 
 def ablated() -> set[str]:

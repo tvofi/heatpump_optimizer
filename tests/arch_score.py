@@ -1231,6 +1231,40 @@ def shared_helpers() -> None:
             all(n == 1 for n in reached.values()), f"{reached}")
 
 
+def dead_public_names() -> None:
+    """One dead public name is one fault: ``dead_members`` prices it, ``public_unused`` only refuses it."""
+    plants = {"function": "\n\ndef gone(n):\n    return n + 1\n", "constant": "\n\nGONE = 7\n",
+              "class": "\n\nclass Gone:\n    x = 1\n",
+              "method": "\n\nclass _A:\n    def gone(self):\n        return 1\n\n\n_a = _A()\nassert _a\n"}
+    flat = {m: 0 for m in (*vector.SCORE_METRICS, *vector.GATE_ONLY)}
+
+    def read(plant: str) -> dict:
+        with tempfile.TemporaryDirectory(prefix="archscore-dead-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "coordinator.py").write_text(
+                "class HeatPumpOptimizerCoordinator:\n    def __init__(self):\n        self.x = 1\n\n"
+                "    async def _async_update_data(self):\n        return self.x\n")
+            (pkg / "__init__.py").write_text(
+                "from .coordinator import HeatPumpOptimizerCoordinator\n\n\n"
+                "async def async_setup_entry(hass, entry):\n    return HeatPumpOptimizerCoordinator()\n")
+            (pkg / "m.py").write_text("X = 1\nassert X\n" + plant)
+            return {**flat, **vector.measure(Path(tmp), {"structure", "public_unused"})}
+
+    clean = read("")
+    for name, plant in plants.items():
+        dead = read(plant)
+        added, removed = score.delta(clean, dead), score.delta(dead, clean)
+        R.check(f"a dead public {name} raises both dead-name metrics, costs 1.00 and not 2.00, and pays back when removed",
+                {r.split()[0] for r in added["rises"]} == {"dead_members", "public_unused"} and added["dS"] == -1.0
+                and removed["verdict"] == "IMPROVES" and removed["dS"] == 1.0, f"{added} {removed['dS']}")
+    # the one fault only ``public_unused`` sees, and so why it stays a gate: names a star import brings in unused
+    star = score.delta(clean, {**clean, "public_unused": 42})
+    R.check("a rise of public_unused alone is refused and priced nothing, and its fall pays nothing",
+            not star["admissible"] and star["dS"] == 0.0
+            and score.delta({**clean, "public_unused": 42}, clean)["verdict"] == "NULL", f"{star}")
+
+
 def hub_corpus() -> None:
     """#4678 as its generated domain: every way in by every way out of a container, every binding, every
     held callable by every invocation, every adapter by every subscription. Each program writes one hub field
@@ -2073,6 +2107,7 @@ def main() -> int:
     annotated_clones()
     literal_same_arms()
     shared_helpers()
+    dead_public_names()
 
     jobs = min(4, os.cpu_count() or 1)
     collected = calibrate.collect(stored, jobs)
