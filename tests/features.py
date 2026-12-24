@@ -30593,7 +30593,7 @@ _R3_NOISY_DRIFT = _sid_on(
 R.check(
     "0.02 C noise + 0.10 C/h drift is not adopted: the ridge had shrunk d into UA",
     (not _R3_NOISY_DRIFT.completed)
-    and "drift" in (_R3_NOISY_DRIFT.reason or ""),
+    and "disagrees" in (_R3_NOISY_DRIFT.reason or ""),
     f"completed={_R3_NOISY_DRIFT.completed} ua={_R3_NOISY_DRIFT.heat_loss_kw_per_c} "
     f"d={_R3_NOISY_DRIFT.sensor_drift_c_per_h} conf={_R3_NOISY_DRIFT.confidence} "
     f"({_R3_NOISY_DRIFT.reason})",
