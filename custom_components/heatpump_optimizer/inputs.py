@@ -1085,6 +1085,19 @@ def parse_bool(raw: Any, *, strict: bool = False) -> bool | None:
     return None if number is None else number != 0.0
 
 
+def reads_on(raw: Any, entity_id: str | None) -> bool | None:
+    """Whether an on/off target's state is on: ``None`` where it says neither.
+
+    A ``climate`` state is its HVAC mode: ``off`` is off and every other mode
+    is on, whichever it is, as ``climate.turn_off`` ends any of them. Any
+    other domain's state is a flag (:func:`parse_bool`).
+    """
+    token = str(raw).strip().lower()
+    if token in _INVALID_STATES:
+        return None
+    return token != "off" if str(entity_id or "").startswith("climate.") else parse_bool(token)
+
+
 def entry_reader(
     hass: Any, config: Any, *, now: Callable[[], datetime] | None = None
 ) -> InputReader:

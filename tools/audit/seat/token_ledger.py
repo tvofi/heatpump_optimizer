@@ -842,7 +842,7 @@ def self_test(mutants: bool = True) -> int:
             (cloud_wt / "tools" / "pr").mkdir(parents=True)
             (cloud_wt / "tools" / "pr" / "prepr.sh").write_text("#!/bin/sh\n")
             subprocess.run(["git", "-C", str(cloud_wt), "add", "-A"], check=True)
-            subprocess.run(["git", "-C", str(cloud_wt), "commit", "-qm", "init"], check=True)
+            subprocess.run(["git", "-C", str(cloud_wt), "commit", "-qm", "first"], check=True)
             subprocess.run(["git", "-C", str(cloud_wt), "remote", "add", "origin", str(bare)], check=True)
             subprocess.run(["git", "-C", str(cloud_wt), "push", "-q", "origin", "main"], check=True)
             throwaway_git_clone(bare, host_wt, "-q")

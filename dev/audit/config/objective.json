@@ -37,22 +37,22 @@
    "unit": "share of concluded runs"
   },
   "closure_slip_ceiling": {
-   "value": null,
+   "value": 0.2,
    "proposed": 0.2,
    "unit": "days per day"
   },
   "band_lead_time": {
-   "value": null,
+   "value": 0.2,
    "proposed": 0.2,
    "unit": "relative difference"
   },
   "band_closure_slip": {
-   "value": null,
+   "value": 0.2,
    "proposed": 0.2,
    "unit": "relative difference"
   },
   "band_tokens_per_change": {
-   "value": null,
+   "value": 0.2,
    "proposed": 0.2,
    "unit": "relative difference"
   },
