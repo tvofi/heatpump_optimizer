@@ -622,6 +622,8 @@ def reset_caches() -> None:
     _WALK.clear()
     _BINDINGS.clear()
     _ENGINES.clear()
+    joined.cache_clear()
+    _reaches_hub.cache_clear()
 
 
 # ---------------------------------------------------------------------------
@@ -636,8 +638,6 @@ EMPTY: frozenset = frozenset()
 _CALLABLE = ("fn", "def", "part")
 #: The most positional arguments a ``partial`` of a ``partial`` is followed through.
 MAX_BOUND = 8
-#: How many objects deep a value is followed, the outermost counted (``_folded``).
-MAX_NEST = 2
 #: The calls outside the package that return a new object in place of their first argument.
 _COPIES = frozenset({"dataclasses.replace", "copy.copy", "copy.deepcopy", "copy.replace"})
 
@@ -648,6 +648,7 @@ def _contained(r: tuple) -> bool:
     return r[0] != "obj" or r[2] is not None or (len(r[1]) == 1 and r[1][0] in HUBS)
 
 
+@lru_cache(maxsize=1 << 16)
 def _reaches_hub(r: tuple) -> bool:
     """``r`` is a hub or the coordinator, or a container or a built object that holds one."""
     if r[0] in ("elem", "inst"):
@@ -670,25 +671,52 @@ def held(roles) -> frozenset:
     return frozenset(r for r in roles if r[0] == "elem")
 
 
+def _objects(r: tuple, put) -> tuple:
+    """``r`` with ``put(object)`` for the object it is, holds as an item, or is a method of."""
+    if r[0] in ("inst", "within"):
+        return put(r)
+    if r[0] in ("elem", "part"):
+        return (r[0], _objects(r[1], put), *r[2:])
+    return ("fn", r[1], _objects(r[2], put)) if r[0] == "fn" and r[2] else r
+
+
 def built(key: tuple, binds) -> tuple:
-    """The role of an object of class ``key`` whose attributes hold ``binds``, ``(attribute, role)`` pairs."""
-    return ("inst", key, tuple(sorted(binds, key=repr)))
+    """The role of an object of class ``key`` whose attributes hold ``binds``, ``(attribute, role)`` pairs. It keeps the
+    attributes of every object below it as its own, and holds such an object as ``("within", class)``, which
+    ``attributes`` reads back. So any depth is followed, only not told apart. An object built on itself, in a loop or
+    a recursive call, is then the same role again. A nested one would be new each time round, with no fixpoint."""
+    out, todo = set(), list(binds)
+
+    def below(o: tuple) -> tuple:
+        todo.extend(o[2] if o[0] == "inst" else ())
+        return ("within", o[1])
+    while todo:
+        attr, r = todo.pop()
+        out.add((attr, _objects(r, below)))
+    return ("inst", key, tuple(sorted(out, key=repr)))
 
 
-def _folded(r: tuple, room: int = MAX_NEST) -> set:
-    """``r`` no more than ``room`` objects deep: an object past that is what it holds, its own attributes and methods
-    dropped. Without the bound an object built on itself, in a loop or a recursive call, would be a new role each
-    time round, and no fixpoint would end."""
-    if r[0] == "inst":
-        kids = {(attr, x) for attr, v in r[2] for x in _folded(v, max(room - 1, 0))}
-        return {built(r[1], kids)} if room else {x for _attr, x in kids}
-    if r[0] == "elem":
-        return set(boxed(_folded(r[1], room)))
-    if r[0] == "part":
-        return {("part", x, r[2]) for x in _folded(r[1], room)}
-    if r[0] == "fn" and r[2] and r[2][0] == "inst":  # a method stays bound to an object: past ``room``, a bare one
-        return {("fn", r[1], x) for x in (_folded(r[2], room) if room else [("self", r[2][1])])}
-    return {r}
+def attributes(o: tuple, attr: str) -> list:
+    """What the attribute ``attr`` of the built object ``o`` holds."""
+    return [_objects(r, lambda x: ("inst", x[1], o[2])) for k, r in o[2] if k == attr]
+
+
+@lru_cache(maxsize=1 << 14)
+def joined(roles: frozenset) -> frozenset:
+    """``roles`` with the objects of one class as one object, which holds what each of them does, and the containers of
+    them likewise: a set grows by what an object may hold, not by each combination of it."""
+    binds: dict[tuple, set] = defaultdict(set)
+    rest = set()
+    for r in roles:
+        core = r[1] if r[0] == "elem" else r
+        if core[0] == "inst":
+            binds[r[0], core[1]].update(core[2])
+        else:
+            rest.add(r)
+    if len(rest) + len(binds) == len(roles):
+        return roles
+    one = {(kind, built(key, b)) for (kind, key), b in binds.items()}
+    return frozenset(rest | {("elem", o) if kind == "elem" else o for kind, o in one})
 
 
 def is_coord_annotation(ann: ast.AST | None) -> bool:
@@ -838,7 +866,7 @@ class Engine:
                  for p, roles in self._arg_roles(params, None, None, call.args, call.keywords, env, mod, cls, bare)
                  for role in roles if _contained(role)
                  for attr in stores.get(p, ())}
-        return frozenset(_folded(built(cls_key, binds)) if binds else {("self", cls_key)})
+        return frozenset({built(cls_key, binds) if binds else ("self", cls_key)})
 
     def _arg_roles(self, params: list[str], vararg: str | None, kwarg: str | None, args: list, kws: list, env: dict,
                    mod: str, cls, bare: bool = False) -> list[tuple[str, frozenset]]:
@@ -1036,8 +1064,7 @@ class Engine:
                 out |= {r for r in given[0] if r[0] in _CALLABLE}
             return frozenset(out)
         if last == "SimpleNamespace":
-            key = ("types", last)
-            return frozenset(_folded(built(key, {(k, r) for k, rs in kwargs if k for r in rs})))
+            return frozenset({built(("types", last), {(k, r) for k, rs in kwargs if k for r in rs})})
         if last in BUILTIN_TYPES:
             out |= {r for _k, rs in kwargs for r in boxed(rs)}
         if fnode is not None:
@@ -1149,7 +1176,7 @@ class Engine:
         method = [("fn", q, role if self.pkg.funcs[q].kind == "method" else None)] \
             if q and not is_property(self.pkg.funcs[q].node) else []
         if role[0] == "inst":
-            hits = [r for k, r in role[2] if k == attr]
+            hits = attributes(role, attr)
             if not hits and attr in self.slots.get(role[1], ()):
                 hits = [COORD]
             return hits + method
@@ -1240,9 +1267,10 @@ class Engine:
 
     @staticmethod
     def _grow(env: dict, name: str, roles: frozenset) -> bool:
-        if not roles or roles <= env.get(name, EMPTY):
+        had = env.get(name, EMPTY)
+        if not roles or roles <= had or (new := joined(had | roles)) == had:
             return False
-        env[name] = env.get(name, EMPTY) | roles
+        env[name] = new
         return True
 
     def _store(self, leaf: ast.AST, roles: frozenset, env: dict) -> bool:
@@ -1547,11 +1575,11 @@ class Engine:
                 for args, kws in ((call.args[at + 1:], others), *(() if in_order else ((spread, []),))):
                     for p, r in self._bound(self._node(role), off + self._takes_self(role), args, kws, env, mod, cls).items():
                         into[p] = into.get(p, EMPTY) | r
-        pool = self._kept(got)
+        pool = joined(frozenset(self._kept(got)))
         while True:  # what the callables return is given to each, and called, until it adds nothing
-            out, had = [], (len(pool), len(called))
+            out, had = [], (pool, len(called))
             for role, off in called:
-                bound = {} if in_order else self._filled(role, off, frozenset(pool))
+                bound = {} if in_order else self._filled(role, off, pool)
                 for p, r in rest.get((role, off), {}).items():
                     bound[p] = bound.get(p, EMPTY) | r
                 out.append((role, bound))
@@ -1564,9 +1592,9 @@ class Engine:
                     node, owner = self.defs[who[0]]
                     back = self._result_roles(node, self._child_env(node, env, owner.mod, owner.cls, bound, True),
                                               owner.mod, owner.cls)
-                pool |= self._kept(back)
+                pool = joined(pool | self._kept(back))
             called |= set(self._called(pool))
-            if (len(pool), len(called)) == had:
+            if (pool, len(called)) == had:
                 return out
 
     def _called(self, roles) -> list[tuple[tuple, int]]:
