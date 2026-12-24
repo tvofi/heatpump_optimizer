@@ -51,3 +51,5 @@
 16:21:52 harmless comment under tests/boost_drift_replay.py: LIVES 276s
 16:21:52 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/boost_drift_replay.py: ZeroDivisionError: division by zero
 16:29:30 unchanged tests/features_plan.py: rc=0 failed=0 867s
+16:30:54 harmless comment under tests/features_plan.py: LIVES 858s
+16:30:54 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
