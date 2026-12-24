@@ -36,15 +36,15 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-NZONE-LEARNER (stage in-progress, branch `design/r12-nzone-learner`): `git fetch origin design/r12-nzone-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-PHYSICS (stage handoff, branch `handoff/r12-fix-nzone-physics-r2`): `git fetch origin handoff/r12-fix-nzone-physics-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-NZONE-CYCLE-SURFACE (stage design, branch `design/r12-nzone-cycle-surface`): `git fetch origin design/r12-nzone-cycle-surface && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-CYCLE-SURFACE (stage in-progress, branch `handoff-wip/r12-fix-nzone-cycle-surface-p1`): `git fetch origin handoff-wip/r12-fix-nzone-cycle-surface-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CONFIG-FLOW (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-plan-breach-surface (stage in-progress, branch `fix/r12-seam-plan-breach-surface`): `git fetch origin fix/r12-seam-plan-breach-surface && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-climate-state (stage in-progress, branch `fix/r12-seam-climate-state`): `git fetch origin fix/r12-seam-climate-state && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M1-INPUT-BOUNDARY (stage handoff, branch `handoff/r12-fix-m1-input-boundary`): `git fetch origin handoff/r12-fix-m1-input-boundary && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M3-DUPLICATION (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-MOVE-M3-DUPLICATION (stage in-progress, branch `handoff/r12-fix-m3-duplication`): `git fetch origin handoff/r12-fix-m3-duplication && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-card-visual-F (stage handoff, branch `handoff/r12-fix-card-visual-f`): `git fetch origin handoff/r12-fix-card-visual-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-learners-sysid-F (stage handoff, branch `handoff/r12-fix-learners-sysid-f`): `git fetch origin handoff/r12-fix-learners-sysid-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-money-tariff-F (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-money-tariff-F (stage handoff, branch `handoff/r12-fix-money-tariff-f`): `git fetch origin handoff/r12-fix-money-tariff-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-learners-admission-F (stage in-progress, branch `handoff/r12-fix-learners-admission-f-r2`): `git fetch origin handoff/r12-fix-learners-admission-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-EVAL-REGRET-INSTALLS-F (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -58,9 +58,9 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M5-CARD-SPLIT (stage design): no branch pushed yet, so nothing to fetch
 - R12-SEAM-cycle-lifecycle (stage handoff, branch `handoff/r12-fix-cycle-lifecycle`): `git fetch origin handoff/r12-fix-cycle-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M2-SOLVE-PIPELINE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-MOVE-M2-SOLVE-PIPELINE (stage in-progress, branch `handoff/r12-fix-m2-p5`): `git fetch origin handoff/r12-fix-m2-p5 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-solver-tank-credit (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-OWNER-PROCESS-FLOW-CARD (stage in-progress, branch `handoff-wip/r12-process-valve-colour`): `git fetch origin handoff-wip/r12-process-valve-colour && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-OWNER-PROCESS-FLOW-CARD (stage handoff, branch `handoff/r12-process-valve-colour`): `git fetch origin handoff/r12-process-valve-colour && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-OWNER-HOME-PATH (stage in-progress): no branch pushed yet, so nothing to fetch
 
 Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-inherited-red, R12-GOV-ledger-tools, R12-GOV-merge-classes, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-selftest-policy, R12-HARN-D15-REPLAY, R12-MOVE-M1-INPUT-BOUNDARY, R12-NZONE-SCHEMA, R12-OWNER-HOME-PATH, R12-OWNER-PROCESS-FLOW-CARD, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-feedback, R12-SEAM-actuation-release-F, R12-SEAM-actuation-step, R12-SEAM-card-visual-F, R12-SEAM-climate-state, R12-SEAM-config-validation, R12-SEAM-cycle-lifecycle, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-learners-admission-F, R12-SEAM-learners-sysid-F, R12-SEAM-modes-F, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-services-repairs-F, R12-SEAM-solver-dhw-legs, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-barriers, R12-SEAM-test-gates-F, R12-TEXT-act-wrong-first, R12-TEXT-tools-stable

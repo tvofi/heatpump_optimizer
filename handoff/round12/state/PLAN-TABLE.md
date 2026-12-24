@@ -243,7 +243,7 @@ gantt
 | R12-NZONE-LEARNER | CORE | 2 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-PHYSICS | CORE | 2 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone bounda... |  |
 | R12-NZONE-SOLVER | CORE | 3 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-read... |  |
-| R12-NZONE-CYCLE-SURFACE | CORE | 4 | design | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-035; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
+| R12-NZONE-CYCLE-SURFACE | CORE | 4 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-035; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-CONFIG-FLOW | CORE | 3 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-CARD-DOCS | DOCS | 5 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-036 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-OWNER-PROCESS-FLOW-OVERHAUL | CORE | 1 | done | - | opus/opus | - | Owner order (2026-12-21), ADR-R12-037 (design-first: designer.md and design-review.md owed before fixer; shipped view marked BETA until this lands). |  |
@@ -254,7 +254,7 @@ gantt
 | R12-MOVE-M3-DUPLICATION | CORE | 2 | in-progress | - | opus/opus | - | R12-MOVE-M3-DUPLICATION (plan/r12 revision 13). |  |
 | R12-SEAM-card-visual-F | CARD | 1 | handoff | - | opus/opus | - | R12-SEAM-card-visual-F (plan/r12 revision 11). |  |
 | R12-SEAM-learners-sysid-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-learners-sysid-F (plan/r12 revision 11). |  |
-| R12-SEAM-money-tariff-F | CORE | 2 | in-progress | - | opus/opus | - | R12-SEAM-money-tariff-F (plan/r12 revision 11). |  |
+| R12-SEAM-money-tariff-F | CORE | 2 | handoff | - | opus/opus | - | R12-SEAM-money-tariff-F (plan/r12 revision 11). |  |
 | R12-SEAM-test-gates-F | GOV | 1 | handoff | #3800 | opus/opus | - | R12-SEAM-test-gates-F (plan/r12 revision 11). |  |
 | R12-SEAM-learners-admission-F | CORE | 1 | in-progress | #4760 | opus/opus | - | R12-SEAM-learners-admission-F (plan/r12 revision 13). |  |
 | R12-SEAM-money-scenario-hybrid-F | CORE | 1 | done | - | opus/opus | - | R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). |  |
@@ -288,7 +288,7 @@ gantt
 | R12-TEXT-verify-card | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. |  |
 | R12-TEXT-verify-dev | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the devel... |  |
 | R12-SEAM-solver-tank-credit | CORE | 2 | in-progress | - | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
-| R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | in-progress | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
+| R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | handoff | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | in-progress | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
 | R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | not-started | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
 
