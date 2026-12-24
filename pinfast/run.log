@@ -50,3 +50,6 @@
 18:42:29 unchanged tests/boost_drift_replay.py: rc=0 failed=0 284s
 18:42:54 harmless comment under tests/boost_drift_replay.py: LIVES 276s
 18:42:54 5 site(s) not killed by the first drivers; the rest of the table's drivers follow
+18:57:33 unchanged tests/doc_claims.py: rc=0 failed=0 419s
+18:58:10 harmless comment under tests/doc_claims.py: LIVES 412s
+18:58:10 crash only custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP under tests/doc_claims.py: KeyError: 'errors'

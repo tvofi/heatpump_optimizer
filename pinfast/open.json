@@ -19,7 +19,8 @@
     "tests/config_flow_steps.py": "KeyError: 'errors'",
     "tests/assistant.py": "KeyError: 'errors'",
     "tests/features_surface.py": "KeyError: 'errors'",
-    "tests/features.py": "KeyError: 'errors'"
+    "tests/features.py": "KeyError: 'errors'",
+    "tests/doc_claims.py": "KeyError: 'errors'"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -29,7 +30,6 @@
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
-    "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/harness_headers.py",

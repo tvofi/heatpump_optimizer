@@ -7,7 +7,7 @@ state=partial
 written=6
 survivors=0
 
-11 site(s): 6 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 56 min on 4 workers.
+11 site(s): 6 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 60 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF -- killed by tests/config_flow_steps.py: Tibber without a token is tibber_token_required
 pinned   custom_components/heatpump_optimizer/config_flow.py:2783 GUARD_OFF -- killed by tests/config_flow_steps.py: a valid first screen offers finish-setup-now; and carries the plant identity as the flow's unique id; the same answers a second time abort a
@@ -15,11 +15,11 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP -- killed
 pinned   custom_components/heatpump_optimizer/zone_groups.py:95 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:208 BOOLOP -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
-OPEN custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "KeyError: 'errors'", 'tests/assistant.py': "KeyError: 'errors'", 'tests/features_surface.py': "KeyError: 'errors'", 'tests/features.py': "KeyError: 'errors'"}; time limit: none; cannot judge: none; not run: 9 
+OPEN custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "KeyError: 'errors'", 'tests/assistant.py': "KeyError: 'errors'", 'tests/features_surface.py': "KeyError: 'errors'", 'tests/features.py': "KeyError: 'errors'", 'tests/doc_claims.py': "KeyError: 'errors'"}; time limit: none; cannot judge: none; not run: 8 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "NameError: name 'error' is not defined"}; time limit: none; cannot judge: none; not run: 9 
 OPEN custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 9 
 OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': 'TypeError: unsupported format string passed to NoneType.__format__'}; time limit: none; cannot judge: none; not run: 9 
 OPEN custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "NameError: name 'key' is not defined", 'tests/assistant.py': "NameError: name 'key' is not defined", 'tests/features_surface.py': "NameError: name 'key' is not defined", 'tests/features.py': "NameError: name 'key' is not defined"}; time limit: none; cannot judge: none; not run: 9 
 
-still running: base tests/doc_claims.py for 4 min; null tests/doc_claims.py for 3 min; custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF tests/doc_claims.py for 2 min; custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/doc_claims.py for 2 min
+still running: custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF tests/doc_claims.py for 6 min; custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/doc_claims.py for 6 min; custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/doc_claims.py for 1 min; custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF tests/doc_claims.py for 0 min
 VERDICT: INCOMPLETE

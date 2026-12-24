@@ -23,6 +23,12 @@
   "seconds": 32.5,
   "harmless": "LIVES"
  },
+ "tests/doc_claims.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 419.5,
+  "harmless": "LIVES"
+ },
  "tests/features.py": {
   "rc": 0,
   "failed": 0,
