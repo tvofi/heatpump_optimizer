@@ -1,60 +1,47 @@
-Design review: revise aea30c0092e9728dc94b6aa49e7e118ffcf2e0aa class-open: S9 moves the chart buttons off the "now" label only at 600 px and below; the same overlap is on every wider touch screen, a phone held sideways included
+Design review: approve c6d03ba6a1cd5a4e38bd5dae6d99cb4e41232217
 
-Round 2, against the round 1 verdict on `275efae7c3`. Read at `origin/main` `0ad00ad3c4`; production code there equals the note's base `b669484abf`. The point of round 1 is cured. One new point, in a row that is new in revision 2; the cure is one condition and its test.
+Round 3, against the round 2 verdict on `aea30c0092`. Read at `origin/main` `29be5a7849`. The card there is byte-identical to the one at the note's base `b669484abf`. The one point of round 2 is cured; no decision is open.
 
-## Round 1 points
+## Round 2 point
 
-| point | state |
-|---|---|
-| dr-1, heat-loss flag | cured, run by its own case below |
-| dr-2, `space` | cured: `served_duty("space")` is None, and the note says that cell stays unknown by design, with the test on `heating`, `heat` and `space heating` |
-| dr-3, previews | cured: legend and tooltip (full, no hot water, no lower floor), pill, controls and Setup, light and dark, 375 and 1280 px |
-| dr-4 to dr-8 | each answered in the note |
+**dr2-1, buttons over the "now" label beyond 600 px: cured.** The note drops the width query. A predicate compares the foot of the buttons with the top of the label at the drawn size, so pointer and width both feed it. Checked in the card: the label's baseline is `top + font + 4`, so its top is `top + 4` as the note says; the button floor and `_targetMinPx()` read the same pointer query, and the 0.5 px between them is on the safe side; the drawn width is written before `_chartBlock` would ask the predicate.
 
-dr-1, run through `probe_install` and `learner_unmetered` at main:
+Its own cases, on the note's spike patch in Chromium: 20 pans that take "now" from 0.08 to 0.96 of the drawing's width, worst of six languages, tile and dialog.
 
-| setup | today | revision 1 | revision 2 |
-|---|---|---|---|
-| nothing; switch alone; set-point alone | no | **yes** | no |
-| switch and set-point; switch declared on/off | no | no | no |
-| electric energy counter alone; COP sensor alone; flow with one probe | no | **yes** | no |
-| heat energy or thermal power, with or without control; flow with both probes | no | yes | yes |
-| thermal power marked as an estimate | no | yes | yes, stated and pinned by a test row |
-| power meter, with or without heat | yes | yes | yes |
+| viewport | touch: reset / any button | mouse: reset / any button |
+|---|---|---|
+| 375 x 812 | 0 / 0 | 0 / 0 |
+| 812 x 375 | 0 / 0 | 0 / 0 |
+| 768 x 1024 | 0 / 0 | 0 / 0 |
+| 1024 x 768 | 0 / 0 | 0 / 0 |
+| 1280 x 800 | 0 / 0 | 0 / 0 |
 
-Every setup with no power or heat meter reads as today.
+Every width from 320 to 1920 px: vertical gap between the label and the nearest button, which holds for any pan. I ran each second width at height 800, each eighth at 375 and 1200, and every width at 985 to 1010 and 1270 to 1296, around the two mouse switch points. The unpatched card, the control, was run at each twentieth width, heights 375 and 800.
 
-## Revise point
+| card | pointer | where | sizes | overlap | least gap |
+|---|---|---|---|---|---|
+| patched | touch | tile | 1256 | 0 | 17.9 px |
+| patched | touch | dialog | 1256 | 0 | 17.9 px |
+| patched | mouse | tile | 1256 | 0 | 1.8 px |
+| patched | mouse | dialog | 1256 | 0 | 2.2 px |
+| unpatched | touch | tile | 162 | 162 | -27.5 px |
+| unpatched | touch | dialog | 162 | 162 | -27.9 px |
+| unpatched | mouse | tile | 162 | 90 | -14.1 px |
+| unpatched | mouse | dialog | 162 | 116 | -14.2 px |
 
-1. **class-open: S9 *Controls*, row 26.** The note puts the new row in the `max-width: 600px` query and says "Wider views keep the overlay". The cause is the pointer, not the width: `(hover: none)` keeps the buttons visible (C:9063) and the coarse floor makes them 44 px (C:8724). Run on the unmodified card, English, 20 pan positions with "now" swept over the whole plot:
-
-   | viewport | pointer | reset meets "now" | any of the three buttons meets it |
-   |---|---|---|---|
-   | 375 x 812 | touch | 4 | 10 |
-   | 812 x 375 | touch | 2 | 5 |
-   | 768 x 1024 | touch | 2 | 5 |
-   | 1024 x 768 | touch | 2 | 4 |
-   | 1280 x 800 | touch | 2 | 3 |
-   | 1280 x 800 | mouse, 24 px buttons | 0 | 0 |
-
-   After S9 as written, rows 2 to 5 stay. (The note counts 6 or 7 at 375 px; this sweep is another one, so only the direction is compared.)
-   Wanted: the row also applies on touch at any width, for example `@media (max-width: 600px), (hover: none), (pointer: coarse)`; the mouse layout keeps the overlay. The test adds 812 x 375 and 768 x 1024 with touch, counts all three buttons and not only reset, and keeps 1280 with a mouse as the null. Add the "now" case to section 5, and a preview of the controls at one wide touch size.
-   Carry: R12-SEAM-card-visual-F (item dr2-1)
+With a mouse the row ends at a 1282 px tile and a 996 px dialog chart, as the note says. The drawing's height is the same before and after at all 488 charts compared.
 
 ## The rest of the delta holds
 
-- **Rows 26 to 29 and their finding texts** (`f6b271e88e`): each behaviour changed is one the text names.
-- **S9 *Controls*, layout**: the dialog's chart has a fixed aspect ratio (C:9224) with the drawing at `height: 100%`. Tried in Chromium with a 48 px row in that shape: the box grows by 48 px, the drawing keeps its height and the next block moves down. No overflow.
-- **S9 *Hover***: recomputed in light, 4.56:1 idle, 4.22:1 on the Configure button, 3.87:1 on a slot row, whose hit area is painted over its text. All as the note says.
-- **S9 *Editor***: `_onValueChanged` calls no check today, and `parseConfig` refuses hours outside 1 to 168 and a currency that is not three letters. One pair of predicates for both is the right owner.
-- **S9 *Type***: the five pixel sizes are the five in the style block.
-- **Stack**: `handoff/r12-fix-modes-f` `5f4e25bbdb` is the only ref read that changes the card, as the note says. Read: the open pull requests that touch shared files and the r12 `-f` handoffs. No open `design/*` note seen claims these functions; new ones since round 1 were checked by name only.
+- **Finding**: D4-s1-03 (`f6b271e88e`) asks for the controls above the plot; the mouse and wide cases are the same fault from the same cause, and the note states their cost: 28 px, and buttons that show without hovering.
+- **Evidence plan**: the tests cover all three buttons, tile and dialog, three touch sizes and one mouse size, with 1280 x 800 mouse dialog as the null and a check that the label moved. The predicate's comparison and target size are in the mutation proof.
+- **Preview**: `previews/controls-wide.png` shows before and after at two wide touch sizes and two mouse sizes, light and dark.
+- **Siblings**: one function draws the buttons for tile and dialog. No other `design/*` note among the 25 newest names the card or these functions. The changes in flight that touch the card do not touch them.
 - **Size**: still one pull request of size L.
 
 ## Notes for the fixer
 
-- `tests/features_surface.py`, where the replay tests now go, is also changed by #4843, #4855, #4879 and #4907; the Stack line does not list it. Carry: R12-SEAM-card-visual-F (item dr2-2)
-- The font-size allowlist near `tests/card.mjs:17175` accepts 11, 12 and 13 px. Tighten it with row 29, or a new fixed size passes. Carry: R12-SEAM-card-visual-F (item dr2-3)
-- Row 28: a stored configuration that is already invalid (hours 200 written by hand) has no "last valid value". Test an unrelated edit on it: the refused key must not be sent again. Carry: R12-SEAM-card-visual-F (item dr2-4)
-- The tooltip's height limit reads the drawing's height (C:23197). With the buttons in their own row, take the drawing's offset into its top as the note says, and check its foot at the same positions. Carry: R12-SEAM-card-visual-F (item dr2-5)
-- Rows 1 to 25 and S1, S3, S5 to S8 were reviewed in round 1. Only the tooltip rule in S8 changed, and its figures were not measured again here. Carry: dismissed: no change needed (item dr2-6)
+- #4843 has merged since the note was written, and it touches `docs/dashboard-card.md` and `coordinator.py`. Read both again at your merge base. Carry: R12-SEAM-card-visual-F (item dr3-1)
+- The round 2 notes stay open, since revision 3 changes only the controls: `tests/features_surface.py` is shared with other pull requests (dr2-2), the font-size allowlist in `tests/card.mjs` (dr2-3), a stored editor value that is already invalid (dr2-4), the tooltip's foot once the buttons have their own row (dr2-5). Carry: R12-SEAM-card-visual-F (items dr2-2 to dr2-5)
+- The spike passes the label's top through a global. The note's shape, `renderChart` returning `top`, is the one to build. Carry: R12-SEAM-card-visual-F (item dr3-2)
+- The predicate takes the button height from the target floor. A theme that sets `--hpo-text-sm` above about 22 px would make mouse buttons taller than that floor. Carry: dismissed: needs an extreme theme override (item dr3-3)
