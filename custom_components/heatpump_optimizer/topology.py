@@ -1138,7 +1138,7 @@ def describe_setup(
             "valid": layout.selectable
             and topology_layout_valid(
                 layout.key,
-                two_zone=p.two_zone_enabled,
+                two_zone=p.several_zones,
                 throttling=valve,
                 wood_probe=p.wood_tank_configured,
             ),

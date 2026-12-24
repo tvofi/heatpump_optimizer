@@ -8602,6 +8602,10 @@ R.check("three groups are drawn as three zones on the feeder's one supply and on
         == [("zone_g0", "radiators"), ("zone_g1", "floor"), ("zone_g2", "radiators")]
         and [j["id"] for j in _nz_none["plant"]["junctions"]] == ["j_supply_buffer_tank", "j_return_buffer_tank"]
         and _nz_none["zone_emitters"] == dict(zip(_nz_zones3, ("radiators", "floor", "radiators"))))
+R.check("the layout three groups run is one the editor offers them; a single group is offered no second tank",
+        {e["key"]: e["valid"] for e in _nz_tank4["catalog"]}[_nz_tank4["layout"]] and not {
+            e["key"]: e["valid"] for e in _nz_topo.describe_setup(_nz_stored(
+                1, **_nz_valved, external_heat_enabled=True, wood_tank_top_entity="sensor.w"))["catalog"]}[_nz_tank4["layout"]])
 _nz_solo = _nz_topo.describe_setup(_nz_stored(1))["plant"]
 R.check("one group hangs straight on the tank, with no tee",
         _nz_solo["junctions"] == [] and [q["id"] for q in _nz_solo["parts"] if q["kind"] == "zone"] == ["zone_g0"])

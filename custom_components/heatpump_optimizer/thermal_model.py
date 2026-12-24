@@ -407,19 +407,18 @@ class ThermalParameters:
         if cached is not None and cached[0] == key:
             return cached[1]
         throttling = mixing_valve.is_throttling(self.mixing_valve_mode)
-        several = len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled
         if self.nzone_active and throttling and zone_bypasses_valve(self):
             value = TOPOLOGY_VALVE_UPPER_DIRECT_SLAB
         elif self.topology_layout_override and topology_layout_valid(
             self.topology_layout_override,
-            two_zone=several,
+            two_zone=self.several_zones,
             throttling=throttling,
             wood_probe=self.wood_tank_configured,
         ) and not (self.nzone_active and self.topology_layout_override == TOPOLOGY_VALVE_UPPER_DIRECT_SLAB):
             value = self.topology_layout_override
         elif not throttling:
             value = TOPOLOGY_NO_VALVE
-        elif several and self.wood_tank_configured:
+        elif self.several_zones and self.wood_tank_configured:
             value = TOPOLOGY_TWO_TANK_4WAY
         else:
             value = TOPOLOGY_SINGLE_TANK_VALVE
@@ -633,6 +632,11 @@ class ThermalParameters:
     def nzone_active(self) -> bool:
         """Whether the house runs its configured zone groups, whatever its other zone settings say."""
         return bool(self.zone_groups)
+
+    @property
+    def several_zones(self) -> bool:
+        """Whether the house has more than one heated zone: its groups, or its two floors."""
+        return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled
 
     @property
     def zone_heat_losses(self) -> tuple[float, ...]:
