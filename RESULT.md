@@ -109,11 +109,11 @@ PLANNED COMMANDS (rc or status):
  98 PASS rc=0 Show the twin-run reader refusing its own fixtures
  99 PASS rc=0 Show the seat venv recipe refusing its own fixtures
 100 PASS rc=0 Show the gh call-log shim refusing its own fixtures
-101 NOT RUN
-102 NOT RUN
-103 NOT RUN
-104 NOT RUN
-105 NOT RUN
+101 PASS rc=0 Show the cloud setup profile refusing its own fixtures
+102 PASS rc=0 Show the state-doc writer refusing its own fixtures
+103 PASS rc=0 Show the outside-contributor contract (tools/pr/outside.py) refusing its own fixtures
+104 PASS rc=0 Show the tick loop refusing its own fixtures
+105 PASS rc=0 Show the heartbeat andon refusing its own fixtures
 106 NOT RUN
 107 NOT RUN
 108 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 100 of 132 (through step 100)
+STEPS RUN: 105 of 132 (through step 105)
