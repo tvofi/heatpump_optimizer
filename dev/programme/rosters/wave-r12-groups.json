@@ -10207,9 +10207,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r12-fix-money-hybrid-f",
-    "commit": "e5f718e3c0f487e395a31d08f01776f5b3a6401c",
+    "commit": "5d92b1e54c87464e1f6ac99a71db15af14b6568a",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4911,
