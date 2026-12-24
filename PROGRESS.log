@@ -21,3 +21,4 @@
 1798152492 INBOX acked through 8
 1798152515 INBOX acked through 9
 1798152559 HB ANSWER to note 8: part 1 shares code with the open part of R12-NZONE-LEARNER (sysid.py _held_equilibrium/_held_groups, zone_learning.py replay_params): an edge. With R12-NZONE-CONFIG-FLOW: none in part 1; part 2 shares zone_answers.py, zone_flow.py, quick_setup.py, topology.py and texts
+1798152580 CKPT handed off design/r12-owner-emitter-conductance 7c813fbe29c34519ccc11e7b9680de6eed8b4ca3 snapshot 816d8b5657ee
