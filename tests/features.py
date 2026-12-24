@@ -30655,7 +30655,7 @@ R.check(
 _xf = _t2_coord()
 _xf_calls = []
 _xf_real = _xf._observe_frequency
-_xf._observe_frequency = lambda: (_xf_calls.append(1), _xf_real())[1]
+_xf._observe_frequency = lambda split=None: (_xf_calls.append(1), _xf_real())[1]
 _xf._record_accuracy()
 R.check(
     "a cycle's accuracy close takes exactly one frequency sample, even with nothing pending",
