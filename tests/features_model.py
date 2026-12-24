@@ -9607,5 +9607,36 @@ R.check("a ratio that is not a number leaves the split and the model as they wer
         f"{_zl_kept} {lower_split(_zl_set)}")
 
 
+def _zl_run(times=1, unread=None, sun=0.0, blown=False, **cfg):
+    """``times`` equal dark intervals: what each run answers, the split, the freeze noted and the saves."""
+    c, saves = _zl_coord(**{**_ZL_FLOORS, **_ZL_SENSOR, **cfg}), []
+
+    async def saved():
+        saves.append(lower_split(c).samples)
+
+    c._async_save_thermal_learning = saved
+    if unread:
+        c._input_health = SimpleNamespace(readings={unread: SimpleNamespace(problem="stale", key=unread, entity_id="sensor.x", value=1.0, ok=False)})
+    if blown:
+        c._thermal_model.simulate_step = mock.Mock(side_effect=RuntimeError("planted"))
+    opened = replace(_zl_state(20.0, -5.0, sun), upper_floor_temperature=21.0, slab_temperature=27.0)
+    c._current_state = replace(opened, lower_floor_temperature=19.9)
+    interval = _zl_cm.FabricInterval(opened, datetime(2026, 1, 12, 2, 0, tzinfo=UTC), datetime(2026, 1, 12, 2, 30, tzinfo=UTC), 0.5, 2.0)
+    answers = {asyncio.run(learn_lower(c, interval)) for _ in range(times)}
+    return answers, lower_split(c).samples, dict(c._learner_freezes).get("lower") is not None, saves
+
+
+_zl_runs = {
+    "folds": _zl_run(), "ten": _zl_run(10), "no thermometer": _zl_run(lower_floor_temp_entity=None),
+    "sunlit": _zl_run(sun=200.0), "replay fails": _zl_run(blown=True), "lower unread": _zl_run(unread="lower_floor_temp_entity"),
+    "outdoor unread": _zl_run(unread="outdoor_temp_entity")}
+R.check("the learner folds and saves on the tenth sample; no thermometer in the zone answers False and notes nothing; a frozen input is noted and "
+        "folds nothing; a sunlit interval or a failed replay folds nothing and leaves the span clean",
+        _zl_runs["folds"] == ({True}, 1, False, []) and _zl_runs["ten"] == ({True}, 10, False, [10])
+        and _zl_runs["no thermometer"] == ({False}, 0, False, [])
+        and all(_zl_runs[k] == ({True}, 0, False, []) for k in ("sunlit", "replay fails"))
+        and all(_zl_runs[k] == ({False}, 0, True, []) for k in ("lower unread", "outdoor unread")), f"{_zl_runs}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
