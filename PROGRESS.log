@@ -64,3 +64,4 @@
 1798109039 CKPT merged r12-stack-next 740a5e5f as b0145a6a (one conflict, both sides kept); structure passes; whole suite running on it snapshot 34b8f0650156
 1798109451 HB alive
 1798110056 HB alive
+1798110286 CKPT suite at b0145a6a nearly done, 12 legacy plants and goldens unmoved. FYI: r12-stack-next itself reads D5 s4 4414 and with physics+tank-credit 4516>4500 (trimmed here to 4500 or less); and the stack's tests/features_plan.py comment 'What the live half never reads' is over 40 words (doc_claims comment ratchet red vs main), not edited here snapshot 84b5e261d2e0
