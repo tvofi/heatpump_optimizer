@@ -43,5 +43,15 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return float(share) if share.ndim == 0 else share",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:_row_unit BOOLOP c04da511": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    unit_class = pair[1].get(\"unit_class\") if pair and isinstance(pair[1], Mapping) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`unit_class = pair[1].get(\"unit_class\") if pair or isinstance(pair[1], Mapping) else None`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND e1077384": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if kwh > 0 or name != SCENARIO_COMFORT_LINE:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kwh >= 0 or name != SCENARIO_COMFORT_LINE:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
   }
 }
