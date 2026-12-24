@@ -1,0 +1,7 @@
+COPY-CLAIMED: tests/entities.py defines '_settled', which is production's pump_arbiter._settled
+
+1 test-file symbol(s) share a name with production.
+A test must import the production symbol, not re-implement
+it: an assertion against a copy fails when the copy changes,
+not when production does. See tests/README.md -- 'import the
+real thing'.

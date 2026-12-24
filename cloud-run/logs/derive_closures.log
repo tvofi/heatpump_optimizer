@@ -1,0 +1,103 @@
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (2311.0s recorded): tests/stress.py, tests/edge.py, tests/features_surface.py, tests/block_duty.py, tests/env_drift.py, tests/solar_alignment.py, tests/open_meteo.py
+  lane 2 (2310.9s recorded): tests/entities.py, tests/harness_headers.py, tests/features_model.py, tests/config_flow_steps.py, tests/features_inputs.py, tests/layout.py, tests/boost_duration.py, tests/wood_advisor.py, tests/frontend.py
+  lane 3 (2311.0s recorded): tests/features.py, tests/dst_checks.py, tests/arch_score.py, tests/cycle_lane.py, tests/finite_boundary.py, tests/arch_score_head.py, tests/structure.py, tests/guard_pins.py, tests/manual_plan.py, tests/deployment_shape.py, tests/debug_collect.py, tests/golden.py, tests/ha_contract.py
+  lane 4 (2310.9s recorded): tests/features_plan.py, tests/doc_claims.py, tests/boost_drift_replay.py, tests/optimality.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/class_ratchet.py, tests/backtest.py, tests/validate.py, tests/features_actuation.py, tests/assistant.py, tests/features_dhw.py, tests/features_cycle.py, tests/typing_ruler.py, tests/md_tables.mjs
+  heavy slot: taken slot=0 label=derive-1366 expires_at=2026-12-24T12:40:00.281650+00:00
+lane plan: 4 lane(s) for 45 script(s), bound 4
+  lane 1 (2311.0s recorded): tests/stress.py, tests/edge.py, tests/features_surface.py, tests/block_duty.py, tests/env_drift.py, tests/solar_alignment.py, tests/open_meteo.py
+  lane 2 (2310.9s recorded): tests/entities.py, tests/harness_headers.py, tests/features_model.py, tests/config_flow_steps.py, tests/features_inputs.py, tests/layout.py, tests/boost_duration.py, tests/wood_advisor.py, tests/frontend.py
+  lane 3 (2311.0s recorded): tests/features.py, tests/dst_checks.py, tests/arch_score.py, tests/cycle_lane.py, tests/finite_boundary.py, tests/arch_score_head.py, tests/structure.py, tests/guard_pins.py, tests/manual_plan.py, tests/deployment_shape.py, tests/debug_collect.py, tests/golden.py, tests/ha_contract.py
+  lane 4 (2310.9s recorded): tests/features_plan.py, tests/doc_claims.py, tests/boost_drift_replay.py, tests/optimality.py, tests/plan_view.py, tests/card.mjs, tests/card_drift.mjs, tests/class_ratchet.py, tests/backtest.py, tests/validate.py, tests/features_actuation.py, tests/assistant.py, tests/features_dhw.py, tests/features_cycle.py, tests/typing_ruler.py, tests/md_tables.mjs
+  [12:10:00] record tests/entities.py 
+  [12:10:00] record tests/stress.py 
+  [12:10:00] record tests/features.py 
+  [12:10:00] record tests/features_plan.py 
+  [12:32:18] done   tests/stress.py (exit 0)
+  [12:32:18] record tests/edge.py 
+  [12:32:22] done   tests/features_plan.py (exit 0)
+  [12:32:22] record tests/doc_claims.py 
+  [12:33:34] done   tests/edge.py (exit 0)
+  [12:33:34] record tests/features_surface.py 
+  [12:35:14] done   tests/features_surface.py (exit 0)
+  [12:35:14] record tests/block_duty.py 
+  [12:35:37] done   tests/block_duty.py (exit 0)
+  [12:35:37] record tests/env_drift.py --cache-key origin/main --all
+  [12:35:39] done   tests/env_drift.py (exit 0)
+  [12:35:39] record tests/solar_alignment.py 
+  [12:35:42] done   tests/solar_alignment.py (exit 0)
+  [12:35:42] record tests/open_meteo.py 
+  [12:35:43] done   tests/open_meteo.py (exit 0)
+  [12:39:55] done   tests/doc_claims.py (exit 0)
+  [12:39:55] record tests/boost_drift_replay.py 
+  [12:40:42] done   tests/features.py (exit 0)
+  [12:40:42] record tests/dst_checks.py 
+  [12:41:52] done   tests/dst_checks.py (exit 0)
+  [12:41:52] record tests/arch_score.py --smoke
+  [12:45:08] done   tests/boost_drift_replay.py (exit 0)
+  [12:45:08] record tests/optimality.py 
+  [12:46:22] done   tests/arch_score.py (exit 0)
+  [12:46:22] record tests/cycle_lane.py 
+  [12:50:02] done   tests/cycle_lane.py (exit 0)
+  [12:50:02] record tests/finite_boundary.py 
+  [12:50:21] done   tests/optimality.py (exit 0)
+  [12:50:21] record tests/plan_view.py 
+  [12:50:23] done   tests/plan_view.py (exit 0)
+  [12:50:23] record tests/card.mjs 
+  [12:53:40] done   tests/finite_boundary.py (exit 0)
+  [12:53:40] record tests/arch_score_head.py 
+  [12:54:34] done   tests/card.mjs (exit 0)
+  [12:54:34] record tests/card_drift.mjs 
+  [12:54:41] done   tests/card_drift.mjs (exit 0)
+  [12:54:41] record tests/class_ratchet.py 
+  [12:55:43] done   tests/arch_score_head.py (exit 0)
+  [12:55:43] record tests/structure.py 
+  [12:56:34] done   tests/structure.py (exit 0)
+  [12:56:34] record tests/guard_pins.py 
+  [12:56:54] done   tests/guard_pins.py (exit 0)
+  [12:56:54] record tests/manual_plan.py 
+  [12:57:07] done   tests/manual_plan.py (exit 0)
+  [12:57:07] record tests/deployment_shape.py 
+  [12:57:13] done   tests/deployment_shape.py (exit 0)
+  [12:57:13] record tests/debug_collect.py 
+  [12:57:13] done   tests/class_ratchet.py (exit 0)
+  [12:57:13] record tests/backtest.py 
+  [12:57:16] done   tests/debug_collect.py (exit 0)
+  [12:57:16] record tests/golden.py --only __no_such_scenario__
+  [12:57:18] done   tests/golden.py (exit 0)
+  [12:57:18] record tests/ha_contract.py 
+  [12:57:19] done   tests/ha_contract.py (exit 0)
+  [12:58:57] done   tests/backtest.py (exit 0)
+  [12:58:57] record tests/validate.py 
+  [12:59:40] done   tests/validate.py (exit 0)
+  [12:59:40] record tests/features_actuation.py 
+  [12:59:54] done   tests/features_actuation.py (exit 0)
+  [12:59:54] record tests/assistant.py 
+  [12:59:59] done   tests/assistant.py (exit 0)
+  [12:59:59] record tests/features_dhw.py 
+  [13:00:02] done   tests/features_dhw.py (exit 0)
+  [13:00:02] record tests/features_cycle.py 
+  [13:00:04] done   tests/features_cycle.py (exit 0)
+  [13:00:04] record tests/typing_ruler.py 
+  [13:00:47] done   tests/typing_ruler.py (exit 0)
+  [13:00:47] record tests/md_tables.mjs 
+  [13:00:47] done   tests/md_tables.mjs (exit 0)
+  [13:01:04] done   tests/entities.py (exit 0)
+  [13:01:04] record tests/harness_headers.py 
+  [13:05:05] done   tests/harness_headers.py (exit 0)
+  [13:05:05] record tests/features_model.py 
+  [13:07:28] done   tests/features_model.py (exit 0)
+  [13:07:28] record tests/config_flow_steps.py 
+  [13:08:15] done   tests/config_flow_steps.py (exit 0)
+  [13:08:15] record tests/features_inputs.py 
+  [13:09:31] done   tests/features_inputs.py (exit 0)
+  [13:09:31] record tests/layout.py 
+  [13:09:58] done   tests/layout.py (exit 0)
+  [13:09:58] record tests/boost_duration.py 
+  [13:10:00] done   tests/boost_duration.py (exit 0)
+  [13:10:00] record tests/wood_advisor.py 
+  [13:10:02] done   tests/wood_advisor.py (exit 0)
+  [13:10:02] record tests/frontend.py 
+  [13:10:02] done   tests/frontend.py (exit 0)
+
+recorded into cloud-run/derive; tests/closures.json left untouched (--record-only)

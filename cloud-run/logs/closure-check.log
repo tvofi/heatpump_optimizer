@@ -1,0 +1,121 @@
+UNDER-SCOPED: tests/arch_score.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/arch_score.py.json
+note: tests/arch_score.py lists 1 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/arch_score_head.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/arch_score_head.py.json
+note: tests/arch_score_head.py lists 1 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/assistant.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/assistant.py.json
+UNDER-SCOPED: tests/backtest.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/backtest.py.json
+note: tests/backtest.py lists 6 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/block_duty.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/block_duty.py.json
+note: tests/block_duty.py lists 2 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/boost_drift_replay.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/boost_drift_replay.py.json
+note: tests/boost_drift_replay.py lists 4 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/boost_duration.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/boost_duration.py.json
+UNDER-SCOPED: tests/card.mjs really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/plan_view.py.json
+note: tests/card.mjs lists 2 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/card_drift.mjs really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/plan_view.py.json
+note: tests/card_drift.mjs lists 9 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/class_ratchet.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/class_ratchet.py.json
+note: tests/class_ratchet.py lists 77 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/config_flow_steps.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/config_flow_steps.py.json
+UNDER-SCOPED: tests/cycle_lane.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/cycle_lane.py.json
+UNDER-SCOPED: tests/debug_collect.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/debug_collect.py.json
+note: tests/debug_collect.py lists 4 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/deployment_shape.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/deployment_shape.py.json
+note: tests/deployment_shape.py lists 2 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/doc_claims.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/doc_claims.py.json
+UNDER-SCOPED: tests/edge.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/edge.py.json
+note: tests/edge.py lists 5 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/entities.py.json
+note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/env_drift.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/env_drift.py.json
+note: tests/env_drift.py lists 1 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/features.py really reads 2 file(s) the committed closure does not list:
+    cloud-run/derive/dst_checks.py.json
+    cloud-run/derive/features.py.json
+UNDER-SCOPED: tests/features_actuation.py really reads 2 file(s) the committed closure does not list:
+    cloud-run/derive/features_actuation.py.json
+    custom_components/heatpump_optimizer/process_worker.py
+UNDER-SCOPED: tests/features_cycle.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/features_cycle.py.json
+UNDER-SCOPED: tests/features_dhw.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/features_dhw.py.json
+UNDER-SCOPED: tests/features_inputs.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/features_inputs.py.json
+UNDER-SCOPED: tests/features_model.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/features_model.py.json
+note: tests/features_model.py lists 1 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/features_plan.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/features_plan.py.json
+UNDER-SCOPED: tests/features_surface.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/features_surface.py.json
+note: tests/features_surface.py lists 1 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/finite_boundary.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/finite_boundary.py.json
+note: tests/finite_boundary.py lists 2 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/frontend.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/frontend.py.json
+UNDER-SCOPED: tests/golden.py really reads 2 file(s) the committed closure does not list:
+    cloud-run/derive/env_drift.py.json
+    cloud-run/derive/golden.py.json
+note: tests/golden.py lists 1 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/guard_pins.py really reads 2 file(s) the committed closure does not list:
+    cloud-run/derive/guard_pins.py.json
+    custom_components/heatpump_optimizer/silent_mode.py
+note: tests/guard_pins.py lists 4 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/ha_contract.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/ha_contract.py.json
+UNDER-SCOPED: tests/harness_headers.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/harness_headers.py.json
+note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/layout.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/layout.py.json
+UNDER-SCOPED: tests/manual_plan.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/manual_plan.py.json
+note: tests/manual_plan.py lists 2 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/open_meteo.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/open_meteo.py.json
+UNDER-SCOPED: tests/optimality.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/optimality.py.json
+note: tests/optimality.py lists 6 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/plan_view.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/plan_view.py.json
+note: tests/plan_view.py lists 4 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/solar_alignment.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/solar_alignment.py.json
+note: tests/solar_alignment.py lists 4 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/stress.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/stress.py.json
+note: tests/stress.py lists 4 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/structure.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/structure.py.json
+UNDER-SCOPED: tests/typing_ruler.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/typing_ruler.py.json
+UNDER-SCOPED: tests/validate.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/validate.py.json
+note: tests/validate.py lists 6 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/wood_advisor.py really reads 1 file(s) the committed closure does not list:
+    cloud-run/derive/wood_advisor.py.json
+note: tests/wood_advisor.py lists 4 file(s) this run did not touch (safe: over-scoped)
+
+43 closure(s) are stale. Re-derive the named script:
+    ./tests/derive_closures.sh --single <script>
+and commit tests/closures.json. A full derive_closures.sh off
+Linux replaces node-lane recordings; --single cannot shrink them.

@@ -1,0 +1,5 @@
+Restore the check source from the base commit	cloud-run/wave/01-restore-the-check-source-from-the-base-commit.sh
+Drive the wave script's branching	cloud-run/wave/02-drive-the-wave-script-s-branching.sh
+Refuse two readers of one concept that disagree	cloud-run/wave/03-refuse-two-readers-of-one-concept-that-disagree.sh
+Show the agreement lane refusing each shape it exists to refuse	cloud-run/wave/04-show-the-agreement-lane-refusing-each-shape-it-exists-to-ref.sh
+Check the bug-class register against the rounds in the tree	cloud-run/wave/05-check-the-bug-class-register-against-the-rounds-in-the-tree.sh
