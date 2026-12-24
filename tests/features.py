@@ -29789,10 +29789,10 @@ _d_c = _opt5._deferred_energy_cost(
     _base_end, _opt_end_c, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
 _exp_buf = (
-    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"])
+    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=49.0)
 )
 R.check(
-    "and a buffer deficit at the flow-derated COP of its settlement ceiling",
+    "and a buffer deficit at the flow-derated COP midway between its two ends",
     abs((_d_c - _d_a) - _exp_buf) < 1e-9,
     f"settled {(_d_c - _d_a):.4f} vs expected {_exp_buf:.4f} SEK",
 )

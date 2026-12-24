@@ -15,10 +15,18 @@ from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.loader import async_get_integration
 
 from . import const as c, hybrid_source, scenario_savings
-from .currency import declared_currency, figure_currency
+from .currency import adopted_currency, declared_currency, figure_currency
 from .entry_config import EntryConfig
 from .grid_fee import GridFeeSchedule
-from .inputs import normalize_energy_kwh, normalize_power_kw, normalize_price_per_kwh, normalize_temperature_c
+from .inputs import (
+    ENERGY_UNIT_TO_KWH,
+    POWER_UNIT_TO_KW,
+    TEMPERATURE_UNIT_TO_C,
+    normalize_energy_kwh,
+    normalize_power_kw,
+    normalize_price_per_kwh,
+    normalize_temperature_c,
+)
 from .issues import set_issue
 from .ledger import MonthlyLedger, month_key
 from .payload import GridView
@@ -233,6 +241,7 @@ def validate_scenario_input(
     hass: HomeAssistant,
     cleaned: Mapping[str, Any],
     current: Mapping[str, Any],
+    adopted: str | None = None,
 ) -> dict[str, str]:
     """Validate scenario_savings step/options input; skipped when opt-in is False (N15)."""
     merged = {**current, **cleaned}
@@ -251,7 +260,7 @@ def validate_scenario_input(
     factor = _finite_field(errors, merged, c.CONF_SCENARIO_CURRENCY_FACTOR, gt_zero=True)
     if factor is None:
         return errors
-    feed_cur = figure_currency(hass, price_feed(merged))
+    feed_cur = figure_currency(hass, price_feed(merged), adopted)
     ent_id = merged.get(c.CONF_SCENARIO_ENTITY)
     return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor)
 
@@ -381,7 +390,7 @@ def grid_view_bundle(
     if not cfg.scenario_savings_enabled:
         return {"savings_months": sav_rows}
     sav_rows = scenario_savings.merge_scenario_rows(sav_rows, ledger, cfg, now, wood_configured=wood, hybrid_configured=hybrid)
-    cur = figure_currency(hass, price_feed(cfg))
+    cur = figure_currency(hass, price_feed(cfg), adopted_currency(owner))
     _, status, label = entry_live_scenario_state(hass, cfg, cur, spot_price, now, owner=owner)
     return {
         "savings_months": sav_rows,
@@ -405,7 +414,7 @@ def pending_scenario_field(
     """Return optional ``scenario_price`` pending-prediction entry."""
     if not cfg.scenario_savings_enabled:
         return {}
-    cur = figure_currency(hass, price_feed(cfg))
+    cur = figure_currency(hass, price_feed(cfg), adopted_currency(owner))
     return {"scenario_price": entry_live_scenario_state(hass, cfg, cur, spot_price, now, owner=owner)[0]}
 
 
@@ -473,6 +482,22 @@ def _meta_unit(meta: Mapping[str, tuple[int, Any]], sid: str | None) -> str | No
     return pair[1].get("unit_of_measurement") if pair and isinstance(pair[1], Mapping) else None
 
 
+#: Asked of the recorder by unit class; unasked, rows come in the entity's display unit.
+_STAT_UNITS: Final[dict[str, str]] = {"temperature": "°C", "energy": "kWh", "power": "kW"}
+_CLASS_UNITS: Final = (
+    ("temperature", TEMPERATURE_UNIT_TO_C), ("energy", ENERGY_UNIT_TO_KWH), ("power", POWER_UNIT_TO_KW),
+)
+
+
+def _row_unit(meta: Mapping[str, tuple[int, Any]], sid: str) -> str | None:
+    """The unit ``sid``'s rows arrive in: its class's requested one, else the metadata's."""
+    unit = _meta_unit(meta, sid)
+    pair = meta.get(sid)
+    unit_class = pair[1].get("unit_class") if pair and isinstance(pair[1], Mapping) else None
+    unit_class = unit_class or next((name for name, units in _CLASS_UNITS if unit in units), None)
+    return _STAT_UNITS.get(unit_class or "", unit)
+
+
 def _extract_series(
     stats: Mapping[str, list[Any]],
     meta: Mapping[str, tuple[int, Any]],
@@ -482,7 +507,7 @@ def _extract_series(
 ) -> dict[int, float]:
     if not sid or sid not in stats:
         return {}
-    src_u = _meta_unit(meta, sid)
+    src_u = _row_unit(meta, sid)
     out: dict[int, float] = {}
     for row in stats[sid]:
         val = row.get(field)
@@ -612,7 +637,7 @@ async def async_backfill_entry(
 
         def _fetch() -> tuple[dict[str, list[Any]], dict[str, tuple[int, Any]]]:
             stats = rec_stats.statistics_during_period(
-                hass, earliest, max_cutoff, targets["stat_ids"], "hour", None, {"mean", "change"}
+                hass, earliest, max_cutoff, targets["stat_ids"], "hour", dict(_STAT_UNITS), {"mean", "change"}
             )
             meta = rec_stats.get_metadata(hass, statistic_ids=targets["stat_ids"])
             return stats, meta
@@ -719,7 +744,7 @@ def on_ledger_loaded(
             thermal_model=rt["thermal_model"],
             vat=cfg.price_vat,
             surcharge=cfg.price_surcharge,
-            feed_currency=figure_currency(hass, price_feed(cfg)),
+            feed_currency=figure_currency(hass, price_feed(cfg), adopted_currency(entry)),
         ),
         utc_now=utc_now,
         on_save=on_save,
@@ -780,7 +805,7 @@ async def run_options_scenario_step(
     flatten_fn: Callable[[dict[str, Any]], dict[str, Any]],
 ) -> Any:
     """Render/submit options-flow ``scenario_savings`` step with decline persistence."""
-    cur = figure_currency(flow.hass, price_feed(flow._current))
+    cur = figure_currency(flow.hass, price_feed(flow._current), adopted_currency(flow._entry))
     was_enabled = bool(flow._current.get(c.CONF_SCENARIO_SAVINGS_ENABLED))
     res = await flow._page("scenario_savings", user_input, placeholders={"currency": cur})
     if user_input is not None and res.get("type") != "form":
@@ -797,4 +822,4 @@ async def async_validate_scenario_input(
     flow: Any, cleaned: Mapping[str, Any], current: Mapping[str, Any]
 ) -> dict[str, str]:
     """Async validator adapter for ``config_flow._SAVES``."""
-    return validate_scenario_input(flow.hass, cleaned, current)
+    return validate_scenario_input(flow.hass, cleaned, current, adopted_currency(getattr(flow, "_entry", None)))

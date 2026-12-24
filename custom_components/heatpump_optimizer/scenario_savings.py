@@ -29,6 +29,7 @@ from .ledger import (
 from .payload import SavingsMonth
 from .plan_step import covering_index
 from .price_model import PriceFailure, apply_price_adjustments, prices_from_entity_attributes
+from .pv import paid_price
 from .thermal_model import ThermalModel, power_for_heat_kw
 
 if TYPE_CHECKING:
@@ -335,10 +336,12 @@ def book_interval(
     fee = c.finite_float(pending["grid_fee"]) if "grid_fee" in pending else 0.0
     if fee is None:
         return
-    total_rate = scen_price + fee
+    export, surplus = pending.get("pv_export_price"), pending.get("pv_surplus_kw")
+    total_rate = paid_price(scen_price + fee, export, baseline_kw, surplus)
     b_kwh = baseline_kw * dt
     ledger.add(when, SCENARIO_BASELINE_LINE, kwh=b_kwh, sek=b_kwh * total_rate)
-    ledger.add(when, SCENARIO_ACTUAL_LINE, kwh=actual_kwh, sek=actual_kwh * total_rate)
+    ledger.add(when, SCENARIO_ACTUAL_LINE, kwh=actual_kwh,
+               sek=actual_kwh * paid_price(scen_price + fee, export, actual_kwh / dt, surplus))
     comfort_kw = c.finite_float(pending.get("comfort_kw"))
     if comfort_kw is not None and comfort_kw > 0:
         c_kwh = comfort_kw * dt
