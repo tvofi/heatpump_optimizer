@@ -83,7 +83,7 @@ from . import fault_hold, pump_schedule
 from .boost import CHANNEL_DHW, CHANNEL_SPACE, BoostState
 from .const import CONF_HEAT_PUMP_DEFROST_ENTITY, MODE_AUTO, MODE_ECONOMY, ROOM_AIR_RANGE_C
 from .entry_config import EntryConfig
-from .inputs import entry_reader, parse_bool, temperature_c
+from .inputs import entry_reader, parse_bool, room_temperature_c
 from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
@@ -328,21 +328,19 @@ def _other_zone_cold(inp: ArbiterInputs, limit: float, now: datetime) -> bool:
     return float(inp.state.lower_floor_temperature) < limit - MARGIN_K
 
 
-def _reading(event: Any) -> float | None:
-    """The event's room temperature in degC, or ``None`` if implausible."""
-    new_state = getattr(event, "data", {}).get("new_state")
-    unit = (getattr(new_state, "attributes", None) or {}).get("unit_of_measurement")
-    room = temperature_c(getattr(new_state, "state", None), unit)
+def _reading(event: Any, hass: Any = None, entity_id: str = "") -> float | None:
+    """The event's room temperature in degC, a thermostat's or a sensor's, or ``None`` if implausible."""
+    room = room_temperature_c(hass, entity_id, getattr(event, "data", {}).get("new_state"))
     low, high = ROOM_AIR_RANGE_C
     return room if room is not None and low <= room <= high else None
 
 
 def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
     """One room reading: cut the pump once when it is past the threshold."""
-    if (room := _reading(event)) is None:
+    inp = wiring.inputs()
+    if (room := _reading(event, inp.hass, held.room or "")) is None:
         return
     now = dt_util.now()
-    inp = wiring.inputs()
     if inp.entry_released:
         release(held)
         return

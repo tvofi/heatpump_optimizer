@@ -6684,7 +6684,8 @@ def _zr_heard(coord, *readings, then=()):
         with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
             for ids, action in list(coord.hass.state_listeners):
                 if entity in ids:
-                    action(SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C")}))
+                    action(SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C") if entity.startswith("sensor.") else FakeState(
+                        "heat", attributes={"current_temperature": room, "temperature": 21.0})}))
         out.append("cut" if held.cut_this_cycle else held.last_held)
     return [ids for ids, _action in coord.hass.state_listeners], out
 
@@ -6698,6 +6699,11 @@ _zr_ears = [
 R.check("the cut-off listens to the first group's own thermometer, with or without an indoor one, and to the indoor one where that group has none or there are no groups",
         _zr_ears == [([["sensor.cellar"]], ["cut", None, None]), ([["sensor.indoor"]], ["cut"]), ([["sensor.cellar"]], ["cut"]), ([], [None]),
                      ([["sensor.indoor"]], ["cut"])], str(_zr_ears))
+_zr_stats = [_zr_coord((_zr_replace(_ZR_CELLAR[0], sensor_entity="climate.cellar"), _ZR_CELLAR[1]), (15.9, 21.5)) for _ in range(2)]
+_zr_stats[1].hass.config = SimpleNamespace(units=SimpleNamespace(temperature_unit="°F"))
+_zr_stat = [_zr_heard(c, *(("climate.cellar", at) for at in temps)) for c, temps in zip(_zr_stats, ((16.6, 13.0, None, 99.0), (61.9, 55.4)))]
+R.check("a first group on a thermostat is cut by the thermostat's own temperature as by a sensor's, in the instance's unit, and not without one",
+        _zr_stat == [([["climate.cellar"]], ["cut", None, None, None]), ([["climate.cellar"]], ["cut", None])], str(_zr_stat))
 _zr_moved = _zr_heard(_zr_coord(_ZR_CELLAR, (15.9, 21.5)), ("sensor.cellar", 16.6), then=(_zr_replace(_ZR_CELLAR[0], sensor_entity="sensor.cellar2"), _ZR_CELLAR[1]))
 R.check("a first group on another thermometer drops the old one at the next cycle", _zr_moved == ([["sensor.cellar2"]], [None]), str(_zr_moved))
 _zr_far = {"room_temp_trajectory": [20.0], "upper_temp_trajectory": [20.5], "lower_temp_trajectory": [19.5]}  # with groups, the first two
