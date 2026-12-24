@@ -40,5 +40,8 @@ CMD selftest-27: rc=0
 CMD selftest-28: rc=0
 CMD selftest-29: rc=0
 CMD selftest-30: rc=0
-NOT RUN: coverage gate structure policy brief closure-no-copies
+CMD coverage-tree: rc=1
+FAIL coverage-tree rc=1: tools/coverage/coverage_tree.sh: line 96: W5P_WORK: set W5P_WORK to a private mktemp -d 
+coverage-ratchet: not run (no coverage.json produced at the expected path)
+NOT RUN: gate structure policy brief closure-no-copies
 VERDICT: FAIL
