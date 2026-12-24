@@ -31,3 +31,4 @@ step 3 (stress): rc=0 :: python3 tests/stress.py
 step 4 (structure): rc=0 :: python3 tests/structure.py
 step 5 (class_ratchet): rc=0 :: python3 tests/class_ratchet.py
   FAIL: CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+step 6 (policy_lint): rc=0 :: node tools/policy/policy_lint.mjs
