@@ -27,3 +27,4 @@ ran tests/deployment_shape.py exit=0 wall=4s
 ran tests/finite_boundary.py exit=0 wall=209s
 ran tests/golden.py exit=1 wall=214s
 ran tests/frontend.py exit=0 wall=0s
+ran tests/boost_drift_replay.py exit=0 wall=324s
