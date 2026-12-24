@@ -3,3 +3,4 @@
 1798153847 CKPT INIT: brief ciproxy-4918-459a8346-p-short claimed; setting up checkout at 459a8346 snapshot 020eba31a75a
 1798154142 CKPT config-flow-steps rc=0 (52s); env-drift and comment-ratchet running detached snapshot 0f03801cb8dc
 1798154452 HB alive
+1798154486 CKPT heartbeat: env-drift --all still running snapshot 88f9565fcf89
