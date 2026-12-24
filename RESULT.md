@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-15 site(s): 14 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 37 min on 4 workers.
+15 site(s): 14 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 41 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError; flow handles export/review/setup error branches and dynamic stored save cleanly; 
 pinned   custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL -- killed by tests/config_flow_steps.py: an untouched stored price sensor satisfies the entity source and is kept; price_entity: one already in force that is down does not block its
@@ -25,5 +25,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': 'TypeError: unsupported format string passed to NoneType.__format__'}; time limit: none; cannot judge: none; not run: 18 
 
-still running: custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/features.py for 5 min; custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/features_plan.py for 4 min
+still running: custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/features.py for 10 min; custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/features_plan.py for 9 min
 VERDICT: INCOMPLETE
