@@ -51,3 +51,24 @@ Repair: (1) optimizer.py commits every descent's end, scored in one batch, with 
 | shoulder/tariff+pv+cycle | 3141 | 2993 | 3027 | 16.403 | +0.00 % | +0.00 % |
 
 Open: winter/tariff+cycle stays about 10 percent above main's evaluations in the mean. Dropping the per-start polish where a start costs brings it to about 1640 with plans still better than main's, but the code records an owner ruling (#1208) that every start is polished, so that is not built.
+
+# DONE, 2026-12-24: what landed where
+
+This section replaces the "Open" paragraph above.
+
+| part | ref | state |
+|---|---|---|
+| every descent's end is committed, and a descent prices the peak smoothly | in batch B since ac9c9d8b | reviewed merge |
+| the batched peak bisection reads less | handoff/r12-fix-solver-eval-cost, 2206bc36 | reviewed merge at ff18f69f, then one test row and three ledger entries |
+| the starts descend side by side | handoff/r12-fix-solver-lockstep, c3c7aabb | mechanism accepted, delta waits for its review |
+
+Width on batch B, Linux, seven cells times four kernels, runs more than 0.1 percent dearer than main's plan: today 11 of 28, best three descents 7, every end pooled 1, every end pooled with the smooth descent 1.
+
+Stress ratio on an idle box, three readings: winter/tariff+cycle 183.2 170.0 191.9 (budget 207.3), winter/tariff+pv+cycle 185.4 187.7 204.7 (budget about 212). A set taken beside another test had one of six over, 213.2.
+
+Open:
+- tests / closures has to measure lockstep.py.
+- The full tests/stress.py was not run in this box. The solving thread's CPU share falls to about 0.94, which that script compares with its reference.
+- Tank at 53 C, otherwise shoulder/tariff+cycle: 3.47 percent dearer than main's plan on one of four kernels.
+- The Mac was not measured here. The room at 20.5 C, which stayed worse there, is better than main's plan on all four Linux kernels.
+- handoff-wip/r12-batch-b-features-fix is a stray duplicate of 37ae88a3, to be deleted; this box may not delete refs.
