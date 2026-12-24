@@ -35,3 +35,4 @@
 1798155167 CKPT merged d04e95af at b264afde; one unloaded entities run, then the handoff. For batch D, red on bare d04e95af too: features_plan.py (two combi exchange checks), typing_ruler.py (optimizer.py no-any-return) snapshot 5d71e3aa692d
 1798155203 HB alive
 1798156062 HB alive
+1798156487 CKPT handoff head pushed, body refused on a stale stack pin; repaired, entities rerunning, then both pushed again snapshot 35c3fae44d93
