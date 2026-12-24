@@ -67,7 +67,7 @@ from .dhw_charges import ChargeRuns
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
 from .entry_config import EntryConfig
-from .fd_gradient import batch_fd_gradient as _batch_fd_gradient
+from .fd_gradient import batch_fd_gradient as _batch_fd_gradient, run_once as _run_once
 from .manual_plan import _pin_is_free
 from .comfort_floor import mark_room_floor, raised_floor
 from .payload import (
@@ -1566,8 +1566,8 @@ def _lbfgsb_run(
             batch_objective, bounds, _LBFGSB_FD_EPS, memo,
         )
         jac = True
-    return _scoped_minimize(
-        fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
+    return _run_once(  # ``memo`` marks a run whose objective is fixed: not one moving a start
+        _scoped_minimize, batch_objective if jac and memo is not None else None, fun, x0, args=args, jac=jac, method="L-BFGS-B", bounds=bounds,
         options={"maxiter": maxiter, "ftol": 1e-6, "eps": _LBFGSB_FD_EPS},
     )
 

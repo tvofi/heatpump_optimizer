@@ -1,10 +1,36 @@
-"""The solver's batched finite-difference gradient: scipy's own 2-point rule, one batch per point (#97)."""
+"""The solver's batched finite-difference gradient: scipy's own 2-point rule, one batch per point (#97).
+
+Also the reuse of a descent already run on one batch objective (:func:`run_once`).
+"""
 from __future__ import annotations
 
+import copy
+import pickle
 from collections.abc import Callable
 from typing import Any
 
 import numpy as np
+
+
+def run_once(
+    minimize: Callable[..., Any], batch: Callable[..., Any] | None, fun: Callable[..., Any],
+    x0: np.ndarray, **settings: Any,
+) -> Any:
+    """``minimize(fun, x0, **settings)``, run once per distinct input on ``batch``'s function.
+
+    The answers are stored on that function, one solve's objective closure, and
+    die with it. The key holds what a partial binds, ``x0`` and every setting.
+    What the closure reads besides must stay constant while it lives. A caller
+    that cannot promise that passes no ``batch``.
+    """
+    if batch is None:
+        return minimize(fun, x0, **settings)
+    bound = getattr(batch, "args", ()), getattr(batch, "keywords", {})
+    done = getattr(batch, "func", batch).__dict__.setdefault("descents_run", {})
+    key = pickle.dumps((bound, x0, settings))
+    if key not in done:
+        done[key] = minimize(fun, x0, **settings)
+    return copy.deepcopy(done[key])
 
 
 def batch_fd_gradient(
