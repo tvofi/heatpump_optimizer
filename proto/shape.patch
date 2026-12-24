@@ -1,28 +1,29 @@
 diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
-index 0cf496f09f..15268ac56a 100644
+index 0cf496f09f..0035454bcc 100644
 --- a/custom_components/heatpump_optimizer/config_flow.py
 +++ b/custom_components/heatpump_optimizer/config_flow.py
-@@ -38,6 +38,7 @@ class _ShowFormParent(Protocol):
-         preview: str | None = None,
+@@ -39,7 +39,7 @@ class _ShowFormParent(Protocol):
      ) -> ConfigFlowResult: ...
  
-+from .const import finite_float
  from .const import (
-     FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
+-    FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
++    finite_float, typed_number, FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
      CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
-@@ -753,9 +754,9 @@ def _on_grid(
+     DEFAULT_PRICE_VAT, DEFAULT_PRICE_SURCHARGE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY,
+     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SWITCH_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
+@@ -753,9 +753,9 @@ def _on_grid(
      ``declared`` value, a step of ``"any"`` and a field with no ``min`` keep
      ``value``: only what the widening moved is snapped.
      """
 -    if value == declared or base is None or not isinstance(step, (int, float)) or step <= 0:
-+    low, grain = finite_float(base), finite_float(step)
++    low, grain = finite_float(base), finite_float(typed_number(step))
 +    if value == declared or low is None or grain is None or grain <= 0:
          return value
 -    low, grain = float(base), float(step)
      return round(low + rounding(round((value - low) / grain, 9)) * grain, 9)
  
  
-@@ -2561,6 +2562,8 @@ def _omit_unstored_defaults(
+@@ -2561,6 +2561,8 @@ def _omit_unstored_defaults(
  
  def _same_setting(stored: Any, posted: Any) -> bool:
      """True when a form rewrite did not change the setting, only its type."""
@@ -31,39 +32,128 @@ index 0cf496f09f..15268ac56a 100644
      if stored == posted:
          return True
      if isinstance(stored, str) and isinstance(posted, (int, float)):
+diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
+index 53cd7b3d12..1969ec8ee3 100644
+--- a/custom_components/heatpump_optimizer/const.py
++++ b/custom_components/heatpump_optimizer/const.py
+@@ -1614,6 +1614,11 @@ def finite_float(value: Any, default: float | None = None) -> float | None:
+     return result if math.isfinite(result) else default
+ 
+ 
++def typed_number(value: Any) -> int | float | None:
++    """``value`` where it is an int or a float, else None: a seam that parses neither text nor other types."""
++    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
++
++
+ def buffer_tank_surface_area(volume_litres: float) -> float:
+     """Outer area of a tank of this volume, m2.
+ 
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index e59833e182..ab22b06e66 100644
+index 559f59b9ff..0917ddaa8f 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -2557,17 +2557,17 @@ def _fold_away(state: away_mode.AwayState, data: Mapping[str, object]) -> AwayFo
+@@ -193,7 +193,7 @@ from .const import (
+     TEMPERATURE_UNIT_TO_C,
+     OUTDOOR_AIR_RANGE_C,
+ )
+-from .const import finite_float
++from .const import finite_float, typed_number
+ from .inputs import (
+     UNBOUNDED,
+     InputHealth,
+@@ -2558,17 +2558,14 @@ def _fold_away(state: away_mode.AwayState, data: Mapping[str, object]) -> AwayFo
      view = cast(AwayFold, state.as_dict())
      if not view.get("away_active") or view.get("away_recovery_active"):
          return view
 -    configured = data.get("min_temperature")
 -    target = view.get("away_target_temperature")
 -    if not isinstance(configured, (int, float)) or not isinstance(target, (int, float)):
-+    configured = finite_float(data.get("min_temperature"))
-+    target = finite_float(view.get("away_target_temperature"))
-+    if configured is None or target is None:
-         return view
+-        return view
 -    floor = min(float(configured), float(target))
 -    if floor == float(configured):
-+    floor = min(configured, target)
-+    if floor == configured:
++    configured = finite_float(typed_number(data.get("min_temperature")))
++    target = finite_float(typed_number(view.get("away_target_temperature")))
++    if configured is None or target is None or target >= configured:
          return view
      return {
          **state.as_dict(),
-         "min_temperature": floor,
+-        "min_temperature": floor,
 -        "configured_min_temperature": float(configured),
++        "min_temperature": target,
 +        "configured_min_temperature": configured,
      }
  
  
+diff --git a/custom_components/heatpump_optimizer/early_cutoff.py b/custom_components/heatpump_optimizer/early_cutoff.py
+index 88d80c0237..2a78049029 100644
+--- a/custom_components/heatpump_optimizer/early_cutoff.py
++++ b/custom_components/heatpump_optimizer/early_cutoff.py
+@@ -206,6 +206,7 @@ def allow_on(held: CutoffState, on: bool, now: datetime | None = None) -> bool:
+     if not on or held.cut_at is None or held.wiring is None:
+         return on
+     now = dt_util.as_utc(now or dt_util.now())
++    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF
+     if now - held.cut_at >= MIN_OFF:
+         return True
+     return _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None
 diff --git a/custom_components/heatpump_optimizer/external_heat.py b/custom_components/heatpump_optimizer/external_heat.py
-index 347cff3312..ab88f9e393 100644
+index 347cff3312..72a36b2e30 100644
 --- a/custom_components/heatpump_optimizer/external_heat.py
 +++ b/custom_components/heatpump_optimizer/external_heat.py
-@@ -586,6 +586,8 @@ class ExternalHeatDetector:
+@@ -38,7 +38,7 @@ from .const import (
+ from .inputs import normalize_power_kw
+ from .payload import ExternalHeat, ExternalHeatView
+ from .pump_signals import PumpSignals
+-from .valve_store import wood_coupling_kw
++from .valve_store import wood_coupled, wood_coupling_kw
+ 
+ if TYPE_CHECKING:
+     from .thermal_model import ThermalParameters
+@@ -287,19 +287,30 @@ def account_provenance(
+ ) -> tuple[float, float, tuple[datetime, float] | None]:
+     """Split the wood tank's energy ``e`` into pump-origin and fire-origin
+     (R11-OWNER-TWO-TANK-COUPLING-COP): ``(pump-origin kWh, fire share, next
+-    anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1."""
++    anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1.
++    An unknown coupling credits nothing and keeps the rest."""
+     anchor = None if e is None else (obs.now, e)
+     dt_h = 0.0 if prev is None else utc_elapsed_seconds(obs.now, prev[0]) / 3600.0
+     if not 0.0 < dt_h <= 1.0:
+         dt_h, prev = 0.0, None
+     coupling = wood_coupling_kw(obs.plant, obs.pump_heat_kw, obs.buffer_temp,
+                                 wood_mean_temperature(obs.wood_top, obs.wood_bottom), dt_h or 1.0)
+-    if coupling is None or e is None:
++    if e is None or not wood_coupled(obs.plant):
+         return 0.0, 1.0, anchor
+-    origin = pump_origin_after(pump_origin_kwh, None if prev is None else prev[1], e, coupling, dt_h)
++    origin = pump_origin_after(pump_origin_kwh, None if prev is None else prev[1], e, coupling or 0.0, dt_h)
+     return origin, fire_share_of(origin, e), anchor
+ 
+ 
++def _split_wood_energy(
++    state: ExternalHeatState, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation
++) -> tuple[datetime, float] | None:
++    """Book this cycle's split on ``state``; the next anchor. An unread joined tank keeps its split and anchor."""
++    if state.wood_energy_kwh is not None or not wood_coupled(obs.plant):
++        state.pump_origin_kwh, state.fire_share, prev = account_provenance(
++            state.wood_energy_kwh, state.pump_origin_kwh, prev, obs)
++    return prev
++
++
+ class ExternalHeatDetector:
+     """Hysteretic detector with a decay tail."""
+ 
+@@ -468,8 +479,7 @@ class ExternalHeatDetector:
+                 * WATER_SPECIFIC_HEAT
+             )
+ 
+-        state.pump_origin_kwh, state.fire_share, self._prev_wood = account_provenance(
+-            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs)
++        self._prev_wood = _split_wood_energy(state, self._prev_wood, obs)
+         state.displacement = 0.0
+         state.free_heat_kw = 0.0
+         if not (state.active or state.fading):
+@@ -586,6 +596,8 @@ class ExternalHeatDetector:
              state.fading = False
              return
          elapsed = utc_elapsed_seconds(now, state.last_active) / 60.0
@@ -143,17 +233,47 @@ index 263b08ed65..b7587074f8 100644
  
      async def async_refresh(self, now: datetime, force: bool = False) -> bool:
          """Refresh both series. Returns True when usable data is held.
+diff --git a/custom_components/heatpump_optimizer/sysid.py b/custom_components/heatpump_optimizer/sysid.py
+index 9713a0ffa1..2ec6328eb8 100644
+--- a/custom_components/heatpump_optimizer/sysid.py
++++ b/custom_components/heatpump_optimizer/sysid.py
+@@ -1397,7 +1397,7 @@ def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) ->
+     """
+     wait = PROBE_DAYS_LEARNED if probe.learned_max_kw(now_s) is not None else PROBE_DAYS_UNLEARNED
+     since = max(
+-        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t),
++        (t for t in (probe.probe_since(), probe_run and probe_run.timestamp()) if t and t <= now_s),  # one ahead of the clock is no run
+         default=None,
+     )
+     if since is None or (now_s - since) / 86400.0 >= wait:
+@@ -1457,7 +1457,7 @@ def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learn
+     if learner_samples >= cfg.converged_samples:
+         return ArmCause("converged")
+     days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
+-    if days is None or days >= cfg.min_days_between_runs:
++    if days is None or not 0.0 <= days < cfg.min_days_between_runs:
+         return None
+     return ArmCause("fit_recent", fit_days=f"{days:.1f}", fit_min_days=f"{cfg.min_days_between_runs:.0f}")
+ 
 diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
-index dbf2946ea4..c9bbb09a36 100644
+index 7a09661d27..bcd2b71de4 100644
 --- a/custom_components/heatpump_optimizer/thermal_model.py
 +++ b/custom_components/heatpump_optimizer/thermal_model.py
-@@ -831,15 +831,12 @@ class ThermalParameters:
+@@ -119,7 +119,7 @@ from .const import (
+ )
+ from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
+ from .entry_config import EntryConfig
+-from .const import finite_float
++from .const import finite_float, typed_number
+ from .wood_fuel import wood_furnace_on
+ from .dhw_schedule import (
+     DHWWindowError,
+@@ -834,15 +834,11 @@ class ThermalParameters:
          when present; otherwise the configured annual mean, whose default is
          the 10.0 the model always assumed.
          """
 -        key = (self.dhw_inlet_current, self.dhw_inlet_temp)
-+        raw = self.dhw_inlet_current
-+        key = (raw, raw.__class__, self.dhw_inlet_temp)
++        key = (self.dhw_inlet_current, self.dhw_inlet_current.__class__, self.dhw_inlet_temp)
          cached = self._dhw_inlet_cache
          if cached is not None and cached[0] == key:
              return cached[1]
@@ -162,7 +282,31 @@ index dbf2946ea4..c9bbb09a36 100644
 -            value = float(current)
 -        else:
 -            value = float(self.dhw_inlet_temp)
-+        value = finite_float(raw, float(self.dhw_inlet_temp))
++        value = finite_float(typed_number(self.dhw_inlet_current), float(self.dhw_inlet_temp))
          self._dhw_inlet_cache = (key, value)
          return value
  
+diff --git a/custom_components/heatpump_optimizer/valve_store.py b/custom_components/heatpump_optimizer/valve_store.py
+index 40440cbed9..f00146e8ec 100644
+--- a/custom_components/heatpump_optimizer/valve_store.py
++++ b/custom_components/heatpump_optimizer/valve_store.py
+@@ -143,13 +143,18 @@ def two_tank_coupling_kw(
+         capacities_kwh_k, dt_hours, p.pump_max_outlet_c)
+ 
+ 
++def wood_coupled(p: ThermalParameters | None) -> bool:
++    """Whether this plant's pump heat reaches the wood tank: the two-tank model with joined tanks."""
++    return p is not None and p.two_tank_modelled and tanks_coupled(p)
++
++
+ def wood_coupling_kw(
+     p: ThermalParameters | None, pump_heat_kw: float | None, buf_c: float | None, wood_c: float | None,
+     dt_hours: float,
+ ) -> float | None:
+     """The measured plant's coupling flux, kW, for the wood ledger: None
+     unless the two-tank model runs with joined tanks and every reading is known."""
+-    if p is None or not (p.two_tank_modelled and tanks_coupled(p)):
++    if p is None or not wood_coupled(p):
+         return None
+     if pump_heat_kw is None or buf_c is None or wood_c is None:
+         return None
