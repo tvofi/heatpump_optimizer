@@ -12,3 +12,4 @@
 1798130413 INBOX acked through 3
 1798130532 CKPT repaired join 02aa84cf merged, trial dropped, quick checks rerun
 1798130633 HB alive
+1798130836 CKPT final commit, scoped suites and the proof running snapshot fd0730f9b744
