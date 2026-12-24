@@ -47,7 +47,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-inputs-freshness-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-services-repairs-F (stage handoff, branch `handoff/r12-fix-services-repairs-f-r2`): `git fetch origin handoff/r12-fix-services-repairs-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-act-wrong-first (stage in-progress, branch `handoff/r12-fix-act-wrong-first`): `git fetch origin handoff/r12-fix-act-wrong-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-modes-F (stage handoff, branch `handoff/r12-fix-modes-f-r2`): `git fetch origin handoff/r12-fix-modes-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-modes-F (stage handoff, branch `handoff/r12-fix-modes-f-r3`): `git fetch origin handoff/r12-fix-modes-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-HARN-D15-REPLAY (stage handoff, branch `handoff/r12-fix-harn-d15-replay-r2`): `git fetch origin handoff/r12-fix-harn-d15-replay-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M5-CARD-SPLIT (stage design): no branch pushed yet, so nothing to fetch
