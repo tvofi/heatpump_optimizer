@@ -507,22 +507,23 @@ class DefrostDerate:
             return instance
         n_t = len(TEMP_EDGES) - 1
         n_h = len(HUMIDITY_EDGES) - 1
+        reset = 0
 
         def _grid_of(
             key: str, cast: Callable[[Any], _T], ok: Callable[[_T], bool]
         ) -> list[list[_T | None]] | None:
             """The grid under ``key`` cell by cell, ``None`` where a cell is
             not a value its own update path could have written (D1-s4-01,
-            D1-s4-03): one bad cell costs its bucket, never the grid."""
+            D1-s4-03): one bad cell costs its bucket, never the grid. A grid
+            stored but unreadable as a whole is counted lost (#4486)."""
+            nonlocal reset
             raw = data.get(key)
-            if not (
-                isinstance(raw, list)
-                and len(raw) == n_t
-                and all(isinstance(row, list) and len(row) == n_h for row in raw)
-            ):
+            rows = raw if isinstance(raw, list) else []
+            if [isinstance(row, list) and len(row) for row in rows] != [n_h] * n_t:
+                reset += n_t * n_h if key in data else 0
                 return None
             grid: list[list[_T | None]] = []
-            for row in raw:
+            for row in rows:
                 cells: list[_T | None] = []
                 for v in row:
                     try:
@@ -539,10 +540,11 @@ class DefrostDerate:
         def _count(v: int) -> bool:
             return v >= 0
 
-        reset = 0
         duty = _grid_of("duty", float, _unit)
         duty_counts = _grid_of("duty_counts", int, _count)
         events = _grid_of("duty_events", int, _count)
+        factors = _grid_of("factors", float, math.isfinite)
+        counts = _grid_of("counts", int, _count)
         if duty is not None and duty_counts is not None:
             for t in range(n_t):
                 for h in range(n_h):
@@ -554,15 +556,14 @@ class DefrostDerate:
                         continue
                     instance.duty[t][h] = d
                     instance.duty_counts[t][h] = n
-                    e = events[t][h] if events is not None else None
-                    instance.duty_events[t][h] = e if e is not None else 0
+                    instance.duty_events[t][h] = (events[t][h] if events is not None else None) or 0
         elif any(k in data for k in ("duty", "duty_counts")):
             # A v2 store whose measured half is unreadable as a whole. It is
             # not an upgrade, and saying so would misname a corrupt store.
-            reset = n_t * n_h
+            reset = reset or n_t * n_h
         else:
             # v1: no measured evidence to keep; the inferred half below still is.
-            instance.migrated = isinstance(data.get("factors"), list)
+            instance.migrated = factors is not None
             if instance.migrated:
                 _LOGGER.info(
                     "Defrost derate: a pre-v5.3.0 store was upgraded. Its "
@@ -572,8 +573,6 @@ class DefrostDerate:
                     "bucket as it is counted"
                 )
 
-        factors = _grid_of("factors", float, math.isfinite)
-        counts = _grid_of("counts", int, _count)
         if factors is not None:
             for t in range(n_t):
                 for h in range(n_h):
@@ -591,7 +590,7 @@ class DefrostDerate:
         if reset:
             _LOGGER.warning(
                 "Defrost derate: %d stored bucket value(s) were unreadable or "
-                "outside what the learner writes; those buckets restart "
+                "outside what the learner writes; those restart "
                 "unlearned and the rest are kept",
                 reset,
             )
