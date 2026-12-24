@@ -12,3 +12,4 @@
 1798148502 HB alive
 1798148656 CKPT both ways out tested, 379 green snapshot b7d8b59ea795
 1798149109 HB alive
+1798149907 CKPT ownership rule moved into off_restore; budgets snapshot f5fdc9619dd9
