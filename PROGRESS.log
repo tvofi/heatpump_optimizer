@@ -3,3 +3,4 @@
 1798074190 HB alive
 1798074796 HB alive
 1798075402 HB alive
+1798075993 CKPT gate run 1 killed at 30-min background limit inside tests/run.sh; restarting with 2h limit snapshot 13aed61908d1
