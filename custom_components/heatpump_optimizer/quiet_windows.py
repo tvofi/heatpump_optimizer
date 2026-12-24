@@ -60,8 +60,6 @@ from . import freq_control
 from .const import (
     CAPACITY_FLOOR_FRACTION,
     CONF_COMPRESSOR_FREQ_ENTITY,
-    CONF_COMPRESSOR_FREQ_MAX_HZ,
-    CONF_COMPRESSOR_FREQ_MIN_HZ,
     CONF_COMPRESSOR_FREQ_SENSOR,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_POWER_ENTITY,
@@ -70,8 +68,6 @@ from .const import (
     CONF_SILENT_MODE_FRACTION,
     DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
     DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
-    DEFAULT_SILENT_MODE_FRACTION,
-    finite_float,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -82,6 +78,7 @@ from .dhw_schedule import (
     parse_windows,
     windows_for_day,
 )
+from .entry_config import EntryConfig
 from .inputs import state_power_kw
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .drift import utc_step_starts
@@ -411,14 +408,13 @@ def measured_ceiling_kw(
         kw = _within_nameplate(_power_entity_kw(power_id, get_state), float(p_max))
         if kw is not None:
             return kw
+    cfg = EntryConfig.from_mapping(config)
     hz, _, hz_max, _ = freq_control.resolve_reading(
         config.get(CONF_COMPRESSOR_FREQ_ENTITY),
         config.get(CONF_COMPRESSOR_FREQ_SENSOR),
         get_state,
-        finite_float(config.get(CONF_COMPRESSOR_FREQ_MIN_HZ))
-        or DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
-        finite_float(config.get(CONF_COMPRESSOR_FREQ_MAX_HZ))
-        or DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
+        cfg.compressor_freq_min_hz or DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
+        cfg.compressor_freq_max_hz or DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
     )
     if hz is not None and hz > 0.0 and hz_max > 0.0:
         return _within_nameplate(hz / hz_max * float(p_max), float(p_max))
@@ -445,13 +441,8 @@ def silent_cap_kw(
     measured = measured_ceiling_kw(config, get_state, p_max)
     if measured is not None:
         return max(measured, CAPACITY_FLOOR_FRACTION * float(p_max))
-    try:
-        fraction = float(
-            config.get(CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION)
-        )
-    except (TypeError, ValueError):
-        return None
-    if fraction >= 1.0:
+    fraction = EntryConfig.from_mapping(config).silent_mode_power_fraction
+    if fraction is None or fraction >= 1.0:
         return None
     return max(fraction, CAPACITY_FLOOR_FRACTION) * float(p_max)
 
@@ -584,11 +575,10 @@ def configured_specs(
     so one that has not reported yet (state ``unknown``) is not dropped:
     unknown is not off.
     """
+    parsed = EntryConfig.from_mapping(config)
     out: dict[str, str] = {
-        "quiet_silent_windows_spec": str(
-            config.get(CONF_QUIET_SILENT_WINDOWS) or ""
-        ),
-        "quiet_off_windows_spec": str(config.get(CONF_QUIET_OFF_WINDOWS) or ""),
+        "quiet_silent_windows_spec": parsed.quiet_silent_windows,
+        "quiet_off_windows_spec": parsed.quiet_off_windows,
     }
     if silent_unenforceable(config, get_state):
         out["quiet_silent_not_enforced"] = "true"

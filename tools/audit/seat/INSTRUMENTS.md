@@ -30,6 +30,7 @@ re-runnable measurement harnesses a fixer or judge lands with a PR —
 - [`check_scopes.py`](instruments/check_scopes.py.md) — proves the finder scopes are disjoint and complete within each dimension
 - [`enumerate.py`](instruments/enumerate.py.md) — prints one audit universe, one item per line, so a finder reports examined over a command's output
 - [`product_reads.py`](instruments/product_reads.py.md) — reads `operation` and `generality` off a cell ledger, counting a row only on the read's own witness
+- [`operation_runner.py`](instruments/operation_runner.py.md) — symbol-keyed `(module, qualname, state)` operation ledger schema, hold/release runner, and legacy `operation.tsv` migration shim
 - [`regret_oracle.py`](instruments/regret_oracle.py.md) — reads `regret` per grid cell against the same-information oracle, and the cost record per install-day from a bundle
 - [`text_ledger.py`](instruments/text_ledger.py.md) — enumerates every unit a D5 or D6 seat judges and refuses a ledger that skips one
 - [`fold_ledger.py`](instruments/fold_ledger.py.md) — folds a round's JUDGE.json and sweeps into `bugclasses.json`
@@ -148,6 +149,7 @@ standing-seat liveness step keep the seats alive.
 - [`sweep_gantt.py`](instruments/sweep_gantt.py.md) — compares the live state to the plan's Gantt and prints each unacknowledged `GANTT-SLIP`
 - [`verdict_audit.py`](instruments/verdict_audit.py.md) — maps every open PR to its latest verdict and holder; prints `UNHELD` lines
 - [`survivor_list.py`](instruments/survivor_list.py.md) — refuses a `mutation-vacuous` verdict that omits a survivor its evidence's driver output reports; `bus.sh push-verdict` runs it
+- [`mutant_router.py`](instruments/mutant_router.py.md) — routes `survivors.txt` and `mutation_table.py` survivor outputs into deduped, risk-ranked top-5 per-module fixer briefs (`--changed-files`, `--format md|json`, `--self-test`)
 - [`bare_array.py`](instruments/bare_array.py.md) — refuses two macOS bash 3.2 failures in tracked `tools/**/*.sh`: a bare `"${name[@]}"` (empty under a caller's `set -u`) and a `case` pattern lacking its `(` in `$( )` (`--check`, `--self-test`)
 - [`shell_hazard.py`](instruments/shell_hazard.py.md) — refuses a raw `wc -l` string compare, a padded-`wc` stub and an early-exit pipe under `pipefail` on lines a branch adds to `tools/**/*.sh` (`--check`, `--self-test`)
 - [`nightly_ha_local.sh`](instruments/nightly_ha_local.sh.md) — runs `tests/nightly_ha.py` at a named Home Assistant version with no Docker daemon: a `docker run` shim over a mount namespace and a venv

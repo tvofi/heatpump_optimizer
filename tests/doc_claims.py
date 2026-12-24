@@ -778,21 +778,19 @@ def check_heat_pump_action_states() -> None:
 
     states = const.HEAT_PUMP_ACTION_STATES
     R.check(
-        "HEAT_PUMP_ACTION_STATES still has 'unknown' as its no-data "
-        "fallback and at least eight real states (anchor)",
-        "unknown" in states and len(states) >= 9,
+        "HEAT_PUMP_ACTION_STATES has no reserved 'unknown' state and at least nine real states (anchor)",
+        "unknown" not in states and len(states) >= 9,
         repr(states),
     )
     row = next(
         line for line in README.splitlines() if line.startswith("| Heat Pump Action |")
     )
-    named = {s for s in states if s != "unknown" and f"`{s}`" in row}
-    missing = sorted(set(states) - {"unknown"} - named)
+    named = {s for s in states if f"`{s}`" in row}
+    missing = sorted(set(states) - named)
     R.check(
         "README's Heat Pump Action row names every state "
-        "HEAT_PUMP_ACTION_STATES lists except the no-data fallback "
-        "'unknown' (D6-s1-01: idle and system_identification were "
-        "omitted)",
+        "HEAT_PUMP_ACTION_STATES lists (D6-s1-01: idle and "
+        "system_identification were omitted)",
         not missing,
         f"row={row!r} missing={missing}",
     )
@@ -804,9 +802,7 @@ def check_heat_pump_action_states() -> None:
         "`eco`, `normal`, `pre_heat` or `boost`, and `comfort` while "
         "comfort mode holds | |"
     )
-    _bad_missing = sorted(
-        s for s in states if s != "unknown" and f"`{s}`" not in _bad_row
-    )
+    _bad_missing = sorted(s for s in states if f"`{s}`" not in _bad_row)
     R.check(
         "the row check fires on the pre-fix row (null control)",
         set(_bad_missing) == {"idle", "system_identification"},
@@ -5206,7 +5202,7 @@ def check_docs_strings_residue() -> None:
     R.section("reader text against the code that produces it (R10-DOCS-STRINGS-RESIDUE carries 5 to 13)")
     import inspect
     import types
-    from heatpump_optimizer import away, const, coordinator, entry_config, ledger, topology
+    from heatpump_optimizer import away, const, entity as entity_mod, entry_config, ledger, topology
 
     flat = {k: " ".join(v.split()) for k, v in DOCS.items()}
     cfg, en = flat.get("configuration.md", ""), _STRING_FILES["en.json"]
@@ -5253,22 +5249,25 @@ def check_docs_strings_residue() -> None:
         R.check(f"{where} says only the current step is replaced, capped at the installed capacity",
                 "current step" in text and "capped at the installed capacity" in text)
 
-    # Carry 8: every entity is named from the device, whose name is its
-    # translation: the English docs give the English one, and each language's
-    # setup text the name that language shows.
-    device = re.search(r'DeviceInfo\(\s*identifiers=.*?translation_key="([^"]+)"', inspect.getsource(coordinator), re.S)
-    R.check("the coordinator's DeviceInfo names the device by a translation key (anchor)", device is not None)
-    key = device.group(1) if device else "<none>"
-    name = en["device"].get(key, {}).get("name", "<none>")
+    # Carry 8: entity display names use the entry title (defaulting to the literal),
+    # while entity_ids stay on the fixed prefix (ADR-R12-011).
+    naming = entity_mod.device_naming("")
+    name = naming.get("name", "<none>")
+    R.check("a chosen entry title names the device, and an empty one falls to the default (anchor)",
+            entity_mod.device_naming("North House") == {"name": "North House"} and name == "Heat Pump Optimizer")
     for where, text in (("setup.md", flat.get("setup.md", "")), ("configuration.md", cfg),
                         ("the name option text", en["config"]["step"]["user"]["data_description"]["name"])):
-        R.check(f"{where} says entities use the fixed device name {name!r}",
-                f"fixed device name, {name}" in text)
-    for path in sorted(pathlib.Path(coordinator.__file__).parent.glob("translations/*.json")):
+        R.check(f"{where} says display names use this entry's title (default {name!r})",
+                f"this entry's title (default {name})" in text and "appends _2" in text)
+    # An entry left at that default is shown under the device's translation
+    # (D8-s2-01), so each language's text gives the name that language shows.
+    key = naming.get("translation_key", "<none>")
+    R.check("the English device name is the default title", en["device"].get(key, {}).get("name") == name)
+    for path in sorted(pathlib.Path(entity_mod.__file__).parent.glob("translations/*.json")):
         shipped = json.loads(path.read_text(encoding="utf-8"))
         shown = shipped["device"].get(key, {}).get("name", "<none>")
         R.check(f"the {path.stem} name option text gives the device name that language shows",
-                f" {shown}." in shipped["config"]["step"]["user"]["data_description"]["name"], shown)
+                f" {shown})" in shipped["config"]["step"]["user"]["data_description"]["name"], shown)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
     R.check("observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)",
