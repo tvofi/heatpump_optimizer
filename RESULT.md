@@ -24,7 +24,7 @@ features_inputs rc=0 (56 s, inside tests/run.sh, logs/015.log)
 features_model rc=0 (184 s, inside tests/run.sh, logs/016.log)
 features_plan rc=0 (1413 s, inside tests/run.sh, logs/017.log)
 features_surface rc=0 (128 s, inside tests/run.sh, logs/018.log)
-entities: NOT RUN to its end yet: running for 15 min, last line: ok   and main() passes the committed table at its own recorded count (the null control)
+entities: NOT RUN to its end yet: running for 18 min, last line: ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
 guard_pins: NOT RUN
 wave-script rc=1 (5 of 5 steps)
 
