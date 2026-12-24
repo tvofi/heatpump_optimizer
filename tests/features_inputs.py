@@ -2196,7 +2196,8 @@ from pathlib import Path as _OvPath  # noqa: E402
 
 _OV_NOW = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
 #: Every key ``coordinator.py`` reads ``ok_value`` from, by the read it takes:
-#: dhw and buffer through the ``dhw``/``buffer`` readings, the rest inline.
+#: dhw, buffer and solar through the ``dhw``/``buffer``/``solar`` readings,
+#: the rest inline.
 _OV_KEYS = {
     _in_const.CONF_DHW_TEMP_ENTITY: ("read", "45.0", "°C"),
     _in_const.CONF_BUFFER_TANK_TEMP_ENTITY: ("read", "40.0", "°C"),
@@ -2207,6 +2208,7 @@ _OV_KEYS = {
     _in_const.CONF_HOUSE_POWER_ENTITY: ("read_power_kw", "1.5", "kW"),
     _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
     _in_const.CONF_INDOOR_HUMIDITY_ENTITY: ("read", "45.0", "%"),
+    _in_const.CONF_SOLAR_RADIATION_ENTITY: ("read", "650.0", "W/m²"),
 }
 _OV_SRC = (_OvPath(__file__).resolve().parents[1]
            / "custom_components/heatpump_optimizer/coordinator.py").read_text()
@@ -2232,9 +2234,9 @@ _OV_FRESH = {k: _ov_read(k, 1.0) for k in _OV_KEYS}
 #: Aged an hour past the limit the read itself applies (``age_limit_for``).
 _OV_STALE = {k: _ov_read(k, (r.max_age_minutes or 0.0) + 60.0) for k, r in _OV_FRESH.items()}
 R.check(
-    "census precondition: every coordinator ok_value line is a dhw/buffer reading or an inline read of a "
+    "census precondition: every coordinator ok_value line is a dhw/buffer/solar reading or an inline read of a "
     "census key by the census's read, and every census key's read applies an age limit",
-    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer)\.ok_value", ln) for ln in _OV_LINES)
+    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer|solar)\.ok_value", ln) for ln in _OV_LINES)
     and all(k in _OV_KEYS and _OV_KEYS[k][0] == how for how, k in _OV_SITES)
     and all(isinstance(r.max_age_minutes, float) for r in _OV_FRESH.values()),
     f"lines {_OV_LINES} sites {_OV_SITES}",
@@ -2623,7 +2625,7 @@ try:
     _rs_u_ok = _InReader(FakeHass({"sensor.masonry_surf": FakeState("30.0", last_updated=_rs_t0), "binary_sensor.masonry_fire": FakeState("off", last_updated=_rs_t0)}), _rs_cu._ctx._config, now=lambda: _rs_t0)
     _rs_mod.observe_cycle(_rs_mod.states_for(_rs_cu), _rs_u_ok, _rs_t0, 21.0, _rs_cu._ctx._config, dt_h=0.25)
     _rs_stale_now = _rs_t0 + timedelta(minutes=65)
-    _rs_u_st1 = _InReader(FakeHass({"sensor.masonry_surf": FakeState("30.0", last_updated=_rs_t0), "binary_sensor.masonry_fire": FakeState("off", last_updated=_rs_t0)}), _rs_cu._ctx._config, now=lambda: _rs_stale_now)
+    _rs_u_st1 = _InReader(FakeHass({"sensor.masonry_surf": FakeState("30.0", last_updated=_rs_t0 - timedelta(minutes=1), last_reported=_rs_t0), "binary_sensor.masonry_fire": FakeState("off", last_updated=_rs_t0)}), _rs_cu._ctx._config, now=lambda: _rs_stale_now)
     _rs_st_bad1 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_cu), _rs_u_st1, _rs_stale_now, 21.0, _rs_cu._ctx._config, dt_h=0.25)["a"]
     _rs_st_bad2 = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_cu), _rs_u_st1, _rs_stale_now + timedelta(minutes=5), 21.0, _rs_cu._ctx._config, dt_h=0.25)["a"]
     _rs_warns_stale = sum(1 for lvl, _ in _rs_recs if lvl == _rs_log.WARNING)
@@ -3008,7 +3010,7 @@ _rs_lg.setLevel(_rs_log.INFO)
 try:
     for _rs_ce_min, _rs_ce_upd in ((0, 0), (60, 60), (125, 60), (130, 60), (135, 135), (140, 140)):
         _rs_ce_t = _rs_t0 + timedelta(minutes=_rs_ce_min)
-        _rs_ce_rd = _InReader(FakeHass({"sensor.masonry_surf": FakeState("31.0", last_updated=_rs_t0 + timedelta(minutes=_rs_ce_upd))}),
+        _rs_ce_rd = _InReader(FakeHass({"sensor.masonry_surf": FakeState("31.0", last_updated=_rs_t0 + timedelta(minutes=_rs_ce_upd - 1), last_reported=_rs_t0 + timedelta(minutes=_rs_ce_upd))}),
                               _rs_ce_cfg, now=lambda t=_rs_ce_t: t)
         _rs_ce_a = _rs_mod.observe_cycle(_rs_mod.states_for(_rs_ce), _rs_ce_rd, _rs_ce_t, 21.0, _rs_ce_cfg)["a"]
         _rs_ce_dts.append(None if _rs_ce_a.unknown else _rs_ce_a.delivered_kwh / _rs_ce_a.mean_kw)
@@ -4111,6 +4113,546 @@ R.check(
     and _ig_nf_sim["null"][1] is not None and abs(sum(_ig_nf_sim["null"][1]) - _ig_nf_want_kwh) < 1e-9,
     f"err={_ig_nf_err!r} ok={_ig_nf_ok!r} kw={_ig_nf_kw!r} fuel={_ig_nf_fuel!r} sim={_ig_nf_sim!r}",
 )
+
+R.section("R12-SEAM-inputs-freshness: every live input passes InputReader, and a lost one reads missing")
+# --- #4491: a lost irradiance source clears the value derived from it, never holds it
+# A refused input reading clears the value derived from it. A lost pyranometer
+# with nothing to fall back on held its last 650 W/m2 as the published
+# measurement (the Solar Irradiance sensor, MEASUREMENT) and as the learners'
+# sunlit gauge (is_sunlit_interval) through the night. Cleared, it publishes
+# None and leaves the state's 0.0, the unknown irradiance the tree reads as no
+# sun; an install with no source configured keeps the 0.0 default.
+import asyncio as _sl_asyncio  # noqa: E402
+import gc as _sl_gc  # noqa: E402
+import math as _sl_math  # noqa: E402
+import weakref as _sl_weakref  # noqa: E402
+from datetime import timedelta as _sl_td  # noqa: E402
+
+from harness import FakeEntry as _SlEntry  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SlCoord  # noqa: E402
+from heatpump_optimizer.open_meteo import OpenMeteoSolar as _SlOpenMeteo  # noqa: E402
+
+_SL_NOW = datetime(2026, 2, 1, 12, 0, tzinfo=UTC)
+
+
+class _SlSky(_SlOpenMeteo):
+    """An empty Open-Meteo client whose ``current_irradiance`` is one value."""
+
+    def __init__(self, wm2):
+        super().__init__(FakeHass(), 59.3, 18.1)
+        self.wm2 = wm2
+
+    def current_irradiance(self, now):
+        return self.wm2
+
+
+def _sl_read(config, states, open_meteo=None, then=None):
+    """A coordinator read once over ``states``, then again after ``then`` replaces them."""
+    c = _SlCoord(FakeHass(states), _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **config}))
+    c._open_meteo = open_meteo
+    _sl_asyncio.run(c._update_current_state())
+    for entity, state in (then or {}).items():
+        c.hass.states.set(entity, state)
+    _sl_asyncio.run(c._update_current_state())
+    return c, c._build_data_dict()
+
+
+def _sl_lost(open_meteo=None):
+    """A pyranometer read at 650 W/m2, then unavailable, over ``open_meteo``."""
+    return _sl_read({"solar_radiation_entity": "sensor.ghi"}, {"sensor.ghi": FakeState("650")},
+                    open_meteo, {"sensor.ghi": FakeState("unavailable")})
+
+
+_sl_bare, _sl_bare_data = _sl_lost()
+_sl_sky, _sl_sky_data = _sl_lost(_SlSky(80.0))
+_sl_dark, _sl_dark_data = _sl_lost(_SlSky(None))
+_sl_none, _sl_none_data = _sl_read({}, {})
+_sl_live, _sl_live_data = _sl_read({"solar_radiation_entity": "sensor.ghi"}, {"sensor.ghi": FakeState("650")})
+_sl_row = _sl_bare._weather_series(2, _SL_NOW, 0)[3]
+R.check(
+    "a lost pyranometer with no fallback clears the irradiance, never holds it",
+    _sl_bare_data["solar_radiation"] is None and _sl_bare_data["solar_heat_gain"] is None
+    and _sl_bare._current_state.solar_radiation == 0.0,
+    f"published {_sl_bare_data['solar_radiation']!r}, gain {_sl_bare_data['solar_heat_gain']!r}, "
+    f"state {_sl_bare._current_state.solar_radiation!r}",
+)
+R.check(
+    "D12 rows: Open-Meteo answering fills the lost sensor, Open-Meteo silent clears it too, a live sensor "
+    "is read, and an install with no source keeps the 0.0 default",
+    _sl_sky_data["solar_radiation"] == 80.0 and _sl_sky._current_state.solar_radiation == 80.0
+    and _sl_dark_data["solar_radiation"] is None and _sl_dark._current_state.solar_radiation == 0.0
+    and _sl_live_data["solar_radiation"] == 650.0 and _sl_live._current_state.solar_radiation == 650.0
+    and _sl_none_data["solar_radiation"] == 0.0 and _sl_none_data["solar_heat_gain"] == 0.0,
+    f"sky 80 -> {_sl_sky_data['solar_radiation']!r}; sky silent -> {_sl_dark_data['solar_radiation']!r}; "
+    f"live -> {_sl_live_data['solar_radiation']!r}; no source -> {_sl_none_data['solar_radiation']!r}",
+)
+R.check(
+    "a forecastless solve on a lost pyranometer reads the state's float, never None",
+    _sl_row == [0.0, 0.0],
+    f"{_sl_row!r}",
+)
+
+# --- inputs.py:1211: future stamps are refused on math.inf on-change and UNBOUNDED reads
+from heatpump_optimizer import inputs as _fr_in  # noqa: E402
+from heatpump_optimizer.log_latch import _HELD_CONDITIONS as _fr_held  # noqa: E402
+
+_FR_NOW = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
+_fr_future_eq = FakeState(
+    "1.5",
+    last_updated=_FR_NOW + _sl_td(minutes=15),
+    last_reported=_FR_NOW + _sl_td(minutes=15),
+    unit="kW",
+)
+_fr_future_no_rep = FakeState(
+    "on",
+    last_updated=_FR_NOW + _sl_td(minutes=15),
+)
+_fr_hass = FakeHass({
+    "sensor.p": _fr_future_eq,
+    "binary_sensor.f": _fr_future_no_rep,
+    "sensor.stub": FakeState("2.0", unit="kW"),
+})
+_fr_r = _InReader(_fr_hass, {
+    _in_const.CONF_POWER_ENTITY: "sensor.p",
+    _in_const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.f",
+}, now=lambda: _FR_NOW)
+_fr_inf_res = _fr_r.read(_in_const.CONF_POWER_ENTITY)
+_fr_unb_res = _fr_r.read_bool(_in_const.CONF_EXTERNAL_HEAT_ENTITY, max_age_minutes=_fr_in.UNBOUNDED)
+_fr_stub_res = _fr_r.read(_in_const.CONF_POWER_ENTITY, entity_id="sensor.stub")
+_fr_off_res = _InReader(
+    FakeHass({"sensor.p": _fr_future_eq}),
+    {_in_const.CONF_POWER_ENTITY: "sensor.p"},
+    enabled=False,
+    now=lambda: _FR_NOW,
+).read(_in_const.CONF_POWER_ENTITY)
+_fr_ext_c = _SlCoord(_fr_hass, _SlEntry(data={
+    "tibber_token": "x", _in_const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.f",
+}))
+_fr_ext_fut = _fr_ext_c._external_heat_override(_fr_r)
+_fr_ext_fresh = _fr_ext_c._external_heat_override(_InReader(
+    FakeHass({"binary_sensor.f": FakeState("on", last_updated=_FR_NOW)}),
+    {_in_const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.f"},
+    now=lambda: _FR_NOW,
+))
+R.check(
+    "future stamps with last_reported == last_updated or absent last_reported are refused as stale (quiet=False) "
+    "even on math.inf on-change and UNBOUNDED reads; untimestamped stubs and disabled watchdog pass",
+    _fr_inf_res.problem == "stale" and not _fr_inf_res.quiet
+    and _fr_unb_res.problem == "stale" and not _fr_unb_res.quiet
+    and _fr_ext_fut is None and _fr_ext_fresh is True
+    and _fr_stub_res.ok and _fr_stub_res.value == 2.0
+    and _fr_off_res.ok and _fr_off_res.value == 1.5,
+    f"inf={(_fr_inf_res.problem, _fr_inf_res.quiet)}, unb={(_fr_unb_res.problem, _fr_unb_res.quiet)}, "
+    f"ext=({_fr_ext_fut!r},{_fr_ext_fresh!r}), stub={_fr_stub_res.problem}, off={_fr_off_res.problem}",
+)
+
+# StateLookupHass weak-referenceability and cycle-free eviction (design.md §2.D.0).
+_fr_shim_cls = getattr(_fr_in, "StateLookupHass", None)
+_fr_shim_ok = False
+if _fr_shim_cls is not None:
+    _fr_shim = _fr_shim_cls(lambda eid: _fr_hass.states.get(eid))
+    _fr_ref = _sl_weakref.ref(_fr_shim)
+    _fr_sr = _InReader(_fr_shim, {_in_const.CONF_POWER_ENTITY: "sensor.p"}, now=lambda: _FR_NOW).read(
+        _in_const.CONF_POWER_ENTITY
+    )
+    _fr_in_tables = _fr_shim in _fr_in._POLLING_SOURCES and _fr_shim in _fr_held
+    del _fr_shim
+    _sl_gc.collect()
+    _fr_shim_ok = _fr_sr.problem == "stale" and _fr_in_tables and _fr_ref() is None
+R.check(
+    "StateLookupHass supports WeakKeyDictionary tables and evicts without a reference cycle",
+    _fr_shim_ok,
+    f"StateLookupHass={_fr_shim_cls!r}, ok={_fr_shim_ok}",
+)
+
+# --- #4493 (Option B): room-source on-change bounds and electric-heat flags held at 30 min
+R.check(
+    "room-source power keys are inf on-change, surface keys are QUIET_STORE_MAX_AGE_MINUTES, "
+    "and polling remains 60.0; electric-heat flags stay 30.0 (Option B)",
+    _in_const.INPUT_MAX_AGE_MINUTES[_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY] == 60.0
+    and _in_const.INPUT_MAX_AGE_MINUTES[_in_const.CONF_ROOM_SOURCE_B_POWER_ENTITY] == 60.0
+    and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES[_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY] == _sl_math.inf
+    and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES[_in_const.CONF_ROOM_SOURCE_B_POWER_ENTITY] == _sl_math.inf
+    and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES[_in_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY]
+    == _in_const.QUIET_STORE_MAX_AGE_MINUTES
+    and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES[_in_const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY]
+    == _in_const.QUIET_STORE_MAX_AGE_MINUTES
+    and all(
+        _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES[k] == 30.0
+        for k in (
+            _in_const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+            _in_const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
+            _in_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+        )
+    ),
+    f"rs={ {k: _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(k) for k in (_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY, _in_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY)} }",
+)
+
+# --- #4563: DHW inlet probe reads through InputReader with table limit and range
+from heatpump_optimizer.coordinator import _dhw_inlet_c as _di_fn  # noqa: E402
+from homeassistant.util import dt as _di_dt  # noqa: E402
+
+_di_dt.freeze(_FR_NOW)
+try:
+    _di_quiet = FakeHass({"sensor.inlet": FakeState("11.0", last_updated=minutes_ago(3000, _FR_NOW), unit="°C")})
+    _di_dead = FakeHass({"sensor.inlet": FakeState(
+        "11.0", last_updated=minutes_ago(1600, _FR_NOW), last_reported=minutes_ago(1500, _FR_NOW), unit="°C")})
+    _di_fresh = FakeHass({"sensor.inlet": FakeState(
+        "11.0", last_updated=minutes_ago(200, _FR_NOW), last_reported=minutes_ago(120, _FR_NOW), unit="°C")})
+    _di_fut = FakeHass({"sensor.inlet": FakeState(
+        "11.0", last_updated=_FR_NOW + _sl_td(minutes=5), unit="°C")})
+    _di_none_cfg = FakeHass({"sensor.inlet": FakeState("11.0", last_updated=_FR_NOW, unit="°C")})
+    _di_none_reader = _InReader(_di_none_cfg, {_in_const.CONF_DHW_INLET_ENTITY: "sensor.inlet"}, now=lambda: _FR_NOW)
+    _di_ok = (
+        _in_const.INPUT_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY) == 1440.0
+        and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY) == _sl_math.inf
+        and _in_const.INPUT_PLAUSIBLE_RANGE_C.get(_in_const.CONF_DHW_INLET_ENTITY) == (-5.0, 35.0)
+        and _di_fn(_di_none_cfg, None, reader=_di_none_reader) is None
+        and _di_fn(_di_quiet, "sensor.inlet") == 11.0
+        and _di_fn(_di_dead, "sensor.inlet") is None
+        and _di_fn(_di_fresh, "sensor.inlet") == 11.0
+        and _di_fn(_di_fut, "sensor.inlet") is None
+    )
+finally:
+    _di_dt.freeze(None)
+R.check(
+    "_dhw_inlet_c uses InputReader: quiet >24h kept, dead polled >24h refused, future refused, None entity returns None",
+    _di_ok,
+    f"table={_in_const.INPUT_MAX_AGE_MINUTES.get(_in_const.CONF_DHW_INLET_ENTITY)!r}",
+)
+
+# --- #4495: export price entity goes through InputReader
+_ep_dt = _di_dt
+_ep_dt.freeze(_FR_NOW)
+try:
+    def _ep_val(state):
+        c = _SlCoord(
+            FakeHass({"sensor.exp": state}),
+            _SlEntry(data={
+                "tibber_token": "x", "weather_entity": "weather.home",
+                _in_const.CONF_PV_EXPORT_PRICE_ENTITY: "sensor.exp",
+                "pv_export_price": 0.10,
+            }),
+        )
+        return c._pv_export_price()
+
+    _ep_fresh = _ep_val(FakeState("0.83", unit="SEK/kWh", last_updated=minutes_ago(10, _FR_NOW), last_reported=minutes_ago(1, _FR_NOW)))
+    _ep_stale = _ep_val(FakeState("0.83", unit="SEK/kWh", last_updated=minutes_ago(2000, _FR_NOW), last_reported=minutes_ago(1700, _FR_NOW)))
+    _ep_fut = _ep_val(FakeState("0.83", unit="SEK/kWh", last_updated=_FR_NOW + _sl_td(minutes=5)))
+    _ep_unav = _ep_val(FakeState("unavailable", unit="SEK/kWh"))
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "_pv_export_price reads live when fresh, falls back to static pv_export_price on stale polling, future, or unavailable",
+    _in_const.INPUT_MAX_AGE_MINUTES.get(_in_const.CONF_PV_EXPORT_PRICE_ENTITY) == 26 * 60.0
+    and _in_const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_in_const.CONF_PV_EXPORT_PRICE_ENTITY) == _sl_math.inf
+    and _ep_fresh == 0.83 and _ep_stale == 0.10 and _ep_fut == 0.10 and _ep_unav == 0.10,
+    f"fresh={_ep_fresh}, stale={_ep_stale}, fut={_ep_fut}, unav={_ep_unav}",
+)
+
+# --- #4487: grid_fee MODE_ENTITY unavailable/stale returns None and refuses savings/scenario booking
+from heatpump_optimizer.ledger import MonthlyLedger as _gf_Ledger  # noqa: E402
+from heatpump_optimizer import scenario_savings as _gf_scen  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _gf_EC  # noqa: E402
+
+_GF_CFG = {
+    "tibber_token": "x", "weather_entity": "weather.home",
+    "grid_fee_mode": "entity", _in_const.CONF_GRID_FEE_ENTITY: "sensor.fee",
+}
+_ep_dt.freeze(_FR_NOW)
+try:
+    def _gf_coord(state, mode="entity"):
+        cfg = {**_GF_CFG, "grid_fee_mode": mode}
+        c = _SlCoord(FakeHass({"sensor.fee": state}), _SlEntry(data=cfg))
+        c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
+        _sl_asyncio.run(c._update_current_state())
+        return c
+
+    _gf_live = _gf_coord(FakeState("0.40", unit="SEK/kWh", last_updated=minutes_ago(10, _FR_NOW), last_reported=minutes_ago(1, _FR_NOW)))
+    _gf_unav = _gf_coord(FakeState("unavailable", unit="SEK/kWh"))
+    _gf_stale = _gf_coord(FakeState("0.40", unit="SEK/kWh", last_updated=minutes_ago(2000, _FR_NOW), last_reported=minutes_ago(1700, _FR_NOW)))
+    _gf_rules = _gf_coord(FakeState("unavailable", unit="SEK/kWh"), mode="rules")
+    _gf_fee_live = _gf_live._current_grid_fee(_FR_NOW)
+    _gf_fee_unav = _gf_unav._current_grid_fee(_FR_NOW)
+    _gf_fee_stale = _gf_stale._current_grid_fee(_FR_NOW)
+    _gf_price_live = _gf_live._get_current_price()
+    _gf_price_unav = _gf_unav._get_current_price()
+    _gf_view_unav = _gf_unav._grid_view()
+    _gf_view_live = _gf_live._grid_view()
+    _gf_acc_unav = _SlCoord(FakeHass({"sensor.fee": FakeState("unavailable", unit="SEK/kWh")}), _SlEntry(data=_GF_CFG))
+    from heatpump_optimizer.accuracy import AccuracySample as _gf_Sample  # noqa: E402
+    _gf_acc_unav._accumulate_energy(
+        _gf_Sample(when=_FR_NOW, actual_power_kw=1.0), 2.0,
+        {"when": _FR_NOW, "baseline_kw": 2.0, "price": None, "spot_price": 1.0, "grid_fee": None, "power": 1.0},
+    )
+    _gf_acc_live = _SlCoord(FakeHass({"sensor.fee": FakeState("0.40", unit="SEK/kWh")}), _SlEntry(data=_GF_CFG))
+    _gf_acc_live._accumulate_energy(
+        _gf_Sample(when=_FR_NOW, actual_power_kw=1.0), 2.0,
+        {"when": _FR_NOW, "baseline_kw": 2.0, "price": 1.4, "spot_price": 1.0, "grid_fee": 0.40, "power": 1.0},
+    )
+    _gf_m_unav = _gf_acc_unav._ledger.months.get("2026-06", {}).get("lines", {})
+    _gf_m_live = _gf_acc_live._ledger.months.get("2026-06", {}).get("lines", {})
+finally:
+    _ep_dt.freeze(None)
+
+# Direct ledger.py & scenario_savings.py contract: explicit None/NaN refuses; absent key defaults to 0.0.
+_gf_l_none = _gf_Ledger()
+_gf_s_none = _gf_l_none.observe_spot_and_settle_savings(_FR_NOW, 1.0, {"baseline_kw": 2.0, "grid_fee": None}, 1.0, 1.0)
+_gf_l_nan = _gf_Ledger()
+_gf_s_nan = _gf_l_nan.observe_spot_and_settle_savings(_FR_NOW, 1.0, {"baseline_kw": 2.0, "grid_fee": float("nan")}, 1.0, 1.0)
+_gf_l_abs = _gf_Ledger()
+_gf_s_abs = _gf_l_abs.observe_spot_and_settle_savings(_FR_NOW, 1.0, {"baseline_kw": 2.0}, 1.0, 1.0)
+_gf_sc_cfg = _gf_EC.from_mapping({"scenario_savings_enabled": True, "scenario_source": "template", "scenario_template": "spot"})
+_gf_sc_none = _gf_Ledger()
+_gf_scen.book_interval(_gf_sc_none, _FR_NOW, _gf_sc_cfg, {"baseline_kw": 2.0, "scenario_price": 1.0, "grid_fee": None}, 1.0, 1.0, True, utc_now=_FR_NOW)
+_gf_sc_nan = _gf_Ledger()
+_gf_scen.book_interval(_gf_sc_nan, _FR_NOW, _gf_sc_cfg, {"baseline_kw": 2.0, "scenario_price": 1.0, "grid_fee": float("nan")}, 1.0, 1.0, True, utc_now=_FR_NOW)
+_gf_sc_abs = _gf_Ledger()
+_gf_scen.book_interval(_gf_sc_abs, _FR_NOW, _gf_sc_cfg, {"baseline_kw": 2.0, "scenario_price": 1.0}, 1.0, 1.0, True, utc_now=_FR_NOW)
+_gf_sc_meta_none = _gf_sc_none.months.get("2026-06", {}).get("meta", {})
+_gf_sc_meta_nan = _gf_sc_nan.months.get("2026-06", {}).get("meta", {})
+_gf_sc_meta_abs = _gf_sc_abs.months.get("2026-06", {}).get("meta", {})
+R.check(
+    "MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; "
+    "rules mode and live 0.40 remain finite",
+    _gf_fee_live == 0.40 and _gf_price_live == 1.40 and _gf_view_live["current_grid_fee"] == 0.4
+    and _gf_fee_unav is None and _gf_fee_stale is None
+    and _gf_price_unav is None and _gf_view_unav["current_grid_fee"] is None
+    and _gf_rules._current_grid_fee(_FR_NOW) == 0.0
+    and _in_const.CONF_GRID_FEE_ENTITY in _gf_unav._input_health.readings
+    and "grid_fee" not in _gf_m_unav and "savings_baseline" not in _gf_m_unav
+    and _gf_m_live.get("grid_fee", {}).get("sek") == 0.8,
+    f"live={_gf_fee_live}, unav={_gf_fee_unav}, stale={_gf_fee_stale}, view_unav={_gf_view_unav['current_grid_fee']!r}, "
+    f"m_unav={list(_gf_m_unav)}, m_live_fee={_gf_m_live.get('grid_fee')}",
+)
+R.check(
+    "ledger and scenario_savings refuse explicit None/NaN grid_fee before booking (incl. SCENARIO_HOURS_META), "
+    "while absent grid_fee defaults to 0.0",
+    not _gf_s_none and not _gf_s_nan and _gf_s_abs
+    and "savings_baseline" not in _gf_l_none.months.get("2026-06", {}).get("lines", {})
+    and "savings_baseline" not in _gf_l_nan.months.get("2026-06", {}).get("lines", {})
+    and "savings_baseline" in _gf_l_abs.months.get("2026-06", {}).get("lines", {})
+    and _gf_scen.SCENARIO_BASELINE_LINE not in _gf_sc_none.months.get("2026-06", {}).get("lines", {})
+    and _gf_scen.SCENARIO_HOURS_META not in _gf_sc_meta_none
+    and _gf_scen.SCENARIO_BASELINE_LINE not in _gf_sc_nan.months.get("2026-06", {}).get("lines", {})
+    and _gf_scen.SCENARIO_HOURS_META not in _gf_sc_meta_nan
+    and _gf_scen.SCENARIO_BASELINE_LINE in _gf_sc_abs.months.get("2026-06", {}).get("lines", {})
+    and _gf_scen.SCENARIO_HOURS_META in _gf_sc_meta_abs,
+    f"ledger=({_gf_s_none},{_gf_s_nan},{_gf_s_abs}), sc_meta_none={list(_gf_sc_meta_none)}, sc_meta_abs={list(_gf_sc_meta_abs)}",
+)
+
+# --- #4488: freq_control.resolve_reading and coordinator._freq_entity_reading go through InputReader
+from heatpump_optimizer import freq_control as _fc_mod  # noqa: E402
+
+_fc_num_stale = FakeState("40.0", attributes={"min": 20.0, "max": 90.0},
+                          last_updated=minutes_ago(120, _FR_NOW), last_reported=minutes_ago(90, _FR_NOW))
+_fc_sen_stale = FakeState("55.0", last_updated=minutes_ago(120, _FR_NOW), last_reported=minutes_ago(90, _FR_NOW))
+_fc_sen_fresh = FakeState("55.0", last_updated=minutes_ago(10, _FR_NOW), last_reported=minutes_ago(1, _FR_NOW))
+_fc_sen_fut = FakeState("55.0", last_updated=_FR_NOW + _sl_td(minutes=10))
+_fc_h_stale = FakeHass({"number.hz": _fc_num_stale, "sensor.hz": _fc_sen_stale})
+_fc_h_fresh = FakeHass({"number.hz": _fc_num_stale, "sensor.hz": _fc_sen_fresh})
+_fc_h_fut = FakeHass({"number.hz": _fc_num_stale, "sensor.hz": _fc_sen_fut})
+_ep_dt.freeze(_FR_NOW)
+try:
+    _fc_c_stale = _SlCoord(_fc_h_stale, _SlEntry(data={
+        "tibber_token": "x", _in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz",
+        _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz",
+    }))._freq_entity_reading()
+    _fc_c_fresh = _SlCoord(_fc_h_fresh, _SlEntry(data={
+        "tibber_token": "x", _in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz",
+        _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz",
+    }))._freq_entity_reading()
+    _fc_c_fut = _SlCoord(_fc_h_fut, _SlEntry(data={
+        "tibber_token": "x", _in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz",
+        _in_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz",
+    }))._freq_entity_reading()
+    _fc_c_num_stale = _SlCoord(_fc_h_stale, _SlEntry(data={
+        "tibber_token": "x", _in_const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz",
+    }))._freq_entity_reading()
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "stale and future compressor freq readings yield None while preserving the number entity's range; fresh sensor reports",
+    _fc_c_stale == (None, 20.0, 90.0, "number")
+    and _fc_c_fresh == (55.0, 20.0, 90.0, "number")
+    and _fc_c_fut == (None, 20.0, 90.0, "number")
+    and _fc_c_num_stale == (None, 20.0, 90.0, "number")
+    and _fc_mod.resolve_reading("number.gone", None, _fc_h_fresh.states.get, 20.0, 90.0) == (None, 0.0, 0.0, "number"),
+    f"stale={_fc_c_stale}, fresh={_fc_c_fresh}, fut={_fc_c_fut}, num_stale={_fc_c_num_stale}",
+)
+
+# --- #4490: quiet_windows and running_signal gate meter and freq reads via InputReader
+from heatpump_optimizer import quiet_windows as _qw_mod  # noqa: E402
+from heatpump_optimizer import running_signal as _rs_mod  # noqa: E402
+from heatpump_optimizer import wear as _w_mod  # noqa: E402
+
+_qw_p_stale = FakeState("1.2", last_updated=minutes_ago(360, _FR_NOW), last_reported=minutes_ago(180, _FR_NOW), unit="kW")
+_qw_p_fresh = FakeState("1.2", last_updated=minutes_ago(360, _FR_NOW), last_reported=minutes_ago(2, _FR_NOW), unit="kW")
+_qw_cfg = {
+    _in_const.CONF_POWER_ENTITY: "sensor.hp_power",
+    _in_const.CONF_QUIET_SILENT_WINDOWS: "00:00-23:59",
+    _in_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent",
+}
+_qw_h_stale = FakeHass({"sensor.hp_power": _qw_p_stale})
+_qw_h_fresh = FakeHass({"sensor.hp_power": _qw_p_fresh})
+_qw_r_stale = _InReader(_qw_h_stale, _qw_cfg, now=lambda: _FR_NOW)
+_qw_r_fresh = _InReader(_qw_h_fresh, _qw_cfg, now=lambda: _FR_NOW)
+_ep_dt.freeze(_FR_NOW)
+try:
+    _qw_kw_s = _qw_mod._power_entity_kw("sensor.hp_power", _qw_h_stale.states.get, reader=_qw_r_stale)
+    _qw_kw_f = _qw_mod._power_entity_kw("sensor.hp_power", _qw_h_fresh.states.get, reader=_qw_r_fresh)
+    _qw_mc_s = _qw_mod.measured_ceiling_kw(_qw_cfg, _qw_h_stale.states.get, 5.0, reader=_qw_r_stale)
+    _qw_mc_f = _qw_mod.measured_ceiling_kw(_qw_cfg, _qw_h_fresh.states.get, 5.0, reader=_qw_r_fresh)
+    _qw_sc_s = _qw_mod.silent_cap_kw(_qw_cfg, _qw_h_stale.states.get, 5.0, reader=_qw_r_stale)
+    _qw_sc_f = _qw_mod.silent_cap_kw(_qw_cfg, _qw_h_fresh.states.get, 5.0, reader=_qw_r_fresh)
+    _qw_co_s = _qw_mod.compose(None, _qw_cfg, _qw_h_stale.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_stale)
+    _qw_co_f = _qw_mod.compose(None, _qw_cfg, _qw_h_fresh.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_fresh)
+    _qw_cs_s = _qw_mod.compose_with_silent(None, _qw_cfg, _qw_h_stale.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_stale)
+    _qw_cs_f = _qw_mod.compose_with_silent(None, _qw_cfg, _qw_h_fresh.states.get, _FR_NOW, 4, 0.25, 5.0, reader=_qw_r_fresh)
+    _rs_s_fn = _rs_mod.source(_qw_h_stale, _gf_EC.from_mapping(_qw_cfg), lambda: 0.5, lambda kw: False)[1]
+    _rs_f_fn = _rs_mod.source(_qw_h_fresh, _gf_EC.from_mapping(_qw_cfg), lambda: 0.5, lambda kw: False)[1]
+    _rs_s_cls = _w_mod.compressor_running(*_rs_s_fn())
+    _rs_f_cls = _w_mod.compressor_running(*_rs_f_fn())
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "quiet_windows (all 5 helpers) and running_signal refuse a 180 min stale polled meter and keep a 2 min fresh meter",
+    _qw_kw_s is None and _qw_mc_s is None and _qw_sc_s is None and _qw_co_s.caps is None and _qw_cs_s.caps is None
+    and _rs_s_cls is None
+    and _qw_kw_f == 1.2 and _qw_mc_f == 1.2 and _qw_sc_f == 3.0
+    and _qw_co_f.caps is not None and float(_qw_co_f.caps[0]) == 3.0
+    and _qw_cs_f.caps is not None and float(_qw_cs_f.caps[0]) == 3.0
+    and _rs_f_cls is True,
+    f"stale=({_qw_kw_s},{_qw_mc_s},{_qw_sc_s},{_rs_s_cls}), fresh=({_qw_kw_f},{_qw_mc_f},{_qw_sc_f},{_rs_f_cls})",
+)
+
+# --- #4490: the scheduled solve and the what-if solve cap a silent step on a live meter only
+from types import SimpleNamespace as _qs_NS  # noqa: E402
+
+_qs_hz = _qs_NS(prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=np.full(4, 80.0), series=lambda *a, **k: None)
+_qs_got = {}
+_ep_dt.freeze(_FR_NOW)
+try:
+    for _qs_age, _qs_state in (("stale", _qw_p_stale), ("fresh", _qw_p_fresh)):
+        _qs_c = _SlCoord(FakeHass({"sensor.hp_power": _qs_state}), _SlEntry(data={
+            "tibber_token": "x", "max_electrical_power": 5.0, **_qw_cfg}))
+        _qs_rec = _qs_c._solve_record(_FR_NOW, _qs_hz)
+        _qs_cfg, _qs_params, _qs_st = _qs_c._solve_hubs(4, banded=False)
+        _qs_what = _qs_c._whatif_solve({}, _qs_cfg, _qs_params, _qs_st, _qs_hz, _FR_NOW, False)[1]
+        _qs_got[_qs_age] = [None if x.limits.power_caps_extra is None else float(x.limits.power_caps_extra[0])
+                            for x in (_qs_rec.inputs, _qs_what)]
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "a 180 min stale meter caps neither solve and a 2 min one caps both at the silent floor",
+    _qs_got == {"stale": [None, None], "fresh": [3.0, 3.0]}, f"{_qs_got}",
+)
+
+# --- #4494: _update_current_state records external-heat slots in _input_health and _input_returns
+_rw_cfg = {
+    "tibber_token": "x", "weather_entity": "weather.home",
+    _in_const.CONF_SOLAR_RADIATION_ENTITY: "sensor.ghi",
+    _in_const.CONF_ROOM_SOURCE_A_KIND: "air-to-air",
+    _in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "sensor.rs_p",
+    _in_const.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.valve",
+    _in_const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
+    _in_const.CONF_DHW_DISINFECTION_SWITCH_ENTITY: "switch.disinfect",
+    _in_const.CONF_EXTERNAL_HEAT_ENTITY: "binary_sensor.ext",
+}
+_rw_states = {
+    "sensor.ghi": FakeState("unavailable", unit="W/m²"),
+    "sensor.rs_p": FakeState("unavailable", unit="kW"),
+    "sensor.valve": FakeState("unavailable", unit="°C"),
+    "sensor.wood_top": FakeState("unavailable", unit="°C"),
+    "switch.disinfect": FakeState("off"),
+    "binary_sensor.ext": FakeState("off"),
+}
+_ep_dt.freeze(_FR_NOW)
+try:
+    _rw_coord = _SlCoord(FakeHass(_rw_states), _SlEntry(data=_rw_cfg))
+    _sl_asyncio.run(_rw_coord._update_current_state())
+    _rw_health_keys = set(_rw_coord._input_health.readings)
+    _rw_watched = set(_rw_coord._input_returns._entities)
+finally:
+    _ep_dt.freeze(None)
+_rw_expected = {
+    _in_const.CONF_SOLAR_RADIATION_ENTITY,
+    _in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY,
+    _in_const.CONF_VALVE_OUTLET_TEMP_ENTITY,
+    _in_const.CONF_WOOD_TANK_TOP_ENTITY,
+    _in_const.CONF_DHW_DISINFECTION_SWITCH_ENTITY,
+    _in_const.CONF_EXTERNAL_HEAT_ENTITY,
+}
+R.check(
+    "_update_current_state passes reader to _update_external_heat_detection before storing _input_health and arming _input_returns",
+    _rw_expected <= _rw_health_keys
+    and {"sensor.ghi", "sensor.rs_p", "sensor.valve", "sensor.wood_top"} <= _rw_watched,
+    f"missing_health={sorted(_rw_expected - _rw_health_keys)}, watched={sorted(_rw_watched)}",
+)
+
+# --- D12 matrix: every group input lost, live and unconfigured, on each supported setup
+# The reads sit at the input boundary, above the plant: each setup owes the same
+# missing-value contract. Null control: a setup naming none of the keys keeps its numbers.
+from heatpump_optimizer import coordinator as _sm_mod  # noqa: E402
+
+_SM_DHW = {_in_const.CONF_DHW_ENABLED: True}
+_SM_SETUPS = {
+    "no DHW, one zone": {},
+    "separate tanks, one zone": {**_SM_DHW, _in_const.CONF_BUFFER_TANK_VOLUME: 300.0},
+    "separate tanks, two zones": {**_SM_DHW, _in_const.CONF_BUFFER_TANK_VOLUME: 300.0, _in_const.CONF_TWO_ZONE_MODE: "on"},
+    "combi tank": {**_SM_DHW, _in_const.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "hybrid": {**_SM_DHW, _in_const.CONF_HYBRID_SOURCE_ENABLED: True, _in_const.CONF_HYBRID_SOURCE_COST: 0.9},
+    "several rooms": {_in_const.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1", "sensor.r2"]},
+}
+_SM_KEYS = {
+    _in_const.CONF_SOLAR_RADIATION_ENTITY: ("sensor.sm_ghi", "300", "W/m²"),
+    _in_const.CONF_GRID_FEE_ENTITY: ("sensor.sm_fee", "0.40", "SEK/kWh"),
+    _in_const.CONF_PV_EXPORT_PRICE_ENTITY: ("sensor.sm_exp", "0.83", "SEK/kWh"),
+    _in_const.CONF_DHW_INLET_ENTITY: ("sensor.sm_inlet", "4.0", "°C"),
+    _in_const.CONF_COMPRESSOR_FREQ_SENSOR: ("sensor.sm_hz", "55", "Hz"),
+}
+
+
+def _sm_cell(setup, mode):
+    """The published, consumed and booked values of one setup with the group's inputs in ``mode``."""
+    keys = {} if mode == "unset" else {k: e for k, (e, _v, _u) in _SM_KEYS.items()}
+    fee = {} if mode == "unset" else {"grid_fee_mode": "entity"}
+    states = {
+        "sensor.r1": FakeState("20.0", last_updated=_FR_NOW, unit="°C"),
+        "sensor.r2": FakeState("21.0", last_updated=_FR_NOW, unit="°C"),
+        **{e: FakeState("unavailable", unit=u) if mode == "lost" else FakeState(v, last_updated=_FR_NOW, unit=u)
+           for e, v, u in _SM_KEYS.values()},
+    }
+    c = _SlCoord(FakeHass(states), _SlEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "pv_export_price": 0.10, **fee, **keys, **setup}))
+    c._prices = [{"starts_at": _FR_NOW.isoformat(), "total": 1.0}]
+    _sl_asyncio.run(c._update_current_state())
+    data = c._build_data_dict()
+    booked = data["current_grid_fee"]
+    c._accumulate_energy(_gf_Sample(when=_FR_NOW, actual_power_kw=1.0), 2.0, {
+        "when": _FR_NOW, "baseline_kw": 2.0, "price": c._get_current_price(), "spot_price": 1.0,
+        "grid_fee": booked, "power": 1.0})
+    lines = c._ledger.months.get("2026-06", {}).get("lines", {})
+    seasonal = c._thermal_params.seasonal_inlet_temp(_FR_NOW.timetuple().tm_yday)
+    inlet = _sm_mod._live_sensor_fields(c.hass, c._ctx._config, c._thermal_params, _FR_NOW)["dhw_inlet_current"]
+    return (data["solar_radiation"], booked, c._get_current_price(), c._pv_export_price(),
+            "seasonal" if inlet == seasonal else inlet, c._freq_entity_reading()[0], "savings_actual" in lines, "grid_fee" in lines)
+
+
+_ep_dt.freeze(_FR_NOW)
+try:
+    _sm_got = {(name, mode): _sm_cell(setup, mode) for name, setup in _SM_SETUPS.items() for mode in ("lost", "live", "unset")}
+finally:
+    _ep_dt.freeze(None)
+_SM_WANT = {
+    "lost": (None, None, None, 0.10, "seasonal", None, False, False),
+    "live": (300.0, 0.4, 1.4, 0.83, 4.0, 55.0, True, True),
+    "unset": (0.0, 0.0, 1.0, 0.10, "seasonal", None, True, False),
+}
+for _sm_name in _SM_SETUPS:
+    _sm_bad = {m: _sm_got[_sm_name, m] for m, want in _SM_WANT.items() if _sm_got[_sm_name, m] != want}
+    R.check(f"{_sm_name}: lost inputs read missing, live ones read, unset ones keep their numbers", not _sm_bad, f"{_sm_bad}")
+
 
 R.section("R12-SEAM-learners-sysid: room history report caching and zero rooms (#4360, #4558)")
 import asyncio as _r12rh_aio  # noqa: E402

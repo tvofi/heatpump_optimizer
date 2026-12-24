@@ -332,7 +332,10 @@ def book_interval(
     ledger.observe_meta_mean(when, SCENARIO_ELIGIBLE_HOURS_META, float(dt))
     if scen_price is None:
         return
-    total_rate = scen_price + c.finite_float(pending.get("grid_fee"), 0.0)
+    fee = c.finite_float(pending["grid_fee"]) if "grid_fee" in pending else 0.0
+    if fee is None:
+        return
+    total_rate = scen_price + fee
     b_kwh = baseline_kw * dt
     ledger.add(when, SCENARIO_BASELINE_LINE, kwh=b_kwh, sek=b_kwh * total_rate)
     ledger.add(when, SCENARIO_ACTUAL_LINE, kwh=actual_kwh, sek=actual_kwh * total_rate)

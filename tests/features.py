@@ -1032,14 +1032,13 @@ _np_fab_w = _np_fab(temperature=-5.0, wind_speed=1e6)
 _np_fab_ok = _np_fab(temperature=-5.0, wind_speed=3.0)
 R.check(
     "a fabricated forecast windows its source attributes too: an absurd "
-    "temperature falls to the 5.0 C fallback and an absurd wind to the "
-    "consumers' 0.0, while a healthy entity fabricates unchanged (D1-s2-02)",
-    len(_np_fab_t) == len(_np_fab_w) == len(_np_fab_ok) == 48
-    and {r["temperature"] for r in _np_fab_t} == {5.0}
+    "temperature fabricates nothing (no invented 5.0 C, #4492) and an absurd "
+    "wind falls to the consumers' 0.0; a healthy entity is unchanged (D1-s2-02)",
+    _np_fab_t == [] and len(_np_fab_w) == len(_np_fab_ok) == 48
     and {r["wind_speed"] for r in _np_fab_w} == {None}
     and {r["temperature"] for r in _np_fab_ok} == {-5.0}
     and {r["wind_speed"] for r in _np_fab_ok} == {3.0},
-    f"absurd T {_np_fab_t[0]!r}; absurd wind {_np_fab_w[0]!r}; "
+    f"absurd T {_np_fab_t[:1]!r}; absurd wind {_np_fab_w[0]!r}; "
     f"healthy {_np_fab_ok[0]!r}",
 )
 
@@ -24873,7 +24872,7 @@ _r10st_same = {
         "heat_pump_fault_entity", "heat_pump_defrost_entity", "heat_pump_online_entity",
         "heat_pump_backup_heater_entity", "heat_pump_dhw_booster_entity", "heat_pump_capacity_limited_entity",
         "heat_pump_duty_entity", "valve_outlet_temp_entity", "wood_tank_top_entity", "wood_tank_bottom_entity",
-        "external_heat_entity", "solar_radiation_entity", "room_source_a_surface_entity", "room_source_a_power_entity", "room_source_b_surface_entity", "room_source_b_power_entity"), "fails safe"),
+        "external_heat_entity", "solar_radiation_entity"), "fails safe"),
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     **dict.fromkeys(("pv_production_entity", "pv_forecast_entities"), "fails safe"),
     "buffer_room_temp_entity": "fails safe",  # stale: the configured tank-room number
@@ -29142,12 +29141,12 @@ R.check(
 )
 _g_istale = HeatPumpOptimizerCoordinator(
     FakeHass(
-        {"sensor.inlet": FakeState("12.0", last_updated=minutes_ago(60 * 48))}
+        {"sensor.inlet": FakeState("12.0", last_updated=minutes_ago(60 * 48 + 30), last_reported=minutes_ago(60 * 48))}
     ),
     FakeEntry(data={**_LC_DATA, "dhw_inlet_entity": "sensor.inlet"}),
 )
 R.check(
-    "a probe frozen for two days degrades to the seasonal model",
+    "a polled probe silent for two days degrades to the seasonal model (#4563)",
     _g_istale._model_corrections(_g_now43)["dhw_inlet_current"]
     == _g_istale._thermal_params.seasonal_inlet_temp(
         _g_now43.timetuple().tm_yday
@@ -64364,7 +64363,8 @@ R.check(
 )
 
 _p8_stale = _FakeHass(
-    {"sensor.inlet": FakeState("10", unit="°C", last_updated=datetime.now(UTC) - timedelta(days=2))}
+    {"sensor.inlet": FakeState("10", unit="°C", last_updated=datetime.now(UTC) - timedelta(days=3),
+                               last_reported=datetime.now(UTC) - timedelta(days=2))}
 )
 R.check(
     "and a stale, implausible or non-numeric inlet reading is refused",
