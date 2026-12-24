@@ -11,3 +11,4 @@
 1798107206 CKPT mutants: one equivalent survivor; caller arguments pinned; gate restarted on the final test text snapshot 43e6dd14371f
 1798107362 HB alive
 1798107368 INBOX acked through 3
+1798107611 CKPT import check reads what is loaded; production equals the approved patch at 32d7aaa0; gate restarted snapshot b97a00f991b7
