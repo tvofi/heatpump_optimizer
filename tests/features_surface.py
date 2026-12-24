@@ -5555,7 +5555,7 @@ R.check(
 )
 
 from heatpump_optimizer import boost as _rm_boost  # noqa: E402
-_rm_store_orig = _rm_boost._room_source_store
+_rm_store_orig = _rm_boost.room_source_store
 _rm_store_saves: list[dict] = []
 _rm_store_builds = 0
 
@@ -5574,7 +5574,7 @@ def _rm_spy_store(coord):
     return _RmSpyStore()
 
 
-_rm_boost._room_source_store = _rm_spy_store
+_rm_boost.room_source_store = _rm_spy_store
 try:
     _rm_unconf = _t2_coord()
     _rm_aio.run(_rm_boost.restore_room_source(_rm_unconf, {}))
@@ -5594,7 +5594,7 @@ try:
     finally:
         _rm_dt.freeze(None)
 finally:
-    _rm_boost._room_source_store = _rm_store_orig
+    _rm_boost.room_source_store = _rm_store_orig
     _rm_boost._ROOM_SAVED_AT.pop(_rm_fc_coord, None)
 
 R.check(
@@ -7478,6 +7478,44 @@ R.check(
     _pv_wood_coil == {False: False, True: True},
     str(_pv_wood_coil),
 )
+# tvofi's v11.0.3 review: the process view draws each vessel to its configured
+# volume, so each tank part publishes the volume the model runs it at.
+_pv_volumes = {
+    label: {part["id"]: part["volume_l"] for part in _pv_topo.describe_setup(dict(config))["plant"]["parts"] if "volume_l" in part}
+    for label, config in {
+        "set": {**_pv_two_tank, _pv_c.CONF_BUFFER_TANK_VOLUME: 750.0, _pv_c.CONF_WOOD_TANK_VOLUME: 750.0,
+                _pv_c.CONF_DHW_TANK_VOLUME: 280.0},
+        "unset": {k: v for k, v in _pv_two_tank.items() if k not in (_pv_c.CONF_WOOD_TANK_VOLUME, _pv_c.CONF_DHW_TANK_VOLUME)},
+        "combi": {_pv_c.CONF_DHW_ENABLED: True, _pv_c.CONF_DHW_COMBI_TANK_ENABLED: True, _pv_c.CONF_BUFFER_TANK_VOLUME: 500.0,
+                  _pv_c.CONF_MIXING_VALVE_MODE: "manual", _pv_c.CONF_DHW_TANK_VOLUME: 280.0,
+                  _pv_c.CONF_DHW_COMBI_TANK_TYPE: _pv_c.COMBI_TANK_CUSTOM, _pv_c.CONF_COMBI_POTABLE_VOLUME_L: 90.0},
+        "bare": {},
+    }.items()
+}
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL: every vessel publishes the volume the model runs it at, a combi store its potable volume, no buffer none",
+    _pv_volumes == {
+        "set": {"buffer_tank": 750.0, "wood_tank": 750.0, "dhw_tank": 280.0},
+        "unset": {"buffer_tank": _pv_two_tank[_pv_c.CONF_BUFFER_TANK_VOLUME], "wood_tank": _pv_c.DEFAULT_WOOD_TANK_VOLUME,
+                  "dhw_tank": _pv_c.DEFAULT_DHW_TANK_VOLUME},
+        "combi": {"buffer_tank": 500.0, "dhw_tank": 90.0},
+        "bare": {},
+    },
+    str(_pv_volumes),
+)
+# The visual review of 2026-12-23: the card reads the mode entity by the mode table's own cooling words, and only where one is configured.
+from heatpump_optimizer import pump_mode as _pv_mode  # noqa: E402
+_pv_cooling = {
+    mode: next(part for part in _pv_topo.describe_setup({**_pv_two_tank, **mode_config})["plant"]["parts"] if part["id"] == "heat_pump").get("cooling_modes")
+    for mode, mode_config in {"mode entity": {_pv_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.mode"}, "no mode entity": {}}.items()
+}
+R.check(
+    "R12-OWNER-PROCESS-FLOW-OVERHAUL: the heat pump part publishes the folded words of the cooling modes, and none without a mode entity",
+    _pv_cooling["no mode entity"] is None and _pv_cooling["mode entity"] == sorted(
+        word for word, key in _pv_mode._ALIASES.items() if _pv_mode.MODES[key].cooling)
+    and {"cool", "cooling", "cooldhw"} <= set(_pv_cooling["mode entity"]) and not {"heat", "dhw", "heatdhw"} & set(_pv_cooling["mode entity"]),
+    str(_pv_cooling),
+)
 _pv_hosted = {
     part["id"]: (part.get("host"), part.get("role"))
     for config in (
@@ -8008,6 +8046,231 @@ R.check(
     _kt_n_at is not None and _kt_n_in is None,
     f"at={_kt_n_at!r} in={_kt_n_in!r}",
 )
+
+R.section("D6-s6-01: a plan that must go under a floor says so on its sensor and in one notice per entry")
+
+# One whole coordinator cycle per case, on the verifier's house (v_fuse.py): -15 C, a 16 A x 3 fuse, the house drawing
+# ``house`` kW of its 11 kW. The sensors' attributes and the notice are read where Home Assistant reads them.
+from datetime import datetime as _pb_dt, timedelta as _pb_td, timezone as _pb_tz  # noqa: E402
+from unittest import mock as _pb_mock  # noqa: E402
+
+from harness import FakeEntry as _PbEntry, FakeHass as _PbHass, FakeState as _PbState  # noqa: E402
+from homeassistant.util import dt as _pb_util  # noqa: E402
+
+import heatpump_optimizer as _pb_package  # noqa: E402
+from heatpump_optimizer import sensor as _pb_sensor  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _PbCoordinator  # noqa: E402
+
+_PB_NOW = _pb_dt(2026, 2, 3, 5, 0, tzinfo=_pb_tz.utc)
+_PB_FUSE = {"main_fuse_amperes": 16, "main_fuse_phases": 3, "fuse_guard_enabled": True}
+_PB_MODES = ("Heating + DHW", "Heating", "DHW (Hot Water)", "Cooling", "Cooling + DHW")
+
+
+async def _pb_none():
+    return None
+
+
+def _pb_coord(config, hass=None, entry_id="one"):
+    c = _PbCoordinator(hass or _PbHass(), _PbEntry(entry_id=entry_id, data={
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.i",
+        "outdoor_temp_entity": "sensor.o", "house_power_entity": f"sensor.h_{entry_id}",
+        "heat_pump_power_entity": "sensor.p", **config}))
+    c.entry.title = f"House {entry_id}"
+    c._prices = [{"total": 1.0, "level": "NORMAL", "starts_at": (_PB_NOW + _pb_td(hours=k - 26)).isoformat()}
+                 for k in range(74)]
+    c._weather_forecast = [{"datetime": (_PB_NOW + _pb_td(hours=k)).isoformat(), "temperature": -15.0, "wind_speed": 2.0,
+                            "precipitation": 0.0, "humidity": 80.0} for k in range(48)]
+    c._fetch_tibber_prices = c._fetch_weather_forecast = c._fetch_solar_forecast = _pb_none
+    return c
+
+
+def _pb_cycle(c, house=10.9, mode="Heating + DHW"):
+    """One update cycle: per plan sensor its floor-breach attributes, and the notices ``{id: (text key, placeholders)}``."""
+    for ent, val, unit in (("sensor.i", 20.5, "°C"), ("sensor.o", -15.0, "°C"),
+                           (f"sensor.h_{c.entry.entry_id}", house, "kW"), ("sensor.p", 0.0, "kW")):
+        c.hass.states.set(ent, _PbState(str(val), unit=unit))
+    c.hass.states.set("select.mode", _PbState(mode, attributes={"options": list(_PB_MODES)}))
+    with _pb_mock.patch.object(_pb_util, "now", lambda *a, **k: _PB_NOW), \
+            _pb_mock.patch.object(_pb_util, "utcnow", lambda *a, **k: _PB_NOW):
+        c.data = asyncio.run(c._async_update_data())
+    attrs = [{k: v for k, v in cls(c, c.entry).extra_state_attributes.items() if k.startswith("floor_breach")}
+             for cls in (_pb_sensor.SpaceHeatingPlanSensor, _pb_sensor.DHWHeatingPlanSensor)]
+    return attrs[0], attrs[1], _pb_notices(c.hass)
+
+
+def _pb_notices(hass):
+    return {i[1]: (i[2]["translation_key"], i[2]["translation_placeholders"])
+            for i in getattr(hass, "issues", []) if i[1].startswith("plan_below_")}
+
+
+_pb_one = _pb_coord(_PB_FUSE)
+_pb_space, _pb_dhw, _pb_note = _pb_cycle(_pb_one)
+_pb_miss = _pb_one.data["predictive_info"]["power_cap_breach_c"]
+R.check(
+    "a fuse guard that starves the plan is on the space plan sensor, with its cause, and in one notice (D6-s6-01)",
+    _pb_space.get("floor_breach_causes") == ["idle_fuse"] and _pb_space["floor_breach_c"] > 5.0
+    and abs(_pb_space["floor_breach_c"] - _pb_miss) <= 0.005
+    and _pb_note == {"plan_below_comfort_floor_one": ("plan_below_comfort_floor_idle_fuse", {
+        "name": "House one", "shortfall": f"{_pb_space['floor_breach_c']:.1f}"})},
+    f"sensor {_pb_space}, the solve's own figure {_pb_miss:.2f}, notices {_pb_note}",
+)
+_pb_two = _pb_coord(_PB_FUSE, _pb_one.hass, "two")
+_pb_two_space, _, _pb_both = _pb_cycle(_pb_two, house=3.0)
+R.check(
+    "null control: a second entry whose guard holds every floor raises nothing and leaves the first one's notice",
+    _pb_two_space == {"floor_breach_c": 0.0, "floor_breach_causes": []} and _pb_both == _pb_note,
+    f"second entry {_pb_two_space}, notices {_pb_both}",
+)
+_pb_cycle(_pb_two, house=10.9)
+_pb_raised = _pb_notices(_pb_one.hass)
+_pb_two.entry.runtime_data = _pb_two
+asyncio.run(_pb_package.async_unload_entry(_pb_two.hass, _pb_two.entry))
+R.check(
+    "an entry that unloads clears its own notice and no other's",
+    sorted(_pb_raised) == ["plan_below_comfort_floor_one", "plan_below_comfort_floor_two"]
+    and _pb_notices(_pb_one.hass) == _pb_note, f"raised {sorted(_pb_raised)}, left {_pb_notices(_pb_one.hass)}",
+)
+_pb_off_space, _pb_off_dhw, _pb_off_note = _pb_cycle(_pb_coord({**_PB_FUSE, "fuse_guard_enabled": False}))
+R.check(
+    "null control: with the guard off neither the attribute nor the notice exists",
+    (_pb_off_space, _pb_off_dhw, _pb_off_note) == ({}, {}, {}), f"{_pb_off_space} {_pb_off_dhw} {_pb_off_note}",
+)
+_pb_h_space, _pb_h_dhw, _pb_h_note = _pb_cycle(_pb_coord({"dhw_enabled": True, "heat_pump_mode_entity": "select.mode"}), mode="Heating")
+R.check(
+    "a pump mode that makes no hot water is on the hot-water plan sensor and in its own notice, and names no room",
+    _pb_h_space == {} and _pb_h_dhw.get("floor_breach_causes") == ["pump_mode"] and _pb_h_dhw["floor_breach_c"] > 0.5
+    and {k: v[0] for k, v in _pb_h_note.items()} == {"plan_below_hot_water_floor_one": "plan_below_hot_water_floor_pump_mode"},
+    f"space {_pb_h_space}, hot water {_pb_h_dhw}, notices {_pb_h_note}",
+)
+_pb_q_space, _pb_q_dhw, _pb_q_note = _pb_cycle(_pb_coord({"dhw_enabled": True, "quiet_off_windows": "07:00-23:00"}))
+R.check(
+    "a quiet Off window long enough to cool the house and the tank is named on both sensors and in both notices",
+    _pb_q_space.get("floor_breach_causes") == ["quiet_off"] == _pb_q_dhw.get("floor_breach_causes")
+    and sorted(v[0] for v in _pb_q_note.values()) == ["plan_below_comfort_floor_quiet_off", "plan_below_hot_water_floor_quiet_off"],
+    f"space {_pb_q_space}, hot water {_pb_q_dhw}, notices {_pb_q_note}",
+)
+_pb_c_space, _pb_c_dhw, _pb_c_note = _pb_cycle(_pb_coord({**_PB_FUSE, "compressor_modulation": "on_off"}))
+R.check(
+    "an on/off compressor the fuse holds off is named as the fuse, not as a quiet window",
+    _pb_c_space.get("floor_breach_causes") == ["idle_fuse"], f"{_pb_c_space} {_pb_c_note}",
+)
+_pb_rec = _pb_cycle(_pb_one, house=3.0)
+R.check(
+    "a recovered plan clears the notice and its sensor reads 0",
+    _pb_rec == ({"floor_breach_c": 0.0, "floor_breach_causes": []}, {}, {}), f"{_pb_rec}",
+)
+
+# The last solve's figures outlive it: a mode that does not solve must publish none of them, on either surface.
+from heatpump_optimizer import const as _pb_const  # noqa: E402
+
+_pb_m = _pb_coord({**_PB_FUSE, "dhw_enabled": True})
+_pb_m_seen = {}
+for _pb_mode in _pb_const.OPERATION_MODES:
+    _pb_m._mode = "auto"
+    _pb_m_before = _pb_cycle(_pb_m)
+    with _pb_mock.patch.object(_pb_util, "now", lambda *a, **k: _PB_NOW), \
+            _pb_mock.patch.object(_pb_util, "utcnow", lambda *a, **k: _PB_NOW):
+        asyncio.run(_pb_m.async_set_mode(_pb_mode, refresh=False))
+    _pb_m_seen[_pb_mode] = (len(_pb_m_before[2]), [bool(x) for x in _pb_cycle(_pb_m)],
+                            "power_cap_breach_c" in _pb_m.data["predictive_info"])
+R.check(
+    "a mode that does not solve ends both notices and drops both sensors' figures; one that solves under the same limit keeps them",
+    _pb_m_seen == {m: (2, [m in ("auto", "economy")] * 3, True) for m in ("auto", "comfort", "economy", "off", "boost")},
+    f"mode: (notices before, [room figure, tank figure, notices] after, last solve still held) {_pb_m_seen}",
+)
+
+R.section("D6-s6-01: which limit a floor breach is put down to")
+
+import json as _fb_json  # noqa: E402
+import pathlib as _fb_pathlib  # noqa: E402
+
+from heatpump_optimizer import plan_breach as _fb  # noqa: E402
+
+
+def _fb_run(gaps, kw=(0.0,) * 4, *, tank=None, caps=None, reasons=None, off=None, floor=None, info=None):
+    res = SimpleNamespace(power_schedule=list(kw), dhw_power_schedule=None, predictive_info=dict(info or {}))
+    arr = lambda v: None if v is None else np.array(v)  # noqa: E731
+    _fb.publish_causes(res, arr(gaps), arr(tank), _fb.Limits(arr(caps), reasons, arr(off), 3.0, floor))
+    return res.predictive_info
+
+
+_FB_GAPS = [-1.0, 0.2, 0.9, 0.4]
+_FB_ROWS = {
+    "a cap the plan runs at, by its own reason": (
+        dict(kw=[0, 1, 1, 0], caps=[1.0] * 4, reasons=np.array(["idle_silent_mode"] * 4, dtype=object)), ["idle_silent_mode"]),
+    "a cap with no reasons is the fuse": (dict(kw=[0, 1, 1, 0], caps=[1.0] * 4), ["idle_fuse"]),
+    "a cap the plan stays under is not the cause": (dict(kw=[0, 0.5, 0.5, 0], caps=[1.0] * 4), None),
+    "a cap at nameplate holds nothing back": (dict(kw=[0, 3, 3, 0], caps=[3.0] * 4), None),
+    "a cap under what an on/off pump runs at": (dict(caps=[1.0] * 4, floor=1.5), ["idle_fuse"]),
+    "a cap an on/off pump can run under": (dict(caps=[2.0] * 4, floor=1.5), None),
+    "a cap that bound only before the breach": (dict(kw=[1, 0, 0, 0], caps=[1.0, 3, 3, 3]), None),
+    "a cap that bound only after the worst step": (dict(kw=[0, 0, 0, 1], caps=[3.0, 3, 3, 1]), None),
+    "a cap that bound only at the breach's first step": (dict(kw=[0, 1, 0, 0], caps=[3.0, 1, 3, 3]), ["idle_fuse"]),
+    "a cap that bound only at the worst step": (dict(kw=[0, 0, 1, 0], caps=[3.0, 3, 1, 3]), ["idle_fuse"]),
+    "a cap at what an on/off pump runs at lets it start": (dict(caps=[1.5] * 4, floor=1.5), None),
+    "a small cap the plan runs at": (dict(kw=[0, 0.5, 0.5, 0], caps=[0.5] * 4), ["idle_fuse"]),
+    "a small cap the plan stays under": (dict(kw=[0, 0.1, 0.1, 0], caps=[0.5] * 4), None),
+    "a cap 0.02 kW above the plan is run at": (dict(kw=[0, 0.98, 0.98, 0], caps=[1.0] * 4), ["idle_fuse"]),
+    "a cap 0.03 kW above the plan is not": (dict(kw=[0, 0.97, 0.97, 0], caps=[1.0] * 4), None),
+    "a cap 0.02 kW under nameplate is nameplate": (dict(kw=[0, 2.98, 2.98, 0], caps=[3.0 - 0.02] * 4), None),
+    "a cap 0.03 kW under nameplate is a cap": (dict(kw=[0, 2.97, 2.97, 0], caps=[2.97] * 4), ["idle_fuse"]),
+    "an Off step": (dict(off=[False, False, True, False]), ["quiet_off"]),
+    "an Off step and the fuse": (dict(kw=[0, 1, 0, 0], caps=[1.0] * 4, off=[False, False, True, False]), ["idle_fuse", "quiet_off"]),
+    "a short cap and a short Off mask end where they end": (dict(kw=[0] * 4, caps=[1.0], off=[True]), None),
+    "a mode block outranks the cap under it": (
+        dict(caps=[0.0] * 4, info={"mode_blocked_space": True}), ["pump_mode"]),
+}
+for _fb_name, (_fb_kw, _fb_want) in _FB_ROWS.items():
+    _fb_got = _fb_run(_FB_GAPS, **_fb_kw)
+    R.check(f"the cause of a breach: {_fb_name}", _fb_got.get("power_cap_breach_causes") == _fb_want, f"{_fb_got}")
+_fb_none = _fb_run([-1.0, 0.0, -0.2, 0.0], [1] * 4, caps=[1.0] * 4, tank=[-1.0] * 4)
+R.check("null control: a held floor adds nothing under a binding cap", _fb_none == {}, f"{_fb_none}")
+_fb_edge = _fb_run([0.6, 0.0, 0.9, 0.0], [1, 1, 0, 0], caps=[1.0, 1, 3, 3])
+R.check("a room exactly at its floor is not under it: the breach starts after that step", _fb_edge == {}, f"{_fb_edge}")
+_fb_cold = _fb_run([0.8, 0.9, 0.1, 0.0], [1, 0, 0, 0], caps=[1.0, 3, 3, 3])
+R.check("a room under its floor from the first step is judged from the first step",
+        _fb_cold.get("power_cap_breach_causes") == ["idle_fuse"], f"{_fb_cold}")
+_fb_tank = _fb_run(None, [1] * 4, caps=[1.0] * 4, tank=[-1.0, 0.3, 2.1234, 0.0])
+R.check("a cap that holds the tank under its requirement publishes the hot-water figure and its cause",
+        _fb_tank == {"dhw_floor_breach_c": 2.123, "dhw_floor_breach_causes": ["idle_fuse"]}, f"{_fb_tank}")
+_fb_kept = _fb_run(None, tank=[0.4] * 4, info={"mode_blocked_dhw": True, "dhw_floor_breach_c": 0.4})
+R.check("a figure the solve already published is not written twice", _fb_kept["dhw_floor_breach_c"] == 0.4
+        and _fb_kept["dhw_floor_breach_causes"] == ["pump_mode"], f"{_fb_kept}")
+
+
+def _fb_read(info, kind="space", mode="auto"):
+    return _fb.breach_of({"mode": mode, "predictive_info": info}, kind)
+
+
+R.check(
+    "a figure that is absent, or no number, is no breach; the hot-water one is not the room's",
+    _fb.breach_of(None, "space") is None and _fb_read(None) is None and _fb_read({}) is None
+    and _fb_read({"power_cap_breach_c": "2"}) is None and _fb_read({"power_cap_breach_c": True}) is None
+    and _fb_read({"power_cap_breach_c": 2.0}, "dhw") is None
+    and _fb_read({"power_cap_breach_c": 2.0}, mode=None) is None
+    and _fb_read({"power_cap_breach_c": 2.004}) == {"floor_breach_c": 2.0, "floor_breach_causes": []},
+)
+_fb_text = [_fb.notice({"floor_breach_c": c, "floor_breach_causes": w}, "space") for c, w in (
+    (0.5, ["idle_fuse"]), (0.51, ["idle_fuse"]), (0.51, []), (0.51, ["idle_fuse", "quiet_off"]))]
+R.check(
+    "a notice needs more than 0.5 K, names one known limit, and names none for none or several",
+    _fb_text == [None, "plan_below_comfort_floor_idle_fuse", "plan_below_comfort_floor", "plan_below_comfort_floor"]
+    and _fb.notice(None, "dhw") is None, f"{_fb_text}",
+)
+# Every cause the live solve can hand over has a text in the catalogue, or the notice would show a raw key.
+from heatpump_optimizer import payload as _fb_payload  # noqa: E402
+
+_fb_dir = _fb_pathlib.Path(_fb.__file__).parent
+_fb_causes = (_fb_payload.REASON_IDLE_FUSE, _fb_payload.REASON_IDLE_SILENT_MODE, _fb_payload.REASON_IDLE_CAPACITY,
+              _fb_payload.REASON_PUMP_MODE, _fb.CAUSE_QUIET_OFF)
+_fb_want_keys = {k + s for k in _fb.ISSUES.values() for s in ("", *(f"_{c}" for c in _fb_causes))}
+_fb_bad = {
+    p.name: sorted(_fb_want_keys ^ {k for k in issues if k.startswith("plan_below_")})
+    + [k for k in _fb_want_keys & set(issues) if not all(f in issues[k]["description"] for f in ("{name}", "{shortfall}"))]
+    for p in (_fb_dir / "strings.json", *sorted((_fb_dir / "translations").glob("*.json")))
+    for issues in (_fb_json.loads(p.read_text(encoding="utf-8"))["issues"],)}
+R.check("each cause has its notice, with both figures, in strings.json and all six languages",
+        len(_fb_bad) == 7 and not any(_fb_bad.values()), f"{_fb_bad}")
 
 # ---------------------------------------------------------------------------
 # #4480 (D1-k2-1): a stored record lacking a key its consumer indexes

@@ -233,6 +233,7 @@
   "configured_dhw_windows": "dhw",
   "coordinator._async_save_restored": "learning",
   "coordinator._restored_stores": "learning",
+  "coordinator.async_arm_sysid": "learning",
   "coordinator.async_factory_reset": "learning",
   "coordinator._async_rewrite_entry": "learning",
   "coordinator._async_store_documents": "learning",
@@ -260,6 +261,7 @@
   "coordinator._republish_handover_ages": "core",
   "coordinator._settle_interval_diag": "core",
   "coordinator._plan_let_go": "core",
+  "coordinator._async_hand_back": "core",
   "coordinator._space_let_go": "core",
   "coordinator._space_pump_to_drive": "core",
   "coordinator._store_diagnosis": "core",
@@ -286,6 +288,7 @@
   "async_request_refresh": "core",
   "_actuate_plan": "core",
   "async_apply_held": "core",
-  "coordinator._publish_uncycled": "core"
+  "coordinator._publish_uncycled": "core",
+  "coordinator._capture_whatif": "core"
  }
 }

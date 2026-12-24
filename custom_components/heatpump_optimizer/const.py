@@ -1784,8 +1784,6 @@ DEFAULT_OPTIMIZATION_INTERVAL: Final = 30  # minutes
 DEFAULT_PRICE_WEIGHT: Final = 1.0
 DEFAULT_COMFORT_WEIGHT: Final = 5.0
 
-# Update intervals
-
 # Optimization modes
 MODE_COMFORT: Final = "comfort"
 MODE_ECONOMY: Final = "economy"
@@ -1811,6 +1809,9 @@ MODE_AUTO: Final = "auto"
 #: Every mode the service and the persistence layer accept. Written out inline
 #: in the service schema before this, so there was no single place to add one.
 OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_BOOST)
+#: The modes whose cycle solves a plan. In every other one a fixed rule runs and
+#: the coordinator still holds the last solve, which is not what the pump follows.
+SOLVING_MODES: Final = (MODE_AUTO, MODE_ECONOMY)
 
 #: The states Optimization Mode and Heat Pump Action may publish (#558 D3).
 #: These are SensorDeviceClass.ENUM option lists, so Home Assistant raises
