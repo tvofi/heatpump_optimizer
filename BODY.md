@@ -207,7 +207,7 @@ D12 matrix, axes the diff reaches: price source (four pickers) x entity (missing
 
 4623d0edbece451292d3d31bd79af3880a78a15b
 
-It holds the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`, whose pins were already in the tree. The verdict on the combination is `probe/pre-batch-b-f452357c-local`, given at `f452357c7f3f660bd2367f16ba45f03e7cc067bb`. This head adds scope-relief, batch A's `a0fcecb386756d1ebf08e13d0d79550722095b0c` and main `4230235afbe0edc4e69dd97d00a50e8d09b10683`, which brings #4899. No product file differs from `f452357c`.
+It holds the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`, whose pins were already in the tree. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`: merge, at this head. This head adds scope-relief, batch A's `a0fcecb386756d1ebf08e13d0d79550722095b0c` and main `4230235afbe0edc4e69dd97d00a50e8d09b10683`, which brings #4899. No product file differs from `f452357c`.
 
 ## Mutation proof
 
