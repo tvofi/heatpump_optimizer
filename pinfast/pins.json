@@ -74,6 +74,11 @@
     "old": "    if FIELD_BUFFER_TANK in changed:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
   },
+  "custom_components/heatpump_optimizer/quiet_windows.py:save_overlap GUARD_OFF 1f3ac8b0": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if not quiet and _hot_water_week(after) == _hot_water_week(stored):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/scenario_offer.py:validate_entity_selection RETURN_DEL 5cd1a4ed": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {c.CONF_SCENARIO_ENTITY: problem} if problem else {}",
@@ -83,6 +88,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return _refused(f\"simulate_plan_{error if error in known else 'failed'}\", entry_ids)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/services.py:handle_restore_snapshot GUARD_OFF ac4cbbba": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if undo_refused is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/settings_index.py:_fields RETURN_DEL a8227ccf": {
     "killed_by": "tests/typing_ruler.py",
