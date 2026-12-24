@@ -222,8 +222,8 @@ def _bound_leaf(value: Any, domain: Domain, bound: datetime, naive_zone: tzinfo 
     if when.tzinfo is not None:
         limit = limit.astimezone(when.tzinfo)
     else:
-        limit = min(limit.astimezone(z).replace(tzinfo=None) for z in (
-            (timezone.utc, dt_util.DEFAULT_TIME_ZONE) if naive_zone is None else (naive_zone,)))
+        zone = naive_zone or min((timezone.utc, dt_util.DEFAULT_TIME_ZONE), key=lambda z: limit.astimezone(z).utcoffset() or timedelta(0))
+        limit = limit.astimezone(zone).replace(tzinfo=None)
     if when <= limit:
         return value
     return limit.isoformat()
