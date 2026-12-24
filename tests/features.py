@@ -44176,7 +44176,7 @@ _res_s3 = _OR283(
 # supplies the value it is meant to check pins nothing (tests/README).
 _views_s3 = plan_views_of(_coord284, _res_s3)
 _solved_s3 = solved_slice(_res_s3, {"dhw_heating_active": True}, params=_coord284._thermal_params, dhw_accuracy=_coord284._dhw_accuracy)
-_unsolved_s3 = _s3_pp.unsolved_payload()
+_unsolved_s3 = _s3_pp.unsolved_payload({})
 
 R.check(
     "the plan views spread into the solved half are non-empty, so the key-set "
@@ -76933,7 +76933,7 @@ R.check("UX-5 an empty reason is no cause", _ok and _got is None, str(_got))
 
 # -- R9-DBG-1 (#1939): the debug collector -------------------------------------
 # A week of what the install saw and did, behind the learning page's option,
-# handed to Home Assistant's own diagnostics download as an hpo-debug/2 bundle.
+# handed to Home Assistant's own diagnostics download as an hpo-debug/3 bundle.
 # Driven through the real coordinator's listener API: one row per newly
 # published payload (a listener call that publishes nothing new adds none: the
 # null control), one payload snapshot a day, one save an hour, a reload
@@ -77230,12 +77230,12 @@ async def _dbg_bundle():
 
 _dbg_b, _dbg_dg, _dbg_dg_off = _dbg_aio.run(_dbg_bundle())
 R.check(
-    "DBG-1 the bundle has the pre-study's sections and part F's, as hpo-debug/2",
-    _dbg_b["schema"] == "hpo-debug/2"
+    "DBG-1 the bundle has the pre-study's sections, part F's, and issued_forecasts, as hpo-debug/3",
+    _dbg_b["schema"] == "hpo-debug/3"
     and set(_dbg_b) == {"schema", "manifest", "replay", "cycle_rows", "payload_snapshots",
-                        "stores", "diagnostics", "trace", "lifecycle"}
+                        "stores", "diagnostics", "trace", "issued_forecasts", "lifecycle"}
     and _dbg_b["manifest"]["cycles"] == 3 and len(_dbg_b["cycle_rows"]) == 3
-    and _dbg_b["replay"] is None,
+    and _dbg_b["replay"] is None and _dbg_b["issued_forecasts"] == [],
     str({k: _dbg_b.get(k) for k in ("schema", "manifest")}),
 )
 R.check(
@@ -77257,7 +77257,7 @@ _dbg_dsnap = ((_dbg_dg.get("debug") or {}).get("payload_snapshots") or [{}])[0].
 R.check(
     "DBG-1 Download diagnostics carries the bundle through its own redaction: a name "
     "and a coordinate are redacted inside a payload snapshot",
-    _dbg_dg.get("debug", {}).get("schema") == "hpo-debug/2"
+    _dbg_dg.get("debug", {}).get("schema") == "hpo-debug/3"
     and _dbg_dsnap.get("name") == _DBG_REDACTED
     and _dbg_dsnap.get("solar_diagnostics") == {"latitude": _DBG_REDACTED, "longitude": _DBG_REDACTED},
     str(_dbg_dsnap)[:300],
