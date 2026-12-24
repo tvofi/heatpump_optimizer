@@ -9,3 +9,4 @@
 1798129620 CKPT closures derive still running at 16:25 snapshot 4116974024f2
 1798130075 CKPT closures derive still running at 16:33 snapshot c9692b4bcd73
 1798130864 CKPT closures derive still running at 16:46 snapshot 3a7561ee9b0a
+1798131077 CKPT DONE batchc-18316ac1-r-closures: VERDICT FAIL. derive_closures rc=0, closure-check rc=1 UNDER-SCOPED (finite_boundary, structure, typing_ruler). Record ref ciproxy/batchc-18316ac1-r-closures 7104260eeb3dcb0bed71301c3ed0b5b126201665 snapshot ed2ed578212a
