@@ -3037,12 +3037,5 @@
     "owner": "debt:D3-s3",
     "run": "48909542871",
     "since": "2026-12-12"
-  },
-  "custom_components/heatpump_optimizer/zone_physics.py:step_legacy_two_zone CMP_BOUND 5755dc8d": {
-    "head": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
-    "old": "        if dT_buf > dT_cap:",
-    "owner": "debt:D3-s3",
-    "run": "50417214843",
-    "since": "2026-12-19"
   }
 }

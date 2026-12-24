@@ -352,15 +352,15 @@ def build(
                 capacity_kwh_per_c=params.buffer_tank_thermal_mass,
                 temperature=state.buffer_tank_temperature,
                 min_temperature=comfort_min,
-                # The tank's real ceiling — the same `buffer_max_temp` the
-                # simulation clamps at and the settlement caps read — not a
+                # The hottest the pump charges the tank — the same
+                # `buffer_charge_max_c` the simulation clamps a charge at and the settlement caps read — not a
                 # `comfort + 20` magic offset. That offset (43 °C at the
                 # default ceiling) published 100 % state of charge for a tank
                 # barely half full: a 40 °C tank read 88.5 % against a 70 °C
                 # rating's ~43 %. Report-only, so the physical rating applies
                 # unconditionally; the wood tank one component down already
                 # shares its cap constant with the optimizer the same way.
-                max_temperature=params.buffer_max_temp,
+                max_temperature=params.buffer_charge_max_c,
                 loss_kw_per_c=params.buffer_tank_heat_loss_coefficient,
                 ambient_temperature=params.buffer_room_temp,
             )

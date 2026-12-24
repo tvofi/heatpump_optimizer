@@ -30,7 +30,7 @@ from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
     SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, floor_weighted_room, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
-    step_two_zone_excess, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
+    step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
     valve_two_zone_delivery, valve_ua,
 )
 from .zone_groups import (
@@ -193,15 +193,6 @@ class _Flows(NamedTuple):
     wood_loss: Any = 0.0
 
 
-def _capped(rate: np.ndarray, temp: np.ndarray, ceiling: float, capacity: float, dt: float) -> tuple[Any, Any]:
-    """A tank after ``dt`` at ``rate`` K/h, never heated past ``ceiling``, and the kW that refuses.
-
-    Only a charge is capped: a tank read above its ceiling cools at its own rate."""
-    cap = np.maximum(0.0, ceiling - temp) / dt
-    held = np.minimum(rate, cap)
-    return temp + held * dt, (rate - held) * capacity
-
-
 def _unvalved_flows(
     p: ThermalParameters, zones: ZoneArrays, limits: tuple[float, float, float] | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
@@ -247,10 +238,11 @@ def _valved_flows(
         joined = two_tank_coupling_kw(p, pump_kw, buffer, modelled, (c_buf, c_w), dt)
         rate, wood_rate = two_tank_rates(
             charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
-        wood, wood_refused = _capped(wood_rate, modelled, WOOD_TANK_MAX_TEMP, c_w, dt)
-    buffer, refused = _capped(rate, buffer, p.buffer_max_temp, c_buf, dt)
+        held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)
+        wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
+    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt)
     source: Any = 0.0 if step.source is None else sum_groups(got.source)
-    return _Flows(got.stores + got.source, buffer, wood, refused, wood_refused, source, drawn + source,
+    return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
                   got.wood_draw, got.wood_loss)
 
 
@@ -480,18 +472,7 @@ def step_legacy_two_zone(
         dT_buf = (thermal_power - q_rad_from_buf - q_floor_from_buf - q_buf_loss) / C_buf
     model._step_buffer_refused = refused
     if throttled:
-        # Physical ceiling: heat that would push the tank past its safe
-        # temperature cannot go there.
-        # Charging must not push past the cap — but only the charging
-        # direction is clamped. An unconditional min() forced a tank read
-        # *above* the cap down to it within one step, deleting the excess
-        # stored energy from the model (13.4 kWh in a 15-minute step for a
-        # 75 °C reading against a 60 °C cap) instead of letting it cool at
-        # its physical rate.
-        dT_cap = max(0.0, p.buffer_max_temp - T_buf) / max(dt_hours, 1e-6)
-        if dT_buf > dT_cap:
-            model._step_buffer_refused = (dT_buf - dT_cap) * C_buf
-            dT_buf = dT_cap
+        dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours))
     # The tank paid its share above; the zones get the source's too.
     model._step_source_kw = src_rad + src_floor
 
