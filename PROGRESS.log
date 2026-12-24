@@ -11,3 +11,4 @@
 1798137482 HB alive
 1798137489 INBOX acked through 6
 1798137519 CKPT repair committed on 679dbf48 and pushed on handoff-wip/r12-batchb-evals (second parent); winter/tariff+cycle evals still 10 percent over main in the Linux mean; polish cut needs a ruling snapshot 37c174258cb2
+1798137910 CKPT port on c243a2f8 published on handoff-wip/r12-batchb-evals-on-b, join version on handoff-wip/r12-batchb-evals-on-join; arm comparison and suites running snapshot f559bae3c7db
