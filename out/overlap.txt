@@ -1,0 +1,10 @@
+9 {'public_unused | dead_members': (5, 'of', 5, 'and', 14), 'duplication_copies | shape_copies': (40, 'of', 130, 'and', 87), 'coordinator_multiassigned_attrs | coord_footprint': (85, 'of', 86, 'and', 273), 'coordinator_private_reach | coord_footprint': (30, 'of', 45, 'and', 273), 'reflective_writes | computed_attr_access': (8, 'of', 9, 'and', 14)}
+10 {'public_unused | dead_members': (1, 'of', 1, 'and', 6), 'duplication_copies | shape_copies': (27, 'of', 110, 'and', 66), 'coordinator_multiassigned_attrs | coord_footprint': (88, 'of', 89, 'and', 303), 'coordinator_private_reach | coord_footprint': (2, 'of', 2, 'and', 303), 'reflective_writes | computed_attr_access': (7, 'of', 10, 'and', 16)}
+11 {'public_unused | dead_members': (1, 'of', 1, 'and', 1), 'duplication_copies | shape_copies': (5, 'of', 31, 'and', 40), 'coordinator_multiassigned_attrs | coord_footprint': (89, 'of', 90, 'and', 334), 'coordinator_private_reach | coord_footprint': (2, 'of', 2, 'and', 334), 'reflective_writes | computed_attr_access': (5, 'of', 6, 'and', 14)}
+12 {'public_unused | dead_members': (0, 'of', 0, 'and', 0), 'duplication_copies | shape_copies': (0, 'of', 15, 'and', 29), 'coordinator_multiassigned_attrs | coord_footprint': (87, 'of', 88, 'and', 382), 'coordinator_private_reach | coord_footprint': (0, 'of', 0, 'and', 382), 'reflective_writes | computed_attr_access': (5, 'of', 6, 'and', 15)}
+pin {'public_unused | dead_members': (0, 'of', 0, 'and', 0), 'duplication_copies | shape_copies': (0, 'of', 10, 'and', 21), 'coordinator_multiassigned_attrs | coord_footprint': (87, 'of', 88, 'and', 386), 'coordinator_private_reach | coord_footprint': (0, 'of', 0, 'and', 386), 'reflective_writes | computed_attr_access': (5, 'of', 6, 'and', 15)}
+one instance at the PIN: S1's estimate (weight of halving / instances halved) against today's formula
+  coord_footprint          estimate 0.0071  today 0.0006
+  duplication_copies       estimate 0.0100  today 1.9860
+  private_cross_module     estimate 0.2367  today 0.2224
+  literal_clone_copies     estimate 0.0163  today 0.0156

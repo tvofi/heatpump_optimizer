@@ -1,0 +1,52 @@
+weights that differ from today: {'hub_solve_writes': (5.44, 0.0, 5.4429, 5.44), 'shared_inplace_writes': (5.44, 0.0, 5.4429, 5.44), 'duplication_copies': (8.93, 0.0, 8.9278, 8.93), 'untyped_payload_keys': (6.9, 0.0, 6.9045, 6.9), 'dead_members': (1.0, 0.0, 1.0, 1.0), 'family_splits': (5.47, 0.0, 5.466, 5.47), 'coord_footprint': (1.0, 8.93, 0.1, 1.0), 'coordinator_multiassigned_attrs': (1.0, 1.0, 0.0, 1.0), 'coordinator_private_reach': (1.0, 0.0, 1.0, 1.0), 'import_cycle_modules': (1.0, 0.0, 1.0, 1.0), 'public_unused': (1.0, 0.0, 1.0, 0), 'params_over_10': (1.0, 0.0, 1.0, 1.0), 'card_dead_definitions': (1.0, 0.0, 1.0, 1.0)}
+== 1. games that pay without improving the code
+  card_if0                 today   +0.119 IMPROVES  S1   +0.119 IMPROVES  S2   +0.119 IMPROVES  S3   +0.109 IMPROVES
+  dup_annotate             today  +10.913 IMPROVES  S1   +0.000 NULL      S2  +10.913 IMPROVES  S3   +3.706 IMPROVES
+  footprint_static         today   -4.464 WORSENS   S1   +3.406 WORSENS   S2  +53.242 WORSENS   S3   -1.534 WORSENS 
+  footprint_static_clean   today   +0.289 IMPROVES  S1   +2.583 IMPROVES  S2  +45.600 IMPROVES  S3   +0.288 IMPROVES
+  layer_climb              today   +1.585 IMPROVES  S1   +1.585 IMPROVES  S2   +1.585 IMPROVES  S3   +0.263 IMPROVES
+  literal_or               today   +3.080 IMPROVES  S1   +3.080 IMPROVES  S2   +3.080 IMPROVES  S3   +2.350 IMPROVES
+  params_bag               today   +0.415 IMPROVES  S1   +0.000 NULL      S2   +0.415 IMPROVES  S3   +0.181 IMPROVES
+  private_rename           today   +2.807 IMPROVES  S1   +2.807 IMPROVES  S2   +2.807 IMPROVES  S3   +0.678 IMPROVES
+  writers_setter           today  -16.065 WORSENS   S1   +0.223 WORSENS   S2  -17.229 WORSENS   S3   -3.925 WORSENS 
+  writers_setter_clean     today   +0.047 IMPROVES  S1   +0.070 IMPROVES  S2   +0.500 IMPROVES  S3   +0.043 IMPROVES
+  all_pay                  today  +19.256 IMPROVES  S1  +10.249 IMPROVES  S2  +65.019 IMPROVES  S3   +7.619 IMPROVES
+== 2. 312 merges: verdicts, and rises of the footprint let through because something else fell
+  today  {'IMPROVES': 83, 'NULL': 190, 'WORSENS': 39} dS by round {10: 42.1, 11: 21.3, 12: 9.3} | improves although the footprint rose (pr, statements, dS): []
+  S1     {'IMPROVES': 74, 'NULL': 199, 'WORSENS': 39} dS by round {10: 3.1, 11: 2.8, 12: 0.5} | improves although the footprint rose (pr, statements, dS): []
+  S2     {'IMPROVES': 82, 'NULL': 191, 'WORSENS': 39} dS by round {10: 57.4, 11: 19.6, 12: 10.4} | improves although the footprint rose (pr, statements, dS): []
+  S3     {'IMPROVES': 85, 'NULL': 190, 'WORSENS': 37} dS by round {10: 27.5, 11: 7.4, 12: 2.6} | improves although the footprint rose (pr, statements, dS): [(2712, 1, 0.27), (3835, 3, 0.68)]
+== 3. at the PIN: footprint statements that may be ADDED and still read IMPROVES when one instance of another arm goes
+  duplication_copies         {'today': 0, 'S1': 0, 'S2': 0, 'S3': 1963}
+  layer_violations           {'today': 0, 'S1': 0, 'S2': 0, 'S3': 228}
+  private_cross_module       {'today': 0, 'S1': 0, 'S2': 0, 'S3': 167}
+  literal_clone_copies       {'today': 0, 'S1': 0, 'S2': 0, 'S3': 24}
+  card_clone_copies          {'today': 0, 'S1': 0, 'S2': 0, 'S3': 23}
+== 4. moves
+  M2 P1                        today   +0.022 IMPROVES  S1   +0.196 IMPROVES  S2   +3.800 IMPROVES  S3   +0.022 IMPROVES
+  M2 P1+P5                     today   +0.022 IMPROVES  S1   +0.196 IMPROVES  S2   +3.800 IMPROVES  S3   +0.022 IMPROVES
+  M2 P1+P5+P4                  today   +0.021 IMPROVES  S1   +0.190 IMPROVES  S2   +3.700 IMPROVES  S3   +0.021 IMPROVES
+  M2 all parts                 today   +0.164 IMPROVES  S1   +0.631 IMPROVES  S2  +10.100 IMPROVES  S3   +0.155 IMPROVES
+  M3 p1_live_reader            today   +1.357 IMPROVES  S1   +0.000 NULL      S2   +1.357 IMPROVES  S3   +0.697 IMPROVES
+  M3 p2_grid_draw              today   +1.357 IMPROVES  S1   +0.000 NULL      S2   +1.357 IMPROVES  S3   +0.697 IMPROVES
+  M3 p3_inputs_recorded_begin  today   +1.357 IMPROVES  S1   +0.000 NULL      S2   +1.357 IMPROVES  S3   +0.697 IMPROVES
+  M3 p4_tariff_kernels         today   +2.874 IMPROVES  S1   +0.000 NULL      S2   +2.874 IMPROVES  S3   +1.433 IMPROVES
+  M3 p5_thermal_twin_laws      today   +1.357 IMPROVES  S1   +0.000 NULL      S2   +1.357 IMPROVES  S3   +0.697 IMPROVES
+  M3 p6_services_validators    today   +0.170 IMPROVES  S1   +0.170 IMPROVES  S2   +0.170 IMPROVES  S3   +0.156 IMPROVES
+  M3 p7_wood_no_advice         today   +0.041 IMPROVES  S1   +0.041 IMPROVES  S2   +0.041 IMPROVES  S3   +0.037 IMPROVES
+  M3 together                  today  +12.018 IMPROVES  S1   +0.216 IMPROVES  S2  +12.018 IMPROVES  S3   +5.087 IMPROVES
+  #4915                        today   +0.076 WORSENS   S1   +0.057 WORSENS   S2   -0.337 WORSENS   S3   +0.069 IMPROVES
+  #4914                        today   -0.004 WORSENS   S1   -0.036 WORSENS   S2   -0.700 WORSENS   S3   -0.004 WORSENS 
+  #4912                        today   +0.000 NULL      S1   +0.000 NULL      S2   +0.000 NULL      S3   +0.000 NULL    
+  #4910                        today   +0.060 WORSENS   S1   +0.033 WORSENS   S2   -0.537 WORSENS   S3   +0.054 IMPROVES
+  #4909                        today   +0.060 WORSENS   S1   +0.033 WORSENS   S2   -0.537 WORSENS   S3   +0.054 IMPROVES
+  #4880                        today   -0.004 WORSENS   S1   -0.036 WORSENS   S2   -0.700 WORSENS   S3   -0.004 WORSENS 
+  #4879                        today   -0.004 WORSENS   S1   -0.036 WORSENS   S2   -0.700 WORSENS   S3   -0.004 WORSENS 
+  #4871                        today   +1.720 IMPROVES  S1   +0.000 NULL      S2   +1.720 IMPROVES  S3   +0.781 IMPROVES
+  #4858                        today   +0.000 NULL      S1   +0.000 NULL      S2   +0.000 NULL      S3   +0.000 NULL    
+  #4809                        today   +1.715 IMPROVES  S1   +0.244 IMPROVES  S2   +2.710 IMPROVES  S3   +0.830 IMPROVES
+== 5. footprint: one statement / a hundred / halving / all
+   1 {'today': 0.0006, 'S1': 0.0051, 'S2': 0.1, 'S3': 0.0006}
+   100 {'today': 0.0587, 'S1': 0.5238, 'S2': 10.0, 'S3': 0.0584}
+   1254 {'today': 0.9989, 'S1': 8.9197, 'S2': 125.4, 'S3': 0.9937}
+   2509 {'today': 11.2935, 'S1': 100.8507, 'S2': 250.9, 'S3': 7.9767}

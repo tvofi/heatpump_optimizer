@@ -1,0 +1,122 @@
+[
+ [
+  "S1 as published",
+  [
+   0.169,
+   0.1,
+   0.236
+  ],
+  97,
+  1954
+ ],
+ [
+  "size and change in tenths",
+  [
+   0.175,
+   0.101,
+   0.257
+  ],
+  97,
+  1954
+ ],
+ [
+  "present or not, tenths",
+  [
+   0.642,
+   0.357,
+   0.904
+  ],
+  97,
+  1954
+ ],
+ [
+  "outside coordinator.py, tenths",
+  [
+   0.222,
+   0.062,
+   0.334
+  ],
+  93,
+  1488
+ ],
+ [
+  "inside coordinator.py, tenths",
+  [
+   0.153,
+   0.032,
+   0.313
+  ],
+  68,
+  466
+ ],
+ [
+  "only files holding a coupled function",
+  [
+   0.105,
+   0.01,
+   0.23
+  ],
+  83,
+  955
+ ],
+ [
+  "amount, coupled functions only",
+  [
+   0.03,
+   -0.281,
+   0.259
+  ],
+  74,
+  494
+ ],
+ [
+  "reported from use, not by an auditor",
+  [
+   0.271,
+   0.125,
+   0.412
+  ],
+  40,
+  381
+ ],
+ [
+  "without round 9",
+  [
+   0.183,
+   0.114,
+   0.258
+  ],
+  81,
+  1780
+ ],
+ [
+  "without round 10",
+  [
+   0.1,
+   -0.001,
+   0.194
+  ],
+  41,
+  1232
+ ],
+ [
+  "without round 11",
+  [
+   0.184,
+   0.091,
+   0.291
+  ],
+  83,
+  1476
+ ],
+ [
+  "without round 12",
+  [
+   0.213,
+   0.131,
+   0.283
+  ],
+  86,
+  1374
+ ]
+]

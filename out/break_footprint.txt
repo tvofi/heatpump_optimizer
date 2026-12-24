@@ -1,0 +1,18 @@
+S1 as published                            b  0.169 (0.100, 0.236)  fixing PRs 97 touches 1954
+size and change in tenths                  b  0.175 (0.101, 0.257)  fixing PRs 97 touches 1954
+present or not, tenths                     b  0.642 (0.357, 0.904)  fixing PRs 97 touches 1954
+outside coordinator.py, tenths             b  0.222 (0.062, 0.334)  fixing PRs 93 touches 1488
+inside coordinator.py, tenths              b  0.153 (0.032, 0.313)  fixing PRs 68 touches 466
+only files holding a coupled function      b  0.105 (0.010, 0.230)  fixing PRs 83 touches 955
+amount, coupled functions only             b  0.030 (-0.281, 0.259)  fixing PRs 74 touches 494
+reported from use, not by an auditor       b  0.271 (0.125, 0.412)  fixing PRs 40 touches 381
+without round 9                            b  0.183 (0.114, 0.258)  fixing PRs 81 touches 1780
+without round 10                           b  0.100 (-0.001, 0.194)  fixing PRs 41 touches 1232
+without round 11                           b  0.184 (0.091, 0.291)  fixing PRs 83 touches 1476
+without round 12                           b  0.213 (0.131, 0.283)  fixing PRs 86 touches 1374
+one pull request out, largest pulls on b: [((10, 2675), -0.01), ((10, 2854), -0.01), ((10, 2336), -0.007), ((10, 2379), 0.011), ((12, 4842), 0.011), ((12, 4859), 0.014)]
+finding prefixes among fixed rows: ['ARCH2', 'ARCH3', 'D0', 'D1', 'D10', 'D12', 'D14', 'D15', 'D16', 'D17', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'reportR10', 'reportR11']
+
+real	0m12.274s
+user	0m23.708s
+sys	0m0.139s

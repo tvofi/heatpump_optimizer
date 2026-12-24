@@ -1,0 +1,41 @@
+## 1. point estimates, rounds 10 to 12, strict reading
+moves 96 (round 10: 48, round 11: 40, round 12: 8); distinct fixing PRs 54; moves with no pair 16
+table                 pairs  ahead   share  minus today
+today                   524    225  0.4294      +0.0000
+proposed                524    249  0.4752      +0.0458
+footprint alone         524    272  0.5191      +0.0897
+smallest first          524    264  0.5038      +0.0744
+best possible           524    315  0.6011      +0.1718
+check: tables.py row 'today, footprint 0.1 a statement' (keeps the multi-assigned arm): 249 ahead
+
+## 2. S2's own intervals, its random-number sequences replayed
+proposed minus today (tables.py s.4, 200 draws): median +0.050 [+0.016, +0.085]; point +0.046
+smallest first minus today (replay.py, 300 draws): median +0.073 [+0.020, +0.135]; point +0.074
+footprint alone minus today (tables.py s.2 method, 100 draws): [+0.043, +0.154]
+proposed minus today (tables.py s.2 method, 100 draws): [+0.016, +0.081]
+
+## 3. minus today: point difference and 95% percentile interval, 1000 resamples, seed 20261224
+table                point  (a) fixes                   (b) moves within round      (c) both                    
+proposed            +0.046  [+0.013, +0.082] P(<=0)=0.003[-0.005, +0.098] P(<=0)=0.045[-0.018, +0.117] P(<=0)=0.101
+footprint alone     +0.090  [+0.038, +0.152] P(<=0)=0.000[-0.016, +0.196] P(<=0)=0.056[-0.037, +0.227] P(<=0)=0.089
+smallest first      +0.074  [+0.020, +0.136] P(<=0)=0.002[-0.034, +0.177] P(<=0)=0.090[-0.056, +0.204] P(<=0)=0.120
+
+## 4. one round left out
+4a. replay redone on the remaining rounds' moves (new order, slots and time span; S2's moves() on those rounds)
+left out   moves  pairs   today          proposed   footprint alone    smallest first
+10            48    303   0.195            +0.003            +0.007            +0.003
+11            56    288   0.410            +0.049            +0.059            +0.045
+12            88    457   0.449            +0.063            +0.096            +0.083
+4b. slots held as in the full data; the left-out round's moves and their pairs dropped from the count
+left out   moves  pairs   today          proposed   footprint alone    smallest first
+10            48    303   0.429            +0.010            +0.046            +0.050
+11            56    288   0.438            +0.059            +0.083            +0.059
+12            88    457   0.425            +0.061            +0.123            +0.101
+by round alone, slots held as in the full data (pairs; ahead minus today's ahead)
+  round 10: 221 pairs; proposed +21; footprint alone +33; smallest first +24
+  round 11: 236 pairs; proposed +7; footprint alone +23; smallest first +22
+  round 12: 67 pairs; proposed -4; footprint alone -9; smallest first -7
+
+## 5. what 'smallest first' sorts by
+key = -lines, lines = production lines added plus deleted by the whole merge (merges.jsonl 'lines'); ties by lower PR number.
+No score or vector enters. The same 'lines' is also each move's slot length, and the divisor of every other table's points.

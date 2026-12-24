@@ -1,0 +1,24 @@
+== S2's cuts: fixes of at most 25 functions, busy functions out: moves [48, 40, 8] pairs [168, 16, 9]
+  random order: median 0.492, 2.5 to 97.5 % 0.409 to 0.580
+  today                    0.554  minus today +0.000 (+0.000, +0.000)  by round [np.float64(0.565), np.float64(0.5), np.float64(0.444)]
+  S1                       0.591  minus today +0.036 (-0.076, +0.131)  by round [np.float64(0.631), np.float64(0.312), np.float64(0.333)]
+  S2                       0.570  minus today +0.016 (-0.080, +0.117)  by round [np.float64(0.595), np.float64(0.438), np.float64(0.333)]
+  S3                       0.554  minus today +0.000 (+0.000, +0.000)  by round [np.float64(0.565), np.float64(0.5), np.float64(0.444)]
+  fewest functions first   0.301  minus today -0.254 (-0.409, -0.090)  by round [np.float64(0.315), np.float64(0.062), np.float64(0.444)]
+  fewest lines first       0.358  minus today -0.197 (-0.344, -0.023)  by round [np.float64(0.381), np.float64(0.188), np.float64(0.222)]
+  footprint fall alone     0.606  minus today +0.052 (-0.057, +0.167)  by round [np.float64(0.637), np.float64(0.438), np.float64(0.333)]
+  as merged                0.508  minus today -0.047 (-0.172, +0.101)  by round [np.float64(0.536), np.float64(0.25), np.float64(0.444)]
+== all fixes, all functions: moves [48, 40, 8] pairs [256, 103, 18]
+  random order: median 0.424, 2.5 to 97.5 % 0.361 to 0.485
+  today                    0.469  minus today +0.000 (+0.000, +0.000)  by round [np.float64(0.508), np.float64(0.359), np.float64(0.556)]
+  S1                       0.469  minus today +0.000 (-0.096, +0.088)  by round [np.float64(0.539), np.float64(0.291), np.float64(0.5)]
+  S2                       0.477  minus today +0.008 (-0.063, +0.080)  by round [np.float64(0.523), np.float64(0.35), np.float64(0.556)]
+  S3                       0.472  minus today +0.003 (+0.000, +0.009)  by round [np.float64(0.512), np.float64(0.359), np.float64(0.556)]
+  fewest functions first   0.249  minus today -0.220 (-0.349, -0.088)  by round [np.float64(0.277), np.float64(0.146), np.float64(0.444)]
+  fewest lines first       0.310  minus today -0.159 (-0.288, -0.017)  by round [np.float64(0.355), np.float64(0.184), np.float64(0.389)]
+  footprint fall alone     0.515  minus today +0.045 (-0.059, +0.150)  by round [np.float64(0.578), np.float64(0.379), np.float64(0.389)]
+  as merged                0.440  minus today -0.029 (-0.141, +0.092)  by round [np.float64(0.492), np.float64(0.301), np.float64(0.5)]
+
+real	0m1.140s
+user	0m1.160s
+sys	0m0.020s

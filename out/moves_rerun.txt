@@ -1,0 +1,22 @@
+only published 7aaeca63f4+m7_p1_live_reader.patch
+only published 7aaeca63f4+m7_p1_live_reader.patch+m7_p2_grid_draw.patch+m7_p3_inputs_recorded_begin.patch+m7_p4_tariff_kernels.patch+m7_p5_thermal_twin_laws.patch+m7_p6_services_validators.patch+m7_p7_wood_no_advice.patch
+only published 7aaeca63f4+m7_p2_grid_draw.patch
+only published 7aaeca63f4+m7_p3_inputs_recorded_begin.patch
+only published 7aaeca63f4+m7_p4_tariff_kernels.patch
+only published 7aaeca63f4+m7_p5_thermal_twin_laws.patch
+only published 7aaeca63f4+m7_p6_services_validators.patch
+only published 7aaeca63f4+m7_p7_wood_no_advice.patch
+only published 7e94959af0a127d22db05755fe12af788637afbf
+only published 7fb57fa32cdc2803d5f64a077bd7abc2009dc0dd
+only published 9f4fa043ef2479bdf117be9265ed451635d18163
+only published b333f8f2d1e4fb6d4f699d9b21f33f243baddfad
+only published b779d7ff06125550829c748155dcf24762bde539
+only published d38f3c78617cb8970231010a68a910e42bffddb5
+only published e24da1b7f0dc23ab69cd691a218c8cb5ba7afaea
+only published e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5
+only published fb6a588c058e
+only published fb6a588c058e+P1.patch
+only published fb6a588c058e+P1.patch+P5.patch
+only published fb6a588c058e+P1.patch+P5.patch+P4.patch
+only published fb6a588c058e+P1.patch+P5.patch+P4.patch+P3.patch
+measured again 10 | differ 0
