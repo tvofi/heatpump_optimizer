@@ -12375,6 +12375,64 @@
    },
    "gates_finders": false,
    "prework": {}
+  },
+  {
+   "group": "R12-SEAM-solver-tank-credit",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "merged": {},
+   "classes": [
+    "N-wrong-law"
+   ],
+   "seam": "solver",
+   "hot_files": [
+    "optimizer.py",
+    "ledger.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "The solver values stored heat at what it cost. Two defects of the savings reference, both outside what R12-NZONE-SOLVER's null control lets it change. (1) Tank credit: optimizer._terminal_cost and optimizer._deferred_energy_cost price the whole gap of a tank at the COP of its cap temperature, the worst COP of the span. One pure function prices heat between two tank temperatures at the COP met on the way, integral of mass / marginal_cop(T) dT; both functions call it, and the scalar and batch forms of the terminal cost stay bit-equal. (2) Held state: optimizer._thermostat_held_state, through _held_zones, starts the reference of a two-floor house with both floors at the target, which the plant does not hold. It starts from the state the plant holds. ADR-R12-052 is the approved shape; no designer is owed.",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "after": [
+    "R12-SEAM-solver-objective"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/ledger.py",
+    "tests/physics_metamorphic.py",
+    "tests/features_plan.py"
+   ],
+   "brief": "R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). The solver values stored heat at what it cost. Two defects of the savings reference, both outside what R12-NZONE-SOLVER's null control lets it change. (1) Tank credit: optimizer._terminal_cost and optimizer._deferred_energy_cost price the whole gap of a tank at the COP of its cap temperature, the worst COP of the span. One pure function prices heat between two tank temperatures at the COP met on the way, integral of mass / marginal_cop(T) dT; both functions call it, and the scalar and batch forms of the terminal cost stay bit-equal. (2) Held state: optimizer._thermostat_held_state, through _held_zones, starts the reference of a two-floor house with both floors at the target, which the plant does not hold. It starts from the state the plant holds. ADR-R12-052 is the approved shape; no designer is owed.\n\nEvidence, tank credit (design-verdict/r12-nzone-solver cb8da0f715): at a flat price, main ships a tank charge of 26.60 to 48.2 C with a published saving of 1.6533 on BLAS kernels Haswell and SkylakeX, and leaves the tank at 26.60 C with saving 0 on Prescott and Nehalem. #4871 leaves it at 26.60 C on all four, but keeps the mispricing: a fixed charge, no solve, reads +1.1661 in the settlement and +1.0789 in the objective.\nThe COP of the tank's END temperature is not the fix. The plan's pricing script (ADR-R12-052 names it) prices 18 fixed charges on the #4871 head: the cap COP over-credits 8 of 18, the end COP 2 of 18 (up to +0.741, at 7 C outdoors), the span 0 of 18.\nEvidence, held state (same script, `two`): the two-floor unvalved house at a flat price publishes -2.1699. With the reference started from the plant's own steady state it reads -0.2352. So the held state explains 1.93 of 2.17. The other 0.2352 is above the oracle's 0.05 and has no cause yet: find it, or state it in the body with the oracle still strict on it.\n\nFailing tests first, tests/physics_metamorphic.py: the two fixed-charge strict xfails of #4871 become plain checks, widened to outdoor -10, 0 and 7 C and to charges of 1, 2 and 4 steps; the two-floor flat-price strict xfail becomes a bounded check. Then re-run the three settlement mutants that survived #4835: the settlement's sign flipped, the start gap dropped, the tank's own COP correction removed.\nThe other direction must hold too: on a day whose price spread pays for storage, the valved house still charges its tank. If the span price ends storage there, stop and report.\nSame rule, same pull request: the hot-water row of _deferred_energy_cost, which prices its gap at the setpoint's COP. Measure it first.\nNull controls: cop_flow_carnot off, no valve, or a tank below the store threshold: tank figures bit-identical. One-zone house: held state bit-identical. Two-floor house: the plan does not change through (2), only the published saving.\nMoves: the published saving, so REFERENCE_BASIS in ledger.py goes up once for both parts and its pin with it; plans and value-bearing goldens of valved houses, claimed with their direction, never re-recorded.\nMatrix (D12): one and two floors; no valve, manual, smart, slab shunt; buffer none, small, store; hot water off, separate, combi; second source absent and present; wood tank absent and present.\nOrder: stacks on #4871 and starts now. #4859 rewrites _terminal_row_cost and _deferred_energy_cost as well: whichever merges second restacks. Merges before R12-NZONE-SOLVER, which waits on it. No budget raise. Do not touch coordinator.py.",
+   "source": "audit",
+   "carry": [],
+   "wave": 12,
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch fixer.md now, stacked on #4871",
+    "pr": null,
+    "note": "overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-TEXT-docs-setup, R12-TEXT-comments-production, R12-NZONE-SOLVER, R12-MOVE-M3-DUPLICATION, R12-TEXT-verify-comments): overlap admitted: optimizer.py and ledger.py by the hot-file order of ADR-R12-052"
+   },
+   "gates_finders": false,
+   "prework": {}
   }
  ]
 }
