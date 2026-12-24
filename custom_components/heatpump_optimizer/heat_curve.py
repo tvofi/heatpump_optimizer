@@ -358,8 +358,6 @@ async def publish(
             legacy_payload,
             still,
         )
-    if not still():
-        return False
     if config.heat_curve_displace_entity and not mode_off:
         persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
         await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int, still)
@@ -657,7 +655,7 @@ async def _write_persistent_target(
                          entity_id, budget)
         return False
     async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
-        if not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still()) \
+        if not await off_restore.async_arm(hass, entry, config, CONSUMER) \
                 or (after := number_reading(hass, entity_id)) is None or after.value is None:
             state_for(entry).send_failed = True
             return False  # refused, or gone while the arm saved: nothing recorded, no dwell or day's write spent

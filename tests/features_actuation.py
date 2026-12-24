@@ -6641,25 +6641,54 @@ R.check("the follower, the topics and the pumps answer nothing, so only the freq
 
 
 async def _sw_ahead(ends):
-    """The persistent arm's write-ahead: the step ends while the record is saved, or does not."""
-    entry, running, sends = FakeEntry(data={}, entry_id=f"sw_{next(_R11AR_IDS)}"), [True], []
-    prior = {"entity_id": "number.x", "written": 1.0, "misses": 1}
-    state = {**prior, "written": 2.0, "count": 1, "misses": 0}
+    """The persistent arm: the step ends while its record, written ahead, is saved, or does not."""
+    hass, running = _r11ar_hass(), [True]
+    entry = FakeEntry(data={**_r11ar_config(), "heat_curve_target_kind": "persistent"}, entry_id=f"sw_{next(_R11AR_IDS)}")
+    real = _sw_or.async_save_state
 
-    async def _save(*_a):
+    async def _save(*args):
         running[0] = not ends
-
-    async def _send(*a):
-        sends.append(a[-1])
-        return True
-    with _lc_mock.patch.object(_sw_or, "async_save_state", _save), _lc_mock.patch.object(_sw_hc, "_send", _send):
-        out = await _sw_hc._send_recorded(None, entry, "number.x", 2.0, state, prior, lambda: running[0])
-    return out, sends, state == prior, _sw_hc.state_for(entry).send_failed
+        await real(*args)
+    with _lc_mock.patch.object(_sw_or, "async_save_state", _save):
+        out = await _sw_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2, lambda: running[0])
+    state = _sw_or.consumer_state(entry, _sw_hc.CONSUMER)
+    return out, len(hass.services.calls), {"written", "count"} & set(state), _sw_hc.state_for(entry).send_failed
 
 
 R.check("a persistent curve write whose step ends while its record is saved sends nothing, keeps the record before it "
         "and stays owed; null: with the step running it is sent and recorded",
-        (_as(_sw_ahead, True), _as(_sw_ahead, False)) == ((False, [], True, True), (True, [2.0], False, False)),
+        (_as(_sw_ahead, True), _as(_sw_ahead, False))
+        == ((False, 0, set(), True), (True, 1, {"written", "count"}, False)),
         f"{_as(_sw_ahead, True)} {_as(_sw_ahead, False)}")
+
+
+async def _sw_loop(answers, lasts=()):
+    """``run_writers`` over writers that answer ``answers``; the n-th write lasts to minute ``lasts[n]``."""
+    held, ran, cuts = _ca_pa.ArbiterState(), [], []
+    inp = SimpleNamespace(entry_released=False, mode=_PA_AUTO, plan_stale=False, plan=_r11ar_plan("ssssssss"), action={})
+
+    def _recut():
+        cuts.append(len(ran))
+        _ca_pa.stamp_step(held, _ca_dt.now())
+
+    def _writer(answer):
+        async def _write():
+            if len(ran) < len(lasts):
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=lasts[len(ran)]))
+            ran.append(answer)
+            return answer
+        return _write
+    _ca_dt.freeze(_R11AR_T0)
+    _ca_pa.stamp_step(held, _ca_dt.now())
+    return await _ca_pa.run_writers(held, lambda: inp, _recut, [_writer(a) for a in answers]), len(ran), cuts
+
+
+_sw_loops = [_as(_sw_loop, *args) for args in (
+    ((None, None),), ((True, None),), ((None, True),), ((None, None), (16,)), ((None, None), (1, 16)),
+    ((None, None), (16, 16, 31)), ((None, None), (16, 31, 46, 61)))]
+R.check("run_writers: a writer's owed write is answered whichever writer owes it; the step a write outlasts is cut before "
+        "the next writer; the writers run twice at most, and a second pass that outlasts its step is owed to the tick",
+        _sw_loops == [(False, 2, []), (True, 2, []), (True, 2, []), (False, 4, [1]), (False, 4, [2]),
+                      (True, 4, [1, 3]), (True, 4, [1, 2, 3])], str(_sw_loops))
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
