@@ -4061,8 +4061,9 @@ try {
       g.series.missing ? "no .series[data-key]" : `worst ${g.series.ratio}:1`);
   }
 
-  // A community dark theme reports darkMode false: the three chart labels
-  // take the theme's own text colour, not the light literal.
+  // A community dark theme that reports darkMode false keeps the light plot
+  // panel, so the three chart labels must keep the ink that pairs with it:
+  // the theme's own text colour reads 1.31:1 there.
   {
     const g = await graphicsOf(HA_DARK, false);
     const bad = ["nowLabel", "estLabel", "nowTemp"].filter((k) => g[k].missing || !g[k].ok);
