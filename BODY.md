@@ -50,6 +50,10 @@ Every row: a pump at rest at the read, and the settled draw is the cycle's mean.
 
 `golden.py` in drift mode against the base finds no drift, so neither claim file is touched.
 
+### Nine ledger rows of the base
+
+A second commit deletes nine killed-by rows in `climate.py`, `entity.py`, `optimizer.py` and `switch.py` whose lines batch D no longer has. They are the base's, not this part's: `body_push.sh` refuses a head that carries them, and no line of the tree matches any of them. If batch D drops them too, the merge is clean.
+
 ### Alternatives refused
 
 - Averaging in the peak guard's listener: it runs only with the capacity tariff or the fuse guard, and on the house meter where there is one.
@@ -58,7 +62,7 @@ Every row: a pump at rest at the read, and the settled draw is the cycle's mean.
 
 ## Head
 
-ef59170665a60ef8515a0877453da208e84456be
+8ad7219f7772f478fc12df01bfa591d598294702
 
 Stacked on `72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1`.
 
