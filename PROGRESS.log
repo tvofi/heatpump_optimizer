@@ -19,3 +19,4 @@
 1798094965 HB alive
 1798095259 HB split-house test: linear floor price x K bent every descent (K=32 +10%); continuation generalised to 1/K of all starts for groups, now within 1%
 1798095569 HB alive
+1798095589 CKPT 25 zone checks green on physics trial eef71b88; drift, scoped suites, types running snapshot 9fa228db3357
