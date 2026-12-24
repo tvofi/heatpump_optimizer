@@ -18,3 +18,4 @@
 1798147125 INBOX acked through 4
 1798147243 INBOX acked through 5
 1798147255 HB NOTE 4 and 5 read. Part 2 not started: this seat's brief is part P1 only and ends at the handoff, and the inbox does not override the brief. Pending owner confirmation or its own dispatch: part 2 on 66417391, notes N2 to N4. The accepted design needs no change for it.
+1798147259 DONE DONE 66417391a7c5090f720fcab5edc86dc271ef2dcd handoff/r12-fix-m5-card-split-p1; body refused by the predictor for the base's reds, kept at handoff-wip/r12-fix-m5-card-split-p1-body f9eb114c; part 2 not started
