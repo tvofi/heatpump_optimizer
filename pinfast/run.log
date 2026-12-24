@@ -66,3 +66,8 @@
 19:31:41 KILLED custom_components/heatpump_optimizer/zone_groups.py:172 RETURN_DEL by tests/typing_ruler.py (23s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 19:32:02 KILLED custom_components/heatpump_optimizer/zone_groups.py:336 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 19:32:02 KILLED custom_components/heatpump_optimizer/zone_groups.py:212 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+19:33:10 harmless comment under tests/features_inputs.py: LIVES 48s
+19:33:10 KILLED custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF by tests/features_inputs.py (44s): a stored list the reader refuses reads as no groups; the parse is silent and setup logs the reason once; the entry's own setup names refused groups once, and go
+19:33:10 KILLED custom_components/heatpump_optimizer/zone_groups.py:30 CONST by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule; the most groups is the most room thermometers
+19:33:10 KILLED custom_components/heatpump_optimizer/zone_groups.py:101 GUARD_OFF by tests/features_inputs.py (49s): the reader refuses each payload one step outside a rule, naming the rule
+19:33:10 KILLED custom_components/heatpump_optimizer/zone_groups.py:122 CMP_BOUND by tests/features_inputs.py (48s): null control: the same payloads on the rules' own edges are admitted

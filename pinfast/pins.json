@@ -19,6 +19,11 @@
     "old": "    if not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo)):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/entry_config.py:warn_refused_zone_groups GUARD_OFF 2f9596db": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if reason:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:mode_in_force BOOLOP 78f48d02": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if not cfg.compressor_freq_entity and not cfg.compressor_freq_sensor:",
@@ -43,6 +48,16 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return \"no_prices\" if key.startswith(\"tibber_fetch_failed\") else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:<module> CONST eb16c38c": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "ZONE_GROUPS_MAX = 32",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`ZONE_GROUPS_MAX = 64`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_entity_list GUARD_OFF 2bd2e177": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not isinstance(value, (list, tuple)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys RETURN_DEL 049590ee": {
     "killed_by": "tests/typing_ruler.py",
