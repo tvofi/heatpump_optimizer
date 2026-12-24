@@ -5,7 +5,7 @@ VERDICT: INCOMPLETE
 head=858965462243bf857608ee04154ce03711103231
 base=72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1 (72bbd506, worktree of the one commit below head)
 tree=9a10e87d00b1881e967f894a51e32b789e322830
-stage=after entities
+stage=after golden
 env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 
 ## Planned commands
@@ -16,7 +16,7 @@ env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 - tests/optimality.py: rc=0 ok=0 FAIL-lines=0
 - tests/manual_plan.py: rc=0 ok=0 FAIL-lines=0
 - tests/entities.py: rc=1 ok=0 FAIL-lines=0
-- tests/golden.py: NOT RUN
+- tests/golden.py: rc=1 ok=0 FAIL-lines=0
 
 ## Base 72bbd506 reruns of the reds
 - base tests/features_plan.py: rc=0 ok=0 FAIL-lines=0
@@ -24,6 +24,7 @@ env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 - base tests/features_model.py: rc=0 ok=0 FAIL-lines=0
 - base tests/guard_pins.py: rc=0 ok=0 FAIL-lines=0
 - base tests/entities.py: rc=1 ok=0 FAIL-lines=0
+- base tests/golden.py: rc=1 ok=0 FAIL-lines=0
 
 ## Reds on head: FAIL lines with the 3 lines after, and the last 40 lines of the log
 
@@ -257,9 +258,59 @@ last 40 lines:
     | 12 of 3338 ENTITY CHECKS FAILED
 ```
 
+### tests/golden.py (rc=1)
+```
+
+last 40 lines:
+    | 
+    |   /opt/hpo/venv-ci/bin/python3 tests/env_drift.py --all origin/main
+    | 
+    | ==========================================================================
+    | DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing origin/main from scratch
+    |   key       b3e9a81df1d41e23280647ea240dc4f651415d3ed0d874ce7c24c7ff371a6b1b
+    |   entry     /root/.cache/heatpump_optimizer/drift-baseline/b3e9a81df1d41e23280647ea240dc4f651415d3ed0d874ce7c24c7ff371a6b1b.json
+    |     baseline_commit  2412abb61d4c
+    |     baseline_tree    0e1a002a2b87
+    |     cache_format     391552c099c1
+    |     driver_sha256    29e6a4436cb4
+    |     environment      6c0b911d7e89
+    |     interpreter      2c0d5a52c59a
+    |     mode             5cf7504d9781
+    |     numeric_probe    554d2f4cd907
+    |     numpy_build      706d9da04a53
+    |     packages         bfa001fc65da
+    |     platform         d18bc0c43a77
+    |     sensitive        541346c5f2b4
+    | ==========================================================================
+    | STAMPED WITH CLAIMS: VERSION moves 11.0.6 ->
+    | 11.0.7, so this tree is a release stamp, and a stamp moves no
+    | fixture. tests/golden/claimed_drift.txt still claims
+    |   away_setback, config_flow, cool_rainy_summer, coord_all_features,
+    |   coord_dhw, coord_grid_fee, coord_minimal, coord_pv_forecast_sensor,
+    |   coord_two_zone, dhw_cold_tank, everything_on, horizon_48h,
+    |   shoulder_two_zone, start_above_band, summer_dhw_only,
+    |   tariff_plus_two_zone, valve_storage, valve_storage_flat_prices,
+    |   valve_storage_low_target, valve_storage_small_tank,
+    |   valve_storage_smart_write, valve_upper_direct_slab,
+    |   winter_two_zone_dhw, winter_two_zone_no_dhw, wood_coil,
+    |   wood_two_tank, wood_two_tank_smart_write
+    | 
+    | Those claims describe the diff of the release being closed, not this
+    | commit. Leaving them makes them the next branch's inherited list and
+    | turns main red for whoever forks it next.
+    | 
+    | Empty the claim list (keep the '# claims-for:' line at
+    | 11.0.7 and any '# may-drift:' lines). tools/release/stamp.py does
+    | this for you, and stamping by hand is what this check exists to catch.
+```
+
 ## Reds on base: the same, so that only new reds count
 
 ### base tests/entities.py (rc=1)
+```
+```
+
+### base tests/golden.py (rc=1)
 ```
 ```
 
