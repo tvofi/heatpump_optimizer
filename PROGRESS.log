@@ -1,3 +1,4 @@
 1798156018 INIT r12-ciproxy-batchb-ba761dca-entities
 1798156032 HB alive
 1798156034 CKPT INIT: batch B tests/entities.py whole, head ba761dca
+1798156172 CKPT setup: fetching history (unshallow) and refs; checkout ba761dca then merge main pending snapshot 68f56ae5e566
