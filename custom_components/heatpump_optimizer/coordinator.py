@@ -21,7 +21,6 @@ import logging
 import math
 import os
 import pickle
-import selectors
 import subprocess
 import sys
 import threading
@@ -287,6 +286,9 @@ from .accuracy import (
 )
 from .comfort_learning import ComfortLearner, OverrideEvent
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
+from . import worker_pipe
+from .entry_tasks import EntryTasks
+from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
@@ -610,7 +612,6 @@ def _comparable_ts(raw: Any, reference: datetime) -> datetime | None:
 #: R10 N-log-flood (#2226): the transition latch lives in ``log_latch.py``, a
 #: leaf module, so the pump arbiter and the input reader can route a persisting
 #: condition through it without importing this module (which imports them all).
-from .entry_tasks import EntryTasks
 from .log_latch import async_call_held, forget_entry, log_held  # noqa: E402
 
 
@@ -838,17 +839,7 @@ PROCESS_REPLY_TIMEOUT_S = 1800.0
 # is only bookkeeping, and neither a read the kill did not break nor a child
 # slow to die may hold a solve or Home Assistant's shutdown hostage.
 _SHUTDOWN_LOCK_TIMEOUT_S = 5.0
-# How long the reply frame may take to arrive once its first byte has. The
-# worker serialises its whole reply before writing it, so the frame then flows
-# at pipe speed (a 50 MB reply round-trips in about half a second); this only
-# bounds a writer stopped mid-frame (SIGSTOP, a stalled host). Module global,
-# read at call time, so a test can shorten it.
-_REPLY_FRAME_TIMEOUT_S = 60.0
-# The most the reply frame may carry, counted on what the unpickler asks for.
-# The bytes come from the worker, so a frame's declared lengths are bounded
-# before they are allocated. Module global, read at call time, so a test can
-# shorten it.
-_REPLY_FRAME_MAX_BYTES = 256 * 1024 * 1024
+
 
 
 async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
@@ -1861,25 +1852,6 @@ _CURRENT_ENTRY_ID: contextvars.ContextVar[Any] = contextvars.ContextVar(
     "hpo_current_entry_id", default=None
 )
 
-class ProcessWorkerUnavailable(RuntimeError):
-    """The process route could not carry the job: spawn, transport or unpickle.
-
-    Distinct from an error the job itself raised, which comes back as
-    ``("err", ...)`` and belongs to the caller. Only this one may degrade to
-    an in-process solve (#511).
-    """
-
-
-class ProcessWorkerTimeout(ProcessWorkerUnavailable):
-    """The worker took the job and gave no reply within the deadline.
-
-    Not a transport fault that an in-process solve would route around: the
-    same job would occupy an executor thread just as long. The worker has
-    been reaped; the caller keeps the last plan and the next cycle spawns a
-    fresh worker.
-    """
-
-
 def _worker_env() -> dict[str, str]:
     """Make the package importable in the child under BOTH of its names.
 
@@ -2010,116 +1982,6 @@ def async_register_worker_shutdown(hass: HomeAssistant, entry: HeatPumpOptimizer
     )
 
 
-def _reply_ready(stream: Any, timeout_s: float) -> bool:
-    """Whether ``stream`` turns readable within ``timeout_s``.
-
-    A selector, never ``select.select``: that refuses any descriptor at or
-    above FD_SETSIZE (1024), and Home Assistant raises its own soft fd limit
-    past it, so a worker respawned into a full fd table read as a transport
-    fault and every solve fell back in process.
-    """
-    with selectors.DefaultSelector() as selector:
-        selector.register(stream, selectors.EVENT_READ)
-        return bool(selector.select(timeout_s))
-
-
-def _send_job(stream: Any, job: bytes, timeout_s: float) -> None:
-    """Write ``job`` whole within ``timeout_s``: a worker alive but not reading fills the pipe for good.
-
-    A stream with no descriptor (an in-memory one) is written directly.
-    """
-    try:
-        fd = stream.fileno()
-    except (AttributeError, OSError, ValueError):
-        stream.write(job)
-        stream.flush()
-        return
-    os.set_blocking(fd, False)
-    deadline, left = time.monotonic() + timeout_s, memoryview(job)
-    with selectors.DefaultSelector() as selector:
-        selector.register(fd, selectors.EVENT_WRITE)
-        while left:
-            left_s = deadline - time.monotonic()
-            if left_s <= 0 or not selector.select(left_s):
-                raise ProcessWorkerTimeout(f"process worker took no whole job within {timeout_s:g} s")
-            try:
-                left = left[os.write(fd, left):]
-            except BlockingIOError:
-                continue
-
-
-def _frame_reader(fd: int, timeout_s: float) -> SimpleNamespace:
-    """``pickle.load``'s file over the reply pipe, every read under one deadline.
-
-    Reads the raw descriptor, never the buffered stream, whose held bytes a
-    selector cannot see. It has no ``peek``, so the unpickler asks for
-    exactly the bytes it consumes and nothing past the frame is taken.
-    """
-    deadline = time.monotonic() + timeout_s
-    left_bytes = _REPLY_FRAME_MAX_BYTES
-
-    def read(size: int) -> bytes:
-        nonlocal left_bytes
-        # Refused on the size asked for, before ``os.read`` allocates it: a
-        # frame's declared lengths come from the worker and are not trusted.
-        # Not a timeout, so the transport route reaps the worker mid-frame.
-        if size > left_bytes:
-            raise ValueError(
-                f"reply frame exceeds {_REPLY_FRAME_MAX_BYTES} bytes"
-            )
-        left_bytes -= size
-        chunks: list[bytes] = []
-        while size > 0:
-            # Checked here, not left to the wait: a descriptor at end of
-            # stream always reads as ready, so the wait alone never expires.
-            left_s = deadline - time.monotonic()
-            if left_s <= 0 or not _reply_ready(fd, left_s):
-                raise ProcessWorkerTimeout(
-                    f"process worker stopped mid-reply: the frame did not "
-                    f"arrive within {timeout_s:g} s"
-                )
-            chunk = os.read(fd, size)
-            if not chunk:
-                break  # end of stream: the unpickler reports the short frame
-            chunks.append(chunk)
-            size -= len(chunk)
-        return b"".join(chunks)
-
-    def readline() -> bytes:
-        # Only text opcodes ask, and the worker's binary protocol sends none.
-        line = b""
-        while not line.endswith(b"\n") and (byte := read(1)):
-            line += byte
-        return line
-
-    return SimpleNamespace(read=read, readline=readline)
-
-
-def _read_reply(stdout: Any) -> Any:
-    """The worker's ``(status, payload)``, its wait and its frame each bounded.
-
-    The worker serialises its whole reply before writing it
-    (``process_worker._dump``), so a readable pipe means the job is done.
-    Waiting for that with a deadline instead of blocking in ``pickle.load``
-    matters because a worker alive but silent never raises, and holding
-    ``_PROCESS_LOCK`` in that read wedged every later solve, every reload and
-    the stop path until a restart. The frame then has its own deadline, so a
-    writer stopped mid-reply (SIGSTOP, a stalled host) cannot hold it either.
-    A stream with no descriptor (an in-memory one) has nothing to wait on
-    and is read directly; the worker's pipe always has one.
-    """
-    try:
-        fd = stdout.fileno()
-    except (AttributeError, OSError, ValueError):
-        return pickle.load(stdout)
-    timeout = PROCESS_REPLY_TIMEOUT_S
-    if not _reply_ready(stdout, timeout):
-        raise ProcessWorkerTimeout(
-            f"process worker gave no reply within {timeout:g} s"
-        )
-    return pickle.load(_frame_reader(fd, _REPLY_FRAME_TIMEOUT_S))
-
-
 def _reap_killed(worker: "subprocess.Popen[bytes]") -> None:
     """Kill a worker whose stream is in an unknown state, and reap it, bounded.
 
@@ -2170,8 +2032,8 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
                     raise ProcessWorkerUnavailable("job cancelled before it reached the worker")
                 _JOB_IN_WORKER = None if cancelled is None else (cancelled, worker)
             try:
-                _send_job(stdin, job, _REPLY_FRAME_TIMEOUT_S)
-                status, payload = _read_reply(stdout)
+                worker_pipe.send_job(stdin, job)
+                status, payload = worker_pipe.read_reply(stdout, PROCESS_REPLY_TIMEOUT_S)
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
                 _reap_killed(worker)
@@ -3740,7 +3602,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _release_failed_setup(self) -> None:
         """The entry's unload callback: after an unload it finds everything already ended."""
         self._release_registrations()
-        self.tasks.end_soon(off_restore.async_close(self.hass, self.entry))
+        self.tasks.end_soon(off_restore.async_close(self.hass, self.entry), self._refresh_task)
 
     @callback
     def _release_registrations(self) -> None:

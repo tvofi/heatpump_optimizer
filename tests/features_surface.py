@@ -6409,9 +6409,6 @@ def _r11_scen_coverage_and_mutants() -> None:
         _so.on_ledger_loaded(
             _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
         )
-        _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
-        )
         for t in list(_tasks_sb):
             try:
                 await t

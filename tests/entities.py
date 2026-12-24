@@ -18661,14 +18661,10 @@ async def _r11ul_direct(enabled):
     _r11ul_so.register_backfill_runtime(
         hass, entry, SimpleNamespace(scenario_savings_enabled=enabled),
         object(), object(), lambda c: None, lambda: None)
-    key = (id(hass), "r11ul_direct")
-    _r11ul_so._BACKFILL_TASKS[key] = object()
     pre = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-           key in _r11ul_so._BACKFILL_TASKS, len(entry._on_unload))
+           len(entry._on_unload))
     await ha_unload_entry(_r11ul_Integration(), hass, entry)
-    post = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-            key in _r11ul_so._BACKFILL_TASKS)
-    _r11ul_so._BACKFILL_TASKS.pop(key, None)
+    post = "r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
     return pre, post, entry.state
 
 
@@ -18676,7 +18672,7 @@ _r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(True))
 R.check(
     "R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and "
     "queues one on_unload callback (precondition)",
-    _r11ul_pre == (True, True, 1), str(_r11ul_pre),
+    _r11ul_pre == (True, 1), str(_r11ul_pre),
 )
 R.check(
     "R11-HOTFIX-10416 direct: the unload ends NOT_LOADED",
@@ -18684,16 +18680,12 @@ R.check(
 )
 R.check(
     "R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket",
-    _r11ul_post[0] is False, str(_r11ul_post),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key",
-    _r11ul_post[1] is False, str(_r11ul_post),
+    _r11ul_post is False, str(_r11ul_post),
 )
 _r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(False))
 R.check(
     "R11-HOTFIX-10416 direct control: with scenario savings off nothing is registered",
-    _r11ul_pre == (False, True, 0), str(_r11ul_pre),
+    _r11ul_pre == (False, 0), str(_r11ul_pre),
 )
 
 

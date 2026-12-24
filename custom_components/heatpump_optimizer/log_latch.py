@@ -15,10 +15,13 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from .const import DOMAIN
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -69,7 +72,7 @@ def log_held(
     return True
 
 
-def forget_entry(hass: Any, entry: Any) -> None:
+def forget_entry(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> None:
     """Drop the conditions held on ``hass`` that are the leaving ``entry``'s, so a reload warns afresh.
 
     ``hass`` outlives its entries and holds conditions for all of them, keyed
@@ -91,7 +94,7 @@ def forget_entry(hass: Any, entry: Any) -> None:
             del held[key]
 
 
-def _configured(entry: Any) -> set[str]:
+def _configured(entry: HeatPumpOptimizerConfigEntry) -> set[str]:
     """Every string ``entry``'s config holds, at any depth."""
     found: set[str] = set()
     left: list[Any] = [entry.data, entry.options]

@@ -4245,4 +4245,459 @@ R.check(
     f"wired {_rr_nwired}, coordinators alive {_rr_nlive}",
 )
 
+R.section("R12-SEAM-cycle-lifecycle: every write in flight lands, then the unload ends the rest and restores")
+# The real setup and unload on a hass that runs its tasks. A switch's call lands from an
+# executor thread, which a cancel does not stop, so the last landed call is what the pump is left on.
+import time as _lc_time  # noqa: E402
+from heatpump_optimizer import entry_tasks as _lc_et, log_latch as _lc_ll, room_record as _lc_rr  # noqa: E402
+from heatpump_optimizer import circulation as _lc_circ, scenario_offer as _lc_so, solve_gate as _lc_sg  # noqa: E402
+from heatpump_optimizer import coordinator as _lc_cm, supply_hold as _lc_sh, worker_pipe as _lc_wp  # noqa: E402
+
+_LC_SLOW_S = 0.15
+
+
+async def _lc_setup(**extra):
+    """A set-up entry whose hass runs tasks and lands each on/off, select and MQTT call from a thread."""
+    hass = _r11ar_hass()
+    _rb_prices(hass)
+    hass.states.set("switch.hp", FakeState("on"))
+    hass.states.set("switch.boost", FakeState("off"))
+    entry = FakeEntry(entry_id=f"lc_{next(_R11AR_IDS)}", data={
+        **_rb_cfg(), "heat_pump_switch_entity": "switch.hp", "dhw_disinfection_switch_entity": "switch.boost",
+        "dhw_disinfection_mode": "control", **extra})
+    await _rb_setup(_rb_integ, hass, entry)
+    _r11ar_settle(hass)
+    loop, landed = _asyncio.get_running_loop(), []
+    hass.async_create_task = lambda coro, name=None, eager_start=True: loop.create_task(coro)
+    hass.async_create_background_task = lambda coro, name, eager_start=True: loop.create_task(coro)
+
+    def _svc(value_of):
+        async def _h(call):
+            target, value = call.data.get("entity_id") or call.data.get("topic"), value_of(call)
+            target = target[0] if isinstance(target, list) else target
+            slow = _LC_SLOW_S if value in ("off", "Heating") or (target, value) == ("switch.boost", "on") else 0.0
+
+            def _job():
+                _lc_time.sleep(slow)
+                landed.append((target, value))
+            await loop.run_in_executor(None, _job)
+            if call.data.get("entity_id"):
+                hass.states.set(target, FakeState(value, attributes=getattr(hass.states.get(target), "attributes", None)))
+        return _h
+    for _dom in ("switch", "homeassistant"):
+        hass.services.async_register(_dom, "turn_on", _svc(lambda c: "on"))
+        hass.services.async_register(_dom, "turn_off", _svc(lambda c: "off"))
+    hass.services.async_register("select", "select_option", _svc(lambda c: c.data["option"]))
+    hass.services.async_register("mqtt", "publish", _svc(lambda c: str(c.data["payload"])))
+    return hass, entry, entry.runtime_data, landed
+
+
+async def _lc_unload(hass, entry, *, final=True):
+    entry.disabled_by = "user" if final else None
+    await _rb_unload(_rb_integ, hass, entry)
+
+
+def _lc_of(landed, target):
+    return [v for t, v in landed if t == target]
+
+
+def _lc_run(coro):
+    try:
+        return _asyncio.run(_asyncio.wait_for(coro, 60))
+    finally:
+        _ca_dt.freeze(None)
+
+
+async def _lc_boost_on(hass, entry, coord):
+    coord._legionella._dhw_blocked = lambda: False
+    await coord._legionella._drive_switch(True)
+
+
+async def _lc_cut(hass, entry, coord, on=False):
+    await _ca_pa.switch_supply(hass, entry, coord.effective_config, "switch.hp", on, "early_cutoff")
+
+
+async def _lc_in_flight(write, target, wait):
+    """The calls ``target`` got when an unload came ``wait`` s after ``write`` began."""
+    hass, entry, coord, landed = await _lc_setup()
+    coord.tasks.spawn(write(hass, entry, coord), stop=True)
+    await _asyncio.sleep(wait)
+    await _lc_unload(hass, entry)
+    await _asyncio.sleep(_LC_SLOW_S + 0.1)
+    return _lc_of(landed, target)
+
+
+for _lc_name, _lc_write, _lc_target, _lc_want in (
+        ("the early cut-off's switch-off", _lc_cut, "switch.hp", ["off", "on"]),
+        ("the disinfection switch's turn-on", _lc_boost_on, "switch.boost", ["on", "off"])):
+    _lc_got = {w: _lc_run(_lc_in_flight(_lc_write, _lc_target, w)) for w in (0.03, _LC_SLOW_S + 0.1)}
+    R.check(f"{_lc_name}, out when the unload begins, lands before the hand-back; control: it ended first",
+            all(v == _lc_want for v in _lc_got.values()), str(_lc_got))
+
+
+async def _lc_late():
+    """Calls sent by handlers that reach their write only after a reload's unload; and the deferred row."""
+    hass, entry, coord, landed = await _lc_setup(ecl110_displace_set_topic="lc/set")
+    cfg = coord.effective_config
+    await _rb_or.async_arm(hass, entry, cfg, _ca_pa.ROW)
+    await _lc_unload(hass, entry, final=False)
+    entry.runtime_data = coord  # what the handler still holds
+    held, before = _rb_or._RECORDS[entry], len(landed)
+    row = (_ca_pa.ROW in held.armed, _ca_pa.ROW in held.deferred)
+    await _lc_boost_on(hass, entry, coord)
+    await _lc_cut(hass, entry, coord, on=True)
+    await _lc_cut(hass, entry, coord)
+    from heatpump_optimizer import heat_curve
+    published = await heat_curve.publish(hass, entry, EntryConfig.from_mapping(cfg), 3, {})
+    sent = len(landed) - before
+    restored = await _rb_or.async_restore(hass, entry, cfg, "mode_off")
+    kept = (_ca_pa.ROW in held.armed, _ca_pa.ROW in held.deferred)
+    held.closing = False  # the next setup: the same calls are taken again
+    await _lc_cut(hass, entry, coord, on=True)
+    return row, sent, published, restored, kept, len(landed) - before
+
+
+_lc_got = _lc_run(_lc_late())
+R.check("after a reload's unload a late handler sends no switch or MQTT write; control: it does once set up again",
+        _lc_got[1] == 0 and _lc_got[2] is False and _lc_got[5] == 1, str(_lc_got))
+R.check("a late mode-off restore leaves the deferred row to the timer or the next setup",
+        _lc_got[0] == (True, True) == _lc_got[4] and _lc_got[3] == 0, str(_lc_got))
+
+
+async def _lc_arm_during_close():
+    """An arm asked while the unload still waits for a write in flight, and one asked before it."""
+    hass, entry, coord, _landed = await _lc_setup()
+    cfg = coord.effective_config
+    before = await _rb_or.async_arm(hass, entry, cfg, _ca_pa.CONSUMER, baseline_c=21.0)
+    coord.tasks.spawn(_lc_cut(hass, entry, coord), stop=True)
+    await _asyncio.sleep(0.03)
+    unload = _asyncio.ensure_future(_lc_unload(hass, entry))
+    await _asyncio.sleep(0.03)
+    during = not unload.done() and await _rb_or.async_arm(hass, entry, cfg, _ca_pa.CONSUMER, baseline_c=21.0)
+    await unload
+    return before, during
+
+
+_lc_got = _lc_run(_lc_arm_during_close())
+R.check("nothing arms between the unload's first step and its restore; control: the same arm lands before it",
+        _lc_got == (True, False), str(_lc_got))
+
+
+async def _lc_mode_off():
+    """The mode return is out when the optimizer is set Off, with no unload: what the slot's restore finds landed."""
+    hass, entry, coord, landed = await _lc_setup(no_cooling_circuit=True)
+    slot = coord.effective_config["heat_pump_mode_entity"]
+    hass.states.set(slot, FakeState("Cooling", attributes={"options": ["Cooling", "Heating"]}))
+    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
+    back = _asyncio.ensure_future(_lc_sh.return_heating(entry, _ca_pa.state_for(coord), coord.arbiter_inputs()))
+    await _asyncio.sleep(0.03)
+    early = _lc_of(landed, slot)
+    await _rb_or.async_restore(hass, entry, coord.effective_config, "mode_off")
+    return early, _lc_of(landed, slot)[:1], await back
+
+
+_lc_got = _lc_run(_lc_mode_off())
+R.check("a mode return in flight lands before Off's restore of the row, which writes the same slot",
+        _lc_got == ([], ["Heating"], True), str(_lc_got))
+
+
+async def _lc_registry():
+    """What the end does with store work, stop work and work begun after it."""
+    log, entry = [], FakeEntry(entry_id="lc_reg")
+    hass = FakeHass()
+    hass.async_create_task = lambda coro, **_k: _asyncio.get_running_loop().create_task(coro)
+    tasks = _lc_et.EntryTasks(hass, entry)
+
+    async def _work(name, secs):
+        try:
+            await _asyncio.sleep(secs)
+            log.append(name)
+        except _asyncio.CancelledError:
+            log.append(f"{name} cancelled")
+            raise
+
+    async def _landed():
+        await _asyncio.sleep(0.05)
+        log.append("landed")
+        tasks.spawn(_work("save", 0.02))  # a save begun meanwhile is still taken
+        log.append(f"stop taken {tasks.spawn(_work('late stop', 0.0), stop=True) is not None}")
+    tasks.spawn(_work("load", 0.1))
+    tasks.spawn(_work("search", 30.0), stop=True)
+    ticked = _asyncio.ensure_future(tasks.run(_work("tick", 30.0)))
+    refresh = _asyncio.ensure_future(_work("refresh", 30.0))
+    await _asyncio.sleep(0)
+    await tasks.end(_landed(), refresh)
+    over = list(log)
+    await tasks.run(_work("late tick", 0.0))
+    return over, tasks.spawn(_work("late save", 0.0)), ticked.done() and refresh.done(), log[len(over):]
+
+
+_lc_got = _lc_run(_lc_registry())
+R.check("the end waits for the write, then cancels stop work, ticks and the refresh, and lets loads and saves finish",
+        _lc_got[0][:2] == ["landed", "stop taken False"] and _lc_got[0][-2:] == ["save", "load"]
+        and set(_lc_got[0][2:-2]) == {"search cancelled", "tick cancelled", "refresh cancelled"}
+        and _lc_got[1:] == (None, True, []), str(_lc_got))
+
+
+async def _lc_wedged(failed_setup):
+    """Work that swallows every cancel: the unload and the next setup go on, and it can command nothing."""
+    hass, entry, coord, landed = await _lc_setup()
+    cfg, go, out = coord.effective_config, _asyncio.Event(), []
+
+    async def _wedge():
+        while not go.is_set():
+            try:
+                await go.wait()
+            except _asyncio.CancelledError:
+                pass
+        out.append(await _rb_or.async_arm(hass, entry, cfg, _ca_pa.SUPPLY))
+        await _lc_cut(hass, entry, coord, on=True)
+    task = coord.tasks.spawn(_wedge(), stop=True)
+    await _asyncio.sleep(0)
+    if failed_setup:
+        coord._release_failed_setup()
+    else:
+        await _lc_unload(hass, entry)
+    await _lc_et.settled(entry)
+    await _rb_or.async_setup(hass, entry, cfg)
+    before = len(landed)
+    armed = await _rb_or.async_arm(hass, entry, cfg, _ca_pa.SUPPLY)  # the new run's own
+    go.set()
+    await task
+    return armed, out, len(landed) - before
+
+
+from unittest import mock as _lc_mock  # noqa: E402
+with _lc_mock.patch.object(_lc_et, "END_WAIT_S", 0.05):
+    _lc_got = [_lc_run(_lc_wedged(f)) for f in (False, True)]
+R.check("work a setup stopped waiting for arms and sends nothing, after an unload or a failed setup; control: the new run arms",
+        _lc_got == [(True, [False], 0)] * 2, str(_lc_got))
+
+
+async def _lc_circulation():
+    hass = FakeHass({"switch.circ": FakeState("on")})
+    entry = FakeEntry(data={"space_circulation_pump_entity": "switch.circ"}, entry_id="lc_circ")
+    await _lc_circ.command(hass, entry, entry.data, _lc_circ.SPACE, False, "probe")
+    return list(zip([s for _d, s, _x in hass.services.calls], [b for b, _r in hass.services.call_flags]))
+
+
+R.check("the circulation pump's write returns only once the call has landed",
+        _lc_run(_lc_circulation()) == [("turn_off", True)], str(_lc_run(_lc_circulation())))
+
+R.section("R12-SEAM-cycle-lifecycle: late loads, released listeners and the offer searches")
+
+
+async def _lc_released():
+    """An unload during a solve, a ledger read and two offer searches, then what each did after it."""
+    hass, entry, coord, _landed = await _lc_setup()
+    gate, heard, backfills, solving = _asyncio.Event(), [], [], _asyncio.Event()
+
+    async def _slow_installed(_hass):
+        await gate.wait()
+
+    async def _solve(*_a):
+        solving.set()
+        try:
+            await _asyncio.sleep(30)
+        finally:
+            await _asyncio.sleep(0.02)  # an executor job's unwinding
+
+    async def _load(*_a, **_k):
+        await gate.wait()
+        return None
+    coord.async_add_listener(lambda: heard.append(coord._entry_released))
+    with _lc_mock.patch.object(_lc_so, "_external_installed", _slow_installed), \
+            _lc_mock.patch.object(_lc_cm, "_await_optimize", _solve), \
+            _lc_mock.patch.object(_lc_cm, "load_mapping", _load), \
+            _lc_mock.patch.object(_lc_so, "on_ledger_loaded", lambda *a: backfills.append(1)):
+        before = set(coord.tasks._stop)
+        _lc_so.schedule_offer_discovery(hass, entry, coord.tasks.spawn)
+        hass.is_running = False
+        _lc_so.schedule_offer_discovery(hass, entry, coord.tasks.spawn)
+        for started in hass.bus.listeners_for("homeassistant_started"):
+            started(None)
+        searches = coord.tasks._stop - before
+        refresh = _asyncio.ensure_future(coord.async_refresh())
+        await _asyncio.wait_for(solving.wait(), 20)
+        ledger = _asyncio.ensure_future(coord._async_load_ledger())
+        await _asyncio.sleep(0)
+        heard.clear()
+        await _lc_unload(hass, entry)
+        state = (len(searches), sum(not t.done() for t in searches), refresh.done(), sum(heard))
+        gate.set()
+        await ledger
+    return state, backfills
+
+
+_lc_got = _lc_run(_lc_released())
+R.check("an unload ends both offer searches and the running refresh, and no listener hears of the released entry",
+        _lc_got[0] == (2, 0, True, 0), str(_lc_got))
+R.check("a ledger read that lands after the unload starts no backfill", _lc_got[1] == [], str(_lc_got))
+
+
+async def _lc_offer_race():
+    """The flags cached when a save lands inside the read, and with no save."""
+    out = []
+    for saves in (True, False):
+        hass, gate = FakeHass(), _asyncio.Event()
+
+        async def _read(*_a, **_k):
+            await gate.wait()
+            return {}
+        with _lc_mock.patch.object(_lc_so, "load_mapping", _read):
+            load = _asyncio.ensure_future(_lc_so.load_offer_state(hass))
+            await _asyncio.sleep(0)
+            if saves:
+                await _lc_so.async_save_offer_state(hass, {"connect_declined": True})
+            gate.set()
+            got = await load
+        out.append((got.get("connect_declined"), hass.data[_lc_so._CACHE_KEY].get("connect_declined")))
+    return out
+
+
+_lc_got = _lc_run(_lc_offer_race())
+R.check("an offer answer saved while the flags are read stays; control: with no save the read is cached",
+        _lc_got == [(True, True), (False, False)], str(_lc_got))
+
+
+async def _lc_rooms():
+    """The closed first half-hour after a second cycle's read of the same store resolves late."""
+    from heatpump_optimizer.rooms import RoomReading
+    coord = type("C", (), {})()
+    coord.hass, coord.entry = FakeHass(), FakeEntry(entry_id="lc_rooms")
+    rec, gates = _lc_rr._record_for(coord), [_asyncio.Event(), _asyncio.Event()]
+    waiting = iter(gates)
+
+    async def _load():
+        await next(waiting).wait()
+        return None
+    rec.store.async_load = _load
+    t0, house = datetime(2026, 1, 15, 10, 0, tzinfo=UTC), _lc_rr.House(0.0, 30.0, 2.0, True)
+
+    def _cycle(minutes, temp):
+        return _lc_rr.async_note_cycle(coord, t0 + timedelta(minutes=minutes), [RoomReading(
+            entity_id="sensor.r1", temperature_c=temp, target_c=21.0, calling=True)], house)
+    first = _asyncio.ensure_future(_cycle(0, 20.5))
+    second = _asyncio.ensure_future(_cycle(1, 20.5))
+    await _asyncio.sleep(0)
+    gates[0].set()
+    await first
+    await _cycle(30, 20.7)
+    rows = len(rec.history.times)
+    gates[1].set()
+    await second
+    return rows, len(rec.history.times)
+
+
+R.check("an overlapping room-history read that lands second replaces no closed row",
+        _lc_run(_lc_rooms()) == (1, 1), str(_lc_run(_lc_rooms())))
+
+R.section("R12-SEAM-cycle-lifecycle: log latches, fenced causes and the solver process")
+
+
+def _lc_latches(others):
+    """The keys left on hass once entry A leaves, with or without entry B loaded."""
+    hass = FakeHass()
+    a, b = FakeEntry(entry_id="lcA", data={"indoor_temp_entity": "sensor.room1", "shared": "sensor.both"},
+                     options={"rooms": [{"entity": "sensor.nested"}], "ecl110_displace_set_topic": "a/set"}), \
+        FakeEntry(entry_id="lcB", data={"indoor_temp_entity": "sensor.room10", "shared": "sensor.both"})
+    a.runtime_data = b.runtime_data = object()
+    hass.config_entries.async_entries = lambda _d=None: [a, b] if others else [a]
+    for key in ("future_stamp:indoor:sensor.room1", "future_stamp:indoor:sensor.room10", "pump_mode_write:sensor.both",
+                "future_stamp:room:sensor.nested", "ecl110_set_topic:a/set", "process_worker_timeout:lcA",
+                "process_worker_timeout:lcB", "off_loop_timeout:rank"):
+        _lc_ll.log_held(hass, key, True, key)
+    _lc_ll.forget_entry(hass, a)
+    return sorted(_lc_ll._HELD_CONDITIONS[hass])
+
+
+R.check("a leaving entry drops its own latches, nested and topic ones too, and no other loaded entry's; alone, all",
+        _lc_latches(True) == ["future_stamp:indoor:sensor.room10", "off_loop_timeout:rank",
+                              "process_worker_timeout:lcB", "pump_mode_write:sensor.both"]
+        and _lc_latches(False) == [], str((_lc_latches(True), _lc_latches(False))))
+
+
+async def _lc_fences():
+    def _bad(text):
+        raise ValueError(text)
+    with _lc_mock.patch.object(_lc_cm, "_FENCED_CAUSES", {}):
+        for i in range(200):
+            await _lc_cm._best_effort_cycle_step(lambda i=i: _bad(f"cause {i}"), "lc: %s")
+        kept = list(_lc_cm._FENCED_CAUSES)
+        return len(kept), kept[-1][1]
+
+
+R.check("only the newest 64 fenced causes are kept", _lc_run(_lc_fences()) == (64, "ValueError: cause 199"))
+
+
+async def _lc_stopping(stopping):
+    """Whether a job whose worker was killed runs again on a thread."""
+    hass, ran = FakeHass(), []
+    hass.data[_lc_sg.WORKER_STOPPING] = stopping
+
+    async def _dead(*_a):
+        raise _lc_wp.ProcessWorkerUnavailable("killed")
+    with _lc_mock.patch.object(_lc_cm, "_await_process", _dead):
+        try:
+            await _lc_cm._await_off_loop(hass, ran.append, 1)
+        except _lc_wp.ProcessWorkerUnavailable:
+            return "raised", ran
+    return "answered", ran
+
+
+R.check("a job whose worker Home Assistant's stop killed is not rerun; control: any other lost worker is",
+        [_lc_run(_lc_stopping(s)) for s in (True, False)] == [("raised", []), ("answered", [1])])
+
+
+def _lc_send(size, reads):
+    """The outcome of a send of ``size`` bytes to a pipe that is read or not."""
+    import os
+    import threading
+    r, w = os.pipe()
+    got = []
+
+    def _drain():
+        while sum(map(len, got)) < size and (chunk := os.read(r, 65536)):
+            got.append(chunk)
+    reader = threading.Thread(target=_drain) if reads else None
+    job = bytes(range(256)) * (size // 256)
+    with os.fdopen(w, "wb") as pipe:
+        if reader:
+            reader.start()
+        try:
+            _lc_wp.send_job(pipe, job)
+            out = "sent"
+        except _lc_wp.ProcessWorkerTimeout:
+            out = "timeout"
+    if reader:
+        reader.join()
+    os.close(r)
+    return out, b"".join(got) == job
+
+
+with _lc_mock.patch.object(_lc_wp, "REPLY_FRAME_TIMEOUT_S", 0.3):
+    _lc_got = [_lc_send(2 << 20, False), _lc_send(2 << 20, True)]
+R.check("a 2 MiB job to a worker that reads nothing times out; control: one that reads gets it whole",
+        _lc_got == [("timeout", False), ("sent", True)], str(_lc_got))
+
+
+async def _lc_steady():
+    """The steady what-if's answer to a timeout and to a failure in its reference days."""
+    _hass, _entry, coord, _landed = await _lc_setup()
+    coord._optimization_result, out = _r11ar_plan("ssssssss"), []
+
+    async def _optimize(*_a):
+        return SimpleNamespace()
+    for err in (_lc_wp.ProcessWorkerTimeout("late"), RuntimeError("broken")):
+        async def _off_loop(_h, fn, *_a, err=err):
+            raise err
+        with _lc_mock.patch.object(_lc_cm, "_await_optimize", _optimize), \
+                _lc_mock.patch.object(_lc_cm, "_await_off_loop", _off_loop):
+            out.append((await coord.async_simulate({"max_power_kw": 3.0}, limited=False, steady=True)).get("error"))
+    return out
+
+
+R.check("a steady what-if whose reference days time out or fail answers with the error",
+        _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

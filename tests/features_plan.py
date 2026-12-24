@@ -8759,7 +8759,11 @@ async def _r12sc_shutdown_keeps_inflight():
     gate = _r12sc_aio.Event()
 
     async def _slow():
-        await gate.wait()
+        while not gate.is_set():
+            try:
+                await gate.wait()
+            except _r12sc_aio.CancelledError:
+                pass  # work that ignores the unload's cancel
 
     task = c._spawn(_slow())
     orig_wait = _r12sc_aio.wait
@@ -8769,11 +8773,11 @@ async def _r12sc_shutdown_keeps_inflight():
 
     with _r12sc_mock.patch.object(_r12sc_aio, "wait", _fast_wait):
         await c.async_shutdown()
-    kept_while_running = task in c._background_tasks
+    kept_while_running = task in c.tasks._store
     gate.set()
     await task
     await _r12sc_aio.sleep(0)
-    dropped_when_done = task not in c._background_tasks
+    dropped_when_done = task not in c.tasks._store
     return kept_while_running, dropped_when_done
 
 _r12sc_sd_res = _r12sc_aio.run(_r12sc_shutdown_keeps_inflight())

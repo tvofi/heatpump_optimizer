@@ -93,19 +93,19 @@ class EntryTasks:
                             len(left), END_WAIT_S, _names(left))
             _LEFT.setdefault(self._entry, set()).update(left)
 
-    def end_soon(self, landed: Coroutine[Any, Any, Any]) -> None:
+    def end_soon(self, landed: Coroutine[Any, Any, Any], refresh: asyncio.Task[Any] | None = None) -> None:
         """:meth:`end` for a failed setup, whose unload callbacks are synchronous; idempotent."""
         if self.refused:
             landed.close()
             return
         self.refused = True
-        task = self._hass.async_create_task(self.end(landed))
-        if task is not None:
-            _LEFT.setdefault(self._entry, set()).add(task)
+        task = self._hass.async_create_task(self.end(landed, refresh))
+        if task is not None:  # with the work it waits for: a setup that gives up on it gives up on both
+            _LEFT.setdefault(self._entry, set()).update({task, *self._stop, *([refresh] if refresh else ())})
 
 
 def _names(tasks: set[Any]) -> str:
-    return ", ".join(sorted(getattr(t.get_coro(), "__qualname__", repr(t)) for t in tasks))
+    return ", ".join(sorted(t.get_coro().__qualname__ for t in tasks))
 
 
 async def settled(entry: Any) -> None:

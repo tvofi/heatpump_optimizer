@@ -1,5 +1,5 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_frame_reader.read CMP_BOUND eef3603a",
+  "anchor": "custom_components/heatpump_optimizer/worker_pipe.py:frame_reader.read CMP_BOUND eef3603a",
   "killed_by": "tests/features.py",
   "old": "        while size > 0:",
   "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`while size >= 0:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."

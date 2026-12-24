@@ -85745,7 +85745,7 @@ R.check(
 
 # R10 round 6 (#2351): a failed solve starts as an ERROR carrying its
 # traceback (the pre-latch level), repeats at DEBUG, and the clearing call the
-# success path makes lets the next failure spell ERROR again. forget_held, run
+# success path makes lets the next failure spell ERROR again. forget_entry, run
 # at shutdown, drops a hass-owned condition so a reloaded entry reports it.
 _fd_sf = _fd_coord()
 _fd_sf_tb = []
@@ -85776,7 +85776,7 @@ def _fd_sf_run():
 _fd_sf_log = _fd_logged(_fd_sf_run)
 R.check(
     "#2351: a failed solve ERRORs with its traceback once per spell, DEBUGs on "
-    "repeats, ERRORs again after the success path clears it; forget_held re-arms",
+    "repeats, ERRORs again after the success path clears it; forget_entry re-arms",
     _fd_sf_tb[:1] == [("ERROR", True)]
     and _fd_sf_log.count("ERROR", "Optimization failed") == 2
     and _fd_sf_log.count("DEBUG", "Optimization failed") == 1
@@ -95037,7 +95037,7 @@ R.check(
     f"{_rp2_boundary}",
 )
 
-# #2351 carry 1: the production async_shutdown calls forget_held(hass), so a
+# #2351 carry 1: the production async_shutdown calls forget_entry(hass, entry), so a
 # reloaded entry warns a hass-owned held condition again.
 _rp3 = Coord(_FakeHass(), _FakeEntry(data=_LC_DATA))
 

@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import asyncio
+import time
 import contextlib
 import dataclasses
 import logging
@@ -49,6 +50,7 @@ from heatpump_optimizer.wood_fuel import wood_slots_to_kw
 from homeassistant.util import dt as dt_util
 from dataclasses import replace
 from heatpump_optimizer import coordinator as coordinator_mod
+from heatpump_optimizer import entry_tasks as entry_tasks_mod
 from heatpump_optimizer import drift as drift_mod
 from heatpump_optimizer import plan_step as plan_step_mod
 from heatpump_optimizer.snapshots import SnapshotRing
@@ -5652,7 +5654,7 @@ def _act_pin_e880fd35():
 
 
 def _act_shutdown(task_seconds):
-    """async_shutdown on a live coordinator holding one background task that
+    """async_shutdown on a live coordinator holding one background task that ignores a cancel and
     sleeps ``task_seconds``, the 5 s cap scaled to 0.2 s: (task done after
     shutdown, cap warnings logged)."""
     coord = _crp_coord({"sensor.indoor": FakeState("21.0"), "sensor.outdoor": FakeState("-3.0")})
@@ -5662,18 +5664,29 @@ def _act_shutdown(task_seconds):
     async def capped(fs, timeout=None, **kw):
         return await real_wait(fs, timeout=None if timeout is None else timeout / 25.0, **kw)
 
+    async def work(let_go):
+        end = time.monotonic() + task_seconds
+        while not let_go and (left := end - time.monotonic()) > 0:
+            try:
+                await asyncio.sleep(left)
+            except asyncio.CancelledError:
+                pass
+
     async def go():
-        task = asyncio.get_running_loop().create_task(asyncio.sleep(task_seconds))
+        let_go = []
+        task = asyncio.get_running_loop().create_task(work(let_go))
         coord.tasks._store.add(task)
         await coordinator_mod.HeatPumpOptimizerCoordinator.async_shutdown(coord)
         done = task.done()
+        let_go.append(1)
         task.cancel()
         return done
 
     with mock.patch.object(coordinator_mod.asyncio, "wait", capped), \
-            mock.patch.object(coordinator_mod._LOGGER, "warning", lambda *a, **k: warned.append(a)):
+            mock.patch.object(entry_tasks_mod, "END_WAIT_S", 0.2), \
+            mock.patch.object(entry_tasks_mod._LOGGER, "warning", lambda *a, **k: warned.append(a)):
         done = asyncio.run(go())
-    return done, sum("did not finish" in str(a[0]) for a in warned)
+    return done, sum("did not end" in str(a[0]) for a in warned)
 
 
 def _act_pin_94285425():
