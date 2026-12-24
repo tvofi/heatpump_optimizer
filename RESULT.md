@@ -40,4 +40,4 @@ closure.py check NOT RUN: needs --in-dir of per-script recordings from the closu
   wave step 03 'Show the agreement lane refusing each shape it exists to refuse' rc=0
   wave step 04 'Check the bug-class register against the rounds in the tree' rc=0
 
-VERDICT: PART-PASS tail
+VERDICT: NOT RUN tail
