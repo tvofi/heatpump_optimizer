@@ -9,10 +9,25 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_user GUARD_OFF 8242a460": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused BOOLOP 82bf8985": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if changed == {CONF_PREFILL_OFFER} and not user_input.get(_PREFILL_DEVICE):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if changed == {CONF_PREFILL_OFFER} or not user_input.get(_PREFILL_DEVICE):`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if forwarded.get(\"errors\") or data_schema is not None:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_price_entity_in_force RETURN_DEL 16ac5b33": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    return current.get(CONF_PRICE_ENTITY) if current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
   },
   "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error RETURN_DEL 6e822a46": {
     "killed_by": "tests/typing_ruler.py",
@@ -23,6 +38,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return True",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF 70fa2866": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not cfg.compressor_freq_entity:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/freq_control.py:mode_in_force GUARD_OFF 78f48d02": {
     "killed_by": "tests/features_actuation.py",
