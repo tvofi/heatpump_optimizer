@@ -4121,7 +4121,7 @@ def _p2_registry(sources):
                  and getattr(n.args[1], "value", None) in _P2_STAMPS),
              owners=["inputs.py::state_stamp"], dispositions={
                  # The supply gate's and the early cut-off's one clock.
-                 "supply_hold.py::switch_age":
+                 "runs.py::switch_age":
                      "the pump's run length is the age of the switch's VALUE "
                      "(last_changed); state_stamp answers when the entity was "
                      "last heard from, which a re-reported 'on' resets",
@@ -4610,6 +4610,9 @@ def _p2_registry(sources):
                  **{site: "names the entity a write goes to" for site in (
                      "coordinator.py::HeatPumpOptimizerCoordinator._write_supply", "early_cutoff.py::on_room_event",
                      "pump_arbiter.py::_supply_restorer")},
+                 "pump_arbiter.py::_listen": "names the entity whose change starts a pass",
+                 "pump_arbiter.py::_settled": "the reading is supply_on's; the state object gives its age (switch_age)",
+                 "pump_arbiter.py::_send_again": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "frost_hold.py::gate": "the reading is supply_on's; the log line asks whether a state exists",
                  "supply_hold.py::_held_for": "the reading is supply_on's; the state object gives its age (switch_age)",
                  "early_cutoff.py::_cycle_guard": "asks whether the pump runs for heat, which a climate's other modes do not say",
@@ -7285,12 +7288,12 @@ for _i in range(4):
 _cap_coord._peak_tracker.observe(
     _closing + timedelta(hours=1, minutes=5), 5.0, _cap_coord._capacity_tariff()
 )
-_settled = _cap_coord._power_headroom()
+_cap_settled = _cap_coord._power_headroom()
 R.check(
     "and the measured threshold takes over once a window has closed",
-    _settled.get("limit_kw") == 5.0
-    and _settled.get("limit_source") == "capacity threshold",
-    str(_settled),
+    _cap_settled.get("limit_kw") == 5.0
+    and _cap_settled.get("limit_source") == "capacity threshold",
+    str(_cap_settled),
 )
 # Nothing configured at all is still nothing to say.
 _bare_hass = FakeHass()

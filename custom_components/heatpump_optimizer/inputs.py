@@ -701,6 +701,12 @@ def delivers_to(state: Any) -> bool:
     return state is not None and str(getattr(state, "state", "")) != "unavailable"
 
 
+def step_bounds(hass: Any, entity_id: str, low: float, high: float) -> tuple[float, float]:
+    """The lowest and the highest multiple of the entity's step inside ``[low, high]``, in its own unit; crossed where none is."""
+    step = setpoint_step(hass, entity_id)
+    return _on_step(low, step, "up"), _on_step(high, step, "down")
+
+
 def on_entity_grid(hass: Any, entity_id: str, value: float) -> float:
     """``value``, in the entity's own unit, on its step inside its own range.
 
