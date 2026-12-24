@@ -1386,6 +1386,24 @@ await bad.whatIf.onSaveSchedule({ stopPropagation: () => {} });
 check("an empty comfort period is refused before it is saved",
   called === null && /no comfort period/i.test(bad.shadowRoot.querySelector(".wi-result").textContent));
 
+// 00:00 as the end of the comfort day is the end of the day, hour 24 on the
+// options page; the service refuses an end of 0 as that page does (D7-s3-03).
+const late = build(slotStates, { what_if: true });
+late.dialog.open();
+late._hass = mkHass(late._hass.states, () => ({}));
+called = null;
+late.shadowRoot.querySelector(".wi-day-end").value = "00:00";
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+await late.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+check("a day that ends at 00:00 is saved as hour 24",
+  called && called.service === "apply_schedule" && called.data.day_end_hour === 24);
+const whole = structuredClone(slotStates);
+Object.values(whole).forEach((s) => { if (s.attributes && "day_end_hour" in s.attributes) s.attributes.day_end_hour = 24; });
+const midnight = build(whole, { what_if: true });
+midnight.dialog.open();
+check("and a stored hour 24 is shown as 00:00, not 23:00",
+  /class="wi-day-end"[^>]*value="00:00"/.test(midnight.shadowRoot.innerHTML));
+
 const boom = build(slotStates, { what_if: true });
 boom.dialog.open();
 boom._hass = { states: boom._hass.states, callService: async () => { throw new Error("nope"); } };

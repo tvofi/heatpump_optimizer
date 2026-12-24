@@ -3394,7 +3394,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing."
         },
         "entry_id": {
           "name": "Config entry",
@@ -3480,7 +3480,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing; leave the field out to price the stored fraction."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing; leave the field out to price the stored fraction."
         }
       }
     },
@@ -3582,7 +3582,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
-          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing, and sending it replaces a stored lower fraction; leave the field out to keep the stored one."
+          "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is refused); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing, and sending it replaces a stored lower fraction; leave the field out to keep the stored one."
         },
         "dhw_setpoint": {
           "name": "Hot water setpoint",
