@@ -896,8 +896,6 @@
               "space_setpoint_unit": "What that set-point entity expects",
               "flow_min_lift_k": "Minimum lift above the inlet water (K)",
               "flow_heat_c": "Heating flow ceiling (°C)",
-              "frost_hold": "Frost hold: keep the pump on when cold or without an outdoor reading",
-              "frost_hold_below_c": "Frost hold below (°C)",
               "space_setpoint_power_feedback": "Follow the planned power on the measured draw",
               "space_setpoint_low_limit_entity": "Controller's minimum set-point sensor (optional)",
               "space_setpoint_high_limit_entity": "Controller's maximum set-point sensor (optional)",
@@ -910,8 +908,6 @@
               "space_setpoint_unit": "Indoor temperature is correct for a room or thermostat set-point. Flow temperature is for a controller whose set-point is a water temperature it holds its supply at. Return temperature is for a controller that takes the set-point as its return-water target (a Luxtronik through its Smart Home Interface, for example, is assumed to be one); it is written like a flow set-point, with the rated hold, the weather curve and the 25 °C gate moved 5 K down to return terms. A version before this option reads Return temperature as Indoor temperature: switch it back to Flow temperature before downgrading. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C and badly underheat the house. The unit is a declaration: the optimizer never infers it from the entity, and only the heat-pump pre-fill suggests one. With Pump duty control at Control the optimizer writes the plan's room temperature (Indoor temperature) or water temperature (Flow temperature, Return temperature) to this entity.",
               "flow_min_lift_k": "With Pump duty control at Control, the water set-point written at the plan's lowest power is the measured inlet water plus this: heat-pump return, buffer tank, floor return or valve outlet, and for a Return temperature entity the first three only. 5 K suits a controller that holds its supply at the set-point. A controller that takes the number as its return-water target is assumed to run its compressor harder the further the target sits above the return, so it likely wants less; 1–2 K is a starting point to check against the compressor's measured frequency and power, not a measured value.",
               "flow_heat_c": "The water set-point written at full planned power, and the highest one written while the plan is in charge. 55 °C suits a supply target. For a Return temperature entity choose it above the highest return you see in normal heating plus the lift, and no higher than the controller accepts; on a low-temperature floor heating 35–40 °C may be a starting point to check against measurements. Below 30 °C is not offered: the gate that means off is 25 °C for a flow target and 20 °C for a return target. A space boost or Boost mode writes the set-point entity's own maximum (up to 70 °C) on every step instead; a value other than 55 °C set here caps that too, so set one on a low-temperature floor heating.",
-              "frost_hold": "On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze.",
-              "frost_hold_below_c": "The outdoor temperature below which an idle step keeps the pump on. +2 °C by default.",
               "space_setpoint_power_feedback": "On by default. Acts only with Pump duty control at Control, a Flow or Return temperature unit and a heat-pump power sensor; otherwise nothing changes. After a 5-minute start hold, the water set-point is nudged down while the measured draw is above the planned level and up while it is below, and held while it is within 10 %, instead of following the rising inlet water. Off, the set-point follows the planned power alone: the inlet plus the lift at the lowest power, rising to the heating flow ceiling at full power. Requirements on the controller: its heating hysteresis at most the lift (0.5 K on a Luxtronik, for example), or a stopped compressor is not started; its minimum return target below the heating-season return; its integration polling it at least every 10 minutes, and restoring its heating mode after a controller restart, since a controller can drop what was set when it goes unread (a Luxtronik Smart Home Interface, for one, drops every set value after 600 s without access); and no second tool writing the same registers (a Luxtronik, for one, then silently discards writes).",
               "space_setpoint_low_limit_entity": "Optional. A temperature sensor that reports the lowest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). With it, Follow the planned power never sends a value below it, instead of finding the limit when the controller cuts a write. Used by that option alone; left empty, nothing changes.",
               "space_setpoint_high_limit_entity": "Optional. A temperature sensor that reports the highest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return limit\", input 10103). No space water set-point above it is written: Follow the planned power, a boost and every heating step stay under it, instead of finding the limit when the controller cuts a write. With a maximum set-point typed below as well, the lower of the two applies; left empty, nothing changes.",
@@ -933,6 +929,17 @@
               "floor_return_temp_entity": "Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop, after any buffer tank or mixing valve. It gauges how much heat that loop is holding. Do not use the heat pump's own return sensor: on a plant with a buffer tank it reads the heat pump's circuit, far warmer than that loop, and the plan would believe it is already full and plan no heating. A reading more than 12 K above the room is ignored and raises a repair notice. Leave empty if there is no sensor in that loop.",
               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours.",
               "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
+            }
+          },
+          "frost": {
+            "name": "Frost hold",
+            "data": {
+              "frost_hold": "Frost hold: keep the pump on when cold or without an outdoor reading",
+              "frost_hold_below_c": "Frost hold below (°C)"
+            },
+            "data_description": {
+              "frost_hold": "On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze.",
+              "frost_hold_below_c": "The outdoor temperature below which an idle step keeps the pump on. +2 °C by default."
             }
           }
         }
@@ -1042,7 +1049,7 @@
             },
             "data_description": {
               "dhw_schedule_enabled": "On: the plan aims for hot water only during the times below, and the tank may cool down in between. Off: the tank is kept hot around the clock, which costs noticeably more.",
-              "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: 'weekdays 06:00-08:30, weekend 08:00-09:30', or specific days: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Without a selector the times apply every day.",
+              "dhw_windows": "Times hot water must be available, e.g. 06:00-08:30, 17:00-22:00. Different days can get different times with a day selector: 'weekdays 06:00-08:30, weekend 08:00-09:30', or specific days: 'Mo 05:30-07:00, Tu-Fr 06:00-08:00, Sa,Su 08:00-09:30'. Without a selector the times apply every day. Emptied, the times are learned from your use.",
               "holiday_dhw_windows": "Same grammar as the ordinary windows. Used on days the holiday calendar is on, instead of weekday/weekend. Leave empty to keep the ordinary schedule.",
               "dhw_windows_by_day": "On: each weekday field below overrides both the holiday and the ordinary windows for its day. Off: the holiday windows apply on days the holiday calendar is on, the ordinary windows everywhere else. Precedence, in one line: weekday field, then holiday windows, then the ordinary windows."
             }
@@ -1436,7 +1443,7 @@
       },
       "thermal_model": {
         "title": "Thermal model (expert)",
-        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A field left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}",
+        "description": "The raw numbers behind the thermal model, otherwise only asked during setup. A number left empty keeps its current value and is never saved, so a single-zone house stays single-zone. The two-zone values are on the Two-zone model page: with Two-zone model set to Automatic, saving a zone value turns the two-zone model on, and On or Off forces it either way.\n\n{preset_warning}",
         "data": {
           "house_thermal_mass": "House thermal mass (kWh/°C)",
           "house_heat_loss_coefficient": "Heat loss coefficient (kW/°C)",
@@ -1464,7 +1471,7 @@
           "heat_pump_max_outlet_temp": "The hottest water the pump delivers. A hot-water charge slows as the tank nears it and stops there; leave empty if unknown.",
           "compressor_modulation": "Whether the compressor can run below the min power above. On/off: every planned step is either off or between min and max power, with hot water and space heating sharing that one compressor. Modulating: a level below min power is planned as an average the pump reaches by running part of the step. Automatic decides from the mapped entities: a power switch plus a setpoint and no frequency entity counts as on/off, anything else as modulating.",
           "heat_pump_cop_partload_derate": "Share of efficiency lost running at max power rather than min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers. 0 leaves power out of the COP; typical air-to-water units lose 0.05 to 0.15. A heat meter is not needed. Keep it below band / (band + max power), band being max minus min power, or heat would fall as power rises.",
-          "heat_pump_cop_map": "Optional. Replaces the nominal COP curve with your heat pump's own figures. First line: outdoor temperatures in °C. Then one line per supply temperature: the supply °C, then the COP at each outdoor temperature. Separate with spaces, tabs or semicolons. Empty uses the nominal COP. Changing the map restarts the learned COP correction.",
+          "heat_pump_cop_map": "Optional. Replaces the nominal COP curve with your heat pump's own figures. First line: outdoor temperatures in °C. Then one line per supply temperature: the supply °C, then the COP at each outdoor temperature. Separate with spaces, tabs or semicolons. Unlike the numbers on this page, emptying this field and saving removes the map, and the nominal COP is used. Changing the map restarts the learned COP correction.",
           "heat_pump_cop_map_includes_defrost": "On when the figures already carry defrost losses, as EN 14511 tables and measured figures do; then the learned defrost loss is not applied on top. Off for a steady-state table.",
           "cop_learning_enabled": "On by default: the COP the plan uses is corrected by a factor learned from the power meter, a heat meter or a COP sensor. Off, nothing is learned and the plan uses your map or the nominal COP at the configured COP scale; turning it back on starts the learning again.",
           "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
@@ -1651,14 +1658,10 @@
             }
           },
           "compressor": {
-            "name": "Compressor frequency and flow",
+            "name": "Compressor frequency",
             "data": {
               "compressor_freq_entity": "Compressor frequency entity",
               "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
-              "flow_meter_entity": "Water flow sensor (optional)",
-              "house_flow_meter_entity": "House circuit flow sensor (optional)",
-              "house_supply_temp_entity": "House circuit supply temperature (optional)",
-              "house_return_temp_entity": "House circuit return temperature (optional)",
               "freq_control_mode": "Frequency mode",
               "compressor_freq_min_hz": "Lowest compressor frequency",
               "compressor_freq_max_hz": "Highest compressor frequency"
@@ -1666,13 +1669,24 @@
             "data_description": {
               "compressor_freq_entity": "A number entity exposing the compressor frequency, typically from a Modbus or ESPHome integration. With it configured the optimizer learns a kW-per-Hz map and recommends a frequency — observation only, until you explicitly switch the mode below to control.",
               "compressor_freq_sensor": "A sensor carrying the compressor's ACTUAL frequency, if your integration exposes one separately. Many number entities are setpoint registers that simply echo the last written value — read from an echo, the watchdog can never see divergence and the learned map follows the setpoint instead of the machine. Leave empty only if the number entity's state genuinely tracks the real frequency. Without a number entity this sensor alone is enough to observe; control needs the number.",
-              "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
-              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
-              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
-              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
               "freq_control_mode": "Observe learns and recommends but never writes. Switch to control only after you have validated the entity against your real hardware: writes go via number.set_value, at most one per five minutes, clamped to the entity's own range, and a reported frequency diverging from the commanded one for three ticks stands the controller back down to observe. Control needs the number entity.",
               "compressor_freq_min_hz": "The compressor's frequency range, used when only the sensor is configured, or when the number entity does not publish its own minimum and maximum. The learned map is divided across this range.",
               "compressor_freq_max_hz": "The top of that range. A number entity's own maximum always wins over this."
+            }
+          },
+          "flow": {
+            "name": "Water flow meters",
+            "data": {
+              "flow_meter_entity": "Water flow sensor (optional)",
+              "house_flow_meter_entity": "House circuit flow sensor (optional)",
+              "house_supply_temp_entity": "House circuit supply temperature (optional)",
+              "house_return_temp_entity": "House circuit return temperature (optional)"
+            },
+            "data_description": {
+              "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
+              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
+              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
+              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set."
             }
           }
         }
@@ -1791,15 +1805,22 @@
               "dhw_disinfection_switch_entity": "Pump's disinfection switch (optional)",
               "dhw_elastic_legionella_enabled": "Let the anti-legionella cycle pick a cheap day",
               "dhw_free_disinfection_enabled": "Credit disinfection from any heat source",
-              "dhw_legionella_min_interval_days": "Earliest anti-legionella re-run",
-              "dhw_quantile_targets_enabled": "Learn heavy-day hot water targets"
+              "dhw_legionella_min_interval_days": "Earliest anti-legionella re-run"
             },
             "data_description": {
               "dhw_disinfection_mode": "Observe reads the switch and never writes it. Control turns it on when an anti-legionella cycle starts and off when that cycle ends, but never turns it on while the pump's mode makes no hot water. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. One limit: if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. Control needs the switch above.",
               "dhw_disinfection_switch_entity": "A switch or helper that starts the heat pump's own anti-legionella program. In observe mode its state is only read; in control mode the integration turns it on when a disinfection cycle starts and off when that cycle ends.",
               "dhw_elastic_legionella_enabled": "Allow the anti-legionella cycle to run early when electricity is unusually cheap, on any day once \"Earliest anti-legionella re-run\" has passed, instead of always waiting for its deadline. With a 14-day interval and the default 5 days, that is up to 9 days early. The deadline is still always honoured.",
               "dhw_free_disinfection_enabled": "A wood boiler, solar coil or immersion heater that gets the tank to the anti-legionella temperature is counted as a completed cycle either way. Off, it counts at once; on, only after the tank has held that temperature for 20 minutes, so a short peak credits nothing.",
-              "dhw_legionella_min_interval_days": "With Let the anti-legionella cycle pick a cheap day on, a cycle may run early on a cheap day only after this many days since the last one. It never delays a cycle that is due at the regular interval, and does nothing while that option is off.",
+              "dhw_legionella_min_interval_days": "With Let the anti-legionella cycle pick a cheap day on, a cycle may run early on a cheap day only after this many days since the last one. It never delays a cycle that is due at the regular interval, and does nothing while that option is off."
+            }
+          },
+          "heavy_days": {
+            "name": "Heavy hot water days",
+            "data": {
+              "dhw_quantile_targets_enabled": "Learn heavy-day hot water targets"
+            },
+            "data_description": {
               "dhw_quantile_targets_enabled": "Learn how much hot water each time frame actually uses on a heavy day, and make the tank ready for that instead of for the average day. Needs a tank temperature sensor, configured hot water time frames, and a couple of weeks of evidence."
             }
           }
