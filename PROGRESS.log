@@ -48,3 +48,4 @@
 1798090569 CKPT fold_ledger check (merged tree as it is, before wave-script restore) rc=0 snapshot d312f46c5ccd
 1798090576 CKPT wave-script step 1: set -euo pipefail rc=0 snapshot a042100f622a
 1798090582 CKPT wave-script step 2: if test -f .claude/workflows/check-wave-script.mjs; then node .claude/workflows/ rc=0 snapshot 86420d5c9996
+1798090601 CKPT wave-script step 3: set -euo pipefail rc=0 snapshot e6a1c5785567
