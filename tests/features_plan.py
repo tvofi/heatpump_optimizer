@@ -8909,5 +8909,109 @@ R.check(
     f"outcomes={_r12sc_rp}",
 )
 
+R.section("R12-SEAM-solver-tank-credit: a tank's heat is priced over its span, the reference opens settled")
+
+
+def _tkc_case(two_zone, valve, prices, volume=500.0, target=21.0):
+    """A 12 h day at -3 C from level floors at the target, the tank at 35 C."""
+    from profiles import house, solve_inputs
+
+    p = ThermalParameters.from_config(house(two_zone=two_zone, dhw=False, mixing_valve_mode=valve))
+    p.dhw_enabled, p.buffer_tank_volume, p.cop_flow_carnot = False, volume, valve != "none"
+    opt = _DspOpt(_DspTM(p), _dsp_om.OptimizationConfig(horizon_hours=12.0, time_step_minutes=30.0, target_temp=target))
+    state = ThermalState(
+        room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=-3.0, upper_floor_temperature=21.0,
+        lower_floor_temperature=21.0, buffer_tank_temperature=35.0)
+    return opt, solve_inputs(
+        initial_state=state, prices=prices, outdoor_temps=np.full(24, -3.0),
+        start_time=datetime(2026, 1, 15, tzinfo=UTC))
+
+
+_tkc_spread = np.r_[np.full(8, 0.3), np.full(16, 3.0)]
+_tkc_peak = {}
+for _tkc_name, _tkc_px in (("spread", _tkc_spread), ("flat", np.full(24, 1.5))):
+    _tkc_opt, _tkc_in = _tkc_case(False, "manual", _tkc_px)
+    _tkc_peak[_tkc_name] = float(np.max(_tkc_opt.optimize(inputs=_tkc_in).buffer_temp_trajectory))
+R.check(
+    "a price spread that pays for storage still charges a valved house's tank, and a flat price does not",
+    _tkc_peak["spread"] > _tkc_peak["flat"] + 5.0,
+    repr(_tkc_peak),
+)
+
+
+def _tkc_two_floor(level_reference):
+    """A two-floor plan and its saving, the booked reference opening settled or with its floors level."""
+    from unittest import mock
+
+    opt, inputs = _tkc_case(True, "none", _tkc_spread)
+    if not level_reference:
+        return opt.optimize(inputs=inputs)
+    with mock.patch.object(_dsp_om, "_thermostat_held_state", lambda m, s, w, t, dt: _dsp_om._level_held_state(m, s, w, t)):
+        return opt.optimize(inputs=inputs)
+
+
+_tkc_settled, _tkc_level = _tkc_two_floor(False), _tkc_two_floor(True)
+R.check(
+    "where a two-floor reference opens moves the published saving and not one step of the plan",
+    list(_tkc_settled.power_schedule) == list(_tkc_level.power_schedule)
+    and abs(_tkc_settled.predicted_savings - _tkc_level.predicted_savings) > 0.05,
+    f"{_tkc_settled.predicted_savings} {_tkc_level.predicted_savings}",
+)
+_tkc_w = _dsp_om.WeatherSeries(
+    outdoor_temps=np.full(2, -3.0), wind_speeds=np.zeros(2), precipitation=np.zeros(2), solar_radiation=np.zeros(2))
+_tkc_warm = _dsp_om.replace(_tkc_w, outdoor_temps=np.full(2, 24.0))
+_tkc_same = []
+for _tkc_tz, _tkc_v, _tkc_wx in ((False, "none", _tkc_w), (False, "manual", _tkc_w), (True, "none", _tkc_warm), (True, "manual", _tkc_warm)):
+    _tkc_opt, _tkc_in = _tkc_case(_tkc_tz, _tkc_v, _tkc_spread)
+    _tkc_same.append(_dsp_om._thermostat_held_state(_tkc_opt.model, _tkc_in.state, _tkc_wx, 21.0, 0.5)
+                     == _dsp_om._level_held_state(_tkc_opt.model, _tkc_in.state, _tkc_wx, 21.0))
+R.check("null: a one-zone house, and a two-floor house needing no heat, hold the level state bit for bit",
+        all(_tkc_same), repr(_tkc_same))
+
+
+def _tkc_gap(dhw_ends=None, buf_ends=None, valve="none", volume=500.0, caps=None):
+    """The settlement of two end states a tank apart, at 1 per kWh and 0 C."""
+    opt, inputs = _tkc_case(False, valve, _tkc_spread, volume)
+    a, b = (_dsp_om.replace(inputs.state) for _ in range(2))
+    if dhw_ends:
+        a.dhw_temperature, b.dhw_temperature = dhw_ends
+    if buf_ends:
+        a.buffer_tank_temperature, b.buffer_tank_temperature = buf_ends
+    return opt, opt._deferred_energy_cost(a, b, np.ones(24), np.zeros(24), include_dhw=dhw_ends is not None, caps=caps)
+
+
+def _tkc_paid(opt, store, low, high, mass):
+    """What charging it buys: each hundredth of a kelvin at the COP the step prices it at."""
+    return mass * 0.01 * sum(1.0 / opt.model.marginal_cop(0.0, store, store_temp=low + 0.01 * (k + 0.5))
+                             for k in range(round((high - low) * 100)))
+
+
+_tkc_hw, _tkc_up = _tkc_gap(dhw_ends=(35.0, 55.0))
+_tkc_dn = _tkc_gap(dhw_ends=(55.0, 35.0))[1]
+_tkc_hwp = _tkc_paid(_tkc_hw, "dhw", 35.0, 55.0, _tkc_hw.model.params.dhw_store.capacity_kwh_per_c)
+R.check("the hot-water tank settles at what charging it cost, a credit and a charge alike",
+        abs(_tkc_up + _tkc_hwp) < 1e-3 and abs(_tkc_dn - _tkc_hwp) < 1e-3, repr((_tkc_up, _tkc_dn, _tkc_hwp)))
+_tkc_bo, _tkc_bu = _tkc_gap(buf_ends=(30.5, 58.25), valve="manual", caps={"buffer": 55.0})
+_tkc_bp = _tkc_paid(_tkc_bo, "buffer", 30.5, 55.0, _tkc_bo.model.params.buffer_tank_thermal_mass)
+R.check("the buffer settles over its span up to its cap, between whole degrees too",
+        abs(_tkc_bu + _tkc_bp) < 2e-3, repr((_tkc_bu, _tkc_bp)))
+_tkc_so, _tkc_sm = _tkc_gap(buf_ends=(30.0, 50.0), valve="manual", volume=35.0, caps={"buffer": 45.0})
+R.check("null: a tank too small to plan around keeps the COP of its cap",
+        abs(_tkc_sm + 15.0 * _tkc_so.model.params.buffer_tank_thermal_mass
+            / _tkc_so.model.marginal_cop(0.0, "buffer", store_temp=45.0)) < 1e-9, repr(_tkc_sm))
+
+from heatpump_optimizer import heat_price as _tkc_hp  # noqa: E402
+
+_tkc_lin = [_tkc_hp.span_heat_per_cop(lambda t: 100.0 / t, a, b) for a, b in ((30.25, 50.5), (50.5, 30.25), (41.2, 41.7), (40.0, 40.0))]
+_tkc_out = _tkc_hp.tank_refill_per_cop(lambda t: 100.0 / max(t, 1e-9), 40.5, 2.0)
+R.check(
+    "the span price is the integral of 1 / COP: exact where 1 / COP is linear, signed, zero on no span, "
+    "and past its last whole degree on that degree's COP",
+    np.allclose(_tkc_lin, [(50.5**2 - 30.25**2) / 200, (30.25**2 - 50.5**2) / 200, (41.7**2 - 41.2**2) / 200, 0.0], atol=1e-12)
+    and _tkc_out(0.0) == 0.0 and abs(_tkc_out(21.0) - 2.0 * (40.5**2 - 30.0**2) / 200) < 1e-12
+    and abs(_tkc_out(91.0) - 2.0 * 40.5**2 / 200) < 1e-6,
+    repr((_tkc_lin, _tkc_out(21.0), _tkc_out(91.0))),
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
