@@ -315,7 +315,7 @@ from .price_model import (
 )
 from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
-from .plan_slots import paid_prices, plan_slots, solar_share, spend
+from .plan_slots import paid_prices, plan_slots, price_basis, solar_share, spend
 from .plan_step import PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
@@ -339,7 +339,6 @@ from .ledger import (
     MonthlyLedger,
     PriceReads,
     book_metered,
-    drawn,
     coverage_factor,
     freeze_month_report,
     interval_paid_price,
@@ -5031,7 +5030,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "forecast": space_forecast,
             "slots": space_slots,
             "total_energy_kwh": round(sum(raw_space) * dt_hours, 2),
-            "total_cost": round(spend(raw_space, paid, dt_hours), 2),
+            "total_cost": round(spend(raw_space, paid, dt_hours), 2), **price_basis(result),
             "active_now": action_heating_channels(action)[0],
         }
         # Only when a hold schedule was adopted (smart_write), so every
@@ -9997,9 +9996,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)
             scenario_savings.maybe_book_interval(self._ledger, part.when, ctx._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
             # T6 #65: the operation score's day book samples idle hours too,
-            # but only hours whose price was actually known.
-            paid_sek = part_kwh * drawn(part.priced(fee=False), pending.get("pv_export_price"), actual)[0]
-            self._fold_score_sample(part.when, part_kwh, paid_sek, spot, part.hours, part.spot is not None)
+            # but only hours whose price was actually known. It grades timing at
+            # the spot price: solar cover would flatter it against the flat buyer.
+            self._fold_score_sample(part.when, part_kwh, part_kwh * spot, spot, part.hours, part.spot is not None)
             if metered:
                 for key, sek in book_metered(self._ledger, part, metered, fraction, pending).items():
                     self._energy_totals[key] += sek

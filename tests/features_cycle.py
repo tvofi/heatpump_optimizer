@@ -675,4 +675,25 @@ R.check(
     f"whole {_ms_whole} quarters {_ms_four}",
 )
 
+R.section("R12: the operation score grades when the pump ran, never what the sun covered")
+
+
+def _ms_day_score(draw_kw, solar_kw):
+    """The grade of one whole day at ``draw_kw(hour)``, spot 0.5 by night and 1.5 by day, ``solar_kw`` over 10-16."""
+    coord = _ms_coord()
+    for half in range(49):  # the last one opens the next day and closes this one
+        hour = half / 2.0 % 24
+        pending = _ms_pending(_ms_at(1, 10 + half // 48, int(hour), 30 * (half % 2)),
+                              spot_price=0.5 if hour < 12 else 1.5, grid_fee=0.2, pv_export_price=0.3)
+        pending["price_steps"] = [(pending["when"], pending["spot_price"], 0.2, None, solar_kw if 10 <= hour < 16 else None)]
+        _ms_settle(pending, 0.5, kw=draw_kw(hour), coord=coord)
+    return coord._operation_score
+
+
+_ms_flat = [_ms_day_score(lambda hour: 1.0, solar) for solar in (None, 3.0)]
+_ms_shift = [_ms_day_score(lambda hour: 1.2 if hour < 12 else 0.8, solar) for solar in (None, 3.0)]
+R.check("a constant draw scores 0, with and without solar cover", _ms_flat == [0.0, 0.0], repr(_ms_flat))
+R.check("a draw moved to the cheap half scores the same with and without solar cover",
+        _ms_shift[0] is not None and _ms_shift[0] > 0.0 and _ms_shift[1] == _ms_shift[0], repr(_ms_shift))
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
