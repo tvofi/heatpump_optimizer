@@ -877,7 +877,7 @@ async def user_error_branches():
         USER_FINISH,
     )
     entity_ok = await submit(
-        fresh_flow(),
+        fresh_flow(price_hass()),
         "user",
         {
             "name": "x",
@@ -1727,6 +1727,146 @@ def fresh_options(pre_options=None, entry_id="opts-1"):
     flow = config_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
     flow.hass = hass
     return flow, entry, hass
+
+
+def price_hass():
+    """A hass whose price entities the setup reader reads, plus three it cannot.
+
+    A chosen price entity is read before it is saved (#4463), so a flow
+    walked with an entity price source needs one that carries a series.
+    """
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    hass = FakeHass()
+    start = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    rows = [{"start": (start + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]
+    for entity_id in ("sensor.prices_ok", "sensor.nordpool", "sensor.other"):
+        hass.states.set(entity_id, FakeState("0.5", attributes={"raw_today": rows}))
+    hass.states.set("sensor.indoor_temp", FakeState("21.5", unit="°C"))
+    hass.states.set("sensor.price_dead", FakeState("unavailable"))
+    return hass
+
+
+# Each unreadable price-entity answer, and the form error it must show: the
+# reader setup uses (price_model.prices_from_entity_state) yields a
+# PriceFailure for each, so an entry created from it never sets up (#4463).
+_UNREADABLE_PRICE_ENTITIES = (
+    ("sensor.not_there", "price_entity_empty"),
+    ("sensor.price_dead", "price_entity_empty"),
+    ("sensor.indoor_temp", "price_entity_no_series"),
+)
+
+
+async def price_entity_is_read_before_it_is_saved():
+    """#4463: an entity price source is read before the entry is created.
+
+    The user step tested a Tibber token but accepted any price entity, so an
+    absent, unavailable or plain numeric sensor created an entry that raised
+    ConfigEntryNotReady at every setup. Both seams -- the user step and the
+    options entities page -- now read the entity with the setup's own reader.
+    """
+    R.section("config + options: an unreadable price entity is refused")
+    hass = price_hass()
+    base = {
+        "name": "x",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+    }
+    for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
+        flow = fresh_flow(hass)
+        result = await submit(flow, "user", {**base, const.CONF_PRICE_ENTITY: entity_id})
+        check(
+            "user",
+            "error",
+            f"an unreadable price entity ({entity_id}) is {key}",
+            shows(result, "user")
+            and result.get("errors", {}).get(const.CONF_PRICE_ENTITY) == key,
+            f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
+        )
+        await recover(flow, "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
+    # Null control: the readable series moves on to the sensors page.
+    result = await submit(fresh_flow(hass), "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"})
+    check(
+        "user",
+        "happy",
+        "a readable price entity moves on to user_sensors",
+        shows(result, "user_sensors") and not result.get("errors"),
+        f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
+    )
+
+    tibber = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok"}
+    for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
+        entry = FakeEntry(data={}, options=dict(tibber))
+        flow = options_over(entry, hass)
+        await flow.async_step_entities(None)
+        result = await submit(flow, "entities", {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: entity_id,
+        })
+        check(
+            "opt_entities",
+            "error",
+            f"switching to an unreadable price entity ({entity_id}) is {key} and saves nothing",
+            shows(result, "entities")
+            and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == key
+            and entry.options == tibber,
+            f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+        )
+        await recover(flow, "entities", {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: "sensor.prices_ok",
+            **SAVE_CLOSE,
+        })
+    entry = FakeEntry(data={}, options=dict(tibber))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", {
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+        const.CONF_PRICE_ENTITY: "sensor.prices_ok",
+    })
+    check(
+        "opt_entities",
+        "happy",
+        "switching to a readable price entity saves it",
+        not result.get("errors") and entry.options.get(const.CONF_PRICE_ENTITY) == "sensor.prices_ok",
+        f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+    )
+    # A price entity left stored under a Tibber source was never accepted as
+    # the feed, so switching the source to it reads it.
+    leftover = {**tibber, const.CONF_PRICE_ENTITY: "sensor.price_dead"}
+    entry = FakeEntry(data={}, options=dict(leftover))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", {**leftover, const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY})
+    check(
+        "opt_entities",
+        "error",
+        "switching the source to a price entity stored under Tibber reads it",
+        shows(result, "entities")
+        and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == "price_entity_empty"
+        and entry.options == leftover,
+        f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+    )
+    await recover(flow, "entities", {
+        **leftover, const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+        const.CONF_PRICE_ENTITY: "sensor.prices_ok", **SAVE_CLOSE,
+    })
+    # Design choice, as a new Tibber token alone is tested: a stored entity
+    # that is down for the moment does not block saving the page unchanged.
+    stored = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_PRICE_ENTITY: "sensor.price_dead"}
+    entry = FakeEntry(data={}, options=dict(stored))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", dict(stored))
+    check(
+        "opt_entities",
+        "happy",
+        "an unchanged stored price entity is not re-read on save",
+        not result.get("errors"),
+        f"type={result.get('type')} errors={result.get('errors')}",
+    )
 
 
 async def options_room_list():
@@ -4342,7 +4482,7 @@ async def residual_statement_branches():
     entityless_entry = FakeEntry(
         data={const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_WEATHER_ENTITY: "weather.home"}
     )
-    entityless = options_over(entityless_entry, FakeHass())
+    entityless = options_over(entityless_entry, price_hass())
     await entityless.async_step_entities(None)
     result = await submit(entityless, "entities", {})
     check(
@@ -9184,7 +9324,7 @@ PAGE_REJECTIONS = {
 }
 #: page -> the answers that clear that page's rejection above.
 PAGE_FIXES = {
-    "entities": {const.CONF_PRICE_ENTITY: "sensor.price"},
+    "entities": {const.CONF_PRICE_ENTITY: "sensor.prices_ok"},
     "entities_metering": {const.CONF_FREQ_CONTROL_MODE: "observe"},
     "comfort": COMFORT_PAGE_ANSWERS,
     "hot_water": HOT_WATER_PAGE_ANSWERS,
@@ -9236,7 +9376,7 @@ async def options_rejected_page_rerenders_the_clear():
     for step, (base, bad) in PAGE_REJECTIONS.items():
         stored = _page_stored_entities(step, base)
         total_rows += len(stored)
-        flow = options_over(FakeEntry(data={**base, **stored}), FakeHass())
+        flow = options_over(FakeEntry(data={**base, **stored}), price_hass())
         result = await submit(flow, step, bad)
         stale = sorted(k for k in stored if suggested_value(result, k) is not None)
         check(
@@ -9250,7 +9390,7 @@ async def options_rejected_page_rerenders_the_clear():
         await recover(flow, step, {**PAGE_FIXES[step], **SAVE_CLOSE})
         # Null control: the same rejection with nothing cleared shows every
         # stored entity as stored, so the empty fields above are the clear's.
-        flow = options_over(FakeEntry(data={**base, **stored}), FakeHass())
+        flow = options_over(FakeEntry(data={**base, **stored}), price_hass())
         result = await submit(flow, step, {**stored, **bad})
         if result.get("type") == "form" and result.get("errors"):
             kept = sorted(k for k in stored if suggested_value(result, k) == stored[k])
@@ -9373,7 +9513,7 @@ async def options_cleared_price_entity_is_refused():
     )
     # Null control: a replacement entity saves, with no error.
     entry = FakeEntry(data=dict(stored_data), options=dict(stored))
-    flow = options_over(entry, FakeHass())
+    flow = options_over(entry, price_hass())
     await flow.async_step_entities(None)
     result = await submit(flow, "entities", {const.CONF_PRICE_ENTITY: "sensor.other"})
     check(
@@ -10662,6 +10802,178 @@ async def options_slot_pickers_offer_slot_domains():
           not moved, str(moved))
 
 
+async def a_plant_another_entry_holds_is_refused():
+    """#4465: every save of an identity another entry holds stores nothing.
+
+    Setup aborted ``already_configured``; the options pages (both after-save
+    choices), reauth and the assign_entity service kept the old unique id and
+    wrote the copy.
+    """
+    from heatpump_optimizer import services
+    from homeassistant.data_entry_flow import AbortFlow
+    from homeassistant.exceptions import ServiceValidationError
+
+    R.section("config + options: a plant another entry holds is refused")
+    common = {const.CONF_TIBBER_TOKEN: "tok-a", const.CONF_WEATHER_ENTITY: "weather.home"}
+
+    def two(**other):
+        hass = FakeHass()
+        first = {**common, const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.a"}
+        second = {**first, **other}
+        made = [
+            FakeEntry(data={const.CONF_TIBBER_TOKEN: cfg[const.CONF_TIBBER_TOKEN]},
+                      options={k: v for k, v in cfg.items() if k != const.CONF_TIBBER_TOKEN},
+                      entry_id=entry_id, unique_id=config_flow.entry_identity(cfg))
+            for entry_id, cfg in (("A", first), ("B", second))
+        ]
+        hass.config_entries.entries += made
+        return hass, made[1]
+
+    async def refused(call):
+        try:
+            return await call
+        except AbortFlow as err:
+            return {"type": "abort", "reason": err.reason}
+
+    def stored(entry):
+        return dict(entry.data), dict(entry.options), entry.unique_id
+
+    for label, after in (("menu", {}), ("close", SAVE_CLOSE)):
+        for switch, held in (("switch.a", True), ("switch.c", False)):
+            hass, entry = two(**{const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.b"})
+            before = stored(entry)
+            flow = options_over(entry, hass)
+            await flow.async_step_entities(None)
+            result = await refused(flow.async_step_entities(
+                {**entry.options, const.CONF_HEAT_PUMP_SWITCH_ENTITY: switch, **after}))
+            R.check(
+                f"options save ({label}) onto {'another entry' if held else 'a free'} switch "
+                f"{'aborts already_configured and stores nothing' if held else 'is stored (null control)'}",
+                (result == {"type": "abort", "reason": "already_configured"} and stored(entry) == before) if held
+                else (result.get("type") != "abort" and entry.unique_id != before[2]),
+                f"{result.get('type')}/{result.get('reason')} {stored(entry)}",
+            )
+
+    hass, entry = two(**{const.CONF_TIBBER_TOKEN: "tok-b"})
+    before = stored(entry)
+    use_good_token()
+    flow = fresh_flow(hass)
+    flow.context = {"source": "reauth", "entry_id": "B"}
+    await flow.async_step_reauth({})
+    result = await refused(flow.async_step_reauth_confirm({const.CONF_TIBBER_TOKEN: "tok-a"}))
+    R.check("reauth onto another entry's token and plant aborts already_configured and stores nothing",
+            result == {"type": "abort", "reason": "already_configured"} and stored(entry) == before, repr(result))
+
+    # The two differ by the switch alone: one shared value makes them one plant,
+    # whether one entry already has it or both would get it in this call.
+    from homeassistant.config_entries import ConfigEntryState
+    from types import SimpleNamespace
+
+    for switch, target, key in (
+        ("switch.a", "B", "assign_entity_duplicate"),
+        ("switch.c", None, "assign_entity_duplicate"),
+        ("switch.c", "B", None),
+    ):
+        hass, entry = two(**{const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.b"})
+        hass.states.set(switch, "on")
+        for each in hass.config_entries.entries:
+            each.state, each.runtime_data = ConfigEntryState.LOADED, object()
+        before = [stored(each) for each in hass.config_entries.entries]
+        data = {"key": const.CONF_HEAT_PUMP_SWITCH_ENTITY, "entity_id": switch, **({"entry_id": target} if target else {})}
+        try:
+            await services.handle_assign_entity(hass, SimpleNamespace(data=data))
+            got = None
+        except ServiceValidationError as err:
+            got = err.translation_key
+        after = [stored(each) for each in hass.config_entries.entries]
+        R.check(f"assign_entity {switch} on {target or 'every entry'}: {key or 'stored (null control)'}",
+                got == key and (after == before) is (key is not None), f"{got} {after}")
+
+
+async def tibber_check_failures_are_logged():
+    """#4504: a token check that could not be made leaves its kind in the log, never the token."""
+    R.section("config: a Tibber token check that fails says why in the log")
+
+    class _Reply:
+        def __init__(self, status, body):
+            self.status, self._body = status, body
+
+        async def json(self):
+            if isinstance(self._body, Exception):
+                raise self._body
+            return self._body
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+    class _Session:
+        def __init__(self, reply):
+            self._reply = reply
+
+        def post(self, *_a, **_k):
+            if isinstance(self._reply, Exception):
+                raise self._reply
+            return self._reply
+
+    class _Sink(logging.Handler):
+        def __init__(self):
+            super().__init__(logging.DEBUG)
+            self.lines = []
+
+        def emit(self, record):
+            self.lines.append(record.getMessage() + (record.exc_text or "") + str(record.exc_info or ""))
+
+    secret = "tok-secret-4504"
+    logger = logging.getLogger(config_flow.__name__)
+    level = logger.level
+    for label, reply, verdict, said in (
+        ("a network failure", OSError(f"cannot reach {secret}"), "cannot_connect", "OSError"),
+        ("a timeout", TimeoutError(), "cannot_connect", "TimeoutError"),
+        ("a body that is not JSON", _Reply(200, ValueError(secret)), "cannot_connect", "ValueError"),
+        ("a null body", _Reply(200, None), "cannot_connect", "TypeError"),
+        ("a server error", _Reply(503, {}), "cannot_connect", "503"),
+        ("null control, a good token", _Reply(200, {"data": {}}), "ok", None),
+        ("null control, a refused token", _Reply(401, {}), "invalid_auth", None),
+    ):
+        sink = _Sink()
+        logger.addHandler(sink)
+        logger.setLevel(logging.DEBUG)
+        try:
+            with patch.object(config_flow, "async_get_clientsession", lambda *_a, reply=reply, **_k: _Session(reply)):
+                got = await config_flow.validate_tibber_token(FakeHass(), secret)
+        finally:
+            logger.removeHandler(sink)
+            logger.setLevel(level)
+        R.check(f"token check, {label}: {verdict}, {f'one line naming {said}' if said else 'nothing logged'}, no token",
+                got == verdict and len(sink.lines) == (said is not None)
+                and all(said in line and secret not in line for line in sink.lines), f"{got} {sink.lines}")
+
+
+async def reconfigure_keeps_a_price_entity_that_is_down():
+    """#4463: reconfigure re-reads a new price entity, never the one in force."""
+    R.section("reconfigure: the price entity in force is not re-read")
+    for entity_id, source, step in (
+        ("sensor.price_dead", const.PRICE_SOURCE_ENTITY, "user_sensors"),
+        ("sensor.indoor_temp", const.PRICE_SOURCE_ENTITY, "user"),
+        ("sensor.price_dead", const.PRICE_SOURCE_TIBBER, "user"),
+    ):
+        hass = price_hass()
+        entry = FakeEntry(data={const.CONF_PRICE_SOURCE: source, const.CONF_WEATHER_ENTITY: "weather.home"},
+                          options={const.CONF_PRICE_ENTITY: "sensor.price_dead"}, entry_id="R")
+        hass.config_entries.entries.append(entry)
+        flow = fresh_flow(hass)
+        flow.context = {"source": "reconfigure", "entry_id": "R"}
+        answers = {"name": "x", const.CONF_WEATHER_ENTITY: "weather.home", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY}
+        result = await flow.async_step_reconfigure({**answers, const.CONF_PRICE_ENTITY: entity_id})
+        R.check(f"reconfigure from {source} with {entity_id} shows {step}", result.get("step_id") == step,
+                f"{result.get('step_id')} {result.get('errors')}")
+        if result.get("errors"):
+            await recover(flow, "user", {**answers, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -10718,6 +11030,10 @@ async def main() -> int:
     await setup_widgets_are_the_registry_rows()
     await options_rejected_page_rerenders_the_clear()
     await options_cleared_price_entity_is_refused()
+    await price_entity_is_read_before_it_is_saved()
+    await reconfigure_keeps_a_price_entity_that_is_down()
+    await a_plant_another_entry_holds_is_refused()
+    await tibber_check_failures_are_logged()
     await options_room_list()
     await options_fault_text_list()
     await options_pv_forecast_list()

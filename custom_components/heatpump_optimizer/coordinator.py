@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import atexit
 import asyncio
-import contextvars
 import copy
 import functools
 import inspect
@@ -1846,16 +1845,6 @@ _PROCESS_ATEXIT = False
 # entry B's recovery must not withdraw entry A's notice. ``None`` is the key
 # for a caller that does not name an entry (the pre-#1755 per-hass behaviour).
 _WORKER_FALLBACK_CAUSES: dict[Any, str] = {}
-_WORKER_FALLBACK_STREAK = f"{DOMAIN}_worker_fallback_streak"
-# #1755: the config-entry id of the solve in flight, so the worker-fallback
-# streak and cause are keyed per entry. A contextvar (task-scoped): two entries
-# solving concurrently run in separate tasks, so their contexts never mix, and
-# the test doubles that replace ``_await_optimize`` keep the signature they
-# already mimic. The coordinator sets it before each solve; ``_await_optimize``
-# reads it. Default ``None`` is the pre-#1755 per-hass key.
-_CURRENT_ENTRY_ID: contextvars.ContextVar[Any] = contextvars.ContextVar(
-    "hpo_current_entry_id", default=None
-)
 
 class ProcessWorkerUnavailable(RuntimeError):
     """The process route could not carry the job: spawn, transport or unpickle.
@@ -2323,49 +2312,14 @@ def _note_worker_fallback(
 def _clear_worker_fallback(hass: HomeAssistant, entry_id: Any = None) -> None:
     """This entry's process route carried a solve again; withdraw its notice.
 
-    Per entry (#1755): reset only ``entry_id``'s streak, and delete the shared
-    repair issue only once NO entry has a latched cause left -- so entry B's
-    success no longer resets entry A's #783 cap or flaps A's notice.
+    Per entry (#1755): delete the shared repair issue only once NO entry has
+    a latched cause left -- so entry B's success does not flap A's notice.
     """
-    _reset_worker_fallback_streak(hass, entry_id)
     _WORKER_FALLBACK_CAUSES.pop(entry_id, None)
     # Also when nothing was latched: a notice restored from before a restart
     # has no cause in this process and would otherwise never clear (D1-s1-01).
     if not _WORKER_FALLBACK_CAUSES:
         ir.async_delete_issue(hass, DOMAIN, "solve_worker_fallback")
-
-
-def _worker_fallback_streak(hass: HomeAssistant, entry_id: Any = None) -> int:
-    data = getattr(hass, "data", None)
-    if not isinstance(data, dict):
-        return 0
-    bag = data.get(_WORKER_FALLBACK_STREAK)
-    if not isinstance(bag, dict):
-        return 0
-    try:
-        return int(bag.get(entry_id) or 0)
-    except (TypeError, ValueError):
-        return 0
-
-
-def _bump_worker_fallback(hass: HomeAssistant, entry_id: Any = None) -> int:
-    data = getattr(hass, "data", None)
-    if not isinstance(data, dict):
-        return 1
-    bag = data.get(_WORKER_FALLBACK_STREAK)
-    if not isinstance(bag, dict):
-        bag = data[_WORKER_FALLBACK_STREAK] = {}
-    n = _worker_fallback_streak(hass, entry_id) + 1
-    bag[entry_id] = n
-    return n
-
-
-def _reset_worker_fallback_streak(hass: HomeAssistant, entry_id: Any = None) -> None:
-    data = getattr(hass, "data", None)
-    if isinstance(data, dict):
-        bag = data.get(_WORKER_FALLBACK_STREAK)
-        if isinstance(bag, dict):
-            bag.pop(entry_id, None)
 
 
 async def _await_optimize(
@@ -2379,9 +2333,10 @@ async def _await_optimize(
     is never silent, or this class of fault ships again. After
     ``WORKER_FALLBACK_CAP`` consecutive fallbacks for the SAME config entry the
     in-process solve is skipped and the last plan stays published (#783),
-    the streak and cause keyed per entry off ``_CURRENT_ENTRY_ID`` (#1755).
+    the streak and cause held per entry by ``solve_gate.CURRENT`` (#1755).
     """
-    entry_id = _CURRENT_ENTRY_ID.get()
+    gate = solve_gate.CURRENT.get() or solve_gate.SolveGate()
+    entry_id = gate.entry_id
     try:
         result = await _await_process(hass, optimize_in_process, optimizer, inputs)
     except ProcessWorkerTimeout as err:
@@ -2397,7 +2352,7 @@ async def _await_optimize(
         if solve_gate.worker_stopping(hass):
             raise  # the stop killed the worker: no notice, no in-process rerun
         _note_worker_fallback(hass, err, entry_id)
-        n = _bump_worker_fallback(hass, entry_id)
+        n = gate.worker_fallbacks = gate.worker_fallbacks + 1
         if n > WORKER_FALLBACK_CAP:
             _raise_update_failed(
                 "process_worker_unusable", f"The optimization worker failed for {n} consecutive cycles; "
@@ -2406,6 +2361,7 @@ async def _await_optimize(
         return await hass.async_add_executor_job(
             optimize_in_process, optimizer, inputs
         )
+    gate.worker_fallbacks = 0
     _clear_worker_fallback(hass, entry_id)
     log_held(hass, f"process_worker_timeout:{entry_id}", False)
     return result
@@ -3680,6 +3636,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # hass becomes after unload; tracking costs one set entry.
         self._spawn(self._async_setup_ecl110_state_subscription())
         self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239; the unload flushes it
+        backfill = functools.partial(scenario_offer.on_ledger_loaded, hass, entry, opt_config=opt_config, thermal_model=self._thermal_model, refresh=self.async_request_refresh)
         for load in (
             self._dhw_learner.async_load_profile,
             self._dhw_learner.async_load_draws,
@@ -3688,7 +3645,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
-            self._async_load_ledger,
+            functools.partial(self._async_load_ledger, backfill),
             self._async_load_snapshots,
             self._async_setup_peak_guard,
             self._async_setup_defrost_watch,
@@ -3698,7 +3655,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         boost.spawn_restore_session(
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
-        scenario_offer.register_backfill_runtime(hass, entry, config, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
@@ -6326,7 +6282,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._legionella.check_mode_block(limits.dhw_blocked)
             solve_optimizer = _warm_seeded(self, record.optimizer())
             # Process pool: a thread still shares this interpreter's GIL.
-            _CURRENT_ENTRY_ID.set(self.entry.entry_id)  # #1755: per-entry fallback key
             result = await _await_optimize(
                 self.hass, solve_optimizer, record.inputs
             )
@@ -8088,7 +8043,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await store.async_save(self._price_learner.store_payload())
         await save_held(store, "price model", save)
 
-    async def _async_load_ledger(self) -> None:
+    async def _async_load_ledger(self, on_ledger_loaded: Callable[..., None] = lambda *_: None) -> None:
         """Restore the monthly ledger (T1), then the start counter on every exit.
 
         The counter queued the edges the running signal confirmed before this
@@ -8117,7 +8072,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
+            on_ledger_loaded(self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -10902,7 +10857,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
-                _CURRENT_ENTRY_ID.set(self.entry.entry_id)  # #1755: per-entry fallback key
                 simulated = await _await_optimize(self.hass, scratch, inputs)
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _LOGGER.warning("What-if simulation failed: %s", err)

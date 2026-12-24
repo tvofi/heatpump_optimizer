@@ -1819,6 +1819,7 @@ def _crp_fallbacks(broken, cycles=10):
 
     async def run():
         n = 0
+        co.solve_gate.CURRENT.set(co.solve_gate.SolveGate())  # one coordinator's solves
         for _ in range(cycles):
             try:
                 await co._await_optimize(hass, object(), object())

@@ -43,6 +43,7 @@ publishes them before it solves, the marker kept, since no plan has landed.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -80,9 +81,19 @@ class SolveGate:
     user_waiting: int = 0
     #: Set when the user what-if in flight ends.
     user_freed: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
+    #: The owner's config entry; None for an owner without one.
+    entry_id: Any = None
+    #: Consecutive solves the worker did not carry (#783).
+    worker_fallbacks: int = 0
 
 
 _GATES: WeakKeyDictionary[Any, SolveGate] = WeakKeyDictionary()
+
+#: The gate this task solves under (``begin_solve``, ``user_slot``), so the worker-fallback
+#: streak and cause are per entry (#1755). Task-scoped: two entries solving
+#: concurrently run in separate tasks, and the test doubles that replace
+#: ``_await_optimize`` keep its signature. A solve under no gate has no streak.
+CURRENT: contextvars.ContextVar[SolveGate | None] = contextvars.ContextVar("hpo_solving_gate", default=None)
 
 #: The two payload keys :func:`mark_first_solve_pending` adds, read by the plan sensors.
 FIRST_SOLVE_PENDING_KEYS = ("first_solve_pending_since", "first_solve_pending_bound_s")
@@ -108,7 +119,7 @@ def keep_first_solve_marker(published: Mapping[str, Any], payload: Payload) -> P
 
 def gate_for(owner: Any) -> SolveGate:
     """``owner``'s gate, created on first use."""
-    return _GATES.setdefault(owner, SolveGate())
+    return _GATES.setdefault(owner, SolveGate(entry_id=getattr(getattr(owner, "entry", None), "entry_id", None)))
 
 
 def absorb_request(gate: SolveGate, refreshing: bool) -> bool:
@@ -136,6 +147,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     gate.solving = True
     gate.entry_mode = mode
     gate.background_taken = False
+    CURRENT.set(gate)
     return True
 
 
@@ -182,6 +194,7 @@ async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
     The slot is held while the body runs and freed on any exit. A background
     caller (``user`` False) neither waits nor holds it (#1753): yields True.
     """
+    CURRENT.set(gate)
     if not user:
         yield True
         return
