@@ -8,4 +8,5 @@ rc=0 tests/closure.py selftest
 rc=0 tests/features.py
 rc=0 tests/features_plan.py
 rc=0 tests/features_surface.py
-VERDICT: RUNNING quarter1 tests/features_surface.py
+rc=0 tests/features_inputs.py
+VERDICT: RUNNING quarter1 tests/features_inputs.py
