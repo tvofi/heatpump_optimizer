@@ -5,3 +5,4 @@
 1798083019 CKPT production edits in; harnesses s11-04/06/09, s6-07 read fixed; suites running snapshot c851ad889eeb
 1798083579 HB alive
 1798083602 HB tests for the group being debugged
+1798083959 CKPT s6-03 reads 0 left of 36 cells; per-weekday windows judged; suites running on a frozen copy snapshot ba8f7cb9652d
