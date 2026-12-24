@@ -19,3 +19,4 @@
 1798130442 HB pin run shard 11/12 still running
 1798130783 HB pin run shard 11/12 still running
 1798131031 CKPT result pushed to ciproxy/pins-a0fcecb3-store1241: store.py:1241 not killed at 3600 s snapshot 25b9d4ceea50
+1798131036 HB DONE: store.py:1241 not killed; result published
