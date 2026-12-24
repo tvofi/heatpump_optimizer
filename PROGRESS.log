@@ -1,3 +1,4 @@
 1798071609 INIT r12-main-47d1ccda-c1
 1798071612 CKPT checked out 47d1ccda4ec6353cfe235dab2b845db5c85165de snapshot a5980140c080
 1798071617 CKPT running python3 tests/manual_plan.py snapshot 7867ffbc25f2
+1798071631 CKPT running python3 tests/open_meteo.py snapshot 9ba9ddb7396b
