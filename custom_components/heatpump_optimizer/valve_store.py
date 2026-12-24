@@ -1335,7 +1335,8 @@ def _settled_groups(
     circuits: list[tuple[float, float, float]] | None, level: float,
 ) -> tuple[ThermalState, float]:
     """``settled_floors``' steady state of the zone groups at ``level``, and the
-    heat their emitters get: a tank there behind ``circuits``, or that many kW shared out."""
+    heat their emitters get: a tank there behind ``circuits``, or that many kW shared out.
+    A circuit its group is warmer than draws nothing; each pass shuts or opens at least one."""
     outdoor, wind, rain, solar = weather0
     zones = zone_arrays(model.params.zone_groups)
     steady = partial(_nzone_steady, model, state, zone_loss(model, [wind], [rain])[0], outdoor, solar)
@@ -1344,7 +1345,7 @@ def _settled_groups(
             np.zeros(len(zones.c_air)), np.zeros(len(zones.c_air)), zones.emitter_share * level)), level
     ua, water = np.array([ua for ua, _, _ in circuits]), np.array([min(level, top) for _, top, _ in circuits])
     open_ua = ua
-    for _ in circuits:  # a circuit its group is warmer than draws nothing; each pass shuts or opens at least one
+    for _ in circuits:
         air, slab = steady(open_ua, water)
         open_ua = np.where(water > zones.node(air, slab), ua, 0.0)
     air, slab = steady(open_ua, water)

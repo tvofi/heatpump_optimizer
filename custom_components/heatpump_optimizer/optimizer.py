@@ -965,7 +965,6 @@ def _settlement_schedule(
         tracks |= {"upper_floor_temperature": _l(upper_temps), "lower_floor_temperature": _l(lower_temps)}
     if buffer_temps is not None and len(buffer_temps) > h.n_steps:
         tracks["buffer_tank_temperature"] = _l(buffer_temps)
-    # Per boundary, the zones the shortfall is judged on.
     air = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
     if zone_walk is not None:
         air, slab = (_l(track.T) for track in zone_walk)
@@ -3266,10 +3265,9 @@ class SolveLimits:
     away_floor_drop_c: float | None = None
     #: The room lift per step, °C (``rooms.floor_limits``); None when no step
     #: is lifted. Read for attribution only: the lift is already in
-    #: ``min_temp_margins``.
+    #: ``min_temp_margins``. ``zone_lifts`` is each zone group's own, ``[K, n]``
+    #: °C, on top of ``min_temp_margins``.
     room_lifts: np.ndarray | None = None
-    #: Each zone group's own room lift, ``[K, n]`` °C, on top of
-    #: ``min_temp_margins``; None when no group is lifted.
     zone_lifts: np.ndarray | None = None
 
 
@@ -3457,7 +3455,6 @@ def stored_heat_survival(
 
 
 def _deduct_room_heat(q_raw: float, room_heat_kw: Sequence[float] | None) -> float:
-    """``q_raw`` less the heat the rooms' own sources make, never negative."""
     if room_heat_kw is not None:
         gain = 0.0
         for kw in room_heat_kw:
@@ -3496,7 +3493,6 @@ def slab_settlement_cap(
     caps = zone_caps(params, target, out_mean, room_heat_kw)
     if not params.nzone_active:
         return caps["slab"]
-    # The groups' slabs as the one the model publishes: their mean by mass.
     slabs = [(zone.slab_mass, caps[zone.slab]) for zone in zone_table(params) if zone.slab is not None]
     return sum(mass * cap for mass, cap in slabs) / sum(mass for mass, _ in slabs) if slabs else target
 
@@ -3615,7 +3611,6 @@ def _comfort_bounds(
     config: OptimizationConfig, steps: list[tuple[float, datetime | None]], min_temp_margins: np.ndarray | None,
     min_temp_floors: np.ndarray | None, room_lifts: np.ndarray | None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, tuple[np.ndarray, np.ndarray | None, np.ndarray | None]]:
-    """``_build_comfort_bounds`` for one configuration: the house's, or one group's."""
     n_steps = len(steps)
     comfort_targets = np.array([config.get_comfort_temp(hour, when) for hour, when in steps])
     low, temp_max_bounds = np.array([config.get_temp_bounds(hour, when) for hour, when in steps]).T
@@ -3645,7 +3640,6 @@ class HeatPumpOptimizer:
     ) -> None:
         """Initialize the optimizer."""
         self.model = thermal_model
-        # The model's groups, also where the caller's configuration names none.
         groups = () if config.zones else zone_comforts(thermal_model.params.zone_groups)
         self.config = replace(config, zones=groups) if groups else config
         # Populated per solve by ``optimize``; kept as attributes so the two
@@ -4984,7 +4978,7 @@ class HeatPumpOptimizer:
                 None if zone_lifts is None else zone_lifts[k])
             for k, (own, mold) in enumerate(zip(zone_configs(self.config), zone_mold_floors(self.config, min_temp_floors)))))
         comfort, molds, lifts = (None if series[0] is None else np.array(series) for series in zip(*floors))
-        assert comfort is not None  # every group has a comfort floor
+        assert comfort is not None
         return np.array(targets), np.array(lows), np.array(highs), (comfort, molds, lifts)
 
     def _build_space_power_caps(
@@ -5216,7 +5210,7 @@ class HeatPumpOptimizer:
         default_target = params.mixing_valve_target or params.comfort_ceiling
         targets = np.full(n, float(default_target))
         floors = np.asarray(temp_min_bounds, dtype=float)
-        if floors.ndim > 1:  # one valve feeds every group: the warmest floor of them
+        if floors.ndim > 1:
             floors = floors.max(axis=0)
         targets[hold] = floors[hold]
         return targets
@@ -5484,7 +5478,7 @@ class HeatPumpOptimizer:
             descent: str | None = None,
         ) -> float:
             """Compute the total cost with predictive weather anticipation."""
-            if self.model.params.nzone_active:  # one path for the groups: a batch of one row
+            if self.model.params.nzone_active:
                 return float(objective_batch(space_power[None], dhw_plan_power, buffer_exo_kw, avail, descent)[0])
             space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
@@ -6465,7 +6459,6 @@ class HeatPumpOptimizer:
         wind_speeds, precipitation, solar_radiation = weather_or_calm(
             len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
         state = initial_state
-        # Per step a figure per floor, or with zone groups one per group.
         room_rows: Any = [None] * len(power_schedule) if room_heat_kw is None else [
             tuple(row) for row in np.asarray(room_heat_kw, dtype=float).tolist()]
         for i in range(len(power_schedule)):

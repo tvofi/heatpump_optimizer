@@ -355,7 +355,6 @@ def _resolve_groups(
     readings: Sequence[RoomReading], previous: HeldLift | None, gated: str | None,
     config: OptimizationConfig, start_time: datetime, zone_temps: Sequence[float] | None,
 ) -> tuple[HeldLift, ...]:
-    """:func:`resolve`'s answer for each zone group, on its own rooms."""
     k = len(config.zones)
     temps = [math.nan] * k if zone_temps is None else zone_temps
     before = previous.groups if previous is not None and previous.groups else [None] * k
@@ -408,7 +407,6 @@ def floor_limits(
 def _lift_series(
     held: HeldLift, margins: np.ndarray, config: OptimizationConfig, steps: Sequence[datetime],
 ) -> np.ndarray:
-    """``held``'s lift at each of ``steps``, K, over a floor ``margins`` already raised."""
     band = np.array([
         0.0 if holiday else target_c - floor_c
         for holiday, target_c, floor_c in (_comfort_at(config, t) for t in steps)
