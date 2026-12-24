@@ -99,10 +99,25 @@
     "old": "    if not isinstance(value, Mapping):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF 4369253e": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if \"adjacency\" in item:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF d9fbbae9": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if item.get(\"sensor_entity\") is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_read_numbers CMP_BOUND 3ba77cf4": {
     "killed_by": "tests/features_inputs.py",
     "old": "        if key in read and read[key] < 0.0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if key in read and read[key] <= 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_stored GUARD_OFF 710abac2": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if isinstance(value, dict):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
   },
   "custom_components/heatpump_optimizer/zone_groups.py:is_valid_group_id RETURN_DEL 58bed023": {
     "killed_by": "tests/typing_ruler.py",
