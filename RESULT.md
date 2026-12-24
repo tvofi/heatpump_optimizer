@@ -10,7 +10,7 @@ Planned commands (rc, or NOT RUN):
   tests/features_model.py rc=NOT RUN
   tests/features_actuation.py rc=NOT RUN
   tests/features_surface.py rc=NOT RUN
-  tests/features_inputs.py rc=NOT RUN
+  tests/features_inputs.py rc=0
   tests/features_cycle.py rc=0
   tests/features_dhw.py rc=0
   tests/doc_claims.py rc=NOT RUN
@@ -22,7 +22,8 @@ tests/features_plan.py rc=NOT RUN
 tests/features_model.py rc=NOT RUN
 tests/features_actuation.py rc=NOT RUN
 tests/features_surface.py rc=NOT RUN
-tests/features_inputs.py rc=NOT RUN
+tests/features_inputs.py rc=0
+
 tests/features_cycle.py rc=0
 
 tests/features_dhw.py rc=0
