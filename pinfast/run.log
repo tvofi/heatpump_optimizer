@@ -50,3 +50,4 @@
 17:32:57 KILLED custom_components/heatpump_optimizer/solve_gate.py:248 GUARD_OFF by tests/features_surface.py (87s): D6-s8-01: a refused sign-in is not a solve failure, nor is any refresh that failed before a solve; D6-s8-01: a solve that failed inside a refresh that also fail
 17:32:57 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:374 RETURN_DEL by tests/features_surface.py (91s): D10-s2-02: an arbiter pass raises its notices for the entry it runs for
 17:33:43 unchanged tests/features_surface.py: rc=0 failed=0 87s
+17:43:07 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
