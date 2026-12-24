@@ -62,3 +62,4 @@
 1798108826 INBOX acked through 5
 1798108927 CKPT ack CMD 5: merging r12-stack-next 740a5e5f, then re-verify and hand off snapshot 0da516d29d48
 1798109039 CKPT merged r12-stack-next 740a5e5f as b0145a6a (one conflict, both sides kept); structure passes; whole suite running on it snapshot 34b8f0650156
+1798109451 HB alive
