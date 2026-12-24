@@ -1,69 +1,60 @@
-Design review: revise 275efae7c3348f3e3aec3c97585cae3e733eedb9 product-tradeoff-regression: S2's observable flag also turns the row on for installs with no meter at all, which no finding names and the note's own matrix denies
+Design review: revise aea30c0092e9728dc94b6aa49e7e118ffcf2e0aa class-open: S9 moves the chart buttons off the "now" label only at 600 px and below; the same overlap is on every wider touch screen, a phone held sideways included
 
-Round 1. Read against `origin/main` `9f4fa043ef`; production code there equals the note's base `7e94959af0`. The owners, S1, S3 and S5 to S8 hold, and one pull request of size L is workable. Three points are to be answered; each is small.
+Round 2, against the round 1 verdict on `275efae7c3`. Read at `origin/main` `0ad00ad3c4`; production code there equals the note's base `b669484abf`. The point of round 1 is cured. One new point, in a row that is new in revision 2; the cure is one condition and its test.
 
-## Revise points
+## Round 1 points
 
-1. **product-tradeoff-regression: S2, `heat_loss` observable flag.** The note defines it as `learner_unmetered(config) is None or probe_install(config).measured_heat`. `learner_unmetered` (`thermal_model.py:1670`) answers whether the learner may run, not whether its value is measured: it is None without a switch (through `can_duty_cycle`, unless declared on/off) and with a switch alone. Both functions run on main:
-
-   | setup | today | the note's flag | heat measured |
-   |---|---|---|---|
-   | nothing assigned | unobservable | **observable** | no |
-   | heat pump switch only | unobservable | **observable** | no |
-   | space set-point only | unobservable | **observable** | no |
-   | switch and set-point | unobservable | unobservable | no |
-   | switch, declared on/off | unobservable | unobservable | no |
-   | heat meter, with or without control | unobservable | observable | yes |
-   | power meter | observable | observable | no (power is) |
-
-   The behaviour D6-s4-01/unobservable-hidden and its verifier row name one install: a thermal meter and no power meter. The first three rows change what the card claims on the plainest installs, against the rule in the card's own comment (C:14995, #2499) and `docs/dashboard-card.md:900-903`. The section 5 row "heat meter ... absent: unobservable text" is then false.
-   Wanted: the flag is `measured_power or measured_heat` of `probe_install`; the three no-meter rows above join the null control in `tests/entities.py`. If the wider flag is intended, it needs a finding and an owner's ruling first.
-   Carry: R12-SEAM-card-visual-F (item dr-1)
-
-2. **harness: S4, the finder's duty word is not cured.** Row 10 lists `space` as read as unknown, and the verifier's row is that state (`harnesses/s4/rows.tsv:2` at `adcd13e8ca`). S4 reads the duty over `pump_mode._DUTY_WORDS`, which has `heating`, `heat` and `space heating` but not `space`: `served_duty("space")` is None on main, so that cell stays unknown after the fix. `dhw`, `hot_water` and `defrost` are in the table.
-   Wanted: say which it is. Either `space` is outside the backend's vocabulary, so the cell stays unknown by design, the test drives `heating`, and the body says the finder's `space` cell does not move; or the word is added in `pump_mode.py`, with that file and its backend effect on `pump_signals.py:428` in the note.
-   Carry: R12-SEAM-card-visual-F (item dr-2)
-
-3. **harness: no rendered previews.** `design-review.md` step 4 wants them before `approve` for reshaped card views, and the note says it has none. The legend goes from 6 wrapped rows to one scrolling row on a phone, the tooltip's rows wrap, and there is a new pill.
-   Wanted: with the note, previews of the legend, the tooltip and the comfort/boost pill, light and dark, 375 and 1280 px. The legend and tooltip also with and without hot water and the lower floor, since those change the chips and rows. The ports have no visible change and need none.
-   Carry: R12-SEAM-card-visual-F (item dr-3)
-
-## What the fixer stacks on
-
-- **#4905 is the only open pull request that changes card files** (head `afc15947a3`, handoff `238dd63fe8`; opened after the note, so the note's "no open pull request" is out of date). It changes `LayoutEditor`'s closest-layout match at C:21677-21705 and `tests/card.mjs` near 5291 and 16615. No row of the note is in that function.
-- Stack on #4905's head if it is still open at dispatch, else start from main. Line numbers after C:21705 move by 5: rows 19 and 25.
-- `handoff/r12-fix-config-validation` (`b7adcdb326`) and `handoff/r12-fix-4855-m1` (`885689e75a`) are on origin now. Both change `coordinator.py`, neither the `AccuracySample(` call; the first also changes `tests/entities.py`. `handoff/r12-fix-nzone-schema` adds two lines to `tests/entities.py`. None changes card files or needs stacking on.
-- #4854, #4879 and #4880 change other classes of `sensor.py` than `ModelStatusSensor` and `OptimizationStatusSensor`; #4854 and #4859 change one paragraph of `docs/dashboard-card.md` near line 149, which the note does not touch. #4845 changes lines beside the `AccuracySample(` call, not the call. No open pull request changes `accuracy.py`.
-- R12-MOVE-M5-CARD-SPLIT waits for this group's merge, as ADR-R12-044 orders it; then R12-NZONE-CARD-DOCS.
-- Carry: R12-SEAM-card-visual-F (item dr-4)
-
-## Findings re-verified at main
-
-"Run" is a script of this seat calling the card's or the module's own functions; "read" is the code only.
-
-| rows | result |
+| point | state |
 |---|---|
-| 1 | run: +3 and -18 give "3–18 more"; -18 and +3 give "3–18 less"; 0 and +48 give "about the same" |
-| 2, 3 | run: null tank "0.0 °C (-45.0)"; null room 0.0; null starts "null compressor starts"; a refusal with no figure says "previous estimate" |
-| 6, 7 | run: the table in point 1; the control predicate is true for switch or set-point; the card's test is read |
-| 9 | run: the pill is Fallback whenever both plans read "no plan", with no look at the mode. The supply write was not re-run |
-| 10 | run: `space`, `dhw`, `hot_water` and `defrost` leave the pump state null |
-| 11 | run: after one rejection a second `ensure` makes no call |
-| 23 | run: an English sentence with no language input |
-| 25 | run on the placement arithmetic, 320 px chart, 15 positions: covers 4 with a 200 px box, 11 with 280 and 13 with 300. The note's 12 is in line with a wide box; its box width is not stated |
-| 4, 5, 8, 12-22, 24 | read: the code does what the note says. The note's browser figures were not measured again |
+| dr-1, heat-loss flag | cured, run by its own case below |
+| dr-2, `space` | cured: `served_duty("space")` is None, and the note says that cell stays unknown by design, with the test on `heating`, `heat` and `space heating` |
+| dr-3, previews | cured: legend and tooltip (full, no hot water, no lower floor), pill, controls and Setup, light and dark, 375 and 1280 px |
+| dr-4 to dr-8 | each answered in the note |
 
-## Every carried item has a disposition
+dr-1, run through `probe_install` and `learner_unmetered` at main:
 
-- D6-s1-94, 95, the behaviour part of 96, 93 and D6-s4-81: rows 17, 18, 19, 9 and 12.
-- The nine medium behaviours of D6-s4-01: rows 1, 2, 5, 6, 8, 9, 10, 11, 12. The seven small rows: 3, 4, 7, 13, 14, 15, 16. Leads 10 to 16: rows 21 to 25, 14 and 20.
-- D4-s1-03, D4-s1-04, D4-s2-07, D4-s3-04: unbuilt, correctly. This seat also found no round-12 text for them. The register rows with text under the first, second and fourth id belong to round 11.
-- Sibling designs: no other open `design/*` note claims these functions.
+| setup | today | revision 1 | revision 2 |
+|---|---|---|---|
+| nothing; switch alone; set-point alone | no | **yes** | no |
+| switch and set-point; switch declared on/off | no | no | no |
+| electric energy counter alone; COP sensor alone; flow with one probe | no | **yes** | no |
+| heat energy or thermal power, with or without control; flow with both probes | no | yes | yes |
+| thermal power marked as an estimate | no | yes | yes, stated and pinned by a test row |
+| power meter, with or without heat | yes | yes | yes |
+
+Every setup with no power or heat meter reads as today.
+
+## Revise point
+
+1. **class-open: S9 *Controls*, row 26.** The note puts the new row in the `max-width: 600px` query and says "Wider views keep the overlay". The cause is the pointer, not the width: `(hover: none)` keeps the buttons visible (C:9063) and the coarse floor makes them 44 px (C:8724). Run on the unmodified card, English, 20 pan positions with "now" swept over the whole plot:
+
+   | viewport | pointer | reset meets "now" | any of the three buttons meets it |
+   |---|---|---|---|
+   | 375 x 812 | touch | 4 | 10 |
+   | 812 x 375 | touch | 2 | 5 |
+   | 768 x 1024 | touch | 2 | 5 |
+   | 1024 x 768 | touch | 2 | 4 |
+   | 1280 x 800 | touch | 2 | 3 |
+   | 1280 x 800 | mouse, 24 px buttons | 0 | 0 |
+
+   After S9 as written, rows 2 to 5 stay. (The note counts 6 or 7 at 375 px; this sweep is another one, so only the direction is compared.)
+   Wanted: the row also applies on touch at any width, for example `@media (max-width: 600px), (hover: none), (pointer: coarse)`; the mouse layout keeps the overlay. The test adds 812 x 375 and 768 x 1024 with touch, counts all three buttons and not only reset, and keeps 1280 with a mouse as the null. Add the "now" case to section 5, and a preview of the controls at one wide touch size.
+   Carry: R12-SEAM-card-visual-F (item dr2-1)
+
+## The rest of the delta holds
+
+- **Rows 26 to 29 and their finding texts** (`f6b271e88e`): each behaviour changed is one the text names.
+- **S9 *Controls*, layout**: the dialog's chart has a fixed aspect ratio (C:9224) with the drawing at `height: 100%`. Tried in Chromium with a 48 px row in that shape: the box grows by 48 px, the drawing keeps its height and the next block moves down. No overflow.
+- **S9 *Hover***: recomputed in light, 4.56:1 idle, 4.22:1 on the Configure button, 3.87:1 on a slot row, whose hit area is painted over its text. All as the note says.
+- **S9 *Editor***: `_onValueChanged` calls no check today, and `parseConfig` refuses hours outside 1 to 168 and a currency that is not three letters. One pair of predicates for both is the right owner.
+- **S9 *Type***: the five pixel sizes are the five in the style block.
+- **Stack**: `handoff/r12-fix-modes-f` `5f4e25bbdb` is the only ref read that changes the card, as the note says. Read: the open pull requests that touch shared files and the r12 `-f` handoffs. No open `design/*` note seen claims these functions; new ones since round 1 were checked by name only.
+- **Size**: still one pull request of size L.
 
 ## Notes for the fixer
 
-- `measured_heat` is also true for a heat entity marked as estimated; `metered_heat_basis` leaves it out (#4671). Pick one for the flag and say why. Carry: R12-SEAM-card-visual-F (item dr-5)
-- S4 with #4854: that pull request gives comfort a fixed duty in `pump_arbiter._planned_duty`. Run `supply_on_without_plan` again on the merge base before the boost-switch choice. Carry: R12-SEAM-card-visual-F (item dr-6)
-- Row 25: name the box width in the test, since the count depends on it. Carry: R12-SEAM-card-visual-F (item dr-7)
-- #4525 lists other stale rows of `docs/dashboard-card.md`; correct only the sentences this diff changes and name it in the body if one of its rows is among them. Carry: R12-SEAM-card-visual-F (item dr-8)
-- S7's admin hint: the plumbing and tank bars are already hidden from a non-admin by their wrappers, so the hint is the one open site found there. Carry: dismissed: no change needed (item dr-9)
+- `tests/features_surface.py`, where the replay tests now go, is also changed by #4843, #4855, #4879 and #4907; the Stack line does not list it. Carry: R12-SEAM-card-visual-F (item dr2-2)
+- The font-size allowlist near `tests/card.mjs:17175` accepts 11, 12 and 13 px. Tighten it with row 29, or a new fixed size passes. Carry: R12-SEAM-card-visual-F (item dr2-3)
+- Row 28: a stored configuration that is already invalid (hours 200 written by hand) has no "last valid value". Test an unrelated edit on it: the refused key must not be sent again. Carry: R12-SEAM-card-visual-F (item dr2-4)
+- The tooltip's height limit reads the drawing's height (C:23197). With the buttons in their own row, take the drawing's offset into its top as the note says, and check its foot at the same positions. Carry: R12-SEAM-card-visual-F (item dr2-5)
+- Rows 1 to 25 and S1, S3, S5 to S8 were reviewed in round 1. Only the tooltip rule in S8 changed, and its figures were not measured again here. Carry: dismissed: no change needed (item dr2-6)
