@@ -27,7 +27,8 @@ MAP = "-7 7\n35 2.5 4.5\n50 2.0 3.5"
 SEED = {c.CONF_DHW_WINDOWS_DAY[i]: "06:00-08:00" for i in range(7)}
 SEED |= {c.CONF_DHW_WINDOWS:"05:00-07:00",c.CONF_HOLIDAY_DHW_WINDOWS:"08:00-10:00",c.CONF_COP_MAP:"",c.CONF_PEAK_TARIFF_MONTHS:"nov-mar",c.CONF_PEAK_TARIFF_HOURS:"07:00-19:00",
  c.CONF_SILENT_MODE_WINDOWS:"22:00-06:00",c.CONF_SILENT_MODE_FRACTION:0.6,c.CONF_GRID_FEE_RULES:""}
-_blank = getattr(cf, "_blank_cleared_text", lambda f, s, c: f)
+_emptied = getattr(cf, "_store_emptied", lambda f, s, c, r: f)
+_blank = lambda f, s, c: _emptied(f, s, c, c)
 def flat(schema):
     for m, v in schema.schema.items():
         inner = getattr(v, "schema", None)
@@ -43,7 +44,7 @@ def submit(step, stored, drop, h):
             if isinstance(inner, vol.Schema): out[str(m)] = fill(inner); continue
             if str(m) == drop: continue
             d = m.default() if m.default is not vol.UNDEFINED else (m.description or {}).get("suggested_value")
-            if d is not None: out[str(m)] = d
+            if d not in (None, ""): out[str(m)] = d      # a browser leaves an empty box out
         return out
     post = fill(sch)
     def through(s, p):
@@ -115,3 +116,53 @@ def runs():
         out.append((s,{g:[r.key for r in cf._page_rows(s,cur) if r.group==g] for g in dict.fromkeys(r.group for r in cf._page_rows(s,cur))}))
     return out
 for s,g in runs(): print(s, {k:len(v) for k,v in g.items()})
+
+def fill(s, change):
+    """The browser on a shown form: its values with ``change`` typed (None empties), then the schema."""
+    out = {}
+    for m, v in s.schema.items():
+        inner = getattr(v, "schema", None); k = str(m)
+        if isinstance(inner, vol.Schema): out[k] = fill(inner, change); continue
+        d = m.default() if m.default is not vol.UNDEFINED else (m.description or {}).get("suggested_value")
+        d = change.get(k, d)
+        if d not in (None, ""): out[k] = d
+        elif m.default is not vol.UNDEFINED: out[k] = m.default()
+    return out
+async def walk(step, stored, *changes):
+    """Forms and submits through the real ``_page``; the options after the last save, or its errors."""
+    flow = cf.HeatPumpOptimizerOptionsFlow.__new__(cf.HeatPumpOptimizerOptionsFlow)
+    flow._entry = types.SimpleNamespace(options=dict(stored), data={}, entry_id="e", unique_id=None, title="t")
+    flow.hass = hass("SEK"); got = {}
+    flow.async_show_form = lambda **k: k
+    async def save(saved, step_id): got.update(saved); return "saved"
+    flow._save_or_menu = save
+    r = await flow._page(step, None)
+    for ch in changes: r = await flow._page(step, fill(r["data_schema"], ch))
+    return {**stored, **cf._omit_unstored_defaults(got, stored)} if r == "saved" else r["errors"]
+W, BY, HOL, DAYS = c.CONF_DHW_WINDOWS, c.CONF_DHW_WINDOWS_BY_DAY, c.CONF_HOLIDAY_DHW_WINDOWS, c.CONF_DHW_WINDOWS_DAY
+on, off = {**SEED, BY: True}, {**SEED, BY: False}
+days = lambda g: sum(bool(g[k]) for k in DAYS)
+go = lambda *a: asyncio.run(walk(*a))
+print("refused: off, then on again, days kept (want 7):", days(go("hot_water", on, {BY: False, W: "junk"}, {BY: True, W: "05:00-07:00"})))
+print("refused: on, then Monday emptied (want ''):", repr(go("hot_water", off, {BY: True, W: "junk"}, {W: "05:00-07:00", DAYS[0]: None})[DAYS[0]]))
+print("refused: windows emptied, other field fixed (want ''):", repr(go("hot_water", on, {W: None, HOL: "junk"}, {HOL: "08:00-10:00"})[W]))
+def numbers():
+    """Every number row that is only suggested: stored, emptied, read back."""
+    wood = {c.CONF_WOOD_FURNACE_ENABLED: True}; out = {}
+    room = lambda kind: {f"room_source_{s}_{k}": v for s in "ab" for k, v in (("kind", kind), ("surface_entity", f"sensor.{s}"), ("power_entity", f"sensor.p{s}"), ("flag_entity", f"binary_sensor.{s}"))}
+    seeds = [{**wood, **room("masonry")}, room("air-to-air"), {c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_HYBRID_SOURCE_CAPACITY_KW: 10.0}]
+    for r in cf._OPTION_FIELDS:
+        if not (r.default is cf._SUGGESTED or isinstance(r.default, cf._Suggested)): continue
+        cfg = getattr(widget(r, hass("SEK"), {}), "config", {}) or {}
+        if "min" not in cfg: continue
+        v = (cfg["min"] + cfg["max"]) / 2
+        st = next(({**s, r.key: v} for s in seeds if r in cf._page_rows(r.step, {**s, r.key: v})), None)
+        got = go(r.step, st, {r.key: None}) if st else {}
+        same = go(r.step, st, {}) if st else {}
+        state = "not shown" if not st else f"refused {got}" if r.key not in got else "kept" if got[r.key] == v else "emptied"
+        if st and same.get(r.key) != v: state += " UNTOUCHED MOVED"
+        out.setdefault((r.step, state), []).append(r.key)
+    return out
+for k, v in numbers().items(): print("number", *k, len(v), v if k[0] == "building" else "")
+st = {c.CONF_WOOD_FURNACE_ENABLED: False, c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.top"}
+print("entity slot under a switch turned on (stored sensor.top):", go("building", st, {c.CONF_WOOD_FURNACE_ENABLED: True}).get(c.CONF_WOOD_TANK_TOP_ENTITY))
