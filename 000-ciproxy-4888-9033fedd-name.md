@@ -16,7 +16,7 @@ ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=
 
 tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except the one result ref.
 Write ONE script and publish from a trap: the record starts `VERDICT: INCOMPLETE`, the trap never writes PASS.
-`git fetch --unshallow --tags origin; git fetch origin main pull/4888/head`. Set up as `.github/workflows/ci.yml` does. Make two detached worktrees: A = origin/main alone; B = 9033feddf21fa6bd98c722fcf04b669869e7abe8 with origin/main merged in after `python3 tests/env_drift.py --install-merge-driver` (a conflict: report and stop). In each, with PYTHONPATH=tests/hastub:custom_components:tests and PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1, run exactly two commands, each to its own full log:
+`git fetch --unshallow --tags origin; git fetch origin main pull/4888/head`. Set up as `.github/workflows/ci.yml` does. Make two detached worktrees: A = origin/main alone; B = 9033feddf21fa6bd98c722fcf04b669869e7abe8 with origin/main merged in after `python3 tests/env_drift.py --install-merge-driver` (a conflict: report and stop). In each, with PYTHONPATH=tests/hastub and PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1, run exactly two commands, each to its own full log:
 1. `python3 tests/features.py` (about 25 minutes per tree; run the two trees one after the other)
 2. `bash tools/pr/app_push.sh --self-test`
 Publish RESULT.md to refs/heads/ciproxy/4888-9033fedd-name: head=, main=, one line per command and tree with its rc; for every rc != 0 the script name, every line starting `FAIL` or `not ok` or `Traceback`, and the last 40 lines of its log. Then exactly one `VERDICT: PASS` (all four rc 0 in B) or `VERDICT: FAIL` line, saying which failures also occur in A. Then end.
