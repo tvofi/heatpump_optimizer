@@ -24,6 +24,11 @@
     "old": "        return mode_in_force(getattr(self, \"_ctx\", self)._config, self._freq_fallback)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/entry_config.py:_read_zone_groups GUARD_OFF d024f32b": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if value in (None, [], ()):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040": {
     "killed_by": "tests/assistant.py",
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
@@ -78,6 +83,26 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return tuple(pairs)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_entity GUARD_OFF 27c5839b": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not isinstance(value, str) or _ENTITY_ID.fullmatch(value) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_one_of GUARD_OFF f8d05c4e": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if value not in allowed:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_actuation_slot GUARD_OFF c523fae1": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not isinstance(value, Mapping):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_numbers CMP_BOUND 3ba77cf4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if key in read and read[key] < 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if key in read and read[key] <= 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
   },
   "custom_components/heatpump_optimizer/zone_groups.py:is_valid_group_id RETURN_DEL 58bed023": {
     "killed_by": "tests/typing_ruler.py",
