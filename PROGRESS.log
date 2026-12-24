@@ -15,3 +15,4 @@
 1798085554 CKPT census refusal fixed; final runs on ca2b3d23 started snapshot 37a5c94da2eb
 1798085559 HB alive
 1798085684 CKPT log check moved to features_cycle (freeze home); entities re-recording snapshot 1a2d6feaa81e
+1798085690 INBOX acked through 2
