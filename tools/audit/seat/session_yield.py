@@ -426,7 +426,7 @@ def validate_cloud_yield(doc: object, files: set[str] | None = None) -> dict:
     if doc["seat_class"] != "cloud":
         raise Refusal("cloud yield.json seat_class must be 'cloud'")
     sk = doc["session_key"]
-    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk) or ".." in sk:
+    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk):
         raise Refusal("cloud yield.json invalid session_key")
     t = doc["t"]
     if not isinstance(t, str) or (t and not token_ledger.ISO_RE.fullmatch(t)):
@@ -499,7 +499,7 @@ def cloud_counts(projects: list[Path], repo: Path, session_id: str = "",
             raise Refusal(f"session {session_id!r} matched multiple transcripts")
     else:
         found = [(sid, main, subs) for p in projects for sid, main, subs in sess_iter(p)]
-        key = token_ledger.session_key(found[0][0]) if len(found) == 1 else "cloud-batch"
+        key = token_ledger.session_key(found[0][0] if len(found) == 1 else "cloud-batch")
     for _, main, subs in found:
         subagents_n += len(subs)
         for path in [main, *subs]:
@@ -1000,7 +1000,7 @@ def self_test(mutants: bool = True) -> int:
         cc = cloud_counts([cproj], repo, session_id="c1")
         cc_json = json.dumps(cc, sort_keys=True)
         check("cloud_counts extracts only c1 (+ subagent) counts and omits transcript text, refusal lines, and workflow names",
-              cc["schema"] == 1 and cc["seat_class"] == "cloud" and cc["session_key"] == "c1"
+              cc["schema"] == 1 and cc["seat_class"] == "cloud" and cc["session_key"] == token_ledger.session_key("c1")
               and cc["sessions"] == 1 and cc["subagents"] == 1 and cc["t"] == T(17)
               and cc["loads"][".claude/rules/gate-scoping.md"] == 1
               and cc["loads"][".claude/rules/claim-files.md"] == 1
@@ -1018,6 +1018,14 @@ def self_test(mutants: bool = True) -> int:
                 return True
             return False
 
+        batch = cloud_counts([cproj], repo)
+        check("cloud_counts over several sessions carries a hashed batch key, naming none of them",
+              batch["sessions"] == 2 and batch["session_key"] == token_ledger.session_key("cloud-batch"))
+        lone = Path(tmp) / "lone"
+        lone.mkdir()
+        (lone / "c3.jsonl").write_text(_load(T(20), "gate-scoping.md"))
+        check("cloud_counts over one unnamed session carries that session's own hashed key",
+              cloud_counts([lone], repo)["session_key"] == token_ledger.session_key("c3"))
         check("cloud_counts refuses unknown session_id",
               _cc_refuses(cloud_counts, [cproj], repo, session_id="missing-id"))
         bad_yields = [
@@ -1034,6 +1042,8 @@ def self_test(mutants: bool = True) -> int:
             {**cc, "refusal_instruments": {"not/an/instrument.sh": {"1": {"nothing": 1}}}},
             {**cc, "scope": {**cc["scope"], "usage": -1}},
             {**cc, "session_key": "../bad"},
+            {**cc, "session_key": "c1"},
+            {**cc, "session_key": "00000000-1111-4222-8333-444444444444"},
         ]
         check("validate_cloud_yield accepts valid doc and refuses full invalid domain corpus",
               validate_cloud_yield(cc, files=files) == cc
@@ -1146,6 +1156,10 @@ MUTANTS = {
     "cloud_yield_sum_check_dropped": (
         '    if any(summed[k] != refs[k] for k in OUTCOMES):',
         '    if False:',
+        "validate_cloud_yield accepts valid doc and refuses full invalid domain corpus"),
+    "cloud_yield_raw_session_key": (
+        '    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk):',
+        '    if not isinstance(sk, str):',
         "validate_cloud_yield accepts valid doc and refuses full invalid domain corpus"),
     "cloud_yield_bool_allowed": (
         '    return isinstance(val, int) and not isinstance(val, bool) and val >= 0',

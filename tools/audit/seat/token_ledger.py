@@ -78,14 +78,17 @@ COLUMNS = ("t", "seat_class", "tokens", *FIELDS, "session", "agent", *KEYS, "tel
 HEADER = re.compile(r"(?:^|(?<= ))(?:Seat key: |HPO_SEAT_KEY(?::[ \t]*|=(?:[\"'])?))(.*)$", re.M)
 VALUE = re.compile(r"[A-Za-z0-9._/@+-]+")
 CLOUD_TELEMETRY_REF = "cloud-telemetry"
-SESSION_KEY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+#: The only form of a session id that is published: a session link is the raw id and a fixed address.
+SESSION_KEY_RE = re.compile(r"^h-[0-9a-f]{16}$")
 SESSION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/@+-]{0,191}$")
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$")
 DIGITS_RE = re.compile(r"^\d+$")
 _FIELD_ALT = "|".join(FIELDS)
 TELEMETRY_RE = re.compile(rf"^(?:recorded|partial:absent=(?:{_FIELD_ALT})(?:,(?:{_FIELD_ALT}))*)$")
-CLOUD_PATH_RE = re.compile(r"^sessions/([A-Za-z0-9][A-Za-z0-9._-]{0,63})/(tokens\.tsv|yield\.json)$")
+CLOUD_PATH_RE = re.compile(r"^sessions/(h-[0-9a-f]{16})/(tokens\.tsv|yield\.json)$")
 _ANY_HOME_RE = re.compile(r"/(?:Users|home)/")
+#: Any `@` but a model name's version suffix (`model@20251101`, `model@latest`).
+_MAIL_RE = re.compile(r"@(?!(?:\d+|default|latest)$)")
 
 
 def _sibling(name: str):
@@ -303,7 +306,7 @@ def _write_atomic(out: Path, text: str, prefix: str) -> None:
 
 
 def session_key(sid: str) -> str:
-    """Safe flat storage key for a session id, refusing host paths or traversal."""
+    """The hashed key a session is published under, never the id; refuses host paths or traversal."""
     if not isinstance(sid, str) or not SESSION_ID_RE.fullmatch(sid) or ".." in sid.split("/"):
         raise Refusal(f"invalid session id: {sid!r}")
     if _ANY_HOME_RE.search(sid):
@@ -312,8 +315,6 @@ def session_key(sid: str) -> str:
     why = ref_privacy.refusal(f"{CLOUD_TELEMETRY_REF}/s", (("session", sid),))
     if why:
         raise Refusal(f"session id refused by ref_privacy: {why}")
-    if SESSION_KEY_RE.fullmatch(sid) and ".." not in sid:
-        return sid
     return "h-" + hashlib.sha256(sid.encode("utf-8")).hexdigest()[:16]
 
 
@@ -347,6 +348,10 @@ def validate_cloud_tsv(text: str) -> list[dict]:
         for k in ("session", "agent", *KEYS):
             if not VALUE.fullmatch(r[k]) or _ANY_HOME_RE.search(r[k]):
                 raise Refusal(f"invalid or host-path value in column {k}")
+            if _MAIL_RE.search(r[k]):
+                raise Refusal(f"mail-shaped value in column {k}")
+        if not SESSION_KEY_RE.fullmatch(r["session"]):
+            raise Refusal("tokens.tsv session is not a hashed session key")
         why = ref_privacy.refusal(CLOUD_TELEMETRY_REF, tuple((k, r[k]) for k in ("session", "agent", *KEYS)))
         if why:
             raise Refusal(f"tokens.tsv row refused by ref_privacy: {why}")
@@ -382,7 +387,7 @@ def _default_cloud_projects(repo: Path, session_id: str) -> list[Path]:
 
 def publish_cloud(projects: list[Path], repo: Path, *, session_id: str = "",
                   agy_brains: list[Path] | None = None, ref: str = CLOUD_TELEMETRY_REF,
-                  since: str = "", until: str = "", publish_fn=None, yield_fn=None) -> tuple[str, str, int]:
+                  since: str = "", until: str = "", yield_fn=None) -> tuple[str, str, int]:
     """Publish one cloud seat's usage rows and count-only yield JSON to `refs/heads/<ref>`."""
     sid_raw = session_id or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     key = session_key(sid_raw)
@@ -391,7 +396,7 @@ def publish_cloud(projects: list[Path], repo: Path, *, session_id: str = "",
     if not sources:
         raise Refusal(f"no transcript directory found for session {sid_raw!r}")
     sid, main, subs = select_sessions(sources, sid_raw)
-    rows = _session_rows(sid, main, subs, seat_class="cloud")
+    rows = _session_rows(key, main, subs, seat_class="cloud")
     tokens_text = _rows_to_tsv(rows)
     validate_cloud_tsv(tokens_text)
     if yield_fn is None:
@@ -405,14 +410,14 @@ def publish_cloud(projects: list[Path], repo: Path, *, session_id: str = "",
         f"sessions/{key}/tokens.tsv": tokens_text,
         f"sessions/{key}/yield.json": yield_text,
     }
-    if publish_fn is None:
-        cd = _sibling("cloud_dispatch")
-        try:
-            commit = cd.publish_tree_updates(repo, ref, updates, f"cloud-telemetry: {key}", attempts=5)
-        except cd.Refusal as e:
-            raise Refusal(str(e))
-    else:
-        commit = publish_fn(repo, ref, updates, f"cloud-telemetry: {key}")
+    message = f"cloud-telemetry: {key}"
+    if any(sid in text for text in (ref, message, *updates, *updates.values())):
+        raise Refusal("the raw session id would be published")
+    cd = _sibling("cloud_dispatch")
+    try:
+        commit = cd.publish_tree_updates(repo, ref, updates, message, attempts=5)
+    except cd.Refusal as e:
+        raise Refusal(str(e))
     return commit, key, len(rows)
 
 
@@ -905,17 +910,28 @@ def self_test(mutants: bool = True) -> int:
                   and _pub_refuses(projects=[cloud_proj], repo=cloud_wt, session_id="../escape")
                   and not subprocess.run(["git", "-C", str(bare), "show-ref"], capture_output=True, text=True).stdout.count(CLOUD_TELEMETRY_REF))
 
+            hashed = session_key("cs-1")
+            raw_ids = ["cs-1", "00000000-1111-4222-8333-444444444444", "session_" + "01AbCdEfGh", "cse_" + "01AbCdEfGh",
+                       "A" * 64, "v1/default/conv-2", hashed.upper(), hashed + "0", hashed[2:]]
+            check("session_key hashes every id shape, never returning the id",
+                  all(SESSION_KEY_RE.fullmatch(session_key(s)) and s not in session_key(s) for s in raw_ids)
+                  and len({session_key(s) for s in raw_ids}) == len(raw_ids) and session_key("cs-1") == session_key("cs-1"))
+
             # Publish cs-1
-            csha, ckey, nrows = publish_cloud([cloud_proj], cloud_wt, session_id="cs-1")
+            try:
+                csha, ckey, nrows = publish_cloud([cloud_proj], cloud_wt, session_id="cs-1")
+            except Refusal:
+                csha, ckey, nrows = "", "", -1
             check("publish_cloud pushes cs-1 usage rows and yield.json to refs/heads/cloud-telemetry",
-                  len(csha) == 40 and ckey == "cs-1" and nrows == 2)
+                  len(csha) == 40 and ckey == session_key("cs-1") and nrows == 2)
+            kdir = f"sessions/{ckey}"
             pub_ls = subprocess.run(["git", "-C", str(bare), "ls-tree", "-r", "--name-only", f"refs/heads/{CLOUD_TELEMETRY_REF}"],
                                     capture_output=True, text=True, check=True).stdout.splitlines()
             check("only cs-1 is published, never sibling cs-other",
-                  pub_ls == ["sessions/cs-1/tokens.tsv", "sessions/cs-1/yield.json"])
-            pub_tok = subprocess.run(["git", "-C", str(bare), "show", f"refs/heads/{CLOUD_TELEMETRY_REF}:sessions/cs-1/tokens.tsv"],
+                  pub_ls == [f"{kdir}/tokens.tsv", f"{kdir}/yield.json"])
+            pub_tok = subprocess.run(["git", "-C", str(bare), "show", f"refs/heads/{CLOUD_TELEMETRY_REF}:{kdir}/tokens.tsv"],
                                      capture_output=True, text=True, check=True).stdout
-            pub_yld = subprocess.run(["git", "-C", str(bare), "show", f"refs/heads/{CLOUD_TELEMETRY_REF}:sessions/cs-1/yield.json"],
+            pub_yld = subprocess.run(["git", "-C", str(bare), "show", f"refs/heads/{CLOUD_TELEMETRY_REF}:{kdir}/yield.json"],
                                      capture_output=True, text=True, check=True).stdout
             pub_msg = subprocess.run(["git", "-C", str(bare), "log", "-1", "--format=%B", f"refs/heads/{CLOUD_TELEMETRY_REF}"],
                                      capture_output=True, text=True, check=True).stdout
@@ -927,13 +943,32 @@ def self_test(mutants: bool = True) -> int:
 
             # Publish zero-usage session cs-zero: header-only tokens.tsv + yield.json
             _, zkey, znrows = publish_cloud([cloud_proj], cloud_wt, session_id="cs-zero")
-            z_tok = subprocess.run(["git", "-C", str(bare), "show", f"refs/heads/{CLOUD_TELEMETRY_REF}:sessions/cs-zero/tokens.tsv"],
+            z_tok = subprocess.run(["git", "-C", str(bare), "show", f"refs/heads/{CLOUD_TELEMETRY_REF}:sessions/{zkey}/tokens.tsv"],
                                    capture_output=True, text=True, check=True).stdout
             check("zero-usage cloud session retains cs-1, emits header-only tokens.tsv (no fake 0 row)",
-                  zkey == "cs-zero" and znrows == 0 and validate_cloud_tsv(z_tok) == []
-                  and "sessions/cs-1/tokens.tsv" in subprocess.run(
+                  zkey == session_key("cs-zero") and znrows == 0 and validate_cloud_tsv(z_tok) == []
+                  and f"{kdir}/tokens.tsv" in subprocess.run(
                       ["git", "-C", str(bare), "ls-tree", "-r", "--name-only", f"refs/heads/{CLOUD_TELEMETRY_REF}"],
                       capture_output=True, text=True, check=True).stdout)
+
+            # Every byte the two publishes put on the remote: ref names, paths, blobs and commits of all history
+            def _bare(*argv: str) -> str:
+                return subprocess.run(["git", "-C", str(bare), *argv], capture_output=True, text=True, check=True).stdout
+            tele = f"refs/heads/{CLOUD_TELEMETRY_REF}"
+            published = _bare("show-ref") + _bare("log", "-p", "--root", "--format=raw", tele)
+            check("no raw session id reaches a published file, path, commit or ref name; the hashed key is there instead",
+                  "cs-1" not in published and "cs-zero" not in published
+                  and published.count(ckey) > 2 and zkey in published)
+            tip_before = _bare("rev-parse", tele)
+            (cloud_proj / "cs-leak.jsonl").write_text(
+                _line("user", "", "", "2026-11-01T09:05:00Z", text=key.replace("fixer-g-1", "fixer-cs-leak"))
+                + _line("assistant", "cm5", "cr5", "2026-11-01T09:05:01Z", u))
+            check("publish_cloud refuses a label or ref name carrying the raw session id and pushes nothing",
+                  "fixer-cs-leak" in (cloud_proj / "cs-leak.jsonl").read_text()
+                  and _pub_refuses(projects=[cloud_proj], repo=cloud_wt, session_id="cs-leak")
+                  and _pub_refuses(projects=[cloud_proj], repo=cloud_wt, session_id="cs-1", ref="tele-cs-1")
+                  and _bare("rev-parse", tele) == tip_before and "tele-cs-1" not in _bare("show-ref"))
+            (cloud_proj / "cs-leak.jsonl").unlink()
 
             # Host collects from cloud-telemetry without modifying host_wt refs
             host_refs_before = subprocess.run(["git", "-C", str(host_wt), "show-ref"], capture_output=True, text=True).stdout
@@ -959,7 +994,7 @@ def self_test(mutants: bool = True) -> int:
                     return True
                 return False
             hdr = "\t".join(COLUMNS) + "\n"
-            good_row = f"2026-11-01T09:01:00Z\tcloud\t1111\t1\t10\t100\t1000\tcs-1\t-\tG-1\tfixer\t-\topus\tfixer-g-1\trecorded\n"
+            good_row = f"2026-11-01T09:01:00Z\tcloud\t1111\t1\t10\t100\t1000\t{ckey}\t-\tG-1\tfixer\t-\topus\tfixer-g-1\trecorded\n"
             bad_cases = {
                 "empty": "",
                 "wrong_header": "t\tseat_class\ttokens\n",
@@ -969,23 +1004,28 @@ def self_test(mutants: bool = True) -> int:
                 "sum_mismatch": hdr + good_row.replace("\t1111\t", "\t9999\t"),
                 "neg_tokens": hdr + good_row.replace("\t1\t", "\t-1\t"),
                 "space_in_model": hdr + good_row.replace("\topus\t", "\topus opinion\t"),
-                "host_path_session": hdr + good_row.replace("\tcs-1\t", "\t" + "/" + "Users/alice/s1\t"),
-                "public_home_session": hdr + good_row.replace("\tcs-1\t", "\t" + "/" + "home/user/s1\t"),
+                "host_path_session": hdr + good_row.replace(f"\t{ckey}\t", "\t" + "/" + "Users/alice/s1\t"),
+                "public_home_session": hdr + good_row.replace(f"\t{ckey}\t", "\t" + "/" + "home/user/s1\t"),
+                "host_path_label": hdr + good_row.replace("\tG-1\t", "\tx/" + "home/user/s1\t"),
+                **{f"raw_session_{i}": hdr + good_row.replace(f"\t{ckey}\t", f"\t{s}\t") for i, s in enumerate(raw_ids)},
+                **{f"mail_label_{i}": hdr + good_row.replace("\tfixer-g-1\t", f"\t{s}\t")
+                   for i, s in enumerate(("a.b" + "@example.com", "a" + "@host", "a+b" + "@example.com-1", "@a"))},
                 "bad_telemetry": hdr + good_row.replace("\trecorded\n", "\tfree_text\n"),
                 "partial_bad_field": hdr + good_row.replace("\trecorded\n", "\tpartial:absent=secret\n"),
             }
             check("validate_cloud_tsv accepts valid row and refuses full invalid domain corpus",
                   len(validate_cloud_tsv(hdr + good_row)) == 1
                   and all(_val_refuses(v) for v in bad_cases.values())
-                  and session_key("v1/default/conv-2").startswith("h-")
-                  and session_key("cs-1") == "cs-1")
+                  and len(validate_cloud_tsv(hdr + good_row.replace("\topus\t", "\topus@20251101\t"))) == 1)
 
             # Tampered blob on remote ref is ignored while valid cs-1 row stays read
             bad_dir = Path(tmp) / "bad_pub"
             throwaway_git_clone(bare, bad_dir, "-q", "-b", CLOUD_TELEMETRY_REF)
-            (bad_dir / "sessions" / "tampered").mkdir(parents=True)
-            (bad_dir / "sessions" / "tampered" / "tokens.tsv").write_text(bad_cases["space_in_model"])
-            (bad_dir / "sessions" / "tampered" / "yield.json").write_text('{"schema":1,"bad":true}\n')
+            (bad_dir / "sessions" / session_key("tampered")).mkdir(parents=True)
+            (bad_dir / "sessions" / session_key("tampered") / "tokens.tsv").write_text(bad_cases["space_in_model"])
+            (bad_dir / "sessions" / session_key("tampered") / "yield.json").write_text('{"schema":1,"bad":true}\n')
+            (bad_dir / "sessions" / "cs-raw").mkdir(parents=True)
+            (bad_dir / "sessions" / "cs-raw" / "tokens.tsv").write_text(hdr + good_row)
             subprocess.run(["git", "-C", str(bad_dir), "add", "-A"], check=True)
             subprocess.run(["git", "-C", str(bad_dir), "commit", "-qm", "tamper"], check=True)
             subprocess.run(["git", "-C", str(bad_dir), "push", "-q", "origin", CLOUD_TELEMETRY_REF], check=True)
@@ -996,6 +1036,9 @@ def self_test(mutants: bool = True) -> int:
             check("tampered cloud-telemetry entries are skipped without corrupting valid rows",
                   st_t == "ok" and n_t == n_post and len(json.loads(ct_yield.read_text())) == 2)
 
+            check("a remote entry filed under a raw session id is not read, a hashed one is",
+                  set(fetch_cloud_telemetry(host_wt)[0]) == {ckey, zkey, session_key("tampered")})
+
             # Offline/unreadable remote keeps previously collected cloud rows and cloud-yield.json
             off_wt = Path(tmp) / "off_wt"
             throwaway_git_init(off_wt, "-q", "-b", "main")
@@ -1004,6 +1047,9 @@ def self_test(mutants: bool = True) -> int:
             n_off, _, st_off = collect_with_status([proj], ct_out, cloud_repo=off_wt, cloud_yield_out=ct_yield)
             check("unreadable cloud-repo reports unread and keeps prior cloud rows and yield cache",
                   st_off == "unread" and n_off == n_post and ct_yield.read_text() == prev_yield)
+
+            check("publish_cloud to an unreachable origin is a Refusal, not a traceback",
+                  _pub_refuses(projects=[cloud_proj], repo=off_wt, session_id="cs-1"))
 
             # CLI publish-cloud and collect --cloud-repo
             r_pub_cli = subprocess.run([sys.executable, "-I", str(HERE / "token_ledger.py"), "publish-cloud",
@@ -1097,6 +1143,26 @@ MUTANTS = {
         '            if not VALUE.fullmatch(r[k]) or _ANY_HOME_RE.search(r[k]):',
         '            if not VALUE.fullmatch(r[k]):',
         "validate_cloud_tsv accepts valid row and refuses full invalid domain corpus"),
+    "cloud_raw_session_row": (
+        '    rows = _session_rows(key, main, subs, seat_class="cloud")',
+        '    rows = _session_rows(sid, main, subs, seat_class="cloud")',
+        "publish_cloud pushes cs-1 usage rows and yield.json to refs/heads/cloud-telemetry"),
+    "cloud_raw_key_returned": (
+        '    return "h-" + hashlib.sha256(sid.encode("utf-8")).hexdigest()[:16]',
+        '    return sid',
+        "session_key hashes every id shape, never returning the id"),
+    "cloud_session_shape_dropped": (
+        '        if not SESSION_KEY_RE.fullmatch(r["session"]):',
+        '        if False:',
+        "validate_cloud_tsv accepts valid row and refuses full invalid domain corpus"),
+    "cloud_mail_label_allowed": (
+        '            if _MAIL_RE.search(r[k]):',
+        '            if False:',
+        "validate_cloud_tsv accepts valid row and refuses full invalid domain corpus"),
+    "cloud_raw_id_scan_dropped": (
+        '    if any(sid in text for text in (ref, message, *updates, *updates.values())):',
+        '    if False:',
+        "publish_cloud refuses a label or ref name carrying the raw session id and pushes nothing"),
     "cloud_session_filter_dropped": (
         '    found = [(sid, main, subs) for p in sources for sid, main, subs in sessions(p) if sid == session_id]',
         '    found = [(sid, main, subs) for p in sources for sid, main, subs in sessions(p)]',
