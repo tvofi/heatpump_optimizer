@@ -83,3 +83,4 @@
 {"site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP", "driver": "tests/doc_claims.py", "seconds": 413.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF", "driver": "tests/doc_claims.py", "seconds": 422.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF", "driver": "tests/env_drift.py", "seconds": 384.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP", "driver": "tests/env_drift.py", "seconds": 195.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
