@@ -23,5 +23,20 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "        return max(start, -min(displaced, given_up))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:_aligned RETURN_DEL a8227ccf": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return out",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:solar_share RETURN_DEL c68e39b8": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return share",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/slot_drivers.py:solar_steps RETURN_DEL a8227ccf": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return out",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
