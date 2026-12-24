@@ -1,0 +1,733 @@
+diff --git a/custom_components/heatpump_optimizer/binary_sensor.py b/custom_components/heatpump_optimizer/binary_sensor.py
+index d990ff5ced..2c3a651906 100644
+--- a/custom_components/heatpump_optimizer/binary_sensor.py
++++ b/custom_components/heatpump_optimizer/binary_sensor.py
+@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
+ 
+ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
+ from .entity import KeyedHeatPumpOptimizerEntity, PayloadFlagMixin
++from . import plan_rows
+ from .payload import Payload
+ from .const import finite_float
+ 
+@@ -198,18 +199,17 @@ class MoldFloorBreachBinarySensor(_OptimizerBinarySensorBase):
+         """
+         if data.get("plan_stale"):
+             return None
+-        forecast = (data.get("space_plan") or {}).get("forecast")
+-        if not isinstance(forecast, list):
+-            forecast = []
++        horizon = plan_rows.horizon_of(data)
++        stamps = horizon.get("t") or []
+         now = dt_util.utcnow()
+-        for step, following in zip(forecast, forecast[1:]):
+-            start = dt_util.parse_datetime(str(step.get("t")))
+-            end = dt_util.parse_datetime(str(following.get("t")))
++        for i, (first, following) in enumerate(zip(stamps, stamps[1:])):
++            start = dt_util.parse_datetime(first)
++            end = dt_util.parse_datetime(following)
+             # A naive label is local wall time, as HA reads one (as_utc).
+             if start is None or end is None:
+                 continue
+             if dt_util.as_utc(start) <= now < dt_util.as_utc(end):
+-                return finite_float(step.get("outdoor"))
++                return finite_float(horizon["outdoor"][i])
+         return None
+ 
+     @property
+diff --git a/custom_components/heatpump_optimizer/diagnostics.py b/custom_components/heatpump_optimizer/diagnostics.py
+index 31ac5c632f..96b6e5c76c 100644
+--- a/custom_components/heatpump_optimizer/diagnostics.py
++++ b/custom_components/heatpump_optimizer/diagnostics.py
+@@ -79,7 +79,7 @@ from homeassistant.util import dt as dt_util
+ 
+ from . import heat_curve
+ from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
+-from . import pump_arbiter, replay_doc, room_record
++from . import plan_rows, pump_arbiter, replay_doc, room_record
+ from .const import (
+     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
+     CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
+@@ -295,7 +295,7 @@ def _plan_summary(
+     def channel(plan: Any) -> dict[str, Any]:
+         plan = plan if isinstance(plan, Mapping) else {}
+         return {
+-            "steps": len(plan.get("forecast") or []),
++            "steps": len(plan_rows.horizon_of(data).get("t") or []) if plan else 0,
+             "slots": len(plan.get("slots") or []),
+             "total_energy_kwh": plan.get("total_energy_kwh"),
+             "total_cost": plan.get("total_cost"),
+diff --git a/custom_components/heatpump_optimizer/notifier.py b/custom_components/heatpump_optimizer/notifier.py
+index df674cc551..454f2e211a 100644
+--- a/custom_components/heatpump_optimizer/notifier.py
++++ b/custom_components/heatpump_optimizer/notifier.py
+@@ -36,6 +36,7 @@ from homeassistant.util import dt as dt_util
+ 
+ from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
+ from .drift import utc_elapsed_seconds
++from . import plan_rows
+ from .payload import InputProblem, Payload
+ from .issues import set_issue
+ from .wood_fuel import saving_includes_wood
+@@ -125,30 +126,18 @@ def _monthly_receipt(data: Payload) -> Detected:
+     })}
+ 
+ 
+-def _comfort_cause(data: Payload, when: Any) -> str | None:
+-    """The coldest step's published reason, when the plan carries one."""
+-    plan = data.get("space_plan")
+-    if not isinstance(plan, dict):
+-        return None
+-    for step in plan.get("forecast") or []:
+-        if isinstance(step, dict) and step.get("t") == when:
+-            reason = step.get("reason")
+-            return reason if isinstance(reason, str) and reason else None
+-    return None
+-
+-
+ def _comfort(data: Payload) -> Detected:
+-    floor = data.get("min_temperature")
+-    steps = data.get("schedule")
+-    if floor is None or steps is None:
++    floor, horizon = data.get("min_temperature"), plan_rows.horizon_of(data)
++    if floor is None or "horizon" not in data:
+         return None
+     cold = [
+-        (float(t), step.get("time")) for step in steps
+-        if isinstance(t := step.get("room_temp"), (int, float))
++        (float(room), at, why)
++        for at, room, why in zip(horizon.get("t", ()), horizon.get("room", ()), horizon.get("space_reason", ()))
++        if isinstance(room, (int, float))
+     ]
+     if not cold:
+         return {}
+-    low, when = min(cold, key=lambda step: step[0])
++    low, when, cause = min(cold, key=lambda step: step[0])
+     if low >= floor:
+         return {}
+     return {"comfort": Occurrence(EVENT_COMFORT_AT_RISK, "at_risk", {
+@@ -156,7 +145,7 @@ def _comfort(data: Payload) -> Detected:
+         "at": when,
+         "floor_c": floor,
+         "peak_guard_suppressing": bool(data.get("peak_guard_suppressing")),
+-        "cause": _comfort_cause(data, when),
++        "cause": cause or None,
+     })}
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
+index cea0e1c439..aa5ba41547 100644
+--- a/custom_components/heatpump_optimizer/payload.py
++++ b/custom_components/heatpump_optimizer/payload.py
+@@ -793,7 +793,6 @@ class DhwForecastStep(TypedDict, total=False):
+ 
+ 
+ class SpacePlan(TypedDict, total=False):
+-    forecast: list[SpaceForecastStep]
+     slots: list[PlanSlot]
+     total_energy_kwh: float
+     total_cost: float
+@@ -802,15 +801,44 @@ class SpacePlan(TypedDict, total=False):
+ 
+ 
+ class DhwPlan(TypedDict, total=False):
+-    forecast: list[DhwForecastStep]
+     slots: list[PlanSlot]
+     total_energy_kwh: float
+     total_cost: float
+     active_now: bool
+ 
+ 
++class PlanHorizon(TypedDict, total=False):
++    """The planned steps, once: a column per series; ``plan_rows`` projects the published rows."""
++
++    t: list[str]
++    price: list[float | None]
++    price_known: list[bool]
++    outdoor: list[float | None]
++    space_power: list[float | None]
++    dhw_power: list[float | None]
++    setpoint: list[float]
++    room: list[float | None]
++    upper: list[float | None]
++    lower: list[float | None]
++    solar_gain: list[float]
++    displace: list[float]
++    heat_pump_on: list[bool]
++    dhw_temp: list[float | None]
++    dhw_temp_lo: list[float | None]
++    dhw_temp_hi: list[float | None]
++    space_reason: list[str | None]
++    dhw_reason: list[str | None]
++    pv_surplus: list[float | None]
++    space_heat_price: list[float | None]
++    dhw_heat_price: list[float | None]
++    #: How many steps every scheduled series covers: the ``schedule`` rows' count.
++    schedule_steps: int
++    #: The hybrid second source's one cost per kWh of heat, when configured and priced.
++    heat_source_price: float | None
++
++
+ class PlanViews(TypedDict, total=False):
+-    """``_build_plan_views``: the two plans, or two empty dicts."""
++    """``published_plan.plan_views``: the two plans, or two empty dicts."""
+ 
+     space_plan: SpacePlan
+     dhw_plan: DhwPlan
+@@ -1116,7 +1144,7 @@ class EnergyTotals(TypedDict, total=False):
+ 
+ 
+ class SolvedSlice(TypedDict, total=False):
+-    """What a solve leaves: ``_apply_result_payload`` / ``_apply_unsolved_payload``."""
++    """What a solve leaves: ``published_plan.solved_payload`` / ``unsolved_payload``."""
+ 
+     predicted_cost: float | None
+     baseline_cost: float | None
+@@ -1127,14 +1155,13 @@ class SolvedSlice(TypedDict, total=False):
+     solve_time_ms: float
+     dhw_heating_cost: float
+     dhw_heating_active: bool
+-    dhw_schedule: list[DhwScheduleStep]
+     predictive_info: dict[str, object]
+     projected_peak_kw: float
+     projected_peak_cost: float
+     compressor_starts: int
+     pv_self_consumed_kwh: float
+     plan_price_known: list[bool]
+-    schedule: list[ScheduleStep]
++    horizon: PlanHorizon
+     space_plan: SpacePlan
+     dhw_plan: DhwPlan
+     why_now: WhyNow
+diff --git a/custom_components/heatpump_optimizer/plan_rows.py b/custom_components/heatpump_optimizer/plan_rows.py
+new file mode 100644
+index 0000000000..b07ca1d79e
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/plan_rows.py
+@@ -0,0 +1,76 @@
++"""The published plan's one horizon, and the row lists the entities draw from it.
++
++The payload carries each planned step once, as columns (``payload.PlanHorizon``). The
++four row lists automations and the card read -- ``schedule``, ``dhw_schedule`` and the
++two plans' ``forecast`` -- are projections of those columns, built where an entity
++publishes them, so the payload holds no step twice. A column holds the solve's own
++unrounded value; each projection rounds as its list always did.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Mapping
++from typing import Any
++
++from .payload import DhwForecastStep, DhwScheduleStep, PlanHorizon, ScheduleStep, SpaceForecastStep
++
++
++def horizon_of(data: Mapping[str, Any] | None) -> PlanHorizon:
++    """``data``'s horizon; empty before a plan."""
++    held: PlanHorizon = (data or {}).get("horizon") or {}
++    return held
++
++
++def _two(values: list[float | None]) -> list[float | None]:
++    return [None if v is None else round(float(v), 2) for v in values]
++
++
++def schedule_rows(h: PlanHorizon) -> list[ScheduleStep]:
++    """The legacy ``schedule`` attribute: raw figures, hot water 0.0 where the plan has none."""
++    if not h:
++        return []
++    n = h["schedule_steps"]
++    return [
++        {"time": t, "power": p, "dhw_power": 0.0 if d is None else d, "setpoint": s, "price": pr, "room_temp": rt,
++         "upper_temp": ut, "lower_temp": lt, "solar_gain": sg, "displace": dc, "heat_pump_on": on}
++        for t, p, d, s, pr, rt, ut, lt, sg, dc, on in zip(
++            h["t"][:n], h["space_power"], h["dhw_power"], h["setpoint"], h["price"], h["room"],
++            h["upper"], h["lower"], h["solar_gain"], h["displace"], h["heat_pump_on"])
++    ]
++
++
++def dhw_schedule_rows(h: PlanHorizon) -> list[DhwScheduleStep]:
++    """The legacy ``dhw_schedule`` attribute: empty where the plan has no hot water."""
++    if not h:
++        return []
++    return [
++        {"time": t, "dhw_power": round(p, 2), "dhw_temp": 0.0 if c is None else round(c, 1)}
++        for t, p, c in zip(h["t"], h["dhw_power"], h["dhw_temp"]) if p is not None
++    ]
++
++
++def space_forecast(h: PlanHorizon) -> list[SpaceForecastStep]:
++    """The space plan's ``forecast`` rows."""
++    if not h:
++        return []
++    extra: SpaceForecastStep = {"heat_source_price": h["heat_source_price"]} if "heat_source_price" in h else {}
++    return [
++        {"t": t, "price": pr, "price_known": k, "outdoor": o, "space_power": p, "room": r, "upper": u, "lower": lo,
++         "reason": why, "pv_surplus": pv, "heat_price": hp, **extra}
++        for t, pr, k, o, p, r, u, lo, why, pv, hp in zip(
++            h["t"], _two(h["price"]), h["price_known"], h["outdoor"], _two(h["space_power"]), _two(h["room"]),
++            _two(h["upper"]), _two(h["lower"]), h["space_reason"], h["pv_surplus"], h["space_heat_price"])
++    ]
++
++
++def dhw_forecast(h: PlanHorizon) -> list[DhwForecastStep]:
++    """The hot-water plan's ``forecast`` rows."""
++    if not h:
++        return []
++    return [
++        {"t": t, "price": pr, "price_known": k, "outdoor": o, "dhw_power": p, "dhw_temp": c, "dhw_temp_lo": lo,
++         "dhw_temp_hi": hi, "reason": why, "heat_price": hp}
++        for t, pr, k, o, p, c, lo, hi, why, hp in zip(
++            h["t"], _two(h["price"]), h["price_known"], h["outdoor"], _two(h["dhw_power"]), _two(h["dhw_temp"]),
++            h["dhw_temp_lo"], h["dhw_temp_hi"], h["dhw_reason"], h["dhw_heat_price"])
++    ]
+diff --git a/custom_components/heatpump_optimizer/published_plan.py b/custom_components/heatpump_optimizer/published_plan.py
+index cd28e12b90..5d3c270305 100644
+--- a/custom_components/heatpump_optimizer/published_plan.py
++++ b/custom_components/heatpump_optimizer/published_plan.py
+@@ -7,7 +7,7 @@ caller names every input a view stands on.
+ 
+ from __future__ import annotations
+ 
+-from typing import Any
++from typing import Any, cast
+ 
+ import numpy as np
+ 
+@@ -16,8 +16,8 @@ from .accuracy import AccuracyTracker
+ from .optimizer import OptimizationResult
+ from .payload import (
+     CurrentAction,
+-    DhwForecastStep,
+-    DhwScheduleStep,
++    DhwPlan,
++    PlanHorizon,
+     PlanViews,
+     SolvedSlice,
+     SpaceForecastStep,
+@@ -83,138 +83,78 @@ def dhw_confidence_band(
+     return lo, hi
+ 
+ 
+-def plan_views(
+-    result: OptimizationResult, *, active: tuple[bool, bool], params: ThermalParameters, dt_hours: float,
+-    dhw_accuracy: AccuracyTracker, source_field: SpaceForecastStep, cooling: bool,
+-) -> PlanViews:
+-    """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``active``'s (space, hot water),
+-    and no row carries a heat price while ``cooling`` (the pump's mode reads cooling).
+-
+-    Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
+-    stop at 24 steps / 6 h). Charting the plan needs slots and a
+-    full-horizon forecast, which those keys do not group.
+-    The legacy sensors still publish the raw step list, not the slots.
+-    """
+-    timestamps = result.timestamps
+-    n = len(timestamps)
++def plan_horizon(
++    result: OptimizationResult, *, params: ThermalParameters, dt_hours: float, dhw_accuracy: AccuracyTracker,
++    source_field: SpaceForecastStep, cooling: bool,
++) -> PlanHorizon:
++    """Every planned step once, as columns; no heat price while ``cooling`` (the pump's mode reads cooling)."""
++    n = len(result.timestamps)
+     if not n:
+-        return {"space_plan": {}, "dhw_plan": {}}
++        return {}
+ 
+-    def series(values: Any, offset: int = 0, fill: float | None = None) -> list[float | None]:
+-        out: list[float | None] = []
+-        for i in range(n):
+-            idx = i + offset
+-            if values and idx < len(values):
+-                out.append(round(float(values[idx]), 2))
+-            else:
+-                out.append(fill)
+-        return out
++    def column(values: Any, offset: int = 0, fill: Any = None) -> list[Any]:
++        have = plain_types(list(values[offset:offset + n])) if values is not None and len(values) else []
++        return have + [fill] * (n - len(have))
+ 
+-    prices = series(result.prices)
+-    outdoor = series(result.outdoor_temps)
+-    space_power = series(result.power_schedule)
+-    # Trajectories carry the initial state at index 0, so the value that
+-    # belongs to step i is at i + 1.
+-    room = series(result.room_temp_trajectory, offset=1)
+     zones = result.zone_trajectories(params.two_zone_enabled)
+-    upper = series(zones[0], offset=1) if zones is not None else [None] * n
+-    lower = series(zones[1], offset=1) if zones is not None else [None] * n
+-    dhw_power = series(result.dhw_power_schedule)
+-    dhw_temp = series(result.dhw_temp_trajectory, offset=1)
+-    # v5.2.0: how far the tank curve has historically been out, at each
+-    # step's own distance ahead. Deliberately NOT the same kind of thing
+-    # as the room's `upper`/`lower`, which are two real predicted floor
+-    # temperatures — this is an expected-error envelope, and the card
+-    # labels the two differently for exactly that reason.
+-    dhw_temp_lo, dhw_temp_hi = dhw_confidence_band(dhw_accuracy, dhw_temp, dt_hours)
++    dhw_temp = column(result.dhw_temp_trajectory, 1)
++    lo, hi = dhw_confidence_band(dhw_accuracy, [None if v is None else round(float(v), 2) for v in dhw_temp], dt_hours)
++    space_heat, dhw_heat = (
++        heat_price.heat_prices(result.prices, cops(result, params, partload_factor), n, cooling)
++        for cops in (heat_price.space_heat_cops, heat_price.dhw_heat_cops))
++    # Trajectories carry the initial state at index 0: step i's value is at i + 1.
++    return {
++        "t": [ts.isoformat() for ts in result.timestamps],
++        "schedule_steps": min(n, len(result.power_schedule), len(result.optimal_setpoints), len(result.prices),
++                              len(result.room_temp_trajectory[1:])),
++        "price": column(result.prices),
++        # Whether a step rests on published market data or on the learned diurnal prior.
++        "price_known": [bool(v) for v in column(result.price_known, fill=True)],
++        "outdoor": [None if v is None else round(float(v), 2) for v in column(result.outdoor_temps)],
++        "space_power": column(result.power_schedule),
++        "dhw_power": column(result.dhw_power_schedule),
++        "setpoint": column(result.optimal_setpoints),
++        "room": column(result.room_temp_trajectory, 1),
++        "upper": column(zones[0] if zones is not None else None, 1),
++        "lower": column(zones[1] if zones is not None else None, 1),
++        "solar_gain": column(result.solar_gain_trajectory, fill=0.0),
++        "displace": column(result.displace_schedule, fill=0.0),
++        "heat_pump_on": [plan_step_runs(result, i) for i in range(n)],
++        "dhw_temp": dhw_temp,
++        "dhw_temp_lo": lo,
++        "dhw_temp_hi": hi,
++        "space_reason": column(result.space_reasons),
++        "dhw_reason": column(result.dhw_reasons),
++        "pv_surplus": column(result.pv_surplus),
++        "space_heat_price": space_heat,
++        "dhw_heat_price": dhw_heat,
++        **source_field,  # type: ignore[typeddict-item]
++    }
+ 
+-    raw_prices = [p if p is not None else 0.0 for p in prices]
+-    raw_space = [p if p is not None else 0.0 for p in space_power]
+-    raw_dhw = [p if p is not None else 0.0 for p in dhw_power]
+ 
+-    space_slots = plan_slots(
+-        timestamps,
+-        raw_space,
+-        raw_prices,
+-        dt_hours,
+-        reasons=result.space_reasons,
+-        other_powers=raw_dhw,
+-    )
+-    dhw_slots = plan_slots(
+-        timestamps,
+-        raw_dhw,
+-        raw_prices,
+-        dt_hours,
+-        reasons=result.dhw_reasons,
+-        other_powers=raw_space,
+-    )
++def plan_views(h: PlanHorizon, result: OptimizationResult, *, active: tuple[bool, bool], dt_hours: float) -> PlanViews:
++    """The two plans' slots and totals; ``active_now`` is ``active``'s (space, hot water). Rows: ``plan_rows``."""
++    if not h:
++        return {"space_plan": {}, "dhw_plan": {}}
+ 
+-    def at(values: Any, index: int, fill: Any = None) -> Any:
+-        return values[index] if values and index < len(values) else fill
++    def two(values: list[Any]) -> list[float]:
++        return [0.0 if v is None else round(float(v), 2) for v in values]
+ 
+-    space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (cops(result, params, partload_factor) for cops in (heat_price.space_heat_cops, heat_price.dhw_heat_cops)))
+-    space_forecast: list[SpaceForecastStep] = [
+-        {
+-            "t": timestamps[i].isoformat(),
+-            "price": prices[i],
+-            # Marks where the plan rests on the learned diurnal prior
+-            # rather than on published market data.
+-            "price_known": bool(at(result.price_known, i, True)),
+-            "outdoor": outdoor[i],
+-            "space_power": space_power[i],
+-            "room": room[i],
+-            "upper": upper[i],
+-            "lower": lower[i],
+-            "reason": at(result.space_reasons, i),
+-            "pv_surplus": at(result.pv_surplus, i),
+-            "heat_price": space_heat[i],
+-            **source_field,
+-        }
+-        for i in range(n)
+-    ]
+-    dhw_forecast: list[DhwForecastStep] = [
+-        {
+-            "t": timestamps[i].isoformat(),
+-            "price": prices[i],
+-            "price_known": bool(at(result.price_known, i, True)),
+-            "outdoor": outdoor[i],
+-            "dhw_power": dhw_power[i],
+-            "dhw_temp": dhw_temp[i],
+-            "dhw_temp_lo": dhw_temp_lo[i],
+-            "dhw_temp_hi": dhw_temp_hi[i],
+-            "reason": at(result.dhw_reasons, i),
+-            "heat_price": dhw_heat[i],
++    prices, space, dhw = two(h["price"]), two(h["space_power"]), two(h["dhw_power"])
++
++    def view(own: list[float], other: list[float], reasons: Any, now: bool) -> dict[str, Any]:
++        return {
++            "slots": plan_slots(result.timestamps, own, prices, dt_hours, reasons=reasons, other_powers=other),
++            "total_energy_kwh": round(sum(own) * dt_hours, 2),
++            "total_cost": round(sum(p * pr for p, pr in zip(own, prices)) * dt_hours, 2),
++            "active_now": now,
+         }
+-        for i in range(n)
+-    ]
+ 
+-    space_plan: SpacePlan = {
+-        "forecast": space_forecast,
+-        "slots": space_slots,
+-        "total_energy_kwh": round(sum(raw_space) * dt_hours, 2),
+-        "total_cost": round(
+-            sum(p * pr for p, pr in zip(raw_space, raw_prices)) * dt_hours, 2
+-        ),
+-        "active_now": active[0],
+-    }
+-    # Only when a hold schedule was adopted (smart_write), so every
+-    # existing capture of the plan view stays byte-for-byte identical.
++    space_plan = cast(SpacePlan, view(space, dhw, result.space_reasons, active[0]))
++    # Only when a hold schedule was adopted (smart_write): absent otherwise.
+     if result.valve_target_schedule:
+-        space_plan["valve_target_schedule"] = [
+-            round(v, 1) for v in result.valve_target_schedule
+-        ]
+-    return {
+-        "space_plan": space_plan,
+-        "dhw_plan": {
+-            "forecast": dhw_forecast,
+-            "slots": dhw_slots,
+-            "total_energy_kwh": round(sum(raw_dhw) * dt_hours, 2),
+-            "total_cost": round(
+-                sum(p * pr for p, pr in zip(raw_dhw, raw_prices)) * dt_hours, 2
+-            ),
+-            "active_now": active[1],
+-        },
+-    }
++        space_plan["valve_target_schedule"] = [round(v, 1) for v in result.valve_target_schedule]
++    return {"space_plan": space_plan, "dhw_plan": cast(DhwPlan, view(dhw, space, result.dhw_reasons, active[1]))}
+ 
+ 
+ def solved_payload(
+@@ -225,29 +165,11 @@ def solved_payload(
+ 
+     Split out of ``_build_data_dict`` so the assembler stays a facade over
+     the subsystem views; every key here is read off ``result`` or off one
+-    of the values passed in. A row carries floor temperatures
+-    only when the plan has floors: ``zone_trajectories`` on the model's
+-    ``two_zone_enabled`` (R11-LATE-P2-ZONE-GATE).
++    of the values passed in.
+     """
+-    views = plan_views(result, active=active, params=params, dt_hours=dt_hours, dhw_accuracy=dhw_accuracy, source_field=source_field, cooling=cooling)
+-    n_steps = len(result.timestamps)
+-    zones = result.zone_trajectories(params.two_zone_enabled)
+-    upper_temps = zones[0][1:] if zones is not None else [None] * n_steps
+-    lower_temps = zones[1][1:] if zones is not None else [None] * n_steps
+-    # DHW schedule data
+-    dhw_schedule: list[DhwScheduleStep] = []
+-    if result.dhw_power_schedule:
+-        for ts, dp, dt_val in zip(
+-            result.timestamps,
+-            result.dhw_power_schedule,
+-            result.dhw_temp_trajectory[1:] if result.dhw_temp_trajectory else [0.0] * len(result.timestamps),
+-        ):
+-            dhw_schedule.append({
+-                "time": ts.isoformat(),
+-                "dhw_power": round(dp, 2),
+-                "dhw_temp": round(dt_val, 1),
+-            })
+-
++    horizon = plan_horizon(
++        result, params=params, dt_hours=dt_hours, dhw_accuracy=dhw_accuracy, source_field=source_field, cooling=cooling)
++    views = plan_views(horizon, result, active=active, dt_hours=dt_hours)
+     data: SolvedSlice = {
+         "predicted_cost": result.predicted_cost,
+         "baseline_cost": result.baseline_cost,
+@@ -258,7 +180,6 @@ def solved_payload(
+         "solve_time_ms": result.solve_time_ms,
+         "dhw_heating_cost": result.dhw_heating_cost,
+         "dhw_heating_active": current_action.get("dhw_heating_active", False),
+-        "dhw_schedule": dhw_schedule,
+         # Predictive info. Numpy scalars are converted to plain
+         # Python types because these values end up in entity
+         # attributes, which Home Assistant must serialize.
+@@ -271,35 +192,7 @@ def solved_payload(
+         "plan_price_known": result.price_known,
+         "space_plan": views["space_plan"],
+         "dhw_plan": views["dhw_plan"],
+-        "schedule": [
+-            {
+-                "time": ts.isoformat(),
+-                "power": p,
+-                "dhw_power": result.dhw_power_schedule[idx] if result.dhw_power_schedule and idx < len(result.dhw_power_schedule) else 0.0,
+-                "setpoint": s,
+-                "price": pr,
+-                "room_temp": rt,
+-                "upper_temp": ut,
+-                "lower_temp": lt,
+-                "solar_gain": sg,
+-                "displace": (
+-                    result.displace_schedule[idx]
+-                    if result.displace_schedule and idx < len(result.displace_schedule)
+-                    else 0.0
+-                ),
+-                "heat_pump_on": plan_step_runs(result, idx),
+-            }
+-            for idx, (ts, p, s, pr, rt, ut, lt, sg) in enumerate(zip(
+-                result.timestamps,
+-                result.power_schedule,
+-                result.optimal_setpoints,
+-                result.prices,
+-                result.room_temp_trajectory[1:],
+-                upper_temps,
+-                lower_temps,
+-                result.solar_gain_trajectory or [0.0] * n_steps,
+-            ))
+-        ],
++        "horizon": horizon,
+     }
+     # The why-now drivers of the step the action came from; absent when the
+     # action carries none, which the card reads as "no data".
+@@ -325,9 +218,8 @@ def unsolved_payload() -> SolvedSlice:
+         "solve_time_ms": 0,
+         "dhw_heating_cost": 0.0,
+         "dhw_heating_active": False,
+-        "dhw_schedule": [],
+         "predictive_info": {},
+-        "schedule": [],
++        "horizon": {},
+         "space_plan": {},
+         "dhw_plan": {},
+         "projected_peak_kw": 0.0,
+diff --git a/custom_components/heatpump_optimizer/sensor.py b/custom_components/heatpump_optimizer/sensor.py
+index 689b3c7b4b..70a8bc313a 100644
+--- a/custom_components/heatpump_optimizer/sensor.py
++++ b/custom_components/heatpump_optimizer/sensor.py
+@@ -2,6 +2,7 @@
+ from __future__ import annotations
+ 
+ from collections import Counter
++from collections.abc import Callable, Sequence
+ from datetime import datetime
+ from typing import TYPE_CHECKING, Any, Literal, Mapping, TypedDict
+ 
+@@ -55,7 +56,8 @@ from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
+ from .entity import PayloadFlagMixin, dhw_split_attributes
+ from . import heat_curve
+ from .entry_config import EntryConfig
+-from .payload import Payload
++from . import plan_rows
++from .payload import Payload, PlanHorizon
+ from .ledger import savings_wait_reason
+ from .mixing_valve import is_throttling
+ from .thermal_model import dhw_enabled_from_config, feedback_gaps
+@@ -1044,15 +1046,15 @@ class ScheduleSensor(HeatPumpOptimizerSensorBase):
+     @property
+     def native_value(self) -> str | None:
+         if self.coordinator.data:
+-            schedule = self.coordinator.data.get("schedule", [])
+-            return f"{len(schedule)} steps" if schedule else "no schedule"
++            steps = plan_rows.horizon_of(self.coordinator.data).get("schedule_steps")
++            return f"{steps} steps" if steps else "no schedule"
+         return "no schedule"
+ 
+     @property
+     def extra_state_attributes(self) -> dict[str, Any]:
+         if self.coordinator.data:
+             return {
+-                "schedule": self.coordinator.data.get("schedule", []),
++                "schedule": plan_rows.schedule_rows(plan_rows.horizon_of(self.coordinator.data)),
+             }
+         return {}
+ 
+@@ -1078,7 +1080,7 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
+     def native_value(self) -> int | None:
+         if self.coordinator.data is None:
+             return None
+-        return len(self.coordinator.data.get("schedule") or [])
++        return plan_rows.horizon_of(self.coordinator.data).get("schedule_steps", 0)
+ 
+ 
+ # ---------------------------------------------------------------------------
+@@ -1304,8 +1306,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
+     @property
+     def native_value(self) -> str | None:
+         if self.coordinator.data:
+-            schedule = self.coordinator.data.get("dhw_schedule", [])
+-            if schedule:
++            if any(p is not None for p in plan_rows.horizon_of(self.coordinator.data).get("dhw_power", ())):
+                 # #1644 (D8-s1-02): a period is one of the plan's own slots
+                 # (plan_slots.plan_slots, merged on channel_heating_steps),
+                 # so this count is DHW Heating Plan's slot count. The
+@@ -1327,7 +1328,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
+             data = self.coordinator.data
+             info = data.get("predictive_info", {})
+             return {
+-                "dhw_schedule": data.get("dhw_schedule", []),
++                "dhw_schedule": plan_rows.dhw_schedule_rows(plan_rows.horizon_of(data)),
+                 "dhw_windows": data.get("dhw_windows"),
+                 "dhw_schedule_enabled": data.get("dhw_schedule_enabled"),
+                 "dhw_in_demand_window": data.get("dhw_in_demand_window"),
+@@ -1494,9 +1495,9 @@ def _dhw_min_ceiling(setpoint: Any) -> float | None:
+     return None if value is None else round(value - DHW_MIN_TEMP_SETPOINT_MARGIN, 1)
+ 
+ 
+-def _next_slot_start(plan: dict[str, Any], slots: list[Any]) -> str | None:
++def _next_slot_start(horizon: PlanHorizon, slots: list[Any]) -> str | None:
+     """The slot after one opening the plan at its first step: a plan fact, never the action's ``active_now``."""
+-    opens = bool(slots) and slots[0].get("start") == (plan.get("forecast") or [{}])[0].get("t")
++    opens = bool(slots) and slots[0].get("start") == (horizon.get("t") or [None])[0]
+     return slots[1 if opens else 0].get("start") if len(slots) > opens else None
+ 
+ 
+@@ -1546,6 +1547,8 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
+         }
+     )
+     _plan_key: str = ""
++    #: The plan's rows, projected from the payload's one horizon.
++    _rows: Callable[[PlanHorizon], Sequence[Mapping[str, Any]]]
+     # Stable machine-readable marker. Entity ids depend on the device name and
+     # can be renamed by the user, so the dashboard card discovers these sensors
+     # by this attribute rather than by guessing at an entity id.
+@@ -1625,8 +1628,9 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
+                 **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
+             }
+         slots = plan.get("slots", [])
+-        next_slot = _next_slot_start(plan, slots)
+         data = self._data()
++        horizon = plan_rows.horizon_of(data)
++        next_slot = _next_slot_start(horizon, slots)
+         # The resolved per-day schedule the plan was made against (#1260),
+         # straight from the optimizer's predictive info -- None whenever no
+         # override is in force, which is what keeps the attribute absent
+@@ -1637,7 +1641,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
+         return {
+             "plan_kind": self._plan_kind,
+             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
+-            "forecast": plan.get("forecast", []),
++            "forecast": self._rows(horizon),
+             "slots": slots,
+             "slot_count": len(slots),
+             "projection": _PROJECTION,
+@@ -1715,6 +1719,7 @@ class SpaceHeatingPlanSensor(_PlanSensorBase):
+ 
+     _plan_key = "space_plan"
+     _plan_kind = "space"
++    _rows = staticmethod(plan_rows.space_forecast)
+     _key, _attr_translation_key = "space_heating_plan", "plan_space_heating"
+ 
+     @property
+@@ -1732,6 +1737,7 @@ class DHWHeatingPlanSensor(_DHWEntityMixin, _PlanSensorBase):
+ 
+     _plan_key = "dhw_plan"
+     _plan_kind = "dhw"
++    _rows = staticmethod(plan_rows.dhw_forecast)
+     _key, _attr_translation_key = "dhw_heating_plan", "plan_dhw_heating"
+ 
+ 
+@@ -2038,8 +2044,7 @@ class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorB
+         if self.native_value is not None:
+             return None
+         # No plan yet, or a plan that is not what runs the room this interval.
+-        plan = _mapping(self._data().get("space_plan"))
+-        return "plan_not_in_control" if plan.get("forecast") else "first_plan"
++        return "plan_not_in_control" if plan_rows.horizon_of(self._data()) else "first_plan"
+ 
+     @property
+     def native_value(self) -> float | None:
