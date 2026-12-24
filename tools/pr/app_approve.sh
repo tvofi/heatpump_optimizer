@@ -1220,10 +1220,10 @@ st "$(calls retired curl)" 0 "and nothing was minted or posted"
 # (here the scratch dir, so $EV is ~/evidence); a missing one is still refused.
 RH=$HOME
 mkcase evhome open false "$SHA" "[$(comment 1 "Fix review: merge $SHA" "$APPR" NONE "evidence: ~/evidence")]"
-HOME=$W HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} run evhome o/r 7 "$SHA"
+HOME=$W HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} run evhome o/r 7 "$SHA"  # home-ok: HPO_STATE_DIR keeps the seat shim's venv root
 st $? 0 "a verdict citing ~/-relative evidence is approved, ~ resolved against \$HOME at read time (#2310)"
 mkcase evhomegone open false "$SHA" "[$(comment 1 "Fix review: merge $SHA" "$APPR" NONE "evidence: ~/no-such-review-dir")]"
-HOME=$W HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} run evhomegone o/r 7 "$SHA"
+HOME=$W HPO_STATE_DIR=${HPO_STATE_DIR:-$RH/.local/state/hpo} run evhomegone o/r 7 "$SHA"  # home-ok: HPO_STATE_DIR keeps the seat shim's venv root
 st $? 1 "and one whose ~/-relative evidence does not exist is refused (the null control)"
 st "$(calls evhomegone curl)" 0 "and nothing was minted or posted"
 mkcase evmissing open false "$SHA" "[$(comment 1 "Fix review: merge $SHA" "$APPR" NONE "evidence: /tmp/hpo-orch/fixer-identity/no-such-review-dir")]"
