@@ -7,7 +7,7 @@ tree=7c8f13faafe0b06dd1adf9fb332f4c786ac5ec32
 
 tests/class_ratchet.py rc=0 (64 s, logs/000.log)
 tests/features_plan.py rc=0 (615 s, logs/001.log)
-tests/features.py: NOT RUN to its end yet: running for 9 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
+tests/features.py: NOT RUN to its end yet: running for 12 min, last line: ok   UX-5 the price tile and the card's what-if both price the active setback
 tests/physics_metamorphic.py: NOT RUN
 tests/guard_pins.py: NOT RUN
 tests/doc_claims.py: NOT RUN
