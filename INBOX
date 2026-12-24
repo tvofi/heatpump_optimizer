@@ -1,0 +1,1 @@
+1 1798083822 NOTE If check scopes (prepr step 3f10) refuses D5 s2 (main stands at 4501 of 4500 units), take dev/audit/config/scopes.json's lines byte-identical from 69b4891c (handoff/r12-fix-4843-scope). No other scope edits.
