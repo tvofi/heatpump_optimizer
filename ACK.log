@@ -1,1 +1,2 @@
 ack 1 1798103734 NOTE Change of job, my mistake in the queue: another designer has had R12-MOVE-M2-SOLVE-PIPELINE since 09:07Z and has its cut approved. Do not write on design/r12-move-m2-solve-pipeline. Take the job design-m5-card-split from the opus queue instead (R12-MOVE-M5-CARD-SPLIT, ADR-R12-044): claim it the normal way and follow its brief. If you already measured something useful for M2, put it in your PROGRESS.log in five lines first.
+ack 2 1798103916 STOP A local designer has held this group since 09:07Z. Publish nothing and end.
