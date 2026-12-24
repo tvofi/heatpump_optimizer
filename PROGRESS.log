@@ -41,3 +41,4 @@
 1798095603 HB alive
 1798095607 INBOX acked through 6
 1798095699 CKPT all scoped scripts green at 5d8cfe4d25 but stress, running now snapshot 7bd466c82352
+1798096934 CKPT #4843 landed (29be5a7849) and conflicts with 5d8cfe4d25 in tests/features_model.py: merge READY at handoff-wip/r12-plant-shape-f-on-main-29be5a78 f95ed8b414 (first parent 5d8cfe4d; R.check 401+402-382=421, merged 421, none lost; features_model whole green, structure and claims ok). CMD 6 merge with 3333c944 at handoff-wip/r12-plant-shape-f-on-4855 5854b6771f: R.check 401+417-382=436, merged 436, none lost, 474 checks green. Final body text (all runs, inherited reds answered) is refused by body_push only for this conflict; the body on the ref is current but for its Runs line snapshot f47db3148388
