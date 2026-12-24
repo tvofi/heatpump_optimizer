@@ -21674,7 +21674,7 @@ class LayoutEditor {
   /** Match the working edge set against the catalog, and say what it is.
    *
    * Sets `match` (the entry Save would store, or null), `invalid` (the drawn
-   * edges no near layout has, drawn as rejected pipes) and `verdict` (one
+   * edges the closest storable layout lacks, drawn as rejected pipes) and `verdict` (one
    * line for the page). Matching is exact: a nearly-right graph is a graph
    * the model would nearly honour.
    */
@@ -21694,10 +21694,14 @@ class LayoutEditor {
     let nearestDiff = null;
     for (const entry of catalog) {
       const set = new Set((entry.edges || []).map(edgeKey));
-      if (equals(set)) {
-        if (entry.valid) match = match || entry;
-        else sameButUnusable = sameButUnusable || entry;
+      const same = equals(set);
+      if (!entry.valid) {
+        // Save would be refused, so it explains itself when drawn exactly and
+        // is never offered as the closest. `no_valve` or `single_tank_valve` is always valid.
+        if (same) sameButUnusable = sameButUnusable || entry;
+        continue;
       }
+      if (same) match = match || entry;
       let diff = 0;
       for (const k of set) if (!drawn.has(k)) diff++;
       for (const k of drawn) if (!set.has(k)) diff++;
