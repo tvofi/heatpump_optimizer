@@ -4,10 +4,10 @@ head=37ae88a3abb304c3f3e25c144e370250000911cf
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=1/1
 state=partial
-written=31
+written=34
 survivors=0
 
-36 site(s): 31 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
+36 site(s): 34 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:446 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF -- killed by tests/config_flow_steps.py: Tibber without a token is tibber_token_required
@@ -34,17 +34,17 @@ pinned   custom_components/heatpump_optimizer/config_flow.py:3898 GUARD_OFF -- k
 pinned   custom_components/heatpump_optimizer/config_flow.py:3900 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:3953 GUARD_OFF -- killed by tests/config_flow_steps.py: no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02); a device with no entity the table names is refuse
 pinned   custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF -- killed by tests/features_inputs.py: a stored list the reader refuses reads as no groups; the parse is silent and setup logs the reason once; the entry's own setup names refused
+pinned   custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF -- killed by tests/features_surface.py: D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's values, and goes with the last hold
 pinned   custom_components/heatpump_optimizer/optimizer.py:249 CMP_BOUND -- killed by tests/plan_view.py: - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', 
+pinned   custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF -- killed by tests/features_surface.py: an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798); D6-s11-06: wi
 pinned   custom_components/heatpump_optimizer/services.py:501 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF -- killed by tests/features_surface.py: D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is
 pinned   custom_components/heatpump_optimizer/settings_index.py:181 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_groups.py:143 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:160 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitt
 pinned   custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF -- killed by tests/features_inputs.py: a save refuses a circuit around the valve beside a wood tank; null control: either alone is admitted
-OPEN custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 17 
-OPEN custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 16 
 OPEN custom_components/heatpump_optimizer/switch.py:90 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 16 
 
-still running: custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF tests/features_surface.py for 1 min; custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF tests/entities.py for 0 min
+still running: custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF tests/entities.py for 2 min; custom_components/heatpump_optimizer/switch.py:90 RETURN_DEL tests/entities.py for 2 min; custom_components/heatpump_optimizer/switch.py:90 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF tests/finite_boundary.py for 0 min
 VERDICT: INCOMPLETE

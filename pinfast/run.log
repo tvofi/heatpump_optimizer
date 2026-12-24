@@ -85,3 +85,7 @@
 20:03:57 KILLED custom_components/heatpump_optimizer/zone_groups.py:143 GUARD_OFF by tests/features_inputs.py (45s): the reader refuses each payload one step outside a rule, naming the rule
 20:03:57 KILLED custom_components/heatpump_optimizer/zone_groups.py:160 GUARD_OFF by tests/features_inputs.py (43s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
 20:03:57 KILLED custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF by tests/features_inputs.py (43s): a save refuses a circuit around the valve beside a wood tank; null control: either alone is admitted
+20:06:01 harmless comment under tests/features_surface.py: LIVES 86s
+20:06:01 KILLED custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF by tests/features_surface.py (75s): D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's values, and goes with the last hold or a clear naming n
+20:06:01 KILLED custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF by tests/features_surface.py (76s): an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798); D6-s11-06: with no hot-water wind
+20:06:01 KILLED custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF by tests/features_surface.py (79s): D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is
