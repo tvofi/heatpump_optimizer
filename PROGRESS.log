@@ -15,3 +15,4 @@
 1798089145 CKPT one commit; final runs at the head snapshot 089036aa4e74
 1798089631 CKPT body drafted; waiting on entities, then stress snapshot d138e0a9843d
 1798089772 HB alive
+1798090110 CKPT 39 scoped scripts: long ones finishing snapshot 1e6f650d110d
