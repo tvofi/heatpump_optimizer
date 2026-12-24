@@ -1075,7 +1075,7 @@ def valve_two_zone_delivery(
 def valve_two_zone_batch(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
     flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
-    dt: float, two_tank: bool, plant: tuple[float, float, float, float], *, direct: bool | None = None,
+    dt: float, two_tank: bool, plant: tuple[float, float, float, float], *, direct: bool,
 ) -> tuple[np.ndarray, np.ndarray, Any, Any]:
     """The batch twin of ``valve_two_zone_delivery``'s store law.
 
@@ -1087,8 +1087,6 @@ def valve_two_zone_batch(
     #4001, Markus8510), every expression in the scalar's order."""
     T_upper, T_slab, T_buf, T_wood = temps
     ua_rad, ua_floor, C_buf, C_w = plant
-    if direct is None:
-        direct = p.slab_fed_direct
     supply = (
         np.maximum(T_wood, T_buf)
         if two_tank and T_wood is not None

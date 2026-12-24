@@ -4138,10 +4138,9 @@ class ThermalModel:
         area_ratio = p.upper_floor_area_ratio
         limits = ua, ceiling_c, sure = direct_limits(p, dt_hours, held)
         store = p.dhw_store
-        # Two-zone valve geometry: uniform per batch.
+        # The valve's geometry and conductance, uniform per batch.
         ua_rad, ua_floor = two_zone_uas(p)
         direct = p.slab_fed_direct
-        # The valve's conductance, uniform per batch: the nameplate output's.
         ua_valve = ua if throttled else 0.0
         C_w = p.wood_tank_thermal_mass
 
