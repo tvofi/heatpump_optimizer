@@ -74,7 +74,7 @@ instrument: Refuse a bare array expansion in a set -u script rc=0
 instrument: Refuse a push that names the host, and an unregistered pusher rc=0
 instrument: Render the sweep template, and the policy re-read predicate rc=0
 instrument: Show the orchestrator tick deciding its own fixtures rc=0
-instrument: Refuse a self-testing seat instrument that no step runs <nr>
+instrument: Refuse a self-testing seat instrument that no step runs rc=0
 instrument: Show the review-strength enumerator deciding its own fixtures <nr>
 instrument: Show the critical-path and flow instruments deciding their own fixtures <nr>
 instrument: Show the body PATCH refusing its own fixtures <nr>
