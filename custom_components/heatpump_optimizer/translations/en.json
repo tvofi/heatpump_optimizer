@@ -3517,7 +3517,7 @@
         },
         "expires_at": {
           "name": "Expires at",
-          "description": "ISO 8601 datetime when the override stops applying and planning reverts to automatic. Defaults to 20 hours from now, restarted each time you apply. It is deliberately shorter than the optimizer's 24-hour horizon, so there is always a tail the optimizer still owns."
+          "description": "ISO 8601 datetime when the override stops applying and planning reverts to automatic. Defaults to 20 hours from now, restarted each time you apply. It is deliberately shorter than the optimizer's 24-hour horizon, so there is always a tail the optimizer still owns. A later time is shortened to 20 hours from now, and the response then carries the time you asked for as `requested_expires_at`."
         },
         "entry_id": {
           "name": "Config entry",

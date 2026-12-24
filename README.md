@@ -935,7 +935,11 @@ automatic, but an explicit empty list means "do not run this at all until the
 override expires" — so `dhw_slots: []` switches hot water off for the whole
 pinned window. The pins constrain *timing only*: tank minimums, the legionella
 clock and the house comfort floor still override them, and any slot that had to
-be released is reported in the `manual_override` attribute of the plan sensors.
+be released is reported in the `manual_override` attribute of the plan sensors,
+as `released_space` and `released_dhw`. A slot pinned on that could not run,
+because the pump's mode, a quiet window, a power limit, the other channel or a
+full tank left it no power, is reported there as `not_run_space` and
+`not_run_dhw`.
 In `comfort` and `boost` modes the pins still hold the pump off unless a safety
 floor releases the step; `off` leaves the optimizer disabled and reports no
 active override.

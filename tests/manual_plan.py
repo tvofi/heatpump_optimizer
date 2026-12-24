@@ -2067,7 +2067,8 @@ def test_notify_blueprint_once_per_override(R: Results) -> None:
     states = [None, coord._manual_plan_state()]
     for released in ([0, 1, 2, 3], [0, 1, 6, 7]):
         _record_manual_release(
-            SimpleNamespace(manual_released_space=released, manual_released_dhw=[]),
+            SimpleNamespace(manual_released_space=released, manual_released_dhw=[],
+                            timestamps=[], power_schedule=[], dhw_power_schedule=[]),
             coord._manual_override,
         )
         states.append(coord._manual_plan_state())
@@ -2392,6 +2393,107 @@ def test_fixed_modes(R: Results) -> None:
     )
 
 
+def test_pins_not_run(R: Results) -> None:
+    """A step pinned on that the plan could not run is named on the override (D6-s4-01)."""
+    R.section("A pinned-on step that could not run is reported (D6-s4-01)")
+    override = build_override(
+        space_slots=[_slot(1, 2)], dhw_slots=[_slot(3, 4)], expires_at=START + timedelta(hours=20), now=START)
+    space_on, dhw_on = list(range(4, 8)), list(range(12, 16))
+    off = np.zeros(N, dtype=bool)
+    off[4:6] = True
+    capped = np.full(N, 9.0)
+    capped[6] = 0.0
+    rows, full = {}, {}
+    for dhw in (True, False):
+        bundle = _build_optimizer("winter_typical", "winter_cold", dhw=dhw)
+        for name, limits in {
+            "nothing in the way": {}, "space blocked": {"space_blocked": True},
+            "quiet window": {"off_steps": off}, "power cap": {"power_caps_extra": capped},
+        }.items():
+            plan = _solve(bundle, **limits, **{
+                f"{ch}_pins": np.array(override.channel_pins(chan, [START + timedelta(minutes=15 * i) for i in range(N)]))
+                for ch, chan in (("space", CHANNEL_SPACE), ("dhw", CHANNEL_DHW)) if dhw or ch == "space"})
+            _record_manual_release(plan, override)
+            state = override.state_at(START, "optimize")
+            rows[name, dhw] = (state["not_run_space"], state["not_run_dhw"])
+            if dhw:
+                full[name] = [i for i in dhw_on if plan.dhw_power_schedule[i] == 0.0]
+    with_dhw = {k[0]: v for k, v in rows.items() if k[1]}
+    R.check(
+        "a mode block, a quiet window and a zero cap name exactly the pinned steps they emptied; no limit names none",
+        with_dhw == {
+            "nothing in the way": ([], full["nothing in the way"]), "space blocked": (space_on, full["space blocked"]),
+            "quiet window": ([4, 5], full["quiet window"]), "power cap": ([6], full["power cap"])},
+        repr(with_dhw),
+    )
+    R.check(
+        "hot-water steps pinned on after the tank is full are named, the first of the slot is not",
+        with_dhw["nothing in the way"][1] == dhw_on[1:],
+        repr(with_dhw["nothing in the way"]),
+    )
+    R.check(
+        "a house with no hot water names every hot-water step pinned on",
+        all(v[1] == dhw_on for k, v in rows.items() if not k[1]) and rows["nothing in the way", False][0] == [],
+        repr({k: v for k, v in rows.items() if not k[1]}),
+    )
+    override.judge_now(START, 0.25, 19.0, [21.0], False)
+    R.check(
+        "comfort and boost carry no solve's not-run steps over, and the store never holds them",
+        override.not_run_space == override.not_run_dhw == [] and "not_run_space" not in override.to_dict(),
+        repr((override.not_run_space, override.not_run_dhw)),
+    )
+
+
+def test_expiry_shortened_is_said(R: Results) -> None:
+    """An expiry past the window is shortened, and the caller is told (D6-s9-01)."""
+    import logging
+
+    from harness import FakeServiceCall
+    from homeassistant.config_entries import ConfigEntryState
+    from heatpump_optimizer import services
+
+    R.section("A shortened expiry is reported to the caller (D6-s9-01)")
+    now = dt_util.now()
+
+    def _apply(hours):
+        _reset_store_disk()
+        coord = _mk_coordinator()
+        entry = coord.config_entry
+        entry.state, entry.runtime_data = ConfigEntryState.LOADED, coord
+        if entry not in coord.hass.config_entries.entries:
+            coord.hass.config_entries.entries.append(entry)
+        data = {"space_slots": []}
+        if hours is not None:
+            data["expires_at"] = (now + timedelta(hours=hours)).isoformat()
+        seen: list[str] = []
+        handler = logging.Handler(logging.WARNING)
+        handler.emit = lambda record: seen.append(record.getMessage())
+        services._LOGGER.addHandler(handler)
+        try:
+            reply = asyncio.run(services.handle_apply_manual_plan(
+                coord.hass, FakeServiceCall("heatpump_optimizer", "apply_manual_plan", data)))
+        finally:
+            services._LOGGER.removeHandler(handler)
+        (summary,) = reply["applied"].values()
+        return summary, [m for m in seen if "expires_at" in m]
+
+    far, far_log = _apply(48)
+    cap = (now + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS)).isoformat()
+    R.check(
+        "48 h ahead is pinned for the window, and the response and one warning name both times",
+        far["expires_at"] == cap and far.get("requested_expires_at") == (now + timedelta(hours=48)).isoformat()
+        and len(far_log) == 1 and cap in far_log[0] and far["requested_expires_at"] in far_log[0],
+        repr((far, far_log)),
+    )
+    for hours in (None, 6, MANUAL_PLAN_WINDOW_HOURS):
+        kept, kept_log = _apply(hours)
+        R.check(
+            f"an expiry of {hours} h is inside the window: no requested time, no warning",
+            "requested_expires_at" not in kept and not kept_log,
+            repr((kept, kept_log)),
+        )
+
+
 def main() -> int:
     _dt_stub.freeze(_TEST_CLOCK)
     try:
@@ -2424,6 +2526,8 @@ def _run() -> int:
     test_reads_publish_before_slow_solve(R)
     test_kernel_time_overflow_guards(R)
     test_fixed_modes(R)
+    test_pins_not_run(R)
+    test_expiry_shortened_is_said(R)
     return R.close("manual plan checks")
 
 

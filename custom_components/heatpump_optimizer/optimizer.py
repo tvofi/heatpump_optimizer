@@ -2233,9 +2233,10 @@ def _published_walk(
 
 
 def _better_objective(left: Any, right: Any) -> Any:
-    """The plan with the lower finite ``objective_value`` plus ``dhw_breach_cost``; ties keep ``left``."""
-    lo = float(left.objective_value) + left.dhw_breach_cost
-    ro = float(right.objective_value) + right.dhw_breach_cost
+    """The plan with the lower finite ``objective_value`` plus ``dhw_breach_cost``; ties keep ``left``.
+    A plan whose solve failed never displaces one that solved."""
+    lo, ro = (np.inf if plan.status.startswith("failed") else float(plan.objective_value) + plan.dhw_breach_cost
+              for plan in (left, right))
     if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):
         return right
     return left
@@ -2920,6 +2921,9 @@ class OptimizationConfig:
     holiday_day_end_hour: int | None = None
     holiday_dates: frozenset[date] = field(default_factory=frozenset)
     unwidened_min_temp: float | None = None  # °C before solve_bands widening; None: unwidened
+    #: The comfort fields in force before ``away_until`` (``away.solve_bands``); None: no return in the plan.
+    away_until: datetime | None = None
+    away_band: Mapping[str, float] = field(default_factory=dict)
 
     # Optimization parameters
     horizon_hours: float = 24.0
@@ -3065,6 +3069,12 @@ class OptimizationConfig:
             return day, night, start, end
         return (day if o_day is None else o_day, night if o_night is None else o_night,
                 start if o_start is None else o_start, end if o_end is None else o_end)
+
+    def in_force_at(self, when: datetime | None) -> "OptimizationConfig":
+        """The configuration a step at ``when`` is planned with: set back until ``away_until``."""
+        if self.away_until is None or when is None or when.timestamp() >= self.away_until.timestamp():
+            return self
+        return replace(self, **self.away_band, away_until=None)
 
     def get_comfort_temp(
         self, hour: float, when: datetime | None = None
@@ -3329,8 +3339,8 @@ class SolveLimits:
     dhw_blocked: bool = False
     off_steps: np.ndarray | None = None
     quiet_actions: np.ndarray | None = None
-    #: The configured floor less the one the away setback solves against, °C;
-    #: None when away is inactive or recovering. Read by the why-now drivers
+    #: The configured floor less the one the away setback solves against, °C,
+    #: for the steps it is in force; None when it is in force at none. Read by the why-now drivers
     #: only: the setback itself is already in the configuration's bounds.
     away_floor_drop_c: float | None = None
     #: The room lift per step, °C (``rooms.floor_limits``); None when no step
@@ -4371,8 +4381,9 @@ class HeatPumpOptimizer:
                 return space_power, dhw_power, status
 
             candidate_space, candidate_status, score = solve_space(replanned, space_power)
-            if _hot_water_better(self, h, draw_rates, (best_score, space_power, dhw_power, kept_requirement),
-                                 (score, candidate_space, replanned, self._dhw_requirement)):
+            if not candidate_status.startswith("failed") and _hot_water_better(
+                    self, h, draw_rates, (best_score, space_power, dhw_power, kept_requirement),
+                    (score, candidate_space, replanned, self._dhw_requirement)):
                 return candidate_space, replanned, candidate_status
             self._space_avail, self._dhw_requirement = kept_avail, kept_requirement
         except Exception as err:  # pragma: no cover - defensive
@@ -5099,21 +5110,10 @@ class HeatPumpOptimizer:
         """The per-step comfort target and the band the solve must stay in,
         then the comfort floor before the mold guard, the padded mold floor
         and the part of the floor ``room_lifts`` raised (None without it)."""
-        times = list(step_times) if step_times is not None else []
-        comfort_targets = np.array(
-            [
-                self.config.get_comfort_temp(
-                    hour, when=times[i] if i < len(times) else None
-                )
-                for i, hour in enumerate(step_hours)
-            ]
-        )
-        bounds = [
-            self.config.get_temp_bounds(
-                hour, when=times[i] if i < len(times) else None
-            )
-            for i, hour in enumerate(step_hours)
-        ]
+        whens = [*(step_times or ()), *[None] * len(step_hours)]
+        steps = [(self.config.in_force_at(when), hour, when) for hour, when in zip(step_hours, whens)]
+        comfort_targets = np.array([config.get_comfort_temp(hour, when=when) for config, hour, when in steps])
+        bounds = [config.get_temp_bounds(hour, when=when) for config, hour, when in steps]
         low = np.array([lo for lo, _ in bounds])
         temp_max_bounds = np.array([high for _, high in bounds])
         margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
