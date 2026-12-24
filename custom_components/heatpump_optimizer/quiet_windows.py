@@ -502,8 +502,13 @@ def compose(
     forced-off door. Unset, unreadable, unreachable or unenforceable caps
     nothing: the caller's array comes back as the same object, which is
     the null control an install that sets nothing depends on.
+
+    A silent cap under the level an on/off pump runs at
+    (``silent_mode.level_floor_kw``) is dropped: it would plan the whole
+    window off, which is what an Off row asks for.
     """
     from .payload import REASON_IDLE_SILENT_MODE
+    from .silent_mode import level_floor_kw
 
     silent_spec = config.get(CONF_QUIET_SILENT_WINDOWS)
     off_spec = config.get(CONF_QUIET_OFF_WINDOWS)
@@ -527,7 +532,7 @@ def compose(
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
         cap = silent_cap_kw(config, get_state, p_max, reader=reader)
-        if cap is not None and cap < float(p_max):
+        if cap is not None and level_floor_kw(config) <= cap < float(p_max):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
             caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)
