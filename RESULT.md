@@ -13,10 +13,10 @@ wave-script: Show the agreement lane refusing each shape it exists to refuse rc=
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
 node tools/policy/policy_lint.mjs rc=0 (77 s, logs/006.log)
 node tools/policy/brief_lint.mjs rc=0 (147 s, logs/007.log)
-python3 tests/closure.py no-copies: NOT RUN
-python3 tests/env_drift.py --claims-only HEAD^1: NOT RUN
-python3 tests/structure.py: NOT RUN
-python3 tests/class_ratchet.py: NOT RUN
+python3 tests/closure.py no-copies rc=0 (10 s, logs/008.log)
+python3 tests/env_drift.py --claims-only HEAD^1 rc=0 (0 s, logs/009.log)
+python3 tests/structure.py rc=0 (38 s, logs/010.log)
+python3 tests/class_ratchet.py rc=0 (80 s, logs/011.log)
 run.sh: NOT RUN
 derive_closures: NOT RUN
 closure-check: NOT RUN
