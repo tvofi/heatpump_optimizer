@@ -1,0 +1,38 @@
+  ok   a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, none once the work is spent, and the lowest ships
+  ok   a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own
+  ok   a lowered space ceiling, which a build does not read, keeps the build
+  ok   a space search is made once for the same inputs, and again when the bounds, the availability, the starts, the hot-water plan or the descent changes; only a search made counts its evaluations
+  ok   the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 60 hot-water builds, 200 000 tank steps and 2700 evaluations; it took 106, 647 000 and 3023
+  ok   the best of a cap repair's rounds ships: that house's hot water stays served, which its last round misses
+  ok   reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit
+  ok   a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; an ordinary plan's lowered ceiling ships its last round
+  ok   of a serving arm's plan and its rounds the lowest ships, first or middle, by the objective and the hot-water miss together
+  ok   no round of a serving arm's plan starts once the repair has spent one and a half times the solve's evaluations; an ordinary plan's rounds go on
+## as written 23 s, 10 checks {'builds': 45, 'steps': 136960, 'searches': 60, 'evals': 2303}
+#### no limit
+  FAIL the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 60 hot-water builds, 200 000 tank steps and 2700 evaluations; it took 106, 647 000 and 3023  [{'builds': 67, 'steps': 166650, 'searches': 78, 'eva
+  FAIL no round of a serving arm's plan starts once the repair has spent one and a half times the solve's evaluations; an ordinary plan's rounds go on
+## no limit 26 s, 10 checks {'builds': 67, 'steps': 166650, 'searches': 78, 'evals': 3023}
+#### last ships
+  FAIL the best of a cap repair's rounds ships: that house's hot water stays served, which its last round misses  [(387.1808266307312, 347.4200774262077)]
+  FAIL a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; an ordinary plan's lowered ceiling ships its last round
+  FAIL of a serving arm's plan and its rounds the lowest ships, first or middle, by the objective and the hot-water miss together
+## last ships 21 s, 10 checks {'builds': 45, 'steps': 136960, 'searches': 60, 'evals': 2303}
+#### ordinary arms unlimited
+  FAIL a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, none once the work is spent, and the lowest ships
+  FAIL the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 60 hot-water builds, 200 000 tank steps and 2700 evaluations; it took 106, 647 000 and 3023  [{'builds': 67, 'steps': 166650, 'searches': 78, 'eva
+## ordinary arms unlimited 24 s, 10 checks {'builds': 67, 'steps': 166650, 'searches': 78, 'evals': 3023}
+#### key without the parameters
+  FAIL a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own  [['model']]
+## key without the parameters 20 s, 10 checks {'builds': 44, 'steps': 125360, 'searches': 60, 'evals': 2303}
+#### key without the call's own
+  FAIL a hot-water build is made once for the same inputs, and again when any one it reads changes: each of the horizon's, the planner's and the call's own  [['space_demand', 'tank_exo_kw', 'wood_temps']]
+  FAIL reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit  [[{'builds': 2, 'steps': 22683, 'searches': 22, 'evals': 809}, {'builds': 37, 'steps': 1551
+## key without the call's own 16 s, 10 checks {'builds': 2, 'steps': 26488, 'searches': 48, 'evals': 2118}
+#### walk skips a step
+  FAIL the cap repair's work is bounded in counts, no clock: a slow house, 250 L over two price dips, takes under 60 hot-water builds, 200 000 tank steps and 2700 evaluations; it took 106, 647 000 and 3023  [{'builds': 36, 'steps': 37269, 'searches': 20, 'eval
+  FAIL reuse and the tank walk that ends at the first shortfall change the work alone: the same purchases for each greedy pass, the same plan and value to the last bit  [[{'builds': 65, 'steps': 162458, 'searches': 50, 'evals': 2036}, {'builds': 37, 'steps': 1
+## walk skips a step 20 s, 10 checks {'builds': 36, 'steps': 37269, 'searches': 20, 'evals': 791}
+#### limit binds ordinary plans
+  FAIL no round of a serving arm's plan starts once the repair has spent one and a half times the solve's evaluations; an ordinary plan's rounds go on
+## limit binds ordinary plans 21 s, 10 checks {'builds': 45, 'steps': 136960, 'searches': 60, 'evals': 2303}

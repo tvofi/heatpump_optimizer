@@ -1,0 +1,29 @@
+   first solve 833 evals, plan 288.340 (miss 0.000); rounds [(0.13, 'serve', 284.748, 0.0)]; ships 284.748; requirement held is the shipped plan's True
+lim cap55 0.5/1.5 21.1 5.6 3 284.7485 0.0 28.039 2.283 -2.08 55.0 26.4 82b90d36
+   first solve 619 evals, plan 223.858 (miss 0.000); rounds [(0.18, 'serve', 190.984, 0.0)]; ships 190.984; requirement held is the shipped plan's True
+lim cap55 0.5/1.5 21.2 3.9 4 190.9838 0.0 28.576 2.264 -2.597 55.0 26.5 89f43e93
+   first solve 589 evals, plan 153.191 (miss 0.000); rounds [(0.27, 'serve', 122.933, 0.0)]; ships 122.933; requirement held is the shipped plan's True
+lim cap55 0.5/1.5 21.3 4.8 4 122.9333 0.0 28.569 2.271 -2.598 55.0 26.5 9cfbc08c
+   first solve 505 evals, plan 77.455 (miss 0.000); rounds [(0.26, 'serve', 51.812, 0.0)]; ships 51.812; requirement held is the shipped plan's True
+lim cap55 0.5/1.5 21.5 5.0 4 51.8125 0.0 28.636 2.264 -2.657 55.0 26.5 aa37fdab
+   first solve 490 evals, plan 58.944 (miss 0.000); rounds [(0.26, 'serve', 39.416, 0.0)]; ships 39.416; requirement held is the shipped plan's True
+lim cap55 0.5/1.5 23.0 4.8 4 39.4164 0.0 28.636 2.264 -2.657 55.0 26.5 3266eb70
+   first solve 612 evals, plan 442.346 (miss 0.000); rounds [(0.28, 'serve', 347.594, 0.0), (0.45, 'serve', 335.293, 0.0)]; ships 335.293; requirement held is the shipped plan's True
+lim cap55 0.1/6.0 21.1 5.6 5 335.293 0.0 82.596 0.471 20.374 55.0 26.4 93d8950d
+   first solve 256 evals, plan 248.819 (miss 0.000); rounds [(0.4, 'serve', 243.933, 0.0), (0.81, 'serve', 243.58, 0.0)]; ships 243.580; requirement held is the shipped plan's True
+lim cap55 0.1/6.0 21.2 3.5 4 243.58 0.0 83.722 0.459 19.26 55.0 26.4 4b23f230
+lim cap55 0.1/6.0 21.3 3.2 2 175.1342 0.0 83.695 0.466 19.281 55.0 26.4 a6405d5a
+   first solve 335 evals, plan 111.799 (miss 0.000); rounds [(0.53, 'serve', 106.31, 0.0)]; ships 106.310; requirement held is the shipped plan's True
+lim cap55 0.1/6.0 21.5 3.9 3 106.31 0.0 85.046 0.456 17.939 55.0 26.5 97c6637c
+   first solve 339 evals, plan 99.640 (miss 0.000); rounds [(0.32, 'serve', 94.319, 0.0)]; ships 94.319; requirement held is the shipped plan's True
+lim cap55 0.1/6.0 23.0 3.7 3 94.3193 0.0 85.288 0.455 17.699 55.0 26.5 1f2d5a62
+lim nocap 0.5/1.5 21.1 2.8 1 198.2926 0.0 27.811 2.573 1.138 56.0 26.3 2a47a56e
+lim nocap 0.5/1.5 21.2 2.1 1 168.1137 0.0 27.952 2.428 1.143 55.1 26.4 b6ccba92
+lim nocap 0.5/1.5 21.3 2.4 1 108.7971 0.0 27.935 2.428 1.16 55.0 26.4 c60f70cc
+lim nocap 0.5/1.5 21.5 2.4 1 47.537 0.0 27.935 2.428 1.16 55.0 26.4 c60f70cc
+lim nocap 0.5/1.5 23.0 2.6 1 40.0548 0.0 27.935 2.428 1.16 55.0 26.4 c60f70cc
+lim nocap 0.1/6.0 21.1 1.8 1 242.771 0.0 88.789 0.526 25.467 55.0 26.3 56b7dcf1
+lim nocap 0.1/6.0 21.2 1.3 1 244.6782 0.0 86.435 0.474 27.873 55.0 26.4 0a396afe
+lim nocap 0.1/6.0 21.3 1.7 1 178.0384 0.0 86.692 0.47 27.62 55.6 26.4 05ebabf0
+lim nocap 0.1/6.0 21.5 1.7 1 107.5525 0.0 86.692 0.47 27.62 55.6 26.4 05ebabf0
+lim nocap 0.1/6.0 23.0 1.8 1 96.0362 0.0 86.692 0.47 27.62 55.6 26.4 05ebabf0

@@ -1,0 +1,36 @@
+   first solve 572 evals, plan 1953.450 (miss 1590.490); rounds [(1.23, 'serve', 355.649, 0.0), (2.68, 'serve', 734.601, 387.181)]; ships 355.649; requirement held is the shipped plan's True
+250 L 0.22 9.0 C ceiling 21.3 limit 1e+09: 13.4 s, objective 355.649 miss 0.000; largest gap reported 0.00 C; plan 443d7d51
+   first solve 572 evals, plan 1953.450 (miss 1590.490); rounds [(1.23, 'serve', 355.649, 0.0), (1.76, 'serve', 734.601, 387.181)]; ships 355.649; requirement held is the shipped plan's True
+250 L 0.22 9.0 C ceiling 21.3 limit 1.5: 9.4 s, objective 355.649 miss 0.000; largest gap reported 0.00 C; plan 443d7d51
+   first solve 616 evals, plan 122.497 (miss 0.000); rounds [(0.29, 'serve', 102.266, 0.0), (0.54, 'serve', 106.04, 0.0), (0.72, 'serve', 105.875, 0.0)]; ships 102.266; requirement held is the shipped plan's True
+250 L 0.22 0.0 C ceiling 21.3 limit 1e+09: 6.7 s, objective 102.266 miss 0.000; largest gap reported 0.00 C; plan fe305b8f
+   first solve 616 evals, plan 122.497 (miss 0.000); rounds [(0.29, 'serve', 102.266, 0.0), (0.54, 'serve', 106.04, 0.0), (0.72, 'serve', 105.875, 0.0)]; ships 102.266; requirement held is the shipped plan's True
+250 L 0.22 0.0 C ceiling 21.3 limit 1.5: 6.9 s, objective 102.266 miss 0.000; largest gap reported 0.00 C; plan fe305b8f
+   first solve 662 evals, plan 101.281 (miss 0.000); rounds [(0.28, 'serve', 75.795, 0.0)]; ships 75.795; requirement held is the shipped plan's True
+300 L 0.25 5.0 C ceiling 21.5 limit 1e+09: 5.5 s, objective 75.795 miss 0.000; largest gap reported 0.00 C; plan 14ebe8e0
+   first solve 662 evals, plan 101.281 (miss 0.000); rounds [(0.28, 'serve', 75.795, 0.0)]; ships 75.795; requirement held is the shipped plan's True
+300 L 0.25 5.0 C ceiling 21.5 limit 1.5: 5.6 s, objective 75.795 miss 0.000; largest gap reported 0.00 C; plan 14ebe8e0
+   first solve 499 evals, plan 2046.285 (miss 1680.741); rounds [(1.32, 'serve', 362.803, 0.0), (2.45, 'serve', 553.507, 189.734), (3.65, 'serve', 500.237, 164.161)]; ships 362.803; requirement held is the shipped plan's True
+200 L 0.2 5.0 C ceiling 21.2 limit 1e+09: 27.9 s, objective 362.803 miss 0.000; largest gap reported 0.00 C; plan 6af85a95
+   first solve 499 evals, plan 2046.285 (miss 1680.741); rounds [(1.32, 'serve', 362.803, 0.0), (1.78, 'serve', 715.803, 381.548)]; ships 362.803; requirement held is the shipped plan's True
+200 L 0.2 5.0 C ceiling 21.2 limit 1.5: 12.7 s, objective 362.803 miss 0.000; largest gap reported 0.00 C; plan 6af85a95
+   first solve 684 evals, plan 85.938 (miss 0.000); rounds [(0.14, 'serve', 70.896, 0.0)]; ships 70.896; requirement held is the shipped plan's True
+350 L 0.25 -3.0 C ceiling 21.3 limit 1e+09: 5.3 s, objective 70.896 miss 0.000; largest gap reported 0.00 C; plan a99e500f
+   first solve 684 evals, plan 85.938 (miss 0.000); rounds [(0.14, 'serve', 70.896, 0.0)]; ships 70.896; requirement held is the shipped plan's True
+350 L 0.25 -3.0 C ceiling 21.3 limit 1.5: 5.4 s, objective 70.896 miss 0.000; largest gap reported 0.00 C; plan a99e500f
+   first solve 743 evals, plan 337.025 (miss 186.419); rounds [(0.16, 'serve', 111.33, 0.0)]; ships 111.330; requirement held is the shipped plan's True
+200 L 0.3 3.0 C ceiling 21.2 limit 1e+09: 12.0 s, objective 111.330 miss 0.000; largest gap reported 0.00 C; plan a058b906
+   first solve 743 evals, plan 337.025 (miss 186.419); rounds [(0.16, 'serve', 111.33, 0.0)]; ships 111.330; requirement held is the shipped plan's True
+200 L 0.3 3.0 C ceiling 21.2 limit 1.5: 12.7 s, objective 111.330 miss 0.000; largest gap reported 0.00 C; plan a058b906
+house 3, no limit then 1.5, on my machine:
+   first solve 614 evals, plan 114.647 (miss 0.000); rounds [(1.25, 'serve', 108.155, 0.0), (1.46, 'serve', 98.756, 0.0)]; ships 98.756; requirement held is the shipped plan's True
+h house 3 : objective 98.756 miss 0.00 bill 68.645 room 20.94 to 22.42 C, hours over the ceiling 0.0, 22.3 s
+
+houses 16 and 24, base 00adb22c and head:
+base 16: 390.416, 24: 310.818; head 16: 187.597, 24: 193.992
+
+from other starts (warm start of the same solve):
+base house 16 shipped 390.42 from other starts [142.1, 390.42, 390.42, 390.42, 390.42, 390.42, 390.42, 390.42, 390.42, 390.42, 390.42]
+base house 24 shipped 310.82 from other starts [310.82, 310.82, 310.82, 310.82, 310.82, 310.82, 310.82, 310.82]
+h2 house 16 shipped 187.6 from other starts [187.6, 187.6, 187.6, 187.6, 187.6, 187.6, 187.6, 187.6, 187.6, 187.6, 187.6]
+h2 house 24 shipped 193.99 from other starts [193.99, 193.99, 193.99, 193.99, 193.99, 193.99, 193.99, 308.25]
