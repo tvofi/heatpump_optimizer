@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: NOT RUN
 
 head=ab09cd6f91327353b115a45dff02aad7b3408752
 target=ab09cd6f91327353b115a45dff02aad7b3408752
@@ -220,4 +220,4 @@ FAIL lines (sanitized, first 25 per command):
 -     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
 - RuntimeError: planted solve failure
 
-VERDICT: INCOMPLETE
+VERDICT: NOT RUN
