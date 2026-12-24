@@ -54,3 +54,4 @@
 {"site": "custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 176.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 100.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 164.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF", "driver": "tests/boost_drift_replay.py", "seconds": 304.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
