@@ -13,3 +13,4 @@
 1798129232 HB alive
 1798129655 HB batchc-18316ac1 whole test still running
 1798129838 HB alive
+1798130135 HB DONE batchc-18316ac1 record ref ciproxy/batchc-18316ac1-r-fast VERDICT: FAIL (app-approval rc=-15 no output; regret-oracle rc=143 Terminated; all other plan steps rc=0; finite_boundary rc=0; doc_claims rc=0; features_plan rc=0)
