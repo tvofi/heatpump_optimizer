@@ -23,5 +23,15 @@
     "killed_by": "tests/features_actuation.py",
     "old": "    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/services.py:not_run_error RETURN_DEL 0bb6136c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _refused(f\"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}\", \", \".join(not_run))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/solve_gate.py:_fetch_failure RETURN_DEL dc41831a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return \"no_prices\" if key.startswith(\"tibber_fetch_failed\") else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
