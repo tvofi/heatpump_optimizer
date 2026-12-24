@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/climate.py:HeatPumpOptimizerClimate.hvac_action GUARD_OFF 239df7ad",
    "new": "if False:",
    "passed": [
+    "tests/features.py",
     "tests/features_actuation.py",
     "tests/finite_boundary.py",
     "tests/plan_view.py"
@@ -23,7 +24,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_model.py",
     "tests/features_surface.py",
     "tests/harness_headers.py",
