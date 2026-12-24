@@ -9131,7 +9131,7 @@ class _PredGate:
         class _Res:
             from heatpump_optimizer.optimizer import OptimizationResult as _O
             room_temp_trajectory = [21.0, 21.4, 21.8]
-            upper_temp_trajectory = []
+            upper_temp_trajectory, zone_temps = [], {}
             # The production selection, as _predicted_next_room_temp is above.
             sensor_trajectory = _O.sensor_trajectory
             zone_trajectories = _O.zone_trajectories
@@ -24155,7 +24155,7 @@ def _nf_settled(sun):
     coord = _t2_coord()
     coord._mode = "auto"
     coord._optimization_result = SimpleNamespace(
-        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[],
+        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[], zone_temps={},
     )
     # The production trajectory selection, bound to the fake (R10-CLONE-2238 P3).
     coord._optimization_result.sensor_trajectory = _types_mod.MethodType(
@@ -24596,7 +24596,7 @@ _c16 = _t2_coord()
 _c16._mode = "auto"
 _fake_plan = _NS(
     room_temp_trajectory=[21.0 + 0.01 * i for i in range(97)],
-    upper_temp_trajectory=[],
+    upper_temp_trajectory=[], zone_temps={},
     # R9-UX-6: _file_lead_predictions also hands the day-ahead promise the
     # plan's power schedules and prices. _T5 is 06:00 UTC, outside the
     # midnight promise hour, so no promise is kept from this fake either way.
@@ -49590,13 +49590,13 @@ R.check(
 # it must not) moves ``stored_kw_th`` by a known amount.
 import types as _sw_types
 from heatpump_optimizer.optimizer import _settlement_schedule as _sw_sched
-from heatpump_optimizer.thermal_model import ThermalState as _SwState
+from heatpump_optimizer.thermal_model import ThermalParameters as _SwParams, ThermalState as _SwState
 
 
 def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
-    params = _sw_types.SimpleNamespace(
+    params = _SwParams(
         two_zone_enabled=two_zone, heat_loss_coefficient=0.2, internal_gains=0.5,
-        lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5,
+        lower_floor_heat_loss=0.1, upper_floor_area_ratio=0.5,
     )
     model = _sw_types.SimpleNamespace(
         params=params, compute_cop=lambda out, humidity=None: cop,
@@ -49604,7 +49604,7 @@ def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
         compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0),
     )
     opt = _sw_types.SimpleNamespace(
-        model=model, config=_sw_types.SimpleNamespace(target_temp=21.0),
+        model=model, target=21.0,
         _stored_thermal_energy=lambda s: (
             s.room_temperature + 10 * s.slab_temperature + 100 * s.upper_floor_temperature
             + 1000 * s.lower_floor_temperature + 10000 * s.buffer_tank_temperature
@@ -85975,7 +85975,7 @@ for _fst_zone, _fst_ratio in ((False, 1.0), (True, 1.0), (True, 1.6)):
     _fst_out = _fst_opt._analyze_forecast_trajectory(
         _fst_ns(
             model=_fst_ns(params=_fst_p, compute_solar_gain=lambda sr: 0.5),
-            config=_fst_ns(target_temp=21.0),
+            target=21.0,
         ),
         solar_radiation=np.full(24, 400.0),
         wind_speeds=np.zeros(24),
