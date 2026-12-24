@@ -80,3 +80,4 @@
 1798111917 CKPT batch-a merged, capacity checks of both groups green; drift and readings at the final head snapshot 5793327c851d
 1798111924 INBOX acked through 5
 1798111993 INBOX acked through 6
+1798112037 HB NOTE 4, 5, 6 read (4 had been eaten by the loop): batch-a merge dropped unpushed, restarting from e64103d8; fixing the operation score and the card editor, then merging batch-b
