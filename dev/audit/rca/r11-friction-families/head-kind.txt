@@ -1,4 +1,0 @@
-merge(control) 660 {'main': 416, 'own': 202, 'bot': 42} {'main': '63%', 'own': '31%', 'bot': '6%'}
-RED-family 114 {'main': 74, 'own': 31, 'bot': 9} {'main': '65%', 'own': '27%', 'bot': '8%'}
-mutation-vacuous 82 {'own': 24, 'main': 55, 'bot': 3} {'own': '29%', 'main': '67%', 'bot': '4%'}
-class-open 78 {'own': 31, 'main': 41, 'bot': 6} {'own': '40%', 'main': '53%', 'bot': '8%'}

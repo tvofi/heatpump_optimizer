@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_read_landed RETURN_DEL 3e5f22da",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "        return not self._kept()",
-  "reason": "RETURN_DEL (`pass`) fails tests/finite_boundary.py's check 'after a failed read only the owner's own landed read, or a user's undo, may replace the stored document (#4496)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
-}
