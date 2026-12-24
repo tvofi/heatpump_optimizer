@@ -147,4 +147,4 @@ Detached self-tests (started by the launch step, read by waiters in the second h
     pr_args self-test: 307 checks, 0 failed
     update_pr: scoped-default and --no-ff self-test ok (8 checks)
 
-VERDICT: NOT RUN (run in progress or interrupted; see the list above)
+VERDICT: PASS
