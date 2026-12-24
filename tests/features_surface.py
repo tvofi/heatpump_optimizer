@@ -8541,6 +8541,15 @@ R.check(
 _ms_dst = [(_ms_at(3, 29, 1, 45), 1.0, 0.0, None), (_ms_at(3, 29, 3), 5.0, 0.0, None)]
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(3, 29, 1, 45), _ms_dst), 0.5)
 R.check("the DST night is cut in real minutes", _ms_parts[0].spot == 3.0, repr(_ms_parts))
+# 0.0001 h does not survive the trip through seconds: 0.0001 * 3600 / 3600 != 0.0001.
+_ms_parts = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.0001)
+R.check("an interval left whole carries the elapsed hours exactly", _ms_parts[0].hours == 0.0001, repr(_ms_parts))
+_ms_p = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.5)[0]
+R.check(
+    "without a surplus a part is priced as one stretch at its own mean, plus its mean fee",
+    _ms_p.priced() == ((0.5, _ms_p.spot + _ms_p.fee, None),),
+    repr(_ms_p.priced()),
+)
 
 R.section("R12: kWh under PV surplus are booked at the export price")
 from datetime import timezone as _ms_tz  # noqa: E402
@@ -8961,5 +8970,136 @@ _ms_led.add(_ms_dec, "scenario_comfort", kwh=1.0, sek=1.0)
 _ms_got = _ms_ss._pre_cutoff_context(_ms_led, "2026-12", _ms_led.months["2026-12"], 1, "2026-12")[3][2]
 R.check("with no live scenario hours a booked comfort line is not subtracted from the pre-cutoff total",
         _ms_got == 5.0, repr(_ms_got))
+
+R.section("R12 money: the settlement's boundaries (mutation sites)")
+from heatpump_optimizer import ledger as _mb_l  # noqa: E402
+from heatpump_optimizer import narrative as _mb_nar  # noqa: E402
+from heatpump_optimizer import optimizer as _mb_om  # noqa: E402
+from heatpump_optimizer import pv as _mb_pv  # noqa: E402
+from heatpump_optimizer import scenario_offer as _mb_so  # noqa: E402
+from heatpump_optimizer import scenario_savings as _mb_ss  # noqa: E402
+from heatpump_optimizer import slot_drivers as _mb_sd  # noqa: E402
+import numpy as _mb_np  # noqa: E402
+from plants import _ms_line, _ms_pending, _ms_settle, _ms_t  # noqa: E402
+
+
+def _mb_try(call):
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001 - a raise fails the one check
+        return repr(err)
+
+
+_mb_unpriced = _ms_pending(_ms_t, [(_ms_t, None, 0.2, None)])
+_mb_got = _mb_try(lambda: _mb_l.interval_paid_price(_mb_unpriced, _mb_l.interval_parts(_mb_unpriced, 0.5), 1.0))
+R.check("an interval with no spot has no paid price", _mb_got is None, repr(_mb_got))
+
+_mb_led = _mb_l.MonthlyLedger()
+_mb_got = _mb_try(lambda: _mb_led.add_savings_settlement(_ms_t, baseline_kw=2.0, actual_kwh=0.0, spot=1.0, dt=0.0))
+R.check("a settlement of no time books without dividing by it", _mb_got is True, repr(_mb_got))
+_mb_led = _mb_l.MonthlyLedger()
+_mb_led.add_savings_settlement(_ms_t, baseline_kw=2.0, actual_kwh=2.0, spot=1.0, dt=1.0, planned_kw=1.0,
+                               terms=_mb_l.SettleTerms(wood_free=True))
+R.check("an interval wood did not heat books the wood-free pair",
+        [_mb_led.line("2026-01", n)["kwh"] for n in _mb_l.SAVINGS_WOOD_FREE_LINES] == [1.0, 2.0])
+
+_mb_led = _mb_l.MonthlyLedger()
+_mb_led.add(_ms_t, "spot", kwh=1e-6, sek=1e-6)
+R.check("exactly 1e-6 kWh bought is energy, not a residue", _mb_led.metered_energy("2026-01")["kwh"] == 1e-6)
+
+_mb_c = _mb_try(lambda: _ms_settle(_ms_pending(_ms_t, [(_ms_t, None, 0.2, None)], pv_surplus_kw=1.0,
+                                               pv_export_price=0.5), 0.5))
+R.check("a covered interval with no spot still charges the fee on what was bought",
+        _ms_line(_mb_c, "grid_fee")["sek"] == _ms_line(_mb_c, "grid_fee")["kwh"] * 0.2
+        and _ms_line(_mb_c, "grid_fee")["kwh"] > 0, repr(_ms_line(_mb_c, "grid_fee")))
+_mb_c = _ms_settle(_ms_pending(_ms_t, [(_ms_t, 0.3, 0.1, None)], pv_surplus_kw=0.0, pv_export_price=0.5), 0.5)
+_mb_fee = _ms_line(_mb_c, "grid_fee")
+R.check("with nothing covered the fee line is the bought kWh at the fee, to the bit, and no unnamed line exists",
+        _mb_fee["sek"] == _mb_fee["kwh"] * 0.1 and "" not in _mb_c._ledger.months["2026-01"]["lines"],
+        repr(_mb_fee))
+
+for _mb_cov, _mb_want in ((1.0, [("solar_surplus", 2.0)]), (0.0, [("scheduled", 2.0)])):
+    _mb_got = _mb_l.explain_metered(2.0, 0.0, space_reason="solar_surplus", dhw_reason=None, covered=_mb_cov)
+    R.check(f"a solar step covered {_mb_cov} narrates one reason, with no empty share",
+            _mb_got == _mb_want, repr(_mb_got))
+
+_mb_got = _mb_try(lambda: _mb_nar.group_by_reason([1.0, 1.0], [1.0, 1.0], ["solar_surplus"] * 2, 1.0, [1.0], 0.5))
+R.check("a step past the covered list is narrated as bought",
+        isinstance(_mb_got, dict) and _mb_got["solar_surplus"]["kwh"] == 1.0 and _mb_got["scheduled"]["kwh"] == 1.0,
+        repr(_mb_got))
+_mb_got = _mb_nar.group_by_reason([1e-9], [1.0], ["solar_surplus"], 1.0, [0.0], 0.5)
+R.check("a bought remainder of exactly 1e-9 kWh is not narrated", "scheduled" not in _mb_got, repr(_mb_got))
+
+_mb_got = _mb_try(lambda: _mb_pv.paid_price(
+    _mb_np.array([float("inf"), 1.0]), 0.5, _mb_np.array([1.0, 1.0]), _mb_np.array([0.0, 1.0])).tolist())
+R.check("an uncovered step's price is itself even where it is not finite", _mb_got == [float("inf"), 0.5],
+        repr(_mb_got))
+
+_mb_got = [_mb_try(lambda m=m: _mb_so._row_unit(m, "sensor.x")) for m in ({}, {"sensor.x": (1, "text")})]
+R.check("a series with no or unreadable metadata has no unit", _mb_got == [None, None], repr(_mb_got))
+_mb_got = asyncio.run(_mb_so.async_validate_scenario_input(SimpleNamespace(hass=FakeHass()), {}, {}))
+R.check("a scenario step left off validates to no errors", _mb_got == {}, repr(_mb_got))
+
+
+def _mb_spread(pre, cov):
+    led = _mb_l.MonthlyLedger()
+    memo = [dict(cov) for _ in range(3)]
+    _mb_ss._apply_backfilled_totals(led, _ms_t, "2026-01", [(1.0, 1.0, 0.0)] * 2, 2.0, pre, memo)
+    return led
+
+
+for _mb_pre, _mb_cv, _mb_want, _mb_label in (
+    ((4.0, 4.0, 0.0), {"kwh": 0.0, "sek": 5.0}, 4.0, "no covered kWh leaves the SEK as priced"),
+    ((0.0, 4.0, 0.0), {"kwh": 1.0, "sek": 1.0}, 0.0, "no pre-cutoff kWh spreads no cover"),
+    ((4.0, 4.0, 0.0), {"kwh": 1.0, "sek": 1.0}, None, "covered SEK is shared by the kWh spread"),
+):
+    _mb_got = _mb_try(lambda: _mb_spread(_mb_pre, _mb_cv))
+    _mb_line = _mb_got if isinstance(_mb_got, str) else _mb_got.line("2026-01", "scenario_baseline")
+    if _mb_want is None:
+        _mb_want = _mb_line["kwh"] * 0.75 + 1.0 * min(1.0, _mb_line["kwh"] / 4.0)
+    R.check(_mb_label, not isinstance(_mb_line, str) and abs(_mb_line["sek"] - _mb_want) < 1e-9
+            and "scenario_comfort" not in _mb_got.months["2026-01"]["lines"], repr(_mb_line))
+_mb_led = _mb_l.MonthlyLedger()
+_mb_ss._apply_backfilled_totals(_mb_led, _ms_t, "2026-01", [(1.0, 0.0, 0.0)] * 2, 2.0, (4.0, 4.0, 0.0),
+                                [{"kwh": 1.0, "sek": 1.0} for _ in range(3)])
+_mb_got = _mb_led.line("2026-01", "scenario_actual")
+R.check("a line that spreads no kWh takes none of the covered SEK", _mb_got == {"kwh": 0.0, "sek": 0.0}, repr(_mb_got))
+
+_mb_led = _mb_l.MonthlyLedger()
+_mb_led.add(_ms_t, "savings_baseline" + _mb_l.COVERED_SUFFIX, kwh=3.0, sek=3.0)
+_mb_led.add(_ms_t, "scenario_baseline" + _mb_l.COVERED_SUFFIX, kwh=1.0, sek=1.0)
+_mb_got = _mb_ss._pre_covered(_mb_led, "2026-01", 0.0)[0]
+R.check("with no live hours the covered memo is all pre-cutoff", _mb_got == {"kwh": 3.0, "sek": 3.0}, repr(_mb_got))
+
+_mb_got = [bool(_mb_sd.stores_heat([0.0, r], 1)[0]) for r in (0.01, 0.015)]
+R.check("a step stores heat only above 0.01 K of rise", _mb_got == [False, True], repr(_mb_got))
+_mb_got = [bool(_mb_sd.solar_steps([s], [0.0], 1)[0]) for s in (1e-6, 2e-6)]
+R.check("a surplus of 1e-6 kW or less makes no solar step", _mb_got == [False, True], repr(_mb_got))
+
+# (capped, uncapped, thermostat heat cost, end cost, held over) -> the start's side.
+_mb_held = _mb_om._held_reference
+_mb_om._held_reference = lambda *_a: None
+for _mb_row, _mb_want in (
+    ((-10.0, -6.0, 2.0, 1.0, 0.0), -2.0), ((-6.0, -10.0, 20.0, 1.0, 0.0), -10.0),
+    ((-10.0, -10.0, 20.0, 1.0, -7.0), -3.0), ((-10.0, -10.0, 0.0, -3.0, 0.0), -3.0),
+    ((-10.0, -10.0, 20.0, -3.0, -10.0), -3.0),
+):
+    _mb_cap, _mb_unc, _mb_base, _mb_end, _mb_over = _mb_row
+    _mb_self = SimpleNamespace(
+        model=None, config=SimpleNamespace(target_temp=21.0),
+        _deferred_energy_cost=lambda *_a, caps=None, _u=_mb_unc, _c=_mb_cap, **_k: _u if caps is None else _c)
+    _mb_got = _mb_try(lambda: _mb_om.HeatPumpOptimizer._start_gap_cost(
+        _mb_self, None, None, None, None, None, {}, None, _mb_base, _mb_om.EndGap(_mb_end, _mb_over)))
+    R.check(f"the start gap of {_mb_row} is {_mb_want}", _mb_got == _mb_want, repr(_mb_got))
+_mb_om._held_reference = _mb_held
+
+_mb_prices = _mb_np.ones(24)
+_mb_prices[-1] = 2.0
+_mb_got = _mb_om.classify_space_steps(
+    _mb_np.full(24, 2.0), _mb_prices, 21.0 + 0.05 * _mb_np.arange(25), _mb_np.full(24, 18.0),
+    _mb_np.array([1.0] * 14 + [1.5] * 10), None, 24,
+    outlook=_mb_sd.WeatherOutlook(_mb_np.zeros(24), _mb_np.full(24, 21.0), 1.0))
+R.check("a step priced exactly at the cheap cut, under a dearer one, is cheap, not pre-heating",
+        _mb_got[5] == "cheap_price", repr(_mb_got[:6]))
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
