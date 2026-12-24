@@ -31,3 +31,4 @@
 1798119303 HB alive
 1798120209 HB alive
 1798120328 INBOX acked through 4
+1798120371 CKPT STOP obeyed. handoff f07477bfd77220a2243e3d0b3e582499d7c6aa5b, body 3841bb2ed8be5f9e8cf29477117844156693b9d9; unreviewed delta with batch-b f452357c at handoff-wip/r12-fix-m1-input-boundary-work 5c4d6087e840e8b9e43a31a501f7f064c512bd8a (a merge only, scope not finished) snapshot 9af7b513a2a9
