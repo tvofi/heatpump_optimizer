@@ -64,7 +64,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import Any, TypedDict, cast
 from weakref import WeakKeyDictionary
@@ -248,6 +248,22 @@ def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
 
     return list(zip(TILE_NAMES, (
         degree(-1.0), degree(1.0), {"power_cap_kw": round(0.75 * max_kw, 2)})))
+
+
+def tile_base(record: Any, overrides: Mapping[str, float]) -> Any:
+    """``record`` as the solve of a tile's ``overrides`` reads it.
+
+    The overrides move the schedule in force after an away return the plan
+    reaches (``OptimizationConfig.away_band``). A degree is held over the
+    whole horizon, so the set-back schedule before the return moves by the
+    same degree. A tile that moves no schedule gets ``record`` itself.
+    """
+    band = record.config.away_band
+    if not band or "target_temp" not in overrides:
+        return record
+    step = overrides["target_temp"] - record.config.target_temp
+    moved = {key: round(value + step, 1) for key, value in band.items() if key in overrides}
+    return replace(record, config=replace(record.config, away_band={**band, **moved}))
 
 
 def monthly_figure(overrides: Mapping[str, float], answer: Mapping[str, Any]) -> float | None:

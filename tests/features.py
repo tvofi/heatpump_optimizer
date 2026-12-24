@@ -72121,7 +72121,7 @@ R.check(
 )
 _f21_cfg = _f21_onoff.config
 _f21_sp = _f21_onoff._power_to_setpoints(
-    np.array([6.0, 0.0]), np.array([21.0, 21.0])
+    np.array([6.0, 0.0]), [None, None]
 )
 _f21_disp = _f21_onoff._power_to_displace_schedule(
     np.array([6.0] * 40), np.array([5.0] * 40)
@@ -72133,7 +72133,7 @@ _f21_onoff_two = _f21_Opt(
     )),
     _f21_Cfg(),
 )
-_f21_up, _f21_lo = _f21_onoff_two._zone_setpoints(np.array([6.0, 0.0]))
+_f21_up, _f21_lo = _f21_onoff_two._zone_setpoints(np.array([6.0, 0.0]), [None, None])
 _f21_pp = _f21_onoff.model.params
 R.check(
     "R9-F2.1 P3: every site that normalises planned power puts an on/off "
@@ -76915,20 +76915,20 @@ _ok, _got = _ux5_call(
     _ux5_idle_reason, 0, np.zeros(1), None, None, None, None, None, np.array([_ux5_thr]), _ux5_thr)
 R.check("UX-5 a fuse cap exactly at the threshold is the fuse",
         _ok and _got == _UX5_FUSE, str(_got))
-_ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), {"min_temperature": 19.0})
+_ok, _got = _ux5_call(_ux5_fold, _Ux5Away(), _PtCfg())
 R.check("UX-5 home publishes no second floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
     _ux5_fold, _Ux5Away(active=True, recovery_active=True, target_temperature=16.0),
-    {"min_temperature": 19.0})
+    _PtCfg())
 R.check("UX-5 recovery does not publish the setback floor",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=None), {"min_temperature": 19.0})
-R.check("UX-5 away with no target keeps the configured floor",
-        _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
+    _ux5_fold, _Ux5Away(active=True, target_temperature=None), _PtCfg())
+R.check("UX-5 away with no target publishes the solve's default floor",
+        _ok and isinstance(_got, dict) and _got["min_temperature"] == 16.0, str(_got))
 _ok, _got = _ux5_call(
-    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), {"min_temperature": 19.0})
+    _ux5_fold, _Ux5Away(active=True, target_temperature=19.0), _PtCfg())
 R.check("UX-5 a setback equal to the floor does not name a second one",
         _ok and isinstance(_got, dict) and "configured_min_temperature" not in _got, str(_got))
 _when = "2026-10-03T06:00:00+02:00"

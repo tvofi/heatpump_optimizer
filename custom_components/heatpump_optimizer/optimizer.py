@@ -48,7 +48,7 @@ import time as _time_mod
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from functools import partial
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
 from typing import Any, Callable, Iterable
 
@@ -4182,25 +4182,17 @@ class HeatPumpOptimizer:
         return cost_batch
 
     def _zone_setpoints(
-        self, power: np.ndarray
+        self, power: np.ndarray, times: Sequence[datetime | None]
     ) -> tuple[list[float], list[float]]:
         """Per-zone setpoints implied by a power schedule.
 
         Empty in single-zone mode, where there is only one setpoint series.
-        Both zones map the one power schedule onto [min_temp, max_temp].
+        Both zones map the one power schedule onto the band in force.
         """
         if not self.model.params.two_zone_enabled:
             return [], []
-
-        span = self.config.max_temp - self.config.min_temp
-
-        upper: list[float] = []
-        lower: list[float] = []
-        for value in power:
-            p_norm = _power_fraction(value, self.model.params)
-            upper.append(round(float(self.config.min_temp + p_norm * span), 1))
-            lower.append(upper[-1])
-        return upper, lower
+        upper = self._power_to_setpoints(power, times)
+        return upper, list(upper)
 
     def _build_result(
         self,
@@ -4242,7 +4234,7 @@ class HeatPumpOptimizer:
         # (``_grid_report``); only the baseline load array is wanted here.
         baseline_load = self.config.baseline_load_array(h.n_steps)
         grid = self._grid_report(total_power, baseline_load, h.dt, h.start_time, h.compressor_running)
-        upper_setpoints, lower_setpoints = self._zone_setpoints(space_power)
+        upper_setpoints, lower_setpoints = self._zone_setpoints(space_power, h.timestamps)
         room = upper_temps if self.model.params.two_zone_enabled else room_temps
         idle_caps = _idle_caps(h.power_caps_extra, _duty_floor(self))
         source_report = fuel_report(h.source_cost, source_kw, h.dt)
@@ -4266,7 +4258,7 @@ class HeatPumpOptimizer:
             savings_percentage=_savings_percentage(savings, baseline_cost),
             deferred_energy_cost=deferred_cost,
             fuel_cost=fuel_cost,
-            optimal_setpoints=self._power_to_setpoints(space_power, room_temps[:-1]),
+            optimal_setpoints=self._power_to_setpoints(space_power, h.timestamps),
             status=status,
             solve_time_ms=(_time_mod.monotonic() - h.t_start) * 1000,
             displace_schedule=self._power_to_displace_schedule(
@@ -6681,18 +6673,14 @@ class HeatPumpOptimizer:
         return state
 
     def _power_to_setpoints(
-        self,
-        power_schedule: np.ndarray,
-        room_temps: np.ndarray,
+        self, power_schedule: np.ndarray, times: Sequence[datetime | None]
     ) -> list[float]:
-        """Convert power schedule to equivalent temperature setpoints."""
+        """Each step's power as a temperature between the floor in force at its time and ``max_temp``."""
         setpoints: list[float] = []
-        for power, _room_t in zip(power_schedule, room_temps):
+        for power, when in zip(power_schedule, times):
+            low = self.config.in_force_at(when).min_temp
             p_norm = _power_fraction(power, self.model.params)
-            displacement = p_norm * (self.config.max_temp - self.config.min_temp)
-            setpoint = self.config.min_temp + displacement
-            setpoints.append(round(float(setpoint), 1))
-
+            setpoints.append(round(float(low + p_norm * (self.config.max_temp - low)), 1))
         return setpoints
 
     def _power_to_displace_schedule(
@@ -6759,12 +6747,12 @@ class HeatPumpOptimizer:
         """
         return planned_draws_run(space_power_schedule, dhw_power_schedule)
 
-    def _idle_action(self) -> CurrentAction:
-        """The do-nothing action: shared by the empty-plan branch and the
-        pre-horizon clamp so the two fallbacks cannot drift apart."""
+    def _idle_action(self, when: datetime | None = None) -> CurrentAction:
+        """The do-nothing action at ``when``: shared by the empty-plan branch and
+        the pre-horizon clamp so the two fallbacks cannot drift apart."""
         return {
             "power": self.model.params.min_electrical_power,
-            "setpoint": self.config.target_temp,
+            "setpoint": self.config.in_force_at(when).target_temp,
             "mode": "idle",
             "price": 0.0,
             "heat_pump_on": False,
@@ -6778,7 +6766,7 @@ class HeatPumpOptimizer:
     ) -> CurrentAction:
         """Get the current recommended action from the optimization result."""
         if not result.timestamps:
-            return self._idle_action()
+            return self._idle_action(current_time)
 
         # Instants, not wall clocks (R9 D14-s4-01): Home Assistant hands every
         # datetime in one ZoneInfo, and CPython subtracts and compares two that
@@ -6794,7 +6782,7 @@ class HeatPumpOptimizer:
             # says nothing about now, so idle like the empty-plan branch.
             step_s = starts[1] - starts[0] if len(starts) > 1 else 900.0
             if starts[0] - now_s > step_s:
-                return self._idle_action()
+                return self._idle_action(current_time)
             i = 0
         else:
             for i, start_s in enumerate(starts):

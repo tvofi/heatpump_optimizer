@@ -3875,7 +3875,7 @@ for _zs_two in (False, True):
                     two_zone_enabled=_zs_two, radiator_power_fraction=_zs_frac,
                 )),
                 _zs_cfg,
-            )._zone_setpoints(np.linspace(0.0, 7.0, 15))
+            )._zone_setpoints(np.linspace(0.0, 7.0, 15), [None] * 15)
             _zs_ok = (
                 (_zs_up, _zs_lo) == ([], []) if not _zs_two else
                 max(_zs_lo) == _zs_max

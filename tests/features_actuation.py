@@ -3625,4 +3625,112 @@ R.check(
     f"{_mf_resolved}",
 )
 
+R.section("R12-SEAM-modes-F: what is written and published reads the band in force at its time")
+from heatpump_optimizer import price_tiles as _mf_tiles, pump_arbiter as _mf_arb, whatif as _mf_whatif  # noqa: E402
+from heatpump_optimizer.const import CONF_SPACE_SETPOINT_ENTITY  # noqa: E402
+
+_MF_INDOOR = _MfNs(
+    config={CONF_SPACE_SETPOINT_ENTITY: "number.room"}, action={},
+    hass=FakeHass({"number.room": FakeState("20", attributes={"min": 10, "max": 30, "step": 0.5})}))
+_MF_ROWS = {
+    "home": _mf_edges["home"], "no return": _mf_edges["away, no return"],
+    "past the plan": _mf_edges["return past the plan"],
+    **{f"in {h} h": _mf_state(h, recovery_active=h < 10, target_temperature=16.0) for h in (6, 12, 23)},
+}
+
+
+def _mf_plan(house, state):
+    """One real solve at a flat price in an 18 C house, and the optimizer that made it."""
+    params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    opt = _mf_opt.HeatPumpOptimizer(
+        ThermalModel(params), replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, state)[0]))
+    start = ThermalState(room_temperature=18.0, slab_temperature=19.0, outdoor_temperature=0.0,
+                         upper_floor_temperature=18.0, lower_floor_temperature=18.0, dhw_temperature=50.0)
+    return opt, opt.optimize(inputs=_mf_inputs(
+        initial_state=start, prices=np.ones(96), outdoor_temps=np.zeros(96), start_time=_MF_T0))
+
+
+def _mf_floor_gaps(opt, plan, state):
+    """Steps whose set-points are not the step's power between ITS floor and max_temp."""
+    p, bad = opt.model.params, []
+    until = None if opt.config.away_until is None else state.return_time - timedelta(hours=1)
+    for i, (when, kw) in enumerate(zip(plan.timestamps, plan.power_schedule)):
+        low = 16.0 if state.active and (until is None or when < until) else 19.0
+        share = min(1.0, max(0.0, (kw - p.min_electrical_power) / (p.max_electrical_power - p.min_electrical_power)))
+        rows = [plan.optimal_setpoints] + ([plan.upper_setpoints, plan.lower_setpoints] if p.two_zone_enabled else [])
+        if any(abs(row[i] - (low + share * (opt.config.max_temp - low))) > 0.051 for row in rows):
+            bad.append((i, low, kw, [row[i] for row in rows]))
+    return bad
+
+
+_mf_sp = {(house, name): (*_mf_plan(cfg, st), st) for house, cfg in _MF_HOUSES.items() for name, st in _MF_ROWS.items()}
+_mf_written = {
+    key: (plan.power_schedule[0], _mf_arb._space_target(_MF_INDOOR, plan, _MF_T0, None, boosted=False))
+    for key, (_, plan, _st) in _mf_sp.items()}
+R.check(
+    "an indoor set-point is written at the setback floor while the plan holds heat off, whether or not the "
+    "plan reaches the return, on each supported house",
+    all(sp == 16.0 for (_, name), (kw, sp) in _mf_written.items() if name != "home" and kw == 0.0)
+    and sum(kw == 0.0 for (_, name), (kw, _sp) in _mf_written.items() if name.startswith("in ")) >= 8
+    and all(sp >= 19.0 for (_, name), (_kw, sp) in _mf_written.items() if name == "home"),
+    f"(kW, written C) now: {_mf_written}",
+)
+_mf_gaps = {k: g for k, (opt, plan, st) in _mf_sp.items() if (g := _mf_floor_gaps(opt, plan, st))}
+R.check(
+    "every step's set-point maps its power from the floor in force at that step, before and after the setback ends",
+    not _mf_gaps, f"{_mf_gaps}",
+)
+_mf_o, _mf_p, _ = _mf_sp["space only", "in 12 h"]
+_mf_empty = _MfNs(timestamps=[])
+_mf_idle = [_mf_o.get_current_action(_mf_empty, _MF_T0 + timedelta(hours=h))["setpoint"] for h in (0, 11, 12)]
+_mf_early = _mf_o.get_current_action(_mf_p, _MF_T0 - timedelta(hours=2))
+R.check(
+    "the idle action holds the target in force: an empty plan's before and after the setback ends, a clock before the plan",
+    _mf_idle == [16.0, 21.0, 21.0] and (_mf_early["mode"], _mf_early["setpoint"]) == ("idle", 16.0),
+    f"{_mf_idle}, {_mf_early}",
+)
+_mf_folds = {k: _mf_coord._fold_away(st, _MF_BASE) for k, st in _mf_edges.items()}
+_mf_floors = {k: (v.get("min_temperature"), v.get("configured_min_temperature")) for k, v in _mf_folds.items()}
+_mf_solved = {k: replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, st)[0]).in_force_at(_MF_T0).min_temp
+              for k, st in _mf_edges.items()}
+R.check(
+    "the published floor is the one the solve holds now, recovery included, and names the configured one only below it",
+    _mf_floors == {k: (None, None) if v == 19.0 else (v, 19.0) for k, v in _mf_solved.items()}
+    and _mf_floors["half an hour to the margin"] == (16.0, 19.0) and _mf_floors["margin reached"] == (None, None),
+    f"{_mf_floors} against {_mf_solved}",
+)
+
+
+class _MfTileOwner:
+    """The two attributes the tile refresh reads, and a simulate that keeps what it was asked."""
+
+    def __init__(self, asked):
+        self._ctx, self.asked = _MfNs(_config=_MfNs(price_tiles_enabled=True)), asked
+
+    async def async_simulate(self, overrides, *, limited, base, steady):
+        self.asked.append((overrides, base))
+        return {}
+
+
+def _mf_tile_targets(bands):
+    """Per tile, the comfort target its solve reads before and after the setback ends."""
+    asked = []
+    record = _mf_coord.SolveRecord(replace(_MF_BASE, **bands), _MfNs(max_electrical_power=5.0), None, None)
+    for turn in range(2):
+        owner = _MfTileOwner(asked)
+        _mf_tiles.rotation(owner).cursor = turn
+        asyncio.run(_mf_coord.HeatPumpOptimizerCoordinator._maybe_refresh_price_tile(owner, record))
+    cfgs = [_mf_whatif.scratch_copies(base.config, None, overrides)[0] for overrides, base in asked]
+    cap = _mf_tiles.tile_base(record, {"power_cap_kw": 3.0}) is record
+    return [[c.in_force_at(_MF_T0 + timedelta(hours=h)).get_comfort_temp(12.0) for h in (0, 6)] for c in cfgs], cap
+
+
+R.check(
+    "a degree tile moves the schedule by its degree before the return as after it; at home it moves the one "
+    "schedule, and the cap tile's record is the solve's own",
+    (_mf_tile_targets(_mf_bands), _mf_tile_targets(_mf_flat))
+    == (([[15.0, 20.0], [17.0, 22.0]], True), ([[20.0, 20.0], [22.0, 22.0]], True)),
+    f"{_mf_tile_targets(_mf_bands)}, home {_mf_tile_targets(_mf_flat)}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

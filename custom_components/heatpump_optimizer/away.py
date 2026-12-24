@@ -367,11 +367,18 @@ def _setback_target(opt_config: _SetbackConfig, state: AwayState | None) -> floa
     return state.setback_temperature or state.target_temperature or DEFAULT_AWAY_TEMPERATURE
 
 
-def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
-    """How far the setback lowers the configured floor, °C (``solve_bands``'
-    arithmetic); None when no setback is in force."""
+def setback_floor_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
+    """The floor ``solve_bands`` holds now for the setback, °C, before any
+    widening; None when no setback is in force."""
     target = _setback_target(opt_config, state)
-    return None if target is None else max(0.0, opt_config.min_temp - target)
+    return None if target is None else min(opt_config.min_temp, target)
+
+
+def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
+    """How far the setback lowers the configured floor, °C; None when no
+    setback is in force."""
+    floor = setback_floor_c(opt_config, state)
+    return None if floor is None else opt_config.min_temp - floor
 
 
 def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict[str, float]:

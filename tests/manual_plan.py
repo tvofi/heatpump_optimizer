@@ -2395,6 +2395,8 @@ def test_fixed_modes(R: Results) -> None:
 
 def test_pins_not_run(R: Results) -> None:
     """A step pinned on that the plan could not run is named on the override (D6-s4-01)."""
+    from types import SimpleNamespace
+
     R.section("A pinned-on step that could not run is reported (D6-s4-01)")
     override = build_override(
         space_slots=[_slot(1, 2)], dhw_slots=[_slot(3, 4)], expires_at=START + timedelta(hours=20), now=START)
@@ -2435,6 +2437,15 @@ def test_pins_not_run(R: Results) -> None:
         "a house with no hot water names every hot-water step pinned on",
         all(v[1] == dhw_on for k, v in rows.items() if not k[1]) and rows["nothing in the way", False][0] == [],
         repr({k: v for k, v in rows.items() if not k[1]}),
+    )
+    space_kw, dhw_kw = np.zeros(N), np.zeros(N)
+    space_kw[4:7], dhw_kw[4:6] = (0.08, 0.03, 0.08), 2.0
+    override.record_solve(SimpleNamespace(
+        manual_released_space=[], manual_released_dhw=[], timestamps=[START + timedelta(minutes=15 * i) for i in range(N)],
+        power_schedule=space_kw.tolist(), dhw_power_schedule=dhw_kw.tolist()))
+    R.check(
+        "a small space step beside hot water heats, by the plan's own rule; under the channel's floor or alone it does not",
+        override.not_run_space == [5, 6, 7], repr(override.not_run_space),
     )
     override.judge_now(START, 0.25, 19.0, [21.0], False)
     R.check(

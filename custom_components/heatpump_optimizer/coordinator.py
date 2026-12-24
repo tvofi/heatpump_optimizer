@@ -2541,28 +2541,22 @@ def _whatif_banded(state: Any) -> bool:
     return bool(state.active and (not state.recovery_active or (state.hours_until_return or 0.0) > 0.0))
 
 
-def _fold_away(state: away_mode.AwayState, data: Mapping[str, object]) -> AwayFold:
+def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig) -> AwayFold:
     """The away view, and the floor the plan solved against while away.
 
-    ``min_temperature`` in ``data`` is the configured floor. During a setback
-    the solve holds the lower of that and the away target; this publishes
-    that floor and names the configured one beside it. With no setback the
-    view is the away dict alone, so the payload keeps the key it had.
+    The payload's ``min_temperature`` is ``opt``'s configured floor. While a
+    setback is in force, recovery's hours before it ends included, this
+    publishes the floor the solve holds now and names the configured one
+    beside it. With no setback the view is the away dict alone, so the
+    payload keeps the key it had.
     """
-    view = cast(AwayFold, state.as_dict())
-    if not view.get("away_active") or view.get("away_recovery_active"):
-        return view
-    configured = data.get("min_temperature")
-    target = view.get("away_target_temperature")
-    if not isinstance(configured, (int, float)) or not isinstance(target, (int, float)):
-        return view
-    floor = min(float(configured), float(target))
-    if floor == float(configured):
-        return view
+    floor = away_mode.setback_floor_c(opt, state)
+    if floor is None or floor == opt.min_temp:
+        return cast(AwayFold, state.as_dict())
     return {
         **state.as_dict(),
         "min_temperature": floor,
-        "configured_min_temperature": float(configured),
+        "configured_min_temperature": opt.min_temp,
     }
 
 
@@ -8025,7 +8019,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
         data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, data),
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
@@ -8346,7 +8340,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **override.expiry_reply(),
             "space_slots": override.normalized_slots(CHANNEL_SPACE),
             "dhw_slots": override.normalized_slots(CHANNEL_DHW),
-            "pinned_space_steps": override.pinned_step_count(CHANNEL_SPACE, step_starts),
+            "pinned_space_steps": override.pinned_step_count(
+                CHANNEL_SPACE, step_starts
+            ),
             "pinned_dhw_steps": override.pinned_step_count(CHANNEL_DHW, step_starts),
         }
 
@@ -10378,7 +10374,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         name, overrides = spec
         try:
             answer = await self.async_simulate(
-                dict(overrides), limited=False, base=record, steady="power_cap_kw" in overrides
+                dict(overrides), limited=False, base=price_tiles.tile_base(record, overrides), steady="power_cap_kw" in overrides
             )
         except Exception as err:  # noqa: BLE001 - tiles are decoration
             _LOGGER.debug("Price tile %s failed: %s", name, err)
