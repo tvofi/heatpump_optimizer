@@ -1,0 +1,27 @@
+17:18:05 PASS the planted driver runs here at all 
+17:18:05 PASS a failed check by name is a kill, by the cheap driver 
+17:18:05 PASS its record is the table's own sentence 
+17:18:05 PASS a run that only crashes is no kill 
+17:18:05 PASS an uncaught error at the mutated line itself is a kill, and the record says so 
+17:18:05 PASS a site no driver notices survives, after every driver ran 
+17:18:05 PASS a driver whose unchanged run is red kills nothing 
+17:18:05 PASS a driver that notices the harmless comment kills nothing 
+17:18:05 PASS only a driver outside the traced ones notices: still found 
+17:18:05 PASS the dear driver is ended at its first failed check, and the record says so 
+17:18:05 PASS a harmless edit driven as a site is not killed 
+17:18:05 PASS with sites open the verdict is no PASS 
+17:18:05 PASS the published commit holds one ledger row a pin, on the tested head 
+17:18:05 PASS a row is its entry plus its anchor 
+17:18:05 PASS a survivor is named and the verdict is FAIL 
+17:18:05 PASS a site that only crashes is listed so, with the table's own verdict beside it 
+17:18:05 PASS all killed: PASS 
+17:18:05 PASS a second start on the same ref keeps the first one's pin and unchanged runs, and adds the rest 
+17:18:05 PASS a second start keeps what passed: the survivor stands without a new run 
+17:18:05 PASS --bases makes the unchanged and harmless runs and pins nothing 
+17:18:05 PASS a kill under a borrowed unchanged run waits for this box's own when no other run here passed that check 
+17:18:05 PASS borrowed: no traced run is made again, and both sites are pinned 
+17:18:05 PASS a run that hits its limit is no kill and no survivor 
+17:18:05 PASS no working copy is left behind 
+17:18:05 SELF-TEST PASS
+17:18:14 nothing to borrow: ciproxy/pinfast-bases-dbf2bd90 does not exist
+17:18:15 borrowed from ciproxy/pinfast-b-dbf2bd90-t2: 21 drivers timed or traced, 4 unchanged runs, 0 harmless runs
