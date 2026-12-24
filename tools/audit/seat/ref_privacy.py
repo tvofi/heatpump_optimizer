@@ -704,10 +704,6 @@ PUSHERS = {
     "tools/audit/seat/session_yield.py": ("fixture", "reads a transcript's `git push` commands as text to "
                                           "classify a refusal's outcome; its self-test's are fixture lines, "
                                           "and the module runs no git"),
-    "tools/audit/seat/token_ledger.py": (GUARDED, "publish-cloud delegates remote pushes to "
-                                         "cloud_dispatch.publish_tree_updates, calls ref_privacy.refusal on "
-                                         "session ids, validated TSV rows and telemetry refs; its own `git push` "
-                                         "calls are self-test fixtures into a throwaway bare repository"),
     "tools/policy/check-wave-script.mjs": ("fixture", "the P3 driver's assertion that the handoff "
                                             "prompt names the constant plan/r<round> push; a literal "
                                             "matched by a regex, never run"),
