@@ -5,3 +5,4 @@
 1798149626 CKPT A HANDED OFF: handoff/r12-fix-m5-card-split-p1 at 60783008d5dbf05132cd9b06913f2380156e4906 (card.mjs 2319 ok 0 fail, drift 50/50 identical); body follows on handoff-wip/r12-fix-m5-card-split-p1-body snapshot b12781f91628
 1798149646 HB part 2: base merged (D 3db5c27d + main dc1c2124) at d9c8933c; writing N4's failing test
 1798149762 CKPT part 2: card, pins and claims written; red-first run and suites under way snapshot 042a0eed6fdb
+1798150041 CKPT part 2 committed on p2; suite 2331 ok, 0 fail; browser and gate next snapshot 869ebe8c78fc
