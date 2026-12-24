@@ -909,16 +909,20 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
 
 
 def _controlled_c(inp: ArbiterInputs) -> float | None:
-    """The temperature the pump's controller holds at the set-point, °C, or ``None`` unread: the
-    supply on a flow target, the pump-loop return on a return one, and no other rung (#4402)."""
+    """What the pump's controller holds at the set-point, °C: the supply on a flow target, the return on a return one; else None (#4402)."""
     return _flow_inlet_c(inp, (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY if _return_unit(inp.config) else CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,))
+
+
+def _served_c(inp: ArbiterInputs) -> float | None:
+    """The water a power-feedback rule can run on: any rung on a return target; on a flow one the supply, or the rule cycles the pump (#4402)."""
+    return _flow_inlet_c(inp) if _return_unit(inp.config) else _controlled_c(inp)
 
 
 def _loop_off(inp: ArbiterInputs, held: ArbiterState) -> str | None:
     """Why the loop cannot run on this install, for the diagnostics; ``None`` where it can."""
     cfg = EntryConfig.from_mapping(inp.config)
     checks = (("indoor_setpoint", _flow_unit(cfg)), ("option_off", cfg.space_setpoint_power_feedback),
-              ("no_power_meter", cfg.heat_pump_power_entity), ("controlled_temperature_unread", _controlled_c(inp) is not None),
+              ("no_power_meter", cfg.heat_pump_power_entity), ("controlled_temperature_unread", _served_c(inp) is not None),
               ("power_meter_often_unread", not held.meter.gone))
     return next((why for why, ok in checks if not ok), None)
 
@@ -926,23 +930,21 @@ def _loop_off(inp: ArbiterInputs, held: ArbiterState) -> str | None:
 def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float | None, on: bool) -> float | None:
     """The space water target under the power-feedback loop, else ``base``, today's open-loop one.
 
-    On a qualifying pass (``on``, :func:`_feedback_on`) with the controlled temperature read
-    (:func:`_controlled_c`), a meter that reports often enough (``arbiter_record.MeterRate``; for one that keeps its
-    value longer, :func:`_sampled_target`) and a run known (``arbiter_record.loop_run``). Before the compressor draws, the modulation floor's target, then
-    ``base`` once that started nothing for :data:`FEEDBACK_START_HOLD`; the same on water a hot-water leg left hot (``flow_anchor.settling``).
-    While it draws, the controlled temperature plus the gain on the draw error plus the trim, within :func:`_feedback_bounds`.
+    On a qualifying pass (``on``, :func:`_feedback_on`) with the controlled temperature read (:func:`_controlled_c`) and a meter that
+    reports often enough (``arbiter_record.MeterRate``), else :func:`_sampled_target`. Before the compressor draws, the modulation
+    floor's target, then ``base`` once that started nothing for :data:`FEEDBACK_START_HOLD`; the same on water a hot-water leg left
+    hot (``flow_anchor.settling``). While it draws, that temperature plus the gain on the draw error plus the trim, in bounds.
     """
-    cv, power = _controlled_c(inp) if on else None, finite_float(inp.measured_power_kw)
-    held.meter.note(arbiter_record.meter_report(inp.hass, inp.config, now) if power is not None else None, not _return_unit(inp.config))
-    if base is None or cv is None:
+    cv, power = _controlled_c(inp), finite_float(inp.measured_power_kw)
+    running = arbiter_record.note_meter(held, inp.hass, inp.config, now, power, ran_kw(inp), not _return_unit(inp.config), cv)
+    if base is None or not on or _served_c(inp) is None:
         held.feedback = None
         return base
     if arbiter_record.sampled_pace(held):
         return _sampled_target(held, inp, now, base, power)
-    if held.meter.gone or (rec := arbiter_record.loop_run(held, now, base, power is not None)) is None:
-        held.feedback = None
+    if cv is None or (rec := arbiter_record.loop_run(held, now, base, power is not None)) is None:
         return base
-    minutes = arbiter_record.note_reading(held, rec, now, None if power is None else power >= ran_kw(inp), cv, base)
+    minutes = arbiter_record.note_reading(held, rec, now, running, cv, base)
     young = utc_elapsed_seconds(now, rec.start) < FEEDBACK_START_HOLD.total_seconds()
     if not rec.running or flow_anchor.settling(_settle(held, inp), now, FEEDBACK_START_HOLD):
         out = _start_target(held, inp, base, now, young)
@@ -954,7 +956,7 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
 
 
 def _sampled_target(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float, power: float | None) -> float | None:
-    """The target on a meter that reports too seldom for the loop, else ``base`` (``arbiter_record.sampled_run``)."""
+    """The target where the loop cannot serve the install, else ``base`` (``arbiter_record.sampled_run``)."""
     live = arbiter_record.sampled_run(held, now, base, _flow_inlet_c(inp), power, power is not None and power < ran_kw(inp))
     if live is None:
         return base
@@ -988,12 +990,10 @@ def _running_target(
 def _feedback_bounds(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, cv: float, base: float) -> tuple[float, float]:
     """``(lo, hi)`` the loop's target stays within, °C.
 
-    Never more than :data:`FEEDBACK_DOWN_K` below the controlled temperature,
-    raised by its rise since the last pass (a falling draw raises a return) and
-    lowered by a negative trim. Nor past a stop bound, a controller cut, the
-    controller's limits (:func:`_setpoint_limits_c`) or the gate (I2). Never above
-    ``base``, or the lower bound where that is higher; the ceiling and the upper
-    limits outrank both. A ``SampledRun`` has its own terms (``arbiter_record.bound_terms``) and no ``base``.
+    Never more than :data:`FEEDBACK_DOWN_K` below the controlled temperature, raised by its rise since the last
+    pass (a falling draw raises a return) and lowered by a negative trim. Nor past a stop bound, a controller cut,
+    the controller's limits (:func:`_setpoint_limits_c`) or the gate (I2). Never above ``base``, or the lower bound
+    where that is higher; the ceiling and the upper limits outrank both. A ``SampledRun`` has its own terms (``arbiter_record.bound_terms``) and no ``base``.
 
     The gate is the value a step that does not heat writes, so a heating
     write at or below it tells the controller the step is off. A cut under the lowest heating write

@@ -884,13 +884,20 @@ writes, at every 15-minute plan step:
   default) closes the value on the draw of a space-only step below full power.
   It needs the temperature the controller holds: *Supply (flow) water
   temperature* on a *Flow* unit, *Return water temperature* on a *Return* unit.
-  Without it, the value is the one written with the option off. The duty
-  control diagnostics say why in `feedback_off`.
-  - It also needs a power sensor that reports often enough: usually within
-    2 minutes on a *Return* unit and within 5 on a *Flow* unit. A sensor that
-    reports only when its value changes counts as read.
-  - On a slower sensor the value starts at the one written with the option
-    off, for 5 minutes. It then moves by 0.2 K a minute against the difference
+  Without the supply sensor, a *Flow* unit gets the value written with the
+  option off, and the duty control diagnostics say why in `feedback_off`.
+  - It also needs a power sensor that reports often enough: more often than
+    every 2 minutes on a *Return* unit and every 3 on a *Flow* unit. A sensor
+    that reports only when its value changes counts as read.
+  - After a restart the first three reports have to show it. After two slow
+    reports in a row, two hours of fast ones have to.
+  - The way of setting the value changes only while the compressor stands,
+    never during a run. There are two exceptions, and both last until the
+    compressor stops: a last reading more than 3 minutes old, and on a
+    *Return* unit a return sensor that is not read.
+  - On a slower sensor, in those two cases, and until the sensor has shown
+    its pace, the value starts at the one written with the option off, for
+    5 minutes. It then moves by 0.2 K a minute against the difference
     between the measured draw and the planned level, and stands still while
     the two are within 10 % of each other.
   - With a sensor that is regularly unavailable between its reports, it is the

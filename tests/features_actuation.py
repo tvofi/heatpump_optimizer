@@ -4010,19 +4010,22 @@ def _al_reason(unit="return", drop=(), power_entity=True, feedback=None, **extra
     coord._config = _AlConfig.from_mapping({k: v for k, v in {**dict(coord._config), **extra}.items() if k not in drop})
     coord.power, held = 1.0, _ca_pa.state_for(coord)
     out = _ca_pa._feedback(held, coord.arbiter_inputs(), _AL_NOW, 30.0, True)
-    return _ca_pa._loop_off(coord.arbiter_inputs(), held), held.feedback is not None, out
+    return _ca_pa._loop_off(coord.arbiter_inputs(), held), type(held.feedback).__name__, out
 
 
 _al_why = {
     "return": _al_reason(), "flow": _al_reason("flow"),
     "return, buffer only": _al_reason(drop=("heat_pump_return_temp_entity",), **_AL_BUF),
     "flow, no supply": _al_reason("flow", drop=("heat_pump_supply_temp_entity",)),
+    "return, no water read": _al_reason(drop=("heat_pump_return_temp_entity",)),
 }
 R.check(
-    "the loop runs on the return of a return target and the supply of a flow one; on another rung, or with the "
-    "supply unread, it writes the open-loop target and the diagnostics say why",
-    _al_why["return"][:2] == _al_why["flow"][:2] == (None, True)
-    and _al_why["return, buffer only"] == _al_why["flow, no supply"] == ("controlled_temperature_unread", False, 30.0),
+    "the loop runs on the return of a return target and the supply of a flow one; a return target on "
+    "another rung gets the sampled rule; with the supply unread, or no water at all, it is the open-loop target and the "
+    "diagnostics say why",
+    _al_why["return"] == _al_why["flow"] == (None, "FeedbackRun", 26.3)
+    and _al_why["return, buffer only"] == (None, "SampledRun", 30.0)
+    and _al_why["flow, no supply"] == _al_why["return, no water read"] == ("controlled_temperature_unread", "NoneType", 30.0),
     f"{_al_why}",
 )
 _al_whys = [_al_reason("indoor")[0], _al_reason(feedback=False)[0], _al_reason(power_entity=False)[0]]
@@ -4086,17 +4089,17 @@ R.check("an unread pass teaches the trim nothing; null control: a read one does"
 _al_out = _al_reads(None, None, None, None, None, 1.6)
 R.check(
     "a meter unread for more than 3 minutes leaves no run known: the open-loop target, which stops no pump, and no "
-    "stop gap; read again, the run starts over on the law",
-    _al_out[0] == [30.7] * 4 + [32.0, 32.0, 30.7] and _al_out[1].stop_gap_k is None
-    and _al_out[1].feedback.start == _AL_NOW + timedelta(minutes=6),
+    "stop gap; read again, the run goes on under the sampled rule",
+    _al_out[0] == [30.7] * 4 + [32.0] * 3 and _al_out[1].stop_gap_k is None and _al_out[1].meter.late
+    and type(_al_out[1].feedback).__name__ == "SampledRun",
     f"{_al_out[0]}, {_al_out[1].stop_gap_k}, {_al_out[1].feedback}",
 )
 _al_home = {kw: _al_reads(None, None, None, None, None, kw) for kw in (1.6, 0.0)}
 R.check(
     "after a long gap the first reading is no start and no stop the loop saw: running or at 0 it teaches no trim and "
-    "no stop gap; the pump gets the law's target, or the start target",
-    [(o[-1], h.stop_gap_k, round(h.trim_k, 6), h.feedback.running, h.feedback.start == _AL_NOW + timedelta(minutes=6))
-     for o, h in _al_home.values()] == [(30.7, None, -0.04, True, True), (31.5, None, -0.04, False, True)],
+    "no stop gap; the pump gets the open-loop target",
+    [(o[-1], h.stop_gap_k, h.sampled_gap_k, round(h.trim_k, 6), h.feedback.running)
+     for o, h in _al_home.values()] == [(32.0, None, None, -0.04, True), (32.0, None, None, -0.04, False)],
     f"{[(o, h.stop_gap_k, h.trim_k, h.feedback) for o, h in _al_home.values()]}",
 )
 _al_still = _al_reads(0.0, None, 0.0)
@@ -4106,7 +4109,8 @@ R.check("a pump read as stopped keeps its start target through an unread pass",
 
 def _al_rate(*minutes, flow=False, unread=False, rate=None):
     """A meter whose reports lie ``minutes`` apart, ``unread`` in between: its rate record after the last."""
-    rate, at = rate or _al_ar.MeterRate(), _AL_NOW
+    rate = rate or _al_ar.MeterRate()
+    at = rate.at or _AL_NOW
     rate.note(at, flow)
     for gap in minutes:
         if unread:
@@ -4125,25 +4129,34 @@ def _al_paced(*minutes, **kw):
 _al_slow = {
     "return": [_al_paced(*[m] * 4) for m in (1, 2, 3, 5, 10)],
     "return, unread between": [_al_paced(*[m] * 4, unread=True) for m in (1, 2, 3, 5, 10)],
-    "flow": [_al_paced(*[m] * 4, flow=True) for m in (1, 3, 5, 6, 7, 10)],
+    "flow": [_al_paced(*[m] * 4, flow=True) for m in (1, 2, 3, 4, 5, 10)],
     "flow, unread between": [_al_paced(*[m] * 4, flow=True, unread=True) for m in (1, 2, 3, 5, 10)],
 }
 R.check(
-    "the loop runs on a meter that usually reports within 2 minutes on a return target and 5 on a flow one, and on "
+    "the loop runs on a meter that reports more often than every 2 minutes on a return target and 3 on a flow one, and on "
     "neither where it goes unread between its reports as a rule",
-    _al_slow == {"return": [False, False, True, True, True], "return, unread between": [False, True, True, True, True],
-                 "flow": [False, False, False, True, True, True],
+    _al_slow == {"return": [False, True, True, True, True], "return, unread between": [False, True, True, True, True],
+                 "flow": [False, False, True, True, True, True],
                  "flow, unread between": [False, True, True, True, True]},
     f"{_al_slow}",
 )
-_al_single = [_al_paced(1, 1, 1, 40, unread=u) for u in (False, True)] + [_al_paced(5, 5, 5, 40, 5, flow=True),
-                                                                              _al_paced(40)]
-R.check("one outage of 40 minutes makes no meter slow, whether the entity kept its value or went unread; nor does a "
-        "single gap; null control: a second one does",
-        _al_single == [False] * 4 and _al_paced(1, 40, 1, 40), f"{_al_single}")
-_al_edge = _al_paced(*[2.2] * 4), _al_paced(*[4] * 4 + [2.2] * 8), _al_paced(*[4] * 4 + [2.05] * 8)
-R.check("a meter at the limit does not turn the loop on and off: 2.2 minutes keeps a running loop on and a stopped "
-        "one off; 2.05 minutes starts it again", _al_edge == (False, True, False), f"{_al_edge}")
+_al_single = [_al_paced(1, 1, 1, 40, unread=u) for u in (False, True)] + [_al_paced(2.5, 2.5, 2.5, 40, 2.5, flow=True)]
+R.check("one outage of 40 minutes makes no meter slow, whether the entity kept its value or went unread; "
+        "null control: two in a row do",
+        _al_single == [False] * 3 and _al_paced(1, 1, 40, 40), f"{_al_single}")
+_al_edge = [_al_paced(*[1] * 3 + [m] * 8) for m in (1.9, 2.0, 2.02, 2.2)], [_al_paced(*[4] * 4 + [m] * n) for m, n in ((1.9, 70), (1.75, 66), (1.75, 70))]
+R.check("a meter past the limit is never on the loop (2 min 1 s, 2 min 12 s), and one near it does not turn the loop on and "
+        "off: 1.9 minutes keeps a running loop on and a stopped one off; 1.75 minutes starts it again after two hours",
+        _al_edge == ([False, False, True, True], [True, True, False]), f"{_al_edge}")
+_al_swing, _al_swung = _al_rate(1, 1, 1), []
+for _al_i in range(720):
+    _al_rate(1.8 + 0.4 * ((_al_i * 7) % 11) / 10, rate=_al_swing)
+    _al_swung.append(_al_swing.late)
+R.check("a meter that swings between 1.8 and 2.2 minutes for a day changes rule once",
+        sum(a != b for a, b in zip([False] + _al_swung, _al_swung)) == 1 and _al_swung[-1], f"{_al_swung[:12]}")
+_al_waves = {tuple(w): _al_paced(*[1, 1, 1] + w * 72) for w in ([95 / 60] * 10 + [145 / 60] * 10, [110 / 60, 130 / 60], [2.0], [1.5])}
+R.check("a meter that swings in tens between 95 and 145 seconds stays off the loop after its first slow stretch; one at 90 "
+        "seconds stays on it", list(_al_waves.values()) == [True, False, False, False], f"{list(_al_waves.values())}")
 
 
 _al_missed = {}
@@ -4153,7 +4166,7 @@ for _al_n in (1, 2):
         _al_seen.note(None, True)
         _al_seen.note(_al_seen.at + timedelta(minutes=2), True)
     _al_missed[_al_n] = _al_seen.gone or _al_seen.late
-R.check("one missed report changes nothing on a one-minute meter; null control: a second within the last eight gives the open-loop target",
+R.check("one missed report changes nothing on a one-minute meter; null control: a second within the last eight reports gives the open-loop target",
         _al_missed == {1: False, 2: True}, f"{_al_missed}")
 
 
@@ -4182,10 +4195,10 @@ R.check(
 )
 
 
-def _al_paces(*spans, unit="return"):
-    """A running pump whose meter reports every ``n`` minutes for ``count`` reports, per span: ``(minute, kind of run,
+def _al_paces(*spans, unit="return", paced=True, off=()):
+    """A running pump whose meter reports every ``n`` minutes for ``count`` reports, per span, and that stands in the minutes ``off``: ``(minute, kind of run,
     minute it started, its target)`` at each change of the run's kind, and the arbiter's state."""
-    coord, due, at = _FbCoord(unit=unit, plan_kw=1.2), [], 0
+    coord, due, at = _FbCoord(unit=unit, plan_kw=1.2, paced=paced), [], 0
     for n, count in spans:
         due += [at + n * (i + 1) for i in range(count)]
         at = due[-1]
@@ -4195,6 +4208,7 @@ def _al_paces(*spans, unit="return"):
         now = _AL_NOW + timedelta(minutes=m)
         last = now if m in due else last
         coord.hass.states.set("sensor.fb_power", FakeState("1.6", unit="kW", last_updated=last - timedelta(seconds=1), last_reported=last))
+        coord.power = 0.0 if m in off else 1.6
         out = _ca_pa._feedback(held, coord.arbiter_inputs(), now, 32.0, True)
         kind = type(held.feedback).__name__
         if not seen or seen[-1][1] != kind:
@@ -4202,23 +4216,43 @@ def _al_paces(*spans, unit="return"):
     return seen, held
 
 
-_al_two = {n: _al_paces((n, 4))[0][-1][1] for n in (1, 2, 3, 10)}
-_al_flow5 = {n: _al_paces((n, 4), unit="flow")[0][-1][1] for n in (3, 5, 6, 10)}
-R.check("a meter that keeps its value for more than 2 minutes on a return target, or 5 on a flow one, gets the sampled "
-        "rule, and up to that the loop",
-        _al_two == {1: "FeedbackRun", 2: "FeedbackRun", 3: "SampledRun", 10: "SampledRun"}
-        and _al_flow5 == {3: "FeedbackRun", 5: "FeedbackRun", 6: "SampledRun", 10: "SampledRun"}, f"{_al_two} {_al_flow5}")
-_al_turns, _al_turned = _al_paces((1, 10), (5, 4), (1, 9))
-_al_flow_turns = _al_paces((1, 10), (10, 4), (1, 9), unit="flow")
+_al_holds = {off: [(m, k) for m, k, _s, _o in _al_paces((1, 10), (3, 8), off=off)[0]] for off in ((), (25,))}
+R.check("a meter that turns slow in a run leaves the loop once the compressor stands, while its reading is still in use",
+        _al_holds == {(): [(0, "FeedbackRun")], (25,): [(0, "FeedbackRun"), (25, "SampledRun")]}, f"{_al_holds}")
+_al_blind = _FbCoord(plan_kw=1.2, paced=False)
+_al_blind.hass.states.get(_AL_CV).state = "31.00"
+for _al_m in range(12):
+    _al_blind.power = None if _al_m == 4 else 1.6
+    _al_blind.hass.states.set("sensor.fb_power", FakeState("1.6", unit="kW", last_updated=_AL_NOW, last_reported=_AL_NOW + timedelta(minutes=_al_m)))
+    _ca_pa._feedback(_ca_pa.state_for(_al_blind), _al_blind.arbiter_inputs(), _AL_NOW + timedelta(minutes=_al_m), 32.0, True)
+R.check("a pass that cannot read whether the compressor runs is no standstill: the sampled rule stays",
+        type(_ca_pa.state_for(_al_blind).feedback).__name__ == "SampledRun" and _ca_pa.state_for(_al_blind).meter.late,
+        f"{_ca_pa.state_for(_al_blind)}")
+_al_two = {n: _al_paces((n, 4), paced=False, off=(1, 2, 3))[0][-1][1] for n in (1, 2, 3, 10)}
+_al_flow5 = {n: _al_paces((n, 4), unit="flow", paced=False, off=range(12))[0][-1][1] for n in (2, 3, 4, 10)}
+R.check("a meter that keeps its value for 2 minutes on a return target, or 3 on a flow one, gets the sampled "
+        "rule after a restart, and a faster one the loop",
+        _al_two == {1: "FeedbackRun", 2: "SampledRun", 3: "SampledRun", 10: "SampledRun"}
+        and _al_flow5 == {2: "FeedbackRun", 3: "SampledRun", 4: "SampledRun", 10: "SampledRun"}, f"{_al_two} {_al_flow5}")
+_al_new = {(unit, n, off): [(m, k) for m, k, _s, _o in _al_paces((n, 12), unit=unit, paced=False, off=off)[0]]
+           for unit in ("return", "flow") for n in (1, 5) for off in ((), (6,), tuple(range(60)))}
+R.check("after a restart a meter's pace is unknown: the sampled rule holds until two gaps show it reports often enough, "
+        "and then until the compressor stands; a five-minute meter never gets the loop",
+        all(_al_new[u, 1, ()] == [(0, "SampledRun")] and _al_new[u, 1, (6,)] == [(0, "SampledRun"), (6, "FeedbackRun")]
+            and _al_new[u, 1, tuple(range(60))] == [(0, "SampledRun"), (2, "FeedbackRun")]
+            and all(_al_new[u, 5, off] == [(0, "SampledRun")] for off in ((), (6,), tuple(range(60)))) for u in ("return", "flow")),
+        f"{_al_new}")
+_al_turns, _al_turned = _al_paces((1, 10), (5, 4), (1, 135), off=(37, 155))
+_al_flow_turns = _al_paces((1, 10), (10, 4), (1, 135), unit="flow", off=(57, 175))
 R.check("so does one on a flow target, one minute to ten and back",
         [k for _m, k, _s, _o in _al_flow_turns[0]] == ["FeedbackRun", "SampledRun", "FeedbackRun"]
         and all(start == m for m, _k, start, _o in _al_flow_turns[0])
-        and (_al_flow_turns[1].stop_gap_k, _al_flow_turns[1].sampled_gap_k) == (None, None), f"{_al_flow_turns[0]}")
-R.check("a meter that changes its pace in a run, one minute to five and back: each change ends the run and the next rule "
-        "starts its own, on the open-loop target or the loop's, and no change teaches a stop",
+        and _al_flow_turns[1].stop_gap_k is None, f"{_al_flow_turns[0]}")
+R.check("a meter that changes its pace in a run, one minute to five and back for two hours: the loop's run ends once its reading "
+        "is over 3 minutes old, the sampled rule's once the compressor stands, the next rule starts its own, and no change teaches the loop a stop",
         [k for _m, k, _s, _o in _al_turns] == ["FeedbackRun", "SampledRun", "FeedbackRun"]
-        and _al_turns[0][3] < 31.0 and _al_turns[1][3] == 32.0 and _al_turns[2][3] < 31.0
-        and all(start == m for m, _k, start, _o in _al_turns) and (_al_turned.stop_gap_k, _al_turned.sampled_gap_k) == (None, None),
+        and _al_turns[0][3] < 31.0 and _al_turns[1][3] == 32.0 and _al_turns[2][3] < 32.0
+        and all(start == m for m, _k, start, _o in _al_turns) and _al_turned.stop_gap_k is None,
         f"{_al_turns} {_al_turned.stop_gap_k} {_al_turned.sampled_gap_k}")
 # The replays of dev/audit/harnesses/m4_rate.py: one planned run on a synthetic pump, in the slow and the fast
 # controller's hardest cell. The limits are the harness's record of main and of a one-minute meter.
@@ -4234,7 +4268,7 @@ _al_runs = {
     for i in (1, 9)}
 R.check(
     "a slow meter starts the pump no more often than recorded for main or a one-minute meter, per cell, and one that "
-    "goes unread between its reports no more than main; one outage or change of pace costs one more, two in one cold cell",
+    "goes unread between its reports no more than main; one outage or change of pace costs one more",
     all(starts <= limit for starts, limit in _al_runs.values()),
     f"{ {k: v for k, v in _al_runs.items() if v[0] > v[1]} }",
 )
@@ -4242,25 +4276,37 @@ R.check(
 _al_before = {
     ("ret_cold", "hold3", 1, 1): (3.910539, 1), ("ret_cold", "hold5", 8, 3): (3.676418, 2), ("ret_cold", "hold10", 8, 5): (3.7118, 2),
     ("ret_warm", "hold3", 9, 0): (3.809377, 1), ("ret_warm", "hold5", 9, 2): (3.688247, 2),
-    ("flow", "hold6", 7, 2): (2.799808, 4), ("flow", "hold6", 9, 1): (2.78246, 9), ("flow", "hold10", 1, 5): (2.134373, 5)}
+    ("flow", "hold6", 7, 2): (2.799808, 4), ("flow", "hold6", 9, 1): (2.78246, 9), ("flow", "hold10", 1, 5): (2.134373, 5),
+    ("flow", "hold4", 9, 1): (2.508936, 10), ("flow", "hold5", 8, 0): (2.650726, 9)}
 _al_now = {}
 for _al_k in _al_before:
     _al_kw, _al_n = _al_mr.run(_al_k[0], _al_k[1], _al_mr.arms.CELLS[_al_k[2]], _al_k[3])
     _al_now[_al_k] = (round(_al_kw, 6), _al_n)
-R.check("where the meter keeps its value past 2 minutes on a return target, or 5 on a flow one, every run draws and starts as before this change",
+R.check("where the meter keeps its value past 2 minutes on a return target, or 3 on a flow one, every run draws and starts as before this change",
         _al_now == _al_before, f"{_al_now}")
 # The same on the small pump of plants.py: (starts, starts allowed), the most of main's one and a one-minute meter's.
 _al_small = {
     (unit, meter, kw): (_fb_sim(unit=unit, plan_kw=kw, meter=meter)["starts"], limit)
-    for unit, meter, kw, limit in (("flow", ("hold", 5, 0), 0.53, 2), ("flow", ("hold", 5, 2), 0.53, 2),
+    for unit, meter, kw, limit in (("flow", ("hold", 3, 0), 0.53, 2), ("flow", ("hold", 5, 2), 0.53, 2),
                                    ("flow", ("hold", 5, 4), 1.0, 1), ("flow", ("hold", 6, 0), 0.53, 2),
                                    ("return", ("hold", 2, 1), 0.53, 2), ("return", ("hold", 3, 1), 0.53, 2),
                                    ("return", ("hold", 5, 2), 1.0, 1))}
 R.check("on a small pump a slow meter costs no start more than a one-minute one",
         all(starts <= limit for starts, limit in _al_small.values()), f"{_al_small}")
+_al_paused = {}
+for _al_unit, _al_sh in (("flow", 0.5), ("flow", 1.0), ("return", 0.5), ("return", 1.0)):
+    _al_sim = _fb_sim(unit=_al_unit, stop_hyst=_al_sh, plan_kw=0.53, min_off=5.0)
+    _al_off = [t for t in _al_sim["trace"] if t[1] <= 0]
+    _al_paused[_al_unit, _al_sh] = _al_sim["starts"], len(_al_off), len({t[6] for t in _al_off})
+R.check("on a pump that stays off for at least 5 minutes after a stop the first low-level run still has one extra start, "
+        "and the trim does not move while the pump is off",
+        all(starts == 2 and off >= 5 and trims == 1 for starts, off, trims in _al_paused.values()), f"{_al_paused}")
 _al_cvless = _al_reads(1.6, 1.6, cv_lost=(1,))
-R.check("one pass with the controlled temperature unread writes the open-loop target and ends the run, with no stop gap",
-        _al_cvless[0] == [30.7, 32.0, 30.7] and _al_cvless[1].stop_gap_k is None, f"{_al_cvless[0]}")
+_al_retless = _al_reads(*[1.6] * 9, 0.0, 1.6, cv_lost=(1,), unit="return")
+R.check("one pass with the controlled temperature unread writes the open-loop target and ends the run, with no stop gap; on a return "
+        "target the sampled rule then stays until the compressor stands",
+        _al_cvless[0] == [30.7, 32.0, 30.7] and _al_retless[0][:7] == [30.7] + [32.0] * 6 and _al_retless[0][-1] < 31.0
+        and _al_cvless[1].stop_gap_k is None and _al_retless[1].stop_gap_k is None, f"{_al_cvless[0]} {_al_retless[0]}")
 
 # --- a planned hot-water run on a tank the pump would not start on (#4404) ---
 _AL_SEL, _AL_TANK, _AL_CLIMATE, _AL_DUTY = "select.al_mode", "sensor.al_tank", "climate.al_dhw", "sensor.al_duty"

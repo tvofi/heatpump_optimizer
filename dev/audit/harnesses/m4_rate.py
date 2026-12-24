@@ -11,10 +11,9 @@
 # --phases: each holdN and goneN at every minute its report can fall on, the worst of them per cell.
 # --check: exit 1 where a cell starts more often than LIMITS has it. LIMITS is a record, not a reading of
 #   the code: per cell the higher of the starts at main 29be5a7849 and of the one-minute meter's when it
-#   was set, and main's alone where the meter goes unread between its reports, or keeps its value for more
-#   than two minutes on a return target or five on a flow one. One outage, or a change of pace, may cost
-#   one start more than main's, and two in one cell, the slow controller with a 0.5 K stop margin and a
-#   0.5 K entity step on a cold return.
+#   was set, and main's alone where the meter goes unread between its reports, or keeps its value for
+#   two minutes or more on a return target or three on a flow one. One outage, or a change of pace, may cost
+#   one start more than main's.
 # Null control: meter each1 equals m4_arms.py --law today but for the 20 W of meter noise added here.
 # Expected at main 29be5a7849, most starts in a cell, flow / return: each1 11/2, hold5 9/2, gone5 4/1.
 import argparse
@@ -87,8 +86,9 @@ def run(unit, meter, cell, phase=None):
 #: Starts allowed per cell, in the order of ``arms.CELLS``, by (unit, how the meter goes away): see the header.
 LIMITS = {
     ("flow", ""): (6, 6, 4, 5, 7, 7, 2, 2, 8, 8, 1, 1),
-    ("flow", "late"): (6, 6, 5, 5, 8, 8, 3, 4, 9, 9, 1, 1),
+    ("flow", "late"): (6, 6, 5, 5, 8, 8, 3, 4, 10, 10, 1, 1),
     ("flow", "gone"): (4, 3, 1, 1, 4, 3, 1, 1, 1, 1, 1, 1),
+    ("flow", "pace"): (6, 6, 5, 5, 8, 8, 3, 3, 9, 8, 1, 1),
     ("flow", "out"): (4, 3, 2, 2, 4, 3, 2, 2, 2, 2, 2, 2),
     ("ret_warm", ""): (2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1),
     ("ret_warm", "gone"): (1,) * 12,
@@ -97,15 +97,15 @@ LIMITS = {
     ("ret_cold", ""): (2, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1),
     ("ret_cold", "gone"): (1,) * 12,
     ("ret_cold", "late"): (1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1),
-    ("ret_cold", "out"): (2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2),
+    ("ret_cold", "out"): (2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2),
 }
 
 
 def allowed(unit, meter):
     """The recorded limit of each cell."""
-    if meter.startswith("hold") and int(meter[4:]) > (5 if unit == "flow" else 2):
+    if meter.startswith("hold") and int(meter[4:]) >= (3 if unit == "flow" else 2):
         return LIMITS[unit, "late"]
-    return LIMITS[unit, next((v for k, v in (("gone", "gone"), ("out", "out"), ("pace", "out")) if meter.startswith(k)), "")]
+    return LIMITS[unit, next((v for k, v in (("gone", "gone"), ("out", "out"), ("pace", "pace" if unit == "flow" else "out")) if meter.startswith(k)), "")]
 
 
 def phases(meter, every):
