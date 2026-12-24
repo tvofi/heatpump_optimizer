@@ -1,0 +1,30 @@
+ok    runtime-received=True reads=1 | control Thread kwargs | 
+ok    runtime-received=True reads=1 | json.dumps default= | 
+ok    runtime-received=True reads=1 | json.dumps default= in a dict | 
+ok    runtime-received=True reads=1 | json.dump default= | 
+ok    runtime-received=False reads=1 | inspect.unwrap stop= | 
+ok    runtime-received=True reads=1 | urlencode quote_via= (4 arguments) | TypeError
+ok    runtime-received=False reads=1 | shutil.move copy_function (2 arguments) | TypeError
+ok    runtime-received=False reads=0 | types.new_class exec_body | 
+ok    runtime-received=True reads=1 | context run | 
+ok    runtime-received=True reads=1 | to_thread | 
+ok    runtime-received=True reads=1 | finalize | 
+ok    runtime-received=True reads=1 | heapq.merge key= | 
+ok    runtime-received=True reads=1 | bisect key=, searched value | 
+ok    runtime-received=True reads=1 | bisect key=, item | 
+ok    runtime-received=True reads=1 | nlargest key= | 
+ok    runtime-received=True reads=1 | min key= over one iterable | 
+ok    runtime-received=True reads=1 | filterfalse | 
+ok    runtime-received=True reads=1 | submit | 
+ok    runtime-received=True reads=1 | executor map | 
+ok    runtime-received=True reads=1 | map over dict values | 
+ok    runtime-received=True reads=1 | map over a generator | 
+ok    runtime-received=True reads=1 | map over a map | 
+ok    runtime-received=True reads=1 | map over chain | 
+ok    runtime-received=True reads=1 | map over repeat | 
+ok    runtime-received=True reads=1 | operator.call | 
+ok    runtime-received=True reads=1 | match capture of the callable | 
+ok    runtime-received=True reads=1 | for over callables | 
+ok    runtime-received=True reads=1 | comprehension over callables | 
+ok    runtime-received=True reads=1 | match capture of the hub | 
+ok    runtime-received=False reads=1 | asdict dict_factory null-ish | TypeError

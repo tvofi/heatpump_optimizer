@@ -1,0 +1,170 @@
+== out_wt_find_m7_hub_event_lambda.txt
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_by_reference] = 1
+RESULT hub_solve_writes [control_partial] = 1
+RESULT hub_solve_writes [wrapped_in_lambda] = 1
+control moves the counter: True (0 -> 1)
+respelled [wrapped_in_lambda]: 0 -> 1 (seen)
+NO-HOLE
+rc=0
+== out_wt_find_m7_hub_held_off_path.txt
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_coordinator_held] = 1
+RESULT hub_solve_writes [constructed_in_place] = 1
+RESULT hub_solve_writes [held_by_local_collaborator] = 1
+RESULT hub_solve_writes [element_of_a_list] = 1
+control moves the counter: True (0 -> 1)
+respelled [constructed_in_place]: 0 -> 1 (seen)
+respelled [held_by_local_collaborator]: 0 -> 1 (seen)
+respelled [element_of_a_list]: 0 -> 1 (seen)
+NO-HOLE
+rc=0
+== out_wt_find_m7_hub_indirect_call.txt
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_direct_call] = 1
+RESULT hub_solve_writes [executor_job] = 1
+RESULT hub_solve_writes [functools_partial] = 1
+RESULT hub_solve_writes [nested_def] = 1
+control moves the counter: True (0 -> 1)
+respelled [executor_job]: 0 -> 1 (seen)
+respelled [functools_partial]: 0 -> 1 (seen)
+respelled [nested_def]: 0 -> 1 (seen)
+NO-HOLE
+rc=0
+== out_wt_find_m7_hub_seen_spellings.txt
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [tuple_bind] = 1
+RESULT hub_solve_writes [walrus] = 1
+RESULT hub_solve_writes [ifexp] = 1
+RESULT hub_solve_writes [for_tuple_literal] = 1
+RESULT hub_solve_writes [kwonly_param] = 1
+RESULT hub_solve_writes [augassign] = 1
+RESULT hub_solve_writes [del_attr] = 1
+RESULT hub_solve_writes [dunder_dict_item] = 1
+tuple_bind: seen
+walrus: seen
+ifexp: seen
+for_tuple_literal: seen
+kwonly_param: seen
+augassign: seen
+del_attr: seen
+dunder_dict_item: seen
+rc=0
+== out_wt_find_m7_hub_yielded.txt
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_returned] = 1
+RESULT hub_solve_writes [contextmanager_yield] = 1
+control moves the counter: True (0 -> 1)
+respelled [contextmanager_yield]: 0 -> 1 (seen)
+NO-HOLE
+rc=0
+== out_wt_find_m7_payload_any_import_alias.txt
+RESULT untyped_payload_keys [baseline] = 0
+RESULT untyped_payload_keys [control_Any] = 1
+RESULT untyped_payload_keys [control_module_alias] = 1
+RESULT untyped_payload_keys [control_typed_int] = 0
+RESULT untyped_payload_keys [import_alias] = 1
+control moves the counter: True (0 -> 1)
+respelled [import_alias]: 0 -> 1 (seen)
+NO-HOLE
+rc=0
+== out_wt_find_m7_payload_second_producer.txt
+RESULT untyped_payload_keys [baseline] = 0
+RESULT untyped_payload_keys [control_cycle_payload] = 1
+RESULT untyped_payload_keys [off_cycle_publish] = 1
+RESULT untyped_payload_keys [async_set_updated_data] = 1
+control moves the counter: True (0 -> 1)
+respelled [off_cycle_publish]: 0 -> 1 (seen)
+respelled [async_set_updated_data]: 0 -> 1 (seen)
+NO-HOLE
+rc=0
+== out_wt_find_m7_payload_unfollowed_expr.txt
+RESULT untyped_payload_keys [baseline] = 0
+RESULT untyped_payload_keys [control_return_d] = 1
+RESULT untyped_payload_keys [control_dict_of_d] = 1
+RESULT untyped_payload_keys [d_copy] = 1
+RESULT untyped_payload_keys [copy_deepcopy] = 1
+RESULT untyped_payload_keys [mappingproxy] = 1
+RESULT untyped_payload_keys [dict_of_pairs] = 1
+RESULT untyped_payload_keys [binop_merge] = 1
+RESULT untyped_payload_keys [tuple_bound] = 1
+control moves the counter: True (0 -> 1)
+respelled [d_copy]: 0 -> 1 (seen)
+respelled [copy_deepcopy]: 0 -> 1 (seen)
+respelled [mappingproxy]: 0 -> 1 (seen)
+respelled [dict_of_pairs]: 0 -> 1 (seen)
+respelled [binop_merge]: 0 -> 1 (seen)
+respelled [tuple_bound]: 0 -> 1 (seen)
+NO-HOLE
+rc=0
+== out_wt_json_control_kwargs.txt
+RESULT hub_solve_writes [control_kwargs] = 1
+rc=0
+== out_wt_json_json_dumps_default.txt
+RESULT hub_solve_writes [json_dumps_default] = 1
+rc=0
+== out_wt_json_json_dumps_default_obj_kw.txt
+RESULT hub_solve_writes [json_dumps_default_obj_kw] = 1
+rc=0
+== out_wt_key_control_after.txt
+RESULT hub_solve_writes [control_after] = 1
+rc=0
+== out_wt_key_dumps_object.txt
+RESULT hub_solve_writes [dumps_object] = 0
+rc=0
+== out_wt_key_nlargest_pairs.txt
+RESULT hub_solve_writes [nlargest_pairs] = 0
+rc=0
+== out_wt_key_sorted_callables.txt
+RESULT hub_solve_writes [sorted_callables] = 0
+rc=0
+== out_wt_key_sorted_objects.txt
+RESULT hub_solve_writes [sorted_objects] = 0
+rc=0
+== out_wt_seams_event.txt
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_by_reference] = 1
+RESULT hub_solve_writes [bound_wrapper_object] = 1
+rc=0
+== out_wt_seams_hub.txt
+RESULT hub_solve_writes [baseline] = 0
+RESULT hub_solve_writes [control_direct] = 1
+RESULT hub_solve_writes [nested_def_calls_helper] = 1
+RESULT hub_solve_writes [list_append] = 1
+RESULT hub_solve_writes [dict_store] = 1
+RESULT hub_solve_writes [dict_items] = 1
+RESULT hub_solve_writes [enumerate] = 1
+rc=0
+== out_wt_seams_payload.txt
+RESULT untyped_payload_keys [baseline] = 0
+RESULT untyped_payload_keys [control_return_d] = 1
+RESULT untyped_payload_keys [for_bound] = 1
+RESULT untyped_payload_keys [dict_comprehension] = 0
+rc=0
+== out_wt_unl_dunder_call.txt
+RESULT hub_solve_writes [dunder_call] = 1
+rc=0
+== out_wt_unl_kwargs_control.txt
+RESULT hub_solve_writes [kwargs_control] = 1
+rc=0
+== out_wt_unl_pool_kwds.txt
+RESULT hub_solve_writes [pool_kwds] = 1
+rc=0
+== out_wt_unl_pool_map_func_kw.txt
+RESULT hub_solve_writes [pool_map_func_kw] = 1
+rc=0
+== out_wtold_key_control_after.txt
+RESULT hub_solve_writes [control_after] = 1
+rc=0
+== out_wtold_key_dumps_object.txt
+RESULT hub_solve_writes [dumps_object] = 0
+rc=0
+== out_wtold_key_nlargest_pairs.txt
+RESULT hub_solve_writes [nlargest_pairs] = 1
+rc=0
+== out_wtold_key_sorted_callables.txt
+RESULT hub_solve_writes [sorted_callables] = 1
+rc=0
+== out_wtold_key_sorted_objects.txt
+RESULT hub_solve_writes [sorted_objects] = 1
+rc=0

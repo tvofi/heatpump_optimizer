@@ -1,0 +1,13 @@
+diff --git a/tools/audit/archscore/metrics/common.py b/tools/audit/archscore/metrics/common.py
+index 38ec139412..5d1fdca1ce 100644
+--- a/tools/audit/archscore/metrics/common.py
++++ b/tools/audit/archscore/metrics/common.py
+@@ -1519,7 +1519,7 @@ class Engine:
+         for _ in range(MAX_PATH):  # what the callables return is given back to them, until it adds nothing
+             out, had = [], len(hubs)
+             for role, off in called:
+-                bound = {} if in_order else self._filled(role, off, frozenset(hubs))
++                bound = {} if in_order else self._filled(role, off, frozenset(hubs) | {r for r in got if r[0] in (*_CALLABLE, "inst")})
+                 for p, r in rest.get((role, off), {}).items():
+                     bound[p] = bound.get(p, EMPTY) | r
+                 out.append((role, bound))

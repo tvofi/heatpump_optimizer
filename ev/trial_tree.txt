@@ -1,0 +1,1 @@
+trial (callables and objects added to the pool), hub_solve_writes on the tree: rc=124 225s

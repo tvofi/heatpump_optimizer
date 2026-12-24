@@ -1,0 +1,40 @@
+ok    runtime=1 reads=1 plain=0 | control | 
+ok    runtime=1 reads=1 plain=0 | key: callable is the item | 
+ok    runtime=1 reads=1 plain=0 | key: callable is an argument, max | TypeError
+MISS  runtime=1 reads=0 plain=0 | key: object is the item | 
+MISS  runtime=1 reads=0 plain=0 | key: object is the item, min | 
+ok    runtime=1 reads=1 plain=0 | default=: callable before | 
+MISS  runtime=1 reads=0 plain=0 | default=: object before | 
+ok    runtime=1 reads=1 plain=0 | default=: holder before | 
+ok    runtime=1 reads=1 plain=0 | default=: pair callable+hub before | 
+ok    runtime=1 reads=1 plain=0 | key: holder item | 
+ok    runtime=1 reads=1 plain=0 | key: pair item | 
+ok    runtime=1 reads=1 plain=0 | map: pair item | 
+ok    runtime=1 reads=1 plain=0 | starmap: pair | 
+ok    runtime=1 reads=1 plain=0 | starmap: _app | 
+ok    runtime=1 reads=1 plain=0 | map: callables zipped | 
+ok    runtime=1 reads=1 plain=0 | operator.call item map | 
+MISS  runtime=1 reads=0 plain=0 | callable returned by callable | 
+ok    runtime=1 reads=1 plain=0 | callable returned by package fn | 
+MISS  runtime=1 reads=0 plain=0 | partial of outside, called | 
+ok    runtime=1 reads=1 plain=0 | partial of outside, handed | 
+ok    runtime=1 reads=1 plain=0 | package subclass of outside class | 
+ok    runtime=1 reads=1 plain=0 | package subclass, super().__init__ | 
+MISS  runtime=1 reads=0 plain=0 | package subclass inherits method, sort | 
+ok    runtime=1 reads=1 plain=0 | nested container held | 
+ok    runtime=1 reads=1 plain=0 | hub two deep in a held container | 
+ok    runtime=1 reads=1 plain=0 | hub three deep in a held container | 
+ok    runtime=1 reads=1 plain=0 | hub yielded by a package generator | 
+ok    runtime=1 reads=1 plain=0 | hub yielded by generator, chained | 
+ok    runtime=1 reads=1 plain=0 | held generator | 
+ok    runtime=1 reads=1 plain=0 | fold with callable initial | 
+ok    runtime=1 reads=1 plain=0 | partial kw then map | 
+ok    runtime=1 reads=1 plain=0 | partial f= kw | 
+ok    runtime=1 reads=1 plain=0 | filter callables | 
+ok    runtime=1 reads=1 plain=0 | groupby callables | 
+ok    runtime=1 reads=1 plain=0 | groupby callables key= | 
+ok    runtime=1 reads=1 plain=0 | re.sub callable | 
+ok    runtime=1 reads=1 plain=0 | heapq.merge callables | 
+ok    runtime=1 reads=1 plain=0 | nlargest callables | 
+ok    runtime=1 reads=1 plain=0 | sort method callables | 
+MISS  runtime=1 reads=0 plain=0 | nlargest pairs | 
