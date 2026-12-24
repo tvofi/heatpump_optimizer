@@ -2,3 +2,4 @@
 1798122645 CKPT heartbeat: claimed pins-3 job, checkout next snapshot 60cb9c556c91
 1798122649 HB alive
 1798123253 HB alive
+1798123400 CKPT BLOCKED: frugal inline-search guard refuses every tool call (budget 5 exceeded); pin run still in background, result not yet published snapshot b13f39aa6ae7
