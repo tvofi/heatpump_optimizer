@@ -583,7 +583,7 @@
       "message": "Optimaliseringen kjørte ikke for {entry_ids}: færre enn fire strømpristrinn var tilgjengelige"
     },
     "factory_reset_not_applied": {
-      "message": "Tilbakestillingen til fabrikkinnstillinger av {entry_id} ble ikke utført: Home Assistant nektet å laste ut oppføringen; innstillinger og lært tilstand er uendret, og bare angre-øyeblikksbildet tilbakestillingen tar først ble lagret"
+      "message": "Tilbakestillingen til fabrikkinnstillinger av {entry_id} ble ikke utført: Home Assistant nektet å laste ut oppføringen, eller lagret læring kunne ikke leses (loggen navngir filen); innstillinger og lært tilstand er uendret"
     },
     "run_optimization_solve_failed": {
       "message": "Optimaliseringen kjørte ikke for {entry_ids}: løsningen mislyktes; feilen står i integrasjonens logg"
@@ -2218,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
       "factory_reset_not_loaded": "Integrasjonen kjører ikke, så det er ingenting å tilbakestille. Rett det som stoppet den, og prøv igjen.",
-      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først."
+      "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, eller lagret læring kunne ikke leses (loggen navngir filen), så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først."
     }
   },
   "selector": {

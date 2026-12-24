@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_peek BOOLOP b532d0e6",
+  "killed_by": "tests/features_surface.py",
+  "old": "        while self._reading is not None and not self._reading.done():",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`while self._reading is not None or not self._reading.done():`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=13."
+}
