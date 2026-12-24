@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:validate_tibber_token RETURN_DEL ccab1713",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "            return \"cannot_connect\"",
+  "reason": "Pinned by R11-MUTPIN-config-flow: tests/config_flow_steps.py helper_boundaries() kills RETURN_DEL (`pass`); tools/audit/seat/mutant_run.py --spec --cmd 'python3 tests/config_flow_steps.py' printed KILLED at the fix head and SURVIVED at a5dbe3d3a0, with its NULL mutant surviving at both."
+}

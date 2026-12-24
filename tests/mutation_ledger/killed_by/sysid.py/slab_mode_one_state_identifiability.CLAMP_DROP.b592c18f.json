@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:slab_mode_one_state_identifiability CLAMP_DROP b592c18f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    settle_band = min(config.settle_hours, config.step_hours, config.relax_hours)",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`settle_band = (config.settle_hours)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

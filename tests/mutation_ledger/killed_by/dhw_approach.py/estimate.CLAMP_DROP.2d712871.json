@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:estimate CLAMP_DROP 2d712871",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return float(min(km_median(samples), LEG_MIN_MAX_MINUTES))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return float((km_median(samples)))`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3."
+}

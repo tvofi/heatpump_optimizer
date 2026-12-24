@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/rooms.py:house_c RETURN_DEL eb645a30",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return fallback_c if measured is None else measured",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

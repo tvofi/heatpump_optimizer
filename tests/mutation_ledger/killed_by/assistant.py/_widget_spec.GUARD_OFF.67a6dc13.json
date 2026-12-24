@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:_widget_spec GUARD_OFF 67a6dc13",
+  "killed_by": "tests/assistant.py",
+  "old": "    if widget is bool or name == \"BooleanSelector\":",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

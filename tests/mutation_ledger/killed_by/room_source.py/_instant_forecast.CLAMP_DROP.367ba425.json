@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_instant_forecast CLAMP_DROP 367ba425",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    p_val = min(st.release_kw, step_cap) if step_cap > 0.0 else st.release_kw",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`p_val = (st.release_kw) if step_cap > 0.0 else st.release_kw`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

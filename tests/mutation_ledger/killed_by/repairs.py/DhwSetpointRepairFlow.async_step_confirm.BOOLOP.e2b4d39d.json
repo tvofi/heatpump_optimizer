@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/repairs.py:DhwSetpointRepairFlow.async_step_confirm BOOLOP e2b4d39d",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if entity_id and value is not None:",
+  "reason": "R11-MUTPIN-repairs: BOOLOP (`if entity_id or value is not None:`) sends a notice naming its entity but no value or target to `float(None)`, which raises and leaves the flow unfinished. tests/features_surface.py's `a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow` reads it: `mutant_run.py --spec`, SURVIVED NULL and SURVIVED at the merge base 0718b3c629, KILLED at the head. The nightly drain at 004f30d3f5 also recorded tests/typing_ruler.py rc=0 -> rc=1 on it."
+}

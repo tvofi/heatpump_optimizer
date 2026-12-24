@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe_cop GUARD_OFF 60c6595a",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
+}

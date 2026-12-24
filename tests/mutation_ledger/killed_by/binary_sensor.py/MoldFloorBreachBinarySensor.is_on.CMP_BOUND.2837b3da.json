@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/binary_sensor.py:MoldFloorBreachBinarySensor.is_on CMP_BOUND 2837b3da",
+  "killed_by": "tests/entities.py",
+  "old": "        return bool(shortfall is not None and shortfall >= self._margin_c())",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --in-place --spec` (NULL survived): CMP_BOUND (`return bool(shortfall is not None and shortfall > self._margin_c())`) took tests/entities.py from rc=0 to rc=1 on the check 'a shortfall exactly at the configured margin fires the breach'."
+}

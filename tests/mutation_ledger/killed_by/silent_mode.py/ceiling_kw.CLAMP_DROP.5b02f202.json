@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/silent_mode.py:ceiling_kw CLAMP_DROP 5b02f202",
+  "killed_by": "tests/features.py",
+  "old": "    return max(float(fraction), CAPACITY_FLOOR_FRACTION) * float(p_max)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (float(fraction)) * float(p_max)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_self_priced_rounds CMP_BOUND 8bbac4c2",
+  "killed_by": "tests/features_plan.py",
+  "old": "            planner, h, p_max, space_demand=np.where((dhw > 1e-6) & (space >= headroom - 1e-3), p_max, space),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`planner, h, p_max, space_demand=np.where((dhw >= 1e-6) & (space >= headroom - 1e-3), p_max, space),`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
+}

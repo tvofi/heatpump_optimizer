@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:ramp_levels CMP_BOUND 1f7b7342",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if profile is None or floor_kw <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if profile is None or floor_kw < 0.0:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

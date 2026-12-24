@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:meter_on_kw CLAMP_DROP 77c92d8a",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return max(threshold, min(IDLE_MARGIN * idle, float(params.min_electrical_power)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return (threshold)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4. Each of the 2 sites under this anchor was killed."
+}

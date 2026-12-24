@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_horizon_weather CMP_BOUND d6e1109a",
+  "killed_by": "tests/features_model.py",
+  "old": "            if not np.any(room_heat_kw > 0.0):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not np.any(room_heat_kw >= 0.0):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

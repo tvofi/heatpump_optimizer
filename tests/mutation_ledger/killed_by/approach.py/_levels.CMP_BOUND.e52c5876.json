@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:_levels CMP_BOUND e52c5876",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if level <= (1.0 + tolerance) * floor_kw:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if level < (1.0 + tolerance) * floor_kw:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

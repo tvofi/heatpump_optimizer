@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._outage_recovery_active CMP_BOUND 8274eedf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            and utc_elapsed_seconds(self._outage_recovery_until, now) > 0",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`and utc_elapsed_seconds(self._outage_recovery_until, now) >= 0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

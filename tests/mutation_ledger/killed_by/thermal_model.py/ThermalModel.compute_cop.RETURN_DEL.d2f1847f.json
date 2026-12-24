@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.compute_cop RETURN_DEL d2f1847f",
+  "killed_by": "tests/features_model.py",
+  "old": "            return self._cop_law(outdoor_temp, humidity, flow_temp)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

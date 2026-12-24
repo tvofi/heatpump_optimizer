@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/settings_index.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if TYPE_CHECKING:` -> `if False:`): TYPE_CHECKING is False at runtime, so both skip the block, which holds only the type-checking imports of homeassistant.config_entries.ConfigFlowResult and config_flow.HeatPumpOptimizerOptionsFlow; under `from __future__ import annotations` nothing evaluates either name, and the block is what keeps settings_index from importing config_flow at runtime (config_flow imports settings_index). Measured by the R11-OUTSIDE-SETTINGS-FIND fixer: `mutant_run.py --diff dc0facbae733...HEAD --path custom_components/ --cmd 'env PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py'` printed `SURVIVED custom_components/heatpump_optimizer/settings_index.py:36 GUARD_OFF` with every check green, the same mirror of currency.py's and off_restore.py's equivalent @module GUARD_OFF triage.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_replay_fabric RETURN_DEL 78f14859",
+  "killed_by": "tests/features_model.py",
+  "old": "    return await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h, label, heat_kw)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+}

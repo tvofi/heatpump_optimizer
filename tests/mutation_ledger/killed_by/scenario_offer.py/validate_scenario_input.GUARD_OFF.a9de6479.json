@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input GUARD_OFF a9de6479",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if source == c.SCENARIO_SOURCE_TEMPLATE and template == c.SCENARIO_TEMPLATE_FLAT:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

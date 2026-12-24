@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:_slot_liters_and_hours RETURN_DEL c7d9af7a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return (liters, start, end, hours) if hours > 0.0 else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

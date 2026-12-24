@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_layouts_for BOOLOP 640b3833",
+  "killed_by": "tests/features_model.py",
+  "old": "        _positional(layout) if contradicted and layout.key in _LAYOUT_TEXT_POSITIONAL else layout",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`_positional(layout) if contradicted or layout.key in _LAYOUT_TEXT_POSITIONAL else layout`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

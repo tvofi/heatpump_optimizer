@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics BOOLOP d04ce226",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        readable = not occupied and self.charge_settle.quiet(heated_interval, settling)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`readable = not occupied or self.charge_settle.quiet(heated_interval, settling)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._over_excursion CMP_BOUND 99ddf8d0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            and abs(room_temp - base) > self.config.max_excursion_c",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`>= self.config.max_excursion_c`) fails the `R11-MUTPIN-sysid 99ddf8d0` check of tests/guard_pins.py, which requires a move of exactly max_excursion_c (dyadic 20.5 - 20.0 against 0.5) not to be over it; NULL mutant survived."
+}

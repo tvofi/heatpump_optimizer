@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CLAMP_DROP 8af99f39",
+  "killed_by": "tests/features_surface.py",
+  "old": "    e_mean = sum(max(0.0, item[1]) for item in covered) / n_cov",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`e_mean = sum((0.0) for item in covered) / n_cov`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

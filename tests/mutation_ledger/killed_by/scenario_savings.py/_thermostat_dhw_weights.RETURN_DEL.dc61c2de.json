@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_dhw_weights RETURN_DEL dc61c2de",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return [item[2] + w_dhw for item in covered]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

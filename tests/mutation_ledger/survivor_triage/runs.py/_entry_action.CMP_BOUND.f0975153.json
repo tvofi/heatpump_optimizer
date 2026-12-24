@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:_entry_action CMP_BOUND f0975153",
+  "old": "    if not entry_kwh > 0.0:",
+  "reason": "Survived every check of tests/features_plan.py's approach section (its 15 checks, including the six checks this repair to pull request 3907 added, which kill 25 of the diff's 30 unpinned sites), driven one mutant at a time with a comment-only null control surviving beside it; `not entry_kwh >= 0.0` differs from `not entry_kwh > 0.0` only at entry_kwh == 0.0, where the run action is the lambda instead of _shift: it returns (bal + change + 0.0, paid + 0.0) on both arms of `ran`, equal to _shift's (bal + change, paid) for every balance and payment, so no reader can tell them apart. Measured at 9983dab637 plus the repair's checks.",
+  "verdict": "equivalent"
+}

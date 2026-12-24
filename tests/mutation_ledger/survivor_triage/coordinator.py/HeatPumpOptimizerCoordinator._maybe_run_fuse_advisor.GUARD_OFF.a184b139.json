@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor GUARD_OFF a184b139",
+  "old": "        if fuse is None:",
+  "reason": "Equivalent (GUARD_OFF, `if fuse is None:` to `if False:`). _fuse_kw() is effective_config.fuse_kw(), and effective_config is ctx._config itself; EntryConfig.fuse_kw returns None exactly when main_fuse_amperes <= 0. The mutant reads that same amps and takes max(a for a in FUSE_LADDER_A if a < amps, default=None); every ladder rating is positive (16 to 63 A), so none is below a non-positive amps, smaller is None and the method returns before any store read, advisor write or simulate call: the original's outcome. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

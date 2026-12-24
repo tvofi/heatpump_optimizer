@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_record.py:_load GUARD_OFF 98074540",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if ahead := drop_ahead(rec.history, int(now.timestamp()) // 60):",
+  "reason": "GUARD_OFF (`if False:`) fails tests/features_inputs.py's check '#4482: rows ahead of the clock are dropped from every column, the reached ones stay, and recording goes on', driven through the whole script; green on the unedited tree."
+}

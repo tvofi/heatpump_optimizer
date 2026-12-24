@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_get_options_flow RETURN_DEL cadb5e46",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        return HeatPumpOptimizerOptionsFlow(config_entry)",
+  "reason": "Recorded by R11-MUTPIN-config-flow: `mutation_table.py --anchor '<this anchor>' --scripts tests/config_flow_steps.py` at a5dbe3d3a0 printed killed by tests/config_flow_steps.py for RETURN_DEL (`pass`), beside its comment-only null control surviving."
+}

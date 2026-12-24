@@ -1,0 +1,68 @@
+[
+ {
+  "name": "conflictexit",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "if [ \"$urc\" = 76 ] && [ -n \"$cm\" ]; then  # mut:conflictexit",
+  "new": "if false; then  # mut:conflictexit"
+ },
+ {
+  "name": "conflictmain-hold",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "if [ -z \"$mainnow\" ] || [ \"$mainnow\" = \"$cm\" ]; then  # mut:conflictmain",
+  "new": "if true; then  # mut:conflictmain"
+ },
+ {
+  "name": "conflictmain-never",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "if [ -z \"$mainnow\" ] || [ \"$mainnow\" = \"$cm\" ]; then  # mut:conflictmain",
+  "new": "if false; then  # mut:conflictmain"
+ },
+ {
+  "name": "disposedkey",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "[ -f \"$f.disposed\" ] && grep -qxF \"$key\" \"$f.disposed\" && continue  # mut:disposedkey",
+  "new": ":  # mut:disposedkey"
+ },
+ {
+  "name": "disposerecord",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "| sort -u >> \"$hf.disposed\";; esac  # mut:disposerecord",
+  "new": "| sort -u > /dev/null;; esac  # mut:disposerecord"
+ },
+ {
+  "name": "stalefixer",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "case $3 in \"stale-verdict blocked \"*) ;; *) return 0;; esac  # mut:stalefixer",
+  "new": "return 0  # mut:stalefixer"
+ },
+ {
+  "name": "verdictkind",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "why=\"stale-verdict ${vk:-unread} verdict at handoff head",
+  "new": "why=\"stale-verdict verdict at handoff head"
+ },
+ {
+  "name": "replayfixer",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "{ level_line probe-refused \"$ref\" \"$sha\" \"$why\" >> \"$state/cloud-level-refused.$$\"; stale_fixer \"$ref\" \"$sha\" \"$why\"; }",
+  "new": "{ level_line probe-refused \"$ref\" \"$sha\" \"$why\" >> \"$state/cloud-level-refused.$$\"; }"
+ },
+ {
+  "name": "disposeconflict",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
+  "new": "cut -f1 \"$hf.tries\" 2>/dev/null"
+ },
+ {
+  "name": "disposeanykey",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "awk -v p=\"${1#refs/heads/handoff/} $2 \" 'index($0, p) == 1'",
+  "new": "awk 1"
+ },
+ {
+  "name": "conflictclear",
+  "file": "tools/audit/seat/cloud_relay.sh",
+  "old": "awk -F'\\t' -v k=\"$key\" '$1 != k' \"$f.conflict\" > \"$f.conflict.$$\"; mv -f \"$f.conflict.$$\" \"$f.conflict\"",
+  "new": ":"
+ }
+]

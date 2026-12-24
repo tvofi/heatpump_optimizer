@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_price_ranked_start CMP_BOUND fc7a9935",
+  "old": "    if energy_kwh <= 0 or p_max <= 0 or dt <= 0:",
+  "reason": "Three mutants under one anchor. `dt < 0` is killed by tests/guard_pins.py's existing check 01e740ed (`_price_ranked_start(..., dt=0.0)` is the all-off schedule; the mutant divides by zero). The other two are equivalent: `energy_kwh < 0` lets energy 0 through, where the loop's first test `remaining <= 0` breaks at once and returns the same zeros; `p_max < 0` lets p_max 0 through, where every step writes `take = min(0, ...) = 0` (or -0.0, equal as a float) and `remaining` never moves, so the schedule is the same zeros. A disposition covers the whole anchor, so the anchor is triaged and the killed twin is recorded here. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track CLAMP_DROP 20ba716f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    self.hold_minutes += min(gap_min, 90.0)",
+  "reason": "Pinned by R11-MUTPIN-legionella (mutant_run.py --spec, NULL surviving): CLAMP_DROP (`self.hold_minutes += (gap_min)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1, failing only `R11-MUTPIN-legionella 20ba716f one long observation gap claims at most 90 min of hold`."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard._load_switch_record GUARD_OFF 006ef79f",
+  "killed_by": "tests/features.py",
+  "old": "        if isinstance(owned, list):",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=14."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_history.py:drop_ahead RETURN_DEL 99957f3e",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return ahead",
+  "reason": "RETURN_DEL (`pass`) fails tests/features_inputs.py's check '#4482: a row at the clock is kept, the count of dropped rows is told, and a second pass drops none', driven through the whole script; green on the unedited tree."
+}

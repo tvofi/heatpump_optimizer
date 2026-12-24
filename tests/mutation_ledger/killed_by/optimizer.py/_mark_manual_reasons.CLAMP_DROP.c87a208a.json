@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_mark_manual_reasons CLAMP_DROP c87a208a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    for i in range(min(len(out), len(pins))):",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`for i in range((len(out))):`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer c87a208a short pins leave the reasons' tail'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

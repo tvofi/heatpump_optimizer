@@ -1,0 +1,1 @@
+{"kind": "CONST", "file": "custom_components/heatpump_optimizer/flow_lift.py", "line": 51, "old": "FLOW_BIAS_MIN_SAMPLES = 5", "new": "FLOW_BIAS_MIN_SAMPLES = 10", "anchor": "custom_components/heatpump_optimizer/flow_lift.py:<module> CONST fac59c9f"}

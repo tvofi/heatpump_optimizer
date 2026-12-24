@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant.py:_check_scalar GUARD_OFF 07822d63",
+  "killed_by": "tests/assistant.py",
+  "old": "        if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+}

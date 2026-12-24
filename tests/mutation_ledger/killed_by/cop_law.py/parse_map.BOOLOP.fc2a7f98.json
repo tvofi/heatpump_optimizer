@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:parse_map BOOLOP fc2a7f98",
+  "killed_by": "tests/features_model.py",
+  "old": "    lines = [ln for ln in str(text or \"\").splitlines() if ln.strip() and not ln.strip().startswith(\"#\")]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`lines = [ln for ln in str(text or \"\").splitlines() if ln.strip() or not ln.strip().startswith(\"#\")]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

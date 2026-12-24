@@ -1,0 +1,15 @@
+D0-s1-01	verified	open-at-main	group: R11-REINTAKE-dhw-seeds
+D1-s1-02	verified	open-at-main	group: R11-REINTAKE-test-barriers
+D4-s1-02	weakened	fixed-at-main	none (fixed at main, 123db89390)
+D4-s1-04	weakened	open-at-main	group: R11-REINTAKE-card-slot-floor
+D5-s1-01	weakened	open-at-main	carry: R11-SEAM-docs
+D5-s1-02	weakened	partially-fixed-at-main	carry (open part): R11-SEAM-docs
+D5-s1-03	verified	open-at-main	carry: R11-SEAM-docs
+D5-s1-04	verified	open-at-main	carry: R11-SEAM-docs
+D13-s1-01	weakened	open-at-main	held: P-R11-REINTAKE-INSTRUMENTS in r11/R11-PROPOSALS.md (instrument freeze, round-end triage)
+D13-s3-01	weakened	open-at-main	held: P-R11-REINTAKE-INSTRUMENTS in r11/R11-PROPOSALS.md (instrument freeze, round-end triage)
+D13-s3-02	unreproduced	partially-fixed-at-main	none
+D13-s3-03	verified	open-at-main	held: P-R11-REINTAKE-INSTRUMENTS in r11/R11-PROPOSALS.md (instrument freeze, round-end triage)
+D14-s2-04	verified	open-at-main	held: P-R11-REINTAKE-INSTRUMENTS in r11/R11-PROPOSALS.md (instrument freeze, round-end triage)
+D14-s3-02	verified	open-at-main	group: R11-REINTAKE-unload-reap
+D14-s3-03	weakened	partially-fixed-at-main	group (open test-gap part): R11-REINTAKE-test-barriers

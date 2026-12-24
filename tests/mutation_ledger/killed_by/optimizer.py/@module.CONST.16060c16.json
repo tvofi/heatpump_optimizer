@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST 16060c16",
+  "killed_by": "tests/guard_pins.py",
+  "old": "_SAFETY_REPAIR_ROUNDS = 3",
+  "reason": "Recorded by `mutation_table.py --anchor`: CONST (`_SAFETY_REPAIR_ROUNDS = 6`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

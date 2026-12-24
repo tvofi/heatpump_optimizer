@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics RETURN_DEL d7923b87",
+  "old": "        return None",
+  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the statement is the last one in async_learn_dynamics, after an `if not took:` whose arm only awaits, so deleting it lets the coroutine fall off its end and return None -- the same value on every input. It stands for the typing ruler (mypy --strict's `return` check on a `-> str | None` function). R11-RECUT-dhw-charge-heat's drive of the diff's mutants with tests/features_inputs.py: SURVIVED, beside every UnflaggedCharge mutant killed but the triaged float-equality bounds.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_first_solve_branches CMP_BOUND dee3af5e",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return (opt.config.start_price > 0 and _priced_stops(opt) is not None and space_pins is None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return (opt.config.start_price >= 0 and _priced_stops(opt) is not None and space_pins is None`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

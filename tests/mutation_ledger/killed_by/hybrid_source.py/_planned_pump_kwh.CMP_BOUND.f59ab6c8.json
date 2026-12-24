@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:_planned_pump_kwh CMP_BOUND f59ab6c8",
+  "killed_by": "tests/features_model.py",
+  "old": "    return sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i < len(cops))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i <= len(cops))`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

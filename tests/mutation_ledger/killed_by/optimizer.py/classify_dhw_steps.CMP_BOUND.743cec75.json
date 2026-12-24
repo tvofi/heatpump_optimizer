@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:classify_dhw_steps CMP_BOUND 743cec75",
+  "killed_by": "tests/features_dhw.py",
+  "old": "    legionella_block = _legionella_block(power[:n_steps] > threshold, legionella_step)",
+  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`legionella_block = _legionella_block(power[:n_steps] >= threshold, legionella_step)`) took tests/features_dhw.py from rc=0 failed=0 to rc=1 failed=1."
+}

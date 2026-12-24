@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_drive_pumps CLAMP_DROP ac0a742d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                dt_hours = max(ctx._opt_config.dt_hours, 1e-6)",
+  "reason": "CLAMP_DROP (`dt_hours = (ctx._opt_config.dt_hours)`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator ac0a742d a zero-length step walks the plan at the floor' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

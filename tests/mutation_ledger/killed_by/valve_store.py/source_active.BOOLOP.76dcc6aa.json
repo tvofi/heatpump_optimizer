@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:source_active BOOLOP 76dcc6aa",
+  "killed_by": "tests/features.py",
+  "old": "    return source is not None and source.capacity_kw > 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return source is not None or source.capacity_kw > 0.0`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}

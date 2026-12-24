@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:ConfigAssistantMixin GUARD_OFF 35c6d2f1",
+  "old": "    if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if TYPE_CHECKING:` -> `if False:`): TYPE_CHECKING is False at run time, so the mutant and the head execute the same statements; the block only declares, for the type checker, `async_step_finish_setup` and `async_step_quick_setup`, which `config_flow.HeatPumpOptimizerConfigFlow` defines; at run time it is skipped either way. Reported surviving by `mutant_run.py --report-only --diff 8265899a67...HEAD --cmd 'python3 tests/assistant.py'` and `mutation_table.py --pin-killed` (R11-AI-SETUP-ASSISTANT-P2 red repair); its checker is tests/typing_ruler.py, which reads the block's removal as attr-defined errors.",
+  "verdict": "equivalent"
+}

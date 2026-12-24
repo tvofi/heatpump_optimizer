@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:map_cop CMP_BOUND 7500a014",
+  "old": "    above = s > ys[-1]",
+  "reason": "Alive under `mutation_table.py --pin-killed --scripts tests/features_model.py,tests/config_flow_steps.py` at 8397b20bb0. `s >= ys[-1]` differs from `>` only for a supply equal to the top row. There the mutant multiplies the top row's COP by `carnot_ratio(rating, rating, s, ys[-1])` with `s == ys[-1]`: `carnot_flow` and `carnot_ref` are the same expression of the same floats, their quotient is exactly 1.0, the 0.25 floor leaves it, and `value * 1.0` is `value` bitwise.",
+  "verdict": "equivalent"
+}

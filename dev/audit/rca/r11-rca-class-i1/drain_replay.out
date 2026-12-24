@@ -1,0 +1,36 @@
+run stock shards killed lives split timed_out not_run runner_min min_per_driven
+44075266849 2127 3 18 27 0 0 198 616 13.7
+44211136256 2127 4 36 55 0 1 228 971 10.6
+44270682877 2091 4 22 56 2 0 240 930 11.6
+44403259638 2068 4 30 48 3 0 239 892 11.0
+44432094532 2068 4 29 37 1 0 253 832 12.4
+44648884205 2003 4 36 51 2 0 231 919 10.3
+44846317664 1967 4 14 36 2 0 268 930 17.9
+44968652826 1950 4 27 37 3 0 253 669 10.0
+45091355082 1919 4 22 40 1 0 257 820 13.0
+45300031206 1897 4 23 40 0 0 257 813 12.9
+45521325964 1874 4 14 31 0 0 274 899 20.0
+45731557683 1850 4 16 29 0 0 274 896 19.9
+45911887743 1818 4 12 36 0 0 271 904 18.8
+45919083139 1818 4 26 46 2 0 245 860 11.6
+TOTAL runs=14 driven=911 killed=325 lives=569 runner_min=11952 min_per_driven=13.1 lives_share=0.625
+DISTINCT lives identities=437
+REPEAT lives drives the record skips=111 (~1456 runner-min at 13.1 min per driven site)
+FLIP lives-then-killed identities=1
+    ('custom_components/heatpump_optimizer/topology.py', 'if field == "lower_floor_loss_ratio":', 'GUARD_OFF')
+NULL record cleared nightly: skips=0 flips=0
+FOLD rows=401 already printed lives by a drain=163 {'guard': 53, 'clamp': 26, 'boundary': 74, 'constant': 10}
+FOLD first printed at run 44075266849: 9
+FOLD first printed at run 44211136256: 31
+FOLD first printed at run 44270682877: 12
+FOLD first printed at run 44403259638: 16
+FOLD first printed at run 44432094532: 9
+FOLD first printed at run 44648884205: 19
+FOLD first printed at run 44846317664: 9
+FOLD first printed at run 44968652826: 5
+FOLD first printed at run 45091355082: 12
+FOLD first printed at run 45300031206: 14
+FOLD first printed at run 45521325964: 4
+FOLD first printed at run 45731557683: 7
+FOLD first printed at run 45911887743: 10
+FOLD first printed at run 45919083139: 6

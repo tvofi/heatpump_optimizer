@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:restored_row GUARD_OFF 6ca8df7b",
+  "killed_by": "tests/block_duty.py",
+  "old": "    if start is None or start != plan_step_start(start):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=2."
+}

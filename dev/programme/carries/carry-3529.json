@@ -1,0 +1,17 @@
+{
+  "_comment": [
+    "Carry destination for outside issue #3529 (Bankaifan): the mode the pump reads after a connection gap longer than the SHI watchdog.",
+    "No live roster group owns the start-up and reconnect write seam: R11-OUTSIDE-RESTART-BASELINE-WRITE (#4265) and R11-OUTSIDE-DHW-RESTART-HEATING-CUT are done, and R11-OUTSIDE-DHW-EVIDENCE-P3 (#4281) owns duty evidence, not the plan-start write."
+  ],
+  "issue": 3529,
+  "stage": "the fix for #3529's reconnect gap: writing the plan's mode at start-up and at reconnect, so a pump whose SHI released its blocks is not left in heating_dhw until the first plan",
+  "carries": [
+    {
+      "from": "the contributor's comment 7656738703 on #3529 (2026-12-12T17:43Z), over the per-restart table in comment 7656617198 measured from their CSV (attachment on comment 7656108603), read against #4265 as merged at f5c94d305a971694f941fb62f3e16fc38a76fc2e",
+      "effect": "narrows",
+      "control": "From the contributor's CSV, per restart, select before -> after and the time until the first plan write: 2026-12-07 11:42:17Z heating -> heating_dhw for 11m56s; 2026-12-08 20:53:02Z (after a Luxtronik connection loss of about 5 h) heating -> heating_dhw for 11m15s; 2026-12-09 10:34:42Z (pump state frozen from 03:03Z) heating -> heating_dhw for 11m37s. Null control: 2026-12-08 12:20:22Z, an HA restart of about 4 min, under the 600 s watchdog, came back as heating. The contributor states the select comes from their Luxtronik integration and is a view of SHI block registers 10050 (heating) and 10051 (DHW), which the SHI releases after a reset or after 600 s without a write, and (0, 0) reads as heating_dhw. #4265 defers the integration's own unload hand-back by UNLOAD_GRACE_S (300 s) and leaves the first write to the first plan, so it does not change any row above whose gap exceeded 600 s. Re-established on the tree by the #3529 restart rows #4265 added, PYTHONPATH=tests/hastub python3 tests/features_actuation.py (they cover the unload grace only; the reconnect row over 600 s is this carry's to add).",
+      "remeasure": "The figures are the contributor's snapshot of 2026-12-07 to 2026-12-09. At your merge base, fetch the CSV into its own empty directory, read it only with python3 -I, and re-derive the four rows; then drive a setup after a simulated pump connection loss longer than 600 s on tests/hastub and read the time from setup to the first select write. A first write at the first plan (minutes later) is the defect; a write at setup is a tree that already covers it.",
+      "brief": "After setup and after a pump reconnect, the integration writes the plan's mode at once instead of at the first plan, when the select reads a mode the plan did not ask for. Keep #4265's unload grace and #4223's rule that a charge the pump runs on its own across a restart is kept. Do not hard-code the SHI watchdog: the write is owed whenever the read-back mode differs from the plan's, whatever released it. D12 matrix from python3 -I tools/audit/enumerate.py d12-cells --pairs --repo .: mode select mapped yes/no x DHW enabled yes/no x actual-duty role mapped yes/no x gap kind (HA restart under 600 s, integration reload, pump connection loss over 600 s), with the 2026-12-08 12:20Z restart as the null control. Credit @Bankaifan in the PR body."
+    }
+  ]
+}

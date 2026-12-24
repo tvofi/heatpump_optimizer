@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.get_current_action CMP_BOUND 4ae5aa94",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            step_s = starts[1] - starts[0] if len(starts) > 1 else 900.0",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`step_s = starts[1] - starts[0] if len(starts) >= 1 else 900.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_stored_forecast CLAMP_DROP 82ca8ef3",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    cap_h = min(3.0 * tau, FORECAST_HORIZON_CAP_HOURS)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cap_h = (3.0 * tau)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

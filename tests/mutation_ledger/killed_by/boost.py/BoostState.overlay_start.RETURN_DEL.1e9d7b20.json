@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.overlay_start RETURN_DEL 1e9d7b20",
+  "killed_by": "tests/boost_drift_replay.py",
+  "old": "        return self.space_since or utc_shift(end, -self.length_of(CHANNEL_SPACE))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_drift_replay.py from rc=0 failed=0 to rc=1 failed=1."
+}

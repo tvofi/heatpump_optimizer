@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_poisoned CMP_BOUND 9d779121",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "        return abs(value) >= ABSURD",
+  "reason": "CMP_BOUND (`return abs(value) > ABSURD`) fails tests/finite_boundary.py's check 'an int of magnitude exactly ABSURD is quarantined and one below is kept (the int bound is inclusive)': `mutant_run.py --spec` KILLED poisoned_int_bound, NULL SURVIVED, at the base's test file SURVIVED."
+}

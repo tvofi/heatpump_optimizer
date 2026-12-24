@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/narrative.py:group_by_reason CMP_BOUND 52c605d5",
+  "killed_by": "tests/features_surface.py",
+  "old": "        price = float(prices[i]) if i < len(prices) else 0.0",
+  "reason": "Recorded by hand for R11-MUTPIN-narrative, 2026-12-06: CMP_BOUND (`i <= len(prices)`) fails tests/features_surface.py's check \"a step past the end of the price list counts its energy and hours at a zero price\" (KILLED), measured by tools/audit/seat/mutant_run.py --spec against 3f0c3c8393 plus this group's checks; the unedited tree passes it (NULL SURVIVED), and at 3f0c3c8393 without the checks the same mutant SURVIVED."
+}

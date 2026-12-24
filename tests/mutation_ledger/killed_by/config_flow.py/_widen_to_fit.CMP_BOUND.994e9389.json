@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit CMP_BOUND 994e9389",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        if fitted_low is not None and number_value < fitted_low:",
+  "reason": "Pinned by R11-MUTPIN-config-flow: tests/config_flow_steps.py helper_boundaries() kills CMP_BOUND (`if fitted_low is not None and number_value <= fitted_low:`); tools/audit/seat/mutant_run.py --spec --cmd 'python3 tests/config_flow_steps.py' printed KILLED at the fix head and SURVIVED at a5dbe3d3a0, with its NULL mutant surviving at both."
+}

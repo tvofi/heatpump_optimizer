@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track CMP_BOUND 667a5f81",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                if self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:",
+  "reason": "Pinned by R11-MUTPIN-legionella (mutant_run.py --spec, NULL surviving): CMP_BOUND (`if self.hold_minutes <= DHW_LEGIONELLA_HOLD_MINUTES:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1, failing only `R11-MUTPIN-legionella 667a5f81 a hold of exactly the hold minutes credits the cycle`."
+}

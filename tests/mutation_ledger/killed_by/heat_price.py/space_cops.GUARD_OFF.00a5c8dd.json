@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:space_cops GUARD_OFF 00a5c8dd",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if buffer_temps is None or len(buffer_temps) < n:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

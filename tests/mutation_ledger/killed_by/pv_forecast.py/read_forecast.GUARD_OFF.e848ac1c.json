@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pv_forecast.py:read_forecast GUARD_OFF e848ac1c",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if not entities or midnight is None or n_steps <= 0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

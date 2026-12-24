@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:slab_settlement_cap RETURN_DEL 9ca17e9f",
+  "killed_by": "tests/plan_view.py",
+  "old": "    return min(target + q_demand / params.slab_heat_transfer_floored, params.buffer_max_temp)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+}

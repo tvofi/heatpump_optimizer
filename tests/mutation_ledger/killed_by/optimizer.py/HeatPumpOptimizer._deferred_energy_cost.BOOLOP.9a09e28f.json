@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._deferred_energy_cost BOOLOP 9a09e28f",
+  "killed_by": "tests/features.py",
+  "old": "        if include_dhw and source_price is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if include_dhw or source_price is not None:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

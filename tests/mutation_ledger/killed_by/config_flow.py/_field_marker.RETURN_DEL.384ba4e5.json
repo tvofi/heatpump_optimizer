@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_field_marker RETURN_DEL 384ba4e5",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    return (vol.Required if row.required else vol.Optional)(row.key, default=value)",
+  "reason": "Recorded by R11-MUTPIN-config-flow: `mutation_table.py --anchor '<this anchor>' --scripts tests/config_flow_steps.py` at a5dbe3d3a0 printed killed by tests/config_flow_steps.py for RETURN_DEL (`pass`), beside its comment-only null control surviving."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.book_measured CMP_BOUND 08744b80",
+  "killed_by": "tests/features_model.py",
+  "old": "        if heat_kw is not None and start is not None and end is not None and end > start and self.samples and (",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if heat_kw is not None and start is not None and end is not None and end >= start and self.samples and (`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

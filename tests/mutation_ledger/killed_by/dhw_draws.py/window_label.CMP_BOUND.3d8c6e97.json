@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_draws.py:window_label CMP_BOUND 3d8c6e97",
+  "killed_by": "tests/features.py",
+  "old": "            inside = opens <= hour < end",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`inside = opens < hour < end`) took tests/features.py from rc=0 failed=0 to rc=1 failed=4. Each of the 2 sites under this anchor was killed."
+}

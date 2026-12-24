@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._on_power_event CMP_BOUND ff55e496",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if 0.0 < spacing <= 0.25:",
+  "reason": "CMP_BOUND (`if 0.0 <= spacing <= 0.25:`, `if 0.0 < spacing < 0.25:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator ff55e496 the power fold's spacing bounds' fails under each mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

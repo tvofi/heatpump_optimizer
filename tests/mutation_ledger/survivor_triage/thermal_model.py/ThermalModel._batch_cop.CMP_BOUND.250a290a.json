@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop CMP_BOUND 250a290a",
+  "old": "            cop = cop * np.where(T_buf > ref, cop_law.carnot_ratio(p.cop_reference_temp, out_i, T_buf, ref), 1.0)",
+  "reason": "Alive under `mutation_table.py --pin-killed --scripts tests/features_model.py,tests/config_flow_steps.py` at 8397b20bb0. `T_buf >= ref` differs from `>` only for a tank equal to the reference flow. There `np.where` takes `cop_law.carnot_ratio(rating, out_i, T_buf, ref)` with `T_buf == ref` instead of 1.0: `carnot_flow` and `carnot_ref` are the same expression of the same floats, their quotient is exactly 1.0 and the 0.25 floor leaves it, so the row is multiplied by 1.0 either way.",
+  "verdict": "equivalent"
+}

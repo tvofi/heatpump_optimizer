@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:DHWScheduleSensor.native_value RETURN_DEL 1eff6f8d",
+  "old": "            return \"no schedule\"",
+  "reason": "The deleted `return \"no schedule\"` is the last statement of the `if self.coordinator.data:` block; deleted, control falls to the method's next statement, `return \"no schedule\"`, the same value. No input separates the two (R11-MUTPIN-sensor, design 1c3e7482).",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_differs CMP_BOUND a7850068",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return bool(abs(observed - value) > SETPOINT_TOLERANCE)",
+  "reason": "Pinned by R11-MUTPIN-pump-arbiter: CMP_BOUND (`return bool(abs(observed - value) >= SETPOINT_TOLERANCE)`) fails tests/features_actuation.py's check \"a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs\" (mutant_run.py --spec: KILLED at the head, SURVIVED at the merge base, NULL survived both)."
+}

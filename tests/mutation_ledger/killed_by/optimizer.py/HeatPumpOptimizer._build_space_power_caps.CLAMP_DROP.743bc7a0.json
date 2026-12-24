@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_space_power_caps CLAMP_DROP 743bc7a0",
+  "killed_by": "tests/features_plan.py",
+  "old": "            extra = np.clip(np.asarray(power_caps_extra, dtype=float)[:n_steps], 0.0, None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`extra = (np.asarray(power_caps_extra, dtype=float)[:n_steps])`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

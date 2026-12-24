@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:build_savings_row CMP_BOUND 41e69f55",
+  "killed_by": "tests/features_surface.py",
+  "old": "    stored_sek = 0.0 if cop is None or actual[\"kwh\"] <= 0 else scale * (",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`stored_sek = 0.0 if cop is None or actual[\"kwh\"] < 0 else scale * (`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

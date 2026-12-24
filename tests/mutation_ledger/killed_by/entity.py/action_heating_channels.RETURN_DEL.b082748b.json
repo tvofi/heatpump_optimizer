@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:action_heating_channels RETURN_DEL b082748b",
+  "killed_by": "tests/structure.py",
+  "old": "    return channel_heating_steps([space], runs=runs)[0], channel_heating_steps([dhw], runs=runs)[0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+}

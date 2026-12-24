@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:adoption_decision CMP_BOUND 1b70e91e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not base_u > 1e-6:",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`if not base_u >= 1e-6:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

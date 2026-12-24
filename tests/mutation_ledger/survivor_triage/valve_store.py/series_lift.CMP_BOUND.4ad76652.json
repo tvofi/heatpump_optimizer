@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:series_lift CMP_BOUND 4ad76652",
+  "old": "        source.capacity_kw / np.where(total_kw > 0.0, total_kw, 1.0),",
+  "reason": "Equivalent on every input (CMP_BOUND on the divisor's guard, `total_kw > 0.0` -> `>=`): the arms differ only at total_kw == 0.0, where the outer selector needs total_kw > capacity_kw and capacity_kw > 0 (source_active gates every caller), so this arm is never selected there. Survival measured by `tools/audit/seat/mutant_run.py --spec` against the R11-OUTSIDE-HYBRID-SOURCE block of tests/features.py, which kills every other arm of the same expression.",
+  "verdict": "equivalent"
+}

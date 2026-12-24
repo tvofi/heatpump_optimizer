@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_bound_epoch GUARD_OFF 4221e97e",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    if domain.ahead_unset:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/finite_boundary.py's check 'a stamp ahead reads as the clock in its own unit and type, or unset where an age is taken from it; one at the clock, inside it, or no stamp passes untouched (#4482)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
+}

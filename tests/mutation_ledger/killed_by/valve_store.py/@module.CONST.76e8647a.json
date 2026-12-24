@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:<module> CONST 76e8647a",
+  "killed_by": "tests/features_model.py",
+  "old": "METERED_CORRECTIONS = 3",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`METERED_CORRECTIONS = 6`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=5."
+}

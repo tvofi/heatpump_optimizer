@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:is_iso_day BOOLOP 1e8fe7c8",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "        return isinstance(value, str) and date.fromisoformat(value).isoformat() == value",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return isinstance(value, str) or date.fromisoformat(value).isoformat() == value`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=2."
+}

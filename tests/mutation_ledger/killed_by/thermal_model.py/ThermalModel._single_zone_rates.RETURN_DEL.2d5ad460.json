@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._single_zone_rates RETURN_DEL 2d5ad460",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return q_room / p.room_thermal_mass, (thermal_power - q_slab_to_room) / p.slab_thermal_mass",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

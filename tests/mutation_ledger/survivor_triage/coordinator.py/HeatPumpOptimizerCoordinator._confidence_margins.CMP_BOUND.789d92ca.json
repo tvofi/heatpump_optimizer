@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CMP_BOUND 789d92ca",
+  "old": "        if damp <= 1e-9:",
+  "reason": "Equivalent (CMP_BOUND, `if damp <= 1e-9:` to `<`). The arms differ only at damp == 1e-9 exactly. damp = 1.0 - self._accuracy.trust(), and trust() returns 0.5 or a value clipped to [0, 1] (accuracy.py). For trust in [0.5, 1] the subtraction is exact (Sterbenz) and damp is an integer multiple of 2**-53, the float spacing in [0.5, 1); 1e-9 is not one ((1e-9 / 2**-53).is_integer() is False). For trust below 0.5, damp exceeds 0.5. So damp never equals 1e-9 and the two comparisons agree on every reachable value. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

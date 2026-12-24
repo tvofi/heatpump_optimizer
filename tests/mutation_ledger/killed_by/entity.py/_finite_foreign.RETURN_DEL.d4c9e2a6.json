@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:_finite_foreign RETURN_DEL d4c9e2a6",
+  "killed_by": "tests/entities.py",
+  "old": "    return value",
+  "reason": "Re-keyed from `_finite` when its isinstance chain moved into `_finite_foreign` (R11-HOTFIX-REPLAY-CYCLE-COST). RETURN_DEL by hand in a git-archive copy took tests/entities.py to rc=1 with 'np.bool_ becomes a plain bool' failing beyond the unmutated copy's own failures."
+}

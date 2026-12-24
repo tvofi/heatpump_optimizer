@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CLAMP_DROP b85d473a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        alpha = float(np.clip(self.config.dt_hours / tau, 0.0, 1.0))",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`alpha = float((self.config.dt_hours / tau))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

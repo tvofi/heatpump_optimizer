@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:observe_cycle CLAMP_DROP 323ab5b5",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            min(4.0, max(1e-3, utc_elapsed_seconds(now, prev.last_at) / 3600.0))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(4.0)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

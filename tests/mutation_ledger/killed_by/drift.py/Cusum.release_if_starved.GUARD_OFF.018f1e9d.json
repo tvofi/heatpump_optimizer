@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:Cusum.release_if_starved GUARD_OFF 018f1e9d",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not self.tripped:",
+  "reason": "Measured by `tools/audit/seat/mutant_run.py --spec` against 08b333b852: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1, failing 'an untripped detector is never 'released as stale', however long unfed'; the spec's NULL mutant survived, and the same mutant survived tests/features_model.py at base 3f27f27d60, before the check landed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:house_loss_confidence CLAMP_DROP 8a7e9396",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return 1.0 - (1.0 - HOUSE_LOSS_ALPHA) ** max(0, int(samples))",
+  "reason": "Re-pointed by R11-D3-PINS-fabric from tests/features.py, whose check #3947 moved to tests/features_surface.py: CLAMP_DROP (`return 1.0 - (1.0 - HOUSE_LOSS_ALPHA) ** (0)`) fails tests/features_surface.py (KILLED) on every site of this anchor, measured by `bash dev/audit/rounds/round11/D3/pins-fabric/run.sh ledger_features_surface` (tools/audit/seat/mutant_run.py; the unedited tree passes it, NULL SURVIVED)."
+}

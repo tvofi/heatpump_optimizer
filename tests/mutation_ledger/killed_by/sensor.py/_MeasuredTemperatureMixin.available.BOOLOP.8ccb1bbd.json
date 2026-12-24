@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_MeasuredTemperatureMixin.available BOOLOP 8ccb1bbd",
+  "killed_by": "tests/entities.py",
+  "old": "            super().available and _reading_ok(self.coordinator, self._reading_key)",
+  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`super().available or _reading_ok(self.coordinator, self._reading_key)`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=10."
+}

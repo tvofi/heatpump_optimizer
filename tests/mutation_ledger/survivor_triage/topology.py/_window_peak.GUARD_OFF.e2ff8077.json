@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_window_peak GUARD_OFF e2ff8077",
+  "old": "    if windows.size == 0:",
+  "reason": "Equivalent. The guard is reached only with a non-empty series (the `if not series` guard above returns first), and tariff.metering_windows never returns an empty array for a non-empty input: it returns the input itself when a window holds one step, and otherwise appends the head, the full windows and the tail, falling back to `np.array([house.mean()])` when no piece formed. So `windows.max()` never meets an empty array and the guard's arm is unreachable; it stays as the local guard against that cross-module contract changing. Driven by tools/audit/seat/mutant_run.py --spec with tests/guard_pins.py at the R11-MUTPIN-topology head: SURVIVED beside nine KILLED mutants of the module.",
+  "verdict": "equivalent"
+}

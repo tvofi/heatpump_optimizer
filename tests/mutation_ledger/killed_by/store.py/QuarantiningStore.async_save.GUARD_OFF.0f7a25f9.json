@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_save GUARD_OFF 0f7a25f9",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "        if self._kept():",
+  "reason": "GUARD_OFF (`if False:`) fails tests/finite_boundary.py's check 'a store whose read raised (HomeAssistantError over an OSError) keeps the document on disk through its loader and the next save, by its own instance or a fresh one of the key (#4496)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
+}

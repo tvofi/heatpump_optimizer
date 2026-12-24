@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_rewritten GUARD_OFF 920155d7",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    if isinstance(before, (list, tuple)):",
+  "reason": "GUARD_OFF (`if False:`) fails tests/finite_boundary.py's check 'the scrub's log names each rewritten leaf and each dropped key, and nothing else (#4483)', driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
+}

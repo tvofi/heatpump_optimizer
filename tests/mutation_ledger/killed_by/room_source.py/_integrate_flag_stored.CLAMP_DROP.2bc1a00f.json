@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/room_source.py:_integrate_flag_stored CLAMP_DROP 2bc1a00f",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        end_e = max(0.0, prev_stored * math.exp(-dt_h / tau))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`end_e = (0.0)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

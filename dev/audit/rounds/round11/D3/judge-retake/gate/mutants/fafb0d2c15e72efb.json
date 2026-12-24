@@ -1,0 +1,1 @@
+{"kind": "CONST", "file": "custom_components/heatpump_optimizer/coordinator.py", "line": 822, "old": "SOLVE_FAILURE_ISSUE_COUNT = 3", "new": "SOLVE_FAILURE_ISSUE_COUNT = 6", "anchor": "custom_components/heatpump_optimizer/coordinator.py:<module> CONST 91309606"}

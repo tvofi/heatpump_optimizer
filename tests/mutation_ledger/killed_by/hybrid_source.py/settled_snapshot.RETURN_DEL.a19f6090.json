@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:settled_snapshot RETURN_DEL a19f6090",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {\"hybrid_basis\": True, \"fuel\": {HYBRID_SOURCE: [source_kwh / dt_h, cost]}}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}

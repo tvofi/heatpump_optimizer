@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState._set_blocked GUARD_OFF 2051165d",
+  "killed_by": "tests/boost_duration.py",
+  "old": "            if duration != _BLOCK_LEAD:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=7."
+}

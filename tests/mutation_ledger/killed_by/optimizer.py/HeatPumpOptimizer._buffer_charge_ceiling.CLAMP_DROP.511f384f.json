@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_charge_ceiling CLAMP_DROP 511f384f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        lo = max(20.0, float(p.cop_flow_reference_temp))",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`lo = (20.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+}

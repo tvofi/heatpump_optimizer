@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.best_restore BOOLOP f70f59c9",
+  "killed_by": "tests/features_surface.py",
+  "old": "            if self.alarmed and self._streak_started:",
+  "reason": "Recorded by `mutant_run.py --spec` with `python3 tests/features_surface.py` at 02163db814: BOOLOP (`if self.alarmed or self._streak_started:`) KILLED, its NULL SURVIVED, failing the check 'before the alarm raises, restore keeps a snapshot taken inside the streak'; the same spec at merge base 8a9c9a5e5 SURVIVED."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_is_excluded_er GUARD_OFF f21841ee",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if getattr(entry, \"entity_category\", None) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}

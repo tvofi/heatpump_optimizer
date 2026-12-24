@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._batch_cop BOOLOP db6a8625",
+  "killed_by": "tests/features_model.py",
+  "old": "            curve = self.curve_flow_temp(out_i) if p.flow_curve_cop and not p.cop_flow_carnot else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`curve = self.curve_flow_temp(out_i) if p.flow_curve_cop or not p.cop_flow_carnot else None`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

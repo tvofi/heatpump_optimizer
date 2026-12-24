@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:opening_lower_interval RETURN_DEL a58a4498",
+  "killed_by": "tests/features_model.py",
+  "old": "    return interval._replace(state=replace(interval.state, lower_floor_temperature=rest))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=6."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CLAMP_DROP 79ab3a2f",
+  "old": "        x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)",
+  "reason": "Equivalent (CLAMP_DROP of `max(n_rows - 1.0, 1.0)`). n_rows is len(rows) >= 5 here (the 5-row refusal precedes it), so n_rows - 1.0 >= 4.0 and the max never binds (R11-MUTPIN-sysid, design a15b43a7).",
+  "verdict": "equivalent"
+}

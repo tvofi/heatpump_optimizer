@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/rooms.py:whole_since BOOLOP 525c1328",
+  "killed_by": "tests/features_model.py",
+  "old": "    return whole_c(readings, two_zone) is not None and _WHOLE.get(owner, (True, True))[0]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return whole_c(readings, two_zone) is not None or _WHOLE.get(owner, (True, True))[0]`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+}
