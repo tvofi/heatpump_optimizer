@@ -5088,9 +5088,11 @@ def _pin_ends_reach_commit():
     res, room = SimpleNamespace(x=x, ends=ends), np.array([4.0, 4.0])
     for cost, shape in ((1.0, (2, 2)), (0.0, (2,))):
         om, opt = _ends_optimizer(cost, clamp=bool(cost))
-        scope = ([(0.0, 4.0)] * 2, lambda *a, **k: 0.0, lambda *a, **k: 0.0, None)
-        with mock.patch.object(om, "_multi_start_minimize", lambda *a, **k: res), mock.patch.object(om, "_priced_stops", lambda o: (1.0, 1.0)):
-            plans = om._relaxed_plans(opt, lambda s: (room / 2, scope), scope, room, [x], x)[1]
+        scope, held = ([(0.0, 4.0)] * 2, lambda *a, **k: 0.0, lambda *a, **k: 0.0, None), []
+        with mock.patch.object(om, "_multi_start_minimize", lambda f, starts, bounds, *a, **k: held.append(bounds[0][1]) or res), mock.patch.object(om, "_priced_stops", lambda o: (1.0, 1.0)):
+            plans = om._relaxed_plans(opt, lambda s: (room / 2, ([(0.0, 2.0)] * 2, *scope[1:])), scope, room, [x], x)[1]
+        if held != ([4.0, 2.0] if cost else [4.0]):
+            return False
         if [p.shape for p in plans] != [shape] * (2 if cost else 1) or plans[0].max() != 4.0 or plans[-1].max() != (2.0 if cost else 4.0):
             return False
         seen, commit = [], om._commit_runs
