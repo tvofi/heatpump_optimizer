@@ -29,6 +29,11 @@
     "old": "        return False",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:<module> CONST eb16c38c": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "ZONE_GROUPS_MAX = 32",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`ZONE_GROUPS_MAX = 64`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_check_house GUARD_OFF f1ae6a1f": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if len(rooms) > ZONE_GROUPS_MAX:",
