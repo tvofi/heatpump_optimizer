@@ -100,6 +100,9 @@ const STRINGS = {
     "process.electric_n": "electric {n} kW",
     "process.set_n": "set {n}",
     "process.legend": "color: temperature · tee dot: junction · bridge: crossing · arrows & dashes move with flow",
+    "process.legend_valves": "valves: a filled way lets water through, an outlined way is closed or has no flow",
+    "process.valve_ways": "{name}: Open {ways}",
+    "process.valve_still": "no flow",
     "process.vessel_scale": "tanks drawn to scale from {lo} to {hi} L",
     "process.typical": "typical plumbing (not configured)",
     "process.scroll_hint": "Scroll sideways to inspect the full diagram.",
@@ -1232,6 +1235,9 @@ const STRINGS = {
     "process.electric_n": "el {n} kW",
     "process.set_n": "bör {n}",
     "process.legend": "färg: temperatur · punkt: T-koppling · bro: korsning · pilar och streck följer flödet",
+    "process.legend_valves": "ventiler: fylld väg är öppen, väg med bara kontur är stängd eller utan flöde",
+    "process.valve_ways": "{name}: {ways} öppen",
+    "process.valve_still": "inget flöde",
     "process.vessel_scale": "tankar ritade i skala från {lo} till {hi} L",
     "process.typical": "typisk rördragning (ej konfigurerad)",
     "process.scroll_hint": "Skrolla i sidled för att se hela schemat.",
@@ -2309,6 +2315,9 @@ const STRINGS = {
     "process.electric_n": "Strom {n} kW",
     "process.set_n": "Soll {n}",
     "process.legend": "Farbe: Temperatur · Punkt: T-Stück · Brücke: Kreuzung · Pfeile und Striche folgen dem Fluss",
+    "process.legend_valves": "Ventile: gefüllter Weg ist offen, nur umrandeter Weg ist zu oder ohne Durchfluss",
+    "process.valve_ways": "{name}: {ways} offen",
+    "process.valve_still": "kein Durchfluss",
     "process.vessel_scale": "Speicher maßstäblich von {lo} bis {hi} L",
     "process.typical": "typische Verrohrung (nicht konfiguriert)",
     "process.scroll_hint": "Seitlich scrollen, um das gesamte Schema zu sehen.",
@@ -3200,6 +3209,9 @@ const STRINGS = {
     "process.electric_n": "sähkö {n} kW",
     "process.set_n": "asetus {n}",
     "process.legend": "väri: lämpötila · piste: haara · silta: risteys · nuolet ja viivat seuraavat virtausta",
+    "process.legend_valves": "venttiilit: täytetty haara on auki, pelkkä ääriviiva on kiinni tai ilman virtausta",
+    "process.valve_ways": "{name}: {ways} auki",
+    "process.valve_still": "ei virtausta",
     "process.vessel_scale": "säiliöt piirretty mittakaavaan välillä {lo}–{hi} L",
     "process.typical": "tyypillinen putkitus (ei määritetty)",
     "process.scroll_hint": "Vieritä sivusuunnassa nähdäksesi koko kaavion.",
@@ -4082,6 +4094,9 @@ const STRINGS = {
     "process.electric_n": "strøm {n} kW",
     "process.set_n": "settpunkt {n}",
     "process.legend": "farge: temperatur · prikk: T-ledd · bro: kryss · piler og streker følger strømmen",
+    "process.legend_valves": "ventiler: fylt vei er åpen, vei med bare omriss er stengt eller uten strømning",
+    "process.valve_ways": "{name}: {ways} åpen",
+    "process.valve_still": "ingen strømning",
     "process.vessel_scale": "tanker tegnet i skala fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigurert)",
     "process.scroll_hint": "Bla sidelengs for å se hele skjemaet.",
@@ -4964,6 +4979,9 @@ const STRINGS = {
     "process.electric_n": "strøm {n} kW",
     "process.set_n": "setpunkt {n}",
     "process.legend": "farve: temperatur · prik: T-stykke · bro: krydsning · pile og streger følger flowet",
+    "process.legend_valves": "ventiler: fyldt vej er åben, vej med kun omrids er lukket eller uden flow",
+    "process.valve_ways": "{name}: {ways} åben",
+    "process.valve_still": "intet flow",
     "process.vessel_scale": "tanke tegnet i målestok fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigureret)",
     "process.scroll_hint": "Rul sidelæns for at se hele diagrammet.",
@@ -9332,8 +9350,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-shell { fill: none; stroke: var(--hpo-ink-2); stroke-width: 3; }
       .pv-coil { fill: none; stroke: var(--hpo-accent); stroke-width: 1.5; stroke-linejoin: round; }
       .pv-valve { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-linejoin: round; }
-      .pv-valve.active-a { fill: var(--hpo-ok); stroke: var(--hpo-ok); }
-      .pv-valve.active-b { fill: var(--hpo-warn-bg); stroke: var(--hpo-warn); }
+      .pv-valve.flowing { fill: var(--hpo-ink); stroke: var(--hpo-ink); }
       .pv-actuator { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump.on { fill: var(--hpo-ok); }
@@ -19139,11 +19156,14 @@ function processFlows(plant, net, read, opts = {}) {
   const meter = read.num("flow_meter_entity");
   const meterM = meter === null ? null
     : Math.max(0, meter) * (PROCESS_FLOW_UNITS[read.unit("flow_meter_entity")] || 1 / 60) * est.water_kg_per_l;
-  // An unread heat pump is drawn at rest: the house pump then draws on the store.
-  if (run.hp !== true) known(hpOut, 0, run.hp === false ? "set" : "assumed");
-  else {
-    const aLeg = legSeg("a");
-    const bLeg = legSeg("b");
+  const aLeg = legSeg("a");
+  const bLeg = legSeg("b");
+  // An unread heat pump is drawn at rest: the house pump then draws on the
+  // store, never backwards through the hot-water leg.
+  if (run.hp !== true) {
+    known(hpOut, 0, run.hp === false ? "set" : "assumed");
+    known(bLeg, 0, "calculated");
+  } else {
     if (processWholeMeter(plant) && meterM !== null) known(hpOut, meterM, "measured");
     else if (plant.meter_leg === "a" && aLeg && meterM !== null) known(aLeg, meterM, "measured");
     if (bLeg) known(run.dhw ? aLeg : bLeg, 0, "calculated");
@@ -19174,6 +19194,13 @@ function processFlows(plant, net, read, opts = {}) {
   let sol = processSolve(net, knowns);
   const extra = processValveShare(plant, net, read, sol);
   if (extra.length) sol = processSolve(net, [...knowns, ...extra]);
+  else {
+    // No probe places the mixing valve: the split between its inlets is assumed.
+    const valve = processPart(plant, "mixing_valve");
+    for (const s of segs) {
+      if (valve && s.to.startsWith(`${valve.id}.`) && sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)) sol.labels[s.id] = "assumed";
+    }
+  }
   const sums = {};
   for (const s of segs) {
     for (const [ref, sign] of [[s.from, -1], [s.to, 1]]) {
@@ -19183,6 +19210,38 @@ function processFlows(plant, net, read, opts = {}) {
   }
   const residualMax = Object.values(sums).reduce((mx, v) => Math.max(mx, Math.abs(v)), 0);
   return { ...sol, run, residualMax };
+}
+
+/** Whether a flow is drawn as moving: the one bound that pipes, pumps and valves share. */
+function processMoves(m) { return Math.abs(m) >= PROCESS_GRID.minFlowVis; }
+
+/**
+ * Each port of a valve, as `{ port, face, flowing, label }`. A way is open when
+ * the pipe on it is drawn moving, so a valve cannot disagree with its pipes:
+ * a mixing valve has both inlets open until one carries less than
+ * `minFlowVis`, which is its end position.
+ */
+function processValveWays(part, net, flows) {
+  return Object.entries((processPlace(part) || {}).ports || {}).map(([port, [face]]) => {
+    const ref = `${part.id}.${port}`;
+    const seg = net.segments.find((s) => s.from === ref || s.to === ref);
+    return { port, face, flowing: !!seg && processMoves(flows.flows[seg.id]), label: seg ? flows.labels[seg.id] : "" };
+  });
+}
+
+/** One line per valve naming its open ways, for the legend and the drawing's spoken label. */
+function processValveTexts(plant, net, flows) {
+  return plant.parts.filter((p) => (processPlace(p) || {}).valve).map((p) => {
+    const name = processTitle(p, 0, plant);
+    const ways = processValveWays(p, net, flows).filter((w) => w.flowing);
+    if (ways.length) {
+      const assumed = ways.some((w) => w.label === "assumed") ? ` (${L("process.label_assumed")})` : "";
+      return L("process.valve_ways", { name, ways: ways.map((w) => w.port.toUpperCase()).join(" + ") }) + assumed;
+    }
+    const still = (p.kind === "diverter" ? flows.run.hp : flows.run.house) !== null ? "process.valve_still"
+      : p.kind === "diverter" && !flows.run.hpWatched ? "setup.not_configured" : "process.no_reading";
+    return `${name}: ${L(still)}`;
+  });
 }
 
 /** Run state for heat pump, house loop, DHW charging, wood boiler, and VVC pump. */
@@ -19199,6 +19258,7 @@ function processRunState(plant, read, opts) {
   else if (meter !== null && (whole || meter > 0)) hp = meter > 0;
   else if (power !== null || heat !== null) hp = (power || 0) > 0 || (heat || 0) > 0 || (coolingMode && (heat || 0) < 0);
   if (sw === false) hp = false;
+  const hpWatched = ["heat_pump_switch_entity", "heat_pump_duty_entity", "flow_meter_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.present);
   const pump = read.on("space_circulation_pump_entity");
   const hm = read.num("house_flow_meter_entity");
   const sup = read.temp("house_supply_temp_entity");
@@ -19214,7 +19274,7 @@ function processRunState(plant, read, opts) {
   const supply = read.temp("heat_pump_supply_temp_entity");
   const dhw = hp === true && !!opts.dhwActive && plant.parts.some((p) => p.kind === "diverter")
     && (supply === null || dhwTemp === null || supply > dhwTemp);
-  return { hp, house, dhw, coolingMode, cooling: coolingMode && hp === true && !dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
+  return { hp, hpWatched, house, dhw, coolingMode, cooling: coolingMode && hp === true && !dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
 }
 
 /** Valve inlet flows from outlet flow and temperature probes (wood first on 4-way). */
@@ -19909,9 +19969,9 @@ const PROCESS_SYMBOLS = {
   buffer: (b, p, st) => (p.presence === "absent" ? processHeaderSvg(b) : processTankSvg(b, p, st)),
   wood_tank: (b, p, st) => processTankSvg(b, p, st),
   dhw_tank: (b, p, st) => processTankSvg(b, p, st),
-  mixing_valve: (b, p, st) => processValveSvg(b, p, true, st),
-  slab_shunt: (b, p, st) => processValveSvg(b, p, true, st),
-  diverter: (b, p, st) => processValveSvg(b, p, false, st),
+  mixing_valve: (b, p, st) => processValveSvg(b, p, true, st.ways),
+  slab_shunt: (b, p, st) => processValveSvg(b, p, true, st.ways),
+  diverter: (b, p, st) => processValveSvg(b, p, false, st.ways),
   pump: (b, p, st) => processPumpSvg(b, p, st.running),
   wood_boiler: (b, p, st) => processBoilerSvg(b, st.burning),
   hybrid_source: (b) => processBoilerSvg(b, false),
@@ -19958,36 +20018,27 @@ function processTankSvg(b, p, st) {
     + `<path class="pv-eq pv-hollow" d="${processDomePath(b)}" />${sight}${probes}${jacket}${coil}${nested}${feet}`;
 }
 
-/** Valve bowtie derived directly from the part's actual port map (`processPlace`). */
-function processValveSvg(b, p, actuator, st) {
-  const row = processPlace(p);
-  const portMap = (row && row.ports) || {};
-  const entries = Object.entries(portMap);
-  const ways = entries.length || (p.ways === 4 ? 4 : 3);
+/** Valve symbol: one triangle per way of the part's own port map, filled where the way is open. */
+function processValveSvg(b, p, actuator, ways) {
   const { cx, cy, r: s } = processBoxGeom(b, 0.24, 16);
   const reach = { x: b.w * 0.5, y: b.h * 0.5 };
   const vec = { left: [-1, 0], right: [1, 0], bottom: [0, 1], top: [0, -1] };
-  const tris = entries.map(([pname, [face]]) => {
-    const [dx, dy] = vec[face] || [1, 0];
-    let cls = "pv-valve";
-    if (!actuator && st.hpRunning) {
-      if (pname === "b" && st.dhwActive) cls = "pv-valve active-b";
-      else if (pname === "a" && !st.dhwActive) cls = "pv-valve active-a";
-    }
-    return `<path class="${cls}" data-ways="${ways}" data-port="${pname}" `
+  const tris = ways.map(({ port, face, flowing, label }) => {
+    const [dx, dy] = vec[face];
+    return `<path class="pv-valve${flowing ? " flowing" : ""}" data-ways="${ways.length}" data-port="${port}" data-label="${label}" `
       + `d="M${cx} ${cy} L${cx + reach.x * dx - s * dy} ${cy + reach.y * dy - s * dx} L${cx + reach.x * dx + s * dy} ${cy + reach.y * dy + s * dx} Z" />`;
   }).join("");
   const act = actuator
     ? `<rect class="pv-actuator" x="${cx - PROCESS_GRID.valveTagW * 0.5}" y="${cy - PROCESS_GRID.valveTagH * 0.5}" width="${PROCESS_GRID.valveTagW}" height="${PROCESS_GRID.valveTagH}" rx="3" />`
       + `<text class="pv-cap" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">${esc(L("process.actuator"))}</text>` : "";
-  const is3Mix = actuator && ways === 3 && p.kind === "mixing_valve";
-  const tags = entries.map(([pname, [face]]) => {
-    const lbl = pname.toUpperCase();
+  const is3Mix = actuator && ways.length === 3 && p.kind === "mixing_valve";
+  const tags = ways.map(({ port, face }) => {
+    const lbl = port.toUpperCase();
     if (face === "left") return `<text class="pv-cap" x="${b.x - 6}" y="${cy - 8}" text-anchor="end">${lbl}</text>`;
     if (face === "right") return `<text class="pv-cap" x="${b.x + b.w + 6}" y="${cy - 8}" text-anchor="start">${lbl}</text>`;
     if (face === "bottom") return `<text class="pv-cap" x="${cx - 8}" y="${b.y + b.h + 12}" text-anchor="end">${lbl}</text>`;
     if (face === "top") {
-      if (actuator && ways === 4) return "";
+      if (actuator && ways.length === 4) return "";
       return `<text class="pv-cap" x="${cx - 10}" y="${is3Mix ? b.y - 23 : b.y - 7}" text-anchor="end">${lbl}</text>`;
     }
     return "";
@@ -20077,7 +20128,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const label = flows.labels[s.id];
     const t = processSegTemp(net, read, s);
     const paint = t === null ? "" : ` style="stroke:${ramp(t)}" data-ramp="${t}"`;
-    const still = Math.abs(m) < G.minFlowVis ? " still" : "";
+    const still = processMoves(m) ? "" : " still";
     const cls = `pv-pipe pv-side-${s.side}${s.from === "cold" ? " pv-mains" : ""}${still}`;
     const pipeW = S[s.side] || S.return;
     // A standing pipe is faint, so it gets a thin outline: equipment ink around an opaque core.
@@ -20085,7 +20136,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const bridgeD = processBridgePaths(s.id, pts, geom.crossings, S.halo);
     const bridge = bridgeD ? `<path class="pv-bridge" d="${bridgeD}" />` : "";
     const speed = Math.min(G.flowSpeedMax, Math.max(G.flowSpeedMin, G.flowSpeedScale * Math.abs(m)));
-    const dots = Math.abs(m) >= G.minFlowVis
+    const dots = !still
       ? `<path class="pv-dots" d="${d}" style="animation-duration:${(G.dashCycle / speed).toFixed(3)}s${m < 0 ? ";animation-direction:reverse" : ""}${motion ? "" : ";animation:none"}" />` : "";
     const chev = processChevron(pts, m);
     return `<g class="pv-seg" data-seg="${s.id}" data-side="${s.side}" data-label="${label}" data-m="${m.toFixed(3)}">`
@@ -20107,7 +20158,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const indoor = zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
     const st = {
       top: p.kind === "zone" ? indoor : top, bottom, ramp, tMax,
-      cooling: flows.run.cooling, hpRunning: flows.run.hp === true, dhwActive: !!flows.run.dhw,
+      cooling: flows.run.cooling, ways: processValveWays(p, net, flows),
       running: p.kind === "pump" ? processPumpRunning(p, flows, net) : p.kind === "heat_pump" ? flows.run.hp === true : false,
       burning: read.on("external_heat_entity") === true,
     };
@@ -20158,7 +20209,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     ? `<text class="pv-cap" x="${geom.paths[mains.id][0][0] - G.slot}" y="${geom.bands.W.y + geom.bands.W.h - G.inset}">${esc(L("process.cold_in"))}</text>` : "";
   const compactCls = geom.width <= G.compactMaxW ? " pv-compact" : "";
   return `<svg class="pv-svg${compactCls}" xmlns="http://www.w3.org/2000/svg" width="${geom.width}" height="${geom.height}" `
-    + `viewBox="0 0 ${geom.width} ${geom.height}" role="img" aria-label="${esc(L("process.aria"))}">`
+    + `viewBox="0 0 ${geom.width} ${geom.height}" role="img" aria-label="${esc([L("process.aria"), ...processValveTexts(plant, net, flows)].join(". "))}">`
     + `<defs>${defs.join("")}</defs><rect class="pv-bg" x="0" y="0" width="${geom.width}" height="${geom.height}" />`
     + `${processHouseSvg(geom)}${hostLink}${pipes}${tees}${parts}${service}${taps}${cold}</svg>`;
 }
@@ -20216,7 +20267,7 @@ function processHouseSvg(geom) {
 /** Pump runs when its outlet segment moves >= 0.01 kg/s. */
 function processPumpRunning(part, flows, net) {
   const seg = net.segments.find((s) => s.from === `${part.id}.out`);
-  return !!seg && Math.abs(flows.flows[seg.id] || 0) >= PROCESS_GRID.minFlowVis;
+  return !!seg && processMoves(flows.flows[seg.id]);
 }
 
 /** Human label for a part. */
@@ -20354,11 +20405,12 @@ function processViewHtml(topo, states, opts = {}) {
   const tMax = processMaxTemp(topo);
   const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, topo, tMax });
   const typical = ((plant.templates || {}).coupling || {}).typical || plant.parts.some((p) => p.typical);
+  const valves = processValveTexts(plant, net, flows);
   return `${processTilesHtml(plant, flows, read, opts)}`
     + `<p class="pv-scroll-hint" hidden>${esc(L("process.scroll_hint"))}</p>`
     + `<div class="pv-canvas" aria-label="${esc(L("process.aria"))}">${svg}</div>`
     + `${processRampBarHtml(tMax, !!opts.darkMode)}${processBalanceStripHtml(plant, net, flows)}`
-    + `<p class="pv-legend">${[L("process.legend"), plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi }), typical && L("process.typical"), processBufferNote(plant)].filter(Boolean).map(esc).join(" · ")}</p>`;
+    + `<p class="pv-legend">${[L("process.legend"), valves.length && L("process.legend_valves"), ...valves, plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi }), typical && L("process.typical"), processBufferNote(plant)].filter(Boolean).map(esc).join(" · ")}</p>`;
 }
 
 /** The Setup | Process switch on the setup tab (BETA badge preserved for PR 3). */

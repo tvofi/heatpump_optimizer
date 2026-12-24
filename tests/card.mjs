@@ -16918,7 +16918,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
         const at = svg.indexOf(`data-part="${p.id}"`);
         const next = svg.indexOf('<g class="pv-part"', at);
         const g = svg.slice(at, next < 0 ? svg.length : next);
-        const valves = (g.match(/class="pv-valve(?: active-[ab])?"/g) || []).length;
+        const valves = (g.match(/class="pv-valve(?: flowing)?"/g) || []).length;
         const ok = {
           mixing_valve: valves === (p.ways === 4 ? 4 : 3) && /pv-cap[^>]*>M</.test(g), slab_shunt: valves === 3, diverter: valves === 3,
           pump: /<circle class="pv-eq"/.test(g) && /class="pv-pump/.test(g),
@@ -17364,6 +17364,117 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
       }
     }
     check("process view valves: each port's body reaches the pipe it meets", gaps.length === 0, gaps.slice(0, 3).join(" | "));
+  }
+  // R12-OWNER-PROCESS-FLOW-CARD: a filled way of a valve is open, and it is read off the pipe drawn on it.
+  const pvSlabShunt = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];from dataclasses import replace;"
+    + "from heatpump_optimizer.topology import describe_setup, layout_edges;from heatpump_optimizer.thermal_model import ThermalParameters;"
+    + "from heatpump_optimizer.process_plant import describe_plant;"
+    + "c={'topology_layout':'single_tank_valve','two_zone_mode':'on','mixing_valve_mode':'manual','buffer_tank_volume':300.0,'dhw_enabled':True};"
+    + "t=describe_setup(c);e=layout_edges('slab_shunt',two_zone=True,wood=False,dhw=True,combi=False);"
+    + "t['layout']='slab_shunt';t['edges']=[list(x) for x in e];"
+    + "t['plant']=describe_plant(c,replace(ThermalParameters.from_config(c),topology_layout_override='slab_shunt'),e,{'upper_zone':'radiators','lower_zone':'floor'});"
+    + "print(json.dumps(t))"], { cwd: path.join(testsDir, ".."), encoding: "utf8" }));
+  const pvValveCells = [...pvCells, { label: "slab shunt", setup_topology: pvSlabShunt }];
+  /** The valves of a drawing as the picture shows them: `{ id: { port: { filled, moving } } }`, `moving` from the pipe on the port. */
+  const pvValvesDrawn = (topo, vals, opts = {}, svg = null) => {
+    const r = pvRead(topo, vals);
+    svg = svg || pvView(r.topo, r.states, opts);
+    const moving = new Map([...svg.matchAll(/data-seg="(\w+)"[^>]*>(.*?)<\/g>/g)].map((m) => [m[1], m[2].includes('class="pv-dots"')]));
+    const net = pvNet(topo.plant);
+    const out = {};
+    for (const p of topo.plant.parts) {
+      const g = svg.slice(svg.indexOf(`data-part="${p.id}"`)).split("</g>")[0];
+      for (const m of g.matchAll(/<path class="pv-valve([^"]*)" data-ways="(\d)" data-port="(\w+)"/g)) {
+        const seg = net.segments.find((s) => [s.from, s.to].includes(`${p.id}.${m[3]}`));
+        (out[p.id] = out[p.id] || {})[m[3]] = { filled: m[1].includes("flowing"), moving: !!seg && moving.get(seg.id) };
+      }
+    }
+    return { valves: out, svg };
+  };
+  const pvOpen = (ways) => Object.entries(ways || {}).filter(([, w]) => w.filled).map(([k]) => k).sort().join("+");
+  const PV_CHARGING = { heat_pump_switch_entity: "on", heat_pump_power_entity: "2.0", space_circulation_pump_entity: "on" };
+  {
+    const [dhw, heat] = [true, false].map((dhwActive) => pvValvesDrawn(owner.setup_topology, PV_CHARGING, { dhwActive }).valves.diverter);
+    check("process view valves: a diverter on hot water fills its B way and one on heating its A way, each with the common AB",
+      pvOpen(dhw) === "ab+b" && pvOpen(heat) === "a+ab", `${pvOpen(dhw)} | ${pvOpen(heat)}`);
+    const runs = { ...PV_RUN, charging: PV_CHARGING, houseOnly: { heat_pump_switch_entity: "off", space_circulation_pump_entity: "on" },
+      silent: Object.fromEntries(Object.keys(PV_RUN.metered).map((k) => [k, "unavailable"])),
+      cooling: { ...PV_CHARGING, heat_pump_mode_entity: "cool" },
+      hotEnd: { ...PV_CHARGING, house_flow_meter_entity: "10", house_return_temp_entity: "30", valve_outlet_temp_entity: "45", buffer_tank_temp_entity: "45" } };
+    const wrong = [];
+    const bothLegs = [];
+    const seen = new Set();
+    let drawn = 0;
+    const pvSvg = P("processSvgHtml");
+    for (const c of pvValveCells) {
+      // The drawing alone, on one geometry per plant: no state moves a pipe.
+      const { plant } = c.setup_topology;
+      const net = pvNet(plant);
+      const geom = pvGeom(plant, net);
+      for (const [run, vals] of Object.entries(runs)) {
+        const { topo, read } = pvRead(c.setup_topology, vals);
+        for (const dhwActive of [false, true]) {
+          const flows = { ...pvFlows(plant, net, read, { dhwActive }), segments: net.segments };
+          const svg = pvSvg(plant, net, geom, flows, read, { topo });
+          for (const [id, ways] of Object.entries(pvValvesDrawn(c.setup_topology, vals, {}, svg).valves)) {
+            drawn++;
+            for (const [port, w] of Object.entries(ways)) if (w.filled !== w.moving) wrong.push(`${c.label} ${run} dhw=${dhwActive} ${id}.${port}`);
+            seen.add(`${c.setup_topology.plant.parts.find((p) => p.id === id).kind}${Object.keys(ways).length} ${pvOpen(ways)}`);
+            // A meter on the A leg that reads flow while hot water charges is two readings that disagree: both are drawn.
+            if (id === "diverter" && ways.a.filled && ways.b.filled && !(run === "metered" && dhwActive)) bothLegs.push(`${c.label} ${run} dhw=${dhwActive}`);
+          }
+        }
+      }
+    }
+    check(`process view valves: over every plant and state (${drawn} valves) a way is filled exactly when the pipe on it is drawn moving`,
+      drawn > 10000 && wrong.length === 0, `${wrong.length}: ${wrong.slice(0, 3).join(" | ")}`);
+    check("process view valves: a diverter never shows both legs open while its readings agree", bothLegs.length === 0, `${bothLegs.length}: ${bothLegs.slice(0, 3).join(" | ")}`);
+    check("process view valves precondition: the walk met every valve kind, at rest and open, a mixing valve on one inlet and on both",
+      ["diverter3 ", "diverter3 a+ab", "diverter3 ab+b", "mixing_valve3 ", "mixing_valve3 a+ab+b", "mixing_valve3 ab+b", "mixing_valve4 ", "mixing_valve4 a+ab+c", "slab_shunt3 "]
+        .every((k) => seen.has(k)) && [...seen].some((k) => /^slab_shunt3 a/.test(k)), [...seen].sort().join(" | "));
+  }
+  {
+    // End positions: 10 L/min leaves the valve; an inlet under 0.01 kg/s (0.6 L/min) is closed, for the valve as for its pipe.
+    // Read on the 3-way valves whose hot inlet a tank feeds: elsewhere the heat pump's own flow fixes it.
+    const at = (cell) => (share) => pvOpen(pvValvesDrawn(cell.setup_topology, { heat_pump_switch_entity: "off", house_flow_meter_entity: "10", house_return_temp_entity: "30",
+      valve_outlet_temp_entity: String(30 + 20 * share), buffer_tank_temp_entity: "50" }).valves.mixing_valve);
+    const three = pvCells.find((c) => c.setup_topology.plant.parts.some((p) => p.kind === "mixing_valve" && p.ways === 3) && at(c)(0.5).startsWith("a+"));
+    const got = [0, 0.05, 0.07, 0.5, 0.93, 0.95, 1].map(at(three));
+    check("process view valves: a mixing valve part-way has both inlets open, and one only within 0.01 kg/s of either end",
+      got.join() === "ab+b,ab+b,a+ab+b,a+ab+b,a+ab+b,a+ab,a+ab", `${three.label}: ${got.join()}`);
+  }
+  {
+    // What is not known is never filled in, and the words say so.
+    const words = (svg) => /class="pv-legend">([^<]*)/.exec(svg)[1].split(" · ");
+    const spoken = (svg) => /role="img" aria-label="([^"]*)"/.exec(svg)[1];
+    const topo = owner.setup_topology;
+    const silent = pvValvesDrawn(topo, { heat_pump_switch_entity: "unavailable", space_circulation_pump_entity: "unavailable" });
+    check("process view valves: a valve whose pumps give no reading is outlined and says no reading",
+      Object.values(silent.valves).every((w) => pvOpen(w) === "") && words(silent.svg).includes("Diverter: no reading") && words(silent.svg).includes("4-way valve: no reading"),
+      words(silent.svg).join(" · "));
+    check("process view valves: a diverter whose heat pump has no sensor says not configured", words(pvValvesDrawn(topo, {}).svg).includes("Diverter: not configured"));
+    const stopped = pvValvesDrawn(topo, PV_RUN.stopped);
+    check("process view valves: a valve at rest says no flow", words(stopped.svg).includes("Diverter: no flow") && words(stopped.svg).includes("4-way valve: no flow"), words(stopped.svg).join(" · "));
+    const unplaced = pvValvesDrawn(topo, PV_CHARGING);
+    check("process view valves: without a probe that places the mixing valve its open ways are marked assumed",
+      words(unplaced.svg).some((w) => /^4-way valve: Open .* \(assumed\)$/.test(w)), words(unplaced.svg).join(" · "));
+    const metered = pvValvesDrawn(topo, PV_RUN.metered);
+    check("process view valves null control: with the probes read the same valve is not marked assumed",
+      words(metered.svg).some((w) => /^4-way valve: Open [ABC +]+$/.test(w)), words(metered.svg).join(" · "));
+    const strings = vm.runInContext("STRINGS", ctx);
+    const mute = [];
+    for (const lang of ["en", "sv", "de", "fi", "nb", "da"]) {
+      pvSetLang(lang);
+      const { svg } = pvValvesDrawn(topo, PV_RUN.metered);
+      const line = strings[lang]["process.valve_ways"].replace("{name}", strings[lang]["process.part.diverter"]).replace("{ways}", "AB + A");
+      if (!words(svg).includes(line) || !spoken(svg).includes(line) || !words(svg).includes(strings[lang]["process.legend_valves"])) mute.push(`${lang}: ${words(svg).join(" · ")}`);
+      if (lang !== "en" && ["process.valve_ways", "process.valve_still", "process.legend_valves"].some((k) => strings[lang][k] === strings.en[k])) mute.push(`${lang} untranslated`);
+    }
+    pvSetLang("en");
+    check("process view valves: the legend and the drawing's spoken label name the open ways in six languages", mute.length === 0, mute.join(" | "));
+    const none = pvCells.find((c) => !c.setup_topology.plant.parts.some((p) => ["mixing_valve", "slab_shunt", "diverter"].includes(p.kind)));
+    check("process view valves null control: a plant without a valve explains none", !!none && !/valve/i.test(words(pvView(none.setup_topology, {}, {})).join()), none && none.label);
   }
   // The KPI strip's rows.
   {
