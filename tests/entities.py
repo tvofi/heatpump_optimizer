@@ -1725,7 +1725,7 @@ _walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
-    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod.room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 # R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
 # load is checked against, not the walk above, which reaches only the stores the
@@ -13022,7 +13022,7 @@ R.check(
 _reject = FakeCoordinator()
 
 
-async def _refuse(temp):
+async def _refuse(temp, override=False):
     raise ServiceValidationError("out of band")
 
 
@@ -31112,9 +31112,17 @@ R.check(
 for _pf in ("sensor.py", "binary_sensor.py", "button.py", "climate.py", "switch.py", "datetime.py"):
     R.check(
         f"the {_pf[:-3]} platform imports the shared base from .entity",
-        "from .entity import HeatPumpOptimizerEntity" in (ROOT / _pf).read_text(),
+        re.search(r"from \.entity import (HeatPumpOptimizerEntity|KeyedHeatPumpOptimizerEntity)\b", (ROOT / _pf).read_text()) is not None,  # KeyedHeatPumpOptimizerEntity is that base, keyed
         f"{_pf} does not import HeatPumpOptimizerEntity from .entity",
     )
+
+from heatpump_optimizer import binary_sensor as _ke_bs, button as _ke_btn  # noqa: E402
+
+R.check(
+    "the binary_sensor and button bases take their identity from the one keyed initialiser (#4549)",
+    all(issubclass(b, _entity_mod.KeyedHeatPumpOptimizerEntity) and "__init__" not in vars(b)
+        for b in (_ke_bs._OptimizerBinarySensorBase, _ke_btn._OptimizerButtonBase)),
+)
 
 # The audit's own metric (entity_base_classes_outside_entity_py): platform
 # files must no longer declare CoordinatorEntity base classes of their own.
@@ -51272,6 +51280,7 @@ _R11_CL_REGISTRY = {
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
+    ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),
     ('comfort_learning.py', 'ComfortLearner.record_override'): ('guarded', ('contribution == 0.0',), 'features.py', 'record_override'),
     ('comfort_learning.py', 'ComfortLearner.record_quiet_period'): ('guarded', ('FLAT_PROFILE_BAND_FRACTION',), 'features.py', 'record_quiet_period'),
     ('comfort_learning.py', 'ComfortLearner.reset'): ('no_fold', _R11_CL_WHY["restore"]),
