@@ -849,12 +849,12 @@ LEGACY_CONTRACT_EXEMPT: dict[str, tuple[str, ...]] = {
 }
 
 
-def _contract_paths() -> list[Path]:
+def _contract_paths(base: Path) -> list[Path]:
     found: list[Path] = []
-    harnesses = ROOT / "dev" / "audit" / "harnesses"
+    harnesses = base / "dev" / "audit" / "harnesses"
     if harnesses.is_dir():
         found.extend(harnesses.rglob("*.py"))
-    rounds = ROOT / "dev" / "audit" / "rounds"
+    rounds = base / "dev" / "audit" / "rounds"
     if rounds.is_dir():
         for rnd in rounds.iterdir():
             if rnd.is_dir() and rnd.name.startswith("round"):
@@ -988,7 +988,9 @@ def contract_scan(paths: list[Path] | None = None,
                   root: Path | None = None) -> list[str]:
     """Check thread-pin and timing thread_factor/RESULT obligations across Python harnesses."""
     base = root if root is not None else ROOT
-    targets = _contract_paths() if paths is None else paths
+    targets = _contract_paths(base) if paths is None else paths
+    # A copy with no git holds only part of the corpus, so a file it lacks is not stale there.
+    whole = paths is not None or (base / ".git").exists()
     allow = LEGACY_CONTRACT_EXEMPT if exempt is None else exempt
     bad: list[str] = []
     seen: set[str] = set()
@@ -1004,8 +1006,11 @@ def contract_scan(paths: list[Path] | None = None,
             bad.append(f"{rel}: unexempted {extra}")
         if stale:
             bad.append(f"{rel}: stale exemption {stale}")
-    for rel in sorted(set(allow) - seen):
-        bad.append(f"{rel}: stale exemption (file missing)")
+    if whole:
+        for rel in sorted(set(allow) - seen):
+            bad.append(f"{rel}: stale exemption (file missing)")
+        if not targets:
+            bad.append("empty corpus: no harness under dev/audit/harnesses or dev/audit/rounds")
     return bad
 
 
@@ -1241,6 +1246,22 @@ def main() -> int:
             and any("file missing" in x for x in stale)
             and caught == ["bad.py: unexempted ['thread_factor']"],
             f"stale={stale!r} caught={caught!r}")
+    with tempfile.TemporaryDirectory() as td:
+        part, empty = Path(td) / "part", Path(td) / "empty"
+        (part / "dev" / "audit" / "harnesses").mkdir(parents=True)
+        (part / "dev" / "audit" / "harnesses" / "ok.py").write_text(good_loop)
+        empty.mkdir()
+        (empty / ".git").mkdir()
+        copied = contract_scan(None, {"gone.py": ("pin",)}, part)
+        (part / ".git").mkdir()
+        checkout = contract_scan(None, {"gone.py": ("pin",)}, part)
+        bare = contract_scan(None, {}, empty)
+    R.check("harness contract passes a partial copy with no git that lacks an exempted file",
+            copied == [], repr(copied))
+    R.check("harness contract refuses a missing exempted file, and an empty corpus, in a checkout",
+            checkout == ["gone.py: stale exemption (file missing)"]
+            and len(bare) == 1 and bare[0].startswith("empty corpus"),
+            f"checkout={checkout!r} empty={bare!r}")
     return R.close("HARNESS HEADER CHECKS")
 
 

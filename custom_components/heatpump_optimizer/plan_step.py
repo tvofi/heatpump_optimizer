@@ -98,6 +98,13 @@ def plan_step_index(result: Any, now: datetime) -> int | None:
     return covering_index(stamps, now, PLAN_STEP, PLAN_STEP)
 
 
+def planned_value(result: Any, now: datetime, attr: str = "optimal_setpoints") -> float | None:
+    """The plan series ``attr`` for the step covering ``now``, ``None`` outside the plan."""
+    i = plan_step_index(result, now)
+    points = list(getattr(result, attr, None) or [])
+    return points[i] if i is not None and i < len(points) else None
+
+
 def hold_current_hour(
     series: list[float], starts: Sequence[datetime], value: float | None
 ) -> list[float]:

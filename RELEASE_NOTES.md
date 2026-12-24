@@ -1,3 +1,33 @@
+## v11.0.7
+
+**One set of plant physics, learned values that survive a restart, plans from one snapshot of the inputs, and a redrawn process view.**
+
+**COP map:** a map with a value above the theoretical (Carnot) limit for its temperatures is now refused and the modelled curve is used instead. Correct that value to use your map again.
+
+**Known issue:** a combi tank can plan too little hot water when the room temperature ceiling is low. The repair is being built.
+
+Nothing else needs doing.
+
+### Integration changes
+
+- #4859 The plant model uses one version of each physical rule everywhere. A derated heat pump's COP never goes below 1, a circuit without a mixing valve takes no more heat than the supply limit allows, and a combi tank or wood coil gives no more heat than it holds. A fixed-speed heat pump with a derate no longer fails to plan.
+- #4843 What the integration has learned is handled the same way everywhere: system identification and the learned room heat source survive a restart, a factory reset also clears the room heat source (and can be undone), a changed target temperature is recorded once and kept across a reload, and learning pauses when another source owns hot water.
+- #4872 A plan and a what-if are each calculated from one consistent snapshot of the inputs. With fewer than four published price quarters, planning is refused as having no prices.
+- #4905 When a drawing in the layout editor matches no layout, the suggested closest layout is one your setup can actually use.
+- #4867 Process view: tanks are drawn to scale, a house circulation pump with no sensor is shown running and labelled as assumed, cooling is shown as cooling, and the stored-energy figure now counts the wood tank.
+
+### CI, governance, and tooling
+
+- #4870 Instrument fixes and tighter checks for known classes of fault.
+- #4876 A check for background tasks that nothing owns.
+- #4878 Closed gaps in the recurring-fault checks.
+- #4887 Each documented refusal of the CI scripts has a test that triggers it.
+- #4892 Usage and yield counts are collected from automated runs.
+- #4901 Delivery records.
+- #4903 Recorded owner rulings.
+- #4904 Recorded why one recurring-fault check refused.
+- #4906 Delivery records.
+
 ## v11.0.6
 
 **Fixes for how your plant settings, times, modes, prices and sensors are read.**

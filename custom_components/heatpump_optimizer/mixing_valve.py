@@ -23,7 +23,10 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .inputs import SetpointGrid
 
 # --- Modes -----------------------------------------------------------------
 #
@@ -230,15 +233,19 @@ class ValveTarget:
 
     async def command(
         self, target_c: float, arm: Callable[[], Awaitable[bool]],
-        send: Callable[[float], Awaitable[str | None]],
+        send: Callable[[float], Awaitable[str | None]], grid: SetpointGrid | None = None,
     ) -> bool:
         """Dedupe against the last write, arm, send, record; True when a write was attempted.
 
+        On ``grid``, the entity's step and range, before the dedup, so the record is the
+        value sent (D16-s1-02); down, as the target caps what the valve delivers.
         Skipped when ``target_c`` moved by less than ``epsilon_k``
         (flash wear on every cycle) or when
         ``arm``, which arms the entity's restore, refuses. ``send`` answers
         ``None`` when written, else why not, kept as ``problem``.
         """
+        if grid is not None:
+            target_c = grid.bounded(target_c, rounding="down")
         if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k:
             return False
         if not await arm():
