@@ -19,7 +19,7 @@ def warm(coord, minute, meter, drawn, held):
         rate = getattr(plants._fb_pa.state_for(coord), "meter", None)
         if rate is not None:
             rate.gaps.extend([(meter[1] * 60.0, False)] * 2)
-            rate.late = meter[1] > 5
+            rate.late = meter[1] > 3
     return inner(coord, minute, meter, drawn, held)
 
 

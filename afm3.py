@@ -24,10 +24,10 @@ A, B = "arbiter_record.py", "pump_arbiter.py"
 old = [m for m in M if m[0] != "a run of any age is still the run"]
 M = old + [
     ("a run of any age is still the run", A, "0.0 <= utc_elapsed_seconds(now, rec.seen) <= FEEDBACK_WINDOW.total_seconds()", "0.0 <= utc_elapsed_seconds(now, rec.seen) <= 1e9"),
-    ("a return meter of five minutes is fast enough", A, "METER_GAP_UNREAD_S = 120.0, 300.0", "METER_GAP_UNREAD_S = 300.0, 300.0"),
-    ("a flow meter of six minutes is fast enough", A, "METER_GAP_UNREAD_S = 120.0, 300.0", "METER_GAP_UNREAD_S = 120.0, 360.0"),
+    ("a return meter of five minutes is fast enough", A, "METER_GAP_UNREAD_S = 120.0, 180.0", "METER_GAP_UNREAD_S = 300.0, 180.0"),
+    ("a flow meter of four minutes is fast enough", A, "METER_GAP_UNREAD_S = 120.0, 180.0", "METER_GAP_UNREAD_S = 120.0, 240.0"),
     ("a flow meter gets the return limit", A, "METER_GAP_FLOW_S if flow else METER_GAP_RETURN_S", "METER_GAP_RETURN_S"),
-    ("a meter unread between its reports may take three minutes", A, "300.0, 60.0", "300.0, 180.0"),
+    ("a meter unread between its reports may take three minutes", A, "180.0, 60.0", "180.0, 180.0"),
     ("one long gap makes a meter slow", A, "gaps[-2] > limit", "gaps[-1] > limit"),
     ("a meter at the limit flips", A, "METER_TOO_SLOW, METER_FAST_AGAIN = 1.15, 1.05", "METER_TOO_SLOW, METER_FAST_AGAIN = 1.05, 1.05"),
     ("a slow meter never counts as fast again", A, "METER_FAST_AGAIN if was", "0.0 if was"),
