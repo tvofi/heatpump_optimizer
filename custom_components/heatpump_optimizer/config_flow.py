@@ -2545,11 +2545,11 @@ _ABSENT_FALLBACKS: Final[dict[str, Any]] = {
 
 #: The DHW presence pair's form defaults (R9 D12-s1-02, merged into D12-s3-01).
 #: Either key's mere presence configures hot water, so an untouched page post
-#: of these defaults over an entry with no hot water at all is dropped below
-#: rather than stored as presence.
+#: of these defaults, or an emptied field, over an entry with no hot water at
+#: all is dropped below rather than stored as presence.
 _DHW_PRESENCE_PAIR_DEFAULTS: Final = {
-    CONF_DHW_WINDOWS: (DEFAULT_DHW_WINDOWS, ""),
-    CONF_DHW_TANK_VOLUME: (DEFAULT_DHW_TANK_VOLUME,),
+    CONF_DHW_WINDOWS: DEFAULT_DHW_WINDOWS,
+    CONF_DHW_TANK_VOLUME: DEFAULT_DHW_TANK_VOLUME,
 }
 
 
@@ -2579,7 +2579,7 @@ def _omit_unstored_defaults(
         key: value
         for key, value in user_input.items()
         if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
-                and any(_same_setting(idle, value) for idle in _DHW_PRESENCE_PAIR_DEFAULTS[key]))
+                and (value == "" or _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value)))
         and (current.get(key) is not None or key not in _ABSENT_FALLBACKS
              or not _same_setting(_ABSENT_FALLBACKS[key], value))
     }
