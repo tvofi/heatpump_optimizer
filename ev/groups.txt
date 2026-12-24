@@ -1,0 +1,35 @@
+free K=0 two=False dhw=False none obj 10.71686 cost 8.3322 money-cost +0.0e+00 peak 6.00 cpu 0.1 optimal projpeak 6.00 cost 0.00
+free K=0 two=True dhw=False none obj 11.23947 cost 7.2844 money-cost +0.0e+00 peak 6.00 cpu 0.4 optimal projpeak 6.00 cost 0.00
+fuse K=0 two=True dhw=False none obj 12.91655 cost 2.3820 money-cost +0.0e+00 peak 2.50 cpu 0.3 optimal over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=2 two=False dhw=False none obj 11.10973 cost 4.1341 money-cost +0.0e+00 peak 6.00 cpu 2.8 optimal walk 0.0e+00 comfort own-prod +8.9e-16 worst floor -0.11 projpeak 4.78 cost 0.00
+fuse K=2 two=False dhw=False none obj 12.37355 cost 4.6504 money-cost +0.0e+00 peak 2.50 cpu 3.2 optimal walk 0.0e+00 comfort own-prod +8.9e-16 worst floor -0.00 breach-own +0.0e+00 over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=4 two=False dhw=False none obj 12.46481 cost 6.2117 money-cost +0.0e+00 peak 6.00 cpu 6.3 optimal walk 0.0e+00 comfort own-prod +8.9e-16 worst floor +0.00 projpeak 4.95 cost 0.00
+fuse K=4 two=False dhw=False none obj 15.05181 cost 8.6912 money-cost +0.0e+00 peak 2.50 cpu 4.7 optimal walk 0.0e+00 comfort own-prod +0.0e+00 worst floor +0.00 breach-own -7.7e-07 over cap +0.0e+00 projpeak 2.45 cost 0.00
+free K=0 two=False dhw=True none obj 12.03311 cost 8.6314 money-cost +0.0e+00 peak 6.00 cpu 0.2 optimal projpeak 6.00 cost 0.00
+free K=0 two=True dhw=True none obj 12.53980 cost 8.5772 money-cost +0.0e+00 peak 6.00 cpu 0.4 optimal projpeak 6.00 cost 0.00
+fuse K=0 two=True dhw=True none obj 14.65027 cost 3.4251 money-cost +0.0e+00 peak 2.50 cpu 0.2 optimal over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=2 two=False dhw=True none obj 12.24148 cost 5.2925 money-cost +0.0e+00 peak 6.00 cpu 2.8 optimal comfort own-prod +0.0e+00 worst floor -0.02 projpeak 5.59 cost 0.00
+fuse K=2 two=False dhw=True none obj 14.81083 cost 6.9465 money-cost +0.0e+00 peak 2.50 cpu 3.5 optimal comfort own-prod +0.0e+00 worst floor +0.00 breach-own -1.1e-06 over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=4 two=False dhw=True none obj 13.57542 cost 7.2689 money-cost +0.0e+00 peak 6.00 cpu 6.1 optimal comfort own-prod +8.9e-16 worst floor +0.00 projpeak 5.76 cost 0.00
+fuse K=4 two=False dhw=True none obj 18.28848 cost 11.8752 money-cost +0.0e+00 peak 2.50 cpu 5.1 optimal comfort own-prod +0.0e+00 worst floor +0.00 breach-own -1.3e-06 over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=0 two=False dhw=False smart_write obj 17.37505 cost 7.1761 money-cost +0.0e+00 peak 6.00 cpu 0.7 optimal projpeak 6.00 cost 0.00
+free K=0 two=True dhw=False smart_write obj 18.35345 cost 6.6050 money-cost +0.0e+00 peak 6.00 cpu 0.5 optimal projpeak 6.00 cost 0.00
+fuse K=0 two=True dhw=False smart_write obj 19.51934 cost 2.3820 money-cost +0.0e+00 peak 2.50 cpu 0.4 optimal over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=2 two=False dhw=False smart_write obj 18.87256 cost 3.6620 money-cost +0.0e+00 peak 6.00 cpu 3.8 optimal walk 0.0e+00 comfort own-prod +8.9e-16 worst floor -0.76 projpeak 6.00 cost 0.00
+fuse K=2 two=False dhw=False smart_write obj 19.21207 cost 1.7920 money-cost +0.0e+00 peak 2.50 cpu 3.7 optimal walk 0.0e+00 comfort own-prod +0.0e+00 worst floor -0.80 breach-own +0.0e+00 over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=4 two=False dhw=False smart_write obj 18.32850 cost 2.8867 money-cost +0.0e+00 peak 6.00 cpu 6.5 optimal walk 0.0e+00 comfort own-prod +0.0e+00 worst floor -0.00 projpeak 4.44 cost 0.00
+fuse K=4 two=False dhw=False smart_write obj 18.60909 cost 2.3282 money-cost +0.0e+00 peak 2.50 cpu 4.9 optimal walk 0.0e+00 comfort own-prod +0.0e+00 worst floor -0.00 breach-own +0.0e+00 over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=0 two=False dhw=True smart_write obj 18.68077 cost 8.5547 money-cost +0.0e+00 peak 6.00 cpu 0.3 optimal projpeak 6.00 cost 0.00
+free K=0 two=True dhw=True smart_write obj 19.62793 cost 7.5951 money-cost +0.0e+00 peak 6.00 cpu 0.4 optimal projpeak 6.00 cost 0.00
+fuse K=0 two=True dhw=True smart_write obj 21.11238 cost 2.8553 money-cost +0.0e+00 peak 2.50 cpu 0.2 optimal over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=2 two=False dhw=True smart_write obj 19.92589 cost 4.6885 money-cost +0.0e+00 peak 6.00 cpu 3.5 optimal comfort own-prod +8.9e-16 worst floor -0.73 projpeak 6.00 cost 0.00
+fuse K=2 two=False dhw=True smart_write obj 20.64277 cost 2.8754 money-cost +0.0e+00 peak 2.50 cpu 0.8 optimal comfort own-prod +8.9e-16 worst floor -0.54 breach-own +0.0e+00 over cap +0.0e+00 projpeak 2.50 cost 0.00
+free K=4 two=False dhw=True smart_write obj 19.36894 cost 3.9579 money-cost +0.0e+00 peak 6.00 cpu 6.0 optimal comfort own-prod +0.0e+00 worst floor -0.00 projpeak 4.50 cost 0.00
+fuse K=4 two=False dhw=True smart_write obj 20.35916 cost 4.3340 money-cost +0.0e+00 peak 2.50 cpu 5.2 optimal comfort own-prod +0.0e+00 worst floor +0.00 breach-own -2.1e-07 over cap +0.0e+00 projpeak 2.50 cost 0.00
+peak0 K=0 two=True dhw=True none obj 12.53980 cost 8.5772 money-cost +0.0e+00 peak 6.00 cpu 0.4 optimal projpeak 6.00 cost 0.00
+peak K=0 two=True dhw=True none obj 30.63865 cost 3.7258 money-cost +0.0e+00 peak 6.00 cpu 4.0 optimal projpeak 1.78 cost 16.65
+peak0 K=2 two=False dhw=True none obj 12.24148 cost 5.2925 money-cost +0.0e+00 peak 6.00 cpu 2.8 optimal comfort own-prod +0.0e+00 worst floor -0.02 projpeak 5.59 cost 0.00
+peak K=2 two=False dhw=True none obj 30.28888 cost 5.8999 money-cost +0.0e+00 peak 5.72 cpu 6.9 optimal comfort own-prod +8.9e-16 worst floor -0.03 projpeak 1.78 cost 16.65
+peak0 K=4 two=False dhw=True none obj 13.57542 cost 7.2689 money-cost +0.0e+00 peak 6.00 cpu 6.8 optimal comfort own-prod +8.9e-16 worst floor +0.00 projpeak 5.76 cost 0.00
+peak K=4 two=False dhw=True none obj 33.79119 cost 10.8992 money-cost +0.0e+00 peak 4.80 cpu 6.7 optimal comfort own-prod +0.0e+00 worst floor +0.01 projpeak 1.78 cost 16.65
+done
