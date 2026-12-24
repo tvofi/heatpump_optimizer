@@ -201,7 +201,7 @@ def validate_entity_selection(
         ent_cur = declared_currency(attrs.get("unit_of_measurement"), attrs)
         if scenario_savings.currency_mismatch(ent_cur, feed_currency, currency_factor):
             return {c.CONF_SCENARIO_CURRENCY_FACTOR: "scenario_currency_mismatch"}
-    problem = None if entity_id == kept else series_error(hass.states.get(entity_id))
+    problem = None if entity_id == kept else series_error(hass.states.get(entity_id), hass)
     return {c.CONF_SCENARIO_ENTITY: problem} if problem else {}
 
 

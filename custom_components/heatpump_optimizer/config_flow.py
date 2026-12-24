@@ -467,7 +467,7 @@ def price_entity_error(hass: HomeAssistant, entity_id: str | None, kept: str | N
     """
     if not entity_id:
         return "price_entity_required"
-    return None if entity_id == kept else series_error(hass.states.get(entity_id))
+    return None if entity_id == kept else series_error(hass.states.get(entity_id), hass)
 
 
 # The first-screen answers that identify the plant an entry describes
