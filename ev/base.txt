@@ -1,0 +1,15 @@
+home (null)                    live floor (21.0, 21.0) target 21.0 min 19.0 | what-if floor (21.0, 21.0) | coldest live 20.76 what-if 20.76 | cost 24.6 -> 24.6 
+away, no return in the plan    live floor (21.0, 21.0) target 16.0 min 16.0 | what-if floor (16.0, 16.0) | coldest live 20.76 what-if 16.0 | cost 26.77 -> 1.05 
+away, back in 6 h              live floor (21.0, 21.0) target 21.0 min 19.0 | what-if floor (21.0, 21.0) | coldest live 20.76 what-if 20.76 | cost 24.52 -> 24.52 
+READERS home (null): asked, cost plan, cost what-if, coldest plan, coldest what-if
+READERS   ({'target_temp': 20.0, 'comfort_temp_day': 20.0, 'comfort_temp_night': 18.5}, 24.6, 17.5, 20.76, 20.0, None)
+READERS   ({'target_temp': 22.0, 'comfort_temp_day': 22.0, 'comfort_temp_night': 20.5}, 24.6, 32.02, 20.76, 20.76, None)
+READERS   ({'power_cap_kw': 11.04}, 24.6, 24.6, 20.76, 20.76, None)
+READERS   tiles {'target_minus_1': {'overrides': {'target_temp': 20.0, 'comfort_temp_day': 20.0, 'comfort_temp_night': 18.5}, 'min_room_temperature': 20.0, 'computed_at': '2026-12-15T12:00:00+00:00', 'monthly_cost_delta': -32.33, 'horizon_days': 1}, 'target_plus_1': {'overrides': {'target_temp': 22.0, 'comfort_temp_day': 22.0, 'comfort_temp_night': 20.5}, 'min_room_temperature': 20.76, 'computed_at': '2026-12-15T12:00:00+00:00', 'monthly_cost_delta': 31.06, 'horizon_days': 1}}
+READERS   advisor {'month': '2026-12', 'current_fuse_a': 20, 'candidate_fuse_a': 16, 'candidate_kw': 11.04, 'feasible': True, 'comfort_shortfall_c': 0.0, 'worst_margin_kw': 6.04, 'cost_delta_sek_month': 0.0}
+READERS away, no return in the plan: asked, cost plan, cost what-if, coldest plan, coldest what-if
+READERS   ({'target_temp': 15.0, 'comfort_temp_day': 15.0, 'comfort_temp_night': 15.0}, 26.77, 1.06, 20.76, 16.0, None)
+READERS   ({'target_temp': 17.0, 'comfort_temp_day': 17.0, 'comfort_temp_night': 17.0}, 26.77, 6.14, 20.76, 17.0, None)
+READERS   ({'power_cap_kw': 11.04}, 26.77, 1.05, 20.76, 16.0, None)
+READERS   tiles {'target_minus_1': {'overrides': {'target_temp': 15.0, 'comfort_temp_day': 15.0, 'comfort_temp_night': 15.0}, 'min_room_temperature': 16.0, 'computed_at': '2026-12-15T12:00:00+00:00', 'monthly_cost_delta': -35.74, 'horizon_days': 1}, 'target_plus_1': {'overrides': {'target_temp': 17.0, 'comfort_temp_day': 17.0, 'comfort_temp_night': 17.0}, 'min_room_temperature': 17.0, 'computed_at': '2026-12-15T12:00:00+00:00', 'monthly_cost_delta': 35.74, 'horizon_days': 1}}
+READERS   advisor {'month': '2026-12', 'current_fuse_a': 20, 'candidate_fuse_a': 16, 'candidate_kw': 11.04, 'feasible': True, 'comfort_shortfall_c': 0.0, 'worst_margin_kw': 8.93, 'cost_delta_sek_month': -0.0}
