@@ -89,11 +89,11 @@ PLANNED COMMANDS (rc or status):
  78 PASS rc=0 Show the dispatch cap refusing its own fixtures
  79 PASS rc=0 Show the CI-priority rule and the train pause refusing their own fixtures
  80 PASS rc=0 Show the open driver refusing its own fixtures
- 81 NOT RUN
- 82 NOT RUN
- 83 NOT RUN
- 84 NOT RUN
- 85 NOT RUN
+ 81 PASS rc=0 Show the seat generation token and session lock refusing their own fixtures
+ 82 PASS rc=0 Show the proof watcher refusing its own fixtures
+ 83 PASS rc=0 Show the ref pruner refusing its own fixtures
+ 84 PASS rc=0 Show the round closeout refusing its own fixtures
+ 85 PASS rc=0 Show the programme pulse refusing its own fixtures
  86 NOT RUN
  87 NOT RUN
  88 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 80 of 132 (through step 80)
+STEPS RUN: 85 of 132 (through step 85)
