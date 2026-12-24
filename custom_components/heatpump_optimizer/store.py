@@ -377,6 +377,7 @@ _MEAN = "a meta mean's sum and count are one: an unreadable half drops the mean"
 _RECEIPT = "a receipt's month, lines, reasons and totals reconcile together: one unreadable drops the receipt"
 _COMPARISON = "the contract comparison is one computed result: one unreadable field drops it"
 _BOOK_PAIR = "an unreadable half reads its accumulator pair as the absent-data zeros"
+_BOUGHT = "a price's kWh and SEK are one purchase: an unreadable half drops that price"
 _ADVICE = "the fuse advice is one computation, recomputed at its next run: one unreadable field drops it"
 _TILE_DAY = "a tile day's sum and count are one record: an unreadable cell drops the day"
 _TILE_READ = "price_tiles._within and published index every day row's day, sum and count"
@@ -651,7 +652,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "score_day/spot_sum": _R._replace(whole=_BOOK_PAIR), "score_day/spot_h": _Z._replace(whole=_BOOK_PAIR),
         "score_day/free_streak": _Z,
         "operation_score": Domain("real", 0.0, 100.0, null=True),
-        "score_day/kwh_lo": _R._replace(whole=_BOOK_PAIR), "score_day/sek_lo": _R._replace(whole=_BOOK_PAIR),
+        "score_day/bought/~": _R, "score_day/bought/*/0": Domain("real", 0.0, whole=_BOUGHT),
+        "score_day/bought/*/1": _R._replace(whole=_BOUGHT),
         "operation_drivers/~": Domain("choice", choices=("cheap_hours", "dear_hours")),
         "operation_drivers/*": _R,
         # One computation, recomputed at its next run (_stored_fuse_advisor).
