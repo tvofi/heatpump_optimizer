@@ -16,7 +16,7 @@
  "max_method_loc": 361,
  "methods_over_150": 13,
  "methods_over_200": 6,
- "module_excess_loc": 21402,
+ "module_excess_loc": 21401,
  "name_kept_members": 35,
  "recorded_at": "9f4fa043ef2479bdf117be9265ed451635d18163",
  "seam_cut_total": 411,
