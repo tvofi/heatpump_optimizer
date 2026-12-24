@@ -1,0 +1,42 @@
+same custom_components/heatpump_optimizer/__init__.py
+same custom_components/heatpump_optimizer/const.py
+same custom_components/heatpump_optimizer/entry_config.py
+same custom_components/heatpump_optimizer/store.py
+same custom_components/heatpump_optimizer/thermal_model.py
+DIFF custom_components/heatpump_optimizer/zone_groups.py
+     112c112
+     < +def _slot(value: Any) -> ZoneActuationSlot:
+     ---
+     > +def _read_actuation_slot(value: Any) -> ZoneActuationSlot:
+     171c171
+     < +        read["actuation_slot"] = _slot(item["actuation_slot"])
+     ---
+     > +        read["actuation_slot"] = _read_actuation_slot(item["actuation_slot"])
+     203c203
+     < +def _lost(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
+     ---
+     > +def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
+same docs/architecture.md
+same tests/closures.json
+DIFF tests/entities.py
+     0a1,4
+     > +_EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
+     > +    "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
+     > +    "there and says neither that a list is stored nor why it is refused")
+     > +    "entry_config.py",
+same tests/features.py
+same tests/features_inputs.py
+same tests/mutation_ledger/killed_by/const.py/buffer_cooling_rate_bounds.CLAMP_DROP.0ce0b9e4.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalParameters.envelope_thermal_mass.GUARD_OFF.5d3bff29.json
+same tests/mutation_ledger/killed_by/thermal_model.py/ThermalParameters.envelope_thermal_mass.RETURN_DEL.b3fc2f88.json
+same tests/mutation_ledger/survivor_triage/zone_groups.py/@module.GUARD_OFF.e1433e05.json
+same tests/mutation_survivors.json
+DIFF tests/structure_budgets.json
+     1,4c1,2
+     < - "class_excess_loc": 16325,
+     < + "class_excess_loc": 16323,
+     < - "recorded_at": "b91f022aa3237cee4d007076ffbea6ff721c4474",
+     < + "recorded_at": "957fc661c1dac3969162e424fc1157738c600bd5",
+     ---
+     > - "class_excess_loc": 16209,
+     > + "class_excess_loc": 16207,

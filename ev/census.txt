@@ -1,0 +1,3 @@
+RESULT entry_config_barrier ca6960e5ec FAILS {'_ec_stray': [], '_ec_stale': [], '_ec_unclassified': ['entry_config.py'], '_ec_residual_stale': []} entry_config_reads=[('entry_config.py', 'warn_refused_zone_groups', 'CONF_ZONE_GROUPS')]
+RESULT entry_config_barrier 2d9479b74e15 passes {'_ec_stray': [], '_ec_stale': [], '_ec_unclassified': [], '_ec_residual_stale': []} entry_config_reads=[('entry_config.py', 'warn_refused_zone_groups', 'CONF_ZONE_GROUPS')]
+RESULT entry_config_barrier origin/main passes {'_ec_stray': [], '_ec_stale': [], '_ec_unclassified': [], '_ec_residual_stale': []} entry_config_reads=[]
