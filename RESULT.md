@@ -10,7 +10,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 
 - rc=0  env_drift claims-only origin/main  (log: logs/000.log)
 - rc=0  suite: GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh vs origin/main  (log: logs/001.log)
-- NOT RUN  tests/structure.py
+- rc=0  tests/structure.py  (log: logs/002.log)
 - NOT RUN  tests/class_ratchet.py
 - NOT RUN  closures derive (record-only, Linux, ci.yml closures job)
 - NOT RUN  closures check (under-approximation)
