@@ -440,6 +440,21 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         return self.coordinator.data or Payload()
 
 
+class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
+    """A device entity whose identity is its key, for the platform bases."""
+
+    def __init__(
+        self,
+        coordinator: HeatPumpOptimizerCoordinator,
+        entry: Any,
+        key: str,
+        translation_key: str,
+    ) -> None:
+        super().__init__(coordinator)
+        self._key = key
+        self._pin_identity(entry, key, translation_key)
+
+
 def publish_then_refresh(
     entity: Any, then: Callable[[], Awaitable[None]] | None = None
 ) -> None:

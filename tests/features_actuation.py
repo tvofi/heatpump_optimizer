@@ -2178,9 +2178,14 @@ class _SwPress:
 
     def __init__(self):
         self.armed = []
+        self._accuracy_store = SimpleNamespace(async_wait_for_read=self.async_request_refresh)
+        self._thermal_learning_store = self._accuracy_store
 
     def arm_system_identification(self, sweep=False):
         self.armed.append(sweep)
+
+    async def _async_save_accuracy(self):
+        pass
 
     async def async_request_refresh(self):
         pass
@@ -3621,6 +3626,200 @@ for _cs_tank, _cs_zc, _cs_valve, _cs_probe in _cs_itertools.product(
 R.check(
     "the hot-water set-point is empty without hot water and the configured one with it (D8-s1-06)",
     not _cs_set_bad, f"{len(_cs_set_bad)} of 16: {_cs_set_bad[:3]}")
+
+
+R.section("#4457: a thermostat override reaches the comfort learner's store before the reload")
+
+# D17-k3-7: the thermostat's target write updates the entry options, and Home
+# Assistant's update listener answers that with a reload that tears this
+# coordinator down without saving its learners. An override recorded after
+# the write, or recorded but left in memory, is gone with it, so the opt-in
+# learner never counted one. The property: by the time the options write
+# fires, the override is on disk. The store below keeps what was saved; the
+# entry write reads it at the moment it happens. Null control: with comfort
+# learning off no override is saved at that moment.
+from heatpump_optimizer import climate as _ov_climate  # noqa: E402
+from plants import _t2_coord as _ov_coord  # noqa: E402
+
+
+class _OvSavingStore:
+    def __init__(self):
+        self.saved = None
+
+    async def async_wait_for_read(self):
+        return None
+
+    async def async_save_if_changed(self, payload):
+        self.saved = payload
+
+
+def _ov_saved_at_write(learning, temperature=23.0):
+    c = _ov_coord(comfort_learning_enabled=learning)
+    c._current_action = {"setpoint": 21.0}
+    c._prices = [{"total": 0.0}, {"total": 0.0}]
+    c._accuracy_store = _OvSavingStore()
+    at_write = []
+    _orig_update = c.hass.config_entries.async_update_entry
+
+    def _update(entry, options=None, **kwargs):
+        saved = c._accuracy_store.saved
+        at_write.append(None if saved is None else saved["comfort"]["overrides"])
+        return _orig_update(entry, options=options, **kwargs)
+
+    c.hass.config_entries.async_update_entry = _update
+    ent = _ov_climate.HeatPumpOptimizerClimate(c, c.entry)
+    _asyncio.run(ent.async_set_temperature(temperature=temperature))
+    return at_write, c._comfort_learner.overrides
+
+
+_ov_on = _ov_saved_at_write(True)
+_ov_off = _ov_saved_at_write(False)
+# A target written by anything but the thermostat is no user override.
+_ov_plain = _ov_coord(comfort_learning_enabled=True)
+_ov_plain._current_action = {"setpoint": 21.0}
+_ov_plain._prices = [{"total": 0.0}, {"total": 0.0}]
+_ov_plain._accuracy_store = _OvSavingStore()
+_asyncio.run(_ov_plain.async_set_target_temperature(23.0))
+R.check(
+    "a target set without override=True records no override and saves nothing (#4457)",
+    _ov_plain._comfort_learner.overrides == 0 and _ov_plain._accuracy_store.saved is None,
+    f"overrides={_ov_plain._comfort_learner.overrides!r} saved={_ov_plain._accuracy_store.saved!r}",
+)
+R.check(
+    "a thermostat override is on disk before the options write that reloads the entry (#4457)",
+    _ov_on == ([1], 1) and _ov_off[0] in ([None], [0]) and _ov_off[1] == 0,
+    f"learning on: saved overrides at the write / live = {_ov_on!r}; "
+    f"learning off (null): {_ov_off!r} -- the reload the write fires "
+    "discards an override that only reached memory",
+)
+
+
+R.section("#4698: setpoint override obeys the comfort freeze gate")
+
+# D7-k2-3: record_setpoint_override must consult the same freeze predicate
+# (Sample.COMFORT on indoor temp) as the curve learner and quiet-period sibling,
+# so overrides made under ventilation, external heat, defrost or away are not
+# folded into comfort_weight. Null control: the clean arm still records one.
+from dataclasses import replace as _frz_replace  # noqa: E402
+from heatpump_optimizer import away as _frz_away  # noqa: E402
+from heatpump_optimizer import const as _frz_const  # noqa: E402
+from heatpump_optimizer import coordinator as _frz_cm  # noqa: E402
+
+
+def _ov_freeze_arm(arm):
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-3.0"))
+    entry = FakeEntry(data={
+        _frz_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _frz_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _frz_const.CONF_COMFORT_LEARNING_ENABLED: True,
+    })
+    c = _frz_cm.HeatPumpOptimizerCoordinator(hass, entry)
+    _asyncio.run(c._update_current_state())
+    c._current_action["setpoint"] = 19.0
+    if arm == "ventilation":
+        c._vent_cusum.tripped = True
+    elif arm == "external_heat":
+        c._external_heat_active = True
+    elif arm == "defrost":
+        c._pump_signals = _frz_replace(c._pump_signals, defrosting=True)
+    elif arm == "away":
+        c._away_state = _frz_away.AwayState(active=True, source="test")
+    before, w0 = c._comfort_learner.overrides, c._comfort_learner.learned_weight
+    c.record_setpoint_override(21.0)
+    return c._comfort_learner.overrides - before, round(c._comfort_learner.learned_weight - w0, 6)
+
+
+_ov_frz = {arm: _ov_freeze_arm(arm) for arm in ("clean", "ventilation", "external_heat", "defrost", "away")}
+R.check(
+    "a setpoint override is ignored under ventilation, external heat, defrost or away, and recorded when clean (#4698)",
+    _ov_frz["clean"][0] == 1 and _ov_frz["clean"][1] > 0.0
+    and all(_ov_frz[a] == (0, 0.0) for a in ("ventilation", "external_heat", "defrost", "away")),
+    str(_ov_frz),
+)
+
+
+R.section("#4444: learned-values factory reset voids the room-source store and undo restores it")
+
+# D17-k1-E3: room_source persists learned surface_coeff and decay_hours in its
+# own store; a Learned-values factory reset must drop it (and keep it in the
+# undo snapshot), while a Settings-only reset leaves it intact.
+from homeassistant.config_entries import ConfigEntryState as _rs_EntryState  # noqa: E402
+from homeassistant.helpers import storage as _rs_storage  # noqa: E402
+from heatpump_optimizer import boost as _rs_boost  # noqa: E402
+from heatpump_optimizer import const as _rs_const  # noqa: E402
+from heatpump_optimizer import coordinator as _rs_cm  # noqa: E402
+from heatpump_optimizer import room_source as _rs_mod  # noqa: E402
+
+
+async def _rs_reset_case(scope, entry_id, undo=False, flush_first=True):
+    _rs_storage._DISK.clear()
+    _rs_storage._VERSIONS.clear()
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-3.0"))
+    hass.states.set("sensor.stove_surface", FakeState("45.0"))
+    entry = FakeEntry(entry_id=entry_id, data={
+        _rs_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _rs_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _rs_const.CONF_ROOM_SOURCE_A_KIND: "stove",
+        _rs_const.CONF_ROOM_SOURCE_A_ZONE: "both",
+        _rs_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.stove_surface",
+    })
+
+    async def _boot():
+        c = _rs_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        for load in (c._dhw_learner.async_load_profile, c._dhw_learner.async_load_draws,
+                     c._async_load_thermal_learning, c._async_load_price_model,
+                     c._async_load_accuracy, c._async_load_snapshots):
+            await load()
+        await _rs_boost.restore_room_source(c, c.effective_config)
+        entry.runtime_data, entry.state = c, _rs_EntryState.LOADED
+        return c
+
+    booted = []
+
+    async def _unload(_eid):
+        return True
+
+    async def _setup(_eid):
+        booted.append(await _boot())
+        return True
+
+    hass.config_entries.async_unload = _unload
+    hass.config_entries.async_setup = _setup
+    c0 = await _boot()
+    _rs_mod.states_for(c0)["a"] = _rs_mod.SlotState(
+        coeff_kw_per_k=0.9, coeff_samples=40, tau_h=3.0, tau_samples=12, stored_kwh=2.0, last_at=_ca_dt.now()
+    )
+    if flush_first:
+        await _rs_boost.persist_room_source(c0, c0.effective_config, throttle=False)
+    done = await _rs_cm.async_factory_reset(c0, scope)
+    after = booted[-1]
+    if undo:
+        await after.async_restore_learned_snapshot()
+        after = booted[-1]
+    disk_raw = _rs_storage._DISK.get(f"heatpump_optimizer_{entry_id}_room_source")
+    if scope == "settings":
+        import json as _rs_json
+        doc = _rs_json.loads(disk_raw) if disk_raw else {}
+        return done, doc.get("a", {}).get("surface_coeff"), doc.get("a", {}).get("coeff_samples"), None
+    spec = {s.slot: s for s in _rs_mod.specs(after.effective_config)}["a"]
+    st = _rs_mod.states_for(after).get("a", _rs_mod.SlotState())
+    return done, _rs_mod.learned_spec(spec, st).surface_coeff, st.coeff_samples, spec.surface_coeff
+
+
+_rs_learners = _asyncio.run(_rs_reset_case("learners", "rs_fr_l"))
+_rs_unflushed = _asyncio.run(_rs_reset_case("learners", "rs_fr_u", undo=True, flush_first=False))
+_rs_settings = _asyncio.run(_rs_reset_case("settings", "rs_fr_s"))
+R.check(
+    "learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)",
+    _rs_learners[0] is True and _rs_learners[1] == _rs_learners[3] and _rs_learners[2] == 0
+    and _rs_unflushed[0] is True and _rs_unflushed[1] == 0.9 and _rs_unflushed[2] == 40
+    and _rs_settings[0] is True and _rs_settings[1] == 0.9 and _rs_settings[2] == 40,
+    f"learners={_rs_learners!r} undo_unflushed={_rs_unflushed!r} settings={_rs_settings!r}",
+)
 
 R.section("#4481: a boost or block a clock ahead stamped is not re-armed at every restart")
 import json as _ba_json  # noqa: E402

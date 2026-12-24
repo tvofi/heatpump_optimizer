@@ -9186,11 +9186,11 @@ class _LearnPersist:
     _reanchor_house_heat_loss_scale = Coord._reanchor_house_heat_loss_scale
     _void_heat_loss_learners = Coord._void_heat_loss_learners
     _apply_learner_payloads = Coord._apply_learner_payloads
+    _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
 
     def __init__(self, store) -> None:
         self._thermal_learning_store = store
-        # The entry's settings: the payload records the power basis (#2239).
-        self._config = {}
+        self._config = {}  # the entry's settings: the payload records the power basis (#2239)
         self._thermal_params = ThermalParameters()
         self._thermal_model = ThermalModel(self._thermal_params)
         self._buffer_cooling_rate = 6.0
@@ -34873,7 +34873,7 @@ class _Split:
         self._measured_power = measured
         self._immersion_active = False
         self._pump_signals = signals
-        self._accuracy = AccuracyTracker()  # R11-OUTSIDE-START-APPROACH: the tracking gate reads its draw window
+        self._accuracy, self._thermal_params = AccuracyTracker(), ThermalParameters()  # R11-OUTSIDE-START-APPROACH; #4647: store capacity
 
 
 _sp_blind = _Split(PumpSignals())
@@ -38819,7 +38819,7 @@ from heatpump_optimizer.dhw_schedule import (  # noqa: E402
 )
 
 _wf_params = ThermalParameters.from_config(_mb_profiles.house())
-_wf_params.dhw_enabled = True
+_wf_params.dhw_enabled, _wf_params.wood_tank_volume = True, 500.0  # the tank _wf_wood reads
 _wf_opt = _MbOpt(ThermalModel(_wf_params), _MbCfg(horizon_hours=1))
 _wf_windows, _ = _dhw_planner(_wf_opt)._effective_dhw_windows()
 _wf_hours = np.array([0.0, 1.0, 2.0, 6.0, 7.0, 17.0, 22.0])
@@ -38892,7 +38892,7 @@ R.check(
 
 _wf_wood = np.full(_wf_n, 70.0)
 _wf_c2, _, _, _wf_raw2, _wf_dr2, _, _ = _wf_run(wood=_wf_wood)
-_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood)
+_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood, _wf_dt)
 R.check(
     "wood_temps goes through the production planner-draw helper",
     np.array_equal(_wf_dr2, _wf_coil) and not np.array_equal(_wf_dr2, _wf_raw2),
@@ -40105,11 +40105,11 @@ R.check(
 
 R.section("v5.3.0 review 2 — the what-if and the fuse advisor see the block")
 
-_wf_src = inspect.getsource(_Coord._whatif_solve)
+_wf_src = inspect.getsource(_Coord._whatif_solve) + inspect.getsource(inspect.getmodule(_Coord)._capture_whatif)
 R.check(
-    "the shadow solve inherits the block, like every other input it inherits",
-    "space_blocked=self._pump_signals.space_blocked" in _wf_src
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _wf_src,
+    "the shadow solve inherits the block from the call snapshot, like every other live input",
+    all(f"{b}=snap.{b}" in _wf_src and f"coord._pump_signals.{b}" in _wf_src
+        for b in ("space_blocked", "dhw_blocked")),
     "the what-if is DIFFERENCED against the live plan, so an input that "
     "shaped one and not the other turns the difference into a comparison of "
     "two different questions",
@@ -46536,8 +46536,8 @@ R.check(
     "async_simulate submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
     and "lambda:" not in _g3_sim
-    and "space_blocked=self._pump_signals.space_blocked" in _g3_sim
-    and "dhw_blocked=self._pump_signals.dhw_blocked" in _g3_sim,
+    and all(f"{b}=snap.{b}" in _g3_sim and f"coord._pump_signals.{b}" in inspect.getsource(inspect.getmodule(Coord)._capture_whatif)
+            for b in ("space_blocked", "dhw_blocked")),
 )
 R.check(
     "async_diagnose_interval submits diagnose_record, not a bound method",
@@ -60565,7 +60565,7 @@ R.check(
 )
 _g8_l_payload = _g8_learner()
 _g8_l_payload.apply_payload({
-    "profile_weekday": [1.0] * 24, "profile_weekday_samples": "lots",
+    "hourly_profile": [1.0] * 7 + [5.0] + [1.0] * 16, "profile_weekday": [1.0] * 24, "profile_weekday_samples": "lots",
     "profile_weekend": [3.0] * 24, "profile_weekend_samples": 7,
     "cooling_rate": "not a rate",
 })
@@ -60573,7 +60573,7 @@ R.check(
     "a snapshot restore takes the same per-field care as the store loader",
     _g8_l_payload.daytype_samples == [0, 7]
     and _g8_l_payload.standby.rate == _G8Params().dhw_cooling_rate
-    and _g8_l_payload.profile_weekday == [1.0] * 24,
+    and _g8_l_payload.profile_weekday == [1.0] * 24 and _g8_l_payload.hourly_profile == _g8_l_payload.normalize_profile([1.0] * 7 + [5.0] + [1.0] * 16),
     f"samples {_g8_l_payload.daytype_samples!r}, rate "
     f"{_g8_l_payload.standby.rate!r} -- `apply_payload` restores from a "
     "coordinator SNAPSHOT rather than from disk, and it is a second "
@@ -70763,7 +70763,7 @@ _P5_DISPOSED = {
     "async_update_thermal_params": "the user's service write resets counters",
     "_async_watch_learning_drift": "releases a starved ventilation latch; "
     "no evidence enters",
-    "_detect_immersion": "an event log of the element's draw, not house evidence",
+    # _detect_immersion delegates to pump_signals.record_immersion (#4434).
     "_update_current_state": "stores the supply reading _fold_flow_lift folds; "
     "the fold consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",
@@ -74716,7 +74716,7 @@ _R9P5_AXES = {
     "house_gains": ("true_gains", (-_r9p5_band, _r9p5_band, 0.4, 0.8)),
     "house_slab_mass": ("true_slab_mass", (0.5, 2.0)), "house_slab_transfer": ("true_slab_transfer", (0.5, 2.0)),
     "cop": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)), float(np.exp(_r9p5_cop_band)))),
-    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)),
+    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)), "house_pump": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)),)),
 }
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
@@ -74725,7 +74725,7 @@ _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "le
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K",
+    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
@@ -89795,7 +89795,7 @@ def _he_close(quantum):
                           _he.Attribution(1.0, 0.0, True))
     meter = SimpleNamespace(settle=lambda *_a: ev)
     return _he_try(lambda: _he.close_span(meter, {}, (1.0, 0.0), "s", NOW, 3.0, "u",
-                                          lambda *a: "iv"))
+                                          lambda *a: "iv", "b"))
 
 
 _he_coarse, _he_fine = (
@@ -93799,8 +93799,8 @@ R.check(
 )
 R.check(
     "item 29: the accessor is the median, not an upper quantile -- nine intervals at "
-    "3.0 kW and three at 4.0 kW give 3.0, where the 90th percentile is 4.0",
-    _cp_store([3.0] * 9 + [4.0] * 3).learned_max_kw(_CP_NOW) == 3.0,
+    "3.0 kW and three at 3.4 kW (within AGREE_TOLERANCE of it: D2-k3-14) give 3.0, where the 90th percentile is 3.4",
+    _cp_store([3.0] * 9 + [3.4] * 3).learned_max_kw(_CP_NOW) == 3.0,
 )
 R.check(
     "the top lapses 45 days after the newest sample, and a sample stamped ahead of "
@@ -94497,7 +94497,7 @@ R.check(
 # code is shown.
 _cpd_codes = {
     "pump_max_power_source": {"configured", "ceiling_probe"},
-    "pump_max_power_reason": {"plan_writes_power", "awaiting_probe", "lapsed",
+    "pump_max_power_reason": {"plan_writes_power", "awaiting_probe", "lapsed", "contradicted",
                               "not_below_configured", "measured_below_configured"},
     # R11-OUTSIDE-HONEST-METERED-FLOOR: the bottom end's codes, each reached
     # by its fixture in that group's block (the reached-set check there).
@@ -94515,7 +94515,7 @@ R.check(
     "carry 6: each pump_max_power source and reason code has its user string in "
     "strings.json, en and sv (null: the rule table's codes are the set checked)",
     not _cpd_tr_missing
-    and {b.reason for b in (_cpd_eleven, _cpd_twelve, _cpd_lapsed, _cpd_agree, _cpd_echo)}
+    and {b.reason for b in (_cpd_eleven, _cpd_twelve, _cpd_lapsed, _cpd_agree, _cpd_echo, _cpd_band([3.0] * 9 + [4.0] * 3))}
     == _cpd_codes["pump_max_power_reason"]
     and {b.source for b in (_cpd_eleven, _cpd_twelve)} == _cpd_codes["pump_max_power_source"],
     f"missing {_cpd_tr_missing}",
@@ -97619,13 +97619,13 @@ _p3_he_was = _p3_he_log.level
 _p3_he_log.addHandler(_p3_cap)
 _p3_he_log.setLevel(_p3_logging.DEBUG)
 try:
-    _p3_no_counter = _p3_he.close_span(_p3_he.HeatEnergyMeter(), {}, (1.0, 0.0), "s", NOW, 3.0, "u", lambda *a: "iv")
+    _p3_no_counter = _p3_he.close_span(_p3_he.HeatEnergyMeter(), {}, (1.0, 0.0), "s", NOW, 3.0, "u", lambda *a: "iv", "b")
     _p3_quiet = list(_p3_cap.lines)
     _p3_ev = _p3_he.SpanEvidence(_p3_he.SpanEnergy(NOW, NOW, 1.0, 3.0, 1.0, None), None, "s", NOW,
                                  {"house": True, "lower": False, "cop": True}, (1.0, 0.0),
                                  _p3_he.Attribution(1.0, 0.0, True))
     _p3_he.close_span(_p3_ns(settle=lambda *_a: _p3_ev, refusal=None), {}, (1.0, 0.0), "s", NOW, 3.0, "u",
-                      lambda *a: "iv")
+                      lambda *a: "iv", "b")
 finally:
     _p3_he_log.removeHandler(_p3_cap)
     _p3_he_log.setLevel(_p3_he_was)
@@ -97666,9 +97666,9 @@ _p3_he_log.addHandler(_p3_cap2)
 try:
     _p3_he_log.setLevel(_p3_logging.DEBUG)
     _p3_refused = _p3_he.close_span(_p3_ns(settle=lambda *_a: None, refusal="unaligned"), {}, (1.0, 0.0), "s",
-                                    NOW, 3.0, "u", lambda *a: "iv")
+                                    NOW, 3.0, "u", lambda *a: "iv", "b")
     _p3_he.close_span(_p3_ns(settle=lambda *_a: None, refusal=None), {}, (1.0, 0.0), "s", NOW, 3.0, "u",
-                      lambda *a: "iv")
+                      lambda *a: "iv", "b")
     _p3_he_log.setLevel(_p3_logging.WARNING)
     try:
         _p3_he.log_close(_p3_ns(energy=_p3_ns(hours=_P3BoomFmt()), refusal=None),
@@ -100539,7 +100539,7 @@ import inspect as _hsr_inspect  # noqa: E402
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
+    "**duty_switch.solved_fields(snap, state)" in _hsr_inspect.getsource(Coord._whatif_solve) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._capture_whatif)
     and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
     "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
     in _hsr_inspect.getsource(Coord._solve_record),
@@ -105378,7 +105378,7 @@ def _uc_span(per_cycle_k, cycles=4):
                         30.0, (0.5, 2.0), prm, 50.0 + per_cycle_k * i)
         cycle_evidence.append(m.unplanned_charge((2.0, 0.0)))
         close = _uc_he.close_span(m, {"cop": True, "house": True, "lower": False}, (2.0, 0.0), "state", at,
-                                  3.0, "unaligned", lambda *a: a)
+                                  3.0, "unaligned", lambda *a: a, "blended")
         if close is not _uc_he.NO_SPAN:
             closes.append(close.unplanned_charge)
     return closes, any(cycle_evidence)
@@ -105460,7 +105460,7 @@ def _cf_fold(drawn, floor_kw=None):
     d.floor_kw = floor_kw
     window = len(d.samples)
     frozen = _lf.reason(_lf.Facts(), (), _LF_K.CEILING,
-                        _lf.Evidence(at_running_floor=_cf_dr.at_running_floor(d, drawn))) is not None
+                        _lf.Evidence(at_running_floor=_cf_dr.at_running_floor(d, drawn, _CF_P.min_electrical_power))) is not None
     _cf_dr.fold(d, drawn, (6.0, 0.0), _CF_P, frozen=False, distorted=False, defrost=False,
                 command=_CF_CEIL, span=_cf_dr.Span(1.0e9, 1.0e9, experiment=True), ceiling_frozen=frozen)
     return frozen, len(d.ceiling), len(d.samples) - window
@@ -105491,9 +105491,9 @@ from heatpump_optimizer.coordinator import _ceiling_frozen as _cf_ask  # noqa: E
 
 def _cf_coord_ask(drawn):
     c = _t2_coord()
-    c._accuracy.draw.floor_kw = 1.5
+    c._accuracy.draw.config, c._accuracy.draw.floor_kw = (1.0, 6.0), 1.5
     c._measured_power = drawn
-    return _cf_ask(c)
+    return _cf_ask(c, _CF_P)
 
 
 _cf_asks = {k: _cf_coord_ask(v) for k, v in {"floor": 1.5, "top_4": 4.0, "unread": None}.items()}

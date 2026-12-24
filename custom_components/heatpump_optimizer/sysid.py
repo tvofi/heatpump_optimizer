@@ -28,13 +28,14 @@ from __future__ import annotations
 
 import logging
 import math
-from dataclasses import dataclass, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Callable, Sequence, cast
 
 import numpy as np
 
-from .drift import utc_elapsed_seconds
+from .drift import stored_instant, utc_elapsed_seconds
 from .const import (
     DEFAULT_OPTIMIZATION_INTERVAL,
     DEFAULT_SLAB_HEAT_TRANSFER,
@@ -50,9 +51,12 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     ceiling_probe_install,
+    delivered_heat_kw,
     learner_room_unread,
     planned_draw_runs,
+    power_for_heat_kw,
 )
+from .valve_store import floor_weighted_room
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -247,7 +251,7 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
             rcond=None,
         )
     return ThermalState(
-        room_temperature=observed * area + lower * (1.0 - area),
+        room_temperature=floor_weighted_room(observed, lower, area),
         slab_temperature=float(slab),
         outdoor_temperature=outdoor,
         upper_floor_temperature=observed,
@@ -294,7 +298,7 @@ def _valve_drive(
 ) -> ThermalState:
     """One step of recorded thermal power ``q`` into the candidate plant.
 
-    ``q`` is electrical power times the coordinator's ``compute_cop(outdoor)``.
+    ``q`` is what the draw delivers at the coordinator's ``compute_cop(outdoor)``.
     Behind a throttling valve the pump charges the tank, whose temperature is
     the flow and costs COP, so ``q`` is turned back into electrical power and
     the plant prices the lift itself (#1524). A ``measured`` ``q`` is the
@@ -307,7 +311,7 @@ def _valve_drive(
             external_heat_kw=q,
         )
     return model.simulate_step(
-        state, electrical_power=q / model.compute_cop(outdoor),
+        state, electrical_power=power_for_heat_kw(model.params, model.compute_cop(outdoor), q),
         outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None,
     )
 
@@ -374,6 +378,17 @@ class HousePlant:
     gains: float | None = None
     slab_mass: float | None = None
     slab_transfer: float | None = None
+    #: The parameters whose band and derate set what a draw delivers (#4706);
+    #: ``None`` (a caller with no pump model): the bare product.
+    pump: ThermalParameters | None = field(default=None, compare=False)
+
+    def delivered_heat(self, cop: float, power_kw: float) -> float:
+        """The heat, kW, ``power_kw`` delivers at ``cop`` (``delivered_heat_kw``)."""
+        return cop * power_kw if self.pump is None else float(delivered_heat_kw(self.pump, cop, power_kw))
+
+    def power_for_heat(self, cop: float, heat_kw: float) -> float:
+        """The draw that delivers ``heat_kw``: the inverse of :meth:`delivered_heat`."""
+        return heat_kw / cop if self.pump is None else power_for_heat_kw(self.pump, cop, heat_kw)
 
     @classmethod
     def of_params(cls, p: ThermalParameters) -> "HousePlant":
@@ -396,6 +411,7 @@ class HousePlant:
             gains=p.internal_gains,
             slab_mass=p.slab_thermal_mass,
             slab_transfer=p.slab_heat_transfer,
+            pump=p,
         )
 
 
@@ -1436,6 +1452,14 @@ def armable(
     return KIND_PROBE, ""
 
 
+def _resumable(kind: str, probe: DrawRange | None, sweep: Sequence[tuple[int, float]] | None) -> tuple[str | None, str]:
+    """A stored experiment's kind, or ``None`` and why this install can no
+    longer run it. No clock or sample count is read: they gated the press."""
+    if kind == KIND_SWEEP:
+        return _sweep_armable(probe, sweep or ())
+    return (None, ArmCause("cannot_arm")) if kind == KIND_PROBE and probe is None else (kind, "")
+
+
 def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learner_samples: int) -> ArmCause | None:
     """Why the fit may not arm now, or ``None``: the house learner converged,
     or the fit's own clock waits."""
@@ -1638,7 +1662,7 @@ def _begin_bounded(
     (:func:`sweep_level_count`): those with the fewest map rows at the arm,
     in run order.
     """
-    baseline, top_heat_kw = experiment._baseline_temp, max_power_kw * cop
+    baseline, top_heat_kw = experiment._baseline_temp, house.delivered_heat(cop, max_power_kw)
     if experiment.kind == KIND_PROBE:
         hours = None if baseline is None else probe_step_hours(
             house, experiment._two_zone_plant, baseline, outdoor_temp, top_heat_kw, experiment.config,
@@ -1828,7 +1852,7 @@ class SystemIdentification:
     def arm(
         self, now: datetime, plant: ThermalParameters | None = None,
         learner_samples: int = 0, probe: DrawRange | None = None,
-        sweep: Sequence[tuple[int, float]] | None = None, *, enabled: bool = True,
+        sweep: Sequence[tuple[int, float]] | None = None, *, enabled: bool = True, resume: str | None = None,
     ) -> bool:
         """Arm an experiment, to start when conditions allow.
 
@@ -1838,15 +1862,10 @@ class SystemIdentification:
         probe (``thermal_model.ceiling_probe_install``), else ``None``;
         ``sweep`` the sweep button's candidate levels.
 
-        ``plant`` is the house the experiment would run on, when the caller
-        knows it. #942's identifiability gate then refuses to arm on a plant
-        whose slab mode is too slow for the excitation window — naming the
-        reason into the result, so it is published — instead of burning the
-        night to have the fit's guards refuse it silently. Callers that do
-        not declare a plant (a harness driving a synthetic one) are not
-        gated; production always declares it. ``enabled`` is the
-        configuration's switch, read by the caller per arm (ADR-003): nothing
-        stores it on the collaborator.
+        ``plant`` is the house the experiment would run on; production always
+        declares it, and :func:`slab_mode_identifiability` refuses a fit on
+        one with no slab pair (#942, #1329). ``enabled`` is the configuration's
+        switch, read per arm (ADR-003). ``resume``: a stored kind, which the press decided (#4456).
         """
         if not enabled:
             _LOGGER.info("System identification is disabled in the configuration")
@@ -1854,55 +1873,47 @@ class SystemIdentification:
         if self.active:
             return False
         self.last_attempt, self.held = now, None
-        kind, why = armable(self.config, now, self.last_run, learner_samples, probe, self.probe_run, sweep,
-                            self.probe_missed)
-        if kind is None:
-            _LOGGER.info("System identification not armed: %s", why)
-            self.result = SysIdResult(completed=False, reason=why)
+        kind, why = _resumable(resume, probe, sweep) if resume is not None else armable(
+            self.config, now, self.last_run, learner_samples, probe, self.probe_run, sweep, self.probe_missed)
+        refused = why if kind is None else self.seed_from_plant(kind, plant)
+        if kind is None or refused is not None:
+            _LOGGER.info("System identification not armed: %s", refused)
+            self.result = SysIdResult(completed=False, reason=refused or why)
             return False
         self.kind, self._step_hours, self._sweep = kind, self.config.step_hours, tuple(sweep or ())
         self.probe_missed = self.probe_missed and kind != KIND_FIT
         if why:
             self.result = SysIdResult(completed=False, reason=f"armed the {KIND_LABELS[kind]}: {why}")
-        self._slab_pair = None
-        self._slab_prior = None
-        self._slab_fit_used = False
-        self._two_zone_plant = None
-        if plant is not None and kind != KIND_FIT:
-            self._two_zone_plant = replace(plant) if plant.two_zone_enabled else None
-        elif plant is not None:
-            identifiable, why = slab_mode_identifiability(plant)
-            if not identifiable:
-                _LOGGER.info("System identification not armed: %s", why)
-                self.result = SysIdResult(completed=False, reason=why)
-                return False
-            # The gate passed: the experiment this plant runs may be fitted
-            # in the two-state form, seeded from the plant's own figures.
-            self._slab_pair = (
-                float(plant.slab_thermal_mass),
-                float(plant.slab_heat_transfer),
-            )
-            # #1655 (P5): one night cannot tell free heat it was not told
-            # about from heat loss, so the intercept's prior is the house's
-            # own learned free heat over the night window the experiment
-            # runs in. An hour the profile never learned reads the configured
-            # value (``internal_gains_at``), as does a plant with no profile.
-            self.config.gains_prior_kw = night_gains_prior_kw(plant, self.config)
-            self._slab_prior = (
-                float(plant.heat_loss_coefficient)
-                * float(plant.house_heat_loss_scale),
-                float(plant.room_thermal_mass),
-            )
-            if plant.two_zone_enabled:
-                self._two_zone_plant = replace(plant)
-                self._slab_prior = (
-                    _zone_heat_loss(plant) * float(plant.house_heat_loss_scale),
-                    float(plant.upper_floor_thermal_mass + plant.lower_floor_thermal_mass),
-                )
         self.phase = PHASE_ARMED
         self.phase_started = now
         self.samples = []
         return True
+
+    def seed_from_plant(self, kind: str, plant: ThermalParameters | None) -> str | None:
+        """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it."""
+        self._slab_pair = self._slab_prior = None
+        self._slab_fit_used = False
+        self._two_zone_plant = replace(plant) if plant is not None and plant.two_zone_enabled else None
+        if plant is None or kind != KIND_FIT:
+            return None
+        identifiable, why = slab_mode_identifiability(plant)
+        if identifiable:
+            # The fit may take the two-state form, seeded from the plant's own figures.
+            self._slab_pair = (float(plant.slab_thermal_mass), float(plant.slab_heat_transfer))
+            # #1655 (P5): one night cannot tell free heat it was not told about from
+            # heat loss, so the intercept's prior is the house's own learned free heat
+            # over the experiment's night window (``night_gains_prior_kw``).
+            self.config.gains_prior_kw = night_gains_prior_kw(plant, self.config)
+            loss, mass = (float(plant.heat_loss_coefficient), plant.room_thermal_mass) if not plant.two_zone_enabled else (
+                _zone_heat_loss(plant), plant.upper_floor_thermal_mass + plant.lower_floor_thermal_mass)
+            self._slab_prior = (loss * float(plant.house_heat_loss_scale), float(mass))
+        return None if identifiable else why
+
+    def follow_plant(self, plant: ThermalParameters) -> None:
+        """Seed a waiting experiment again from the plant just published, so no restart, press or
+        learner rollback leaves it on an older one (#4456). A started one keeps its seed."""
+        if self.phase == PHASE_ARMED and (why := self.seed_from_plant(self.kind, plant)) is not None:
+            self.abort(why)
 
     def abort(self, reason: str) -> None:
         if not self.active:
@@ -1952,7 +1963,7 @@ class SystemIdentification:
         """
         cfg = self.config
         cop = max(cop, 0.1)
-        q_max = max_power_kw * cop
+        q_max = house.delivered_heat(cop, max_power_kw)
         # 0.01 kW thermal: the C=8 UA=0.35 kW/K needle is ~0.05 kW wide.
         # Binary search: each trial is a two-state rollout, not a closed form.
         best: float | None = None
@@ -1985,7 +1996,7 @@ class SystemIdentification:
                 while hi - lo > 0.01:
                     q = (lo + hi) / 2.0
                     if fits(q, bound):
-                        best = q / cop
+                        best = house.power_for_heat(cop, q)
                         lo = q
                     else:
                         hi = q
@@ -2001,12 +2012,12 @@ class SystemIdentification:
                 ]
                 if not grid:
                     break
-                lo, hi, best = grid[-1], grid[-1] + q_max / 32.0, grid[-1] / cop
+                lo, hi, best = grid[-1], grid[-1] + q_max / 32.0, house.power_for_heat(cop, grid[-1])
             if best is not None:
                 break
         if best is not None:
             one_peak, _ = _predict_step_excursion(
-                baseline, outdoor_temp, ua, capacity, gains, best * cop, cfg.step_hours, cfg.relax_hours,
+                baseline, outdoor_temp, ua, capacity, gains, house.delivered_heat(cop, best), cfg.step_hours, cfg.relax_hours,
             )
             _LOGGER.debug(
                 "System identification sizer: two-state step %.2f kW; "
@@ -2055,7 +2066,7 @@ class SystemIdentification:
                 )
                 return
             self._step_power = sized
-            unadoptable = self._unadoptable(sized * max(cop, 0.1), outdoor_temp)
+            unadoptable = self._unadoptable(house.delivered_heat(max(cop, 0.1), sized), outdoor_temp)
             if unadoptable:
                 self.abort(unadoptable)
                 return
@@ -2152,7 +2163,7 @@ class SystemIdentification:
         if self.phase == PHASE_SETTLING:
             # D2-08 / #325: the plan keeps running during settle; record what
             # was actually delivered, not zero, before the rows enter identify().
-            self.samples[-1].power_kw = max(plan_power_kw, 0.0) * thermal_cop
+            self.samples[-1].power_kw = house.delivered_heat(thermal_cop, max(plan_power_kw, 0.0))
             if self._over_excursion(room_temp):
                 self.abort("room temperature drifted beyond the allowed excursion")
                 return None
@@ -2167,7 +2178,7 @@ class SystemIdentification:
         if self.phase == PHASE_STEP:
             if not _sweep_level(self, now, elapsed, price, price_horizon):
                 return None
-            self.samples[-1].power_kw = self._step_power * thermal_cop
+            self.samples[-1].power_kw = house.delivered_heat(thermal_cop, self._step_power)
             if elapsed >= self._step_hours:
                 self._end_step(now)
             return self._step_power
@@ -2766,10 +2777,31 @@ class SystemIdentification:
             "result": self.result.as_dict(),
         }
 
+    def state_dict(self) -> dict[str, Any]:
+        """Arm-gating fields persisted across restarts (active runs restore armed)."""
+        return {"phase": PHASE_ARMED if self.active else PHASE_IDLE, "kind": self.kind,
+                "last_run": self.last_run.isoformat() if self.last_run else None,
+                "probe_run": self.probe_run.isoformat() if self.probe_run else None,
+                "probe_missed": bool(self.probe_missed),
+                "last_attempt": self.last_attempt.isoformat() if self.last_attempt else None}
+
+    def restore_state(self, raw: Any, *, now: datetime, config: Any, plant: ThermalParameters, draw: DrawRange) -> None:
+        """Restore arm-gating history and re-arm, as its stored kind, an experiment that was active at unload."""
+        if not isinstance(raw, Mapping): return
+        zone = now.tzinfo
+        if (kind := raw.get("kind")) in (KIND_FIT, KIND_PROBE, KIND_SWEEP): self.kind = kind
+        if (last_run := stored_instant(raw.get("last_run"), zone)) is not None: self.last_run = last_run
+        if (probe_run := stored_instant(raw.get("probe_run"), zone)) is not None: self.probe_run = probe_run
+        if isinstance(raw.get("probe_missed"), bool): self.probe_missed = raw["probe_missed"]
+        last_attempt = stored_instant(raw.get("last_attempt"), zone)
+        if raw.get("phase") == PHASE_ARMED and kind == self.kind and not self.active:
+            arm_from_config(self, now, config, plant, 0, draw, sweep=kind == KIND_SWEEP, resume=kind)
+        if last_attempt is not None: self.last_attempt = last_attempt
+
 
 def arm_from_config(
     ident: SystemIdentification, now: datetime, config: Any, plant: ThermalParameters,
-    learner_samples: int, draw: DrawRange, sweep: bool = False,
+    learner_samples: int, draw: DrawRange, sweep: bool = False, *, resume: str | None = None,
 ) -> bool:
     """Arm ``ident`` from the entry's configuration (the coordinator's one call).
 
@@ -2777,7 +2809,7 @@ def arm_from_config(
     where the install can run it (``thermal_model.ceiling_probe_install``).
     ``sweep``: the press was the sweep button's. Its candidate levels are
     the hub's band, which the arbiter maps an experiment's step on, each
-    beside the sweep rows the store already holds for it.
+    beside the sweep rows the store already holds for it. ``resume``: a stored kind.
     """
     probe = draw if ceiling_probe_install(config) else None
     levels = None if not sweep else tuple(
@@ -2785,7 +2817,7 @@ def arm_from_config(
         for kw in sweep_levels_kw(plant.min_electrical_power, plant.max_electrical_power)
     )
     armed = ident.arm(now, plant=plant, learner_samples=learner_samples, probe=probe, sweep=levels,
-                      enabled=config.system_identification_enabled)
+                      enabled=config.system_identification_enabled, resume=resume)
     if armed:
         _LOGGER.info(
             "System identification armed (%s); it will start at the next mild, cheap night hour",
