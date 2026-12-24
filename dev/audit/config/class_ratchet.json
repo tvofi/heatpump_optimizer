@@ -66,13 +66,21 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--reintroduce"
-    ],
-    "base": "tree"
-   },
-   "gate_self_test": false,
+   "perturb": [
+    {
+     "args": [
+      "--reintroduce"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--js"
+     ],
+     "expect": 14
+    }
+   ],
+   "gate_self_test": true,
    "count": 0
   },
   "N-instrument-locator": {
