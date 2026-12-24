@@ -744,6 +744,8 @@ UNREAD = {
     "tools/pr/prepr_receipt.py": "the receipt it adds is a commit on the empty tree; the branch in the same push is its "
                                  "caller's, app_push.sh or body_push.sh, which reads it",
     "tools/audit/seat/prune_refs.py": "it tags commits the remote already holds; it makes none",
+    "tools/audit/seat/token_ledger.py": "it publishes through cloud_dispatch.publish_tree_updates, which reads it; its own push "
+                                        "lines are the self-test's, to a local origin",
 }
 
 _GH_WRITE = (r"(?:(?<![\w-])-[fF](?![\w-])|--(?:raw-)?field\b|--input\b"
