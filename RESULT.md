@@ -94,11 +94,11 @@ PLANNED COMMANDS (rc or status):
  83 PASS rc=0 Show the ref pruner refusing its own fixtures
  84 PASS rc=0 Show the round closeout refusing its own fixtures
  85 PASS rc=0 Show the programme pulse refusing its own fixtures
- 86 NOT RUN
- 87 NOT RUN
- 88 NOT RUN
- 89 NOT RUN
- 90 NOT RUN
+ 86 PASS rc=0 Show the record-row generator refusing its own fixtures
+ 87 PASS rc=0 Show the workflow read runner refusing its own fixtures
+ 88 PASS rc=0 Show the resume renderer refusing its own fixtures
+ 89 PASS rc=0 Show the review packet refusing its own fixtures
+ 90 PASS rc=0 Show the review carry deciding its own fixtures
  91 NOT RUN
  92 NOT RUN
  93 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 85 of 132 (through step 85)
+STEPS RUN: 90 of 132 (through step 90)
