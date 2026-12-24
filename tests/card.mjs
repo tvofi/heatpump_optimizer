@@ -7369,6 +7369,53 @@ const slotHit = (card, key) => {
     `${(page.match(/class="setup-box"/g) || []).length} cards`);
 }
 
+// --- Scenario: the fold's click does what its label says (R12, row 16) ------
+// The label reads "Hide" when any of the block's rows is open, so a click must
+// close them all; the closed block is the null.
+{
+  // A second unset sensor in one box: a block with two rows to disagree on.
+  const c = mkSetup({ slots: [...setupTopo().slots, { key: "floor_supply_temp_entity",
+    label: "Floor supply", place: "lower_zone", entity: null, domains: SETUP_TEMP }] });
+  const fold = () => c.shadowRoot.querySelectorAll(".setup-fold-hit")
+    .find((f) => (f.dataset.fold || "").split(",").length > 1);
+  const keys = () => fold().dataset.fold.split(",");
+  const press = () => { const f = fold(); f._listeners.click.forEach((h) =>
+    h({ currentTarget: f, stopPropagation() {} })); };
+  const open = () => keys().filter((k) => c.setup.unsetOpen.has(k)).length;
+  press();
+  const opened = open();
+  press();
+  check("a closed fold opens every row and a second click closes them",
+    opened === keys().length && open() === 0, `${opened} then ${open()} of ${keys().length}`);
+  c.setup.unsetOpen.add(keys()[0]);
+  c._render();
+  const label = fold().getAttribute("aria-label");
+  press();
+  check("a fold labelled Hide closes on click when only one of its rows is open",
+    /^Hide /.test(label) && open() === 0 && fold().getAttribute("aria-expanded") === "false",
+    `${label}: ${open()} still open`);
+}
+
+// --- Scenario: the assign hint is for whoever can assign (R12, row 19) ------
+{
+  const hint = (admin, editing) => {
+    const c = mkSetup();
+    c._hass = { ...c._hass, user: { is_admin: admin } };
+    c._render();
+    if (editing) {
+      const t = c.shadowRoot.querySelector(".layout-edit-toggle");
+      t._listeners.click.forEach((h) => h({ currentTarget: t, stopPropagation() {}, preventDefault() {} }));
+    }
+    return collect(c.shadowRoot).join("\n");
+  };
+  check("the setup page tells an admin to click a sensor to assign it",
+    /Click any sensor to assign/.test(hint(true, false)));
+  check("and does not tell a non-admin, whose click opens nothing",
+    !/Click any sensor to assign/.test(hint(false, false)));
+  check("the layout editor's hint is unchanged",
+    /class="setup-hint">Drag /.test(hint(true, true)));
+}
+
 // --- Scenario: the flow chevrons lie along their pipes (item B, v5.1.4) -----
 // `pipeDeco` used to draw an axis-aligned glyph in both branches: a
 // horizontal chevron for every cross-column pipe whatever its slope. Those

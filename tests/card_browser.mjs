@@ -1655,6 +1655,156 @@ function figureDrift(taken, recorded) {
   return out;
 }
 
+// ---- the dialog's keyboard route (R12: D6-s1-94, D6-s1-95, lead 16) ---------
+// One page per viewport, re-mounted per case. Escape, focus and the legend row
+// need a real <dialog>, real focus and real layout.
+async function dialogKeyboard({ browser, check, plan }) {
+  const states = pageStates(plan);
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 860 }, timezoneId: "UTC" });
+  await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
+  const page = await ctx.newPage();
+  const settle = () => page.waitForTimeout(80);
+  const mount = async (view = "plan", width = 1100, height = 860) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("about:blank");
+    await page.addScriptTag({ path: CARD_SRC });
+    await page.evaluate(([st, view]) => {
+      const card = document.createElement("heatpump-optimizer-card");
+      card.style.display = "block";
+      document.body.appendChild(card);
+      card.setConfig({ type: "custom:heatpump-optimizer-card" });
+      card.hass = { states: st, language: "en", user: { is_admin: true },
+        callService: async () => { if (window.__reject) throw new Error("refused"); } };
+      card.dialog.open();
+      card.dialog.page = view;
+      card._render();
+      window.__card = card;
+    }, [states, view]);
+    await settle();
+  };
+  const at = () => page.evaluate(() => {
+    const root = window.__card.shadowRoot;
+    const f = root.activeElement;
+    return { view: !!root.querySelector("dialog[open]"), menu: !!root.querySelector(".slot-menu"),
+      picker: !!root.querySelector(".setup-picker"),
+      focus: f ? `${f.getAttribute("class") || f.tagName}#${f.dataset.key || f.dataset.channel || ""}` : "nothing" };
+  });
+  const press = async (key) => { await page.keyboard.press(key); await settle(); return at(); };
+
+  for (const how of ["tap", "right-click", "Enter"]) {
+    await mount();
+    const p = await page.evaluate(() => {
+      const root = window.__card.shadowRoot;
+      const svg = root.querySelector("dialog[open] .chartwrap svg");
+      svg.scrollIntoView({ block: "center" });
+      const mid = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      const slot = [...svg.querySelectorAll(".slot-hit")].find((h) => {
+        const m = mid(h.getBoundingClientRect());
+        return root.elementFromPoint(m.x, m.y) === h;
+      });
+      const channel = slot.dataset.channel;
+      const lane = svg.querySelector(`.lane[data-channel="${channel}"]`).getBoundingClientRect();
+      let empty = null;
+      for (let x = lane.left + 20; x < lane.right - 20 && !empty; x += 7) {
+        const e = root.elementFromPoint(x, mid(lane).y);
+        if (e && e.classList.contains("lane")) empty = { x, y: mid(lane).y };
+      }
+      return { channel, empty, slot: mid(slot.getBoundingClientRect()) };
+    });
+    if (how === "tap") await page.mouse.click(p.empty.x, p.empty.y);
+    else if (how === "right-click") await page.mouse.click(p.slot.x, p.slot.y, { button: "right" });
+    else {
+      await page.locator(`dialog[open] .slot-hit[data-channel="${p.channel}"]`).first().focus();
+      await page.keyboard.press("Enter");
+    }
+    await settle();
+    const before = await at();
+    const first = await press("Escape");
+    const second = await press("Escape");
+    check(`D6-s1-94 one Escape closes the slot menu (${how}) and leaves the view open, the next closes it`,
+      before.menu && !first.menu && first.view && !second.view, JSON.stringify({ before, first, second }));
+    check(`D6-s1-94 and focus goes back to where the menu came from (${how})`,
+      new RegExp(`^(slot-hit|lane)\\b.*#${p.channel}$`).test(first.focus), JSON.stringify(first));
+  }
+  await mount();
+  check("D6-s1-94 null: with no menu, Escape closes the view", !(await press("Escape")).view);
+
+  for (const how of ["click", "keyboard"]) {
+    await mount("setup");
+    const row = page.locator(".setup-hit[data-key]").first();
+    const key = await row.getAttribute("data-key");
+    if (how === "click") await row.click();
+    else { await row.focus(); await page.keyboard.press("Enter"); }
+    await settle();
+    const before = await at();
+    if (how === "keyboard") {
+      check("lead 16: a picker opened from the keyboard holds focus on its list",
+        before.focus.startsWith("sp-select"), JSON.stringify(before));
+    }
+    const first = await press("Escape");
+    const second = await press("Escape");
+    check(`D6-s1-94 one Escape closes the picker opened by ${how} and leaves the view open, the next closes it`,
+      before.picker && !first.picker && first.view && first.focus === `setup-hit#${key}` && !second.view,
+      JSON.stringify({ before, first, second }));
+  }
+
+  for (const reject of [true, false]) {
+    await mount("setup", 1100, 500);
+    const row = page.locator(".setup-hit[data-key]").first();
+    const key = await row.getAttribute("data-key");
+    await row.click();
+    await page.evaluate((r) => { window.__reject = r; }, reject);
+    await page.locator(".sp-save").click();
+    await settle();
+    const after = await at();
+    check(reject ? "lead 16: a rejected assign leaves focus on the picker's list"
+      : "lead 16 null: a successful assign puts focus on the assigned row",
+      reject ? after.picker && after.focus.startsWith("sp-select")
+        : !after.picker && after.focus === `setup-hit#${key}`, JSON.stringify(after));
+  }
+  await mount("setup", 1100, 400);
+  const kept = await page.evaluate(() => {
+    const body = () => window.__card.shadowRoot.querySelector(".dlg-body");
+    body().scrollTop = 120;
+    const set = body().scrollTop;
+    window.__card._render();
+    return { set, after: body().scrollTop };
+  });
+  check("lead 16 null: a rebuild keeps the dialog's scroll position",
+    kept.set > 0 && kept.after === kept.set, JSON.stringify(kept));
+
+  const legend = () => page.evaluate(() => {
+    const chips = [...window.__card.shadowRoot.querySelectorAll("dialog[open] .legend-chips .chip")];
+    const boxes = chips.map((c) => c.getBoundingClientRect());
+    return { n: chips.length, rows: new Set(boxes.map((b) => Math.round(b.top))).size,
+      tallest: Math.max(...boxes.map((b) => b.height)) };
+  });
+  await mount("plan", 1280, 800);
+  const wide = await legend();
+  check("D6-s1-95 null: the legend still wraps to two rows at 1280 px", wide.rows === 2, JSON.stringify(wide));
+  await mount("plan", 375, 812);
+  const phone = await legend();
+  check("D6-s1-95 the legend is one row of unsquashed chips at 375 px",
+    phone.n > 1 && phone.rows === 1 && phone.tallest <= 44, JSON.stringify(phone));
+  const hidden = [];
+  await page.locator("dialog .close").focus();
+  for (let i = 0; i < 30 && hidden.length < phone.n; i++) {
+    await page.keyboard.press("Tab");
+    const seen = await page.evaluate(() => {
+      const f = window.__card.shadowRoot.activeElement;
+      if (!f || !f.classList.contains("chip")) return null;
+      const b = f.getBoundingClientRect();
+      const row = f.parentNode.getBoundingClientRect();
+      return { key: f.dataset.key,
+        cut: Math.max(0, row.left - b.left) + Math.max(0, b.right - row.right) };
+    });
+    if (seen) hidden.push(seen);
+  }
+  check("D6-s1-95 every legend chip that takes keyboard focus is scrolled fully into view, the last included",
+    hidden.length === phone.n && hidden.every((h) => h.cut < 1), JSON.stringify(hidden));
+  await ctx.close();
+}
+
 // ---- the in-page instrument (serialised into the page) ---------------------
 function instrument() {
   const H = {};
@@ -3978,6 +4128,7 @@ try {
   await tileRows({ browser, check, plan, cardSrc: readFileSync(CARD_SRC, "utf8") });
   await cardCollapse({ browser, check, plan, out: process.env.HPO_NL_OUT });
   await processMatrix({ browser, check, plan, out: process.env.HPO_PROCESS_MATRIX_OUT });
+  await dialogKeyboard({ browser, check, plan });
 } finally {
   await browser.close();
 }

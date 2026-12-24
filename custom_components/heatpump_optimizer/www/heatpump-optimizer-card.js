@@ -8719,14 +8719,14 @@ function cardStyleBlock(darkMode) {
           padding: var(--hpo-space-2, 8px) var(--hpo-space-3, 12px);
           line-height: 1.25;
         }
-        /* R9-UI-3: the card's own chips are compact pills -- 28 px drawn,
+        /* R9-UI-3: the legend's chips are compact pills -- 28 px drawn,
            the floor above still the hit target -- in the token type scale. */
-        ha-card .chip {
+        .chip {
           padding: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px) var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); min-height: ${Math.max(28, targetFloorPx)}px;
           border-radius: var(--hpo-radius-pill, 999px);
           font-size: var(--hpo-text-sm, 13px); white-space: nowrap; flex: 0 0 auto;
         }
-        ha-card .chip .dot { width: 8px; height: 8px; }
+        .chip .dot { width: 8px; height: 8px; }
         .dlg-tab { padding: var(--hpo-space-1, 4px) var(--hpo-space-3, 12px); }
         .whatif button { padding: var(--hpo-space-2, 8px) var(--hpo-space-3, 12px); }
         .whatif .wi-remove {
@@ -10041,10 +10041,10 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
            takes the setup map's treatment (R10-CARD-VOICE, H4). */
         .replay { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .replay > svg { min-width: 560px; }
-        /* R9-UI-3: the card's chips one row that scrolls sideways instead
+        /* R9-UI-3: the legend's chips one row that scrolls sideways instead
            of five wrapped rows. */
         .tile-v { font-size: var(--hpo-text-md, 15px); }
-        ha-card .legend-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+        .legend-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
       }
     </style>
   `, darkMode);
@@ -13266,7 +13266,20 @@ class Legend {
   attach(root) {
     root
       .querySelectorAll(".chip")
-      .forEach((el) => el.addEventListener("click", this.onChipClick));
+      .forEach((el) => {
+        el.addEventListener("click", this.onChipClick);
+        el.addEventListener("focus", this.onChipFocus);
+      });
+  }
+
+  /** The phone's one-row legend scrolls sideways, and focus alone leaves a
+   * half-visible chip where it is. Keyboard only: scrolling under a pointer
+   * press would move the chip away before the click lands. */
+  onChipFocus(ev) {
+    const el = ev.currentTarget;
+    if (el.matches && el.matches(":focus-visible")) {
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }
 
   // Two cards can plot the same entities — a 24 h card on the wall panel
@@ -15874,8 +15887,8 @@ class ExpandedDialog {
    * `_render` rebuilds the shadow root wholesale, so on every data refresh the
    * open dialog is replaced by a fresh element that has to be shown again.
    * `attachBody(dlg)` wires whatever page is inside (the host's business),
-   * before `showModal` because the setup page's picker takes focus when it
-   * opens; `onPageChange()` is what a tab click asks the host to do once the
+   * after `showModal`, which would otherwise take back the focus the setup
+   * page's picker claims when it opens; `onPageChange()` is what a tab click asks the host to do once the
    * page and the scroll offset are reset.
    */
   sync(root, { attachBody, onPageChange }) {
@@ -15903,14 +15916,14 @@ class ExpandedDialog {
       });
     }
 
-    attachBody(dlg);
-
     if (this.expanded && !dlg.open) {
       // showModal promotes the dialog to the top layer, which is what keeps it
       // clear of the dashboard's stacking contexts and any clipping ancestor.
       if (typeof dlg.showModal === "function") dlg.showModal();
       else dlg.setAttribute("open", "");
     }
+
+    attachBody(dlg);
 
     // Restore where the user was. Done after showModal, because a dialog that
     // is not yet in the top layer has no laid-out scroll height to set against.
@@ -16894,6 +16907,8 @@ class LaneEditor {
     const onEscape = (ev) => {
       if (ev.key !== "Escape") return;
       stop(ev);
+      // Or the same key also closes the enlarged view behind the menu.
+      if (ev.preventDefault) ev.preventDefault();
       const origin = this.menuOrigin;
       this.closeMenu();
       // Nothing re-rendered, but a keyboard-opened menu moved focus into
@@ -21004,7 +21019,8 @@ class SetupPage {
         stop(ev);
         const keys = String((ev.currentTarget.dataset || {}).fold || "")
           .split(",").filter(Boolean);
-        const opening = !keys.every((k) => this.unsetOpen.has(k));
+        // What the label offers: it reads "Hide" with any row open.
+        const opening = ev.currentTarget.getAttribute("aria-expanded") !== "true";
         for (const k of keys) {
           if (opening) this.unsetOpen.add(k);
           else this.unsetOpen.delete(k);
@@ -21053,14 +21069,19 @@ class SetupPage {
     // controls — the keyboard twin of the Cancel button. Closing re-renders,
     // which destroys whichever picker control held focus, so focus is
     // walked back to the setup row the picker was opened from.
-    picker.addEventListener("keydown", (ev) => {
-      if (ev.key !== "Escape") return;
+    // On the dialog too: a picker opened by click leaves focus outside it.
+    // preventDefault, or the same key also closes the enlarged view.
+    const onEscape = (ev) => {
+      if (ev.key !== "Escape" || !this.pickerKey) return;
       stop(ev);
+      if (ev.preventDefault) ev.preventDefault();
       const key = this.pickerKey;
       this.closePicker();
       this.host.render();
       this.restoreFocus(key);
-    });
+    };
+    picker.addEventListener("keydown", onEscape);
+    root.addEventListener("keydown", onEscape);
     const select = picker.querySelector(".sp-select");
     if (select && this.pickerFocus) {
       this.pickerFocus = false;
@@ -21193,12 +21214,14 @@ class SetupPage {
           this.note = L("errors.could_not_assign", {
             err: serviceFailureText(this.host.hass, err),
           });
+          // The picker stays open, and the render below rebuilds it.
+          this.pickerFocus = true;
         }
         this.host.render();
         if (note) note.textContent = this.note || "";
         // Success closed the picker (and the render destroyed the control
         // that had focus): return focus to the row that was assigned. A
-        // failure keeps the picker open, and focus with it.
+        // failure keeps the picker open and focuses its list.
         if (this.pickerKey === null) this.restoreFocus(key);
       };
       save.addEventListener("click", assign);
@@ -23069,7 +23092,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
       <div class="setup-canvas">${drawn.html}</div>
       ${this.setup.pickerHtml(topo)}
       <div class="setup-hint">${
-        editing ? L("setup.editing_hint") : L("setup.assign_hint")
+        editing ? L("setup.editing_hint")
+          : isAdmin(this._hass) ? L("setup.assign_hint") : ""
       }</div>
       <div class="setup-result" role="status"></div>
       ${setupAssistantHtml(this)}</div>`;
