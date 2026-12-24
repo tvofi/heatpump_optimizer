@@ -5008,41 +5008,45 @@ _P2_TAIL_UNFENCES = {
         "        await _async_hand_back(self)\n",
     ),
     "tail_bare": (
-        _P2_SOURCES["coordinator.py"].partition(_P2_TAIL_DEF)[2].partition('"""\n')[2]
-        .partition(_P2_TAIL_RETURN)[0],
-        "        pending = valve_pending = await self._command_valve_target()\n",
+        _P2_TAIL_DEF + _P2_SOURCES["coordinator.py"].partition(_P2_TAIL_DEF)[2].partition(_P2_TAIL_RETURN)[0],
+        f"{_P2_TAIL_DEF}self):\n        pending = valve_pending = await self._command_valve_target()\n",
     ),
 }
+
+
+def _p2_fence_fails(source):
+    """The fence rule on a coordinator of ``source``, read off that source as the live registry is."""
+    planted = {**_P2_SOURCES, "coordinator.py": source}
+    return _p2_fails(_p2_scan({"coordinator.py": source}, [
+        e for e in _p2_registry(planted) if e["fact"] == "fenced_cycle_step"]))
+
+
+_p2_tail_planted = {k: _P2_SOURCES["coordinator.py"].replace(old, new, 1)
+                    for k, (old, new) in _P2_TAIL_UNFENCES.items()}
+# Under this tree's registry the bare call strays; under the planted source's
+# own, a step whose last fence went is known only by its _P2_FENCED entry.
 _p2_tail_unfenced = {
-    k: _p2_fails(_p2_scan(
-        {**_P2_SOURCES, "coordinator.py": _P2_SOURCES["coordinator.py"].replace(old, new, 1)},
-        _P2_REGISTRY))
-    for k, (old, new) in _P2_TAIL_UNFENCES.items()
+    k: (_p2_fails(_p2_scan({**_P2_SOURCES, "coordinator.py": src}, _P2_REGISTRY)), _p2_fence_fails(src))
+    for k, src in _p2_tail_planted.items()
 }
-_p2_new_fence_src = {
-    **_P2_SOURCES,
-    "coordinator.py": _P2_SOURCES["coordinator.py"].replace(
-        _P2_TAIL_RETURN,
-        '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
-        f"        await self._r12_extra_step()\n{_P2_TAIL_RETURN}",
-        1,
-    ),
-}
-_p2_new_fence_fails = _p2_fails(_p2_scan(_p2_new_fence_src, _p2_registry(_p2_new_fence_src)))
+# The step gone, fence and call: nothing strays, so only ``requires`` answers.
+_p2_step_gone = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(_P2_TAIL_UNFENCES["hand_back"][0], "pass"))
+_p2_new_fence_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
+    _P2_TAIL_RETURN,
+    '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
+    f"        await self._r12_extra_step()\n{_P2_TAIL_RETURN}",
+    1,
+))
 # A fence in a function _P2_CYCLE does not name: only the function list derived
 # from the fences puts the bare call beside it on the cycle path.
 _P2_NEW_CYCLE_FN = "_r12_new_cycle_fn"
-_p2_new_cycle_fn_src = {
-    **_P2_SOURCES,
-    "coordinator.py": _P2_SOURCES["coordinator.py"].replace(
-        _P2_TAIL_DEF,
-        f"    async def {_P2_NEW_CYCLE_FN}(self):\n"
-        '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
-        f"        await self._r12_extra_step()\n\n{_P2_TAIL_DEF}",
-        1,
-    ),
-}
-_p2_new_cycle_fn_fails = _p2_fails(_p2_scan(_p2_new_cycle_fn_src, _p2_registry(_p2_new_cycle_fn_src)))
+_p2_new_cycle_fn_fails = _p2_fence_fails(_P2_SOURCES["coordinator.py"].replace(
+    _P2_TAIL_DEF,
+    f"    async def {_P2_NEW_CYCLE_FN}(self):\n"
+    '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
+    f"        await self._r12_extra_step()\n\n{_P2_TAIL_DEF}",
+    1,
+))
 _p2_renamed = _p2_fails(_p2_scan(
     {**_P2_SOURCES, "thermal_model.py": _P2_SOURCES["thermal_model.py"].replace(
         "def on_threshold_kw(", "def _p2_owner_renamed(")}, _P2_REGISTRY))
@@ -5064,7 +5068,9 @@ R.check(
     and _p2_unfenced == {"fenced_cycle_step"}
     and all(_P2_SOURCES["coordinator.py"].count(old) == 1 for old in (
         _P2_TAIL_DEF, _P2_TAIL_RETURN, *(old for old, _ in _P2_TAIL_UNFENCES.values())))
-    and all(v == {"fenced_cycle_step"} for v in _p2_tail_unfenced.values())
+    and all(v == ({"fenced_cycle_step"},) * 2 for v in _p2_tail_unfenced.values())
+    and _p2_fence_fails(_P2_SOURCES["coordinator.py"]) == set()
+    and _p2_step_gone == {"fenced_cycle_step"}
     and _p2_new_fence_fails == {"fenced_cycle_step"}
     and _P2_NEW_CYCLE_FN not in _P2_CYCLE
     and _p2_new_cycle_fn_fails == {"fenced_cycle_step"}
@@ -5075,7 +5081,7 @@ R.check(
     == {"p2_dead", "p2_dead_proxy"}
     and "def on_threshold_kw(" in _P2_SOURCES["thermal_model.py"],
     f"planted={_p2_planted} unfenced={_p2_unfenced} tail={_p2_tail_unfenced} "
-    f"new_fence={_p2_new_fence_fails} new_cycle_fn={_p2_new_cycle_fn_fails} renamed={_p2_renamed}",
+    f"step_gone={_p2_step_gone} new_fence={_p2_new_fence_fails} new_cycle_fn={_p2_new_cycle_fn_fails} renamed={_p2_renamed}",
 )
 
 # D17-s3-51's consumers census (R11-SEAM-entity-service). dhw_window_in_force's
