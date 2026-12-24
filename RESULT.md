@@ -33,3 +33,4 @@ step 5 (class_ratchet): rc=0 :: python3 tests/class_ratchet.py
   FAIL: CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
 step 6 (policy_lint): rc=0 :: node tools/policy/policy_lint.mjs
 step 7 (brief_lint): rc=0 :: node tools/policy/brief_lint.mjs
+step 8 (closure no-copies): rc=0 :: python3 tests/closure.py no-copies
