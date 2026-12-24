@@ -139,10 +139,10 @@ def _read_numbers(item: Mapping[str, Any]) -> dict[str, float]:
     read = {key: _number(item, key) for key in (*_POSITIVE, *_NOT_NEGATIVE) if key in item}
     read.update({key: _number(item, key) for key in _COMFORT if item.get(key) is not None})
     for key in _POSITIVE:
-        if read.get(key, 1.0) <= 0.0:
+        if key in read and read[key] <= 0.0:
             raise ValueError(f"{key} is not above 0")
     for key in _NOT_NEGATIVE:
-        if read.get(key, 0.0) < 0.0:
+        if key in read and read[key] < 0.0:
             raise ValueError(f"{key} is below 0")
     return read
 

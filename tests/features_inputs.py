@@ -4492,6 +4492,11 @@ R.check("a group stored with every field is written back as it was stored, its s
         and set(_zg_full["actuation_slot"]) == {f.name for f in _zg_fields(_zg.ZoneActuationSlot)}
         and _zg_back[0] == _zg_full and [g["group_id"] for g in _zg_back] == ["bath", "attic", "1-hall_2"],
         str(_zg_back[0]))
+_zg_bare = _zg_groups[2]
+R.check("a group stored with its id and label alone is a direct-heated zone of one share and 2 kWh/K, bound to nothing",
+        [getattr(_zg_bare, f.name) for f in _zg_fields(_zg_bare)][2:]
+        == [(), 2.0, 1.0, 1.0, "direct", 0.0, 0.0, False, 1.0, 1.0, 1.0, None, None, None, None, None, (), None]
+        and _zg.ZoneActuationSlot() == _zg.ZoneActuationSlot((), (), "monitor", 0.0), str(_zg_bare))
 R.check("the groups survive their own JSON, a group of one room among them",
         _zg.deserialize_zone_groups(_zg_json.loads(_zg_json.dumps(_zg_back))) == _zg_groups
         and _zg_groups[0].rooms == ("climate.bath",), str(_zg_groups))
