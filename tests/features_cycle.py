@@ -14,7 +14,9 @@ lifecycle (``harness.ha_setup_entry``, ``harness.ha_unload_entry``) runs the
 from __future__ import annotations
 
 import asyncio as _asyncio
+import logging as _zl_logging
 import sys
+from datetime import timedelta as _zl_timedelta
 from types import SimpleNamespace
 
 from homeassistant.config_entries import ConfigEntryState as _OU_State
@@ -22,12 +24,14 @@ from homeassistant.exceptions import (
     ConfigEntryAuthFailed as _OU_AuthFailed,
     ConfigEntryNotReady as _OU_NotReady,
 )
+from homeassistant.util import dt as _zl_dt
 
-from harness import FakeEntry, FakeHass, Results
+from harness import FakeEntry, FakeHass, FakeState, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import _LC_DATA
 
-from heatpump_optimizer.const import DOMAIN as _DOMAIN
+import heatpump_optimizer as _zl_integ
+from heatpump_optimizer.const import CONF_ZONE_GROUPS as _ZL_KEY, DOMAIN as _DOMAIN
 
 R = Results("Feature modules: the cycle seam")
 
@@ -100,5 +104,48 @@ for _ou_err, _ou_state in ((_OU_NotReady("not yet"), _OU_State.SETUP_RETRY),
         f"raised {_ou_raised!r}, ran {_ou_order}, left {len(_ou_entry._on_unload)}, "
         f"state {_ou_entry.state}",
     )
+
+R.section("R12-NZONE-SCHEMA: a refused zone list is reported once, not once per parse (N-log-flood)")
+
+
+async def _zl_drive(*stored):
+    """Per zone list in ``stored``, the levels from INFO up logged about it: one entry set up with it, three cycles,
+    ten reads that parse the entry again, then unloaded, as an options save reloads it."""
+    hass, seen, lines = FakeHass(), [], []
+    now = _zl_dt.now().replace(minute=0, second=0, microsecond=0)
+    hass.states.set("sensor.prices", FakeState("0.5", attributes={"raw_today": [
+        {"start": (now + _zl_timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]}))
+    entry = FakeEntry(data=_LC_DATA, entry_id="zl_entry")
+    handler, package = _zl_logging.Handler(), _zl_logging.getLogger("heatpump_optimizer")
+    handler.emit = lambda r: lines.append(r.levelname) if "zone groups" in r.getMessage() else None
+    level = package.level
+    package.addHandler(handler)
+    package.setLevel(_zl_logging.INFO)
+    try:
+        for groups in stored:
+            lines.clear()
+            entry.options = {} if groups is None else {_ZL_KEY: groups}
+            await _ha_setup_entry(_zl_integ, hass, entry)
+            for _ in range(3):
+                await entry.runtime_data._async_update_data()
+            for _ in range(10):
+                entry.runtime_data.target_temperature
+            await _ha_unload_entry(_zl_integ, hass, entry)
+            seen.append(list(lines))
+    finally:
+        package.setLevel(level)
+        package.removeHandler(handler)
+    return seen
+
+
+_zl_good = [{"group_id": "a", "label": "A"}]
+_zl_later, _zl_kind = [{**_zl_good[0], "later_key": 1}], [{**_zl_good[0], "emitter_kind": "ceiling"}]
+_zl_seen = _asyncio.run(_zl_drive(_zl_later, _zl_later, _zl_kind, _zl_good, _zl_later))
+R.check(
+    "a refused zone list warns once over setup, three cycles, ten reads and a reload; null controls, another "
+    "misconfiguration warns once, its repair is reported, and the first one stored again warns once more",
+    _zl_seen == [["WARNING"], [], ["WARNING"], ["INFO"], ["WARNING"]], str(_zl_seen))
+_zl_null = _asyncio.run(_zl_drive(None, _zl_good))
+R.check("null control: no zone list and a valid one log nothing about it", _zl_null == [[], []], str(_zl_null))
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

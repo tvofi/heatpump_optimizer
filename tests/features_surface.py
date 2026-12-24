@@ -625,48 +625,6 @@ R.check(
     f"events={len(_fl_events.episodes)} cycles={len(_fl_cycles.episodes)}",
 )
 
-R.section("R12-NZONE-SCHEMA: a refused zone list is reported once, not once per parse (N-log-flood)")
-import logging as _zl_logging  # noqa: E402
-
-
-async def _zl_drive(*stored):
-    """Per zone list in ``stored``, the levels from INFO up logged about it: one entry set up with it, three cycles,
-    ten reads that parse the entry again, then unloaded, as an options save reloads it."""
-    hass, seen, lines = FakeHass(), [], []
-    _fl_seed_prices(hass)
-    entry = FakeEntry(data=_FL_LC_DATA, entry_id="zl_entry")
-    handler, package = _zl_logging.Handler(), _zl_logging.getLogger("heatpump_optimizer")
-    handler.emit = lambda r: lines.append(r.levelname) if "zone groups" in r.getMessage() else None
-    level = package.level
-    package.addHandler(handler)
-    package.setLevel(_zl_logging.INFO)
-    try:
-        for groups in stored:
-            lines.clear()
-            entry.options = {} if groups is None else {_FL_C.CONF_ZONE_GROUPS: groups}
-            await _fl_setup_entry(_fl_integ, hass, entry)
-            for _ in range(3):
-                await entry.runtime_data._async_update_data()
-            for _ in range(10):
-                entry.runtime_data.target_temperature
-            await _fl_unload_entry(_fl_integ, hass, entry)
-            seen.append(list(lines))
-    finally:
-        package.setLevel(level)
-        package.removeHandler(handler)
-    return seen
-
-
-_zl_good = [{"group_id": "a", "label": "A"}]
-_zl_later, _zl_kind = [{**_zl_good[0], "later_key": 1}], [{**_zl_good[0], "emitter_kind": "ceiling"}]
-_zl_seen = _fl_aio.run(_zl_drive(_zl_later, _zl_later, _zl_kind, _zl_good, _zl_later))
-R.check(
-    "a refused zone list warns once over setup, three cycles, ten reads and a reload; null controls, another "
-    "misconfiguration warns once, its repair is reported, and the first one stored again warns once more",
-    _zl_seen == [["WARNING"], [], ["WARNING"], ["INFO"], ["WARNING"]], str(_zl_seen))
-_zl_null = _fl_aio.run(_zl_drive(None, _zl_good))
-R.check("null control: no zone list and a valid one log nothing about it", _zl_null == [[], []], str(_zl_null))
-
 R.section("R11-SEAM-cycle-reporting: how a failure is reported (D1-s3-05, D1-s3-06, D1-s3-07, D10-s1-01, D7-s2-03)")
 import ast as _cr_ast  # noqa: E402
 import asyncio as _cr_aio  # noqa: E402
