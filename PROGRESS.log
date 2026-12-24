@@ -50,3 +50,4 @@
 1798098187 CKPT main 29be5a78 merged into the trial (conflict in tests/features_model.py, both spans kept) snapshot 9a50c042fdc9
 1798098298 HB alive
 1798098502 CKPT schema 2d9479b7 merged, tree unchanged by it; gate finishing at that tree snapshot 1b2e64869d94
+1798099061 HB gate finishing, then stress
