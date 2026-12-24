@@ -7088,7 +7088,7 @@ def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
         # A configured indoor sensor: learner_room_unread answers None, so no partial-room freeze withholds a lead.
         _config={coordinator_mod.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"},
         _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-        _thermal_params=SimpleNamespace(two_zone_enabled=two_zone),
+        _thermal_params=SimpleNamespace(two_floors=two_zone),
         _file_dhw_lead_predictions=lambda result, when, dt_h: None,
         _accuracy=SimpleNamespace(draw=None, note_promise=lambda *a: None,
                                   note_lead_prediction=lambda when, lead, v: filed.append((lead, v))))
@@ -7116,7 +7116,7 @@ def _mpc_next_room(step_minutes, interval_minutes, trajectory):
     host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
                            _config=SimpleNamespace(optimization_interval=interval_minutes),
                            _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
-                           _thermal_params=SimpleNamespace(two_zone_enabled=False))
+                           _thermal_params=SimpleNamespace(two_floors=False))
     with mock.patch.object(coordinator_mod.boost, "space_boost_active", lambda coord: False):
         return _MPC._predicted_next_room_temp(host)
 

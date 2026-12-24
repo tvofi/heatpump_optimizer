@@ -275,18 +275,18 @@ def threshold(inp: ArbiterInputs, now: datetime) -> float:
     reading: never one held since the arm, which a target or comfort-weight
     change has since replaced (ADR-003).
     """
-    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now)) + MARGIN_K
+    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
 
 
-def _planned_room(plan: Any, now: datetime) -> list[float]:
-    """The plan's predicted room temperature at the end of the step covering ``now``.
+def _planned_room(plan: Any, now: datetime, groups: bool = False) -> list[float]:
+    """The room temperature, with ``groups`` the first group's, the plan predicts at the end of the step covering ``now``.
 
     The end, never the start: the trajectory's first point is the room the
     solve measured, so a room already warm at the solve would raise its own
     threshold and the cut-off could never act on it.
     """
     i = plan_step_index(plan, now)
-    trajectory = [] if plan is None else plan.sensor_trajectory(False)
+    trajectory = plan.sensor_trajectory(False) if groups and plan is not None else list(getattr(plan, "room_temp_trajectory", None) or [])
     return [float(trajectory[i + 1])] if i is not None and i < len(trajectory) - 1 else []
 
 

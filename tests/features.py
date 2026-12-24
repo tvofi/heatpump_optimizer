@@ -84246,9 +84246,10 @@ def _ec_plan(duties, room=21.0, measured=None):
         timestamps=[t0 + timedelta(minutes=15 * i) for i in range(len(duties))],
         power_schedule=[1.5 if c in "sb" else 0.0 for c in duties],
         dhw_power_schedule=[2.0 if c in "db" else 0.0 for c in duties],
+        room_temp_trajectory=[room] * (len(duties) + 1),
     )
-    rooms = [measured or room] + [room] * len(duties)  # the solve's own starting point
-    plan.sensor_trajectory = lambda _two: rooms
+    if measured is not None:  # the solve's own starting point
+        plan.room_temp_trajectory[0] = measured
     return plan
 
 
@@ -84312,7 +84313,7 @@ _ec_pt0 = _ec_pfirst.timestamps[0]
 _ec_ragged = _PaNS(
     timestamps=[_ec_pt0, _ec_pt0 + timedelta(minutes=15),
                 _ec_pt0 + timedelta(minutes=30)],
-    sensor_trajectory=lambda _two: [21.0, 22.0],
+    room_temp_trajectory=[21.0, 22.0],
 )
 try:
     _ec_ragged_view = _ec._planned_room(_ec_ragged, _ec_pt0 + timedelta(minutes=20))

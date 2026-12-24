@@ -6789,7 +6789,8 @@ def _zr_cut(coord, room, plan=21.0):
     t0, steps = _ZR_NOW - timedelta(minutes=5), range(8)
     coord._optimization_result = SimpleNamespace(
         timestamps=[t0 + timedelta(minutes=15 * i) for i in steps], power_schedule=[1.5 for _ in steps],
-        dhw_power_schedule=[0.0 for _ in steps], room_temp_trajectory=[plan] * 9, sensor_trajectory=lambda _two: [plan] * 9)
+        dhw_power_schedule=[0.0 for _ in steps],
+        room_temp_trajectory=[25.0 if coord._ctx._thermal_params.zone_groups else plan] * 9, sensor_trajectory=lambda _two: [plan] * 9)
     held = _zr_ec.CutoffState(cycle_end=_ZR_NOW + timedelta(minutes=25))
     with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
         _zr_ec.on_room_event(held, _zr_ec.CutoffInputs(
@@ -6890,7 +6891,7 @@ async def _zr_calls(groups):
     return {e for one in named for e in (one if isinstance(one, list) else [one])}, coord._ctx._thermal_params.zone_groups
 
 
-_zr_slots = tuple(_zr_replace(g, actuation=_zr_zg.ZoneActuationSlot((f"climate.{g.group_id}",), (f"valve.{g.group_id}",), "climate"))
+_zr_slots = tuple(_zr_replace(g, actuation_slot=_zr_zg.ZoneActuationSlot((f"climate.{g.group_id}",), (f"valve.{g.group_id}",), "climate"))
                   for g in _ZR_THREE)
 (_zr_reached, _zr_stored), (_zr_plain, _) = _lc_run(_zr_calls(_zr_slots)), _lc_run(_zr_calls(_ZR_THREE))
 R.check("a house whose groups store thermostats and valves writes to the heat pump alone, through a cycle, a cut, an unload and its grace",
