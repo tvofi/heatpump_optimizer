@@ -89,3 +89,7 @@
 19:36:29 KILLED custom_components/heatpump_optimizer/services.py:1069 GUARD_OFF by tests/config_flow_steps.py (59s): assign_entity switch.c on every entry: assign_entity_duplicate
 19:36:46 KILLED custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF by tests/config_flow_steps.py (57s): a range is written as both ends, one end, options, or not at all
 19:37:11 KILLED custom_components/heatpump_optimizer/settings_index.py:206 GUARD_OFF by tests/config_flow_steps.py (54s): each of 31 installs: every registry page's index keys equal the keys the driven page renders; each install's text page carries one line per index entry; each of
+19:39:41 harmless comment under tests/features_surface.py: LIVES 91s
+19:39:41 KILLED custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF by tests/features_surface.py (112s): D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's values, and goes with the last hold or a clear naming n
+19:39:41 KILLED custom_components/heatpump_optimizer/scenario_offer.py:643 GUARD_OFF by tests/features_surface.py (110s): R11-SCEN-COV-3: backfill hourly maps, basis abort guard, task scheduling, and flow acceptance
+19:39:41 KILLED custom_components/heatpump_optimizer/services.py:984 BOOLOP by tests/features_surface.py (105s): assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot that holds it; its own sensor, no source, a clear

@@ -54,6 +54,11 @@
     "old": "    if not entity_id or not new:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=29."
   },
+  "custom_components/heatpump_optimizer/issues.py:clear_issue GUARD_OFF ecff02c4": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if entry_id is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off BOOLOP f30308ff": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
@@ -68,6 +73,16 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return [sorted(windows_for_day(weekly, day, flat, day_overrides=overrides)) for day in range(7)]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry GUARD_OFF 316f8d8f": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if cur is not None and _BACKFILL_TASKS.get(entry) is cur:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/services.py:_refuse_shared_entity BOOLOP b608f86e": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            other = next((k for k, v in stored.items() if v == entity_id and k != key), key)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`other = next((k for k, v in stored.items() if v == entity_id or k != key), key)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF 8a3119e1": {
     "killed_by": "tests/config_flow_steps.py",
