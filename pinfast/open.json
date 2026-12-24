@@ -13,7 +13,8 @@
     "tests/features_model.py": "ZeroDivisionError: division by zero",
     "tests/features_inputs.py": "ZeroDivisionError: division by zero",
     "tests/features_surface.py": "homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero",
-    "tests/features.py": "ZeroDivisionError: division by zero"
+    "tests/features.py": "ZeroDivisionError: division by zero",
+    "tests/boost_drift_replay.py": "ZeroDivisionError: division by zero"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -23,7 +24,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
