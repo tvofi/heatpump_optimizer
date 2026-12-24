@@ -63,3 +63,4 @@
 21:57:52 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_inputs.py: TypeError: 'NoneType' object is not subscriptable
 21:59:12 harmless comment under tests/features_surface.py: LIVES 98s
 21:59:12 KILLED custom_components/heatpump_optimizer/ledger.py:644 GUARD_OFF by tests/features_surface.py (38s): the fuel basis and the fuel-account stamp are one fold on the month's first booking, as the reference basis is; a month whose wood was configured after its firs
+21:59:50 KILLED custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL by tests/features_surface.py (97s): SEK instance, EUR feed unavailable: options page units stays EUR; SEK instance, EUR feed unavailable: fee page placeholder stays EUR; SEK instance, EUR feed una
