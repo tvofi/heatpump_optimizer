@@ -55,3 +55,7 @@
 23:45:22 unchanged tests/features_actuation.py: rc=0 failed=0 124s traced
 23:47:24 harmless comment under tests/features_inputs.py: LIVES 63s
 23:47:24 KILLED custom_components/heatpump_optimizer/inputs.py:1508 GUARD_OFF by tests/features_inputs.py (59s): R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor thermometer's (False w
+23:47:32 harmless comment under tests/features_actuation.py: LIVES 123s
+23:47:32 KILLED custom_components/heatpump_optimizer/away.py:404 GUARD_OFF by tests/features_actuation.py (7s): every row of the matrix: the space writers write outside cooling and not in it (mode Cool and Cool + DHW), the null control rows (Heating, Auto, unmapped) uncha
+23:47:32 KILLED custom_components/heatpump_optimizer/coordinator.py:979 GUARD_OFF by tests/features_actuation.py (119s): a valve takes a flow target, and its supply teaches the curve, from two zones on: two floors or two groups, not one group
+23:47:32 KILLED custom_components/heatpump_optimizer/coordinator.py:4737 RETURN_DEL by tests/features_actuation.py (121s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold
