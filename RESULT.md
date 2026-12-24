@@ -39,5 +39,5 @@ tests/layout.py was scoped out in the shard boxes (no file of its three-file clo
 - part b, tests/entities.py at 459a8346.
 - part e and part i, instrument self-tests.
 - part f, closures at 459a8346, with class_ratchet and doc_claims.
-- debug_collect at d7753c6b or later.
+- debug_collect on the merged tree (a second seat ran it on the branch head 459a8346 alone: rc 0, 234 checks); GitHub fast shards answer it too.
 - coverage (GitHub's job; the 139858e6 box record is not carried, it did not measure the merged tree).
