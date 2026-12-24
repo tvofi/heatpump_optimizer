@@ -14,3 +14,6 @@
 {"site": "custom_components/heatpump_optimizer/zone_groups.py:146 BOOLOP", "driver": "tests/typing_ruler.py", "seconds": 30.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_groups.py:181 GUARD_OFF", "driver": "tests/typing_ruler.py", "seconds": 32.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/zone_groups.py:153 GUARD_OFF", "driver": "tests/typing_ruler.py", "seconds": 34.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_groups.py:227 GUARD_OFF", "driver": "tests/typing_ruler.py", "seconds": 30.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_groups.py:208 BOOLOP", "driver": "tests/typing_ruler.py", "seconds": 30.7, "verdict": "killed", "detail": "errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF", "driver": "tests/typing_ruler.py", "seconds": 30.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

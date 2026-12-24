@@ -42,3 +42,5 @@
 16:03:20 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 16:03:36 unchanged tests/finite_boundary.py: rc=0 failed=0 220s traced
 16:03:48 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
+16:08:12 harmless comment under tests/typing_ruler.py: LIVES 27s
+16:08:12 KILLED custom_components/heatpump_optimizer/zone_groups.py:208 BOOLOP by tests/typing_ruler.py (31s): errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
