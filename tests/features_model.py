@@ -1102,7 +1102,7 @@ for _hy_tz in (False, True):
         _hy_ct = _hy_cm.simulate_trajectory_with_dhw(
             _hy_cs, np.full(8, 1.5), np.full(8, 1.0), _hy_cw, step_hours=_hy_hrs)
         _hy_cx = _hy_combi_net(_hy_cm, _hy_ct[5], np.full(8, 1.0),
-                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0), 0.25)
+                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0), dt_hours=0.25)
         _hy_ce = _hy_replace(_hy_cw, buffer_exo_kw=_hy_cx)
         _hy_csc = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_ce)
         _hy_cb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_ce)
@@ -1699,7 +1699,7 @@ _TR_DRIVERS = {
     # At its rating a combi store refuses what its standing loss does not take.
     ("thermal_model", "combi_dhw_net_kw"): (
         lambda r: _tr_tm.combi_dhw_net_kw(
-            _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, 0.25), "more"),
+            _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, dt_hours=0.25), "more"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
     ("valve_store", "combi_net_floored_kw"): (
@@ -7100,10 +7100,10 @@ _lx_prices, _lx_start = 1.0 + 0.6 * np.sin(_lx_h / 6.0 * np.pi), _pl_dt(2026, 1,
 
 def _lx_want(model: object, series: tuple, space: np.ndarray) -> list[float]:
     """The per-step net flux of a recorded series call, derated at ``space`` beside its own draw."""
-    m, temps, dhw, draws, out, dt, hum = series
+    m, temps, dhw, draws, out, hum = series
     return [_hm_tm.combi_dhw_net_kw(
         m, m.params.dhw_store, float(temps[i]), float(dhw[i]), float(draws[i]), float(out[i]),
-        dt, None if hum is None else float(hum[i]), level_kw=float(space[i] + dhw[i])) for i in range(len(dhw))]
+        None if hum is None else float(hum[i]), dt_hours=0.25, level_kw=float(space[i] + dhw[i])) for i in range(len(dhw))]
 
 
 _lx_got = {}
@@ -7137,7 +7137,7 @@ for _d in (0.0, 0.2):
     _lx_alone = _pl_opt._combi_dhw_exo(_lx_m, _lx_hz, _lx_dw, np.ones(4))
     _lx_beside = _pl_opt._combi_dhw_exo(_lx_m, _lx_hz, _lx_dw, np.ones(4), space_kw=_lx_sp)
     _lx_t = _lx_m.simulate_dhw_only(45.0, _lx_dw, np.zeros(4), np.ones(4), dt_hours=0.25)
-    _lx_ex[_d] = (np.array_equal(_lx_beside, _lx_want(_lx_m, (_lx_m, _lx_t, _lx_dw, np.ones(4), np.zeros(4), 0.25, None), _lx_sp)),
+    _lx_ex[_d] = (np.array_equal(_lx_beside, _lx_want(_lx_m, (_lx_m, _lx_t, _lx_dw, np.ones(4), np.zeros(4), None), _lx_sp)),
                   (_lx_beside < _lx_alone).tolist())
 R.check("the flux exchange hands the space step a combi flux derated at the level of both legs",
         _lx_ex == {0.0: (True, [False] * 4), 0.2: (True, [True, False, False, True])}, repr(_lx_ex))
@@ -7661,7 +7661,7 @@ R.section("R12-SEAM-plant-shape-F: the pump's outlet, the coupling and the coil 
 # Each set-up is a tests/plant_cells.py cell read through from_config, so the
 # plant walked here is the plant the card draws.
 import plant_cells as _pf_pc  # noqa: E402
-from plants import cell_plant as _pf_plant, cell_state as _pf_state  # noqa: E402
+from plant_cells import cell_plant as _pf_plant, cell_state as _pf_state  # noqa: E402
 from heatpump_optimizer import thermal_model as _pf_tm, valve_store as _pf_vs  # noqa: E402
 
 _PF_N, _PF_OUTLET = 24, 55.0
@@ -7697,7 +7697,7 @@ for _pf_ceil in (None, _PF_OUTLET):
     for _pf_t in (40.0, 54.5, 57.9, 59.0):
         _pf_m = _pf_tm.ThermalModel(replace(_pf_rate, pump_max_outlet_c=_pf_ceil))
         _pf_st = _pf_m.params.dhw_store
-        _pf_net = _pf_tm.combi_dhw_net_kw(_pf_m, _pf_st, _pf_t, 1.5, 0.8, 5.0, 0.25)
+        _pf_net = _pf_tm.combi_dhw_net_kw(_pf_m, _pf_st, _pf_t, 1.5, 0.8, 5.0, dt_hours=0.25)
         _pf_step = _pf_m.simulate_dhw_step(_pf_t, _pf_tm.dhw_charge_kw(_pf_m, _pf_t, 1.5, 5.0), 0.0, 0.25, 0.8)
         _pf_one.append(_pf_t + (_pf_net - _pf_st.ua_kw_per_c * (_pf_t - _pf_st.ambient_c)) * 0.25
                        / _pf_st.capacity_kwh_per_c - _pf_step)
@@ -7807,10 +7807,9 @@ R.check("D2-s2-04: the tank's rate and its refused heat at, under and over each 
         _pf_tg == {k: want for k, (_, want) in _pf_tc.items()}, f"{_pf_tg}")
 # Over the outlet a charge gives nothing, and a zero step divides by none of the bounds.
 _pf_zp, _pf_zs = _pf_plant("pump outlet 55 C, combi"), _pf_plant("pump outlet 55 C, combi").dhw_store
-R.check("the outlet bound, the coil's and the tank's: 0 kW over the outlet, a finite figure on a zero step",
+R.check("the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step",
         _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 60.0, 0.25) == 0.0
         and _pf_tm.outlet_bounded_kw(_pf_zp, _pf_zs, 3.0, 55.0, 0.0) == 0.0
-        and _pf_tm.coil_held_kw(_pf_wp, _pf_wi, 0.0) == 0.0 and _pf_tm.coil_held_kw(_pf_wp, _pf_wi - 1.0, 0.25) == 0.0
         and float(_pf_vs.tank_charge_rate(_pf_zp, 0.0, 0.0, _pf_zp.buffer_max_temp, 0.5, 0.0)[0]) == 0.0)
 # What the thermostat holds and the emitters' most read that ceiling.
 _pf_hot = {ceil: _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=True, buffer_max_temp=70.0,

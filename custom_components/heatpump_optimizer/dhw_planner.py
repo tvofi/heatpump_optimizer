@@ -53,7 +53,6 @@ from .thermal_model import (
     WeatherSeries,
     _mean_humidity,
     _step_humidity,
-    coil_held_kw,
     dhw_coil_draw_reduction,
     dhw_draw_scale,
     dhw_added_power_kw,
@@ -863,8 +862,9 @@ class DhwPlanner:
         wood_temps: np.ndarray | None,
         dt: float,
     ) -> np.ndarray:
-        """Coil-reduced draws for planning, never crediting more than the walk's
-        coil gives (``coil_held_kw``). Caller keeps the raw array for physics."""
+        """Coil-reduced draws for planning. Caller keeps the raw array for physics.
+        The relief is held to what the wood tank has, as ``apply_dhw_coil`` holds
+        it, at the most a tap asks (a draw scale of 1)."""
         if wood_temps is None:
             return raw_draw_rates
         p = self.model.params
@@ -875,10 +875,8 @@ class DhwPlanner:
         inlet = p.dhw_inlet_reference
         for i, rate in enumerate(raw_draw_rates):
             idx = i if i <= last else last
-            out[i], _ = dhw_coil_draw_reduction(
-                float(rate), float(wt[idx]), setpoint, inlet_temp=inlet,
-                held_kw=coil_held_kw(p, float(wt[idx]), dt),
-            )
+            left, coil = dhw_coil_draw_reduction(float(rate), float(wt[idx]), setpoint, inlet_temp=inlet)
+            out[i] = left + dhw_coil_debit(float(wt[idx]), inlet, p.wood_tank_thermal_mass, coil, 1.0, dt)[1]
         return out
 
     def _dhw_window_floors(

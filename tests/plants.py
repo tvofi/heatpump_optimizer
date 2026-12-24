@@ -919,7 +919,6 @@ _NH_ROOMS_WARM = {"climate.a": 22.5, "climate.b": 23.0}
 from heatpump_optimizer import optimizer as _dsp_om  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg  # noqa: E402
 from profiles import solve_inputs  # noqa: E402
-import plant_cells as _plant_cells  # noqa: E402
 
 from dataclasses import replace as _hp_replace  # noqa: E402
 
@@ -1183,18 +1182,3 @@ def room_instant_trace(
         })
     return rows
 
-
-def cell_plant(cell, base=None, **over):
-    """The parameters of a ``tests/plant_cells.py`` cell on ``base``, with fields set over them."""
-    p = _wf_tm.ThermalParameters.from_config({**(base or {}), **_plant_cells.TOGGLES[cell]})
-    for key, value in over.items():
-        assert hasattr(p, key), key
-        setattr(p, key, value)
-    return p
-
-
-def cell_state(buffer_c, wood_c=None):
-    """A 21 degC house at 0 degC outdoors with its tanks at the given temperatures."""
-    return _wf_tm.ThermalState(
-        room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
-        buffer_tank_temperature=buffer_c, dhw_temperature=buffer_c, wood_tank_temperature=wood_c, outdoor_temperature=0.0)

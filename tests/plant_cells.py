@@ -26,6 +26,7 @@ for _path in (ROOT / "tests" / "hastub", ROOT / "custom_components"):
 from heatpump_optimizer import const as c  # noqa: E402
 from heatpump_optimizer import mixing_valve  # noqa: E402
 from heatpump_optimizer import process_plant  # noqa: E402
+from heatpump_optimizer import thermal_model  # noqa: E402
 from heatpump_optimizer import topology  # noqa: E402
 
 BUFFER = {
@@ -131,6 +132,22 @@ def cells():
         yield base_label, dict(base)
         for toggle, keys in TOGGLES.items():
             yield f"{base_label} + {toggle}", {**base, **keys}
+
+
+def cell_plant(cell, base=None, **over):
+    """The parameters of a ``TOGGLES`` cell on ``base``, with fields set over them."""
+    p = thermal_model.ThermalParameters.from_config({**(base or {}), **TOGGLES[cell]})
+    for key, value in over.items():
+        assert hasattr(p, key), key
+        setattr(p, key, value)
+    return p
+
+
+def cell_state(buffer_c, wood_c=None):
+    """A 21 degC house at 0 degC outdoors with its tanks at the given temperatures."""
+    return thermal_model.ThermalState(
+        room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+        buffer_tank_temperature=buffer_c, dhw_temperature=buffer_c, wood_tank_temperature=wood_c, outdoor_temperature=0.0)
 
 
 def main() -> int:

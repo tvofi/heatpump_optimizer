@@ -2292,14 +2292,14 @@ def dhw_mixed_litres(p: ThermalParameters, tank_c: float, mixed_c: float) -> flo
 
 def combi_dhw_net_kw(
     model: ThermalModel, store: DhwStore, temp: float, dhw_power_kw: float,
-    draw_nominal_kw: float, outdoor_temp: float, dt_hours: float, humidity: float | None = None,
-    *, level_kw: float | None = None,
+    draw_nominal_kw: float, outdoor_temp: float, humidity: float | None = None,
+    *, dt_hours: float, level_kw: float | None = None,
 ) -> float:
     """The hot-water side's net flux into a combi store at ``temp``, kW: the
     pump's DHW charge at its COP less the draw debited at the tap and what the
     store's rating refuses. The charge keeps both of the plain tank step's
-    limits, the pump's outlet and the rating, by the same two functions, and
-    the net draw is held to what the store has over ``dt_hours``
+    limits, the pump's outlet and the rating, by the same two functions. The
+    draw is held to what the store has over ``dt_hours``
     (``combi_net_floored_kw``). What the space step sees as ``buffer_exo_kw``."""
     charge = outlet_bounded_kw(
         model.params, store, dhw_charge_kw(model, temp, dhw_power_kw, outdoor_temp, humidity, level_kw), temp, dt_hours)
@@ -2332,7 +2332,7 @@ def dhw_charge_kw(
 
 def combi_dhw_net_series(
     model: ThermalModel, temps: Any, dhw_power: Any, draw_rates: Any,
-    outdoor_temps: Any, dt_hours: float, humidity: Any = None, *, level_kw: Any = None,
+    outdoor_temps: Any, humidity: Any = None, *, dt_hours: float, level_kw: Any = None,
 ) -> np.ndarray:
     """``combi_dhw_net_kw`` per step along a DHW plan's own store trajectory
     ``temps`` (length n + 1): the series the space solve takes as
@@ -2342,8 +2342,8 @@ def combi_dhw_net_series(
     return np.array([
         combi_dhw_net_kw(
             model, store, float(temps[i]), float(dhw_power[i]), float(draw_rates[i]),
-            float(outdoor_temps[i]), dt_hours, None if humidity is None else float(humidity[i]),
-            level_kw=None if level_kw is None else float(level_kw[i]))
+            float(outdoor_temps[i]), None if humidity is None else float(humidity[i]),
+            dt_hours=dt_hours, level_kw=None if level_kw is None else float(level_kw[i]))
         for i in range(len(dhw_power))
     ])
 
@@ -2692,7 +2692,6 @@ def dhw_coil_draw_reduction(
     wood_temp: float,
     dhw_setpoint: float,
     inlet_temp: float = DEFAULT_DHW_INLET_TEMP,
-    held_kw: float | None = None,
 ) -> tuple[float, float]:
     """The DHW draw after the wood-tank refill coil, and the coil's heat.
 
@@ -2718,9 +2717,7 @@ def dhw_coil_draw_reduction(
     savings baseline prices the same coil the simulation runs. Both halves
     are NOMINAL: a tank below the mixed-use temperature is debited the
     reduced draw on ``dhw_draw_scale``, so the wood tank gives up the coil
-    heat on that same scale (``ThermalModel.apply_dhw_coil``). ``held_kw``
-    bounds the coil half by what the wood tank holds above the inlet over the
-    step (:func:`coil_held_kw`); the rest stays in the draw.
+    heat on that same scale (``ThermalModel.apply_dhw_coil``).
     """
     if draw_kw <= 0.0:
         return draw_kw, 0.0
@@ -2730,15 +2727,7 @@ def dhw_coil_draw_reduction(
     t_in = min(t_in, dhw_setpoint)
     span = max(dhw_setpoint - inlet_temp, 1e-6)
     reduced = draw_kw * max(0.0, dhw_setpoint - t_in) / span
-    coil = draw_kw - reduced
-    if held_kw is not None and coil > held_kw:
-        return draw_kw - held_kw, held_kw
-    return reduced, coil
-
-
-def coil_held_kw(p: ThermalParameters, wood_temp: float, dt_hours: float) -> float:
-    """The most heat the wood tank gives the coil in one step, kW: what it holds above the inlet."""
-    return max(0.0, wood_temp - p.dhw_inlet_reference) * p.wood_tank_thermal_mass / max(dt_hours, 1e-6)
+    return reduced, draw_kw - reduced
 
 
 def dhw_draw_scale(dhw_temp: float, inlet_temp: float) -> float:
@@ -4226,9 +4215,11 @@ class ThermalModel:
                             thermal_power = thermal_power - over
                             refused_acc = refused_acc + over
 
+                    warming_i = pump_heat_i
                     if two_tank and T_wood is not None:
                         # The scalar step's own expression (two_tank_rates).
                         q_x = two_tank_coupling_kw(p, pump_heat_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
+                        warming_i = pump_heat_i if q_x is None else pump_heat_i - q_x  # what stays in the buffer
                         dT_buf, dT_wood = two_tank_rates(
                             thermal_power, q_rad, q_floor, q_buf_loss,
                             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
@@ -4239,7 +4230,7 @@ class ThermalModel:
                         dT_buf = (thermal_power - q_rad - q_floor - q_buf_loss) / C_buf
                     if throttled:
                         # Accumulated per substep, averaged at record time, as the scalar path does.
-                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, pump_heat_i, T_buf, C_buf, dt)
+                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, warming_i, T_buf, C_buf, dt)
                         refused_acc = refused_acc + refused_sub
                     if src_i is not None:
                         q_rad = q_rad + src_rad
@@ -4378,8 +4369,8 @@ class ThermalModel:
             level = sp_i + dw_i
             dhw_level = dw_i if dhw_alone else level
             exo_i = 0.0 if store is None else combi_dhw_net_kw(
-                self, store, state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], dt_hours, hum_i,
-                level_kw=dhw_level)
+                self, store, state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i,
+                dt_hours=dt_hours, level_kw=dhw_level)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
                 ext_kw[i], targets[i],
@@ -4459,10 +4450,8 @@ class ThermalModel:
             return draw_kw
         p = self.params
         inlet = p.dhw_inlet_reference
-        scale = dhw_draw_scale(dhw_temp, inlet)
-        held_kw = coil_held_kw(p, wood, dt_hours) / scale if scale > 0.0 else None
         draw_kw, q_coil = dhw_coil_draw_reduction(
-            draw_kw, wood, p.dhw_setpoint, inlet_temp=inlet, held_kw=held_kw,
+            draw_kw, wood, p.dhw_setpoint, inlet_temp=inlet,
         )
         if q_coil > 0.0:
             # The capacity is the raw one, not a floor: this decrement and
@@ -4470,7 +4459,7 @@ class ThermalModel:
             # dynamics, and the step already divides by
             # `p.wood_tank_thermal_mass` unguarded (D2-01).
             state.wood_tank_temperature, excess = dhw_coil_debit(
-                wood, inlet, p.wood_tank_thermal_mass, q_coil, scale, dt_hours,
+                wood, inlet, p.wood_tank_thermal_mass, q_coil, dhw_draw_scale(dhw_temp, inlet), dt_hours,
             )
             draw_kw += excess
         return draw_kw

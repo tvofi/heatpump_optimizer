@@ -8793,7 +8793,7 @@ from dataclasses import replace  # noqa: E402
 from datetime import datetime as _pf_dt  # noqa: E402
 import logging as _pf_log  # noqa: E402
 import plant_cells as _pf_pc  # noqa: E402
-from plants import cell_plant as _pf_plant, cell_state as _pf_state  # noqa: E402
+from plant_cells import cell_plant as _pf_plant, cell_state as _pf_state  # noqa: E402
 from profiles import solve_inputs as _pf_inputs  # noqa: E402
 from heatpump_optimizer import battery as _pf_battery, thermal_model as _pf_tm  # noqa: E402
 from heatpump_optimizer.dhw_planner import DhwPlanner as _PfPlanner  # noqa: E402

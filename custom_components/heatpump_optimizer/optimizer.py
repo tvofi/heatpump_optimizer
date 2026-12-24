@@ -1927,7 +1927,7 @@ def _combi_dhw_exo(
         outdoor_temps=h.outdoor_temps, draw_rates=draw_rates, dt_hours=h.dt,
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
-    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.dt, h.humidity,
+    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
                                 level_kw=None if space_kw is None else space_kw + schedule)
 
 
@@ -6002,7 +6002,7 @@ class HeatPumpOptimizer:
                 kept=_arm_state(self),
                 objective_value=float(objective(
                     space, dhw,
-                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, dt, h.humidity,
+                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt,
                                          level_kw=heat + dhw)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
