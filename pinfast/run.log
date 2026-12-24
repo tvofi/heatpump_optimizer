@@ -49,3 +49,11 @@
 21:50:12 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
 21:50:13 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 21:50:13 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+21:50:39 unchanged tests/typing_ruler.py: rc=0 failed=0 27s traced
+21:51:10 unchanged tests/features_actuation.py: rc=0 failed=0 99s traced
+21:52:06 harmless comment under tests/typing_ruler.py: LIVES 29s
+21:52:06 KILLED custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:52:06 KILLED custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:52:06 KILLED custom_components/heatpump_optimizer/ledger.py:311 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:52:06 KILLED custom_components/heatpump_optimizer/ledger.py:785 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:52:15 KILLED custom_components/heatpump_optimizer/optimizer.py:6535 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
