@@ -36,3 +36,4 @@
 1798092006 HB alive
 1798092610 HB alive
 1798093215 HB alive
+1798093473 HB DONE. (1) #4854 replacement 96442c21724227d5c84905636690d5a3038d10d1, open as #4907. (2) #4855 b1ba6677b1800414aff5631b3a290cc61d698e2b, body 66984886. (3) #4809 b78926586bb6afa28a597de5492095993d20be1a. Scoped runs, stress.py and harness_headers.py left to CI: 10 of 10 run at 96442c21, 35 of 35 at b1ba6677, 40 of 40 at b7892658, no red. OPEN: #4907 and #4855 are DIRTY on GitHub since #4859 merged, only structure_budgets.json and closures_recorded features_model.json for #4855; the merge drivers resolve both, so merge main with them installed. b7892658 merges into main b669484a cleanly on plain git. OPEN: #4809's body is not published, own-pr is ambiguous until #4855 merges; kept complete at handoff-wip/r12-merge3-4809-body 6a2d9f6c. Refreshed bodies of the other two kept at handoff-wip/<topic>-body, refused only for DIRTY
