@@ -39,6 +39,7 @@ import numpy as np
 from .batchmath import row_sums
 from .const import HISTORY_LENGTH
 from .dhw_schedule import DHWWindowError, Window, hour_in_windows, parse_windows
+from .drift import utc_elapsed_seconds
 from .grid_fee import GridFeeError, parse_month_range
 from .payload import PeakTariff
 
@@ -340,7 +341,7 @@ class PeakTracker:
         window = max(1, int(tariff.window_minutes))
         slot = _window_slot(when, window)
         key = f"{slot.isoformat()}|{window}"
-        elapsed = (when - slot).total_seconds() / 60.0
+        elapsed = utc_elapsed_seconds(when, slot) / 60.0
         mean = self._window_mean() if key == self._window_key else None
         return key, mean, elapsed, tariff.sample_factor(slot)
 

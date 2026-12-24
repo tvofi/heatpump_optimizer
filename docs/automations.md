@@ -106,7 +106,10 @@ loaded entry fails with a validation error rather than doing nothing (see
 
 While an `apply_manual_plan` override is active, the plan sensors carry a
 `manual_override` attribute with the expiry time; the attribute is null
-otherwise. This fires a notification when one appears:
+otherwise. This fires a notification when one appears, and again only when
+another override replaces it. The attribute also changes at every solve that
+releases a slot, so the second condition compares the expiry time rather than
+the whole attribute:
 
 ```yaml
 automation:
@@ -117,6 +120,10 @@ automation:
         attribute: manual_override
     condition:
       - "{{ trigger.to_state.attributes.get('manual_override') is not none }}"
+      - >-
+        {{ trigger.from_state is none
+        or (trigger.from_state.attributes.get('manual_override') or {}).get('expires_at')
+        != trigger.to_state.attributes.manual_override.expires_at }}
     action:
       - service: notify.persistent_notification
         data:

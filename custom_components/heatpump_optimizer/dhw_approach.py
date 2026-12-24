@@ -31,6 +31,7 @@ from fractions import Fraction
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
+from .drift import utc_elapsed_seconds, utc_instant, utc_shift
 from .duty_legs import LEG_MIN_MAX_MINUTES
 
 #: Kept samples the estimate reads: the newest, the oldest evicted first.
@@ -144,7 +145,7 @@ def source_stamp(when: datetime, age_minutes: float | None, polls: bool) -> date
         return when
     if age_minutes is None or not math.isfinite(age_minutes) or age_minutes < 0.0:
         return None
-    return when - timedelta(minutes=age_minutes)
+    return utc_shift(when, -timedelta(minutes=age_minutes))
 
 
 def passed_minutes(ep: Episode, when: datetime, supply: tuple[float | None, float | None, bool],
@@ -161,5 +162,5 @@ def passed_minutes(ep: Episode, when: datetime, supply: tuple[float | None, floa
     supply_at, tank_at = source_stamp(when, supply[1], supply[2]), source_stamp(when, tank[1], tank[2])
     if supply_at is None or tank_at is None:
         return None
-    minutes = (max(supply_at, tank_at) - ep.at).total_seconds() / 60.0
+    minutes = utc_elapsed_seconds(max(supply_at, tank_at, key=utc_instant), ep.at) / 60.0
     return minutes if minutes > 0.0 else None

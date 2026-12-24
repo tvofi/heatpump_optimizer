@@ -16,16 +16,18 @@ Surfaces enumerated (the whole package, not only the judged sites):
      (set_value / set_temperature / SETPOINT_SERVICES) whose data does not flow
      from a step-snapping call (_on_step, quantise_setpoint_c) is a seam
 
-Command: PYTHONPATH=tests/hastub python3 <this> [--tree DIR] [--perturb|--perturb-write|--perturb-freq|--null] [--no-card]
+Command: PYTHONPATH=tests/hastub python3 <this> [--tree DIR] [--perturb|--perturb-write|--perturb-freq|--perturb-dup|--null] [--no-card]
   --no-card        surfaces A, B and D only: surface C needs node with playwright and Chromium, which
                    the test gate has none of, so the class ratchet runs this form
   --perturb        one planted numeric set_value with no step-snapping call appended to coordinator.py
                    in memory: write seams +1
+  --perturb-dup    two same-named methods appended in memory, the first unsnapped: write seams +1
+  --broken missing|exit  a tree without step_grid.py, or whose step_grid.py exits 3: must exit non-zero
   --controls      the class ratchet's null control and perturbation (ratchet.py)
   --perturb-write  inputs.write_setpoint's _on_step(...) replaced by float(value) in memory (one-line
                    re-introduction of the pre-#setpoint_step shape): write seams +1
-  --perturb-freq   coordinator._command_frequency's round(target, 1) wrapped in _on_step (the D16-s1-01 fix):
-                   write seams -1
+  --perturb-freq   coordinator._command_frequency's on_entity_grid(...) removed in memory (the pre-D16-s1-01
+                   shape): write seams +1
   --null           run surfaces C and D on a clean fixture (a snapped write, an on-grid card input): 0
 """
 import ast
@@ -34,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 argv = sys.argv[1:]
 TREE = argv[argv.index("--tree") + 1] if "--tree" in argv else os.getcwd()
@@ -41,8 +44,15 @@ PKG = os.path.join(TREE, "custom_components", "heatpump_optimizer")
 HERE = os.path.dirname(os.path.abspath(__file__))
 STEP_GRID = os.path.join(TREE, "dev/audit/rounds/round11/D14/s1/step_grid.py")
 NULL = "--null" in argv
+if "--broken" in argv:  # a tree whose step_grid.py is `missing`, or prints a clean result and exits 3 (`exit`)
+    TREE = tempfile.mkdtemp(prefix="step-grid-broken-")
+    PKG, STEP_GRID = os.path.join(TREE, "pkg"), os.path.join(TREE, "step_grid.py")
+    os.makedirs(PKG)
+    if argv[argv.index("--broken") + 1] == "exit":
+        with open(STEP_GRID, "w", encoding="utf-8") as fh:
+            fh.write("print('RESULT seams=0')\nraise SystemExit(3)\n")
 
-SNAP = {"_on_step", "quantise_setpoint_c"}
+SNAP = {"_on_step", "quantise_setpoint_c", "on_entity_grid"}
 NUMERIC_SERVICES = {"set_value", "set_temperature"}
 
 
@@ -50,9 +60,14 @@ NUMERIC_SERVICES = {"set_value", "set_temperature"}
 def selector_seams():
     if NULL:
         return []
+    if not os.path.isfile(STEP_GRID):
+        raise subprocess.CalledProcessError(2, [sys.executable, STEP_GRID, "--tree", TREE], "", f"missing {STEP_GRID}")
     env = dict(os.environ, PYTHONPATH=os.path.join(TREE, "tests", "hastub"))
-    out = subprocess.run([sys.executable, STEP_GRID, "--tree", TREE], capture_output=True,
-                         text=True, env=env, cwd=TREE).stdout
+    res = subprocess.run([sys.executable, STEP_GRID, "--tree", TREE], capture_output=True,
+                         text=True, env=env, cwd=TREE)
+    if res.returncode != 0:
+        raise subprocess.CalledProcessError(res.returncode, res.args, res.stdout, res.stderr)
+    out = res.stdout
     seams = {}
     for line in out.splitlines():
         if not line.startswith("SEAM "):
@@ -177,13 +192,30 @@ def write_seams(sources):
     seams, sites = [], []
     for rel, src in sources.items():
         tree = ast.parse(src)
-        funcs = {f.name: f for f in ast.walk(tree) if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))}
-        for fn in funcs.values():
+        every = [f for f in ast.walk(tree) if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        funcs = {}  # name -> every function of that name: two classes of one file may share a method name
+        for f in every:
+            funcs.setdefault(f.name, []).append(f)
+        for fn in every:
             tainted = set()
             for st in ast.walk(fn):
                 if isinstance(st, ast.Assign) and (_calls(st.value) & SNAP or _names(st.value) & tainted):
                     for t in st.targets:
                         tainted |= _names(t)
+            # Propagate taint from a snapped argument to sibling lambda parameters.
+            lambda_tainted = {}
+            for call in ast.walk(fn):
+                if isinstance(call, ast.Call):
+                    has_snapped_arg = any(
+                        (_names(a) & tainted or _calls(a) & SNAP)
+                        for a in call.args if not isinstance(a, ast.Lambda)
+                    )
+                    if has_snapped_arg:
+                        for a in call.args:
+                            if isinstance(a, ast.Lambda):
+                                params = {p.arg for p in a.args.posonlyargs + a.args.args + a.args.kwonlyargs}
+                                for inner in ast.walk(a.body):
+                                    lambda_tainted.setdefault(id(inner), set()).update(params)
             for n in ast.walk(fn):
                 if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "async_call"):
                     continue
@@ -193,7 +225,7 @@ def write_seams(sources):
                 callee_consts = set()
                 for name in _names(n) | _calls(fn):
                     if name in funcs and name != fn.name:
-                        callee_consts |= {c.value for c in ast.walk(funcs[name])
+                        callee_consts |= {c.value for f in funcs[name] for c in ast.walk(f)
                                           if isinstance(c, ast.Constant) and isinstance(c.value, str)}
                 svc_names = _names(n)
                 numeric = bool(consts & NUMERIC_SERVICES or (callee_consts & NUMERIC_SERVICES and "service" in svc_names)
@@ -204,7 +236,7 @@ def write_seams(sources):
                 data_names = set()
                 for a in n.args[2:3] + [k.value for k in n.keywords if k.arg != "blocking"]:
                     data_names |= _names(a)
-                snapped = bool(data_names & tainted) or bool(_calls(n) & SNAP)
+                snapped = bool(data_names & (tainted | lambda_tainted.get(id(n), set()))) or bool(_calls(n) & SNAP)
                 sites.append((rel, fn.name, n.lineno, "snapped" if snapped else "UNSNAPPED"))
                 if not snapped:
                     seams.append({"surface": "D", "file": rel, "symbol": fn.name, "line": n.lineno,
@@ -230,16 +262,24 @@ def package_sources():
         srcs["custom_components/heatpump_optimizer/coordinator.py"] += (
             "\n\nasync def _planted_off_grid(hass, eid, value):\n"
             "    await hass.services.async_call('number', 'set_value', {'entity_id': eid, 'value': value})\n")
+    if "--perturb-dup" in argv:
+        # One planted instance in the first of two same-named methods; the second is snapped.
+        srcs["custom_components/heatpump_optimizer/coordinator.py"] += (
+            "\n\nclass _PlantedA:\n    async def _planted_push(self, hass, eid, value):\n"
+            "        await hass.services.async_call('number', 'set_value', {'entity_id': eid, 'value': value})\n"
+            "\n\nclass _PlantedB:\n    async def _planted_push(self, hass, eid, value):\n"
+            "        sent = _on_step(value, 1.0, 'nearest')\n"
+            "        await hass.services.async_call('number', 'set_value', {'entity_id': eid, 'value': sent})\n")
     if "--perturb-write" in argv:
         k = "custom_components/heatpump_optimizer/inputs.py"
-        old = '_on_step(float(value), setpoint_step(hass, entity_id), "nearest")'
+        old = "on_entity_grid(hass, entity_id, value)"
         assert old in srcs[k]
         srcs[k] = srcs[k].replace(old, "float(value)")
     if "--perturb-freq" in argv:
         k = "custom_components/heatpump_optimizer/coordinator.py"
-        old = '"value": round(target, 1)}'
+        old = "target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))"
         assert old in srcs[k]
-        srcs[k] = srcs[k].replace(old, '"value": _on_step(round(target, 1), 1.0, "nearest")}')
+        srcs[k] = srcs[k].replace(old, "target = float(np.clip(target, hz_min, hz_max))")
     return srcs
 
 

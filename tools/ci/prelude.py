@@ -499,6 +499,16 @@ def proof_scope(ctx: dict, get, entries=None, changed=None) -> tuple[list[str], 
     return files, proven
 
 
+SELFTEST_PREFIXES = ("tools/", "tests/")
+
+
+def selftests_touched(changed: "list[str] | None") -> bool:
+    """Whether a PR diff touches paths that run instrument-self-tests (tools/ or tests/).
+    An empty or unread changed list fails closed (True)."""
+    files = [f for f in (changed or []) if f.strip()]
+    return not files or any(f.startswith(SELFTEST_PREFIXES) for f in files)
+
+
 def selftest_scope(ctx: dict) -> str:
     """instrument-self-tests' steps for a pull request (selftest_scope.py's rule):
     'all', 'none' or their ids, from the PR's base...head diff and the table."""
@@ -694,10 +704,14 @@ def outputs(ctx: dict, changed: list[str] | None, get, proof=proof_scope,
     if ev == "workflow_dispatch" and ref.startswith(codeql_scope.PROOF_REF):
         changed, proven = proof(ctx, get)
     out["machinery"] = "true" if scoped != "pull_request" or machinery(changed) else "false"
-    # R10-CI-SELFTEST-SCOPE: only a pull request (and a light push, graded as one) is
-    # scoped; every other event, a push touching production above all, runs every step
-    # and re-measures them.
-    out["selftests"] = selftests(ctx) if scoped == "pull_request" else "all"
+    # R10-CI-SELFTEST-SCOPE + owner 2026-12-22: on a pull request (and a light push,
+    # graded as one) run instrument-self-tests only when tools/ or tests/ changed
+    # (empty/unread fails closed); every other event runs every step and re-measures them.
+    out["selftests"] = (
+        "all" if scoped != "pull_request"
+        else selftests(ctx) if selftests_touched(changed)
+        else "none"
+    )
     out["machinery_rowblind"] = "true" if scoped != "pull_request" or machinery(changed, rowblind=True) else "false"
     # Both keys always: ci.yml declares them as prelude outputs; empty is one unsharded job.
     out.update({"fast_shards": "", "fast_plan": "", "defer": ""})
@@ -1037,11 +1051,26 @@ def self_test() -> int:
           {"fast_shards": "", "fast_plan": ""})
     out, why = outputs(ctx("push"), None, g(live))
     check("push: full scope, code units", (out["scope"], out["workset"], why), ("full", "codeql governance hassfest tests validate", ""))
-    # R10-CI-SELFTEST-SCOPE: the self-test steps are scoped on a pull request only.
+    # R10-CI-SELFTEST-SCOPE + owner 2026-12-22: on PRs (and light pushes) only tools/ and tests/ run self-tests.
     seen = []
-    out, _ = outputs(ctx("pull_request", action="synchronize", pull_request=pr), ["README.md"], g(live),
-                     selftests=lambda c: seen.append(c["head"]) or "none")
-    check("selftests: a pull request takes the scope rule's answer", (out["selftests"], seen), ("none", ["H"]))
+    for label, files, want_out, want_seen in (
+            ("README.md", ["README.md"], "none", []),
+            ("docs", ["docs/how-it-works.md"], "none", []),
+            ("product", ["custom_components/heatpump_optimizer/const.py"], "none", []),
+            ("record row", ["dev/programme/delivery/7.md"], "none", []),
+            ("product + record row", ["custom_components/heatpump_optimizer/const.py", "dev/programme/delivery/7.md"], "none", []),
+            ("prefix boundary", ["tools-other/x.py", "tests-other/x.py"], "none", []),
+            ("tools/", ["tools/ci/gate.py"], "picked", ["H"]),
+            ("tests/", ["tests/entities.py"], "picked", ["H"]),
+            ("product + tools/", ["custom_components/heatpump_optimizer/const.py", "tools/ci/gate.py"], "picked", ["H"]),
+            ("product + tests/", ["custom_components/heatpump_optimizer/const.py", "tests/entities.py"], "picked", ["H"]),
+            ("empty list (fail closed)", [], "picked", ["H"]),
+            ("unread list (fail closed)", None, "picked", ["H"]),
+    ):
+        seen.clear()
+        out, _ = outputs(ctx("pull_request", action="synchronize", pull_request=pr), files, g(live),
+                         selftests=lambda c: seen.append(c["head"]) or "picked")
+        check(f"selftests: {label}", (out["selftests"], list(seen)), (want_out, want_seen))
     check("selftests: a push runs every step (null control)",
           outputs(ctx("push"), None, g(live), selftests=lambda c: "none")[0]["selftests"], "all")
     import selftest_scope as _st
@@ -1062,10 +1091,15 @@ def self_test() -> int:
     asked = []
     d_out, d_why = outputs(dctx, None, g(live), selftests=lambda c: asked.append(c["base_sha"]) or "none",
                            dispatch_diff=doc_only)
-    check("CI-2: a verified PR dispatch of a doc-only diff skips every leg, idles machinery, scopes self-tests",
+    check("CI-2: a verified PR dispatch of a doc-only diff skips every leg, idles machinery, skips self-tests",
           (json.loads(d_out["legs"]), d_out["machinery"], d_out["machinery_rowblind"], d_out["selftests"],
            asked, d_why),
-          ({leg: "skip" for leg in _codeql_scope().LEGS}, "false", "false", "none", ["B"], ""))
+          ({leg: "skip" for leg in _codeql_scope().LEGS}, "false", "false", "none", [], ""))
+    asked.clear()
+    t_out, t_why = outputs(dctx, None, g(live), selftests=lambda c: asked.append(c["base_sha"]) or "picked",
+                           dispatch_diff=lambda c: ("B", ["tools/ci/gate.py"]))
+    check("CI-2: a verified PR dispatch touching tools/ calls selftest_scope",
+          (t_out["selftests"], asked, t_why), ("picked", ["B"], ""))
     import tempfile
     sys.path.insert(0, str(HERE.parents[1] / "tests"))
     try:
@@ -1320,9 +1354,13 @@ def self_test() -> int:
         return outputs(pctx0, None, lambda p, q=None: (200, {}, live), push_range=lambda c, g: r,
                        selftests=lambda c: f"sel {c['base_sha']}..{c['head']}")[0]
     o = push_out(("P", [rec]))
-    check("#3885: a light push is graded as a pull request over its range",
+    check("#3885: a light push is graded as a pull request over its range (record-only skips self-tests)",
           (o["scope"], o["light"], o["range_base"], o["selftests"], o["stand_down"], set(json.loads(o["legs"]).values())),
-          ("auto", "true", "P", "sel P..H", "browser closures coverage env-matrix hassfest typing validate", {"skip"}))
+          ("auto", "true", "P", "none", "browser closures coverage env-matrix hassfest typing validate", {"skip"}))
+    o = push_out(("P", ["tools/ci/gate.py"]))
+    check("#3885: a light push touching tools/ calls selftest_scope over its range",
+          (o["scope"], o["light"], o["range_base"], o["selftests"]),
+          ("auto", "true", "P", "sel P..H"))
     o = push_out(("B", files_since["B"]))
     check("#3885: a push whose range holds production is graded in full, its range base kept (null control)",
           (o["scope"], o["light"], o["range_base"], o["selftests"], o["stand_down"], set(json.loads(o["legs"]).values())),

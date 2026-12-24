@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 import voluptuous as vol
@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from . import assistant, diagnostics, settings_index
 from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, DOMAIN
+from .drift import utc_elapsed_seconds
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
 from .wood_fuel import wood_furnace_on
 
@@ -205,7 +206,7 @@ def shape_tuple(config: Mapping[str, Any]) -> tuple[bool, bool, bool, bool, bool
 
 def build_entry_catalog(
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ctx: FlowContext,
     translations: Mapping[str, str],
 ) -> assistant.CatalogSnapshot:
@@ -292,7 +293,7 @@ def _pop_staged_proposal(
     if slot is None:
         return None
     ref_now = now or dt_util.utcnow()
-    if (ref_now - slot.staged_at) > timedelta(seconds=assistant.STAGING_TTL_SECONDS):
+    if utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_SECONDS:
         return None
     return slot
 

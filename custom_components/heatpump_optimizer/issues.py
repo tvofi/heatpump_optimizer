@@ -89,8 +89,19 @@ def note_price_outage(
     elif bridged:
         _LOGGER.warning("%s; planning on the last published prices", reason)
     else:
-        _LOGGER.error("%s", reason, exc_info=exc_info)
+        # Unbridged failures raise UpdateFailed / ConfigEntryAuthFailed right after (#4468).
+        _LOGGER.debug("%s", reason, exc_info=exc_info)
     if bridged:  # once raised it stays through the failed update; recovery clears it
         key, placeholders = stale or ("price_feed_stale", {"error": reason})
         set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key)
     return bridged
+
+
+def log_price_recovered(cycles: int | None, bridged: bool) -> None:
+    """Log price recovery at INFO only when Home Assistant will not (#4468)."""
+    if not cycles:
+        return
+    if bridged:
+        _LOGGER.info("Tibber prices recovered after %d failed cycle(s)", cycles)
+    else:
+        _LOGGER.debug("Tibber prices recovered after %d failed cycle(s)", cycles)

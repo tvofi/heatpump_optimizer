@@ -123,7 +123,7 @@ action:
                 %}less than a plain thermostat would have{% endif %}.
                 {%- if data.saving_sek is not none and data.saving_wood_cost == 'estimated' %}
                 The saving subtracts an estimated firewood cost.
-                {%- elif data.saving_sek is not none and data.saving_includes_wood %}
+                {%- elif data.saving_includes_wood and data.saving_wood_cost == 'not_counted' %}
                 The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.
                 {%- endif %}
                 {%- if data.saving_below_meter_floor %}
@@ -163,9 +163,12 @@ action:
             data:
               title: Heat pump optimizer, input stale
               message: >-
-                The {{ data.input }} input has not updated for
-                {{ data.age_minutes | round(0) }} min (limit
-                {{ data.max_age_minutes | round(0) }} min).
+                {% set age = data.age_minutes %}
+                {%- if age is none %}The {{ data.input }} input reports a time
+                ahead of the clock (limit {{ data.max_age_minutes | round(0) }}
+                min).{% else %}The {{ data.input }} input has not updated for
+                {{ age | round(0, default='?') }} min (limit
+                {{ data.max_age_minutes | round(0) }} min).{% endif %}
       - alias: Plan gone stale
         conditions:
           - "{{ trigger.event.event_type == 'heatpump_optimizer_plan_stale' }}"

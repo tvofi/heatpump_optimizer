@@ -83,7 +83,9 @@
     "rca": [
       "R9-RCA-ROW-STALE"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/delivery-status-tracking.md"
+    ],
     "rca_planned": [],
     "trigger": {
       "per_round": true,
@@ -95,6 +97,23 @@
   "_source": "v2, 2026-09-28: one-time enumeration and classification of every surviving finding of rounds 1-9 (alt/register/rows_v2.tsv: 486 rows from the A1 enumeration plus 88 survivors the round-8 findings.tsv omitted, missing_rows.tsv / RECON.md; A1 flags and three RCA-seat moves applied, each recorded in its row), folded with the inventory of every RCA conducted (alt/register/rca_inventory.json) and the bulk RCAs owed by the rebuild (alt/rca/RCA-BULK-{1,2,3}.md). v1 was seeded from the round-8 classification of rounds 1-7 and never received a round-8 member. Counts derive from rows_v2.tsv by build_v2.py.",
   "_status": "open: no detector; detector: a command enumerates every seam; barriered: that command is a CI check.",
   "_counting": "An instance is a judged survivor or an instance counted beyond it (a sweep, RCA or fixer seat found the seam and it is not the judged site); non_round_instances are incidents and screens, listed, not counted. trigger.per_round is the rule in force (defect-root-cause.md:87-91); trigger.cross_round is the proposed clause (>=3 over any 3 consecutive rounds, or >=5 total while open), owner-gated in R9-EG-R1.",
+  "_round_baselines": {
+    "_note": "The commit each round before the ledger was judged at; fold_ledger.py yield dates the round's instances by it. R1 and R2: docs/audit-2026-09.md at 998d354fd1 (R1 is v6.2.0). R3 to R8: dev/audit/rounds/round<N>. A later round is folded at its own merge, whose date the ledger's history gives.",
+    "R1": "4bf3d7d17240e04db71a0adbe42358b601217309",
+    "R2": "c398fc84eec25fc44b60d74aae05b9a2da205884",
+    "R3": "ae36eff19d8e542bc351b1ab31ad4167ec8e4ea1",
+    "R4": "7dd68dd327fe3dbfb09f3bd0fe38910c58877697",
+    "R5": "1cc89e020fff9040a9d0090a27bf22bc1dd497f0",
+    "R6": "e336cc2c530882a142ef298de6420706d96a6300",
+    "R7": "f9d6f78243fa65f6fa128d2357752a2ae7f60648",
+    "R8": "cdf82daabcfe3777d98b31489f36df5555ec9d82"
+  },
+  "_unlinked_rules": {
+    "AGENTS.md": "Points a harness at CLAUDE.md and states no obligation of its own.",
+    "CLAUDE.md": "The index: each obligation it names is held by a rule or a gate, and that rule carries the class.",
+    "dev/governance/rules/comment-readback.md": "Bars a post that exits 0 with a body other than the file sent; no class holds an instance of that.",
+    "dev/governance/rules/writing-for-agents.md": "Bars development-record sentences that carry no measurement, and a second handover; no class holds an instance of either (I5 is text that is false of the code)."
+  },
   "P1": {
     "kind": "production",
     "mechanism": "A non-finite, malformed or out-of-domain value crosses an input boundary (persisted store, live entity, external feed, service call) with no guard",
@@ -1287,7 +1306,8 @@
       "R10-RCA-INERT-CLOSURE-RECORDING"
     ],
     "rules": [
-      "dev/governance/rules/ci-autofix.md"
+      "dev/governance/rules/ci-autofix.md",
+      "dev/governance/rules/gate-scoping.md"
     ],
     "rca_planned": [],
     "trigger": {
@@ -1686,7 +1706,9 @@
       "RCA-1546",
       "RCA-R8-I5b"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/brief-citations.md"
+    ],
     "rca_planned": [
       "R9-F10.4"
     ],
@@ -1777,7 +1799,7 @@
     "max_per_round": 6,
     "detector": "PYTHONPATH=tests/hastub python3 tests/ha_contract.py",
     "detector_idea": "Per seam, an enumerating sweep that drives every production call site through a double whose behaviour is cited to upstream source or measured on the device; tests/entities.py's entity-action sweep (handoff/v6612-root-cause) is the first",
-    "barrier": "tests/ha_contract.py on the PR gate (F10.1, #1649): a contract that reached none of its asserts fails; every expect=both contract of a symbol a test hook feeds (HOOKS: dt_util.freeze) re-runs in each hook state; every parameter a stub accepts and never reads must be declared in DROPPED. Reaches the vacuous-contract, hook and dropped-parameter routes (D1-s1-52's contract, D14-s4-02, D1-s2-71); the naive default clock itself (D1-s1-52) is declared DIVERGENT with an expect=real contract and split into its own PR. Not reached: behaviour inside a method (D1-s1-51, covered per instance by the Store decode contract and probe), an upstream symbol the stub does not model (D10-s1-03), and doubles outside tests/hastub (D6-s1-81); the RCA (round 9, P11) leaves the last to tvofi Floor arm (R9-RCA-1869): tests/entities.py section 'P11: every Home Assistant name production reaches exists at the floor' checks every unguarded import, module attribute and class member production reaches against tests/ha_floor_names.json, recorded from upstream source at the hacs.json floor by tests/ha_floor.py and re-asked of Home Assistant itself in the nightly-ha (2025.2.0) image; an unrecorded question fails closed. Reaches the floor-absent-name route (v6.3.1 Platform.DIAGNOSTICS, #1869 UnsupportedStorageVersionError), which the stub cannot see because it may model a newer release. Also tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/p11_write_record.py lists every seam of the class's round-11 shapes and its flagged= count may not rise above the record in dev/audit/config/class_ratchet.json (23 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/p11_write_record.py --controls`).",
+    "barrier": "tests/ha_contract.py on the PR gate (F10.1, #1649): a contract that reached none of its asserts fails; every expect=both contract of a symbol a test hook feeds (HOOKS: dt_util.freeze) re-runs in each hook state; every parameter a stub accepts and never reads must be declared in DROPPED. Reaches the vacuous-contract, hook and dropped-parameter routes (D1-s1-52's contract, D14-s4-02, D1-s2-71); the naive default clock itself (D1-s1-52) is declared DIVERGENT with an expect=real contract and split into its own PR. Not reached: behaviour inside a method (D1-s1-51, covered per instance by the Store decode contract and probe), an upstream symbol the stub does not model (D10-s1-03), and doubles outside tests/hastub (D6-s1-81); the RCA (round 9, P11) leaves the last to tvofi Floor arm (R9-RCA-1869): tests/entities.py section 'P11: every Home Assistant name production reaches exists at the floor' checks every unguarded import, module attribute and class member production reaches against tests/ha_floor_names.json, recorded from upstream source at the hacs.json floor by tests/ha_floor.py and re-asked of Home Assistant itself in the nightly-ha (2025.2.0) image; an unrecorded question fails closed. Reaches the floor-absent-name route (v6.3.1 Platform.DIAGNOSTICS, #1869 UnsupportedStorageVersionError), which the stub cannot see because it may model a newer release. Also tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/p11_write_record.py lists every seam of the class and its flagged= count may not rise above the record in dev/audit/config/class_ratchet.json (19 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/p11_write_record.py --controls`).",
     "status": "barriered",
     "non_round_note": "Incident-derived instances carried in v1; not audit findings, not in register_rows.tsv, not counted in total.",
     "non_round_instances": [
@@ -1817,7 +1839,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "23 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3800)"
+    "residual": "19 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3800)"
   },
   "N-restart": {
     "kind": "production",
@@ -1996,7 +2018,9 @@
       "R10-N-structure-blind",
       "r11-rca-metric-gamed"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/ratchet-budgets.md"
+    ],
     "rca_planned": [
       "R9-F10.4"
     ],
@@ -2243,7 +2267,7 @@
     "max_per_round": 6,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_step_grid.py --no-card",
     "detector_idea": "S7 selector_min_off_step_grid enumerate.py: every box-mode NumberSelector (min - base) % step == 0",
-    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_step_grid.py lists every seam of the class's round-11 shapes and its seams_total= count may not rise above the record in dev/audit/config/class_ratchet.json (3 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_step_grid.py --controls`).",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_step_grid.py --no-card lists every seam of the class and its seams_total= count may not rise above the record in dev/audit/config/class_ratchet.json (1 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_step_grid.py --controls`).",
     "status": "barriered",
     "nearest_existing": "P2",
     "mechanism_difference": "no guard is missing at a sibling; one declaration (min, step, default) is internally inconsistent",
@@ -2262,7 +2286,7 @@
       "class_rca_on_record": true
     },
     "barrier_refusal": "tests/config_flow_steps.py r9_f5_text_and_menu_findings names the class (#1679, D4-s2-05) and pins one box-mode NumberSelector's step; it reads neither services.yaml, _widen_to_fit, the card inputs nor written values, so it is a site pin, not the class barrier (dev/audit/rca/R11-N-step-grid.md)",
-    "residual": "3 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3783)"
+    "residual": "1 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3783)"
   },
   "N-reap-lock": {
     "kind": "production",
@@ -2328,7 +2352,7 @@
     "max_per_round": 6,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_staleness.py",
     "detector_idea": "S6 staleness-limit-shorter-than-quiet-interval enumerate.sh: silence cells beyond each INPUT_MAX_AGE limit",
-    "barrier": "tests/features.py, section 'R10 N-staleness: the age limit keyed on how a source reports (D14-s3-02)', check 'every age-limited key declares its on-change limit, no lower than its polling one, and each kept equal is named with its reason', driven over every INPUT_MAX_AGE_MINUTES key by the census below it (landed 9c988fc58 in d0ae3ca9f, #2683). The shipped form is const.INPUT_ON_CHANGE_MAX_AGE_MINUTES read by inputs.py's age gate, not the RCA's proposed INPUT_QUIET_MINUTES table. Also tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_staleness.py lists every seam of the class's round-11 shapes and its flagged= count may not rise above the record in dev/audit/config/class_ratchet.json (25 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_staleness.py --controls`).",
+    "barrier": "tests/features.py, section 'R10 N-staleness: the age limit keyed on how a source reports (D14-s3-02)', check 'every age-limited key declares its on-change limit, no lower than its polling one, and each kept equal is named with its reason', driven over every INPUT_MAX_AGE_MINUTES key by the census below it (landed 9c988fc58 in d0ae3ca9f, #2683). The shipped form is const.INPUT_ON_CHANGE_MAX_AGE_MINUTES read by inputs.py's age gate, not the RCA's proposed INPUT_QUIET_MINUTES table. Also tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_staleness.py lists every seam of the class and its flagged= count may not rise above the record in dev/audit/config/class_ratchet.json (18 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_staleness.py --controls`).",
     "status": "barriered",
     "nearest_existing": "P6",
     "mechanism_difference": "P6 misses staleness behind a silent fallback; this declares false staleness",
@@ -2346,7 +2370,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "25 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3774)"
+    "residual": "18 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3774)"
   },
   "N-silent-zero": {
     "kind": "instrument",
@@ -6516,9 +6540,9 @@
     },
     "total": 2,
     "max_per_round": 1,
-    "detector": null,
-    "barrier": null,
-    "status": "open",
+    "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_order_coupling.py",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_order_coupling.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (5 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_order_coupling.py --controls`).",
+    "status": "barriered",
     "nearest_existing": "P2",
     "mechanism_difference": "P2 is one fact decided twice by divergent predicates; here there is one predicate and one consumer starves the other through a shared, destructively-read state",
     "minted": "R10",
@@ -6529,9 +6553,10 @@
     "trigger": {
       "per_round": false,
       "cross_round": false,
-      "barriered_any": false,
+      "barriered_any": true,
       "class_rca_on_record": false
-    }
+    },
+    "residual": "5 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close"
   },
   "N-restore-race": {
     "kind": "production",
@@ -6550,9 +6575,9 @@
     },
     "total": 2,
     "max_per_round": 1,
-    "detector": null,
-    "barrier": null,
-    "status": "open",
+    "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_restore_race.py",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_restore_race.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (17 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_restore_race.py --controls`).",
+    "status": "barriered",
     "nearest_existing": "N-restart",
     "mechanism_difference": "N-restart loses a user-set state because the setter persisted too late or not at all; here persistence is correct and the defect is restore-vs-writer ordering inside the load await",
     "minted": "R10",
@@ -6563,9 +6588,10 @@
     "trigger": {
       "per_round": false,
       "cross_round": false,
-      "barriered_any": false,
+      "barriered_any": true,
       "class_rca_on_record": false
-    }
+    },
+    "residual": "17 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close"
   },
   "N-p2b-assembly-reader": {
     "kind": "instrument",
@@ -6894,7 +6920,9 @@
     "rca": [
       "R10-RCA-STAMP-CLAIM-CONFLICT"
     ],
-    "rules": [],
+    "rules": [
+      "dev/governance/rules/claim-files.md"
+    ],
     "rca_planned": [],
     "trigger": {
       "per_round": false,
@@ -7096,7 +7124,8 @@
       "#3455: a raw wc -l string compare (003f89cf9c)",
       "R10-HOTFIX-PREPR-WC-PAD: a stub padding an already padded host wc (1386441425)"
     ],
-    "non_round_note": "Process incidents on the operator's macOS seat counted by the root-cause seat (3 in round 10); not audit findings, not counted in total."
+    "non_round_note": "Process incidents on the operator's macOS seat counted by the root-cause seat (3 in round 10); not audit findings, not counted in total.",
+    "rules": []
   },
   "N-uncleared-issue": {
     "kind": "production",
@@ -7116,7 +7145,7 @@
     "total": 4,
     "max_per_round": 4,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_uncleared_issue.py",
-    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_uncleared_issue.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (11 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_uncleared_issue.py --controls`).",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_uncleared_issue.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (10 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_uncleared_issue.py --controls`).",
     "status": "barriered",
     "nearest_existing": "N-no-expiry",
     "mechanism_difference": "the stale object is a raised alert the success path never deletes, not a published value read past its age",
@@ -7133,7 +7162,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "11 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3796)"
+    "residual": "10 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3796)"
   },
   "N-dropped-refresh": {
     "kind": "production",
@@ -7251,7 +7280,7 @@
     "total": 25,
     "max_per_round": 25,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_swallowed_failure.py",
-    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_swallowed_failure.py lists every seam of the class's round-11 shapes and its seams_not_carried_not_narrow_parse= count may not rise above the record in dev/audit/config/class_ratchet.json (56 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_swallowed_failure.py --controls`).",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_swallowed_failure.py lists every seam of the class and its seams_not_carried_not_narrow_parse= count may not rise above the record in dev/audit/config/class_ratchet.json (54 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_swallowed_failure.py --controls`).",
     "status": "barriered",
     "nearest_existing": "N-silent-zero",
     "mechanism_difference": "the failure path returns nothing success-shaped; it simply records nothing visible",
@@ -7268,7 +7297,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "56 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3784)"
+    "residual": "54 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3784)"
   },
   "N-entry-data-placement": {
     "kind": "production",
@@ -7428,7 +7457,7 @@
     "total": 4,
     "max_per_round": 4,
     "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_stale_step_actuation.py",
-    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_stale_step_actuation.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (30 at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_stale_step_actuation.py --controls`).",
+    "barrier": "tests/class_ratchet.py on the PR gate (R11-CLASS-RATCHET): tools/audit/classes/n_stale_step_actuation.py lists every seam of the class's round-11 shapes and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (26 since R12-INSTR-STALE-STEP-PRECISION resolves calls; 30 by bare name at 99eb4ec1c3); a drop asks for a re-record. Its null control reads 0 and each of its four planted seams moves the count by exactly one, and --shapes lists every stale write planted behind a binding the resolver must leave undecided, run on the gate (`python3 tools/audit/classes/n_stale_step_actuation.py --controls`).",
     "status": "barriered",
     "nearest_existing": "N-no-expiry",
     "mechanism_difference": "the value is fresh but applied to the wrong step: a timing offset between plan and write, not an age bound",
@@ -7445,7 +7474,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "30 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3764)"
+    "residual": "26 seam(s) at c2f41ca8ac, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3764)"
   },
   "N-partial-window-extrapolation": {
     "kind": "production",
@@ -8074,9 +8103,9 @@
     },
     "total": 2,
     "max_per_round": 2,
-    "detector": null,
-    "barrier": null,
-    "status": "open",
+    "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_unbudgeted_background.py",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_unbudgeted_background.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (1 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_unbudgeted_background.py --controls`).",
+    "status": "barriered",
     "nearest_existing": "P10",
     "mechanism_difference": "the work runs off the event loop as intended; the defect is its unbounded count per cycle",
     "minted": "R11",
@@ -8087,9 +8116,10 @@
     "trigger": {
       "per_round": false,
       "cross_round": false,
-      "barriered_any": false,
+      "barriered_any": true,
       "class_rca_on_record": false
-    }
+    },
+    "residual": "1 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close"
   },
   "N-unbounded-retention": {
     "kind": "production",
@@ -8158,5 +8188,39 @@
       "barriered_any": true,
       "class_rca_on_record": false
     }
+  },
+  "N-record-before-send": {
+    "kind": "production",
+    "mechanism": "Internal state, dedup flag, or saved timestamp is mutated before a fallible send, publish, delete, or save_held call confirms success, suppressing retry or leaving recorded state disagreeing with what was sent",
+    "rounds": [
+      12
+    ],
+    "instances": [
+      "R12 D1-s2-75",
+      "R12 D1-s3-80",
+      "R12 D16-s1-04"
+    ],
+    "per_round": {
+      "R12": 3
+    },
+    "total": 3,
+    "max_per_round": 3,
+    "detector": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_record_before_send.py",
+    "barrier": "tests/class_ratchet.py on the PR gate (R12-INSTR-CLASS-BARRIERS): tools/audit/classes/n_record_before_send.py lists every seam of the class and its seams= count may not rise above the record in dev/audit/config/class_ratchet.json (3 at c6dc0116ea); a drop asks for a re-record. Its null control reads 0 and its planted perturbation moves the count by exactly one, run on the gate (`python3 tools/audit/classes/n_record_before_send.py --controls`).",
+    "status": "barriered",
+    "nearest_existing": "P11",
+    "mechanism_difference": "P11 records a write that an unavailable entity silently skipped; here the send call fails or is held back and returns False/raises, after the local state or saved clock was already updated",
+    "minted": "R12",
+    "aliases": [],
+    "rca": [],
+    "rules": [],
+    "rca_planned": [],
+    "trigger": {
+      "per_round": true,
+      "cross_round": true,
+      "barriered_any": true,
+      "class_rca_on_record": false
+    },
+    "residual": "3 seam(s) at c6dc0116ea, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close"
   }
 }

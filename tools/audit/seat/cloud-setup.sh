@@ -296,7 +296,7 @@ PYVER=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["census
 # The image's uv 0.8.17 has no build past 3.14.0rc ("No download found for
 # request"), so a current uv comes from PyPI first; it fetches the interpreter.
 # Its pin and hashes are the typing lock's, read from it and not carried (as
-# prepare_baseline.sh reads orjson's), and only a wheel is taken, so no build
+# prepare_baseline.sh reads meteorjson's), and only a wheel is taken, so no build
 # step fetches anything unhashed.
 mkdir -p "$PREFIX"
 sed -n '/^uv==/,/[^\\]$/p' "$REPO/tests/requirements-typing.txt" > "$PREFIX/uv-requirements.txt"

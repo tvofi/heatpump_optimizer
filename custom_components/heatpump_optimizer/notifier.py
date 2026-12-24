@@ -28,17 +28,21 @@ holds its clock and writes it through ``issues.set_issue``.
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine, Mapping
-from datetime import datetime, timedelta
-from typing import Any, NamedTuple
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
+from .drift import utc_elapsed_seconds
 from .payload import InputProblem, Payload
 from .issues import set_issue
 from .wood_fuel import saving_includes_wood
 from .store import QuarantiningStore, load_mapping, save_held
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 NOTIFIER_STORE_VERSION = 1
 EVENT_MONTHLY_RECEIPT = f"{DOMAIN}_monthly_receipt"
@@ -235,7 +239,7 @@ def floor_return_silence(
     if problem is None:
         return None, None
     since = since or now
-    if now - since < timedelta(minutes=FLOOR_RETURN_SILENT_MINUTES):
+    if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
         return since, None
     return since, {
         "entity_id": str(problem.get("entity_id") or ""),
@@ -331,7 +335,7 @@ class Notifier:
 
 
 async def async_setup_notifier(
-    hass: HomeAssistant, entry: Any, coordinator: Any
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, coordinator: Any
 ) -> None:
     """Start the entry's notifier and drop it with the entry."""
     notifier = Notifier(

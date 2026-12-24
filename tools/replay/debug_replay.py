@@ -19,6 +19,12 @@ entity's rows; every other entity keeps the replay half's rows. Attributes are
 the replay half's, in force at the minute (its first, before it begins), so a
 price forecast outside the replay half is not the one the install had. The
 document says which entities were rebuilt (``downsampled``).
+
+A ``controls.cold_restarts`` list of ISO instants in the replay half restarts
+the integration there with no handover, at the first cycle at or after it; each
+prints one ``cold_restart`` line, the payload its first refresh published (D15
+step 8's ``unsolved_publish``). One outside the window prints nothing; one after
+the window's last cycle prints ``cold_restart_not_replayed``: move ``--end`` on.
 """
 from __future__ import annotations
 
@@ -27,6 +33,7 @@ import asyncio
 import copy
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -198,6 +205,44 @@ def offender_window(replay_doc: dict, instant: str = OFFENDER_INSTANT,
     return trim_replay(replay_doc, at - half, at + half)
 
 
+def cold_restart_lines(verdict: dict) -> list[str]:
+    """One RESULT line per cold restart in ``run_fixture``'s window, replayed or not."""
+    return [f"RESULT cold_restart={json.dumps(row, sort_keys=True)}"
+            for row in verdict["cold_restarts"]
+            ] + [f"RESULT cold_restart_not_replayed={at}"
+                 for at in verdict["cold_restarts_not_replayed"]]
+
+
+def _main_cold_restart_check(replay_doc: dict) -> tuple[str, bool, str]:
+    """``main()``'s own output, in an interpreter of its own: restarts before the
+    window, at an instant between two of its cycles, after its last and at its end."""
+    import replay as replay_mod
+    start = datetime.fromisoformat(replay_doc["window"]["start"]).astimezone(
+        timezone.utc) + timedelta(hours=2)
+    at = {m: (start + timedelta(minutes=m)).isoformat() for m in (-45, 10, 30, 45, 60)}
+    doc = {**replay_doc, "controls": {"cold_restarts": [at[m] for m in (60, 45, 10, -45)]}}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "fixture.json"
+        path.write_text(json.dumps(doc))
+        proc = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--fixture", str(path),
+             "--start", start.isoformat(), "--end", at[60], "--step-minutes", "30"],
+            capture_output=True, text=True, cwd=ROOT,
+            env=replay_mod.child_env(replay_doc.get("time_zone") or "UTC"))
+    lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT cold_restart")]
+    replayed = [json.loads(ln.split("=", 1)[1]) for ln in lines
+                if ln.startswith("RESULT cold_restart=")]
+    return (
+        "debug replay: the command line prints one cold_restart line for the restart its window "
+        "replays, names the one after the last cycle as not replayed, and neither for one "
+        "before the window or at its end",
+        proc.returncode == 0 and "RESULT cycles=2 unit=count" in proc.stdout.splitlines()
+        and [(row["t"], row["optimization_status"]) for row in replayed] == [(at[30], "not_run")]
+        and [ln for ln in lines if not ln.startswith("RESULT cold_restart=")]
+        == [f"RESULT cold_restart_not_replayed={at[45]}"],
+        f"rc={proc.returncode} {lines} {proc.stderr.strip()[-300:]}")
+
+
 def gate_checks() -> list[tuple[str, bool, str]]:
     from heatpump_optimizer import store as store_mod
     from homeassistant.helpers import storage as stub
@@ -251,7 +296,18 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     untraced = trace_document({"replay": replay, "trace": [
         {**b, "cols": {k: v for k, v in b["cols"].items() if k != "indoor_temp_entity"}}
         for b in blocks]})
+    row = {"t": start.isoformat(), "optimization_status": "not_run"}
+    cold = trim_replay({**replay, "controls": {"cold_restarts": [row["t"]]}},
+                       start, start + timedelta(hours=2))
     return [
+        _main_cold_restart_check(replay),
+        ("debug replay: a cold restart in the replay half survives the window's trim, and each "
+         "one replayed prints one line; a run without any prints none",
+         cold["controls"] == {"cold_restarts": [row["t"]]}
+         and cold_restart_lines({"cold_restarts": [row, row], "cold_restarts_not_replayed": []})
+         == [f"RESULT cold_restart={json.dumps(row, sort_keys=True)}"] * 2
+         and cold_restart_lines({"cold_restarts": [], "cold_restarts_not_replayed": []}) == [],
+         str(cold.get("controls"))),
         ("debug replay: trim_replay keeps the one row in force at the padded start, the row "
          "on it once and every row after it",
          [row[1] for row in kept] == ["1", "2", "3"], str(kept)),
@@ -320,6 +376,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"RESULT cycles={verdict.get('cycles')} unit=count")
     for name in ("finite", "unit", "no_default", "agreement", "cycle"):
         print(f"RESULT {name}={counts.get(name, 0)} unit=count")
+    for line in cold_restart_lines(verdict):
+        print(line)
     offenders = (verdict.get("results") or {}).get("agreement") or []
     for line in offenders[:8]:
         print(f"RESULT agreement_line={line}")

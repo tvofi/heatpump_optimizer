@@ -35,6 +35,7 @@ from homeassistant.util import dt as dt_util
 
 from . import issues
 from .const import CONF_HEAT_PUMP_FAULT_ENTITY, MODE_OFF
+from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .inputs import UNBOUNDED, InputReader
 
@@ -91,7 +92,7 @@ def holding(entry: Any, hass: Any, config: Any, *, off: bool, released: bool = F
         changed = getattr(hass.states.get(reading.entity_id), "last_changed", None)
         latch.since = min(dt_util.as_utc(changed), now) if changed is not None else now
     latch.entity, latch.hass = reading.entity_id, hass
-    return _move(latch, hass, latch.since is not None and now - latch.since >= FAULT_HOLD_AFTER)
+    return _move(latch, hass, latch.since is not None and utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds())
 
 
 def _move(latch: FaultLatch, hass: Any, on: bool) -> bool:

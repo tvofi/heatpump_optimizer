@@ -2179,6 +2179,7 @@ class _SwPress:
     def __init__(self):
         self.armed = []
         self._accuracy_store = SimpleNamespace(async_wait_for_read=self.async_request_refresh)
+        self._thermal_learning_store = self._accuracy_store
 
     def arm_system_identification(self, sweep=False):
         self.armed.append(sweep)
@@ -2795,6 +2796,19 @@ async def _dg_worker_down():
     raise _DgWorkerDown("process worker cannot start: dg-planted")
 
 
+_dg_log_recs = []
+
+
+class _DgCap(logging.Handler):
+    def emit(self, record):
+        _dg_log_recs.append((record.levelname, record.getMessage()))
+
+
+_dg_cap = _DgCap()
+_dg_logger = logging.getLogger("heatpump_optimizer")
+_dg_prev_lvl = _dg_logger.level
+_dg_logger.addHandler(_dg_cap)
+_dg_logger.setLevel(logging.DEBUG)
 _dg_coord = _dg_entry.runtime_data
 _dg_coord.async_diagnose_interval = _dg_worker_down
 try:
@@ -2804,6 +2818,8 @@ except Exception as _dg_raised:  # noqa: BLE001 - the refusal IS the measurement
     _dg_err = _dg_raised
 finally:
     del _dg_coord.async_diagnose_interval
+    _dg_logger.removeHandler(_dg_cap)
+    _dg_logger.setLevel(_dg_prev_lvl)
 R.check(
     "the diagnose button refuses a worker failure as diagnose_interval_failed with no "
     "worker text in its placeholders or its English fallback (#3798)",
@@ -2813,6 +2829,15 @@ R.check(
     and "dg-planted" not in str(_dg_err),
     f"raised {type(_dg_err).__name__}: key={getattr(_dg_err, 'translation_key', None)!r} "
     f"placeholders={getattr(_dg_err, 'translation_placeholders', None)!r} str={str(_dg_err)!r}",
+)
+R.check(
+    "#4467: DiagnoseIntervalButton.async_press raises without logging WARNING/ERROR first "
+    "(cause chained, worker text kept at DEBUG)",
+    isinstance(_dg_err, _DgHAE)
+    and isinstance(_dg_err.__cause__, _DgWorkerDown)
+    and not [r for r in _dg_log_recs if r[0] in ("WARNING", "ERROR", "CRITICAL")]
+    and any(r[0] == "DEBUG" and "dg-planted" in r[1] for r in _dg_log_recs),
+    f"logs={_dg_log_recs!r} cause={getattr(_dg_err, '__cause__', None)!r}",
 )
 
 
@@ -3616,6 +3641,50 @@ R.check(
     and _rs_unflushed[0] is True and _rs_unflushed[1] == 0.9 and _rs_unflushed[2] == 40
     and _rs_settings[0] is True and _rs_settings[1] == 0.9 and _rs_settings[2] == 40,
     f"learners={_rs_learners!r} undo_unflushed={_rs_unflushed!r} settings={_rs_settings!r}",
+)
+
+R.section("#4481: a boost or block a clock ahead stamped is not re-armed at every restart")
+import json as _ba_json  # noqa: E402
+from homeassistant.helpers import storage as _ba_storage  # noqa: E402
+
+_BA_T0 = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
+_BA_KEY = "heatpump_optimizer_ba_boost"
+
+
+def _ba_restarts(record, stamp_ahead_h):
+    """Per restart at 0, 3, 6 and 12 h: whether ``record`` is live, and how often the store was written.
+
+    ``stamp_ahead_h`` past the honest two hours is the writer's clock error:
+    48 h is beyond the store's lead (the load bounds it), 3 h inside it.
+    """
+    channel = record.removeprefix("block_")
+    until = _BA_T0 + timedelta(hours=2 + stamp_ahead_h)
+    _ba_storage._DISK[_BA_KEY] = _ba_json.dumps({record: {"until": until.isoformat()}})
+    before = _ba_storage.SAVE_COUNTS.get(_BA_KEY, 0)
+    live = []
+    for hours in (0, 3, 6, 12):
+        now = _BA_T0 + timedelta(hours=hours)
+        _ca_dt.freeze(now)
+        coord = type("C", (), {})()
+        coord.hass, coord.entry = FakeHass({}), SimpleNamespace(entry_id="ba")
+        _asyncio.run(_ca_boost.restore(coord))
+        held = _ca_boost.held_for(coord)
+        live.append(held.block_active(channel, now) if record != channel else held.active(channel, now))
+    _ba_storage._DISK.pop(_BA_KEY, None)
+    return live, _ba_storage.SAVE_COUNTS.get(_BA_KEY, 0) - before
+
+
+try:
+    _ba_got = {(r, h): _ba_restarts(r, h) for r in ("dhw", "space", "block_dhw", "block_space") for h in (0, 3, 48)}
+finally:
+    _ca_dt.freeze(None)
+R.check(
+    "#4481: a boost or block stamped 3 h or 48 h ahead runs its own two hours once, on either channel",
+    all(live == [True, False, False, False] for live, _ in _ba_got.values()), repr(_ba_got),
+)
+R.check(
+    "#4481 (control): an honest stamp is restored without a write; an ahead one is written back",
+    all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
 )
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

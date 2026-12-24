@@ -778,21 +778,19 @@ def check_heat_pump_action_states() -> None:
 
     states = const.HEAT_PUMP_ACTION_STATES
     R.check(
-        "HEAT_PUMP_ACTION_STATES still has 'unknown' as its no-data "
-        "fallback and at least eight real states (anchor)",
-        "unknown" in states and len(states) >= 9,
+        "HEAT_PUMP_ACTION_STATES has no reserved 'unknown' state and at least nine real states (anchor)",
+        "unknown" not in states and len(states) >= 9,
         repr(states),
     )
     row = next(
         line for line in README.splitlines() if line.startswith("| Heat Pump Action |")
     )
-    named = {s for s in states if s != "unknown" and f"`{s}`" in row}
-    missing = sorted(set(states) - {"unknown"} - named)
+    named = {s for s in states if f"`{s}`" in row}
+    missing = sorted(set(states) - named)
     R.check(
         "README's Heat Pump Action row names every state "
-        "HEAT_PUMP_ACTION_STATES lists except the no-data fallback "
-        "'unknown' (D6-s1-01: idle and system_identification were "
-        "omitted)",
+        "HEAT_PUMP_ACTION_STATES lists (D6-s1-01: idle and "
+        "system_identification were omitted)",
         not missing,
         f"row={row!r} missing={missing}",
     )
@@ -804,9 +802,7 @@ def check_heat_pump_action_states() -> None:
         "`eco`, `normal`, `pre_heat` or `boost`, and `comfort` while "
         "comfort mode holds | |"
     )
-    _bad_missing = sorted(
-        s for s in states if s != "unknown" and f"`{s}`" not in _bad_row
-    )
+    _bad_missing = sorted(s for s in states if f"`{s}`" not in _bad_row)
     R.check(
         "the row check fires on the pre-fix row (null control)",
         set(_bad_missing) == {"idle", "system_identification"},
@@ -1598,6 +1594,39 @@ def bare_entry_annotations(trees: dict[str, ast.Module] | None = None) -> list[s
     return hits
 
 
+_ENTRY_PARAM_NAMES = frozenset({"entry", "config_entry"})
+_CONFIG_ENTRY_ATTRS = frozenset({
+    "entry_id", "options", "data", "async_on_unload", "runtime_data",
+    "async_create_background_task", "minor_version",
+})
+
+
+def untyped_entry_params(trees: dict[str, ast.Module] | None = None) -> list[str]:
+    """Parameters named ``entry``/``config_entry`` typed ``Any``/``object`` or unannotated
+    whose function body reads a ConfigEntry-only attribute (#4476)."""
+    hits: list[str] = []
+    for name, tree in (_PKG_TREES if trees is None else trees).items():
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            a = node.args
+            for arg in a.posonlyargs + a.args + a.kwonlyargs:
+                if arg.arg not in _ENTRY_PARAM_NAMES:
+                    continue
+                ann = ast.unparse(arg.annotation) if arg.annotation is not None else ""
+                if ann not in ("", "Any", "typing.Any", "object"):
+                    continue
+                used = {
+                    n.attr for n in ast.walk(node)
+                    if isinstance(n, ast.Attribute)
+                    and isinstance(n.value, ast.Name)
+                    and n.value.id == arg.arg
+                }
+                if used & _CONFIG_ENTRY_ATTRS:
+                    hits.append(f"{name}:{node.lineno} {node.name}({arg.arg}: {ann or '<empty>'})")
+    return hits
+
+
 def untyped_coordinators(trees: dict[str, ast.Module] | None = None) -> tuple[list[str], list[str]]:
     """Each DataUpdateCoordinator subclass, and those whose body leaves ``config_entry`` untyped.
 
@@ -1836,7 +1865,27 @@ def check_census_self_test() -> None:
         f"got {hits}",
     )
     clean = bare_entry_annotations(_fixture(_TYPING_CLEAN))
-    R.check("the typing census passes the alias and look-alike names (null control)", clean == [], repr(clean))
+    R.check(
+        "the typing census passes the alias and look-alike names (null control)",
+        clean == [],
+        repr(clean),
+    )
+    _ue_bad = _fixture(
+        "def f(entry: Any):\n    return entry.entry_id\n"
+        "def g(config_entry):\n    return config_entry.options\n"
+        "def h(entry: object):\n    return entry.data\n"
+        "def ok(entry: HeatPumpOptimizerConfigEntry):\n    return entry.entry_id\n"
+        "def other(entry: Any):\n    return entry.title\n"
+    )
+    R.check(
+        "the untyped-entry-param census flags Any, empty, and object entry params reading ConfigEntry attrs and passes typed or unrelated ones (null control)",
+        untyped_entry_params(_ue_bad) == [
+            "m.py:1 f(entry: Any)",
+            "m.py:3 g(config_entry: <empty>)",
+            "m.py:5 h(entry: object)",
+        ],
+        repr(untyped_entry_params(_ue_bad)),
+    )
     seen, untyped = untyped_coordinators(_fixture(_COORD_TYPING))
     R.check(
         "the coordinator census finds each coordinator subclass and refuses a bare or missing "
@@ -1878,6 +1927,12 @@ def check_quality_scale() -> None:
         "qs_entry_param_bare in quality_scale.yaml equals the annotation census",
         claimed is not None and int(claimed.group(1)) == len(bare),
         f"claimed {claimed.group(1) if claimed else None}, census {len(bare)}: {bare}",
+    )
+    any_entry = untyped_entry_params()
+    R.check(
+        "#4476: no entry/config_entry parameter reading ConfigEntry attrs is typed Any, object, or unannotated",
+        not any_entry,
+        f"untyped {len(any_entry)}: {any_entry}",
     )
     seen, untyped = untyped_coordinators()
     R.check(
@@ -5194,14 +5249,19 @@ def check_docs_strings_residue() -> None:
         R.check(f"{where} says only the current step is replaced, capped at the installed capacity",
                 "current step" in text and "capped at the installed capacity" in text)
 
-    # Carry 8: every entity is named from the device, whose name is a literal.
-    device = re.search(r'DeviceInfo\(\s*identifiers=.*?name="([^"]+)"', inspect.getsource(coordinator), re.S)
-    R.check("the coordinator's DeviceInfo names the device by a literal (anchor)", device is not None)
+    # Carry 8: entity display names use the entry title (defaulting to the literal),
+    # while entity_ids stay on the fixed prefix (ADR-R12-011).
+    device = re.search(
+        r'DeviceInfo\(\s*identifiers=.*?name=self\.entry\.title or "([^"]+)"',
+        inspect.getsource(coordinator),
+        re.S,
+    )
+    R.check("the coordinator's DeviceInfo names the device from entry.title with a literal default (anchor)", device is not None)
     name = device.group(1) if device else "<none>"
     for where, text in (("setup.md", flat.get("setup.md", "")), ("configuration.md", cfg),
                         ("the name option text", en["config"]["step"]["user"]["data_description"]["name"])):
-        R.check(f"{where} says entities use the fixed device name {name!r}",
-                f"fixed device name, {name}" in text)
+        R.check(f"{where} says display names use this entry's title (default {name!r})",
+                f"this entry's title (default {name})" in text and "appends _2" in text)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
     R.check("observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)",

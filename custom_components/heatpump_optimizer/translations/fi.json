@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Määritä valinnainen skenaariosäästö"
         },
         "data_description": {
-          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien nimet käyttävät kiinteää laitenimeä Heat Pump Optimizer.",
+          "name": "Tämän kohteen otsikko kohdassa Laitteet ja palvelut. Entiteettien näyttönimet käyttävät tämän kohteen otsikkoa (oletus Heat Pump Optimizer); käytä eri otsikoita useille kohteille (Home Assistant lisää _2 toisen kohteen entiteettitunnuksiin).",
           "price_source": "Tibber käyttää API-tunnustasi. Entiteetti lukee Home Assistantin hinta-anturia, kuten Nord Poolia.",
           "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut. Ei tarvita, kun hintalähteenä on entiteetti.",
           "price_entity": "Pakollinen, kun hintalähteenä on entiteetti. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
@@ -583,7 +583,7 @@
       "message": "Optimointia ei ajettu kohteelle {entry_ids}: sähkön hintaportaita oli saatavilla alle neljä"
     },
     "factory_reset_not_applied": {
-      "message": "Kohteen {entry_id} tehdasasetusten palautusta ei otettu käyttöön: Home Assistant kieltäytyi poistamasta kohdetta käytöstä; asetukset ja opittu tila ovat ennallaan, ja vain palautuksen ensin ottama kumoamistilannekuva tallennettiin"
+      "message": "Kohteen {entry_id} tehdasasetusten palautusta ei otettu käyttöön: Home Assistant kieltäytyi poistamasta kohdetta käytöstä, tai tallennettua opittua tilaa ei voitu lukea (loki nimeää tiedoston); asetukset ja opittu tila ovat ennallaan"
     },
     "run_optimization_solve_failed": {
       "message": "Optimointia ei ajettu kohteelle {entry_ids}: ratkaisu epäonnistui; virhe on integraation lokissa"
@@ -850,19 +850,13 @@
             "name": "Tili ja sää",
             "data": {
               "price_entity": "Hinta-anturi (Nord Pool tai vastaava)",
-              "price_source": "Sähkön hinnan lähde",
               "price_surcharge": "Lisämaksu kWh:a kohti",
-              "price_vat": "ALV-kerroin",
-              "tibber_token": "Tibberin API-tunnus",
-              "weather_entity": "Sääennuste"
+              "price_vat": "ALV-kerroin"
             },
             "data_description": {
               "price_entity": "Pakollinen, kun hintalähteenä on entiteetti. Tyypilliset attribuutit ovat raw_today ja raw_tomorrow.",
-              "price_source": "Tibber käyttää API-tunnustasi. Entiteetti lukee Home Assistantin hinta-anturia, kuten Nord Poolia.",
               "price_surcharge": "Lisätään ALV:n jälkeen, samassa valuutassa kuin hinnat.",
-              "price_vat": "Sovelletaan muodossa arvo × ALV + lisämaksu. 1,0 jättää anturin arvot ennalleen.",
-              "tibber_token": "Käytetään tuntikohtaisten sähkön hintojesi lukemiseen. Luo tunnus osoitteessa developer.tibber.com. Jätä ennalleen, ellei se ole muuttunut. Ei tarvita, kun hintalähteenä on entiteetti.",
-              "weather_entity": "Mistä ulkolämpötilan, tuulen ja sateen ennuste haetaan. Optimoija suunnittelee 24 tuntia eteenpäin, joten ennuste on pakollinen."
+              "price_vat": "Sovelletaan muodossa arvo × ALV + lisämaksu. 1,0 jättää anturin arvot ennalleen."
             }
           },
           "indoor": {
@@ -2224,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
       "factory_reset_not_loaded": "Integraatio ei ole käynnissä, joten ei ole mitään palautettavaa. Korjaa se, mikä sen pysäytti, ja yritä uudelleen.",
-      "factory_reset_not_applied": "Ei otettu käyttöön: Home Assistant kieltäytyi poistamasta integraatiota käytöstä, joten mitään ei muutettu. Yritä uudelleen tai käynnistä Home Assistant ensin uudelleen."
+      "factory_reset_not_applied": "Ei otettu käyttöön: Home Assistant kieltäytyi poistamasta integraatiota käytöstä, tai tallennettua opittua tilaa ei voitu lukea (loki nimeää tiedoston), joten mitään ei muutettu. Yritä uudelleen tai käynnistä Home Assistant ensin uudelleen."
     }
   },
   "selector": {
@@ -2473,7 +2467,7 @@
     },
     "accuracy_drift_rolled_back": {
       "title": "Opittu malli palautettiin tilannekuvasta",
-      "description": "Optimoijan ennusteet ajautuivat alueen ulkopuolelle useiksi päiviksi, vaikka kaikki syötteet näyttivät terveiltä, joten opittu malli palautettiin automaattisesti viimeisimpään tunnettuun hyvään viikkotilannekuvaan. Sinulta ei vaadita mitään; tämä ilmoitus on tässä, jotta muutos näkyy. Jos ajautuma oli todellinen — uudet patterit, muuttunut eristys — oppijat yksinkertaisesti oppivat uudelleen palautetusta pisteestä. Jos ennusteet pysyvät pielessä, Mallin uudelleenaloituksen neuvoja tarjoaa talon lämpöhäviöasteikon uudelleensovitusta kolmen vakiintuneen päivän todistusaineiston jälkeen, noin ±7–10 %:n epävarmuudella; mitään ei oteta käyttöön, ennen kuin hyväksyt sen."
+      "description": "Optimoijan ennusteet ajautuivat alueen ulkopuolelle useiksi päiviksi, vaikka kaikki syötteet näyttivät terveiltä, joten opittu malli palautettiin automaattisesti viimeisimpään tunnettuun hyvään viikkotilannekuvaan. Tarkista, että anturit näyttävät järkeviä arvoja, ja varmista, ettei talossa tai lämmitysjärjestelmässä ole tapahtunut muutoksia. Jos ajautuma oli todellinen — uudet patterit, muuttunut eristys — oppijat yksinkertaisesti oppivat uudelleen palautetusta pisteestä. Jos ennusteet pysyvät pielessä, tarkista Mallin uudelleenaloituksen neuvoja, joka tarjoaa talon lämpöhäviöasteikon uudelleensovitusta kolmen vakiintuneen päivän todistusaineiston jälkeen, noin ±7–10 %:n epävarmuudella; mitään ei oteta käyttöön, ennen kuin hyväksyt sen."
     },
     "freq_watchdog": {
       "title": "Taajuusohjaus pysäytetty",
@@ -2776,7 +2770,7 @@
           "device-fault": "Laitevika",
           "frost-hold": "Pakkassuoja",
           "incomplete": "Epätäydellinen",
-          "unknown": "Tuntematon",
+          "unmeasured": "Mittaamaton",
           "baseline": "Perustaso"
         }
       },
@@ -2800,8 +2794,7 @@
           "normal": "Normaali teho",
           "off": "Pois",
           "pre_heat": "Suuri teho",
-          "system_identification": "Järjestelmän tunnistus",
-          "unknown": "Tuntematon"
+          "system_identification": "Järjestelmän tunnistus"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2840,7 @@
           "boost": "Tehostus",
           "comfort": "Mukavuus",
           "economy": "Säästö",
-          "off": "Pois",
-          "unknown": "Tuntematon"
+          "off": "Pois"
         }
       },
       "optimization_schedule": {
@@ -2906,7 +2898,13 @@
         "name": "Ennustetarkkuus"
       },
       "predictive_optimization_insight": {
-        "name": "Ennakoivan optimoinnin oivallus"
+        "name": "Ennakoivan optimoinnin oivallus",
+        "state": {
+          "no_forecast": "Ei ennustetta",
+          "normal": "Normaali",
+          "pre_heating": "Esilämmitys",
+          "solar_anticipation": "Aurinkoennakointi"
+        }
       },
       "recommended_power": {
         "name": "Suositeltu teho"
@@ -3004,7 +3002,7 @@
         "name": "Sisälämpötila (ennustettu)"
       },
       "hybrid_source": {
-        "name": "Toinen lämmönlähde",
+        "name": "Toinen lämmönlähde: tila",
         "state": {
           "active": "Aktiivinen",
           "standby": "Valmiustila",
@@ -3013,7 +3011,7 @@
           "manual": "Käsiohjaus",
           "cooling": "Jäähdytystila",
           "off": "Pois kaudeksi",
-          "unknown": "Saatavuus tuntematon",
+          "availability_unknown": "Saatavuus tuntematon",
           "stale": "Saatavuus vanhentunut",
           "refused": "Ei yhteensopiva kytkennän kanssa"
         },
@@ -3423,7 +3421,7 @@
       "fields": {
         "layout": {
           "name": "Asettelu",
-          "description": "Asettelun luettelotunnus - esimerkiksi two_tank_4way tai valve_upper_direct_slab."
+          "description": "Asettelun luettelotunnus - esimerkiksi two_tank_4way tai valve_upper_direct_slab. Jätä pois, jos haluat säilyttää tallennetun asettelun."
         },
         "positions": {
           "name": "Laatikoiden sijainnit",
@@ -3507,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Ota käyttöön manuaalinen suunnitelma",
-      "description": "Kiinnitä tarkalleen, milloin tilalämmitys ja lämmin vesi käyvät seuraavat 20 tuntia. Toisin kuin apply_schedule, joka vain siirtää kehystä, jonka sisällä optimoija päättää jatkuvasti uudelleen, tämä kiinnittää todelliset ajoaikavälit, kunnes ohitus vanhenee. Turvallisuus voittaa silti: jos varaaja putoaa vähimmäisarvonsa alle, legionellakierto erääntyy tai talo putoaa mukavuusalarajansa alle, kiinnitetty pois-aikaväli vapautetaan ja järjestelmä käy joka tapauksessa.",
+      "description": "Kiinnitä tarkalleen, milloin tilalämmitys ja lämmin vesi käyvät seuraavat 20 tuntia. Toisin kuin apply_schedule, joka vain siirtää kehystä, jonka sisällä optimoija päättää jatkuvasti uudelleen, tämä kiinnittää todelliset ajoaikavälit, kunnes ohitus vanhenee. Turvallisuus voittaa silti: jos varaaja putoaa vähimmäisarvonsa alle, legionellakierto erääntyy tai talo putoaa mukavuusalarajansa alle, kiinnitetty pois-aikaväli vapautetaan ja järjestelmä käy joka tapauksessa. Mukavuus- ja tehostustilassa kiinnitykset pitävät pumpun edelleen pois päältä, ellei turvaraja vapauta askelta; pois-tilassa optimoija on poissa käytöstä eikä aktiivista ohitusta ilmoiteta.",
       "fields": {
         "space_slots": {
           "name": "Tilalämmityksen aikavälit",
