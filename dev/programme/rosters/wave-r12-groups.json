@@ -6436,7 +6436,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "one pass M2, M7, M1, M8 on a fresh owner bundle; steps in the seat REPORT.md; waiting on the owner export (not on the D15.md correction)",
+    "next_step": "export received 2026-12-24, finder pass running locally",
     "note": "revision 4: catch-up finder pass"
    }
   },
@@ -6485,7 +6485,7 @@
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "one pass M2, M7, M1, M8 on a fresh owner bundle; steps in the seat REPORT.md; waiting on the owner export (not on the D15.md correction)",
+    "next_step": "export received 2026-12-24, finder pass running locally",
     "note": "revision 4: catch-up finder pass"
    }
   },
@@ -6530,11 +6530,11 @@
    "owner_price_minutes": 240,
    "owner_price_cite": "owner ruling tvofi 2026-12-20, relayed by the round-12 coordinator: \"Size each catch-up seat from round 11's seat estimate for that step\"; the estimate is r11_est_h of the owning seat in dev/audit/rounds/round12/finder-cut/SEATS-dryrun-b29766d5.tsv on handoff/r12-finder-cut",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
-    "next_step": "waits for tvofi diagnostics export; unblocks when it arrives",
+    "next_step": "export received 2026-12-24, finder pass running locally",
     "note": "revision 4: catch-up finder pass"
    }
   },
