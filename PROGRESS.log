@@ -1,3 +1,4 @@
 1798082043 INIT r12-design-nzone-solver
 1798082070 HB alive
 1798082122 CKPT read physics design, schema handoff, refs; scouts out for optimizer census snapshot ffc36e4ba2db
+1798082386 CKPT carry reproduced on Linux by BLAS kernel; writing the parity and adjoint spike snapshot e4b9e0296fe3
