@@ -6671,9 +6671,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
-    "commit": "d9d013efae743b121a2013504e08c3746eebb8e3",
+    "commit": "c5f7feb5d66f9d74a1dc840311f0cd9e0764348d",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 5)",
     "note": "revision 4: catch-up finder pass",
@@ -8982,7 +8982,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "458342e47fa164190c27d58ad031ec7cfacb61f9",
+    "commit": "7220c9c20f5c751bf27709b2cc88033c59ed50bc",
     "last_step": null,
     "next_step": "dispatch designer.md covering ADR-R12-037 (after R12-SEAM-card-visual and R12-SEAM-card-data)",
     "pr": 4867
