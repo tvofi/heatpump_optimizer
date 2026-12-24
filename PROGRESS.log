@@ -5,3 +5,4 @@
 1798136170 CKPT cause deepened: only the relaxed winner's plan is committed, so a 0.02 relaxed difference decides a 1.7 real one; repair site is optimizer.py (_relaxed_plans/_commit_runs), prototype measured, not tariff.py snapshot 5c8b02c67d74
 1798136172 HB alive
 1798136176 INBOX acked through 4
+1798136489 CKPT repair built on 679dbf48: all descents' ends go to the starts/stops stage in one batch, the two best re-solved; Linux measurement running snapshot 919951e54fae
