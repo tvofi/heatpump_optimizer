@@ -78,3 +78,4 @@
 22:15:15 crash only custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP under tests/features.py: TypeError: 'function' object is not subscriptable
 22:17:26 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:22:53 KILLED custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP by tests/features.py (792s): classify_space_steps reads a short surplus and heat-loss series inside them and classifies past them as if absent
+22:32:50 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
