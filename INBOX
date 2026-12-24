@@ -1,1 +1,2 @@
 1 1798076270 STOP
+2 1798077541 NOTE Most important now: selftest-1 (bash tools/audit/seat/bus.sh --self-test) ended with 271 checks, 1 failed. Publish the exact FAIL line in RESULT.md at once. Then run that self-test twice more at this head and twice at main 9e8d9ab5 (before #4870), same box, one at a time, and publish the four results with their FAIL lines. Skip everything else that is still open.
