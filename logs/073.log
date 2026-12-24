@@ -1,0 +1,400 @@
+  ok   batch policy post: under --mandate <id> in force, a policy head is approved at admission (one post, citing the mandate) and lands IN the proved batch beside a code head
+  ok   batch policy post null: the same queue without --mandate posts nothing and stops at admission, as before
+  ok   P86: in a batch of two, each entry is approved ONCE, at admission -- before the proof is pushed -- and merges on its first attempt, with no refused attempt
+  ok   P86: the first merge attempt waits for the head's review run to conclude (polled at the 5-s grain), so base-branch policy refuses nothing
+  ok   batch --bot-prs: the record PR merges before the base is read -- before the proof, which carries its commit -- and both entries land on that proof
+  ok   P289 batch: with a critical-path entry the proof is built without the record PR, both entries land, then the record PR merges
+  ok   batch --bot-prs on a batch/ rehearsal looks nothing up and merges no record PR -- a rehearsal writes nothing to main -- while the rehearsal itself still lands
+  ok   the base moving between two merges stops the batch before the second
+  ok   --main-moved-tries: a foreign merge before the second merge re-proves the rest on the new main (a fresh proof branch), and they merge on THAT proof's trees
+  ok   P86: a [MAIN-MOVED] re-prove at unchanged heads approves nothing again (#2741 was approved twice around one): one approval per entry
+  ok   --main-moved-tries: the FIRST merge on the re-proof re-reads the moved main green -- a red foreign tip stops it right before #2, nothing landing on a red main
+  ok   the batch recovery is bounded: a main still moving after the re-proof stops, naming the spent bound
+  ok   a merge whose tree is not the proof's stops the batch
+  ok   a pull request aimed at another base stops the batch
+  ok   required contexts that cannot be read stop the batch before any proof
+  ok   a required context the head never receives is a TIMEOUT, which stops it rather than dropping an entry -- now at admission itself, before any proof is spent (R9-ADMIT-REQ)
+  ok   a red NON-required context (pr-contract, not in the world's ruleset) does not hold admission: admission waits only the ruleset's required set, as settle/proof already does (R9-ADMIT-REQ)
+  ok   admission concludes while a non-required lane is still pending: a batch whose required contexts are green is never held by a lane the ruleset does not require (R9-ADMIT-REQ)
+  ok   a red REQUIRED context still stops admission (the fixed wait judges the required set, and the ignore list still applies)
+  ok   a batch entry whose head is a GITHUB_TOKEN bot push goes serial, not into a proof, and its recarry after #1's merge is the App push: it lands
+  ok   ... and with nothing merged before it, main never moved: no recarry is possible and it is refused as before, [BOT-HEAD] (null control)
+  ok   on main: entries are approved ONCE, at admission (P86: the dropped #2 too, at the head it was admitted at), and the dropped one goes through the serial run (here its recarry stops)
+  ok   a lone entry is not merged while main's tip is red (D's bound needs a green main)
+  ok   a pair on a red main merges nothing and is not bisected: no proof, no drop
+  ok   ... the same pair on a green main is proved and merges (null control)
+  ok   a proof branch the remote would not delete is reported left, never deleted (R9-RO-9a)
+  ok   main's tip going red after the proof and before the first merge stops it: the gate is re-read right before
+  ok   after an unproved merge the train waits for main's run on it, and a red there stops it before anything else lands
+  ok   ... and a green run there lets the serial entry go on (null control: its recarry stops here)
+  ok   a base that is neither main nor batch/ is refused
+  ok   ci.yml is in this tree and takes workflow_dispatch
+  ok   --overlap: every serial entry is re-carried UP FRONT -- both recarries happen before the first merge, and the entries still land in queue order
+  ok   the recarry worktrees the batch made in the real clone are gone when it ends (the next run's pre-flight finds no train worktree holding a branch)
+  ok   --overlap: each up-front recarry announces itself before it runs, so the 5-15 min of app_push prepr per entry is visible mid-flight
+  ok   without --overlap the serial path is byte-for-byte today's: the first recarry happens only after the earlier entries merged (recarry one, wait, merge, next)
+  ok   NO RECARRY (c) --overlap: a clean merge tree against origin/main and an unchanged proven head merge with no recarry, at the verdicted heads, each graded at its merge
+  ok   NO RECARRY (c): a clean merge tree against origin/main and an unchanged proven head merge with no recarry, at the verdicted heads, each graded at its merge
+  ok   NO RECARRY grades the un-recarried car against its merge base even when the batch moved nothing: the merge tree with the foreign main is read before it lands
+  ok   NO RECARRY null control: under a strict policy every serial head that lacks main is recarried, as today
+  ok   NO RECARRY null control: under an unreadable policy every serial head that lacks main is recarried, as today
+  ok   NO RECARRY null control (d): a merge-tree conflict against origin/main still recarries (the recarry names the conflict), while the clean head beside it does not
+  ok   --overlap never jumps the queue: #2's contexts were green from the start, yet still-pending #1 merged first, after waiting a poll for its own
+  ok   --overlap does not wait on main's CI: a red base at step 0 is logged, not fatal
+  ok   --overlap starts the batch while main's fresh push run is still in progress: the pre-admission read is ONE pass, logged, never a completion wait (R9-ADMIT-REQ)
+  ok   --overlap leaves a bot-routed head out of the up-front recarry (main has not moved, so none is possible); it recarries at its turn, after the earlier merges, and lands
+  ok   NO RECARRY keeps a bot head's cure: under a non-strict ruleset a GITHUB_TOKEN tip with a clean merge tree is still recarried (the App push), and lands
+  ok   THE OVERLAP GRADE, arm 1: a serial car whose base the batch's own merges moved is graded before it lands, and a red one is HELD -- never merged -- and re-carried
+  ok   NO RECARRY never skips the recarry a graded red holds: under a non-strict ruleset the held car is still recarried for CI, then stopped on the same tree
+  ok   THE OVERLAP GRADE: the red arm read the MERGE tree -- #3's own file was in the graded worktree, and the grade ran once per moved base (the recarry's identical tree is cached, not re-run)
+  ok   THE OVERLAP GRADE leaves no worktree behind: the graded tree is a throwaway, so the next run's pre-flight finds nothing holding a branch
+  ok   THE OVERLAP GRADE builds GitHub's merge with git's TEXT merge, never the clone's ledger driver: a car the batch's own merges put in conflict on a driven file is reported as a conflict and re-carried, not silently resolved into a tree the grade calls green
+  ok   THE OVERLAP GRADE, arm 2 (the unmodified green car): a green merge tree still merges, and the car the batch moved the base FOR is graded exactly once
+  ok   THE OVERLAP GRADE's null control: the first car's base never moved, so nothing is graded
+  ok   THE OVERLAP GRADE runs structure.py where the gate's own closure selects it for what the merge changes, and only then (the workflow-only car above got policy_lint alone)
+  ok   THE REPAIR CAR still lands: --overlap admitting ONE car onto a red main merges it, as #2595's repair car did -- a one-car batch cannot move a base, so the grade never fires on it
+  ok   THE WIRE: under --overlap main_green never invokes the looping wait_ci at main's tip (zero reads; the pre-fix code invoked it once and wedged there); without the flag the blocking wait is called exactly once (R9-ADMIT-REQ)
+  ok   ... and without --overlap the same pending main is still waited to completion, which stops it
+  ok   --overlap's at_head wait concludes while a non-required lane stays in_progress at the head (the composed-proof class): the serial landing waits the required set only (R9-ADMIT-REQ)
+  ok   the CLI defaults keep today's train but for the main-moved recovery: none of --skip-bad, --overlap, --approval-carry, --bot-prs, --pre-flight or --free-holders is on until the flag says so; --main-moved-tries is 3 unless given (0 is today's stop)
+  ok   record_row.py takes every option the bot sweep passes, and the record beat merges behind the same --automerge-check ... --head ... --require-green guard
+  ok   --approval-carry is a run flag too, and off by default
+  ok   --skip-bad: a queue of [good, bad, good] merges the two goods, reports the bad, and rc is non-zero -- the queue ran to its end with an entry left behind
+  ok   a skip carries its block class in the line and in skipped.json
+  ok   without --skip-bad the same bad entry still stops the train before anything merges (the default did not change)
+  ok   REJOIN (a): an entry SKIPped on a red gate whose head turns GREEN within the cap rejoins the train and merges, with no add; the skip is CURED and the train exits 0
+  ok   REJOIN null control (b): a head whose classify reads RED stays SKIPped -- never re-run, never recarried, reported, rc 1
+  ok   REJOIN null control (b): a head that never leaves WAIT stops at the cap and does not hold the batch -- #1 merged before the rejoin's first read, #2 stays skipped, the train ends
+  ok   TRAIN-WAIT-CAP-OUTAGE, the rejoin: rounds read while Actions is stalled (no run completed since the previous read) add nothing toward the cap -- the 27 stalled rounds are 27 more reads than the null control above before the same cap line
+  ok   REJOIN: a rejoin refused again (red at its own CI wait) is skipped again, its row replaced, one row and one skip for #2
+  ok   REJOIN (a), serial: a serial entry SKIPped on a red gate at its turn rejoins once GREEN and merges (its first read is P628's batch-start pre-approval read, red: not pre-approved)
+  ok   P628 (vi), the #3453/#3447 order: a serial entry behind a batch merge is approved at batch start, before the batch entry's merge, and its turn posts nothing (`already, at this head`)
+  ok   3a: the batch's serial pre-approval runs after the proof push (beside the proof's jobs), once, and the batch still lands
+  ok   REJOIN: a skipped head the branch moved off does not rejoin -- a new head owes a new verdict
+  ok   REJOIN null control: a skip on a red that is not GATE is no rejoin candidate at all
+  ok   --skip-bad: a red main still stops everything -- at step 0 and through the merge guard's re-read, both outside the per-entry skip
+  ok   --skip-bad (--main-moved-tries 0): a Stop after the merge API call is fatal for that entry only -- logged post-merge, never retried, and the next entry is neither merged nor re-proved onto the unread tree
+  ok   --skip-bad (--main-moved-tries 3): a Stop after the merge API call is fatal for that entry only -- logged post-merge, never retried, and the next entry is neither merged nor re-proved onto the unread tree
+  ok   several batches: a queue of two batches runs them in order on ONE train, each with its own banner, proof and merges, the second proved on the base the first left
+  ok   several batches: a batch that stops ends the train -- the later batches are named NOT RUN, nothing of theirs merges, and TRAIN STOPPED stays the last line
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   live queue: entries added while a batch is in proof never join it -- they run as the NEXT batch, proved on their own; one the train already holds is ALREADY, not run twice
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P291 batch-4 replay: entries this train skipped and re-added at new verdict heads (#2, #3), and a merge skip by GitHub's branch policy re-added at its reviewed head (#5), are ADDED by `add` and by the drain alike, and land in the next batch
+  ok   P291 the merge skip carries its environment class: SKIP #5 merge: [BRANCH-POLICY], and skipped.json's row names the class and the verdict it was skipped at
+  ok   P189 null control: a ci-skipped entry re-added at the SAME verdict (#6), and an entry this train merged (#4), are ALREADY on both sides -- `add` spools nothing, the drain runs neither
+  ok   null control: an entry still in the live batch (#5, #6 re-added as batch 2 starts) is ALREADY from the pending layer, rc 0, nothing spooled
+  ok   P189 HOLDER arm, pre-flight: a PARK at `recarry` (the worktree holder) is recorded skipped [HOLDER] with its verdict, so a same-verdict re-add is admitted; a `carry` PARK is skipped [PRE-FLIGHT]
+  ok   P189 HOLDER arm: an entry skipped [HOLDER] and re-added at the SAME verdict is ADDED by `add` and by the drain (batch 2), and a ci-skipped one at the same verdict is ALREADY on both sides
+  ok   carries 3/18: a cured pre-flight park rejoins at the same verdict (ADDED, spooled); the uncured one is ADD REFUSED rc 1 with no spool line; a ci skip at the same verdict stays ALREADY (null)
+  ok   carry 19: a cured `policy` park rejoins at the same verdict (ADDED, spooled); uncured it is ADD REFUSED rc 1 naming the step and why, with no spool line (control)
+  ok   carry 19: a cured `policy` park and a cured `findings` park, once added, reach the next batch through the drain (queue_take: batch 2, never ALREADY), the add and the drain on the one predicate
+  ok   carry 19 null: a park re-added at a NEW verdict behaves as today -- admitted with no pre-flight re-read at the add, spooled at the new verdict, drained into the next batch
+  ok   a drained entry (#2, added while batch 1 ran) re-added while its batch runs and after it merges is ALREADY from `add` both times and from the drain; it merges once
+  ok   an add against an old-code train (QUEUE_PENDING only, live pid) reads its pending as held: #9 ALREADY; null control: #10, not in it, is ADDED
+  ok   --overlap: an entry an EARLIER batch skipped, re-added, is recarried up front in its new batch (only this batch's skips filter the list) and merges
+  ok   skipped-then-merged is cured: CURED #2, skipped.json and SKIP REPORT drop it, rc 0; null control: batch 1's own report still counted it
+  ok   a rehearsal's serial entry not run is recorded `ran`: QUEUE_PENDING lists pending only ([3], not merged #1 or ran #2), train_boarded reports it not boarded, and a re-add is ALREADY; null control: #3, still to run, is boarded
+  ok   live queue NULL CONTROL: a one-batch queue, flat or nested, with nothing added runs the train as before -- the same lines and the same calls (shas aside: each world commits afresh), and no queue line among them
+  ok   one train per state dir: a queue another live train holds refuses this one before anything is read or merged
+  ok   queue_batches refuses a mix of entries and batches, naming the rule
+  ok   queue_batches refuses an empty batch, naming the rule
+  ok   queue_batches refuses a pull request in two batches, naming the rule
+  ok   a cold required() makes two plain ruleset reads (null control: no stored ETag, no If-None-Match)
+  ok   a second train process (a fresh object, the shared state dir) reads both rulesets conditionally and gets the same set and the strict flag from the stored bodies
+  ok   run.sh's lane report still has the SUMMARY_LINE / ended_before_summary / if-else this check lifts
+  ok   a script that crashed before its summary prints the ENDED BEFORE line, not FAILED
+  ok   a script that failed a check keeps the plain FAILED line
+  ok   FAILED_SCRIPT names the script from the crash line and from the failed-check line
+  ok   admit_add: a green, rowed, carried head is admitted (null control)
+  ok   admit_add: refuses not-ready (red-introduced) and admits pending checks (ciproxy-only PASS shape)
+  ok   admit_add: a verdict that carries to the head is admitted; one that does not is refused as `carry`
+  ok   admit_add refuses by its `shape` rule, naming it: shape: verdict 'abc'
+  ok   admit_add refuses by its `shape` rule, naming it: shape: pr 'x'
+  ok   admit_add refuses by its `open` rule, naming it: open: #7 is MERGED
+  ok   admit_add refuses by its `open` rule, naming it: open: #7 could not be read
+  ok   admit_add refuses by its `base` rule, naming it: base: #7 targets dev
+  ok   admit_add refuses by its `verdict` rule, naming it: verdict: no confirmed verdict on the bus (verdict/7)
+  ok   admit_add refuses by its `verdict` rule, naming it: verdict: the verdict bus could not be read
+  ok   admit_add refuses by its `verdict` rule, naming it: verdict: its comments could not be read: gh: Not Found (HTTP
+  ok   admit_add refuses by its `verdict` rule, naming it: verdict: the newest verdict is blocked
+  ok   admit_add refuses by its `verdict` rule, naming it: verdict: the newest posted merge verdict names 222222222222,
+  ok   admit_add refuses by its `verdict` rule, naming it: verdict: comment 41 is not the newest posted verdict, commen
+  ok   admit_add refuses by its `row` rule, naming it: row: #7 has no dev/programme/delivery/7.md
+  ok   admit_add refuses by its `budget-raise` rule, naming it: budget-raise: 1 budget raise(s)
+  ok   admit_add refuses by its `policy` rule, naming it: policy: CLAUDE.md changed, with no owner approval
+  ok   admit_add: an add naming no comment is admitted with the newest posted verdict's id (the event add's)
+  ok   admit_add: a budget file that only gains rows raises nothing and is admitted (the batch routes it serial)
+  ok   admit_add: a policy head is admitted with the owner's approval at its head, or a --mandate id policy_approve can post under
+  ok   add, no train live: ONE train.sh starts over the entry, its pid in queue.open (STARTED)
+  ok   add, a train live: the entry is spooled for its NEXT batch, nothing started (ADDED)
+  ok   add records draft:true for a draft head at admission, and nothing for a non-draft
+  ok   add is idempotent: a pull request spooled, or in the live train's batches, is ALREADY -- rc 0, nothing spooled twice, nothing started
+  ok   add refused: the admission's rule is printed (ADD REFUSED #9 carry: ...), rc 1, nothing spooled
+  ok   add, a train live: a CARRIED single (verdict an ancestor of its head, main's merge the gap) passes app_approve.sh --carry under the queue lock and is spooled for the NEXT batch (ADDED)
+  ok   null control: a head carrying a non-main delta past its verdict is refused by the `carry` rule (app_approve.sh's own CARRY: no), nothing spooled
+  ok   a head on no branch of origin (a fork's) carrying an empty ci: commit past its verdict is refused by the `carry` rule as not ours, nothing spooled
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   add, the start refused: rc 2 naming it, and a stopped train's leftover stays spooled
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   add, no train live with a leftover spooled: the new train's queue holds both, the spool is empty
+  ok   add beside a train.sh still holding train.pid with no queue open waits it out, then starts nothing beside it (one-train, rc 2)
+  ok   RACE: two concurrent adds with no train live start exactly ONE train (one launch, one train.pid) and spool exactly the other entry
+  ok   P112 --front: on a spool of three the named PR goes first (its line marked `front`), the others keep their order and bytes, and the order read back is printed
+  ok   P112 null: a plain add appends last
+  ok   seat_gen: an add under a superseded HPO_SEAT_GEN is refused rc 1 and spools nothing
+  ok   seat_gen null: an add under the current generation spools as before
+  ok   P112 --front on a new entry: admitted, spooled first, the order read back printed
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P112 --front with no live train: the train it starts runs the entry FIRST, then what the stopped train left spooled, in order
+  ok   P112 --remove: drops only #12's line; every other line, an unreadable one included, byte-identical and in order; the order read back printed
+  ok   P112 --remove null: an absent PR exits nonzero and the spool is byte-identical
+  ok   P112: --front with --remove, or a plain add with no verdict, is refused (rc 2), nothing written
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P312 null: no --front, nothing critical but #13 -> arrival order after the critical #13
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P112 x P312: `--front 12` on a spool holding critical #13 -> the drain runs #12 first, as the read-back said, then #13, then #11
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   add --priority / --front through the CLI, train_add and the spool: #21 is stored with priority and #22 with front (neither stored on a plain add), #22 lands first with the order read back, and the drain runs #22 and #21 (spool order), the critical #13 and #23, then arrival
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P312 start path: a stopped train's spool [#13 critical, #11] plus `add #14 --priority` starts the train with the HOTFIX first, then the critical #13, then #11
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P312 start path null: a plain add over the same spool starts in drain_order, the critical #13 first, the new #14 last by arrival
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P112 start path: `add #14 --front` over a spool whose #11 is a HOTFIX keeps first place, then the HOTFIX #11 (the same tier), then the critical #13
+  ok   P112 --front under the lock: a concurrent add waits and its line survives
+  ok   P112 --front null (no lock, the mutant): the concurrent add's line is lost
+  ok   P112 --remove under the lock: a concurrent add waits and its line survives
+  ok   P112 --remove null (no lock, the mutant): the concurrent add's line is lost
+  ok   post-approval wait: a gate run green BEFORE the approval plus one in progress after it waits (slept), then adds when the new run completes
+  ok   post-approval wait: an approval review with no `Fix review: merge <head>` comment beside it waits to the budget (rc 3), naming the missing verdict
+  ok   post-approval wait: an unparseable comment listing is no verdict: it waits to the budget (rc 3)
+  ok   post-approval wait: a gate run started at the approval's own second counts as the re-run (adds, rc 0)
+  ok   post-approval wait: only a pre-approval run is no re-run: it waits to the budget (rc 3)
+  ok   post-approval wait: a moved head exits 1 (HEAD MOVED), nothing slept
+  ok   post-approval wait: a post-approval failure exits 2 (GATE RED AFTER APPROVAL)
+  ok   post-approval wait: a post-approval cancelled exits 2 (GATE RED AFTER APPROVAL)
+  ok   post-approval wait: past the budget it stops, rc 3, WAIT BUDGET SPENT
+  ok   post-approval wait null: without the flag add never waits, it adds
+  ok   quiet log: every line reaches the full log
+  ok   quiet log: chatter is not shown until a stop
+  ok   quiet log: a stop shows the failing step's tail, bounded, then itself
+  ok   quiet log: a key line that is not a stop does not flush the held chatter
+  ok   quiet log: chatter 'beat: waiting ' is hidden
+  ok   quiet log: chatter 'merge_train: ' is hidden
+  ok   quiet log: chatter 'wait: gate red at \\S+ is a deferral' is hidden
+  ok   quiet log: chatter '#\\d+ recarry START' is hidden
+  ok   quiet log: chatter '#\\d+ recarry: ' is hidden
+  ok   quiet log: chatter '#\\d+ overlap: recarry start' is hidden
+  ok   quiet log: chatter '#\\d+ \\w+ platform gate=green' is hidden
+  ok   quiet log: chatter '(released|deleted) ' is hidden
+  ok   quiet log: chatter 'grade \\S+ \\S+: ok' is hidden
+  ok   quiet log: the chatter list is the nine named members, none dropped
+  ok   quiet log: key line '#12 MERGED abcd1234 at 5d6e7f8' prints
+  ok   quiet log: key line '#12 post-merge steps OWED (rc=' prints
+  ok   quiet log: key line '#12 post-merge: record row OWE' prints
+  ok   quiet log: key line '#12 abcd1234 ci red=tests / un' prints
+  ok   quiet log: key line '#12 dropped to serial: the pro' prints
+  ok   quiet log: key line 'serial: #13 #14' prints
+  ok   quiet log: key line 'SKIP #12 admission: [gate] tes' prints
+  ok   quiet log: key line 'STALE tests / unit at abcd1234' prints
+  ok   quiet log: key line 'OVERLAP: main at abcd1234 is R' prints
+  ok   quiet log: key line 'REJOIN #12: GREEN at abcd1234,' prints
+  ok   quiet log: key line 'INFRA-RED tests / unit run 9: ' prints
+  ok   quiet log: key line 'LEFT #12: not eligible' prints
+  ok   quiet log: key line 'QUEUE #12 verdict abc comment ' prints
+  ok   quiet log: key line "[MAIN-MOVED] before #12's merg" prints
+  ok   quiet log: key line 'rehearsal: serial #13' prints
+  ok   quiet log: key line 'grade batch-1 abcd1234: RED (4' prints
+  ok   quiet log: key line 'TRAIN DONE' prints
+  ok   quiet log: key line 'TRAIN STOPPED #12 gate: red' prints
+  ok   quiet log: key line 'PRE-FLIGHT: 3 of 4 admitted' prints
+  ok   quiet log: key line 'BATCH DONE b: 1 more' prints
+  ok   quiet log: key line 'SKIP REPORT: 1 skipped of 3' prints
+  ok   quiet log: key line 'REFUSE add: x' prints
+  ok   quiet log: key line 'FRONT #12: spool' prints
+  ok   quiet log: key line 'NOT RUN #14' prints
+  ok   quiet log: a SKIP line reaches stdout in the shape merge_throughput's TRAIN_SKIP_RE parses
+  ok   quiet run: the exit code on a seeded stop equals verbose's, flag and env
+  ok   quiet run: main wires the quiet log (a full log is written, chatter held to the stop's tail)
+  ok   quiet run: the merge, OWED, SKIP and failing-check lines all print
+  ok   verbose run: the stream is unfiltered and writes no quiet log (flag and env)
+  ok   quiet log: --verbose is a parser flag, off by default
+  ok   skip readmit: a same-verdict re-add of an entry skipped [TIMEOUT], [MAIN-MOVED] or [HEAD-MOVED] is ADDED once its live head classifies GREEN and the verdict carries to it (review_carry.py <verdict> <live head>), and the drain takes it into batch 2
+  ok   skip readmit null: the live head RED, WAIT or APPROVAL-OWED, or a verdict that does not carry (FRESH-REVIEW, cannot decide), is ADD REFUSED rc 1 `readmit:` naming the head, with no spool line; a head that is not GREEN never asks review_carry.py
+  ok   skip readmit null: a `classify` read that fails closed (raises Stop) is ADD REFUSED rc 1 `readmit:` naming the head and the Stop's why, never an exception out of `add`; nothing spooled and review_carry.py never asked
+  ok   skip readmit null: an unreadable live head is ADD REFUSED `readmit:` (could not read), nothing spooled and review_carry.py never asked
+  ok   skip readmit: `live_classify` is `classify`'s pull-request reading (on_main False): a step red the head introduced reads RED even where the required set reads green
+  ok   skip readmit null: a skip for a real red (no class) at the same verdict stays ALREADY, nothing read; a TIMEOUT skip re-added at a NEW verdict is admitted as today, with no live re-read
+  ok   skip classes: a head wait that never completes is HeadRed [TIMEOUT]; a real red, or a red beside TIMEOUT, carries no class
+  ok   skip classes: `land` at a head the branch moved off stops [HEAD-MOVED]
+  ok   skip classes: the carried-approval post at a head the branch moved off stops [HEAD-MOVED] with nothing posted; null control: at the unmoved head it posts once and does not stop
+  ok   skip classes: the mandate-approval post at a head the branch moved off stops [HEAD-MOVED] with nothing posted; null control: at the unmoved head it posts once and does not stop
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   add --only: a started train's queue is the entry alone and the ready set is never read; null control: without it the ready set joins the first batch (carry 14)
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   add --only through the CLI: `main(["add", ..., "--only"])` starts a train over the entry alone; null control: the same CLI add without --only takes the ready set into the first batch
+  ok   queue: the fixture builds exactly #11 (verdict at the head), #12 (carried) and #15 (a budget head), oldest first, each with its verdict comment's id
+  ok   queue: a head the carry refuses is left, with the carry's own line (#13)
+  ok   queue: a newest verdict that is blocked is left, though an older one was merge (#14)
+  ok   queue: the record pull request is left to --bot-prs (#16)
+  ok   queue: no verdict/<pr> on the bus is left (#17)
+  ok   queue: a newest posted verdict that is not the bus tip waits (#18: confirmed, not posted)
+  ok   queue: a tip one same-tree descendant commit after the commented sha is queued with the same head and comment id
+  ok   queue: null controls -- a tip whose tree differs (#18's case), and a same-tree commit that does not descend from the commented sha, still wait
+  ok   queue: null control -- the same same-tree descendant waits when `git fetch origin verdict/<n>` fails (the commented sha's objects are not known to be here)
+  ok   queue: a merge comment under another login is no verdict, though it carries the App's id (#19)
+  ok   queue: a merge comment under the App's login and another id is no verdict (#20)
+  ok   queue: the budget head is queued for the batch's serial route -- the builder reads no file
+  ok   queue: the carry is asked only where the verdict is not the head (#12, #13)
+  ok   queue: the verdict grammar is proof_watch.parse_verdict's, not a copy -- a grammar swapped there admits #11 under it and leaves #11 under the old spelling
+  ok   queue: an unreadable pull request list stops the builder (no queue from a failed read)
+  ok   queue: an unreadable verdict bus listing stops the builder (no queue from a failed read)
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   carry 14: three ready pull requests and no live train -> `add` starts ONE train whose first batch is all three (STARTED over #11 #12 #15)
+  ok   carry 14 null: exactly one ready (the add's own) -> a batch of one
+  ok   carry 14: an unreadable queue at the start still starts the add's entry, logged BATCH-READ
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   carry 14: with no queue handed in, the add reads build_queue itself (the fixture's #11 #12 #15)
+  ok   carry 15: outside a stamp, the record pull requests (#12, #15: every path a record) are HELD-FOR-STAMP and queued for nobody; the production one (#11, a record row beside code) is queued (null control)
+  ok   carry 15: a stamp's queue (--stamp) holds nothing: every held record joins the one queue the stamp's train merges as one batch
+  ok   carry 15 at add: a record pull request added between stamps is HELD-FOR-STAMP, rc 0, nothing started; a production one starts its train (null); under --stamp the record starts it
+  ok   carry 15: record_pr is every path a record and at least one; an empty list is not a record
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   carry 15 at the stamp: `sweep --stamp` over three held records (#11 #12 #15, every path a record) starts ONE train whose first batch is all three; without --stamp it starts none and each is HELD-FOR-STAMP (null control)
+  ok   carry 14: the sweep hands add its own queue, so a started train batches without a second read
+  ok   sweep: every admitted head is handed to add, oldest first, with the started train's argv
+  ok   sweep: EXACTLY ONCE -- a second pass over the same heads hands nothing to add
+  ok   sweep: null control -- a new verdict at a moved head is a new entry, added once
+  ok   sweep: an add admit_add refused is counted, not recorded -- the next pass offers it again
+  ok   sweep: an add that started no train refuses the sweep (rc 2) at that entry, the rest untried
+  ok   sweep: an open train-stop in the ledger holds the sweep -- no read, nothing added
+  ok   sweep: null control -- a closed train-stop holds nothing (the sweep reaches its queue)
+  ok   sweep: an unreadable ledger refuses (rc 2), never reads as no obligation
+  ok   open_train_stops: the shared stop read returns the open train-stop and raises on a malformed row
+  ok   sweep: an unreadable pull request list refuses (rc 2), nothing added
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   sweep, no train live: ONE train starts over BOTH missed heads in its first batch (carry 14: batch by default); the second add finds #12 pending in it, ALREADY -- never a second train
+  ok   sweep, a train live: the next pass adds nothing and starts nothing (exactly once)
+  ok   sweep while a batch is in proof: both missed heads land in the spool -- the NEXT batch -- and no train starts beside it
+REFUSE add: --auto is the started train's flags; give it or `-- <train.sh flags>`, not both
+  ok   sweep's CLI: one sweep under the mandate, its started train a bare hand launch of train.sh (--repo --state-dir --mandate, no flag: RECOMMENDED is train.sh's default)
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P312: a spool holding a non-priority entry (#1) ahead of a HOTFIX entry (#4) drains the HOTFIX first
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P312: priority, then critical path, then arrival: #4 (priority), #3 (critical), #1, #2
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P420: an outside entry (#3) drains with a critical-path one (#2), in arrival order, behind a priority one (#4) and ahead of a plain one (#1)
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P420: outside and critical entries keep arrival order among themselves, ahead of the rest
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P420 null: no outside entry orders byte-identically to P312's priority, critical, arrival
+  ok   P420 _outside: a branch maps to its group, a fork head through resume.pr; an internal group, an unrecorded pull request and no pull request are not outside
+  ok   P420 _outside: a roster that cannot be read is internal, never outside
+  ok   P420 _outside null: a roster with no source field has no outside entry
+  ok   P420 drain_order: a fork-head outside entry (#31, branch no group claims) drains first through resume.pr
+  ok   P420 drain_order: a roster hotfix with no --priority flag (#8) drains ahead of an outside entry (#31)
+  ok   P420 drain_order null: the same group without a HOTFIX name drains behind the outside entry
+  ok   P420 drain_order null: the same entries with no outside group keep arrival order
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   P312 null: no priority and nothing critical keeps arrival order; one entry is untouched
+  ok   RECOMMENDED is the owner's six, each a flag batch accepts
+  ok   add --auto (bus.sh's event add): the same started train, the comment left for admit_add to fill; --auto with `--` flags is refused
+  ok   stale verdict: STALE -- a merge verdict dispatched before a blocked verdict at the same head is refused (PR 3232's times), by posted_verdict and as admit_add's `verdict` rule
+  ok   stale verdict: LATER (null control) -- the merge verdict's dispatch after the blocked one's is admitted
+  ok   stale verdict: SAME (null control) -- one nonce posted both verdicts, admitted with no dispatch time read
+  ok   stale verdict: a missing dispatch time is refused with its reason (the merge verdict's nonce has no registry record)
+  ok   stale verdict: a missing dispatch time is refused with its reason (the blocked verdict's nonce has no registry record)
+  ok   stale verdict: a missing dispatch time is refused with its reason (a pre-R10-ORCH-DISPATCH-REG record stops at the nonce)
+  ok   stale verdict: a missing dispatch time is refused with its reason (a mint before the utc field is not dated by a later --nonce re-record)
+  ok   stale verdict: a missing dispatch time is refused with its reason (a malformed time is no time)
+  ok   stale verdict: a missing dispatch time is refused with its reason (no registry file on this machine)
+  ok   stale verdict: a missing dispatch time is refused with its reason (the blocked verdict carries no bus-nonce)
+  ok   stale verdict: a missing dispatch time is refused with its reason (a record at another head is not this nonce's dispatch)
+  ok   stale verdict: a same-second tie is ordered by the registry's append order (refused, then admitted)
+  ok   stale verdict: the dispatch time decides, not the registry's line order (a merge dispatch recorded after the blocked one but timed before it is refused)
+  ok   stale verdict: a blocked verdict at another head is not this head's finding (admitted, no nonce read)
+  ok   stale verdict: an unreadable verdict/<pr> history (log or fetch) is refused, never read as no blocked verdict
+  ok   introduced: a head red the scope reaches is the PR's; one on an unreached step is inherited
+  ok   no scope reading: every head red counts, the push-only drift step still excluded
+  ok   a step skipped by scoping at the head is never counted
+  ok   null: the unreached set is what clears an inherited red (an empty one clears nothing)
+  ok   selftest_unreached: the gated steps the diff's read sets miss, by selftest_scope's select
+  ok   null: a diff reaching every step leaves none out
+  ok   selftest_unreached: a gate file in the diff (FULL) is None, every red counts
+  ok   selftest_unreached: an empty diff (FULL) is None, every red counts
+  ok   selftest_unreached: git unable to diff is None, every red counts
+  ok   selftest_unreached: the head's table unreadable is None, every red counts
+  ok   introduced_cmd: rc 1, one INTRODUCED line per step the scope reaches, scoped against git merge-base origin/main
+  ok   the cost: one job-step read, and no read of the base's check runs or jobs
+  ok   674dc389: a red on a step main added after the merge base is inherited: the scope is read at the merge CI ran, against the main commit it merged into
+  ok   674dc389 null: an unreadable run falls back to the merge base and the head's table (the main-added step counts)
+  ok   674dc389 null: a run of the head itself (sha= the head) falls back to the merge base and the head's table (the main-added step counts)
+  ok   classify --pr reads an introduced red RED with its INTRODUCED lines, the required set green
+  ok   null: classify without --pr is unchanged (GREEN), and so is --main
+  ok   null: a head red only on steps the diff cannot reach (inherited) is GREEN under classify --pr, introduced rc 0
+  ok   a scope that cannot be read (git unable to diff): every head red but the drift step is INTRODUCED
+  ok   a scope that cannot be read (no merge base): every head red but the drift step is INTRODUCED
+  ok   an explicit base is the diff's left side, with no merge-base read
+  ok   a head whose SELFTESTS concluded success costs no read beyond its check runs
+  ok   fail closed: the head's job unreadable is a Stop (rc 2), never an empty list
+  ok   a hang the PR makes (job timed_out, its reached step cancelled) is RED under classify --pr, step and timeout INTRODUCED
+  ok   a cancelled step inside a failed job is INTRODUCED
+  ok   null: a timeout on a step the diff cannot reach is inherited (GREEN, introduced rc 0)
+  ok   a timeout under an unread scope counts: the timeout and the step INTRODUCED
+  ok   a re-run at one head that went red: the latest run (highest id) is read, its red INTRODUCED
+  ok   a re-run at one head that went green reads clean at no job read
+  ok   a head job still running (a hang before its timeout) is WAIT under classify --pr (rc 3), never GREEN
+  ok   null: a head with no instrument-self-tests run (the prelude skipped it) is GREEN
+  ok   fail closed: the head's job concluded cancelled is a Stop (rc 2), never a clean read
+  ok   fail closed: the head's job concluded startup_failure is a Stop (rc 2), never a clean read
+  ok   fail closed: a red head job with no red step is a Stop (rc 2), never a clean read
+  ok   P690: a skip at verdict v whose head has since moved (the #3386 shape) is admitted at v
+  ok   P690 null: the same skip with the head unchanged stays ALREADY
+  ok   P690 null: an unreadable live head holds as before (a failed read is never a moved head)
+  ok   P690 null: a record with no head keeps today's hold, and the live head is not read
+  ok   P690 null: a new verdict is admitted, and a pending entry still held, whatever the head
+  ok   P690: the skipped head is a HeadRed's own, else the entry's recarry head, else none
+  ok   P690: Train.skip records the stopped head in the live train's QUEUE_SEEN record
+  ok   P690 null: add at v with the head unchanged is ALREADY, rc 0, nothing spooled
+  ok   P690: add at v after the head moved passes the hold to admit_add, whose carry says yes: ADDED
+  ok   P690: a content-changing move is refused by admit_add's carry rule (ADD REFUSED carry)
+  ok   P690: Train.live_head is None when the head read is not a sha (a failed read is never a head)
+  ok   P690 null: Train.live_head returns a sha head as read
+  ok   P690: a seen_mark carrying no head drops the record's earlier head (no stale head outlives its skip)
+  ok   P690 null: a seen_mark carrying a head records it
+  ok   dd8248c8: the #3661 shape -- one side removes a module name, the other adds a read -- is a collision
+  ok   dd8248c8 null: the hotfix's text (the read through the owner module) is no collision
+  ok   dd8248c8 null: an undefined name already in a parent is that parent's, not the merge's
+  ok   dd8248c8: builtins, module dunders, a `global` assigned in a function, a class or def name, an import and a later module assignment are bound; a name only read is not
+  ok   dd8248c8: a star import reads as nothing undefined; a text that does not compile is None
+  ok   dd8248c8: a merge that stops compiling while both sides compile is `<syntax>`
+  ok   dd8248c8: Train.undefined_collisions reads only .py files both sides changed, at the merge and each side
+  ok   dd8248c8: the merge-tree grade runs the detector and reads its finding red, beside a green policy_lint
+  ok   dd8248c8 null: the same grade over a merge text with no collision is green
+  ok   BLAST: #1 (lines 2 and 8) breaks #2 and #3, each breaks #1, #4 none; the ledgermerge driver resolves #5 x #6, so that pair is soft, never hard
+  ok   BLAST order: inside one tier #4 (blast 0), #2, #3 (1 each, arrival), #1 (2) last
+  ok   BLAST tier fence: a priority #1 and a critical-path #1 drain first, whatever their blast
+  ok   BLAST batch tip: #1 conflicts with the tip #4+#2+#3 and is the next batch; a priority #1 first leaves #2 and #3 out instead
+  ok   BLAST queue_take: a spool drained between batches lands as the blast batches, after the batch still to run (null: no blast read is the one batch of arrival order)
+  ok   BLAST null: heads sharing no file drain in the order and the one batch of no blast read
+  ok   BLAST unread: a failed read is None and logged, arrival order inside each tier
+  ok   BLAST states: #1's first key term counts #2/#3 ready or near (`merge` at the live head), never open or `blocked` (0, 1, 2 over three verdict sets)
+  ok   BLAST near carry: a `merge` verdict at an older head is near only when review_carry.classify answers CARRY; REVIEW, a raise or no verdict ref is open
+  ok   BLAST base: a head conflicting with the base is no candidate and soft to #7, never hard; a record PR is no candidate; both keep (inf,)
+  ok   BLAST base batch: a priority entry conflicting with the base stays first in the first batch
+  ok   BLAST key: hard over ready/near, then hard, then soft, then more dependents first
+  ok   BLAST onto: a failing merge-tree exit raises, whatever it prints; exit 1 is the conflict
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+roster_lib: WARNING: origin/main carries roster changes origin/handoff/audit-r11-roster has not merged; merge main into it
+  ok   BLAST replay: #1 re-merges the watched #3 once, its verdict lost, in either order; the blast order lands #2 first
+  ok   BLAST replay null: no PR shares a file, so the blast order is the realized one, counts equal
+  ok   BLAST replay subject: blast_replay reads topic_grammar's merge-subject grammar, shared with round_metrics; a variant owner pattern matching no subject leaves no PR move (null: the replay cases)
+  ok     mutant blast-fence (fence): the fence case goes red
+  ok     mutant blast-fence (drop): the order case goes red
+  ok     mutant blast-base (walk_all): the base-batch case goes red
+  ok     mutant blast-hard (put): the blast case goes red
+  ok     mutant blast-tip (put): the batch case goes red
+merge_train self-test: 962 checks, 0 failed
