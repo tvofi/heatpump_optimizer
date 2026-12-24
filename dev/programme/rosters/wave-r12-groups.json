@@ -1859,8 +1859,8 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": "handoff/r12-fix-actuation-feedback",
-    "commit": "c2802d6e95b3ef6c262a66f0a999fa8f8a8fbcee",
+    "branch": "handoff/r12-fix-actuation-feedback-p1",
+    "commit": "d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "Part 1 lands in batch D without part 2. Part 2 (the power loop) is with a designer: design/r12-seam-actuation-feedback-p2."
