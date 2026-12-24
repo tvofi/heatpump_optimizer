@@ -11,9 +11,9 @@
   loss is `--plant-error` times the model's, and prints `C_real`, `C_model`,
   `C_same` (the least cost among the executed plan, the same loop given the
   plant's parameters, and `tests/optimality.py`'s greedy and perturbed
-  challengers, each held to the executed plan's bound violation on the plant,
-  the open-loop ones also to the heat it left stored; the row names the
-  winner), `C_fore`, regret, floor and model gap, then each mean with two
+  challengers, each held to the executed plan's bound violation on the plant
+  (two zones: the floor on the colder, the ceiling on the warmer), the
+  open-loop ones also to the heat it left stored; the row names the winner), `C_fore`, regret, floor and model gap, then each mean with two
   standard errors. Regret is a lower bound, never negative. `installs` prints
   `C_real` from the bundle's energy store beside the metered power times the
   price, `C_model` from the accuracy store's day-ahead promises, and the gap;
