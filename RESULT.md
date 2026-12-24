@@ -49,5 +49,7 @@ CMD gate-arch: rc=0
 CMD structure: rc=0
 CMD policy-lint: rc=0
 CMD brief-lint: rc=0
-NOT RUN: closure-no-copies
+CMD closure-no-copies: rc=0
+tree after run: 0 tracked paths changed
+NOT RUN: none
 VERDICT: FAIL
