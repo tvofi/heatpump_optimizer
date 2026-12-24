@@ -1215,4 +1215,24 @@ R.check("band fields: none while both ends are configured, both keys once either
         _sr_bands == [{}, _sr_both, _sr_both], repr(_sr_bands))
 
 
+
+def _sp_ladder(amps):
+    """The candidate the advisor asks about on a house whose fuse is ``amps``."""
+    _fh_dt.freeze(_R9F13_NOW)
+    coord, seen = _r9f13_make(f"ladder_{amps}", {"main_fuse_amperes": amps, "main_fuse_phases": 3})[2], []
+
+    async def review(ask, *, blocked):
+        seen.append(ask.smaller)
+
+    coord._fuse.review = review
+    _asyncio.run(coord._maybe_run_fuse_advisor(None))
+    return seen
+
+
+R.check(
+    "a fuse standing on a ladder rating is asked about the rating below it, never about itself; the smallest asks nothing",
+    (_sp_ladder(25), _sp_ladder(22), _sp_ladder(16)) == ([20], [20], []),
+    repr((_sp_ladder(25), _sp_ladder(22), _sp_ladder(16))),
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
