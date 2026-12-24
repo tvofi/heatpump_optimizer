@@ -304,6 +304,44 @@ def _restart_checks(planted: list[dict]) -> list[tuple[str, bool, str]]:
     ]
 
 
+def _built_bundle(*argv: str) -> dict:
+    """``main()``'s bundle with the replay stood in for: two cycles of one coordinator, then
+    one of a new coordinator per ``cold_restarts`` instant. The cycle itself is not driven."""
+    import asyncio
+    import contextlib
+    import io
+    from datetime import datetime
+    from types import SimpleNamespace
+    from unittest import mock
+    import replay
+    from harness import FakeHass
+    from heatpump_optimizer import coordinator as cm, diagnostics
+    from homeassistant.util import dt as dt_util
+
+    async def published(_self) -> dict:
+        return {}
+
+    def run_fixture(path, _step, _inject) -> dict:
+        fixture = json.loads(path.read_text())
+        start = datetime.fromisoformat(fixture["window"]["start"])
+        first = SimpleNamespace(hass=FakeHass())
+        cycles = [(first, start), (first, start + timedelta(minutes=30))] + [
+            (SimpleNamespace(hass=FakeHass()), datetime.fromisoformat(at))
+            for at in (fixture.get("controls") or {}).get("cold_restarts", [])]
+        for coordinator, at in cycles:
+            dt_util.freeze(at)
+            asyncio.run(cm.HeatPumpOptimizerCoordinator._async_update_data(coordinator))
+        dt_util.freeze(None)
+        return {}
+
+    with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()), \
+            mock.patch.object(cm.HeatPumpOptimizerCoordinator, "_async_update_data", published), \
+            mock.patch.object(replay, "run_fixture", run_fixture), \
+            mock.patch.object(diagnostics, "_coordinator_snapshot", lambda _coord: {}):
+        main(["--days", "1", "--out", out, *argv])
+        return json.loads((Path(out) / "bundle.json").read_text())
+
+
 def gate_checks() -> list[tuple[str, bool, str]]:
     one = extend_fixture(1)
     two = extend_fixture(2)
@@ -336,7 +374,18 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     marks = [(row["t"], row["event"], row["version"]) for row in log.rows]
     at = [(noon + timedelta(hours=h)).isoformat() for h in (-1, 0, 2)]
     args = _parser().parse_args(["--restart", "A", "--restart", "B=9.9.9"])
+    plain = _built_bundle()
+    upgraded = _built_bundle("--restart", "2026-01-15T12:00:00+01:00=9.9.9")
     return _restart_checks(log.rows) + [
+        ("debug generator: the bundle's rows carry their release and its lifecycle the planted restart, "
+         "which its replay half names; one with none planted holds the start alone and no control",
+         [row["version"] for row in plain["cycle_rows"]] == [own, own]
+         and [row["event"] for row in plain["lifecycle"]] == ["start"] and "controls" not in plain["replay"]
+         and [row["version"] for row in upgraded["cycle_rows"]] == [own, own, "9.9.9"]
+         and [(row["event"], row["version"]) for row in upgraded["lifecycle"]]
+         == [("start", own), ("close", own), ("load", "9.9.9")]
+         and upgraded["replay"]["controls"] == {"cold_restarts": ["2026-01-15T12:00:00+01:00"]},
+         f"{plain['lifecycle']} {upgraded['lifecycle']} {upgraded['replay'].get('controls')}"),
         ("debug generator: a row names the release that ran it, and the lifecycle holds the start, then "
          "a close by the old release and a load by the new one per restart",
          empty == [] and ran == [own, own, "9.9.9", "9.9.9", "9.9.10"] and marks == [
