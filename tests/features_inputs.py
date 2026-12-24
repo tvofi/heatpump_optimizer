@@ -4422,7 +4422,8 @@ _ZG_REFUSED = {
     **{f"{key} below 0": (_zg_with(**{key: -0.1}), f"{key} is below 0") for key in (
         "ua_share", "emitter_share", "solar_share", "exposure_factor", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k")},
     **{f"a share that is {name}": (_zg_with(ua_share=bad), "ua_share is not a finite number") for name, bad in (
-        ("nan", float("nan")), ("infinite", float("inf")), ("true", True), ("text", "0.2"), ("null", None))},
+        ("nan", float("nan")), ("infinite", float("inf")), ("true", True), ("text", "0.2"), ("null", None),
+        ("past any float", 10 ** 400))},
     "a comfort temperature that is text": (_zg_with(comfort_day_c="22"), "comfort_day_c is not a finite number"),
     **{f"a weight, {key}, that nobody carries": (
         [{**g, key: 0.0} for g in _zg_house()], f"the groups' {key}") for key in ("ua_share", "emitter_share", "solar_share")},
@@ -4528,7 +4529,7 @@ def _zg_logged(stored):
 _zg_bad = _zg_logged(_zg_with(emitter_kind="ceiling"))
 R.check("a stored list the reader refuses reads as no groups, with the reason logged; an absent one logs nothing",
         _zg_bad[0] == () and len(_zg_bad[1]) == 1 and "zone group 1: emitter_kind" in _zg_bad[1][0]
-        and _zg_logged(None) == _zg_logged([]) == ((), []), str(_zg_bad))
+        and _zg_logged(None) == _zg_logged([]) == ((), []) and len(_zg_logged({})[1]) == 1, str(_zg_bad))
 
 # -- the conductance matrix --------------------------------------------------
 _zg_g = _zg.build_inter_zone_matrix(_zg_groups)

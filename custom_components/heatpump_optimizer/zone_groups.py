@@ -19,6 +19,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 
+from .const import finite_float
+
 if TYPE_CHECKING:
     from .thermal_model import ThermalParameters
 
@@ -83,9 +85,10 @@ class ZoneGroupSpec:
 
 def _number(item: Mapping[str, Any], key: str) -> float:
     value = item[key]
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    number = None if isinstance(value, str) else finite_float(value)
+    if number is None:
         raise ValueError(f"{key} is not a finite number")
-    return float(value)
+    return number
 
 
 def _entity(value: Any, key: str) -> str:

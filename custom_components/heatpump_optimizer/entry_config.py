@@ -103,7 +103,7 @@ def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGr
     () is the house its other settings describe, one zone or two floors. The
     refused list stays in ``raw`` as stored.
     """
-    if not value:
+    if value in (None, [], ()):
         return ()
     try:
         return validate_zone_groups_payload(value)
