@@ -98426,7 +98426,7 @@ def _dsp_stage_scores(seen):
         for (opt, _h, scope, relaxed, dhw, _maxiter, *rest), (plan, shipped) in seen.stages:
             args = () if dhw is None else (dhw,)
             _, hi, _, cycled = _dsp_om._stage_box(opt, scope[0], dhw)
-            first = _dsp_om._projection(opt, relaxed[0], dhw, hi, cycled)
+            first = _dsp_om._projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
             own = rest[0](first) if rest and rest[0] is not None else scope
             first = np.clip(first, *_dsp_om._stage_box(opt, own[0], dhw)[:2])
             out.append((

@@ -4155,13 +4155,15 @@ R.check(
 # Each descent's relaxed plan is held in its own box, whatever x its
 # multi-start returns: the operand's in the headroom, the unpriced one's in
 # the bound no stop cuts, each arm alone as in both. The multi-start is
-# stubbed to return an x below zero and past both boxes.
+# stubbed to return an x below zero and past both boxes, and a second end
+# past the other side: a start is priced, so every end is held, a row each.
 _sco_box_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_box_cfg.duty_switch_stop_probability, _sco_box_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
 _sco_box_opt = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(_sco_om.ThermalParameters()), _sco_box_cfg)
 _sco_box_scope = ([(0.0, 9.0)] * 3, lambda *a, **k: 0.0, lambda *a, **k: np.zeros(1), None)
 _sco_real_ms = _sco_om._multi_start_minimize
-_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(x=np.array([-0.5, 3.0, 0.75]))
+_sco_om._multi_start_minimize = lambda *a, **k: SimpleNamespace(
+    x=np.array([-0.5, 3.0, 0.75]), ends=np.array([[-0.5, 3.0, 0.75], [3.0, 1.5, -0.5]]))
 try:
     _sco_box = {arm: [p.tolist() for p in _sco_om._relaxed_plans(
         _sco_box_opt, lambda start: (np.array([1.0, 2.0, 0.5]), _sco_box_scope), _sco_box_scope,
@@ -4171,8 +4173,8 @@ finally:
 R.check(
     "each descent's relaxed plan is clipped into its own box, the operand's to the headroom and "
     "the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)",
-    _sco_box == {"both": [[0.0, 2.5, 0.75], [0.0, 2.0, 0.5]], "operand": [[0.0, 2.5, 0.75]],
-                 "unpriced": [[0.0, 2.0, 0.5]]},
+    _sco_box == {"both": [_sco_held := [[0.0, 2.5, 0.75], [2.5, 1.5, 0.0]], [[0.0, 2.0, 0.5], [1.0, 1.5, 0.0]]],
+                 "operand": [_sco_held], "unpriced": [[[0.0, 2.0, 0.5], [1.0, 1.5, 0.0]]]},
     f"{_sco_box}",
 )
 
