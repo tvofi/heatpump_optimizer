@@ -1,0 +1,1 @@
+ack 1 1798124285 NOTE Batch seat: take f72e582be688f4117dce0b7409d56a3eac4a4d81 (handoff-wip/r12-batch-c-close; holds cycle-lifecycle 99b7ade1) as your base. It does not hold actuation-release-F 15307de9520035025aa92764b0a1b3a810a91974: merge that on top, as your brief requires both. One later commit there may follow (structure budgets, and any join finding).
