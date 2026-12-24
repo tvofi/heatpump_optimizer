@@ -8557,6 +8557,8 @@ import dataclasses as _r12sc_dc  # noqa: E402
 from heatpump_optimizer import draw_range as _r12sc_dr  # noqa: E402
 from heatpump_optimizer import rooms as _r12sc_rooms  # noqa: E402
 from heatpump_optimizer.valve_store import SecondSource as _r12sc_Src  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _r12sc_Group  # noqa: E402
+from heatpump_optimizer.optimizer import ZoneComfort as _r12sc_Zone  # noqa: E402
 
 _R12SC_NIGHT = {f"number.hp_night_mode_{e}_{u}": "0" for e in ("start", "end") for u in ("hour", "minute")}
 _R12SC_QUIET = {
@@ -8584,6 +8586,10 @@ def _r12sc_moved(value, name):
         return value + "x"
     if isinstance(value, frozenset):
         return value | {_r12sc_dt(2026, 12, 16).date()}
+    if name == "zones":  # a house without zone groups gains one
+        return (*value, _r12sc_Zone("moved"))
+    if name == "zone_groups":
+        return (*value, _r12sc_Group("moved", "moved"))
     if isinstance(value, tuple):
         return tuple(_r12sc_moved(v, name) for v in value) or (1.0,)
     if isinstance(value, list):
@@ -8958,7 +8964,7 @@ def _pf_solve(p, wood_c=None):
     n = 48
     opt = _PfOpt(_pf_tm.ThermalModel(p), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=21.3))
     return opt, opt.optimize(inputs=_pf_inputs(
-        initial_state=_pf_state(50.0, wood_c), prices=np.where(np.arange(n) < 16, 0.1, 6.0), outdoor_temps=np.full(n, 0.0),
+        initial_state=_pf_state(50.0, wood_c), prices=np.where(np.arange(n) < 16, 0.1, 20.0), outdoor_temps=np.full(n, 0.0),
         wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_pf_dt(2026, 1, 15)))
 
 
@@ -9138,6 +9144,678 @@ R.check(
     and np.allclose(_tkc_lin, [(50.5**2 - 30.25**2) / 200, (30.25**2 - 50.5**2) / 200, (41.7**2 - 41.2**2) / 200, 0.0], atol=1e-12)
     and _tkc_out(0.0) == 0.0 and abs(_tkc_out(21.0) - 2.0 * (40.5**2 - 30.0**2) / 200) < 1e-12,
     repr((_tkc_lin, _tkc_out(21.0))),
+)
+
+# --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
+R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
+import itertools as _nz_it  # noqa: E402
+from dataclasses import replace as _nz_replace  # noqa: E402
+
+from heatpump_optimizer import away as _nz_away, price_tiles as _nz_tiles, whatif as _nz_whatif  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _NzSpec, serialize_zone_groups as _nz_stored  # noqa: E402
+
+_NZ_DAY = datetime(2026, 12, 24)  # a Thursday
+_NZ_GONE = _nz_away.AwayState(active=True, target_temperature=16.0)
+_NZ_TANK = SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0)
+_NZ_HOLIDAY = {"holiday_dates": frozenset({_NZ_DAY.date()}), "holiday_comfort_day": 17.0, "holiday_comfort_night": 16.0}
+_NZ_GROUPS = {
+    "none": {},
+    "cold": {"comfort_min_c": 16.0, "comfort_day_c": 17.0, "comfort_night_c": 16.5},
+    "warm": {"comfort_min_c": 21.0, "comfort_day_c": 22.5, "comfort_night_c": 22.0},
+    "store": {"comfort_min_c": 13.0, "comfort_day_c": 14.0, "comfort_night_c": 14.0},
+    "low": {"comfort_min_c": 24.0},
+    "high": {"comfort_max_c": 18.0},
+}
+
+
+def _nz_house(groups=_NZ_GROUPS, **figures):
+    """The configuration a stored group list gives, through the entry's one parse."""
+    stored = _nz_stored([_NzSpec(name, name, **own) for name, own in groups.items()])
+    return _nz_replace(_DspCfg.from_mapping({"zone_groups": stored}), **figures)
+
+
+def _nz_figures(config):
+    """Day target, day floor, night target, night floor on the test's date."""
+    return tuple(round(f, 2) for hour in (12, 2) for when in [_NZ_DAY.replace(hour=hour)]
+                 for f in (config.get_comfort_temp(hour, when), config.get_temp_bounds(hour, when)[0]))
+
+
+def _nz_solved(config, state=None, widen_by=()):
+    """solve_bands' figures: the house's, then by group those of a group that stores them all."""
+    bands = _nz_away.solve_bands(config, _NZ_TANK, state, widen_by)[0]
+    house = _nz_replace(config, **bands)
+    return _nz_figures(house), {
+        zone.group_id: _nz_figures(_nz_replace(house, **{k: v for k, v in entry.items() if k != "mold_cap_c"}))
+        for zone, entry in zip(house.zones, house.zone_bands)}
+
+
+# Read off the approved design's table, each figure written out by hand:
+# (house figures, mode, widening, house, {group: figures}).
+_NZ_CASES = (
+    ({}, None, (), (21.0, 19.0, 19.5, 18.5),
+     {"cold": (17.0, 16.0, 16.5, 15.5), "warm": (22.5, 21.0, 22.0, 20.5), "store": (14.0, 13.0, 14.0, 12.5)}),
+    ({}, None, (1.5,), (21.0, 17.5, 19.5, 17.0),
+     {"cold": (17.0, 15.0, 16.5, 15.0), "store": (14.0, 13.0, 14.0, 12.5)}),
+    ({"min_temp": 17.0}, None, (1.5,), (21.0, 15.5, 19.5, 15.0), {"cold": (17.0, 15.0, 16.5, 15.0)}),
+    ({}, None, (1.5, 1.0), (21.0, 16.5, 19.5, 16.0), {"cold": (17.0, 15.0, 16.5, 15.0)}),
+    ({}, _NZ_GONE, (), (16.0, 16.0, 16.0, 15.5),
+     {"cold": (16.0, 16.0, 16.0, 15.5), "warm": (16.0, 16.0, 16.0, 15.5), "store": (14.0, 13.0, 14.0, 12.5)}),
+    ({}, _NZ_GONE, (1.5,), (16.0, 15.0, 16.0, 15.0), {"cold": (16.0, 15.0, 16.0, 15.0)}),
+    (_NZ_HOLIDAY, None, (), (17.0, 17.0, 16.0, 16.0),
+     {"cold": (17.0, 16.0, 16.0, 15.5), "warm": (17.0, 17.0, 16.0, 16.0),
+      "store": (14.0, 13.0, 14.0, 12.5)}),
+)
+_nz_got = [_nz_solved(_nz_house(**figures), state, widen) for figures, state, widen, _, _ in _NZ_CASES]
+R.check(
+    "a group's own figures take the rules of economy, an open window, away and a holiday; the group that "
+    "stores none is the house in each (null)",
+    all(house == want_house and groups["none"] == house and all(groups[g] == f for g, f in want.items())
+        for (house, groups), (_, _, _, want_house, want) in zip(_nz_got, _NZ_CASES)),
+    repr(_nz_got),
+)
+
+
+def _nz_entries(config, state=None, widen_by=()):
+    bands = _nz_away.solve_bands(config, _NZ_TANK, state, widen_by)[0]
+    return dict(zip((z.group_id for z in config.zones), bands["zone_bands"]))
+
+
+_nz_weekend = {"comfort_temp_day_weekend": 22.0, "comfort_temp_night_weekend": 20.5, "max_temp": 24.0}
+_nz_plain = _nz_entries(_nz_house(**_nz_weekend))
+R.check(
+    "a group's entry holds only the fields its stored figures decide: a weekend figure moves with the "
+    "everyday one, inside the group's bounds, and a group that stores none has an empty entry",
+    _nz_plain == {
+        "none": {}, "low": {"min_temp": 24.0}, "high": {"max_temp": 18.0, "mold_cap_c": 18.0},
+        "cold": {"min_temp": 16.0, "comfort_temp_day": 17.0, "comfort_temp_day_weekend": 18.0, "target_temp": 17.0,
+                 "comfort_temp_night": 16.5, "comfort_temp_night_weekend": 17.5, "mold_cap_c": 17.0},
+        "warm": {"min_temp": 21.0, "comfort_temp_day": 22.5, "comfort_temp_day_weekend": 23.5, "target_temp": 22.5,
+                 "comfort_temp_night": 22.0, "comfort_temp_night_weekend": 23.0, "mold_cap_c": 22.5},
+        "store": {"min_temp": 13.0, "comfort_temp_day": 14.0, "comfort_temp_day_weekend": 15.0, "target_temp": 14.0,
+                  "comfort_temp_night": 14.0, "comfort_temp_night_weekend": 15.0, "mold_cap_c": 14.0}},
+    repr(_nz_plain),
+)
+_nz_bounded = _nz_entries(_nz_house({
+    "low": {"comfort_min_c": 24.0, "comfort_day_c": 25.0}, "high": {"comfort_max_c": 18.0, "comfort_night_c": 17.0},
+    "under": {"comfort_max_c": 18.0, "comfort_night_c": 18.0},
+    "wide": {"comfort_max_c": 25.0, "comfort_night_c": 17.0}}, comfort_temp_night_weekend=15.0))
+R.check(
+    "a bound the group does not store stays 0.5 K from the one it does, on both sides",
+    _nz_bounded["low"]["comfort_temp_day"] == _nz_bounded["low"]["target_temp"] == 24.5
+    and _nz_bounded["high"]["comfort_temp_night"] == 17.5
+    and _nz_bounded["under"]["comfort_temp_night"] == 18.0
+    and _nz_bounded["wide"]["comfort_temp_night"] == 19.0
+    and _nz_bounded["under"]["comfort_temp_night_weekend"] == 17.5,
+    repr(_nz_bounded),
+)
+_nz_left = _nz_entries(_nz_house(), _NZ_GONE, (1.5,))
+R.check(
+    "the mold guard's cap is the group's target before away; away and economy move the rest",
+    [_nz_left[g].get("mold_cap_c") for g in ("none", "low", "cold", "warm", "store", "high")]
+    == [None, None, 17.0, 22.5, 14.0, 18.0]
+    and _nz_left["low"] == {"unwidened_min_temp": 16.0, "min_temp": 15.0}
+    and _nz_left["warm"]["target_temp"] == 16.0,
+    repr(_nz_left),
+)
+R.check(
+    "a house that stores no groups solves with the fields it had before groups existed (null)",
+    all("zone_bands" not in _nz_away.solve_bands(_DspCfg(), _NZ_TANK, state, widen)[0]
+        for state, widen in _nz_it.product((None, _NZ_GONE), ((), (1.5,))))
+    and _DspCfg.from_mapping({}) == _DspCfg.from_mapping({"zone_groups": []})
+    and _DspCfg.from_mapping({}).zones == (),
+)
+
+_nz_tile_house = _nz_replace(_nz_house(), **_nz_away.solve_bands(_nz_house(), _NZ_TANK)[0])
+_nz_asks = dict(_nz_tiles.specs(_nz_tile_house, 6.0))
+_nz_null_asks = dict(_nz_tiles.specs(_DspCfg(), 6.0))
+_nz_shifts = [_nz_whatif.scratch_copies(_nz_tile_house, _DspTP(), ask)[0] for ask in _nz_asks.values()]
+R.check(
+    "a degree tile on a house with groups also asks for the degree its groups move by, and the scratch "
+    "configuration takes it beside the bands; the cap tile and a house without groups ask as before (null)",
+    [c.zone_shift_c for c in _nz_shifts] == [-1.0, 1.0, 0.0]
+    and all(c.zone_bands == _nz_tile_house.zone_bands != () for c in _nz_shifts)
+    and {name: {k: v for k, v in ask.items() if k != "zone_shift_c"} for name, ask in _nz_asks.items()} == _nz_null_asks
+    and not any("zone_shift_c" in ask for ask in _nz_null_asks.values()),
+    repr(_nz_asks),
+)
+
+
+def _nz_hubs(stored, banded):
+    c = Coord(FakeHass({}), _DsFakeEntry({"zone_groups": stored}))
+    return c._solve_hubs(4, banded=banded)[0]
+
+
+_nz_list = _nz_stored([_NzSpec(name, name, **own) for name, own in _NZ_GROUPS.items()])
+_nz_live = _nz_hubs(_nz_list, True)
+R.check(
+    "the scheduled solve's configuration carries the bands of every stored group; an unbanded one, and a "
+    "house without groups, carry none (null)",
+    len(_nz_live.zone_bands) == len(_nz_live.zones) == len(_NZ_GROUPS)
+    and _nz_live.zone_bands[1]["min_temp"] == 16.0
+    and _nz_hubs(_nz_list, False).zone_bands == () == _nz_hubs([], True).zone_bands,
+    repr(_nz_live.zone_bands),
+)
+
+# What the solve reads back: one configuration per group, an override included.
+from heatpump_optimizer import rooms as _nz_rooms, zone_solver as _nz_zs  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _NzState, WeatherSeries as _NzWeather  # noqa: E402
+from profiles import house as _nz_plant, solve_inputs as _nz_inputs  # noqa: E402
+
+_NZ_TARGETS = (*_nz_zs._DAY_TARGETS, *_nz_zs._NIGHT_TARGETS)
+_NZ_BOUNDS = ("min_temp", "max_temp", "unwidened_min_temp")
+
+
+def _nz_banded(config, state=None, widen_by=()):
+    return _nz_replace(config, **_nz_away.solve_bands(config, _NZ_TANK, state, widen_by)[0])
+
+
+def _nz_read(config, ask):
+    """The house's configuration and each group's after the real scratch_copies."""
+    scratch = _nz_whatif.scratch_copies(config, _DspTP(), ask)[0]
+    return scratch, dict(zip((z.group_id for z in scratch.zones), _nz_zs.zone_configs(scratch)))
+
+
+_nz_asked = _nz_house({
+    "none": {}, "own": _NZ_GROUPS["cold"], "low": {"comfort_min_c": 22.0}})
+_nz_house_ask = {"min_temp": 18.0, "comfort_temp_day": 19.0}
+_nz_tile_asks = dict(_nz_tiles.specs(_nz_banded(_nz_asked), 6.0))
+# The approved design's table: (configuration, ask, house, own, low), each day target, day floor, night floor.
+_NZ_ASKS = (
+    (_nz_banded(_nz_asked), {}, (21.0, 19.0, 18.5), (17.0, 16.0, 15.5), (22.0, 22.0, 21.5)),
+    (_nz_banded(_nz_asked), _nz_tile_asks["target_minus_1"], (20.0, 19.0, 18.5), (16.0, 16.0, 15.5), (21.0, 22.0, 21.5)),
+    (_nz_banded(_nz_asked), _nz_tile_asks["target_plus_1"], (22.0, 19.0, 18.5), (18.0, 16.0, 15.5), (23.0, 22.0, 21.5)),
+    (_nz_asked, _nz_house_ask, (19.0, 18.0, 17.5), (17.0, 16.0, 15.5), (22.0, 22.0, 21.5)),
+    (_nz_banded(_nz_asked, _NZ_GONE), {}, (16.0, 16.0, 15.5), (16.0, 16.0, 15.5), (16.0, 16.0, 15.5)),
+    (_nz_banded(_nz_asked, _NZ_GONE), _nz_house_ask, (19.0, 18.0, 17.5), (16.0, 16.0, 15.5), (19.0, 16.0, 15.5)),
+)
+
+
+def _nz_three(config):
+    day, floor, _, night_floor = _nz_figures(config)
+    return day, floor, night_floor
+
+
+_nz_answers = [(_nz_three(house), *(_nz_three(groups[g]) for g in ("none", "own", "low")))
+               for house, groups in (_nz_read(config, ask) for config, ask, *_ in _NZ_ASKS)]
+R.check(
+    "an ask reaches a group as saving it would: one without the figure follows the house, one with its own "
+    "keeps it, and a degree tile moves both",
+    _nz_answers == [(house, house, own, low) for _, _, house, own, low in _NZ_ASKS],
+    repr(_nz_answers),
+)
+_nz_gaps = _nz_zs.zone_configs(_nz_house({"low": {"comfort_min_c": 24.0}, "high": {"comfort_max_c": 18.0}}))
+R.check(
+    "a group that stores one bound past the house's other keeps a band 0.5 K wide",
+    [(c.min_temp, c.max_temp, c.comfort_temp_day) for c in _nz_gaps] == [(24.0, 24.5, 24.0), (17.5, 18.0, 18.0)],
+    repr([(c.min_temp, c.max_temp, c.comfort_temp_day) for c in _nz_gaps]),
+)
+_nz_low_wide = _nz_zs.zone_configs(_nz_banded(_nz_house({"high": {"comfort_max_c": 18.0}}), None, (1.5,)))[0]
+R.check(
+    "economy on a group that stores only a maximum: its night floor stops where the house's floor, cut 0.5 K under that maximum, puts it",
+    (_nz_low_wide.min_temp, _nz_low_wide.unwidened_min_temp, _nz_low_wide.max_temp) == (17.5, 17.5, 18.0),
+    repr((_nz_low_wide.min_temp, _nz_low_wide.unwidened_min_temp, _nz_low_wide.max_temp)),
+)
+_nz_low_holiday = _nz_zs.zone_configs(_nz_house({"low": {"comfort_min_c": 22.0, "comfort_max_c": 23.0}}, **_NZ_HOLIDAY))[0]
+R.check(
+    "the house's holiday setback reaches a group whose stored minimum is above it, as it does the house",
+    _nz_figures(_nz_low_holiday) == (17.0, 17.0, 16.0, 16.0),
+    repr(_nz_figures(_nz_low_holiday)),
+)
+
+# Every subset of a group's four figures at two levels, on a plain and a full schedule.
+_nz_many = {
+    f"g{i}": {key: value for key, value, on in zip(
+        ("comfort_min_c", "comfort_night_c", "comfort_day_c", "comfort_max_c"), level, mask) if on}
+    for i, (level, mask) in enumerate(_nz_it.product(
+        ((16.0, 16.5, 17.0, 18.0), (20.0, 21.0, 22.0, 24.0)), _nz_it.product((0, 1), repeat=4)))}
+_nz_rich = {**_NZ_HOLIDAY, "comfort_temp_day_weekend": 22.0, "comfort_temp_night_weekend": 20.5}
+
+
+def _nz_moves(config, base, ask, step):
+    """The groups with a target the tile does not move by ``step``, or a bound it moves."""
+    before, after = _nz_read(config, {})[1], _nz_read(base, ask)[1]
+    return [g for g, was in before.items() if any(
+        (value := getattr(was, n)) is not None and abs(getattr(after[g], n) - value - step) > 1e-9 for n in _NZ_TARGETS)
+        or any(getattr(was, n) != getattr(after[g], n) for n in _NZ_BOUNDS)]
+
+
+_nz_still, _nz_unshifted, _nz_inverted = [], 0, []
+for _nz_schedule, _nz_state, _nz_widen in _nz_it.product(({}, _nz_rich), (None, _NZ_GONE), ((), (1.5,))):
+    _nz_cfg = _nz_house(_nz_many, **_nz_schedule)
+    _nz_rec = _nz_banded(_nz_cfg, _nz_state, _nz_widen)
+    _nz_inverted += [c for c in _nz_zs.zone_configs(_nz_rec) if c.min_temp > c.max_temp]
+    for _nz_name, _nz_step in (("target_minus_1", -1.0), ("target_plus_1", 1.0)):
+        _nz_ask = dict(_nz_tiles.specs(_nz_rec, 6.0))[_nz_name]
+        _nz_still += _nz_moves(_nz_rec, _nz_rec, _nz_ask, _nz_step)
+        if _nz_state is None and not _nz_widen:  # the what-if of a house at home applies no bands
+            _nz_still += _nz_moves(_nz_cfg, _nz_cfg, _nz_ask, _nz_step)
+        _nz_unshifted += len(_nz_moves(_nz_rec, _nz_rec, {k: v for k, v in _nz_ask.items() if k != "zone_shift_c"}, _nz_step))
+R.check(
+    "a degree tile moves every target of every group by its degree and no bound, with bands and without; "
+    "without the shift it misses groups (control), and no floor stands over its ceiling",
+    not _nz_still and _nz_unshifted > 100 and not _nz_inverted,
+    f"unmoved {_nz_still[:5]} without the shift {_nz_unshifted} inverted {len(_nz_inverted)}",
+)
+_nz_saved = [
+    (ask, g) for ask in ({"comfort_temp_day": 19.0}, {"min_temp": 17.0}, {"max_temp": 22.0}, {"target_temp": 20.0}, _nz_house_ask)
+    for g, got in _nz_read(_nz_house(_nz_many, **_nz_rich), ask)[1].items()
+    if any(getattr(got, n) != getattr(_nz_read(_nz_banded(_nz_house(_nz_many, **{**_nz_rich, **ask})), {})[1][g], n)
+           for n in (*_NZ_TARGETS, "min_temp", "max_temp"))]
+R.check("on a house that is not away an ask equals saving the setting and solving", not _nz_saved, repr(_nz_saved[:4]))
+_nz_drop_cfg = _nz_banded(_nz_house(), _NZ_GONE, (1.5,))
+R.check(
+    "away's drop is each group's own: its floor before away less its floor before any widening",
+    _nz_zs.zone_away_drops(_nz_drop_cfg, 3.0) == [3.0, 0.0, 5.0, 0.0, 8.0, 1.5]
+    and _nz_zs.zone_away_drops(_nz_house(), None) == [None] * 6,
+    repr(_nz_zs.zone_away_drops(_nz_drop_cfg, 3.0)),
+)
+
+
+# The solver on groups. A plant of ``groups`` in a house of the shared profile.
+def _nz_opt(groups, dhw=False, config=None, **plant):
+    stored = {**_nz_plant(dhw=dhw, **plant), "zone_groups": _nz_stored(groups)}
+    params = _DspTP.from_config(stored)
+    params.dhw_enabled = dhw
+    return _DspOpt(_DspTM(params), config or _DspCfg.from_mapping(stored))
+
+
+def _nz_emitter(slab):
+    return {"emitter_kind": "slab", "slab_mass_kwh_per_k": 4.0, "slab_transfer_kw_per_k": 0.4} if slab else {}
+
+
+def _nz_pair(slab, warm=21.0, cool=19.0):
+    """Two equal groups that differ in their targets alone."""
+    return [_NzSpec(g, g, thermal_mass_kwh_per_k=3.0, adjacency=((other, 0.2),), comfort_day_c=day, comfort_night_c=day,
+                    comfort_min_c=day - 2.0, **_nz_emitter(slab))
+            for g, other, day in (("a", "b", warm), ("b", "a", cool))]
+
+
+def _nz_calm(n, out):
+    return _NzWeather(outdoor_temps=np.full(n, out), wind_speeds=np.zeros(n), precipitation=np.zeros(n),
+                      solar_radiation=np.zeros(n))
+
+
+_NZ_START = _NzState(room_temperature=20.0, slab_temperature=23.0, upper_floor_temperature=20.0,
+                     lower_floor_temperature=20.0, buffer_tank_temperature=35.0, outdoor_temperature=-5.0)
+_NZ_VALVED = {"mixing_valve_mode": "smart_read", "buffer_tank_volume": 500.0}
+
+
+def _nz_held(opt, out=-5.0):
+    return _dsp_om._level_held_state(opt.model, _NZ_START, _nz_calm(4, out), opt.target)
+
+
+def _nz_steady_kw(opt, targets, out=-5.0):
+    """The steady need by hand: each group's loss to outdoors, less the gains; the exchange cancels in the sum."""
+    p = opt.model.params
+    share = p.house_heat_loss_base * p.house_heat_loss_scale / len(targets)
+    return sum(share * (t - out) for t in targets) - p.internal_gains
+
+
+_nz_refs = {}
+for _nz_slab, _nz_plant_kw, (_nz_w, _nz_c) in _nz_it.product((False, True), ({}, _NZ_VALVED), ((21.0, 19.0), (21.0, 21.0))):
+    _nz_o = _nz_opt(_nz_pair(_nz_slab, _nz_w, _nz_c), **_nz_plant_kw)
+    _nz_h = _nz_held(_nz_o)
+    _nz_kw = _dsp_om._emitter_need(_nz_o.model, _nz_h, _nz_h.zone_temperatures, -5.0, 0.0, 0.0, 0.0, 0.25, 1.0)
+    _nz_refs[_nz_slab, bool(_nz_plant_kw), _nz_c] = (
+        _nz_h.zone_temperatures, round(_nz_kw - _nz_steady_kw(_nz_o, (_nz_w, _nz_c)), 9))
+R.check(
+    "the level reference holds each group at its own target and draws the steady need there: direct and slab, "
+    "valved and not; the house of equal targets is the null",
+    all(temps == (21.0, cool) and off == 0.0 for (_, _, cool), (temps, off) in _nz_refs.items()),
+    repr(_nz_refs),
+)
+# The booked reference opens settled (ruling 2026-12-24): the stock two floors and the same house stored as two
+# groups book the same day, at the same temperatures. One group, and a house with a group no emitter heats, open level.
+from heatpump_optimizer.zone_groups import legacy_zone_groups as _nz_floors_of  # noqa: E402
+_nz_same = {}
+for _nz_name, _nz_plant_kw in (("none", {}), ("valve", _NZ_VALVED), ("direct slab", {**_NZ_VALVED, "topology_layout": "valve_upper_direct_slab"})):
+    _nz_stock = _DspTP.from_config(_nz_plant(dhw=False, two_zone=True, **_nz_plant_kw))
+    _nz_ends = []
+    for _nz_o in (_DspOpt(_DspTM(_nz_stock), _DspCfg()), _nz_opt(_nz_floors_of(_nz_stock), config=_DspCfg(), two_zone=True, **_nz_plant_kw)):
+        _nz_h = _dsp_om._thermostat_held_state(_nz_o.model, _NZ_START, _nz_calm(4, -5.0), _nz_o.target)
+        _nz_kw, _nz_e = _nz_o._compute_baseline_power(_nz_calm(96, -5.0), _NZ_START, 0.25)
+        _nz_ends.append([_nz_h.upper_floor_temperature, _nz_h.lower_floor_temperature, _nz_h.slab_temperature,
+                         float(_nz_kw.sum()) * 0.25, _nz_e.upper_floor_temperature, _nz_e.lower_floor_temperature])
+    _nz_same[_nz_name] = _nz_ends
+_nz_solo, _nz_dry = _nz_opt([_NzSpec("a", "a", **_nz_emitter(True))]), _nz_opt(
+    [_nz_pair(True)[0], _nz_replace(_nz_pair(True)[1], emitter_share=0.0)])
+R.check(
+    "two floors and the same house as two groups open the reference alike and book the same day, without a valve, "
+    "behind one and around one; one group, and a house with a group that has no emitter, open level",
+    all(np.allclose(stock, groups, atol=1e-3) and abs(stock[0] - stock[1]) > 0.1 for stock, groups in _nz_same.values())
+    and all(_dsp_om._thermostat_held_state(o.model, _NZ_START, _nz_calm(4, -5.0), o.target) == _nz_held(o) for o in (_nz_solo, _nz_dry)),
+    repr(_nz_same),
+)
+
+_nz_o = _nz_opt(_nz_pair(True))
+_nz_h, _nz_l = _dsp_om._thermostat_held_state(_nz_o.model, _NZ_START, _nz_calm(4, -5.0), _nz_o.target), _nz_held(_nz_o)
+_nz_booked = _nz_o._compute_baseline_power(_nz_calm(24, -5.0), _NZ_START, 0.25)[0]
+_nz_anchor = _nz_o._start_anchor(_nz_booked, _nz_calm(24, -5.0), _NZ_START, 0.25, None)
+R.check(
+    "groups open settled whatever the two-floor flag says, and the solver's starts still anchor on the level reference",
+    abs(_nz_h.zone_temperatures[1] - _nz_l.zone_temperatures[1]) > 0.5 and _nz_l.zone_temperatures == (21.0, 19.0)
+    and np.array_equal(_nz_anchor, _nz_o._compute_baseline_power(_nz_calm(24, -5.0), _NZ_START, 0.25, start=_nz_l)[0])
+    and not np.array_equal(_nz_anchor, _nz_booked),
+    f"{_nz_h.zone_temperatures} {_nz_l.zone_temperatures}",
+)
+# A group warmer than the water draws nothing, and a tank over the curve feeds no more than the curve.
+from heatpump_optimizer import valve_store as _nz_vs  # noqa: E402
+_nz_sunny = [_nz_replace(g, solar_share=share, adjacency=()) for g, share in zip(_nz_pair(False), (1.0, 0.0))]
+_nz_o = _nz_opt(_nz_sunny, **_NZ_VALVED)
+_nz_sky0 = (5.0, 0.0, 0.0, 600.0)
+_nz_rows = _nz_vs._valve_draw_circuits(_nz_o.model, _NZ_START, *_nz_sky0[:3])
+_nz_cool, _nz_hot, _nz_top0 = (_nz_vs._settled_groups(_nz_o.model, _NZ_START, _nz_sky0, _nz_rows, level) for level in (15.0, 60.0, _nz_rows[0][1]))
+_nz_p, _nz_u = _nz_o.model.params, _nz_zs.demand_terms(_nz_o.model, _nz_zs.zone_table(_nz_o.model.params), *_nz_sky0[1:])[0]
+R.check(
+    "a settled group the sun holds above the water draws nothing and stands where its gains hold it; a tank over the curve feeds the curve",
+    abs(_nz_cool[0].zone_temperatures[0] - (5.0 + (_nz_u[1] + _nz_u[2]) / _nz_u[0])) < 1e-9 and _nz_cool[0].zone_temperatures[0] > 15.0
+    and _nz_cool[0].zone_temperatures[1] < 15.0 < _nz_rows[0][1] < 60.0 and _nz_hot == _nz_top0,
+    f"{_nz_cool} {_nz_hot} {_nz_rows}",
+)
+
+# One pump feeds both groups in a fixed split, so the reference can keep both only where the split is their needs'.
+_nz_drift = {}
+for _nz_slab in (False, True):
+    _nz_o = _nz_opt(_nz_pair(_nz_slab))
+    _nz_p = _nz_o.model.params
+    _nz_side = _nz_p.house_heat_loss_scale * _nz_p.house_heat_loss_base / 2.0 + 0.4  # a kelvin of loss, two of exchange
+    _nz_need = [_nz_steady_kw(_nz_o, (21.0, 19.0)) / 2.0 + side for side in (_nz_side, -_nz_side)]
+    _nz_o = _nz_opt([_nz_replace(g, emitter_share=kw) for g, kw in zip(_nz_pair(_nz_slab), _nz_need)])
+    _nz_kw, _nz_end = _nz_o._compute_baseline_power(_nz_calm(96, -5.0), _NZ_START, 0.25)
+    _nz_drift[_nz_slab] = (np.ptp(_nz_kw), max(abs(t - own) for t, own in zip(_nz_end.zone_temperatures, (21.0, 19.0))))
+R.check(
+    "a day of the reference from its held state stays there: a level draw and each group at its target",
+    all(swing < 0.02 and off < 0.05 for swing, off in _nz_drift.values()),
+    repr(_nz_drift),
+)
+
+
+def _nz_weak(slab):
+    opt = _nz_opt(_nz_pair(slab))
+    opt.model.params.max_electrical_power = 1.0
+    return opt
+
+
+def _nz_unreachable(opt, held):
+    need = _dsp_om._emitter_need(opt.model, held, held.zone_temperatures, -15.0, 0.0, 0.0, 0.0, 0.25, 1.0)
+    return _dsp_om._held_unreachable(opt.model, held, need, (-15.0, 0.0, 0.0, 0.0), None)
+
+
+_nz_sags = {}
+for _nz_slab in (False, True):
+    _nz_o = _nz_weak(_nz_slab)
+    _nz_h = _nz_held(_nz_o, -15.0)
+    _nz_t = max(_nz_h.zone_temperatures)
+    _nz_up = _nz_zs.held_zones(_nz_o.model, _NZ_START, (-15.0, 0.0, 0.0, 0.0), tuple(min(t, _nz_t + 0.01) for t in (21.0, 19.0)))
+    _nz_sags[_nz_slab] = (_nz_h.zone_temperatures, _nz_unreachable(_nz_o, _nz_h), _nz_unreachable(_nz_o, _nz_up))
+R.check(
+    "with too small a pump the held groups sag to the highest state the step can hold, none above its own target",
+    all(t[0] < 21.0 and t[1] <= 19.0 and t[1] == min(19.0, t[0]) and not here and above
+        for t, here, above in _nz_sags.values()),
+    repr(_nz_sags),
+)
+# Behind the valve with a pump large enough, the curve's top is the ceiling. Two level groups settle there, as two
+# floors do; a store room it would heat past its own target is not left there, and the sag caps it.
+_nz_tops = {}
+for _nz_c in (21.0, 14.0):
+    _nz_o = _nz_opt(_nz_pair(False, 21.0, _nz_c), **_NZ_VALVED, mixing_valve_target=15.0)
+    _nz_o.model.params.max_electrical_power = 50.0
+    _nz_at = _nz_zs.held_zones(_nz_o.model, _NZ_START, (-15.0, 0.0, 0.0, 0.0), _nz_o.target)
+    _nz_at.buffer_tank_temperature = 60.0
+    _nz_top = _dsp_om._held_at_valve_top(_nz_o.model, _nz_at, 1e3, (-15.0, 0.0, 0.0, 0.0), None)
+    _nz_tops[_nz_c] = (None if _nz_top is None else max(_nz_top.zone_temperatures) < 21.0, _nz_held(_nz_o, -15.0).zone_temperatures[1])
+R.check(
+    "where the valve's curve is the ceiling, groups settle at it only while none passes its own target",
+    _nz_tops[21.0][0] is True and _nz_tops[14.0][0] is None and _nz_tops[14.0][1] <= 14.0,
+    repr(_nz_tops),
+)
+
+_nz_o = _nz_opt(_nz_pair(True))
+_nz_sky = (-5.0, 3.0, 0.0, 100.0)
+_nz_short = [_nz_zs.shortfall_kw(_nz_o.model, _nz_o.target, (t, t), _nz_sky, None)
+             for t in ((21.0, 19.0), (21.0, 18.0), (22.0, 18.0))]
+_nz_ua = _nz_zs.demand_terms(_nz_o.model, _nz_zs.zone_table(_nz_o.model.params), *_nz_sky[1:])[1][0]
+R.check(
+    "a plan that gives each group its own target has no comfort shortfall, and one group's warmth does not pay for another's cold",
+    _nz_short[0] == 0.0 and abs(_nz_short[1] - _nz_ua) < 1e-9 and _nz_short[2] < _nz_short[1]
+    and abs(_nz_short[2] - (_nz_short[1] - _nz_ua)) < 1e-9,
+    f"{_nz_short} per kelvin {_nz_ua}",
+)
+
+_nz_caps = _nz_zs.zone_caps(_nz_o.model.params, (21.0, 19.0), -5.0)
+_nz_sustained = _nz_zs.held_zones(_nz_o.model, _NZ_START, (-5.0, 0.0, 0.0, 0.0), (21.0, 19.0)).zone_slab_temperatures
+R.check(
+    "stored heat counts each group's air to its own target and its slab to what sustains it, its neighbour's draw included",
+    (_nz_caps["air:a"], _nz_caps["air:b"]) == (21.0, 19.0)
+    and np.allclose([_nz_caps["slab:a"], _nz_caps["slab:b"]], _nz_sustained, atol=1e-9)
+    and _nz_caps["slab:a"] - 21.0 > _nz_caps["slab:b"] - 19.0,
+    f"{_nz_caps} {_nz_sustained}",
+)
+
+_nz_wide = _nz_zs.zone_table(_nz_opt([_NzSpec("a", "a", ua_share=3.0, area_share=1.0), _NzSpec("b", "b", ua_share=1.0, area_share=3.0)]).model.params)
+_nz_wide_p = _nz_opt([_NzSpec("a", "a", ua_share=3.0), _NzSpec("b", "b", ua_share=1.0)]).model.params
+_nz_wide_ua = _nz_wide_p.house_heat_loss_base * _nz_wide_p.house_heat_loss_scale
+R.check(
+    "the house's demand is each group's loss at its own target; one figure for the house weighs them by loss; "
+    "two floors' room heat over other groups is shared by area, a figure per group is that group's",
+    abs(_nz_zs.steady_loss_kw(_nz_wide_p, (21.0, 17.0), -5.0) - _nz_wide_ua * (0.75 * 26.0 + 0.25 * 22.0)) < 1e-9
+    and _nz_zs.steady_loss_kw(_nz_wide_p, (21.0, 21.0), -5.0) == _nz_zs.steady_loss_kw(_nz_wide_p, 21.0, -5.0)
+    and _nz_zs.ua_mean(_nz_wide_p, (21.0, 17.0)) == 20.0 and _nz_zs.ua_mean(_nz_wide_p, 21.0) == 21.0
+    and _nz_zs.zone_room_heat(_nz_wide, (0.1, 0.2)) == (0.1, 0.2)
+    and np.allclose(_nz_zs.zone_room_heat(_nz_wide, (0.1, 0.2, 0.1)), (0.1, 0.3)),
+    f"{_nz_zs.zone_room_heat(_nz_wide, (0.1, 0.2, 0.1))}",
+)
+_nz_two_air = np.array([[21.0, 18.9, 21.0, 19.0], [17.0, 17.0, 16.4, 16.0]])
+_nz_bound = _nz_zs.binding_room(_nz_two_air, np.array([[19.0] * 3, [16.0] * 3]))
+R.check(
+    "the binding group is the one with the least margin over its own floor, not the coldest; the first of equals",
+    _nz_bound[0].tolist() == [21.0, 18.9, 16.4, 19.0] and _nz_bound[1].tolist() == [19.0, 16.0, 19.0],
+    repr(_nz_bound),
+)
+
+_nz_weak_slab = [_nz_pair(False)[0], _nz_replace(_nz_pair(True)[1], slab_transfer_kw_per_k=0.001)]
+_nz_wp = _nz_opt(_nz_weak_slab).model.params
+_nz_wc = _nz_zs.zone_caps(_nz_wp, (21.0, 19.0), -5.0)
+_nz_mean = _dsp_om.slab_settlement_cap(_nz_o.model.params, 21.0, -5.0)
+_nz_alike = _nz_zs.zone_caps(_nz_o.model.params, 21.0, -5.0)
+R.check(
+    "a direct group has no slab to cap, a weak slab's cap stops at the store's own; the house's one slab cap is the groups' mean by mass",
+    set(_nz_wc) == {"air:a", "air:b", "slab:b"} and _nz_wc["slab:b"] == _nz_wp.buffer_max_temp
+    and abs(_nz_mean - 0.5 * (_nz_alike["slab:a"] + _nz_alike["slab:b"])) < 1e-9
+    and _dsp_om.slab_settlement_cap(_nz_opt(_nz_pair(False)).model.params, 21.0, -5.0) == 21.0,
+    f"{_nz_wc} {_nz_mean} {_nz_alike}",
+)
+_nz_wood = _nz_opt(_nz_pair(True), **_NZ_VALVED)
+_nz_wood.model.params.wood_tank_configured = True
+_nz_ws = [_nz_wood._stored_thermal_energy(_nz_replace(_NZ_START, wood_tank_temperature=t)) for t in (40.0, 50.0)]
+R.check(
+    "the wood tank beside zone groups is a store of the settlement",
+    _nz_wood.model.params.two_tank_modelled and abs(_nz_ws[1] - _nz_ws[0] - 10.0 * _nz_wood.model.params.wood_tank_thermal_mass) < 1e-9,
+    f"{_nz_wood.model.params.two_tank_modelled} {_nz_ws}",
+)
+
+# The K-form against the two-floor functions it replaced, their answers on the same inputs taken from the tree before the move.
+_NZ_FROZEN = [
+    "0x1.1a7fffffffffap+7",
+    "0x1.01851eb851eb7p-1",
+    "0x1.033897396d092p+5",
+    "0x1.0ed78d4fdf3b6p+8",
+    "0x1.769999999999ap+4",
+    "0x1.4d6625d51f878p+1",
+]
+_nz_two = _DspOpt(_DspTM(_DspTP.from_config({**_nz_plant(two_zone=True), "upper_floor_area_ratio": 0.6})), _DspCfg())
+_nz_kstate = _NzState(room_temperature=20.4, upper_floor_temperature=20.4, lower_floor_temperature=19.7,
+                      slab_temperature=24.3, buffer_tank_temperature=31.0, outdoor_temperature=-4.0)
+_nz_air = np.array([[20.0, 18.2, 23.4, 21.1]]), np.array([[20.0, 19.4, 17.1, 21.9]])
+_nz_frozen = [
+    *_nz_two._comfort_terms(_nz_air[0][0], *(a[0] for a in _nz_air), np.full(3, 21.0), np.full(3, 19.0), np.full(3, 23.0), np.full(3, 2.0)),
+    _dsp_om._emitter_need(_nz_two.model, _nz_kstate, 21.0, -4.0, 5.0, 0.7, 120.0, 0.25, 1.0),
+    _nz_two._stored_thermal_energy(_nz_kstate, caps={"room": 20.0, "slab": 23.0}),
+    _dsp_om.slab_settlement_cap(_nz_two.model.params, 21.0, -4.0, (0.1, 0.2)),
+    _nz_two._terminal_cost(np.linspace(0.5, 1.5, 3), np.full(3, -4.0))[0](*(_nz_air[i][0] for i in (0, 1, 0, 1, 1))),
+]
+R.check(
+    "two floors read the zone table to the bit: comfort, demand, stored heat, slab cap and terminal cost as the older forms had them",
+    [float(v).hex() for v in _nz_frozen] == _NZ_FROZEN,
+    repr([float(v).hex() for v in _nz_frozen]),
+)
+
+
+def _nz_solve(opt, n=48, out=-2.0, prices=None, state=_NZ_START, **more):
+    steps = np.arange(n)
+    return opt.optimize(inputs=_nz_inputs(
+        initial_state=state, prices=1.0 + 0.8 * np.sin(steps / n * 4 * np.pi) if prices is None else prices,
+        outdoor_temps=np.full(n, out), wind_speeds=np.full(n, 2.0), precipitation=np.zeros(n),
+        solar_radiation=np.zeros(n), start_time=datetime(2026, 1, 15), **more))
+
+
+_nz_both = {flag: _nz_solve(_nz_opt(_nz_pair(True), two_zone=flag), n=24) for flag in (False, True)}
+_nz_flagged = _nz_both[True]
+R.check(
+    "groups stored on a house whose two-floor flag is still set take the groups' arm, their ids in order; "
+    "no floors, no per-zone setpoints, and the sensor's track is the first group's",
+    list(_nz_flagged.zone_temps) == ["a", "b"] and _nz_flagged.zone_trajectories(True) is None
+    and _nz_flagged.upper_setpoints == [] and _nz_flagged.sensor_trajectory(True) == _nz_flagged.zone_temps["a"]
+    and _nz_flagged.status == _nz_both[False].status == "optimal",
+    f"{_nz_flagged.status} {list(_nz_flagged.zone_temps)}",
+)
+_nz_step = _nz_both[False].settlement_schedule[5]
+_nz_mid = [0.5 * (track[5] + track[6]) for track in _nz_both[False].zone_temps.values()]
+_nz_so = _nz_opt(_nz_pair(True))
+_nz_by_hand = _nz_zs.shortfall_kw(_nz_so.model, (21.0, 19.0), (_nz_mid, _nz_mid), (-2.0, 2.0, 0.0, 0.0), None) / _nz_step["steady_cop"]
+R.check(
+    "the published settlement books the groups' own shortfall, each against its own target",
+    abs(_nz_step["comfort_kw"] - _nz_by_hand) < 1e-9 and _nz_by_hand > 0.0,
+    f"{_nz_step} {_nz_by_hand}",
+)
+_nz_cold_start = _nz_replace(_NZ_START, zone_temperatures=(20.5, 15.0), zone_slab_temperatures=(24.0, 16.0))
+_nz_off = _nz_solve(_nz_opt(_nz_pair(True)), n=24, state=_nz_cold_start, space_pins=None,
+                    power_caps_extra=np.zeros(24))
+_nz_b = np.array(_nz_off.zone_temps["b"][1:])
+R.check(
+    "the breach report and the reasons read the group with the least margin over its own floor, not the first",
+    abs(_nz_off.predictive_info["power_cap_breach_c"] - float(np.max(16.5 - _nz_b))) < 2e-3  # night floors
+    and min(_nz_off.zone_temps["a"]) - 18.5 > min(_nz_off.zone_temps["b"]) - 16.5,
+    f"{_nz_off.predictive_info.get('power_cap_breach_c')} {_nz_b.min()}",
+)
+
+# One zone cut into K equal, equally coupled groups is the same house. K = 1's own objective moves by 0.9 % over
+# four BLAS kernels on the day whose floor binds, so the two sides may stand twice that apart.
+_NZ_SPLIT_REL = 0.018
+
+
+def _nz_cut(k):
+    return [_NzSpec(f"z{i}", f"z{i}", thermal_mass_kwh_per_k=6.0 / k,
+                    adjacency=tuple((f"z{j}", 0.1) for j in range(k) if j != i)) for i in range(k)]
+
+
+_nz_split = {
+    (k, out, dhw): _nz_solve(_nz_opt(_nz_cut(k), dhw=dhw), n=96, out=out)
+    for k, out, dhw in ((1, 5.0, False), (8, 5.0, False), (1, -18.0, False), (2, -18.0, False), (8, -18.0, False),
+                        (1, -18.0, True), (8, -18.0, True))}
+_nz_cost = {key: r.objective_value for key, r in _nz_split.items()}
+_nz_tracks = {key: np.array(list(r.zone_temps.values())) for key, r in _nz_split.items()}
+R.check(
+    "one zone cut into K equal groups plans as the one: the same cost, on a mild day the same temperatures, "
+    "and all its groups alike, with hot water and without",
+    abs(_nz_cost[8, 5.0, False] / _nz_cost[1, 5.0, False] - 1.0) < 1e-5
+    and np.max(np.abs(_nz_tracks[8, 5.0, False] - _nz_tracks[1, 5.0, False])) < 0.05
+    and all(_nz_cost[k, -18.0, dhw] < _nz_cost[1, -18.0, dhw] * (1.0 + _NZ_SPLIT_REL)
+            for k, dhw in ((2, False), (8, False), (8, True)))
+    and all(np.max(np.ptp(t, axis=0)) < 1e-6 for t in _nz_tracks.values()),
+    repr(_nz_cost),
+)
+
+# Bounds, the mold guard and the room lift, one row per group.
+_nz_k4 = _nz_house({
+    "a": {}, "b": _NZ_GROUPS["cold"], "c": _NZ_GROUPS["store"], "d": {"comfort_day_c": 20.0, "comfort_night_c": 20.0}})
+_nz_specs = [_NzSpec(z.group_id, z.group_id, rooms=(f"sensor.{z.group_id}1", f"sensor.{z.group_id}2"),
+                     comfort_day_c=z.day_c, comfort_night_c=z.night_c, comfort_min_c=z.min_c, comfort_max_c=z.max_c)
+             for z in _nz_k4.zones]
+_nz_k4 = _DspCfg.from_mapping({"zone_groups": _nz_stored(_nz_specs)})
+_nz_k4_opt = _DspOpt(_DspTM(_DspTP.from_config({"zone_groups": _nz_stored(_nz_specs)})), _nz_k4)
+_nz_noon = datetime(2026, 1, 15, 10)  # a Thursday
+_nz_when, _nz_hours = _dsp_om._step_clock(_nz_noon, 8, 0.25)
+
+
+def _nz_floors(config=_nz_k4, **limits):
+    opt = _DspOpt(_nz_k4_opt.model, config)
+    return opt._build_comfort_bounds(_nz_hours, 8, limits.get("min_temp_margins"), limits.get("floors"), _nz_when,
+                                     limits.get("room_lifts"), limits.get("zone_lifts"))[1]
+
+
+_nz_gone_cfg = _nz_replace(_nz_k4, **_nz_away.solve_bands(_nz_k4, _NZ_TANK, _NZ_GONE)[0])
+_nz_mold = {name: _nz_floors(config, floors=np.full(8, 18.0))[:, 0].tolist()
+            for name, config in (("home", _nz_k4), ("away", _nz_gone_cfg))}
+R.check(
+    "the mold guard holds a store room at its own target, also while away, and a group without figures at the house's floor",
+    _nz_mold == {"home": [19.0, 17.0, 14.0, 19.0], "away": [18.0, 17.0, 14.0, 18.0]},
+    repr(_nz_mold),
+)
+
+
+def _nz_room(entity, temp, target=21.0):
+    return _nz_rooms.RoomReading(entity, temp, target_c=target, hvac_mode="heat")
+
+
+_nz_readings = [_nz_room(f"sensor.{g}{i}", t, t) for g, t in (("a", 21.0), ("c", 14.0), ("d", 20.0)) for i in (1, 2)] + [
+    _nz_room("sensor.b1", 15.9, 17.0), _nz_room("sensor.b2", 17.0, 17.0), _nz_room("sensor.loose", 12.0)]
+_nz_warm = (21.0, 17.0, 14.0, 20.0)
+_nz_lift = _nz_rooms.resolve(_nz_readings, None, None, _nz_k4, 20.0, _nz_noon, zone_temps=_nz_warm)
+_nz_limits = _nz_rooms.floor_limits(_nz_lift, None, _nz_k4, _nz_noon, 8)
+_nz_raised = _nz_floors(**_nz_limits) - _nz_floors()
+_nz_unread = [_nz_replace(r, problem="stale") if r.entity_id.startswith("sensor.a") else r for r in _nz_readings]
+_nz_partial = _nz_rooms.resolve(_nz_unread, _nz_lift, None, _nz_k4, 20.0, _nz_noon, zone_temps=_nz_warm)
+R.check(
+    "a room short of its target lifts the floor of its own group alone; a colder room in no group lifts nothing",
+    (_nz_lift.entity_id, [h.lift_c for h in _nz_lift.groups]) == ("sensor.b1", [0.0, 1.0, 0.0, 0.0])
+    and np.allclose(_nz_raised, np.array([0.0, 1.0, 0.0, 0.0])[:, None]),
+    f"{_nz_lift} {_nz_raised}",
+)
+R.check(
+    "a group whose rooms do not read lifts nothing and blocks no other; without the groups' temperatures the lift is gated by name",
+    _nz_partial.groups[0].gate == "quorum" and _nz_partial.groups[1].lift_c == _nz_lift.groups[1].lift_c and _nz_partial.gate is None
+    and _nz_rooms.resolve([r for r in _nz_unread if "b" not in r.entity_id], None, None, _nz_k4, 20.0, _nz_noon, zone_temps=_nz_warm).gate is None
+    and _nz_rooms.resolve(_nz_readings, None, None, _nz_k4, 20.0, _nz_noon).gate == "house_unknown"
+    and _nz_rooms.resolve(_nz_readings, None, "away", _nz_k4, 20.0, _nz_noon, zone_temps=_nz_warm).gate == "away",
+    repr(_nz_partial),
+)
+_nz_late = datetime(2026, 1, 15, 4)
+_nz_night = _nz_rooms.floor_limits(
+    _nz_replace(_nz_lift, groups=tuple(_nz_replace(h, lift_c=1.0, anchor_c=5.0) for h in _nz_lift.groups)),
+    None, _nz_k4, _nz_late, 4)["zone_lifts"][:, 0].tolist()
+R.check(
+    "each group's lift stops at its own target: the room between its own night floor and night target",
+    _nz_night == [1.0, 1.0, 1.0, 1.0] and _nz_rooms.floor_limits(
+        _nz_replace(_nz_lift, groups=tuple(_nz_replace(h, lift_c=3.0, anchor_c=5.0) for h in _nz_lift.groups)),
+        None, _nz_k4, _nz_late, 4)["zone_lifts"][:, 0].tolist() == [1.0, 1.0, 1.5, 1.5],
+    f"{_nz_night}",
+)
+from heatpump_optimizer import slot_drivers as _nz_sd  # noqa: E402
+_nz_rows = _nz_sd.away_floor_drops(_nz_gone_cfg, _nz_hours, _nz_when, 3.0)
+_nz_bare = _DspOpt(_nz_k4_opt.model, _DspCfg())
+R.check(
+    "the why-now drop has a row per group; a caller whose configuration names no groups solves the model's",
+    _nz_rows.shape == (4, 8) and _nz_rows[:, 0].tolist() == [3.0, 0.0, 0.0, 3.0]
+    and _nz_bare.target == _nz_k4_opt.target == (21.0, 17.0, 14.0, 20.0),
+    f"{_nz_rows[:, 0]} {_nz_bare.target}",
+)
+
+# The valve holds one target for all groups: a solve on a day with a price peak proposes the warmest floor.
+_nz_hold_opt = _nz_opt(_nz_pair(True), **{**_NZ_VALVED, "mixing_valve_mode": "smart_write"})
+_nz_hold_opt.model.params.valve_write_configured = True
+_nz_seen = []
+_nz_derive = _nz_hold_opt._derive_hold_schedule
+_nz_hold_opt._derive_hold_schedule = lambda *a: (_nz_seen.append((a, _nz_derive(*a))), _nz_seen[-1][1])[1]
+_nz_peak = np.where(np.arange(48) < 12, 0.2, np.where(np.arange(48) < 36, 1.0, 5.0))
+_nz_held_plan = _nz_solve(_nz_hold_opt, prices=_nz_peak)
+_nz_target = _nz_seen[0][1]
+R.check(
+    "a house with groups and a valve the plan may write solves a day with a price peak; a hold asks the "
+    "warmest of the groups' floors",
+    _nz_held_plan.status == "optimal" and _nz_target is not None and _nz_target.shape == (48,)
+    and set(_nz_target.tolist()) - {float(_nz_target.max())} <= set(np.max(_nz_seen[0][0][2], axis=0).tolist()),
+    f"{_nz_held_plan.status} {_nz_target}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

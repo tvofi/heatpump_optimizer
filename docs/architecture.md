@@ -223,7 +223,8 @@ custom_components/heatpump_optimizer/
 │                         #   one-zone and two-floor house in the same shape
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
 │                         #   length; and the older step of two floors
-├── zone_solver.py        # Each zone group's own comfort figures in one solve, after the rules of a mode
+├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
+│                         #   stored heat and the reference thermostat, over one table of zones
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
