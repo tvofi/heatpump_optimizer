@@ -1,0 +1,15 @@
+view control gesture | used | editor open: base, part | with a service call | ruled | different
+process .clickable click | 3 | 0, 0 | 0 | 0 | 0
+process .close click | 3 | 0, 0 | 0 | 0 | 0
+process .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+process .expand click | 3 | 0, 0 | 0 | 0 | 0
+process .expanded click | 3 | 0, 0 | 0 | 0 | 0
+process .plumbing-save click | 2 | 0, 0 | 2 | 0 | 0
+process .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+process .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+process .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+process data-plumbing click | 8 | 2, 4 | 0 | 0 | 2
+most elements a selector found under its root: .asst-ask 0; .asst-export 1; .asst-validate 1; .boost-act 0; .boost-pill 0; .boost-strip 0; .chip 10; .dlg-tab 7; .fact-act 0; .fact-row 0; .layout-save 0; .layout-tidy 0; .layout-undo 0; .plumbing-save 1; .vc-in 2; .vc-out 2; .vc-reset 2; .wi-add 1; .wi-add-quiet 1; .wi-add-wood 1; .wi-apply 1; .wi-auto 1; .wi-dhw-min 1; .wi-pin 1; .wi-quiet-days, .wi-quiet-action 0; .wi-quiet-frac 1; .wi-quiet-remove 1; .wi-remove 0; .wi-remove-wood 0; .wi-reset 1; .wi-revert 1; .wi-save 1; .wi-temp 1; .wi-viewreset 0; .wi-wood-start, .wi-wood-end, .wi-wood-liters 0; [data-layout-edit] 1; [data-plumbing] 6; [data-scenario-toggle] 0; [data-setup-view] 2; [data-tank] 2; input[type=time] 0
+DIFF buf=yes|heat=wood|valve=yes|dhw=tank|zones=2 process #165 open: false -> true
+DIFF buf=yes|heat=wood|valve=yes|dhw=tank|zones=2 process #168 open: false -> true
+RESULT gestures=34 ruled=0 different=2 threw=0 vacuous=2

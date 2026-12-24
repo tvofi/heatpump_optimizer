@@ -1,71 +1,43 @@
-Design review: revise 8884ad75eabd9a371a5b68f94749fbcd359459f2: product-tradeoff-regression, class-open
+Design review: approve d7b6d60b4246fd89c2d7c624c55c4aab7b457e75
 
-Group R12-MOVE-M5-CARD-SPLIT. Measured on dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4 with `proto/proto.py` parts 1234 applied (0 misses). "The card" is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; card lines are the base's unless marked "proto".
+Group R12-MOVE-M5-CARD-SPLIT, delta review against the verdict `8047dc423616` on `8884ad75`. Measured on the note's own base `dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4` with `proto/proto.py` parts 1234 (0 misses). "The card" is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; card lines are the prototype's.
 
-## The note's figures stand on that tree
+## The three points of the first round
 
-| reading | note | here |
-|---|---|---|
-| `score.py --diff` | 99 -> 47, 67 -> 14, +1.06 | 99 -> 47, 67 -> 14, +1.0589, no other metric listed |
-| `tests/card.mjs`, base and prototype | 2277 ok, exit 0 | 2277 ok, exit 0, outputs byte-identical |
-| `tests/card_drift.mjs` against the base commit | 50 of 50 identical | 50 of 50 identical |
-| `tests/card_browser.mjs`, prototype | 165 ok | 165 ok, exit 0 (base not run here) |
-| `proto/equiv.mjs` | 1515 compared, 0 differ; perturbed 27 | the same |
-| `proto/render_matrix.mjs` | 2095 cells, 769 distinct, 0 differ | the same |
+1. **Tank and plumbing buttons open the layout editor: answered.** `LayoutEditor.attach` (21784) binds `[data-layout-edit]`, which `LayoutEditor.barHtml` (21737) alone writes; the plumbing buttons (20754) and the tank buttons (21151, 21153) keep the class and carry no mark. In the replay "Edit layout" opens the editor in base and prototype, a lit tank or plumbing button only in the base. The matches per moved selector are stated in the note and agree with the probe's print.
+2. **A gesture check was missing: answered.** `proto/gestures.mjs` rerun here: 731 gestures, 48 ruled, 0 different, the same last line as `proto/gestures.txt`. Planted here, not the note's own perturbation: a lit plumbing button that also toggles the editor. The check fails: 2 of 34 process-view gestures differ, exit 1. The 48 ruled rows are 45 lit plumbing buttons and 3 lit tank buttons without a catalog, as the note says.
+3. **Class-open owner sites: answered.** `proto/rules.py` on the prototype: 24 rules, 124 sites left with a reason, 0 unexplained. Read by hand against it: `canCall`, `stopPropagation`, the coupling, every `addEventListener` and every `.layout-edit-toggle`. No open site found.
 
-Not rerun: the per-part score rows, `proto/mutants.py`, `proto/module_probe.cjs` and the matrix's `--perturb`.
+## Decision A
 
-## Revise points
+Ruled by the orchestrator, as the note quotes it: "The layout editor opens only from the 'Edit layout' button. That the first lit plumbing button in the process view opens it today is a fault; the group's selector fix cures it in the same part, with a test that fails on today's card, and the body names it as a behaviour change." The note places the cure, its test and the body line in P2. It adds the same fault on the setup page without a layout catalog; the same line cures it, inside the ruling.
 
-1. **product-tradeoff-regression: P2's `onButton` opens the layout editor from buttons that did not open it.** `design.md`, "The owners", P2: `listen` binds every match. `LayoutEditor.attach` (card 21903; proto 21817) bound the first `.layout-edit-toggle` only. The lit tank buttons (`SetupPage.tankBarHtml`) and the lit plumbing buttons (`plumbingBarHtml`) carry the same class, and `attach` receives the whole dialog (card 23158). In Chromium, admin user, one click on a fresh card each:
+## Order against the other two changes of the card
 
-   | button clicked, lit | base | prototype |
-   |---|---|---|
-   | tank, hot water | `apply_topology`, editor closed | `apply_topology`, **editor open** |
-   | tank, wood | `apply_topology`, editor closed | `apply_topology`, **editor open** |
-   | process view, 1st lit plumbing button | editor open (see decision A) | editor open |
-   | process view, 2nd and 3rd | editor closed | **editor open** |
-
-   Controls: "Edit layout" opens the editor in both builds; an unlit wood tank button opens it in neither. No finding names this change, and "nothing visible may change" is the note's own invariant.
-   Fix wanted: state for each site moved from `querySelector` to `listen`, `onButton` or `onField` how many elements its selector can match under the root it is given, and bind `.layout-edit-toggle` so that no tank or plumbing button gains the handler. In the views probed the other moved selectors match at most one element; `.wi-auto`, `.wi-add-wood` and `.wi-quiet-frac` never rendered in the probe, and by reading the templates each is emitted at most once.
-   Carry: R12-MOVE-M5-CARD-SPLIT
-
-2. **harness: the evidence plan cannot see point 1.** Every suite and probe in the table above passes on the prototype with the regression in it. The matrix compares markup; `design.md`, "Setup matrix", hands gestures to the two suites and the pins, but `tests/card.mjs` clicks a tank button (3861) and reads only the service call, `tests/card_browser.mjs` never touches one, and the P2 pins do not name it.
-   Fix wanted: a gesture check in P2's evidence that compares base and part by clicking each bound control and comparing the editor state and service calls, over the tank and plumbing rows of the D12 matrix. Its perturbation is this prototype's `onButton(root, ".layout-edit-toggle", ..)`, which must fail it.
-   Carry: R12-MOVE-M5-CARD-SPLIT
-
-3. **class-open: rules that get an owner here are still written by hand elsewhere.** `design.md`, "Copies that stay, and why", says of what is left "None is a rule with two owners". That list is the counter's output, and `shape_copies` and the clone window are a floor, never the census (`D7.md` step 8). Left in the prototype and not named in the note:
-   - `canCall`: `bindAwayStrip` (card 10705) still reads `hass && typeof hass.callService === "function"`.
-   - `failedCall`: `runAction` in `attachSetupAssistant` (15738) still writes `L("setup.assistant_err", { err: serviceFailureText(host.hass, err) })`, its exact body; the prototype's pattern takes `errors.*` keys only.
-   - `openEdit`: `editing()` (21803) repeats its condition directly above it.
-   - `readNumber`: `num` in `healthModelHtml` (15198) repeats the empty-value guard with NaN for null; it is R1 of `proto/remaining.txt`, so the sentence quoted above is wrong for it.
-   - `stop`: handlers calling `ev.stopPropagation()` themselves in `bindAwayStrip`, `BoostStrip.bind` (14025), `ExpandedDialog.sync` (16091), `attachProcessSwitch` (20699), `SetupPage.attach` (21268) and `_render` (22962).
-   - `listen` and `onButton`: `ViewWindow.attach` (12084), `Legend.attach` (13405), `attachAdvisorPage` (15602), `attachAdvisorInbox` (15907), `attachProcessSwitch`, and `.plumbing-save` in `SetupPage.attach`.
-   - no owner at all: `(plant.templates || {}).coupling != null`, once in `processInsertManifolds` and once in `processTagRouting`.
-
-   Fix wanted: enumerate each owner's rule by a command that searches for the rule, not the counter, then cover each site or give its reason in one line. Check a site moved to `listen` against point 1 first.
-   Carry: R12-MOVE-M5-CARD-SPLIT
-
-## Decision to route
-
-A. **decision: orchestrator.** The base already has a narrower form of point 1: in the process view there is no "Edit layout" button, so the first match is the first lit plumbing button, and clicking it opens the layout editor. No finding names it. Either this group keeps it as it is, or a finding is opened and the group's selector fix cures it in the same pull request. This is no revise point.
-   Carry: R12-MOVE-M5-CARD-SPLIT
+- The process valve colour `dec1f2eb` is the note's base.
+- R12-MOVE-M3-DUPLICATION at `6f7ec1d16af4f2e2b886cc91462fdfe4459bc0a8` is **not** in that base, and the note does not name it. Tried here: M3 merged into the base (its side of their conflict, with the leftover of N1 repaired by hand), then the prototype. 0 misses, the rule search again 124 and 0 unexplained, and 118 gestures over the process view, the dialog and the savings page: 2 ruled, 0 different. The design holds after M3 as well as before it. M3 changes the texts and `WhatIfPanel`; the parts' anchors there survive.
+- M3 and the valve head conflict with **each other** in the card: seven places, the clamp text in six languages and the minimum's clamp in `WhatIfPanel.html`. That is for whichever of the two lands second, not for this group. See N1.
 
 ## Checked and accepted
 
-- Layout: ADR-R12-044 (`plan/r12` at f35866216b) says "the module layout is the designer's", so owners inside the card file are allowed. The note's reasons (unversioned sibling URL, classic-script loaders) are taken from its text and `proto/module_probe.cjs`, not rerun.
-- The three input differences in "Behaviour" are accepted: each replaces a throw on an input the note says cannot reach the card.
-- Seam: every owner is stateless or acts on what it is handed; no new write path into another module's state.
-- Siblings: the process-flow designs are in the base; the N-zone designs assign their card work to R12-NZONE-CARD-DOCS, which follows this group. No other design ref with r12 in its name claims this seam.
-- Previews: none owed; no view or diagram is new or reshaped.
-- Cost: four serial pull requests of 343 lines added and 471 removed in total fit size L.
+- The four input differences under "Behaviour": the three accepted before, and an infinite reading that now counts as missing.
+- Cost: four serial parts still fit size L. The lower score (+1.00 for +1.06) is explained in the note and above the plan's +0.73.
+- The claims P2 makes in `tests/golden/card_claimed_drift.txt` are two states and one attribute.
+
+Not rerun: `score.py`, `tests/card.mjs` in full, `tests/card_browser.mjs`, `tests/card_drift.mjs`, `proto/equiv.mjs`, `proto/render_matrix.mjs`, `proto/mutants.py`. Their figures are the note's.
 
 ## Notes for the fixer
 
-N1. "Evidence" gates each part on its own lower counter rows, while "Files" lowers them in P4 only and leaves `tests/ci_budgets.json` out of the edited list. Lower the rows in each part: `tests/ci_ratchet.py` refuses growth only, so P1 to P3 would otherwise leave their gain unguarded.
+N1. Start from a base that holds both the valve colour and M3. If their conflict is still open there, taking one side of each hunk is not enough: with M3's side everywhere the card throws "saved is not defined" in `WhatIfPanel.html`, because the valve head's `saved` is used further down.
    Carry: R12-MOVE-M5-CARD-SPLIT
 
-N2. `tests/card.mjs` and `tests/card_drift.mjs` need the payload `tests/plan_view.py` writes; point `HPO_PLANDATA` at one file for both trees, or each looks for its own and stops before its first check.
+N2. The gesture check does not see the What-if fields bound through a selector list or an unquoted attribute: `input[type=time]`, `.wi-quiet-days, .wi-quiet-action` and the three wood fields read 0 matches in `proto/gestures.txt`, because the stub answers neither spelling. With those bindings removed from the prototype it still reports 0 different. `tests/card.mjs` widens the stub's search for its listener census; the same few lines in `gestures.mjs` close the gap. Done here on the dialog: 105 gestures, 0 different, so the prototype's bindings are right; with them removed, 36 differ. Take the wider search into P2's check. The note's sentence that `onField` is called once per selector does not match the prototype, which passes lists.
+   Carry: R12-MOVE-M5-CARD-SPLIT
+
+N3. The boost strip, `.asst-ask`, `.asst-apply` and `[data-scenario-toggle]` are never drawn in the gesture check, though P2 moves their bindings. Draw the boost strip there, or pin its two bindings in `tests/card.mjs`.
+   Carry: R12-MOVE-M5-CARD-SPLIT
+
+N4. A ruled row passes whether or not the fault is gone: "same" counts as good. The cure therefore rests on P2's failing test, so write that first and show it red on the base.
    Carry: R12-MOVE-M5-CARD-SPLIT
 
 Seat token count: not reported by the harness.

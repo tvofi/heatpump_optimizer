@@ -1,0 +1,38 @@
+view control gesture | used | editor open: base, part | with a service call | ruled | different
+dialog .chip click | 3 | 0, 0 | 0 | 0 | 0
+dialog .clickable click | 3 | 0, 0 | 0 | 0 | 0
+dialog .close click | 3 | 0, 0 | 0 | 0 | 0
+dialog .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+dialog .expand click | 3 | 0, 0 | 0 | 0 | 0
+dialog .expanded click | 3 | 0, 0 | 0 | 0 | 0
+dialog .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+dialog .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+dialog .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-add click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-add-quiet click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-add-wood click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-apply click | 3 | 0, 0 | 3 | 0 | 0
+dialog .wi-auto click | 3 | 0, 0 | 3 | 0 | 0
+dialog .wi-day-end change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-day-end click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-day-start change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-day-start click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-dhw-min click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-pin click | 3 | 0, 0 | 3 | 0 | 0
+dialog .wi-quiet-action change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-action click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-days change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-days click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-end change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-end click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-frac change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-frac click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-remove click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-start change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-start click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-reset click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-revert click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-save click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-temp click | 3 | 0, 0 | 0 | 0 | 0
+most elements a selector found under its root: .boost-act 0; .boost-pill 0; .boost-strip 0; .chip 10; .dlg-tab 5; .fact-act 0; .fact-row 0; .layout-save 0; .layout-tidy 0; .layout-undo 0; .plumbing-save 0; .vc-in 2; .vc-out 2; .vc-reset 2; .wi-add 1; .wi-add-quiet 1; .wi-add-wood 1; .wi-apply 1; .wi-auto 1; .wi-dhw-min 1; .wi-pin 1; .wi-quiet-days, .wi-quiet-action 4; .wi-quiet-frac 1; .wi-quiet-remove 2; .wi-remove 1; .wi-remove-wood 1; .wi-reset 1; .wi-revert 1; .wi-save 1; .wi-temp 1; .wi-viewreset 1; .wi-wood-start, .wi-wood-end, .wi-wood-liters 3; [data-layout-edit] 0; [data-plumbing] 0; [data-scenario-toggle] 0; [data-setup-view] 0; [data-tank] 0; input[type=time] 6
+RESULT gestures=105 ruled=0 different=0 threw=0 vacuous=3
