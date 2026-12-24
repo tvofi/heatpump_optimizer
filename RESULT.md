@@ -5,9 +5,9 @@ main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 shard=1/1
 state=partial
 written=9
-survivors=0
+survivors=1
 
-11 site(s): 9 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 108 min on 4 workers.
+11 site(s): 9 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 1 survived every driver. 113 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF -- killed by tests/config_flow_steps.py: Tibber without a token is tibber_token_required
 pinned   custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP -- killed by tests/typing_ruler.py: errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -18,8 +18,8 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP -- killed
 pinned   custom_components/heatpump_optimizer/zone_groups.py:95 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:208 BOOLOP -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
-OPEN custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 1 
 OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': 'TypeError: unsupported format string passed to NoneType.__format__'}; time limit: none; cannot judge: none; not run: 1 
+SURVIVORS custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP -- table's own verdict: LIVES; crash: none; time limit: none; cannot judge: none; not run: 0 
 
-still running: custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/harness_headers.py for 0 min
+still running: custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/harness_headers.py for 0 min
 VERDICT: INCOMPLETE

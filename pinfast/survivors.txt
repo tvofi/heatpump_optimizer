@@ -1,0 +1,1 @@
+custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP
