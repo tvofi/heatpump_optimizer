@@ -862,22 +862,19 @@ def prices_from_tibber_payload(
         # fetch of nothing, not an API error (pinned in tests/features.py).
         return []
     price_info = subscription.get("priceInfo") or {}
-    prices: list[dict[str, Any]] = []
-    for period in ("today", "tomorrow"):
-        for row in price_info.get(period) or []:
-            if not isinstance(row, dict):
-                continue
-            # R5-D1-06 (#1297) and R10 D1-s3-02 (#2236): the entity path's
-            # own validators (#1090's drop-whole shape). A total that is not
-            # a finite float, or a start that is not a timestamp, drops the
-            # row: a startless row was placed by list position, 95 of 96
-            # quarters in the wrong slot. One rule for both ingress paths.
-            total, start = _raw_value(row), _raw_start(row)
-            if total is None or start is None:
-                continue
-            prices.append(
-                {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
-            )
+    # R5-D1-06 (#1297) and R10 D1-s3-02 (#2236): the entity path's
+    # own validators (#1090's drop-whole shape). A total that is not
+    # a finite float, or a start that is not a timestamp, drops the
+    # row: a startless row was placed by list position, 95 of 96
+    # quarters in the wrong slot. One rule for both ingress paths.
+    prices = [
+        {"total": total, "starts_at": start, "level": row.get("level", "NORMAL")}
+        for period in ("today", "tomorrow")
+        for row in price_info.get(period) or []
+        if isinstance(row, dict)
+        and (total := _raw_value(row)) is not None
+        and (start := _raw_start(row)) is not None
+    ]
     prices = _keep_plausible_rows(
         prices, price_bound(currency), owner=owner, latch_key=latch_key
     )
@@ -995,6 +992,12 @@ def prices_from_entity_state(
     return prices_from_entity_attributes(
         attrs if isinstance(attrs, dict) else {}, vat, surcharge, currency, owner=owner
     )
+
+
+def series_error(state: Any) -> str | None:
+    """The form error for a price series the cycle's reader cannot read, keyed on its failure (#4463)."""
+    parsed = prices_from_entity_state(state)
+    return f"price_{parsed.kind}" if isinstance(parsed, PriceFailure) else None
 
 
 async def _tibber_post(session: Any, token: str, body: str) -> tuple[int, Any]:

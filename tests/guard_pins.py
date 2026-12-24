@@ -1974,19 +1974,20 @@ def _crp_pin_fafb0d2c():
     coord = _crp_coord()
     raised_at = []
     with mock.patch.object(
-            co, "_create_issue",
+            co.ir, "async_create_issue",
             lambda *a, **k: raised_at.append(coord._solve_failures)):
         for _ in range(8):
             co._note_solve_failure(coord, RuntimeError("pin"))
     return raised_at == [3]
 
 
-def _crp_fallbacks(broken, cycles=10):
+def _crp_fallbacks(broken, cycles=10, user=False):
     """(in-process solves, cycles carried, what ended the run) of
     ``_await_optimize`` over a worker that is unusable every cycle."""
     co = _crp_mod()
     hass = FakeHass({})
     solves = []
+    owner = mock.Mock(entry=mock.Mock(entry_id="crp"))
 
     async def unusable(*a, **k):
         raise co.ProcessWorkerUnavailable("pin: worker unusable")
@@ -1994,8 +1995,17 @@ def _crp_fallbacks(broken, cycles=10):
     async def healthy(*a, **k):
         return "worker-plan"
 
+    gate = co.solve_gate.gate_for(owner)
+    gate.worker_fallbacks = 0 if broken else 2  # a healthy solve ends the streak it finds
+
     async def run():
         n = 0
+        # One coordinator's solve, entered as production enters it: the main
+        # solve's start, or the what-if's slot.
+        if user:
+            await co.solve_gate.user_slot(gate).__aenter__()
+        else:
+            co.solve_gate.begin_solve(gate)
         for _ in range(cycles):
             try:
                 await co._await_optimize(hass, object(), object())
@@ -2008,13 +2018,17 @@ def _crp_fallbacks(broken, cycles=10):
             mock.patch.object(co, "optimize_in_process",
                               lambda *a: solves.append(1) or "inproc-plan"):
         carried, ended = asyncio.run(run())
-    return len(solves), carried, ended
+    # The notice's cause latches under the solving entry, and only when it fell back.
+    latched = "crp" in co._WORKER_FALLBACK_CAUSES
+    co._clear_worker_fallback(hass, "crp")
+    return len(solves), carried, ended if latched is broken and bool(gate.worker_fallbacks) is broken else (
+        f"latched={latched} streak={gate.worker_fallbacks}")
 
 
 def _crp_pin_676e8bfb():
     """Three in-process fallbacks, then the solve is skipped; a healthy
     worker never falls back."""
-    return (_crp_fallbacks(True) == (3, 3, "UpdateFailed")
+    return (_crp_fallbacks(True) == _crp_fallbacks(True, user=True) == (3, 3, "UpdateFailed")
             and _crp_fallbacks(False) == (0, 10, None))
 
 
@@ -2224,7 +2238,8 @@ def _crp_caps(p_max, heat_kw, outdoor=-3.0):
     params = ThermalParameters.from_config({const.CONF_HEAT_PUMP_MAX_POWER: p_max})
     me = SimpleNamespace(
         _config=SimpleNamespace(capacity_curve_enabled=True), _thermal_params=params,
-        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None: 1.0),
+        _thermal_model=SimpleNamespace(params=params, compute_cop=lambda o, humidity=None, flow_temp=None: 1.0),
+        _current_state=SimpleNamespace(buffer_tank_temperature=35.0),
         _capacity_envelope={int(np.floor(outdoor / 3.0)): [heat_kw, const.CAPACITY_MIN_SAMPLES]})
     out = _crp_mod().HeatPumpOptimizerCoordinator._capacity_caps(
         me, np.array([outdoor, outdoor]))
@@ -3519,7 +3534,7 @@ def _lrn_drift(ticks, ring=None, rollback_done=False):
     c._accuracy = SimpleNamespace(summary=lambda: {}, temperature_bias=lambda: state["bias"])
     c._async_save_snapshots = save
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
-         mock.patch.object(coordinator_mod, "_create_issue", lambda *a, **k: calls.append("create")):
+         mock.patch.object(coordinator_mod.ir, "async_create_issue", lambda *a, **k: calls.append("create")):
         for iso, reason, bias in ticks:
             state["reason"], state["bias"] = reason, bias
             with mock.patch.object(coordinator_mod.dt_util, "now", lambda iso=iso: datetime.fromisoformat(iso)):
@@ -3824,7 +3839,7 @@ def _lrn_curve(margin, bias):
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
          mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
          mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg, whole=None: None):
-        c._curve_day = _LRN_T0.date().isoformat()
+        c._curve_learner.open_day = _LRN_T0.date().isoformat()
         c._track_curve_comfort(_LRN_T0)
     return round(lr.bias, 6), lr.comfortable_days, lr.resets
 
@@ -3866,7 +3881,7 @@ def _lrn_pin_738102c9():
              mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
              mock.patch.object(coordinator_mod.draw_range, "power_floor_kw", lambda draw, params: 0.0), \
              mock.patch.object(coordinator_mod, "_cop_fold_blocked", lambda coord: False):
-            coordinator_mod._fold_flow_lift(c, coordinator_mod.dt_util.utcnow(), c._commanded_split())
+            coordinator_mod._fold_flow_lift(c, c._commanded_split())
         return c._flow_bias.samples
     return fold(float("nan")) == 0 and fold(-5.0) == 1
 
@@ -5823,7 +5838,7 @@ def _act_pin_e880fd35():
     touched = []
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue",
                            lambda *a, **k: touched.append("delete")), \
-            mock.patch.object(coordinator_mod, "_create_issue",
+            mock.patch.object(coordinator_mod.ir, "async_create_issue",
                               lambda *a, **k: touched.append("create")):
         coord._pump_signals = SimpleNamespace(mode_source="sensor")
         for _ in range(3):
@@ -6986,7 +7001,7 @@ def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
     m = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0, **(seed or {})}
     host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
                            _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
-                           _solar_aperture=m)
+                           _solar_aperture=m, _learning_frozen=lambda *keys, **ask: None)
     patches = [mock.patch.object(coordinator_mod, "_zone_capacity", lambda params: capacity)]
     if alpha is not None:
         patches.append(mock.patch.object(coordinator_mod, "SOLAR_APERTURE_ALPHA", alpha))

@@ -144,6 +144,18 @@ CHARGE_CEILING_BAND_K = 2.0
 CHARGE_OFFSET_WINDOW = 96
 
 
+def _stored_window(data: Any, high: float) -> list[float]:
+    """A stored sample window; empty unless it is a list of finite numbers in [0, ``high``].
+
+    Text is refused as a list and as a sample: a string iterates as its
+    characters, so ``"12"`` would read as the samples 1 and 2.
+    """
+    if not isinstance(data, list) or not all(
+            isinstance(x, (int, float)) and not isinstance(x, bool) and 0.0 <= x <= high for x in data):
+        return []
+    return [float(x) for x in data[-CHARGE_OFFSET_WINDOW:]]
+
+
 def charge_offset_priors(supply: bool, combi: bool, ceiling_c: float | None) -> tuple[float, float]:
     """``(space, hot water)`` charging offsets, K, before any sample, for an
     install with (``supply``) or without a supply probe and a combi store or not.
@@ -189,14 +201,8 @@ class ChargeOffset:
         return [round(x, 3) for x in self.samples]
 
     def restore(self, data: Any) -> None:
-        """Load a stored window whole; one sample non-finite or outside
-        [0, FLOW_SUPPLY_MAX_C] leaves the learner empty, at its prior."""
-        try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
-        except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
-            self.samples = got
+        """Load a stored window whole, or leave the learner empty, at its prior."""
+        self.samples = _stored_window(data, FLOW_SUPPLY_MAX_C)
 
 
 def coupling_phi_sample(c_w_kwh_k: float, d_wood_k_per_h: float, q_wood_loss_kw: float, wood_draw_kw: float,
@@ -278,13 +284,8 @@ class CouplingShare:
         return [round(x, 4) for x in self.samples]
 
     def restore(self, data: Any) -> None:
-        """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
-        try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
-        except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= 1.0 for x in got):
-            self.samples = got
+        """Load a stored window whole, or leave it empty."""
+        self.samples = _stored_window(data, 1.0)
 
 
 @dataclass

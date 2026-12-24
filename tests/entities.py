@@ -4087,7 +4087,8 @@ def _p2_registry(sources):
                  # #1910: the quiet-overlap refusal reads the stored
                  # hot-water SPEC to judge an off window against it; it
                  # never answers whether hot water is enabled.
-                 "services.py::_refuse_quiet_conflicts": "overlap validation",
+                 "quiet_windows.py::_hot_water_week":
+                     "overlap validation: the owner answers first, the spec is read only with hot water",
                  "coordinator.py::_thermal_param_changes": "windows update",
                  "quick_setup.py::stored_answers": answer,
                  # F1.2's two reads (its carry-in to this registry):
@@ -4097,6 +4098,13 @@ def _p2_registry(sources):
                      "guarded: normalises the flag through dhw_enabled_from_config "
                      "when an options save supplies non-empty dhw_windows (#4433)",
              }),
+        # D6-s11-06: three services and two options pages write hot-water or
+        # quiet windows, and only the calls naming a quiet row were judged.
+        # Every writer asks save_overlap; none calls the pair rule itself.
+        dict(fact="window_overlap", finding="D6-s11-06",
+             match=_p2_match_node(
+                 (ast.Call,), r"^(quiet_windows\.)?overlap_problem\(", lambda n: True),
+             owners=["quiet_windows.py::save_overlap"], dispositions={}),
         # D1-s3-04: a killed worker's reap. The transport arm waited without a
         # bound, holding the lock every peer's solve waits on, where its
         # timeout sibling bounded the same wait.
@@ -4620,7 +4628,7 @@ def _p2_registry(sources):
              match=_p2_match_option_reparse, owners=[], dispositions={
                  **{site: "parses what a form or a service call submitted, before it is stored" for site in (
                      "config_flow.py::_fault_text_errors", "config_flow.py::_room_list_errors",
-                     "presets.py::preset_from_config", "quick_setup.py::derive", "services.py::_refuse_quiet",
+                     "presets.py::preset_from_config", "quick_setup.py::derive",
                      "repairs.py::ScenarioExternalOfferRepairFlow._apply_connect",
                      "repairs.py::ScenarioExternalOfferRepairFlow._offer_schema")},
                  "quick_setup.py::stored_answers":
@@ -4700,6 +4708,9 @@ def _p2_registry(sources):
 #: Facts no AST shape holds, each held by a census in another script that
 #: asserts its own reach. A registry entry here is the census's check text.
 _P2_CENSUSES = {
+    # R12-SEAM-config-validation (#4465): one plant, one entry, at every write.
+    "plant_identity_held": (
+        "tests/config_flow_steps.py", "entry-writer census: every writer of a config entry judges the plant's identity"),
     # R10-COMBI-TANK-STORE (#3225): the hot-water store is one view, its two
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (
@@ -5554,6 +5565,9 @@ _EC_DISPOSITIONS = {
 _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY")] = (
     "the cycle's InputHealth readings, keyed by the slot's name; the slot itself is "
     "read through EntryConfig")
+_EC_DISPOSITIONS[("entry_config.py", "warn_refused_zone_groups", "CONF_ZONE_GROUPS")] = (
+    "setup asks why the parse refuses the stored list; EntryConfig.zone_groups is () "
+    "there and says neither that a list is stored nor why it is refused")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
     "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
@@ -5603,6 +5617,8 @@ _EC_MIGRATED = {
     "coordinator.py", "__init__.py", "binary_sensor.py", "optimizer.py", "climate.py",
     "disinfection.py", "legionella.py", "pump_arbiter.py", "pump_signals.py", "sensor.py",
     "setpoint_check.py", "silent_mode.py", "early_cutoff.py", "frost_hold.py",
+    "entry_config.py", "freq_control.py",
+
 }
 
 
@@ -11504,6 +11520,43 @@ for _lang, _texts in (("strings", strings), *files.items()):
         "ECL110" in _pg_text and _pg_text.count(". ") == _pg_src.count(". "),
         _pg_text[:120],
     )
+
+# ADR-R12-049: a text that promises other than the code does. Each names the
+# option its condition hangs on by that option's own label. A pre-fill
+# suggestion read from a device entity cites no register. The money fields carry
+# the feed's currency (``currency.figure_currency``), so {configured} is only
+# Home Assistant's.
+_aw_pump = "options.step.entities_pump"
+_aw_dis = "options.step.hot_water_tank.sections.disinfection"
+_aw_grid = "options.step.grid_connection"
+_AW_NAMES = (
+    ("config.step.user_sensors.data_description.heat_pump_mode_entity", f"{_aw_pump}.data.no_cooling_circuit"),
+    ("config.step.user_sensors.sections.plant.data_description.heat_pump_mode_entity",
+     f"{_aw_pump}.data.no_cooling_circuit"),
+    (f"{_aw_pump}.data_description.heat_pump_mode_entity", f"{_aw_pump}.data.no_cooling_circuit"),
+    (f"{_aw_pump}.data_description.pump_duty_mode", f"{_aw_pump}.data.no_cooling_circuit"),
+    (f"{_aw_dis}.data_description.dhw_elastic_legionella_enabled", f"{_aw_dis}.data.dhw_legionella_min_interval_days"),
+    (f"{_aw_grid}.data_description.main_fuse_amperes", f"{_aw_grid}.data.fuse_guard_enabled"),
+)
+_AW_DEVICE_ROLES = ("dhw_setpoint", "dhw_min_temperature", "dhw_legionella_temperature", "heat_pump_max_power",
+                    "compressor_freq_sensor", "heat_pump_capacity_limited_entity")
+
+
+def _aw_leaf(texts, path):
+    for _part in path.split("."):
+        texts = texts[_part]
+    return texts
+
+
+for _lang, _texts in (("strings", strings), *files.items()):
+    _aw_missing = [t for t, label in _AW_NAMES if _aw_leaf(_texts, label) not in _aw_leaf(_texts, t)]
+    R.check(f"{_lang}: each text names the option its condition hangs on", not _aw_missing, ", ".join(_aw_missing))
+    _aw_registers = [r for r in _AW_DEVICE_ROLES if re.search(
+        r"\b0[0-9A-F]{3}H\b", _aw_leaf(_texts, f"config.step.device_prefill.data_description.{r}"))]
+    R.check(f"{_lang}: no device pre-fill suggestion cites a register", not _aw_registers, ", ".join(_aw_registers))
+    _aw_money = _aw_leaf(_texts, "issues.price_currency_mismatch.description")
+    R.check(f"{_lang}: the currency notice names Home Assistant's currency twice, never as the fields' label",
+            _aw_money.count("{configured}") == 2, _aw_money[:160])
 
 base_keys = all_keys(strings)
 for name, data in files.items():
@@ -18578,9 +18631,20 @@ async def _r11ul_cycle(hass):
     entry = FakeEntry(data={
         **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
         const.CONF_SCENARIO_SAVINGS_ENABLED: True}, entry_id="r11ul_entry")
-    await ha_setup_entry(integration, hass, entry)
+    # The fake hass runs no spawned task; the ledger's load, which the backfill follows, is run.
+    loads, create = [], hass.async_create_task
+    hass.async_create_task = lambda coro, *a, **k: (
+        loads.append(coro) if coro.__name__ == "_async_load_ledger" else create(coro, *a, **k))
+    try:
+        await ha_setup_entry(integration, hass, entry)
+    finally:
+        del hass.async_create_task
+    for load in loads:
+        await load
     out["loaded"] = entry.state == _r11ul_State.LOADED
-    out["registered"] = entry.entry_id in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    out["scheduled"] = any("scenario_backfill" in str(name) for name in entry.background_tasks)
+    # #4469: per-entry state belongs to the entry's runtime data, not hass.data.
+    out["held"] = [key for key, held in hass.data.items() if isinstance(held, dict) and entry.entry_id in held]
     try:
         out["ok"] = await ha_unload_entry(integration, hass, entry)
         out["err"] = ""
@@ -18588,7 +18652,7 @@ async def _r11ul_cycle(hass):
         out["ok"] = False
         out["err"] = f"{type(err).__name__}: {err}"
     out["state"] = entry.state
-    out["dropped"] = entry.entry_id not in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    out["dropped"] = (task := _r11ul_so._BACKFILL_TASKS.get(entry)) is None or task.done()
     return out
 
 
@@ -18597,14 +18661,18 @@ _seed_prices(_r11ul_hass)
 for _r11ul_label in ("first load", "reload"):
     _r11ul_res = asyncio.run(_r11ul_cycle(_r11ul_hass))
     R.check(
-        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: setup registers the "
-        "backfill runtime (precondition)",
-        _r11ul_res["loaded"] and _r11ul_res["registered"],
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: setup schedules the "
+        "backfill (precondition)",
+        _r11ul_res["loaded"] and _r11ul_res["scheduled"],
         str(_r11ul_res),
     )
     R.check(
+        f"#4469: scenario-savings entry {_r11ul_label}: nothing is held under the entry id in hass.data",
+        _r11ul_res["held"] == [], str(_r11ul_res),
+    )
+    R.check(
         f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: unload returns True, "
-        "ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime",
+        "ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running",
         _r11ul_res["ok"] is True and _r11ul_res["state"] == _r11ul_State.NOT_LOADED
         and _r11ul_res["dropped"] and not _r11ul_res["err"],
         str(_r11ul_res),
@@ -18791,50 +18859,6 @@ R.check(
     _r11ul_violations(
         "synthetic", "def f(entry):\n    def _d() -> None:\n        return\n    entry.async_on_unload(_d)\n")
     == [],
-)
-
-
-# Part 4: the registered callback itself, driven directly (kills line-deletion mutants).
-async def _r11ul_direct(enabled):
-    from types import SimpleNamespace
-
-    hass, entry = FakeHass(), FakeEntry(entry_id="r11ul_direct")
-    _r11ul_so.register_backfill_runtime(
-        hass, entry, SimpleNamespace(scenario_savings_enabled=enabled),
-        object(), object(), lambda c: None, lambda: None)
-    key = (id(hass), "r11ul_direct")
-    _r11ul_so._BACKFILL_TASKS[key] = object()
-    pre = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-           key in _r11ul_so._BACKFILL_TASKS, len(entry._on_unload))
-    await ha_unload_entry(_r11ul_Integration(), hass, entry)
-    post = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-            key in _r11ul_so._BACKFILL_TASKS)
-    _r11ul_so._BACKFILL_TASKS.pop(key, None)
-    return pre, post, entry.state
-
-
-_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(True))
-R.check(
-    "R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and "
-    "queues one on_unload callback (precondition)",
-    _r11ul_pre == (True, True, 1), str(_r11ul_pre),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload ends NOT_LOADED",
-    _r11ul_st == _r11ul_State.NOT_LOADED, str(_r11ul_st),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket",
-    _r11ul_post[0] is False, str(_r11ul_post),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key",
-    _r11ul_post[1] is False, str(_r11ul_post),
-)
-_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(False))
-R.check(
-    "R11-HOTFIX-10416 direct control: with scenario savings off nothing is registered",
-    _r11ul_pre == (False, True, 0), str(_r11ul_pre),
 )
 
 
@@ -19154,11 +19178,12 @@ R.check(
     f"unique_id {_uid_before!r} -> {_svc_entry.unique_id!r}",
 )
 
-# #1799 review B1: an id another entry already holds is left alone, as the
-# reconfigure step aborts on it; two entries indexed under one id is what
+# #1799 review B1, #4465: an id another entry already holds aborts the save, as
+# the reconfigure step does; two entries indexed under one id is what
 # real Home Assistant logs as an integration error.
 from heatpump_optimizer.config_flow import identity_update as _svc_idupd  # noqa: E402
 import types as _svc_types  # noqa: E402
+from homeassistant.data_entry_flow import AbortFlow as _svc_AbortFlow  # noqa: E402
 
 _svc_next = {**_svc_entry.options, const.CONF_DHW_TEMP_ENTITY: "sensor.dhw_probe2"}
 _svc_free = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
@@ -19167,12 +19192,15 @@ _svc_holder = _svc_types.SimpleNamespace(
     unique_id=_svc_identity({**_svc_entry.data, **_svc_next}),
 )
 _svc_hass.config_entries.entries.append(_svc_holder)
-_svc_held = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
+try:
+    _svc_held = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
+except _svc_AbortFlow as _svc_err:
+    _svc_held = _svc_err.reason
 _svc_hass.config_entries.entries.remove(_svc_holder)
 R.check(
-    "an identity edit whose id another entry holds leaves the id alone; a "
-    "free id is still written (#1799 B1)",
-    _svc_held == {} and _svc_free == {"unique_id": _svc_holder.unique_id},
+    "an identity edit whose id another entry holds is refused, never written "
+    "(#4465); a free id is still written (#1799 B1)",
+    _svc_held == "already_configured" and _svc_free == {"unique_id": _svc_holder.unique_id},
     f"held={_svc_held!r} free={_svc_free!r}",
 )
 
@@ -22415,7 +22443,7 @@ _a5_prefill_cur = {
 async def _a5_walk_modbus_prefill():
     entry = FakeEntry(options=dict(_a5_prefill_cur))
     flow = config_flow.HeatPumpOptimizerOptionsFlow(entry)
-    flow.hass = FakeHass()
+    flow.hass = FakeHass(states={"sensor.hp_outdoor_air_temperature": FakeState("-3.5")})
     payloads = _nightly.option_resubmits("modbus_prefill", flow._current)
     kinds = [
         _nightly._flow_kind(await flow.async_step_modbus_prefill(payload))
@@ -49427,6 +49455,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # One line per learner reset, on a load or a restore whose stored
         # anchors the coordinator hands in; the anchors it then saves gate the next.
         ("fabric_learning.py", "reanchor_learned"): 2,
+        # One line per learner dropped at a load or a restore whose sensor was
+        # swapped; the ids the next save writes gate the next.
+        ("fabric_learning.py", "without_swapped"): 1, ("dhw_learning.py", "_other_tank"): 1,
         # One line per learner voided: a sensor swap, voided once because the
         # save records the new id, or a reset the user asked for.
         ("coordinator.py", "_void_heat_loss_learners"): 1,
@@ -49450,6 +49481,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
         ("__init__.py", "async_migrate_entry"): 3, ("accuracy.py", "from_dict"): 1,
+        # R12-NZONE-SCHEMA: one line per setup of an entry whose stored groups are refused.
+        ("entry_config.py", "warn_refused_zone_groups"): 1,
         ("defrost.py", "from_dict"): 1, ("ledger.py", "from_dict"): 1,
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
@@ -51590,7 +51623,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_learner_payloads'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._apply_lower_floor_loss_ratio'): ('learner', _R11_CL_WHY["learn"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_first_refresh_light'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_buffer_cooling'): ('guarded', ('frozen', 'heated'), 'features.py', '_async_learn_buffer_cooling'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_buffer_cooling'): ('guarded', ('frozen', 'heated'), 'features_model.py', 'D7-s2-02'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'): ('guarded', ('frozen', 'HOUSE_LOSS_MIN_DELTA', 'np.isfinite(residual)'), 'features.py', '_async_learn_house_heat_loss'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_interval'): ('routed', (('coordinator.py', '_closed_carrying_lower_zone'), ('coordinator.py', '_observe_hybrid_interval'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_house_heat_loss'), ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss')), 'dispatches the interval to the fabric learners, each guarded'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._async_learn_lower_floor_loss'): ('guarded', ('frozen', 'is_sunlit_interval', 'np.isfinite(residual)'), 'features.py', '_async_learn_lower_floor_loss'),
@@ -51616,11 +51649,11 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._cop_reference_curve'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._detect_immersion'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_capacity_envelope'): ('guarded', ('nameplate', 'heat_kw'), 'features.py', '_fold_capacity_envelope'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'cop_curve_dhw'), 'features.py', '_fold_cop_evidence'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_cop_evidence'): ('guarded', ('cop_sample', 'heat_kw', 'cop_curve_dhw', 'dhw_share'), 'features.py', '_fold_cop_evidence'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_internal_gains'): ('guarded', ('_learning_frozen', 'sunlit'), 'features.py', '_fold_internal_gains'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_measured_cop'): ('guarded', ('_learning_frozen', 'learning_freeze.space_heat', '_space_evidence'), 'features.py', '_fold_measured_cop'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_score_sample'): ('non_parameter', 'operation cost/savings ledger accumulator; learns no plant parameter'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_solar_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)'), 'features.py', '_fold_solar_aperture'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._fold_solar_aperture'): ('guarded', ('SOLAR_APERTURE_MIN_IRRADIANCE', 'np.isfinite(y)', 'CONF_SOLAR_RADIATION_ENTITY'), 'features_model.py', 'D7-s2-04'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._forecast_arrays'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._grid_view'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._heat_loss_anchors'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -51663,8 +51696,15 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
-    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', '_fold_flow_lift'): ('guarded', ('_space_evidence(coord, split, room_heat=learning_freeze.ROOM_HEAT_EXCLUDED)', 'admitted(', 'dhw_share', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', '_interval_measured_heat_kw'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.interval_space_heat_kw'),), "returns the meter's interval space heat, None on an unplanned charge"),
+    ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
+    ('coordinator.py', '_store_admitted'): ('non_parameter', 'freeze gate helper of _fold_flow_lift; reads learning_freeze rules and updates no parameter'),
+    ('coordinator.py', '_learned_pairs'): ('non_parameter', 'stored parameter table reader; updates no model parameter'),
+    ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
+    ('fabric_learning.py', 'learner_entities'): ('non_parameter', 'the configured sensor ids learned evidence is saved with; learns no parameter'),
+    ('room_source.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('coordinator.py', '_observe_heat_energy'): ('non_parameter', 'HeatEnergyMeter cycle recorder feeding attribution upstream of learners'),
     ('coordinator.py', '_observe_hybrid_interval'): ('routed', (('coordinator.py', '_interval_measured_heat_kw'),), "replays the hybrid interval on _interval_measured_heat_kw's heat"),
@@ -51677,9 +51717,11 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
+    ('coordinator.py', 'async_factory_reset.voided'): ('no_fold', 'stores the undo point, then resets the learners; folds no interval'),
     ('coordinator.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
     ('curve_learning.py', 'CurveLearner._step_down'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('curve_learning.py', 'CurveLearner.observe'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.record_day'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.record_miss'): ('learner', _R11_CL_WHY["learn"]),
     ('debugger.py', 'DebugCollector.__init__'): ('non_parameter', _R11_CL_WHY["ledger"]),
