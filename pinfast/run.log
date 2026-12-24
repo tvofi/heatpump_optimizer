@@ -78,3 +78,5 @@
 22:00:14 unchanged tests/features.py: rc=0 failed=0 1434s
 22:01:04 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:01:04 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:09:27 unchanged tests/features_plan.py: rc=0 failed=0 965s
+22:09:27 KILLED custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF by tests/features_plan.py (916s): no load profile value and no cheapest contract

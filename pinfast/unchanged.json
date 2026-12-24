@@ -83,6 +83,12 @@
   "seconds": 154.8,
   "harmless": "LIVES"
  },
+ "tests/features_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 965.2,
+  "harmless": "LIVES"
+ },
  "tests/features_surface.py": {
   "rc": 0,
   "failed": 0,
