@@ -4,3 +4,4 @@
 1798145217 CKPT head checked out, detached, full history snapshot 10be4e9b0e7f
 1798145363 CKPT heartbeat: batch C detached run still fetching full history snapshot 0d6fbf0d61c1
 1798145598 CKPT ran doc_claims rc=0 snapshot affe2a59d110
+1798145606 CKPT published RESULT (after doc_claims) snapshot 8d6b46016816
