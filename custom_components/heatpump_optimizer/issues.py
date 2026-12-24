@@ -96,7 +96,8 @@ def clear_issue(hass: Any, issue_id: str, entry_id: str | None = None) -> None:
         if not held:
             ir.async_delete_issue(hass, DOMAIN, issue_id)
         elif mine is not None:
-            ir.async_create_issue(hass, DOMAIN, issue_id, **list(held.values())[-1])
+            holder, raised = list(held.items())[-1]
+            create_issue(hass, DOMAIN, issue_id, holder, **raised)
     except Exception as err:  # noqa: BLE001 - clearing is best-effort
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
 
