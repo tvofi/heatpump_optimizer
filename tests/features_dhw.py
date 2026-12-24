@@ -653,4 +653,37 @@ R.check(
     str(_aw_at_home),
 )
 
+_ed_weak = _sc_planner()
+_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
+_ed_weak_plan[4::8] = 0.05
+_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
+
+
+def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
+    held = plan.copy()
+    held[slot] = _ed_asked[slot]
+    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
+    _ed_stale.append(float(np.max(np.abs(walk - base))))
+    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
+
+
+_ed_weak._dhw_raise_fits = _ed_fits_spy
+_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
+                            np.full(_SC_N, 55.0))
+R.check(
+    "a refused raise is walked back out of the reference track before the next slot is judged",
+    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
+    f"worst {max(_ed_stale, default=0.0):.6f} K",
+)
+
+_ed_hubs = None
+try:
+    _ed_hubs = _aw_coord._solve_hubs(96, banded=False)[1]
+except NameError as err:
+    _ed_hubs = repr(err)
+R.check(
+    "an unbanded solve copy is built, with no away values to lay over it",
+    isinstance(_ed_hubs, ThermalParameters), str(_ed_hubs)[:200],
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

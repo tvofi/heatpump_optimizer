@@ -1012,6 +1012,83 @@ R.check(
 
 
 # --- R11-SEAM-inputs-freshness: age and expiry of live inputs ---
+# The arbiter tells the minimum legs that its pass may land a tick late: a both step after heating, its hot-water
+# leg exactly the 10-min minimum, is still entered by a pass 40 s into the step.
+_ml_late_plan = _ds_plan((0, 1.0, 0.0), (900, 2.5, 2.0))
+_ml_late = [_ml_writes({0: _ml_late_plan, s: _ml_late_plan}, until_s=0, every=1) for s in (940, 1000)]
+R.check(
+    "#4401: the arbiter's pass 40 s into a step enters its 10-min hot-water leg; null control, 100 s in, past the "
+    "one-minute tick, it does not",
+    _ml_late == [[(0, _ML_H), (940, _ML_D)], [(0, _ML_H)]],
+    str(_ml_late),
+)
+
+
+R.check(
+    "#4401: a pass exactly at the planned run's end reads nothing left of it, lateness allowed or not",
+    _ds_mod._kept_minutes(_ml_kr_plan, _DS_T0, _DS_T0 + timedelta(minutes=30), "dhw", 1.0) == 0.0,
+)
+
+
+def _ml_serve(space_kw):
+    """``serve_solved`` over one step beside 3 kW of hot water, ``around`` solving ``space_kw`` again each time."""
+    calls, space, bounds = [], np.array([space_kw]), [(0.0, 5.0)]
+    out, boxed = _ds_legs.serve_solved(space, bounds, np.array([3.0]), None, _ds_legs.DEFAULT_RULE._replace(served=True),
+                                       lambda served, b: calls.append(1) or np.array([space_kw]))
+    return len(calls), out.tolist(), boxed, out is space and boxed is bounds
+
+
+_ml_serves = (_ml_serve(0.5), _ml_serve(3.0))
+R.check(
+    "#4655: a draw no leg serves is re-solved around three times, then cleared inside its bar; null control, a "
+    "served plan is returned as it came, with no re-solve",
+    _ml_serves == ((3, [0.0], [(0.0, 0.0)], False), (0, [3.0], [(0.0, 5.0)], True)),
+    str(_ml_serves),
+)
+
+def _ml_run_once(batch):
+    """How often ``run_once`` minimizes over two calls with the same input."""
+    from heatpump_optimizer import fd_gradient
+    calls = []
+    for _ in range(2):
+        fd_gradient.run_once(lambda fun, x0, **k: calls.append(1) or {}, batch, None, np.zeros(1))
+    return len(calls)
+
+
+R.check(
+    "D9-s1-01: a run with no batch objective is never reused; null control, one with a batch runs once",
+    (_ml_run_once(None), _ml_run_once(lambda rows: rows)) == (2, 1),
+    f"{_ml_run_once(None)} {_ml_run_once(lambda rows: rows)}",
+)
+
+
+def _ml_around(engaged, resolved):
+    """What re-solves the barred plan of ``optimizer._served_space``, on a scope of named stand-ins."""
+    names = ("_engaged", "_resolved_runs", "_lbfgsb_run", "_duty_floor", "_leg_rule")
+    kept, serve, asked = [getattr(_dsp_om, n) for n in names], _ds_legs.serve_solved, []
+    fakes = (lambda opt: engaged, lambda opt, dhw, it, cands: asked.append("runs") or resolved,
+             lambda *a: asked.append(("lbfgsb", a[0], a[1])) or SimpleNamespace(x=np.array([3.0])),
+             lambda opt: None, lambda opt: None)
+    for n, fake in zip(names, fakes):
+        setattr(_dsp_om, n, fake)
+    _ds_legs.serve_solved = lambda space, bounds, dhw, floor, rule, around: (around(np.array([1.0]), bounds), bounds)
+    try:
+        space = _dsp_om._served_space(None, np.zeros(1), ([(0.0, 5.0)], "objective", "batch", None), np.zeros(1), 300)[0]
+    finally:
+        _ds_legs.serve_solved = serve
+        for n, real in zip(names, kept):
+            setattr(_dsp_om, n, real)
+    return asked, space.tolist()
+
+
+_ml_arounds = (_ml_around(True, (0.0, np.array([2.0]))), _ml_around(True, None), _ml_around(False, None))
+R.check(
+    "#4655: the barred plan is re-solved by the commit stage where runs are engaged (the served plan itself where "
+    "it has nothing to move), else by one descent on the solve's objective and its batch",
+    _ml_arounds == ((["runs"], [2.0]), (["runs"], [1.0]), ([("lbfgsb", "objective", "batch")], [3.0])),
+    str(_ml_arounds),
+)
+
 R.section("R11-SEAM-inputs-freshness: the entry's reader, its clock, and live-input expiry")
 # The fixtures this span's checks read from tests/features.py, rebuilt here (a seam script shares no process with the frozen file).
 from datetime import datetime, timedelta, timezone
