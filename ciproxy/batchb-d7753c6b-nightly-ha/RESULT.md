@@ -2,7 +2,6 @@ head=d7753c6b71e2365f233a0b8056a31c061f4afcef
 main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
 tree=eaa26ad1e912467e0a1e00f810d5fb26a1cae977
 
-VERDICT: SETUP-REFUSED
 
 Both arms were attempted with tools/audit/seat/nightly_ha_local.sh as root.
 
@@ -21,3 +20,5 @@ Both arms were attempted with tools/audit/seat/nightly_ha_local.sh as root.
 ## Not verified
 - The stable version 2026.12.3 was taken from the brief, not resolved from the image labels (no docker here).
 - The read of the stable arm and its logs is missing, so the nightly-ha record does not count as a pass.
+
+VERDICT: SETUP-REFUSED
