@@ -25,3 +25,12 @@
 17:31:51 SELF-TEST PASS
 17:31:58 nothing to borrow: ciproxy/pinfast-bases-dbf2bd90 does not exist
 17:32:00 borrowed from ciproxy/pinfast-b-dbf2bd90-t2: 23 drivers timed or traced, 5 unchanged runs, 0 harmless runs
+17:32:19 16 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/assistant.py:43
+17:32:34 unchanged tests/features_actuation.py: rc=0 failed=0 7s
+17:32:42 harmless comment under tests/features_actuation.py: LIVES 8s
+17:32:42 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1892 GUARD_OFF by tests/features_actuation.py (8s): pump_duty_mode observe and off: a releasing room source writes nothing, as the no-source install; control writes the step's mode either way; a switched-off pump
+17:33:03 unchanged tests/typing_ruler.py: rc=0 failed=0 22s
+17:33:03 harmless comment under tests/typing_ruler.py: LIVES 22s
+17:33:03 KILLED custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP by tests/typing_ruler.py (22s): errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:33:03 KILLED custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF by tests/typing_ruler.py (22s): errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:33:03 KILLED custom_components/heatpump_optimizer/coordinator.py:10323 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON

@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "            if not (error := await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if forwarded.get(\"errors\") or data_schema is not None:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._freq_mode RETURN_DEL 7bb50d31": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return mode_in_force(getattr(self, \"_ctx\", self)._config, self._freq_fallback)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pump_arbiter.py:_arbitrate GUARD_OFF ff1efa44": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
+  }
+}
