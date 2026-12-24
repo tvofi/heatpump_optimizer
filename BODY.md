@@ -4,6 +4,8 @@ Group `R12-MOVE-M2-SOLVE-PIPELINE` part P4 (`ADR-R12-041`): a step-derived write
 
 **Found in design: the lost supply "off".** `note_supply` stamped the switch's command with the step its call returned in. Where a quarter began during that call, the tick read the new step as served and never sent its "off". The command now carries the instant it was read.
 
+**A displace sent in part.** The two ECL110 topics share one record of the last displace sent. Where the step ended while they were being sent, the send was not recorded and the record before it stood; a next step that plans that earlier value again was then taken as already in force, nothing was sent, and the device kept the ended step's displace for the whole step. `async_publish_ecl110_command` now drops the record before the send and sets it where every arm took it. The same holds where one topic refuses its message and the other takes it, which the base had too. After a displace the pump's fault hold kept back, the next one is therefore sent once more even where it equals the one before the hold.
+
 Release note: A heat pump supply that the plan switches off at a quarter boundary is now switched off in that quarter; before, it could stay on for one more step when the boundary fell during the switch's own command.
 
 What differs from the approved patch (`design/r12-move-m2-solve-pipeline` at `4c03bf2c`, `proto/P4.patch`):
@@ -15,13 +17,15 @@ What differs from the approved patch (`design/r12-move-m2-solve-pipeline` at `4c
 
 5. One older check of `tests/features.py` is rewritten: note 10b's control pinned that a cycle with no tick queued writes the step its solve was cut for. The tail now cuts again, so it reads the newer step (displace 9, not 2). Note 10c, the experiment, stays as the control that nothing is cut over an override.
 
+6. The displace record is dropped before each send (above); the approved patch kept the one before it.
+
 The design's known limit stands: the supply is written after the tail, so with a device that takes ten minutes per call the next step's "off" can go out 10 to 20 minutes later than it could.
 
 ## Head
 
-`589064072a7e0db13f71e562dcefd6b81f6b549a`, stacked on `18316ac139aae34ba22847e37cf577de8c60dd02` (`handoff-wip/r12-batch-c-close`), which merges first. Until it does, this diff against main carries its changes.
+`ba17cc459505cc3eb40854731b3d0ea1bb0f255b`, stacked on `18316ac139aae34ba22847e37cf577de8c60dd02` (`handoff-wip/r12-batch-c-close`), which merges first. Until it does, this diff against main carries its changes.
 
-Open heads read, each merged on trial with `git merge-tree` against this head and against its base. This diff adds no conflict to any, and shares no function with any:
+Open heads read, each merged on trial with `git merge-tree` against `589064072a` and against its base; the one commit since adds one line to `async_publish_ecl110_command`, checks in `tests/features_actuation.py` and two generated claim rows. This diff adds no conflict to any, and shares no function with any:
 
 - `505b770e` (fix-m3-duplication-4623): clean. It changes `_model_corrections`.
 - `c1df0f88` (actuation-lifecycle): clean. It changes `_async_drive_pumps` and, in `pump_arbiter.py`, `hold`, `_held_back`, `_arm_space`, `_arbitrate`, `_write_night_schedule`, `_return_own`, `_release_row`, `baseline_row` and `dhw_gated`.
@@ -45,14 +49,18 @@ By hand, one copy of the tree per mutant, with this diff's checks of `tests/feat
 
 On the base 12 of the 20 new checks fail. The rest pass at both ends by intent: the null controls, the writers that answer nothing, the publish outside the tail, the held flow set-point, the count of misses after a call that raised, and "no pair above its base count", which the "still owes" mutant fails.
 
+The commit after `589064072a` adds two checks, and both fail with its production lines taken out: that is the state at `589064072a`, and the rows below are its result.
+
 ## Null control
+
+- A displace that returns, with no slow call: 2, 9, 2 at each step on every topic, at both ends. With both topics taking their message, a boundary with the value in force sends nothing again.
 
 - No quarter during the write half, or one before it: ten calls, each output on one step's value, the same on the base and here.
 - During an experiment, in a mode with no plan and on a stale plan `step_gate` refuses the re-cut: with the boundary in each of the ten calls, the calls are those of a cycle inside one step, on the base and here.
 
 ## Figures
 
-Base is `18316ac139aae34ba22847e37cf577de8c60dd02`; readings of 2026-12-24 at the head above unless said.
+Base is `18316ac139aae34ba22847e37cf577de8c60dd02`; readings of 2026-12-24 at `589064072a` unless said.
 
 - `python3 step_probe.py <tree>` (design ref, `proto/`), stale writes in step 1 with step 0's value:
 
@@ -67,6 +75,8 @@ Base is `18316ac139aae34ba22847e37cf577de8c60dd02`; readings of 2026-12-24 at th
 - `python3 two_boundary_probe.py <tree> two` (design ref, `proto/`), output-minutes on another step's value over the 32 cells of `two_boundary_cells.json`: base 1516, worst cell 64; here 883, worst cell 58, no cell above its base count. The design's figures are equal.
 - `python3 two_boundary_probe.py <tree> unload` (design ref, `proto/`), sends of the write half after a real unload begun in each of ten calls, with and without the boundary: base one, the second topic, at call 5 in both columns; here none in all 20. This is the review's condition, taken again on cycle-lifecycle's part 1.
 - `python3 two_boundary_probe.py <tree> release` (design ref, `proto/`), the entry's flag alone: base 9 down to 0; here 3, 2, 1 for calls 1 to 3 (two set-points and the supply switch, which are not the tail's), then 0.
+- Displaces 2, 9, 2, 2 with one call of the minute-15 tick lasting to minute 30, `python3 back.py tests/features_actuation.py` (`probe/pre-m2-p4-58906407-local`, `ev/`), wrong minutes of the 13 read in step 2: 0 here with no slow call and with each of calls 10 to 13 slow; 0 on the base with none and with calls 11 to 13; at `589064072a` 13, with both topics configured and call 11 or 12 slow, and with the set topic alone and call 10 slow.
+- The same series with the pump off in step 1, each call 8 to 20 of the run slow in turn, both topics configured, at `589064072a`: only the two topics end step 2 on step 1's value. Every other output ends it right: supply switch, curve offset, frequency, valve.
 - The lost "off", call 4 with a step that stops the pump: base never within the step, here minute 16 (`tests/features_actuation.py`).
 - `python3 tests/structure.py`: passes at both ends with no budget raised. `module_excess_loc` 20251 to 20250, recorded; no other metric moves.
 - `python3 tools/audit/archscore/score.py --diff 18316ac139`: dS +0.0000, NULL.
@@ -76,9 +86,24 @@ Base is `18316ac139aae34ba22847e37cf577de8c60dd02`; readings of 2026-12-24 at th
 
 Setups of D12, each with the boundary in every call of its cycle, in one check of `tests/features_actuation.py`: one zone, two zones, no hot water, no heat meter, frequency control observing, and no supply switch, frequency, valve, curve entity or topic. No stale send, and no send to an output the setup does not have. On the base the same rows read 15 to 30 stale sends. Fixed mode, stale plan and experiment are the null control above.
 
+## The other writers
+
+The fault needs one record for more than one send. Each writer that records what it sent, read for it:
+
+| writer | record | result |
+|---|---|---|
+| ECL110 topics | one for both topics | repaired here |
+| curve offset | set after its one send; nothing sent where the step ended while its restore was saved | sound, measured |
+| persistent curve | written ahead of its one send, put back where nothing is sent | sound, by its own check |
+| frequency, valve | set after the one send, whatever step it returns in | sound, measured |
+| supply switch | the command and the step it was read in, set before the send | sound, measured |
+| pump mode, hot-water set-point, space set-point, night registers | per slot, set after its one send (`pump_arbiter._write`) | sound, by reading |
+| circulation pumps | per pump, set after its one send | sound, by reading |
+| disinfection switch | ownership, stored before the send; no step value | sound, by reading |
+
 ## Architecture score
 
-dS +0.0000, NULL: no metric moves. The first port of the approved patch went over four budgets, because the base's are recorded at zero headroom: `class_excess_loc` and `max_class_loc` by 10, `module_excess_loc` by 47, `functions_cc_over_15` by 1. They are paid, none is raised:
+Read at `589064072a`; the commit since leaves every `tests/structure.py` figure as it was. dS +0.0000, NULL: no metric moves. The first port of the approved patch went over four budgets, because the base's are recorded at zero headroom: `class_excess_loc` and `max_class_loc` by 10, `module_excess_loc` by 47, `functions_cc_over_15` by 1. They are paid, none is raised:
 
 - `_band_kw` reads the two hubs in one form instead of a four-branch fallback, and `flow_command` hands its two reads on directly;
 - `async_publish_ecl110_command` rounds the displace in one expression, and `_command_valve_target` picks its target in one;
@@ -187,6 +212,10 @@ No CI run exists for this head yet, and the check history of the commits below i
 They belong to the batch this head is stacked on, and the scope row needs a cut of its own there. The cheaper detector exists for each: the named check, run at the batch's head before its handoff.
 
 Four reds were this diff's own, and are repaired. `tests/class_ratchet.py` counted a new P11 seam, a send recorded away from its reading guard; `tools/audit/classes/p11_write_record.py` names it in a second. `tests/entities.py`'s census of fenced steps reads the calls as written, so the tail writes its five out. `tests/doc_claims.py` refused a comment sentence over 40 words. `claims.py` C79 looks for the source line that rounds the displace, and now reads the one expression it became; the documented claim is unchanged.
+
+The checks at the head are `tests/structure.py` and `tests/class_ratchet.py`, both passing, and the two new checks. The whole scripts that read the changed function are queued at it (`ciproxy/m2-p4-ba17cc45`), with no result yet.
+
+`dev/audit/rounds/round4/D6/claims.json` carries C33 as the batch's current head does, which has the module in its map; run on this tree the script still reads the gap above.
 
 ## Approval
 
