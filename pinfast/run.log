@@ -38,3 +38,4 @@
 17:19:22 KILLED custom_components/heatpump_optimizer/grid_fee.py:110 RETURN_DEL by tests/typing_ruler.py (33s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:19:53 KILLED custom_components/heatpump_optimizer/zone_groups.py:44 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:19:54 KILLED custom_components/heatpump_optimizer/settings_index.py:160 RETURN_DEL by tests/typing_ruler.py (32s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:20:28 KILLED custom_components/heatpump_optimizer/zone_groups.py:135 RETURN_DEL by tests/typing_ruler.py (34s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
