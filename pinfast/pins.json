@@ -44,6 +44,11 @@
     "old": "        live = ledger.line(month, scenario + COVERED_SUFFIX) if live_h > 0 else {\"kwh\": 0.0, \"sek\": 0.0}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`live = ledger.line(month, scenario + COVERED_SUFFIX) if live_h >= 0 else {\"kwh\": 0.0, \"sek\": 0.0}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CLAMP_DROP adb15b76": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    mean = float(np.mean(factor * np.maximum(np.asarray(targets, dtype=float)[:n_steps] - out, 0.0)))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`mean = float(np.mean(factor * (np.asarray(targets, dtype=float)[:n_steps] - out)))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:stores_heat CMP_BOUND 0ac06716": {
     "killed_by": "tests/features_surface.py",
     "old": "    out[: len(rise)] = rise > PREHEAT_MIN_ROOM_RISE_C",

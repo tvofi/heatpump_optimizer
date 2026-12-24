@@ -70,3 +70,4 @@
 22:02:33 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:03:13 KILLED custom_components/heatpump_optimizer/scenario_savings.py:631 CMP_BOUND by tests/features_surface.py (91s): with no live hours the covered memo is all pre-cutoff
 22:07:14 KILLED custom_components/heatpump_optimizer/slot_drivers.py:54 CMP_BOUND by tests/features_surface.py (96s): a step stores heat only above 0.01 K of rise
+22:08:46 KILLED custom_components/heatpump_optimizer/slot_drivers.py:95 CLAMP_DROP by tests/features_surface.py (103s): harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
