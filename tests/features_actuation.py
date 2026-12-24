@@ -4677,16 +4677,21 @@ R.check(
 )
 
 
-def _al_count(tank):
-    """The solve's ``compressor_running`` with the class unsettled on a hot-water-only step."""
+def _al_count(tank, boosted=None):
+    """The solve's ``compressor_running`` with the class unsettled on a hot-water-only step, ``boosted`` a channel boosted on it."""
     coord, rec = _al_dhw(tank=tank, space=(0.0,))
     _al_step(coord, 1)
+    if boosted:
+        _ca_boost.held_for(coord).until[boosted] = _FB_T0 + timedelta(hours=2)
+        _al_step(coord, 1, minute=3)
     signals = SimpleNamespace(mode=_ca_pa.pump_mode.capability("Heating"), mode_observed=True)
     return _al_ds.solve_fields(rec, _AlState(), signals, {"power": 0.0, "dhw_power": 2.0})["compressor_running"]
 
 
 R.check("a run the arbiter does not serve draws nothing in the solve's start count; one it serves does",
         (_al_count(45.0), _al_count(40.0)) == (False, True), f"{_al_count(45.0)} {_al_count(40.0)}")
+_al_boosts = {(tank, ch): _al_count(tank, ch) for tank in (45.0, 40.0) for ch in (_ca_boost.CHANNEL_DHW, _ca_boost.CHANNEL_SPACE)}
+R.check("a run judged closed before a boost is served by it, so its draw counts in the solve's start count", all(_al_boosts.values()), f"{_al_boosts}")
 _al_left = _al_dhw()[1]
 _al_step(_al_dhw()[0], 1)
 _al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c = (_FB_T0, True), True, 45.0

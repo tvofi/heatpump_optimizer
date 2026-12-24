@@ -1931,7 +1931,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
 
     The one place a run is judged (``duty_switch.run_open``), on the install's ``duty_switch``
     record ``rec`` and boosts ``held``. A boost, a disinfection, an experiment and a plan
-    that does not speak keep ``inp``.
+    that does not speak keep ``inp``, and a run judged closed is served there, so that judgement goes.
     """
     below = _dhw_start_below_c(inp)
     tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
@@ -1939,6 +1939,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
     if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):
+        duty_switch.forget_closed(rec)
         return inp
     if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):
         return inp

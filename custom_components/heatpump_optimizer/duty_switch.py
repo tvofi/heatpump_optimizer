@@ -869,6 +869,11 @@ def run_open(rec: _Record, step: datetime, dhw_kw: float, tank_c: float | None, 
     return rec.dhw_run[1]
 
 
+def forget_closed(rec: _Record) -> None:
+    """Drop a hot-water run's closed judgement where the arbiter serves the plan as it is, or :func:`solve_fields` misses its draw."""
+    rec.dhw_run = rec.dhw_run if rec.dhw_run and rec.dhw_run[1] else None
+
+
 def _charge_kept(rec: _Record, signals: Any, held_open: bool, newest: bool) -> bool:
     """The solve's charge flag under Control: the arbiter's reading, or a run ``held_open`` that a reading backs.
 
