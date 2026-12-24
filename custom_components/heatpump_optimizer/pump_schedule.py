@@ -22,7 +22,7 @@ transitions, and only for entities the user explicitly configured.
 """
 from __future__ import annotations
 
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from datetime import date, datetime
 from typing import Any
 
@@ -78,10 +78,13 @@ def vvc_should_run(
     return False, "outside every demand window"
 
 
-def zone_temps(state: Any, two_zone: bool) -> list[float]:
+def zone_temps(state: Any, two_zone: bool, rooms_c: Iterable[float | None] = ()) -> list[float]:
     """The zone readings the floor rails compare: the room, and both floors in a
-    two-zone house (``space_pump_should_run``, the power guard's floor hold); unread ones left out."""
-    zones = [state.room_temperature]
+    two-zone house (``space_pump_should_run``, the power guard's floor hold); unread ones left out.
+
+    ``rooms_c``: each listed room's own reading, for the space pump's rail. The house
+    reading can be the list's mean, which hides one cold room (D6-s6-13)."""
+    zones = [state.room_temperature, *rooms_c]
     if two_zone:
         zones += [state.upper_floor_temperature, state.lower_floor_temperature]
     return [float(z) for z in zones if z is not None]
