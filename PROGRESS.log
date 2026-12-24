@@ -1,3 +1,4 @@
 1798141055 INIT r12-ciproxy-job-nzone-cycle-surface-p1-step3-golden
 1798141549 CKPT job started: deps installed, probe running snapshot fbb08d6fe590
 1798146270 CKPT probe running: features rc=1, cycle rc=0, suites and typing pending snapshot cbcb66ef3456
+1798154904 DONE result published at ciproxy ref; reds read against base
