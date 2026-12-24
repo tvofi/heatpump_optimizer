@@ -33,13 +33,15 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-EVAL-COVERAGE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-EVAL-CLOUD-TRANSCRIPTS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-EVAL-REGRET-INSTALLS (stage design): no branch pushed yet, so nothing to fetch
-- R12-CLASS-R11-RESIDUE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-CATCHUP-D15-M1 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-CATCHUP-D15-M8 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-CLASS-R11-RESIDUE (stage carries-open): no branch pushed yet, so nothing to fetch
 - R12-NZONE-SCHEMA (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-PROCESS-FLOW-OVERHAUL (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-climate-state (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-CATCHUP-D14-M3M4, R12-CATCHUP-D15-M1, R12-CATCHUP-D15-M8, R12-CATCHUP-D2-M5, R12-CATCHUP-D6-M2, R12-CLASS-R11-RESIDUE, R12-EVAL-CLOUD-TRANSCRIPTS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-ci-hazards, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-record-contracts, R12-GOV-scan-coverage, R12-GOV-selftest-policy, R12-GOV-selftest-seat, R12-NZONE-SCHEMA, R12-OWNER-PROCESS-FLOW-OVERHAUL, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-release, R12-SEAM-climate-state, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-cycle, R12-SEAM-inputs-freshness, R12-SEAM-learners-admission, R12-SEAM-learners-dhw, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-plant-laws, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-barriers, R12-TEXT-comments-tooling
+Ready next (after-edges satisfied; nothing open constrains them): R12-ARCHSCORE-COUNTERS, R12-CATCHUP-D15-M1, R12-CATCHUP-D15-M8, R12-CLASS-R11-RESIDUE, R12-EVAL-CLOUD-TRANSCRIPTS, R12-EVAL-COVERAGE, R12-EVAL-COVERAGE-READ, R12-EVAL-REGRET-INSTALLS, R12-GOV-ci-hazards, R12-GOV-merge-integrity, R12-GOV-metrics, R12-GOV-record-contracts, R12-GOV-scan-coverage, R12-GOV-selftest-policy, R12-GOV-selftest-seat, R12-NZONE-SCHEMA, R12-OWNER-PROCESS-FLOW-OVERHAUL, R12-RATCHET-LOCAL-ROWS, R12-SEAM-actuation-release, R12-SEAM-climate-state, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-SEAM-cycle, R12-SEAM-inputs-freshness, R12-SEAM-learners-admission, R12-SEAM-learners-dhw, R12-SEAM-money-tariff, R12-SEAM-plan-breach-surface, R12-SEAM-plant-laws, R12-SEAM-solver-objective, R12-SEAM-structure-counters, R12-SEAM-test-barriers, R12-TEXT-comments-tooling
 
 ## Resume steps
 
