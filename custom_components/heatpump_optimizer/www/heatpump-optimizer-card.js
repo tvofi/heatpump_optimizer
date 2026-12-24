@@ -10321,12 +10321,9 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
         ) {
           continue;
         }
-        const v = p[field];
-        const usable =
-          !isUnset(v) && !Number.isNaN(Number(v));
         raw.push({
           t,
-          v: usable ? Number(v) : null,
+          v: readNumber(p[field]),
           // Reason codes and price provenance ride along on the point so the
           // tooltip can explain a slot without a second lookup.
           reason: p.reason,
@@ -13340,10 +13337,9 @@ function idleWhyHtml(rows, ctx) {
         price: money(fc[next].price), unit }));
     }
     // The tank against the published minimum, only when it is above it.
-    const temp = Number(fc[i].dhw_temp);
-    const min = ctx.dhwMin;
-    if (ch === "dhw" && !isUnset(min) &&
-        Number.isFinite(temp) && Number.isFinite(Number(min)) && temp > min) {
+    const temp = readNumber(fc[i].dhw_temp);
+    const min = readNumber(ctx.dhwMin);
+    if (ch === "dhw" && temp !== null && min !== null && temp > min) {
       lines.push(L("why.tank_above", { temp: temp.toFixed(1), min }));
     }
   }
@@ -13651,10 +13647,8 @@ function priceNow(plan, now) {
       const step = hit > 0 ? Date.parse(fc[hit].t) - Date.parse(fc[hit - 1].t) : 0;
       if (!(now < Date.parse(fc[hit].t) + step)) continue;
     }
-    const v = Number(fc[hit].price);
-    if (!isUnset(fc[hit].price) && Number.isFinite(v)) {
-      return v;
-    }
+    const v = readNumber(fc[hit].price);
+    if (v !== null) return v;
   }
   return null;
 }
@@ -15001,10 +14995,10 @@ function healthInputsHtml(plan) {
   const rows = problems.map((p) => {
     const word = p.problem === "stale" ? L("health.stale")
       : L(`health.p_${p.problem}`) === `health.p_${p.problem}` ? String(p.problem) : L(`health.p_${p.problem}`);
-    const age = Number(p.age_minutes), limit = Number(p.max_age_minutes);
+    const age = readNumber(p.age_minutes), limit = readNumber(p.max_age_minutes);
     return row(p.input, p.entity_id, "warn", [healthInputLabel(p.input, topo) ? p.entity_id : "",
-      Number.isFinite(age) && p.age_minutes !== null ? L("health.ago", { age: fmtMinutes(age) }) : L("health.no_age"),
-      Number.isFinite(limit) && p.max_age_minutes !== null ? L("health.limit", { limit: fmtMinutes(limit) }) : ""], word);
+      age !== null ? L("health.ago", { age: fmtMinutes(age) }) : L("health.no_age"),
+      limit !== null ? L("health.limit", { limit: fmtMinutes(limit) }) : ""], word);
   });
   for (const [key, age] of Object.entries(a.input_ages_minutes || {})) {
     if (bad.has(key)) continue;
@@ -19263,7 +19257,8 @@ function processNode(net, ref) {
   return `${id}:${potable ? "potable" : "heat"}`;
 }
 
-/** A finite number from an entity state, or null. */
+/** A finite number from an entity state, or null. Not `stateNumber`: an empty
+ * state is a silent sensor here, where that owner reads it as 0. */
 function processNumber(st) {
   if (!st) return null;
   const v = parseFloat(st.state);
@@ -21140,10 +21135,8 @@ class SetupPage {
    * forecast for a roof sensor.
    */
   solarFallback() {
-    const st = planState(this.host.plan, "solar");
-    if (!st) return null;
-    const v = Number(st.state);
-    if (!Number.isFinite(v)) return null;
+    const st = planState(this.host.plan, "solar"), v = stateNumber(st);
+    if (v === null) return null;
     const source = (st.attributes || {}).source;
     if (!source) return null;
     const label =

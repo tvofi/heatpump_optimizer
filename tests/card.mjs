@@ -19169,6 +19169,19 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     const sites = cardSrc.match(rule) || [];
     check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
   }
+  // By shape, whatever the state is compared with: every function that turns an
+  // entity's state into a number itself. The three beside `stateNumber` answer
+  // another question: `absorb` logs an empty row as a hole, `advisorRow` tells
+  // unavailable from unknown, `processNumber` counts an empty state as silent.
+  const reads = /(?:\b(?:Number|parseFloat|parseInt|isFinite|isNaN|readNumber|num)\((?:String\()?\s*|[=(,?:]\s*\+)[^()\n]*\.state\b/g;
+  const owners = [...cardSrc.matchAll(reads)].map((m) =>
+    [...cardSrc.slice(0, m.index).matchAll(/^(?:function | {2}(?:static |async )?)(\w+)\([^\n]*\{$/gm)].pop()[1]);
+  check("an entity's state becomes a number in stateNumber and the three readers with a rule of their own",
+    owners.sort().join(" ") === "absorb advisorRow processNumber stateNumber", owners.join(" "));
+  const byHand = cardSrc.match(
+    /!isUnset\([^()\n]*\) &&\s+!?Number\.is|Number\.isFinite\(\w+\) && [\w.]+ !== null/g) || [];
+  check("a published value is tested for null and read as a number in readNumber alone",
+    byHand.length === 0, byHand.join(" | "));
   // What an owner answers for each input; a missing owner reads as no answer.
   const answers = (name, inputs) => {
     let owner;
