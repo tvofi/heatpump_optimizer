@@ -5714,10 +5714,10 @@ _hs_p4_w_off = _dsp_om.WeatherSeries.from_horizon(_hs_p4_h_off)
 _hs_p4_caps = _hs_p4_gap_opt._settlement_caps(_hs_p4_h_on.outdoor_temps)
 _hs_p4_sg_on = _hs_p4_gap_opt._start_gap_cost(
     _hs_p4_h_on.initial_state, _hs_p4_w_on, _hs_p4_h_on.comfort_targets,
-    _hs_p4_h_on.money_prices, _hs_p4_h_on.outdoor_temps, _hs_p4_caps, _hs_p4_h_on.humidity, 1.0, 0.5)
+    _hs_p4_h_on.money_prices, _hs_p4_h_on.outdoor_temps, _hs_p4_caps, _hs_p4_h_on.humidity, 1.0, _dsp_om.EndGap(0.5))
 _hs_p4_sg_off = _hs_p4_gap_opt._start_gap_cost(
     _hs_p4_h_off.initial_state, _hs_p4_w_off, _hs_p4_h_off.comfort_targets,
-    _hs_p4_h_off.money_prices, _hs_p4_h_off.outdoor_temps, _hs_p4_caps, _hs_p4_h_off.humidity, 1.0, 0.5)
+    _hs_p4_h_off.money_prices, _hs_p4_h_off.outdoor_temps, _hs_p4_caps, _hs_p4_h_off.humidity, 1.0, _dsp_om.EndGap(0.5))
 R.check(
     "part 4 null: cost None, cap 0, and _start_gap_cost preserve mode-off savings and bit identity",
     _hs_off.fuel_cost == {} and _hs_p4_nocost.fuel_cost == {}
@@ -8297,7 +8297,9 @@ from heatpump_optimizer.coordinator import _apply_result_payload as _rsp_apply  
 from heatpump_optimizer.optimizer import (  # noqa: E402
     SolveLimits as _RspLimits,
     classify_space_steps as _rsp_classify,
+    IdleContext as _rsp_context,
 )
+from heatpump_optimizer.slot_drivers import WeatherOutlook as _rsp_outlook  # noqa: E402
 
 # #4661: unvalved two-zone publishes buffer_temp_trajectory (single-zone unvalved stays empty).
 _rsp_cfg = _DspCfg(horizon_hours=2.0, time_step_minutes=15.0)
@@ -8523,7 +8525,7 @@ def _rsp_weather(factors):
     n = len(factors)
     return _rsp_classify(
         np.full(n, 2.0), np.full(n, 2.0), 21.0 + 0.05 * np.arange(n + 1), np.full(n, 18.0), np.asarray(factors), None, n,
-        outdoor=np.zeros(n), targets=np.full(n, 21.0),
+        outlook=_rsp_outlook(np.zeros(n), np.full(n, 21.0)),
     )
 
 
@@ -9328,8 +9330,8 @@ R.check(
 def _r12m_why(n=24, power=2.0, surplus=None, hlf=1.0, outdoor=0.0, other=None):
     return _rsp_classify(
         np.full(n, power), np.ones(n), 21.0 + 0.05 * np.arange(n + 1), np.full(n, 18.0),
-        np.broadcast_to(np.asarray(hlf, dtype=float), (n,)), surplus, n, other=other,
-        outdoor=np.broadcast_to(np.asarray(outdoor, dtype=float), (n,)), targets=np.full(n, 21.0), dt_hours=1.0,
+        np.broadcast_to(np.asarray(hlf, dtype=float), (n,)), surplus, n, idle=_rsp_context(other=other),
+        outlook=_rsp_outlook(np.broadcast_to(np.asarray(outdoor, dtype=float), (n,)), np.full(n, 21.0), 1.0),
     )
 
 
@@ -9360,7 +9362,7 @@ R.check(
 def _r12m_room(room, outdoor, n=48):
     return _rsp_classify(
         np.full(n, 2.0), np.ones(n), room, np.full(n, 18.0), np.ones(n), None, n,
-        outdoor=np.asarray(outdoor, dtype=float), targets=np.full(n, 21.0), dt_hours=1.0,
+        outlook=_rsp_outlook(np.asarray(outdoor, dtype=float), np.full(n, 21.0), 1.0),
     )
 
 

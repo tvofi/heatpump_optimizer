@@ -117,7 +117,7 @@ def run(m, case):
                                            None, n, thr, m.IdleContext(prices=prices, level=level,
                                            floor=floor, surplus=surplus, other=other, caps=caps)),
               lambda: (m.classify_space_steps(power, prices, level, floor, np.ones(n), surplus, n, thr,
-                                              other=other, caps=caps)
+                                              idle=m.IdleContext(other=other, caps=caps))
                        if prices is not None and len(prices) >= n and level is not None and len(level)
                        and floor is not None and len(floor) >= n and n >= 0 else None)):
         try:

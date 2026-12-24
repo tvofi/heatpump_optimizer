@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
@@ -62,6 +62,14 @@ def solar_steps(surplus: np.ndarray | None, draw: np.ndarray, n_steps: int) -> n
         sun = np.asarray(surplus, dtype=float)[:n_steps]
         out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])
     return out
+
+
+class WeatherOutlook(NamedTuple):
+    """The weather a plan's later steps face, absent when the caller has none."""
+
+    outdoor: np.ndarray | None = None
+    targets: np.ndarray | None = None
+    dt_hours: float = 0.25
 
 
 def harsher_ahead(

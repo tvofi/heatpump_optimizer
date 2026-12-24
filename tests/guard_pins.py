@@ -4143,6 +4143,7 @@ def _svb_hold(prices):
 def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None):
     """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
     from heatpump_optimizer.optimizer import classify_space_steps
+    from heatpump_optimizer.slot_drivers import WeatherOutlook
     power = np.zeros(20)
     power[0] = 2.0
     prices = np.full(20, 2.0)
@@ -4158,7 +4159,7 @@ def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None):
         outdoor[1:] = 10.0
         outdoor[5] = later_outdoor
     return classify_space_steps(power, prices, rooms, np.full(20, 20.0), np.ones(20), surplus, 20,
-                                outdoor=outdoor, targets=np.full(20, 20.0))[0]
+                                outlook=WeatherOutlook(outdoor, np.full(20, 20.0)))[0]
 
 
 def _pin_00298af0():

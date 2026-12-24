@@ -1500,7 +1500,8 @@ A **COP health watch** rides the same evidence: it compares each measured COP
 against a learned per-bucket baseline and raises a repair issue when efficiency
 has genuinely degraded — a clogged filter, low refrigerant — with an estimated
 monthly cost so you can judge whether the service call is worth it, clearing
-itself on recovery.
+itself on recovery. Until the month has a day of settled hours, the notice
+states no cost.
 
 All three detectors — open window, compressor health, snapshot bias — share one
 CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the
