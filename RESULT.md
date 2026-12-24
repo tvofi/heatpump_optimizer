@@ -9,7 +9,7 @@ structure.py rc=0
 class_ratchet.py rc=0
 features_actuation.py rc=0
 features_model.py rc=0
-features_inputs.py <nr>
+features_inputs.py rc=0
 features_dhw.py <nr>
 features.py <nr>
 entities.py <nr>
