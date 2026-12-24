@@ -57,3 +57,5 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
   [12:48:45] start  python3 tests/features_dhw.py
   [12:48:46] ok     python3 tests/features_dhw.py (1s)
   [12:48:46] start  python3 tests/entities.py
+  [13:28:05] ok     python3 tests/entities.py (2359s)
+  [13:28:05] start  python3 tests/block_duty.py
