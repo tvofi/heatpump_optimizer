@@ -1,11 +1,12 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
+reason: one or more planned scripts exited non-zero on head 85896546; see the lines below and the base reruns (the scripts are judged against base, not here).
 
 # ciproxy-job-solver-tank-credit-r6-suites: round-12 suites, head 858965462243bf857608ee04154ce03711103231
 
 head=858965462243bf857608ee04154ce03711103231
 base=72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1 (72bbd506, worktree of the one commit below head)
 tree=9a10e87d00b1881e967f894a51e32b789e322830
-stage=after golden
+stage=final
 env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 
 ## Planned commands
