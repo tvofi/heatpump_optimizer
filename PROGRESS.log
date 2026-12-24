@@ -24,3 +24,4 @@
 1798140413 CKPT head moved on top for two test fixtures that read the stage's plans (features_plan.py stub, one expression in features.py); production unchanged since 8c52bad3; features.py restarted on it snapshot f9a81cdb125b
 1798140418 INBOX acked through 8
 1798140589 CKPT WARNING for batch B at ac9c9d8b: tests/features.py still passes relaxed[0] to _projection in _dsp_stage_scores; on the same production code that line crashed features.py here (TypeError, only 0-dimensional arrays), fixed in 7b39c8de by np.atleast_2d(relaxed[0])[0]. features.py now running on ac9c9d8b itself to confirm. Profiling started for the eval cost job snapshot 9a044d6b19f3
+1798140682 HB alive
