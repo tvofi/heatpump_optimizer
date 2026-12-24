@@ -10285,7 +10285,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4908,
-    "note": "plan source: plan/r12 revision 13; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-PHYSICS, R12-MOVE-M3-DUPLICATION, R12-SEAM-test-gates-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "v11.0.8 note (#4908): with a combined tank, the planned temperature on a disinfection day can now stop at 58.7 to 59.5 C instead of 60 C, because the plan now shows the heat the house draws in the same step; the heat delivered is the same (measured)."
    },
    "prework": {},
    "gates_finders": false
