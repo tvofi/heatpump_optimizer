@@ -30,3 +30,4 @@
 1798089280 CKPT ran selftest:dependency-graph-census rc=0 snapshot dc717406f8d5
 1798089289 CKPT ran selftest:app-verdict-poster rc=0 snapshot 74e0146dc416
 1798089438 CKPT ran selftest:verdict-bus rc=0 snapshot 402d186f10dd
+1798089446 CKPT ran selftest:budget-raise-gate rc=1 snapshot 5e990b5910f7
