@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_month_coverage CLAMP_DROP 40c89432",
-  "killed_by": "tests/features_surface.py",
-  "old": "    cov = 0.0 if (other_basis or denom <= 0) else min(1.0, scen_h / denom)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cov = 0.0 if (other_basis or denom <= 0) else (1.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
-}
