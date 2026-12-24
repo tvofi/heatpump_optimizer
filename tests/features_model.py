@@ -7054,7 +7054,8 @@ R.check("a zero COP prices a refill, a battery charge and a step finitely, at th
 
 # The combi flux the plan is scored on, and the flux exchange's, are derated at
 # the compressor's level, space + hot water: real solves, each series against
-# the per-step law at the space plan it stands beside. No derate reads no level.
+# the per-step law at the space plan it stands beside. No derate reads no level:
+# shown 1 kW up, as whether a plan there runs both legs at once is the solver's.
 from profiles import solve_inputs as _lx_inputs  # noqa: E402
 
 _lx_h = np.arange(96) / 4.0
@@ -7087,13 +7088,11 @@ for _tz_on in (False, True):
                 prices=_lx_prices, outdoor_temps=np.full(96, -8.0), start_time=_lx_start))
         _lx_sp, _lx_dw = np.asarray(_lx_r.power_schedule), np.asarray(_lx_r.dhw_power_schedule)
         _lx_pub = [c for c in _lx_calls if np.array_equal(c[0][2], _lx_dw)][-1]
-        _lx_got[_tz_on, _d] = (
-            int(np.sum((_lx_sp > 1e-6) & (_lx_dw > 1e-6))) > 0,
-            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _lx_sp), _lx_pub[1]),
-            np.array_equal(_lx_want(_lx_m, _lx_pub[0], 0.0 * _lx_sp), _lx_pub[1]))
+        _lx_got[_tz_on, _d] = tuple(
+            np.array_equal(_lx_want(_lx_m, _lx_pub[0], _sp), _lx_pub[1]) for _sp in (_lx_sp, _lx_sp + 1.0, 0.0 * _lx_sp))
 R.check(
     "the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read",
-    _lx_got == {(z, d): (True, True, d == 0.0) for z in (False, True) for d in (0.0, 0.3)}, repr(_lx_got))
+    _lx_got == {(z, d): (True, d == 0.0, d == 0.0) for z in (False, True) for d in (0.0, 0.3)}, repr(_lx_got))
 _lx_hz = _NS_P6(initial_state=_cs_st, outdoor_temps=np.zeros(4), humidity=None, dt=0.25)
 _lx_ex = {}
 for _d in (0.0, 0.2):
