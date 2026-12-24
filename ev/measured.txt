@@ -1,0 +1,33 @@
+Class counts and imports at b333f8f2d1
+P1 recorded 75 measured 75 rc 0  16s
+P7 recorded 31 measured 31 rc 0  13s
+modules that do not import: []
+
+Class counts at 9b4ee1c904, the top of the stack; P2 ran out of time
+I2 recorded 0 measured 0 rc 0  80s
+N-dropped-refresh recorded 0 measured 0 rc 0  4s
+N-finally-return recorded 0 measured 0 rc 0  45s
+N-instrument-locator recorded 0 measured 0 rc 0  2s
+N-leaf-imports-solver recorded 0 measured 0 rc 0  45s
+N-mode-coupled-write recorded 0 measured 0 rc 0  4s
+N-objective-as-money recorded 0 measured 0 rc 0  0s
+N-order-coupling recorded 5 measured 5 rc 0  6s
+N-orphan-doc recorded 0 measured 0 rc 0  0s
+N-record-before-send recorded 3 measured 3 rc 0  1s
+N-registry-leak recorded 1 measured 1 rc 0  18s
+N-restore-race recorded 17 measured 16 rc 0 <-- RESULT seams=16 2s
+N-silent-zero recorded 52 measured 51 rc 0 <-- RESULT seams=51 A=1 B=1 C1=2 C2=21 D2=25 D3=1 7s
+N-solve-recompute recorded 29 measured 29 rc 0  2s
+N-stale-step-actuation recorded 26 measured 26 rc 0  46s
+N-staleness recorded 14 measured 14 rc 0  2s
+N-step-grid recorded 1 measured 1 rc 0  15s
+N-swallowed-failure recorded 54 measured 54 rc 0  37s
+N-unbudgeted-background recorded 1 measured 1 rc 0  9s
+N-uncleared-issue recorded 10 measured 10 rc 0  26s
+N-unreleased-hold recorded 1 measured 1 rc 0  28s
+N-untracked-task recorded 9 measured 9 rc 0  45s
+N-vocabulary-drift recorded 0 measured 0 rc 0  0s
+P1 recorded 75 measured 75 rc 0  32s
+P11 recorded 19 measured 19 rc 0  74s
+P2 recorded 33 TIMEOUT
+P7 recorded 31 measured 31 rc 0  64s
