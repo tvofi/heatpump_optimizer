@@ -151,7 +151,7 @@ price. Turn one on with its chip, or with `series` in the config. The COP is
 the one the plan itself prices with, whichever COP source you configured (the
 nameplate curve, a performance map, the learned scale), at the start of the
 step: behind a mixing valve it reads the planned tank temperature as the flow.
-Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's own draw: the planned space-heating power for heating, the hot-water power for hot water. At 0 it is the bare COP. Space heating and hot water get a series each
+Where *Heat pump COP loss at max power* is set, the COP carries that part-load loss at the step's planned draw, space heating and hot water together where both run, and never falls below 1. At 0 it is the bare COP. Space heating and hot water get a series each
 because they run at different COPs in the same hour; a step the pump is not
 planned to run still has a value, what heat would cost there.
 
@@ -1015,14 +1015,12 @@ light and dark mode.
 
 ### The process view
 
-**BETA:** The Process (Process Flow) schematic view is currently **BETA** and
-is scheduled for a visual and hydraulic redesign in Round 12 covering mockup
-fidelity, pipework routing, closed-circuit hydraulics, and full telemetry
-density.
+**BETA:** The Process (Process Flow) schematic view is currently **BETA**:
+its drawing can still change between releases.
 
 A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
 default and unchanged. **Process** draws the same configured plant as a
-process mimic: tanks as domed vessels with temperature bands, the heat pump,
+process mimic: tanks as domed vessels tinted by temperature, the heat pump,
 the wood boiler and its charging pump, the 3-way and 4-way valves and the
 diverter as valve symbols, the pumps, and the house on the right with one
 floor per zone and its radiators or underfloor loop. The drawing is derived
@@ -1032,23 +1030,44 @@ joined by a top and a bottom pipe are drawn joined only when you set that
 plumbing, and while any plumbing answer is unset and drawn in its typical
 form the legend adds "typical plumbing (not configured)".
 
+Every tank is drawn at one scale from its configured volume, printed at its
+foot: two 750 L tanks are the same size, and a 300 L tank is visibly smaller.
+Below 200 L and above 1000 L the drawing stops at the smallest and largest
+readable size; the legend names those two volumes. An external hot-water station stores nothing, so it has no
+litres. The column inside a tank is a gauge of its
+temperature, the mean of the top and bottom sensors where it has both.
+
+The figure on the heat pump is the same heat output as in the strip above the
+plant, and its electricity is written under it as `electric`. When the heat
+pump's operating mode reads as cooling, its status says `cooling`, the Cooling
+box is marked as running and the strip names the figure "Cooling output". A mode
+the integration cannot read is never shown as cooling.
+
+A house circulation pump with no sensor of its own (neither a pump entity nor a
+house flow meter) is taken as always on: it draws as running and its flow is
+marked `assumed`. A pump you monitor keeps its reading: the flow meter's where
+there is one, else the state its entity reports.
+
 Pipes are drawn as thin solid cased lines coloured by the temperature their
-sensor reads (neutral grey without one), with rounded elbows, tee dots at
+sensor reads (neutral grey without one, except the cold mains, which is blue), with rounded elbows, tee dots at
 connecting junctions, and localized bridge cutouts at non-connecting crossings.
-Subtle animated dashes and static chevron arrowheads show flow direction and
-speed and stop when nothing flows; with reduced motion turned on in your system
+Subtle animated dashes and static arrowheads show flow direction and speed and
+stop when nothing flows, and a standing pipe is pale with a thin outline; an open ring marks where cold water enters and hot
+water leaves the drawing; with reduced motion turned on in your system
 the dashes stay still. A strip of figures above the plant shows outdoor
 temperature, heat output, the COP right now (from a direct COP sensor when
 assigned, or calculated where heat output is not assumed), the heat stored
-above the house return, hot water with its set-point, and indoor temperature.
+in the buffer and the wood tank above the house return, hot water with its set-point, and indoor temperature.
 A temperature ramp bar and compact mass-balance readout strip below the diagram
 show the flow provenance (`measured`, `set`, `assumed`, or `calculated`) and
 confirm tee conservation. A sensor you have not assigned shows "—" and "not
-configured", never a made-up value; the stored-heat tile is left out without a
+configured", and an assigned one that gives no value shows "—" and "no reading",
+never a made-up value; the stored-heat tile is left out without a
 house return sensor or a store with a volume, and the COP tile without a COP
-or electrical power sensor. On desktop the diagram scales cleanly to fit the
+or electrical power sensor. No COP is calculated while cooling or while the heat
+pump gives no heat, as in a defrost. On desktop the diagram scales cleanly to fit the
 dialog; on tablet and phone viewports it keeps a legible minimum width and
-scrolls sideways with a scroll hint.
+scrolls sideways, with a hint above the drawing while it does.
 
 Administrators also see an **AI setup assistant** section below the diagram:
 **Show what is sent** previews the redacted tuning brief and prompt (`export_tuning_brief`),

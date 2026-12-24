@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurer valgfri scenariobesparelse"
         },
         "data_description": {
-          "name": "Tittelen på denne oppføringen under Enheter og tjenester. Entitetsvisningsnavn bruker tittelen til denne oppføringen (standard Heat Pump Optimizer); bruk ulike titler ved flere oppføringer (Home Assistant legger til _2 på en annen oppførings entitets-ID-er).",
+          "name": "Tittelen på denne oppføringen under Enheter og tjenester. Entitetsvisningsnavn bruker tittelen til denne oppføringen (standard Heat Pump Optimizer, vist som Varmepumpeoptimalisator); bruk ulike titler ved flere oppføringer (Home Assistant legger til _2 på en annen oppførings entitets-ID-er).",
           "price_source": "Tibber bruker API-tokenet ditt. Entitet leser en prissensor i Home Assistant, for eksempel Nord Pool.",
           "tibber_token": "Brukes til å lese timeprisene på strøm. Opprett et på developer.tibber.com. La det stå som det er med mindre det har endret seg. Trengs ikke når priskilden er en entitet.",
           "price_entity": "Kreves når priskilden er en entitet. Vanlige attributter er raw_today og raw_tomorrow.",
@@ -2169,6 +2169,7 @@
       "cop_map_outdoor_range": "Utetemperaturer i kartet må være mellom -40 og 40 °C.",
       "cop_map_supply_range": "Turtemperaturer i kartet må være mellom 20 og 80 °C.",
       "cop_map_cop_range": "COP-verdier i kartet må være mellom 1,0 og 10,0.",
+      "cop_map_above_carnot": "En COP-verdi i kartet overstiger Carnot-grensen for sin tur- og utetemperatur.",
       "grid_fee_rules_negative": "En avgiftsregel har en negativ sats. En overføringsavgift er en kostnad, så hver sats må være null eller høyere — et minustegn her ville fått planen til å behandle disse timene som subsidiert.",
       "grid_fee_rules_implausible": "En avgiftsregel har en sats over {fee_bound} {currency}/kWh. Overføringsavgifter ligger på noen tideler per kWh, så en verdi av denne størrelsen er nesten alltid øre eller cent skrevet inn der hele {currency} var ment — 25 i stedet for 0,25.",
       "invalid_peak_months": "Disse månedene kunne ikke leses. Bruk områder som \"Nov-Mar\" eller enkeltmåneder som \"Jul\".",
@@ -2734,6 +2735,11 @@
       }
     }
   },
+  "device": {
+    "heat_pump_optimizer": {
+      "name": "Varmepumpeoptimalisator"
+    }
+  },
   "entity": {
     "climate": {
       "heat_pump_optimizer": {
@@ -3023,6 +3029,7 @@
               "plan_writes_power": "Konfigurert: planen skriver effekten selv, så måleren bare gjentar den",
               "awaiting_probe": "Konfigurert: taksonden har for få prøver ennå",
               "lapsed": "Konfigurert: taksondens måling er for gammel",
+              "contradicted": "Konfigurert: taksondens prøver spriker, så husets last begrenset noen",
               "not_below_configured": "Konfigurert: det målte maksimumet stemmer med den",
               "measured_below_configured": "Målt: pumpen trekker tydelig mindre enn sitt konfigurerte maksimum"
             }
