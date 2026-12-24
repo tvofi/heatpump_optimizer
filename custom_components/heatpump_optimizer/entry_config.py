@@ -15,6 +15,7 @@ schedule, the topology).
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Container, Iterator, Mapping
 from dataclasses import dataclass, field, fields
 from types import MappingProxyType
@@ -24,6 +25,9 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
 from .plan_step import PLAN_STEP_MINUTES
+from .zone_groups import ZoneGroupSpec, validate_zone_groups_payload
+
+_LOGGER = logging.getLogger(__name__)
 
 Parse = Callable[[Any, Any], Any]
 
@@ -91,6 +95,21 @@ def _entity(value: Any, default: None) -> str | None:
 def _entities(value: Any, default: tuple[str, ...]) -> tuple[str, ...]:
     """A list of entity ids as a tuple; absent, None and empty all read ()."""
     return tuple(str(item) for item in value if item) if isinstance(value, (list, tuple)) else ()
+
+
+def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGroupSpec, ...]:
+    """The stored zone groups; () where none is stored, or where the list is refused.
+
+    () is the house its other settings describe, one zone or two floors. The
+    refused list stays in ``raw`` as stored.
+    """
+    if not value:
+        return ()
+    try:
+        return validate_zone_groups_payload(value)
+    except ValueError as err:
+        _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", err)
+        return ()
 
 
 def _spec(value: Any, default: str) -> str:
@@ -192,6 +211,7 @@ class EntryConfig(Mapping[str, Any]):
     heat_pump_fault_text_entities: tuple[str, ...] = _key((), _entities)
     # User PV production forecast sensors (R11-OUTSIDE-SOLAR-FORECAST-SENSOR).
     pv_forecast_entities: tuple[str, ...] = _key((), _entities)
+    zone_groups: tuple[ZoneGroupSpec, ...] = _key((), _zone_groups)
 
     # Switches.
     capacity_curve_enabled: bool = _key(const.DEFAULT_CAPACITY_CURVE_ENABLED, _flag)
@@ -514,6 +534,7 @@ _WIRING: dict[str, str] = {
     "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
     const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
     const.CONF_ROOM_TEMPERATURE_ENTITIES: "entity assignments: the room thermometers",
+    const.CONF_ZONE_GROUPS: "zone topology: which rooms, emitter and sensor each group is",
     const.CONF_PV_FORECAST_ENTITIES: "entity assignments: PV production forecast sensors",
     const.CONF_PRICE_SOURCE: "the price source",
     const.CONF_TIBBER_TOKEN: "the price source's credential",
