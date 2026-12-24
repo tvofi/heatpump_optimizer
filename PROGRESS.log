@@ -1,3 +1,4 @@
 1798099253 INIT r12-ciproxy-nzone-schema-2d9479b7
 1798099261 HB alive
 1798099265 INBOX acked through 1
+1798099265 CKPT claimed ciproxy-nzone-schema-2d9479b7; starting setup snapshot 82250c6f1e8d
