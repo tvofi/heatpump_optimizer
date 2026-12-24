@@ -11,3 +11,4 @@
 1798118251 CKPT held-out rows opened after the shas were pushed (c00385f0); frozen harness run snapshot df17228733b0
 1798118330 CKPT held-out read; S3 final re-measured, games running snapshot 25e820c927a9
 1798118738 HB alive
+1798118862 CKPT held-out verdict pushed; last: games re-run and the test run on the gamed tree snapshot 932908edd9d2
