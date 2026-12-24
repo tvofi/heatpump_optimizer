@@ -37,7 +37,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  instrument self-test 18: if test -f tools/audit/push.sh; then bash tools/audit/push.sh --self-test; else bash tools  (log: logs/026.log)
 - rc=0  instrument self-test 19: if test -f tools/audit/app_push.sh; then bash tools/audit/app_push.sh --self-test; else ba  (log: logs/027.log)
 - rc=0  instrument self-test 20: if test -f tools/audit/app_approve.sh; then bash tools/audit/app_approve.sh --self-test; e  (log: logs/028.log)
-- NOT RUN  instrument self-test 21: python3 tools/pr/merge_main_bot.py --self-test
+- rc=0  instrument self-test 21: python3 tools/pr/merge_main_bot.py --self-test  (log: logs/029.log)
 - NOT RUN  instrument self-test 22: python3 -I tools/pr/dependabot_merge.py --self-test
 - NOT RUN  instrument self-test 23: python3 -I tools/pr/depgraph.py --self-test
 - NOT RUN  instrument self-test 24: if test -f tools/audit/app_comment.sh; then bash tools/audit/app_comment.sh --self-test; e
