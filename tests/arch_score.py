@@ -1047,6 +1047,190 @@ _SUBSCRIBED = {
 }
 
 
+_FOOT_PKG = """
+from typing import Any
+
+
+class HeatPumpOptimizerCoordinator:
+    def __init__(self):
+        self.x = 1
+
+    def go(self):
+        %s
+
+    def twin(self, coord):
+        return coord.x + 1
+"""
+_FOOT_BODY = "y = owner.x + 1\n{i}return y * 2\n"
+
+
+def footprint_methods() -> None:
+    """Counter C27: a function handed the coordinator reads the same whether it stands in the module, in a class,
+    or in a class and bound back to its name. ``owner: Any`` says nothing, so only the call site tells its role."""
+    from archscore.metrics import common
+
+    def reading(call: str, helper: str) -> tuple[int, int]:
+        with tempfile.TemporaryDirectory(prefix="archscore-foot-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "coordinator.py").write_text("from . import h\n" + _FOOT_PKG % call)
+            (pkg / "h.py").write_text("from typing import Any\n\n\n" + helper)
+            out = []
+            for on in (True, False):
+                common.reset_caches()
+                common.load.cache_clear()
+                footprint.METHODS_TOO = common.NAMED_METHODS = on
+                try:
+                    out.append(footprint.measure(Path(tmp))["coord_footprint"])
+                finally:
+                    footprint.METHODS_TOO = common.NAMED_METHODS = True
+            return out[0], out[1]
+
+    body = _FOOT_BODY.format(i="        ")
+    static = f"class Op:\n    @staticmethod\n    def f(owner: Any):\n        {body}"
+    inst = f"class Op:\n    def f(self, owner: Any):\n        {body}"
+    cls = f"class Op:\n    @classmethod\n    def f(cls, owner: Any):\n        {body}"
+    plain, off = reading("return h.f(self)", f"def f(owner: Any):\n    {_FOOT_BODY.format(i='    ')}")
+    empty, _ = reading("return 1 + 1", "X = 1\n")
+    R.check("coord_footprint (C27): the plain function is charged its two statements, counter on or off",
+            plain == off and plain == empty - 1 + 2, f"plain {plain}, off {off}, no helper {empty}")
+    moved = {
+        "a static method, called through its class": ("return h.Op.f(self)", static),
+        "a static method bound to a name": ("return h.f(self)", static + "\n\nf = Op.f\n"),
+        "an instance method bound to a name": ("return h.f(self)", inst + "\n\nf = Op().f\n"),
+        "an instance method of a module-level instance": ("return h.f(self)", inst + "\n\n_op = Op()\nf = _op.f\n"),
+        "an instance method on that instance": ("return h._op.f(self)", inst + "\n\n_op = Op()\n"),
+        "a class method bound to a name": ("return h.f(self)", cls + "\n\nf = Op.f\n"),
+        "an alias of an alias": ("return h.f(self)", static + "\n\n_g = Op.f\nf = _g\n"),
+        "a function under another name": ("return h.f(self)", f"def _f(owner: Any):\n    {_FOOT_BODY.format(i='    ')}\n\nf = _f\n"),
+    }
+    got = {name: reading(*prog) for name, prog in moved.items()}
+    R.check("coord_footprint (C27): moving it into a class, or behind a name, moves nothing",
+            all(on == plain for on, _ in got.values()), f"plain {plain}: {got}")
+    R.check("...and each read lower with C27 off, which is the game",
+            all(o < plain for _, o in got.values()), f"plain {plain}: {got}")
+    # ``twin`` is the coordinator's own method and is handed one: its class counts it, and nothing counts it again.
+    own, own_off = reading("return self.twin(self) + 1", "X = 1\n")
+    R.check("coord_footprint (C27) control: the coordinator's own method handed a coordinator is counted once",
+            own == own_off, f"{own} vs {own_off}")
+    wired, _ = reading("return h.Op(self)", "class Op:\n    def __init__(self, owner: Any):\n        self.y = owner.x + 1\n")
+    R.check("coord_footprint (C27) control: a constructor handed the coordinator is wiring, charged nothing",
+            wired == empty - 1, f"{wired} vs {empty - 1}")
+    free, free_off = reading("return h.f(3) + 1", inst + "\n\nf = Op().f\n")
+    R.check("coord_footprint (C27) control: a method handed something else is charged nothing",
+            free == free_off, f"{free} vs {free_off}")
+
+
+def annotated_clones() -> None:
+    """Counter C26: a type label in a copied body is neither a difference nor a node, and removing a copy pays."""
+    from archscore import counters
+    S = vector.load_structure(ROOT)
+
+    def copies(*bodies: str, on: bool = True) -> int:
+        src = "\n\n".join(f"def f{i}(box, k):\n    " + b.replace("\n", "\n    ") for i, b in enumerate(bodies))
+        counters.ANNOTATED_AS_PLAIN = on
+        try:
+            return sum(len(g) for g in counters.gapped_clones(S, [(S.REPO_ROOT / "m.py", ast.parse(src))]))
+        finally:
+            counters.ANNOTATED_AS_PLAIN = True
+
+    # two statements, so one window: with a third, the pair beside the labelled one would join the copies anyway
+    body = "{t} = box.third(k, 2) - box.fourth(k)\nreturn box.first(k) + box.fifth(k) + box.sixth(k, 4)"
+    for name, plain, label in (("a local", "high", "high: float"), ("an attribute", "box.high", "box.high: float"),
+                               ("an item", "box[k]", "box[k]: dict[str, tuple[int, float]]")):
+        a, b = body.format(t=plain), body.format(t=label)
+        R.check(f"clone window (C26): labelling {name} in one copy leaves the copy joined",
+                copies(a, a) == copies(a, b) == 2 and copies(a, b, on=False) == 0,
+                f"{copies(a, a)} {copies(a, b)}, off {copies(a, b, on=False)}")
+    a, b = "x = box.f(k)\nx.go()", "x: dict[str, dict[str, tuple[int, float, str]]] = box.f(k)\nx.go()"
+    a, b = a.replace("()", "(k)"), b.replace("()", "(k)")
+    wide = "Union[" + ", ".join(f"T{i}" for i in range(12)) + "]"
+    deep = "if k:\n    y: {w} = k\nz = k"
+    R.check("clone window (C26): a label lifts no small pair over the threshold, a nested one included",
+            copies(b, b) == copies(a, a) == 0 and copies(*[deep.format(w=wide)] * 2) == 0
+            and copies(b, b, on=False) == copies(*[deep.format(w=wide)] * 2, on=False) == 2,
+            f"{copies(b, b)} {copies(a, a)} {copies(*[deep.format(w=wide)] * 2)}; off {copies(b, b, on=False)}")
+    labelled = body.format(t="high: float")
+    R.check("clone window (C26) control: removing one of two labelled copies pays",
+            copies(labelled, labelled) == 2 and copies(labelled) == 0)
+    R.check("clone window (C26) control: another value under the same label is another statement",
+            copies(labelled, labelled.replace("third", "ninth")) == 0)
+
+
+def literal_same_arms() -> None:
+    """Counter C28: ``v or v``, ``v and v`` and ``v if c else v`` are ``v``; unlike arms are left as written."""
+    from archscore.metrics import common, literal_clones
+
+    def copies(value: str, on: bool = True) -> int:
+        with tempfile.TemporaryDirectory(prefix="archscore-lit-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            spec = 'A{i} = dict(low={v}, high=28, step=0.5, unit="C", slider=True)\n'
+            (pkg / "coordinator.py").write_text(_FOOT_PKG % "pass")
+            (pkg / "m.py").write_text("P = 3\n" + spec.format(i=1, v="15") + spec.format(i=2, v=value))
+            common.reset_caches()
+            common.load.cache_clear()
+            literal_clones.SAME_ARMS = on
+            try:
+                return literal_clones.measure(Path(tmp))["value"]
+            finally:
+                literal_clones.SAME_ARMS = True
+
+    same = ["15 or 15", "15 or 15 or 15", "15 and 15", "15 if True else 15", "15 if P else 15 if P else 15",
+            "(15 or 15) and 15", "15 or 15.0", "(15 and 15) if P else (15 or 15)"]
+    got = {v: (copies(f"({v})"), copies(f"({v})", on=False)) for v in same}
+    R.check("literal_clone_copies (C28): a value beside itself is the value, and was not",
+            copies("15") == 2 and all(g == (2, 0) for g in got.values()), f"{got}")
+    unlike = ["15 or 16", "P and 15", "15 if P else 16", "not 15"]
+    got = {v: copies(f"({v})") for v in unlike}
+    R.check("literal_clone_copies (C28) control: unlike arms are another value", not any(got.values()), f"{got}")
+
+
+def shared_helpers() -> None:
+    """Counter C29: a function only its object's own methods call, with their own ``self``, reads as the method it
+    is; any other way to reach it and its writes are a collaborator's again."""
+    from archscore.metrics import common, shared_inplace_writes as W
+
+    helper = "\n\ndef raise_floor(draw):\n    draw.floor = 3\n"
+    method = "\n    def raise_floor(self):\n        self.floor = 3\n"
+    owner = "class Draw:\n    def __init__(self):\n        self.floor = 1\n\n    def observe(self):\n        {call}\n"
+
+    def sites(draw: str, call: str = "self._draw.observe()", other: str = "", on: bool = True) -> int:
+        with tempfile.TemporaryDirectory(prefix="archscore-shared-") as tmp:
+            pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+            pkg.mkdir(parents=True)
+            (pkg / "draw.py").write_text(draw)
+            (pkg / "other.py").write_text(other)
+            (pkg / "coordinator.py").write_text(
+                "from . import draw\nfrom .draw import Draw\n\n\nclass HeatPumpOptimizerCoordinator:\n"
+                f"    def __init__(self):\n        self._draw = Draw()\n\n    def go(self):\n        {call}\n")
+            common.reset_caches()
+            common.load.cache_clear()
+            W.HELPERS_AS_METHODS = on
+            try:
+                return W.measure(Path(tmp))["value"]
+            finally:
+                W.HELPERS_AS_METHODS = True
+
+    mine = owner.format(call="raise_floor(self)")
+    as_method = sites(owner.format(call="self.raise_floor()") + method)
+    R.check("shared_inplace_writes (C29): a helper of its own object reads as the method it is, and paid with C29 off",
+            as_method == sites(mine + helper) == 0 and sites(mine + helper, on=False) == 1,
+            f"method {as_method}, helper {sites(mine + helper)}, off {sites(mine + helper, on=False)}")
+    reached = {
+        "the coordinator calls it too": sites(mine + helper, "self._draw.observe(); draw.raise_floor(self._draw)"),
+        "only the coordinator calls it": sites(owner.format(call="pass") + helper, "draw.raise_floor(self._draw)"),
+        "another module takes it": sites(mine + helper, other="from .draw import raise_floor as f\n"),
+        "a table holds it": sites(mine + helper + "\n_STEPS = (raise_floor,)\n"),
+        "a string names it": sites(mine + helper + "\n_STEP = 'raise_floor'\n"),
+        "a second class calls it": sites(mine + helper + "\n\nclass Two:\n    def go(self):\n        raise_floor(self)\n"),
+        "the method hands it another object": sites(
+            owner.format(call="raise_floor(self); raise_floor(self.next)") + helper),
+    }
+    R.check("shared_inplace_writes (C29) control: any other way to reach the helper keeps its write counted",
+            all(n == 1 for n in reached.values()), f"{reached}")
+
+
 def hub_corpus() -> None:
     """#4678 as its generated domain: every way in by every way out of a container, every binding, every
     held callable by every invocation, every adapter by every subscription. Each program writes one hub field
@@ -1885,6 +2069,10 @@ def main() -> int:
     override_corpus()
     boundary_corpus()
     private_global_corpus()
+    footprint_methods()
+    annotated_clones()
+    literal_same_arms()
+    shared_helpers()
 
     jobs = min(4, os.cpu_count() or 1)
     collected = calibrate.collect(stored, jobs)
@@ -1923,6 +2111,10 @@ def main() -> int:
                 {r["id"] for r in known} == recorded["KNOWN-OPEN"] == {f"rt_{k}" for k in cases.KNOWN_OPEN}
                 and all(r["verdict"] == "IMPROVES" for r in known),
                 f"{[(r['id'], r['verdict']) for r in known]}; recorded {sorted(recorded['KNOWN-OPEN'])}")
+        for counter, reads in calibrate.ablation(jobs).items():
+            R.check(f"without {counter} each of its attempts reads IMPROVES (with it none does, above)",
+                    len(reads) > 1 and all(d["verdict"] == "IMPROVES" for d in reads.values()),
+                    f"{ {i: (d['verdict'], d['dS']) for i, d in reads.items()} }")
         R.check("the rename null reads NULL",
                 next(r for r in rows if r["id"] == "rt_00_null_rename")["verdict"] == "NULL")
 
