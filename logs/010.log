@@ -91,3 +91,13 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
   [16:42:24] start  python3 tests/debug_collect.py
   [16:42:26] ok     python3 tests/debug_collect.py (2s)
   [16:42:26] start  python3 tests/finite_boundary.py
+  [16:44:18] ok     python3 tests/finite_boundary.py (112s)
+  [16:44:18] start  python3 tests/class_ratchet.py
+  [16:45:27] ok     python3 tests/class_ratchet.py (69s)
+  [16:45:27] start  python3 tests/layout.py
+  [16:45:40] ok     python3 tests/layout.py (13s)
+  [16:45:40] start  python3 tests/deployment_shape.py
+  [16:45:43] ok     python3 tests/deployment_shape.py (3s)
+
+########## alone on the box: stress, then harness_headers ##########
+  [16:45:43] start  python3 tests/stress.py
