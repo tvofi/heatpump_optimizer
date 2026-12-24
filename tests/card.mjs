@@ -7838,8 +7838,7 @@ const slotHit = (card, key) => {
     c._hass = { ...c._hass, user: { is_admin: admin } };
     c._render();
     if (editing) {
-      const t = c.shadowRoot.querySelector(".layout-edit-toggle");
-      t._listeners.click.forEach((h) => h({ currentTarget: t, stopPropagation() {}, preventDefault() {} }));
+      c.layoutEditor.toggle();
     }
     return collect(c.shadowRoot).join("\n");
   };
@@ -15117,7 +15116,15 @@ check("without an indoor reading the corner now label is absent",
   // that registered nothing. Every element the document's factories make is
   // recorded too: the document-level read covers it, attached or not. Both
   // report through the live graph's registration method and factories.
-  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: callerLine(4) }); };
+  // A listener bound by one of the card's owners belongs to the line that called the owner.
+  const ownerSpans = ["function listen(", "function onButton(", "function onPress(", "function onField("].map((head) => {
+    const lines = cardSrc.split("\n"), at = lines.findIndex((l) => l.startsWith(head));
+    return [at + 1, lines.findIndex((l, i) => i > at && l === "}") + 1];
+  }).filter(([at]) => at > 0);
+  const inOwner = (n) => ownerSpans.some(([a, b]) => n >= a && n <= b);
+  const siteLine = () => (new Error().stack || "").split("\n").slice(3)
+    .map((l) => Number((/evalmachine[^:]*:(\d+):\d+/.exec(l) || [])[1])).find((n) => n && !inOwner(n)) || -1;
+  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: siteLine() }); };
   navHook.made = (n) => { made.push(n); };
   // The stub's selector engine (tests/dom_stub.mjs) answers one compound
   // selector with a quoted attribute value. The card also writes a selector
@@ -15422,7 +15429,7 @@ check("without an indoor reading the corner now label is absent",
       c._debugAt = Date.now(); c._render(); } },
     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
-    { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
+    { name: "setup+layout", page: "setup", prep: (c) => c.layoutEditor.toggle() },
     { name: "savings+scenario", page: "savings",
       patch: (s) => {
         s["sensor.heat_pump_optimizer_monthly_savings"] = {
@@ -15515,7 +15522,8 @@ check("without an indoor reading the corner now label is absent",
   // no fixture renders is a handler nothing drives, and is refused by line
   // rather than passing both arms unseen.
   const listenSites = srcLines.map((l, i) => [l, i])
-    .filter(([l]) => /\baddEventListener\s*\(/.test(l)).map(([, i]) => i + 1);
+    .filter(([l, i]) => /\b(?:addEventListener|listen|onButton|onPress|onField)\s*\(/.test(l) && !inOwner(i + 1))
+    .map(([, i]) => i + 1);
   const undriven = listenSites.filter((i) => !driven.has(i));
   check("the census drove a listener from every addEventListener site in the card",
     listenSites.length > 0 && undriven.length === 0,
@@ -18733,6 +18741,34 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     check("(e) plumbing editor: absent on a layout with no answer to give, and for a non-admin; the drawing is the admin's",
       !/data-plumbing=/.test(open(single.setup_topology)._setupPageHtml()) && !/plumbing-bar/.test(viewer)
       && svgOf(viewer) === svgOf(joined.before), single.label);
+    // R12-MOVE-M5-CARD-SPLIT, part 2 (ruling on decision A): the layout editor opens from "Edit layout" alone.
+    // A lit plumbing or tank button wears the same class, and the first of them used to open it too.
+    const lit = (p, sel) => [...p.shadowRoot.querySelectorAll(sel)].filter((b) => b.getAttribute("aria-pressed") === "true");
+    const opened = [];
+    let pressed = 0;
+    const pressEach = async (sel, at) => {
+      for (let i = 0; i < lit(at(), sel).length; i++) {
+        const p = at(), b = lit(p, sel)[i];
+        p._hass.callService = async () => {};
+        await Promise.all(clickOn(b));
+        pressed += 1;
+        if (p.layoutEditor.editing()) opened.push(`${sel} ${i}`);
+      }
+    };
+    await pressEach("[data-plumbing]", () => open(two));
+    check("the layout editor stays closed when a lit plumbing button in the process view is pressed",
+      pressed > 1 && opened.length === 0, `${pressed} pressed, opened by ${opened.join(", ")}`);
+    const setupOf = (topo) => { const p = open(topo); p.setupView = "setup"; p._render(); return p; };
+    opened.length = 0;
+    pressed = 0;
+    await pressEach("[data-tank]", () => setupOf({ ...two, catalog: [] }));
+    check("the layout editor stays closed when a lit tank button is pressed on an install without a layout catalog",
+      pressed > 0 && opened.length === 0, `${pressed} pressed, opened by ${opened.join(", ")}`);
+    const editor = setupOf(owner.setup_topology);
+    const [own] = [...editor.shadowRoot.querySelectorAll(".layout-edit-toggle")]
+      .filter((b) => !b.dataset.tank && !b.dataset.plumbing);
+    if (own) clickOn(own);
+    check("control: \"Edit layout\" opens the layout editor", !!own && editor.layoutEditor.editing(), String(!!own));
   }
 }
 
@@ -19395,6 +19431,67 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   }).join(", ");
   check("planState: each kind reads its own sensor",
     kinds === "state of sensor.space, state of sensor.dhw, state of sensor.solar", kinds);
+}
+
+// R12-MOVE-M5-CARD-SPLIT, part 2: a gesture and its listener have one owner each.
+{
+  const rules = {
+    "the keys that press a button": /\.key [!=]== "Enter" (?:\|\||&&) (?:ev\.)?key [!=]== " "|\.key === "Enter" \|\| ev\.key === " "/g,
+    "a gesture the card has answered": /if \(ev\.preventDefault\) ev\.preventDefault\(\);\s+(?:stop\(ev\)|ev\.stopPropagation\(\));/g,
+    "a click that stays inside the panel": /addEventListener\("click", (?:async )?\(ev\) => \{\s+(?:stop\(ev\)|ev\.stopPropagation\(\));\s+return run\(el, ev\);/g,
+  };
+  for (const [what, rule] of Object.entries(rules)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  const node = () => {
+    const on = {};
+    return { on, addEventListener: (type, f) => { (on[type] = on[type] || []).push(f); } };
+  };
+  const event = (key) => {
+    const log = [];
+    return { key, log, preventDefault: () => log.push("default"), stopPropagation: () => log.push("outer") };
+  };
+  const owner = (name) => { try { return fn(name); } catch (_) { return () => null; } };
+  // Fire `type` on `el`: what the event was kept from, and what the listeners returned.
+  const fire = (el, type, key) => {
+    const ev = event(key);
+    const back = (el.on[type] || []).map((f) => f(ev));
+    return { kept: ev.log.join("+"), back };
+  };
+  const keys = ["Enter", " ", "Escape", "a"].map((key) => String(owner("isPressKey")({ key }))).join(" ");
+  check("isPressKey: Enter and Space press a button, no other key does", keys === "true true false false", keys);
+  const used = event();
+  owner("consume")(used);
+  let bare = "";
+  try { owner("consume")({}); } catch (err) { bare = String(err); }
+  check("consume: the browser's default and the outer handler are both kept off, and an event with neither is fine",
+    used.log.join("+") === "default+outer" && bare === "", `${used.log.join("+")} ${bare}`);
+  const els = [node(), node()], asked = [];
+  const root = { querySelectorAll: (sel) => { asked.push(sel); return sel === ".none" ? [] : els; } };
+  owner("listen")(root, ".a", "focus", () => "heard");
+  check("listen: every match hears the event, untouched", els.every((el) => {
+    const got = fire(el, "focus");
+    return got.kept === "" && got.back.join() === "heard";
+  }) && asked.join() === ".a", asked.join());
+  const pressed = [];
+  owner("onButton")(root, ".b", (el, ev) => { pressed.push(els.indexOf(el), !!ev); return "promise"; });
+  const clicks = els.map((el) => fire(el, "click"));
+  check("onButton: every match runs with its own button, the click stays inside and the run's answer comes back",
+    clicks.every((c) => c.kept === "outer" && c.back.join() === "promise") && pressed.join() === "0,true,1,true",
+    `${JSON.stringify(clicks)} ${pressed.join()}`);
+  owner("onButton")(root, ".none", () => { throw new Error("no match, no run"); });
+  const drawn = node(), via = [];
+  owner("onPress")(drawn, (ev, viaKeyboard) => via.push(viaKeyboard));
+  const press = [fire(drawn, "click"), fire(drawn, "keydown", "Enter"), fire(drawn, "keydown", " "), fire(drawn, "keydown", "Tab")]
+    .map((p) => p.kept);
+  check("onPress: a click, Enter and Space run it and stay inside, and another key passes by",
+    press.join("|") === "outer|default+outer|default+outer|" && via.join() === "false,true,true", `${press.join("|")} ${via.join()}`);
+  const field = node(), edits = [];
+  owner("onField")({ querySelectorAll: () => [field] }, "input", () => edits.push("edit"));
+  const touched = fire(field, "click").kept;
+  check("onField: a click stays inside and is no edit; a change is one",
+    touched === "outer" && edits.length === 0 && fire(field, "change").kept === "" && edits.length === 1, `${touched} ${edits.length}`);
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
