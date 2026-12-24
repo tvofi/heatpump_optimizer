@@ -1,3 +1,4 @@
 1798097524 INIT r12-ciproxy-regret-installs-c93e0369
 1798097719 CKPT setup done: head c93e0369 checked out, origin/main 29be5a78 is an ancestor (no merge needed), merge driver installed; CI prelude derived (scope auto, workset codeql governance hassfest tests validate); writing the run script snapshot 3e2537071d62
 1798097728 HB alive
+1798097947 CKPT whole-test driver started (structure, run.sh, closures, mutation/stress, policy, instrument self-tests, wave-script); RESULT publishes per stage to ciproxy/regret-installs-c93e0369 snapshot 51deb89ecdf2
