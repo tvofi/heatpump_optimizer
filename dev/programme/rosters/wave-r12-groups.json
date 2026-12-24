@@ -1147,7 +1147,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -1471,7 +1471,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -1672,12 +1672,12 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r12-fix-4854-rebuild3-a",
     "commit": "bd5117ce666415f8c24a7d0e7f935cf86ccf7a31",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
-    "pr": 4854
+    "pr": 4907
    },
    "prework": {
     "4400": "READY",
@@ -1853,7 +1853,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "design",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -1964,7 +1964,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -8876,7 +8876,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff/r12-fix-nzone-schema-r2",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
@@ -10122,7 +10122,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -10195,7 +10195,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff/r12-fix-money-hybrid-f",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -10268,11 +10268,11 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r12-fix-plant-shape-f-p2",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
-    "pr": null,
+    "pr": 4908,
     "note": "plan source: plan/r12 revision 13; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-dev-docs, R12-NZONE-PHYSICS, R12-MOVE-M3-DUPLICATION, R12-SEAM-test-gates-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
    "prework": {},
@@ -10948,7 +10948,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff/r12-fix-act-wrong-first",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md now, ahead of every other text group",
@@ -11176,7 +11176,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff/r12-fix-modes-f",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md",
@@ -11231,7 +11231,7 @@
    "wave": 12,
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "handoff/r12-fix-harn-d15-replay",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch fixer.md now; the D15 catch-up seats wait for its merge",
@@ -11743,7 +11743,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -12455,7 +12455,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
