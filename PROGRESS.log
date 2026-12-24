@@ -65,3 +65,4 @@
 1798090386 CKPT ran selftest:state-doc-writer rc=1 snapshot be1014cbe015
 1798090396 CKPT ran selftest:outside-contract rc=1 snapshot 53d399cbd413
 1798090515 CKPT ran selftest:tick-loop rc=1 snapshot 47ef8851188c
+1798090521 CKPT ran selftest:heartbeat-andon rc=1 snapshot 05f1dea85f65
