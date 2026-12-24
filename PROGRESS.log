@@ -1,2 +1,3 @@
 1798156018 INIT r12-ciproxy-batchb-ba761dca-entities
 1798156032 HB alive
+1798156034 CKPT INIT: batch B tests/entities.py whole, head ba761dca
