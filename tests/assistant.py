@@ -1248,7 +1248,7 @@ async def test_edge_branches_and_errors() -> None:
         and str(assistant.StoredValueError("why", "Label", options=("x",))) == "why"
         and s_empty.get("step_id") == "finish_setup"
         and s_bad.get("errors", {}).get(assistant.ANSWER_FIELD) == "assistant_bad_format"
-        and s_refused.get("errors", {}).get(assistant.ANSWER_FIELD) == "assistant_bad_format",
+        and s_refused.get("errors", {}).get(assistant.ANSWER_FIELD) == "assistant_all_refused",
     )
 
     # Admin service error branches: multi-entry ambiguity, brief failure, >12 items, bad JSON.
@@ -1686,7 +1686,7 @@ async def test_ai_task_transport() -> None:
             and calls[n_before]["structure"] == assistant.suggest_structure(assistant.SETUP_KEYS))
     box["v"] = _typed((c.CONF_TARGET_TEMP, 21.0, "R2"))
     out = await setup.async_step_assistant_setup_ai_task({assistant.NOTES_FIELD: "", assistant.AI_TASK_FIELD: GOOD})
-    R.check("typed: setup refusal-only answer errors on base", out.get("step_id") == "assistant_setup_ai_task" and out["errors"] == {"base": "assistant_bad_format"}, str(out.get("errors")))
+    R.check("typed: setup refusal-only answer errors on base", out.get("step_id") == "assistant_setup_ai_task" and out["errors"] == {"base": "assistant_all_refused"}, str(out.get("errors")))
     # Both arms of the refusal-only test: one accepted row beside a refused one
     # pre-fills quick_setup with the accepted row alone, not an error.
     setup._assistant_setup_suggestions = None
@@ -1967,6 +1967,235 @@ async def test_ai_task_transport() -> None:
             and out["errors"] == {"base": "assistant_bad_format"}, str(out.get("step_id")) + str(out.get("errors")))
 
 
+async def test_zones_suggestion() -> None:
+    R.section("6. Heated zones: the tuning assistant's one structured setting")
+    from homeassistant.components import ai_task
+    from homeassistant.config_entries import ConfigEntryState
+    from heatpump_optimizer import assistant, assistant_flow, services, zone_answers, zone_groups
+    from heatpump_optimizer import const as c
+
+    key = c.CONF_ZONE_GROUPS
+    rooms = ["sensor.alice_room", "sensor.bob_room", "sensor.cellar"]
+    base = _base_config(**{c.CONF_ROOM_TEMPERATURE_ENTITIES: rooms})
+    stored_two = [
+        {"group_id": "alice", "label": "Alice's room", "rooms": ["sensor.alice_room", "sensor.gone"], "area_share": 20.0, "ua_share": 20.0},
+        {"group_id": "rest", "label": "Downstairs Bob", "rooms": ["sensor.bob_room"], "area_share": 60.0, "ua_share": 60.0},
+    ]
+    good = [
+        {"zone": 1, "rooms": [1], "area_m2": 25},
+        {"label": "Cellar *x* www.evil.example", "rooms": [3, 2], "emitter": "none", "area_m2": 12, "day_c": 12},
+    ]
+    no_shape = lambda _cfg: (False,) * 5
+    translations = _options_catalogue("en")
+
+    def _mk(data=None, options=None, *, stub=None, reply=None):
+        hass = FakeHass()
+        hass.states._states = {}
+        entry = FakeEntry(data=dict(data or base), options=dict(options or {}))
+        entry.state = ConfigEntryState.LOADED
+        entry.runtime_data = _Runtime(effective_config={**entry.data, **entry.options}, data={})
+        hass.config_entries.entries.append(entry)
+        calls = ai_task.async_setup_stub(hass, stub, lambda _d: reply) if stub is not None else None
+        flow = config_flow.HeatPumpOptimizerOptionsFlow(entry)
+        flow.hass = hass
+        return hass, entry, flow, calls
+
+    ctx = config_flow.assistant_runtime()
+
+    def _cat(hass, entry):
+        return assistant_flow.build_entry_catalog(hass, entry, ctx, translations)
+
+    # --- catalog presence and the null control ---
+    hass, entry, flow, _ = _mk()
+    cat = _cat(hass, entry)
+    R.check("zones: item present with rooms", key in cat.items and cat.items[key].kind == "zones"
+            and cat.items[key].page == "zone_groups" and key in cat.marked_keys
+            and key in cat.all_option_keys and cat.owning_pages[key] == "zone_groups")
+    h0, e0, _f0, _ = _mk(_base_config())
+    cat0 = _cat(h0, e0)
+    plain = assistant_flow.build_entry_brief(h0, e0, ctx, translations, now=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    with patch.object(assistant, "with_zones", lambda catalog, _stored: catalog):
+        today = assistant_flow.build_entry_brief(h0, e0, ctx, translations, now=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    R.check("zones null control: no rooms, catalog, brief, prompt and structure are today's",
+            key not in cat0.items and key not in cat0.marked_keys and key not in cat0.all_option_keys
+            and key not in cat0.owning_pages and cat0 == today[0]
+            and json.dumps(plain[1]) == json.dumps(today[1]) and plain[2] == today[2]
+            and "value_zones" not in json.dumps(assistant.suggest_structure(tuple(cat0.items))))
+    R.check("zones: the setup assistant does not get it",
+            key not in assistant.SETUP_KEYS and key not in assistant.build_setup_brief()["questions"])
+
+    # --- brief: numbers only, current value, facts ---
+    hass, entry, flow, _ = _mk(options={key: stored_two})
+    cat, brief, prompt = assistant_flow.build_entry_brief(hass, entry, ctx, translations)
+    meta = brief["config"][key]
+    R.check("zones: brief value is suggestion_of, unconfigured room dropped",
+            meta["value"] == zone_answers.suggestion_of({**entry.data, **entry.options})
+            and [z["rooms"] for z in meta["value"]] == [[1], [2]], repr(meta))
+    R.check("zones: brief states kind, rooms, emitters, ranges and requirements",
+            meta["type"] == "zones" and meta["rooms"] == 3 and meta["emitters"] == ["direct", "slab", "none"]
+            and meta["ranges"] == {"area_m2": [1.0, 1000.0], "loss_factor": [0.1, 5.0], "day_c": [5.0, 28.0], "night_c": [5.0, 28.0]}
+            and "area_m2" in meta["rules"] and "none" in meta["rules"] and "day_c" in meta["rules"], repr(meta))
+    R.check("zones: no entity id or zone label in brief or prompt",
+            not any(t in prompt or t in json.dumps(brief) for t in ("sensor.", "Alice", "alice", "Bob", "cellar")))
+    hass, entry, flow, _ = _mk()
+    R.check("zones: none stored reads unset",
+            assistant_flow.build_entry_brief(hass, entry, ctx, translations)[1]["config"][key]["value"] == "unset")
+
+    # --- parser: accept, refuse, unchanged, shape ---
+    def _parse(value, cfg, shape=assistant_flow.shape_tuple, k=key):
+        h, e, _f, _ = _mk(cfg)
+        return assistant.parse_tuning_answer(_answer_json((k, value, "z")), _cat(h, e), cfg, shape)
+
+    out = _parse(good, {**base, key: stored_two})
+    R.check("zones: a good list is accepted as sent", [(i.key, i.value, i.page) for i in out.accepted] == [(key, good, "zone_groups")], repr(out))
+    cfg_stored = {**base, key: stored_two}
+    out = _parse(zone_answers.suggestion_of(cfg_stored), cfg_stored)
+    R.check("zones: the current suggestion is unchanged", out.unchanged == (key,) and not out.accepted and not out.refused, repr(out))
+
+    seen: list[bool] = []
+
+    def _spy(cfg):
+        seen.append(key in cfg)
+        return assistant_flow.shape_tuple(cfg)
+
+    out = _parse(good, cfg_stored, _spy)
+    R.check("zones: the shape guard never sees zone groups, on either side",
+            len(out.accepted) == 1 and seen and not any(seen), repr((seen, out.refused)))
+
+    z = {"label": "A", "area_m2": 10}
+    refusals = {
+        "unknown key": [{**z, "sensor": "x"}],
+        "room out of range": [{**z, "rooms": [4]}],
+        "room zero": [{**z, "rooms": [0]}],
+        "room as text": [{**z, "rooms": ["1"]}],
+        "room twice in a zone": [{**z, "rooms": [1, 1]}],
+        "room twice across zones": [{**z, "rooms": [1]}, {"label": "B", "area_m2": 9, "rooms": [1]}],
+        "bool area": [{**z, "area_m2": True}],
+        "bool room": [{**z, "rooms": [True]}],
+        "33 zones": [{"label": f"z{n}", "area_m2": 10} for n in range(33)],
+        "no emitter anywhere": [{**z, "emitter": "none", "day_c": 10}],
+        "none without day_c": [{**z, "emitter": "none"}, {"label": "B", "area_m2": 9}],
+        "not a list": "zones",
+    }
+    got = {name: _parse(value, base) for name, value in refusals.items()}
+    R.check("zones: each bad list is refused as invalid-zones with a bounded detail",
+            all(not o.accepted and [r.reason_class for r in o.refused] == ["invalid-zones"]
+                and 0 < len(o.refused[0].detail) <= 200 for o in got.values()),
+            repr({k: (o.accepted, [(r.reason_class, r.detail) for r in o.refused]) for k, o in got.items()})[:900])
+    long = _parse([{**z, "x" * 5000: 1}], base).refused[0]
+    R.check("zones: a refusal does not echo the model's text", len(long.detail) <= 200 and "xxx" not in long.detail and long.value == "list")
+    R.check("zones: NaN is refused whole", _parse([{**z, "area_m2": math.nan}], base).error == "unknown-format")
+    R.check("zones: without rooms the key is unknown, as today",
+            [r.reason_class for r in _parse(good, _base_config()).refused] == ["unknown-key"])
+
+    # --- caps: 32 rooms in 32 zones ---
+    many = [f"sensor.r{n}" for n in range(32)]
+    worst = _base_config(**{c.CONF_ROOM_TEMPERATURE_ENTITIES: many, key: [
+        {"group_id": f"g{n}", "label": f"g{n}", "rooms": [many[n]], "area_share": 987.654321, "ua_share": 1234.56789,
+         "comfort_day_c": 21.123456, "comfort_night_c": 19.123456, "comfort_min_c": 15.0, "comfort_max_c": 25.0}
+        for n in range(32)]})
+    hass, entry, flow, _ = _mk(worst)
+    cat, brief, prompt = assistant_flow.build_entry_brief(hass, entry, ctx, translations)
+    R.check("zones caps: 32 rooms in 32 zones leaves the setting out, the brief builds within 8 kB and 12 kB",
+            key in _cat(hass, entry).items and key not in cat.items and key not in cat.marked_keys
+            and key not in brief["config"] and set(brief["config"]) == set(cat.items)
+            and len(json.dumps(brief, ensure_ascii=False, separators=(",", ":")).encode()) <= 8192
+            and len(prompt.encode()) <= 12288, str(len(prompt)))
+    hass, entry, _f, _ = _mk(options={key: stored_two})
+    with patch.object(assistant, "with_zones", lambda catalog, _stored: catalog):
+        _cat0, bare, bare_prompt = assistant_flow.build_entry_brief(hass, entry, ctx, translations)
+    for cap, size in (("_MAX_BRIEF_BYTES", len(json.dumps(bare, ensure_ascii=False, separators=(",", ":")).encode())),
+                      ("_MAX_PROMPT_BRIEF_BYTES", len(bare_prompt.encode()))):
+        with patch.object(assistant, cap, size + 50):
+            cut, cut_brief, _prompt = assistant_flow.build_entry_brief(hass, entry, ctx, translations)
+        R.check(f"zones caps: over {cap} only the zones leave the brief",
+                key not in cut.items and set(cut_brief["config"]) == set(bare["config"]))
+
+    # --- AI Task structure and mapping ---
+    st = assistant.suggest_structure((key,))["items"]["selector"]["object"]["fields"]
+    zf = st["value_zones"]["selector"]["object"]
+    R.check("zones typed: value_zones only with the zones key",
+            zf["multiple"] is True
+            and set(zf["fields"]) == {"zone", "label", "rooms", "emitter", "area_m2", "loss_factor", "day_c", "night_c"}
+            and zf["fields"]["rooms"]["selector"] == {"object": {"multiple": True, "fields": {"room": {"required": True, "selector": {"number": {}}}}}}
+            and "value_zones" not in assistant.suggest_structure((c.CONF_PRICE_WEIGHT,))["items"]["selector"]["object"]["fields"])
+
+    def _typed_zones(zones):
+        return assistant.answer_from_structured({"format": "hpo-suggest/1", "items": [
+            {"key": key, "reason": "r", "value_zones": zones, "value_number": None}]})
+
+    text = _typed_zones([{"label": "A", "area_m2": 10, "day_c": None, "rooms": [{"room": 1}, {"room": 3}]}])
+    R.check("zones typed: rooms map to numbers, unfilled fields drop",
+            json.loads(text)["items"] == [{"key": key, "reason": "r", "value": [{"label": "A", "area_m2": 10, "rooms": [1, 3]}]}], text)
+    bad = {name: _parse(json.loads(_typed_zones([{"label": "A", "area_m2": 10, "rooms": r}]))["items"][0]["value"], base)
+           for name, r in {"text": "1, 2", "extra": [{"room": 1, "x": 2}], "float": [{"room": 1.5}], "empty": [{}]}.items()}
+    R.check("zones typed: any other rooms shape is refused",
+            all(not o.accepted and o.refused[0].reason_class == "invalid-zones" for o in bad.values()), repr(bad))
+
+    # --- review page and save ---
+    saved: list[tuple[str, Any, Any]] = []
+
+    async def _fake_save(_flow, step, submit, _current):
+        saved.append((step, submit, None))
+        return {}, dict(submit)
+
+    reply = _answer_json((key, good, "split"), (c.CONF_PRICE_WEIGHT, 3.0, "w"))
+    with patch.dict(config_flow._SAVES, {"zone_groups": _fake_save}):
+        hass, entry, flow, _ = _mk(options={key: stored_two})
+        form = await flow.async_step_assistant({assistant.ANSWER_FIELD: reply})
+        fields = {str(m): (m, w) for m, w in form["data_schema"].schema.items()}
+        summary = form["description_placeholders"]["summary"]
+        R.check("zones review: one default-on boolean field",
+                key in fields and type(fields[key][1]).__name__ == "BooleanSelector" and fields[key][0].default() is True
+                and c.CONF_PRICE_WEIGHT in fields, str(list(fields)))
+        R.check("zones review: the summary shows each zone in plain words, links stripped",
+                all(t in summary for t in ("zone 1, 1 room, direct, 25 m²", "Cellar x, 2 rooms, none, 12 m², day 12 °C", "zone 2, 1 room, direct, 60 m²"))
+                and "evil" not in summary and "sensor." not in summary and "{" not in summary, summary)
+        await flow.async_step_assistant({key: True, c.CONF_PRICE_WEIGHT: 3.0})
+        R.check("zones review: True saves the proposed list through the page's save",
+                [(s, v) for s, v, _ in saved] == [("zone_groups", {key: good})] and entry.options[key] == good
+                and entry.options[c.CONF_PRICE_WEIGHT] == 3.0, repr((saved, entry.options)))
+        saved.clear()
+        hass, entry, flow, _ = _mk(options={key: stored_two})
+        await flow.async_step_assistant({assistant.ANSWER_FIELD: reply})
+        await flow.async_step_assistant({key: False, c.CONF_PRICE_WEIGHT: 3.0})
+        R.check("zones review: False drops it",
+                saved == [] and entry.options[key] == stored_two and entry.options[c.CONF_PRICE_WEIGHT] == 3.0, repr(entry.options))
+        hass, entry, flow, _ = _mk()
+        await flow.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((key, good, "split"))})
+        await flow.async_step_assistant({key: False})
+        R.check("zones review: alone and declined, nothing is written", saved == [] and not hass.config_entries.updated)
+
+        async def _refuse(_flow, _step, submit, _current):
+            return {key: "zone_room_taken"}, submit
+
+        with patch.dict(config_flow._SAVES, {"zone_groups": _refuse}):
+            hass, entry, flow, _ = _mk(options={key: stored_two})
+            await flow.async_step_assistant({assistant.ANSWER_FIELD: reply})
+            again = await flow.async_step_assistant({key: True, c.CONF_PRICE_WEIGHT: 3.0})
+            R.check("zones review: a save refusal re-renders on the field and writes nothing",
+                    again.get("errors") == {key: "zone_room_taken"} and not hass.config_entries.updated, repr(again.get("errors")))
+
+        # --- the dashboard service stages through the same functions ---
+        hass, entry, flow, _ = _mk(options={key: stored_two})
+        act = await services.handle_suggest_settings(hass, SimpleNamespace(data={"entry_id": entry.entry_id, "answer": reply, "stage": True}))
+        staged = await flow.async_step_init(None)
+        await flow.async_step_assistant({key: True, c.CONF_PRICE_WEIGHT: 3.0})
+        R.check("zones service: stage, review and save work unchanged",
+                act["staged"] and key in {a["key"] for a in act["accepted"]} and key in {str(m) for m in staged["data_schema"].schema}
+                and entry.options[key] == good, repr(act["accepted"]))
+
+    # The real page save builds the stored groups from the approved list.
+    hass, entry, flow, _ = _mk(options={key: stored_two})
+    before = {**entry.data, **entry.options}
+    expect = zone_answers.build_groups(
+        zone_answers.suggested_answers(good, before), before, ThermalParameters.from_config(before))
+    await flow.async_step_assistant({assistant.ANSWER_FIELD: _answer_json((key, good, "split"))})
+    await flow.async_step_assistant({key: True})
+    R.check("zones save: the real handler stores the built groups",
+            entry.options[key] == expect and zone_groups.validate_zone_groups_payload(entry.options[key], room_entities=rooms), repr(entry.options))
+
+
 def test_hostile_answers() -> None:
     """#4498, #4506: an answer from outside is refused, never raised on, at linear cost."""
     from heatpump_optimizer import assistant
@@ -2085,6 +2314,7 @@ def main() -> int:
     asyncio.run(test_edge_branches_and_errors())
     asyncio.run(test_mutation_survivor_kills())
     asyncio.run(test_ai_task_transport())
+    asyncio.run(test_zones_suggestion())
     test_hostile_answers()
     return R.close("assistant checks")
 

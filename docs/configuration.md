@@ -1507,6 +1507,37 @@ energy meter beside it, which the page checks.
 | Upper floor area ratio | see setup | 0.1–0.9 | Splits the solar gain between the floors. |
 | Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. |
 
+### Zone groups
+
+*Heating system & building → Thermal model & zones (expert) → Zone groups.* For a
+house that one zone or two floors describe badly: a warm bathroom, an annex, a
+store room. The full setup wizard opens the same editor when you tick **Set up
+more than two zones** on its zone page.
+
+Choose **Add a zone**, describe it, and repeat. Nothing is stored until you
+choose **Save the zones**.
+
+| Setting | Range | What it means |
+|---|---|---|
+| Name | up to 40 characters | Your own name for the zone. |
+| Room thermometers in this zone | from *Room thermometers* | A thermometer can be in one zone only. |
+| What heats it | radiators or fan coils, underfloor heating, no emitter | Choose **No emitter** for a room that only gets warmth from the rooms around it. |
+| Floor area | 1–1000 m² | Only the proportions between the zones count. |
+| Heat loss compared with the rest of the house | 0.1–5, default 1 | Per square metre. 1.5 suits a corner room with large windows. |
+| Target by day, target at night | 5–28 °C, or empty | Empty by day follows the house; empty at night keeps the day target. |
+
+A zone with no emitter must have its own day target. The only way to warm such a
+room is to overheat the rooms around it, so holding it at the house's target
+would do exactly that.
+
+The heat storage, slab and heat exchange between zones come from the house's own
+thermal model, divided by floor area when you save. If you change those house
+figures later, open this page and save the zones again.
+
+While zones are stored they replace the one-zone or two-zone choice, which is
+then hidden on *Two-zone model*. **Remove all zones** brings it back, with its
+earlier settings.
+
 ### Hot water tank and inlet
 
 Tank size, daily draw, inlet water and the disinfection extras. The
