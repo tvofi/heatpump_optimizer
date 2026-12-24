@@ -6784,11 +6784,11 @@ def _pf_coil(wood_c, draw_kw, tank_c, dt, p=_pf_wp):
     return (spared * dt - (wood_c - s.wood_tank_temperature) * p.wood_tank_thermal_mass, s.wood_tank_temperature, left)
 
 
-_pf_cl = [_pf_coil(w, q, t, dt) for w in (_pf_wi - 2.0, _pf_wi, _pf_wi + 0.5, 55.0, 90.0) for q in (0.0, 1.0, 15.0, 60.0)
+_pf_cl = [(*_pf_coil(w, q, t, dt)[:2], min(w, _pf_wi)) for w in (_pf_wi - 2.0, _pf_wi, _pf_wi + 0.5, 55.0, 90.0) for q in (0.0, 1.0, 15.0, 60.0)
           for t in (_pf_wi, 25.0, 55.0) for dt in (0.25, 1.0)]
 R.check("D2-s1-04: the wood tank loses exactly the heat the coil spares the hot-water tank, and never cools past the inlet",
         _pf_wp.dhw_coil_active and len(_pf_cl) == 120 and all(abs(e) < 1e-9 for e, _, _ in _pf_cl)
-        and all(w >= _pf_wi - 2.0 - 1e-9 for _, w, _ in _pf_cl) and _pf_coil(55.0, 15.0, 55.0, 1.0)[1] >= _pf_wi - 1e-9,
+        and all(end >= floor - 1e-9 for _, end, floor in _pf_cl),
         f"{max(abs(e) for e, _, _ in _pf_cl)}")
 _pf_big = _pf_coil(55.0, 1.0, 55.0, 0.25)
 R.check("D2-s1-04 null: a coil the tank can feed splits the draw as before",
