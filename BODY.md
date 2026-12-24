@@ -116,6 +116,7 @@ My D2-s2-03 and D2-s2-04 set-ups are not the finder's (its volume and climates a
 ## Red checks
 
 - `mutation`: the unpinned sites above, each killed by a check of this diff and pinned by `mutation-autofix`. No cheaper detector: `prepr.sh` step 6d already names them before the push.
+- `tests / nightly-status`: main's own nightly (run 51476353030, `f9d635d981`), not this branch: `tests/finite_boundary.py`, 1 of 153 (#4481's bounded instant). That script exits 0 at this head, so the next nightly on main is the check of it. No cheaper detector for this diff: it does not touch the stores.
 - `tests / mutation` at 5d8cfe4d2524: red by construction on the 17 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
