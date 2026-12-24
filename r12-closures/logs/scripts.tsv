@@ -1,3 +1,4 @@
 tests/dst_checks.py exit=1
 tests/dst_checks.py exit=1
 tests/layout.py exit=1
+tests/entities.py exit=1
