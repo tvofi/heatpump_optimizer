@@ -12540,8 +12540,10 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "not-started",
-    "branch": null
+    "stage": "handoff",
+    "branch": null,
+    "commit": "2396ff814826cb22fe12169d346436bae00ce485",
+    "pr": 4916
    }
   }
  ]
