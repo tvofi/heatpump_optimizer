@@ -1,1 +1,2 @@
 1 1798106243 STOP GitHub's own coverage job has passed at this head. Kill your script by its process id, publish nothing more, end the session: other tests wait for this slot.
+2 1798108149 STOP #4845 is merged. Kill the running scripts, publish nothing further, post DONE and end.
