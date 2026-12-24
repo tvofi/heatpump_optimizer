@@ -108,6 +108,7 @@ def structure_rows(root: Path) -> dict:
     off = ablated()
     S = load_structure(root)
     S.seam_metrics = _stub_seams
+    K.ANNOTATED_AS_PLAIN = "C26" not in off
     if "C3" not in off:
         S.duplicate_clones = lambda trees, *a, **kw: K.gapped_clones(S, trees)
     sites = S.private_reach_sites
@@ -156,14 +157,17 @@ def measure(root: Path, only: set[str] | None = None) -> dict:
         untyped_payload_keys.FOLLOW_ANNOTATED = "C14" not in off
         footprint.READ_KW_KEYS = "C11" not in off
         footprint.PACKING_UNITS = "C25" not in off
+        footprint.METHODS_TOO = C.NAMED_METHODS = "C27" not in off
         C.FOLLOW_RETURNS = "C15" not in off
         hub_solve_writes.EVENT_ROOTS = "C16" not in off
         hub_solve_writes.PASS_ON = "C16b" not in off
+        shared_inplace_writes.HELPERS_AS_METHODS = "C29" not in off
         layering.ALL_SCOPES = "C17" not in off
         layering.PRIVATE_ATTRS = "C18" not in off
         layering.UNUSED_IMPORTS = "C19" not in off
         literal_clones.NORMALISE = "C20" not in off
         literal_clones.INLINE_LOCALS = "C21" not in off
+        literal_clones.SAME_ARMS = "C28" not in off
         card.OWN_NAMES = "C22" not in off
         card.RULES = "C24" not in off
         shapes.ERASE = "C23" not in off
