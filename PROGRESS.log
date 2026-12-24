@@ -30,3 +30,4 @@
 1798118620 HB alive
 1798118859 CKPT log latch fixed; entities.py on head and base; body ready snapshot 8b46d3966168
 1798119828 HB alive
+1798120274 CKPT one-line freeze fix; last entities and stress runs snapshot 14c92b711814
