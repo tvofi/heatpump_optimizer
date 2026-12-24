@@ -5,3 +5,4 @@
 1798107927 HB alive
 1798108262 CKPT stress still running, waiting snapshot bbeb75235b63
 1798108716 CKPT stress still running, waiting (heartbeat) snapshot 00ec5c58f041
+1798109084 CKPT DONE stress lane: stress rc=1, published PART-FAIL stress to the result ref snapshot 2552f9546211
