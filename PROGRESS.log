@@ -10,3 +10,4 @@
 1798121984 CKPT recorded tests/edge.py rc=0 snapshot f3c48fd722c0
 1798122059 CKPT recorded tests/features_inputs.py rc=0 snapshot 3df2fdd63173
 1798122092 CKPT recorded tests/layout.py rc=0 snapshot 69585888502e
+1798122116 CKPT recorded tests/block_duty.py rc=0 snapshot e7229c09000a
