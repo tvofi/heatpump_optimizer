@@ -6,7 +6,7 @@ main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 tree=2a3bf6477890d7fc7b6e612610f85c68679e2cfe
 
 class_ratchet rc=0 (95 s, logs/000.log)
-features_plan: NOT RUN to its end yet: running for 15 min, last line: ok   and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored
+features_plan rc=0 (1014 s, logs/001.log)
 physics_metamorphic: NOT RUN
 guard_pins: NOT RUN
 doc_claims: NOT RUN
