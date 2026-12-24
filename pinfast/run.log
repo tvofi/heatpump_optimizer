@@ -39,3 +39,4 @@
 15:29:20 unchanged tests/finite_boundary.py: rc=0 failed=0 202s traced
 15:30:23 harmless comment under tests/typing_ruler.py: LIVES 30s
 15:30:23 KILLED custom_components/heatpump_optimizer/coordinator.py:533 RETURN_DEL by tests/typing_ruler.py (33s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+15:31:15 KILLED custom_components/heatpump_optimizer/coordinator.py:8946 BOOLOP by tests/typing_ruler.py (23s): errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
