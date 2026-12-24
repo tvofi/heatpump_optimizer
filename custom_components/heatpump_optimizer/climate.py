@@ -158,7 +158,8 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
 
     @property
     def hvac_mode(self) -> HVACMode:
-        return MODE_TO_HVAC.get(self._live_mode, HVACMode.AUTO)
+        # The live mode: the payload's copy catches up only once a refresh has solved (D8-s2-03).
+        return MODE_TO_HVAC.get(self.coordinator.mode, HVACMode.AUTO)
 
     @property
     def hvac_action(self) -> HVACAction | None:
@@ -172,7 +173,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             # class P2, D8-s2-02).
             if action_heating(action):
                 return HVACAction.HEATING
-            if self._live_mode == MODE_OFF:
+            if self.coordinator.mode == MODE_OFF:
                 return HVACAction.OFF
             return HVACAction.IDLE
         return None
@@ -181,7 +182,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
     def preset_mode(self) -> str | None:
         # "off" is a mode but not a preset, and reporting a preset outside
         # _attr_preset_modes leaves the frontend selector in an invalid state.
-        mode = self._live_mode
+        mode: str = self.coordinator.mode
         return mode if mode in self._attr_preset_modes else None
 
     def _measured(self, key: str) -> Any:
