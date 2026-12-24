@@ -51888,6 +51888,7 @@ _R11_CL_REGISTRY = {
     ('notifier.py', 'Notifier._async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('off_restore.py', '_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('optimizer.py', 'HeatPumpOptimizer._co_optimize'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('optimizer.py', 'HeatPumpOptimizer._optimize_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._solve_with_dhw.arm_through'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('optimizer.py', 'HeatPumpOptimizer._settle_horizon'): ('non_parameter', _R11_CL_WHY["plan"]),
