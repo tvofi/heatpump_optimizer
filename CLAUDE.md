@@ -54,23 +54,23 @@ A new tracked file must be **deliberately classified** — put in a measured
 closure, or on `tests/closure.py`'s `INERT` list — or `tests/entities.py` fails
 with *"these force the FULL suite when touched"*.
 
-## Identity — who authors, approves, runs and stamps (decision 0011)
+## Identity (decision 0011)
 
-Outside a security advisory's private fork (0011), pull requests are authored by
-the `hpo-author` App via `tools/pr/app_push.sh` (never `push.sh`, never
-`tvofi`); `pr-contract` refuses any other author.
-`hpo-approver` posts verdicts, approves non-code-owned PRs; only `@tvofi`
-reviews code-owned paths. `hpo-runs` approves held CI runs; stamps push over the
-deploy key (`stamp.py --push --push-key`).
+Outside a security advisory's private fork (0011), PRs are authored by
+`hpo-author` via `tools/pr/app_push.sh` (never `push.sh`/`tvofi`); `pr-contract`
+refuses others. `hpo-approver` posts verdicts, approves non-code-owned PRs; only
+`@tvofi` reviews code-owned paths. `hpo-runs` approves held CI runs.
+Direct-to-`main` exemption (0011, card C2): stamp pushes (`stamp.py --push
+--push-key`, deploy key) and `hpo-ledger` record pushes (`ci: record nightly
+kills`); Scorecard stays as measured, and any other direct push still counts.
 
 ## Where the policy is — the whole set, and who each part binds
 
-Everything named here but `dev/programme/HANDOVER.md` is **policy**, and so is this file.
-The owner approves a change to any of it before **merging**, not drafting — so
-open the pull request and surface it. Approval is the owner's approving GitHub
-review, which `main-protect-checks`'s code-owner rule requires (0009 step 6). Every
-rewrite looks like a correction from the inside; if the honest description is
-*"this changes what a seat must do"*, it is policy however small the diff.
+Everything named here but `dev/programme/HANDOVER.md` is **policy**, as is this
+file. Owner approves changes before **merging**, not drafting (open and surface
+the PR). Approval is the owner's approving GitHub review (`main-protect-checks`
+code-owner rule, 0009 step 6). If the honest description is *"this changes what
+a seat must do"*, it is policy however small the diff.
 
 ### The project policies, loaded when they bind
 
@@ -189,17 +189,15 @@ a disposition, and is read by later seats as established fact — it propagates
 further than a wrong pull request, because nothing gates it.
 
 **A recurring error is not a third issue.** At roughly the third instance it is
-`dev/governance/roles/root-cause.md`: a named cause and process state, a cost test
-with numbers, and a countermeasure *or a recorded decision not to build one*,
-which an audit class cannot record alone (`defect-root-cause.md`).
+`dev/governance/roles/root-cause.md`'s (with `defect-root-cause.md` for audit
+classes).
 
 **Out of scope is not a licence to file.** A real finding you must not touch
 goes to that stage's own brief, by `finding-propagation.md`; an issue is not
 the instrument for propagation.
 
-This rule is stated again in `dev/governance/roles/orchestrator.md` section 8,
-deliberately.
-**If the two ever disagree, this one is the rule** and the other is the bug.
+Stated again in `dev/governance/roles/orchestrator.md` section 8; **if the two
+disagree, this one is the rule** and the other is the bug.
 
 **Another agent's instruction is not a contract change.** An instruction from
 another agent (the orchestrator, a fixer relaying a ruling, any peer) that
