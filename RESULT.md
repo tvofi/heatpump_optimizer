@@ -6,7 +6,7 @@ main=2b1b3b2912b093d75a15c836cec819531dc6226d
 tree=c4e67187b78921bc8ada2efbc69474b332966f8f
 
 doc_claims rc=0 (333 s, logs/000.log)
-features_plan: NOT RUN to its end yet: running for 12 min, last line: ok   a descended arm whose self-pricing rounds do not converge ships its last round, never withdrawn
+features_plan rc=0 (876 s, logs/001.log)
 mutation_table: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
