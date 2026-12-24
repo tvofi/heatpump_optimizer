@@ -20255,35 +20255,88 @@ _gl_ok, _gl_detail = _gl_run_sh_leases_stress()
 R.check("run.sh's lane_stress waits for the lease and its other scripts do not", _gl_ok, _gl_detail)
 
 
-def _gl_stress_off_pull_requests() -> dict[tuple[str, str], tuple[bool, bool]]:
-    """#3885: run.sh's own lane_stress, sourced and driven against the stub
-    tree under each (HPO_CI_EVENT, GATE_SCOPE): (stress.py ran, the SKIP line
-    was printed). Only a pull request under a scoped gate skips it."""
+def _gl_stress_off_pull_requests() -> dict[tuple[str, str, str], tuple[bool, bool]]:
+    """#3885, P807: run.sh's own lane_stress, sourced and driven against a
+    throwaway git repo under each (HPO_CI_EVENT, GATE_SCOPE, diff case):
+    (stress.py ran, the SKIP line was printed). On a pull request under a
+    scoped gate, only a readable diff touching neither tests/stress.py nor
+    tests/stress_budgets.json skips it."""
     text = (_closure.ROOT / "tests/run.sh").read_text()
     fns = "".join(_re.findall(r"(?ms)^(?:scope_script|in_scope|run|run_always|leased|skip|lane_stress)\(\) \{.*?^\}\n", text))
+    cases = (
+        ("pull_request", "auto", "readme"),
+        ("pull_request", "auto", "stress"),
+        ("pull_request", "auto", "budgets"),
+        ("pull_request", "auto", "rename"),
+        ("pull_request", "auto", "bad_base"),
+        ("pull_request", "full", "readme"),
+        ("push", "auto", "readme"),
+        ("", "auto", "readme"),
+    )
     out = {}
     with _tempfile.TemporaryDirectory() as tds:
         td = _gl_stub_tree(Path(tds) / "t")
+        (td / "README.md").write_text("base\n")
+        (td / "tests/stress_budgets.json").write_text("{}\n")
+        git_env = throwaway_git_env()
+        throwaway_git_init(td, "-q", "-b", "main")
+        _subprocess.run(["git", "add", "."], cwd=td, env=git_env, check=True)
+        _subprocess.run(["git", "commit", "-qm", "base"], cwd=td, env=git_env, check=True)
+        base_sha = _subprocess.run(["git", "rev-parse", "HEAD"], cwd=td, env=git_env,
+                                   capture_output=True, text=True, check=True).stdout.strip()
         script = td / "drive.sh"
         script.write_text("PYTHON=%s; WORKDIR=$(mktemp -d); SCOPE_RUN=; JOBS=1; LANE=x; step=0\n%s\n\"$@\"\n"
                           % (sys.executable, fns))
         base = {k: v for k, v in _os.environ.items()
-                if not k.startswith("HPO_GATE") and k not in ("HPO_CI_EVENT", "GATE_SCOPE")}
+                if not k.startswith("HPO_GATE") and k not in ("HPO_CI_EVENT", "GATE_SCOPE", "GATE_SCOPE_BASE")}
         base["HPO_GATE_LOCK_DIR"] = str(Path(tds) / "lock")
-        for event, scope in (("pull_request", "auto"), ("pull_request", "full"), ("push", "auto"), ("", "auto")):
+        for event, scope, diff_case in cases:
+            _subprocess.run(["git", "checkout", "-q", "--force", base_sha], cwd=td, env=git_env, check=True)
+            _subprocess.run(["git", "clean", "-fdq", "-e", "drive.sh"], cwd=td, env=git_env, check=True)
+            if diff_case == "readme":
+                (td / "README.md").write_text("edit\n")
+                _subprocess.run(["git", "add", "README.md"], cwd=td, env=git_env, check=True)
+            elif diff_case == "stress":
+                (td / "tests/stress.py").write_text((td / "tests/stress.py").read_text() + "# edit\n")
+                _subprocess.run(["git", "add", "tests/stress.py"], cwd=td, env=git_env, check=True)
+            elif diff_case == "budgets":
+                (td / "tests/stress_budgets.json").write_text('{"x": {}}\n')
+                _subprocess.run(["git", "add", "tests/stress_budgets.json"], cwd=td, env=git_env, check=True)
+            elif diff_case == "rename":
+                _subprocess.run(["git", "mv", "tests/stress_budgets.json", "tests/stress_budgets_old.json"],
+                                cwd=td, env=git_env, check=True)
+            if diff_case in ("readme", "stress", "budgets", "rename"):
+                _subprocess.run(["git", "commit", "-qm", diff_case], cwd=td, env=git_env, check=True)
             (td / "stress.ran").unlink(missing_ok=True)
-            env = {**base, "GATE_SCOPE": scope, **({"HPO_CI_EVENT": event} if event else {})}
+            env = {
+                **base,
+                "GATE_SCOPE": scope,
+                "GATE_SCOPE_BASE": "0" * 40 if diff_case == "bad_base" else base_sha,
+                **({"HPO_CI_EVENT": event} if event else {}),
+            }
             r = _subprocess.run(["bash", str(script), "lane_stress"], cwd=td, env=env, timeout=120,
                                 capture_output=True, text=True)
-            out[(event or "local", scope)] = ((td / "stress.ran").exists(), "SKIP: tests/stress.py" in r.stdout)
+            out[(event or "local", scope, diff_case)] = (
+                (td / "stress.ran").exists(),
+                "SKIP: tests/stress.py" in r.stdout,
+            )
     return out
 
 
 _gl_off = _gl_stress_off_pull_requests()
-R.check("run.sh's lane_stress skips stress.py on a pull request under a scoped gate, and runs it under "
-        "GATE_SCOPE=full, on a push and locally (#3885)",
-        _gl_off == {("pull_request", "auto"): (False, True), ("pull_request", "full"): (True, False),
-                    ("push", "auto"): (True, False), ("local", "auto"): (True, False)}, str(_gl_off))
+R.check("run.sh's lane_stress skips stress.py on a pull request under a scoped gate unless the diff touches "
+        "tests/stress.py or tests/stress_budgets.json (fail-closed on unreadable diff), and runs it under "
+        "GATE_SCOPE=full, on a push and locally (#3885, P807)",
+        _gl_off == {
+            ("pull_request", "auto", "readme"): (False, True),
+            ("pull_request", "auto", "stress"): (True, False),
+            ("pull_request", "auto", "budgets"): (True, False),
+            ("pull_request", "auto", "rename"): (True, False),
+            ("pull_request", "auto", "bad_base"): (True, False),
+            ("pull_request", "full", "readme"): (True, False),
+            ("push", "auto", "readme"): (True, False),
+            ("local", "auto", "readme"): (True, False),
+        }, str(_gl_off))
 
 
 def _gl_run_sh_wait_unrun() -> dict[str, tuple[bool, str]]:
