@@ -1,0 +1,52 @@
+{
+ "round": 12,
+ "job": "judge-late-c-plant-leads",
+ "head": "4623d0edbece451292d3d31bd79af3880a78a15b",
+ "source": {
+  "ref": "handoff/audit-r12-judge-d5d6-late-c",
+  "sha_in_brief": "118d903a (not present on origin)",
+  "sha_read": "6fc2a18a33a6ab89f4778b6d1c0e2cccb778deaa",
+  "lead_index_zero_based": 7
+ },
+ "leads": [
+  {
+   "position": 8,
+   "from": "D5-s4-16",
+   "claim": "The layout editor steers the user to a layout it cannot store",
+   "verdict": "closed",
+   "why": "does not reproduce at the judged head; real at the audit baseline, fixed by 238dd63f, already on main",
+   "metric": "drawings (every catalog layout with one or two pipes toggled, over 24 distinct catalogs from 992 installs) whose 'Closest' layout handle_apply_topology refuses",
+   "number": {
+    "judged_4623d0ed": "0 of 8154",
+    "main_4230235a": "0 of 8154",
+    "baseline_3b7bae2f_card": "5586 of 8154",
+    "parent_of_238dd63f": "5586 of 8154",
+    "at_238dd63f": "0 of 8154"
+   },
+   "near_slab_shunt": {
+    "judged": "0 of 1644",
+    "baseline_card": "1517 of 1644"
+   },
+   "perturbation": "remove the evaluator's skip of entries with valid false in the judged card: 0 -> 5586, the baseline number",
+   "finder_harness": {
+    "baseline": "Closest: Separate slab shunt",
+    "judged": "Closest: Valve on the radiators, slab fed direct"
+   },
+   "ground_truth": "the real service schema and handler; the catalog's valid flag disagreed with them 0 times",
+   "seam": "plant-shape-F (layout catalog and the card's LayoutEditor.evaluate)",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/services.py",
+    "tests/card.mjs"
+   ],
+   "existing_check": "tests/card.mjs: 'the layout editor's closest layout is one this install can store, on every plant cell' (read, not run here)",
+   "carry": "dismissed: already fixed by 238dd63f"
+  }
+ ],
+ "limits": [
+  "All card arms ran on the judged tree's catalogs, so only the card varies; the finder harness ran each tree's own catalog.",
+  "Drawings beyond two toggled pipes were not enumerated.",
+  "Counts only, nothing timed."
+ ]
+}

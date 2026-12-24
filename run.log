@@ -1,0 +1,24 @@
+== base
+ heatpump-optimizer-card  v11.0.1 
+{"drawings":8250,"named":8154,"unstorable":5586,"slab_shunt":1387,"near_shunt_named":1644,"near_shunt_unstorable":1517} d12-installs E: no_valve ~ buffer_tank>upper_zone,buffer_tank>mixing_valve -> single_tank_valve
+== prefix
+ heatpump-optimizer-card  v11.0.6 
+{"drawings":8250,"named":8154,"unstorable":5586,"slab_shunt":1387,"near_shunt_named":1644,"near_shunt_unstorable":1517} d12-installs E: no_valve ~ buffer_tank>upper_zone,buffer_tank>mixing_valve -> single_tank_valve
+== fix
+ heatpump-optimizer-card  v11.0.6 
+{"drawings":8250,"named":8154,"unstorable":0,"slab_shunt":0,"near_shunt_named":1644,"near_shunt_unstorable":0} 
+== main
+ heatpump-optimizer-card  v11.0.7 
+{"drawings":8250,"named":8154,"unstorable":0,"slab_shunt":0,"near_shunt_named":1644,"near_shunt_unstorable":0} 
+== judged 4623d0ed
+ heatpump-optimizer-card  v11.0.7 
+{"drawings":8250,"named":8154,"unstorable":0,"slab_shunt":0,"near_shunt_named":1644,"near_shunt_unstorable":0} 
+== judged, perturbed
+ heatpump-optimizer-card  v11.0.7 
+{"drawings":8250,"named":8154,"unstorable":5586,"slab_shunt":1387,"near_shunt_named":1644,"near_shunt_unstorable":1517} d12-installs E: no_valve ~ buffer_tank>upper_zone,buffer_tank>mixing_valve -> single_tank_valve
+== finder harness, base
+ heatpump-optimizer-card  v11.0.1 
+draw slab_shunt plus one extra pipe -> No supported layout matches. Closest: Separate slab shunt. Not in it: Buffer tank → Lower floor.
+== finder harness, jt
+ heatpump-optimizer-card  v11.0.7 
+draw slab_shunt plus one extra pipe -> No supported layout matches. Closest: Valve on the radiators, slab fed direct. Not in it: Buffer tank → Slab shunt; Slab shunt → Lower floor.
