@@ -5555,7 +5555,7 @@ R.check(
 )
 
 from heatpump_optimizer import boost as _rm_boost  # noqa: E402
-_rm_store_orig = _rm_boost._room_source_store
+_rm_store_orig = _rm_boost.room_source_store
 _rm_store_saves: list[dict] = []
 _rm_store_builds = 0
 
@@ -5574,7 +5574,7 @@ def _rm_spy_store(coord):
     return _RmSpyStore()
 
 
-_rm_boost._room_source_store = _rm_spy_store
+_rm_boost.room_source_store = _rm_spy_store
 try:
     _rm_unconf = _t2_coord()
     _rm_aio.run(_rm_boost.restore_room_source(_rm_unconf, {}))
@@ -5594,7 +5594,7 @@ try:
     finally:
         _rm_dt.freeze(None)
 finally:
-    _rm_boost._room_source_store = _rm_store_orig
+    _rm_boost.room_source_store = _rm_store_orig
     _rm_boost._ROOM_SAVED_AT.pop(_rm_fc_coord, None)
 
 R.check(

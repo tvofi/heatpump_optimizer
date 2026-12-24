@@ -888,20 +888,23 @@ async def set_hybrid_source(
 
 _ROOM_SOURCE = "room source state"
 _ROOM_SAVED_AT: WeakKeyDictionary[Any, datetime] = WeakKeyDictionary()
+_ROOM_STORES: WeakKeyDictionary[Any, QuarantiningStore[dict[str, Any]]] = WeakKeyDictionary()
 
 
-def _room_source_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
-    return QuarantiningStore(
-        coord.hass, room_source.ROOM_SOURCE_STORE_VERSION,
-        f"{DOMAIN}_{coord.entry.entry_id}_room_source", lead=None,
-    )
+def room_source_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
+    """Per-coordinator room-source store so wait_for_read sees the startup load."""
+    if (store := _ROOM_STORES.get(coord)) is None:
+        store = _ROOM_STORES[coord] = QuarantiningStore(
+            coord.hass, room_source.ROOM_SOURCE_STORE_VERSION,
+            f"{DOMAIN}_{coord.entry.entry_id}_room_source", lead=None)
+    return store
 
 
 async def restore_room_source(coord: Any, config: Mapping[str, Any]) -> None:
     """Restore decaying room-source stored state after restart."""
     if not room_source.configured(config):
         return
-    raw = await load_mapping(_room_source_store(coord), _ROOM_SOURCE)
+    raw = await load_mapping(room_source_store(coord), _ROOM_SOURCE)
     room_source.restore(room_source.states_for(coord), config, raw, dt_util.now())
 
 
@@ -916,7 +919,7 @@ async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle
     data = room_source.dump(room_source.states_for(coord), config, now)
     if not data:
         return
-    if await save_held(coord, _ROOM_SOURCE, lambda: _room_source_store(coord).async_save(data)):
+    if await save_held(coord, _ROOM_SOURCE, lambda: room_source_store(coord).async_save(data)):
         _ROOM_SAVED_AT[coord] = now  # a failed save is due again next cycle
 
 
