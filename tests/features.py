@@ -72753,7 +72753,7 @@ R.check(
 # so the memo can never serve a stale value.
 class _F22NpCount:
     def __init__(self):
-        self.n = {"clip": 0, "isfinite": 0}
+        self.n = {"clip": 0, "finite_float": 0}
 
     def __getattr__(self, name):
         return getattr(np, name)
@@ -72762,9 +72762,9 @@ class _F22NpCount:
         self.n["clip"] += 1
         return np.clip(*a, **k)
 
-    def isfinite(self, *a, **k):
-        self.n["isfinite"] += 1
-        return np.isfinite(*a, **k)
+    def finite_float(self, *a, **k):
+        self.n["finite_float"] += 1
+        return _f22_real_finite(*a, **k)
 
 
 _f22_p = _f21_Params()
@@ -72773,7 +72773,7 @@ _f22_p.dhw_windows = _f22_tm.parse_windows("06:00-08:00,18:00-21:00")
 _f22_p.dhw_inlet_current = 8.5
 _f22_count = _F22NpCount()
 _f22_overlaps = [0]
-_f22_real_np, _f22_real_overlap = _f22_tm.np, _f22_tm.overlap_fraction
+_f22_real_np, _f22_real_overlap, _f22_real_finite = _f22_tm.np, _f22_tm.overlap_fraction, _f22_tm.finite_float
 
 
 def _f22_overlap(*a, **k):
@@ -72781,19 +72781,19 @@ def _f22_overlap(*a, **k):
     return _f22_real_overlap(*a, **k)
 
 
-_f22_tm.np, _f22_tm.overlap_fraction = _f22_count, _f22_overlap
+_f22_tm.np, _f22_tm.overlap_fraction, _f22_tm.finite_float = _f22_count, _f22_overlap, _f22_count.finite_float
 try:
     for _ in range(50):
         _f22_ua = _f22_p.dhw_tank_heat_loss_coefficient
         _f22_inlet = _f22_p.dhw_inlet_reference
         _f22_pat = _f22_p.effective_dhw_draw_pattern()
 finally:
-    _f22_tm.np, _f22_tm.overlap_fraction = _f22_real_np, _f22_real_overlap
+    _f22_tm.np, _f22_tm.overlap_fraction, _f22_tm.finite_float = _f22_real_np, _f22_real_overlap, _f22_real_finite
 R.check(
     "R9-F2.2 D9-s1-71: 50 reads of the tank UA, the inlet reference and the "
     "windowed draw pattern compute each once",
-    _f22_count.n == {"clip": 1, "isfinite": 1} and _f22_overlaps[0] == 24,
-    f"numpy calls {_f22_count.n}, window overlaps {_f22_overlaps[0]} "
+    _f22_count.n == {"clip": 1, "finite_float": 1} and _f22_overlaps[0] == 24,
+    f"calls {_f22_count.n}, window overlaps {_f22_overlaps[0]} "
     f"(one computation is 1, 1 and 24)",
 )
 _f22_pat.append(99.0)

@@ -730,6 +730,95 @@ R.check(
 )
 
 
+def _wp_gap(missing=None, plant=_WP_JOINED, gap=1):
+    """(pump-origin kWh, fire share) before, at the end of and after ``gap`` 15-minute cycles without one reading."""
+    d, out = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=500.0)), []
+    for k in range(9 + gap):
+        obs = dict(now=_WP_T0 + timedelta(minutes=15 * k), wood_top=60.0, wood_bottom=45.0, buffer_temp=70.0,
+                   hp_tank_temp=35.0, outlet_temp=60.0, plant=plant, pump_heat_kw=8.0)
+        if missing and 8 <= k < 8 + gap:
+            obs[missing] = None
+        d.update(ExternalHeatObservation(**obs))
+        out.append((round(d.state.pump_origin_kwh, 6), round(d.state.fire_share, 6)))
+    return out[7], out[7 + gap], out[8 + gap]
+
+
+_WP_READINGS = ("pump_heat_kw", "buffer_temp", "hp_tank_temp", "wood_top")
+_wp_gaps = {m: _wp_gap(m) for m in _WP_READINGS}
+_wp_full = _wp_gap()
+R.check(
+    "wood provenance: a joined plant keeps its split through one cycle without any one of the four readings, and credits "
+    "again after it (D14-s3-93); null: with every reading the same cycle credits the coupling",
+    _wp_full[0][0] > 0.0 and _wp_full[1][0] > _wp_full[0][0]
+    and all(v[0] == v[1] == _wp_full[0] and v[2][0] > v[1][0] for v in _wp_gaps.values()),
+    f"{_wp_full} {_wp_gaps}",
+)
+_wp_long = _wp_gap("wood_top", gap=8)
+R.check(
+    "wood provenance: a tank unread for two hours keeps its split too, and the reading that ends the gap is past the "
+    "hour's horizon, so it neither credits nor debits",
+    _wp_long[0] == _wp_long[1] == _wp_long[2] == _wp_full[0], repr(_wp_long),
+)
+_wp_apart = replace(_WP_JOINED, tank_coupling="separate")
+_wp_none = {m: _wp_gap(m, _wp_apart) for m in (None, *_WP_READINGS)}
+R.check(
+    "wood provenance: null: separate tanks hold no pump-origin energy and a fire share of 1, with or without a gap",
+    set(_wp_none.values()) == {((0.0, 1.0),) * 3}, repr(_wp_none),
+)
+
+
+def _wp_unread(plant, **missing):
+    """account_provenance from 10 of 40 kWh, half an hour later at 20 kWh."""
+    obs = replace(ExternalHeatObservation(now=_WP_T0, outlet_temp=60.0, wood_top=70.0, wood_bottom=70.0,
+                                          hp_tank_temp=45.0, buffer_temp=80.0, plant=plant, pump_heat_kw=6.0), **missing)
+    return _wp_acc(20.0, 10.0, (_WP_T0 - timedelta(minutes=30), 40.0), obs)[:2]
+
+
+_wp_debit = _wp_unread(_WP_JOINED, pump_heat_kw=None), _wp_unread(_WP_JOINED, buffer_temp=None), _wp_unread(_wp_apart)
+R.check(
+    "wood provenance: with the pump's heat or the buffer unread the pump-origin energy still falls with the tank "
+    "(10 of 40 kWh, the tank at 20: 5); null: separate tanks book none of it",
+    _wp_debit == ((5.0, 0.75), (5.0, 0.75), (0.0, 1.0)), repr(_wp_debit),
+)
+
+
+def _wp_fade(*minutes):
+    """The confidence at each clock reading, minutes after the last active cycle, on one detector."""
+    d, out = ExternalHeatDetector(ExternalHeatConfig(enabled=True, decay_minutes=90.0)), []
+    d.state.last_active = _WP_T0
+    for m in minutes:
+        d._decay(_WP_T0 + timedelta(minutes=m))
+        out.append((round(d.state.confidence, 4), d.state.fading))
+    return out
+
+
+_wp_back, _wp_ahead = _wp_fade(-60, -15, 30), _wp_fade(0, 0.5, 30, 90)
+R.check(
+    "external heat: a clock set back 60 minutes restarts the fade at full confidence, never above it, and it ends one "
+    "window later (D1-s2-10); null: 0, half, 30 and 90 of 90 minutes on a steady clock count down from the first",
+    _wp_back == [(1.0, True), (0.5, True), (0.0, False)] and _wp_ahead == [(1.0, True), (0.9944, True), (0.6667, True), (0.0, False)],
+    f"{_wp_back} {_wp_ahead}",
+)
+
+
+def _wp_inlet(*readings):
+    """The inlet reference per reading, on one parameter object, so its memo is asked too."""
+    p, out = _BrTP(dhw_inlet_temp=10.0), []
+    for value in readings:
+        p.dhw_inlet_current = value
+        out.append(p.dhw_inlet_reference)
+    return out
+
+
+_wp_inlets = _wp_inlet(True, 1.0, True, False), _wp_inlet("20", np.float32(20), np.int64(20), None, float("nan"))
+R.check(
+    "the hot-water inlet reads a boolean as no reading, also right after a real 1.0 degC (D7-s3-05); null: text, a "
+    "numpy float32 or int64, None and NaN give the configured mean, and a float, an int and a float64 are read",
+    _wp_inlets == ([10.0, 1.0, 10.0, 10.0], [10.0] * 5) and _wp_inlet(8.5, 7, np.float64(6.5)) == [8.5, 7.0, 6.5],
+    repr(_wp_inlets),
+)
+
+
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
 
