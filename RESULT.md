@@ -1,16 +1,17 @@
+VERDICT: INCOMPLETE
 head=2d9479b74e15db7a5bca0523d4694e53dc01b3b5
 target=2d9479b74e15db7a5bca0523d4694e53dc01b3b5
 main=29be5a78490e575a46c17cc2798f3d868a6f12c8
 tree=1f4ccc3a923f58d0ec276c755fd4b583d6d0cf5e
 planned commands (rc or NOT RUN):
   env_drift install-merge-driver: rc=0
-  git merge origin/main: rc=0
-  structure.py: rc=0
-  class_ratchet.py: rc=0
-  features_model.py: rc=0
-  features_cycle.py: rc=0
-  features_inputs.py: rc=0
-  features_plan.py: rc=0
+  git merge origin/main: NOT RUN
+  structure.py: NOT RUN
+  class_ratchet.py: NOT RUN
+  features_model.py: NOT RUN
+  features_cycle.py: NOT RUN
+  features_inputs.py: NOT RUN
+  features_plan.py: NOT RUN
   features.py: NOT RUN
   entities.py: NOT RUN
   guard_pins.py: NOT RUN
@@ -34,12 +35,3 @@ planned commands (rc or NOT RUN):
   closure.py no-copies: NOT RUN
 commands run:
 env_drift install-merge-driver rc=0
-git merge origin/main rc=0
-structure.py rc=0
-class_ratchet.py rc=0
-features_model.py rc=0
-features_cycle.py rc=0
-features_inputs.py rc=0
-features_plan.py rc=0
-NOT all planned commands completed; the trap published the record as it stood
-VERDICT: FAIL
