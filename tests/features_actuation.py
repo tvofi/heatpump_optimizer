@@ -3735,6 +3735,14 @@ _xi_sweep = {m: _xi_level_minutes(m) for m in _XI_ALL}
 R.check("D6-s1-88: at every interval from 10 to 120 min a sweep commands its five levels half an hour apart, and says five of five",
         all(gaps == [30] * 4 and n == 5 and why.startswith("power-response sweep held 5 of 5 levels") for gaps, n, why in _xi_sweep.values()),
         f"{ {m: v[:2] for m, v in _xi_sweep.items()} }")
+_xi_twice = _xi_run(30, True)[1]
+_xi_twice.last_attempt = None
+_xi_twice.arm(_SW_T0 + timedelta(days=1), learner_samples=482, probe=_mr_dr.DrawRange(), sweep=_SW_LEVELS)
+for _xi_k in range(8):
+    _xi_twice.step(_SW_T0 + timedelta(days=1, minutes=30 * _xi_k), 21.0, 2.0, 0.5 if _xi_k < 5 else None, _SW_FLAT, 482, 4.0,
+                   cop=3.0, plan_power_kw=2.0, house=_SW_HEAVY)
+R.check("... a second sweep counts its own levels, not the first one's: cut after two, it says two",
+        _xi_twice.result.reason.startswith("power-response sweep held 2 of 5 levels"), _xi_twice.result.reason)
 _xi_force = [getattr(_sw_sid, "experiment_interval", lambda m, _p: m)(float(m), _sw_sid.PHASE_STEP) for m in _XI_ALL]
 R.check("... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the "
         "relax alone; null control, armed, done, aborted and idle keep the configured one",
@@ -3763,6 +3771,12 @@ R.check("D6-s1-88: a probe commands the hours it was sized for, states them, and
                                    for ran, sized, inside, why in _xi_ran.values())
         and all(_xi_probes[m, 4] == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a probe") for m in (10, 15, 30, 60, 90, 120)),
         f"{_xi_probes}")
+_xi_gate = {k: (_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k)) for k in (_sw_sid.KIND_PROBE, _sw_sid.KIND_SWEEP)}
+with _xi_mock.patch.object(_sw_sid, "PROBE_MIN_CYCLES", 3):
+    _xi_three = [_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k) for k in _xi_gate]
+R.check("... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that "
+        "needed three would wait while the sweep starts", set(_xi_gate.values()) == {None}
+        and _xi_three == ["too few cheap night hours are left for a probe", None], f"{_xi_gate} {_xi_three}")
 _xi_short = _sw_sid.SystemIdentification(_sw_cfg())
 _xi_short.arm(_SW_T0, learner_samples=482, probe=_mr_dr.DrawRange())
 _xi_short._baseline_temp = 21.0

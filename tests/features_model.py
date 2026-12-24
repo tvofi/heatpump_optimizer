@@ -8878,16 +8878,45 @@ R.check("... the accuracy pairing takes up to the longer of 2 h and 1.25 interva
         _sf_pairs == [True, False, True, True, False, False, True], f"{_sf_pairs}")
 
 
-def _sf_settle(minutes):
-    """Hours of freeze left after a boost cancelled the instant it began, at a ``minutes`` interval."""
-    c = _la_coord(entry_id="sf_settle", optimization_interval=float(minutes))
-    held = _la_boost.held_for(c)
-    held.settle(_LA_T0, _LA_T0)
-    return (held.space_settle_until - _LA_T0) / _la_td(hours=1)
+def _sf_settle(minutes, ran_min):
+    """Hours the learners stay frozen past the end of a boost that ran ``ran_min``, at a ``minutes`` interval: (forecast live, once ended)."""
+    held = _la_boost.held_for(_la_coord(entry_id="sf_settle", optimization_interval=float(minutes)))
+    end = _LA_T0 + _la_td(minutes=ran_min)
+    held.until[_la_boost.CHANNEL_SPACE], held.space_since = end, _LA_T0
+    live = held.freeze_end()
+    del held.until[_la_boost.CHANNEL_SPACE]
+    held.settle(end, _LA_T0)
+    return (live - end) / _la_td(hours=1), (held.space_settle_until - end) / _la_td(hours=1)
 
 
-_sf_tail = [_sf_settle(m) for m in (30, 72, 120)]
-R.check("... a boost cancelled inside one cycle keeps the learners frozen for the longest sample at the interval", _sf_tail == [1.5, 1.5, 2.5], f"{_sf_tail}")
+_sf_tail = {(m, ran): _sf_settle(m, ran) for m in (30, 72, 120) for ran in (0, 18, 120)}
+R.check("... a boost cancelled inside one cycle, or run for 18 minutes, keeps the learners frozen for the longest sample at the interval, "
+        "forecast and once ended alike; null control, a two-hour one's tail is longer and the same at every interval",
+        all(_sf_tail[m, ran] == (want, want) for m, want in ((30, 1.5), (72, 1.5), (120, 2.5)) for ran in (0, 18))
+        and len({_sf_tail[m, 120] for m in (30, 72, 120)}) == 1 and _sf_tail[30, 120][1] > 2.5, f"{_sf_tail}")
+
+
+def _sf_span(minutes, gap_min):
+    """Whether the hybrid settlement replays a span ``gap_min`` long that the fabric gates did not close."""
+    c, spans = _la_coord(entry_id="sf_span", optimization_interval=float(minutes)), []
+    c._pending_prediction = {"when": _LA_T0, "power": 1.0}
+
+    async def replayed(coord, interval, step, heat_kw):
+        spans.append(interval)
+
+    _la_dt.freeze(_LA_T0 + _la_td(minutes=gap_min))
+    try:
+        with _la_mock.patch.object(_la_cm, "_hybrid_replayed", replayed), \
+                _la_mock.patch.object(_la_cm.hybrid_source, "settlement_step", lambda *a: "a source"), \
+                _la_mock.patch.object(_la_cm.hybrid_source, "observe", lambda *a, **k: None):
+            _la_aio.run(_la_cm._observe_hybrid_interval(c, None, c._ctx._current_state, _LA_T0))
+    finally:
+        _la_dt.freeze(None)
+    return spans[-1] is not None
+
+
+_sf_spans = [_sf_span(120, 120.1), _sf_span(30, 30.1), _sf_span(30, 121.0), _sf_span(120, 240.0)]
+R.check("... and the hybrid source's settlement replays that cycle too; null control, not a gap", _sf_spans == [True, True, False, False], f"{_sf_spans}")
 
 
 def _sf_outage(minutes, age, on=True):
