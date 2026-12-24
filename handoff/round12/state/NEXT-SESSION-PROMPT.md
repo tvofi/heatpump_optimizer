@@ -13,15 +13,17 @@ git show origin/handoff/audit-r12-roster:dev/programme/rosters/wave-r12-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R12-SEAM-money-tariff (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-money-tariff (stage in-progress, branch `fix/r12-seam-money-tariff`): `git fetch origin fix/r12-seam-money-tariff && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-money-settlement (stage handoff, branch `handoff/r12-fix-money-settlement`): `git fetch origin handoff/r12-fix-money-settlement && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-dhw-legs (stage handoff, branch `handoff/r12-fix-solver-dhw-legs-r2`): `git fetch origin handoff/r12-fix-solver-dhw-legs-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-actuation-lifecycle (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-feedback (stage handoff, branch `handoff/r12-fix-actuation-feedback`): `git fetch origin handoff/r12-fix-actuation-feedback && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-step (stage in-progress, branch `handoff/r12-fix-actuation-step-m1`): `git fetch origin handoff/r12-fix-actuation-step-m1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-config-flow-input (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SEAM-config-validation (stage handoff, branch `handoff/r12-fix-config-validation-p2`): `git fetch origin handoff/r12-fix-config-validation-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-barriers (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-structure-counters (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-structure-counters (stage in-progress, branch `fix/r12-seam-structure-counters-r2`): `git fetch origin fix/r12-seam-structure-counters-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-GOV-merge-integrity (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-metrics (stage design): no branch pushed yet, so nothing to fetch
 - R12-ARCHSCORE-COUNTERS (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -34,25 +36,28 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-NZONE-LEARNER (stage in-progress, branch `design/r12-nzone-learner`): `git fetch origin design/r12-nzone-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-PHYSICS (stage handoff, branch `handoff/r12-fix-nzone-physics-r2`): `git fetch origin handoff/r12-fix-nzone-physics-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-CYCLE-SURFACE (stage design): no branch pushed yet, so nothing to fetch
 - R12-NZONE-CONFIG-FLOW (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-SEAM-climate-state (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-plan-breach-surface (stage in-progress, branch `fix/r12-seam-plan-breach-surface`): `git fetch origin fix/r12-seam-plan-breach-surface && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-climate-state (stage in-progress, branch `fix/r12-seam-climate-state`): `git fetch origin fix/r12-seam-climate-state && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M1-INPUT-BOUNDARY (stage handoff, branch `handoff/r12-fix-m1-input-boundary`): `git fetch origin handoff/r12-fix-m1-input-boundary && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M3-DUPLICATION (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-card-visual-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-learners-sysid-F (stage handoff, branch `handoff/r12-fix-learners-sysid-f`): `git fetch origin handoff/r12-fix-learners-sysid-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-money-tariff-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-test-gates-F (stage handoff, branch `handoff/r12-fix-test-gates-f`): `git fetch origin handoff/r12-fix-test-gates-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-learners-admission-F (stage in-progress, branch `handoff/r12-fix-learners-admission-f-r2`): `git fetch origin handoff/r12-fix-learners-admission-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-EVAL-REGRET-INSTALLS-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-release-F (stage handoff, branch `handoff/r12-fix-actuation-release-f`): `git fetch origin handoff/r12-fix-actuation-release-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-entry-config-F (stage handoff, branch `handoff/r12-fix-entry-config-f-r2`): `git fetch origin handoff/r12-fix-entry-config-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-entry-config-F (stage in-progress, branch `handoff/r12-fix-entry-config-f-r2`): `git fetch origin handoff/r12-fix-entry-config-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-inputs-freshness-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-services-repairs-F (stage handoff, branch `handoff/r12-fix-services-repairs-f-r3`): `git fetch origin handoff/r12-fix-services-repairs-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-act-wrong-first (stage in-progress, branch `handoff/r12-fix-act-wrong-first`): `git fetch origin handoff/r12-fix-act-wrong-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-modes-F (stage handoff, branch `handoff/r12-fix-modes-f-r3`): `git fetch origin handoff/r12-fix-modes-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-HARN-D15-REPLAY (stage handoff, branch `handoff/r12-fix-harn-d15-replay-r2`): `git fetch origin handoff/r12-fix-harn-d15-replay-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-HARN-D15-REPLAY (stage in-progress, branch `handoff/r12-fix-harn-d15-replay-r2`): `git fetch origin handoff/r12-fix-harn-d15-replay-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M4-OPTIONS-SCHEMA (stage design): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M5-CARD-SPLIT (stage design): no branch pushed yet, so nothing to fetch
-- R12-SEAM-cycle-lifecycle (stage in-progress, branch `handoff/r12-fix-cycle-lifecycle`): `git fetch origin handoff/r12-fix-cycle-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-cycle-lifecycle (stage handoff, branch `handoff/r12-fix-cycle-lifecycle`): `git fetch origin handoff/r12-fix-cycle-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M2-SOLVE-PIPELINE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-tank-credit (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-OWNER-PROCESS-FLOW-CARD (stage handoff, branch `handoff/r12-owner-process-flow-card`): `git fetch origin handoff/r12-owner-process-flow-card && git worktree add --detach $SEAT/wt FETCH_HEAD`
