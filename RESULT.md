@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 68 min on 4 workers.
+18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 72 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -28,5 +28,5 @@ pinned   custom_components/heatpump_optimizer/slot_drivers.py:55 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:100 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-solver 000221f3 preheat_weather tie
 OPEN custom_components/heatpump_optimizer/ledger.py:301 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "AttributeError: 'str' object has no attribute '_ledger'", 'tests/features_cycle.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features_dhw.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/boost_drift_replay.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value", 'tests/features_plan.py': "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value"}; time limit: none; cannot judge: none; not run: 8 
 
-still running: base tests/entities.py for 9 min; null tests/entities.py for 9 min
+still running: base tests/entities.py for 13 min; null tests/entities.py for 13 min
 VERDICT: INCOMPLETE
