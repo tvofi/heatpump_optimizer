@@ -5,13 +5,15 @@
    "anchor": "custom_components/heatpump_optimizer/ledger.py:_refilled BOOLOP ddf3a156",
    "new": "if spot is None or (known := reads.spots([start])):",
    "passed": [
-    "tests/features_model.py"
+    "tests/features_model.py",
+    "tests/optimality.py"
    ],
    "crash": {
     "tests/features_surface.py": "AttributeError: 'str' object has no attribute '_ledger'",
     "tests/features_cycle.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value",
     "tests/features_dhw.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value",
-    "tests/boost_drift_replay.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value"
+    "tests/boost_drift_replay.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value",
+    "tests/features.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -32,7 +34,6 @@
     "tests/edge.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_plan.py",
@@ -40,7 +41,6 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",

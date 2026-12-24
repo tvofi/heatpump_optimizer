@@ -82,3 +82,5 @@
 22:11:18 unchanged tests/boost_drift_replay.py: rc=0 failed=0 273s
 22:11:18 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/boost_drift_replay.py: UnboundLocalError: cannot access local variable 'known' where it is not associated with a value
 22:11:36 harmless comment under tests/optimality.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:16:13 unchanged tests/features.py: rc=0 failed=0 1359s
+22:16:13 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features.py: UnboundLocalError: cannot access local variable 'known' where it is not associated with a value
