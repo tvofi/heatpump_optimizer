@@ -1,35 +1,23 @@
-Fix review: merge 794b5d7880cf409bc5202d30ff9c673d15663294
+Fix review: merge dc840245bf838748d902e18f18e64ca5f3b29892
 
-bus-nonce: 4038416268f229210ae10975eb8c6771
+bus-nonce: 1cc00e27de27f4fe1ff1469587783bb0
 
-**Condition: once #4830 is on main, this head does not land as it is.** Its class `N-untracked-task` has no `reads` in `class_ratchet.json`, which #4830 makes mandatory, and git merges the two without a conflict. It lands either before #4830, or with `"reads": ["pkg_py"]` added to that class. If the entry comes as a commit on this branch, the head changes and needs its own short verdict.
+pending-ci: gate
 
-Confirms, at the same head, the merge verdict on `probe/pre-4876-794b5d78`. Another reviewer wrote it. I read it, checked that the head is live and has not moved, and read GitHub's checks and the cloud test. My own measurement is the condition below; I re-ran none of the earlier ones.
+A delta from ce0ff526dd797ab8f51cebaf2c11c85e77c6ec28, which I gave merge (`probe/pre-4876-ce0ff526-local`).
 
-## The condition, measured
+This head contains #4870 at db8872358a83, which is on main now, so the order that verdict asked for is met.
 
-The tree of #4830 at fc812189c61a merged with this head, `tests/class_ratchet.py N-untracked-task`:
+## What changed
 
-| tree | result |
-|---|---|
-| as merged | exit 1, `FAIL N-untracked-task: its entry in class_ratchet.json declares no reads` |
-| with `"reads": ["pkg_py"]` added | exit 0, failed=0 |
-
-At this check #4830 was not yet on main (b91f022aa323), and this head merges cleanly with that main.
+dc840245bf83 merges the reviewed head onto the branch. Its tree is the reviewed head's, file for file, so every check of that verdict holds here. It merges cleanly with main d46b45d39808, and only this pull request's own eight files change there.
 
 ## GitHub at this head
 
-Read at 2026-12-23T22:03Z: 29 check runs succeeded, 9 were cancelled, 16 were skipped and 1 failed. The failure is `gate` on the body-edit run; its log says only that the code run was still being judged and that run's gate decides. The code run was then cancelled with its `tests / closures`, coverage and `gate` unfinished, so the cloud test stands in for those.
+Read at 2026-12-24T01:42Z: 24 check runs succeeded, 14 were skipped, 6 were unfinished, `nightly-status` was cancelled and one, `gate`, failed. Its only failure line says that another run at this head is still being judged and that its gate decides. That is a deferral, not a finding. Two fast shards, `coverage`, `closures`, `instrument-self-tests` and `env-matrix` were the unfinished ones.
 
-## The cloud test
-
-Batch 988c80f81bb7, which contains this head and #4830 (full mode, every script). Its merge commit 0d1c6250ddc9 added the `reads` entry above by hand, so the batch tested this head with the entry, not without it.
-
-- Parts b, c, d, f (closures), g and h: PASS.
-- Part a: its record reads FAIL. The one red is `tests/stress.py`, one CPU budget in one scenario (410x against 387x). Run again alone it passed 136 of 136 checks, at 0.9390x of its same-host baseline. This pull request changes no `custom_components/` file.
-- Part e: no result yet.
+Not run: `tests/class_ratchet.py` over all classes at once, `tests/entities.py`, `tests/features.py`, `tests/stress.py`, the closure derivation, the full gate.
 
 ## Notes
 
-- Note: carry-gap: the brief of the cycle-lifecycle group should name the coroutine timer `_due` in `off_restore.py`. Carry: R12-SEAM-cycle-lifecycle
-- Note: the earlier verdict's other notes stand unchanged. Carry: dismissed: each was dismissed there with its reason
+- Note: carry-gap: the cycle group's brief should name the coroutine timer `_due` in `off_restore.py`. Carry: dismissed: already carried by the verdict on 6ba90174d5cb
