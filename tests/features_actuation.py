@@ -7057,4 +7057,23 @@ for _al_kind in ("newer", "well"):
 R.check("the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read",
         _al_snap == {"newer": (True, True), "well": (True, False)}, str(_al_snap))
 
+
+def _al_told(versions):
+    """The WARNINGs of one store read once at each stored version, on one Home Assistant run."""
+    store = _AlStore(FakeHass({}), 1, "al_told_duty_switch")
+
+    async def run():
+        for version in versions:
+            _al_disk._DISK["al_told_duty_switch"], _al_disk._VERSIONS["al_told_duty_switch"] = "{}", version
+            try:
+                await store.async_load()
+            except Exception:  # noqa: BLE001 - the version it does not read
+                pass
+    return len([t for lvl, t in _da_log_capture(lambda: _asyncio.run(run()))[1] if lvl >= logging.WARNING])
+
+
+R.check("a version told once is told again after a read that landed; null: not while it stands",
+        (_al_told((2, 2, 1, 2)), _al_told((2, 2, 2)), _al_told((1, 1))) == (2, 1, 0),
+        f"{_al_told((2, 2, 1, 2))} {_al_told((2, 2, 2))} {_al_told((1, 1))}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
