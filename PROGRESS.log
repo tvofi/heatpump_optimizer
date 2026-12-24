@@ -13,3 +13,4 @@
 1798078333 HB alive
 1798078939 HB alive
 1798078945 DONE finished: result is final
+1798079003 DONE FAIL: #4862 head 3d323ccd on main 9e8d9ab5. run.sh rc1 (entities.py, arch_score.py stalled and killed; FakeCoordinator AttributeError); closure no-copies rc1 (copy-assertion); wave-script steps 2-5 rc0 (restore step not run in-tree); claims-only rc0 by hand; item 10 truncated/unknown; N-instrument-locator not found in logs. Result ref ciproxy/4862-3d323ccd.
