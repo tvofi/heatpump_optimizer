@@ -1,0 +1,3530 @@
+[
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.673,
+"kw_settled": 3.655
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.854,
+"kw_settled": 3.896
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.894
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.673,
+"kw_settled": 3.655
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.854,
+"kw_settled": 3.896
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.894
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.463,
+"kw_settled": 3.345
+},
+{
+"starts": 2,
+"kw": 3.719,
+"kw_settled": 3.684
+},
+{
+"starts": 2,
+"kw": 3.721,
+"kw_settled": 3.687
+},
+{
+"starts": 2,
+"kw": 3.72,
+"kw_settled": 3.687
+}
+],
+"gap_k": 7.32
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.788,
+"kw_settled": 3.778
+},
+{
+"starts": 1,
+"kw": 3.83,
+"kw_settled": 3.832
+},
+{
+"starts": 1,
+"kw": 3.794,
+"kw_settled": 3.785
+},
+{
+"starts": 1,
+"kw": 3.837,
+"kw_settled": 3.842
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.463,
+"kw_settled": 3.345
+},
+{
+"starts": 1,
+"kw": 3.47,
+"kw_settled": 3.353
+},
+{
+"starts": 1,
+"kw": 3.471,
+"kw_settled": 3.353
+},
+{
+"starts": 1,
+"kw": 3.471,
+"kw_settled": 3.353
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.788,
+"kw_settled": 3.778
+},
+{
+"starts": 1,
+"kw": 3.83,
+"kw_settled": 3.832
+},
+{
+"starts": 1,
+"kw": 3.794,
+"kw_settled": 3.785
+},
+{
+"starts": 1,
+"kw": 3.837,
+"kw_settled": 3.842
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 3.659,
+"kw_settled": 3.589
+},
+{
+"starts": 2,
+"kw": 3.678,
+"kw_settled": 3.615
+},
+{
+"starts": 2,
+"kw": 3.676,
+"kw_settled": 3.612
+},
+{
+"starts": 2,
+"kw": 3.677,
+"kw_settled": 3.613
+}
+],
+"gap_k": 7.210000000000001
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.806,
+"kw_settled": 3.786
+},
+{
+"starts": 2,
+"kw": 3.764,
+"kw_settled": 3.729
+},
+{
+"starts": 2,
+"kw": 3.763,
+"kw_settled": 3.728
+},
+{
+"starts": 2,
+"kw": 3.763,
+"kw_settled": 3.728
+}
+],
+"gap_k": 7.25
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.469,
+"kw_settled": 3.336
+},
+{
+"starts": 1,
+"kw": 3.485,
+"kw_settled": 3.358
+},
+{
+"starts": 1,
+"kw": 3.484,
+"kw_settled": 3.357
+},
+{
+"starts": 1,
+"kw": 3.487,
+"kw_settled": 3.36
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.806,
+"kw_settled": 3.786
+},
+{
+"starts": 1,
+"kw": 3.704,
+"kw_settled": 3.649
+},
+{
+"starts": 1,
+"kw": 3.628,
+"kw_settled": 3.549
+},
+{
+"starts": 1,
+"kw": 3.79,
+"kw_settled": 3.764
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 4,
+"kw": 3.804,
+"kw_settled": 3.856
+},
+{
+"starts": 4,
+"kw": 3.851,
+"kw_settled": 3.805
+},
+{
+"starts": 4,
+"kw": 3.852,
+"kw_settled": 3.806
+},
+{
+"starts": 4,
+"kw": 3.852,
+"kw_settled": 3.806
+}
+],
+"gap_k": 10.699999999999996
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 4,
+"kw": 3.794,
+"kw_settled": 3.843
+},
+{
+"starts": 4,
+"kw": 3.858,
+"kw_settled": 3.815
+},
+{
+"starts": 4,
+"kw": 3.876,
+"kw_settled": 3.769
+},
+{
+"starts": 4,
+"kw": 3.876,
+"kw_settled": 3.769
+}
+],
+"gap_k": 10.71
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 5.109,
+"kw_settled": 5.215
+},
+{
+"starts": 1,
+"kw": 5.157,
+"kw_settled": 5.224
+},
+{
+"starts": 1,
+"kw": 5.15,
+"kw_settled": 5.216
+},
+{
+"starts": 1,
+"kw": 5.156,
+"kw_settled": 5.224
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 5.415,
+"kw_settled": 5.622
+},
+{
+"starts": 1,
+"kw": 5.401,
+"kw_settled": 5.553
+},
+{
+"starts": 1,
+"kw": 5.408,
+"kw_settled": 5.562
+},
+{
+"starts": 1,
+"kw": 5.408,
+"kw_settled": 5.562
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 5,
+"kw": 4.121,
+"kw_settled": 4.17
+},
+{
+"starts": 5,
+"kw": 4.268,
+"kw_settled": 4.301
+},
+{
+"starts": 5,
+"kw": 4.268,
+"kw_settled": 4.303
+},
+{
+"starts": 5,
+"kw": 4.268,
+"kw_settled": 4.303
+}
+],
+"gap_k": 10.669999999999995
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 4,
+"kw": 4.536,
+"kw_settled": 4.723
+},
+{
+"starts": 3,
+"kw": 4.906,
+"kw_settled": 5.112
+},
+{
+"starts": 3,
+"kw": 4.908,
+"kw_settled": 5.115
+},
+{
+"starts": 3,
+"kw": 4.908,
+"kw_settled": 5.115
+}
+],
+"gap_k": 10.659999999999997
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.643,
+"kw_settled": 4.418
+},
+{
+"starts": 1,
+"kw": 4.691,
+"kw_settled": 4.452
+},
+{
+"starts": 1,
+"kw": 4.671,
+"kw_settled": 4.425
+},
+{
+"starts": 1,
+"kw": 4.693,
+"kw_settled": 4.454
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 5.258,
+"kw_settled": 5.231
+},
+{
+"starts": 1,
+"kw": 5.327,
+"kw_settled": 5.298
+},
+{
+"starts": 1,
+"kw": 5.31,
+"kw_settled": 5.277
+},
+{
+"starts": 1,
+"kw": 5.339,
+"kw_settled": 5.316
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 7,
+"kw": 4.109,
+"kw_settled": 3.994
+},
+{
+"starts": 7,
+"kw": 4.119,
+"kw_settled": 3.995
+},
+{
+"starts": 7,
+"kw": 4.119,
+"kw_settled": 3.995
+},
+{
+"starts": 7,
+"kw": 4.119,
+"kw_settled": 3.995
+}
+],
+"gap_k": 10.61
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 4.183,
+"kw_settled": 4.094
+},
+{
+"starts": 6,
+"kw": 4.344,
+"kw_settled": 4.297
+},
+{
+"starts": 6,
+"kw": 4.345,
+"kw_settled": 4.297
+},
+{
+"starts": 6,
+"kw": 4.345,
+"kw_settled": 4.297
+}
+],
+"gap_k": 10.43
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 3.69,
+"kw_settled": 3.089
+},
+{
+"starts": 1,
+"kw": 3.637,
+"kw_settled": 2.992
+},
+{
+"starts": 1,
+"kw": 3.699,
+"kw_settled": 3.071
+},
+{
+"starts": 1,
+"kw": 3.749,
+"kw_settled": 3.141
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.774,
+"kw_settled": 4.512
+},
+{
+"starts": 1,
+"kw": 4.789,
+"kw_settled": 4.511
+},
+{
+"starts": 1,
+"kw": 4.872,
+"kw_settled": 4.619
+},
+{
+"starts": 1,
+"kw": 4.786,
+"kw_settled": 4.508
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.634,
+"kw_settled": 3.617
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.824,
+"kw_settled": 3.869
+},
+{
+"starts": 1,
+"kw": 3.857,
+"kw_settled": 3.894
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.634,
+"kw_settled": 3.617
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+},
+{
+"starts": 1,
+"kw": 3.686,
+"kw_settled": 3.666
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.824,
+"kw_settled": 3.869
+},
+{
+"starts": 1,
+"kw": 3.857,
+"kw_settled": 3.894
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+},
+{
+"starts": 1,
+"kw": 3.856,
+"kw_settled": 3.893
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.41,
+"kw_settled": 3.281
+},
+{
+"starts": 2,
+"kw": 3.719,
+"kw_settled": 3.684
+},
+{
+"starts": 2,
+"kw": 3.721,
+"kw_settled": 3.687
+},
+{
+"starts": 2,
+"kw": 3.72,
+"kw_settled": 3.687
+}
+],
+"gap_k": 7.32
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.815,
+"kw_settled": 3.821
+},
+{
+"starts": 1,
+"kw": 3.81,
+"kw_settled": 3.806
+},
+{
+"starts": 1,
+"kw": 3.809,
+"kw_settled": 3.804
+},
+{
+"starts": 1,
+"kw": 3.822,
+"kw_settled": 3.822
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.41,
+"kw_settled": 3.281
+},
+{
+"starts": 1,
+"kw": 3.47,
+"kw_settled": 3.352
+},
+{
+"starts": 1,
+"kw": 3.464,
+"kw_settled": 3.345
+},
+{
+"starts": 1,
+"kw": 3.47,
+"kw_settled": 3.352
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.815,
+"kw_settled": 3.821
+},
+{
+"starts": 1,
+"kw": 3.81,
+"kw_settled": 3.806
+},
+{
+"starts": 1,
+"kw": 3.809,
+"kw_settled": 3.804
+},
+{
+"starts": 1,
+"kw": 3.822,
+"kw_settled": 3.822
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 3.607,
+"kw_settled": 3.52
+},
+{
+"starts": 2,
+"kw": 3.679,
+"kw_settled": 3.617
+},
+{
+"starts": 2,
+"kw": 3.676,
+"kw_settled": 3.612
+},
+{
+"starts": 2,
+"kw": 3.676,
+"kw_settled": 3.613
+}
+],
+"gap_k": 7.210000000000001
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 3.784,
+"kw_settled": 3.757
+},
+{
+"starts": 2,
+"kw": 3.774,
+"kw_settled": 3.743
+},
+{
+"starts": 2,
+"kw": 3.786,
+"kw_settled": 3.758
+},
+{
+"starts": 2,
+"kw": 3.786,
+"kw_settled": 3.759
+}
+],
+"gap_k": 7.119999999999997
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.406,
+"kw_settled": 3.253
+},
+{
+"starts": 1,
+"kw": 3.489,
+"kw_settled": 3.363
+},
+{
+"starts": 1,
+"kw": 3.487,
+"kw_settled": 3.361
+},
+{
+"starts": 1,
+"kw": 3.489,
+"kw_settled": 3.363
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.673,
+"kw_settled": 3.609
+},
+{
+"starts": 1,
+"kw": 3.639,
+"kw_settled": 3.563
+},
+{
+"starts": 1,
+"kw": 3.759,
+"kw_settled": 3.723
+},
+{
+"starts": 1,
+"kw": 3.669,
+"kw_settled": 3.603
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 4,
+"kw": 3.628,
+"kw_settled": 3.81
+},
+{
+"starts": 4,
+"kw": 3.85,
+"kw_settled": 3.803
+},
+{
+"starts": 4,
+"kw": 3.852,
+"kw_settled": 3.806
+},
+{
+"starts": 4,
+"kw": 3.852,
+"kw_settled": 3.806
+}
+],
+"gap_k": 10.04
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 4,
+"kw": 3.922,
+"kw_settled": 3.914
+},
+{
+"starts": 4,
+"kw": 3.851,
+"kw_settled": 3.806
+},
+{
+"starts": 4,
+"kw": 3.876,
+"kw_settled": 3.769
+},
+{
+"starts": 4,
+"kw": 3.876,
+"kw_settled": 3.769
+}
+],
+"gap_k": 9.75
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.614,
+"kw_settled": 4.817
+},
+{
+"starts": 1,
+"kw": 5.147,
+"kw_settled": 5.208
+},
+{
+"starts": 1,
+"kw": 5.152,
+"kw_settled": 5.218
+},
+{
+"starts": 1,
+"kw": 5.157,
+"kw_settled": 5.224
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.807,
+"kw_settled": 5.095
+},
+{
+"starts": 1,
+"kw": 5.408,
+"kw_settled": 5.558
+},
+{
+"starts": 1,
+"kw": 5.408,
+"kw_settled": 5.562
+},
+{
+"starts": 1,
+"kw": 5.408,
+"kw_settled": 5.562
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 5,
+"kw": 4.029,
+"kw_settled": 4.225
+},
+{
+"starts": 5,
+"kw": 4.267,
+"kw_settled": 4.3
+},
+{
+"starts": 5,
+"kw": 4.268,
+"kw_settled": 4.303
+},
+{
+"starts": 5,
+"kw": 4.268,
+"kw_settled": 4.303
+}
+],
+"gap_k": 10.669999999999995
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 3,
+"kw": 4.798,
+"kw_settled": 5.25
+},
+{
+"starts": 4,
+"kw": 4.555,
+"kw_settled": 4.688
+},
+{
+"starts": 3,
+"kw": 4.903,
+"kw_settled": 5.108
+},
+{
+"starts": 3,
+"kw": 4.908,
+"kw_settled": 5.115
+}
+],
+"gap_k": 10.600000000000001
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.509,
+"kw_settled": 4.347
+},
+{
+"starts": 1,
+"kw": 4.681,
+"kw_settled": 4.439
+},
+{
+"starts": 1,
+"kw": 4.694,
+"kw_settled": 4.457
+},
+{
+"starts": 1,
+"kw": 4.674,
+"kw_settled": 4.429
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 5.244,
+"kw_settled": 5.314
+},
+{
+"starts": 1,
+"kw": 5.322,
+"kw_settled": 5.291
+},
+{
+"starts": 1,
+"kw": 5.311,
+"kw_settled": 5.277
+},
+{
+"starts": 1,
+"kw": 5.331,
+"kw_settled": 5.304
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 7,
+"kw": 4.065,
+"kw_settled": 3.958
+},
+{
+"starts": 7,
+"kw": 4.119,
+"kw_settled": 3.995
+},
+{
+"starts": 7,
+"kw": 4.148,
+"kw_settled": 4.034
+},
+{
+"starts": 7,
+"kw": 4.119,
+"kw_settled": 3.995
+}
+],
+"gap_k": 10.490000000000002
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 4.321,
+"kw_settled": 4.298
+},
+{
+"starts": 6,
+"kw": 4.344,
+"kw_settled": 4.297
+},
+{
+"starts": 6,
+"kw": 4.345,
+"kw_settled": 4.297
+},
+{
+"starts": 6,
+"kw": 4.345,
+"kw_settled": 4.297
+}
+],
+"gap_k": 10.39
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 3.639,
+"kw_settled": 3.097
+},
+{
+"starts": 1,
+"kw": 3.668,
+"kw_settled": 3.033
+},
+{
+"starts": 1,
+"kw": 3.734,
+"kw_settled": 3.119
+},
+{
+"starts": 1,
+"kw": 3.651,
+"kw_settled": 3.01
+}
+],
+"gap_k": null
+},
+{
+"row": "four|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.672,
+"kw_settled": 4.432
+},
+{
+"starts": 1,
+"kw": 4.712,
+"kw_settled": 4.408
+},
+{
+"starts": 1,
+"kw": 4.865,
+"kw_settled": 4.611
+},
+{
+"starts": 1,
+"kw": 4.866,
+"kw_settled": 4.616
+}
+],
+"gap_k": null
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 6,
+"kw": 2.451,
+"kw_settled": 2.365
+},
+{
+"starts": 6,
+"kw": 2.493,
+"kw_settled": 2.37
+},
+{
+"starts": 6,
+"kw": 2.493,
+"kw_settled": 2.37
+},
+{
+"starts": 6,
+"kw": 2.493,
+"kw_settled": 2.37
+}
+],
+"gap_k": -6.640000000000001
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 6,
+"kw": 2.457,
+"kw_settled": 2.372
+},
+{
+"starts": 6,
+"kw": 2.478,
+"kw_settled": 2.356
+},
+{
+"starts": 6,
+"kw": 2.477,
+"kw_settled": 2.356
+},
+{
+"starts": 6,
+"kw": 2.477,
+"kw_settled": 2.356
+}
+],
+"gap_k": -6.509999999999998
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 5,
+"kw": 2.46,
+"kw_settled": 2.293
+},
+{
+"starts": 5,
+"kw": 2.491,
+"kw_settled": 2.311
+},
+{
+"starts": 5,
+"kw": 2.493,
+"kw_settled": 2.312
+},
+{
+"starts": 5,
+"kw": 2.493,
+"kw_settled": 2.312
+}
+],
+"gap_k": -5.050000000000004
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 5,
+"kw": 2.438,
+"kw_settled": 2.264
+},
+{
+"starts": 5,
+"kw": 2.479,
+"kw_settled": 2.297
+},
+{
+"starts": 5,
+"kw": 2.481,
+"kw_settled": 2.298
+},
+{
+"starts": 5,
+"kw": 2.481,
+"kw_settled": 2.298
+}
+],
+"gap_k": -4.810000000000002
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 8,
+"kw": 2.531,
+"kw_settled": 2.369
+},
+{
+"starts": 8,
+"kw": 2.531,
+"kw_settled": 2.367
+},
+{
+"starts": 8,
+"kw": 2.539,
+"kw_settled": 2.373
+},
+{
+"starts": 8,
+"kw": 2.54,
+"kw_settled": 2.373
+}
+],
+"gap_k": -6.600000000000001
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 8,
+"kw": 2.511,
+"kw_settled": 2.361
+},
+{
+"starts": 8,
+"kw": 2.562,
+"kw_settled": 2.38
+},
+{
+"starts": 8,
+"kw": 2.552,
+"kw_settled": 2.392
+},
+{
+"starts": 8,
+"kw": 2.562,
+"kw_settled": 2.38
+}
+],
+"gap_k": -6.729999999999997
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 2.564,
+"kw_settled": 2.386
+},
+{
+"starts": 2,
+"kw": 2.592,
+"kw_settled": 2.382
+},
+{
+"starts": 2,
+"kw": 2.592,
+"kw_settled": 2.382
+},
+{
+"starts": 2,
+"kw": 2.592,
+"kw_settled": 2.382
+}
+],
+"gap_k": -4.470000000000006
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 2.565,
+"kw_settled": 2.388
+},
+{
+"starts": 2,
+"kw": 2.587,
+"kw_settled": 2.392
+},
+{
+"starts": 2,
+"kw": 2.587,
+"kw_settled": 2.392
+},
+{
+"starts": 2,
+"kw": 2.587,
+"kw_settled": 2.392
+}
+],
+"gap_k": -4.600000000000001
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 11,
+"kw": 2.578,
+"kw_settled": 2.399
+},
+{
+"starts": 11,
+"kw": 2.63,
+"kw_settled": 2.396
+},
+{
+"starts": 11,
+"kw": 2.632,
+"kw_settled": 2.396
+},
+{
+"starts": 11,
+"kw": 2.632,
+"kw_settled": 2.396
+}
+],
+"gap_k": -6.800000000000004
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 11,
+"kw": 2.582,
+"kw_settled": 2.432
+},
+{
+"starts": 11,
+"kw": 2.612,
+"kw_settled": 2.377
+},
+{
+"starts": 11,
+"kw": 2.611,
+"kw_settled": 2.369
+},
+{
+"starts": 11,
+"kw": 2.644,
+"kw_settled": 2.418
+}
+],
+"gap_k": -6.840000000000003
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.568,
+"kw_settled": 2.278
+},
+{
+"starts": 2,
+"kw": 2.536,
+"kw_settled": 2.276
+},
+{
+"starts": 2,
+"kw": 2.536,
+"kw_settled": 2.276
+},
+{
+"starts": 2,
+"kw": 2.536,
+"kw_settled": 2.276
+}
+],
+"gap_k": null
+},
+{
+"row": "four|flow|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.58,
+"kw_settled": 2.294
+},
+{
+"starts": 1,
+"kw": 2.605,
+"kw_settled": 2.296
+},
+{
+"starts": 1,
+"kw": 2.605,
+"kw_settled": 2.296
+},
+{
+"starts": 1,
+"kw": 2.605,
+"kw_settled": 2.296
+}
+],
+"gap_k": null
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 9,
+"kw": 1.172,
+"kw_settled": 1.162
+},
+{
+"starts": 9,
+"kw": 1.334,
+"kw_settled": 1.319
+},
+{
+"starts": 9,
+"kw": 1.331,
+"kw_settled": 1.319
+},
+{
+"starts": 9,
+"kw": 1.331,
+"kw_settled": 1.319
+}
+],
+"gap_k": -3.789999999999999
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 9,
+"kw": 1.184,
+"kw_settled": 1.18
+},
+{
+"starts": 9,
+"kw": 1.342,
+"kw_settled": 1.34
+},
+{
+"starts": 9,
+"kw": 1.338,
+"kw_settled": 1.339
+},
+{
+"starts": 9,
+"kw": 1.338,
+"kw_settled": 1.34
+}
+],
+"gap_k": -3.879999999999999
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 1.098,
+"kw_settled": 1.018
+},
+{
+"starts": 6,
+"kw": 1.215,
+"kw_settled": 1.114
+},
+{
+"starts": 6,
+"kw": 1.206,
+"kw_settled": 1.108
+},
+{
+"starts": 6,
+"kw": 1.206,
+"kw_settled": 1.108
+}
+],
+"gap_k": -1.8200000000000003
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 1.092,
+"kw_settled": 1.011
+},
+{
+"starts": 7,
+"kw": 1.182,
+"kw_settled": 1.07
+},
+{
+"starts": 7,
+"kw": 1.181,
+"kw_settled": 1.07
+},
+{
+"starts": 7,
+"kw": 1.181,
+"kw_settled": 1.07
+}
+],
+"gap_k": -1.7199999999999989
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 10,
+"kw": 1.361,
+"kw_settled": 1.357
+},
+{
+"starts": 11,
+"kw": 1.507,
+"kw_settled": 1.503
+},
+{
+"starts": 11,
+"kw": 1.512,
+"kw_settled": 1.512
+},
+{
+"starts": 11,
+"kw": 1.511,
+"kw_settled": 1.512
+}
+],
+"gap_k": -4.609999999999999
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 10,
+"kw": 1.399,
+"kw_settled": 1.404
+},
+{
+"starts": 11,
+"kw": 1.532,
+"kw_settled": 1.527
+},
+{
+"starts": 11,
+"kw": 1.533,
+"kw_settled": 1.531
+},
+{
+"starts": 11,
+"kw": 1.533,
+"kw_settled": 1.531
+}
+],
+"gap_k": -4.739999999999998
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 1.14,
+"kw_settled": 1.02
+},
+{
+"starts": 8,
+"kw": 1.288,
+"kw_settled": 1.15
+},
+{
+"starts": 8,
+"kw": 1.281,
+"kw_settled": 1.145
+},
+{
+"starts": 8,
+"kw": 1.281,
+"kw_settled": 1.145
+}
+],
+"gap_k": -2.379999999999999
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 7,
+"kw": 1.122,
+"kw_settled": 1.009
+},
+{
+"starts": 8,
+"kw": 1.251,
+"kw_settled": 1.104
+},
+{
+"starts": 8,
+"kw": 1.247,
+"kw_settled": 1.104
+},
+{
+"starts": 8,
+"kw": 1.247,
+"kw_settled": 1.104
+}
+],
+"gap_k": -2.16
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 13,
+"kw": 1.579,
+"kw_settled": 1.61
+},
+{
+"starts": 14,
+"kw": 1.734,
+"kw_settled": 1.783
+},
+{
+"starts": 14,
+"kw": 1.745,
+"kw_settled": 1.783
+},
+{
+"starts": 14,
+"kw": 1.763,
+"kw_settled": 1.807
+}
+],
+"gap_k": -5.48
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 13,
+"kw": 1.553,
+"kw_settled": 1.585
+},
+{
+"starts": 14,
+"kw": 1.68,
+"kw_settled": 1.693
+},
+{
+"starts": 15,
+"kw": 1.657,
+"kw_settled": 1.653
+},
+{
+"starts": 15,
+"kw": 1.657,
+"kw_settled": 1.653
+}
+],
+"gap_k": -5.289999999999999
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 8,
+"kw": 1.15,
+"kw_settled": 1.002
+},
+{
+"starts": 9,
+"kw": 1.222,
+"kw_settled": 1.001
+},
+{
+"starts": 9,
+"kw": 1.222,
+"kw_settled": 1.001
+},
+{
+"starts": 9,
+"kw": 1.222,
+"kw_settled": 1.001
+}
+],
+"gap_k": -1.5799999999999983
+},
+{
+"row": "four|flow|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 8,
+"kw": 1.17,
+"kw_settled": 1.028
+},
+{
+"starts": 9,
+"kw": 1.24,
+"kw_settled": 1.028
+},
+{
+"starts": 9,
+"kw": 1.241,
+"kw_settled": 1.028
+},
+{
+"starts": 9,
+"kw": 1.241,
+"kw_settled": 1.028
+}
+],
+"gap_k": -1.6799999999999997
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.032,
+"kw_settled": 2.969
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.839,
+"kw_settled": 3.849
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.032,
+"kw_settled": 2.969
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.839,
+"kw_settled": 3.849
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.974,
+"kw_settled": 2.898
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.737,
+"kw_settled": 3.729
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.974,
+"kw_settled": 2.898
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.737,
+"kw_settled": 3.729
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 3,
+"kw": 3.448,
+"kw_settled": 3.409
+}
+],
+"gap_k": 7.200000000000003
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.643,
+"kw_settled": 3.623
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.301,
+"kw_settled": 3.25
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.643,
+"kw_settled": 3.623
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 4.53,
+"kw_settled": 4.611
+}
+],
+"gap_k": 10.699999999999996
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 5,
+"kw": 4.979,
+"kw_settled": 5.1
+}
+],
+"gap_k": 10.71
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.058,
+"kw_settled": 3.991
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 5.404,
+"kw_settled": 5.459
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 4.267,
+"kw_settled": 4.294
+}
+],
+"gap_k": 10.729999999999997
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 4,
+"kw": 5.381,
+"kw_settled": 5.509
+}
+],
+"gap_k": 10.850000000000001
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 2.808,
+"kw_settled": 2.58
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 5.363,
+"kw_settled": 5.365
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 18,
+"kw": 4.231,
+"kw_settled": 4.211
+}
+],
+"gap_k": 10.54
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 17,
+"kw": 4.32,
+"kw_settled": 4.308
+}
+],
+"gap_k": 10.439999999999998
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 3.556,
+"kw_settled": 3.38
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_cold|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 3.466,
+"kw_settled": 3.275
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.01,
+"kw_settled": 2.949
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.835,
+"kw_settled": 3.848
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.01,
+"kw_settled": 2.949
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.835,
+"kw_settled": 3.848
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.952,
+"kw_settled": 2.875
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.667,
+"kw_settled": 3.655
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.952,
+"kw_settled": 2.875
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.667,
+"kw_settled": 3.655
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 3,
+"kw": 3.451,
+"kw_settled": 3.414
+}
+],
+"gap_k": 7.200000000000003
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 3.639,
+"kw_settled": 3.618
+}
+],
+"gap_k": 7.219999999999999
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.307,
+"kw_settled": 3.256
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 3.529,
+"kw_settled": 3.498
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 6,
+"kw": 4.479,
+"kw_settled": 4.606
+}
+],
+"gap_k": 10.04
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 4,
+"kw": 5.102,
+"kw_settled": 5.207
+}
+],
+"gap_k": 9.75
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 3.642,
+"kw_settled": 3.609
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.966,
+"kw_settled": 5.059
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 7,
+"kw": 4.439,
+"kw_settled": 4.53
+}
+],
+"gap_k": 10.71
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 3,
+"kw": 5.416,
+"kw_settled": 5.596
+}
+],
+"gap_k": 10.659999999999997
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 2.772,
+"kw_settled": 2.57
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 5.447,
+"kw_settled": 5.485
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 18,
+"kw": 4.191,
+"kw_settled": 4.173
+}
+],
+"gap_k": 10.560000000000002
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 16,
+"kw": 4.4,
+"kw_settled": 4.4
+}
+],
+"gap_k": 10.25
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 3.545,
+"kw_settled": 3.388
+}
+],
+"gap_k": null
+},
+{
+"row": "long|ret_warm|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 1,
+"kw": 4.026,
+"kw_settled": 3.902
+}
+],
+"gap_k": null
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 17,
+"kw": 2.467,
+"kw_settled": 2.444
+}
+],
+"gap_k": -6.530000000000001
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 17,
+"kw": 2.476,
+"kw_settled": 2.455
+}
+],
+"gap_k": -6.630000000000003
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 13,
+"kw": 2.479,
+"kw_settled": 2.436
+}
+],
+"gap_k": -4.800000000000004
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 13,
+"kw": 2.433,
+"kw_settled": 2.385
+}
+],
+"gap_k": -4.600000000000001
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 24,
+"kw": 2.477,
+"kw_settled": 2.428
+}
+],
+"gap_k": -6.600000000000001
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 24,
+"kw": 2.491,
+"kw_settled": 2.449
+}
+],
+"gap_k": -6.770000000000003
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 2.371,
+"kw_settled": 2.305
+}
+],
+"gap_k": -4.470000000000006
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 2,
+"kw": 2.378,
+"kw_settled": 2.313
+}
+],
+"gap_k": -4.280000000000001
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 31,
+"kw": 2.648,
+"kw_settled": 2.606
+}
+],
+"gap_k": -6.869999999999997
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 30,
+"kw": 2.702,
+"kw_settled": 2.671
+}
+],
+"gap_k": -6.869999999999997
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.357,
+"kw_settled": 2.259
+}
+],
+"gap_k": null
+},
+{
+"row": "long|flow|4 kW|2.5",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 2.5,
+"runs": [
+{
+"starts": 1,
+"kw": 2.384,
+"kw_settled": 2.288
+}
+],
+"gap_k": null
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 24,
+"kw": 1.199,
+"kw_settled": 1.198
+}
+],
+"gap_k": -3.09
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.04,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 25,
+"kw": 1.193,
+"kw_settled": 1.193
+}
+],
+"gap_k": -3.1999999999999993
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 15,
+"kw": 1.072,
+"kw_settled": 1.048
+}
+],
+"gap_k": -1.0199999999999996
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.04,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 15,
+"kw": 1.06,
+"kw_settled": 1.035
+}
+],
+"gap_k": -1.2600000000000016
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 29,
+"kw": 1.385,
+"kw_settled": 1.386
+}
+],
+"gap_k": -3.6000000000000014
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.08,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 28,
+"kw": 1.434,
+"kw_settled": 1.439
+}
+],
+"gap_k": -3.879999999999999
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 18,
+"kw": 1.075,
+"kw_settled": 1.036
+}
+],
+"gap_k": -0.9899999999999984
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.08,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 19,
+"kw": 1.082,
+"kw_settled": 1.048
+}
+],
+"gap_k": -1.6700000000000017
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 37,
+"kw": 1.626,
+"kw_settled": 1.638
+}
+],
+"gap_k": -4.490000000000002
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.2,
+0.5,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 40,
+"kw": 1.515,
+"kw_settled": 1.521
+}
+],
+"gap_k": -4.390000000000001
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.1
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 23,
+"kw": 1.079,
+"kw_settled": 1.032
+}
+],
+"gap_k": -1.5799999999999983
+},
+{
+"row": "long|flow|6 kW|1.2",
+"cell": [
+0.2,
+2.0,
+0.5
+],
+"lvl": 1.2,
+"runs": [
+{
+"starts": 23,
+"kw": 1.094,
+"kw_settled": 1.048
+}
+],
+"gap_k": -1.6799999999999997
+}
+]
