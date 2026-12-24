@@ -11894,6 +11894,22 @@ async def money_fields_take_the_currency():
                   and (scale > 1) is (currency == "HUF"), f"{config}")
 
 
+async def page_texts_get_their_values():
+    """The gaps in an options page's text: filled by the page's own function, and none for a page without one."""
+    async def opened(page):
+        entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"})
+        try:
+            form = await getattr(_options_flow_over(FakeHass(), entry), f"async_step_{page}")()
+        except TypeError as err:
+            return repr(err)
+        return form.get("description_placeholders")
+
+    got = {page: await opened(page) for page in ("hot_water", "building")}
+    R.check("the hot water page's text gets the shortest window from the function the page registers",
+            got["hot_water"] == dict(config_flow._WINDOW_PLACEHOLDERS), repr(got))
+    R.check("null control: a page registered without values opens, and its text gets none", not got["building"], repr(got))
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -11904,6 +11920,7 @@ async def main() -> int:
     sink.emit = lambda record: None
     logging.getLogger().addHandler(sink)
 
+    await page_texts_get_their_values()
     LEDGER.install_tracker()
     pin_number_selector_convention()
     await token_surfaces_agree()

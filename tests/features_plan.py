@@ -9791,6 +9791,29 @@ R.check(
     _ms_cmp["kwh"] == 0.0 and "load_profile_value_per_kwh" not in _ms_cmp and "cheapest" not in _ms_cmp,
     repr(_ms_cmp),
 )
+from heatpump_optimizer import ledger as _ms_l  # noqa: E402
+
+_ms_why = {why: dict(_ms_l.explain_metered(1.0, 0.0, space_reason=why, dhw_reason=None, covered=0.5))
+           for why in ("cheap_price", _ms_l.REASON_SOLAR_SURPLUS)}
+R.check(
+    "half covered by the sun, a kWh bought for its price keeps that reason whole; only a solar one is split",
+    _ms_why == {"cheap_price": {"cheap_price": 1.0},
+                _ms_l.REASON_SOLAR_SURPLUS: {_ms_l.REASON_SOLAR_SURPLUS: 0.5, _ms_l.REASON_SCHEDULED: 0.5}},
+    repr(_ms_why),
+)
+
+
+def _ms_surplus_in(minutes, enabled=True):
+    """The surplus ``minutes`` into a series of two quarters, 3 and 1 kW, or the error it raised."""
+    try:
+        return _ms_pv.surplus_at((_ms_at(1, 10, 10), _ms_np.array([3.0, 1.0])), _ms_at(1, 10, 10, minutes), _ms_pv.PVConfig(enabled=enabled))
+    except IndexError as err:
+        return err
+
+
+_ms_read = [_ms_surplus_in(m) for m in (0, 15, 29, 30)]
+R.check("a surplus series ends with its last quarter: the step behind it has none", _ms_read == [3.0, 1.0, 1.0, None], repr(_ms_read))
+R.check("with PV switched off a series still held gives no surplus", _ms_surplus_in(0, enabled=False) is None)
 R.check(
     "a surplus series with no start gives no surplus",
     _ms_pv.surplus_at((None, _ms_np.array([3.0])), _ms_t, _ms_pv.PVConfig(enabled=True)) is None,
@@ -9799,7 +9822,6 @@ R.check(
 R.section("R12 (D12): the settlement's conservation laws over the combination matrix")
 from datetime import datetime as _ms_dt  # noqa: E402
 from datetime import timezone as _ms_tz  # noqa: E402
-from heatpump_optimizer import ledger as _ms_l  # noqa: E402
 
 from generality_matrix import TWO_ZONE_KEYS as _MX_TWO, generate_covering_array as _mx_pairs
 from harness import FakeState as _MxState
