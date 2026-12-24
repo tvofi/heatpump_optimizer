@@ -21,3 +21,4 @@
 1798086653 HB alive
 1798086657 INBOX acked through 5
 1798087181 HB NOTES 4 and 5 taken: B does not need A (its conflict is with #4872 on main), so B is rebuilt on main alone and goes first; then A plus the rename as one commit; then C over both
+1798087260 HB alive
