@@ -29,7 +29,7 @@ from scipy.optimize import linprog
 
 from . import pv
 from .const import DHW_QUANTILE_MIN_EVENTS
-from .dhw_charges import SHORTFALL_K, ChargeRuns, commit_charges, run_levels, whole_charges
+from .dhw_charges import SHORTFALL_K, ChargeRuns, commit_charges, refill_premium, run_levels, whole_charges
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
@@ -58,6 +58,7 @@ from .thermal_model import (
     dhw_added_power_kw,
     dhw_heat_kw,
     dhw_power_kw,
+    heat_per_cop_kw,
 )
 from .valve_store import dhw_coil_debit
 
@@ -106,13 +107,6 @@ def _dhw_next_window_hours(
         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
         tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
     return hours_until_next_window(start, binding_windows(today, dt), binding_windows(tomorrow, dt))
-
-
-# How far either side of a contended step space heating may look for spare
-# compressor capacity when its energy is displaced by hot water. Beyond a few
-# hours the building has already lost the heat, so a cheap slot that far away
-# is not a real substitute.
-_DHW_REFILL_WINDOW_HOURS = 6.0
 
 
 #: Steps the DHW min-run repair extends a raised slot by before it checks the
@@ -1422,31 +1416,10 @@ class DhwPlanner:
         # to the compressor ceiling, and space heating - which wants exactly
         # the same hours - gets pushed into more expensive ones. Price the
         # displacement instead of ignoring it.
-        headroom: np.ndarray | None = None
-        premium: np.ndarray | None = None
+        demand = np.zeros(n_steps) if space_demand is None else np.clip(np.asarray(space_demand, dtype=float), 0.0, None)
+        headroom, premium = None, None
         if space_demand is not None and p_total_max is not None:
-            demand = np.clip(np.asarray(space_demand, dtype=float), 0.0, None)
-            headroom = np.clip(p_total_max - demand, 0.0, None)
-            spare = demand < p_total_max - 1e-6
-            # Displaced space heating has to be re-bought somewhere with room
-            # for it, and it has to be near enough in time that the building
-            # can still carry the heat to where it was needed. Search a local
-            # window rather than the whole horizon: the cheapest hour tomorrow
-            # is no use for a shortfall this morning.
-            window = max(1, int(round(_DHW_REFILL_WINDOW_HOURS / max(dt, 1e-6))))
-            premium = np.zeros(n_steps)
-            for j in range(n_steps):
-                lo = max(0, j - window)
-                hi = min(n_steps, j + window + 1)
-                local = spare[lo:hi]
-                if local.any():
-                    refill = float(np.min(prices[lo:hi][local]))
-                else:
-                    refill = float(np.max(prices[lo:hi]))
-                premium[j] = max(0.0, refill - float(prices[j]))
-            if not np.any(premium > 1e-9):
-                headroom = None
-                premium = None
+            headroom, premium = refill_premium(prices, demand, p_total_max, dt)
 
         n_extra = n_steps if headroom is not None else 0
 
@@ -1454,9 +1427,11 @@ class DhwPlanner:
         for _ in range(2):
             energy_max = np.maximum(dhw_heat_kw(params, cop, cop_temps, p_dhw_max) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
-            # simply cannot be met (cold start, undersized pump).
+            # simply cannot be met (cold start, undersized pump). The variable
+            # is derated heat per COP, so ``g`` maps a draw to it, beside space.
+            g = partial(heat_per_cop_kw, params, cop=cop, beside_kw=demand)
             objective = np.concatenate(
-                [prices / cop, np.full(n_steps, shortfall_price(prices))]
+                [prices * (p_dhw_max / g(p_dhw_max)) / cop, np.full(n_steps, shortfall_price(prices))]
                 + ([premium * dt] if premium is not None else [])
             )
 
@@ -1471,13 +1446,17 @@ class DhwPlanner:
                 np.maximum(0.0, max_temp - free[1:]),
             ]
             if headroom is not None:
-                # E[j]/(cop[j]*dt) - disp[j] <= headroom[j]
+                # E[j]/(cop[j]*dt) - slope[j]*disp[j] <= g(headroom[j]): disp
+                # is kW of draw, exact at the headroom and at the run power.
+                over = p_dhw_max - headroom
+                slope = np.divide(g(p_dhw_max) - g(np.minimum(headroom, p_dhw_max)), over,
+                                  out=np.ones(n_steps), where=over > 0)
                 rows.append(np.hstack([np.diag(1.0 / (cop * dt)), zeros]))
-                b_parts.append(headroom)
+                b_parts.append(g(headroom))
             a_ub = np.vstack(rows)
             if n_extra:
                 extra = np.zeros((a_ub.shape[0], n_extra))
-                extra[2 * n_steps:, :] = -eye
+                extra[2 * n_steps:, :] = -eye * slope
                 a_ub = np.hstack([a_ub, extra])
             b_ub = np.concatenate(b_parts)
 

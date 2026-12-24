@@ -89,6 +89,40 @@ def whole_charges(charge_runs: ChargeRuns | None, plan: np.ndarray, mask: np.nda
     return kept
 
 
+#: How far either side of a contended step space heating may look for spare
+#: compressor capacity when hot water displaces it, hours. Beyond a few hours
+#: the building has lost the heat, so a cheap slot that far off is no substitute.
+_DHW_REFILL_WINDOW_HOURS = 6.0
+
+
+def refill_premium(
+    prices: np.ndarray, demand: np.ndarray, p_total_max: float, dt: float
+) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """The compressor's headroom beside ``demand``, kW per step, and what a kWh
+    of displaced space heating costs on top of the step's own price; both
+    ``None`` where no step would pay a premium.
+
+    Displaced heat is re-bought in the cheapest nearby step with spare capacity.
+    The search is local, so the building can still carry the heat to where it
+    was needed.
+    """
+    n_steps = len(prices)
+    headroom = np.clip(p_total_max - demand, 0.0, None)
+    spare = demand < p_total_max - 1e-6
+    window = max(1, int(round(_DHW_REFILL_WINDOW_HOURS / max(dt, 1e-6))))
+    premium = np.zeros(n_steps)
+    for j in range(n_steps):
+        lo = max(0, j - window)
+        hi = min(n_steps, j + window + 1)
+        local = spare[lo:hi]
+        if local.any():
+            refill = float(np.min(prices[lo:hi][local]))
+        else:
+            refill = float(np.max(prices[lo:hi]))
+        premium[j] = max(0.0, refill - float(prices[j]))
+    return (headroom, premium) if np.any(premium > 1e-9) else (None, None)
+
+
 def run_levels(
     p_max: float, p_min: float, clamped: bool, caps: Any, off_steps: Any
 ) -> tuple[float, float, Any]:

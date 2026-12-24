@@ -451,4 +451,68 @@ R.check(
     _dh_gd._credited(_dh_t0) is True and _dh_gd._credited(_dh_t0 + timedelta(seconds=1)) is False,
 )
 
+R.section("D2-s2-05: the hot-water program's contention row compares draws, not derated heat per COP")
+
+from plants import _dhw_ctx as _pl_ctx  # noqa: E402
+
+from heatpump_optimizer import dhw_planner as _pl_dp  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _PlModel, ThermalParameters as _PlParams  # noqa: E402
+
+# Twelve one-hour steps. Step 1 is cheap and space heating wants the whole 4 kW there, so every kW the
+# program buys in it is displaced space heating; step 6 needs a hot tank. The displaced heat is re-bought
+# at step 7's 0.3, after the tank needed it, so the contended step is still the cheapest way to the water.
+_PL_N, _PL_STEP = 12, 1
+_PL_PRICES = np.select([np.arange(_PL_N) == _PL_STEP, np.arange(_PL_N) == 7], [0.1, 0.3], 1.0)
+_PL_DEMAND = np.where(np.arange(_PL_N) == _PL_STEP, 4.0, 0.0)
+_PL_REQ = np.where(np.arange(_PL_N) == 6, 58.0, 40.0)
+
+
+def _pl_program(derate):
+    """The program's plan, its planner and context, and the last ``linprog`` call with its answer."""
+    params = _PlParams(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=4.0,
+                       cop_partload_derate=derate)
+    planner = _pl_dp.DhwPlanner(_PlModel(params), SimpleNamespace(pv_export_price=0.0))
+    ctx = _pl_ctx(prices=_PL_PRICES, outdoor=np.full(_PL_N, -5.0), n=_PL_N, dt=1.0, params=params,
+                  c_dhw=params.dhw_store.capacity_kwh_per_c, p_dhw_max=2.5)
+    real, seen = _pl_dp.linprog, []
+
+    def spy(c, **kw):
+        out = real(c, **kw)
+        seen.append(SimpleNamespace(c=np.array(c), a=np.array(kw["A_ub"]), b=np.array(kw["b_ub"]), x=out.x))
+        return out
+
+    _pl_dp.linprog = spy
+    try:
+        plan = planner._plan_dhw_min_cost(ctx, 41.0, _PL_REQ, np.zeros(_PL_N), np.full(_PL_N, 60.0),
+                                          space_demand=_PL_DEMAND, p_total_max=4.0)
+    finally:
+        _pl_dp.linprog = real
+    return plan, planner, ctx, seen
+
+
+for _pl_d in (0.05, 0.15, 0.30):
+    _pl_plan, _, _, _pl_seen = _pl_program(_pl_d)
+    _pl_disp = float(_pl_seen[-1].x[2 * _PL_N + _PL_STEP])
+    _pl_over = float(_pl_plan[_PL_STEP]) - max(0.0, 4.0 - float(_PL_DEMAND[_PL_STEP]))
+    R.check(
+        f"D2-s2-05 derate {_pl_d}: the draw booked over the headroom on the contended step is no more than "
+        "the displacement the program bought",
+        float(_pl_plan[_PL_STEP]) > 0.5 and _pl_over - _pl_disp <= 1e-6,
+        f"draw over headroom {_pl_over:.4f} kW, displacement priced {_pl_disp:.4f} kW",
+    )
+
+_, _pl_planner, _pl_context, _pl_seen = _pl_program(0.0)
+_pl_first = _pl_seen[0]
+_pl_cop = _pl_planner._dhw_cop_profile(
+    _pl_context.outdoor_temps, np.maximum(_PL_REQ, _pl_context.store.store_temp_for_tap(
+        _pl_planner.model.params.dhw_min_temp)), None)
+R.check(
+    "D2-s2-05 null: at derate 0 the program's objective, contention rows and bounds are bit-equal to "
+    "price/COP, E/(COP dt) - disp <= headroom",
+    np.array_equal(_pl_first.c[:_PL_N], _PL_PRICES / _pl_cop)
+    and np.array_equal(_pl_first.b[2 * _PL_N:], np.clip(4.0 - _PL_DEMAND, 0.0, None))
+    and np.array_equal(_pl_first.a[2 * _PL_N:, :_PL_N], np.diag(1.0 / (_pl_cop * 1.0)))
+    and np.array_equal(_pl_first.a[2 * _PL_N:, 2 * _PL_N:], -np.eye(_PL_N)),
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
