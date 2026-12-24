@@ -1188,7 +1188,7 @@ def _slab_drift_bias_halfwidth(
         return 0.0
     err4 = shifted_error(x4)
     cost4 = float(err4 @ err4)
-    if not np.isfinite(cost4) or cost3 <= cost4:
+    if not np.isfinite(cost4):
         return 0.0
     # Smooth discretization residuals (ac1 ~ 0.8-0.87) overstate naive F by (1+rho)/(1-rho); iid noise has rho ~ 0.
     e4c = err4 - float(np.mean(err4))
