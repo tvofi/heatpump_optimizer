@@ -8,3 +8,4 @@
 1798082151 HB alive
 1798082167 CKPT q12 ciproxy-4888: instrument step 140 of 145 rc=0 snapshot 8e10d14da8ce
 1798082170 CKPT q12 ciproxy-4888: instrument-self-tests steps done; starting wave-script snapshot 3169e1137c24
+1798082178 CKPT q12 ciproxy-4888: result VERDICT: FAIL pushed 00c90d96d6d3c60ba31daa040281c16bda59c61f to refs/heads/ciproxy/4888-9033fedd-it snapshot 3417635cc03c
