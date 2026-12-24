@@ -54,6 +54,11 @@
     "old": "ZONE_GROUPS_MAX = 32",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`ZONE_GROUPS_MAX = 64`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_check_group GUARD_OFF 5081c760": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if (value > 0.0) is not slab:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_entity_list GUARD_OFF 2bd2e177": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if not isinstance(value, (list, tuple)):",
@@ -88,6 +93,11 @@
     "killed_by": "tests/features_inputs.py",
     "old": "        if key in read and read[key] < 0.0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_stored RETURN_DEL d4c9e2a6": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return value",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/zone_groups.py:legacy_zone_groups RETURN_DEL 4c1b95a0": {
     "killed_by": "tests/typing_ruler.py",
