@@ -1,3 +1,4 @@
 1798075207 INIT r12-plan-d5d6-rev2
 1798075221 HB alive
 1798075437 CKPT D14-s2-04 re-run: 11/1 at baseline, 10/0 on main
+1798075509 CKPT #4700 re-counted on main: 73 unpinned (31, 13, 29) snapshot 4c2838fcada0
