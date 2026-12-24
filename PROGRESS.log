@@ -4,3 +4,4 @@
 1798132910 HB alive
 1798132917 INBOX acked through 1
 1798132927 CKPT orchestrator STOP received: batch C tree no longer used for pins; ending seat after recording state snapshot 04fddcce82d7
+1798132932 DONE stopped by orchestrator STOP; pinfast run not finished, no RESULT published, frugal guard blocked waits
