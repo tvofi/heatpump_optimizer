@@ -10943,6 +10943,76 @@
    "into": "R12-TEXT-dev-docs",
    "round": 12,
    "reason": "duplicate of #4539 (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40); closed by the fix there"
+  },
+  {
+   "ids": [
+    "D14-s2-82"
+   ],
+   "dimension": "D14",
+   "severity": "low",
+   "class": "N-restart",
+   "verdict": "keep",
+   "into": "R12-SEAM-learners-admission-F",
+   "round": 12,
+   "reason": "catch-up finding, verified at handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af; owning seam: learners"
+  },
+  {
+   "ids": [
+    "D14-s1-82"
+   ],
+   "dimension": "D14",
+   "severity": "low",
+   "class": "R10-TOPIC-FAMILY",
+   "verdict": "keep",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "catch-up finding, verified at handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af; owning seam: governance instruments"
+  },
+  {
+   "ids": [
+    "D14-s1-83"
+   ],
+   "dimension": "D14",
+   "severity": "low",
+   "class": "I4",
+   "verdict": "keep",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "catch-up finding, verified at handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af; owning seam: governance instruments"
+  },
+  {
+   "ids": [
+    "D14-s1-84"
+   ],
+   "dimension": "D14",
+   "severity": "low",
+   "class": "I4",
+   "verdict": "keep",
+   "into": "R12-GOV-metrics",
+   "round": 12,
+   "reason": "catch-up finding, weakened at handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af; owning seam: governance instruments"
+  },
+  {
+   "ids": [
+    "D14-s2-81"
+   ],
+   "dimension": "D14",
+   "severity": "low",
+   "class": "I5",
+   "verdict": "keep",
+   "into": "R12-GOV-scan-coverage",
+   "round": 12,
+   "reason": "catch-up finding, verified at handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af; owning seam: governance instruments"
+  },
+  {
+   "ids": [
+    "D14-s1-81"
+   ],
+   "dimension": "D14",
+   "verdict": "merge",
+   "into": "R12-SEAM-cycle-lifecycle",
+   "round": 12,
+   "reason": "duplicate of #4462 (handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af); closed by the fix there"
   }
  ],
  "rollups": [
@@ -11126,7 +11196,7 @@
    "into": [
     "R12-SEAM-learners-admission"
    ],
-   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029)"
+   "reason": "revision 5: every member is in this group, whose merge closes the roll-up (ADR-R12-029). The late member D14-s2-82 is in R12-SEAM-learners-admission-F: #4760 closes only after that merge too"
   },
   {
    "issue": 4759,
@@ -12628,7 +12698,8 @@
     "D11-k3-24",
     "D11-k3-25",
     "D11-k3-22",
-    "D14-k2-1"
+    "D14-k2-1",
+    "D14-s2-81"
    ],
    "issues": [
     4598,
@@ -12656,7 +12727,7 @@
    "after": [
     "R12-GOV-ledger-tools"
    ],
-   "architect_note": "Every scanner covers the scope it names: tmp_paths.py --check scans dev/audit/harnesses, the tmp_paths and ref_privacy self-tests assert the refusal exit, harness_headers runs dev/audit/harnesses, scopes.json passes its own live check in a CI step, mutation harnesses run under mutant_guard and fail on no match, and bugclasses detectors carry positive controls. Prework: prework/r12/4598 READY is the start; hot-file order after R12-INSTR-REF-PRIVACY-ATTRIB (ref_privacy.py). 8 issues (0 merged in), 8 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-015 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number.",
+   "architect_note": "Every scanner covers the scope it names: tmp_paths.py --check scans dev/audit/harnesses, the tmp_paths and ref_privacy self-tests assert the refusal exit, harness_headers runs dev/audit/harnesses, scopes.json passes its own live check in a CI step, mutation harnesses run under mutant_guard and fail on no match, and bugclasses detectors carry positive controls. Prework: prework/r12/4598 READY is the start; hot-file order after R12-INSTR-REF-PRIVACY-ATTRIB (ref_privacy.py). 8 issues (0 merged in), 9 finding ids, size L; class tags I1, I3, I5. Plan: ADR-R12-015 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Judged catch-up finding (judge handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af, finder handoff/audit-r12-catchup-d14-m3m4 a953fade, harnesses under dev/audit/rounds/round12/D14/catchup/ there): D14-s2-81 (low, I5; ledger_commands.py): 1 of the 15 recorded detector commands, that of N-staleness, exits 1 with ModuleNotFoundError. Correct the recorded PYTHONPATH in dev/audit/config/bugclasses.json to the one the script's own docstring names (tests/hastub:custom_components). The gate itself is not blind, and one instance owes no new barrier. Control: the gate's own run of the script exits 0. R12-GOV-metrics edits r10_rca_flush_dispatch.py for D14-s1-83: the one that merges second re-measures.",
    "adr": "ADR-R12-015",
    "design_owed": false,
    "prework": {
@@ -12835,7 +12906,10 @@
     "D13-s1-01",
     "D13-s2-04",
     "D13-s3-01",
-    "D13-s3-05"
+    "D13-s3-05",
+    "D14-s1-82",
+    "D14-s1-83",
+    "D14-s1-84"
    ],
    "issues": [
     3758,
@@ -12875,7 +12949,7 @@
    "after": [
     "R12-INSTR-CLASS-BARRIERS"
    ],
-   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 22 issues (0 merged in), 20 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: waits on R12-INSTR-CLASS-BARRIERS, which holds D14-s2-01 of N-silent-zero, so that #4762 closes after it. The design does not wait. Late findings, placed by the plan move of 2026-12-23; the judge is handoff/audit-r12-judge-d11-d13-late 058b103409 (JUDGE.json), the harnesses are under dev/audit/rounds/round12/ in the commits named. The design covers them too. D13-s1-01 (medium, N-silent-zero; D13/s1/rereview.py at 2b6bc9edf6): flow_metrics.pr_patch compares two empty patches once a head has merged, so 158 re-reviews print as unchanged where 18 are; diff against the first parent of the merge commit and refuse an empty patch as an answer. D13-s2-04 (low, N-vocabulary-drift; D13/s2/friction_keys.mjs at 1c24cdd62f): policy_lint --budgets does not print the canonical rule path that 16 of 62 friction entries use. D13-s3-01 (low, N-silent-zero; D13/s3/m4_reach.py at dce878ca1c): with no window given dora_keys reaches 0 of 128 commits and prints 0.0; require a window and say when the page limit cuts. D13-s3-05 (medium, N-structure-blind; D13/s3/m5_ci_cost.py at dce878ca1c): governance_cost drops earlier attempts of a run and reads 0.386 of the seconds at the merged head; the missing run on main is #4517. D13-s1-01 and D13-s3-01 are members of N-silent-zero, so #4762 closes on them too. The eight friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922 and #3961 are in this group, one carry each; the design covers them. From the judge's duplicate D11-s2-05 (058b103409), beyond what #4606 says and beyond #4888, which is under review and closes #4606: four more friction keys have no root-cause record, absorb-verify, carry-audit, fixer-step-2 and features-freeze (7 of 32 keys in all, with prepr-closures, seat-identity and frugal-routing). This group writes the four records, or records the refusal of each (defect-root-cause.md); the design covers them. #4606 closing does not answer them.",
+   "architect_note": "The process metrics read what they name: CFR keyed per workflow on a stable name, merge-keyed CFR counting only the gate's own runs, cfr_exclusions matching the delivered job, governance_cost counting body rounds and the merge-commit run, VERDICT_CLASSES teaching every class word in use, the friction keyer following moved contracts, policy_lint --stats typing group-id lanes, reading a verdict below the first line, retrying a 5xx and printing its histogram, and the friction detector seeing every recurring id. 22 issues (0 merged in), 23 finding ids, size L; class tags I4, N-move-stale-path, N-silent-zero, N-vocabulary-drift, N12-detector-blind-spot. Plan: designer owed (designer.md), design review before the fixer. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. Revision 5: closes class roll-up(s) #4762, #3758 (R12-N-silent-zero), every member being in this group. A class issue closes at this merge: the member groups have merged, and the class enumerator (tools/audit/classes/ratchet.py, landed by round 11's #4518) reads 0 at the merge SHA with its controls holding, or its count is held in class_ratchet.json with a cited reason. A class with no enumerator closes on the member fixes and a sweep cited in the body (ADR-R12-029). Revision 14: waits on R12-INSTR-CLASS-BARRIERS, which holds D14-s2-01 of N-silent-zero, so that #4762 closes after it. The design does not wait. Late findings, placed by the plan move of 2026-12-23; the judge is handoff/audit-r12-judge-d11-d13-late 058b103409 (JUDGE.json), the harnesses are under dev/audit/rounds/round12/ in the commits named. The design covers them too. D13-s1-01 (medium, N-silent-zero; D13/s1/rereview.py at 2b6bc9edf6): flow_metrics.pr_patch compares two empty patches once a head has merged, so 158 re-reviews print as unchanged where 18 are; diff against the first parent of the merge commit and refuse an empty patch as an answer. D13-s2-04 (low, N-vocabulary-drift; D13/s2/friction_keys.mjs at 1c24cdd62f): policy_lint --budgets does not print the canonical rule path that 16 of 62 friction entries use. D13-s3-01 (low, N-silent-zero; D13/s3/m4_reach.py at dce878ca1c): with no window given dora_keys reaches 0 of 128 commits and prints 0.0; require a window and say when the page limit cuts. D13-s3-05 (medium, N-structure-blind; D13/s3/m5_ci_cost.py at dce878ca1c): governance_cost drops earlier attempts of a run and reads 0.386 of the seconds at the merged head; the missing run on main is #4517. D13-s1-01 and D13-s3-01 are members of N-silent-zero, so #4762 closes on them too. The eight friction issues #3313, #3314, #3369, #3637, #3656, #3706, #3922 and #3961 are in this group, one carry each; the design covers them. From the judge's duplicate D11-s2-05 (058b103409), beyond what #4606 says and beyond #4888, which is under review and closes #4606: four more friction keys have no root-cause record, absorb-verify, carry-audit, fixer-step-2 and features-freeze (7 of 32 keys in all, with prepr-closures, seat-identity and frugal-routing). This group writes the four records, or records the refusal of each (defect-root-cause.md); the design covers them. #4606 closing does not answer them. Judged catch-up findings (judge handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af, finder handoff/audit-r12-catchup-d14-m3m4 a953fade, harnesses under dev/audit/rounds/round12/D14/catchup/ there): D14-s1-82 (low, R10-TOPIC-FAMILY; orphan_precision.py): 57 of 69 ORPHAN lines of `bus.sh orphans` name a ref that owes no pull request. topic_grammar.py owns the families and the attempt suffixes; the orphans command reads it, and collect_orphaned_handoff in dev/audit/harnesses/r12_d14_gh_inputs.py carries the same rule. Control: a real undelivered handoff is still listed. D14-s1-83 (low, I4; lost_ledger.py): 3729.25 runner-min are reported lost for 7 runs whose slice reached main. Do not build the finder's fix: the step `Record the killed sites on main` stays green on a refused push, so real losses would read 0. Key on the step `Report whether the slice reached main`, in r12_d14_gh_inputs.py and in dev/audit/harnesses/r10_rca_flush_dispatch.py, which has the same defect. Controls: routing red 0, push refused 10, green 0. D14-s1-84 (low, I4, weakened; umbrella_names.py): 4 of 234 recarry merges count as non-main, because MAIN_GRADED_CHECKS holds `nightly-status` and the check is published as `tests / nightly-status`. Match the published name, with a self-test row that uses it. The run-name half of the claim fell: leave PUSH_WORKFLOWS as it is. R12-GOV-scan-coverage also lists r10_rca_flush_dispatch.py: the one that merges second re-measures. The design covers all three.",
    "adr": null,
    "design_owed": true,
    "prework": {}
@@ -13924,25 +13998,6 @@
    "catch_up_minutes": 240
   },
   {
-   "group": "R12-CATCHUP-D14-M3M4",
-   "findings": [],
-   "issues": [],
-   "merged": {},
-   "severity": "medium",
-   "size": "S",
-   "seam": "finders",
-   "hot_files": [],
-   "after": [
-    "R12-HARN-D14-GH"
-   ],
-   "architect_note": "Catch-up finder pass for D14.M3 and D14.M4 (owner ruling tvofi 2026-12-20 on round 11's coverage gaps (classified from round 11's REPORT.json files), relayed by the round-12 coordinator). When R12-HARN-D14-GH merges, the orchestrator dispatches a catch-up seat for exactly D14.M3 and D14.M4's cells, at the merge SHA, restricted to the round-12 cut. Its findings enter the register through audit-find.js's catch-up batch (args.defer, the 'catch-up batch' intake). It holds neither <BASE> nor the other finders, and it must finish before the round's register closes. A finder seat, not a pull request: priced from round 11's seat estimate (the D14 seats in parallel: D14-s1 2.5 h, D14-s2 3.5 h, D14-s3 3.5 h; the group's minutes are the longest, 3.5 h).",
-   "adr": "ADR-R12-028",
-   "design_owed": false,
-   "prework": {},
-   "gates_finders": false,
-   "catch_up_minutes": 210
-  },
-  {
    "group": "R12-CLASS-CLOSE-PRODUCT",
    "findings": [],
    "issues": [
@@ -14758,7 +14813,8 @@
     "D7-s2-02",
     "D7-s2-04",
     "D7-s2-05",
-    "D6-s1-83"
+    "D6-s1-83",
+    "D14-s2-82"
    ],
    "issues": [],
    "merged": {},
@@ -14775,7 +14831,7 @@
    "after": [
     "R12-SEAM-learners-admission"
    ],
-   "architect_note": "The confounded-learner and partial-window findings at the admission seam: every estimate is admitted by the one predicate the parent lands. Judged catch-up finding (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40, finder handoff/audit-r12-catchup-d6-m2 12b16f09): D6-s1-83 (medium, P2): five learned quantities survive a successful snapshot restore. New: the room source's surface coefficient and decay time, and cop_baseline_measured, which is in the snapshot and not applied. The duty-switch half is the behaviour duty-learner-not-restored in this group's carry. Still 5 at the head of #4843. Control: the heat-loss scale, solar aperture, curve bias and hot-water profile are restored. Failing test first; the text goes with the behaviour in the same pull request.",
+   "architect_note": "The confounded-learner and partial-window findings at the admission seam: every estimate is admitted by the one predicate the parent lands. Judged catch-up finding (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40, finder handoff/audit-r12-catchup-d6-m2 12b16f09): D6-s1-83 (medium, P2): five learned quantities survive a successful snapshot restore. New: the room source's surface coefficient and decay time, and cop_baseline_measured, which is in the snapshot and not applied. The duty-switch half is the behaviour duty-learner-not-restored in this group's carry. Still 5 at the head of #4843. Control: the heat-loss scale, solar aperture, curve bias and hot-water profile are restored. Failing test first; the text goes with the behaviour in the same pull request. Judged catch-up finding (judge handoff/audit-r12-judge-catchup-d14-m3m4 c906a7af, finder handoff/audit-r12-catchup-d14-m3m4 a953fade, harnesses under dev/audit/rounds/round12/D14/catchup/ there): D14-s2-82 (low, N-restart; curve_restart.py): a restart after the 06:00 comfort reading forgets the open day of the curve learner. The learned bias then reads -0.2 K against the unrestarted arm, and 9 of 20 grid cells differ; 6 of the 9 are mornings below the comfort floor. Persist _curve_day and _curve_day_worst (coordinator.py) with the learner's payload, or book no verdict for a day cut by a restart. #4843 and #4845 do not cure it: 9 of 20 at both heads. Controls: no restart 0 of 20, a comfortable morning 0. N-restart is barriered: the body says why its barrier did not see this one (defect-root-cause.md). #4760 closes only after this finding is fixed. Failing test first.",
    "adr": "ADR-R12-005",
    "design_owed": false,
    "prework": {}
@@ -16170,7 +16226,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "c0846b5ccb16bc8fdbb1957c7eb43ef531cf960a",
+   "roster_blob": "0cf829466bca36482709de7efd07c03406b528d3",
    "start": "2026-12-24T01:30:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -16611,7 +16667,8 @@
      "D11-k3-24",
      "D11-k3-25",
      "D11-k3-22",
-     "D14-k2-1"
+     "D14-k2-1",
+     "D14-s2-81"
     ],
     "classes": [
      "I1",
@@ -16712,7 +16769,10 @@
      "D13-s1-01",
      "D13-s2-04",
      "D13-s3-01",
-     "D13-s3-05"
+     "D13-s3-05",
+     "D14-s1-82",
+     "D14-s1-83",
+     "D14-s1-84"
     ],
     "classes": [
      "I4",
@@ -17237,10 +17297,6 @@
     "rank": 2,
     "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
    },
-   "R12-CATCHUP-D14-M3M4": {
-    "rank": 2,
-    "examined_by": "round-12 finder delta pass (dev/audit/rounds/round12/finder-cut, mode delta): the group's merged diff is in W at the next cut, reporting its universe and denominator"
-   },
    "R12-CLASS-CLOSE-PRODUCT": {
     "classes": [
      "N-confounded-learner",
@@ -17473,7 +17529,8 @@
      "D7-s2-02",
      "D7-s2-04",
      "D7-s2-05",
-     "D6-s1-83"
+     "D6-s1-83",
+     "D14-s2-82"
     ],
     "rank": 1
    },
@@ -17811,11 +17868,6 @@
   "edges": [
    {
     "from": "R12-CLASS-CLOSE-GOV",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-046"
    },
@@ -17898,11 +17950,6 @@
     "from": "R12-CLASS-CLOSE-GOV",
     "to": "R12-SEAM-modes-F",
     "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-CLASS-CLOSE-PRODUCT",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
    },
    {
     "from": "R12-CLASS-CLOSE-PRODUCT",
@@ -18056,11 +18103,6 @@
    },
    {
     "from": "R12-TEXT-comments-production",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-production",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-046"
    },
@@ -18127,11 +18169,6 @@
    {
     "from": "R12-TEXT-comments-production",
     "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-comments-tests",
-    "to": "R12-CATCHUP-D14-M3M4",
     "adr": "ADR-R12-049"
    },
    {
@@ -18221,11 +18258,6 @@
    },
    {
     "from": "R12-TEXT-comments-tooling",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-comments-tooling",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-046"
    },
@@ -18253,11 +18285,6 @@
     "from": "R12-TEXT-comments-tooling",
     "to": "R12-RATCHET-LOCAL-ROWS",
     "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-dev-docs",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
    },
    {
     "from": "R12-TEXT-dev-docs",
@@ -18316,11 +18343,6 @@
    },
    {
     "from": "R12-TEXT-docs-mechanics",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-mechanics",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-046"
    },
@@ -18396,11 +18418,6 @@
    },
    {
     "from": "R12-TEXT-docs-setup",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
-   },
-   {
-    "from": "R12-TEXT-docs-setup",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-046"
    },
@@ -18473,11 +18490,6 @@
     "from": "R12-TEXT-docs-setup",
     "to": "R12-SEAM-modes-F",
     "adr": "ADR-R12-049"
-   },
-   {
-    "from": "R12-TEXT-product-strings",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-046"
    },
    {
     "from": "R12-TEXT-product-strings",
@@ -18601,11 +18613,6 @@
    },
    {
     "from": "R12-TEXT-verify-card",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-card",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-050"
    },
@@ -18681,11 +18688,6 @@
    },
    {
     "from": "R12-TEXT-verify-comments",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-comments",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-050"
    },
@@ -18757,11 +18759,6 @@
    {
     "from": "R12-TEXT-verify-comments",
     "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-dev",
-    "to": "R12-CATCHUP-D14-M3M4",
     "adr": "ADR-R12-050"
    },
    {
@@ -18851,11 +18848,6 @@
    },
    {
     "from": "R12-TEXT-verify-docs",
-    "to": "R12-CATCHUP-D14-M3M4",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-docs",
     "to": "R12-CATCHUP-D15-M1",
     "adr": "ADR-R12-050"
    },
@@ -18932,11 +18924,6 @@
    {
     "from": "R12-TEXT-verify-docs",
     "to": "R12-SEAM-modes-F",
-    "adr": "ADR-R12-050"
-   },
-   {
-    "from": "R12-TEXT-verify-strings",
-    "to": "R12-CATCHUP-D14-M3M4",
     "adr": "ADR-R12-050"
    },
    {

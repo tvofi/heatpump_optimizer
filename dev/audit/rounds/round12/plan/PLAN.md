@@ -2486,3 +2486,39 @@ Points 5 and 6 were read in the code and not run. Two harnesses were run, those 
 
 - To add to the live roster: R12-HARN-D15-REPLAY, before any D15 catch-up seat is dispatched. The model starts it at 12-24T16:45Z because it waits for a coordinator slot. Dispatch it now.
 - R12-SEAM-store is done on the live roster with six findings that no pull request answers.
+
+### Plan move, 2026-12-24, third: the judged D14 M3/M4 catch-up findings
+
+Start: `handoff/audit-r12-plan-d5d6-rev2` 7f2d990d, main d46b45d3, the live roster `handoff/audit-r12-roster` at ea06b2ed, and the judge's ref `handoff/audit-r12-judge-catchup-d14-m3m4` c906a7af. Six findings were judged: 5 stand, 1 is a duplicate. This entry answers the sentence above that the D14 M3/M4 pass is not judged yet. It places these findings and changes no other decision.
+
+| finding | severity, class | group | why this group |
+|---|---|---|---|
+| D14-s2-82 (production) | low, N-restart | R12-SEAM-learners-admission-F | The judge names R12-SEAM-learners-admission, which has handed off (#4843). The follow-on owns the same seam and coordinator.py |
+| D14-s1-82 | low, R10-TOPIC-FAMILY | R12-GOV-metrics | The judge names R12-INSTR-OWED-LINES, which is done (#4829). This group owns bus.sh, and with the next two rows it owns `r12_d14_gh_inputs.py`, which the fix also edits |
+| D14-s1-83 | low, I4 | R12-GOV-metrics | As the judge names it. No live group owned `r12_d14_gh_inputs.py` |
+| D14-s1-84 | low, I4 (weakened) | R12-GOV-metrics | As the judge names it |
+| D14-s2-81 | low, I5 | R12-GOV-scan-coverage | As the judge names it; the group owns bugclasses.json |
+
+D14-s1-81 is a duplicate of #4462 and is triaged as `merge` into R12-SEAM-cycle-lifecycle, which owns that issue. What the judge adds to the issue is a carry there. No group is added, no size changes, and no `after` list changes.
+
+- R12-GOV-metrics lists two more files, `r12_d14_gh_inputs.py` and `r10_rca_flush_dispatch.py`. The second is also in R12-GOV-scan-coverage. The two edits are apart, so there is no edge: the one that merges second re-measures, and both briefs say so.
+- D14-s2-82 is a late member of N-restart, whose roll-up #4760 is in R12-SEAM-learners-admission. The roll-up entry now says that #4760 closes only after R12-SEAM-learners-admission-F has merged too.
+- R12-CATCHUP-D14-M3M4 is done, as on the live roster. It leaves the objective block, with the 14 edges that led to it.
+
+**Counts.** 1048 finding ids became 1053. The 444 issues are the same. The roster holds 135 groups, 89 open. `REGISTER-r12.json` holds 1061 rows. No id is in two groups.
+
+**Time.** `replan.py --roster-file <roster> --coordinator-cap 3 --start 2026-12-24T01:30:00Z`, run in this branch's checkout on both rosters. The start is the one of the entry above, so that only this addition moves a figure:
+
+| roster | closure | batches | stamps |
+|---|---|---|---|
+| before (7f2d990d) | 01-04T03:00Z | 69 | 22 |
+| after (this commit) | **01-04T03:00Z** | 68 | 21 |
+
+The start and finish of every open group are the same in both. The batch that goes is the finder pass itself. The first row reproduces the published projection. At coordinator cap 2 the critical path is still 242.82 h and the closure still 2027-01-07T08:08Z.
+
+**Checks.** `plan_audit.py objective-check` over a local commit of this directory on main d46b45d3: OBJECTIVE PASS, output in `OBJECTIVE-CHECK.txt`. `brief_lint.mjs` on the roster reads the same 20 errors before and after. No finder harness, suite, `prepr` or mutation run was made: the figures of the findings are the judge's. This move has no plan review yet.
+
+**For the orchestrator, not changed here**
+
+- R12-SEAM-learners-admission-F is not on the live roster yet. Its new finding needs the group there.
+- The body of #4843 says `Closes #4760`. That line has to go before its merge: D14-s2-82 is still open then.

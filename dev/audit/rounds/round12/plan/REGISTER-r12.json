@@ -8447,6 +8447,46 @@
    "severity": "low",
    "dimension": "D6",
    "class": "I5"
+  },
+  {
+   "id": "D14-s1-82",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14",
+   "class": "R10-TOPIC-FAMILY"
+  },
+  {
+   "id": "D14-s1-83",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14",
+   "class": "I4"
+  },
+  {
+   "id": "D14-s1-84",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14",
+   "class": "I4"
+  },
+  {
+   "id": "D14-s2-81",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D14",
+   "class": "I5"
+  },
+  {
+   "id": "D14-s2-82",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D14",
+   "class": "N-restart"
   }
  ]
 }
