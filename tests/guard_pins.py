@@ -3426,8 +3426,8 @@ class _LrnRecords(logging.Handler):
 
 
 def _lrn_logged(needle, fn):
-    """``fn()`` with the coordinator's logger open to DEBUG; the matching records' levels."""
-    lg, h = coordinator_mod._LOGGER, _LrnRecords(needle)
+    """``fn()`` with the integration's loggers open to DEBUG; the matching records' levels."""
+    lg, h = logging.getLogger(coordinator_mod.__name__.rpartition(".")[0]), _LrnRecords(needle)
     old = lg.level
     lg.addHandler(h)
     lg.setLevel(logging.DEBUG)
