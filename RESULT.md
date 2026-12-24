@@ -16,8 +16,11 @@ Planned commands (rc, or NOT RUN):
 - (4) | python3 tests/class_ratchet.py | rc=0
 - (4) | python3 tests/doc_claims.py | rc=0
 - (4) | python3 tests/typing_ruler.py | rc=0
-- (5) | python3 dev/audit/harnesses/plan_breach_matrix.py | rc=0
-- (5) | python3 dev/audit/harnesses/plan_breach_matrix.py --drop | rc=0
+- (5) | python3 dev/audit/harnesses/plan_breach_matrix.py | rc=0  [summary: RESULT bad_mode_cells=0 count / RESULT bad_cells=0 count]
+- (5) | python3 dev/audit/harnesses/plan_breach_matrix.py --drop | rc=0  [summary: | notices before 0 | sensors, notices after (0, 0) | BAD / mode boost quiet_off on | notices before 0 | sensors, notices after (0, 0) | BAD / RESULT bad_mode_cells=30 count / RESULT bad_cells=56 count]
+- (6) | python3 tests/closure.py no-copies | rc=0
+- (6) | python3 tests/structure.py | rc=0
+- (6) | node tools/policy/policy_lint.mjs | rc=0
 
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
