@@ -30,7 +30,7 @@ wave-script: Check the bug-class register against the rounds in the tree rc=0
 instrument: scope rc=0
 instrument: Install strace for the read-set measurement rc=0
 instrument: Start the five slowest self-tests beside the rest of the job rc=0
-instrument: Refuse a corpus or record-mode check that survives its own deletion <nr>
+instrument: Refuse a corpus or record-mode check that survives its own deletion rc=0
 instrument: Show the fragment check refusing its own perturbation <nr>
 instrument: Show the lane-skip decision refusing every unsafe skip <nr>
 instrument: Show the probe bridge deriving the reference and refusing without a probed run <nr>
