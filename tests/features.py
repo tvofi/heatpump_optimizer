@@ -34009,6 +34009,8 @@ from heatpump_optimizer.payload import (  # noqa: E402
 )
 from heatpump_optimizer.optimizer import (  # noqa: E402
     classify_space_steps as _classify,
+    slot_drivers as _cl_sd,
+    EndGap as _cl_gap,
     slab_settlement_cap as _slab_cap,
 )
 
@@ -34020,7 +34022,7 @@ _pw_cl = np.full(_n_cl, 1.0)
 _pr_cl = np.linspace(0.5, 2.0, _n_cl)
 _room_cl = np.linspace(21.0, 22.0, _n_cl + 1)  # warming: a step can store heat
 _min_cl = np.full(_n_cl, 19.0)
-_hl_cl, _wx_cl = np.full(_n_cl, 1.0), {"outdoor": np.zeros(_n_cl), "targets": np.full(_n_cl, 21.0)}
+_hl_cl, _wx_cl = np.full(_n_cl, 1.0), {"outlook": _cl_sd.WeatherOutlook(np.zeros(_n_cl), np.full(_n_cl, 21.0))}
 _reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl, **_wx_cl)
 R.check(
     "an ordinary mid-price step is no longer called weather pre-heating",
@@ -40443,7 +40445,7 @@ R.check(
 )
 _ah_space_why = _ah_opt.classify_space_steps(
     np.array(_ah_sp), np.array([1.0] * 6), np.full(7, 21.0), np.full(6, 19.0),
-    np.ones(6), None, 6, other=np.array(_ah_dw),
+    np.ones(6), None, 6, idle=_ah_opt.IdleContext(other=np.array(_ah_dw)),
 )
 _ah_dhw_why = _ah_opt.classify_dhw_steps(
     np.array(_ah_dw), np.zeros(6, dtype=bool), np.zeros(6), None, 6,
@@ -49310,7 +49312,7 @@ def _sb_start_gap(wood, buffer):
            upper_floor_temperature=21.0, lower_floor_temperature=21.0,
            buffer_tank_temperature=buffer, wood_tank_temperature=wood),
         _W(outdoor_temps=out, wind_speeds=zero, precipitation=zero, solar_radiation=zero),
-        None, price, out, opt._settlement_caps(out), None, 500.0, 0.0,
+        None, price, out, opt._settlement_caps(out), None, 500.0, _cl_gap(0.0),
     )
 
 
@@ -49943,7 +49945,7 @@ _hs_capped = _hs_opt._deferred_energy_cost(
     _hs_held, _hs_warm, _hs_px, _hb_out, caps=_hs_caps)
 _hs_free = _hs_opt._deferred_energy_cost(_hs_held, _hs_warm, _hs_px, _hb_out, caps=None)
 _hs_gap = lambda cost, end=0.0: _hs_opt._start_gap_cost(  # noqa: E731
-    _hs_warm, _hs_ws, None, _hs_px, _hb_out, _hs_caps, None, cost, end)
+    _hs_warm, _hs_ws, None, _hs_px, _hb_out, _hs_caps, None, cost, _cl_gap(end))
 R.check(
     "precondition: the pre-heated start carries heat above the caps",
     _hs_free < _hs_capped - 0.5,
@@ -49986,7 +49988,7 @@ _hs_cold_capped = _hs_opt._deferred_energy_cost(
 R.check(
     "a start colder than the held house is settled at the caps, with no surplus to debit",
     _hs_cold_held.slab_temperature > 21.5
-    and abs(_hs_opt._start_gap_cost(_hs_cold, _hs_ws, None, _hs_px, _hb_out, _hs_tight, None, 0.0, 0.0)
+    and abs(_hs_opt._start_gap_cost(_hs_cold, _hs_ws, None, _hs_px, _hb_out, _hs_tight, None, 0.0, _cl_gap(0.0))
             - _hs_cold_capped) < 1e-9,
     f"held slab {_hs_cold_held.slab_temperature!r} capped {_hs_cold_capped!r}",
 )
@@ -71473,7 +71475,7 @@ _sw_ts = [
     for i in range(_sw_n)
 ]
 _sw_on = np.ones(_sw_n)
-_sw_rise, _sw_wx = np.linspace(21.0, 22.0, _sw_n + 1), {"outdoor": np.zeros(_sw_n), "targets": np.full(_sw_n, 21.0)}
+_sw_rise, _sw_wx = np.linspace(21.0, 22.0, _sw_n + 1), {"outlook": _cl_sd.WeatherOutlook(np.zeros(_sw_n), np.full(_sw_n, 21.0))}
 # optimizer.classify_space_steps: the PV surplus and heat-loss series.
 _sw_space, _sw_err = _sw_try(lambda: _sw_space_steps(
     _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
@@ -76610,6 +76612,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
     classify_dhw_steps as _ux5_dhw,
     classify_space_steps as _ux5_space,
     idle_codes as _ux5_idle_codes,
+    IdleContext as _ux5_context,
 )
 from heatpump_optimizer.away import AwayState as _Ux5Away  # noqa: E402
 from heatpump_optimizer.coordinator import _fold_away as _ux5_fold  # noqa: E402
@@ -76653,7 +76656,7 @@ R.check(
 _ux5_caps = np.array([5.0, 0.0, 5.0, 5.0])
 _ux5_fused = _ux5_space(
     _ux5_power, _ux5_cheap, _ux5_at_floor, _ux5_floor, _ux5_loss, None, _ux5_n,
-    caps=_ux5_caps,
+    idle=_ux5_context(caps=_ux5_caps),
 )
 R.check(
     "UX-5 an idle step whose fuse cap leaves no room says the fuse",
@@ -76665,7 +76668,7 @@ R.check(
     "UX-5 an idle step whose other channel is drawing says so, ahead of the fuse",
     _ux5_space(
         _ux5_power, _ux5_cheap, _ux5_at_floor, _ux5_floor, _ux5_loss, None, _ux5_n,
-        other=_ux5_other, caps=_ux5_caps,
+        idle=_ux5_context(other=_ux5_other, caps=_ux5_caps),
     )[1] == _UX5_OTHER,
 )
 _ux5_sun = np.array([0.0, 0.0, 1.5, 0.0])

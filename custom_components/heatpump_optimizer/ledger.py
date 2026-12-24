@@ -219,13 +219,13 @@ class SettledPart(NamedTuple):
     scenario_price: float | None
     pieces: tuple[Piece, ...] = ()
 
-    def priced(self, base: str, *, fee: bool = True) -> Triples:
-        """``base`` (plus the fee) over the pieces, for ``drawn``; NaN where unknown.
+    def priced(self, *, scenario: bool = False, fee: bool = True) -> Triples:
+        """The spot or scenario price (plus the fee) over the pieces, for ``drawn``.
 
-        Without a surplus it is the part's own mean, in one stretch.
+        NaN where unknown; without a surplus, the part's own mean in one stretch.
         """
         def of(at: "SettledPart | Piece") -> float:
-            price = getattr(at, base)
+            price = at.scenario_price if scenario else at.spot
             if price is None or (fee and at.fee is None):
                 return float("nan")
             return float(price + at.fee) if fee else float(price)
@@ -233,6 +233,28 @@ class SettledPart(NamedTuple):
         if all(p.surplus is None for p in self.pieces):
             return ((self.hours, of(self), None),)
         return tuple((p.hours, of(p), p.surplus) for p in self.pieces)
+
+
+class SettleTerms(NamedTuple):
+    """How a savings interval is priced beyond its one spot, and what heated it."""
+
+    #: PV-surplus stretches the lines are priced over, instead of the spot.
+    pieces: Triples | None = None
+    export_price: float | None = None
+    #: Wood did not heat it: the ``SAVINGS_WOOD_FREE_LINES`` pair books too.
+    wood_free: bool = False
+
+
+class Metered(NamedTuple):
+    """The whole settled interval's metered energy, before it is cut into parts."""
+
+    energy_kwh: float
+    dhw_kwh: float
+    #: Hot water's share of the draw, before a combi store's recount by use.
+    dhw_share: float
+    #: The resistive carve-out's line and kWh, ``("", 0.0)`` with none.
+    resistive: tuple[str, float]
+    draw_kw: float
 
 
 def drawn(triples: Triples, export_price: float | None, draw_kw: float) -> tuple[float, float | None]:
@@ -344,7 +366,7 @@ def interval_paid_price(
     for part in parts:
         if part.spot is None or part.fee is None:
             return None
-        prices.append(drawn(part.priced("spot"), pending.get("pv_export_price"), draw_kw)[0])
+        prices.append(drawn(part.priced(), pending.get("pv_export_price"), draw_kw)[0])
     return _mean_of(prices, [part.hours for part in parts])
 
 
@@ -606,11 +628,14 @@ class MonthlyLedger:
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
         fee_per_kwh = finite_float(pending["grid_fee"], float("nan")) if "grid_fee" in pending else 0.0
         first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
+        surplus = pending.get("pv_surplus_kw")
+        terms = SettleTerms(
+            pending.get("paid_pieces") or ((1.0, spot + fee_per_kwh, surplus),),
+            pending.get("pv_export_price"), pending.get("wood_heated") is False,
+        )
         settled = self.add_savings_settlement(
             when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,
-            planned_kw=pending.get("power"), wood_free=pending.get("wood_heated") is False,
-            surplus_kw=pending.get("pv_surplus_kw"), export_price=pending.get("pv_export_price"),
-            pieces=pending.get("paid_pieces"),
+            planned_kw=pending.get("power"), terms=terms,
             **{key: pending.get(key) for key in SETTLEMENT_KEYS},
         )
         if settled:
@@ -635,10 +660,7 @@ class MonthlyLedger:
         stored_kw_th: float | None = None,
         comfort_kw: float | None = None,
         steady_cop: float | None = None,
-        wood_free: bool = False,
-        surplus_kw: float | None = None,
-        export_price: float | None = None,
-        pieces: Triples | None = None,
+        terms: SettleTerms = SettleTerms(),
     ) -> bool:
         """Book the savings lines, or none.
 
@@ -649,9 +671,9 @@ class MonthlyLedger:
         month whose savings lines began without it never gains one, which
         would calibrate a share of its thermostat only. The plan step's
         ``stored_kw_th`` (with its ``steady_cop``) and ``comfort_kw`` book theirs.
-        ``wood_free`` (wood did not heat it) also books the ``SAVINGS_WOOD_FREE_LINES`` pair.
-        Each line is priced at its own draw over ``pieces`` (else ``spot`` and
-        ``surplus_kw``), comfort at the baseline's. The PV-covered part of the
+        ``terms.wood_free`` also books the ``SAVINGS_WOOD_FREE_LINES`` pair.
+        Each line is priced at its own draw over ``terms.pieces`` (else
+        ``spot``), comfort at the baseline's. The PV-covered part of the
         baseline, actual and comfort lines is also on its ``COVERED_SUFFIX``
         memo, which the scenario backfill prices apart. Whether it booked:
         the interval's fuel (``_book_fuel``) books only where it did.
@@ -663,7 +685,7 @@ class MonthlyLedger:
         if "savings_baseline" not in lines:
             self._entry(when, "meta", REFERENCE_BASIS_META, {"sum": float(REFERENCE_BASIS), "count": 1})
 
-        over = pieces or ((1.0, float(spot), surplus_kw),)
+        over, export_price = terms.pieces or ((1.0, float(spot), None),), terms.export_price
         base = drawn(over, export_price, float(baseline_kw))
         actual = drawn(over, export_price, float(actual_kwh) / max(float(dt), 1e-9))
         book_priced(self, when, "savings_baseline", float(baseline_kw) * float(dt), base, export_price)
@@ -672,7 +694,7 @@ class MonthlyLedger:
             plan = drawn(over, export_price, float(planned_kw))[0]
             plan_kwh = float(planned_kw) * float(dt)
             self.add(when, SAVINGS_PLAN_LINE, kwh=plan_kwh, sek=plan_kwh * plan)
-            if wood_free:
+            if terms.wood_free:
                 self.add(when, SAVINGS_WOOD_FREE_LINES[0], kwh=plan_kwh, sek=plan_kwh * plan)
                 self.add(when, SAVINGS_WOOD_FREE_LINES[1], kwh=float(actual_kwh), sek=float(actual_kwh) * actual[0])
         if stored_kw_th is not None and steady_cop is not None and np.isfinite(steady_cop):
@@ -851,35 +873,32 @@ def book_priced(
 def book_metered(
     ledger: MonthlyLedger,
     part: SettledPart,
-    *,
-    space_kwh: float,
-    dhw_kwh: float,
-    metered_kwh: float,
-    dhw_share: float,
-    resistive: tuple[str, float],
-    draw_kw: float,
-    export_price: float | None,
-    space_reason: str | None,
-    dhw_reason: str | None,
+    metered: Metered,
+    fraction: float,
+    pending: Mapping[str, Any],
 ) -> dict[str, float]:
-    """One part's metered kWh on their lines; the energy costs, ``{}`` if unpriced.
+    """One part's ``fraction`` of the metered kWh on their lines; its energy costs, ``{}`` if unpriced.
 
-    ``metered_kwh`` excludes the ``resistive`` (line, kWh) carve-out, so the
-    spot, resistive and grid-fee lines sum to the total cost. PV-covered
-    kWh pay the export price and no fee.
+    The spot line excludes the resistive carve-out, so the spot, resistive and
+    grid-fee lines sum to the total cost. PV-covered kWh pay the export price
+    and no fee. ``pending`` carries the export price and the plan's reasons.
     """
-    when = part.when
-    resistive_line, resistive_kwh = resistive
+    when, export_price = part.when, pending.get("pv_export_price")
+    dhw_kwh = metered.dhw_kwh * fraction
+    space_kwh = (metered.energy_kwh - metered.dhw_kwh) * fraction
+    resistive_line, resistive_kwh = metered.resistive[0], metered.resistive[1] * fraction
+    metered_kwh = (metered.energy_kwh - metered.resistive[1]) * fraction
     energy = metered_kwh + resistive_kwh
-    at_spot, covered = drawn(part.priced("spot", fee=False), export_price, draw_kw)
-    price = drawn(part.priced("spot"), export_price, draw_kw)[0]
+    at_spot, covered = drawn(part.priced(fee=False), export_price, metered.draw_kw)
+    price = drawn(part.priced(), export_price, metered.draw_kw)[0]
     share = covered or 0.0
     ledger.add(when, "dhw", kwh=dhw_kwh, sek=dhw_kwh * price)
     ledger.add(when, "space", kwh=space_kwh, sek=space_kwh * price)
     ledger.add(when, "spot", kwh=metered_kwh, sek=metered_kwh * at_spot)
-    dhw = metered_kwh * dhw_share
+    dhw = metered_kwh * metered.dhw_share
     for reason, kwh in explain_metered(
-            metered_kwh - dhw, dhw, space_reason=space_reason, dhw_reason=dhw_reason, covered=covered):
+            metered_kwh - dhw, dhw, space_reason=pending.get("space_reason"),
+            dhw_reason=pending.get("dhw_reason"), covered=covered):
         ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * at_spot)
     bought = energy * (1.0 - share) if share else energy
     if part.fee is not None and part.fee != 0.0 and bought > 0:
