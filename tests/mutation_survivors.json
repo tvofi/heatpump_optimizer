@@ -1568,13 +1568,6 @@
     "run": "49188968197",
     "since": "2026-12-14"
   },
-  "custom_components/heatpump_optimizer/open_meteo.py:_parse_block GUARD_OFF 1c0c3c7b": {
-    "head": "f68df35fe70128e73dc88fa28f593d08fcc17a5c",
-    "old": "        if raw_v is None:",
-    "owner": "debt:D3-s3",
-    "run": "50438599146",
-    "since": "2026-12-19"
-  },
   "custom_components/heatpump_optimizer/optimizer.py:_legionella_block CMP_BOUND 02e9b648": {
     "head": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
     "old": "    if step is None or not 0 <= step < len(powered) or not powered[step]:",

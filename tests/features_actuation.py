@@ -5530,4 +5530,49 @@ R.check(
     _as_graces == ((False, 1), (True, None)), f"{_as_graces}",
 )
 
+
+from unittest.mock import patch as _cb_patch  # noqa: E402
+
+
+def _cb_allow(*minutes):
+    """allow_on at each clock reading, minutes after one cut, on a plant where nothing exempts the pump."""
+    from heatpump_optimizer import early_cutoff as ec
+    held = ec.CutoffState(cut_at=_PA_T0, wiring=SimpleNamespace(inputs=lambda: None, boosts=None))
+    with _cb_patch.object(ec, "_exempt", lambda *a: None):
+        return [ec.allow_on(held, True, _PA_T0 + timedelta(minutes=m)) for m in minutes]
+
+
+_cb_cut = _cb_allow(-60, -51, -50), _cb_allow(0, 9, 10)
+R.check(
+    "a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's "
+    "sibling); null: on a steady clock it is refused at 0 and 9 minutes and allowed at 10",
+    _cb_cut == ([False, False, True],) * 2, f"{_cb_cut}",
+)
+
+
+def _cb_probe(run_days, now_days=0.0, sampled_days=None):
+    """The ceiling probe's wait for a run and a stored sample ``*_days`` from T0, asked at ``now_days``."""
+    at = lambda d: _SW_T0 + timedelta(days=d)
+    probe = SimpleNamespace(learned_max_kw=lambda now_s: None,
+                            probe_since=lambda: None if sampled_days is None else at(sampled_days).timestamp())
+    return _sw_sid._probe_waits(probe, None if run_days is None else at(run_days), at(now_days).timestamp())
+
+
+def _cb_fit(run_days):
+    return _sw_sid._fit_waits(_sw_cfg(), _SW_T0, _SW_T0 + timedelta(days=run_days), 0)
+
+
+_cb_ahead = _cb_probe(1), _cb_probe(None, 0.0, 1), _cb_fit(1)
+_cb_after = _cb_probe(-1 / 24, 0.0, 1), _cb_probe(0), _cb_fit(0)
+R.check(
+    "an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the "
+    "new clock, an hour ago or now, waits although the store still holds the stamp ahead",
+    _cb_ahead == (None, None, None) and all(w is not None for w in _cb_after), f"{_cb_ahead} {_cb_after}",
+)
+_cb_days = [_cb_probe(-d) is None for d in (1, 6.9, 7)], [_cb_fit(-d) is None for d in (1, 29.9, 30)]
+R.check(
+    "null: on a steady clock the probe waits at 1 and 6.9 days and arms at 7, the fit at its minimum of 30",
+    _cb_days == ([False, False, True],) * 2, f"{_cb_days}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

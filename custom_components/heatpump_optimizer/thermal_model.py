@@ -118,7 +118,7 @@ from .const import (
 )
 from .flow_lift import FLOW_SUPPLY_MAX_C, charge_offset_priors, curve_supply_temp
 from .entry_config import EntryConfig
-from .const import finite_float
+from .const import finite_float, typed_number
 from .wood_fuel import wood_furnace_on
 from .zone_groups import ZoneGroupSpec, legacy_zone_groups, zone_loss
 from .zone_physics import (
@@ -821,7 +821,7 @@ class ThermalParameters:
     _dhw_ua_cache: tuple[tuple[Any, Any], float] | None = field(
         default=None, init=False, repr=False, compare=False
     )
-    _dhw_inlet_cache: tuple[tuple[Any, Any], float] | None = field(
+    _dhw_inlet_cache: tuple[tuple[Any, ...], float] | None = field(
         default=None, init=False, repr=False, compare=False
     )
     _dhw_pattern_cache: tuple[tuple[Any, ...], list[float]] | None = field(
@@ -866,15 +866,10 @@ class ThermalParameters:
         when present; otherwise the configured annual mean, whose default is
         the 10.0 the model always assumed.
         """
-        key = (self.dhw_inlet_current, self.dhw_inlet_temp)
-        cached = self._dhw_inlet_cache
-        if cached is not None and cached[0] == key:
+        key = (self.dhw_inlet_current, self.dhw_inlet_current.__class__, self.dhw_inlet_temp)
+        if (cached := self._dhw_inlet_cache) is not None and cached[0] == key:
             return cached[1]
-        current = self.dhw_inlet_current
-        if isinstance(current, (int, float)) and np.isfinite(current):
-            value = float(current)
-        else:
-            value = float(self.dhw_inlet_temp)
+        value = finite_float(typed_number(self.dhw_inlet_current), float(self.dhw_inlet_temp))
         self._dhw_inlet_cache = (key, value)
         return value
 
