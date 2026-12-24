@@ -86,7 +86,7 @@ def _snap(**kw):
         ),
         thermal=None,
         params=kw.get("params") or SimpleNamespace(
-            dhw_min_temp=40.0, dhw_demand_windows=[],
+            dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, dhw_demand_windows=[],
         ),
         action=kw.get("action") or {},
         measured_power_kw=None,
@@ -701,7 +701,7 @@ def main() -> int:
         == boost_mod.RELEASE_DISINFECTION,
     )
     tank_params = SimpleNamespace(
-        dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-23:59"),
+        dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-23:59"),
     )
     tank = _snap(
         state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0),
@@ -713,7 +713,7 @@ def main() -> int:
         == boost_mod.RELEASE_TANK,
     )
     closed_params = SimpleNamespace(
-        dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-01:00"),
+        dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-01:00"),
     )
     closed = _snap(
         state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0),
@@ -824,7 +824,7 @@ def main() -> int:
     planned = _snap(plan=SimpleNamespace(
         timestamps=[NOW], optimal_setpoints=[21.0],
         predictive_info={"dhw_windows": "00:00-23:59"},
-    ), params=SimpleNamespace(dhw_min_temp=45.0, dhw_demand_windows=[]),
+    ), params=SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=[]),
         state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0),
     )
     check(
