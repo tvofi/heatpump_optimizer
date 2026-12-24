@@ -1,1 +1,26 @@
-{}
+{
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 51.6,
+  "harmless": "not needed"
+ },
+ "tests/edge.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 67.9,
+  "harmless": "not needed"
+ },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 206.7,
+  "harmless": "not needed"
+ },
+ "tests/finite_boundary.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 208.2,
+  "harmless": "not needed"
+ }
+}

@@ -7,7 +7,7 @@ state=partial
 written=0
 survivors=0
 
-18 site(s): 0 killed, 18 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+18 site(s): 0 killed, 18 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
 
 OPEN custom_components/heatpump_optimizer/away.py:404 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/coordinator.py:979 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
@@ -28,5 +28,5 @@ OPEN custom_components/heatpump_optimizer/pump_schedule.py:98 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/pump_schedule.py:132 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/thermal_model.py:632 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: 
+still running: base tests/backtest.py for 4 min; base tests/features_surface.py for 2 min; base tests/features_inputs.py for 0 min; base tests/validate.py for 0 min
 VERDICT: INCOMPLETE
