@@ -6141,7 +6141,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._outage_recovery_active(now) and not np.isfinite(threshold):
             threshold = 0.0
         config_bands: dict[str, float] = {}
-        dhw_bands: dict[str, float] = {}
+        dhw_bands: dict[str, float | None] = {}
         if banded:
             config_bands, dhw_bands = away_mode.solve_bands(
                 ctx._opt_config, ctx._thermal_params, self._away_state,
@@ -6165,10 +6165,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         params = replace(
             copy.deepcopy(ctx._thermal_params),
-            **dhw_bands,
-            **self._model_corrections(now),
-            **self._dhw_plan_fields(now),
-            **_band_fields(band or _solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config)),
+            **{**self._model_corrections(now),
+               **self._dhw_plan_fields(now),
+               **_band_fields(band or _solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config)),
+               **dhw_bands},
         )
         state = replace(
             copy.deepcopy(ctx._current_state),
