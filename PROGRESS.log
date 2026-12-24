@@ -68,3 +68,4 @@
 1798090521 CKPT ran selftest:heartbeat-andon rc=1 snapshot 05f1dea85f65
 1798090585 CKPT ran selftest:beat-job-rows rc=1 snapshot 5dd23570a99b
 1798090592 CKPT ran selftest:selftest-absorb rc=1 snapshot 8183ed7ea763
+1798090739 CKPT ran selftest:hooks-setup rc=1 snapshot 45381a07cae4
