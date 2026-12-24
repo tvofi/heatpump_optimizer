@@ -193,15 +193,15 @@ def self_test() -> int:
         bad += not good
         print(f"{'PASS' if good else 'FAIL'} {name}" + ("" if good else f": {got!r}, expected {want!r}"))
 
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
     path = "/Users/" + "somebody"
-    os.environ.update(GIT_ALLOW_PROTOCOL="file", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
-    for who in ("AUTHOR", "COMMITTER"):
-        os.environ[f"GIT_{who}_NAME"], os.environ[f"GIT_{who}_EMAIL"] = "t", "1+t@users.noreply.github.com"
-    with tempfile.TemporaryDirectory() as t:
+    with tempfile.TemporaryDirectory() as t, throwaway_git_environ():
+        os.environ["GIT_ALLOW_PROTOCOL"] = "file"
         bare, seat, here, state = t + "/origin.git", t + "/seat", t + "/here", Path(t, "state")
-        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare], check=True)
+        throwaway_git_init(bare, "-q", "--bare", "-b", "main")
         for w in (seat, here):
-            subprocess.run(["git", "init", "-q", "-b", "main", w], check=True)
+            throwaway_git_init(w, "-q", "-b", "main")
             git(w, "remote", "add", "origin", bare)
 
         def commit(name, text, msg="c"):

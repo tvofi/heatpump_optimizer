@@ -218,7 +218,7 @@ if [ "${1:-}" = "--self-test" ]; then
     fail=$((fail+1)); printf '  FAIL %s\n' "the claimnotes merge driver is configured after a run"
   fi
   # A clone whose pre-push hook is somebody else's gets no guard, and is told so.
-  T=$(mktemp -d); git init -q "$T"; mkdir -p "$T/tools/audit/seat"; cp tools/audit/seat/{content_guard,ref_privacy}.py "$T/tools/audit/seat/"
+  . tests/throwaway_git.sh; T=$(mktemp -d); throwaway_git_init "$T" -q; mkdir -p "$T/tools/audit/seat"; cp tools/audit/seat/{content_guard,ref_privacy}.py "$T/tools/audit/seat/"
   (cd "$T" && unset HPO_SELFTEST_NO_GUARD && report >/dev/null 2>&1)
   if grep -q 'content_guard.py --install' "$T/.git/hooks/pre-push" 2>/dev/null; then pass=$((pass+1)); printf '  ok   %s\n' "the pre-push content guard is installed after a run"
   else fail=$((fail+1)); printf '  FAIL %s\n' "the pre-push content guard is installed after a run"; fi

@@ -2060,6 +2060,7 @@ jobs:
             'tools/audit/seat/review_carry.py' \
             'tools/audit/seat/queue_pre_flight.py' \
             'tools/audit/seat/ref_privacy.py' \
+            'tools/audit/seat/content_guard.py' \
             'tools/audit/seat/record_row.py' \
             'tools/audit/seat/roster_lib.py' \
             'tools/audit/seat/topic_grammar.py' \

@@ -301,6 +301,8 @@ def self_test() -> int:
     import gzip
     import tempfile
     import ref_privacy
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+    from throwaway_git import throwaway_git_init
     ident = ref_privacy.Identity.made({"/Users/" + "somebody"}, {"somebody"}, 501)
     bad = 0
 
@@ -311,10 +313,7 @@ def self_test() -> int:
         print(f"{'PASS' if good else 'FAIL'} {name}" + ("" if good else f": {got!r}, expected {want!r}"))
 
     with tempfile.TemporaryDirectory() as d:
-        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
-        for who in ("AUTHOR", "COMMITTER"):
-            env[f"GIT_{who}_NAME"], env[f"GIT_{who}_EMAIL"] = "t", "1+t@users.noreply.github.com"
+        env = throwaway_git_init(d, "-q", "-b", "main")
 
         def g(*a):
             return subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, check=True, env=env).stdout.strip()
@@ -326,7 +325,6 @@ def self_test() -> int:
             g("add", "-A")
             return {c for c, _ in judge(d, g("write-tree"), "HEAD", ident)}
 
-        g("init", "-q", "-b", "main")
         put("old", "/Users/" + "somebody/kept\n")
         g("add", "-A")
         g("commit", "-qm", "base")
@@ -390,6 +388,7 @@ def self_test() -> int:
 def hook_test(d: str, g, put, env, ok) -> None:
     """The installed hook against a bare repository made here: a real `git push`, no network transport allowed."""
     import shutil
+    from throwaway_git import throwaway_git_init  # on sys.path: self_test put it there
     env.update(GIT_ALLOW_PROTOCOL="file", HOME="/Users/" + "somebody", USER="somebody", LOGNAME="somebody")
     bare = d + "/.git/bare.git"
     seat = Path(d, "tools/audit/seat")
@@ -403,7 +402,7 @@ def hook_test(d: str, g, put, env, ok) -> None:
     put("stock", path + "/stock\n")
     g("add", "-A")
     g("commit", "-qm", "a branch the remote holds already")
-    g("init", "-q", "--bare", bare)
+    throwaway_git_init(bare, "-q", "--bare")
     g("remote", "add", "origin", bare)
     g("push", "-q", "origin", "HEAD:refs/heads/held")
     g("fetch", "-q", "origin")
