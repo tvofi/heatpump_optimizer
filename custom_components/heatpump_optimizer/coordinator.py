@@ -3558,6 +3558,13 @@ def _plan_let_go(coord: Any) -> bool:
     return coord._mode in (MODE_AUTO, MODE_ECONOMY) and bool(coord._plan_is_stale())
 
 
+async def _async_hand_back(coord: Any) -> bool:
+    """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
+    stale = _plan_let_go(coord)
+    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
+    return stale
+
+
 def _space_let_go(coord: Any) -> bool:
     """Whether the space circuit's writers (its pump, the valve, the displace) stop: the plan
     let go, or the pump's mode reads cooling, the user's season (``supply_hold.cycle_pass``)."""
@@ -5991,6 +5998,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #237: the handle ``async_shutdown`` cancels; dropped in the finally
         # below, because on the inline path it is the CALLER's task (#533).
         self._refresh_task = asyncio.current_task()
+        actuated = False
         try:
             await self._async_read_inputs()
 
@@ -6008,7 +6016,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 return self._build_data_dict()
 
             await self._actuate_plan()
-
+            actuated = True
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
             await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
                 self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, room_record.identifiability_report, history)), "Room history skipped: %s")
@@ -6047,6 +6055,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except Exception as err:
             _fail_update_held(err)
         finally:
+            if not (actuated or self._entry_released):  # failed read still hands back (#4398)
+                await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
             self._refresh_task = None
@@ -6054,12 +6064,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
     async def _actuate_plan(self) -> None:
-        """The cycle's and the duty toggle's writes: overlay on the plan base, action, then the step tail."""
+        """Overlay on the plan base, apply the action, then run the step tail."""
         self._overlay_boost()
         await self._apply_action()
-        # After _apply_action, so a failed write never blocks the primary actuation.
-        async with pump_arbiter.state_for(self).tail_lock:
-            await self._async_step_tail()
+        held = pump_arbiter.state_for(self)
+        async with held.tail_lock:
+            await held.run_tail(self._async_step_tail)
 
     async def async_apply_held(self) -> None:
         """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
@@ -6729,7 +6739,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         state = replace(_ctx_of(self)._current_state)
         # Update ECL110 effective displace state (PID/PI lag approximation)
-        if (displace_cmd := self._current_action.get("displace_value")) is not None:
+        if (displace_cmd := self._current_action.get("displace_value")) is not None and heat_curve.commanded(ctx._config):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
@@ -7511,7 +7521,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
             mode_off=self._mode == MODE_OFF, released=self._entry_released,
         ):
-            self._ecl110_last_payload = legacy_payload  # a payload the fault hold kept back stays owed
+            self._ecl110_last_payload = legacy_payload  # one held back or failed by an arm stays owed
 
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
@@ -7539,40 +7549,26 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                              float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min)))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
-        """The step-derived writers the cycle and the step tick run, each best-effort; True
-        where the frequency's rate limit refused a changed target (the tick retries it)."""
+        """Step-derived writers (best-effort); True if freq or valve still owes a write (#4409)."""
         await _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")
         await _best_effort_cycle_step(
             functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s")
         pending = await _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s")
-        await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")
+        valve_pending = await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")
         await _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")
-        return bool(pending)
+        return bool(pending or valve_pending)
 
-    async def _command_valve_target(self) -> None:
-        """Write the valve target to its controller, in ``smart_write`` mode.
-
-        Commands the plan's target (static target or comfort ceiling), never
-        the read-back entity, so a changed comfort band still reaches it.
-        The write's tail (dedupe, arm, send, record) is
-        ``mixing_valve.ValveTarget``'s; write failures are logged and
-        swallowed so a balky valve never breaks planning.
-        """
+    async def _command_valve_target(self) -> bool:
+        """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
         if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):
-            return
+            return False
         entity_id = ctx._config.mixing_valve_write_entity
         if not entity_id:
-            _LOGGER.debug(
-                "smart_write selected but no valve write entity configured"
-            )
-            return
+            _LOGGER.debug("smart_write selected but no valve write entity configured")
+            return False
         target = params.mixing_valve_target or params.comfort_ceiling
-        # When the plan carries a hold schedule, actuate the current step's
-        # entry instead of the fixed recommendation: low between charging and
-        # the peak so the tank keeps its heat, back up through the peak. Read
-        # from the current action, which already resolved which step is now.
         planned = (self._current_action or {}).get("valve_target")
         if planned is not None:
             target = float(planned)
@@ -7580,23 +7576,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if log_held(self, "valve_flow_needs_two_zone",
                     kind == mixing_valve.WRITE_TARGET_FLOW and not params.two_zone_enabled,
                     "mixing_valve_write_target_kind=flow needs two-zone"):
-            return
+            return False
         if kind == mixing_valve.WRITE_TARGET_FLOW:
-            outdoor = ctx._current_state.outdoor_temperature
-            target = self._thermal_model.flow_target_for_indoor(target, outdoor)
+            target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)
         valve = self._valve_target
         if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
             target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
             lambda target_c: _valve_write_problem(self.hass, entity_id, target_c),
         ):
-            return
-        # One latch for both failures: its text says which, and the next
-        # successful write clears it, so a valve that fails again warns again.
+            return False
         if log_held(self, "valve_write", valve.problem is not None, "Valve write entity %s %s", entity_id, valve.problem):
-            return
-        _LOGGER.info(
-            "Commanded mixing valve target %.1f °C via %s", target, entity_id
-        )
+            return True
+        _LOGGER.info("Commanded mixing valve target %.1f °C via %s", target, entity_id)
+        return False
     def _plan_age_minutes(self) -> float | None:
         """Minutes since the last successful solve; None before the first."""
         if self._last_optimization is None:
@@ -7620,10 +7612,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
-        # Off and a stale plan write only the restore of what is still armed: a failed
-        # one's retry, and the hand-back on staleness, which a latched fault holds.
-        stale = _plan_let_go(self)
-        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
+        stale = await _async_hand_back(self)
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
@@ -10559,8 +10548,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ):
                 return False
         except Exception as err:  # noqa: BLE001 - never break the cycle
-            _LOGGER.error("Error commanding compressor frequency: %s", err)
-            return False
+            log_held(self.entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
+            return True
+        log_held(self.entry, "freq_write", False)
         self._freq_last_write = now
         _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", target, entity_id)
         return False

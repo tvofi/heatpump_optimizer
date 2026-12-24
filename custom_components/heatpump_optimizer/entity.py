@@ -32,6 +32,7 @@ from .const import (
     CONF_HEAT_CURVE_DISPLACE_ENTITY,
     ENTITY_FAMILY_OVERRIDES,
 )
+from . import heat_curve
 from .payload import REASON_BLOCK, Payload
 from .thermal_model import channel_heating_steps
 
@@ -538,27 +539,20 @@ def input_configured(coordinator: Any, slot: str) -> bool:
     return bool(config.get(slot))
 
 
-#: The heat-curve outputs: any one stored means the displace is commanded --
-#: the ECL110 MQTT topics, or the heat-curve entity (R10-GENERIC-HEAT-CURVE).
-ECL110_TOPIC_SLOTS = (
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
-)
+#: The heat-curve outputs: any one stored means the displace is commanded.
+ECL110_COMMAND_SLOTS = (CONF_ECL110_DISPLACE_SET_TOPIC, CONF_ECL110_COMMAND_TOPIC, CONF_HEAT_CURVE_DISPLACE_ENTITY)
+#: Any stored heat-curve topic or entity (R10-GENERIC-HEAT-CURVE); the state topic only reads.
+ECL110_TOPIC_SLOTS = (*ECL110_COMMAND_SLOTS, CONF_ECL110_STATE_TOPIC)
 
 
 def published_displace(data: Mapping[str, Any], config: Mapping[str, Any]) -> float | None:
     """The heat-curve displacement every entity shows: the payload's own.
 
-    The payload falls back to the displacement in force where the action names
-    none. With no heat-curve output configured no displacement leaves
-    the integration, so the fallback is in force nowhere and is not shown.
+    The payload falls back to the last displacement known where the action
+    names none. Without a command output no displacement leaves the
+    integration, so none is in force and none is shown (#4589).
     """
-    known = "displace_value" in (data.get("current_action") or {}) or any(
-        config.get(slot) for slot in ECL110_TOPIC_SLOTS
-    )
-    value: float | None = data.get("ecl110_displace") if known else None
+    value: float | None = data.get("ecl110_displace") if heat_curve.commanded(config) else None
     return value
 
 

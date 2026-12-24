@@ -34,6 +34,7 @@ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordina
 from .entity import HeatPumpOptimizerEntity, action_heating, action_mode, commanded_power_kw, publish_then_refresh
 from .entity import dhw_setpoint, effective_outdoor, payload_number, published_displace, zone_setpoint_attributes
 from .entity import PayloadFlagMixin, dhw_split_attributes
+from . import heat_curve
 from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
@@ -228,9 +229,10 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
             )
             attrs["slab_temperature"] = self._measured("slab_temperature")
             attrs["heat_pump_on"] = action.get("heat_pump_on")
+            has_curve = heat_curve.commanded(self.coordinator.effective_config)
             attrs["ecl110_displace"] = published_displace(self.coordinator.data, self.coordinator.effective_config)
-            attrs["ecl110_effective_displace"] = self.coordinator.data.get(
-                "ecl110_effective_displace"
+            attrs["ecl110_effective_displace"] = (
+                self.coordinator.data.get("ecl110_effective_displace") if has_curve else None
             )
             attrs["ecl110_command_topic"] = self.coordinator.data.get(
                 "ecl110_command_topic"

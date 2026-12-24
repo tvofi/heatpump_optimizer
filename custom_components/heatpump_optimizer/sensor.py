@@ -48,7 +48,7 @@ from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
 from .entity import DHWEntityMixin as _DHWEntityMixin
 from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
-from .entity import ECL110_TOPIC_SLOTS, published_displace
+from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from .payload import Payload
@@ -1436,10 +1436,8 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
     _attr_device_class = _TEMPERATURE_DELTA
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
-    # ECL110 hardware is a per-install opt-in (its MQTT topics live on the
-    # heat-curve options page): with no topic stored nothing is commanded or
-    # read, so the readout is off and unavailable; with one, on (#1302).
-    _input_slots = ECL110_TOPIC_SLOTS
+    # Opt-in output: unavailable unless a command topic or curve entity is configured (#1302, #4589).
+    _input_slots = ECL110_COMMAND_SLOTS
     # Diagnostic like every other opt-in hardware advisory here (the
     # frequency advisor, the valve target): an opt-in path's readout belongs
     # with the machinery, not the headline (#177).
