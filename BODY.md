@@ -1,4 +1,4 @@
-Batch B of round 12: eight reviewed changes, merged one after the other on batch A (`handoff/r12-batch-a`, `e418c45ad1fb3ca828f1c48f082181d10790b838`), which merges first. Until it does, the diff against main carries batch A too.
+Batch B of round 12: eight reviewed changes, merged one after the other on batch A (#4915, on main as `451b4804`), and two changes of its own: which of the solver's descents may ship, and a size payment. The issues below are closed by it.
 
 Closes #4463
 Closes #4465
@@ -42,7 +42,7 @@ Each item was reviewed at the sha in the second column. Its own body has the beh
 | R12-MOVE-M2-SOLVE-PIPELINE part P2 | `274e7467c4f6aadbfc99977efcae0aebb680da4c` | `d35e97733792` | `handoff-body/r12-fix-m2-p2` | `probe/pre-m2-p2-274e7467-local` | the fuse guard in the scheduled solve is pinned; tests only |
 | scope-relief | `e7e0fafda0edc98507a7be725b9cda82787774cb` | `e7e0fafda0ed` | `handoff-body/r12-scope-relief` | `probe/pre-scope-relief-e7e0fafd-local` | two D5 audit seats take 13 modules from a full one; configuration only |
 
-#4910, #4858, #4809 and #4912 are open pull requests; their changes land here. The issues above are each closed once: batch A (#4915) closes none.
+#4910, #4858, #4809 and #4912 are open pull requests; their changes land here. The issues above are each closed once: batch A (#4915) closed none.
 
 ### Resolved by hand
 
@@ -214,11 +214,18 @@ D12 matrix, axes the diff reaches: price source (four pickers) x entity (missing
 
 ## Head
 
-34c7dc7bb5f9291bd224e744c585fd4763686c79
+37ae88a3abb304c3f3e25c144e370250000911cf
 
-It holds the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`, whose pins were already in the tree. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`: merge, at `4623d0edbece451292d3d31bd79af3880a78a15b`. The verdict on what came after it is `probe/pre-batch-b-ae0c5f19-local`: merge. That is batch A's closure entries `484125722f45ed08b12804a3d770a0054067e331` and `aae53e532b582dd033d663b92481ad5bc50d204c`, its census repair `3d236d7186`, the owner of the price check's log lines `1df3e15daf` and twelve of batch A's pins. The head holds main `4230235afbe0edc4e69dd97d00a50e8d09b10683`, which brings #4899. The product files that differ from `f452357c` are the three of `1df3e15daf`: `price_model.py`, `config_flow.py` and `scenario_offer.py`.
+It holds main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, with batch A (#4915), #4916, #4885 and #4849, and the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`; on what came after it, `probe/pre-batch-b-ae0c5f19-local` `probe/pre-batch-b-2731b30f-local` and `probe/pre-batch-b-37ae88a3-local`: merge.
 
-After `ae0c5f19093cd65c19e4887262a3099140c87f99` no production line changes. Added since: batch A's last test and its pins, up to `e418c45ad1fb3ca828f1c48f082181d10790b838`; `dbf2bd908aeb5ab9f3774f41d580150909cf2c86`, a check in `tests/features_inputs.py` that now fails by name where the zone-group reader crashes; `34c7dc7bb5f9291bd224e744c585fd4763686c79`, one entry of `tests/finite_boundary.py` in `tests/closures.json`; and this batch's own pins.
+After `ae0c5f19093cd65c19e4887262a3099140c87f99` the product changes twice:
+
+- `8c52bad3eb04c243874f45825c0fbb2d6983294a`, the solver hands every descent's end to the stage that counts the starts (`optimizer.py`, `tariff.py`). Its figures are under Figures, "Which plan ships".
+- `37ae88a3abb304c3f3e25c144e370250000911cf`, the size payment (`entity.py`, `climate.py`, `switch.py`, `config_flow.py`). `tests/structure.py` measures a new row on main too, and by that rule `inherited_excess_loc` read 891 here against main's 825. A property on the base of every entity had two users, which now read `coordinator.mode` themselves, and a mixin of the forms builds its arguments in 3 lines instead of 12. The row reads 811. What the entities show is the same.
+
+Tests and configuration since then: named checks for the assistant's three guards (`c243a2f8096bed6d5d0edb853791cd8f34dd6a7e`), a check in `tests/guard_pins.py` for the second descent's starts (`bb543f4907f4f175539b522f4ecced180d929b35`), and the tests and harnesses that stand in for the solver, which return every end as it now does (`ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34`, `2731b30fa2cfa257534b17c7ff5612a196b32486`).
+
+One conflict with main, in `tests/structure.py` (`c40a9ce5799baf6e26dbd117a20d75baee85b29c`): both self-checks stay. #4849 measures a row main never had on main itself. #4858's rows read the seam map, and main's map lacks this batch's names, so a unit the older map does not name takes its seam from the branch's map; one that neither names still fails, and where the two disagree the older map holds for its own tree. Three rules in the self-check hold that.
 
 ## Mutation proof
 
@@ -240,7 +247,9 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 
 - `tests/structure.py`, on `8cb205e9d2838f1702531592b696d78d9c56f144` merged with main `5d92b1e54c87464e1f6ac99a71db15af14b6568a`: passed. Only `tests/mutation_ledger` changes between that commit and `f452357c`.
 - Its rows here, with main `b3809bfe` in brackets: `class_excess_loc` 16040 (16181), `max_class_loc` 7212 (7316), `module_excess_loc` 21169 (21328), `seam_cut_total` 408 (409), `in_function_copies` 4 (6). No row that main has rises, and none is above batch A's.
-- #4858's three new rows: `dead_class_constants` 4, `dead_nested_functions` 0, `inherited_excess_loc` 891. #4858 alone reads 882; config-validation adds 3 lines to a base of the config flow and 6 to the bases of the options flow.
+- #4858's three new rows: `dead_class_constants` 4, `dead_nested_functions` 0, `inherited_excess_loc` 811. Main at `6f2a57ea`, measured with the same rules, reads 4, 0 and 825.
+- `tests/structure.py`, whole and with history, at `37ae88a3abb304c3f3e25c144e370250000911cf`: passed on Linux (`ciproxy/batchb-pay-37ae88a3`, `d84e8226`) and on macOS. `module_excess_loc` 21160, `class_excess_loc` 16040.
+- `tests/features_plan.py` at `ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34` on Linux: passed (`ciproxy/batchb-ac9c9d8b-b2`). SUITES-OPEN: `tests/features.py`, `tests/entities.py`, `tests/config_flow_steps.py`, `tests/features_surface.py`, the typing ruler, `tests/env_drift.py --all`.
 - `tests/closure.py no-copies`: passed at `d35e97733792fb94f374fb36f8a829c26afc9ed4`, whose test and production files are `f452357c`'s.
 - The rows of `tests/mutation_ledger`, 10166 at `599b556b65b6288f046449e47ba006a950a4f39b`: each names a line its file still holds.
 - `tests/features_model.py`, the #4653 section and the learners-admission-F section alone, at `f452357c`: 35 of 35.
@@ -253,6 +262,8 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `tools/pr/ci_predict.py` at the same head: `under-scoped`, `self-test-reads` and `class-ratchet` pass. At `86b02645` and `c0b4ac45`, before the four lines: `inert-siblings`, `left-inert`, `no-recording`, `orphans`, `layout`, `wiring`, `privacy`, `mutants`, `agreement`, `selftest-scope` and `step-replay` pass. Its `graders` did not finish and its `mutation` was not run.
 - `tests/entities.py` at `34c7dc7bb5f9291bd224e744c585fd4763686c79`, on macOS: 3 of 3330 checks failed, each from that machine. The bytecode check: the shell sets `PYTHONDONTWRITEBYTECODE=1`; its sequence of baseline, mutant and baseline, written bare, reads 0, 1, 0 with the variable and 0, 0, 0 without it, which is what the check's control wants. The two checks of the coverage lanes' wait for a late worker: `wait_descendants` in `tools/coverage/coverage_tree.sh` reads `/proc` and returns at once where there is none. This change touches neither program. A Linux run is pending.
 - `tests/features_inputs.py`, the zone groups' id check, at `dbf2bd90`: passes, and fails by name with `zone_groups.py`'s guard on the id off.
+- Closures recorded on Linux at `34c7dc7bb5f9291bd224e744c585fd4763686c79`: `tests/doc_claims.py` reads 353 files, `tests/finite_boundary.py` 172 and `tests/class_ratchet.py` 726; each is in `tests/closures.json` already. The refs are `ciproxy/rec-34c7dc7b-docclaims`, `-finite` and `-ratchet`. The merge of main brings five new files under `dev/audit/harnesses/` (#4885), which `tests/class_ratchet.py` and `tests/entities.py` read; #4885 entered them for both. ENTITIES-REC-OPEN
+- `tests/assistant.py` at `c243a2f8096bed6d5d0edb853791cd8f34dd6a7e`: 187 of 187. Its three new checks each fail by name when the guard they pin is off.
 - `tests/stress.py` at `ae0c5f19`, on a cloud box: 135 of 136. `winter/tariff+cycle` is over its row; the reason stands under `## Red checks`.
 - The solver's work, counted, not timed, at `ae0c5f19` against main. The two machines take different paths, so both stand here:
 
@@ -267,16 +278,65 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 
 The Linux rows are `tests/stress.py`'s own, which names every scenario whose plan moved.
 
+#4809 also changes the objective itself, in its peak term (#4659, #4663), so the two objective columns above are not one measure, and they were read before the solver's repair below. STRESS-OPEN: the same rows at this head.
+
+**Which plan ships.** The solver descends from seven starting points on a price that leaves out the cost of compressor starts. Main hands only the lowest result to the stage that turns it into runs and counts the starts, and so did this batch at `34c7dc7bb5f9291bd224e744c585fd4763686c79`. The results lie closer together than a start costs, so their order is not the plans' order: in `shoulder/tariff+cycle` on macOS a descent that would have ended at 18.78 was dropped for one that was 0.027 lower before that stage and ended at 19.83. This batch now hands on every descent's end, scores the run plans of all of them in one batch, and solves the levels of the best two again, as before. A descent prices the peak on the smooth sum throughout; the plan is still scored on the other one.
+
+22 cells around that scenario, macOS, kr with the cost of starts, each plan priced with main's peak sum and with this batch's (`probe/r12-batchb-basin` at `70e1727dedaf5a291ec83815eaf8e95d2f78712b`, `REPAIRED.md`; `ANSWER.md` there holds the same cells before the repair). Measured on `87e5981ccfacf78481793bb6dc1516b0290ea432`; the form that lands, `8c52bad3eb04c243874f45825c0fbb2d6983294a`, gives the same plans, prices, evaluations and starts to the last bit in the 10 cells repeated.
+
+| cell | main's plan, main's price | this plan, main's price | main's plan, this price | this plan, this price | evaluations, main | here |
+|---|---|---|---|---|---|---|
+| price0.9 | 18.833 | 17.760 | 18.833 | 17.761 | 2078 | 1774 |
+| price1.1 | 20.976 | 19.857 | 21.021 | 19.858 | 2358 | 1732 |
+| peak15 | 19.056 | 18.014 | 19.090 | 18.014 | 2330 | 1588 |
+| peak25 | 20.832 | 19.605 | 20.832 | 19.605 | 2584 | 1892 |
+| thr2.5 | 30.005 | 29.743 | 30.005 | 29.743 | 2242 | 1142 |
+| thr3.5 | 14.760 | 14.696 | 14.760 | 14.696 | 2540 | 2484 |
+| tank47 | 19.783 | 17.972 | 19.795 | 17.972 | 2122 | 2426 |
+| tank53 | 19.459 | 18.472 | 19.471 | 18.472 | 2302 | 1804 |
+| nocycle | 15.488 | 15.401 | 15.550 | 15.401 | 1598 | 1670 |
+| nocycle-price0.9 | 14.521 | 14.300 | 14.578 | 14.300 | 1690 | 1622 |
+| nocycle-price1.1 | 16.415 | 16.305 | 16.438 | 16.305 | 1790 | 1808 |
+| nocycle-peak15 | 14.294 | 14.206 | 14.302 | 14.206 | 1796 | 2070 |
+| nocycle-peak25 | 16.584 | 16.383 | 16.640 | 16.383 | 1714 | 1706 |
+| nocycle-thr2.5 | 25.361 | 25.341 | 25.550 | 25.341 | 1700 | 1370 |
+| nocycle-tank47 | 15.582 | 15.493 | 15.605 | 15.493 | 1970 | 1540 |
+| winter | 156.428 | 154.172 | 157.547 | 154.172 | 1828 | 2318 |
+| winter-nocycle | 154.600 | 154.442 | 154.923 | 154.443 | 2026 | 2336 |
+| cycle0.5 | 16.847 | 16.784 | 16.865 | 16.784 | 2430 | 2042 |
+| cycle2 | 22.847 | 22.772 | 22.865 | 22.773 | 2496 | 1994 |
+| base | 18.847 | 18.784 | 18.865 | 18.784 | 2430 | 2042 |
+| room20.5 | 19.059 | 19.007 | 19.101 | 19.007 | 1918 | 2380 |
+| room21.5 | 18.665 | 18.674 | 18.683 | 18.674 | 2126 | 1662 |
+
+- At main's price this batch's plan is cheaper in 21 of 22 cells and 0.009 kr dearer in one, mean 0.50 kr cheaper. At its own price it is cheaper in all 22, mean 0.60 kr.
+- Evaluations fall by 10.1 % over all cells. `winter`, which is `winter/tariff+cycle`, takes 26.8 % more, 2318 against 1828.
+- The 8 cells with no cost per start keep the plans they had before the repair.
+- An install that cannot duty-cycle prices a start even with no cycling cost set, so the repair changes its plans too. Three such cells against main: 18.742 against 19.925, 14.110 against 15.936, 152.792 against 154.427. The second is 0.20 kr dearer than this batch was before the repair, 13.908.
+- On Linux before the repair, with `probe/r12-objective-yardstick`: this batch's plan at main's price cost 154.355, 155.220, 15.357 and 18.780 in `winter/tariff`, `winter/tariff+cycle`, `shoulder/tariff` and `shoulder/tariff+cycle`, main's 154.850, 155.206, 15.336 and 18.797. The Linux figures after the repair are the rows marked open above.
+
 ## Unpinned sites
 
-PINS-OPEN: 184 of this batch's own added sites are being measured at `34c7dc7bb5f9291bd224e744c585fd4763686c79`. This section is written when the last one is in.
+193 sites of this batch are pinned here, none is left open and none rests on a crash: 191 measured at `c40a9ce5799baf6e26dbd117a20d75baee85b29c` and `bb543f4907f4f175539b522f4ecced180d929b35`, and TWO-OPEN: `climate.py` `hvac_action` and `switch.py` `is_on` at `37ae88a3abb304c3f3e25c144e370250000911cf`, whose lines that commit changed. Ten rows go, because the solver repair and the size payment replaced their lines.
+
+The 191 are carried to `37ae88a3`, although their killing scripts run lines it changes and a pin is otherwise measured again in that case. The reason: a property is replaced by the value it returned, a dictionary is written in fewer lines, and no measured line changes. SAMPLE-OPEN: 34 of them measured again on `37ae88a3`, the 24 that lie in the changed files and ten drawn at random.
+
+54 of the pins rest on the type check, which reads the source and does not run it. 51 of them are removed returns. The other three are `config_flow.py:906` (and/or), `config_flow.py:3360` (guard switched off) and `settings_index.py:174` (guard switched off): the tests that run these lines stop with an error instead of failing a named check, so each gets a named check. Five rows of the ledger are carried: these three checks and two marks to correct. Carry: R12-LEDGERED-SURVIVORS.
+
+The method was proved first: 12 of 12 known kills came back, two known survivors and a harmless edit survived. A reviewer then repeated 12 pins by hand, 8 drawn from the 58 held at that time and 4 drawn later; none differs from its record. They come from eight of the measuring jobs. No pin was drawn from three others, nor from the last two jobs.
+
+Per killing script: `features_inputs` 60, `typing_ruler` 54, `config_flow_steps` 27, `features_surface` 16, `assistant` 10, `features_actuation` 9, `guard_pins` 9, `plan_view` 3, `debug_collect` 2, `manual_plan` 1.
+
+Open points of the method: the runner was compared with the mutation table's recorded answers, not run beside it; it may name another killing script than the table would; two boxes of the first runs ended after about 15 minutes for an unknown cause, and their sites were measured again elsewhere.
 
 ## Architecture score
 
-`tools/audit/archscore/gate.py`, base `b3809bfe1ab7`, head `f452357c7f3f`, whose production code is this head's: PASS, dS +3.4882, no gate metric rose.
+`tools/audit/archscore/score.py --diff`, base main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, head `37ae88a3abb304c3f3e25c144e370250000911cf`: IMPROVES.
 
-- coord_footprint: 2516 before, 2499 after.
-- duplication_copies 6 to 5, literal_clone_copies 92 to 88, coordinator_private_reach 7 to 2, coordinator_multiassigned_attrs 99 to 98.
+Architecture score: dS +3.1862
+
+- duplication_copies 6 to 5, dead_members 1 to 0, coord_footprint 2513 to 2499, coordinator_private_reach 7 to 6.
+- ARCH-OPEN: the size payment alone.
 
 ## Red checks
 
@@ -296,7 +356,7 @@ Every check that failed on a commit between main and this head, answered by name
 - `tests / nightly-status`, at `0437a8e4`, `8fefed0c`, `f57c2603`, `b1ba6677` and `08e01e51`: it reports a failed nightly lane of main, not these changes, and is not a required check. No cheaper detector exists in a pull request.
 - `tests / replay`: at `a12036a4` `install-away.json: cycle_cost`, 0.2724 over 0.2503, where the loop was not slower but the ruler on that runner faster, 0.23 % more Python calls by count; at #4809's round 3 `synthetic-dhw-only.json: cycle_cost`, 2.3292 over 2.2742, on a runner that measures 2.2607 without that change. The cheaper detector exists for the first: the call count in `dev/audit/harnesses/r11_replay_loop_span.py`. None exists for the runner's own spread.
 - `tests / typing`: at `24dbb3def6` one `no-any-return`, fixed at `8b2ac2127f`; at `d78ba59519` one mypy error of #4842, gone since. The cheaper detector exists: `tests/typing_ruler.py --mypy`, about 14 s.
-- `tests / stress`, expected red here, and red at `ae0c5f19` on a cloud box: `winter/tariff+cycle` took 241.1 times its reference solve against its own budget of 207.3 (recorded 69.1, times 3). Three solves again read 195.9 to 242.7, median 209.4. The solver does more work: 14 % more evaluations in this scenario on that box and 12 % on macOS, where `shoulder/tariff+pv+cycle` takes 24 % more; all counted under `## Figures`. The counts first rise at #4809's head `f51da01d` and are main's before it. The plan is not better for it everywhere: by the solver's own objective this scenario ends 0.01 % dearer on that box and 0.16 % cheaper on macOS. No budget is raised; the cost is carried to R12-CLASS-CLOSE-PRODUCT. The cheaper detector exists: the evaluation counts of one scenario, before and after, which `tests/stress.py` prints as its solver work.
+- `tests / stress`, STRESS-RED-OPEN: red at `ae0c5f19` on a cloud box, before the solver's repair. `winter/tariff+cycle` took 241.1 times its reference solve against its own budget of 207.3 (recorded 69.09, times 3); three solves again read 195.9 to 242.7, median 209.4. The cause is the solver's work, not the machine: 14 % more evaluations in this scenario on that box, from #4809's blend of the peak charge near a tie (#4659). With main's switch put back in that one function, main's evaluations and objective come back in the four scenarios measured on macOS and in eight on Linux. A pull request does not run `tests/stress.py` unless it changes that script or its budgets, so the row is next read by the push to main. No budget is raised. The cheaper detector exists: the evaluation counts of one scenario, before and after, which `tests/stress.py` prints as its solver work.
 
 ## Forward-carry
 
@@ -309,7 +369,7 @@ none
 
 ## Approval
 
-Pending the approving review of `@tvofi` (`owner_gate`) for the code-owned files that batch A and #4909 bring into the diff against main. No approval is claimed here.
+Pending the approving review of `@tvofi` (`owner_gate`) for `tests/structure.py`, the one code-owned file in the diff. No approval is claimed here.
 
 ## Contribution licence
 
