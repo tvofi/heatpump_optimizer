@@ -31112,9 +31112,17 @@ R.check(
 for _pf in ("sensor.py", "binary_sensor.py", "button.py", "climate.py", "switch.py", "datetime.py"):
     R.check(
         f"the {_pf[:-3]} platform imports the shared base from .entity",
-        "from .entity import HeatPumpOptimizerEntity" in (ROOT / _pf).read_text(),
+        re.search(r"from \.entity import (HeatPumpOptimizerEntity|KeyedHeatPumpOptimizerEntity)\b", (ROOT / _pf).read_text()) is not None,  # KeyedHeatPumpOptimizerEntity is that base, keyed
         f"{_pf} does not import HeatPumpOptimizerEntity from .entity",
     )
+
+from heatpump_optimizer import binary_sensor as _ke_bs, button as _ke_btn  # noqa: E402
+
+R.check(
+    "the binary_sensor and button bases take their identity from the one keyed initialiser (#4549)",
+    all(issubclass(b, _entity_mod.KeyedHeatPumpOptimizerEntity) and "__init__" not in vars(b)
+        for b in (_ke_bs._OptimizerBinarySensorBase, _ke_btn._OptimizerButtonBase)),
+)
 
 # The audit's own metric (entity_base_classes_outside_entity_py): platform
 # files must no longer declare CoordinatorEntity base classes of their own.

@@ -28,8 +28,12 @@ from __future__ import annotations
 
 import logging
 import math
+<<<<<<< HEAD
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+=======
+from dataclasses import dataclass, field, replace
+>>>>>>> 1959104b71
 from datetime import datetime, timedelta
 from typing import Any, Callable, Sequence, cast
 
@@ -51,9 +55,12 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     ceiling_probe_install,
+    delivered_heat_kw,
     learner_room_unread,
     planned_draw_runs,
+    power_for_heat_kw,
 )
+from .valve_store import floor_weighted_room
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -248,7 +255,7 @@ def _held_equilibrium(model: ThermalModel, observed: float, outdoor: float) -> t
             rcond=None,
         )
     return ThermalState(
-        room_temperature=observed * area + lower * (1.0 - area),
+        room_temperature=floor_weighted_room(observed, lower, area),
         slab_temperature=float(slab),
         outdoor_temperature=outdoor,
         upper_floor_temperature=observed,
@@ -295,7 +302,7 @@ def _valve_drive(
 ) -> ThermalState:
     """One step of recorded thermal power ``q`` into the candidate plant.
 
-    ``q`` is electrical power times the coordinator's ``compute_cop(outdoor)``.
+    ``q`` is what the draw delivers at the coordinator's ``compute_cop(outdoor)``.
     Behind a throttling valve the pump charges the tank, whose temperature is
     the flow and costs COP, so ``q`` is turned back into electrical power and
     the plant prices the lift itself (#1524). A ``measured`` ``q`` is the
@@ -308,7 +315,7 @@ def _valve_drive(
             external_heat_kw=q,
         )
     return model.simulate_step(
-        state, electrical_power=q / model.compute_cop(outdoor),
+        state, electrical_power=power_for_heat_kw(model.params, model.compute_cop(outdoor), q),
         outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None,
     )
 
@@ -375,6 +382,17 @@ class HousePlant:
     gains: float | None = None
     slab_mass: float | None = None
     slab_transfer: float | None = None
+    #: The parameters whose band and derate set what a draw delivers (#4706);
+    #: ``None`` (a caller with no pump model): the bare product.
+    pump: ThermalParameters | None = field(default=None, compare=False)
+
+    def delivered_heat(self, cop: float, power_kw: float) -> float:
+        """The heat, kW, ``power_kw`` delivers at ``cop`` (``delivered_heat_kw``)."""
+        return cop * power_kw if self.pump is None else float(delivered_heat_kw(self.pump, cop, power_kw))
+
+    def power_for_heat(self, cop: float, heat_kw: float) -> float:
+        """The draw that delivers ``heat_kw``: the inverse of :meth:`delivered_heat`."""
+        return heat_kw / cop if self.pump is None else power_for_heat_kw(self.pump, cop, heat_kw)
 
     @classmethod
     def of_params(cls, p: ThermalParameters) -> "HousePlant":
@@ -397,6 +415,7 @@ class HousePlant:
             gains=p.internal_gains,
             slab_mass=p.slab_thermal_mass,
             slab_transfer=p.slab_heat_transfer,
+            pump=p,
         )
 
 
@@ -1647,7 +1666,7 @@ def _begin_bounded(
     (:func:`sweep_level_count`): those with the fewest map rows at the arm,
     in run order.
     """
-    baseline, top_heat_kw = experiment._baseline_temp, max_power_kw * cop
+    baseline, top_heat_kw = experiment._baseline_temp, house.delivered_heat(cop, max_power_kw)
     if experiment.kind == KIND_PROBE:
         hours = None if baseline is None else probe_step_hours(
             house, experiment._two_zone_plant, baseline, outdoor_temp, top_heat_kw, experiment.config,
@@ -1948,7 +1967,7 @@ class SystemIdentification:
         """
         cfg = self.config
         cop = max(cop, 0.1)
-        q_max = max_power_kw * cop
+        q_max = house.delivered_heat(cop, max_power_kw)
         # 0.01 kW thermal: the C=8 UA=0.35 kW/K needle is ~0.05 kW wide.
         # Binary search: each trial is a two-state rollout, not a closed form.
         best: float | None = None
@@ -1981,7 +2000,7 @@ class SystemIdentification:
                 while hi - lo > 0.01:
                     q = (lo + hi) / 2.0
                     if fits(q, bound):
-                        best = q / cop
+                        best = house.power_for_heat(cop, q)
                         lo = q
                     else:
                         hi = q
@@ -1997,12 +2016,12 @@ class SystemIdentification:
                 ]
                 if not grid:
                     break
-                lo, hi, best = grid[-1], grid[-1] + q_max / 32.0, grid[-1] / cop
+                lo, hi, best = grid[-1], grid[-1] + q_max / 32.0, house.power_for_heat(cop, grid[-1])
             if best is not None:
                 break
         if best is not None:
             one_peak, _ = _predict_step_excursion(
-                baseline, outdoor_temp, ua, capacity, gains, best * cop, cfg.step_hours, cfg.relax_hours,
+                baseline, outdoor_temp, ua, capacity, gains, house.delivered_heat(cop, best), cfg.step_hours, cfg.relax_hours,
             )
             _LOGGER.debug(
                 "System identification sizer: two-state step %.2f kW; "
@@ -2051,7 +2070,7 @@ class SystemIdentification:
                 )
                 return
             self._step_power = sized
-            unadoptable = self._unadoptable(sized * max(cop, 0.1), outdoor_temp)
+            unadoptable = self._unadoptable(house.delivered_heat(max(cop, 0.1), sized), outdoor_temp)
             if unadoptable:
                 self.abort(unadoptable)
                 return
@@ -2148,7 +2167,7 @@ class SystemIdentification:
         if self.phase == PHASE_SETTLING:
             # D2-08 / #325: the plan keeps running during settle; record what
             # was actually delivered, not zero, before the rows enter identify().
-            self.samples[-1].power_kw = max(plan_power_kw, 0.0) * thermal_cop
+            self.samples[-1].power_kw = house.delivered_heat(thermal_cop, max(plan_power_kw, 0.0))
             if self._over_excursion(room_temp):
                 self.abort("room temperature drifted beyond the allowed excursion")
                 return None
@@ -2163,7 +2182,7 @@ class SystemIdentification:
         if self.phase == PHASE_STEP:
             if not _sweep_level(self, now, elapsed, price, price_horizon):
                 return None
-            self.samples[-1].power_kw = self._step_power * thermal_cop
+            self.samples[-1].power_kw = house.delivered_heat(thermal_cop, self._step_power)
             if elapsed >= self._step_hours:
                 self._end_step(now)
             return self._step_power
