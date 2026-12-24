@@ -1575,18 +1575,18 @@ async def _async_rewrite_entry(coord: Any, documents: Callable[[], Awaitable[Map
 
 
 async def async_factory_reset(coord: Any, scope: str) -> bool:
-    """``scope``'s settings, learners or both to their defaults (R10-FACTORY-RESET): the undo
-    point; then, unloaded so no save in flight writes the old state back, the heat-loss pair's
-    void path, the rest written, the entry set up again. False if refused: a store unread, or the unload (only the undo point kept)."""
+    """``scope``'s settings, learners or both to their defaults (R10-FACTORY-RESET): unloaded, so
+    no save in flight writes the old state back, the undo point; then the heat-loss pair's
+    void path, the rest written, the entry set up again. False if refused, with nothing kept: a store unread, or the unload."""
     if not all([await store.async_read_landed() for store in (*_restored_stores(coord), coord._snapshot_store)]):
         return False
     entry, documents = coord.entry, await _async_store_documents(coord)
-    coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),
-                              coord._inputs_unhealthy() is None,
-                              {**undo_point(scope, entry.data, entry.options), "stores": documents})
-    await coord._async_save_snapshots()
+    point = (coord._learner_snapshot_payloads(), coord._accuracy.summary(), coord._inputs_unhealthy() is None,
+             {**undo_point(scope, entry.data, entry.options), "stores": documents})
 
-    async def voided() -> dict[str, Any]:
+    async def voided() -> dict[str, Any]:  # the undo point first, once unloaded: a refused reset has nothing to undo
+        coord._snapshot_ring.take(dt_util.now(), *point)
+        await coord._async_save_snapshots()
         if scope == FACTORY_RESET_SCOPES[0]:
             return {}
         await coord.async_reset_heat_loss_learners()
