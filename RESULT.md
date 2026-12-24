@@ -10,7 +10,7 @@ features_plan rc=0 (876 s, logs/001.log)
 mutation_table rc=1 (6 s, logs/002.log)
 self-test launch rc=0 (0 s, logs/003.log)
 self-test policy-lint-mutants rc=0 (221 s, logs/004.log)
-self-test fragment-check: NOT RUN
+self-test fragment-check rc=0 (0 s, logs/005.log)
 self-test lane-skip-decision: NOT RUN
 self-test probe-bridge: NOT RUN
 self-test plan-public: NOT RUN
