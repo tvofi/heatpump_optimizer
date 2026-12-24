@@ -2706,12 +2706,12 @@ def dhw_draw_scale(dhw_temp: float, inlet_temp: float) -> float:
     return min(1.0, max(0.0, dhw_temp - inlet_temp) / span)
 
 
-def _step_humidity(humidity: np.ndarray | None, i: int) -> float | None:
+def step_humidity(humidity: np.ndarray | None, i: int) -> float | None:
     """Step ``i``'s forecast humidity; None falls back to the ambient (#1520)."""
     return None if humidity is None else float(humidity[i])
 
 
-def _mean_humidity(humidity: np.ndarray | None) -> float | None:
+def mean_humidity(humidity: np.ndarray | None) -> float | None:
     """The humidity a horizon-mean outdoor valuation prices at (#1520)."""
     return None if humidity is None else float(np.nanmean(humidity))
 
@@ -4324,7 +4324,7 @@ class ThermalModel:
 
         for i in range(n_steps):
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
-            draw_i, hum_i = float(dhw_draw_rates[i]), _step_humidity(humidity, i)
+            draw_i, hum_i = float(dhw_draw_rates[i]), step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
             level = sp_i + dw_i
             dhw_level = dw_i if dhw_alone else level

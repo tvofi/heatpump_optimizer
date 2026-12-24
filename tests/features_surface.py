@@ -4346,6 +4346,53 @@ R.check(
     _or_differs("apply_schedule", {"dhw_setpoint": (30, 75)}, _or_forms["apply_schedule"])[0] != [],
 )
 
+# The card shows the published fraction, so it is the one a silent row runs at:
+# a stored 0.4 plans at 0.6, whatever wrote it (D7-s3-03).
+from types import SimpleNamespace as _HfNs  # noqa: E402
+from heatpump_optimizer import climate as _hf_climate, sensor as _hf_sensor, silent_mode as _hf_silent  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _HfConfig  # noqa: E402
+
+
+def _hf_published(fraction, spec="22:00-06:00"):
+    return _hf_sensor._quiet_windows_attributes(_HfNs(
+        configured_quiet_windows=lambda: {"quiet_silent_windows_spec": spec},
+        effective_config=_HfConfig.from_mapping({"silent_mode_power_fraction": fraction})), {})
+
+
+_hf_read = {f: _hf_published(f)["silent_mode_power_fraction"] for f in (0.0, 0.4, 0.6, 0.8, 1.0, "unreadable")}
+R.check(
+    "D7-s3-03: the plan sensor publishes the silent fraction the integration runs at, not a lower stored one",
+    _hf_read == {0.0: 0.6, 0.4: 0.6, 0.6: 0.6, 0.8: 0.8, 1.0: 1.0, "unreadable": None}
+    and all(_hf_silent.ceiling_kw(f, 5.0) == p * 5.0 for f, p in _hf_read.items() if p is not None)
+    and _hf_published(0.4, "") == {},
+    f"{_hf_read}",
+)
+
+
+def _ca_attributes(data):
+    """The climate entity's attributes over one published payload."""
+    entity = object.__new__(_hf_climate.HeatPumpOptimizerClimate)
+    entity.coordinator = _HfNs(data=data, effective_config=_HfConfig.from_mapping({}), thermal_params=None)
+    return entity.extra_state_attributes
+
+
+_ca_flags = {"dhw_temperature": True, "slab_temperature": False}
+_ca_full = _ca_attributes({
+    "current_price": 1.5, "optimization_status": "optimal", "dhw_enabled": True, "dhw_temperature": 48.0,
+    "slab_temperature": 24.0, "reading_ok": _ca_flags, "predictive_info": {"pre_heat_urgency": 0.3},
+})
+_ca_bare = _ca_attributes({"current_action": {}})
+R.check(
+    "D7-s1-07: the climate attributes copy the payload, show a temperature only where one was measured, "
+    "and read an absent flag as off",
+    [_ca_full[k] for k in ("current_price", "optimization_status", "dhw_enabled", "dhw_temperature",
+                           "slab_temperature", "pre_heat_urgency", "wind_anticipation_factor", "two_zone_enabled")]
+    == [1.5, "optimal", True, 48.0, None, 0.3, None, False]
+    and _ca_bare["dhw_enabled"] is False and _ca_bare["dhw_heating_cost"] == 0.0 and _ca_bare["current_price"] is None
+    and "pre_heat_urgency" not in _ca_bare and _ca_attributes(None) == {},
+    f"{_ca_full}",
+)
+
 import json as _tk_json  # noqa: E402
 from pathlib import Path as _TkPath  # noqa: E402
 # simulate_plan, one row per error answer async_simulate can give: each is
