@@ -146,7 +146,7 @@ from __future__ import annotations
 import logging
 import math
 from collections import Counter
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
@@ -2072,6 +2072,43 @@ def recut_late(held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: C
     advisors) runs before the cycle writes, and step k-1's displace belongs to step k-1 (#4410)."""
     if held.step_cut is not None and held.step_cut != plan_step_start(now) and step_gate(inputs(), now):
         recut()
+
+
+def in_step(held: ArbiterState, inputs: Callable[[], ArbiterInputs], now: datetime) -> bool:
+    """Whether the running action may still be sent at ``now``: the entry is not released, and the
+    action's step runs or nothing newer may be cut."""
+    inp = inputs()
+    return not inp.entry_released and (
+        held.step_cut is None or held.step_cut == plan_step_start(now) or not step_gate(inp, now))
+
+
+async def run_writers(
+    held: ArbiterState, inputs: Callable[[], ArbiterInputs], recut: Callable[[], None],
+    writers: Sequence[Callable[[], Awaitable[Any]]],
+) -> bool:
+    """The step-derived writers in order, each on the action of the step it writes in (D16-s2-01).
+
+    A device call can outlast the step, so the action is cut again before a
+    writer that a new step reached. A step that began after the first writer
+    leaves the earlier ones on the old value and the tick blind to it (the
+    re-cut stamped the step), so the writers run once more. True where a
+    writer still owes its write, or where the second pass did not end in the
+    step it was cut for: the tick then runs the tail again. A released entry
+    ends the loop before the next writer.
+    """
+    owed = late = False
+    for _pass in range(2):
+        recut_late(held, inputs, recut, dt_util.now())
+        cut, owed = held.step_cut, False
+        for write in writers:
+            if inputs().entry_released:
+                return False
+            recut_late(held, inputs, recut, dt_util.now())
+            owed = bool(await write()) or owed
+        late = held.step_cut != cut or not in_step(held, inputs, dt_util.now())
+        if not late:
+            break  # no step began, or none that may be cut
+    return owed or late
 
 
 def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None = None) -> bool:
