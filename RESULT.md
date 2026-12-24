@@ -9,7 +9,7 @@ tests/class_ratchet.py rc=0 (64 s, logs/000.log)
 tests/features_plan.py rc=0 (615 s, logs/001.log)
 tests/features.py rc=1 (862 s, logs/002.log)
 tests/physics_metamorphic.py rc=0 (5 s, logs/003.log)
-tests/guard_pins.py: NOT RUN
+tests/guard_pins.py rc=0 (10 s, logs/004.log)
 tests/doc_claims.py: NOT RUN
 typing_ruler: NOT RUN
 optimality: NOT RUN
