@@ -319,11 +319,42 @@ async def _landed(held: _Held, key: str) -> None:
 
 
 async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """An unload's first step: arm nothing more, then wait until no write is in flight."""
+    """An unload's first step: arm nothing more, then wait until no write is in flight.
+
+    The wait has no bound (ADR-R12-008), so past :data:`~.entry_tasks.END_WAIT_S`
+    one warning says what holds the unload.
+    """
     held = await _armed_record(hass, entry)
     held.closing = True
-    while held.writing:
-        await _landed(held, next(iter(held.writing)))
+    late = asyncio.get_running_loop().call_later(entry_tasks.END_WAIT_S, _warn_waiting, held)
+    try:
+        while held.writing:
+            await _landed(held, next(iter(held.writing)))
+    finally:
+        late.cancel()
+
+
+#: Consumer key -> what the owner of the house calls the thing it writes.
+_PLAIN_NAMES = {
+    "pump_arbiter_supply": "the heat pump's power switch",
+    "pump_arbiter_row": "the heat pump's mode, hot-water set-point or night mode",
+    "pump_arbiter_space": "the heating set-point",
+    "heat_curve": "the heat-curve entity",
+    "heat_curve_mqtt": "the heat curve's MQTT topic",
+    "compressor_frequency": "the compressor frequency",
+    "mixing_valve_target": "the mixing valve",
+    "circulation_space": "the heating circulation pump",
+    "circulation_dhw": "the hot-water circulation pump",
+    "disinfection": "the disinfection switch",
+}
+
+
+def _warn_waiting(held: _Held) -> None:
+    """Name the writes an unload still waits for."""
+    _LOGGER.warning(
+        "Still waiting for %s to answer the last command after %g s. The integration cannot unload, "
+        "reload or be removed until it does; check the device or script behind it",
+        " and ".join(sorted(_PLAIN_NAMES.get(key, key) for key in held.writing)), entry_tasks.END_WAIT_S)
 
 
 async def async_arm(

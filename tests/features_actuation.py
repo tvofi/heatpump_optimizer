@@ -5743,6 +5743,31 @@ R.check("the retry of a failed setup waits for the write that setup left in flig
         _lc_got[2:] == ([], ["off"]), str(_lc_got))
 
 
+async def _lc_waiting():
+    """The warnings of an unload that waits for a switch-off, and what that switch was left on."""
+    hass, entry, coord, landed = await _lc_setup()
+    coord.tasks.spawn(_lc_cut(hass, entry, coord), stop=True)
+    await _asyncio.sleep(0.03)
+    said = []
+    with _lc_mock.patch.object(_rb_or._LOGGER, "warning", lambda text, *a: said.append(text % a)):
+        await _lc_unload(hass, entry)
+        await _asyncio.sleep(0.1)
+    return said, _lc_of(landed, "switch.hp")
+
+
+_lc_quiet = _lc_run(_lc_waiting())
+with _lc_mock.patch.object(_lc_et, "END_WAIT_S", 0.03):
+    _lc_got = _lc_run(_lc_waiting())
+R.check("an unload past its bound says once what it waits for, and goes on waiting; control: a prompt answer says nothing",
+        len(_lc_got[0]) == 1 and "the heat pump's power switch" in _lc_got[0][0] and _lc_got[1] == ["off", "on"]
+        and _lc_quiet == ([], ["off", "on"]), str((_lc_got, _lc_quiet)))
+from heatpump_optimizer import heat_curve as _lc_hc, number_restore as _lc_nr  # noqa: E402
+_lc_keys = {k for k in (*_rb_or._CONSUMERS, *_rb_or._RELEASES) if not k.startswith("t4400_")}  # less an earlier section's own
+_lc_keys |= {_lc_hc.MQTT_CONSUMER, _lc_nr.VALVE_RESTORE, "disinfection"}
+R.check("every consumer an unload can wait for has a plain name", _lc_keys == set(_rb_or._PLAIN_NAMES),
+        str(_lc_keys ^ set(_rb_or._PLAIN_NAMES)))
+
+
 async def _lc_ended_twice():
     """What an unload callback after a whole unload starts, and what a second end cancels."""
     hass, entry, coord, _landed = await _lc_setup()
