@@ -84,3 +84,5 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [12:27:53] done   tests/solar_alignment.py (exit 0)
   [12:27:53] record tests/ha_contract.py 
   [12:27:54] done   tests/ha_contract.py (exit 0)
+  [12:31:16] done   tests/entities.py (exit 0)
+  [12:31:16] record tests/class_ratchet.py 
