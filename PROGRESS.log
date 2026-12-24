@@ -1,3 +1,4 @@
 1798144856 INIT r12-fix-m4-options-schema
 1798144921 HB alive
 1798145005 CKPT approved prototype applied on 72bbd506, conflicts resolved snapshot d281d51d72b0
+1798145322 CKPT ruling built. MEASURED: the ruling's note 'which clears it today' is false on 72bbd506: all 15 conditional slots KEEP a shown slot emptied while its switch goes off. Building the stated outcome (cleared); NOTE me if keep was meant snapshot 07d211dcc173
