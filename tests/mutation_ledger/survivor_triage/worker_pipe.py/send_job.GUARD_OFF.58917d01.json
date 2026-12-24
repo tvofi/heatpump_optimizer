@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/worker_pipe.py:send_job GUARD_OFF 58917d01",
+  "due": "2027-01-11",
+  "old": "            if left_s <= 0 or not selector.select(left_s):",
+  "owner": "debt:D3-s1",
+  "reason": "Driven by `python3 tests/mutation_table.py --pin-killed --base f452357c7f` with tests/features_actuation.py and tests/features_surface.py: the driver times out, which the tool never counts as a kill. The mutant drops the send's deadline, so a job to a worker that does not read is retried for ever. A check would have to send in a process it can kill; none is recorded.",
+  "verdict": "gap"
+}

@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/off_restore.py:writing GUARD_OFF 9525df8d",
+  "due": "2027-01-11",
+  "old": "        if not marks and held.writing.get(key) is marks:",
+  "owner": "debt:D3-s1",
+  "reason": "Driven by `python3 tests/mutation_table.py --pin-killed --base f452357c7f` with tests/features_actuation.py and tests/features_surface.py: the driver times out, which the tool never counts as a kill. The mutant leaves an empty mark set behind, so async_close loops for ever without yielding and every unload hangs. A check would have to run an unload in a process it can kill; none is recorded.",
+  "verdict": "gap"
+}

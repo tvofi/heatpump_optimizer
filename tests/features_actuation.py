@@ -5474,6 +5474,8 @@ from heatpump_optimizer import entry_tasks as _lc_et  # noqa: E402
 from heatpump_optimizer import circulation as _lc_circ, scenario_offer as _lc_so  # noqa: E402
 from heatpump_optimizer import coordinator as _lc_cm, supply_hold as _lc_sh  # noqa: E402
 
+from heatpump_optimizer import heat_curve as _lc_hc, number_restore as _lc_nr  # noqa: E402
+
 _LC_SLOW_S = 0.15
 
 
@@ -5761,7 +5763,6 @@ with _lc_mock.patch.object(_lc_et, "END_WAIT_S", 0.03):
 R.check("an unload past its bound says once what it waits for, and goes on waiting; control: a prompt answer says nothing",
         len(_lc_got[0]) == 1 and "the heat pump's power switch" in _lc_got[0][0] and _lc_got[1] == ["off", "on"]
         and _lc_quiet == ([], ["off", "on"]), str((_lc_got, _lc_quiet)))
-from heatpump_optimizer import heat_curve as _lc_hc, number_restore as _lc_nr  # noqa: E402
 _lc_keys = {k for k in (*_rb_or._CONSUMERS, *_rb_or._RELEASES) if not k.startswith("t4400_")}  # less an earlier section's own
 _lc_keys |= {_lc_hc.MQTT_CONSUMER, _lc_nr.VALVE_RESTORE, "disinfection"}
 R.check("every consumer an unload can wait for has a plain name", _lc_keys == set(_rb_or._PLAIN_NAMES),
@@ -5783,6 +5784,77 @@ async def _lc_ended_twice():
 
 R.check("once an unload has ended the entry's work, its unload callbacks start and cancel nothing more",
         _lc_run(_lc_ended_twice()) == (0, False, False), str(_lc_run(_lc_ended_twice())))
+
+
+async def _lc_failing():
+    """What each held write answers and records when its call raises, or its arm is refused."""
+    from heatpump_optimizer import disinfection
+    hass, entry, coord, landed = await _lc_setup()
+    out = {}
+
+    async def _raise(_call):
+        raise RuntimeError("no answer")
+    cfg = EntryConfig.from_mapping({"heat_curve_displace_entity": "number.curve"})
+    hass.states.set("number.curve", FakeState("0", attributes={"min": -9, "max": 9, "step": 1}))
+    hass.services.async_register("number", "set_value", _raise)
+    out["offset"] = await _lc_hc.write_displace(hass, entry, cfg, 3), _lc_hc.state_for(entry).written
+    sends = len(hass.services.calls)
+    out["persistent"] = await _lc_hc._write_persistent_target(hass, entry, cfg, {}, 0.0, 3.0, "ours")
+    out["persistent sent"] = len(hass.services.calls) - sends
+    with _lc_mock.patch.object(_rb_or, "async_arm", lambda *a, **k: _asyncio.sleep(0, False)):
+        state, sends = {}, len(hass.services.calls)
+        out["refused"] = await _lc_hc._write_persistent_target(hass, entry, cfg, state, 0.0, 3.0, "ours"), state
+        out["refused sent"] = len(hass.services.calls) - sends
+    hass.services.async_register("select", "select_option", _raise)
+    held, inp = _ca_pa.state_for(coord), coord.arbiter_inputs()
+    held.written.pop("mode", None)
+    out["mode"] = await _ca_pa._write(coord, inp, "mode", "heat", _ca_dt.now()), "mode" in held.written
+
+    async def _boost(service, reads):
+        switch = disinfection.DisinfectionSwitch(coord.effective_config, service, lambda _e: reads.pop(0))
+        return await switch.turn_on(dhw_blocked=False), switch.owned
+    out["boost fails"] = await _boost(lambda *a, **k: _raise(None), ["off", "off"])
+    out["boost lands"] = await _boost(lambda *a, **k: _asyncio.sleep(0), ["off", "on"])
+    noted = []
+    with _lc_mock.patch.object(_ca_pa.duty_ledger, "note_write", lambda *a, **k: noted.append(a[2:5])):
+        await _lc_cut(hass, entry, coord)
+    out["noted"] = noted
+    return out
+
+
+_lc_got = _lc_run(_lc_failing())
+R.check("a held heat-curve write that raises answers False and records nothing written; a refused one sends nothing",
+        _lc_got["offset"] == (False, None) and _lc_got["persistent"] is False and _lc_got["persistent sent"] == 1
+        and _lc_got["refused"] == (False, {}) and _lc_got["refused sent"] == 0, str(_lc_got))
+R.check("a row write that raises is still owed, and a supply write that lands is noted once",
+        _lc_got["mode"] == (False, False) and _lc_got["noted"] == [("supply", "switch.hp", False)], str(_lc_got))
+R.check("a disinfection turn-on that raises withdraws its record; control: one that lands keeps it",
+        _lc_got["boost fails"] == (False, []) and _lc_got["boost lands"] == (True, ["switch.boost"]), str(_lc_got))
+
+
+async def _lc_rerun():
+    """The solves run for a request made during one, and whether a store start hands its task back."""
+    _hass, _entry, coord, _landed = await _lc_setup()
+    solves, going, go = [], _asyncio.Event(), _asyncio.Event()
+
+    async def _solve(*_a):
+        solves.append(1)
+        going.set()
+        await go.wait()
+        raise RuntimeError("no plan")
+    with _lc_mock.patch.object(_lc_cm, "_await_optimize", _solve):
+        first = _asyncio.ensure_future(coord.async_run_optimization())
+        await _asyncio.wait_for(going.wait(), 20)
+        await coord.async_run_optimization()
+        go.set()
+        await first
+    save = coord._spawn(_asyncio.sleep(0))
+    await save
+    return len(solves), save.done()
+
+
+_lc_got = _lc_run(_lc_rerun())
+R.check("a request during a solve runs it once more, and a store start hands back its task", _lc_got == (2, True), str(_lc_got))
 
 
 async def _lc_circulation():
