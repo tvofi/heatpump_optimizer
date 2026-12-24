@@ -5014,6 +5014,20 @@ _p2_new_fence_src = {
     ),
 }
 _p2_new_fence_fails = _p2_fails(_p2_scan(_p2_new_fence_src, _p2_registry(_p2_new_fence_src)))
+# A fence in a function _P2_CYCLE does not name: only the function list derived
+# from the fences puts the bare call beside it on the cycle path.
+_P2_NEW_CYCLE_FN = "_r12_new_cycle_fn"
+_p2_new_cycle_fn_src = {
+    **_P2_SOURCES,
+    "coordinator.py": _P2_SOURCES["coordinator.py"].replace(
+        "    async def _async_step_tail(",
+        f"    async def {_P2_NEW_CYCLE_FN}(self):\n"
+        '        await _best_effort_cycle_step(self._r12_extra_step, "x")\n'
+        "        await self._r12_extra_step()\n\n    async def _async_step_tail(",
+        1,
+    ),
+}
+_p2_new_cycle_fn_fails = _p2_fails(_p2_scan(_p2_new_cycle_fn_src, _p2_registry(_p2_new_cycle_fn_src)))
 _p2_renamed = _p2_fails(_p2_scan(
     {**_P2_SOURCES, "thermal_model.py": _P2_SOURCES["thermal_model.py"].replace(
         "def on_threshold_kw(", "def _p2_owner_renamed(")}, _P2_REGISTRY))
@@ -5036,6 +5050,8 @@ R.check(
     and all(_P2_SOURCES["coordinator.py"].count(old) == 1 for old, _ in _P2_TAIL_UNFENCES.values())
     and all(v == {"fenced_cycle_step"} for v in _p2_tail_unfenced.values())
     and _p2_new_fence_fails == {"fenced_cycle_step"}
+    and _P2_NEW_CYCLE_FN not in _P2_CYCLE
+    and _p2_new_cycle_fn_fails == {"fenced_cycle_step"}
     and "on_threshold_kw" in _p2_renamed
     and _p2_fails(_p2_scan(_P2_SOURCES, _p2_with_stale))
     == {"entity_write_domain", "fenced_cycle_step"}
@@ -48946,14 +48962,6 @@ def _r10_covering_lookups(sources):
     ``max`` over a ``<=``/``>=`` generator/comp, ``sum(<cmp>) - 1``, or
     ``next`` over ``reversed(...)``/``[::-1]`` with a single-sided bound)
     counted per (module, function)."""
-    def _is_single_cmp(node, allow_strict=False):
-        if not (isinstance(node, ast.Compare) and len(node.ops) == 1):
-            return False
-        op = node.ops[0]
-        if isinstance(op, (ast.LtE, ast.GtE)):
-            return True
-        return allow_strict and isinstance(op, (ast.Lt, ast.Gt))
-
     def _uses_index_iter(comp):
         for gen in comp.generators:
             it = gen.iter
@@ -48965,32 +48973,27 @@ def _r10_covering_lookups(sources):
         if isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "reversed":
             return True
         return (isinstance(it, ast.Subscript) and isinstance(it.slice, ast.Slice)
-                and isinstance(it.slice.step, ast.UnaryOp) and isinstance(it.slice.step.op, ast.USub)
-                and isinstance(it.slice.step.operand, ast.Constant) and it.slice.step.operand.value == 1)
+                and it.slice.step is not None and ast.unparse(it.slice.step) == "-1")
 
     def _is_bisect_call(call, bisect_mods, bisect_fns):
         f = call.func
         if isinstance(f, ast.Name):
             return f.id in bisect_fns
-        if isinstance(f, ast.Attribute) and f.attr in ("bisect_right", "bisect"):
-            if isinstance(f.value, ast.Name) and f.value.id in bisect_mods:
-                return True
-            if isinstance(f.value, ast.Call) and isinstance(f.value.func, ast.Name) \
-                    and f.value.func.id == "__import__" and f.value.args \
-                    and isinstance(f.value.args[0], ast.Constant) and f.value.args[0].value == "bisect":
-                return True
-            if "bisect_right" in f.attr:
-                return True
-        return False
-
-    def _is_unbounded_if(ifs, allow_strict):
-        if not ifs:
+        if not isinstance(f, ast.Attribute):
             return False
-        return any(_is_single_cmp(cond, allow_strict=allow_strict) for cond in ifs) and not any(
-            isinstance(cond, ast.BoolOp) and isinstance(cond.op, ast.And)
-            and sum(1 for v in cond.values if _is_single_cmp(v, allow_strict=True)) >= 2
-            for cond in ifs
-        )
+        if f.attr == "bisect_right":
+            return True
+        return f.attr == "bisect" and (
+            isinstance(f.value, ast.Name) and f.value.id in bisect_mods
+            or ast.unparse(f.value) == "__import__('bisect')")
+
+    def _is_one_sided(conds, allow_strict):
+        """One order comparison in all the conditions and-ed here: a start and no end."""
+        ops = [op for cond in conds
+               for c in (cond.values if isinstance(cond, ast.BoolOp) and isinstance(cond.op, ast.And) else (cond,))
+               if isinstance(c, ast.Compare)
+               for op in c.ops if isinstance(op, (ast.LtE, ast.GtE, ast.Lt, ast.Gt))]
+        return len(ops) == 1 and (allow_strict or isinstance(ops[0], (ast.LtE, ast.GtE)))
 
     found = Counter()
     for name, source in sources.items():
@@ -49022,10 +49025,10 @@ def _r10_covering_lookups(sources):
                         if isinstance(elt, ast.Call) and isinstance(elt.func, ast.Name) \
                                 and elt.func.id in ("int", "bool") and len(elt.args) == 1:
                             elt = elt.args[0]
-                        if _is_single_cmp(elt, allow_strict=True):
+                        if _is_one_sided([elt], allow_strict=True):
                             hit = True
                         elif isinstance(elt, ast.Constant) and elt.value == 1 and any(
-                            _is_unbounded_if(gen.ifs, allow_strict=True) for gen in comp.generators
+                            _is_one_sided(gen.ifs, allow_strict=True) for gen in comp.generators
                         ):
                             hit = True
                 elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
@@ -49033,14 +49036,14 @@ def _r10_covering_lookups(sources):
                       and isinstance(n.args[0], (ast.GeneratorExp, ast.ListComp))):
                     comp = n.args[0]
                     allow_strict = _uses_index_iter(comp)
-                    if any(_is_unbounded_if(gen.ifs, allow_strict=allow_strict) for gen in comp.generators):
+                    if any(_is_one_sided(gen.ifs, allow_strict=allow_strict) for gen in comp.generators):
                         hit = True
                 elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
                       and n.func.id == "next" and n.args
                       and isinstance(n.args[0], ast.GeneratorExp)):
                     comp = n.args[0]
                     if (any(_is_reversed_iter(gen.iter) for gen in comp.generators)
-                            and any(_is_unbounded_if(gen.ifs, allow_strict=True) for gen in comp.generators)):
+                            and any(_is_one_sided(gen.ifs, allow_strict=True) for gen in comp.generators)):
                         hit = True
                 if hit:
                     found[(name, fn.name)] += 1
@@ -49066,22 +49069,63 @@ def _r10_covering_verdict(found):
 
 
 _r10_cov_found = _r10_covering_lookups(_r10_sources)
+# One planted function per spelling the rule reads, and one per near miss it must pass.
+_R10_COV_SPELLINGS = {
+    "current": "s[bisect_right(s, now) - 1]",
+    "from_alias": "_br(s, now) - 1",
+    "from_bisect": "_bs(s, now) - 1",
+    "mod_alias": "_b.bisect(s, now) - 1",
+    "mod_plain": "bisect.bisect(s, now) - 1",
+    "imp_alias": "__import__('bisect').bisect(s, now) - 1",
+    "right_of_any_object": "s.keys.bisect_right(now) - 1",
+    "max_gen": "max((i for i, x in enumerate(s) if x <= now), default=None)",
+    "max_list": "max([x for x in s if x <= now])",
+    "max_reversed_cmp": "max((x for x in s if now >= x), default=None)",
+    "max_strict_enumerate": "max((i for i, x in enumerate(s) if x < now), default=None)",
+    "max_strict_range": "max((i for i in range(len(s)) if now > s[i]), default=None)",
+    "max_and_other": "max((x for x in s if x is not None and x <= now), default=None)",
+    "count_sub": "sum(x <= now for x in s) - 1",
+    "count_int": "sum(int(x <= now) for x in s) - 1",
+    "count_bool": "sum([bool(x < now) for x in s]) - 1",
+    "count_if": "sum(1 for x in s if x <= now) - 1",
+    "rev_next": "next((i for i in reversed(range(len(s))) if s[i] <= now), None)",
+    "slice_next": "next((i for i in range(len(s))[::-1] if s[i] < now), None)",
+}
+_R10_COV_NEAR_MISSES = {
+    "ok_ladder": "max((a for a in (10, 16) if a < now), default=None)",
+    "ok_ladder_call": "max((a for a in sorted(s) if a < now), default=None)",
+    "ok_sum": "sum(s) - 1",
+    "ok_sum_if_two": "sum(2 for x in s if x <= now) - 1",
+    "ok_sum_all": "sum(1 for x in s) - 1",
+    "ok_sum_equal": "sum(x == now for x in s) - 1",
+    "ok_sum_other_call": "sum(abs(x <= now) for x in s) - 1",
+    "ok_bounded": "max((i for i, x in enumerate(s) if x <= now < x + 1), default=None)",
+    "ok_bounded_and": "max((i for i, x in enumerate(s) if x <= now and now < x + 1), default=None)",
+    "ok_bounded_ifs": "max((i for i, x in enumerate(s) if x <= now if now < x + 1), default=None)",
+    "ok_equal": "max((i for i, x in enumerate(s) if x == now), default=None)",
+    "ok_or": "max((i for i, x in enumerate(s) if x <= now or x is None), default=None)",
+    "ok_left": "_b.bisect_left(s, now) - 1",
+    "ok_other_bisect": "s.bisect(now) - 1",
+    "ok_other_import": "__import__('numpy').bisect(s, now) - 1",
+    "ok_called": "s()(now) - 1",
+    "ok_other_module": "_np(s, now) - 1",
+    "ok_sibling_module": "_rel(s, now) - 1",
+    "ok_plus_one": "bisect_right(s, now) + 1",
+    "ok_minus_two": "bisect_right(s, now) - 2",
+    "ok_forward": "next((x for x in s if x <= now), None)",
+    "ok_forward_slice": "next((x for x in s[1:] if x <= now), None)",
+    "ok_step": "next((x for x in s[::2] if x <= now), None)",
+    "ok_item": "next((x for x in s[0] if x <= now), None)",
+    "ok_list_reversed": "list(x for x in reversed(s) if x <= now)",
+    "ok_not_a_count": "max(x <= now for x in s) - 1",
+    "ok_reversed_unfiltered": "next((x for x in reversed(s)), None)",
+}
 _r10_cov_planted = _r10_covering_lookups({
-    "planted.py": (
-        "from bisect import bisect_right, bisect_right as _br\n"
-        "import bisect as _b\n"
-        "def current(s, now):\n    return s[bisect_right(s, now) - 1]\n"
-        "def max_gen(s, now):\n    return max((i for i, x in enumerate(s) if x <= now), default=None)\n"
-        "def count_sub(s, now):\n    return sum(x <= now for x in s) - 1\n"
-        "def imp_alias(s, now):\n    return __import__('bisect').bisect(s, now) - 1\n"
-        "def from_alias(s, now):\n    return _br(s, now) - 1\n"
-        "def mod_alias(s, now):\n    return _b.bisect(s, now) - 1\n"
-        "def rev_next(s, now):\n    return next((i for i in reversed(range(len(s))) if s[i] <= now), None)\n"
-        "def slice_next(s, now):\n    return next((i for i in range(len(s))[::-1] if s[i] <= now), None)\n"
-        "def ok_ladder(amps):\n    return max((a for a in (10, 16) if a < amps), default=None)\n"
-        "def ok_sum(lengths):\n    return sum(lengths) - 1\n"
-        "def ok_bounded(s, now, span):\n    return max((i for i, x in enumerate(s) if x <= now < x + span), default=None)\n"
-    ),
+    "planted.py": "import bisect\nimport bisect as _b\n"
+                  "from bisect import bisect_left, bisect_right, bisect as _bs, bisect_right as _br\n"
+                  "from numpy import bisect as _np\nfrom .bisect import bisect as _rel\n"
+                  + "".join(f"def {k}(s, now):\n    return {v}\n"
+                            for k, v in {**_R10_COV_SPELLINGS, **_R10_COV_NEAR_MISSES}.items()),
     "coordinator.py": _r10_sources["coordinator.py"]
     + "\ndef _weather_series(s, now):\n    return bisect_right(s, now) - 1, bisect_right(s, now) - 1\n",
 })
@@ -49095,10 +49139,8 @@ R.check(
     # own and _weather_series's padding; six before.
     and sum(_r10_cov_found.values()) >= 2 and len(_r10_sources) >= 70
     # null controls and perturbations: every lookup spelling, and a second
-    # lookup inside an allow-listed function, are refused; ladder/sum/bounded pass
-    and all(("planted.py", f) in _r10_cov_planted_v for f in (
-        "current", "max_gen", "count_sub", "imp_alias", "from_alias", "mod_alias", "rev_next", "slice_next"))
-    and not {("planted.py", f) for f in ("ok_ladder", "ok_sum", "ok_bounded")} & set(_r10_cov_planted_v)
+    # lookup inside an allow-listed function, are refused; every near miss passes
+    and {f for m, f in _r10_cov_planted_v if m == "planted.py"} == set(_R10_COV_SPELLINGS)
     and ("coordinator.py", "_weather_series") in _r10_cov_planted_v,
     f"mismatch {_r10_covering_verdict(_r10_cov_found)}; read {sum(_r10_cov_found.values())} "
     f"lookups in {len(_r10_sources)} modules; planted={sorted(_r10_cov_planted_v)}",
@@ -49507,6 +49549,12 @@ _r10_log_planted = _r10_unlatched_logs({
         "        reported = 1\n        _LOGGER.warning('rep')\n"
         "def orelse_word(self):\n    if not self._warned:\n        self._warned = True\n"
         "    else:\n        _LOGGER.warning('else')\n"
+        "def ok_name(warned):\n    if not warned:\n        warned: bool = True\n        _LOGGER.warning('n')\n"
+        "def ok_counted(self):\n    if self._seen < 3:\n        self._seen += 1\n        _LOGGER.warning('c')\n"
+        "def ok_set(self, k):\n    if k not in self._told:\n        self._told.add(k)\n        _LOGGER.warning('s')\n"
+        "def in_set(self, k):\n    if k in self._told:\n        self._told.add(k)\n        _LOGGER.warning('i')\n"
+        "def set_kept(self, k):\n    if k not in self._told:\n        _LOGGER.warning('k')\n"
+        "if __name__ not in told:\n    _LOGGER.warning('module level')\n"
     ),
     "inputs.py": _r10_sources["inputs.py"]
     + "\ndef _age_gate(x):\n    _LOGGER.warning('a')\n    _LOGGER.warning('b')\n",
@@ -49684,7 +49732,9 @@ R.check(
     # one, and a second site inside a listed function, are each refused
     and ("planted.py", "poll") in _r10_log_verdict(_r10_log_planted)
     and all(("planted.py", f) in _r10_log_verdict(_r10_log_planted)
-            for f in ("unassigned_word", "cond_failed", "cond_reported", "orelse_word"))
+            for f in ("unassigned_word", "cond_failed", "cond_reported", "orelse_word", "in_set", "set_kept",
+                      "<module>"))
+    and not {("planted.py", f) for f in ("ok_name", "ok_counted", "ok_set")} & set(_r10_log_planted)
     and ("planted.py", "latched") not in _r10_log_verdict(_r10_log_planted)
     and ("inputs.py", "_age_gate") in _r10_log_verdict(_r10_log_planted)
     and all(("levels.py", f) in _r10_log_verdict(_r10_log_planted)
