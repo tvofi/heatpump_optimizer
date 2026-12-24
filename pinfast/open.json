@@ -54,6 +54,7 @@
    "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:_hot_water_week GUARD_OFF 26427e9a",
    "new": "if False:",
    "passed": [
+    "tests/config_flow_steps.py",
     "tests/manual_plan.py",
     "tests/typing_ruler.py"
    ],
@@ -69,7 +70,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -134,20 +134,21 @@
    "anchor": "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3",
    "new": "if low is not None or high is not None:",
    "passed": [
+    "tests/assistant.py",
     "tests/typing_ruler.py"
    ],
-   "crash": {},
+   "crash": {
+    "tests/config_flow_steps.py": "TypeError: unsupported format string passed to NoneType.__format__"
+   },
    "timed_out": [],
    "cannot_judge": [],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
@@ -173,6 +174,7 @@
     "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
@@ -194,7 +196,6 @@
     "tests/backtest.py",
     "tests/boost_drift_replay.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",

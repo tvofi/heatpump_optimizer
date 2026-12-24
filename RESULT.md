@@ -7,7 +7,7 @@ state=partial
 written=10
 survivors=0
 
-15 site(s): 10 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 29 min on 4 workers.
+15 site(s): 10 killed, 5 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 30 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError; flow handles export/review/setup error branches and dynamic stored save cleanly; 
 pinned   custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL -- killed by tests/config_flow_steps.py: an untouched stored price sensor satisfies the entity source and is kept; price_entity: one already in force that is down does not block its
@@ -20,10 +20,10 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:193 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 OPEN custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 21 
-OPEN custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 28 
+OPEN custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 27 
 OPEN custom_components/heatpump_optimizer/services.py:983 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 21 
-OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 21 
-OPEN custom_components/heatpump_optimizer/zone_groups.py:30 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': 'TypeError: unsupported format string passed to NoneType.__format__'}; time limit: none; cannot judge: none; not run: 19 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:30 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 21 
 
-still running: custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF tests/config_flow_steps.py for 1 min; custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:30 CONST tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF tests/features_inputs.py for 0 min
+still running: custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF tests/features_inputs.py for 1 min; custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/services.py:983 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:30 CONST tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE

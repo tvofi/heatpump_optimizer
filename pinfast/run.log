@@ -65,3 +65,4 @@
 17:39:46 harmless comment under tests/config_flow_steps.py: LIVES 39s
 17:39:46 KILLED custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL by tests/config_flow_steps.py (41s): an untouched stored price sensor satisfies the entity source and is kept; price_entity: one already in force that is down does not block its page; an unchanged 
 17:39:46 KILLED custom_components/heatpump_optimizer/config_flow.py:3690 GUARD_OFF by tests/config_flow_steps.py (44s): an unparseable window spec is invalid_dhw_windows on this page too; an unparseable HOLIDAY window spec is invalid_dhw_windows on its own field; a rejected hot_w
+17:40:13 crash only custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP under tests/config_flow_steps.py: TypeError: unsupported format string passed to NoneType.__format__
