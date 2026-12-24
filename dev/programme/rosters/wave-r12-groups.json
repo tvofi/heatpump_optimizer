@@ -1854,7 +1854,8 @@
     "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  freq_control.py:FrequencyMap.observe GUARD_OFF 5122248d -- the first five folds of a bucket are a plain mean. freq_control.py:FrequencyMap.observe CMP_BOUND 5122248d -- the fold at exactly FREQ_MIN_SAMPLES samples is the first EWMA fold. One check on the bucket value after 5 and after 6 unequal ratios pins both.",
     "Behaviour D6-s10-01/start-hold-low-limit (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): The start hold writes 35 under a controller low limit of 45. Where: pump_arbiter.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s8-05, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4389, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
-    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it."
+    "Owner order, 25 December: every feature must behave correctly in any supported combination of install: a combination matrix taken from the code and the forms (zones, emitter kinds, valves, stores, heat sources, actuators, heating and cooling, each optional sensor), a test per row or the named reason it stays as today, and the null control (byte-identical without the feature's inputs). A feature must never negatively affect ANY setup in the combination matrix of heating installs (dimension D12), always, for every feature. Compare before and after per row of the D12 matrix (check_scopes.py --population, enumerate.py d12-cells --pairs, tests/generality_matrix.py), in an independent plant: hours under the minimum, overshoot, cost with the store's end heat priced, starts, hot water. No row may get worse beyond the harness's measured noise; a worse row blocks, or the feature stays off there and behaves as today. Design review and fix review block on it.",
+    "Owner decisions, 25 December 00:31 local, on part 2 (the power loop), both the defaults of the design: no loop where the controlled temperature is not read (#4747 stays open for those installations and the pull request says so), and the one repeated extra start of the warm Return arm is accepted."
    ],
    "wave": 12,
    "resume": {
@@ -12544,12 +12545,15 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "handoff",
-    "branch": "handoff/r12-process-valve-colour",
+    "stage": "review",
+    "branch": "handoff-wip/r12-process-valve-colour",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
     "commit": "dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4",
     "next_step": "one valve-colour change on ef96c477829c (aa6518b50e56b0732); card tests and join come back at the new head"
-   }
+   },
+   "carry": [
+    "Owner decision, 25 December 00:31 local: yes to the valves and the standalone card (valve head dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4, which covers d6aa05d97b). The opener prepares its own pull request; its cloud record and pins are done before it opens."
+   ]
   },
   {
    "group": "R12-OWNER-HOME-PATH",
