@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 126 min on 4 workers.
+18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 130 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -30,5 +30,5 @@ OPEN custom_components/heatpump_optimizer/ledger.py:301 BOOLOP -- table's own ve
 UNCHANGED RUN RED tests/entities.py: a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pu
 UNCHANGED RUN RED tests/stress.py: no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 266.0x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 243.9x over 3 re-solves 
 
-still running: null tests/stress.py for 10 min
+still running: null tests/stress.py for 14 min
 VERDICT: INCOMPLETE
