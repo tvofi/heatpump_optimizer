@@ -3,7 +3,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 4.6,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/backtest.py": {
   "rc": 0,
@@ -51,7 +51,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 8.9,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_cycle.py": {
   "rc": 0,

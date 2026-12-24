@@ -50,3 +50,7 @@
 19:28:21 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
 19:28:21 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 19:28:44 unchanged tests/typing_ruler.py: rc=0 failed=0 23s traced
+19:28:50 harmless comment under tests/assistant.py: LIVES 5s
+19:28:50 KILLED custom_components/heatpump_optimizer/assistant.py:472 BOOLOP by tests/assistant.py (1s): a refused float is shown as it was given
+19:29:02 harmless comment under tests/features_actuation.py: LIVES 9s
+19:29:02 KILLED custom_components/heatpump_optimizer/pump_arbiter.py:1892 GUARD_OFF by tests/features_actuation.py (10s): pump_duty_mode observe and off: a releasing room source writes nothing, as the no-source install; control writes the step's mode either way; a switched-off pump
