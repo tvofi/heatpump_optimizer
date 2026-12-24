@@ -38,3 +38,4 @@
 1798136627 HB alive
 1798136762 CKPT QUESTION: code is at handoff/r12-fix-nzone-cycle-surface-p2 cb41cd00b5713fac131af0c571f7c5afebb088b9. body_push refuses the body for the carry alone (R12-NZONE-CONFIG-FLOW is no group of round 11's roster), after two format points I am fixing now; it keeps the body at handoff-wip/r12-fix-nzone-cycle-surface-p2-body. I do not push past the guard on my own. Shall the body stay there, may I run body_push with its carry check reading origin/handoff/audit-r12-roster, or shall I write the finding without a marker? snapshot 9e867cced542
 1798136969 INBOX acked through 8
+1798137232 HB alive
