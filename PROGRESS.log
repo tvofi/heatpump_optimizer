@@ -13,3 +13,4 @@
 1798101119 HB alive
 1798101724 HB alive
 1798101729 DONE finished: result is final
+1798101741 CKPT CORRECTION: the earlier 'DONE finished: result is final' was premature. The record on ciproxy/nzone-schema-2d9479b7 was a stale FAIL from a run cut off by the background time limit; no verdict is final. The whole test is resuming from features.py and is still running; the record will be rewritten. snapshot 7e036deb7c10
