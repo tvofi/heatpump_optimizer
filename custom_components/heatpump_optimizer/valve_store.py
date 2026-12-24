@@ -64,13 +64,15 @@ def coupling_flux_kw(
 
     ``phi`` of the pump's flow, ``pump_heat_kw / spread``, crosses at the
     outlet's lead over the wood tank. It is never negative and never above
-    the wood tank's ceiling. In one step it never passes the two tanks'
-    equilibrium (``C_eq = C_buf C_w / (C_buf + C_w)``). Elementwise for the batch twin."""
+    the wood tank's ceiling. In one step it moves at most what evens out the
+    two tanks (``C_eq (T_buf - T_wood)``, ``C_eq = C_buf C_w / (C_buf + C_w)``),
+    so it never leaves the buffer below the wood tank: the outlet drives the
+    flux, the tanks bound it. Elementwise for the batch twin."""
     c_buf, c_w = capacities_kwh_k
     spread = offset_k if offset_k >= CHARGE_OFFSET_MIN_K else COUPLING_SPREAD_PRIOR_K
     lead = charging_outlet_c(buf_c, offset_k, ceiling_c) - wood_c
     flux = phi * (pump_heat_kw / spread) * lead
-    bound = c_buf * c_w / (c_buf + c_w) * lead / dt_hours
+    bound = c_buf * c_w / (c_buf + c_w) * (buf_c - wood_c) / dt_hours
     room = (WOOD_TANK_MAX_TEMP - wood_c) * c_w / dt_hours
     if np.ndim(flux) == 0 and np.ndim(wood_c) == 0:
         return max(min(flux, bound, room), 0.0)
@@ -136,6 +138,14 @@ def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float
     if ceiling_c is None or not offset_k >= CHARGE_OFFSET_MIN_K:
         return None
     return np.maximum(full_kw * (ceiling_c - temp_c) / offset_k, 0.0)
+
+
+def outlet_rate_cap(ceiling_c: float, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float) -> Any:
+    """The fastest the buffer warms while ``pump_kw`` of its input leaves an
+    outlet held at ``ceiling_c``, K/h: the pump lifts the tank to its ceiling
+    and no further, and what warms it without the pump (a wood fire, a combi
+    store's hot-water side) is not the pump's to limit."""
+    return np.maximum(dT_buf - pump_kw / c_buf, (ceiling_c - T_buf) / max(dt_hours, 1e-6))
 
 
 def valve_ua(p: ThermalParameters) -> float:
@@ -220,7 +230,7 @@ def single_valve_rates(
     p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
     outdoor_temp: float, u_eff: float, valve_target: float | None,
     dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
-    room_heat_kw: tuple[float, float] | None = None,
+    room_heat_kw: tuple[float, float] | None = None, pump_kw: Any = None,
 ) -> tuple[Any, Any, Any, Any]:
     """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
     refused kW, second-source kW), floats or batch arrays through one
@@ -231,6 +241,8 @@ def single_valve_rates(
     charges the tank, the valve feeds the slab at the curve (or the tank
     when colder), the draw is bounded by the energy the tank holds above
     the slab, and the ``buffer_max_temp`` clamp books what it refuses.
+    ``pump_kw`` is the pump's part of ``thermal_power`` (all of it when not
+    given), which its maximum outlet limits too (:func:`outlet_rate_cap`).
     """
     ua = valve_ua(p)
     c_buf = buffer_capacity(p)
@@ -257,6 +269,9 @@ def single_valve_rates(
     dT_buf = (thermal_power - q_slab - q_buf_loss) / c_buf
     headroom_k = np.maximum(0.0, p.buffer_max_temp - T_buf)
     dT_cap = headroom_k / max(dt_hours, 1e-6)
+    if p.pump_max_outlet_c is not None:
+        dT_cap = np.minimum(dT_cap, outlet_rate_cap(
+            p.pump_max_outlet_c, dT_buf, thermal_power if pump_kw is None else pump_kw, T_buf, c_buf, dt_hours))
     refused = np.maximum(0.0, dT_buf - dT_cap) * c_buf
     # Off, the slab gets the store's draw exactly as before the source existed.
     q_emitted = q_slab + source_kw if lifted else q_slab
@@ -302,8 +317,8 @@ def valve_hold_temperature(
 ) -> float:
     """The lowest tank temperature whose draw behind the valve is ``need_kw``.
 
-    Capped at the curve the valve mixes down to and ``buffer_max_temp``: heat
-    above it reaches no emitter. Where a thermostat keeps its tank
+    Capped at the curve the valve mixes down to and the hottest the pump charges
+    the tank (``buffer_charge_max_c``): heat above the curve reaches no emitter. Where a thermostat keeps its tank
     (R10-BUFFER-STORE), and so where its first step starts from.
     """
     p = model.params
@@ -315,7 +330,7 @@ def valve_hold_temperature(
     # Its inverse is the same line read the other way, and a need past the
     # highest kink's draw holds that kink.
     kinks = sorted({
-        min(t, p.buffer_max_temp) for _, top, zone in circuits for t in (top, zone)
+        min(t, p.buffer_charge_max_c) for _, top, zone in circuits for t in (top, zone)
     })
     return float(np.interp(need_kw, [_circuit_draw(circuits, k) for k in kinks], kinks))
 
@@ -325,10 +340,10 @@ def valve_top_draw(
     wind_speed: float, precipitation: float,
 ) -> float:
     """The most the emitters can draw behind the valve, kW: the tank at the
-    curve's top (or ``buffer_max_temp``), past which a hotter tank adds nothing."""
+    curve's top (or ``buffer_charge_max_c``), past which a hotter tank adds nothing."""
     circuits = _valve_draw_circuits(
         model, state, outdoor_temp, wind_speed, precipitation)
-    return _circuit_draw(circuits, model.params.buffer_max_temp)
+    return _circuit_draw(circuits, model.params.buffer_charge_max_c)
 
 
 
@@ -349,7 +364,7 @@ def valve_top_equilibrium(
     p = model.params
     (ua_rad, top_rad, _), (ua_floor, top_floor, _) = _valve_draw_circuits(
         model, state, outdoor_temp, wind_speed, precipitation)
-    t_rad, t_floor = min(top_rad, p.buffer_max_temp), min(top_floor, p.buffer_max_temp)
+    t_rad, t_floor = min(top_rad, p.buffer_charge_max_c), min(top_floor, p.buffer_charge_max_c)
     u_upper, u_lower = model._zone_loss(wind_speed, precipitation)
 
     def rates(x: np.ndarray) -> np.ndarray:

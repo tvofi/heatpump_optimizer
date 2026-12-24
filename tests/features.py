@@ -38892,7 +38892,7 @@ R.check(
 
 _wf_wood = np.full(_wf_n, 70.0)
 _wf_c2, _, _, _wf_raw2, _wf_dr2, _, _ = _wf_run(wood=_wf_wood)
-_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood)
+_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood, _wf_dt)
 R.check(
     "wood_temps goes through the production planner-draw helper",
     np.array_equal(_wf_dr2, _wf_coil) and not np.array_equal(_wf_dr2, _wf_raw2),

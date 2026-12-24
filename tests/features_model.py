@@ -1097,7 +1097,7 @@ for _hy_tz in (False, True):
         _hy_ct = _hy_cm.simulate_trajectory_with_dhw(
             _hy_cs, np.full(8, 1.5), np.full(8, 1.0), _hy_cw, step_hours=_hy_hrs)
         _hy_cx = _hy_combi_net(_hy_cm, _hy_ct[5], np.full(8, 1.0),
-                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0))
+                               _hy_cm.dhw_draw_rates(_hy_hrs % 24.0), np.full(8, -5.0), 0.25)
         _hy_ce = _hy_replace(_hy_cw, buffer_exo_kw=_hy_cx)
         _hy_csc = _hy_cm.simulate_trajectory(_hy_cs, np.full(8, 1.5), _hy_ce)
         _hy_cb = _hy_cm.simulate_trajectory_batch(_hy_cs, np.full((1, 8), 1.5), _hy_ce)
@@ -1672,6 +1672,10 @@ _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
     ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
+    # At its rating a combi store refuses what its standing loss does not take.
+    ("thermal_model", "combi_dhw_net_kw"): (
+        lambda r: _tr_tm.combi_dhw_net_kw(
+            _tr_tm_model(r), _tr_combi[r], _tr_combi[r].rating_max_temp, 3.0, 0.0, -5.0, 0.25), "more"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
     ("valve_store", "single_valve_rates"): (
@@ -5680,14 +5684,15 @@ _cp_p = _hm_tm.ThermalParameters(
     topology_layout_override="two_tank_4way", wood_tank_volume=500.0, tank_coupling="joined",
     pump_inlet="joining_pipe", coupling_phi=0.3, charge_offset_space_k=20.0)
 _cp_m = _hm_tm.ThermalModel(_cp_p)
+# The buffer is the hotter tank: the flux is bounded by its lead over the wood tank (R12 D2-s1-03).
 _cp_s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
-                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+                            buffer_tank_temperature=62.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
 _cp_o = _cp_m.simulate_step(_cp_s, 2.0, 0.0, dt_hours=0.05, measured_heat_kw=6.0)
 _cp_args = (_cp_p.wood_tank_thermal_mass, (_cp_o.wood_tank_temperature - 60.0) / 0.05,
             _cp_p.wood_tank_heat_loss_coefficient * (60.0 - _cp_p.tank_room_temp))
 _cp_tail = (6.0, _tc_vs.COUPLING_SPREAD_PRIOR_K if _cp_p.charge_offset_space_k < _tc_vs.CHARGE_OFFSET_MIN_K
             else _cp_p.charge_offset_space_k,
-            _tc_vs.charging_outlet_c(45.0, _cp_p.charge_offset_space_k, _cp_p.pump_max_outlet_c), 60.0)
+            _tc_vs.charging_outlet_c(62.0, _cp_p.charge_offset_space_k, _cp_p.pump_max_outlet_c), 60.0)
 _cp_hit = _tt_fl.coupling_phi_sample(*_cp_args, _cp_m._step_wood_draw_kw, *_cp_tail)
 _cp_no = _tt_fl.coupling_phi_sample(*_cp_args, 0.0, *_cp_tail)
 R.check("the phi estimator is unbiased on a wood-first fixture",
@@ -6683,5 +6688,173 @@ R.check(
     and _md_rt_ovr == ([23.0], 23.0),
     f"ovr={_md_rt_ovr!r} we={_md_rt_we!r} hol={_md_rt_hol!r} wd={_md_rt_wd!r}",
 )
+
+R.section("R12-SEAM-plant-shape-F: the pump's outlet, the coupling, the coil and the zone page on each set-up")
+# Each set-up is a tests/plant_cells.py cell read through from_config, so the
+# plant walked here is the plant the card draws.
+import plant_cells as _pf_pc  # noqa: E402
+from heatpump_optimizer import config_flow as _pf_cf  # noqa: E402
+from heatpump_optimizer import const as _pf_c, thermal_model as _pf_tm, valve_store as _pf_vs  # noqa: E402
+
+_PF_N, _PF_OUTLET = 24, 55.0
+
+
+def _pf_plant(cell, base=None, **over):
+    """The parameters of a cell on ``base``, with fields set over them."""
+    p = _pf_tm.ThermalParameters.from_config({**(base or {}), **_pf_pc.TOGGLES[cell]})
+    for key, value in over.items():
+        assert hasattr(p, key), key
+        setattr(p, key, value)
+    return p
+
+
+def _pf_state(buffer_c, wood_c=None):
+    return _pf_tm.ThermalState(
+        room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+        buffer_tank_temperature=buffer_c, dhw_temperature=buffer_c, wood_tank_temperature=wood_c, outdoor_temperature=0.0)
+
+
+# D2-s1-02: a combi store keeps the plain tank step's two limits on a hot-water charge.
+def _pf_charge(p, start_c, dhw_kw=1.5, draw_kw=0.0):
+    """The store's walk under a hot-water charge alone: no space heat, and a house at the store's start draws none."""
+    return np.asarray(_pf_tm.ThermalModel(p).simulate_trajectory_with_dhw(
+        replace(_pf_state(start_c), slab_temperature=start_c, upper_floor_temperature=start_c, lower_floor_temperature=start_c,
+                room_temperature=start_c),
+        np.zeros(_PF_N), np.full(_PF_N, dhw_kw), _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 5.0)),
+        dhw_draw_rates=np.full(_PF_N, draw_kw))[5])
+
+
+_pf_cb = {f"zones {z}, offset {off:g}": (
+    _pf_charge(_pf_plant("pump outlet 55 C, combi", two_zone_enabled=z, charge_offset_dhw_k=off), 54.0),
+    _pf_charge(_pf_plant("pump outlet 55 C, combi", two_zone_enabled=z, charge_offset_dhw_k=off, pump_max_outlet_c=None), 54.0))
+    for z in (False, True) for off in (0.0, 5.0)}
+R.check("D2-s1-02: a hot-water charge never lifts a combi store past the pump's outlet; null: with none entered it does",
+        all(float(a.max()) <= _PF_OUTLET + 1e-9 and float(b.max()) > _PF_OUTLET + 1.0 for a, b in _pf_cb.values()),
+        f"{ {k: (round(float(a.max()), 3), round(float(b.max()), 3)) for k, (a, b) in _pf_cb.items()} }")
+_pf_rate = _pf_plant("pump outlet 55 C, combi", pump_max_outlet_c=None, buffer_max_temp=70.0, dhw_setpoint=58.0,
+                     dhw_combi_legionella_force=False)
+_pf_top = _pf_rate.dhw_store.rating_max_temp
+_pf_rate_w = _pf_charge(_pf_rate, 57.0)
+R.check("D2-s1-02: the store's own rating stops the charge below the buffer's",
+        _pf_top < _pf_rate.buffer_max_temp and float(_pf_rate_w.max()) <= _pf_top + 1e-9
+        and float(_pf_rate_w.max()) > _pf_top - 0.5, f"{_pf_top} {float(_pf_rate_w.max())}")
+# One law: the space step's flux is what the plain tank step does to the same store, less its loss.
+_pf_one = []
+for _pf_ceil in (None, _PF_OUTLET):
+    for _pf_t in (40.0, 54.5, 57.9, 59.0):
+        _pf_m = _pf_tm.ThermalModel(replace(_pf_rate, pump_max_outlet_c=_pf_ceil))
+        _pf_st = _pf_m.params.dhw_store
+        _pf_net = _pf_tm.combi_dhw_net_kw(_pf_m, _pf_st, _pf_t, 1.5, 0.8, 5.0, 0.25)
+        _pf_step = _pf_m.simulate_dhw_step(_pf_t, _pf_tm.dhw_charge_kw(_pf_m, _pf_t, 1.5, 5.0), 0.0, 0.25, 0.8)
+        _pf_one.append(_pf_t + (_pf_net - _pf_st.ua_kw_per_c * (_pf_t - _pf_st.ambient_c)) * 0.25
+                       / _pf_st.capacity_kwh_per_c - _pf_step)
+R.check("D2-s1-02: the combi flux moves the store exactly as the plain tank step does, at and off both limits",
+        max(map(abs, _pf_one)) < 1e-9, f"{_pf_one}")
+
+# D2-s1-03: the coupling evens out the two tanks at most, from the joined-tanks cell's own offset.
+_pf_jn = _pf_plant("joined tanks, supply probe", _pf_pc.TWO_TANK)
+_pf_caps = (0.58, 0.58)
+
+
+def _pf_after(b, w, offset, caps=_pf_caps, dt=0.25, kw=1e6):
+    q = _pf_vs.coupling_flux_kw(kw, b, w, offset, 1.0, caps, dt)
+    return q, b - q * dt / caps[0], w + q * dt / caps[1]
+
+
+_pf_cp = [_pf_after(b, w, off, caps) for off in (0.0, 0.5, _pf_jn.charge_offset_space_k, 20.0)
+          for caps in (_pf_caps, (0.1, 2.0), (2.0, 0.1)) for b, w in ((50.0, 48.0), (50.0, 49.99), (70.0, 20.0))]
+R.check("D2-s1-03: however large the flow and the offset, one step leaves the buffer no colder than the wood tank",
+        _pf_vs.tanks_coupled(_pf_jn) and _pf_jn.charge_offset_space_k == 5.0
+        and all(q > 0.0 and b2 >= w2 - 1e-9 for q, b2, w2 in _pf_cp), f"{[(b, w) for _, b, w in _pf_cp]}")
+R.check("D2-s1-03 null: with the buffer level with the wood tank or colder nothing crosses; a small flow stays the "
+        "outlet-driven flux",
+        all(_pf_after(b, 50.0, 5.0)[0] == 0.0 for b in (50.0, 48.0))
+        and abs(_pf_after(50.0, 40.0, 5.0, kw=0.5)[0] - 0.5 / 5.0 * 15.0) < 1e-12)
+
+# D2-s1-04: the coil takes from the wood tank what it credits to the draw.
+_pf_wp = _pf_plant("wood coil, 100 L wood tank", _pf_pc.TWO_TANK)
+_pf_wi = _pf_wp.dhw_inlet_reference
+
+
+def _pf_coil(wood_c, draw_kw, tank_c, dt, p=_pf_wp):
+    """(balance error kWh, wood end, draw left) of one coil step: the heat spared the hot-water tank less the wood's."""
+    s = _pf_state(45.0, wood_c)
+    left = _pf_tm.ThermalModel(p).apply_dhw_coil(s, draw_kw, tank_c, dt)
+    spared = (draw_kw - left) * _pf_tm.dhw_draw_scale(tank_c, _pf_wi)
+    return (spared * dt - (wood_c - s.wood_tank_temperature) * p.wood_tank_thermal_mass, s.wood_tank_temperature, left)
+
+
+_pf_cl = [_pf_coil(w, q, t, dt) for w in (_pf_wi - 2.0, _pf_wi, _pf_wi + 1.0, 55.0, 90.0) for q in (0.0, 1.0, 15.0, 60.0)
+          for t in (_pf_wi, 25.0, 55.0) for dt in (0.25, 1.0)]
+R.check("D2-s1-04: the wood tank loses exactly the heat the coil spares the hot-water tank, and never cools past the inlet",
+        _pf_wp.dhw_coil_active and len(_pf_cl) == 120 and all(abs(e) < 1e-9 for e, _, _ in _pf_cl)
+        and all(w >= _pf_wi - 2.0 - 1e-9 for _, w, _ in _pf_cl) and _pf_coil(55.0, 15.0, 55.0, 1.0)[1] >= _pf_wi - 1e-9,
+        f"{max(abs(e) for e, _, _ in _pf_cl)}")
+_pf_big = _pf_coil(55.0, 1.0, 55.0, 0.25)
+R.check("D2-s1-04 null: a coil the tank can feed splits the draw as before",
+        _pf_big[2] == _pf_tm.dhw_coil_draw_reduction(1.0, 55.0, _pf_wp.dhw_setpoint, _pf_wi)[0], f"{_pf_big}")
+_pf_dp = _WfPlanner(_pf_tm.ThermalModel(_pf_wp), _PsOptCfg())
+_pf_pl = [(float(_pf_dp._dhw_planner_draws(np.array([15.0]), np.array([55.0]), dt)[0]), _pf_coil(55.0, 15.0, t, dt)[2])
+          for dt in (0.25, 1.0) for t in (25.0, 40.0, 55.0)]
+R.check("D2-s1-04: the planner credits what the walk's coil gives at the mixed-use temperature or above, never more below it",
+        all(plan >= walk - 1e-9 for plan, walk in _pf_pl)
+        and all(abs(_pf_pl[i][0] - _pf_pl[i][1]) < 1e-9 for i in (1, 2, 4, 5)), f"{_pf_pl}")
+
+# D2-s2-04 over the D12 rows it reaches: zones by store by outlet, scalar and batch.
+_pf_rows, _pf_bad = {}, []
+for _pf_z in (False, True):
+    for _pf_store, _pf_over in (("100 L", {}), ("35 L, sub-stepped", {"buffer_tank_volume": 35.0}),
+                                ("combi", {"dhw_enabled": True, "dhw_combi_tank_enabled": True}),
+                                *([("two tanks", {"wood_tank_configured": True, "wood_tank_volume": 300.0})] if _pf_z else []),
+                                *([("direct slab", {"topology_layout_override": "valve_upper_direct_slab",
+                                                   "max_electrical_power": 1.0})  # else the floor on raw tank water takes it all
+                                 ] if _pf_z else [])):
+        for _pf_start in (40.0, 54.0, 56.0):
+            _pf_w = {}
+            for _pf_ceil in (_PF_OUTLET, None, 200.0):
+                _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0,
+                                                      **{**_pf_over, "pump_max_outlet_c": _pf_ceil}))
+                _pf_s = _pf_state(_pf_start, 50.0 if _pf_store == "two tanks" else None)
+                _pf_wx = _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 0.0))
+                _pf_a = _pf_m.simulate_trajectory(_pf_s, np.full(_PF_N, 4.0), _pf_wx)
+                _pf_b = _pf_m.simulate_trajectory_batch(_pf_s, np.full((2, _PF_N), 4.0), _pf_wx)
+                if not all(np.array_equal(np.asarray(_pf_a[i]), _pf_b[k][0]) for i, k in
+                           ((0, "room"), (1, "slab"), (4, "buffer"), (5, "refused"))):
+                    _pf_bad.append((_pf_z, _pf_store, _pf_start, _pf_ceil))
+                _pf_w[_pf_ceil] = (np.asarray(_pf_a[4]), np.asarray(_pf_a[5]))
+            _pf_rows[(_pf_z, _pf_store, _pf_start)] = _pf_w
+R.check("D2-s2-04: the pump never charges the buffer past its outlet, one zone or two, every store; the refused heat is booked",
+        len(_pf_rows) == 24 and all(float(w[_PF_OUTLET][0].max()) <= max(_PF_OUTLET, k[2]) + 1e-9
+                                    and float(w[_PF_OUTLET][1].max()) > 0.0 for k, w in _pf_rows.items()),
+        f"{ {k: round(float(w[_PF_OUTLET][0].max()), 4) for k, w in _pf_rows.items()} }")
+R.check("D2-s2-04: the batch twin walks the same buffer and books the same refusal, bit for bit", not _pf_bad, f"{_pf_bad}")
+R.check("D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches",
+        all(np.array_equal(w[None][i], w[200.0][i]) for w in _pf_rows.values() for i in (0, 1))
+        and all(float(w[None][0].max()) > _PF_OUTLET + 1.0 for w in _pf_rows.values()))
+_pf_fire = {}
+for _pf_z in (False, True):
+    _pf_m = _pf_tm.ThermalModel(_pf_plant("pump outlet 55 C", two_zone_enabled=_pf_z, buffer_max_temp=70.0))
+    _pf_fx = _pf_tm.WeatherSeries(outdoor_temps=np.full(_PF_N, 0.0), external_heat_kw=np.full(_PF_N, 25.0))
+    _pf_fire[_pf_z] = [np.asarray(_pf_m.simulate_trajectory(_pf_state(54.0), np.full(_PF_N, kw), _pf_fx)[4]) for kw in (0.0, 4.0)]
+R.check("D2-s2-04: a wood fire still heats a shared tank past the pump's outlet, and the pump then adds nothing to it",
+        all(float(off.max()) > _PF_OUTLET + 1.0 and np.allclose(on[-1], off[-1], atol=0.6) for off, on in _pf_fire.values()),
+        f"{ {z: (float(a[-1]), float(b[-1])) for z, (a, b) in _pf_fire.items()} }")
+# The plan's own ceilings read the same bound.
+_pf_cm = _pf_plant("pump outlet 55 C", buffer_max_temp=70.0)
+R.check("D2-s2-04: the charge ceiling is the lower of the rating and the outlet, and the settlement never pays above it",
+        (_pf_cm.buffer_charge_max_c, replace(_pf_cm, pump_max_outlet_c=None).buffer_charge_max_c,
+         replace(_pf_cm, pump_max_outlet_c=80.0).buffer_charge_max_c) == (55.0, 70.0, 70.0)
+        and _PsOpt(_pf_tm.ThermalModel(_pf_cm), _PsOptCfg())._buffer_charge_ceiling(15.0) <= _PF_OUTLET
+        and _PsOpt(_pf_tm.ThermalModel(replace(_pf_cm, pump_max_outlet_c=None)), _PsOptCfg())._buffer_charge_ceiling(15.0)
+        > _PF_OUTLET)
+
+# D17-s1-03: any value the two-zone page saves turns Automatic on, the rule's set being the page's own rows.
+_pf_page = {f.key for f in _pf_cf._OPTION_FIELDS if f.step == "thermal_model_zones"} - {_pf_c.CONF_TWO_ZONE_MODE}
+R.check("D17-s1-03: every value of the two-zone page turns Automatic on, Off still wins, and no value leaves one zone",
+        len(_pf_page) == 8 and _pf_page == set(_pf_tm.TWO_ZONE_FIELDS)
+        and all(_pf_tm.two_zone_from_config({k: 0.5}) for k in _pf_page)
+        and all(_pf_plant(cell).two_zone_enabled for cell in ("floor area share", "solar orientation"))
+        and not any(_pf_tm.two_zone_from_config({k: 0.5, _pf_c.CONF_TWO_ZONE_MODE: _pf_c.TWO_ZONE_MODE_OFF}) for k in _pf_page)
+        and not _pf_tm.two_zone_from_config({}), f"{sorted(_pf_page ^ set(_pf_tm.TWO_ZONE_FIELDS))}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

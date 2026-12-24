@@ -53,6 +53,7 @@ from .thermal_model import (
     WeatherSeries,
     _mean_humidity,
     _step_humidity,
+    coil_held_kw,
     dhw_coil_draw_reduction,
     dhw_draw_scale,
     dhw_added_power_kw,
@@ -860,8 +861,13 @@ class DhwPlanner:
         self,
         raw_draw_rates: np.ndarray,
         wood_temps: np.ndarray | None,
+        dt: float,
     ) -> np.ndarray:
-        """Coil-reduced draws for planning. Caller keeps the raw array for physics."""
+        """Coil-reduced draws for planning. Caller keeps the raw array for physics.
+
+        The credit is bounded by the nominal heat the wood tank holds
+        (``coil_held_kw``). The walk debits a tank below the mixed-use
+        temperature less than nominal, so this never credits more than it."""
         if wood_temps is None:
             return raw_draw_rates
         p = self.model.params
@@ -874,6 +880,7 @@ class DhwPlanner:
             idx = i if i <= last else last
             out[i], _ = dhw_coil_draw_reduction(
                 float(rate), float(wt[idx]), setpoint, inlet_temp=inlet,
+                held_kw=coil_held_kw(p, float(wt[idx]), dt),
             )
         return out
 
@@ -920,7 +927,7 @@ class DhwPlanner:
         raw_draw_rates = self.model.dhw_draw_rates(hours_mod)
         # Planners may see the coil; physics must not — simulate_trajectory_with_dhw
         # applies dhw_coil_draw_reduction itself (#400).
-        draw_rates = self._dhw_planner_draws(raw_draw_rates, wood_temps)
+        draw_rates = self._dhw_planner_draws(raw_draw_rates, wood_temps, dt)
 
         floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)
         ready_temps = np.zeros(n_steps)
