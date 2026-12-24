@@ -1861,7 +1861,7 @@
     "commit": "c2802d6e95b3ef6c262a66f0a999fa8f8a8fbcee",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "Part 1 lands in batch D without part 2. Part 2 (the power loop) is with a designer: design/r12-seam-actuation-feedback-p2."
    },
    "prework": {
     "4402": "BLOCKED",
