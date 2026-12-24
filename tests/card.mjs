@@ -1242,7 +1242,11 @@ check("#2257: a schedule estimate's money is the range between its two pricings 
   const saved = note(50, 47);
   check("what-if clamp: a saved minimum above the ceiling is said, not lowered silently",
     /Your saved minimum of 50&nbsp;°C/.test(saved) && /47&nbsp;°C/.test(saved), saved);
-  check("what-if clamp: a minimum under the ceiling has no note", note(42, 45) === "" && note(null, 45) === "");
+  const both = note(50, 47, 48);
+  check("what-if clamp: a saved minimum above the ceiling is the one quoted, whatever was dragged",
+    /Your saved minimum of 50&nbsp;°C/.test(both), both);
+  check("what-if clamp: a minimum at or under the ceiling has no note",
+    note(42, 45) === "" && note(45, 45) === "" && note(null, 45) === "");
 }
 // Reporting only the saving would invite the obvious mistake: a plan is always
 // cheaper if it is allowed to be colder.
@@ -4993,8 +4997,12 @@ const restartStates = (patch = {}) => {
     const freq = optRow(withTopo({ slots: [{ key: "compressor_freq_sensor", label: "Compressor frequency",
       place: "heat_pump", entity: "sensor.hz", domains: ["sensor"] }] }), "Compressor frequency");
     check("a configured feature with its sensor off is told only to turn the sensor on",
-      [wood, freq].every((r) => r.includes(`<span class="fact-sub">${SENSOR_OFF}</span>`)
+      [wood, freq].every((r) => r.includes('<span class="fact-sub">Turn on its sensor in the entity settings: it is off by default</span>')
         && r.includes('data-act="open_options"')), `${wood} | ${freq}`);
+    const unassigned = optRow(withTopo({ slots: [{ key: "compressor_freq_sensor", label: "Compressor frequency",
+      place: "heat_pump", entity: null, domains: ["sensor"] }] }), "Compressor frequency");
+    check("an unassigned frequency sensor slot keeps both steps",
+      unassigned.includes("Configure → ") && unassigned.includes(`; ${SENSOR_OFF}`), unassigned);
     const gone = [
       ["Wood-stove timing", on(`${PFX}_wood_burn_advisor`)],
       ["Compressor frequency", on(`${PFX}_compressor_frequency_advisor`)],
