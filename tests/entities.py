@@ -44125,6 +44125,19 @@ R.check(
     "resolves to HEAD (a gate that cannot fail), so tests/run.sh skips it out "
     "loud; a driver dropped here is the same decision, not a silent pass",
 )
+_MUT_TYPING = "tests/typing_ruler.py"
+_MUT_TY_NET = ["tests/entities.py", _MUT_TYPING]
+_MUT_TY_DRIVE = getattr(_mut, "drivable", lambda a, _r, _e: a)
+_MUT_TY_GOT = [_MUT_TY_DRIVE(list(_MUT_TY_NET), None, env) for env in (
+    {}, {"HPO_TYPING_PYTHON": ""}, {"HPO_TYPING_PYTHON": "python"})]
+R.check(
+    "the typing ruler drives no mutant without the interpreter its census "
+    "needs, and drives them with it (D3-s2-01)",
+    _MUT_TY_GOT == [["tests/entities.py"], ["tests/entities.py"], _MUT_TY_NET]
+    and _typing_ruler_mod.PINNED_ENV == _mut.ENV_DRIVEN.get(_MUT_TYPING)
+    and "allow = drivable(allow, ref, os.environ)" in _inspect.getsource(_mut.main),
+    f"(unset, empty, set) -> {_MUT_TY_GOT}",
+)
 # The ref the drivers are handed is resolved exactly as run.sh reads it:
 # GOLDEN_REF when the environment sets it, HEAD^1 for the nightly otherwise.
 _MUT_FULL_REF = _os.environ.get("GOLDEN_REF", "").strip() or "HEAD^1"

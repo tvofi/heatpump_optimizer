@@ -94,6 +94,7 @@ import tempfile
 import threading
 import time
 import tokenize
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -538,6 +539,28 @@ DEFAULT_SCRIPTS = default_scripts()
 # The instrument mirrors the gate's resolution and, where the gate would
 # skip, drops the driver for this run with the gate's own sentence.
 REF_DRIVEN = ("tests/env_drift.py", "tests/stress.py")
+
+
+# Drivers that check nothing without a variable naming a toolchain:
+# typing_ruler.py runs its mypy census only under HPO_TYPING_PYTHON, and unset it
+# passes every mutant. Rows already recording its kills stay as measured.
+ENV_DRIVEN = {"tests/typing_ruler.py": "HPO_TYPING_PYTHON"}
+
+
+def drivable(allow: list[str], ref: str | None,
+             env: Mapping[str, str]) -> list[str]:
+    """`allow` less the drivers that can check nothing here, each named."""
+    keep = []
+    for s in allow:
+        var = ENV_DRIVEN.get(s)
+        why = (f"{var} is unset, so it checks no mutant"
+               if var and not env.get(var) else
+               ref_skip_reason(ref, ROOT) if s in REF_DRIVEN else None)
+        if why:
+            print(f"  SKIP {s} ({why})")
+        else:
+            keep.append(s)
+    return keep
 
 
 def gate_ref(scope: str, base: str) -> str | None:
@@ -4628,12 +4651,7 @@ def main(argv: list[str] | None = None) -> int:
     # anything here: drop it from the net now, so it never costs a baseline
     # that would then be red for the environment rather than for the code.
     ref = gate_ref(args.scope, args.base)
-    for s in list(allow):
-        if s in REF_DRIVEN:
-            why_skip = ref_skip_reason(ref, ROOT)
-            if why_skip:
-                allow.remove(s)
-                print(f"  SKIP {s} ({why_skip})")
+    allow = drivable(allow, ref, os.environ)
     plan = None
     if args.pin_killed:
         pin_head = _rev(ROOT, "HEAD") or ""
