@@ -2257,3 +2257,10 @@ Recorded with its reason (`orchestrator.md` section 2b). This entry is an append
 
 - **R12-TRIAGE-FRICTION is done and its eight open friction issues (#3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961) belong to R12-GOV-metrics.** The group's pull request #4884 merged as 9f0a815d and left it owning eight open
   issues, each still owing a measurement or a close. By the owner's rule a done group is not left carries-open. R12-GOV-metrics, not yet handed off, owns the figures those issues are measured by. What each still owes is one carry on that group.
+
+### Deviation, 2026-12-24: config-flow-input is built after config-validation
+
+Recorded with its reason (`orchestrator.md` section 2b). This entry is an append: the projections and the objective check are not run again.
+
+- **R12-SEAM-config-validation lands first; R12-SEAM-config-flow-input gains an after edge on it.** Both touch `async_step_user`. config-flow-input moves config-validation's price-source tests onto the two price pages.
+- When R12-MOVE-M4-OPTIONS-SCHEMA goes on the roster, its brief drops #4416 and #4422: config-flow-input fixes them.
