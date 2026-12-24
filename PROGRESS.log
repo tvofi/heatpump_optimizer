@@ -39,3 +39,4 @@
 1798098825 CKPT notes 1-3 read; merging 1a9285d3 and repairing #4411's baseline capture snapshot 2d4be69b033e
 1798099277 CKPT note 2+3 repaired: red on ab8602d7's code, green now; re-pinning, then suites snapshot 2dec9d77e5f9
 1798099282 INBOX acked through 3
+1798099531 CKPT ruled shape in; pins running snapshot f3ec59eafc08
