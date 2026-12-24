@@ -1,0 +1,16 @@
+  FAIL a fuse guard that starves the plan is on the space plan sensor, with its cause, and in one notice (D6-s6-01)  [sensor {'floor_breach_c': 5.5, 'floor_breach_causes': []}, the solve's own figure 5.50, notices {'plan_below_comfort_floor_one': ('plan_below_comfort_floor', {'name': 'House one', 'shortfall': '5.5'})}]
+  FAIL a quiet Off window long enough to cool the house and the tank is named on both sensors and in both notices  [space {'floor_breach_c': 3.8, 'floor_breach_causes': []}, hot water {'floor_breach_c': 19.36, 'floor_breach_causes': ['quiet_off']}, notices {'plan_below_comfort_floor_one': ('plan_below_comfort_floor', {'name': 'House one', 'shortfall': '3.8'}), 'plan_below_hot_water_floor_one': ('plan_below_hot_water_floor_quiet_off', {'name': 'House one', 'shortfall': '19.4'})}]
+  FAIL an on/off compressor the fuse holds off is named as the fuse, not as a quiet window  [{'floor_breach_c': 5.76, 'floor_breach_causes': []} {'plan_below_comfort_floor_one': ('plan_below_comfort_floor', {'name': 'House one', 'shortfall': '5.8'})}]
+3 of 904 FEATURE CHECKS (surface) FAILED
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 528b31ffb7..743618514e 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5003,6 +5003,7 @@ class HeatPumpOptimizer:
+             result, power_caps_extra, space_blocked, dhw_blocked, n_steps,
+             temp_min_bounds, off_steps, quiet_actions,
+         )
++        room_gaps = None
+         tank_gaps = None if self._dhw_requirement is None or not result.dhw_temp_trajectory else hot_water_gaps(
+             self._dhw_requirement, result.dhw_temp_trajectory)
+         plan_breach.publish_causes(result, room_gaps, tank_gaps, plan_breach.Limits(

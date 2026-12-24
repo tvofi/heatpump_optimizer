@@ -1,0 +1,3 @@
+  FAIL a mode that does not solve ends both notices and drops both sensors' figures; one that solves under the same limit keeps them  [mode: (notices before, [room figure, tank figure, notices] after, last solve still held) {'auto': (2, [True, True, True], True), 'comfort': (2, [True, True, True], True), 'economy': (2, [True, True, True], True), 'off': (2, [True, True, True], True), 'boost': (2, [True, True, True], True)}]
+  FAIL a figure that is absent, or no number, is no breach; the hot-water one is not the room's
+2 of 904 FEATURE CHECKS (surface) FAILED

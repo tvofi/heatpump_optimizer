@@ -1,0 +1,21 @@
+head and trial-merge runs: m2_gate rc=1 145s
+head and trial-merge runs: m2_call rc=1 145s
+head and trial-merge runs: surface_union rc=0 147s
+head and trial-merge runs: surface rc=0 147s
+head and trial-merge runs: cratchet rc=0 112s
+head and trial-merge runs: m2_opt rc=1 117s
+head and trial-merge runs: structure_union rc=0 36s
+head and trial-merge runs: docs rc=0 441s
+head and trial-merge runs: drift rc=0 371s
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 5edddfc24fb7260b968a935ad02e100433a4824a
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
+  ok   a derived metric with no budget row is a growth, not a pass
+(entities.py still running at this line) ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
+ALL 904 FEATURE CHECKS (surface) PASSED
+ALL 906 FEATURE CHECKS (surface) PASSED
+STRUCTURE RATCHET PASSED
+ALL 12 typing-ruler source checks PASSED
+  ok   class_excess_loc 16319 <= 16319
+  ok   max_class_loc 7406 <= 7406
+  ok   module_excess_loc 21465 <= 21465
+entities.py: ALL 3291 ENTITY CHECKS PASSED

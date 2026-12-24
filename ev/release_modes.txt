@@ -1,0 +1,5 @@
+RESULT mode=off notices_before=2 notices_after=0 space=None keys=[]
+RESULT mode=comfort notices_before=2 notices_after=0 space=None keys=[]
+RESULT mode=boost notices_before=2 notices_after=0 space=None keys=[]
+RESULT mode=economy notices_before=2 notices_after=0 space=(0.0, []) keys=[]
+RESULT mode=auto notices_before=2 notices_after=0 space=(0.0, []) keys=[]

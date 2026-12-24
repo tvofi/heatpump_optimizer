@@ -1,0 +1,19 @@
+  FAIL a fuse guard that starves the plan is on the space plan sensor, with its cause, and in one notice (D6-s6-01)  [sensor {'floor_breach_c': 5.5, 'floor_breach_causes': ['idle_fuse']}, the solve's own figure 5.50, notices {}]
+  FAIL an entry that unloads clears its own notice and no other's  [raised [], left {}]
+  FAIL a pump mode that makes no hot water is on the hot-water plan sensor and in its own notice, and names no room  [space {}, hot water {'floor_breach_c': 21.27, 'floor_breach_causes': ['pump_mode']}, notices {}]
+  FAIL a quiet Off window long enough to cool the house and the tank is named on both sensors and in both notices  [space {'floor_breach_c': 3.8, 'floor_breach_causes': ['quiet_off']}, hot water {'floor_breach_c': 19.36, 'floor_breach_causes': ['quiet_off']}, notices {}]
+  FAIL a mode that does not solve ends both notices and drops both sensors' figures; one that solves under the same limit keeps them  [mode: (notices before, [room figure, tank figure, notices] after, last solve still held) {'auto': (0, [True, True, False], True), 'comfort': (0, [False, False, False], True), 'economy': (0, [True, True, False], True), 'off': (0, [False, False, False], True), 'boost': (0, [False, False, False], True)}]
+5 of 904 FEATURE CHECKS (surface) FAILED
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 2abbfd8f5c..952d14a78c 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -2270,7 +2270,7 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
+     a failed ranking leaves the attribute out and never fails the cycle.
+     The floor-breach notices are read off this same payload, as the sensors' are.
+     """
+-    issues.note_plan_breaches(coordinator.hass, coordinator.entry, data)
++    pass
+     hp_kw = [  # the numbers only, holes dropped (#1226)
+         float(v) for v in data.get("heat_pump_power_series") or ()
+         if isinstance(v, (int, float))

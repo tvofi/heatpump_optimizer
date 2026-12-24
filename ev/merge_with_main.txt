@@ -1,0 +1,19 @@
+100644 147b256727b40038d92fb89879f5d9ce540b8b5d 1	tests/features_surface.py
+100644 d18b110edec8cf0ab14835c644e0452ff2a58a03 2	tests/features_surface.py
+100644 5e35867d1aa85db270179f69a2cda717af6bc0c9 3	tests/features_surface.py
+
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+Auto-merging custom_components/heatpump_optimizer/strings.json
+Auto-merging custom_components/heatpump_optimizer/translations/da.json
+Auto-merging custom_components/heatpump_optimizer/translations/de.json
+Auto-merging custom_components/heatpump_optimizer/translations/en.json
+Auto-merging custom_components/heatpump_optimizer/translations/fi.json
+Auto-merging custom_components/heatpump_optimizer/translations/nb.json
+Auto-merging custom_components/heatpump_optimizer/translations/sv.json
+Auto-merging tests/entities.py
+Auto-merging tests/features_surface.py
+CONFLICT (content): Merge conflict in tests/features_surface.py
+Auto-merging tests/structure_budgets.json
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16326 + both deltas = 16318
+  re-run the gate that owns this file before pushing

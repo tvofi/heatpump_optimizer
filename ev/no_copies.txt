@@ -1,0 +1,49 @@
+== H 21b15ccd13238630bd97901d2f10990994ae23ca
+COPY-CLAIMED: tests/validate.py defines 'ISSUES', which is production's plan_breach.ISSUES
+
+1 test-file symbol(s) share a name with production.
+A test must import the production symbol, not re-implement
+it: an assertion against a copy fails when the copy changes,
+not when production does. See tests/README.md -- 'import the
+real thing'.
+
+real	0m12.099s
+user	0m11.839s
+sys	0m0.228s
+rc=1
+== null: production symbol renamed
+closure: no test file defines a symbol production also defines
+rc=0
+== 5edddfc24fb7260b968a935ad02e100433a4824a
+closure: no test file defines a symbol production also defines
+rc=0
+== c13ba7ea31f5d6084e2b9c70264e98cc4acc64f8
+COPY-CLAIMED: tests/validate.py defines 'ISSUES', which is production's plan_breach.ISSUES
+
+1 test-file symbol(s) share a name with production.
+A test must import the production symbol, not re-implement
+it: an assertion against a copy fails when the copy changes,
+not when production does. See tests/README.md -- 'import the
+real thing'.
+rc=1
+== origin/main
+closure: no test file defines a symbol production also defines
+rc=0
+== trial merge with main
+COPY-CLAIMED: tests/validate.py defines 'ISSUES', which is production's plan_breach.ISSUES
+
+1 test-file symbol(s) share a name with production.
+A test must import the production symbol, not re-implement
+it: an assertion against a copy fails when the copy changes,
+not when production does. See tests/README.md -- 'import the
+real thing'.
+rc=1
+m2_gate rc=1 145s
+m2_call rc=1 145s
+surface_union rc=0 147s
+surface rc=0 147s
+cratchet rc=0 112s
+m2_opt rc=1 117s
+structure_union rc=0 36s
+
+[exited with code 0]
