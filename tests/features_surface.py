@@ -1380,22 +1380,31 @@ def _fab_live(total, lower=None, basis="commanded"):
     }
 
 
-_FabL = _fab.HeatLossLearned
+def _fab_reanchor(learned, then, basis, live):
+    """The lower floor's way through the one re-anchoring: ``(scale, its count, ratio, its count)``, or None below the gate."""
+    from heatpump_optimizer import zone_learning as zl
+
+    split = zl.Split(*learned[2:])
+    new = zl.reanchored(learned[:2], {zl.LOWER: split}, {zl.LOWER: split.ratio}, {
+        "house_heat_loss_anchor": then[0], "lower_floor_loss_anchor": then[1], "house_heat_loss_basis": basis}, live)
+    return new and (*new[0], *new[1][zl.LOWER])
+
+
 _fab_ra = {
-    "below the gate": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.156)),
-    "no stored anchor": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.0, 0.0), "commanded", _fab_live(0.30)),
-    "unmoved, same basis": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15)),
-    "unmoved, later basis": _fab.reanchor_learned(
-        _FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15, basis="measured_heat")
+    "below the gate": _fab_reanchor((1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.156)),
+    "no stored anchor": _fab_reanchor((1.3, 200, 1.0, 0), (0.0, 0.0), "commanded", _fab_live(0.30)),
+    "unmoved, same basis": _fab_reanchor((1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15)),
+    "unmoved, later basis": _fab_reanchor(
+        (1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15, basis="measured_heat")
     ),
-    "doubled": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
-    "doubled, no evidence": _fab.reanchor_learned(_FabL(1.3, 0, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
-    "scale inexpressible": _fab.reanchor_learned(_FabL(1.3, 2000, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.015)),
-    "two zones, lower doubled": _fab.reanchor_learned(
-        _FabL(1.2, 300, 1.5, 300), (0.08 + 0.07 * 1.5, 0.07), "commanded", _fab_live(0.08 + 0.14 * 1.5, 0.14)
+    "doubled": _fab_reanchor((1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "doubled, no evidence": _fab_reanchor((1.3, 0, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "scale inexpressible": _fab_reanchor((1.3, 2000, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.015)),
+    "two zones, lower doubled": _fab_reanchor(
+        (1.2, 300, 1.5, 300), (0.08 + 0.07 * 1.5, 0.07), "commanded", _fab_live(0.08 + 0.14 * 1.5, 0.14)
     ),
-    "ratio inexpressible": _fab.reanchor_learned(
-        _FabL(1.2, 3000, 2.5, 3000), (0.08 + 0.07 * 2.5, 0.07), "commanded", _fab_live(0.08 + 0.002 * 2.5, 0.002)
+    "ratio inexpressible": _fab_reanchor(
+        (1.2, 3000, 2.5, 3000), (0.08 + 0.07 * 2.5, 0.07), "commanded", _fab_live(0.08 + 0.002 * 2.5, 0.002)
     ),
 }
 _FAB_RA_WANT = {
@@ -1416,7 +1425,7 @@ _fab_ra_wrong = sorted(
         want is not None
         and not (
             _fab_near(_fab_ra[label], want)
-            and (_fab_ra[label].scale_samples, _fab_ra[label].ratio_samples) == (want[1], want[3])
+            and (_fab_ra[label][1], _fab_ra[label][3]) == (want[1], want[3])
         )
     )
 )
@@ -1448,7 +1457,7 @@ R.check(
     and _fab.HOUSE_LOSS_ALPHA == 0.02
     and _fab.HOUSE_LOSS_MAX_STEP == 0.05
     and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
-    and _fab_coord._LEARNER_TRUST_REGION == _fab.LEARNER_TRUST_REGION == 0.5
+    and _fab.LEARNER_TRUST_REGION == 0.5
     and not hasattr(Coord, "_house_heat_loss_anchor"),
     "identity",
 )

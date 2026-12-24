@@ -13,7 +13,7 @@ import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
-from typing import Any, NamedTuple
+from typing import Any
 from weakref import WeakKeyDictionary, WeakSet
 
 import numpy as np
@@ -36,6 +36,7 @@ from .const import (
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
     INTERNAL_GAINS_ALPHA,
     INTERNAL_GAINS_MAX_FACTOR,
+    INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
 )
@@ -45,7 +46,6 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     heat_loss_basis,
-    heat_loss_basis_voids,
     learner_newton_step,
 )
 from .zone_groups import Losses, reanchor_zone_losses, zone_anchor_pair, zone_temperatures
@@ -77,7 +77,7 @@ BUFFER_COOLING_MIN_DELTA = 4.0
 # the lower-envelope trick from the DHW learner deliberately does *not* apply.
 HOUSE_LOSS_ALPHA = 0.02
 # The re-anchor threshold gate: a nameplate edit within this fraction keeps
-# the learned scale verbatim (``reanchor_learned``). It is no per-interval
+# the learned scale verbatim (``reanchor_zones``). It is no per-interval
 # limit: one sample moves the estimate by at most
 # ``HOUSE_LOSS_ALPHA * LEARNER_TRUST_REGION`` of it (``learner_newton_step``).
 HOUSE_LOSS_MAX_STEP = 0.05
@@ -566,15 +566,6 @@ def heat_loss_anchors(params: ThermalParameters, config: Any, earned: bool, rati
     }
 
 
-class HeatLossLearned(NamedTuple):
-    """The two heat-loss learners' values and evidence, as the store carries them."""
-
-    scale: float
-    scale_samples: int
-    ratio: float
-    ratio_samples: int
-
-
 def reanchor_zones(
     level: tuple[float, int], splits: Mapping[str, tuple[float, int]], then: Losses, now: Losses, void: bool,
 ) -> tuple[tuple[float, int], dict[str, tuple[float, int]]] | None:
@@ -620,22 +611,3 @@ def reanchor_zones(
 
 def _figures(values: Iterable[float], digits: int) -> str:
     return ", ".join(f"{value:.{digits}f}" for value in values)
-
-
-def reanchor_learned(
-    learned: HeatLossLearned, then: tuple[float, float], stored_basis: Any, live: Mapping[str, Any]
-) -> HeatLossLearned | None:
-    """``learned`` re-expressed against the UA now configured (:func:`reanchor_zones`); ``None`` below the gate.
-
-    ``then`` is the stored ``(total, lower floor)`` nameplate pair, the total
-    already re-expressed at a voided ratio by the caller; ``live`` is
-    ``heat_loss_anchors`` of the configuration in force. ``None`` is also a
-    store with no anchor to re-express, which the caller adopts on its next
-    save. A basis that voids the evidence zeroes both sample counts.
-    """
-    scale, scale_samples, ratio, ratio_samples = learned
-    new = reanchor_zones(
-        (scale, scale_samples), {"lower floor": (ratio, ratio_samples)}, (then[0], (then[1],)),
-        (live["house_heat_loss_anchor"], (live["lower_floor_loss_anchor"] or 0.0,)),
-        heat_loss_basis_voids(stored_basis, live["house_heat_loss_basis"]))
-    return None if new is None else HeatLossLearned(*new[0], *new[1]["lower floor"])

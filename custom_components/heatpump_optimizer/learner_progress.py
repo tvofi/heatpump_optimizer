@@ -258,6 +258,29 @@ def solar_aperture_walked(samples: int) -> float:
     return 1.0 - (1.0 - SOLAR_APERTURE_ALPHA) ** walk
 
 
+def _colder(state: ThermalState, zone: float) -> str | None:
+    """The house and lower folds' own ΔT gate, on the reading in force now."""
+    return "colder" if zone - state.outdoor_temperature < HOUSE_LOSS_MIN_DELTA else None
+
+
+def _loss_wait(state: ThermalState, zone: float) -> str | None:
+    """What a heat-loss fold on ``zone`` waits for: that gate, then the folds' dark one (#2223)."""
+    return _colder(state, zone) or ("darker" if is_sunlit_interval(state.solar_radiation) else None)
+
+
+def _group_rows(
+    state: ThermalState, params: ThermalParameters, groups: Mapping[str, tuple[int, str | None]], rates: Mapping[str, Any],
+) -> dict[str, tuple[LearnerInputs, Freeze | None]]:
+    """The row of every zone group in ``groups``, and what holds its ratio back."""
+    rows = {}
+    for group, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
+        if group.group_id in groups:
+            (count, why), name = groups[group.group_id], zone_place(group.group_id)
+            rows[name] = (LearnerInputs(True, count, None, house_loss_confidence, _loss_wait(state, air), rates[name]),
+                          (why, None) if why else None)
+    return rows
+
+
 def learner_progress_view(
     state: ThermalState,
     params: ThermalParameters,
@@ -281,17 +304,8 @@ def learner_progress_view(
         for name, n in zip(("house", "lower", "solar"), samples)
     } | {zone_place(group): count for group, (count, _held) in (groups or {}).items()}
     rates = snapshot_rates(snapshots, now, counts)
-    outdoor = state.outdoor_temperature
-
-    # The house, lower and gains folds' own dark gate (#2223), on the reading now.
-    darker = "darker" if is_sunlit_interval(state.solar_radiation) else None
-
-    def colder(zone: float) -> str | None:
-        # The house and lower folds' own ΔT gate, on the reading in force now.
-        return "colder" if zone - outdoor < HOUSE_LOSS_MIN_DELTA else None
-
-    house_cold = colder(learned_zone_temperature(state, params))
-    house_wait = house_cold or darker
+    house_air = learned_zone_temperature(state, params)
+    house_cold, house_wait = _colder(state, house_air), _loss_wait(state, house_air)
     # The aperture folds inside the house learner, behind its ΔT gate and
     # ahead of its dark one.
     irradiance = float(state.solar_radiation or 0.0)
@@ -304,7 +318,7 @@ def learner_progress_view(
         "lower": LearnerInputs(
             params.two_zone_enabled and not params.nzone_active and bool(config.lower_floor_temp_entity),
             counts["lower"], None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
-            colder(state.lower_floor_temperature) or darker, rates["lower"],
+            _loss_wait(state, state.lower_floor_temperature), rates["lower"],
         ),
         "solar": LearnerInputs(
             bool(config.solar_aperture_learning_enabled), counts["solar"],
@@ -319,9 +333,6 @@ def learner_progress_view(
         ),
     }
     held = dict(frozen or {})
-    for spec, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
-        if (row := (groups or {}).get(spec.group_id)) is not None:
-            name = zone_place(spec.group_id)
-            learners[name] = LearnerInputs(True, row[0], None, house_loss_confidence, colder(air) or darker, rates[name])
-            held[name] = held.get("lower") or ((row[1], None) if row[1] else None)
+    for name, (inputs, why) in _group_rows(state, params, groups or {}, rates).items():
+        learners[name], held[name] = inputs, held.get("lower") or why
     return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}

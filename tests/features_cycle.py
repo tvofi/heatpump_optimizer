@@ -799,7 +799,7 @@ def _zn_still(groups=None, days=2, **how):
     coord = _zn_house(groups or _zn_groups())
     ratios = _zn_run(coord, _ZN_OFF, days=days, **how)[3][-1]
     counts = [coord._splits[f"g{z}"].samples for z in (1, 2, 3)]
-    return ratios, counts, coord._house_heat_loss_samples, _zn_zl.watch_of(coord).held, coord
+    return ratios, counts, coord._house_heat_loss_samples, _zn_zl.watch_of(coord, coord._thermal_params).held, coord
 
 
 _zn_every = {

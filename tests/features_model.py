@@ -3045,7 +3045,7 @@ def _hw_step(*args):
 
 
 async def _hw_interval(coord, *args):
-    _hw_calls.append((args[4], "replay"))
+    _hw_calls.append((args[1], "replay"))
     return await _hw_real[1](coord, *args)
 
 
@@ -4034,8 +4034,8 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
     c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)  # the room stand-in
     calls, seen, real = [], {}, (_nl_cm._replay_interval, c._close_fabric_interval)
 
-    async def spy(coord, state, power, start, dt_h, label, heat_kw):
-        calls.append((label, heat_kw, state.lower_floor_temperature))
+    async def spy(coord, interval, label, heat_kw):
+        calls.append((label, heat_kw, interval.state.lower_floor_temperature))
         return replay
 
     def close():
@@ -4141,8 +4141,8 @@ def _tl_two_closes(*, first_replay):
     c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
     opened, real = [], _nl_cm._replay_interval
 
-    async def spy(coord, state, power, start, dt_h, label, heat_kw):
-        opened.append(state.lower_floor_temperature)
+    async def spy(coord, interval, label, heat_kw):
+        opened.append(interval.state.lower_floor_temperature)
         return first_replay if len(opened) == 1 else _TL_END
 
     _nl_cm._replay_interval = spy
@@ -4218,9 +4218,9 @@ def _tl_slab_open(*, carried=True, **config):
     c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
     opened, real = [], (_nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw)
 
-    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+    async def spy(coord, interval, label, heat_kw):
         if label == "Slab estimate":
-            opened.append(state.lower_floor_temperature)
+            opened.append(interval.state.lower_floor_temperature)
         return None
 
     _nl_cm._replay_interval, _nl_cm.draw_range.space_draw_kw = spy, lambda *a, **k: 2.0
@@ -4273,7 +4273,7 @@ def _tl_span(*, two_zone=True, lower=False, replay=_TL_END):
     meter.observe_counters(_NL_T1, 100.0, None, configured=True, cadence_h=0.5, bounds_h=(0.25, 6.0), max_heat_kw=10.0)
     real = _nl_cm._replay_interval
 
-    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+    async def spy(coord, interval, label, heat_kw):
         return replay
 
     _nl_cm._replay_interval = spy
@@ -5199,16 +5199,17 @@ try:
     _rs_c_none = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
     _rs_st = _RsTS(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=-5.0)
     _rs_t = _NlDatetime(2026, 2, 1, 12, 0, tzinfo=_NL_UTC)
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_none, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _rs_iv = _rs_coord_mod.FabricInterval(_rs_st, _rs_t, _rs_t + timedelta(minutes=15), 0.25, 1.5)
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_none, _rs_iv, "House", 4.0))
     _rs_none_args = list(_rs_seen_args[-1][1])
     _rs_c_zero = _rs_coord_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.ms"}))
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_iv, "House", 4.0))
     _rs_empty_args = list(_rs_seen_args[-1][1])
     _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=0.0, last_at=_rs_t)}
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_iv, "House", 4.0))
     _rs_zero_args = list(_rs_seen_args[-1][1])
     _rs_plan_mod._STATES[_rs_c_zero] = {"a": _rs_plan_mod.SlotState(mean_kw=2.0, last_at=_rs_t)}
-    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_st, 1.5, _rs_t, 0.25, "House", 4.0))
+    _nl_aio.run(_rs_coord_mod._replay_interval(_rs_c_zero, _rs_iv, "House", 4.0))
     _rs_act_args = list(_rs_seen_args[-1][1])
 finally:
     _rs_coord_mod._await_off_loop = _rs_real_off_loop
@@ -6694,11 +6695,11 @@ async def _r12_check_replay_logs():
         _r12_co._run_in_process = lambda *a, **k: (_ for _ in ()).throw(_r12_co.ProcessWorkerUnavailable("bypass"))
         _R12TM.simulate_step = lambda self, *a, **k: (_ for _ in ()).throw(TypeError("boom"))
         for _ in range(3):
-            await _r12_co._replay_interval(coord, st, 2.0, now, 0.25, "House scale", None)
+            await _r12_co._replay_interval(coord, iv, "House scale", None)
             await _r12_co._hybrid_replayed(coord, iv, object(), None)
         n_warn = len([m for m in cap.warnings if "learning simulation failed" in m])
         _R12TM.simulate_step = real_step
-        ok_r = await _r12_co._replay_interval(coord, st, 2.0, now, 0.25, "House scale", None)
+        ok_r = await _r12_co._replay_interval(coord, iv, "House scale", None)
         ok_h = await _r12_co._hybrid_replayed(coord, iv, object(), None)
         n_res = len([m for m in cap.infos if "Resolved: replay failed:" in m])
         return n_warn, n_res, ok_r is not None, ok_h is not None
@@ -7908,7 +7909,7 @@ R.check(
 )
 # R12-SEAM-plant-shape (#4671): an estimated thermal-power source does not earn measured_heat;
 # a metered heat source (including with estimated electrical power, a heat counter, or flow heat) does.
-from heatpump_optimizer.fabric_learning import HeatLossLearned as _hb_hll, reanchor_learned as _hb_reanchor  # noqa: E402
+from heatpump_optimizer import zone_learning as _hb_zl  # noqa: E402
 _hb_base = {_ps_const.CONF_POWER_ENTITY: "sensor.hp_power", _ps_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_heat"}
 _hb_est = {**_hb_base, _ps_const.CONF_THERMAL_POWER_SOURCE: "estimate"}
 _hb_auto = {**_hb_base, _ps_const.CONF_THERMAL_POWER_ENTITY: "sensor.hp_estimated_heat"}
@@ -7917,9 +7918,9 @@ _hb_cnt = {**_hb_est, _ps_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hp_heat_kwh"}
 _hb_flow = {_ps_const.CONF_POWER_ENTITY: "sensor.hp_power", _ps_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
             _ps_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup", _ps_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret"}
 _hb_est_basis = _ps_tm.heat_loss_basis(_hb_est, True)
-_hb_after = _hb_reanchor(_hb_hll(1.2, 500, 1.0, 0), (0.2, 0.0), "metered",
-                         {"house_heat_loss_anchor": 0.2, "lower_floor_loss_anchor": None,
-                          "house_heat_loss_basis": _hb_est_basis, "heat_loss_zone_entities": {}})
+_hb_after = _hb_zl.reanchored((1.2, 500), {_hb_zl.LOWER: _hb_zl.Split()}, {_hb_zl.LOWER: 1.0},
+                              {"house_heat_loss_anchor": 0.2, "lower_floor_loss_anchor": None, "house_heat_loss_basis": "metered"},
+                              {"house_heat_loss_anchor": 0.2, "lower_floor_loss_anchor": None, "house_heat_loss_basis": _hb_est_basis})
 R.check(
     "estimated thermal source does not earn measured_heat or void metered evidence (#4671)",
     _ps_tm.heat_loss_basis(_hb_base, True) == "measured_heat"
@@ -8982,7 +8983,7 @@ from homeassistant.util import dt as _la_dt  # noqa: E402
 from harness import FakeEntry as _la_Entry, FakeHass as _la_Hass  # noqa: E402
 from heatpump_optimizer import (  # noqa: E402
     accuracy as _la_acc, boost as _la_boost, const as _la_c, coordinator as _la_cm, curve_learning as _la_cl, duty_switch as _la_ds,
-    flow_lift as _la_fl, heat_energy as _la_he, learning_freeze as _la_lf, ledger as _la_led, pump_signals as _la_ps,
+    fabric_learning as _la_fab, flow_lift as _la_fl, heat_energy as _la_he, learning_freeze as _la_lf, ledger as _la_led, pump_signals as _la_ps,
     room_source as _la_rs, thermal_model as _la_tm)
 
 _LA_T0 = _la_datetime(2026, 1, 15, 2, 0, tzinfo=_la_tz.utc)
@@ -9272,7 +9273,7 @@ def _la_adopts(drop):
 R.check("... an earlier release's record, two sensors long, is completed at its first load; null control, a whole one is not rewritten",
         [_la_adopts(set(_LA_VOIDS) - {_la_c.CONF_INDOOR_TEMP_ENTITY}), _la_adopts(())] == [1, 0])
 _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
-_la_proof = [len(_la_cm.swapped_learners(w, _la_ids)) for w in (
+_la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
     None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
     {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
 R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [5, 5], f"{_la_proof}")

@@ -457,7 +457,7 @@ def zone_anchor_pair(
     the ratios kept -- the law blends toward the configuration at partial
     confidence, so re-anchoring an unmoved split would pull a zone off its
     measurement. ``None``: below ``step`` everywhere, or a total not positive
-    on either side (a store with no anchor), keep the store.
+    on either side (a store with no anchor), keep the store: a small edit the learner closes on its own.
     """
     (total_then, zones_then), (total_now, zones_now) = stored, live
     if min(total_then, total_now) <= 1e-9:
@@ -474,6 +474,16 @@ def zone_anchor_pair(
         return None
     none = (0.0,) * len(zones_now)
     return (total_then, none), (total_now, none)
+
+
+def _reanchored_level(first: float, zones: Sequence[float], held: Sequence[float], total: float, a: float, phi: Sequence[float]) -> float:
+    """The scale at which the house keeps ``total`` by the confidence ``a`` and each zone its ``held`` loss by its ``phi``."""
+    prior = first + _in_order((1.0 - b) * loss for b, loss in zip(phi, zones))
+    lin = _in_order(b * kw for b, kw in zip(phi, held)) - (1.0 - a) * prior - a * total
+    const = _in_order(-(1.0 - a) * b * kw for b, kw in zip(phi, held))
+    root = math.sqrt(lin * lin - 4.0 * prior * const)
+    # The cancellation-free form of the one non-negative root on either sign of ``lin``.
+    return (root - lin) / (2.0 * prior) if lin <= 0 else -2.0 * const / (lin + root)
 
 
 def reanchor_zone_losses(
@@ -511,12 +521,7 @@ def reanchor_zone_losses(
     total = scale * (first_then + _in_order(loss * r for loss, r in zip(zones_then, ratios)))
     scale_reset, voided = False, set()
     while True:
-        prior = first_now + _in_order((1.0 - b) * loss for b, loss in zip(phi, zones_now))
-        lin = _in_order(b * kw for b, kw in zip(phi, held)) - (1.0 - a) * prior - a * total
-        const = _in_order(-(1.0 - a) * b * kw for b, kw in zip(phi, held))
-        root = math.sqrt(lin * lin - 4.0 * prior * const)
-        # The cancellation-free form of the one non-negative root on either sign of ``lin``.
-        level = (root - lin) / (2.0 * prior) if lin <= 0 else -2.0 * const / (lin + root)
+        level = _reanchored_level(first_now, zones_now, held, total, a, phi)
         if a and not scale_bounds[0] <= level <= scale_bounds[1]:
             a, scale_reset = 0.0, True
             continue

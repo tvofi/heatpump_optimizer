@@ -21779,7 +21779,7 @@ R.check(
 )
 
 from heatpump_optimizer.thermal_model import learner_newton_step as _newton
-from heatpump_optimizer.coordinator import _LEARNER_TRUST_REGION as _HL_TR
+from heatpump_optimizer.fabric_learning import LEARNER_TRUST_REGION as _HL_TR
 from heatpump_optimizer.fabric_learning import HOUSE_LOSS_ALPHA as _HL_ALPHA
 
 R.section("One bounded Newton step behind both heat-loss learners (#193 S7)")
@@ -24446,7 +24446,7 @@ _fabric_src = inspect.getsource(inspect.getmodule(_Coord)._replay_fabric)
 _replay_step_src = inspect.getsource(inspect.getmodule(_Coord)._replay_step)
 R.check(
     "the heat-loss replay predicts with the per-hour profile",
-    "previous_time.hour + previous_time.minute / 60.0" in _replay_src
+    "interval.start.hour + interval.start.minute / 60.0" in _replay_src
     and "_replay_step," in _replay_src
     and "hour_of_day=hour_of_day" in _replay_step_src
     and "_replay_interval(" in _fabric_src

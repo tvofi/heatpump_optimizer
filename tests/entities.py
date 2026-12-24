@@ -49372,7 +49372,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "rollback per alarm, a malformed month closed so it is not retried)": {
         # One line per learner reset, on a load or a restore whose stored
         # anchors the coordinator hands in; the anchors it then saves gate the next.
-        ("fabric_learning.py", "reanchor_learned"): 2,
+        ("fabric_learning.py", "reanchor_zones"): 2,
         # One line per learner dropped at a load or a restore whose sensor was
         # swapped; the ids the next save writes gate the next.
         ("fabric_learning.py", "without_swapped"): 1, ("dhw_learning.py", "_other_tank"): 1,
