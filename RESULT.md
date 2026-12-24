@@ -12,7 +12,7 @@ tests/physics_metamorphic.py rc=0 (5 s, logs/003.log)
 tests/guard_pins.py rc=0 (10 s, logs/004.log)
 tests/doc_claims.py rc=0 (279 s, logs/005.log)
 typing_ruler rc=1 (0 s, logs/006.log)
-optimality: NOT RUN
+optimality: NOT RUN to its end yet: running for 3 min, last line: ok   DHW combi: the first space multi-start reaches the plan its anchored seeds reach
 tests/finite_boundary.py: NOT RUN
 
     the last lines:
