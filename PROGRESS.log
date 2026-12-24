@@ -13,3 +13,4 @@
 1798071185 HB alive
 1798071789 HB alive
 1798072869 HB head pushed 21b15ccd; body push running its checks
+1798072876 DONE DONE merge-4879 head 21b15ccd13238630bd97901d2f10990994ae23ca body ed1ac1fd87f6dfec47d85c9ed0c58609b643c020; one hand hunk (tests/features_surface.py, union); PR head moved to e3bcf5b8 (closures bot), merges clean; local red: harness_headers.py sysid_estimator_frontier CPU 264/261 s vs 240 s, paired runs show head not slower than main
