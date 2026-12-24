@@ -188,6 +188,8 @@ class Box:
         self.base: dict[str, object] = {}
         self.nulls: dict[str, str] = {}     # driver -> LIVES or why not
         self.reach: dict[str, dict | None] = {}
+        self.borrowed: set[str] = set()     # drivers whose unchanged run is another box's, on this very tree
+        self.seen: dict[str, dict[str, set]] = {}   # borrowed driver -> check -> the sites under which it passed on this box
         self.first: list[tuple[str, str]] = []  # ("base"|"null", driver) tasks, taken before any site
         self.asked: set[tuple[str, str]] = set()
         self.pre: list[str] = []
@@ -208,10 +210,13 @@ class Box:
             return max(300.0, 4 * self.base[s].seconds)
         return max(1200.0, 3 * self.rec.get(s, 0.0))
 
+    def traceable(self) -> set:
+        return {s for x in self.sites for s in x.mut["drivers"] if self.rec.get(s, 1e9) <= TRACED_UP_TO and s not in LAST}
+
     def do_base(self, w: int, s: str) -> None:
         extra, env = mt.drive_spec(s, self.ref)
         reach = r = None
-        if s in self.pre:
+        if s in self.pre and s not in self.reach:
             with tempfile.TemporaryDirectory(prefix="reach-") as d:
                 h = mt.hook_env(Path(d))
                 r = Run().go(s, self.trees[w], self.limit(s), extra, {**env, **h, "PYTHONPATH": mt.traced_pythonpath(h, "tests/hastub")}, False).res
@@ -221,10 +226,11 @@ class Box:
         why = "" if r.rc == 0 else " -- " + "; ".join(mt.failed_checks(r)[:3])[:300]
         log(f"unchanged {s}: rc={r.rc} failed={r.failed} {r.seconds:.0f}s{' traced' if reach else ''}{clean(why)}")
         with self.lock:
-            self.reach[s] = reach
+            self.reach[s] = reach or self.reach.get(s)
             if not r.timed_out:
                 self.cost[s] = max(r.seconds, 0.1)
             self.base[s] = r
+            self.borrowed.discard(s)
 
     def do_null(self, w: int, s: str) -> None:
         extra, env = mt.drive_spec(s, self.ref)
@@ -254,7 +260,8 @@ class Box:
     def order(self, x: Site) -> None:
         """Cheap drivers that execute the line, then the dear ones, then (last) all the rest of the table's drivers."""
         x.ordered = True
-        smith = mt.driver_order(x.mut["file"], list(x.mut["drivers"]), self.cost, self.steer)
+        ran = {*x.passed, *x.crash, *x.timeout}   # by an earlier start of this shard
+        smith = mt.driver_order(x.mut["file"], [s for s in x.mut["drivers"] if s not in ran], self.cost, self.steer)
         ruler = "tests/typing_ruler.py"   # reads the source instead of running it, and notices removed returns
         one = [s for s in smith if s != ruler and self.reach.get(s) and x.mut["line"] in self.reach[s]["hits"].get(x.mut["file"], ())]
         two = [s for s in smith if s not in one and s not in LAST and s not in self.pre]
@@ -288,6 +295,20 @@ class Box:
             self.dirty.set()
             return
         v, why = judge(s, run, self.base.get(s))
+        if s in self.borrowed:
+            # Another box's green run does not show that THIS box can pass the check that failed. A second site's run here in which it passes
+            # does, and so does an unchanged run of this box's own.
+            seen = self.seen.setdefault(s, {})
+            for n in {bare(o) for o in OK_LINE.findall(run.res.stdout)}:
+                seen.setdefault(n, set()).add(x.key)
+            fails = {run.stopped} if run.stopped else {bare(n) for n in mt.failed_checks(run.res)}
+            if v == "killed" and not any(seen.get(n, set()) - {x.key} for n in fails):
+                if ("own", s) not in self.asked:
+                    self.asked.add(("own", s))
+                    self.first.append(("base", s))
+                    log(f"{s}: this box's own unchanged run is needed for {x.key}")
+                x.wait[s] = run
+                return
         self.runlog.append(dict(site=x.key, driver=s, seconds=round(run.res.seconds, 1), verdict=v, detail=clean(why)[:300],
                                 rc=run.res.rc, failed=run.res.failed, ended_early=bool(run.stopped)))
         if v == "again":
@@ -338,7 +359,7 @@ class Box:
                 return None
             self.alone = True
             return self.first.pop(0)
-        if any(s not in self.base for s in self.pre):
+        if any(s not in self.reach for s in self.pre):
             return None    # the order needs every traced run
         live = [x for x in self.sites if not x.done]
         for x in live:
@@ -411,11 +432,16 @@ class Box:
                     what.runs.pop(s, None)
                     if not self.stop:
                         self.settle(what, s, run)
+                        if s in self.borrowed:
+                            self.reread(s)
                 elif not self.stop and s in self.base and s in self.nulls:
-                    for y in self.sites:
-                        if s in y.wait:
-                            self.settle(y, s, y.wait.pop(s))
+                    self.reread(s)
                 self.lock.notify_all()
+
+    def reread(self, s: str) -> None:
+        for y in self.sites:
+            if s in y.wait:
+                self.settle(y, s, y.wait.pop(s))
 
     # ---- the record ---------------------------------------------------------------------------------
     def all_ran(self, x: Site) -> bool:
@@ -439,6 +465,8 @@ class Box:
     def verdict(self) -> str:
         if not self.ended or self.stop or self.cut:
             return "INCOMPLETE"
+        if self.a.bases:
+            return "PASS" if self.base and not any(self.unusable(s) for s in self.base) else "FAIL"
         if all(x.kill for x in self.sites):
             return "PASS" if self.sites or self.entries else "INCOMPLETE"
         return "FAIL" if self.state()["survivors"] else "INCOMPLETE"
@@ -471,6 +499,11 @@ class Box:
                  "pinfast/open.json": clean(json.dumps(st, indent=1)), "pinfast/runs.jsonl": "".join(json.dumps(r) + "\n" for r in self.runlog),
                  "pinfast/unchanged.json": json.dumps({s: dict(rc=b.rc, failed=b.failed, seconds=round(b.seconds, 1), harmless=self.nulls.get(s, "not needed"))
                                                        for s, b in sorted(self.base.items())}, indent=1)}
+            for s, b in self.base.items():   # what a second start on this ref takes over: verdicts on this very tree
+                if not b.timed_out:
+                    names = [x for x in b.stdout.splitlines(True) if OK_LINE.match(x) or FAIL_LINE.match(x)]
+                    f[f"pinfast/unchanged/{Path(s).name}.json"] = clean(json.dumps(dict(script=s, rc=b.rc, failed=b.failed, seconds=b.seconds, stdout="".join(names),
+                                                                                       harmless=self.nulls.get(s), reach=self.reach.get(s))))
             for k, e in self.entries.items():
                 f[f"tests/{mt.LEDGER_DIRNAME}/{mt.ledger_relpath('killed_by', k)}"] = mt.row_text(k, e)
         return f
@@ -567,9 +600,13 @@ class Box:
                 self.trees.append(mt.clone_tree(work / f"w{i}"))
             drivers = {s for x in self.sites if not x.done for s in x.mut["drivers"]}
             self.pre = sorted((s for s in drivers if self.rec.get(s, 1e9) <= TRACED_UP_TO and s not in LAST), key=lambda s: -self.rec[s])
+            if self.a.bases:   # only what other boxes of this head can borrow
+                self.sites = []
+                self.ask(*sorted((s for s in drivers if s not in LAST), key=lambda s: -self.rec.get(s, 0.0)))
             for s in self.pre:
-                self.asked.add(("base", s))
-                self.first.append(("base", s))
+                if s not in self.reach and ("base", s) not in self.asked:
+                    self.asked.add(("base", s))
+                    self.first.append(("base", s))
             if len(self.sites) >= 8 and DEAR in drivers:
                 self.ask(DEAR)   # some site will need it, and its own two runs are the longest thing here
             log(f"{len(self.sites)} site(s), {len(drivers)} drivers, {len(self.pre)} of them traced first; {workers} workers; "
@@ -670,6 +707,41 @@ def early(a, why: str) -> None:
     print(text, flush=True)
 
 
+def borrow(box: Box, tip: str) -> None:
+    """Take over the unchanged and harmless runs another box published for this very tree. A cheap driver's unchanged run is made again here
+    when a mutated run of it is red; a dear one's is used under the rule in `settle`."""
+    for name in git("ls-tree", "--name-only", tip, "pinfast/unchanged/").splitlines():
+        try:
+            u = json.loads(git("show", f"{tip}:{name}"))
+        except (RuntimeError, ValueError):
+            continue
+        s = u["script"]
+        if u["rc"] or s in box.reach:   # a red one is measured again
+            continue
+        box.reach[s], box.cost[s] = u["reach"], max(u["seconds"], 0.1)
+        if u["harmless"] == "LIVES":
+            box.nulls[s] = "LIVES"
+            box.asked.add(("null", s))
+        if u["seconds"] > 60 or s not in box.traceable():
+            box.base[s] = mt.ScriptRun(0, u["failed"], u["seconds"], u["stdout"])
+            box.asked.add(("base", s))
+            box.borrowed.add(s)
+
+
+def warm(a, box: Box) -> None:
+    for ref in a.warm:
+        tip = git("ls-remote", a.remote, f"refs/heads/{ref}", limit=120).split("\t")[0]
+        if not tip:
+            log(f"nothing to borrow: {ref} does not exist")
+            continue
+        git("fetch", "-q", "--no-write-fetch-head", a.remote, tip)
+        if git("show", f"{tip}:pinfast/head") != a.head:
+            log(f"nothing to borrow: {ref} is of another head")
+            continue
+        borrow(box, tip)
+        log(f"borrowed from {ref}: {len(box.reach)} drivers timed or traced, {len(box.borrowed)} unchanged runs, {len(box.nulls)} harmless runs")
+
+
 def resume(a, box: Box) -> None:
     """Take over what an earlier start of this same shard published at the same head."""
     tip = git("ls-remote", a.remote, f"refs/heads/{a.ref}", limit=120).split("\t")[0]
@@ -683,10 +755,16 @@ def resume(a, box: Box) -> None:
         old = json.loads(git("show", f"{tip}:pinfast/pins.json"))
     except (RuntimeError, ValueError):
         return
+    borrow(box, tip)
+    ran = {r["anchor"] + r["new"]: r for rows in json.loads(git("show", f"{tip}:pinfast/open.json")).values() for r in rows}
+    for x in box.sites:
+        r = ran.get(x.mut["anchor"] + x.mut["new"].strip())
+        if r:
+            x.passed, x.crash, x.timeout = list(r["passed"]), dict(r["crash"]), list(r["timed_out"])
     mine = {x.mut["anchor"] for x in box.sites}
     box.entries.update({k: v for k, v in old.items() if k in mine})
     box.sites = [x for x in box.sites if x.mut["anchor"] not in old]
-    log(f"resumed: {len(box.entries)} pinned before, {len(box.sites)} site(s) left")
+    log(f"resumed: {len(box.entries)} pinned before, {len(box.sites)} site(s) left, {len(box.reach)} drivers' runs on this tree taken over")
 
 
 def workers() -> int:
@@ -709,6 +787,8 @@ def main() -> int:
     p.add_argument("--harmless", action="store_true", help="with --only: drive the harmless comment as a site too; it must survive")
     p.add_argument("--topic", default="", help="the seat's topic, whose inbox may say STOP")
     p.add_argument("--minutes", type=float, default=0, help="no further driver of the last group starts after this many minutes")
+    p.add_argument("--warm", action="append", default=[], help="a result ref of the same head: borrow its unchanged and harmless runs")
+    p.add_argument("--bases", action="store_true", help="make only the unchanged and harmless runs, for --warm")
     p.add_argument("--prove", action="store_true", help="run selftest.py beside this file first; without its PASS nothing is measured")
     p.add_argument("--base", default="origin/main")
     p.add_argument("--remote", default="origin")
@@ -738,6 +818,7 @@ def main() -> int:
         mine, pool, inv, base, budgets = discover(a)
         box = Box(a, mine, pool, inv, base, budgets)
         resume(a, box)
+        warm(a, box)
     except (Exception, SystemExit) as e:  # noqa: BLE001
         early(a, f"{type(e).__name__}: {str(e)[:12000]}")
         return 3

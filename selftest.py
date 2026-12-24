@@ -178,7 +178,19 @@ sys.exit(p.main())
         r, show = go("good", ["named GUARD_OFF"])
         check("all killed: PASS", r.returncode == 0 and show("RESULT.md").rstrip().endswith("VERDICT: PASS"), show("RESULT.md") + r.stderr[-800:])
         r, show2 = go("good", ["named GUARD_OFF", "dear_only GUARD_OFF"])
-        check("a second start on the same ref keeps the first one's pin and adds the rest", len(json.loads(show2("pinfast/pins.json") or "{}")) == 2 and "resumed: 1 pinned" in show2("pinfast/run.log"), show2("RESULT.md") + show2("pinfast/run.log"))
+        check("a second start on the same ref keeps the first one's pin and unchanged runs, and adds the rest", len(json.loads(show2("pinfast/pins.json") or "{}")) == 2 and "resumed: 1 pinned" in show2("pinfast/run.log") and "unchanged tests/fast.py: rc" not in show2("pinfast/run.log"), show2("RESULT.md") + show2("pinfast/run.log"))
+        r, show = go("live", ["nobody GUARD_OFF", "crashes GUARD_OFF"])
+        check("a second start keeps what passed: the survivor stands without a new run", show("pinfast/runs.jsonl").strip() == "" and "nobody" in show("pinfast/open.json") and show("RESULT.md").rstrip().endswith("VERDICT: FAIL"), show("RESULT.md") + show("pinfast/run.log"))
+        r, show = go("bases", ["named GUARD_OFF"], "--bases")
+        check("--bases makes the unchanged and harmless runs and pins nothing", show("RESULT.md").rstrip().endswith("VERDICT: PASS") and show("pinfast/pins.json").strip() == "{}"
+              and json.loads(show("pinfast/unchanged/dear.py.json") or "{}").get("harmless") == "LIVES", show("RESULT.md") + show("pinfast/run.log"))
+        r, show = go("warm1", ["dear_only GUARD_OFF"], "--warm", "ciproxy/bases")
+        check("a kill under a borrowed unchanged run waits for this box's own when no other run here passed that check",
+              "own unchanged run is needed" in show("pinfast/run.log") and "unchanged tests/dear.py: rc=0" in show("pinfast/run.log") and len(json.loads(show("pinfast/pins.json"))) == 1,
+              show("RESULT.md") + show("pinfast/run.log"))
+        r, show = go("warm2", ["dear_only GUARD_OFF", "named GUARD_OFF"], "--warm", "ciproxy/bases")
+        check("borrowed: no traced run is made again, and both sites are pinned", "traced" not in show("pinfast/run.log").replace("traced first", "").replace("timed or traced", "") and len(json.loads(show("pinfast/pins.json"))) == 2,
+              show("RESULT.md") + show("pinfast/run.log"))
         (w / PKG / "m.py").write_text(PROD.replace("    if x == 0:\n        return 0\n    while x == 5:", "    if x == 0:\n        return 0\n    while x == 0:"))
         g("commit", "-qam", "hang")
         head = g("rev-parse", "HEAD")
