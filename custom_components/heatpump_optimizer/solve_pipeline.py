@@ -11,14 +11,16 @@ import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from . import solve_gate
-from .optimizer import HeatPumpOptimizer, OptimizationResult
 from .payload import CurrentAction
 from .plan_step import plan_step_start
+
+if TYPE_CHECKING:
+    from .optimizer import HeatPumpOptimizer, OptimizationResult
 
 _LOGGER = logging.getLogger(__name__)
 

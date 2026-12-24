@@ -2894,18 +2894,6 @@ def _hub(name: str) -> property:
     return property(get, set)
 
 
-def _left_by_solve(name: str) -> property:
-    """Facade for a value :class:`HubWriteBuffer` holds; only its named methods write it in production."""
-
-    def get(self: Any) -> Any:
-        return getattr(self._pipeline.hub, name)
-
-    def set(self: Any, value: Any) -> None:
-        setattr(self._pipeline.hub, name, value)
-
-    return property(get, set)
-
-
 def _view(name: str) -> property:
     """A read-only public name for a member the entity platforms read.
 
@@ -3618,13 +3606,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     accuracy = _view("_accuracy")
     measured_cop = _view("_measured_cop")
     solve_failures = _view("_solve_failures")
-    _optimization_result = _left_by_solve("result")
-    _last_optimization = _left_by_solve("solved_at")
-    _solve_failures = _left_by_solve("failures")
-    _next_optimization = _left_by_solve("next_at")
-    _current_action = _left_by_solve("action")
-    _fuse_advisor = _left_by_solve("fuse_verdict")
-    _fuse_advisor_at = _left_by_solve("fuse_at")
+    _optimization_result = _view("_pipeline.hub.result")
+    _last_optimization = _view("_pipeline.hub.solved_at")
+    _solve_failures = _view("_pipeline.hub.failures")
+    _next_optimization = _view("_pipeline.hub.next_at")
+    _current_action = _view("_pipeline.hub.action")
+    _fuse_advisor = _view("_pipeline.hub.fuse_verdict")
+    _fuse_advisor_at = _view("_pipeline.hub.fuse_at")
 
     def __init__(
         self,
