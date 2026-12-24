@@ -17850,7 +17850,7 @@ class WhatIfPanel {
     const dayStart = root.querySelector(".wi-day-start");
     const dayEnd = root.querySelector(".wi-day-end");
     if (dayStart) draft.dayStart = hourOf(dayStart.value, draft.dayStart);
-    if (dayEnd) draft.dayEnd = hourOf(dayEnd.value, draft.dayEnd);
+    if (dayEnd) draft.dayEnd = hourOf(dayEnd.value, draft.dayEnd) || 24; // 00:00 ends the day
 
     draft.dhwWindows = [...root.querySelectorAll(".wi-window")].map((row) => ({
       days: (row.querySelector(".wi-win-days") || {}).value || "daily",

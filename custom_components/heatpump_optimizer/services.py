@@ -17,7 +17,7 @@ import json
 import logging
 from collections.abc import Mapping
 from datetime import timedelta
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +61,28 @@ from .const import (
     CONF_QUIET_SILENT_WINDOWS,
     CONF_SILENT_MODE_FRACTION,
     CONF_WOOD_FURNACE_ENABLED,
+    CONF_DHW_COOLING_RATE,
+    CONF_DHW_DAILY_CONSUMPTION,
+    CONF_DHW_IDLE_MIN_TEMP,
+    CONF_DHW_LEGIONELLA_INTERVAL_DAYS,
+    CONF_DHW_LEGIONELLA_TEMP,
+    CONF_ECL110_DISPLACE_MAX,
+    CONF_ECL110_DISPLACE_MIN,
+    CONF_ECL110_PID_TIME_CONSTANT,
+    CONF_HEAT_PUMP_COP_NOMINAL,
+    CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
+    CONF_HOUSE_THERMAL_MASS,
+    CONF_INTER_ZONE_TRANSFER,
+    CONF_LOWER_FLOOR_THERMAL_MASS,
+    CONF_RADIATOR_POWER_FRACTION,
+    CONF_RAIN_HEAT_LOSS_MULTIPLIER,
+    CONF_SLAB_HEAT_TRANSFER,
+    CONF_SLAB_THERMAL_MASS,
+    CONF_SOLAR_HEAT_GAIN_COEFF,
+    CONF_UPPER_FLOOR_THERMAL_MASS,
+    CONF_WINDOW_AREA,
+    CONF_WIND_SENSITIVITY,
+    CONF_WOOD_FURNACE_EFFICIENCY,
     DEFAULT_DHW_TANK_VOLUME,
     MANUAL_PLAN_WINDOW_HOURS,
     CONF_MAX_TEMP,
@@ -115,7 +137,6 @@ from .manual_plan import ManualPlanError, build_override
 from .wood_fuel import WOOD_SLOT_ERRORS
 from .thermal_model import (
     SINGLE_ZONE_HOUSE_FIELDS,
-    THERMAL_MASS_FLOOR,
     TWO_ZONE_FIELDS,
     ThermalParameters,
     dhw_enabled_from_config,
@@ -131,36 +152,35 @@ def _float_range(minimum: float, maximum: float) -> vol.All:
     return vol.All(vol.Coerce(float), vol.Range(min=minimum, max=maximum))
 
 
-# One validator per setting, shared by the service that saves it and the
-# what-if that prices it, so a what-if prices exactly what its save would
-# store. The card saves its what-if draft through apply_schedule; a field
-# only the options flow writes takes that flow's own selector range.
-_COMFORT_TEMP_C = _float_range(5, 30)
-_DHW_SETPOINT_C = _float_range(30, 75)
-# The coarse range matches the options flow; apply_schedule checks the real
-# ceiling, which depends on the entry's own ``dhw_setpoint``, per entry.
-_DHW_MIN_TEMP_C = _float_range(35, 55)
-_DAY_START_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=23))
-_DAY_END_HOUR = vol.All(vol.Coerce(int), vol.Range(min=0, max=24))
-_UNIT_FRACTION = _float_range(0.0, 1.0)
+# One validator per setting, shared by every service that takes it, over the
+# range the options flow offers: a what-if prices, and a service saves, exactly
+# what the options pages could hold. A number outside it is refused before it
+# reaches the model, where a zero mass or a fraction above 1 has no meaning.
+@cache
+def _option_number(key: str) -> vol.All:
+    return _float_range(*option_range(key))
+
+
+@cache
+def _option_hour(key: str) -> vol.All:
+    return vol.All(vol.Coerce(int), vol.Range(*option_range(key)))
+
 
 # What-if simulator (item 21). Every field is optional: the card sends only the
 # one the user is dragging, and anything absent keeps its configured value.
 SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
     {
-        vol.Optional("target_temp"): _COMFORT_TEMP_C,
-        vol.Optional("min_temp"): _float_range(*option_range(CONF_MIN_TEMP)),
-        vol.Optional("max_temp"): _float_range(*option_range(CONF_MAX_TEMP)),
-        vol.Optional("comfort_temp_day"): _COMFORT_TEMP_C,
-        vol.Optional("comfort_temp_night"): _float_range(
-            *option_range(CONF_COMFORT_TEMP_NIGHT)
-        ),
-        vol.Optional("comfort_weight"): _float_range(*option_range(CONF_COMFORT_WEIGHT)),
+        vol.Optional("target_temp"): _option_number(CONF_TARGET_TEMP),
+        vol.Optional("min_temp"): _option_number(CONF_MIN_TEMP),
+        vol.Optional("max_temp"): _option_number(CONF_MAX_TEMP),
+        vol.Optional("comfort_temp_day"): _option_number(CONF_COMFORT_TEMP_DAY),
+        vol.Optional("comfort_temp_night"): _option_number(CONF_COMFORT_TEMP_NIGHT),
+        vol.Optional("comfort_weight"): _option_number(CONF_COMFORT_WEIGHT),
         # The heating schedule: which hours get the day comfort temperature.
-        vol.Optional("day_start_hour"): _DAY_START_HOUR,
-        vol.Optional("day_end_hour"): _DAY_END_HOUR,
-        vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
-        vol.Optional("dhw_min_temperature"): _DHW_MIN_TEMP_C,
+        vol.Optional("day_start_hour"): _option_hour(CONF_DAY_START_HOUR),
+        vol.Optional("day_end_hour"): _option_hour(CONF_DAY_END_HOUR),
+        vol.Optional("dhw_setpoint"): _option_number(CONF_DHW_SETPOINT),
+        vol.Optional("dhw_min_temperature"): _option_number(CONF_DHW_MIN_TEMP),
         # An empty string is meaningful here: it simulates having no demand
         # windows at all, so it must survive the "drop empty values" filter in
         # the handler below.
@@ -170,12 +190,12 @@ SERVICE_SCHEMA_SIMULATE_PLAN = vol.Schema(
         # rows), and the fraction a silent row keeps.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): _UNIT_FRACTION,
+        vol.Optional("silent_mode_power_fraction"): _option_number(CONF_SILENT_MODE_FRACTION),
         vol.Optional("wood_slots"): [dict],
         vol.Optional("wood_type"): vol.In(WOOD_TYPES),
         vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),
         vol.Optional("wood_price_sek_m3"): vol.Coerce(float),
-        vol.Optional("wood_furnace_efficiency"): vol.Coerce(float),
+        vol.Optional("wood_furnace_efficiency"): _option_number(CONF_WOOD_FURNACE_EFFICIENCY),
     }
 )
 
@@ -235,7 +255,7 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
         vol.Optional("entry_id"): cv.string,
         # Indoor °C the valve holds when no target entity is assigned.
         # Same range as the config-flow field. Ignored on any other slot.
-        vol.Optional("manual_setpoint"): _float_range(0, 30),
+        vol.Optional("manual_setpoint"): _option_number(CONF_MIXING_VALVE_TARGET),
     }
 )
 
@@ -276,8 +296,8 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
 # rejected before it can touch stored configuration.
 SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
     {
-        vol.Optional("day_start_hour"): _DAY_START_HOUR,
-        vol.Optional("day_end_hour"): _DAY_END_HOUR,
+        vol.Optional("day_start_hour"): _option_hour(CONF_DAY_START_HOUR),
+        vol.Optional("day_end_hour"): _option_hour(CONF_DAY_END_HOUR),
         # An empty string is meaningful: it means "no guaranteed hot water
         # windows at all", so it must not be filtered out as a blank.
         vol.Optional("dhw_windows"): cv.string,
@@ -286,14 +306,14 @@ SERVICE_SCHEMA_APPLY_SCHEDULE = vol.Schema(
         # removes the rows.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): _UNIT_FRACTION,
-        vol.Optional("comfort_temp_day"): _COMFORT_TEMP_C,
+        vol.Optional("silent_mode_power_fraction"): _option_number(CONF_SILENT_MODE_FRACTION),
+        vol.Optional("comfort_temp_day"): _option_number(CONF_COMFORT_TEMP_DAY),
         # The inbox Apply and the what-if save. Both are options keys, so a
         # reload keeps them; set_thermal_parameters writes the same keys but
         # the card's Apply goes through this service.
-        vol.Optional(CONF_DHW_SETPOINT): _DHW_SETPOINT_C,
-        vol.Optional(CONF_TARGET_TEMP): _COMFORT_TEMP_C,
-        vol.Optional("dhw_min_temperature"): _DHW_MIN_TEMP_C,
+        vol.Optional(CONF_DHW_SETPOINT): _option_number(CONF_DHW_SETPOINT),
+        vol.Optional(CONF_TARGET_TEMP): _option_number(CONF_TARGET_TEMP),
+        vol.Optional("dhw_min_temperature"): _option_number(CONF_DHW_MIN_TEMP),
         # Restrict the write to one config entry. Omitted means every entry,
         # which matches how simulate_plan behaves and is what the card wants
         # on a single-heat-pump install.
@@ -369,22 +389,6 @@ SERVICE_SCHEMA_SUGGEST_SETTINGS = vol.Schema(
         vol.Optional("stage", default=False): cv.boolean,
     }
 )
-
-# Ranges guard the physics, not just the UI: services.yaml selectors only
-# constrain the Developer Tools form, and an automation calling with a zero
-# thermal mass or a power fraction above 1 would otherwise flow straight into
-# the model as a division by zero or a heat flow with the wrong sign. The
-# floor is POSITIVE_PARAM_FLOOR (D6-03, #274), shared with config_flow.py's
-# NumberSelector minimums and ThermalParameters.clamp() so the same "not
-# zero" line holds on every path a value can arrive by.
-def _positive(upper: float) -> vol.All:
-    return _float_range(POSITIVE_PARAM_FLOOR, upper)
-
-
-# The masses divide, and ``ThermalParameters.clamp`` raises one below its own,
-# higher floor: a smaller value is refused, not stored and then not used.
-_THERMAL_MASS = _float_range(THERMAL_MASS_FLOOR, 200)
-
 
 # #1910 (SW-1): one canonicalisation and one cross-spec rule for the quiet
 # windows, shared by every service that accepts them, so a what-if, a saved
@@ -537,46 +541,47 @@ def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, 
 
 SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
     {
-        vol.Optional("house_thermal_mass"): _THERMAL_MASS,
-        vol.Optional("house_heat_loss_coefficient"): _positive(10),
-        vol.Optional("slab_thermal_mass"): _THERMAL_MASS,
-        vol.Optional("slab_heat_transfer"): _positive(50),
-        vol.Optional("heat_pump_cop_nominal"): _float_range(1.0, 8.0),
-        vol.Optional("upper_floor_thermal_mass"): _THERMAL_MASS,
-        vol.Optional("lower_floor_thermal_mass"): _THERMAL_MASS,
-        vol.Optional("inter_zone_heat_transfer"): _positive(50),
-        vol.Optional("radiator_power_fraction"): _UNIT_FRACTION,
-        vol.Optional("window_area"): _positive(500),
-        vol.Optional("solar_heat_gain_coefficient"): _UNIT_FRACTION,
+        vol.Optional("house_thermal_mass"): _option_number(CONF_HOUSE_THERMAL_MASS),
+        vol.Optional("house_heat_loss_coefficient"): _option_number(CONF_HOUSE_HEAT_LOSS_COEFFICIENT),
+        vol.Optional("slab_thermal_mass"): _option_number(CONF_SLAB_THERMAL_MASS),
+        vol.Optional("slab_heat_transfer"): _option_number(CONF_SLAB_HEAT_TRANSFER),
+        vol.Optional("heat_pump_cop_nominal"): _option_number(CONF_HEAT_PUMP_COP_NOMINAL),
+        vol.Optional("upper_floor_thermal_mass"): _option_number(CONF_UPPER_FLOOR_THERMAL_MASS),
+        vol.Optional("lower_floor_thermal_mass"): _option_number(CONF_LOWER_FLOOR_THERMAL_MASS),
+        vol.Optional("inter_zone_heat_transfer"): _option_number(CONF_INTER_ZONE_TRANSFER),
+        vol.Optional("radiator_power_fraction"): _option_number(CONF_RADIATOR_POWER_FRACTION),
+        vol.Optional("window_area"): _option_number(CONF_WINDOW_AREA),
+        vol.Optional("solar_heat_gain_coefficient"): _option_number(CONF_SOLAR_HEAT_GAIN_COEFF),
         # DHW parameters
-        vol.Optional("dhw_tank_volume"): _positive(2000),
-        vol.Optional("dhw_setpoint"): _DHW_SETPOINT_C,
-        vol.Optional("dhw_min_temperature"): _float_range(10, 70),
-        vol.Optional("dhw_daily_consumption"): _positive(2000),
-        vol.Optional("dhw_cooling_rate"): _positive(5),
-        vol.Optional("buffer_cooling_rate"): _positive(50),
+        vol.Optional("dhw_tank_volume"): _option_number(CONF_DHW_TANK_VOLUME),
+        vol.Optional("dhw_setpoint"): _option_number(CONF_DHW_SETPOINT),
+        vol.Optional("dhw_min_temperature"): _option_number(CONF_DHW_MIN_TEMP),
+        vol.Optional("dhw_daily_consumption"): _option_number(CONF_DHW_DAILY_CONSUMPTION),
+        vol.Optional("dhw_cooling_rate"): _option_number(CONF_DHW_COOLING_RATE),
+        # No options field owns this one: the rate is derived from the tank's size.
+        vol.Optional("buffer_cooling_rate"): _float_range(POSITIVE_PARAM_FLOOR, 50),
         vol.Optional("dhw_schedule_enabled"): cv.boolean,
         vol.Optional("dhw_windows"): cv.string,
         # #1910 (SW-1): the quiet windows and the silent fraction, writable
         # here so an automation can schedule them without the card.
         vol.Optional("quiet_silent_windows"): cv.string,
         vol.Optional("quiet_off_windows"): cv.string,
-        vol.Optional("silent_mode_power_fraction"): _UNIT_FRACTION,
-        vol.Optional("dhw_idle_min_temperature"): _float_range(5, 60),
+        vol.Optional("silent_mode_power_fraction"): _option_number(CONF_SILENT_MODE_FRACTION),
+        vol.Optional("dhw_idle_min_temperature"): _option_number(CONF_DHW_IDLE_MIN_TEMP),
         vol.Optional("dhw_legionella_enabled"): cv.boolean,
         # Tops out at the 70 °C hard maximum every cycle is capped to
         # (`ThermalParameters.dhw_hard_max_temp`), as the config flow does.
-        vol.Optional("dhw_legionella_temperature"): _float_range(55, 70),
-        vol.Optional("dhw_legionella_interval_days"): _positive(60),
+        vol.Optional("dhw_legionella_temperature"): _option_number(CONF_DHW_LEGIONELLA_TEMP),
+        vol.Optional("dhw_legionella_interval_days"): _option_number(CONF_DHW_LEGIONELLA_INTERVAL_DAYS),
         # Weather sensitivity parameters
-        vol.Optional("wind_sensitivity_factor"): _UNIT_FRACTION,
-        vol.Optional("rain_heat_loss_multiplier"): _float_range(1.0, 2.0),
+        vol.Optional("wind_sensitivity_factor"): _option_number(CONF_WIND_SENSITIVITY),
+        vol.Optional("rain_heat_loss_multiplier"): _option_number(CONF_RAIN_HEAT_LOSS_MULTIPLIER),
         # ECL110 dynamics and displace limits. The coordinator has handled the
         # two limit keys since the mirrors were added, but the schema never
         # admitted them, so the handling was unreachable from the service.
-        vol.Optional("ecl110_pid_time_constant_hours"): _positive(24),
-        vol.Optional("ecl110_displace_min"): _float_range(-30, 0),
-        vol.Optional("ecl110_displace_max"): _float_range(0, 30),
+        vol.Optional("ecl110_pid_time_constant_hours"): _option_number(CONF_ECL110_PID_TIME_CONSTANT),
+        vol.Optional("ecl110_displace_min"): _option_number(CONF_ECL110_DISPLACE_MIN),
+        vol.Optional("ecl110_displace_max"): _option_number(CONF_ECL110_DISPLACE_MAX),
         vol.Optional("entry_id"): cv.string,
     }
 )
