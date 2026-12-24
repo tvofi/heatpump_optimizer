@@ -79,6 +79,11 @@
     "old": "        if not isinstance(pair, (list, tuple)) or len(pair) != 2 or not is_valid_group_id(pair[0]):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_check_house CMP_BOUND 81ab99eb": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not 0.0 < total < math.inf:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 <= total < math.inf:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_check_house GUARD_OFF f1ae6a1f": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if len(rooms) > ZONE_GROUPS_MAX:",
@@ -124,9 +129,19 @@
     "old": "            if pair in declared:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:deserialize_zone_groups CMP_BOUND 10a061e4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not isinstance(payload, (list, tuple)) or not 1 <= len(payload) <= ZONE_GROUPS_MAX:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not isinstance(payload, (list, tuple)) or not 1 < len(payload) <= ZONE_GROUPS_MAX:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:is_valid_group_id BOOLOP 58bed023": {
     "killed_by": "tests/features_inputs.py",
     "old": "    return isinstance(value, str) and _GROUP_ID.fullmatch(value) is not None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return isinstance(value, str) or _GROUP_ID.fullmatch(value) is not None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:validate_zone_groups_payload BOOLOP 6cd65c91": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if wood_tank and any(group.bypasses_valve for group in groups):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if wood_tank or any(group.bypasses_valve for group in groups):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=6."
   }
 }
