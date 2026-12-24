@@ -20,3 +20,6 @@ ran tests/open_meteo.py exit=0 wall=0s
 ran tests/solar_alignment.py exit=0 wall=1s
 ran tests/guard_pins.py exit=0 wall=11s
 ran tests/debug_collect.py exit=0 wall=2s
+ran tests/features_plan.py exit=0 wall=935s
+ran tests/class_ratchet.py exit=0 wall=135s
+ran tests/deployment_shape.py exit=0 wall=3s
