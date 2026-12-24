@@ -3511,7 +3511,7 @@ _MF_BASE = OptimizationConfig(min_temp=19.0)
 _MF_HOUSES = {
     "space only": {"dhw_enabled": False, "mixing_valve_mode": "none"},
     "with hot water": {"dhw_enabled": True, "mixing_valve_mode": "none"},
-    "two-zone": {"dhw_enabled": False, "mixing_valve_mode": "none", "two_zone_enabled": True,
+    "two-zone": {"dhw_enabled": False, "mixing_valve_mode": "none", "two_zone_mode": "on",
                  "upper_floor_area": 80, "lower_floor_area": 80},
     "buffer store": {"dhw_enabled": False, "mixing_valve_mode": "manual", "buffer_tank_volume": 500},
 }
@@ -3536,6 +3536,14 @@ def _mf_solve(house, bands):
     return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
 
 
+_mf_built = {name: ThermalParameters.from_config(house) for name, house in _MF_HOUSES.items()}
+R.check(
+    "the houses below are the ones they are named for",
+    {n: (p.two_zone_enabled, p.dhw_enabled, p.buffer_is_store) for n, p in _mf_built.items()}
+    == {"space only": (False, False, False), "with hot water": (False, True, False),
+        "two-zone": (True, False, False), "buffer store": (False, False, True)},
+    f"{ {n: (p.two_zone_enabled, p.dhw_enabled, p.buffer_is_store) for n, p in _mf_built.items()} }",
+)
 _mf_bands, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6))
 _mf_flat, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_away.AwayState())
 _mf_rows = {name: (_mf_solve(house, _mf_bands), _mf_solve(house, _mf_flat)) for name, house in _MF_HOUSES.items()}
