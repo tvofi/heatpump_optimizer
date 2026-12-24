@@ -77,3 +77,37 @@
   solver-work baseline: solving 54 scenarios from origin/main in a pristine worktree, to compare computed against computed (#387); this is the sweep's cost again
   solver-work baseline: 54 scenarios from origin/main (6f2a57ea021b), captured in 119 s on this machine
   solve-time guard: reference solve 28.7 ms of CPU on this machine, budget 387x that per scenario (= 11.1 s of CPU), sweep budget 69x, absolute wall ceiling 600000 ms
+  ok   all 54 combinations satisfy the invariants
+  ok   the comfort floor is never breached beyond what physics forces
+  ok   hot water is available when promised
+  ok   the solve-time guard calibrated against a reference solve per scenario
+  reference solve over the sweep: 26.0 / 29.0 / 52.5 ms of CPU (min/median/max of 61 samples); the same samples in wall clock: 26.1 / 29.0 / 52.5 ms -- the wall spread is the machine's load, the CPU spread is all the guard has to tolerate
+  calibration overhead: 1.9 s of wall clock for 61 samples
+  worst scenario: shoulder/tariff+pv+cycle used 9371 ms of CPU = 309.3x its 30.3 ms reference; budget is 387x
+  ok   every scenario's solve costs what it should, in CPU, for this machine
+  ok   every scenario has a per-scenario budget on record
+  FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 296.1x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 254.9x over 3 re-solves (min 250.0x, max 266.1x); winter/tariff+pv+cycle at 280.9x its reference vs its own budget 212.0x (recorded 70.7x x 3); confirmed at median 268.2x over 3 re-solves (min 263.8x, max 273.6x); light_new/winter at 56.9x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 65.1x over 3 re-solves (min 63.0x, max 66.0x)]
+  ok   no scenario got dramatically cheaper without a re-record
+  no scenario in the kernel doubt band
+  ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
+  solver work: 44 of 54 scenarios judged against the baseline captured beside this run, at 1.80x; 10 re-planned by this branch, 0 new here, 0 dropped
+    re-planned by this branch: shoulder/cycle (objective 14.53655258 here vs 14.69552916 at the baseline; 1452 evaluations vs 1320)
+    re-planned by this branch: shoulder/pv+cycle (objective 12.49141491 here vs 12.76732065 at the baseline; 2604 evaluations vs 2754)
+    re-planned by this branch: shoulder/tariff (objective 15.35716371 here vs 15.33618478 at the baseline; 1870 evaluations vs 2212)
+    re-planned by this branch: shoulder/tariff+cycle (objective 18.76448948 here vs 18.79747288 at the baseline; 1714 evaluations vs 2070)
+    re-planned by this branch: winter/cycle (objective 91.06301486 here vs 91.20365716 at the baseline; 2370 evaluations vs 2432)
+    re-planned by this branch: winter/pv+cycle (objective 91.06301486 here vs 91.20365716 at the baseline; 2370 evaluations vs 2432)
+    re-planned by this branch: winter/tariff (objective 154.3549244 here vs 154.8503271 at the baseline; 2142 evaluations vs 1772)
+    re-planned by this branch: winter/tariff+cycle (objective 153.1224391 here vs 155.2058754 at the baseline; 2618 evaluations vs 1800)
+    re-planned by this branch: winter/tariff+pv (objective 154.3549244 here vs 154.8503271 at the baseline; 2142 evaluations vs 1772)
+    re-planned by this branch: winter/tariff+pv+cycle (objective 153.1224391 here vs 155.2058754 at the baseline; 2618 evaluations vs 1800)
+  ok   the solver-work counter counted something for every scenario
+  ok   the simulate-work meter and the kernel-cost meter counted something for every scenario (#1229, round-5 D9-07)
+  ok   this tree's solver work has a baseline to be judged against
+  ok   the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)
+  ok   no scenario's solver work grew on an unchanged plan
+  ok   no scenario's simulate work grew on an unchanged plan (#1229)
+  ok   no scenario's simulate kernel got slower per call on an unchanged plan (round-5 D9-07)
+  whole-solve CPU: median 1.015x of the baseline beside this run over 44 of 44 covered scenarios, on work the counts vouch for; factor 1.414x
+  ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
+  ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
