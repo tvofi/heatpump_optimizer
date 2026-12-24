@@ -6,3 +6,4 @@
 1798069577 CKPT restarted self-test runner with PYTHONPATH=tests/hastub:custom_components:tests for every command (CMD 1 NOTE)
 1798070152 HB alive
 1798070741 HB alive
+1798070759 CKPT interim result pushes rejected non-fast-forward (first run's tip 9e378f); final RESULT to be published as child of remote tip snapshot b0ddd7ca715d
