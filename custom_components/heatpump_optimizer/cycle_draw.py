@@ -57,10 +57,9 @@ class CycleDraw:
             held_s = utc_elapsed_seconds(at, self._at)
             if held_s > 0.0:
                 self._metered_s += held_s
-                # Moved towards the reading, never summed and divided: a
-                # constant reading leaves its own mean bit for bit.
-                self._mean_kw = (self._kw if self._metered_s == held_s
-                                 else self._mean_kw + (self._kw - self._mean_kw) * held_s / self._metered_s)
+                # Moved towards the reading by its share, never summed and divided:
+                # a constant reading leaves its own mean bit for bit.
+                self._mean_kw += (self._kw - self._mean_kw) * (held_s / self._metered_s)
         self._at, self._kw = at, kw
 
     def close(self, at: datetime, kw: float | None) -> None:
