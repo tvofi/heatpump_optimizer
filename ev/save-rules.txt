@@ -1,0 +1,20 @@
+ordinary | stored problems [] | save {'day_start_hour': 5} -> taken
+ordinary | stored problems [] | save {'day_end_hour': 20} -> taken
+ordinary | stored problems [] | save {'day_end_hour': 24} -> taken
+ordinary | stored problems [] | save {'dhw_min_temp': 44} -> taken
+ordinary | stored problems [] | save {'comfort_temp_day': 19.5, 'target_temp': 19.5} -> taken
+day end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'day_start_hour': 5} -> taken
+day end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'day_end_hour': 20} -> taken
+day end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'day_end_hour': 24} -> taken
+day end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'dhw_min_temp': 44} -> taken
+day end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'comfort_temp_day': 19.5, 'target_temp': 19.5} -> taken
+start and end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'day_start_hour': 5} -> taken
+start and end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'day_end_hour': 20} -> taken
+start and end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'day_end_hour': 24} -> taken
+start and end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'dhw_min_temp': 44} -> taken
+start and end 0 | stored problems [('day_end_hour', 'day_window_empty')] | save {'comfort_temp_day': 19.5, 'target_temp': 19.5} -> taken
+comfort 14 | stored problems [('comfort_temp_day', 'comfort_outside_band'), ('comfort_temp_night', 'night_above_day')] | save {'day_start_hour': 5} -> taken
+comfort 14 | stored problems [('comfort_temp_day', 'comfort_outside_band'), ('comfort_temp_night', 'night_above_day')] | save {'day_end_hour': 20} -> taken
+comfort 14 | stored problems [('comfort_temp_day', 'comfort_outside_band'), ('comfort_temp_night', 'night_above_day')] | save {'day_end_hour': 24} -> taken
+comfort 14 | stored problems [('comfort_temp_day', 'comfort_outside_band'), ('comfort_temp_night', 'night_above_day')] | save {'dhw_min_temp': 44} -> taken
+comfort 14 | stored problems [('comfort_temp_day', 'comfort_outside_band'), ('comfort_temp_night', 'night_above_day')] | save {'comfort_temp_day': 19.5, 'target_temp': 19.5} -> taken

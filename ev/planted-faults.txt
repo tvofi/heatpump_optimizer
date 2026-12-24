@@ -1,0 +1,42 @@
+head rc 0 ok 218 fail 0
+all rc 0 ok 196 fail 22
+  FAIL  the simulator leaves out the settings the user has not changed
+  FAIL  an ordinary entry: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a silent fraction of 0.4 beside an off row: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a silent fraction of 0.4 beside a silent row: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day comfort of 14 °C: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day end of 0: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day start and end of 0: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  an ordinary entry: the what-if of any one change is taken and prices only that change
+  FAIL  a silent fraction of 0.4 beside an off row: the what-if of any one change is taken and prices only that change
+  FAIL  a silent fraction of 0.4 beside an off row: the save of any one change is taken and leaves every other stored value as it was
+  FAIL  a silent fraction of 0.4 beside a silent row: the what-if of any one change is taken and prices only that change
+  FAIL  a silent fraction of 0.4 beside a silent row: the save of any one change is taken and leaves every other stored value as it was
+end rc 0 ok 212 fail 6
+  FAIL  a day end of 0: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day start and end of 0: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day end of 0: the what-if of any one change is taken and prices only that change
+  FAIL  a day end of 0: the save of any one change is taken and leaves every other stored value as it was
+  FAIL  a day start and end of 0: the what-if of any one change is taken and prices only that change
+  FAIL  a day start and end of 0: the save of any one change is taken and leaves every other stored value as it was
+slider rc 0 ok 217 fail 1
+  FAIL  a stored fraction between two slider steps is not sent with another change
+follow rc 0 ok 217 fail 1
+  FAIL  an unchanged field follows the stored value, a changed one is kept
+first rc 0 ok 217 fail 1
+  FAIL  the first silent row is sent with the fraction shown beside it
+target rc 0 ok 217 fail 1
+  FAIL  it sends every setting that was changed
+targetsim rc 0 ok 203 fail 15
+  FAIL  an ordinary entry: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a silent fraction of 0.4 beside an off row: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a silent fraction of 0.4 beside a silent row: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day comfort of 14 °C: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day end of 0: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  a day start and end of 0: with nothing changed the what-if sends no setting and the save calls no service
+  FAIL  an ordinary entry: the what-if of any one change is taken and prices only that change
+  FAIL  a silent fraction of 0.4 beside an off row: the what-if of any one change is taken and prices only that change
+  FAIL  a silent fraction of 0.4 beside a silent row: the what-if of any one change is taken and prices only that change
+  FAIL  a day comfort of 14 °C: the what-if of any one change is taken and prices only that change
+  FAIL  a day end of 0: the what-if of any one change is taken and prices only that change
+  FAIL  a day start and end of 0: the what-if of any one change is taken and prices only that change
