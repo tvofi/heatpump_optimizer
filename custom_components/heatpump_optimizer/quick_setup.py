@@ -42,6 +42,7 @@ silently flipping a 1-zone house to 2-zone).
 from __future__ import annotations
 
 from collections.abc import Mapping
+from types import MappingProxyType
 from typing import Any, Final
 
 from . import presets
@@ -61,6 +62,7 @@ from .const import (
     CONF_WOOD_TANK_BOTTOM_ENTITY,
     CONF_WOOD_TANK_TOP_ENTITY,
     CONF_WOOD_TANK_VOLUME,
+    DEFAULT_BUFFER_TANK_VOLUME,
     DEFAULT_HEATED_AREA,
     DEFAULT_UPPER_FLOOR_AREA_RATIO,
     DEFAULT_WOOD_TANK_VOLUME,
@@ -131,7 +133,8 @@ def stored_answers(current: Mapping[str, Any]) -> dict[str, bool]:
       the "yes" the question writes, anything smaller is a recorded "no";
     * DHW tank / wood furnace — the flags ``derive`` always writes;
     * wood buffer tank — the two probes or a stored tank volume say "yes";
-      "no" writes nothing, so an entry without any of them is unrecorded.
+      a "no" over them stores them as None (:func:`tank_answers`), and an
+      entry without any of them is unrecorded.
     """
     answers: dict[str, bool] = {}
     # The default names the absent value exactly (``auto``), which the
@@ -167,7 +170,36 @@ def suggested_answers(current: Mapping[str, Any]) -> dict[str, bool]:
     return {**SHIPPED_ANSWERS, **stored_answers(current)}
 
 
-def derive(answers: dict[str, Any]) -> dict[str, Any]:
+def tank_answers(answers: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """The keys a tank answer that differs from the entry's own changes (D17-s1-04).
+
+    An answer the entry already gives writes nothing, so a volume refined on
+    the building page survives a change to another question. A changed one is
+    stored either way: "no" to a wood tank clears its volume and its probes,
+    because each of them reads back as "yes" (:func:`stored_answers`).
+    """
+    said = suggested_answers(current)
+    changed = {
+        field: answer
+        for field in (FIELD_BUFFER_TANK, FIELD_WOOD_BUFFER_TANK)
+        if (answer := bool(answers.get(field, SHIPPED_ANSWERS[field]))) != said[field]
+    }
+    written: dict[str, Any] = {}
+    if FIELD_BUFFER_TANK in changed:
+        written[CONF_BUFFER_TANK_VOLUME] = (
+            QUICK_SETUP_BUFFER_VOLUME if changed[FIELD_BUFFER_TANK] else DEFAULT_BUFFER_TANK_VOLUME
+        )
+    if changed.get(FIELD_WOOD_BUFFER_TANK):
+        written[CONF_WOOD_TANK_VOLUME] = DEFAULT_WOOD_TANK_VOLUME
+    elif FIELD_WOOD_BUFFER_TANK in changed:
+        tank = (CONF_WOOD_TANK_VOLUME, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)
+        written.update({key: None for key in tank if current.get(key) is not None})
+    return written
+
+
+def derive(
+    answers: Mapping[str, Any], current: Mapping[str, Any] = MappingProxyType({})
+) -> dict[str, Any]:
     """Turn the quick-setup answers into config keys.
 
     ``answers`` is the page's flattened ``user_input``: the transient
@@ -175,9 +207,11 @@ def derive(answers: dict[str, Any]) -> dict[str, Any]:
     (``building_structure``, ``building_era``, ``building_foundation``,
     ``heated_area_m2``, ``upper_floor_emitter``, ``lower_floor_emitter``).
 
-    Returns the config-key dict to merge into the entry's setup data. A "no"
-    answer writes nothing for its key, so the shipped default applies; a "yes"
-    writes the explicit override or value.
+    ``current`` is what the entry already stores, empty on a fresh install.
+
+    Returns the config-key dict to merge into the entry's setup data. The
+    tanks have no flag, so :func:`tank_answers` writes them only where the
+    answer changed; every other question writes its key on each answer.
     """
     two_zone = bool(answers.get(FIELD_TWO_ZONE, SHIPPED_ANSWERS[FIELD_TWO_ZONE]))
     structure = answers.get(CONF_BUILDING_STRUCTURE, presets.STRUCTURE_TIMBER_SLAB)
@@ -220,20 +254,11 @@ def derive(answers: dict[str, Any]) -> dict[str, Any]:
         CONF_HEATED_AREA: heated_area,
         CONF_UPPER_EMITTER: upper_emitter,
         CONF_LOWER_EMITTER: lower_emitter,
-        **({
-            CONF_BUFFER_TANK_VOLUME: QUICK_SETUP_BUFFER_VOLUME
-        } if answers.get(
-            FIELD_BUFFER_TANK, SHIPPED_ANSWERS[FIELD_BUFFER_TANK]
-        ) else {}),
-        **({
-            CONF_WOOD_TANK_VOLUME: DEFAULT_WOOD_TANK_VOLUME
-        } if answers.get(
-            FIELD_WOOD_BUFFER_TANK, SHIPPED_ANSWERS[FIELD_WOOD_BUFFER_TANK]
-        ) else {}),
         # A probe is part of the two-tank model's gate (with a throttling
         # valve, set in Options), so they are written whenever the user
         # picked them; the volume alone changes nothing.
         **({CONF_WOOD_TANK_TOP_ENTITY: wood_top} if wood_top else {}),
         **({CONF_WOOD_TANK_BOTTOM_ENTITY: wood_bottom} if wood_bottom else {}),
+        **tank_answers(answers, current),
         **derived,
     }

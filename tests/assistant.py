@@ -1242,6 +1242,7 @@ async def test_edge_branches_and_errors() -> None:
         and saved_review.get("type") == "menu"
         and e_err.options.get(c.CONF_WINDOW_AREA) == 14.0
         and brief_fail.get("errors", {}).get("base") == "assistant_brief_failed"
+        and brief_fail["description_placeholders"]["refused_fields"].startswith(c.CONF_PRICE_WEIGHT + " (")
         and s_empty.get("step_id") == "finish_setup"
         and s_bad.get("errors", {}).get(assistant.ANSWER_FIELD) == "assistant_bad_format"
         and s_refused.get("errors", {}).get(assistant.ANSWER_FIELD) == "assistant_bad_format",

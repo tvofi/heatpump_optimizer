@@ -203,6 +203,7 @@
   "name:homeassistant.helpers.service:async_register_admin_service": true,
   "name:homeassistant.helpers.storage:Store": true,
   "name:homeassistant.helpers.storage:UnsupportedStorageVersionError": false,
+  "name:homeassistant.helpers.translation:async_get_cached_translations": true,
   "name:homeassistant.helpers.translation:async_get_translations": true,
   "name:homeassistant.helpers.update_coordinator:CoordinatorEntity": true,
   "name:homeassistant.helpers.update_coordinator:DataUpdateCoordinator": true,

@@ -790,6 +790,10 @@ INVENTORY: dict[str, Entry] = {
         "returns an empty mapping; tests/entities.py reads strings.json "
         "directly rather than through the loader"
     ),
+    "homeassistant.helpers.translation.async_get_cached_translations": S(
+        "returns an empty mapping, as nothing is ever loaded into the stub's "
+        "cache; a caller's label falls back to its key"
+    ),
     # -- helpers.update_coordinator -----------------------------------------
     "homeassistant.helpers.update_coordinator.DataUpdateCoordinator": S(
         "runs the refresh chain (#924): every entry point awaits "
@@ -917,6 +921,9 @@ DROPPED: dict[str, tuple] = {
     "homeassistant.helpers.storage.Store": ("hass", "kwargs"),
     "homeassistant.helpers.translation.async_get_translations": (
         "hass", "language", "category", "integrations",
+    ),
+    "homeassistant.helpers.translation.async_get_cached_translations": (
+        "hass", "language", "category", "integration",
     ),
     "homeassistant.helpers.update_coordinator.DataUpdateCoordinator": ("_ignored",),
     "homeassistant.helpers.update_coordinator.CoordinatorEntity": ("context",),

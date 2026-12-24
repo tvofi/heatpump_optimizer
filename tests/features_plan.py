@@ -1115,6 +1115,51 @@ R.check(
     f"first={_rb_dd_first} sent={_rb_sent(_rb_dd)} stamp={_rb_dd._freq_last_write}",
 )
 
+# D12-s3-05: a compressor declared on/off has no frequency to command, so a
+# stored control mode only observes, and what an earlier release wrote is
+# handed back in the next cycle with nobody asked.
+from heatpump_optimizer import number_restore as _rb_nr, off_restore as _rb_or  # noqa: E402
+
+
+def _rb_onoff(**declared):
+    c = _rb_freq(**declared)
+    _rb_asyncio.run(c._command_frequency())
+    return _rb_sent(c), c._freq_view()["mode"]
+
+
+def _rb_handed_back(**declared):
+    """The entity's reading before the first write is armed; then one cycle's release."""
+    c = _rb_freq(**declared)
+    asked = []
+
+    async def restore(_hass, _entry, _config, reason, *, only=None, let_go=None):
+        asked.append((reason, only))
+        return 0
+
+    real, _rb_or.async_restore = _rb_or.async_restore, restore
+    try:
+        _rb_asyncio.run(_rb_nr.async_release_on_off(c.hass, c.entry, c._config))
+    finally:
+        _rb_or.async_restore = real
+    return asked
+
+
+_rb_oo = {str(d): _rb_onoff(**d) for d in (
+    {}, {"compressor_modulation": "modulating"}, {"compressor_modulation": "on_off"}, {"clamp_planned_levels": True})}
+R.check(
+    "frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, "
+    "undeclared and modulating are written",
+    list(_rb_oo.values()) == [([45.0], "control"), ([45.0], "control"), ([], "observe"), ([], "observe")],
+    repr(_rb_oo),
+)
+R.check(
+    "a frequency still held on an on/off compressor is handed back, that key alone; null control, a "
+    "modulating one's is left",
+    _rb_handed_back(compressor_modulation="on_off") == [("on_off", {_rb_nr.FREQUENCY_RESTORE: True})]
+    and _rb_handed_back(compressor_modulation="modulating") == [],
+    repr(_rb_handed_back(compressor_modulation="on_off")),
+)
+
 # A send that raises records nothing: no stamp, no command.
 _rb_er = _rb_freq()
 

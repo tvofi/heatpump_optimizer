@@ -5316,6 +5316,14 @@ async def options_cross_page_save_scope():
             # still editing nothing.
             result = await submit(flow, page, {})
         recovered = False
+        if page == "modbus_prefill" and result.get("errors") == {"base": "prefill_nothing_suggested"}:
+            # D4-s2-02: no package, so the untouched submit is refused on the
+            # page. The package arrives, and its preview is saved with every
+            # suggestion cleared.
+            for entity_id, state in _g7_states().items():
+                flow.hass.states.set(entity_id, state)
+            result = await recover(flow, page, answers, rest=((page, dict(SAVE_CLOSE)),))
+            recovered = result.get("type") == "create_entry"
         if _nightly.empty_submit_refused(page, result):
             # R11-HOTFIX-AI-ASK-SILENT: the assistant page offers no setting and
             # refuses an empty submit on the page; the user pastes a reply and
@@ -7613,13 +7621,13 @@ async def options_modbus_prefill():
 
     # Null control: nothing of the package in hass.
     preview = await submit(flow, step, {prefix_key: "hp"})
-    saved = await submit(flow, step, {const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
     check(
-        f"opt_{step}", "happy",
-        "null control: no Modbus entities, no suggestions, and the save writes nothing",
-        shows(preview, step) and rendered_keys(preview) == set()
+        f"opt_{step}", "error",
+        "no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02)",
+        shows(preview, step) and rendered_keys(preview) == rendered_keys(shown)
+        and preview.get("errors") == {"base": "prefill_nothing_suggested"}
         and preview.get("description_placeholders", {}).get("found") == "0"
-        and shows_menu(saved, "menu_overview_setup") and entry.options == {},
+        and entry.options == {},
         f"offered {rendered_keys(preview)} placeholders={preview.get('description_placeholders')} "
         f"options={entry.options}",
     )
@@ -8111,6 +8119,8 @@ async def options_device_prefill():
         f"errors={nothing.get('errors')} options={entry.options}",
     )
     # The user types the package's prefix instead, and keeps one suggestion.
+    for entity_id, state in _g7_states().items():
+        hass.states.set(entity_id, state)
     await recover(flow, step, {const.CONF_MODBUS_PREFILL_PREFIX: "hp"}, ((step, {const.CONF_DHW_SETPOINT: 52.0, **SAVE_CLOSE}),))
 
     # A picked device wins over a prefix typed beside it, and the prefix is
@@ -8771,7 +8781,6 @@ async def config_flow_device_prefill_offer():
         config_flow._PREFILL_DEVICE: None,
         _POST1_SWITCH: True,
     })
-    turned_on = await submit(flow, "modbus_prefill", {const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
     check(
         "opt_modbus_prefill", "happy",
         "the pre-fill page offers the switch, and turning it on stores it",
@@ -8788,16 +8797,260 @@ async def config_flow_device_prefill_offer():
         config_flow._PREFILL_DEVICE: None,
         _POST1_SWITCH: False,
     })
-    untouched = await submit(flow, "modbus_prefill", {const.CONF_AFTER_SAVE: const.AFTER_SAVE_MENU})
     check(
-        "opt_modbus_prefill", "happy",
+        "opt_modbus_prefill", "error",
         "#1107: an untouched switch at its default is not stored by the pre-fill page",
-        shows_menu(untouched, "menu_overview_setup")
+        untouched.get("errors") == {"base": "prefill_nothing_suggested"}
         and entry.options == {}
         and config_flow._prefill_offer_stored(hass) is False,
         f"options={entry.options}",
     )
     config_flow.async_get_clientsession = real
+
+
+async def prefill_source_without_a_suggestion():
+    """D4-s2-02: the pre-fill page refuses a source that suggests nothing, in
+    each way that happens, and the offer switch on the same form is not lost."""
+    R.section("options: a pre-fill source with nothing to suggest is refused (D4-s2-02)")
+    step, prefix_key = "modbus_prefill", const.CONF_MODBUS_PREFILL_PREFIX
+    device = config_flow._PREFILL_DEVICE
+    # The package is there and every value it holds is already set here.
+    flow, _entry, _hass = _g7_flow(_g7_states())
+    offered = await submit(flow, step, {prefix_key: "hp"})
+    settled = {key: suggested_value(offered, key) for key in rendered_keys(offered)}
+    cases = {
+        "nothing under the prefix": ({}, {}, {prefix_key: "wp"}, "prefill_nothing_suggested"),
+        "every value already set": (_g7_states(), settled, {prefix_key: "hp"}, "prefill_nothing_suggested"),
+        "a device that cannot be read": ({}, {}, {device: "dev_unknown"}, "prefill_device_unreadable"),
+        "a typed prefix beside a changed switch": (
+            {}, {}, {prefix_key: "wp", _POST1_SWITCH: True}, "prefill_nothing_suggested"),
+        "a device beside a changed switch": (
+            {}, {}, {device: "dev_unknown", _POST1_SWITCH: True}, "prefill_device_unreadable"),
+    }
+    for name, (states, options, answers, error) in cases.items():
+        flow, entry, _hass = _g7_flow(states, options)
+        refused = await submit(flow, step, answers)
+        check(
+            f"opt_{step}", "error", f"{name}: refused on the first form, the switch kept as posted",
+            shows(refused, step) and refused.get("errors") == {"base": error}
+            and device in rendered_keys(refused)
+            and schema_default(refused, _POST1_SWITCH) is answers.get(_POST1_SWITCH, False)
+            and entry.options == options,
+            f"errors={refused.get('errors')} keys={rendered_keys(refused)} options={entry.options}",
+        )
+    # Null control: the same page with something to suggest opens the preview.
+    check(
+        f"opt_{step}", "happy", "null control: a source with suggestions opens their preview, no error",
+        not offered.get("errors") and device not in rendered_keys(offered) and len(settled) == 7,
+        f"errors={offered.get('errors')} offered={settled}",
+    )
+    # The switch alone is a save, whichever way it is turned.
+    for before, after in ((False, True), (True, False)):
+        flow, entry, _hass = _g7_flow({}, {_POST1_SWITCH: before})
+        saved = await submit(flow, step, {prefix_key: "hp", _POST1_SWITCH: after, **SAVE_CLOSE})
+        check(
+            f"opt_{step}", "happy", f"the switch alone, turned to {after}, is stored",
+            saved.get("type") == "create_entry" and saved.get("data") == {_POST1_SWITCH: after},
+            f"{saved.get('type')} {saved.get('data')}",
+        )
+
+
+async def device_prefill_windows_switch_hot_water_on():
+    """D17-s2-02: a hot water window kept in the wizard's device pre-fill plans
+    hot water, as the same field on the options page does (#4433)."""
+    R.section("config: a kept hot water window switches the planning on (D17-s2-02)")
+    windows = {const.CONF_DHW_WINDOWS: "05:30-07:00"}
+    default = {const.CONF_DHW_WINDOWS: const.DEFAULT_DHW_WINDOWS}
+    other = {const.CONF_DHW_SETPOINT: 50.0}
+    off = {const.CONF_DHW_ENABLED: False}
+    got = {}
+    for name, data, kept in (
+        ("off, a window kept", off, windows),
+        ("off, the default window kept", off, default),
+        ("off, only a set-point kept", off, other),
+        ("never answered, a window kept", {}, windows),
+    ):
+        flow = fresh_flow(_post1_hass())
+        flow._data = {**FIRST_SCREEN, **data}
+        flow._device_prefill = ((*kept,), {})
+        await submit(flow, "device_prefill", dict(kept))
+        got[name] = (flow._data.get(const.CONF_DHW_ENABLED), config_flow.dhw_enabled_from_config(flow._data))
+    check(
+        "device_prefill", "happy",
+        "a kept window switches hot water on; null controls, a set-point alone leaves it off and an unanswered "
+        "install stores no flag",
+        got == {
+            "off, a window kept": (True, True),
+            "off, the default window kept": (True, True),
+            "off, only a set-point kept": (False, False),
+            "never answered, a window kept": (None, True),
+        },
+        f"{got}",
+    )
+
+
+async def quick_setup_tank_answers_are_kept():
+    """D17-s1-04: a tank answer that differs from the entry's is stored either
+    way, and one that does not leaves a refined volume alone."""
+    R.section("quick setup: a changed tank answer is stored (D17-s1-04)")
+    qs = config_flow.quick_setup
+    buffer, wood = const.CONF_BUFFER_TANK_VOLUME, const.CONF_WOOD_TANK_VOLUME
+    top, bottom = const.CONF_WOOD_TANK_TOP_ENTITY, const.CONF_WOOD_TANK_BOTTOM_ENTITY
+    cases = {
+        "wood tank yes, no probe": ({}, {qs.FIELD_WOOD_BUFFER_TANK: True}, {wood: 500.0}),
+        "wood tank no": ({wood: 750.0, top: "sensor.t", bottom: "sensor.b"}, {qs.FIELD_WOOD_BUFFER_TANK: False},
+                         {wood: None, top: None, bottom: None}),
+        "wood tank no, a probe alone": ({top: "sensor.t"}, {qs.FIELD_WOOD_BUFFER_TANK: False}, {top: None}),
+        "wood tank yes again": ({wood: None}, {qs.FIELD_WOOD_BUFFER_TANK: True}, {wood: 500.0}),
+        "buffer no": ({buffer: 750.0}, {qs.FIELD_BUFFER_TANK: False}, {buffer: const.DEFAULT_BUFFER_TANK_VOLUME}),
+        "buffer yes": ({buffer: 35.0}, {qs.FIELD_BUFFER_TANK: True}, {buffer: 500.0}),
+        "null control, another answer": (
+            {buffer: 750.0, wood: 900.0}, {const.CONF_HEATED_AREA: 190.0}, {}),
+        "null control, a small buffer kept": ({buffer: 50.0}, {const.CONF_HEATED_AREA: 190.0}, {}),
+    }
+    tanks = (buffer, wood, top, bottom)
+    for name, (stored, answer, moved) in cases.items():
+        for close in (const.AFTER_SAVE_CLOSE, const.AFTER_SAVE_MENU):
+            flow, entry, _hass = fresh_options(pre_options=dict(stored))
+            saved = await submit(flow, "quick_setup", {**answer, const.CONF_AFTER_SAVE: close})
+            now = saved.get("data") if close == const.AFTER_SAVE_CLOSE else entry.options
+            field, said = next(iter(answer.items()))
+            check(
+                "opt_quick_setup", "happy", f"{name}, {close}: stored, and read back as answered",
+                {k: now.get(k) for k in tanks} == {**dict.fromkeys(tanks), **stored, **moved}
+                and (field not in qs.FIELD_QUESTIONS or qs.suggested_answers(now)[field] is said),
+                f"{ {k: now.get(k) for k in tanks} }",
+            )
+    # The cleared volume is a page's absent one: the building page still
+    # renders its default, saves, and records no tank for it.
+    flow, entry, _hass = fresh_options(pre_options={const.CONF_WOOD_FURNACE_ENABLED: True, wood: None})
+    page = await flow.async_step_building(None)
+    shown = schema_default(page, wood)
+    page["data_schema"]({})
+    await submit(flow, "building", {"wood": {const.CONF_WOOD_FURNACE_ENABLED: True, wood: shown}})
+    check(
+        "opt_building", "happy", "a cleared wood tank volume shows the default, and an untouched page keeps it cleared",
+        shown == const.DEFAULT_WOOD_TANK_VOLUME and entry.options.get(wood) is None,
+        f"shown={shown!r} options={entry.options}",
+    )
+    # The wizard asks twice when the user goes back: the second answer holds.
+    flow = fresh_flow()
+    await submit(flow, "quick_setup", {qs.FIELD_BUFFER_TANK: True, qs.FIELD_WOOD_BUFFER_TANK: True})
+    first = (flow._data.get(buffer), flow._data.get(wood))
+    await submit(flow, "quick_setup", {qs.FIELD_BUFFER_TANK: False, qs.FIELD_WOOD_BUFFER_TANK: False})
+    check(
+        "quick_setup", "happy", "the wizard's second answer replaces its first",
+        first == (500.0, 500.0)
+        and (flow._data.get(buffer), flow._data.get(wood)) == (const.DEFAULT_BUFFER_TANK_VOLUME, None),
+        f"first={first} then={(flow._data.get(buffer), flow._data.get(wood))}",
+    )
+
+
+async def frequency_control_on_an_on_off_compressor_is_refused():
+    """D12-s3-05: either page that completes the pair refuses it."""
+    R.section("options: frequency control needs a compressor that modulates (D12-s3-05)")
+    mode, modulation = const.CONF_FREQ_CONTROL_MODE, const.CONF_COMPRESSOR_MODULATION
+    number = {const.CONF_COMPRESSOR_FREQ_ENTITY: "number.hz"}
+    control, on_off = {mode: "control"}, {modulation: const.COMPRESSOR_MODULATION_ON_OFF}
+    modulating = {modulation: const.COMPRESSOR_MODULATION_MODULATING}
+    needs = "freq_control_needs_modulating"
+    for page, stored, answer, errors in (
+        ("entities_metering", on_off, {**number, **control}, {mode: needs}),
+        ("entities_metering", {const.CONF_CLAMP_PLANNED_LEVELS: True}, {**number, **control}, {mode: needs}),
+        ("entities_metering", on_off, control, {mode: "freq_control_needs_number"}),
+        ("entities_metering", on_off, {**number, mode: "observe"}, {}),
+        ("entities_metering", modulating, {**number, **control}, {}),
+        ("entities_metering", {}, {**number, **control}, {}),
+        ("thermal_model", {**number, **control}, on_off, {modulation: needs}),
+        ("thermal_model", {**number, **control}, modulating, {}),
+        ("thermal_model", {**number, mode: "observe"}, on_off, {}),
+        # Stored by an earlier release: it observes, and blocks no other edit here.
+        ("thermal_model", {**number, **control, **on_off}, on_off, {}),
+    ):
+        flow, _entry, _hass = fresh_options(pre_options=dict(stored))
+        result = await submit(flow, page, {**answer, **SAVE_CLOSE})
+        check(
+            f"opt_{page}", "error" if errors else "happy",
+            f"{answer} over {stored}: {'refused' if errors else 'saved'}",
+            (result.get("errors") or {}).items() >= errors.items()
+            and (result.get("type") == "create_entry") is not bool(errors),
+            f"{result.get('type')} errors={result.get('errors')}",
+        )
+        if errors:
+            await recover(flow, page, {**answer, mode: "observe", **SAVE_CLOSE} if page == "entities_metering"
+                          else {**modulating, **SAVE_CLOSE})
+
+
+async def refused_fields_are_named():
+    """D4-s2-04: an error about a number names its field and declared range."""
+    R.section("errors: a refused number names its field and range (D4-s2-04)")
+    si = config_flow.settings_index
+    label = {
+        "component.heatpump_optimizer.options.step.thermal_model.data.heat_pump_max_power": "Max power",
+    }
+    real = si.async_get_cached_translations
+    asked = []
+
+    def cached(_hass, language, category, integration=None):
+        asked.append((language, category, integration))
+        return label
+
+    si.async_get_cached_translations = cached
+    try:
+        flow, _entry, hass = fresh_options(pre_options={const.CONF_HEAT_PUMP_MAX_POWER: 990.0})
+        form = await flow.async_step_thermal_model(None)
+    finally:
+        si.async_get_cached_translations = real
+    low, high = config_flow.option_range(const.CONF_HEAT_PUMP_MAX_POWER)
+    named = (form.get("description_placeholders") or {}).get("refused_fields")
+    check(
+        "opt_thermal_model", "error", "a stored value out of range is named by label and by the range declared, not widened",
+        form.get("errors") == {const.CONF_HEAT_PUMP_MAX_POWER: "stored_value_out_of_range"}
+        and named == f"Max power ({low:g} – {high:g} kW)"
+        and (hass.config.language, "options", "heatpump_optimizer") in asked,
+        f"errors={form.get('errors')} named={named!r} asked={asked[:1]}",
+    )
+    await recover(flow, "thermal_model", {const.CONF_HEAT_PUMP_MAX_POWER: 6.0, **SAVE_CLOSE})
+    flow, _entry, _hass = fresh_options()
+    form = await flow.async_step_thermal_model(None)
+    check(
+        "opt_thermal_model", "happy", "null control: a page that refuses nothing carries no placeholder for it",
+        "refused_fields" not in (form.get("description_placeholders") or {}) and not form.get("errors"),
+        f"{form.get('description_placeholders')}",
+    )
+    scenario = {
+        const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_TEMPLATE,
+        const.CONF_SCENARIO_TEMPLATE: const.SCENARIO_TEMPLATE_FLAT, const.CONF_SCENARIO_FLAT_PRICE: float("nan"),
+    }
+    for name, flow in (("options", fresh_options()[0]), ("config", fresh_flow())):
+        form = await submit(flow, "scenario_savings", dict(scenario))
+        named = (form.get("description_placeholders") or {}).get("refused_fields") or ""
+        check(
+            "opt_scenario_savings" if name == "options" else "scenario_savings", "error",
+            f"{name}: a refused scenario number is named, its key where no label is loaded, beside the page's currency",
+            form.get("errors", {}).get(const.CONF_SCENARIO_FLAT_PRICE) == "scenario_invalid_number"
+            and named.startswith(const.CONF_SCENARIO_FLAT_PRICE + " (")
+            and "currency" in form["description_placeholders"],
+            f"errors={form.get('errors')} named={named!r}",
+        )
+        flow.__dict__.setdefault("_data", {}).update(FIRST_SCREEN if name == "config" else {})
+        await recover(flow, "scenario_savings", {
+            **scenario, const.CONF_SCENARIO_FLAT_PRICE: 1.5, **(SAVE_CLOSE if name == "options" else {}),
+        }, USER_FINISH if name == "config" else ())
+    check(
+        "opt_thermal_model", "happy", "a range is written as both ends, one end, options, or not at all",
+        [si.named_range("A", 0.5, 20.0, "kW"), si.named_range("A", low=0.0), si.named_range("A", high=3.0, unit="h"),
+         si.named_range("A", options=("x", "y")), si.named_range("A")]
+        == ["A (0.5 – 20 kW)", "A (≥ 0)", "A (≤ 3 h)", "A (x, y)", "A"],
+        "",
+    )
+    texts = {}
+    for path in ("strings.json", *(f"translations/{lang}.json" for lang in ("en", *TRANSLATED_LANGS))):
+        doc = json.loads((pathlib.Path(config_flow.__file__).parent / path).read_text(encoding="utf-8"))
+        texts[path] = [key for flow_type in ("config", "options") for key in (
+            "stored_value_out_of_range", "scenario_invalid_number", "assistant_brief_failed")
+            if key in doc[flow_type]["error"] and "{refused_fields}" not in doc[flow_type]["error"][key]]
+    check("_translations", "happy", "every catalogue's three errors read the placeholder", not any(texts.values()), f"{texts}")
 
 
 async def device_prefill_preview_texts():
@@ -11070,6 +11323,11 @@ async def main() -> int:
     await config_flow_quick_setup()
     await options_quick_setup()
     await config_flow_device_prefill_offer()
+    await prefill_source_without_a_suggestion()
+    await device_prefill_windows_switch_hot_water_on()
+    await quick_setup_tank_answers_are_kept()
+    await frequency_control_on_an_on_off_compressor_is_refused()
+    await refused_fields_are_named()
     await device_prefill_preview_texts()
     await r9_f5_text_and_menu_findings()
     await setup_widgets_are_the_registry_rows()

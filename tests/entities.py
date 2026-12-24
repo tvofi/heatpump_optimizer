@@ -22250,7 +22250,7 @@ _a5_prefill_cur = {
 async def _a5_walk_modbus_prefill():
     entry = FakeEntry(options=dict(_a5_prefill_cur))
     flow = config_flow.HeatPumpOptimizerOptionsFlow(entry)
-    flow.hass = FakeHass()
+    flow.hass = FakeHass(states={"sensor.hp_outdoor_air_temperature": FakeState("-3.5")})
     payloads = _nightly.option_resubmits("modbus_prefill", flow._current)
     kinds = [
         _nightly._flow_kind(await flow.async_step_modbus_prefill(payload))
