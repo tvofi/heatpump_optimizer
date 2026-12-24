@@ -373,8 +373,11 @@ _r9p3_spellings = {
     "max(0.5, E)": ("", "max(0.5, params.cop_nominal)"),
     "np.maximum(E, 0.5)": ("", "float(np.maximum(params.cop_nominal, 0.5))"),
     "max(E, 0.5, 0.0)": ("", "max(params.cop_nominal, 0.5, 0.0)"),
-    "IfExp_gt": ("", "(params.cop_nominal if params.cop_nominal > 0.5 else 0.5)"),
-    "IfExp_le": ("", "(0.5 if params.cop_nominal <= 0.5 else params.cop_nominal)"),
+    # a conditional expression: each comparison, the constant on either side
+    **{f"IfExp {left} {op} {right}": ("", f"({left} if {left} {op} {right} else {right})" if op[0] == ">"
+                                      else f"({right} if {left} {op} {right} else {left})")
+       for left, right in (("params.cop_nominal", "0.5"), ("0.5", "params.cop_nominal"))
+       for op in (">", ">=", "<", "<=")},
     "local_floor": ("    _cop_floor = 0.5\n", "max(params.cop_nominal, _cop_floor)"),
     "np.clip_pos": ("", "float(np.clip(params.cop_nominal, 0.5, None))"),
     "np.clip_kw": ("", "float(np.clip(params.cop_nominal, a_min=0.5, a_max=None))"),

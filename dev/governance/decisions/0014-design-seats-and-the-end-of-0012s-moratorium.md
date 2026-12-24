@@ -27,13 +27,11 @@ until 2026-10-31.
    its moratorium included, and its file is kept as history only.
 2. **Two seats join the process** (R17): the designer
    (`dev/governance/roles/designer.md`) and the design reviewer
-   (`dev/governance/roles/design-review.md`). Every roster group of size L or
-   XL with no approved design, pre-study or prototype gets a pipelined design
-   and design review before its fixer: the designer starts when the group's
-   last predecessor dispatches, and the fixer dispatches only after
-   `Design review: approve`. The approved note is the group's architect note,
-   which `fixer.md` step 17 and `fix-review.md` step 15 bind. Until the
-   contracts merge, the seats run on the drafts pinned at the pack commit.
+   (`dev/governance/roles/design-review.md`). Eligibility is `designer.md`'s;
+   pipelined dispatch and the `Design review: approve` gate are
+   `orchestrator.md` section 5's. The approved note is the group's architect
+   note (`fixer.md` step 17, `fix-review.md` step 15). Until the contracts
+   merge, the seats run on the drafts pinned at the pack commit.
 3. **Rationale** (R18): fewer future architecture-dimension findings. The
    owner adopted the seats in round 10 rather than piloting them in round 11,
    for a benefit the in-round model does not credit.
