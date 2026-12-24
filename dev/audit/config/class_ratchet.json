@@ -1454,7 +1454,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 3
+   "count": 2
   },
   "N-vocabulary-drift": {
    "issue": 3766,
