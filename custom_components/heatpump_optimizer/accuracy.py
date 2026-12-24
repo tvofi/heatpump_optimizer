@@ -797,7 +797,7 @@ def heat_loss_refit(
     }
 
 
-def pairs_interval(elapsed_h: float, interval_min: float) -> bool:
+def pairs_interval(elapsed_h: float, interval_min: float = 30.0) -> bool:
     """A pending prediction this many hours old still describes the interval
     that just closed: not a re-run minutes later, not across a restart or gap."""
     from .fabric_learning import longest_sample_hours  # spike: the fixer moves the import up

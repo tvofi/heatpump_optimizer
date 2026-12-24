@@ -134,12 +134,6 @@ def experiment_interval(configured_min: float, phase: str) -> float:
     return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)
 
 
-def interval_in_force(coord: Any) -> float:
-    """Minutes until this coordinator's next scheduled update, by the experiment's phase now."""
-    configured = getattr(coord, "_ctx", coord)._config.optimization_interval
-    return experiment_interval(configured, getattr(getattr(coord, "_sysid", None), "phase", PHASE_IDLE))
-
-
 def _predict_step_excursion(
     baseline: float,
     outdoor: float,
@@ -1626,7 +1620,7 @@ def sweep_hold_reason(
     return SWEEP_WARM_REASON if band < SWEEP_MIN_BAND_K else None
 
 
-def _bounded_start_refusal(experiment: "SystemIdentification", now: datetime, price_horizon: Any) -> str | None:
+def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any, kind: str = KIND_SWEEP) -> str | None:
     """Why an armed sweep whose hour and price pass still waits, or ``None``.
 
     The fewest levels must fit the cheap night hours left once the settle is
@@ -1634,7 +1628,7 @@ def _bounded_start_refusal(experiment: "SystemIdentification", now: datetime, pr
     commanded a cycle after it ends (``step``). The chosen count is checked
     again there (``_begin_bounded``).
     """
-    cfg, (fewest, what) = experiment.config, _BOUNDED[experiment.kind]
+    fewest, what = _BOUNDED[kind]
     settle = math.ceil(cfg.settle_hours / CYCLE_HOURS) + 1
     few = cheap_night_cycles(cfg, now, price_horizon, settle) < fewest
     return f"too few cheap night hours are left for a {what}" if few else None
@@ -1663,7 +1657,7 @@ def _may_start(
         experiment.abort(f"{PROBE_FLAT_REASON}; the next press arms the fit")
         experiment.probe_missed = True
     gated = ok and experiment.kind != KIND_FIT
-    experiment.held = _bounded_start_refusal(experiment, now, price_horizon) if gated else None
+    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon, experiment.kind) if gated else None
     return ok and experiment.held is None, experiment.held or reason
 
 
@@ -2805,6 +2799,10 @@ class SystemIdentification:
             "last_attempt": self.last_attempt.isoformat() if self.last_attempt else None,
             "result": self.result.as_dict(),
         }
+
+    def interval_in_force(self, configured_min: float) -> float:
+        """Minutes until the next scheduled update, by the phase now; never longer than the configured ones."""
+        return experiment_interval(configured_min, self.phase)
 
     def state_dict(self) -> dict[str, Any]:
         """Arm-gating fields persisted across restarts (active runs restore armed)."""

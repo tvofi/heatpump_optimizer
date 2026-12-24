@@ -1722,8 +1722,6 @@ class ForecastArrays(NamedTuple):
 # UA and dividing by it amplifies sensor noise without limit.
 HOUSE_LOSS_MIN_DELTA = 6.0
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
-#: The interval learners' ``(min, max)`` sample length, which a heat counter's span lands inside.
-HOUSE_LOSS_SAMPLE_BOUNDS_H = (HOUSE_LOSS_MIN_SAMPLE_HOURS, HOUSE_LOSS_MAX_SAMPLE_HOURS)
 # What the re-anchor reads back; a store missing any is adopted on load.
 _HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
 # Residuals beyond this are a door left open, a wood stove, or a sensor glitch
@@ -6040,7 +6038,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=sysid.interval_in_force(self)))
+            self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval)))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -6381,7 +6379,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             # A step-response experiment overrides the plan for its duration.
             await self._run_system_identification(prices)
-            self.update_interval = timedelta(minutes=sysid.interval_in_force(self))
+            self.update_interval = timedelta(minutes=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval))
             self._adopt_system_identification()
 
             # The monthly fuse right-sizing what-if (#3); rate-limited to
@@ -7626,7 +7624,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _best_effort_cycle_step(
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=sysid.interval_in_force(self), entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval), entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
         # Off and a stale plan write only the restore of what is still armed: a failed
         # one's retry, and the hand-back on staleness, which a latched fault holds.
         stale = _plan_let_go(self)
@@ -9685,7 +9683,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 getattr(self, "_ctx", self)._config.optimization_interval
                 * 60.0
             )
-            if 0.25 * 60.0 * sysid.interval_in_force(self) <= window.seconds <= 3.0 * interval_s:
+            if 0.25 * 60.0 * self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval) <= window.seconds <= 3.0 * interval_s:
                 self._defrost.observe_duty(
                     outdoor, sample.humidity, window.duty, window.events
                 )
@@ -9959,7 +9957,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._mode not in (MODE_AUTO, MODE_ECONOMY):
             return None
         # An experiment's shorter interval pairs no temperature: the refit reads every pair at one length.
-        if sysid.interval_in_force(self) != ctx._config.optimization_interval:
+        if self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval) != ctx._config.optimization_interval:
             return None
         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
         # the action, so the gate above cannot see it — the same
@@ -10669,7 +10667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             dt_util.now(), prices=result.prices, power_schedule=result.power_schedule,
             trajectory=result.room_temp_trajectory, dt_hours=ctx._opt_config.dt_hours,
             comfort_temp_day=ctx._opt_config.comfort_temp_day, min_temp=ctx._opt_config.min_temp,
-            days=sysid.interval_in_force(self) / 1440.0)
+            days=self._sysid.interval_in_force(_ctx_of(self)._config.optimization_interval) / 1440.0)
         self._apply_comfort_weight()
     async def async_reset_comfort_weight(self) -> None:
         """Return the comfort weight to the configured value; the button refreshes."""
