@@ -34,3 +34,4 @@
 1798108756 CKPT features.py: two stubs repaired; features and entities running snapshot a1831cb0bb00
 1798109125 INBOX acked through 2
 1798109242 HB alive
+1798109317 CKPT merged r12-stack-next 740a5e5f; re-verifying snapshot f0ee2ee8287f
