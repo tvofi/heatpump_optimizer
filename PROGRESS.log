@@ -6,3 +6,4 @@
 1798111795 CKPT silent switch release built snapshot 1e81adc0e4cd
 1798111867 HB alive
 1798111885 CKPT fix and tests committed; scoped gate next snapshot 43a607b3c391
+1798111990 CKPT ratchet paid; scoped scripts running snapshot eb1285d47ada
