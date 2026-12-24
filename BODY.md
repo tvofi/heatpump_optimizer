@@ -29,7 +29,7 @@ The commit on top is proved by the test that was red. `bash tools/pr/app_push.sh
 
 ## Null control
 
-Each case has its plain-named twin in the same self-test: the same blob, the same empty file, the same merge, the same root commit and the same push under a plain name all pass. A commit on top of a published name is not charged for it. Each control pushes only to a bare repository it makes, with `GIT_ALLOW_PROTOCOL=file`.
+Each case has its plain-named twin in the same self-test: the same blob, the same empty file, the same merge, the same root commit and the same push under a plain name all pass. Each control pushes only to a bare repository it makes, with `GIT_ALLOW_PROTOCOL=file`.
 
 ## Figures
 
@@ -47,11 +47,6 @@ At `2396ff81`:
 
 - `governance / instrument-self-tests`: this change's own. The guard makes two `git` calls it did not make before; the stub `git` of the App push self-test exits 9 on a call it does not know, so the guard refused each push the test expects. The cheaper detector is `bash tools/pr/app_push.sh --self-test`, about one minute, run before the handoff.
 - `tests / nightly-status`: not this change. It reads the scheduled nightly run 51476353030 at main `f9d635d`, whose `slow` job failed. The cheaper detector: none exists, the check only reports that run.
-
-## Known limits
-
-- `origin_scan.py accept` accepts a ref's name and its content findings at once, at that commit.
-- The `standing` count that `seed` and `accept` print counts content findings only; the lines on the board hold both.
 
 ## Forward-carry
 
