@@ -42,4 +42,4 @@ finite_boundary rc=0 (144 s, logs/007.log)
     | 3 of 5 typing-ruler checks FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: typing_ruler_mypy rc=1: FAIL mypy is pinned at 2.4.1  [found nothing]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
