@@ -10,3 +10,4 @@
 1798071011 CKPT published RUNNING merge snapshot b38f2f43bdee
 1798071019 CKPT published RUNNING gate snapshot 801e5d218bde
 1798076642 CKPT published final verdict snapshot 3031253cf958
+1798076645 DONE ciproxy-4855: FAIL
