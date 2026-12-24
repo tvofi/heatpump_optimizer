@@ -8814,7 +8814,7 @@ for _ms_spot in (1.0, -1.0):
         _ms_solar = _ms_line(_ms_c, "reason:solar_surplus")["kwh"]
         _ms_base = 2.0 * ((1 - min(4.0, _ms_sur) / 4) * (_ms_spot + 0.2) + min(4.0, _ms_sur) / 4 * 0.5)
         R.check(
-            f"spot {_ms_spot}, surplus {_ms_sur}: cost, lines, contracts, reasons and savings take the cover",
+            f"spot {_ms_spot}, surplus {_ms_sur}: cost, lines, contracts, reasons and savings take the cover, the score day does not",
             _ms_close(_ms_c._energy_totals["total_cost"], _ms_total) and _ms_close(_ms_lines, _ms_total)
             and _ms_close(_ms_bought["kwh"], 1.0 - _ms_share)
             and _ms_close(_ms_bought["sek"], (1 - _ms_share) * _ms_spot)
@@ -8822,7 +8822,7 @@ for _ms_spot in (1.0, -1.0):
             and _ms_close(_ms_line(_ms_c, "reason:scheduled")["kwh"], 1.0 - _ms_share)
             and _ms_close(_ms_line(_ms_c, "savings_baseline")["sek"], _ms_base)
             and _ms_close(_ms_line(_ms_c, "savings_actual")["sek"], _ms_total)
-            and _ms_close(_ms_c._score_day["sek"], _ms_total - (1 - _ms_share) * 0.2)
+            and _ms_close(_ms_c._score_day["sek"], _ms_spot)
             and (_ms_l.SURPLUS_LINE in _ms_c._ledger.months["2026-01"]["lines"]) == bool(_ms_share)
             and _ms_l.SURPLUS_LINE not in _ms_l.billed_total(_ms_c._ledger.month_summary("2026-01"))[1],
             repr((_ms_c._ledger.months["2026-01"]["lines"], _ms_c._energy_totals)),
@@ -9032,9 +9032,8 @@ def _ms_surfaces(feed_up: bool, instance: str = "SEK", loaded: bool = True) -> d
     pend = _ms_so.pending_scenario_field(hass, priced, 0.1, _MS_NOW, owner=entry)
     out["pending price"] = "instance" if pend["scenario_price"] is None else "EUR"
     seen = []
-    hass.data[_ms_so._RUNTIME_KEY] = {"ms": {"opt_config": None, "thermal_model": None, "on_refresh": None}}
     with _ms_mock.patch.object(_ms_so, "schedule_backfill", lambda **kw: seen.append(kw["ctx"].feed_currency)):
-        _ms_so.on_ledger_loaded(hass, entry, ledger, _MsFees, lambda: None)
+        _ms_so.on_ledger_loaded(hass, entry, ledger, _MsFees, lambda: None, opt_config=None, thermal_model=None, refresh=None)
     out["backfill"] = seen[0]
     return out
 
@@ -9166,13 +9165,11 @@ R.section("R12 money: scenario backfill guards")
 
 
 def _ms_late_backfill() -> bool:
-    hass = FakeHass()
-    key = (id(hass), "ms")
-    other = object()
+    hass, key, other = FakeHass(), FakeEntry(entry_id="ms"), object()
     _ms_so._BACKFILL_TASKS[key] = other
     cfg = _br_ec.EntryConfig.from_mapping({})
     asyncio.run(_ms_so.async_backfill_entry(
-        hass=hass, entry=FakeEntry(entry_id="ms"), ledger=_MsLedger(),
+        hass=hass, entry=key, ledger=_MsLedger(),
         ctx=_ms_ss.BackfillContext(cfg, _MsFees(), None, None), utc_now=_MS_NOW,
         on_save=lambda: None, on_refresh=lambda: None))
     return _ms_so._BACKFILL_TASKS.pop(key, None) is other
