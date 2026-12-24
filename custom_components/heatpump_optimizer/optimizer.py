@@ -1228,7 +1228,6 @@ def _thermostat_demand_single(
     """
     p = model.params
 
-    # Thermal power the room needs to sit at the setpoint.
     q_demand = _floor_demand_at_target(
         model, target, outdoor_temp, wind_speed, precipitation, solar_radiation
     )
@@ -1241,8 +1240,6 @@ def _thermostat_demand_single(
     )
 
     q_slab_to_room = k_slab * (state.slab_temperature - state.room_temperature)
-    # Replace what the slab gives up to the room, and move the slab to
-    # where it needs to be.
     return q_slab_to_room + p.slab_thermal_mass * (
         slab_target - state.slab_temperature
     ) / dt
@@ -1566,7 +1563,7 @@ def _memoized_value_and_gradient(
         key = np.asarray(x, dtype=float).tobytes()
         hit = memo.get(key)
         if hit is not None:
-            memo[key] = memo.pop(key)   # most-recently-used last
+            memo[key] = memo.pop(key)
             return hit
         out = plain(x, *a)
         memo[key] = out
@@ -1695,7 +1692,7 @@ class _Descents:
     def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
         self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
         self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
-        self.memo: dict[bytes, Any] = {}   # starts+polishes share one fun memo
+        self.memo: dict[bytes, Any] = {}
 
     def run(self, x0: np.ndarray) -> Any:
         bounds, args, maxiter = self.scope
@@ -2666,7 +2663,6 @@ class OptimizationResult:
     # the plan against the weather it was made for.
     outdoor_temps: list[float] = field(default_factory=list)
 
-    # ECL110-oriented control outputs
     displace_schedule: list[float] = field(default_factory=list)
     heat_pump_on_schedule: list[bool] = field(default_factory=list)
 
@@ -2694,7 +2690,6 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
-    # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
     #: Each zone group's air by its id, in the groups' order; empty without groups.
@@ -2708,7 +2703,6 @@ class OptimizationResult:
     upper_setpoints: list[float] = field(default_factory=list)
     lower_setpoints: list[float] = field(default_factory=list)
 
-    # DHW optimization results
     dhw_power_schedule: list[float] = field(default_factory=list)
     # Thermostat-baseline electrical kW per step (space + DHW). Settlement
     # reads the current step; must be a pickle-safe list for the process route.
@@ -2725,7 +2719,6 @@ class OptimizationResult:
     space_cop: list[float] = field(default_factory=list)
     dhw_cop: list[float] = field(default_factory=list)
 
-    # Predictive insights
     predictive_info: dict[str, Any] = field(default_factory=dict)
 
     # --- Plan reason codes (item 16) -----------------------------------
@@ -2747,13 +2740,11 @@ class OptimizationResult:
     projected_peak_kw: float = 0.0
     #: Cost of that peak above what the month has already committed to.
     peak_cost: float = 0.0
-    #: Off→on transitions in the space heating schedule.
     compressor_starts: int = 0
 
     # --- PV self-consumption (item 9) ----------------------------------
     #: Forecast surplus (production minus baseline load) per step, kW.
     pv_surplus: list[float] = field(default_factory=list)
-    #: Heat pump energy served from surplus rather than imported, kWh.
     pv_self_consumed_kwh: float = 0.0
 
     # --- Manual plan override ------------------------------------------
@@ -2828,7 +2819,6 @@ CLAMPED_DEFAULT_START_PRICE: float = 0.1
 class OptimizationConfig:
     """Configuration for the optimizer."""
 
-    # Temperature constraints
     target_temp: float = 21.0
     min_temp: float = 19.0
     max_temp: float = 23.0
@@ -2850,7 +2840,6 @@ class OptimizationConfig:
     zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
     zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
 
-    # Optimization parameters
     horizon_hours: float = 24.0
     time_step_minutes: float = 15.0
     price_weight: float = 1.0
@@ -2894,7 +2883,6 @@ class OptimizationConfig:
     peak_price_per_kw: float = 0.0
     #: The level above which a new peak would raise the bill, in kW.
     peak_threshold_kw: float = 0.0
-    #: Metering window of the tariff, in minutes.
     peak_window_minutes: int = 60
     #: How many of the month's highest peaks the DSO averages for the bill.
     peak_count: int = 3
@@ -3089,14 +3077,11 @@ class _Horizon:
     comfort_targets: np.ndarray
     temp_min_bounds: np.ndarray
     temp_max_bounds: np.ndarray
-    #: Hour-of-day per step, for the DHW draw pattern and demand windows.
     step_hours: np.ndarray
     #: Solar gain in kW, and the wind/rain multiplier on heat loss, per step.
     solar_gains: np.ndarray
     heat_loss_factors: np.ndarray
-    #: Output of ``_analyze_forecast_trajectory``.
     forecast: dict[str, Any]
-    #: ``time.monotonic()`` at the start of the solve, for the timing report.
     t_start: float
     #: Optional per-step manual pins, one array per channel, or ``None`` when
     #: that channel is fully automatic. Encoding: NaN free, 0 off, 1 on.
@@ -3186,7 +3171,6 @@ class _Horizon:
         the settlement and the published price series.
         """
         return self.prices if self.raw_prices is None else self.raw_prices
-    #: ``SolveInputs.compressor_running``.
     compressor_running: bool = False
     #: :func:`_first_solve_branches` on a cycle's first solve, else False.
     branch_descents: bool = False
@@ -3691,7 +3675,7 @@ class HeatPumpOptimizer:
             if end <= i:
                 continue
             future_solar = np.mean(solar_gains[i:end])
-            if future_solar > 0.5:  # > 0.5 kW solar gain is significant
+            if future_solar > 0.5:
                 weights[i] *= max(0.6, 1.0 - future_solar * 0.3)
             future_loss = np.mean(heat_loss_factors[i:end])
             if future_loss > 1.1:
@@ -4454,19 +4438,14 @@ class HeatPumpOptimizer:
                 "rain_anticipation_factor": 1.0,
             }
 
-        # --- Solar analysis ---
-        # Compute total solar gain over the horizon
         solar_gains_kw = np.array([
             self.model.compute_solar_gain(sr) for sr in solar_radiation
         ])
-        total_solar_energy = float(np.sum(solar_gains_kw) * dt_hours)  # kWh
+        total_solar_energy = float(np.sum(solar_gains_kw) * dt_hours)
 
-        # Find peak solar periods (>200 W/m² is significant)
         solar_peak_mask = solar_radiation > 200.0
         solar_peak_indices = np.where(solar_peak_mask)[0].tolist()
 
-        # Solar energy in the FUTURE (next 6-24 hours)
-        # Weight more heavily the solar coming in the next 6-12 hours
         n_6h = min(int(6 / dt_hours), n)
         n_12h = min(int(12 / dt_hours), n)
         future_solar_6_12h = float(np.sum(solar_gains_kw[n_6h:n_12h]) * dt_hours)
@@ -4486,7 +4465,6 @@ class HeatPumpOptimizer:
         # Only reduce slab pre-heating, not immediate comfort heating
         solar_reduction = 1.0 - 0.4 * solar_fraction  # max 40% reduction
 
-        # --- Wind and rain: upcoming, weighted by a 12 h decay, raise heat loss ---
         future_weights = np.exp(-np.arange(n) * dt_hours / 12.0)
         future_weights /= future_weights.sum()
         avg_future_wind = float(np.sum(wind_speeds * future_weights))
@@ -4594,11 +4572,9 @@ class HeatPumpOptimizer:
         prices = self._stash_price_horizon(
             initial_state, n_steps, price_known, price_sigma, raw_prices, pv_surplus
         )
-        # One hot-water planner per solve, from this solve's inputs (#1743).
         planner = DhwPlanner(
             self.model, self.config, self._pv_surplus, self._price_known, _charge_runs(self, inputs.compressor_running))
 
-        # --- Analyze forecast trajectory for predictive signals ---
         forecast_analysis = self._analyze_forecast_trajectory(
             solar_radiation, wind_speeds, precipitation, outdoor_temps, dt
         )
@@ -5099,7 +5075,6 @@ class HeatPumpOptimizer:
             return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
-        # A warm start is a genuinely good lead and the only start.
         starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
             guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones))]
         descent = _descent_pair(self, objective, objective_batch)[0]
@@ -5481,8 +5456,6 @@ class HeatPumpOptimizer:
                 _space_traj(heat_power, buffer_exo_kw, dhw_plan_power)
             )
 
-            # Electricity cost, piecewise in PV surplus. ``float()`` is
-            # identity on the 1-D branch's return and states it.
             energy_cost = float(energy_cost_of(drawn)) * self.config.price_weight
             if fuel_cost_of is not None:  # inside the objective both arms score (#4001)
                 energy_cost = energy_cost + fuel_cost_of(source_kw) * self.config.price_weight
@@ -5592,8 +5565,6 @@ class HeatPumpOptimizer:
             self._solve_objectives(h)
         )
 
-        # Initial guess: price-weighted, with the anticipatory weights reducing
-        # power before solar periods.
         initial_power = p_max * _price_guess_weights(prices) * anticipatory_weights
 
         initial_power = np.clip(initial_power, p_min, p_max)
@@ -5613,8 +5584,6 @@ class HeatPumpOptimizer:
         bounds = _apply_pins_to_bounds(bounds, h.space_pins, self._pin_on_power(p_max))
         initial_power = self._seed_pinned_guess(initial_power, bounds)
 
-        # Computed once and reused below for the savings reference; the same
-        # simulation also makes a good solver start.
         baseline_power, baseline_end = self._compute_baseline_power(
             weather, initial_state, dt, comfort_targets,
         )
@@ -5647,7 +5616,6 @@ class HeatPumpOptimizer:
             optimal_power = initial_power
             status = f"failed ({e})"
 
-        # Simulate with optimal schedule, as received (``_shipped_and_received``)
         heat_space = _shipped_and_received(self, optimal_power, None, None)[2]
         (
             room_temps,
@@ -5767,7 +5735,6 @@ class HeatPumpOptimizer:
         The heat pump can allocate power to space OR DHW, with total
         constrained by max capacity.
         """
-        # See ``_optimize_space_only`` for why the context is unpacked.
         initial_state, prices, dt, n_steps = (
             h.initial_state, h.prices, h.dt, h.n_steps
         )
@@ -5821,7 +5788,6 @@ class HeatPumpOptimizer:
         # split is iterated below, re-planning DHW against the space-heating
         # profile it actually has to share the pump with.
 
-        # ``_solve_objectives`` builds the objective both paths share.
         _, objective, objective_batch, paid_cost_of = (
             self._solve_objectives(h)
         )
@@ -5832,7 +5798,6 @@ class HeatPumpOptimizer:
             weather, initial_state, dt, comfort_targets)
         anchor_power = self._start_anchor(baseline_power, weather, initial_state, dt, comfort_targets)
 
-        # Initial guess: space heating inversely proportional to price.
         init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
 
         memos: dict[bytes | None, _DescentMemo] = {}  # per combi flux, which the objective carries
@@ -5841,7 +5806,6 @@ class HeatPumpOptimizer:
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
             tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH,
         ) -> tuple[np.ndarray, str, float]:
-            # Combi: the space solve sees this DHW plan's flux into the store.
             exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates, tank_exo_kw)
             return self._solve_space(
                 dhw_plan,
