@@ -1,3 +1,4 @@
 1798107141 INIT r12-ciproxy-4909-whatif-ab8f1d38
 1798107320 HB alive
 1798107924 HB alive
+1798108090 CKPT test run in progress: features_plan passed so far with no FAIL lines; class_ratchet, doc_claims, entities, mutation pending snapshot 0631c37bdb5a
