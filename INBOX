@@ -1,1 +1,2 @@
 1 1798094613 NOTE Every command whose rc is not 0 is published with the name of the script that failed (inside tests/run.sh too: name each failing script) and its last 40 lines.
+2 1798095784 STOP No heartbeat since INIT: this job is withdrawn and re-queued under another name. End without publishing to ciproxy/plant-shape-f-5d8cfe4d.
