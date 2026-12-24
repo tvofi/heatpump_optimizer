@@ -1854,7 +1854,7 @@
           "grid_fee_entity": "En sensor som anger aktuell avgift i {currency}/kWh, för nät med dynamiska avgifter. Värdet läggs på varje planerad timme.",
           "contract_fixed_price": "Om du kunde ha ett fastprisavtal, dess {currency}/kWh. Sensorn Avtalsjämförelse visar då vad denna månad hade kostat med det. 0 utelämnar den kolumnen.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst.",
-          "dso_product": "En daterad tabell bara för Sverige. Ett val skriver överföringsavgifter och effekttariff som du sedan kan redigera, ställer in överföringsavgiften på Tidsregler och slår på effekttariffen. Kontrollera mot fakturan: en produkt fortsätter skriva sina värden efter slutdatumet. En produkt som tabellen inte känner till skriver inget."
+          "dso_product": "En daterad tabell bara för Sverige. Ett val skriver överföringsavgifter och effekttariff som du sedan kan redigera, ställer in överföringsavgiften på Tidsregler och slår på effekttariffen. Kontrollera mot fakturan: en produkts värden ligger kvar efter slutdatumet. De skrivs när du väljer produkten, så senare ändringar behålls. För att hämta en nyare rad för samma produkt: välj Ingen, spara och välj produkten igen. En produkt som tabellen inte känner till skriver inget."
         }
       },
       "scenario_savings": {
