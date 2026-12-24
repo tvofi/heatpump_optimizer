@@ -8,7 +8,8 @@
    "crash": {
     "tests/config_flow_steps.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable",
     "tests/assistant.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable",
-    "tests/features_surface.py": "TypeError: 'function' object is not subscriptable"
+    "tests/features_surface.py": "TypeError: 'function' object is not subscriptable",
+    "tests/features.py": "TypeError: 'function' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -24,7 +25,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",

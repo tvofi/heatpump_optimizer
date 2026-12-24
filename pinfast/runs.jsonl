@@ -31,3 +31,4 @@
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP", "driver": "tests/validate.py", "seconds": 46.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP", "driver": "tests/edge.py", "seconds": 60.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP", "driver": "tests/backtest.py", "seconds": 107.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP", "driver": "tests/features.py", "seconds": 20.6, "verdict": "crash", "detail": "TypeError: 'function' object is not subscriptable", "rc": 1, "failed": 1, "ended_early": false}

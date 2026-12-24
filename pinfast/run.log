@@ -74,3 +74,5 @@
 21:58:38 KILLED custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP by tests/features_surface.py (120s): half cover: the hourly month equals the live one; with no live hours the covered memo is all pre-cutoff
 22:02:02 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:03:01 crash only custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP under tests/features_surface.py: ValueError: could not broadcast input array from shape (2,) into shape (3,)
+22:15:15 unchanged tests/features.py: rc=0 failed=0 1502s
+22:15:15 crash only custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP under tests/features.py: TypeError: 'function' object is not subscriptable
