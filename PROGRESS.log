@@ -1,3 +1,4 @@
 1798149909 INIT r12-ciproxy-batchb-f2d49502-nightly-ha
 1798149927 HB alive
 1798150189 CKPT nightly HA runs started detached (floor 2025.6.0, stable 2026.12.3) snapshot c27aeb3be992
+1798150222 CKPT nightly HA driver restarted: floor without PYTHONPATH, stable venv pre-built on Python 3.14 snapshot 34391c73c278
