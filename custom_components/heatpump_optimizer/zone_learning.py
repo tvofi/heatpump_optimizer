@@ -256,7 +256,7 @@ def _mean_of(columns: Sequence[np.ndarray]) -> np.ndarray:
 _PAIR_R = 0.7
 
 
-def report(history: room_history.History, groups: Sequence[ZoneGroupSpec]) -> dict[str, Any]:
+def group_identifiability_report(history: room_history.History, groups: Sequence[ZoneGroupSpec]) -> dict[str, Any]:
     """``room_history.identifiability_report``, and with groups the same question of each group's rooms averaged.
 
     ``groups`` holds, by id, the verdict and its figures, None where the
@@ -281,7 +281,7 @@ def report(history: room_history.History, groups: Sequence[ZoneGroupSpec]) -> di
         if name not in calls:
             return row
         temps = _mean_of([np.array([np.nan if v is None else v for v in c["t"]], dtype=float) for c in mapped[name]])
-        found = room_history.verdict(history, name, [None if np.isnan(t) else t for t in temps.tolist()], calls, r)
+        found = room_history.separability(history, name, [None if np.isnan(t) else t for t in temps.tolist()], calls, r)
         share, others = calls[name][~np.isnan(calls[name])], r[names.index(name)][~np.isnan(r[names.index(name)])]
         return {
             **row, **{key: found[key] for key in ("pairs", "a_per_h", "b_k_per_h", "t") if key in found},

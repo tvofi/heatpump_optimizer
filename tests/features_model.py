@@ -1748,6 +1748,8 @@ _TR_DRIVERS = {
     # hold power Q; a colder room raises standing loss and therefore Q (its state stays inert).
     ("sysid", "_held_equilibrium"): (
         lambda r: _tr_sysid._held_equilibrium(_tr_tm_model(r), 21.0, -5.0)[1], "more"),
+    ("sysid", "_held_groups"): (lambda r: _tr_sysid._held_groups(_CmTM(_tr_params(
+        r, zone_groups=_TR_GROUPS, mixing_valve_mode=_tr_mv.MODE_MANUAL, buffer_tank_volume=750.0)), 21.0, -5.0)[1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
         lambda r: _tr_buffer_learn(r), "less"),
@@ -1902,6 +1904,7 @@ _TR_FOLLOWS = {
     ("optimizer", "HeatPumpOptimizer._buffer_survival"),
     ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
     ("sysid", "_held_equilibrium"),
+    ("sysid", "_held_groups"),
     ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
     ("battery", "build"),
 }
@@ -9924,7 +9927,7 @@ _zk_ring = _zk_history({
     "climate.r0": (0.03, 1.2, _zk_coin), "climate.x": (0.03, 1.2, _zk_shared), "climate.y": (0.03, 1.2, _zk_shared),
     "climate.on": (0.03, 0.5, lambda i, rng: 1.0), "climate.mute": (0.03, 0.5, lambda i, rng: None)}, hole=range(10, 14))
 _zk_mapped = _zk_groups(7, rooms=[("climate.r0",), ("climate.x",), ("climate.y",), ("climate.on",), ("climate.mute",), ("climate.gone",), ()])
-_zk_report = _zk_zl.report(_zk_ring, _zk_mapped)
+_zk_report = _zk_zl.group_identifiability_report(_zk_ring, _zk_mapped)
 _zk_rows = _zk_report["groups"]
 R.check("the groups' report asks each group's rooms what the room report asks one room: separable, its twin named, always calling, "
         "no action, no history, no rooms; the rooms' own three keys are the room report's",
@@ -9934,14 +9937,14 @@ R.check("the groups' report asks each group's rooms what the room report asks on
         and _zk_report["collinear_pairs"] == [{"a": "g1", "b": "g2", "r": 1.0}] and _zk_rows["g3"]["call_share"] == 1.0
         and _zk_rows["g6"]["source"] == "sensor_only" and _zk_rows["g0"]["t"] >= _zk_rh.MIN_T and _zk_rows["g4"]["call_share"] is None
         and {k: _zk_report[k] for k in ("rows", "rooms", "house")} == _zk_rh.identifiability_report(_zk_ring)
-        and _zk_zl.report(_zk_ring, ()) == _zk_rh.identifiability_report(_zk_ring) and "Label" not in str(_zk_report), f"{_zk_report}")
-_zk_mean = _zk_zl.report(_zk_history({"climate.a": (0.03, 1.2, _zk_coin), "climate.b": (0.03, 1.2, lambda i, rng: None if i % 2 else 0.0)}),
+        and _zk_zl.group_identifiability_report(_zk_ring, ()) == _zk_rh.identifiability_report(_zk_ring) and "Label" not in str(_zk_report), f"{_zk_report}")
+_zk_mean = _zk_zl.group_identifiability_report(_zk_history({"climate.a": (0.03, 1.2, _zk_coin), "climate.b": (0.03, 1.2, lambda i, rng: None if i % 2 else 0.0)}),
                          _zk_groups(1, rooms=[("climate.a", "climate.b")]))["groups"]["g0"]
 R.check("... a group's figures are the mean of its rooms that report, half hour by half hour",
         _zk_mean["verdict"] == "separable" and 0.3 < _zk_mean["call_share"] < 0.45 and _zk_mean["pairs"] == 239, f"{_zk_mean}")
 
 # The store: what a group learned follows its id, its thermometer and its configured loss.
-from heatpump_optimizer import coordinator as _zk_cm  # noqa: E402
+from heatpump_optimizer import coordinator as _zk_cm, learner_progress as _zk_lp  # noqa: E402
 
 
 def _zk_home(groups, **more):
@@ -9954,7 +9957,7 @@ def _zk_reload(payload, groups, **more):
     """The splits, the level and whether anything moved, of a house with ``groups`` that loads ``payload``."""
     coord = _zk_home(groups, **more)
     coord._load_scalar_learners(payload)
-    moved = coord._reanchor_house_heat_loss_scale(payload)
+    moved = _zk_cm._reanchor_heat_loss(coord, payload)
     return {name: (round(s.ratio, 4), s.samples) for name, s in coord._splits.items()}, round(coord._house_heat_loss_scale, 4), moved, coord
 
 
@@ -10007,10 +10010,10 @@ R.check("another outdoor sensor, and the reset of the learned split, empty every
 # The card's rows.
 _zk_snap = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"zone_loss_samples": {"g1": 100}}}}]
 _zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))
-_zk_rowset = _zk_cm.learner_progress_view(
+_zk_rowset = _zk_lp.learner_progress_view(
     replace(_zk_cold, zone_temperatures=(21.0, 20.0, 20.0, 3.0)), _zk_four, {"lower_floor_temp_entity": "sensor.low"} and SimpleNamespace(
         lower_floor_temp_entity="sensor.low", solar_aperture_learning_enabled=False, internal_gains_learning_enabled=False),
-    _zk_snap, (400, 0, 0), {}, {"g1": (150, None), "g2": (0, "collinear:g1"), "g3": (0, None)})
+    _zk_snap, _zl_dt.now(), (400, 0, 0), {}, {"g1": (150, None), "g2": (0, "collinear:g1"), "g3": (0, None)})
 _zl_dt.freeze(None)
 R.check("each group with a ratio has its own row: its count, frozen by what holds it back, waiting where it is cold; the lower floor is off",
         (_zk_rowset["zone_g1"]["phase"], _zk_rowset["zone_g1"]["samples"]) == ("settling", 150)

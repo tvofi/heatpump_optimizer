@@ -750,6 +750,10 @@ _zn_apart = {name: _zn_run(_zn_house(groups), true) for name, groups, true in (
 R.check("rooms that call apart: every ratio within 0.05 and the level within 0.04 after ten days, on radiators, slabs and both",
         all(_zn_worst(run) < 0.05 and abs(run[1]) < 0.04 for run in _zn_apart.values()),
         f"{ {n: (_zn_worst(r), round(r[1], 3)) for n, r in _zn_apart.items()} }")
+_zn_eight = _zn_house(_zn_groups(8))
+_zn_wide = _zn_run(_zn_eight, _ZN_OFF * 2)
+R.check("eight groups: every ratio within 0.05 after ten days, and what is configured of a group, its conductances too, stays as it was",
+        _zn_worst(_zn_wide) < 0.05 and _zn_eight._thermal_params.zone_groups == _zn_groups(8), f"{_zn_worst(_zn_wide)} {_zn_wide[1]:.3f}")
 with _zn_mock.patch.object(_zn_zl, "replay_params", lambda params, _calls: params):
     _zn_fixed = _zn_run(_zn_house(_zn_groups()), _ZN_OFF)
 R.check("... null control: with the heat split as configured whoever calls, the same house is over 0.25 wrong",
@@ -834,5 +838,26 @@ _zn_two = {true: [_zn_run(_zn_house(groups, **_ZN_FLOORS), (1.0, true), apart=Fa
            for true, days in ((1.4, 16), (1.0, 8))}
 R.check("two floors stated as two groups that report calling learn the lower floor's own ratio to 0.03, off by 1.4 and right",
         all(abs(floors - groups) < 0.03 and abs(groups - true) < 0.05 for true, (floors, groups) in _zn_two.items()), f"{_zn_two}")
+
+_zn_facts = _zn_cm._freeze_facts
+
+
+def _zn_frozen(groups, more=(), **facts):
+    """(ratios, their counts, the reason noted) after a day whose cycles all carry ``facts``."""
+    coord = _zn_house(groups, **{**(_ZN_FLOORS if not groups else {}), **dict(more)})
+    with _zn_mock.patch.object(_zn_cm, "_freeze_facts", lambda c: _zn_replace(_zn_facts(c), **facts)):
+        _zn_run(coord, _ZN_OFF, days=1, apart=bool(groups))
+    learned = [split for zone, split in coord._splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
+    return {s.ratio for s in learned}, {s.samples for s in learned}, dict(coord._learner_freezes).get("lower")
+
+
+_zn_whys = {name: [_zn_frozen(groups, **facts) for groups in ((), _zn_groups())] for name, facts in (
+    ("defrost", {"defrosting": True}), ("a stove", {"external_heat": True}), ("a window", {"ventilation": True}), ("cooling", {"signals": "cooling"}))}
+R.check("what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling",
+        all(floors == groups == ({1.0}, {0}, floors[2]) and floors[2] for floors, groups in _zn_whys.values()), f"{_zn_whys}")
+_zn_free = {name: [_zn_frozen(groups, more, **facts) for groups in ((), _zn_groups())] for name, more, facts in (
+    ("nothing", (), {}), ("away", (), {"away": True}), ("a valve, no meter", {**_zn_valve, "heat_pump_power_entity": None}, {}))}
+R.check("... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat",
+        all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

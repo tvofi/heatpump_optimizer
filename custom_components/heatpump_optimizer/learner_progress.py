@@ -19,8 +19,8 @@ drift ETAs against the true settle day on synthetic plants and found both
   learner; ``frozen_until`` is when that ends, ``None`` while unknown.
 * ``off``: disabled, or not measurable on this install.
 
-A read-only view: the coordinator passes the learners' counts, their own
-gate predicates and the weekly snapshot ring, and this module computes.
+A read-only view: the coordinator passes the learners' counts, the freezes
+and the weekly snapshot ring, and this module computes.
 """
 from __future__ import annotations
 
@@ -31,8 +31,18 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from .const import SOLAR_APERTURE_ALPHA, SOLAR_APERTURE_MIN_IRRADIANCE, SOLAR_APERTURE_MIN_SAMPLES
 from .drift import stored_instant, utc_elapsed_seconds
+from .fabric_learning import (
+    HOUSE_LOSS_MIN_DELTA,
+    house_loss_confidence,
+    house_loss_converged,
+    internal_gains_gate_open,
+    learned_zone_temperature,
+)
 from .payload import LearnerProgress
+from .thermal_model import ThermalParameters, ThermalState, is_sunlit_interval
+from .zone_groups import zone_place, zone_temperatures
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -240,3 +250,78 @@ def _status(
     if phase == "frozen":
         status["frozen_until"] = frozen_until
     return status
+
+
+def solar_aperture_walked(samples: int) -> float:
+    """The aperture's EWMA walk: one ``SOLAR_APERTURE_ALPHA`` step per sample past its gate."""
+    walk = max(0, samples - SOLAR_APERTURE_MIN_SAMPLES)
+    return 1.0 - (1.0 - SOLAR_APERTURE_ALPHA) ** walk
+
+
+def learner_progress_view(
+    state: ThermalState,
+    params: ThermalParameters,
+    config: Any,
+    snapshots: Sequence[Mapping[str, Any]],
+    now: datetime,
+    samples: tuple[float, float, float],
+    frozen: Mapping[str, Freeze | None] | None = None,
+    groups: Mapping[str, tuple[int, str | None]] | None = None,
+) -> dict[str, LearnerProgress]:
+    """Each thermal learner's phase, progress and wait (R10-IDENT Q3).
+
+    ``samples`` are the house, lower and solar learners' counts; a
+    non-finite one (a corrupted store) counts as none. ``frozen``: the
+    freeze each learner recorded this cycle, with its end, by learner; a
+    card learner reads its own (``HELD_BY``).
+    ``groups``: per zone group that has a ratio, its count and what holds it back.
+    """
+    counts = {
+        name: int(n) if math.isfinite(n) else 0
+        for name, n in zip(("house", "lower", "solar"), samples)
+    } | {zone_place(group): count for group, (count, _held) in (groups or {}).items()}
+    rates = snapshot_rates(snapshots, now, counts)
+    outdoor = state.outdoor_temperature
+
+    # The house, lower and gains folds' own dark gate (#2223), on the reading now.
+    darker = "darker" if is_sunlit_interval(state.solar_radiation) else None
+
+    def colder(zone: float) -> str | None:
+        # The house and lower folds' own ΔT gate, on the reading in force now.
+        return "colder" if zone - outdoor < HOUSE_LOSS_MIN_DELTA else None
+
+    house_cold = colder(learned_zone_temperature(state, params))
+    house_wait = house_cold or darker
+    # The aperture folds inside the house learner, behind its ΔT gate and
+    # ahead of its dark one.
+    irradiance = float(state.solar_radiation or 0.0)
+    solar_wait = "sunnier" if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE else house_cold
+    learners = {
+        "house": LearnerInputs(
+            True, counts["house"], house_loss_converged, house_loss_confidence,
+            house_wait, rates["house"],
+        ),
+        "lower": LearnerInputs(
+            params.two_zone_enabled and not params.nzone_active and bool(config.lower_floor_temp_entity),
+            counts["lower"], None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
+            colder(state.lower_floor_temperature) or darker, rates["lower"],
+        ),
+        "solar": LearnerInputs(
+            bool(config.solar_aperture_learning_enabled), counts["solar"],
+            lambda n: n >= SOLAR_APERTURE_MIN_SAMPLES, solar_aperture_walked,
+            solar_wait, rates["solar"],
+        ),
+        # Counts the house learner's samples until its gate opens; the profile
+        # has no count of its own past it, so settling carries no progress.
+        "gains": LearnerInputs(
+            bool(config.internal_gains_learning_enabled), counts["house"],
+            internal_gains_gate_open, None, house_wait, rates["house"],
+        ),
+    }
+    held = dict(frozen or {})
+    for spec, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
+        if (row := (groups or {}).get(spec.group_id)) is not None:
+            name = zone_place(spec.group_id)
+            learners[name] = LearnerInputs(True, row[0], None, house_loss_confidence, colder(air) or darker, rates[name])
+            held[name] = held.get("lower") or ((row[1], None) if row[1] else None)
+    return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}

@@ -1441,11 +1441,11 @@ from heatpump_optimizer import coordinator as _fab_coord  # noqa: E402
 
 R.check(
     "fabric: the coordinator holds the module's own objects, not copies",
-    _fab_coord.house_loss_confidence is _fab.house_loss_confidence
+    _fab_coord.house_loss_converged is _fab.house_loss_converged
     and _fab_coord._house_loss_terms is _fab.house_loss_terms
     and _fab_coord._zone_capacity is _fab.zone_capacity
     and _fab_coord._learned_zone_temperature is _fab.learned_zone_temperature
-    and _fab_coord.HOUSE_LOSS_ALPHA == _fab.HOUSE_LOSS_ALPHA == 0.02
+    and _fab.HOUSE_LOSS_ALPHA == 0.02
     and _fab.HOUSE_LOSS_MAX_STEP == 0.05
     and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
     and _fab_coord._LEARNER_TRUST_REGION == _fab.LEARNER_TRUST_REGION == 0.5

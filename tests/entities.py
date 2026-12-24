@@ -2933,7 +2933,7 @@ from heatpump_optimizer.coordinator import (
     COP_LEARNING_MAX_STEP,
     PLAN_STALE_FLOOR_MINUTES,
     SOLVE_FAILURE_ISSUE_COUNT,
-    house_loss_confidence,
+    house_loss_converged,
 )
 R.check(
     "facade symbols stay importable from heatpump_optimizer.coordinator",
@@ -2941,7 +2941,7 @@ R.check(
     and COP_LEARNING_MAX_STEP == coordinator_module.COP_LEARNING_MAX_STEP
     and PLAN_STALE_FLOOR_MINUTES == coordinator_module.PLAN_STALE_FLOOR_MINUTES
     and SOLVE_FAILURE_ISSUE_COUNT == coordinator_module.SOLVE_FAILURE_ISSUE_COUNT
-    and house_loss_confidence is coordinator_module.house_loss_confidence,
+    and house_loss_converged is coordinator_module.house_loss_converged,
 )
 # S2 of #193: zero-state series / headroom / plan math at existing
 # coordinator.py module level. Pins AST location (module FunctionDef,
@@ -51592,7 +51592,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._reanchor_house_heat_loss_scale'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
+    ('coordinator.py', '_reanchor_heat_loss'): ('no_fold', 're-expresses the stored scale against the configured nameplate; folds no interval'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', 'pairs_interval', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
@@ -51637,7 +51637,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
     ('coordinator.py', 'async_factory_reset.voided'): ('no_fold', 'stores the undo point, then resets the learners; folds no interval'),
-    ('coordinator.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
+    ('learner_progress.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
     ('curve_learning.py', 'CurveLearner._step_down'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
     ('curve_learning.py', 'CurveLearner.observe'): ('learner', _R11_CL_WHY["learn"]),

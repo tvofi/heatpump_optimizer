@@ -70,7 +70,6 @@ from .payload import (
     GridView,
     InputHealthView,
     Insight,
-    LearnerProgress,
     LearningView,
     ManualPlan,
     MeasurementView,
@@ -185,7 +184,6 @@ from .const import (
     SOLAR_APERTURE_MIN_IRRADIANCE,
     SOLAR_APERTURE_ALPHA,
     SOLAR_APERTURE_MIN_SAMPLES,
-    INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     CONFIDENCE_MARGIN_CAP_C,
     SCORE_FREE_SPAN_RESET,
     CONF_DHW_INLET_ENTITY,
@@ -229,7 +227,6 @@ from . import away as away_mode
 from . import external_heat as extheat
 from . import boost
 from .fabric_learning import (
-    HOUSE_LOSS_ALPHA,
     HOUSE_LOSS_MAX_RESIDUAL,
     HOUSE_LOSS_MIN_DELTA,
     HeatLossLearned,
@@ -238,8 +235,9 @@ from .fabric_learning import (
     fold_house_heat_loss_step,
     fold_internal_gains,
     heat_loss_anchors, learner_entities, sensor_changed, swapped_learners, without_swapped,
-    house_loss_confidence,
+    house_loss_converged,
     house_loss_terms as _house_loss_terms,
+    internal_gains_gate_open,
     joint_gains_moments,
     longest_sample_hours,
     learned_zone_temperature as _learned_zone_temperature,
@@ -250,7 +248,6 @@ from .fabric_learning import (
     zone_capacity as _zone_capacity,
 )
 from . import circulation, issued_forecasts, zone_learning
-from .zone_groups import zone_place, zone_temperatures
 from .zone_learning import LOWER
 from . import cop_law
 from . import driving_grade
@@ -365,7 +362,7 @@ from .flow_lift import COUPLING_ANCHOR_MAX_H, FlowCurveBias, charge_offset_prior
 from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
 from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
-from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
+from .learner_progress import FreezeRecord, learner_progress_view, log_skip
 from . import pump_schedule
 from homeassistant.helpers import issue_registry as ir
 from .open_meteo import OpenMeteoSolar, overlay_humidity_snow
@@ -1319,7 +1316,7 @@ async def _async_earn_heat_basis(coord: Any, heat_kw: float | None) -> None:
     if heat_kw is not None and meter.earns_basis(probe_install(_ctx_of(coord)._config).metered_heat_basis):
         prior = coord._heat_loss_anchors()
         meter.earn_basis()
-        coord._reanchor_house_heat_loss_scale(prior)
+        _reanchor_heat_loss(coord, prior)
         await coord._async_save_thermal_learning()
 
 
@@ -1390,8 +1387,56 @@ def _void_groups(coord: Any, groups: Sequence[str], why: str) -> None:
         _LOGGER.warning("Learned loss ratio of %s reset to the configuration: %s", group, why)
 
 
+def _reanchor_heat_loss(coord: Any, stored: Mapping[str, Any]) -> bool:
+    """Re-express the learned scale and ratio against the UA now configured.
+
+    Restoring corrections fitted against other nameplates verbatim left
+    the model up to 1.94x wrong (#86), re-expressing the scale alone
+    mis-split the zones (#2239). The law is ``reanchor_zone_losses``'s, on
+    the nameplates ``zone_anchor_pair`` reads from the stored anchors:
+
+    * **Threshold gate.** Below a ``fabric_learning.HOUSE_LOSS_MAX_STEP`` change of the
+      total and of the nameplate split the store is kept verbatim: below
+      convergence the law is a measured regression against today's
+      behaviour on exactly that path (the 30-hop walk), and the learner's
+      EWMA closes a small edit on its own.
+    * **Clamp means reset.** A re-anchored value outside its bounds
+      cannot be expressed against the new nameplate: reset that learner
+      explicitly and log it. Clipping onto a bound instead lets the next
+      edit read that bound as the learner's own signal.
+
+    A basis earlier than the one in force (G-ID-3: a power meter added, or
+    a measured heat earned, ``_async_earn_heat_basis``) voids both
+    learners' evidence, so the law runs at zero confidence. A stored
+    ``measured_heat`` restores the earned basis first. A changed zone
+    sensor voids its learner (``swapped_learners``) first, the stored total
+    re-expressed at the voided ratio so the law cannot write it back. Returns
+    whether the stored state changed, so callers can gate the one write."""
+    heat_energy.meter_of(coord).restore_basis(stored.get("house_heat_loss_basis"))
+    # A total saved with zone groups holds none of the lower floor's: its ratio is kept, and the level alone re-expressed.
+    lower_then = 0.0 if "zone_loss_anchors" in stored else finite_float(stored.get("lower_floor_loss_anchor"), 0.0)
+    ratio_was = coord._splits[LOWER].ratio
+    fitted = swapped_learners(stored.get("heat_loss_zone_entities"), coord._heat_loss_anchors()["heat_loss_zone_entities"])
+    swapped = coord._void_heat_loss_learners([k for k in HEAT_LOSS_LEARNERS if k in fitted], "its temperature sensor changed")
+    anchor = finite_float(stored.get("house_heat_loss_anchor"), 0.0) - lower_then * (ratio_was - coord._splits[LOWER].ratio)
+    if _ctx_of(coord)._thermal_params.nzone_active:
+        return _reanchor_groups(coord, stored, anchor) or swapped
+    learned = reanchor_learned(
+        HeatLossLearned(coord._house_heat_loss_scale, coord._house_heat_loss_samples, *coord._splits[LOWER]),
+        (anchor, lower_then), stored.get("house_heat_loss_basis"), coord._heat_loss_anchors(),
+    )
+    if learned is None:
+        # Below the gate, or a pre-fix store with no anchor to re-express,
+        # which the caller adopts on its next save.
+        return swapped
+    coord._house_heat_loss_samples = learned.scale_samples
+    coord._apply_house_heat_loss_scale(learned.scale)
+    _apply_split(coord, LOWER, zone_learning.Split(learned.ratio, learned.ratio_samples))
+    return True
+
+
 def _reanchor_groups(coord: Any, stored: Mapping[str, Any], total_then: float) -> bool:
-    """``_reanchor_house_heat_loss_scale`` with zone groups, ``total_then`` the stored loss of the house; whether anything changed.
+    """``_reanchor_heat_loss`` with zone groups, ``total_then`` the stored loss of the house; whether anything changed.
 
     A group's own thermometer changed voids its ratio, and another outdoor sensor every one.
     """
@@ -1887,105 +1932,6 @@ class ForecastArrays(NamedTuple):
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
 # What the re-anchor reads back; a store missing any is adopted on load.
 _HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
-#: The confidence one EWMA time constant (``1 / HOUSE_LOSS_ALPHA`` samples)
-#: reaches, about ``1 - 1/e``: from here on more of the scale is measurement
-#: than starting prior. Derived from the learner's constant, no tuning of its own.
-_HOUSE_LOSS_CONVERGED_CONFIDENCE = house_loss_confidence(round(1.0 / HOUSE_LOSS_ALPHA))
-
-
-def house_loss_converged(samples: int) -> bool:
-    """Whether the heat-loss scale is the house as measured (#2258).
-
-    The one predicate the learning view's ``house_heat_loss_learned`` (the
-    Health tab's "learned") and the envelope grade both read, so the two
-    cannot disagree about whether the learner has converged.
-    """
-    return house_loss_confidence(samples) >= _HOUSE_LOSS_CONVERGED_CONFIDENCE
-
-
-def internal_gains_gate_open(house_samples: int) -> bool:
-    """#2223: the gains profile folds only once the heat-loss level has converged.
-
-    The one gate ``_fold_internal_gains`` and the learner progress view read.
-    """
-    return house_loss_confidence(house_samples) >= INTERNAL_GAINS_MIN_UA_CONFIDENCE
-
-
-def _solar_aperture_walked(samples: int) -> float:
-    """The aperture's EWMA walk: one ``SOLAR_APERTURE_ALPHA`` step per sample past its gate."""
-    walk = max(0, samples - SOLAR_APERTURE_MIN_SAMPLES)
-    return 1.0 - (1.0 - SOLAR_APERTURE_ALPHA) ** walk
-
-
-def learner_progress_view(
-    state: ThermalState,
-    params: ThermalParameters,
-    config: Any,
-    snapshots: Sequence[Mapping[str, Any]],
-    samples: tuple[float, float, float],
-    frozen: Mapping[str, Freeze | None] | None = None,
-    groups: Mapping[str, tuple[int, str | None]] | None = None,
-) -> dict[str, LearnerProgress]:
-    """Each thermal learner's phase, progress and wait (R10-IDENT Q3).
-
-    ``samples`` are the house, lower and solar learners' counts; a
-    non-finite one (a corrupted store) counts as none. ``frozen``: the
-    freeze each learner recorded this cycle, with its end, by learner; a
-    card learner reads its own (``HELD_BY``).
-    ``groups``: per zone group that has a ratio, its count and what holds it back.
-    ``learner_progress`` owns the phases, this only gathers their inputs.
-    """
-    counts = {
-        name: int(n) if np.isfinite(n) else 0
-        for name, n in zip(("house", "lower", "solar"), samples)
-    } | {zone_place(group): count for group, (count, _held) in (groups or {}).items()}
-    rates = snapshot_rates(snapshots, dt_util.now(), counts)
-    outdoor = state.outdoor_temperature
-
-    # The house, lower and gains folds' own dark gate (#2223), on the reading now.
-    darker = "darker" if is_sunlit_interval(state.solar_radiation) else None
-
-    def colder(zone: float) -> str | None:
-        # The house and lower folds' own ΔT gate, on the reading in force now.
-        return "colder" if zone - outdoor < HOUSE_LOSS_MIN_DELTA else None
-
-    house_cold = colder(_learned_zone_temperature(state, params))
-    house_wait = house_cold or darker
-    # The aperture folds inside the house learner, behind its ΔT gate and
-    # ahead of its dark one.
-    irradiance = float(state.solar_radiation or 0.0)
-    solar_wait = "sunnier" if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE else house_cold
-    learners = {
-        "house": LearnerInputs(
-            True, counts["house"], house_loss_converged, house_loss_confidence,
-            house_wait, rates["house"],
-        ),
-        "lower": LearnerInputs(
-            params.two_zone_enabled and not params.nzone_active and bool(config.lower_floor_temp_entity),
-            counts["lower"], None, house_loss_confidence,  # the same HOUSE_LOSS_ALPHA step
-            colder(state.lower_floor_temperature) or darker, rates["lower"],
-        ),
-        "solar": LearnerInputs(
-            bool(config.solar_aperture_learning_enabled), counts["solar"],
-            lambda n: n >= SOLAR_APERTURE_MIN_SAMPLES, _solar_aperture_walked,
-            solar_wait, rates["solar"],
-        ),
-        # Counts the house learner's samples until its gate opens; the profile
-        # has no count of its own past it, so settling carries no progress.
-        "gains": LearnerInputs(
-            bool(config.internal_gains_learning_enabled), counts["house"],
-            internal_gains_gate_open, None, house_wait, rates["house"],
-        ),
-    }
-    held = dict(frozen or {})
-    for spec, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
-        if (row := (groups or {}).get(spec.group_id)) is not None:
-            name = zone_place(spec.group_id)
-            learners[name] = LearnerInputs(True, row[0], None, house_loss_confidence, colder(air) or darker, rates[name])
-            held[name] = held.get("lower") or ((row[1], None) if row[1] else None)
-    return {name: learner_progress(inputs, held.get(HELD_BY.get(name, name))) for name, inputs in learners.items()}
-
-
 THERMAL_LEARNING_STORE_VERSION = 1
 
 # COP learning. Slower than the house-loss learner because a single interval's
@@ -4759,7 +4705,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         stored = without_swapped(stored, sensors, live := learner_entities(getattr(self, "_ctx", self)._config))
         self._load_scalar_learners(stored)
         # Re-anchored before anything solves; gated write, last: `updated_at` defeats the hash skip.
-        save = self._reanchor_house_heat_loss_scale(stored) or not isinstance(sensors, Mapping) or set(sensors) != set(live) or not all(  # a moved COP law is written once, under its anchor
+        save = _reanchor_heat_loss(self, stored) or not isinstance(sensors, Mapping) or set(sensors) != set(live) or not all(  # a moved COP law is written once, under its anchor
             k in stored for k in _HEAT_LOSS_ANCHOR_KEYS) or cop_law.law_moved(stored, getattr(self, "_ctx", self)._thermal_params.cop_map)
         self._measured_cop = MeasuredCop.from_dict(stored.get("measured_cop") if _COP_BASELINE_KEY in stored else None)
 
@@ -4856,7 +4802,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return {
             "buffer_cooling_rate": self._buffer_cooling_rate,
             "buffer_cooling_samples": self._buffer_cooling_samples,
-            # What the learners were fitted against, read back on load (_reanchor_house_heat_loss_scale).
+            # What the learners were fitted against, read back on load (_reanchor_heat_loss).
             **self._heat_loss_anchors(),
             "house_heat_loss_scale": self._house_heat_loss_scale,
             "house_heat_loss_samples": self._house_heat_loss_samples,
@@ -5637,53 +5583,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ctx._thermal_params, ctx._config, heat_energy.meter_of(self).earned, self._splits[LOWER].ratio
         ) | zone_learning.saved_splits(ctx._thermal_params, self._splits)
 
-    def _reanchor_house_heat_loss_scale(self, stored: Mapping[str, Any]) -> bool:
-        """Re-express the learned scale and ratio against the UA now configured.
-
-        Restoring corrections fitted against other nameplates verbatim left
-        the model up to 1.94x wrong (#86), re-expressing the scale alone
-        mis-split the zones (#2239). The law is ``reanchor_zone_losses``'s, on
-        the nameplates ``zone_anchor_pair`` reads from the stored anchors:
-
-        * **Threshold gate.** Below a ``fabric_learning.HOUSE_LOSS_MAX_STEP`` change of the
-          total and of the nameplate split the store is kept verbatim: below
-          convergence the law is a measured regression against today's
-          behaviour on exactly that path (the 30-hop walk), and the learner's
-          EWMA closes a small edit on its own.
-        * **Clamp means reset.** A re-anchored value outside its bounds
-          cannot be expressed against the new nameplate: reset that learner
-          explicitly and log it. Clipping onto a bound instead lets the next
-          edit read that bound as the learner's own signal.
-
-        A basis earlier than the one in force (G-ID-3: a power meter added, or
-        a measured heat earned, ``_async_earn_heat_basis``) voids both
-        learners' evidence, so the law runs at zero confidence. A stored
-        ``measured_heat`` restores the earned basis first. A changed zone
-        sensor voids its learner (``swapped_learners``) first, the stored total
-        re-expressed at the voided ratio so the law cannot write it back. Returns
-        whether the stored state changed, so callers can gate the one write."""
-        heat_energy.meter_of(self).restore_basis(stored.get("house_heat_loss_basis"))
-        # A total saved with zone groups holds none of the lower floor's: its ratio is kept, and the level alone re-expressed.
-        lower_then = 0.0 if "zone_loss_anchors" in stored else finite_float(stored.get("lower_floor_loss_anchor"), 0.0)
-        ratio_was = self._splits[LOWER].ratio
-        fitted = swapped_learners(stored.get("heat_loss_zone_entities"), self._heat_loss_anchors()["heat_loss_zone_entities"])
-        swapped = self._void_heat_loss_learners([k for k in HEAT_LOSS_LEARNERS if k in fitted], "its temperature sensor changed")
-        anchor = finite_float(stored.get("house_heat_loss_anchor"), 0.0) - lower_then * (ratio_was - self._splits[LOWER].ratio)
-        if getattr(self, "_ctx", self)._thermal_params.nzone_active:
-            return _reanchor_groups(self, stored, anchor) or swapped
-        learned = reanchor_learned(
-            HeatLossLearned(self._house_heat_loss_scale, self._house_heat_loss_samples, *self._splits[LOWER]),
-            (anchor, lower_then), stored.get("house_heat_loss_basis"), self._heat_loss_anchors(),
-        )
-        if learned is None:
-            # Below the gate, or a pre-fix store with no anchor to re-express,
-            # which the caller adopts on its next save.
-            return swapped
-        self._house_heat_loss_samples = learned.scale_samples
-        self._apply_house_heat_loss_scale(learned.scale)
-        _apply_split(self, LOWER, zone_learning.Split(learned.ratio, learned.ratio_samples))
-        return True
-
     async def _async_learn_buffer_cooling(self, buffer_temp: float) -> None:
         """Refine the buffer tank standby loss from quiet decay.
 
@@ -6012,7 +5911,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             actuated = True
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
             await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
-                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.report, history, _ctx_of(self)._thermal_params.zone_groups)), "Room history skipped: %s")
+                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, zone_learning.group_identifiability_report, history, _ctx_of(self)._thermal_params.zone_groups)), "Room history skipped: %s")
             # Close the loop: pair the previous interval's prediction with what
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
@@ -7730,7 +7629,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "buffer_cooling_samples": self._buffer_cooling_samples,
             "buffer_cooling_rate_learned": self._buffer_cooling_samples > 0,
             # The scale is re-anchored on load when an options edit changes
-            # the configured loss (#110, _reanchor_house_heat_loss_scale), so
+            # the configured loss (#110, _reanchor_heat_loss), so
             # the effective figure is the configured one times a scale fitted
             # against it; "learned" is the envelope grade's convergence rule.
             "house_heat_loss_scale": self._house_heat_loss_scale,
@@ -7745,7 +7644,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "lower_floor_loss_samples": lower.samples,
             "lower_floor_loss_learned": lower.samples > 0,
             "learner_progress": learner_progress_view(
-                ctx._current_state, ctx._thermal_params, ctx._config, snaps,
+                ctx._current_state, ctx._thermal_params, ctx._config, snaps, dt_util.now(),
                 (self._house_heat_loss_samples, lower.samples, self._solar_aperture["n"]),
                 {k: boost.learning_freeze(self, r) for k, r in self._learner_freezes.items()},
                 {g: (split.samples, zone_learning.watch_of(self).held.get(g)) for g, split in self._splits.items() if g != LOWER}),
@@ -9225,7 +9124,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._curve_learner.open_day, self._curve_learner.open_worst = today.open_day, today.open_worst
             # A pre-edit snapshot is re-anchored as the loader does, without the
             # save: the next regular save records the fresh anchors.
-            self._reanchor_house_heat_loss_scale(thermal)
+            _reanchor_heat_loss(self, thermal)
         profile = learners.get("dhw_profile")
         if isinstance(profile, dict):
             self._dhw_learner.apply_payload(profile)

@@ -332,7 +332,7 @@ def _collinear(index: int, names: Sequence[str], r: np.ndarray) -> tuple[str, fl
     return (names[best], float(row[best])) if len(row) and row[best] >= COLLINEAR_R else None
 
 
-def verdict(history: History, name: str, temps: Sequence[float | None], calls: Mapping[str, np.ndarray],
+def separability(history: History, name: str, temps: Sequence[float | None], calls: Mapping[str, np.ndarray],
             r: np.ndarray) -> dict[str, Any]:
     """Whether ``name``'s temperature, ``temps`` in hundredths, answers its own calling: the first code that applies.
 
@@ -396,7 +396,7 @@ def identifiability_report(history: History) -> dict[str, Any]:
     r = correlations(calls)
     return {
         "rows": len(history.times),
-        "rooms": {e: verdict(history, e, c["t"], calls, r) for e, c in history.rooms.items()},
+        "rooms": {e: separability(history, e, c["t"], calls, r) for e, c in history.rooms.items()},
         "house": _house_line(history, calls),
     }
 

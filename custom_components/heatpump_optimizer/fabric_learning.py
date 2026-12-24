@@ -129,6 +129,30 @@ def house_loss_confidence(samples: int) -> float:
     return 1.0 - (1.0 - HOUSE_LOSS_ALPHA) ** max(0, int(samples))
 
 
+#: The confidence one EWMA time constant (``1 / HOUSE_LOSS_ALPHA`` samples)
+#: reaches, about ``1 - 1/e``: from here on more of the scale is measurement
+#: than starting prior. Derived from the learner's constant, no tuning of its own.
+_HOUSE_LOSS_CONVERGED_CONFIDENCE = house_loss_confidence(round(1.0 / HOUSE_LOSS_ALPHA))
+
+
+def house_loss_converged(samples: int) -> bool:
+    """Whether the heat-loss scale is the house as measured (#2258).
+
+    The one predicate the learning view's ``house_heat_loss_learned`` (the
+    Health tab's "learned") and the envelope grade both read, so the two
+    cannot disagree about whether the learner has converged.
+    """
+    return house_loss_confidence(samples) >= _HOUSE_LOSS_CONVERGED_CONFIDENCE
+
+
+def internal_gains_gate_open(house_samples: int) -> bool:
+    """#2223: the gains profile folds only once the heat-loss level has converged.
+
+    The one gate ``_fold_internal_gains`` and the learner progress view read.
+    """
+    return house_loss_confidence(house_samples) >= INTERNAL_GAINS_MIN_UA_CONFIDENCE
+
+
 def house_loss_terms(params: ThermalParameters) -> tuple[float, float]:
     """``(base_u, capacity)`` the house heat-loss scale is fitted about.
 
@@ -516,7 +540,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
     """``stored`` without the evidence of a swapped sensor, so it loads unlearned.
 
     The heat-loss pair stays: its own path voids it and re-anchors what is
-    left (``_reanchor_house_heat_loss_scale``).
+    left (``_reanchor_heat_loss``).
     """
     kept = dict(stored)
     for path in swapped_learners(was, now):
@@ -589,12 +613,12 @@ def reanchor_zones(
         "Re-anchored learned house heat loss scale %.3f -> %.3f and ratio %s -> %s "
         "against the configured UA %.4f -> %.4f kW/°C (confidence %s; "
         "evidence voided by a later basis: %s)",
-        scale, new_scale, _listed(ratios, 3), _listed(new_ratios, 3), then[0], now[0], _listed(phi, 2), void,
+        scale, new_scale, _figures(ratios, 3), _figures(new_ratios, 3), then[0], now[0], _figures(phi, 2), void,
     )
     return (new_scale, scale_samples), dict(zip(splits, zip(new_ratios, samples)))
 
 
-def _listed(values: Iterable[float], digits: int) -> str:
+def _figures(values: Iterable[float], digits: int) -> str:
     return ", ".join(f"{value:.{digits}f}" for value in values)
 
 
