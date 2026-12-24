@@ -1,58 +1,21 @@
-15:26:07 PASS a failed check by name is a kill, by the cheap driver 
-15:26:07 PASS its record is the table's own sentence 
-15:26:07 PASS a run that only crashes is no kill 
-15:26:07 PASS a site no driver notices survives, after every driver ran 
-15:26:07 PASS a driver whose unchanged run is red kills nothing 
-15:26:07 PASS a driver that notices the harmless comment kills nothing 
-15:26:07 PASS only a driver outside the traced ones notices: still found 
-15:26:07 PASS the dear driver is ended at its first failed check, and the record says so 
-15:26:07 PASS a harmless edit driven as a site is not killed 
-15:26:07 PASS with sites open the verdict is no PASS 
-15:26:07 PASS the published commit holds one ledger row a pin, on the tested head 
-15:26:07 PASS a row is its entry plus its anchor 
-15:26:07 PASS a survivor is named and the verdict is FAIL 
-15:26:07 PASS a site that only crashes is listed so, with the table's own verdict beside it 
-15:26:07 PASS all killed: PASS 
-15:26:07 PASS a second start on the same ref keeps the first one's pin and adds the rest 
-15:26:07 PASS a run that hits its limit is no kill and no survivor 
-15:26:07 PASS no working copy is left behind 
-15:26:07 SELF-TEST PASS
-15:26:45 31 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/assistant.py:43
-15:27:43 unchanged tests/config_flow_steps.py: rc=0 failed=0 58s traced
-15:28:46 unchanged tests/backtest.py: rc=0 failed=0 121s traced
-15:29:02 unchanged tests/edge.py: rc=0 failed=0 80s traced
-15:29:43 unchanged tests/features_model.py: rc=0 failed=0 178s traced
-15:30:04 unchanged tests/features_inputs.py: rc=0 failed=0 61s traced
-15:30:26 unchanged tests/guard_pins.py: rc=0 failed=0 22s traced
-15:30:37 unchanged tests/features_surface.py: rc=0 failed=0 110s traced
-15:30:39 unchanged tests/validate.py: rc=0 failed=0 56s traced
-15:30:47 unchanged tests/features_actuation.py: rc=0 failed=0 10s traced
-15:30:48 unchanged tests/block_duty.py: rc=0 failed=0 22s traced
-15:30:50 unchanged tests/manual_plan.py: rc=0 failed=0 11s traced
-15:30:52 unchanged tests/assistant.py: rc=0 failed=0 5s traced
-15:30:52 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
-15:30:53 unchanged tests/features_dhw.py: rc=0 failed=0 1s traced
-15:30:54 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
-15:30:54 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
-15:30:55 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
-15:30:55 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
-15:30:55 unchanged tests/solar_alignment.py: rc=0 failed=0 2s traced
-15:30:56 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
-15:30:57 unchanged tests/finite_boundary.py: rc=0 failed=0 252s traced
-15:31:38 unchanged tests/typing_ruler.py: rc=0 failed=0 43s traced
-15:32:29 harmless comment under tests/assistant.py: LIVES 6s
-15:32:29 KILLED custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL by tests/assistant.py (6s): a refused integer is shown up to 64 bits signed, by its type past that
-15:32:29 KILLED custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF by tests/assistant.py (6s): brief scalar/enum/source/size-cap guards raise ValueError
-15:34:04 harmless comment under tests/typing_ruler.py: LIVES 50s
-15:34:04 KILLED custom_components/heatpump_optimizer/config_flow.py:454 RETURN_DEL by tests/typing_ruler.py (49s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:34:04 KILLED custom_components/heatpump_optimizer/config_flow.py:2442 RETURN_DEL by tests/typing_ruler.py (49s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:34:04 KILLED custom_components/heatpump_optimizer/config_flow.py:3661 RETURN_DEL by tests/typing_ruler.py (47s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:35:24 harmless comment under tests/debug_collect.py: LIVES 4s
-15:35:24 KILLED custom_components/heatpump_optimizer/coordinator.py:2927 RETURN_DEL by tests/debug_collect.py (4s): a16:debug_inline; a16:debug_capped; a16:debug_inline
-15:37:04 KILLED custom_components/heatpump_optimizer/issues.py:108 RETURN_DEL by tests/typing_ruler.py (38s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:37:14 KILLED custom_components/heatpump_optimizer/price_model.py:1000 RETURN_DEL by tests/typing_ruler.py (39s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:37:43 KILLED custom_components/heatpump_optimizer/quick_setup.py:197 RETURN_DEL by tests/typing_ruler.py (39s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:38:57 KILLED custom_components/heatpump_optimizer/settings_index.py:181 RETURN_DEL by tests/typing_ruler.py (37s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:39:15 KILLED custom_components/heatpump_optimizer/settings_index.py:210 RETURN_DEL by tests/typing_ruler.py (34s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:39:35 KILLED custom_components/heatpump_optimizer/topology.py:905 RETURN_DEL by tests/typing_ruler.py (38s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-15:40:51 KILLED custom_components/heatpump_optimizer/zone_groups.py:148 RETURN_DEL by tests/typing_ruler.py (39s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+15:59:24 PASS the planted driver runs here at all 
+15:59:24 PASS a failed check by name is a kill, by the cheap driver 
+15:59:24 PASS its record is the table's own sentence 
+15:59:24 PASS a run that only crashes is no kill 
+15:59:24 PASS a site no driver notices survives, after every driver ran 
+15:59:24 PASS a driver whose unchanged run is red kills nothing 
+15:59:24 PASS a driver that notices the harmless comment kills nothing 
+15:59:24 PASS only a driver outside the traced ones notices: still found 
+15:59:24 PASS the dear driver is ended at its first failed check, and the record says so 
+15:59:24 PASS a harmless edit driven as a site is not killed 
+15:59:24 PASS with sites open the verdict is no PASS 
+15:59:24 PASS the published commit holds one ledger row a pin, on the tested head 
+15:59:24 PASS a row is its entry plus its anchor 
+15:59:24 PASS a survivor is named and the verdict is FAIL 
+15:59:24 PASS a site that only crashes is listed so, with the table's own verdict beside it 
+15:59:24 PASS all killed: PASS 
+15:59:24 PASS a second start on the same ref keeps the first one's pin and adds the rest 
+15:59:24 PASS a run that hits its limit is no kill and no survivor 
+15:59:24 PASS no working copy is left behind 
+15:59:24 SELF-TEST PASS
+15:59:35 resumed: 13 pinned before, 18 site(s) left
