@@ -538,7 +538,8 @@ class _FbCoord:
         self.entry = _pa_entry(entry_id=f"fb{next(_FB_IDS)}")
         self.power = None
         self.defrosting = False
-        _fb_pa.state_for(self).meter.late = not paced  # ``paced``: its meter was already seen to report often enough
+        for rate in (_fb_pa.state_for(self).meter, _fb_pa.state_for(self).water):
+            rate.late = not paced  # ``paced``: both sensors were already seen to report often enough
 
     def arbiter_inputs(self):
         return _fb_pa.ArbiterInputs(

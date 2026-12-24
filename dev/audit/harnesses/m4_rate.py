@@ -32,13 +32,25 @@ METERS = ("each1", "hold2", "gone2", "hold3", "hold4", "hold5", "hold6", "hold10
           "change", "out60-70", "out60-90", "pace60-100")
 UNITS = ("flow", "ret_warm", "ret_cold")
 METER = "sensor.m4_power"
+CLOCK = [m4.T0]
+
+
+def _reader(hass, config, make=arms.pa._reader):
+    """The arbiter's reader on the simulated clock, by which it judges a stamp's age."""
+    reader = make(hass, config)
+    reader._now = lambda: CLOCK[0]
+    return reader
+
+
+arms.pa._reader = _reader
 
 
 def reading(meter, m, drawn, last, phase=None):
     """``(what the entity reads in minute m, whether it reported then)``; ``last`` is its value before, ``phase``
     the minute of its interval a holdN or goneN reports in, the middle one by default."""
-    if meter == "change":
-        return (drawn, True) if last is None or abs(drawn - last) > 0.05 else (last, False)
+    if meter.startswith("change"):
+        by = float(meter[6:] or 0.05)
+        return (drawn, True) if last is None or abs(drawn - last) > by - 1e-9 else (last, False)
     if meter.startswith("out"):
         a, b = map(int, meter[3:].split("-"))
         return (None, False) if a <= m < b else (drawn, True)
@@ -46,40 +58,55 @@ def reading(meter, m, drawn, last, phase=None):
         a, b = map(int, meter[4:].split("-"))
         return (drawn, True) if m % (5 if a <= m < b else 1) == 0 else (last, False)
     n = int(meter[4:])
-    if m % n == (n // 2 if phase is None else phase):
+    if m % n == (n // 2 if phase is None else phase % n):
         return drawn, True
     return (last if meter.startswith("hold") else None), False
 
 
-def run(unit, meter, cell, phase=None):
-    """One planned run in one cell: ``(mean kW from its second step, starts)``."""
+def stamped(old, value, now, unit):
+    """A report of ``value`` at ``now`` on the state ``old``, with Home Assistant's stamps: ``last_updated`` moves with the value only."""
+    same = old is not None and old.state == value and old.last_updated is not None
+    return FakeState(value, unit=unit, last_updated=old.last_updated if same else now, last_reported=now)
+
+
+def run(unit, meter, cell, phase=None, water="each1", idle=0.0, space=None, log=None, feedback=True):
+    """One planned run in one cell: ``(mean kW from its second step, starts)``. ``water``: how the return sensor reports, as ``meter``;
+    ``idle`` kW drawn at a standstill, whose noise keeps the meter from repeating a value. ``space``: another plan, kW per
+    step; ``log`` takes ``(starts, kW, kW to the rooms)`` a minute; ``feedback``: the loop's option."""
     arm = {**arms.BASE, **arms.ARMS[unit]}
     ki, margin, step = cell
     m4.UNIT[0], m4.ENTITY_STEP[0] = arm["unit"], step
-    space = [0.0, 0.0] + [arm["lvl"]] * 8
-    coord = arms.Coord(m4.build_plan(space, [0.0] * len(space)), arm, True)
+    space = space or [0.0, 0.0] + [arm["lvl"]] * 8
+    coord = arms.Coord(m4.build_plan(space, [0.0] * len(space)), arm, feedback)
     m4.Pump.KI, m4.Pump.STOP_MARGIN, m4.Pump.MCP = ki, margin, arm["mcp"]
     m4.Pump.CV = "supply" if arm["unit"] == "flow" else "return"
     pump, orig, noise = arms.Pump(coord, arm), coord.arbiter_inputs, random.Random(5)
-    now = {"m": 0, "seen": -1, "value": None, "held": None, "at": m4.T0}
+    now, wet = {"m": 0, "seen": -1, "value": None, "held": None}, [None]
 
     def inputs():
         m = now["m"]
+        CLOCK[0] = m4.T0 + timedelta(minutes=m, seconds=20)
         if now["seen"] != m:  # one report a minute at most, however often the pass asks
-            drawn = max(0.0, coord.power + noise.gauss(0.0, 0.02))
+            drawn, at, st = max(0.0, coord.power + idle + noise.gauss(0.0, 0.02)), m4.T0 + timedelta(minutes=m, seconds=10), coord.hass.states
             now["seen"], (now["value"], new) = m, reading(meter, m, drawn, now["held"], phase)
             if new:
-                now["held"], now["at"] = now["value"], m4.T0 + timedelta(minutes=m, seconds=10)
-            polled = timedelta(seconds=0 if meter == "change" else 1)
-            coord.hass.states.set(METER, FakeState(
-                "unavailable" if now["value"] is None else str(now["value"]), unit="kW",
-                last_updated=now["at"] - polled, last_reported=now["at"]))
+                now["held"] = now["value"]
+            if new or now["value"] is None:
+                st.set(METER, stamped(st.get(METER), "unavailable" if now["value"] is None else str(now["value"]), at, "kW"))
+            ret, new = reading(water, m, round(pump.ret_reading(), 2), wet[0], phase)
+            if wet[0] is not None:
+                st.get(m4.RET).state = f"{wet[0]:.2f}"  # the pump put the water's own value there
+            if new or wet[0] is None:
+                wet[0] = ret if new else round(pump.ret_reading(), 2)
+                st.set(m4.RET, stamped(st.get(m4.RET), f"{wet[0]:.2f}", at, "°C"))
         coord.power = now["value"]
-        coord.hass.states.get(m4.RET).state = f"{pump.ret_reading():.2f}"
         return orig()
     coord.arbiter_inputs = inputs
     for now["m"] in range(len(space) * m4.STEP_MIN):
+        before = pump.starts
         pump.minute(now["m"])
+        if log is not None:
+            log.append((pump.starts - before, pump.s if pump.run else 0.0, pump.UA * (pump.tw - m4.ROOM_C)))
     return sum(m4.step_means(pump, k, 1) for k in range(3, 10)) / 7, pump.starts
 
 

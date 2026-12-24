@@ -886,11 +886,14 @@ writes, at every 15-minute plan step:
   temperature* on a *Flow* unit, *Return water temperature* on a *Return* unit.
   Without the supply sensor, a *Flow* unit gets the value written with the
   option off, and the duty control diagnostics say why in `feedback_off`.
-  - It also needs a power sensor that reports often enough: more often than
-    every 2 minutes on a *Return* unit and every 3 on a *Flow* unit. A sensor
-    that reports only when its value changes counts as read.
-  - After a restart the first three reports have to show it. After two slow
-    reports in a row, two hours of fast ones have to.
+  - It also needs that temperature sensor and a power sensor to report often
+    enough: more often than every 2 minutes on a *Return* unit and every 3 on
+    a *Flow* unit. The slower of the two decides.
+  - After a restart, two short gaps in a row between a sensor's reports have
+    to show it. After two slow reports in a row, two hours of fast ones have
+    to.
+  - A sensor that reports only when its value changes may be silent for longer
+    once it has shown that. It counts as slow when the value then jumps.
   - The way of setting the value changes only while the compressor stands,
     never during a run. There are two exceptions, and both last until the
     compressor stops: a last reading more than 3 minutes old, and on a
@@ -917,9 +920,13 @@ writes, at every 15-minute plan step:
   - The trim corrects a sensor offset. It learns 0.1 K per kW-minute and stays
     within 1.5 K either way. It learns nothing in the first 5 minutes of a run
     and starts at zero after a restart.
-  - The value goes no lower than 0.3 K below the controlled temperature. A
-    negative trim lowers this bound with it. After a stop that a lowered value
-    caused, the bound is held closer.
+  - The value goes no lower than 0.3 K below the controlled temperature, or
+    0.4 K where the set-point moves in steps of 0.5 K or more. At a draw up to
+    1.25 times the pump's lowest it does not go below that temperature.
+  - While the draw is more than three times the planned level, a negative trim
+    lowers this bound by up to 0.7 K more. That can stop the compressor, once
+    in a planned run at most. After a stop that a lowered value caused, the
+    bound is held closer until the planned run ends.
   - The value is never above the one written with the option off, never above
     the upper limit, and never at the gate.
 

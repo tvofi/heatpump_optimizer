@@ -949,8 +949,9 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
     if not rec.running or flow_anchor.settling(_settle(held, inp), now, FEEDBACK_START_HOLD):
         out = _start_target(held, inp, base, now, young)
     else:
-        error = None if power is None else (_step_kw(inp, now) or 0.0) - power
-        out = _running_target(held, rec, inp, cv, base, error, 0.0 if young else minutes) or base
+        plan, lowest = _step_kw(inp, now) or 0.0, finite_float(_band_kw(inp)[0]) or 0.0
+        rec.room_k = arbiter_record.loop_room(held, rec, power, plan, lowest, FEEDBACK_DOWN_K, _grid(inp, "space_setpoint"), young)
+        out = _running_target(held, rec, inp, cv, base, None if power is None else plan - power, 0.0 if young else minutes) or base
     arbiter_record.note_sent(held, rec, out, base)
     return out
 
@@ -983,19 +984,17 @@ def _running_target(
         held.trim_k = min(max(held.trim_k + FEEDBACK_TRIM_RATE * minutes * error, -FEEDBACK_TRIM_MAX_K), FEEDBACK_TRIM_MAX_K)
     lo, hi = _feedback_bounds(held, rec, inp, cv, base)
     if error is not None:
-        rec.cv_c, rec.w_c = cv, min(max(cv + FEEDBACK_GAIN_K_PER_KW * error + held.trim_k, lo), hi)
+        rec.cv_c, rec.rise_k, rec.w_c = cv, max(0.0, cv - rec.cv_c), min(max(cv + FEEDBACK_GAIN_K_PER_KW * error + held.trim_k, lo), hi)
     return _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=lo, hi=hi)
 
 
 def _feedback_bounds(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, cv: float, base: float) -> tuple[float, float]:
-    """``(lo, hi)`` the loop's target stays within, °C.
+    """``(lo, hi)`` the target stays within, °C.
 
-    Never more than :data:`FEEDBACK_DOWN_K` below the controlled temperature, raised by its rise since the last
-    pass (a falling draw raises a return) and lowered by a negative trim. Nor past a stop bound, a controller cut,
-    the controller's limits (:func:`_setpoint_limits_c`) or the gate (I2). Never above ``base``, or the lower bound
-    where that is higher; the ceiling and the upper limits outrank both. A ``SampledRun`` has its own terms (``arbiter_record.bound_terms``) and no ``base``.
-
-    The gate is the value a step that does not heat writes, so a heating
+    Never more than :data:`FEEDBACK_DOWN_K` below the controlled temperature, moved by the rule's own terms
+    (``arbiter_record.bound_terms``). Nor past a stop bound, a controller cut, the controller's limits
+    (:func:`_setpoint_limits_c`) or the gate (I2). Never above ``base`` (a ``SampledRun`` has none), or the lower
+    bound where that is higher; the ceiling and the upper limits outrank both. The gate is the value a step that does not heat writes, so a heating
     write at or below it tells the controller the step is off. A cut under the lowest heating write
     (:func:`_heating_floor_c`) is left out; the upper limit is :func:`_space_limit_c`'s, under the same rule.
     """
@@ -1931,7 +1930,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
 
     The one place a run is judged (``duty_switch.run_open``), on the install's ``duty_switch``
     record ``rec`` and boosts ``held``. A boost, a disinfection, an experiment and a plan
-    that does not speak keep ``inp``.
+    that does not speak keep ``inp``, and a run judged closed is served there, so that judgement goes.
     """
     below = _dhw_start_below_c(inp)
     tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
@@ -1939,6 +1938,7 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     i = _covering_step(inp, now) if _plan_speaks(inp) else None
     dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
     if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):
+        duty_switch.forget_closed(rec)
         return inp
     if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):
         return inp
