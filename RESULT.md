@@ -3,7 +3,7 @@ head=3333c94416fe86355faf3857b1c0f17bd2a96e34
 target=3333c94416fe86355faf3857b1c0f17bd2a96e34
 main=0ad00ad3c490ca5b405179bdf6f703acc335f069
 tree=5c677fb8838a0052b882430050eabe94292157f5
-stage=fold_ledger_selftest
+stage=fold_ledger_check
 planned commands and rc:
 structure rc=0
 class_ratchet rc=0
@@ -25,7 +25,7 @@ wave_branching rc=0
 wave_agreement_refuse rc=0
 wave_agreement_selftest rc=0
 fold_ledger_selftest rc=0
-fold_ledger_check NOT RUN
+fold_ledger_check rc=0
 policy_lint NOT RUN
 instrument_self_tests NOT RUN
 FAIL lines:
