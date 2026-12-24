@@ -39,6 +39,11 @@
     "old": "    return \"no_prices\" if key.startswith(\"tibber_fetch_failed\") else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_check_house CMP_BOUND 81ab99eb": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not 0.0 < total < math.inf:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not 0.0 <= total < math.inf:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys GUARD_OFF fa762c6f": {
     "killed_by": "tests/features_inputs.py",
     "old": "        if isinstance(value, Mapping) and isinstance(kept, Mapping):",
@@ -58,5 +63,10 @@
     "killed_by": "tests/features_inputs.py",
     "old": "            if pair[0] == pair[1]:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:validate_zone_groups_payload BOOLOP 6cd65c91": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if wood_tank and any(group.bypasses_valve for group in groups):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if wood_tank or any(group.bypasses_valve for group in groups):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=6."
   }
 }
