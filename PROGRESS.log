@@ -62,3 +62,4 @@
 1798107858 HB alive
 1798107992 CKPT body names inherited reds; prepr re-run snapshot ea6b15dcf233
 1798108462 HB alive
+1798108618 HB code at handoff/r12-fix-money-settlement 35de7ae6; body_push refuses 3 UNDER-SCOPED reds; recording 6 closures here on Linux (backtest edge features_plan optimality stress validate), send STOP or NOTE if you would rather record them
