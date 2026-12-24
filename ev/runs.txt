@@ -1,0 +1,18 @@
+At 6edaf153:
+  tests/structure.py                                 rc 0, 70 s, STRUCTURE RATCHET PASSED; changed rows measure exactly their budgets
+  control: max_class_loc and module_excess_loc each lowered by 1  rc 1, FAIL max_class_loc 7403 > 7402, FAIL module_excess_loc 21457 > 21456
+  field_coverage.mjs --only census                   rc 0, 565 s, read=11 refused=0; dead_class_constants 4 -> 5, dead_nested_functions 0 -> 1
+  field_coverage.mjs --only registry                 rc 0
+  tests/env_drift.py --all                           rc 0, 57 scenarios, no unclaimed drift, no stale fixture
+On the trial merge with main f9d635d9:
+  tests/structure.py                                 rc 0, 70 s, STRUCTURE RATCHET PASSED (class_excess_loc 16325, others as above)
+  field_coverage.mjs --only registry, --only budgets rc 0, rc 0
+  policy_lint.mjs                                    rc 0, 71 s, 0 errors
+Census registry alone, on the tree of 6edaf153 (a probe line added by this reviewer calls censusRegistry and exits):
+  main's copy (957fc661)  refused=2: dead_class_constants, dead_nested_functions
+  head's copy             refused=0
+CI at 84c8c3bf (the pull request's live head): governance / policy-docs failed on the same two refusals only; gate failed naming policy-docs.
+tests/entities.py (PYTHONPATH=tests/hastub)          rc 0 at 6edaf153 and rc 0 on the trial merge with f9d635d9; ALL 3291 ENTITY CHECKS PASSED at both
+Trial merge with main 9e8d9ab5 (v11.0.6), clean, tree 2074ff178ae6c6e05753ea5012c3a3d0423fc732:
+  tests/structure.py                                 rc 0, STRUCTURE RATCHET PASSED
+  field_coverage.mjs --only registry, --only budgets rc 0, rc 0

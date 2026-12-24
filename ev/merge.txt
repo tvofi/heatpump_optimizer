@@ -1,0 +1,16 @@
+Merge 6edaf153 = 84c8c3bf (reviewed head) + main 957fc661; merge base of the two ed93672c
+git merge-tree --write-tree 84c8c3bf 957fc661  -> tree 83c62bc46c860ae43a8d48735da85c31f7cde3f8
+tree of 6edaf153                                -> 83c62bc46c860ae43a8d48735da85c31f7cde3f8  (identical)
+Added and removed lines against main, structure_budgets.json left out: 2688 before, 2688 after, cmp identical.
+Files both sides changed: config_flow.py, coordinator.py, price_model.py, tests/seam_map.json, tests/structure_budgets.json, tools/policy/field_coverage.mjs
+tests/structure_budgets.json: merge base, branch, main, result
+class_excess_loc       16362 16362 16326 16326
+functions_cc_over_15      25    25    24    24
+max_class_loc           7422  7415  7410  7403
+module_excess_loc      21504 21492 21469 21457
+dead_class_constants       -     4     -     4
+dead_nested_functions      -     0     -     0
+inherited_excess_loc       -   889     -   889
+Every other *_budgets.json that moved holds main's value. No row stands above both parents.
+VERSION, manifest version, RELEASE_NOTES.md, tests/golden, .github: not in the diff against main.
+Trial merge with main f9d635d9: clean, tree eafdad1e056c696f7b8700f29ba4a09e45468ad8 (budget file by the ledger driver).
