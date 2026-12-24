@@ -9540,5 +9540,21 @@ R.check("null control: no second zone, or no thermometer in it, leaves the ratio
         all(tuple(got) == (1.3, 0) for got in _zl_still.values()), f"{_zl_still}")
 
 
+# Two survivors the group was handed (dd37b134, ad24faa5): the sensor-ramp width
+# where the ramp explains the path exactly, and where its fit answers no cost.
+def _zl_ramp_width(ramped):
+    """The width with the four-parameter fit at +0.1 on log UA and a 0.015 C/h ramp; ``ramped`` is that fit's path error."""
+    dts = np.full(12, 0.5)
+    drift = -0.015 * np.cumsum(dts)
+    with mock.patch.object(_tr_sysid, "_lm_solve", lambda *a, **k: (np.array([0.1, 0.0, 0.0, 0.015]), None)):
+        return _tr_sysid._slab_drift_bias_halfwidth(
+            np.zeros(3), lambda x: ramped(drift) if x[0] else drift, dts, 0.3, 0.3)
+
+
+_zl_widths = (_zl_ramp_width(lambda drift: drift), _zl_ramp_width(lambda drift: np.full(drift.size, np.inf)))
+R.check("a ramp that explains the whole path widens the interval by its 0.1; one whose fit has no finite cost adds nothing",
+        abs(_zl_widths[0] - 0.1) < 1e-12 and _zl_widths[1] == 0.0, f"{_zl_widths}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
