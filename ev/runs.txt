@@ -1,0 +1,16 @@
+class_ratchet rc=0 105s :: RESULT classes=21 controls_run=18 void=1 failed=0
+features_surface rc=0 108s :: ALL 868 FEATURE CHECKS (surface) PASSED
+guard_pins rc=0 11s :: ALL 647 GUARD PIN CHECKS PASSED
+structure rc=0 30s :: STRUCTURE RATCHET PASSED
+features_model rc=0 46s :: ALL 351 FEATURE CHECKS (MODEL SEAM) PASSED
+features_cycle rc=0 0s :: ALL 6 FEATURE CHECKS (CYCLE SEAM) PASSED
+features_inputs rc=0 38s :: ALL 183 FEATURE CHECKS (inputs) PASSED
+nocopies rc=0 13s :: closure: no test file defines a symbol production also defines
+claims rc=0 0s :: claims hygiene: origin/main ok
+freeze rc=0 38s :: FEATURES FREEZE: HOLDS (0 refusal(s))
+typing rc=0 101s :: ALL 12 typing-ruler source checks PASSED
+wood rc=0 5s :: ALL 37 wood-advisor checks PASSED
+class_reads rc=0 151s :: CLASS READS: 21 class(es), 0 unselected read(s), 0 stopped early
+ci_predict rc=0 152s :: CI PREDICT: no closures, fast, governance or instrument red predicted against 957fc661c1da (a data-file read is not seen)
+features_plan rc=0 1134s :: ALL 377 FEATURE CHECKS (PLAN SEAM) PASSED
+entities rc=0 1608s :: ALL 3292 ENTITY CHECKS PASSED

@@ -1,0 +1,4 @@
+P7-reads-absent class_ratchet=1 class_reads=0 :: FAIL P7: its entry in class_ratchet.json declares no `reads`: list the scopes its enumerator reads (the vocabulary is at `_scope_matches` in tools/pr/ci_predict.py)|CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')|
+null class_ratchet=0 class_reads=0 :: CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')|
+P1-count-74 class_ratchet=1 class_reads=0 :: FAIL P1: seams_flagged=75 above its recorded 74 (#3757): a new seam of the class; close it, or name why it is not one|CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')|
+registry-reads-short class_ratchet=0 class_reads=1 :: CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')|
