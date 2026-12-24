@@ -6,3 +6,4 @@
 1798119997 CKPT run1 main still running, waiting snapshot 3ed747664e62
 1798120135 HB alive
 1798120740 HB alive
+1798121344 DONE stopped: run1 main 16 cycles 2307s over 15min limit; runs 2-6 stopped, no reduced-cycle re-run, no RESULT.md published
