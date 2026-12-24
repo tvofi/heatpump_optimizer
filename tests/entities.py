@@ -5708,6 +5708,8 @@ P6_UPSTREAM_PROBES = {
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
     "config_entries", "is_running", "entity_category", "config_entry_id",
+    # scipy's OptimizeResult: the evaluations a run used, read by the solver's work limit.
+    "nfev",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
