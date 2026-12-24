@@ -13,3 +13,4 @@
 1798145611 HB alive
 1798146216 HB alive
 1798146314 HB gate: 11 of 12 green, entities running; body passes figures
+1798146928 CKPT handoff pushed 66417391a7c5; three entities reds inherited from batch D c74c9d8a: unpinned total 1203 against 779, stale triage optimizer.py _relaxed_plans CLAMP_DROP b076955e, coordinator_private_reach 6 against 2 snapshot 993122f2ba72
