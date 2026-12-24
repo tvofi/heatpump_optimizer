@@ -1,0 +1,58 @@
+same custom_components/heatpump_optimizer/optimizer.py
+same custom_components/heatpump_optimizer/thermal_model.py
+DIFF dev/audit/config/scopes.json
+     0a1,6
+     > -      "tools/audit/{archscore,round4}/**",
+     > -      "tools/release/**"
+     > +      "tools/audit/{archscore,round4}/**"
+     > -      "tools/pr/**"
+     > +      "tools/pr/**",
+     > +      "tools/release/**"
+same dev/audit/harnesses/duty_switch_seeded_descent.py
+same dev/programme/carries/carry-4451.json
+same dev/programme/carries/carry-4590.json
+same dev/programme/carries/carry-4658.json
+same dev/programme/delivery/4871.md
+same tests/closures.json
+same tests/features.py
+same tests/features_plan.py
+same tests/golden.py
+same tests/golden/claimed_drift.txt
+same tests/guard_pins.py
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._build_comfort_bounds.CMP_BOUND.40f57c37.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._build_comfort_bounds.CMP_BOUND.50a41fb9.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._comfort_terms_batch.CLAMP_DROP.10b763eb.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._comfort_terms_batch.CLAMP_DROP.439b3ba0.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._comfort_terms_batch.CLAMP_DROP.4f475d6c.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._comfort_terms_batch.CLAMP_DROP.88396b3f.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._comfort_terms_batch.CLAMP_DROP.8e3e0d95.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._comfort_terms_batch.CLAMP_DROP.c5f45618.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._normalise_pins.CLAMP_DROP.c634563f.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._normalise_pins.GUARD_OFF.e592418d.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._normalise_pins.RETURN_DEL.e9c73863.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._optimize_with_dhw.solve_space.BOOLOP.c568936a.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._solve_objectives.CLAMP_DROP.0cdecd67.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._solve_space.GUARD_OFF.48a96de1.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._solve_space.GUARD_OFF.bbd716b6.json
+same tests/mutation_ledger/killed_by/optimizer.py/_plus_term.RETURN_DEL.76193174.json
+same tests/mutation_ledger/killed_by/optimizer.py/_shipped_and_received.GUARD_OFF.dfc20e22.json
+same tests/mutation_ledger/killed_by/optimizer.py/_shipped_and_received.RETURN_DEL.f4412b97.json
+same tests/mutation_ledger/killed_by/optimizer.py/_with_switch_cost.RETURN_DEL.65006bb8.json
+same tests/mutation_ledger/survivor_triage/optimizer.py/_relaxed_plans.CLAMP_DROP.375a6b31.json
+same tests/mutation_ledger/survivor_triage/optimizer.py/_relaxed_plans.CLAMP_DROP.b076955e.json
+same tests/optimality.py
+same tests/physics_metamorphic.py
+same tests/plants.py
+DIFF tests/structure_budgets.json
+     1,2c1,2
+     < - "class_excess_loc": 16325,
+     < + "class_excess_loc": 16266,
+     ---
+     > - "class_excess_loc": 16306,
+     > + "class_excess_loc": 16247,
+     5,6c5,6
+     < - "module_excess_loc": 21469,
+     < + "module_excess_loc": 21442,
+     ---
+     > - "module_excess_loc": 21452,
+     > + "module_excess_loc": 21425,
