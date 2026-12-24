@@ -24,7 +24,7 @@ features_inputs rc=0 (56 s, inside tests/run.sh, logs/015.log)
 features_model rc=0 (184 s, inside tests/run.sh, logs/016.log)
 features_plan rc=0 (1413 s, inside tests/run.sh, logs/017.log)
 features_surface rc=0 (128 s, inside tests/run.sh, logs/018.log)
-entities: NOT RUN to its end yet: running for 24 min, last line: ok   derive_closures.sh writes its own metrics row and hands its child none
+entities: NOT RUN to its end yet: running for 27 min, last line: ok   under four lanes a lane's refused script fails the coverage stage before it writes coverage.json
 guard_pins: NOT RUN
 wave-script rc=1 (5 of 5 steps)
 
