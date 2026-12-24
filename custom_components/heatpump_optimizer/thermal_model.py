@@ -3971,7 +3971,7 @@ class ThermalModel:
             refused = over_rad + over_floor
             thermal_power -= refused
 
-        new_wood = state.wood_tank_temperature
+        new_wood, q_x = state.wood_tank_temperature, None  # q_x: what crosses between joined tanks
         # Reset before the wood block rather than beside the buffer's below:
         # the booking at the block's end must not be wiped by it, and a step
         # without a wood reading must still clear a stale figure.
@@ -4007,7 +4007,8 @@ class ThermalModel:
             dT_buf = (thermal_power - q_rad_from_buf - q_floor_from_buf - q_buf_loss) / C_buf
         self._step_buffer_refused = refused
         if throttled:
-            dT_buf, self._step_buffer_refused = map(float, tank_charge_rate(p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours))
+            dT_buf, self._step_buffer_refused = map(float, tank_charge_rate(
+                p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
         # The tank paid its share above; the zones get the source's too.
         self._step_source_kw = src_rad + src_floor
 
@@ -4577,6 +4578,7 @@ class ThermalModel:
                             thermal_power = thermal_power - over
                             refused_acc = refused_acc + over
 
+                    q_x = None
                     if two_tank and T_wood is not None:
                         # The scalar step's own expression (_two_tank_rates).
                         q_x = two_tank_coupling_kw(p, pump_heat_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
@@ -4590,7 +4592,7 @@ class ThermalModel:
                         dT_buf = (thermal_power - q_rad - q_floor - q_buf_loss) / C_buf
                     if throttled:
                         # Accumulated per substep, averaged at record time, as the scalar path does.
-                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, pump_heat_i, T_buf, C_buf, dt)
+                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, pump_heat_i, T_buf, C_buf, dt, q_x)
                         refused_acc = refused_acc + refused_sub
                     if src_i is not None:
                         q_rad = q_rad + src_rad

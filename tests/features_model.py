@@ -7768,6 +7768,34 @@ R.check("D2-s2-04: with a fire burning the batch twin still walks the scalar ste
 R.check("D2-s2-04: a wood fire still heats a shared tank past the pump's outlet, and the pump then adds nothing to it",
         all(float(off.max()) > _PF_OUTLET + 1.0 and np.allclose(on[-1], off[-1], atol=0.6) for off, on in _pf_fire.values()),
         f"{ {z: (float(a[-1]), float(b[-1])) for z, (a, b) in _pf_fire.items()} }")
+# Joined tanks: what crossed to the wood tank has left the buffer already, so the clamp limits only the rest of the pump's heat.
+_pf_jr = {}
+for _pf_b in (55.0, 56.0, 60.0, 65.0, 69.0):
+    for _pf_w in (20.0, 40.0, 54.0):
+        for _pf_kw in (3.0, 6.0, 12.0):
+            _pf_m = _pf_tm.ThermalModel(_pf_plant("joined tanks, supply probe", _pf_pc.TWO_TANK, pump_max_outlet_c=_PF_OUTLET,
+                                                  buffer_max_temp=70.0, buffer_tank_volume=300.0, wood_tank_volume=500.0))
+            _pf_s, _pf_el = _pf_state(_pf_b, _pf_w), _pf_kw / _pf_m.marginal_cop(0.0, "buffer", _pf_b)
+            _pf_wx = _pf_tm.WeatherSeries(outdoor_temps=np.zeros(1))
+            _pf_on, _pf_off = (_pf_m.simulate_trajectory(_pf_s, np.full(1, e), _pf_wx) for e in (_pf_el, 0.0))
+            _pf_bt = _pf_m.simulate_trajectory_batch(_pf_s, np.full((1, 1), _pf_el), _pf_wx)
+            _pf_caps_j = (_pf_vs.buffer_capacity(_pf_m.params), _pf_m.params.wood_tank_thermal_mass)
+            _pf_q = _pf_vs.two_tank_coupling_kw(_pf_m.params, _pf_kw, _pf_b, _pf_w, _pf_caps_j, 0.25)
+            _pf_jr[(_pf_b, _pf_w, _pf_kw)] = (
+                _pf_q, float(_pf_on[4][-1] - _pf_off[4][-1]), float(_pf_on[4][-1]),
+                _pf_bt["buffer"][0][-1] == _pf_on[4][-1] and _pf_bt["wood"][0][-1] == _pf_on[6][-1]
+                and _pf_bt["refused"][0][0] == _pf_on[5][0],
+                # the pump's heat is in the two tanks or refused, none lost or paid twice
+                _pf_caps_j[0] * (_pf_on[4][-1] - _pf_off[4][-1]) + _pf_caps_j[1] * (_pf_on[6][-1] - _pf_off[6][-1])
+                + 0.25 * (_pf_on[5][0] - _pf_kw))
+_pf_ju = {k: v for k, v in _pf_jr.items() if v[0] < k[2]}
+R.check("D2-s2-04, joined tanks at or over the outlet: the pump never leaves the buffer colder than with it off while less "
+        "crosses than it makes, nor hotter than it started",
+        len(_pf_jr) == 45 and len(_pf_ju) >= 10 and all(d >= -1e-9 and end <= k[0] + 1e-9 for k, (_, d, end, _, _) in _pf_ju.items()),
+        f"{len(_pf_ju)} rows; { {k: round(v[1], 4) for k, v in _pf_ju.items() if v[1] < -1e-9} }")
+R.check("D2-s2-04, joined tanks: the batch twin walks the scalar step, and the pump's heat is all in the tanks or refused",
+        all(v[3] for v in _pf_jr.values()) and max(abs(float(v[4])) for v in _pf_jr.values()) < 1e-9,
+        f"{max(abs(float(v[4])) for v in _pf_jr.values())}")
 # The clamp itself, C = 0.5 kWh/K over 0.25 h: (rating, outlet, K/h in, pump kW, tank) -> (K/h, kW refused).
 _pf_tc = {
     "under both": ((70.0, 55.0, 4.0, 3.0, 50.0), (4.0, 0.0)), "at the rating": ((70.0, None, 4.0, 3.0, 70.0), (0.0, 2.0)),

@@ -831,7 +831,8 @@ def _refuse_zone_fields_on_one_zone(
     """Refuse a floor's mass, the inter-zone transfer or the radiator share
     for a one-zone model (R11-LATE-P2-ZONE-GATE), the mirror of the rule below.
 
-    Only a two-zone model reads them (``TWO_ZONE_FIELDS``). It is judged on
+    Of ``TWO_ZONE_FIELDS`` one zone reads only the solar orientation, which this
+    action does not take. The others need a two-zone model. It is judged on
     the config the call leaves. Under "auto" these keys are the presence that
     turns the model two-zone, so there the call is the switch and is taken.
     Only an install whose mode keeps it one zone would acknowledge a write

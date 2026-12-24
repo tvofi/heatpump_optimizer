@@ -5189,6 +5189,7 @@
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
    "tests/physics_metamorphic.py",
+   "tests/plant_cells.py",
    "tests/plants.py",
    "tests/profiles.py"
   ],
@@ -5360,6 +5361,7 @@
    "tests/hastub/homeassistant/loader.py",
    "tests/hastub/homeassistant/util/__init__.py",
    "tests/hastub/homeassistant/util/dt.py",
+   "tests/plant_cells.py",
    "tests/plants.py",
    "tests/profiles.py",
    "tests/worker_deadlines.py"
