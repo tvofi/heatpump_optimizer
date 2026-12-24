@@ -44,3 +44,6 @@
 17:59:09 KILLED custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule
 17:59:09 KILLED custom_components/heatpump_optimizer/zone_groups.py:304 GUARD_OFF by tests/features_inputs.py (53s): a save refuses a room that is no configured thermometer, naming it
 17:59:58 KILLED custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF by tests/assistant.py (2s): null control 4: dropping DHW, wood, PV, or zone shrinks catalog; buffer registry-copy controls kill unmark and shape guard separately; zone key refused by gate 
+18:00:08 unchanged tests/config_flow_steps.py: rc=0 failed=0 54s
+18:00:08 KILLED custom_components/heatpump_optimizer/config_flow.py:3658 GUARD_OFF by tests/config_flow_steps.py (53s): an entities save does not probe Tibber and cleared slots stick as None; an identity slot edited here re-derives the unique id (D10-s1-01); and so does the same 
+18:00:08 KILLED custom_components/heatpump_optimizer/quick_setup.py:188 GUARD_OFF by tests/config_flow_steps.py (54s): the answers are written as the model's own keys; an entry the quick path configured is suggested its own answers back; buffer no, close: stored, and read back a

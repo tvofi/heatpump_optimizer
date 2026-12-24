@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._entities_errors GUARD_OFF 74457cf8": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRICE_SOURCE_ENTITY:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=38."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_device_source RETURN_DEL 01356e38": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return resolution, device_prefill.disclaimer(resolution, _display_names(hass, records))",
@@ -13,6 +18,11 @@
     "killed_by": "tests/assistant.py",
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off({**current, **submit}) or not stands_down_on_off(current):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/quick_setup.py:tank_answers GUARD_OFF e8ce9117": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if FIELD_BUFFER_TANK in changed:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
   },
   "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input RETURN_DEL bb60a14d": {
     "killed_by": "tests/typing_ruler.py",
