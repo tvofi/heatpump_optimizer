@@ -5708,6 +5708,8 @@ P6_UPSTREAM_PROBES = {
     "TEMPERATURE_DELTA",
     # HomeAssistant core and EntityRegistry Entry attributes probed by scenario_offer.
     "config_entries", "is_running", "entity_category", "config_entry_id",
+    # scipy's OptimizeResult: the evaluations a run used, read by the solver's work limit.
+    "nfev",
 }
 #: Home Assistant's own climate presets (climate/const.py PRESET_*), which the
 #: climate component translates and icons itself.
@@ -20003,7 +20005,7 @@ def _gl_auto_lease() -> tuple[bool, str]:
         seconds, rolling = Path(td) / "c.run", Path(td) / "d.run"
         scoped.write_text("tests/entities.py\n")
         stress.write_text("tests/entities.py\ntests/stress.py\n")
-        seconds.write_text("tests/structure.py\n")
+        seconds.write_text("tests/open_meteo.py\n")
         rolling.write_text("tests/rolling.py\n")
         need = [_gate_lock.needs_lease(s)
                 for s in ("", str(stress), str(scoped), str(seconds), str(rolling))]
