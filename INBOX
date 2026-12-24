@@ -1,0 +1,1 @@
+1 1798094613 NOTE Every command whose rc is not 0 is published with the name of the script that failed (inside tests/run.sh too: name each failing script) and its last 40 lines.
