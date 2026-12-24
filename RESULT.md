@@ -67,12 +67,12 @@ self-test review-packet rc=0 (5 s, logs/058.log)
 self-test review-carry rc=0 (6 s, logs/059.log)
 self-test roster-editor rc=0 (35 s, logs/060.log)
 self-test roster-library rc=0 (5 s, logs/061.log)
-self-test roster-sync-reconciler: NOT RUN
-self-test seat-venv-recipe: NOT RUN
-self-test gh-call-log-shim: NOT RUN
-self-test state-doc-writer: NOT RUN
-self-test outside-contract: NOT RUN
-self-test tick-loop: NOT RUN
+self-test roster-sync-reconciler rc=0 (2 s, logs/062.log)
+self-test seat-venv-recipe rc=0 (1 s, logs/063.log)
+self-test gh-call-log-shim rc=0 (9 s, logs/064.log)
+self-test state-doc-writer rc=0 (16 s, logs/065.log)
+self-test outside-contract rc=0 (6 s, logs/066.log)
+self-test tick-loop rc=0 (122 s, logs/067.log)
 self-test beat-job-rows: NOT RUN
 self-test selftest-absorb: NOT RUN
 self-test hooks-setup: NOT RUN
