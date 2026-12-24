@@ -41027,6 +41027,17 @@ R.check(
     "line beside it is a kill whatever the status",
 )
 
+# P808: the structure ratchet's rules for a row main never recorded, driven
+# through throwaway repositories. They run here and not in structure.py's own
+# self-check, which must count in a tree that lacks throwaway_git.py.
+_ROW_RULES = _s5_structure.unsettled_row_self_check()
+_ROW_BROKEN = [_name for _name, _ok in _ROW_RULES if not _ok]
+R.check(
+    "the structure ratchet's unsettled-row rules hold in real repositories",
+    bool(_ROW_RULES) and not _ROW_BROKEN,
+    f"{len(_ROW_RULES)} rules driven, {len(_ROW_BROKEN)} broken: {_ROW_BROKEN}",
+)
+
 # The ratchet-finite class (#1583's review). Python's json reads NaN,
 # Infinity, -Infinity and 1e999 as floats, and every comparison against NaN is
 # false: `current > nan` never fires, so a cap edited to NaN was an unlimited
