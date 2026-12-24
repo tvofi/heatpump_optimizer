@@ -2,3 +2,4 @@
 1798080587 HB alive
 1798080709 CKPT brief, plan revision, verdict and live roster read; diff classified snapshot f9d121a39ed0
 1798080790 CKPT three-way classification done; building the queue snapshot 0f60535a5dc9
+1798080937 CKPT rehearsed the batch on a local mirror: all ops apply, 22 citation lint errors to repair snapshot a30d70fd1478
