@@ -188,7 +188,6 @@ from .const import (
     SOLAR_APERTURE_MIN_SAMPLES,
     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     CONFIDENCE_MARGIN_CAP_C,
-    MOLD_SURFACE_RH_LIMIT,
     SCORE_FREE_SPAN_RESET,
     TEMPERATURE_UNIT_TO_C,
     OUTDOOR_AIR_RANGE_C,
@@ -299,7 +298,6 @@ from .manual_plan import (
 from .price_model import (
     PriceShapeLearner,
     PriceShapeModel,
-    _raw_value,
     entity_priced,
     extend_price_series,
     price_feed,
@@ -375,7 +373,6 @@ from .thermal_model import (
     learner_newton_step,
     ROOMS_PARTIAL_FREEZE,
     learner_room_unread,
-    mold_safe_room_floor,
     learner_unmetered,
     levels_clamped,
     immersion_level_kw,
@@ -1086,7 +1083,7 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
     return cast(tuple[float, float] | None, await async_call_held(
         coord, "replay_failed:hybrid_source", "Hybrid source learning simulation failed: %s",
         lambda: _await_off_loop(
-            coord.hass, _hybrid_replay, coord._thermal_model, interval.state, interval.power,
+            coord.hass, _hybrid_replay, copy.deepcopy(coord._thermal_model), interval.state, interval.power,
             interval.state.outdoor_temperature, coord._current_weather(), interval.dt_h,
             interval.start.hour + interval.start.minute / 60.0, heat_kw, coord._flow_bias.house_heat_kw, step,
             *((room_kw,) if room_kw is not None else ()),
@@ -1138,7 +1135,7 @@ async def _replay_interval(
     return await async_call_held(
         coord, f"replay_failed:{label}", f"{label} learning simulation failed: %s",
         lambda: _await_off_loop(
-            coord.hass, _replay_step, coord._thermal_model, previous_state,
+            coord.hass, _replay_step, copy.deepcopy(coord._thermal_model), previous_state,
             previous_power, previous_state.outdoor_temperature, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
             heat_kw, coord._flow_bias.house_heat_kw, *((None, room_kw) if room_kw is not None else ()),
@@ -1689,6 +1686,10 @@ class ForecastArrays(NamedTuple):
             blank,
         )
 
+    def has_min_prices(self) -> bool:
+        """True when at least four steps are backed by published prices (#4454)."""
+        return int(np.sum(self.price_known)) >= 4
+
     def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None,
                source: Mapping[str, Any] | None = None, room_heat_kw: np.ndarray | None = None) -> ForecastSeries:
         """The solve's forecast; the live plan and the what-if it is differenced
@@ -2223,7 +2224,7 @@ async def _sysid_step_off_loop(
     A step can size the injection, price the night on the declared plant and
     fit the finished experiment -- up to several reference solves of CPU.
     """
-    state, override = await _await_off_loop(hass, step_detached, experiment, kwargs)
+    state, override = await _await_off_loop(hass, step_detached, copy.deepcopy(experiment), kwargs)
     vars(experiment).update(state)
     return None if override is None else float(override)
 
@@ -2238,12 +2239,12 @@ def _recovery_off_loop(
     here, on the loop: the job is pickled off it while callbacks write the
     live one.
     """
-    house = replace(live)
+    house, model_copy = replace(live), copy.deepcopy(model)
 
     async def estimate(target_temp: float) -> float:
         return float(await _await_off_loop(
             hass, away_mode.estimate_recovery_hours,
-            model, house, target_temp, house.outdoor_temperature,
+            model_copy, house, target_temp, house.outdoor_temperature,
         ))
 
     return estimate
@@ -5993,9 +5994,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except Exception as err:
             _fail_update_held(err)
         finally:
-            self._refresh_task = None
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
+            self._refresh_task = None
             if solve_gate.take_trailing(solve_gate.gate_for(self)) and not self._entry_released:
                 self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
@@ -6235,10 +6236,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             horizon = self._forecast_arrays(now)
             prices = horizon.prices
 
-            if len(prices) < 4:
-                # DEBUG: `_price_series` already said why, latched (#2226).
-                _LOGGER.debug("Not enough price data for optimization (got %d steps)",
-                              len(prices))
+            if not horizon.has_min_prices():
+                _LOGGER.debug("Not enough published price data for optimization (got %d steps, %d published)",
+                              len(prices), int(np.sum(horizon.price_known)))
                 return "no_prices"
 
             _LOGGER.debug(
@@ -6470,7 +6470,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     "shutdown; they run on regardless",
                     len(still_pending),
                 )
-        self._background_tasks.clear()
 
     async def _update_current_state(self) -> None:
         """Update current thermal state from HA entities.
@@ -6668,8 +6667,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                       _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
         # Seed Cycle 0 before _async_learn_interval snapshots _last_house_sample (#4239, R11-D12-TWOZONE-LEARNER-P2).
         if not slab_sensed and self.slab_keep.noted is None:
-            _ctx_of(self).publish(self, slab_temperature=await self.slab_keep.async_first_seed(
-                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params))
+            first_seed = await self.slab_keep.async_first_seed(
+                dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params)
+            _ctx_of(self).publish(self, slab_temperature=first_seed)
         # The fabric model refined by how the interval went: last, on the full state.
         seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
@@ -6681,8 +6681,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if not slab_sensed and seed is not None:
             state.slab_temperature = seed
-        await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         _ctx_of(self).publish(self, state)
+        await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         self._refresh_model_corrections()
 
     def _refresh_model_corrections(self) -> None:
@@ -7025,14 +7025,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Published prices covering a leading run of the step grid.
 
         Only rows with a timestamp and a finite price count: ingress drops
-        any other (#2236), so no positional placement is left to guess.
+        any other (#2236), so no positional placement is left to guess. Each
+        row is ingress's own record under ``total`` (#4687).
         """
         entries = sorted((
             (ts, value)
             for entry in self._prices
             if step_starts
             and (ts := _comparable_ts(entry.get("starts_at"), step_starts[0])) is not None
-            and (value := _raw_value(entry)) is not None
+            and (value := finite_float(entry.get("total"))) is not None
         ), key=lambda item: item[0])
         starts = [ts for ts, _ in entries]
         known: list[float] = []
@@ -8875,25 +8876,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.mold_guard_enabled:
             return None
-        rh = self._indoor_humidity_value()
-        room = ctx._current_state.room_temperature
-        if rh is None or room is None or not np.isfinite(room):
+        floors = whatif.mold_floors_for(
+            outdoor, self._indoor_humidity_value(), ctx._current_state.room_temperature, ctx._config.thermal_bridge_frsi)
+        if floors is None:
             return None
-        frsi = ctx._config.thermal_bridge_frsi
-        floors = np.array(
-            [
-                mold_safe_room_floor(
-                    float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT
-                )
-                for t in outdoor
-            ],
-            dtype=float,
-        )
-        cap = (
-            float(target_cap)
-            if target_cap is not None
-            else ctx._config.target_temperature
-        )
+        cap = float(target_cap) if target_cap is not None else ctx._config.target_temperature
         return np.asarray(np.minimum(floors, cap))
     def _track_curve_comfort(self, now: datetime) -> None:
         """#2's evidence: the day's worst (zone − comfort floor) margin.
@@ -10836,7 +10823,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # boundary, or its predicted_cost stops being comparable to the
             # plan it is differenced against below.
             horizon = self._forecast_arrays(now)
-            if len(horizon.prices) < 4:
+            if not horizon.has_min_prices():
                 return {"error": "no_prices", "rate_limited": False}
 
             banded = base is None and _whatif_banded(self._away_state)
@@ -10844,11 +10831,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 config, params, state = self._solve_hubs(len(horizon.prices), banded=banded)
             else:
                 config, params, state = base.config, base.params, base.inputs.state
-            # One snap for slot stamps and the shadow solve (#463).
+            # One snap for slot stamps, live inputs, and the shadow solve (#463, #4479).
             solve_at = plan_step_start(now)
+            snap = _capture_whatif(self, horizon)
 
             def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
-                return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start)
+                return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start, snapshot=snap)
 
             try:
                 scratch, inputs, wood_sek = _scratch(overrides)
@@ -10862,15 +10850,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 _LOGGER.warning("What-if simulation failed: %s", err)
                 return {"error": str(err), "rate_limited": False}
 
-            async def _held_solve(asked: Mapping[str, Any]) -> Any:
-                return await _await_off_loop(self.hass, optimize_in_process, *_scratch(asked, True)[:2])
+            async def _held_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
+                return await _await_off_loop(self.hass, optimize_in_process, *job)
 
-            horizon_hours, dt_hours = ctx._opt_config.horizon_hours, ctx._opt_config.dt_hours
+            horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
             # A schedule change is priced by the thermostat's day energy on both
             # sides, at this instant on these arrays; anything else by the pair.
             days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             pair = await whatif.steady_pair(
-                held, result if base is None else base, (solve_at, state, banded), _held_solve, overrides,
+                held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, overrides,
             ) if steady and days is None else None
             figure = {} if days is None else price_tiles.schedule_figure(
                 *days, float(np.mean(inputs.forecast.prices)), wood_sek, horizon_hours,
@@ -10917,53 +10905,48 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _whatif_solve(
         self, overrides: Mapping[str, Any], config: OptimizationConfig, params: ThermalParameters,
         state: ThermalState, horizon: Any, solve_at: datetime, held_start: bool,
+        *, snapshot: whatif.WhatIfSnapshot | None = None,
     ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
-        """One what-if solve of ``overrides``, unsolved: its optimizer on
-        scratch copies, its inputs, and its spend outside the solve (wood)."""
-        ctx = getattr(self, "_ctx", self)
+        """One what-if solve of ``overrides``, unsolved: scratch copies, inputs, and wood spend."""
+        snap = snapshot if snapshot is not None else _capture_whatif(self, horizon)
         scratch_config, scratch_params = whatif.scratch_copies(config, params, overrides)
-        # T2: a per-step electrical ceiling for shadow solves — the fuse
-        # advisor (#3) and, later, the what-if tiles (#39).
-        cap_extra = None
-        if "power_cap_kw" in overrides:
-            cap_extra = np.full(
-                len(horizon.prices), float(overrides["power_cap_kw"])
-            )
-        _quiet = quiet_windows.compose_with_silent(cap_extra, quiet_windows.overridden_config(ctx._config, overrides), ctx.hass.states.get, solve_at, len(horizon.prices), scratch_config.dt_hours, scratch_params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
-        wood_err, wood_kw, wood_sek = simulate_wood_slots(
-            dict(overrides), ctx._config, len(horizon.prices),
-            ctx._opt_config.dt_hours, solve_at,
+        n_steps = len(horizon.prices)
+        cap_extra = np.full(n_steps, float(overrides["power_cap_kw"])) if "power_cap_kw" in overrides else None
+        _quiet = quiet_windows.compose_with_silent(
+            cap_extra, quiet_windows.overridden_config(snap.config_raw, overrides), snap.quiet_states.get,
+            solve_at, n_steps, scratch_config.dt_hours, scratch_params.max_electrical_power,
+            optimizer_active=snap.optimizer_active,
         )
+        wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        (source,) = (hybrid_source.forecast(ctx._config, hybrid_source.flags_of(self), _live_reader(self), len(horizon.prices), cooling=bool(self._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,)
         return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), SolveInputs(
-            **duty_switch.solved_fields(duty_switch.record_for(self), state),
+            **duty_switch.solved_fields(snap, state),
             start_time=solve_at,
             held_start=held_start,
-            approach=draw_range.solve_approach(self._accuracy.draw, scratch_params, solve_at.timestamp()),
-            forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float), source=source),
+            approach=draw_range.solve_approach(snap.draw, scratch_params, solve_at.timestamp()),
+            forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float), source=snap.source),
             limits=SolveLimits(
                 power_caps_extra=_quiet.caps, power_caps_reasons=_quiet.cap_reasons,
-                # T5: same floors as the live plan, same reasoning —
-                # except the mold cap follows the SIMULATED target, so
-                # a what-if dragging the target down sees the floor
-                # that choice would actually get.
-                **rooms.floor_limits(rooms.lift_of(self), self._confidence_margins(len(horizon.prices)), scratch_config, solve_at, len(horizon.prices)),  # the baseline's lift, #3616
-                min_temp_floors=self._mold_floor_series(
-                    horizon.outdoor_temps,
-                    target_cap=float(scratch_config.target_temp),
-                ),
-                # The mode block too: the what-if is DIFFERENCED against the live
-                # plan, and an unblocked shadow of a blocked plan reads warmer than
-                # its baseline, so the fuse advisor's clamp would call a real
-                # comfort breach "feasible" (a smaller main fuse recommended).
-                space_blocked=self._pump_signals.space_blocked,
-                dhw_blocked=self._pump_signals.dhw_blocked,
+                **rooms.floor_limits(snap.lift, snap.margins, scratch_config, solve_at, n_steps),
+                min_temp_floors=snap.capped_mold_floors(float(scratch_config.target_temp)),
+                space_blocked=snap.space_blocked,
+                dhw_blocked=snap.dhw_blocked,
                 off_steps=_quiet.off_steps,
                 quiet_actions=_quiet.actions,
             ),
         ), wood_sek
+
+def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any) -> whatif.WhatIfSnapshot:
+    ctx = getattr(coord, "_ctx", coord)
+    rec = duty_switch.record_for(coord)
+    return whatif.build_snapshot(
+        ctx._config, ctx._opt_config, horizon.outdoor_temps, ctx.hass.states.get,
+        hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
+        coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
+        (coord._indoor_humidity_value(), ctx._current_state.room_temperature),
+        (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
+    )
 
 # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
 # entry's coordinator from ``async_setup_entry`` until Home Assistant unloads
