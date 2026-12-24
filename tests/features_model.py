@@ -8273,7 +8273,7 @@ from heatpump_optimizer.slot_drivers import WeatherOutlook as _rsp_outlook  # no
 from heatpump_optimizer.thermal_model import ThermalModel as _DspTM  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _DspTP  # noqa: E402
 from homeassistant.util import dt as _sa_dt  # noqa: E402
-from plants import _hp_coord  # noqa: E402
+from plants import _hp_coord, plan_views_of  # noqa: E402
 from plants import _hp_replace  # noqa: E402
 from plants import _hp_solve  # noqa: E402
 from heatpump_optimizer import coordinator as _r12m_cm  # noqa: E402
@@ -8318,7 +8318,7 @@ def _r12m_closure(result):
 
 for _r12m_name, _r12m_s in (("full cover", 10.0), ("part cover", 0.5), ("no surplus", None)):
     _r12m_r = _r12m_result(_r12m_s)
-    _r12m_v = _r12m_coord(_r12m_r)._build_plan_views(_r12m_r)
+    _r12m_v = plan_views_of(_r12m_coord(_r12m_r), _r12m_r)
     _r12m_shown = _r12m_v["space_plan"]["total_cost"] + _r12m_v["dhw_plan"]["total_cost"]
     _r12m_slots = sum(s["cost"] for k in ("space_plan", "dhw_plan") for s in _r12m_v[k]["slots"])
     _r12m_nslots = sum(len(_r12m_v[k]["slots"]) for k in ("space_plan", "dhw_plan"))
@@ -8356,7 +8356,7 @@ R.check(
 
 # The published figures come from the unrounded schedule.
 _r12m_r = _r12m_result(None, space=[0.004] * _r12m_n, dhw=[0.0] * _r12m_n)
-_r12m_v = _r12m_coord(_r12m_r)._build_plan_views(_r12m_r)["space_plan"]
+_r12m_v = plan_views_of(_r12m_coord(_r12m_r), _r12m_r)["space_plan"]
 R.check(
     "#4707 totals are computed from the unrounded schedule",
     _r12m_v["total_energy_kwh"] == 0.1 and _r12m_v["total_cost"] == round(sum(_r12m_r.prices) * 0.004 * _R12M_DT, 2),
@@ -8390,7 +8390,7 @@ R.check(
 
 # The card's editor prices with the solve's export price (card.mjs holds the sensor's publication of it).
 for _r12m_s, _r12m_want in ((0.5, _R12M_EXPORT), (None, None)):
-    _r12m_data = _r12m_coord(_r12m_result(_r12m_s))._build_plan_views(_r12m_result(_r12m_s))
+    _r12m_data = plan_views_of(_r12m_coord(_r12m_result(_r12m_s)), _r12m_result(_r12m_s))
     R.check(
         f"#4707 the space plan carries the solve's export price only under surplus ({_r12m_s})",
         _r12m_data["space_plan"].get("pv_export_price") == _r12m_want
@@ -8528,7 +8528,7 @@ _r12m_pv = _DspOpt(
 ).optimize(inputs=solve_inputs(
     initial_state=_dsp_om.ThermalState(room_temperature=20.5, outdoor_temperature=-5.0, dhw_temperature=45.0),
     prices=np.ones(96), outdoor_temps=np.full(96, -5.0), pv_surplus=np.full(96, 1.0)))
-_r12m_shown = _r12m_coord(_r12m_pv)._build_plan_views(_r12m_pv)["dhw_plan"]["total_cost"]
+_r12m_shown = plan_views_of(_r12m_coord(_r12m_pv), _r12m_pv)["dhw_plan"]["total_cost"]
 R.check(
     "#4707 the hot-water heating cost is the hot-water plan's own total under partial surplus",
     _r12m_pv.dhw_heating_cost > 0 and abs(_r12m_pv.dhw_heating_cost - _r12m_shown) <= 0.005,

@@ -107,7 +107,7 @@ def _owned_params(params):
 
 
 from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
-    _CPD_CAP,
+    _CPD_CAP, plan_views_of, solved_slice,
     _CP_COORD_DATA,
     _CP_LEAKY,
     _CP_OPTS,
@@ -40383,7 +40383,7 @@ def _db_drive(probe="healthy", configured=True, feed=True, cycles=_DB_CYCLES):
 
 def _db_band(coord, solve_time=_DB_T0):
     """The published DHW forecast for this coordinator's tank record."""
-    return coord._build_plan_views(_db_plan(solve_time))["dhw_plan"]["forecast"]
+    return plan_views_of(coord, _db_plan(solve_time))["dhw_plan"]["forecast"]
 
 
 # D8-s1-01 (R10-ARCH-SHAPES): the plan view said "heating now" on a step the
@@ -40394,7 +40394,7 @@ def _db_band(coord, solve_time=_DB_T0):
 def _ah_active(space0, dhw0):
     plan = _db_plan(_DB_T0)
     plan.power_schedule[0], plan.dhw_power_schedule[0] = space0, dhw0
-    views = _ah_coord._build_plan_views(plan, _r9f13_omod.HeatPumpOptimizer(_ah_coord._thermal_model, _ah_coord._opt_config).get_current_action(plan, _DB_T0))
+    views = plan_views_of(_ah_coord, plan, _r9f13_omod.HeatPumpOptimizer(_ah_coord._thermal_model, _ah_coord._opt_config).get_current_action(plan, _DB_T0))
     return views["space_plan"]["active_now"], views["dhw_plan"]["active_now"]
 
 
@@ -40635,7 +40635,7 @@ R.check(
 # would be two dashed lines bracketing nothing.
 _db_short = _db_plan(_DB_T0)
 _db_short.dhw_temp_trajectory = _db_short.dhw_temp_trajectory[:20]
-_db_short_fc = _db_ok._build_plan_views(_db_short)["dhw_plan"]["forecast"]
+_db_short_fc = plan_views_of(_db_ok, _db_short)["dhw_plan"]["forecast"]
 R.check(
     "a tank trajectory that stops early takes its band with it, step for "
     "step",
@@ -44135,10 +44135,7 @@ R.check(
 # ---------------------------------------------------------------------------
 R.section("#193 S3 — the two payload halves stay key-identical")
 
-from heatpump_optimizer.coordinator import (  # noqa: E402
-    _apply_result_payload as _s3_solved,
-    _apply_unsolved_payload as _s3_unsolved_fn,
-)
+from heatpump_optimizer import published_plan as _s3_pp  # noqa: E402
 
 # The published payload keys are frozen: an entity reading ``data`` never
 # tests for a missing key, so a key added to one half of _build_data_dict
@@ -44166,16 +44163,11 @@ _res_s3 = _OR283(
     solar_gain_trajectory=[0.1] * _n_s3,
 )
 
-# plan_views comes from the production builder, never a literal. Supplied by
-# the test, the key-set check below would pin only that the two literal halves
-# agree, and a key added by _build_plan_views alone -- the same bug one level
-# up, and the half that is spread rather than written -- would pass unseen. A
-# test that supplies the value it is meant to check pins nothing (tests/README).
-_views_s3 = _coord284._build_plan_views(_res_s3)
-_solved_s3: dict = {}
-_s3_solved(_solved_s3, _res_s3, {"dhw_heating_active": True}, _views_s3)
-_unsolved_s3: dict = {}
-_s3_unsolved_fn(_unsolved_s3, {})
+# The views come from the production builder, never a literal: a test that
+# supplies the value it is meant to check pins nothing (tests/README).
+_views_s3 = plan_views_of(_coord284, _res_s3)
+_solved_s3 = solved_slice(_res_s3, {"dhw_heating_active": True}, params=_coord284._thermal_params, dhw_accuracy=_coord284._dhw_accuracy)
+_unsolved_s3 = _s3_pp.unsolved_payload({})
 
 R.check(
     "the plan views spread into the solved half are non-empty, so the key-set "
@@ -44200,7 +44192,7 @@ R.check(
 # .get on both sides: a mutated tree must report FAIL here, not abort with a
 # KeyError that hides every check after it.
 R.check(
-    "the solved half merges the plan views it is handed (#193)",
+    "the solved half carries the plan views the coordinator publishes (#193)",
     _solved_s3.get("space_plan") == _views_s3.get("space_plan")
     and _solved_s3.get("dhw_plan") == _views_s3.get("dhw_plan")
     and len(_solved_s3.get("schedule") or []) == _n_s3,
@@ -57530,7 +57522,7 @@ from heatpump_optimizer.accuracy import AccuracySample as _AccuracySample  # noq
 from heatpump_optimizer.const import finite_float as _t6_as_float  # noqa: E402
 from heatpump_optimizer.coordinator import _comparable_ts as _t6_comparable_ts  # noqa: E402
 from heatpump_optimizer.coordinator import _diagnose_payload as _t6_diagnose_payload  # noqa: E402
-from heatpump_optimizer.coordinator import _plain_types as _t6_plain_types  # noqa: E402
+from heatpump_optimizer.published_plan import plain_types as _t6_plain_types  # noqa: E402
 from heatpump_optimizer.coordinator import _store_diagnosis as _t6_store_diagnosis  # noqa: E402
 
 # The sentinel that lets a keyword distinguish "not given" from "given as
@@ -58316,7 +58308,7 @@ R.check(
 
 
 # -- the module helpers every reader in the class goes through ------------
-# `finite_float`, `_comparable_ts`, `_plain_types` and `_wind_speed_scale` are
+# `finite_float`, `_comparable_ts`, `plain_types` and `_wind_speed_scale` are
 # small, and that is exactly why they are worth pinning: a wrong answer in
 # any of them is wrong everywhere at once, and none of them has a caller
 # that would notice.
@@ -71431,7 +71423,6 @@ R.check(
 from harness import FakeEntry as _SwEntry, FakeHass as _SwHass  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
     HeatPumpOptimizerCoordinator as _SwCoord,
-    _apply_result_payload as _sw_apply_payload,
 )
 from heatpump_optimizer.const import CAPACITY_MIN_SAMPLES as _SW_CAP_MIN  # noqa: E402
 from heatpump_optimizer.dhw_planner import _dhw_windows_at as _sw_windows_at  # noqa: E402
@@ -71650,7 +71641,7 @@ R.check(
 )
 
 # The coordinator's payload: displace, on/off and reason series shorter than
-# the plan, through _build_plan_views (reason_at) and _apply_result_payload.
+# the plan, through plan_views (reason_at) and solved_payload.
 _sw_res = _SwRes(
     power_schedule=[1.0] * _sw_n, room_temp_trajectory=[21.0] * (_sw_n + 1),
     slab_temp_trajectory=[22.0] * (_sw_n + 1), timestamps=_sw_ts,
@@ -71670,10 +71661,8 @@ def _sw_coord(**config):
 
 
 def _sw_payload():
-    views = _sw_coord(dhw_tank_volume=180.0)._build_plan_views(_sw_res)
-    data: dict = {}
-    _sw_apply_payload(data, _sw_res, {}, views)
-    return views, data
+    views = plan_views_of(_sw_coord(dhw_tank_volume=180.0), _sw_res)
+    return views, solved_slice(_sw_res)
 
 
 _sw_pl, _sw_err = _sw_try(_sw_payload)
@@ -95150,7 +95139,6 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer as _WnOpt, OptimizationConfig as _WnCfg,
     SolveInputs as _WnIn, ForecastSeries as _WnFc, SolveLimits as _WnLim,
 )
-from heatpump_optimizer.coordinator import _apply_result_payload as _wn_apply  # noqa: E402
 from dataclasses import replace as _wn_replace  # noqa: E402
 
 _wn_t0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
@@ -95433,13 +95421,10 @@ R.check(
 )
 
 # The payload carries the action's why_now, and nothing when it has none.
-_wn_views = {"space_plan": {}, "dhw_plan": {}}
-_wn_with: dict = {}
-_wn_apply(_wn_with, _wn_res, _wn_act, _wn_views)
-_wn_without: dict = {}
-_wn_apply(_wn_without, _wn_res, {k: v for k, v in _wn_act.items() if k != "why_now"}, _wn_views)
+_wn_with = solved_slice(_wn_res, _wn_act)
+_wn_without = solved_slice(_wn_res, {k: v for k, v in _wn_act.items() if k != "why_now"})
 R.check(
-    "R10-WHY-NOW-WIDGET: _apply_result_payload copies why_now, and leaves the key absent without one",
+    "R10-WHY-NOW-WIDGET: solved_payload copies why_now, and leaves the key absent without one",
     _wn_with.get("why_now") == _wn_why and "why_now" not in _wn_without,
     f"{sorted(_wn_with)[:3]} / {'why_now' in _wn_without}",
 )
@@ -95676,7 +95661,7 @@ def _pm_space_rows(two_zone_mode):
     res.upper_temp_trajectory = [19.0] * 4
     res.lower_temp_trajectory = [20.0] * 4
     res.timestamps = [_T6 + timedelta(minutes=15 * i) for i in range(3)]
-    return coord._build_plan_views(res)["space_plan"]["forecast"]
+    return plan_views_of(coord, res)["space_plan"]["forecast"]
 
 
 _pm_rows_one = _pm_space_rows("off")

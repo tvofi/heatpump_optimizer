@@ -2754,7 +2754,7 @@ R.section("R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump dr
 from datetime import timezone  # noqa: E402
 from homeassistant.util import dt as dt_util  # noqa: E402
 
-from plants import _t2_coord  # noqa: E402
+from plants import _t2_coord, plan_views_of, solved_slice  # noqa: E402
 
 # Figures are one install's; the checks pin the mechanism, not the install.
 from types import SimpleNamespace as _sa_NS  # noqa: E402
@@ -6643,7 +6643,7 @@ R.check(
 
 # Views: the rows carry the finished price; the coordinator divides nothing else.
 _hp_c = _hp_coord()
-_hp_v = _hp_c._build_plan_views(_hp_dr)
+_hp_v = plan_views_of(_hp_c, _hp_dr)
 _hp_rows = _hp_v["space_plan"]["forecast"], _hp_v["dhw_plan"]["forecast"]
 R.check(
     "each space and hot-water forecast row carries price over that channel's planned COP (#4167)",
@@ -6651,8 +6651,8 @@ R.check(
     and [r["heat_price"] for r in _hp_rows[1]] == [round(p / c, 3) for p, c in zip(_hp_dr.prices, _hp_dr.dhw_cop)],
     str([r["heat_price"] for r in _hp_rows[0][:3]]),
 )
-_hp_nodhw = _hp_c._build_plan_views(_hp_cases["nameplate law"][1])
-_hp_short = _hp_c._build_plan_views(_hp_replace(_hp_dr, price_known=[False] * 10, pv_surplus=[1.0] * 10))
+_hp_nodhw = plan_views_of(_hp_c, _hp_cases["nameplate law"][1])
+_hp_short = plan_views_of(_hp_c, _hp_replace(_hp_dr, price_known=[False] * 10, pv_surplus=[1.0] * 10))
 R.check(
     "past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)",
     [r["price_known"] for r in _hp_short["space_plan"]["forecast"]] == [False] * 10 + [True] * 86
@@ -6683,7 +6683,7 @@ R.check(
 # negative prices keep their sign.
 _hp_known = [True] * 32 + [False] * 64
 _hp_pm, _hp_pr, _hp_pw = _hp_solve(price_known=_hp_known)
-_hp_pv = _hp_coord()._build_plan_views(_hp_pr)["space_plan"]["forecast"]
+_hp_pv = plan_views_of(_hp_coord(), _hp_pr)["space_plan"]["forecast"]
 R.check(
     "a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)",
     all(r["heat_price"] is not None for r in _hp_pv) and [r["price_known"] for r in _hp_pv] == _hp_known,
@@ -6691,7 +6691,7 @@ R.check(
 )
 _hp_sun = np.where(np.arange(96) % 96 >= 40, 3.0, 0.0) * (np.arange(96) < 64)
 _hp_vm, _hp_vr, _hp_vw = _hp_solve(pv_surplus=_hp_sun)
-_hp_vv = _hp_coord()._build_plan_views(_hp_vr)["space_plan"]["forecast"]
+_hp_vv = plan_views_of(_hp_coord(), _hp_vr)["space_plan"]["forecast"]
 _hp_cov = [(r, p, c) for r, p, c in zip(_hp_vv, _hp_vr.prices, _hp_vr.space_cop) if (r["pv_surplus"] or 0) > 0]
 R.check(
     "a step PV surplus covers carries the import price over its COP, not the export price (#4167)",
@@ -6699,7 +6699,7 @@ R.check(
     str([(r["pv_surplus"], r["heat_price"]) for r, _p, _c in _hp_cov[:3]]),
 )
 _hp_nm, _hp_nr, _hp_nw = _hp_solve(profile="summer_negative")
-_hp_nv = _hp_coord()._build_plan_views(_hp_nr)["space_plan"]["forecast"]
+_hp_nv = plan_views_of(_hp_coord(), _hp_nr)["space_plan"]["forecast"]
 R.check(
     "a negative price gives a negative heat price (#4167)",
     any(p < 0 for p in _hp_nr.prices)
@@ -6710,7 +6710,7 @@ R.check(
 # The view divides the unrounded plan price, not the row's 2-decimal one: a
 # price 0.0049 off a cent moves the 3-decimal quotient on some step.
 _hp_fine = _hp_replace(_hp_dr, prices=[p + 0.0049 for p in _hp_dr.prices])
-_hp_fv = _hp_coord()._build_plan_views(_hp_fine)["space_plan"]["forecast"]
+_hp_fv = plan_views_of(_hp_coord(), _hp_fine)["space_plan"]["forecast"]
 _hp_fine_rows = list(zip(_hp_fv, _hp_fine.prices, _hp_fine.space_cop))
 R.check(
     "a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)",
@@ -7976,7 +7976,7 @@ def _p3c_plan_step(**cfg):
         heat_pump_on_schedule=[True] * 4,
         status="optimal",
     )
-    view = c._build_plan_views(res, {"power": 1.0, "mode": "auto"}, cooling=bool(cfg.get("_cooling")))
+    view = plan_views_of(c, res, {"power": 1.0, "mode": "auto"}, cooling=bool(cfg.get("_cooling")))
     return view["space_plan"]["forecast"][0]
 
 
@@ -8573,7 +8573,6 @@ from heatpump_optimizer import (  # noqa: E402
     quiet_windows as _rsp_qw,
     runs as _rsp_runs,
 )
-from heatpump_optimizer.coordinator import _apply_result_payload as _rsp_apply  # noqa: E402
 from heatpump_optimizer.optimizer import (  # noqa: E402
     SolveLimits as _RspLimits,
     classify_space_steps as _rsp_classify,
@@ -8778,18 +8777,15 @@ R.check(
 )
 
 # #4361: schedule row carries dhw_power (0.0 when absent or past shorter array).
-_rsp_d1 = {}
-_rsp_apply(_rsp_d1, _rsp_2z_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_d1 = solved_slice(_rsp_2z_res)
 _rsp_dhw_res = _DspOpt(_DspTM(_rsp_1z_p), _rsp_cfg).optimize(inputs=solve_inputs(
     initial_state=_rsp_2z_st, prices=np.full(8, 1.0), outdoor_temps=np.zeros(8), start_time=_PVP_T0,
 ))
 _rsp_dhw_res.power_schedule = [0.0] * 8
 _rsp_dhw_res.dhw_power_schedule = [4.0] + [0.0] * 7
-_rsp_d2 = {}
-_rsp_apply(_rsp_d2, _rsp_dhw_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_d2 = solved_slice(_rsp_dhw_res)
 _rsp_dhw_res.dhw_power_schedule = [4.0]
-_rsp_d3 = {}
-_rsp_apply(_rsp_d3, _rsp_dhw_res, {}, {"space_plan": {}, "dhw_plan": {}})
+_rsp_d3 = solved_slice(_rsp_dhw_res)
 R.check(
     "#4361: schedule row carries dhw_power matching dhw_power_schedule (0.0 when empty or past end)",
     _rsp_d2["schedule"][0].get("dhw_power") == 4.0
@@ -10079,6 +10075,137 @@ _pf_rc = _pf_ro._tighten_buffer_caps(_pf_rx, _pf_rs, replace(_pf_rr, power_sched
 _pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
 R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
         _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
+
+R.section("R12-MOVE-M2: the solved half of the payload is built outside the coordinator")
+import os as _pub_os  # noqa: E402
+import subprocess as _pub_sub  # noqa: E402
+from dataclasses import replace as _pub_with  # noqa: E402
+from datetime import datetime as _pub_dt, timedelta as _pub_td, timezone as _pub_tz  # noqa: E402
+from heatpump_optimizer import published_plan as _pub  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _PubResult  # noqa: E402
+
+# Three 0.3 h steps, two zones. The 0.7 kW surplus covers part of step 0 at an export price of 0. Several per-step lists stop early; every number has more decimals than its row shows.
+_pub_t = [_pub_dt(2026, 1, 10, tzinfo=_pub_tz.utc) + _pub_td(hours=0.3 * i) for i in range(4)]
+_pub_iso = [t.isoformat() for t in _pub_t]
+_pub_res = _PubResult(
+    timestamps=_pub_t[:3], power_schedule=[1.236, 0.0, 2.0], dhw_power_schedule=[0.0, 1.561, 0.0], prices=[1.0, 2.002, 3.0],
+    outdoor_temps=[-1.234, -2.0, -3.0], room_temp_trajectory=[20.0, 21.111, 21.222, 21.333], slab_temp_trajectory=[22.0] * 4,
+    upper_temp_trajectory=[1.0, 19.111, 19.222, 19.333], lower_temp_trajectory=[2.0, 18.111, 18.222, 18.333],
+    dhw_temp_trajectory=[50.0, 51.234, 52.346], optimal_setpoints=[20.5, 21.5, 22.5], displace_schedule=[0.5, 0.25],
+    space_reasons=["cheap_price"], dhw_reasons=[None, "dhw_window"], price_known=[True, False], pv_surplus=[0.7],
+    space_cop=[4.0, 2.0, 3.0], dhw_cop=[2.0, 2.0, 2.0], solar_gain_trajectory=[], valve_target_schedule=[38.04, 41.26, 39.0],
+    predicted_cost=1.5, baseline_cost=2.5, predicted_savings=1.0, savings_percentage=40.0, status="optimal",
+    predictive_info={"a": np.array([1.5]), "b": (np.int64(2), np.float32(0.5)), "c": {"d": "x"}},
+)
+_pub_coord = _t2_coord(two_zone_mode="on")
+_pub_coord._opt_config.time_step_minutes, _pub_acc = 18, _pub_coord._dhw_accuracy
+for _pub_lead, _pub_err in ((0.3, 0.4), (0.6, 0.904), (0.9, 1.5)):
+    _pub_acc.lead_sigma[_pub_lead], _pub_acc.lead_counts[_pub_lead] = _pub_err, 20
+_pub_act = {"dhw_heating_active": True, "why_now": {"k": 1}}
+_pub_args = dict(active=(True, False), params=_pub_coord._ctx._thermal_params, dt_hours=0.3, dhw_accuracy=_pub_acc,
+                 source_field={"heat_source_price": 0.9})
+
+
+def _pub_rows(keys, *rows, **every):
+    return [dict(zip(keys.split(), row, strict=True), **every) for row in rows]
+
+
+def _pub_slot(first, last, power, energy, price, cost, *why):
+    slot = {"start": _pub_iso[first], "end": _pub_iso[last], "duration_hours": 0.3, "avg_power_kw": power,
+            "energy_kwh": energy, "avg_price": price, "cost": cost}
+    return slot | ({"reason": why[0], "reasons": list(why)} if why else {})
+
+
+_pub_want = {
+    "predicted_cost": 1.5, "baseline_cost": 2.5, "predicted_savings": 1.0, "savings_percentage": 40.0,
+    "deferred_energy_cost": 0.0, "optimization_status": "optimal", "solve_time_ms": 0.0, "dhw_heating_cost": 0.0,
+    "dhw_heating_active": True, "projected_peak_kw": 0.0, "projected_peak_cost": 0.0, "compressor_starts": 0,
+    "pv_self_consumed_kwh": 0.0, "plan_price_known": [True, False], "why_now": {"k": 1},
+    "predictive_info": {"a": [1.5], "b": [2, 0.5], "c": {"d": "x"}},
+    "dhw_schedule": _pub_rows("time dhw_power dhw_temp", (_pub_iso[0], 0.0, 51.2), (_pub_iso[1], 1.56, 52.3)),
+    "schedule": _pub_rows(
+        "time power dhw_power setpoint price room_temp upper_temp lower_temp displace",
+        (_pub_iso[0], 1.236, 0.0, 20.5, 1.0, 21.111, 19.111, 18.111, 0.5),
+        (_pub_iso[1], 0.0, 1.561, 21.5, 2.002, 21.222, 19.222, 18.222, 0.25),
+        (_pub_iso[2], 2.0, 0.0, 22.5, 3.0, 21.333, 19.333, 18.333, 0.0), solar_gain=0.0, heat_pump_on=True),
+    "space_plan": {
+        "forecast": _pub_rows(
+            "t price price_known outdoor space_power room upper lower reason pv_surplus heat_price",
+            (_pub_iso[0], 1.0, True, -1.23, 1.24, 21.11, 19.11, 18.11, "cheap_price", 0.7, 0.25),
+            (_pub_iso[1], 2.0, False, -2.0, 0.0, 21.22, 19.22, 18.22, None, None, 1.001),
+            (_pub_iso[2], 3.0, True, -3.0, 2.0, 21.33, 19.33, 18.33, None, None, 1.0), heat_source_price=0.9),
+        "slots": [_pub_slot(0, 1, 1.24, 0.371, 0.4337, 0.16, "cheap_price"), _pub_slot(2, 3, 2.0, 0.6, 3.0, 1.8)],
+        "total_energy_kwh": 0.97, "total_cost": 1.96, "pv_export_price": 0.0, "active_now": True, "valve_target_schedule": [38.0, 41.3, 39.0]},
+    "dhw_plan": {
+        "forecast": _pub_rows(
+            "t price price_known outdoor dhw_power dhw_temp dhw_temp_lo dhw_temp_hi reason heat_price",
+            (_pub_iso[0], 1.0, True, -1.23, 0.0, 51.23, 50.83, 51.63, None, 0.5),
+            (_pub_iso[1], 2.0, False, -2.0, 1.56, 52.35, 51.45, 53.25, "dhw_window", 1.001),
+            (_pub_iso[2], 3.0, True, -3.0, 0.0, None, None, None, None, 1.5)),
+        "slots": [_pub_slot(1, 2, 1.56, 0.468, 2.002, 0.94, "dhw_window")],
+        "total_energy_kwh": 0.47, "total_cost": 0.94, "active_now": False},
+}
+_pub_before = repr((_pub_res, _pub_act))
+_pub_first, _pub_again = (solved_slice(_pub_res, _pub_act, **_pub_args) for _ in range(2))
+R.check("a two-zone plan with hot water is published as these exact rows, slots and totals",
+        _pub_first == _pub_want, str({k: _pub_first.get(k) for k in _pub_want if _pub_first.get(k) != _pub_want[k]}))
+R.check("the solver's numpy leaves are published as plain numbers and lists",
+        repr(_pub_first["predictive_info"]) == repr(_pub_want["predictive_info"]), repr(_pub_first["predictive_info"]))
+R.check("one plan published twice gives equal slices and changes neither the plan nor the action",
+        _pub_again == _pub_first and repr((_pub_res, _pub_act)) == _pub_before, "")
+_pub_plain = solved_slice(_pub_res, active=(False, True))
+R.check("one zone, no action and no scored record: no floors, no band, nothing heating from the action, no why-now",
+        [(r["upper_temp"], r["lower_temp"]) for r in _pub_plain["schedule"]] == [(None, None)] * 3
+        and [(r["upper"], r["lower"]) for r in _pub_plain["space_plan"]["forecast"]] == [(None, None)] * 3
+        and [(r["dhw_temp_lo"], r["dhw_temp_hi"]) for r in _pub_plain["dhw_plan"]["forecast"]] == [(None, None)] * 3
+        and (_pub_plain["space_plan"]["active_now"], _pub_plain["dhw_plan"]["active_now"]) == (False, True)
+        and _pub_plain["dhw_heating_active"] is False and "why_now" not in _pub_plain, str(_pub_plain)[:300])
+_pub_short = {name: solved_slice(_pub_with(_pub_res, **{name: [1.0]}), **_pub_args)
+              for name in ("prices", "power_schedule", "dhw_power_schedule")}
+R.check("past the end of a short list a price, a space power and a hot-water power each count as 0, never an error",
+        [_pub_short[n][p][k] for n, p, k in (
+            ("prices", "space_plan", "total_cost"), ("prices", "dhw_plan", "total_cost"),
+            ("power_schedule", "space_plan", "total_energy_kwh"), ("dhw_power_schedule", "dhw_plan", "total_energy_kwh"))]
+        == [0.16, 0.0, 0.3, 0.3]
+        and [r["dhw_power"] for r in _pub_short["dhw_power_schedule"]["schedule"]] == [1.0, 0.0, 0.0], "")
+_pub_empty = solved_slice(_pub_with(_pub_res, timestamps=[]), **_pub_args)
+R.check("a plan with no step publishes two empty plans and an empty schedule",
+        (_pub_empty["space_plan"], _pub_empty["dhw_plan"], _pub_empty["schedule"]) == ({}, {}, []), "")
+_pub_live, _pub_cool = (plan_views_of(_pub_coord, _pub_res, {"power": 1.0, "heat_pump_on": True}, cooling=c) for c in (False, True))
+_pub_bare = solved_slice(_pub_res, **{**_pub_args, "source_field": {}})
+R.check("the coordinator hands over its own step, plant, tank record, running action and cooling mode",
+        _pub_live == {k: _pub_bare[k] for k in _pub_live}
+        and [r["heat_price"] for v in _pub_cool.values() for r in v["forecast"]] == [None] * 6,
+        str({k: v for k, v in _pub_live.items() if v != _pub_bare[k]}))
+_pub_none = _pub.unsolved_payload({})
+R.check("a payload with no solve carries a solved one's keys, why_now aside, each inert but the running action's hot water",
+        set(_pub_none) == set(_pub_want) - {"why_now"} and _pub_none == {
+            **dict.fromkeys(("predicted_cost", "baseline_cost", "predicted_savings", "savings_percentage", "deferred_energy_cost")),
+            **dict.fromkeys(("solve_time_ms", "dhw_heating_cost", "projected_peak_kw", "projected_peak_cost",
+                             "compressor_starts", "pv_self_consumed_kwh"), 0),
+            "optimization_status": "not_run", "dhw_heating_active": False, "dhw_schedule": [], "schedule": [],
+            "plan_price_known": [], "predictive_info": {}, "space_plan": {}, "dhw_plan": {}}
+        and _pub.unsolved_payload(_pub_act) == {**_pub_none, "dhw_heating_active": True}, str(_pub_none))
+
+
+def _pub_loads(module):
+    """What a fresh interpreter has loaded, of the solver, the hub and Home Assistant, once ``module`` is
+    imported; the package's own ``__init__``, which is Home Assistant's entry, is left out."""
+    code = ("import importlib, sys, types; pkg = types.ModuleType('heatpump_optimizer'); "
+            "pkg.__path__ = ['custom_components/heatpump_optimizer']; sys.modules[pkg.__name__] = pkg; "
+            f"importlib.import_module('heatpump_optimizer.{module}'); "
+            "print(*sorted({'homeassistant', 'scipy', 'heatpump_optimizer.accuracy', 'heatpump_optimizer.coordinator', "
+            "'heatpump_optimizer.optimizer'} & set(sys.modules)))")
+    ran = _pub_sub.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120,
+                       env={**_pub_os.environ, "PYTHONPATH": "tests/hastub"})
+    return ran.stdout.split() if ran.returncode == 0 else ["failed", ran.stderr[-300:]]
+
+
+_pub_loaded, _pub_control = _pub_loads("published_plan"), _pub_loads("optimizer")
+R.check("loading the published plan loads neither Home Assistant, the coordinator, the accuracy record nor the solver;"
+        " loading the solver is seen by the same reading",
+        _pub_loaded == [] and {"scipy", "heatpump_optimizer.optimizer"} <= set(_pub_control)
+        and "homeassistant" in _pub_loads("accuracy"), f"{_pub_loaded} {_pub_control}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
