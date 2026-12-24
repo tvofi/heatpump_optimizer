@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_power_kw RETURN_DEL 92dcfc1e",
-  "killed_by": "tests/features_model.py",
-  "old": "    return dhw_added_power_kw(params, temp, 0.0, heat_per_cop)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}
