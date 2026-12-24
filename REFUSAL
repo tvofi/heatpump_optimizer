@@ -1,0 +1,7 @@
+review_packet: ADVISORY class-ratchet: N-stale-step-actuation: seams=25 below recorded 26: re-record count=25 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: P1: seams_flagged=38 below recorded 39: re-record count=38 in dev/audit/config/class_ratchet.json
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: head does not merge cleanly with origin/main: ['100644 85d2baaf8de452499e582e0f1d4b62f20b558a5a 1\tcustom_components/heatpump_optimizer/optimizer.py', '100644 248d1b29b833c571a011f3ab865b64ec10f8fb01 2\tcustom_components/heatpump_optimizer/optimizer.py']
+review-packet handoff: no group at 7c4039cbaa55, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
