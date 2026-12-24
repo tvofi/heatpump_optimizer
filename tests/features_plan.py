@@ -11305,7 +11305,7 @@ R.check(
 
 # A room source per group (R12-NZONE-CYCLE-SURFACE part 2): the source's heat reaches the plan at any number of zones.
 from heatpump_optimizer import room_source as _nz_rs  # noqa: E402
-from heatpump_optimizer.entry_config import EntryConfig as _NzEntry  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _NzEntry, choice_repairs as _nz_repairs  # noqa: E402
 from heatpump_optimizer.zone_groups import legacy_zone_groups as _nz_legacy  # noqa: E402
 
 _NZ_STOVE = {"room_source_a_kind": "stove", "room_source_a_surface_entity": "sensor.stove"}
@@ -11378,16 +11378,17 @@ R.check(
     repr(_nz_weighed),
 )
 _nz_parsed = {}
-for _nz_name, _nz_has in _nz_it.product(("c", "gone", "upper", "lower", "both", "Not an id", "", None, 3), (False, True)):
+for _nz_name, _nz_has in _nz_it.product(("c", "gone", "upper", "lower", "both", "Not an id", "", None, 3, ("c",)), (False, True)):
     _nz_entry = _NzEntry.from_mapping({"room_source_a_zone": _nz_name, "room_source_b_zone": _nz_name,
                                        **({"zone_groups": _nz_stored(_nz_three)} if _nz_has else {})})
     _nz_parsed[_nz_name, _nz_has] = _nz_entry.room_source_a_zone, _nz_entry.room_source_b_zone
 R.check(
     "either room source's zone reads as a stored group's id or one of the three names; a group that is not stored, "
-    "and anything that is no id, is both",
+    "and anything that is no id, is both, and a value that is no text is repaired as before",
     all(got == ((name if name in ("upper", "lower", "both") or (name == "c" and has) else "both"),) * 2
         for (name, has), got in _nz_parsed.items())
-    and _NzEntry.from_mapping({}).room_source_a_zone == "both",
+    and _NzEntry.from_mapping({}).room_source_a_zone == "both"
+    and _nz_repairs({"room_source_a_zone": ["c"], "room_source_b_zone": "c"}) == {"room_source_a_zone": "both"},
     repr(_nz_parsed),
 )
 
