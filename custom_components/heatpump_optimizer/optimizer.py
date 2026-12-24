@@ -3333,17 +3333,13 @@ def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
         external_heat_kw = _padded_nonneg(external_heat_kw, n_steps)
         if not np.any(external_heat_kw > 0.0):
             external_heat_kw = None
+    # The room sources' heat likewise, a column per zone however many there are.
     room_heat_kw = getattr(series, "room_heat_kw", None)
     if room_heat_kw is not None:
         rk = np.asarray(room_heat_kw, dtype=float)
-        if rk.ndim == 2 and rk.shape[1] == 2:
-            if rk.shape[0] < n_steps:
-                rk = np.vstack([rk, np.zeros((n_steps - rk.shape[0], 2))])
-            room_heat_kw = np.maximum(0.0, rk[:n_steps])
-            if not np.any(room_heat_kw > 0.0):
-                room_heat_kw = None
-        else:
-            room_heat_kw = None
+        room_heat_kw = None
+        if rk.ndim == 2 and np.any((rk := rk[:n_steps]) > 0.0):
+            room_heat_kw = np.maximum(0.0, np.vstack([rk, np.zeros((n_steps - len(rk), rk.shape[1]))]))
     return WeatherSeries(
         outdoor_temps=series.outdoor_temps[:n_steps], wind_speeds=wind_speeds[:n_steps],
         precipitation=precipitation[:n_steps], solar_radiation=solar_radiation[:n_steps],
@@ -3369,10 +3365,7 @@ def _day_mean_weather(weather: WeatherSeries, n_steps: int) -> WeatherSeries:
         return np.full(n_steps, float(np.mean(known)) if known.size else np.nan)
 
     rk_src = getattr(weather, "room_heat_kw", None)
-    rk_mean = (
-        None if rk_src is None
-        else np.column_stack([flat(rk_src[:, 0]), flat(rk_src[:, 1])])
-    )
+    rk_mean = None if rk_src is None else np.column_stack([flat(column) for column in rk_src.T])
     return WeatherSeries(
         outdoor_temps=flat(weather.outdoor_temps), wind_speeds=flat(weather.wind_speeds),
         precipitation=flat(weather.precipitation), solar_radiation=flat(weather.solar_radiation),
