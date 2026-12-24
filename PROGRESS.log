@@ -13,3 +13,4 @@
 1798108991 INBOX acked through 1
 1798109007 CKPT NOTE 1: merging 740a5e5f snapshot 46e895a59db7
 1798109297 HB alive
+1798109653 CKPT merged 740a5e5f as 5ece8ebb; scripts re-running at the head snapshot 9dbc22b10a4e
