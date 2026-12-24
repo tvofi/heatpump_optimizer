@@ -17,3 +17,4 @@
 1798078883 HB alive
 1798079487 HB alive
 1798079635 CKPT DONE case (a). handoff/r12-fix-4854-rebuild2 = 060eeb51f211f38ce34d8a7bf873e29479023dd3 on main f9d635d981, body 7efce42cc0. No old-branch ancestry (block of 6175cc27 answered). D5 tools/release/** s2 -> s10: s2 4352, s10 3999, limit 4500 unchanged; same on the merge with main d46b45d398. Gate 39 of 40 scripts run, all green; arch_score.py left to CI. 44/44 mutation proofs. Leftover ref handoff-wip/r12-fix-4854-rebuild2-body could not be deleted (superseded body) snapshot 46382e10df36
+1798079638 DONE finished
