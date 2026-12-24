@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 12 min on 4 workers.
+15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 16 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:906 GUARD_OFF -- killed by tests/config_flow_steps.py: a holiday above the ceiling is refused, and its section renders expanded with the code on it; a holiday night above day is refused, and its 
 pinned   custom_components/heatpump_optimizer/config_flow.py:2783 GUARD_OFF -- killed by tests/typing_ruler.py: errors did not grow; by_code[assignment] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -25,5 +25,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:241 RETURN_DEL -- k
 pinned   custom_components/heatpump_optimizer/zone_groups.py:251 CMP_BOUND -- killed by tests/features_inputs.py: null control: the same payloads on the rules' own edges are admitted
 pinned   custom_components/heatpump_optimizer/zone_groups.py:302 GUARD_OFF -- killed by tests/features_inputs.py: a save refuses a room that is no configured thermometer, naming it
 
-still running: base tests/features.py for 12 min
+still running: base tests/features.py for 16 min
 VERDICT: INCOMPLETE
