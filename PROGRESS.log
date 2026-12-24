@@ -12,3 +12,4 @@
 1798113006 INBOX acked through 2
 1798113243 HB alive
 1798113250 INBOX acked through 3
+1798113407 CKPT batch-b f452357c merged; tests green; gate next snapshot 226b12df17d1
