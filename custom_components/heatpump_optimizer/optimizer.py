@@ -97,7 +97,7 @@ from .payload import (
 from .wood_fuel import WOOD_SOURCE
 from .zone_solver import (
     Target, ZoneComfort, binding_room, binding_view, comfort_terms, demand_terms, held_zones, named_tracks,
-    own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean, zone_away_drops,
+    own_temperatures, shortfall_kw, steady_loss_kw, stored_heat_kwh, stores, thermostat_demand_kw, ua_mean,
     zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
 )
 from .thermal_model import (
@@ -3626,7 +3626,9 @@ class HeatPumpOptimizer:
     ) -> None:
         """Initialize the optimizer."""
         self.model = thermal_model
-        self.config = config
+        # The model's groups, also where the caller's configuration names none.
+        groups = () if config.zones else zone_comforts(thermal_model.params.zone_groups)
+        self.config = replace(config, zones=groups) if groups else config
         # Populated per solve by ``optimize``; kept as attributes so the two
         # solve paths can reach them without threading five more parameters
         # through their already long signatures.
@@ -4641,7 +4643,7 @@ class HeatPumpOptimizer:
                 step_datetimes, limits.room_lifts, limits.zone_lifts,
             )
         )
-        away_drops = self._away_floor_drops(step_hours, step_datetimes, limits.away_floor_drop_c)
+        away_drops = slot_drivers.away_floor_drops(self.config, step_hours, step_datetimes, limits.away_floor_drop_c)
         if inputs.held_start:
             initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.target)
             self._stash_buffer_seed(initial_state)
@@ -4955,33 +4957,13 @@ class HeatPumpOptimizer:
                 prices = np.asarray(prices, dtype=float) + risk
         return prices
 
-    def _grouped_config(self) -> OptimizationConfig:
-        """The configuration with the model's groups, also where the caller built it without them."""
-        return self.config if self.config.zones else replace(
-            self.config, zones=zone_comforts(self.model.params.zone_groups))
-
     @property
     def target(self) -> Target:
         """The comfort target the stored heat and the reference are held to: the
         house's, or with zone groups each group's own."""
         if not self.model.params.nzone_active:
             return self.config.target_temp
-        return tuple(own.target_temp for own in zone_configs(self._grouped_config()))
-
-    def _house_target(self) -> float:
-        """:attr:`target` as one figure: the groups' weighed by their loss."""
-        return ua_mean(self.model.params, self.target)
-
-    def _away_floor_drops(
-        self, step_hours: np.ndarray, times: list[datetime], house_drop: float | None,
-    ) -> np.ndarray | None:
-        """``slot_drivers.away_floor_drops``, one row per group with zone groups."""
-        if not self.model.params.nzone_active:
-            return slot_drivers.away_floor_drops(self.config, step_hours, times, house_drop)
-        grouped = self._grouped_config()
-        rows = [slot_drivers.away_floor_drops(own, step_hours, times, drop)
-                for own, drop in zip(zone_configs(grouped), zone_away_drops(grouped, house_drop))]
-        return None if rows[0] is None else np.array(rows)
+        return tuple(own.target_temp for own in zone_configs(self.config))
 
     def _build_comfort_bounds(
         self,
@@ -5002,13 +4984,12 @@ class HeatPumpOptimizer:
         steps = list(zip(step_hours[:n_steps], [*(step_times or ()), *([None] * n_steps)]))
         if not self.model.params.nzone_active:
             return _comfort_bounds(self.config, steps, min_temp_margins, min_temp_floors, room_lifts)
-        grouped = self._grouped_config()
         margins = np.zeros(n_steps) if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
         targets, lows, highs, floors = zip(*(
             _comfort_bounds(
                 own, steps, min_temp_margins if zone_lifts is None else margins + zone_lifts[k], mold,
                 None if zone_lifts is None else zone_lifts[k])
-            for k, (own, mold) in enumerate(zip(zone_configs(grouped), zone_mold_floors(grouped, min_temp_floors)))))
+            for k, (own, mold) in enumerate(zip(zone_configs(self.config), zone_mold_floors(self.config, min_temp_floors)))))
         comfort, molds, lifts = (None if series[0] is None else np.array(series) for series in zip(*floors))
         assert comfort is not None  # every group has a comfort floor
         return np.array(targets), np.array(lows), np.array(highs), (comfort, molds, lifts)
@@ -5663,7 +5644,7 @@ class HeatPumpOptimizer:
             weather, initial_state, dt, comfort_targets,
         )
         starts = _space_only_starts(
-            self.model, initial_state, self._house_target(), initial_power,
+            self.model, initial_state, ua_mean(self.model.params, self.target), initial_power,
             baseline_power, prices, bounds, p_max, dt,
         )
         descent, descent_batch = _descent_pair(self, objective, objective_batch)

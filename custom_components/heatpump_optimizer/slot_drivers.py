@@ -20,6 +20,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from .zone_solver import zone_away_drops, zone_configs
+
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig, OptimizationResult, _Horizon
     from .payload import CurrentAction, WhyNow, WhyNowDriver
@@ -51,7 +53,12 @@ def away_floor_drops(
     keys the day/night split on the holiday profile's hours and lowers the
     floor to a holiday target below it. Its drop is that floor against the
     one the same instant has on a working day. None when neither applies.
+    With zone groups each has a row of its own, against its own floor.
     """
+    if config.zones:
+        rows = [away_floor_drops(replace(own, zones=()), step_hours, times, drop)
+                for own, drop in zip(zone_configs(config), zone_away_drops(config, away_floor_drop_c))]
+        return None if rows[0] is None else np.array(rows)
     hol = config.holiday_dates
     on_holiday = [bool(hol) and t.date() in hol for t in times]
     if away_floor_drop_c is None and not any(on_holiday):
