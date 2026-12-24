@@ -87,7 +87,7 @@ valve_storage_small_tank  # baseline_cost up (127.884 -> 128.183): R12-SEAM-solv
 valve_storage_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 valve_upper_direct_slab  # baseline_cost down (126.301 -> 126.207): R12-SEAM-solver-tank-credit
 winter_two_zone_dhw  # baseline_cost down (153.879 -> 147.516): R12-SEAM-solver-tank-credit
-winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit
+winter_two_zone_no_dhw  # baseline_cost down (139.048 -> 132.684): R12-SEAM-solver-tank-credit; the plan moves too, its starts refined over rounded comfort corners
 wood_coil  # baseline_cost down (144.082 -> 143.083): R12-SEAM-solver-tank-credit
 wood_two_tank  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
 wood_two_tank_smart_write  # baseline_cost down (129.251 -> 128.251): R12-SEAM-solver-tank-credit
