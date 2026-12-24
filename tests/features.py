@@ -36670,14 +36670,15 @@ R.check(
     f"{0 if _qw_one.actions is None else int(np.sum(_qw_one.actions == _QW_S))}",
 )
 # Measured power preferred (ask 3): a power entity in W, a frequency
-# reading scaled by its range -- each INSTEAD of the configured fraction.
+# reading scaled by its range -- each INSTEAD of the configured fraction
+# while the pump's silent switch reads on.
 # Figures sit above the floor (0.6 of the 5 kW nameplate here), because
 # the floor holds for a measured figure exactly as for a configured one.
 _qw_meas_w = _qw.compose(
     None,
     {_QW_LIMITED: "switch.n", _QW_SILENT: "22:00-06:00", _QW_FRAC: 0.3,
      _QW_POWER: "sensor.hp_power"},
-    _qw_states({"sensor.hp_power": FakeState("3500", unit="W")}),
+    _qw_states({"sensor.hp_power": FakeState("3500", unit="W"), "switch.n": FakeState("on")}),
     _g4_eve, 96, 0.25, 5.0,
 )
 _qw_meas_hz = _qw.compose(
@@ -36685,7 +36686,7 @@ _qw_meas_hz = _qw.compose(
     {_QW_LIMITED: "switch.n", _QW_SILENT: "22:00-06:00", _QW_FRAC: 0.3,
      _g4_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hp_hz",
      _g4_const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0},
-    _qw_states({"sensor.hp_hz": FakeState("90")}),
+    _qw_states({"sensor.hp_hz": FakeState("90"), "switch.n": FakeState("on")}),
     _g4_eve, 96, 0.25, 5.0,
 )
 R.check(
