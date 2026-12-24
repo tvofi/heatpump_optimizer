@@ -48,3 +48,4 @@
 1798090169 HB alive
 1798090260 CKPT ran selftest:cloud-relay rc=1 snapshot dca768892933
 1798090269 CKPT ran selftest:post-merge-bookkeeping rc=1 snapshot bb490e61864c
+1798090275 CKPT ran selftest:roster-queue-runner rc=1 snapshot c3f10a4c7785
