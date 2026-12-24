@@ -149,7 +149,7 @@ def run_levels(
     a block no room.
 
     The block runs at 0.8 of nameplate, or at the pump's minimum where that is
-    higher (never over nameplate), and is planned down to 0.6 of the floor
+    higher (a minimum over nameplate raises nothing), and is planned down to 0.6 of the floor
     (at least 0.15 kW); the commit stage lifts a clamped install's charges onto
     its floor (:func:`commit_charges`). A step capped under the floor (clamped)
     or under that lowest level is off for hot water, its energy bought
@@ -158,7 +158,7 @@ def run_levels(
     """
     lowest = max(0.15, p_min * 0.6)
     off = runs.off_under_floor(off_steps, caps, p_min if clamped else lowest)
-    run = max(0.1, p_max * 0.8, min(p_min, p_max))
+    run = max(0.1, p_max * 0.8, p_min if p_min <= p_max else 0.0)
     usable = np.asarray([] if caps is None else caps, dtype=float)
     if off is not None:
         fitted = np.asarray(off, dtype=bool)[: usable.size]
