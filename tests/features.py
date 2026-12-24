@@ -9185,7 +9185,6 @@ class _LearnPersist:
     _load_t4b_learners = Coord._load_t4b_learners
     _apply_cop_scale = Coord._apply_cop_scale
     _heat_loss_anchors = Coord._heat_loss_anchors
-    _reanchor_house_heat_loss_scale = Coord._reanchor_house_heat_loss_scale
     _void_heat_loss_learners = Coord._void_heat_loss_learners
     _apply_learner_payloads = Coord._apply_learner_payloads
     _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
@@ -9199,7 +9198,7 @@ class _LearnPersist:
         self._buffer_cooling_samples = 3
         self._house_heat_loss_scale = 1.1
         self._house_heat_loss_samples = 12
-        self._splits = {"lower": zone_learning.Split(1.05, 4)}
+        self._splits = {zone_learning.LOWER: zone_learning.Split(1.05, 4)}
         self._cop_scale = 0.85
         self._cop_samples = 20
         self._vent_cusum = _Cusum(threshold=1.2, drift=0.08, side=-1)
@@ -10196,9 +10195,13 @@ R.check(
 )
 
 # The pair's own refusals: a total not positive on either side has nothing
-# to re-express against, the guard ``_reanchor_house_heat_loss_scale`` used
+# to re-express against, the guard ``_reanchor_heat_loss`` used
 # to hold on both anchors (a zero live total divides the law by zero).
-from heatpump_optimizer.thermal_model import heat_loss_anchor_pair as _ra_pair  # noqa: E402
+from heatpump_optimizer.zone_groups import reanchor_zone_losses as _ra_zones, zone_anchor_pair as _ra_zpair  # noqa: E402
+
+
+def _ra_pair(stored, live, ratio, **gate):
+    return _ra_zpair((stored[0], stored[1:]), (live[0], live[1:]), (ratio,), **gate)
 
 _ra_refused = {
     label: _ra_v
@@ -10219,7 +10222,10 @@ R.check(
 # below the gate, on the total and on the split alike. The ``1e-9`` floors
 # are exclusive: an anchor on the floor is no lower zone. Each input is exact
 # in binary, so the boundary is hit, not approached.
-from heatpump_optimizer.thermal_model import reanchor_heat_loss as _ra_law  # noqa: E402
+def _ra_law(then, now, scale, ratio, phi, **bounds):
+    level, ratios, *reset = _ra_zones((then[0], then[1:]), (now[0], now[1:]), scale, (ratio,), (phi[0], phi[1:]), **bounds)
+    return level, *ratios, *map(bool, reset)
+
 
 _RA_BOUNDS = {"scale_bounds": (0.3, 3.0), "ratio_bounds": (0.3, 3.0)}
 _ra_edges = {
@@ -10235,7 +10241,7 @@ _ra_edges = {
     "split moved exactly step": _ra_pair((2.0, 1.0), (2.25, 1.25), 1.0, void=False, step=0.25) is None,
     "lower anchor on the floor": _ra_pair((3.0, 1e-9), (3.0, 1.0), 1.0, void=False, step=0.05) is None,
     "upper zone on the floor": _ra_pair((3.0, 1.0), (2e-9, 1e-9), 1.0, void=False, step=0.05)
-    == ((3.0, 0.0), (2e-9, 0.0)),
+    == ((3.0, (0.0,)), (2e-9, (0.0,))),
 }
 R.check(
     "a bound is inclusive and a step is below the gate, on every learner and zone",
@@ -20955,8 +20961,7 @@ _SAFE = dict(
     plan_heat_now=False,
     plan_heat_next=False,
     curve_driven=False,
-    zone_temps=[21.0],
-    floor_temp=19.0,
+    rails=[(21.0, 19.0)],
     outdoor_temp=5.0,
 )
 R.check(
@@ -20967,7 +20972,7 @@ for name, mutation in (
     ("heat planned now", {"plan_heat_now": True}),
     ("heat planned next step", {"plan_heat_next": True}),
     ("heat curve driven", {"curve_driven": True}),
-    ("a zone near its floor", {"zone_temps": [19.2]}),
+    ("a zone near its floor", {"rails": [(19.2, 19.0)]}),
     ("freezing outside", {"outdoor_temp": -1.0}),
     ("outdoor unknown", {"outdoor_temp": None}),
 ):
@@ -21774,7 +21779,7 @@ R.check(
 
 from heatpump_optimizer.thermal_model import learner_newton_step as _newton
 from heatpump_optimizer.fabric_learning import LEARNER_TRUST_REGION as _HL_TR
-from heatpump_optimizer.coordinator import HOUSE_LOSS_ALPHA as _HL_ALPHA
+from heatpump_optimizer.fabric_learning import HOUSE_LOSS_ALPHA as _HL_ALPHA
 
 R.section("One bounded Newton step behind both heat-loss learners (#193 S7)")
 
@@ -24087,11 +24092,12 @@ R.check(
 # the threshold is moved onto one the learner does reach, and the count just
 # under it is the control that must still wait.
 import heatpump_optimizer.coordinator as _nf_cm  # noqa: E402
-from heatpump_optimizer.coordinator import house_loss_confidence as _nf_conf  # noqa: E402
+import heatpump_optimizer.fabric_learning as _nf_fl  # noqa: E402
+from heatpump_optimizer.fabric_learning import house_loss_confidence as _nf_conf  # noqa: E402
 
 _nf_edge_n = 114
-_nf_edge_threshold = _nf_cm.INTERNAL_GAINS_MIN_UA_CONFIDENCE
-_nf_cm.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_conf(_nf_edge_n)
+_nf_edge_threshold = _nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE
+_nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_conf(_nf_edge_n)
 try:
     _nf_edge = _t2_coord(internal_gains_learning_enabled=True)
     _nf_edge._house_heat_loss_samples = _nf_edge_n
@@ -24100,7 +24106,7 @@ try:
     _nf_under._house_heat_loss_samples = _nf_edge_n - 1
     _nf_under._fold_internal_gains(_when53, _st53d, 0.1, 0.5)
 finally:
-    _nf_cm.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_edge_threshold
+    _nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_edge_threshold
 R.check(
     "#2223: a heat-loss level exactly on the confidence threshold has converged",
     _nf_edge._internal_gains_profile is not None
@@ -24439,7 +24445,7 @@ _fabric_src = inspect.getsource(inspect.getmodule(_Coord)._replay_fabric)
 _replay_step_src = inspect.getsource(inspect.getmodule(_Coord)._replay_step)
 R.check(
     "the heat-loss replay predicts with the per-hour profile",
-    "previous_time.hour + previous_time.minute / 60.0" in _replay_src
+    "interval.start.hour + interval.start.minute / 60.0" in _replay_src
     and "_replay_step," in _replay_src
     and "hour_of_day=hour_of_day" in _replay_step_src
     and "_replay_interval(" in _fabric_src
@@ -25977,8 +25983,8 @@ R.check(
 
 # --- #2258 one rule for every score: None is no evidence, with its reason --------
 from heatpump_optimizer import coordinator as _sc_mod  # noqa: E402
+from heatpump_optimizer.fabric_learning import HOUSE_LOSS_ALPHA as _SC_ALPHA  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
-    HOUSE_LOSS_ALPHA as _SC_ALPHA,
     _effective_house_heat_loss as _sc_effective,
     house_loss_converged as _sc_converged,
 )
@@ -26187,10 +26193,10 @@ from dataclasses import replace as _le_replace  # noqa: E402
 from homeassistant.util import dt as _le_dt  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
     HOUSE_LOSS_MIN_DELTA as _LE_MIN_DT,
-    house_loss_confidence as _le_confidence,
-    _solar_aperture_walked as _le_solar_walked,
     internal_gains_gate_open as _le_gains_gate,
 )
+from heatpump_optimizer.fabric_learning import house_loss_confidence as _le_confidence  # noqa: E402
+from heatpump_optimizer.learner_progress import solar_aperture_walked as _le_solar_walked  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     HEAT_LOSS_MAX_SOLAR_W_M2 as _LE_DARK_MAX,
     SOLAR_APERTURE_ALPHA as _LE_SOLAR_ALPHA,
@@ -56763,7 +56769,7 @@ R.check(
 )
 
 
-# -- `_reanchor_house_heat_loss_scale`: a learned scale is UA-relative -----
+# -- `_reanchor_heat_loss`: a learned scale is UA-relative -----
 # The stored scale multiplies a nameplate UA. If the user edits that UA, the
 # same scale means a different coefficient, so the store records the UA it
 # was fitted against and this re-expresses the scale when the two disagree.
@@ -56772,10 +56778,10 @@ R.check(
 _t4_ra = _t4_coord()
 _T4_RA_CURRENT = _t4_ra._heat_loss_anchors()["house_heat_loss_anchor"]
 _t4_ra_refusals = {
-    "absent": _t4_call(_t4_ra._reanchor_house_heat_loss_scale, {}),
+    "absent": _t4_call(_sc_mod._reanchor_heat_loss, _t4_ra, {}),
     **{
         label: _t4_call(
-            _t4_ra._reanchor_house_heat_loss_scale, {"house_heat_loss_anchor": anchor}
+            _sc_mod._reanchor_heat_loss, _t4_ra, {"house_heat_loss_anchor": anchor}
         )
         for label, anchor in (
             ("non-numeric", "junk"), ("zero", 0.0), ("non-finite", float("nan")),
@@ -56792,7 +56798,7 @@ R.check(
 )
 _t4_ra_far = _t4_coord()
 _t4_ra_far_out = _t4_call(
-    _t4_ra_far._reanchor_house_heat_loss_scale,
+    _sc_mod._reanchor_heat_loss, _t4_ra_far,
     {"house_heat_loss_anchor": _T4_RA_CURRENT * 4.0},
 )
 R.check(
@@ -70721,7 +70727,7 @@ _P5_DISPOSED = {
     "_async_load_thermal_learning": "restore from the store",
     "_load_t4b_learners": "restore from the store",
     "_load_scalar_learners": "restore from the store or a snapshot: the one parser of the four scalar learners",
-    "_reanchor_house_heat_loss_scale": "re-expresses a restored scale (#86)",
+    "_reanchor_heat_loss": "re-expresses a restored scale (#86)",
     "_void_heat_loss_learners": "voids evidence (a sensor swap, a nameplate edit, "
     "the reset action); no evidence enters",
     # #2261: the COP fold's tail. _fold_measured_cop consults the freeze, and
@@ -84267,7 +84273,7 @@ class _EcCoord(_PaCoord):
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
@@ -84789,15 +84795,15 @@ R.check(
     f"{_ec_zone.offs()} {getattr(_ec.state_for(_ec_zone), 'last_held', None)}",
 )
 
-# 275 CMP_BOUND: _second_zone_cold at the exact lower == limit - MARGIN_K boundary.
+# 275 CMP_BOUND: _other_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
     dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
-    "_second_zone_cold is False at the exact target-margin boundary (strict <)",
-    _ec._second_zone_cold(_ec_sz.arbiter_inputs(), 21.5) is False,
+    "_other_zone_cold is False at the exact target-margin boundary (strict <)",
+    _ec._other_zone_cold(_ec_sz.arbiter_inputs(), 21.5, NOW) is False,
     "lower 21.0, limit 21.5, margin 0.5 -> boundary equality",
 )
 
@@ -89596,10 +89602,10 @@ R.check(
 )
 _he_saved_payload = _he_earned_c._thermal_learning_payload()
 _he_restored = _t2_house(**{_TP_KEY: "sensor.heat"})
-_he_restored._reanchor_house_heat_loss_scale(_he_saved_payload)
+_he_cm._reanchor_heat_loss(_he_restored, _he_saved_payload)
 _he_removed = _t2_house()
 _he_removed._apply_house_heat_loss_scale(1.3)
-_he_removed_changed = _he_removed._reanchor_house_heat_loss_scale(_he_saved_payload)
+_he_removed_changed = _he_cm._reanchor_heat_loss(_he_removed, _he_saved_payload)
 R.check(
     "the earned basis is saved and restored with the meter still configured; with "
     "it removed the basis is the configured one and the fit is kept, not voided; "
@@ -104490,7 +104496,7 @@ R.check(
 )
 R.check(
     "three common rows are enough to read a correlation; the always-calling fraction is published to three decimals",
-    _rh._correlations({"a": np.array([0.0, 0.5, 1.0]), "b": np.array([0.0, 0.5, 1.0])})[0, 1] == 1.0
+    _rh.correlations({"a": np.array([0.0, 0.5, 1.0]), "b": np.array([0.0, 0.5, 1.0])})[0, 1] == 1.0
     and _rh_code(_rh_grid([0] * 7 + [10000] * 194))["calling_fraction"] == 0.965,
 )
 _rh_flat144 = _rh.History(
