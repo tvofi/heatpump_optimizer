@@ -1,5 +1,7 @@
 {
- "open": [
+ "open": [],
+ "survivors": [],
+ "crash_only": [
   {
    "site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/assistant.py:_is_on_step_grid GUARD_OFF 8593ecf5",
@@ -22,6 +24,7 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
+    "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
@@ -33,13 +36,9 @@
    "cannot_judge": [],
    "why": "",
    "table_says": "killed by tests/assistant.py",
-   "not_run": [
-    "tests/harness_headers.py"
-   ]
+   "not_run": []
   }
  ],
- "survivors": [],
- "crash_only": [],
  "timed_out": [],
  "skipped": []
 }
