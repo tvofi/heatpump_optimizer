@@ -790,11 +790,11 @@ def _wp_held(plant):
     return _wp_eh._split_wood_energy(None, (3.0, 0.5), (_WP_T0, 40.0), obs)
 
 
-_wp_holds = _wp_held(_WP_JOINED), _wp_held(_wp_apart)
+_wp_holds = _wp_held(_WP_JOINED), _wp_held(_wp_apart), _wp_held(replace(_WP_JOINED, mixing_valve_mode="none"))
 R.check(
     "wood provenance: an unread tank keeps the split and its anchor while the tanks are joined; null: once they are "
-    "separate the held split and the anchor are dropped",
-    _wp_holds == ((3.0, 0.5, (_WP_T0, 40.0)), (0.0, 1.0, None)), repr(_wp_holds),
+    "separate, or joined on a plant without the two-tank model, the held split and the anchor are dropped",
+    _wp_holds == ((3.0, 0.5, (_WP_T0, 40.0)), (0.0, 1.0, None), (0.0, 1.0, None)), repr(_wp_holds),
 )
 
 
