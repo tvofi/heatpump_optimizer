@@ -1,3 +1,4 @@
 1798134731 INIT r12-ciproxy-pinfast-b-dbf2bd90-t12
 1798134762 HB alive
 1798135107 HB alive
+1798135423 CKPT DONE pinfast-b-dbf2bd90-t12: VERDICT PASS, 15 of 15 sites killed and pinned, result ref ciproxy/pinfast-b-dbf2bd90-t12 snapshot 1af49636b62b
