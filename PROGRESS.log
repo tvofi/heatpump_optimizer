@@ -1,3 +1,4 @@
 1798084133 INIT r12-ciproxy-4859-a80c2930-gate
 1798084315 CKPT merged origin/main into a80c2930 (no conflict); gate script started in background snapshot b5f9d5240d21
 1798084325 HB alive
+1798084664 CKPT interim RESULT published (features_model done); gate running snapshot 6f173a051f91
