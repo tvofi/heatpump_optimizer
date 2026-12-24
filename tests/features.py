@@ -38819,7 +38819,7 @@ from heatpump_optimizer.dhw_schedule import (  # noqa: E402
 )
 
 _wf_params = ThermalParameters.from_config(_mb_profiles.house())
-_wf_params.dhw_enabled = True
+_wf_params.dhw_enabled, _wf_params.wood_tank_volume = True, 500.0
 _wf_opt = _MbOpt(ThermalModel(_wf_params), _MbCfg(horizon_hours=1))
 _wf_windows, _ = _dhw_planner(_wf_opt)._effective_dhw_windows()
 _wf_hours = np.array([0.0, 1.0, 2.0, 6.0, 7.0, 17.0, 22.0])
@@ -38892,7 +38892,7 @@ R.check(
 
 _wf_wood = np.full(_wf_n, 70.0)
 _wf_c2, _, _, _wf_raw2, _wf_dr2, _, _ = _wf_run(wood=_wf_wood)
-_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood)
+_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood, _wf_dt)
 R.check(
     "wood_temps goes through the production planner-draw helper",
     np.array_equal(_wf_dr2, _wf_coil) and not np.array_equal(_wf_dr2, _wf_raw2),

@@ -68,6 +68,17 @@ TOGGLES = {
         c.CONF_BUFFER_TANK_VOLUME: 3000.0, c.CONF_WOOD_TANK_VOLUME: 3000.0, c.CONF_DHW_TANK_VOLUME: 1500.0, c.CONF_VVC_PUMP_ENTITY: "switch.vvc",
         c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_PV_ENABLED: True, c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", c.CONF_NO_COOLING_CIRCUIT: False,
         c.CONF_ROOM_SOURCE_A_KIND: "masonry", c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m"},
+    # R12-SEAM-plant-shape-F: each set-up its findings differ on.
+    "pump outlet 55 C": {c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0},
+    "pump outlet 55 C, combi": {
+        c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0,
+        c.CONF_DHW_ENABLED: True, c.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "wood coil, 100 L wood tank": {c.CONF_DHW_WOOD_COIL_ENABLED: True, c.CONF_WOOD_TANK_VOLUME: 100.0},
+    "joined tanks, supply probe": {
+        c.CONF_TANK_COUPLING: c.TANK_COUPLING_JOINED, c.CONF_PUMP_INLET: c.PUMP_INLET_JOINING_PIPE,
+        c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply"},
+    "floor area share": {c.CONF_UPPER_FLOOR_AREA_RATIO: 0.5},
+    "solar orientation": {c.CONF_SOLAR_ORIENTATION_FACTOR: 0.7},
     "vvc pump": {c.CONF_VVC_PUMP_ENTITY: "switch.vvc"},
     "cop sensor": {c.CONF_COP_ENTITY: "sensor.cop"},
     **{
