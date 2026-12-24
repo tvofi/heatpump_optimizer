@@ -70,11 +70,6 @@ class ZoneComfort:
     min_c: float | None = None
     max_c: float | None = None
 
-    @property
-    def own(self) -> bool:
-        """Whether the group stores a figure of its own."""
-        return (self.day_c, self.night_c, self.min_c, self.max_c) != (None, None, None, None)
-
 
 def zone_comforts(groups: Iterable[ZoneGroupSpec]) -> tuple[ZoneComfort, ...]:
     """The comfort part of ``groups``, in their order."""
@@ -181,8 +176,6 @@ def _band(
 def _zone_config(config: OptimizationConfig, zone: ZoneComfort, entry: Mapping[str, float]) -> OptimizationConfig:
     """``config`` as ``zone`` reads it: the entry's figure where the group's own
     decides one, else ``config``'s inside the bounds the group stores."""
-    if not zone.own:
-        return config
     shift, house = config.zone_shift_c, schedule_targets(config)
     low, high = entry.get("unwidened_min_temp", entry.get("min_temp")), entry.get("max_temp")
 

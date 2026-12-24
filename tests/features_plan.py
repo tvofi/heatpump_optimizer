@@ -9349,6 +9349,12 @@ R.check(
     [(c.min_temp, c.max_temp, c.comfort_temp_day) for c in _nz_gaps] == [(24.0, 24.5, 24.0), (17.5, 18.0, 18.0)],
     repr([(c.min_temp, c.max_temp, c.comfort_temp_day) for c in _nz_gaps]),
 )
+_nz_low_wide = _nz_zs.zone_configs(_nz_banded(_nz_house({"high": {"comfort_max_c": 18.0}}), None, (1.5,)))[0]
+R.check(
+    "economy on a group that stores only a maximum: its night floor stops where the house's floor, cut 0.5 K under that maximum, puts it",
+    (_nz_low_wide.min_temp, _nz_low_wide.unwidened_min_temp, _nz_low_wide.max_temp) == (17.5, 17.5, 18.0),
+    repr((_nz_low_wide.min_temp, _nz_low_wide.unwidened_min_temp, _nz_low_wide.max_temp)),
+)
 _nz_low_holiday = _nz_zs.zone_configs(_nz_house({"low": {"comfort_min_c": 22.0, "comfort_max_c": 23.0}}, **_NZ_HOLIDAY))[0]
 R.check(
     "the house's holiday setback reaches a group whose stored minimum is above it, as it does the house",
@@ -9607,6 +9613,27 @@ R.check(
     repr(_nz_bound),
 )
 
+_nz_weak_slab = [_nz_pair(False)[0], _nz_replace(_nz_pair(True)[1], slab_transfer_kw_per_k=0.001)]
+_nz_wp = _nz_opt(_nz_weak_slab).model.params
+_nz_wc = _nz_zs.zone_caps(_nz_wp, (21.0, 19.0), -5.0)
+_nz_mean = _dsp_om.slab_settlement_cap(_nz_o.model.params, 21.0, -5.0)
+_nz_alike = _nz_zs.zone_caps(_nz_o.model.params, 21.0, -5.0)
+R.check(
+    "a direct group has no slab to cap, a weak slab's cap stops at the store's own; the house's one slab cap is the groups' mean by mass",
+    set(_nz_wc) == {"air:a", "air:b", "slab:b"} and _nz_wc["slab:b"] == _nz_wp.buffer_max_temp
+    and abs(_nz_mean - 0.5 * (_nz_alike["slab:a"] + _nz_alike["slab:b"])) < 1e-9
+    and _dsp_om.slab_settlement_cap(_nz_opt(_nz_pair(False)).model.params, 21.0, -5.0) == 21.0,
+    f"{_nz_wc} {_nz_mean} {_nz_alike}",
+)
+_nz_wood = _nz_opt(_nz_pair(True), **_NZ_VALVED)
+_nz_wood.model.params.wood_tank_configured = True
+_nz_ws = [_nz_wood._stored_thermal_energy(_nz_replace(_NZ_START, wood_tank_temperature=t)) for t in (40.0, 50.0)]
+R.check(
+    "the wood tank beside zone groups is a store of the settlement",
+    _nz_wood.model.params.two_tank_modelled and abs(_nz_ws[1] - _nz_ws[0] - 10.0 * _nz_wood.model.params.wood_tank_thermal_mass) < 1e-9,
+    f"{_nz_wood.model.params.two_tank_modelled} {_nz_ws}",
+)
+
 # The K-form against the two-floor functions it replaced, their answers on the same inputs taken from the tree before the move.
 _NZ_FROZEN = [
     "0x1.1a7fffffffffap+7",
@@ -9651,6 +9678,15 @@ R.check(
     and _nz_flagged.upper_setpoints == [] and _nz_flagged.sensor_trajectory(True) == _nz_flagged.zone_temps["a"]
     and _nz_flagged.status == _nz_both[False].status == "optimal",
     f"{_nz_flagged.status} {list(_nz_flagged.zone_temps)}",
+)
+_nz_step = _nz_both[False].settlement_schedule[5]
+_nz_mid = [0.5 * (track[5] + track[6]) for track in _nz_both[False].zone_temps.values()]
+_nz_so = _nz_opt(_nz_pair(True))
+_nz_by_hand = _nz_zs.shortfall_kw(_nz_so.model, (21.0, 19.0), (_nz_mid, _nz_mid), (-2.0, 2.0, 0.0, 0.0), None) / _nz_step["steady_cop"]
+R.check(
+    "the published settlement books the groups' own shortfall, each against its own target",
+    abs(_nz_step["comfort_kw"] - _nz_by_hand) < 1e-9 and _nz_by_hand > 0.0,
+    f"{_nz_step} {_nz_by_hand}",
 )
 _nz_cold_start = _nz_replace(_NZ_START, zone_temperatures=(20.5, 15.0), zone_slab_temperatures=(24.0, 16.0))
 _nz_off = _nz_solve(_nz_opt(_nz_pair(True)), n=24, state=_nz_cold_start, space_pins=None,
