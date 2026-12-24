@@ -43,3 +43,4 @@
 1798116870 CKPT HANDED OFF 40dc2bb2, body 25c00815; taking batch-b next snapshot 48ec31ee945b
 1798117211 HB alive
 1798117482 INBOX acked through 6
+1798117511 HB CMD 5/6 read: repairing last-command-overrun first
