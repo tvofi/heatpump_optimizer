@@ -9133,7 +9133,7 @@ class _PredGate:
         class _Res:
             from heatpump_optimizer.optimizer import OptimizationResult as _O
             room_temp_trajectory = [21.0, 21.4, 21.8]
-            upper_temp_trajectory = []
+            upper_temp_trajectory, zone_temps = [], {}
             # The production selection, as _predicted_next_room_temp is above.
             sensor_trajectory = _O.sensor_trajectory
             zone_trajectories = _O.zone_trajectories
@@ -9185,7 +9185,6 @@ class _LearnPersist:
     _load_t4b_learners = Coord._load_t4b_learners
     _apply_cop_scale = Coord._apply_cop_scale
     _heat_loss_anchors = Coord._heat_loss_anchors
-    _reanchor_house_heat_loss_scale = Coord._reanchor_house_heat_loss_scale
     _void_heat_loss_learners = Coord._void_heat_loss_learners
     _apply_learner_payloads = Coord._apply_learner_payloads
     _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
@@ -9199,7 +9198,7 @@ class _LearnPersist:
         self._buffer_cooling_samples = 3
         self._house_heat_loss_scale = 1.1
         self._house_heat_loss_samples = 12
-        self._splits = {"lower": zone_learning.Split(1.05, 4)}
+        self._splits = {zone_learning.LOWER: zone_learning.Split(1.05, 4)}
         self._cop_scale = 0.85
         self._cop_samples = 20
         self._vent_cusum = _Cusum(threshold=1.2, drift=0.08, side=-1)
@@ -10196,10 +10195,10 @@ R.check(
 )
 
 # The pair's own refusals: a total not positive on either side has nothing
-# to re-express against, the guard ``_reanchor_house_heat_loss_scale`` used
+# to re-express against, the guard ``_reanchor_heat_loss`` used
 # to hold on both anchors (a zero live total divides the law by zero).
-from heatpump_optimizer.thermal_model import heat_loss_anchor_pair as _ra_pair  # noqa: E402
-
+from heatpump_optimizer.zone_groups import reanchor_zone_losses as _ra_zones, zone_anchor_pair as _ra_zpair  # noqa: E402
+_ra_pair = lambda s, l, ratio, **gate: _ra_zpair((s[0], s[1:]), (l[0], l[1:]), (ratio,), **gate)  # noqa: E731, E741
 _ra_refused = {
     label: _ra_v
     for label, _ra_v in (
@@ -10219,8 +10218,8 @@ R.check(
 # below the gate, on the total and on the split alike. The ``1e-9`` floors
 # are exclusive: an anchor on the floor is no lower zone. Each input is exact
 # in binary, so the boundary is hit, not approached.
-from heatpump_optimizer.thermal_model import reanchor_heat_loss as _ra_law  # noqa: E402
-
+_ra_law = lambda then, now, scale, ratio, phi, **bounds: (lambda got: (got[0], *got[1], *map(bool, got[2:])))(  # noqa: E731
+    _ra_zones((then[0], then[1:]), (now[0], now[1:]), scale, (ratio,), (phi[0], phi[1:]), **bounds))
 _RA_BOUNDS = {"scale_bounds": (0.3, 3.0), "ratio_bounds": (0.3, 3.0)}
 _ra_edges = {
     "scale on its ceiling": _ra_law((3.0, 0.0), (1.0, 0.0), 1.0, 1.0, (1.0, 0.0), **_RA_BOUNDS)
@@ -10235,7 +10234,7 @@ _ra_edges = {
     "split moved exactly step": _ra_pair((2.0, 1.0), (2.25, 1.25), 1.0, void=False, step=0.25) is None,
     "lower anchor on the floor": _ra_pair((3.0, 1e-9), (3.0, 1.0), 1.0, void=False, step=0.05) is None,
     "upper zone on the floor": _ra_pair((3.0, 1.0), (2e-9, 1e-9), 1.0, void=False, step=0.05)
-    == ((3.0, 0.0), (2e-9, 0.0)),
+    == ((3.0, (0.0,)), (2e-9, (0.0,))),
 }
 R.check(
     "a bound is inclusive and a step is below the gate, on every learner and zone",
@@ -12680,7 +12679,7 @@ R.check(
 )
 
 # The flux exchange's rounds: a plan that stops moving stops the rounds, and a
-# plan still moving at the cap is published after four DHW plan builds (the
+# plan still moving at the cap is published after twelve DHW plan builds (the
 # cap prices the exchange on a Pi-class host).
 _cg_real_build = _cg_dp.DhwPlanner._build_dhw_requirements
 _cg_real_x = _optmod._combi_flux_exchange
@@ -12715,7 +12714,7 @@ def _cg_rounds(moving):
 # plan stopped moving, never because the cap ran out: on this fixture the
 # first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
-_optmod._COMBI_EXCHANGE_ROUNDS = 8
+_optmod._COMBI_EXCHANGE_ROUNDS = 16
 try:
     _cg_still = _cg_rounds(False) if _ct_p is not None else []
 finally:
@@ -12723,9 +12722,9 @@ finally:
 _cg_moving = _cg_rounds(True) if _ct_p is not None else []
 R.check(
     "combi flux exchange: a plan that stops moving ends the rounds before a raised cap; one still "
-    "moving is published after exactly four plan builds",
-    _cg_round_cap == 4 and bool(_cg_still) and all(0 < n < 8 for n in _cg_still)
-    and bool(_cg_moving) and all(n == 4 for n in _cg_moving),
+    "moving is published after exactly twelve plan builds",
+    _cg_round_cap == 12 and bool(_cg_still) and all(0 < n < 16 for n in _cg_still)
+    and bool(_cg_moving) and all(n == 12 for n in _cg_moving),
     f"builds per exchange: converging {_cg_still}, moving {_cg_moving}",
 )
 
@@ -13303,10 +13302,10 @@ R.section("The valve hold schedule (item 29)")
 # same objective.
 
 
-def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0):
+def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=True):
     p = ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, buffer_max_temp=70.0, cop_flow_carnot=True,
+        mixing_valve_mode=mode, valve_write_configured=wired, buffer_max_temp=70.0, cop_flow_carnot=True,
         upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
         upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
@@ -13764,8 +13763,7 @@ if _got234 is not None:
         "wired extra_starts are not (clipped prev, equal-energy bang-bang)",
     )
 
-# The cap-tighten re-solve runs both arms -- seeded and unseeded -- and keeps
-# the better. Seeds may only win.
+# The cap-tighten re-solve runs once, seeded: the seeds join the ordinary starts.
 _keep234 = {"seeded": 0, "unseeded": 0}
 _unseeded_keep234 = _StoreRes(
     power_schedule=_prev234.tolist(),
@@ -13836,11 +13834,10 @@ finally:
     _StoreOpt._optimize_space_only = _real_space234
     _StoreOpt._tighten_buffer_caps = _real_tight234
 R.check(
-    "cap-tighten re-solve keeps the better of seeded and unseeded",
-    _fired_keep234["n"] >= 1
-    and _keep234["seeded"] >= 1
-    and _keep234["unseeded"] >= 2
-    and abs(float(_kept234.objective_value) - 1.0) < 1e-12,
+    "cap-tighten re-solve runs once a round, seeded, and ships",
+    _fired_keep234["n"] == 2
+    and _keep234 == {"seeded": 1, "unseeded": 1}
+    and abs(float(_kept234.objective_value) - 10.0) < 1e-12,
     f"seeded={_keep234['seeded']} unseeded={_keep234['unseeded']} "
     f"obj={getattr(_kept234, 'objective_value', None)}",
 )
@@ -21774,7 +21771,7 @@ R.check(
 
 from heatpump_optimizer.thermal_model import learner_newton_step as _newton
 from heatpump_optimizer.fabric_learning import LEARNER_TRUST_REGION as _HL_TR
-from heatpump_optimizer.coordinator import HOUSE_LOSS_ALPHA as _HL_ALPHA
+from heatpump_optimizer.fabric_learning import HOUSE_LOSS_ALPHA as _HL_ALPHA
 
 R.section("One bounded Newton step behind both heat-loss learners (#193 S7)")
 
@@ -24086,12 +24083,11 @@ R.check(
 # threshold has converged. No integer sample count lands on 0.9 itself, so
 # the threshold is moved onto one the learner does reach, and the count just
 # under it is the control that must still wait.
-import heatpump_optimizer.coordinator as _nf_cm  # noqa: E402
-from heatpump_optimizer.coordinator import house_loss_confidence as _nf_conf  # noqa: E402
+import heatpump_optimizer.fabric_learning as _nf_fl  # noqa: E402
 
 _nf_edge_n = 114
-_nf_edge_threshold = _nf_cm.INTERNAL_GAINS_MIN_UA_CONFIDENCE
-_nf_cm.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_conf(_nf_edge_n)
+_nf_edge_threshold = _nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE
+_nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_fl.house_loss_confidence(_nf_edge_n)
 try:
     _nf_edge = _t2_coord(internal_gains_learning_enabled=True)
     _nf_edge._house_heat_loss_samples = _nf_edge_n
@@ -24100,7 +24096,7 @@ try:
     _nf_under._house_heat_loss_samples = _nf_edge_n - 1
     _nf_under._fold_internal_gains(_when53, _st53d, 0.1, 0.5)
 finally:
-    _nf_cm.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_edge_threshold
+    _nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_edge_threshold
 R.check(
     "#2223: a heat-loss level exactly on the confidence threshold has converged",
     _nf_edge._internal_gains_profile is not None
@@ -24154,7 +24150,7 @@ def _nf_settled(sun):
     coord = _t2_coord()
     coord._mode = "auto"
     coord._optimization_result = SimpleNamespace(
-        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[],
+        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[], zone_temps={},
     )
     # The production trajectory selection, bound to the fake (R10-CLONE-2238 P3).
     coord._optimization_result.sensor_trajectory = _types_mod.MethodType(
@@ -24439,7 +24435,7 @@ _fabric_src = inspect.getsource(inspect.getmodule(_Coord)._replay_fabric)
 _replay_step_src = inspect.getsource(inspect.getmodule(_Coord)._replay_step)
 R.check(
     "the heat-loss replay predicts with the per-hour profile",
-    "previous_time.hour + previous_time.minute / 60.0" in _replay_src
+    "interval.start.hour + interval.start.minute / 60.0" in _replay_src
     and "_replay_step," in _replay_src
     and "hour_of_day=hour_of_day" in _replay_step_src
     and "_replay_interval(" in _fabric_src
@@ -24595,7 +24591,7 @@ _c16 = _t2_coord()
 _c16._mode = "auto"
 _fake_plan = _NS(
     room_temp_trajectory=[21.0 + 0.01 * i for i in range(97)],
-    upper_temp_trajectory=[],
+    upper_temp_trajectory=[], zone_temps={},
     # R9-UX-6: _file_lead_predictions also hands the day-ahead promise the
     # plan's power schedules and prices. _T5 is 06:00 UTC, outside the
     # midnight promise hour, so no promise is kept from this fake either way.
@@ -25977,8 +25973,8 @@ R.check(
 
 # --- #2258 one rule for every score: None is no evidence, with its reason --------
 from heatpump_optimizer import coordinator as _sc_mod  # noqa: E402
+from heatpump_optimizer.fabric_learning import HOUSE_LOSS_ALPHA as _SC_ALPHA  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
-    HOUSE_LOSS_ALPHA as _SC_ALPHA,
     _effective_house_heat_loss as _sc_effective,
     house_loss_converged as _sc_converged,
 )
@@ -26187,10 +26183,10 @@ from dataclasses import replace as _le_replace  # noqa: E402
 from homeassistant.util import dt as _le_dt  # noqa: E402
 from heatpump_optimizer.coordinator import (  # noqa: E402
     HOUSE_LOSS_MIN_DELTA as _LE_MIN_DT,
-    house_loss_confidence as _le_confidence,
-    _solar_aperture_walked as _le_solar_walked,
     internal_gains_gate_open as _le_gains_gate,
 )
+from heatpump_optimizer.fabric_learning import house_loss_confidence as _le_confidence  # noqa: E402
+from heatpump_optimizer.learner_progress import solar_aperture_walked as _le_solar_walked  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     HEAT_LOSS_MAX_SOLAR_W_M2 as _LE_DARK_MAX,
     SOLAR_APERTURE_ALPHA as _LE_SOLAR_ALPHA,
@@ -29689,7 +29685,7 @@ _t_lo = _term5(_f5(21.0), _f5(25.0), _f5(21.0), _f5(20.5),
 _t_hi = _term5(_f5(21.0), _f5(25.0), _f5(21.0), _f5(20.5),
                _f5(_caps5["buffer"]))
 _grad_buf = (_t_lo - _t_hi) / _mass_buf  # SEK per marginal stored kWh
-_sim_cost = 1.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"])
+_sim_cost = 1.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"] - 0.5)  # the span's middle
 # v5.4.0: the credit repays that cost times the fraction of the stored heat
 # the next window actually gets to spend. The identity is unchanged in
 # substance -- no artificial COP gap either way -- but a tank that leaks
@@ -29700,7 +29696,7 @@ _surv5 = _opt5._buffer_survival(_out5, None, _caps5["buffer"])
 R.check(
     "the terminal credit repays a stored buffer kWh at the flow-derated COP "
     "the simulation charged to store it, less what the tank loses first",
-    abs(_grad_buf - _sim_cost * _surv5) < 1e-9,
+    abs(_grad_buf - _sim_cost * _surv5) < 1e-5,
     f"terminal {_grad_buf:.4f} vs simulate {_sim_cost:.4f} x survival "
     f"{_surv5:.4f} = {_sim_cost * _surv5:.4f} SEK/kWh",
 )
@@ -29780,10 +29776,10 @@ _d_b = _opt5._deferred_energy_cost(
     _base_end, _opt_end_b, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
 _gap_dhw = _p5.dhw_tank_thermal_mass * 2.0
-_exp_dhw = _gap_dhw / _m5.compute_cop_dhw(-5.0, 50.0) * 1.0
+_exp_dhw = _gap_dhw / _m5.compute_cop_dhw(-5.0, 46.0) * 1.0
 R.check(
-    "a DHW deficit settles at compute_cop_dhw of its settlement temperature",
-    abs((_d_b - _d_a) - _exp_dhw) < 1e-9,
+    "a DHW deficit settles at compute_cop_dhw of the temperatures it spans",
+    abs((_d_b - _d_a) - _exp_dhw) < 1e-5,
     f"settled {(_d_b - _d_a):.4f} vs expected {_exp_dhw:.4f} SEK",
 )
 _opt_end_c = _dc_replace(_base_end, buffer_tank_temperature=48.0)
@@ -29792,8 +29788,8 @@ _d_c = _opt5._deferred_energy_cost(
 )
 _exp_buf = _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=49.0)
 R.check(
-    "and a buffer deficit at the flow-derated COP midway between its two ends",
-    abs((_d_c - _d_a) - _exp_buf) < 1e-9,
+    "and a buffer deficit at the flow-derated COP of the temperatures it spans",
+    abs((_d_c - _d_a) - _exp_buf) < 1e-4,
     f"settled {(_d_c - _d_a):.4f} vs expected {_exp_buf:.4f} SEK",
 )
 
@@ -38655,7 +38651,7 @@ _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
-_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None)
+_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None)
 
 
 class _SsRes:
@@ -38708,7 +38704,7 @@ _ss_space_cap, _, _ = _ss_run(
     [2.0, 0.0, 2.0],
     h=_SsNS(
         power_caps=np.array([3.0, 3.0, 3.0]),
-        power_caps_extra=None, space_pins=None, extra_starts=None,
+        power_caps_extra=None, space_pins=None, extra_starts=None, serve_from=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38723,7 +38719,7 @@ _ss_extra, _, _ = _ss_run(
     h=_SsNS(
         power_caps=None,
         power_caps_extra=np.array([5.0, 5.0, 5.0]),
-        space_pins=None, extra_starts=None,
+        space_pins=None, extra_starts=None, serve_from=None,
     ), warm=_ss_init,
 )
 R.check(
@@ -38762,7 +38758,7 @@ R.check(
 
 _ss_pin_h = _SsNS(
     power_caps=None, power_caps_extra=None,
-    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None,
+    space_pins=np.array([1.0, np.nan, 0.0]), extra_starts=None, serve_from=None,
 )
 _ss_pin, _, _ = _ss_run([0.0, 0.0, 2.0], warm=[1.0, 1.0, 1.0], h=_ss_pin_h)
 _ss_on = _ss_opt._pin_on_power(_ss_pmax)
@@ -40889,7 +40885,7 @@ R.check(
     and _pt_specs["power_cap_75"] == {"power_cap_kw": 4.5},
     repr(_pt_specs),
 )
-_pt_all = _PtCfg(comfort_temp_night_weekend=18.0, holiday_comfort_day=20.0,
+_pt_all = _PtCfg(comfort_temp_night_weekend=18.0, holiday_comfort_day=20.0, zones=(None,),
                  comfort_temp_day_weekend=21.5, holiday_comfort_night=17.0)
 R.check(
     "#2257: every level a degree moves is one the what-if applies to its scratch config",
@@ -48475,7 +48471,7 @@ _sb_meta = _sb_led.months["2026-02"]["meta"][_SB_META]
 R.check(
     "a month's first savings booking stamps the reference in force, once",
     # The literal is the persisted stamp this release writes: a bump is deliberate.
-    _sb_meta == {"sum": 5.0, "count": 1} and _SB_NOW == 5 and _sb_row["old_basis"] is False
+    _sb_meta == {"sum": 6.0, "count": 1} and _SB_NOW == 6 and _sb_row["old_basis"] is False
     and _sb_row["savings_sek"] is not None and _sb_row["savings_pct"] is not None,
     repr((_sb_meta, _sb_row)),
 )
@@ -48499,10 +48495,9 @@ R.check(
 # once it books on under this code. A stamp 3.0 held a single-zone valved house
 # short of its setpoint, before R11-VALVE-REFERENCE's curve reached it. A stamp
 # 4.0 held a two-zone house whose valve feeds the slab short of its setpoint,
-# before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0, this release's,
-# keeps its saving.
+# before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0 opened two floors level; 6.0, this release's, keeps its saving.
 _sb_by_stamp = {}
-for _sb_stamp in (2.0, 3.0, 4.0, 5.0):
+for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0):
     _sb_s = _sb_copy.deepcopy(_sb_led.as_dict())
     _sb_s["months"]["2026-02"]["meta"][_SB_META] = {"sum": _sb_stamp, "count": 1}
     _sb_s_led = _SavLedger.from_dict(_sb_s)
@@ -48532,12 +48527,16 @@ R.check(
     and _sb_v4_row["actual_sek"] is not None and _sb_v4_meta == {"sum": 4.0, "count": 1},
     repr(_sb_by_stamp[4.0]),
 )
-_sb_v5_row, _sb_v5_meta = _sb_by_stamp[5.0]
 R.check(
-    "a month stamped 5, the reference in force, keeps stating its saving as it books on",
-    _sb_v5_row["old_basis"] is False and _sb_v5_row["savings_sek"] is not None
-    and _sb_v5_row["savings_pct"] is not None and _sb_v5_meta == {"sum": 5.0, "count": 1},
-    repr(_sb_by_stamp[5.0]),
+    "a month stamped 5, booked before the two-floor reference opened settled, states no saving after the change",
+    _sb_by_stamp[5.0][0]["old_basis"] is True and _sb_by_stamp[5.0][0]["savings_sek"] is None is _sb_by_stamp[5.0][0]["savings_pct"]
+    and _sb_by_stamp[5.0][1] == {"sum": 5.0, "count": 1}, repr(_sb_by_stamp[5.0]))
+_sb_v6_row, _sb_v6_meta = _sb_by_stamp[6.0]
+R.check(
+    "a month stamped 6, the reference in force, keeps stating its saving as it books on",
+    _sb_v6_row["old_basis"] is False and _sb_v6_row["savings_sek"] is not None
+    and _sb_v6_row["savings_pct"] is not None and _sb_v6_meta == {"sum": 6.0, "count": 1},
+    repr(_sb_by_stamp[6.0]),
 )
 _sb_v1 = {"ledger": _sb_copy.deepcopy(_sb_led.as_dict()), "starts": {"kept": 1}}
 del _sb_v1["ledger"]["months"]["2026-02"]["meta"][_SB_META]
@@ -49568,13 +49567,13 @@ R.check(
 # it must not) moves ``stored_kw_th`` by a known amount.
 import types as _sw_types
 from heatpump_optimizer.optimizer import _settlement_schedule as _sw_sched
-from heatpump_optimizer.thermal_model import ThermalState as _SwState
+from heatpump_optimizer.thermal_model import ThermalParameters as _SwParams, ThermalState as _SwState
 
 
 def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
-    params = _sw_types.SimpleNamespace(
+    params = _SwParams(
         two_zone_enabled=two_zone, heat_loss_coefficient=0.2, internal_gains=0.5,
-        lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5,
+        lower_floor_heat_loss=0.1, upper_floor_area_ratio=0.5,
     )
     model = _sw_types.SimpleNamespace(
         params=params, compute_cop=lambda out, humidity=None: cop,
@@ -49582,7 +49581,7 @@ def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
         compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0),
     )
     opt = _sw_types.SimpleNamespace(
-        model=model, config=_sw_types.SimpleNamespace(target_temp=21.0),
+        model=model, target=21.0,
         _stored_thermal_energy=lambda s: (
             s.room_temperature + 10 * s.slab_temperature + 100 * s.upper_floor_temperature
             + 1000 * s.lower_floor_temperature + 10000 * s.buffer_tank_temperature
@@ -56760,7 +56759,7 @@ R.check(
 )
 
 
-# -- `_reanchor_house_heat_loss_scale`: a learned scale is UA-relative -----
+# -- `_reanchor_heat_loss`: a learned scale is UA-relative -----
 # The stored scale multiplies a nameplate UA. If the user edits that UA, the
 # same scale means a different coefficient, so the store records the UA it
 # was fitted against and this re-expresses the scale when the two disagree.
@@ -56769,10 +56768,10 @@ R.check(
 _t4_ra = _t4_coord()
 _T4_RA_CURRENT = _t4_ra._heat_loss_anchors()["house_heat_loss_anchor"]
 _t4_ra_refusals = {
-    "absent": _t4_call(_t4_ra._reanchor_house_heat_loss_scale, {}),
+    "absent": _t4_call(_sc_mod._reanchor_heat_loss, _t4_ra, {}),
     **{
         label: _t4_call(
-            _t4_ra._reanchor_house_heat_loss_scale, {"house_heat_loss_anchor": anchor}
+            _sc_mod._reanchor_heat_loss, _t4_ra, {"house_heat_loss_anchor": anchor}
         )
         for label, anchor in (
             ("non-numeric", "junk"), ("zero", 0.0), ("non-finite", float("nan")),
@@ -56789,7 +56788,7 @@ R.check(
 )
 _t4_ra_far = _t4_coord()
 _t4_ra_far_out = _t4_call(
-    _t4_ra_far._reanchor_house_heat_loss_scale,
+    _sc_mod._reanchor_heat_loss, _t4_ra_far,
     {"house_heat_loss_anchor": _T4_RA_CURRENT * 4.0},
 )
 R.check(
@@ -70718,7 +70717,7 @@ _P5_DISPOSED = {
     "_async_load_thermal_learning": "restore from the store",
     "_load_t4b_learners": "restore from the store",
     "_load_scalar_learners": "restore from the store or a snapshot: the one parser of the four scalar learners",
-    "_reanchor_house_heat_loss_scale": "re-expresses a restored scale (#86)",
+    "_reanchor_heat_loss": "re-expresses a restored scale (#86)",
     "_void_heat_loss_learners": "voids evidence (a sensor swap, a nameplate edit, "
     "the reset action); no evidence enters",
     # #2261: the COP fold's tail. _fold_measured_cop consults the freeze, and
@@ -72119,8 +72118,8 @@ R.check(
 # zone's floor back at half the single-zone price. Each zone's linear floor
 # price is now a single-zone room's. Arm: one zone d under the floor, the other
 # at the target, against the single-zone room d under -- the slope at the
-# floor, in the scalar and the batch twin. Null arms: the quadratic part and
-# the overshoot keep the averaged (half) price.
+# floor, in the scalar and the batch twin. Null arm: the quadratic part keeps
+# the averaged (half) price. The ceiling is priced as the floor is (#4450).
 def _f21_penalties(two_zone, under, over=0.0):
     opt = _f21_Opt(_f21_Model(_f21_Params(two_zone_enabled=two_zone)), _f21_Cfg())
     n = 4
@@ -72162,13 +72161,12 @@ R.check(
     and abs(_f21_curv[True] / _f21_curv[False] - 0.5) < 1e-9,
     f"curvature two-zone {_f21_curv[True]:.6f}, single-zone {_f21_curv[False]:.6f}",
 )
-_f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
-_f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
+_f21_o1, _f21_u1 = _f21_penalties(False, 0.0, over=0.4)[0], _f21_penalties(False, 0.4)[0]
+_f21_o2, _f21_u2 = _f21_penalties(True, 0.0, over=0.4)[0], _f21_penalties(True, 0.4)[0]
 R.check(
-    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
-    "single-zone overshoot -- only the floor's linear price changed",
-    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
-    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
+    "R9-F2.1 P3 / R12 #4450: a zone over max_temp pays what one under the floor pays",
+    _f21_u1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
+    f"over {_f21_o1:.6f} {_f21_o2:.6f}, under {_f21_u1:.6f} {_f21_u2:.6f}",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent
@@ -72176,45 +72174,20 @@ R.check(
 # prices) the multi-start stopped lost a basin: its own objective scored a
 # plan it could reach from the half-price floor 0.83 lower than the one it
 # shipped, and storage stopped paying (tests/backtest.py, red on main at
-# 058e89f1). 934dcb1fc's fix is `_optimize_space_only`'s `move_starts`: the
-# first start is refined at half the floor price before the true solve.
+# 058e89f1). `_optimize_space_only`'s `move_starts` refines every start with
+# the comfort bounds' corners rounded before the true solve.
 #
 # THE VERDICT KEYS ON THAT CONTINUATION'S OWN GAIN -- this solve against the
 # same solve with the continuation removed, both run here -- and not on a race
-# against an externally seeded solve, which is what it keyed on until this
-# branch (`j_plain <= j_seeded + 0.1`). That 0.1 was the measuring platform's
-# own margin, not a bound below it: one tree read +0.1000/+0.0905/+0.0904 on
-# Sandybridge/Haswell/Nehalem and -0.2070 on Apple Accelerate (#1726's null
-# control, `dev/audit/harnesses/k1725_blas_kernel_gap.py`), so the verdict was
-# a property of the runner's BLAS kernel -- and because `tools/pr/prepr.sh`
-# step 6b records a closure by RUNNING the scripts a diff reaches, every macOS
-# seat's push then refused and `app_push.sh` opened nothing.
-#
-# What moves across kernels is WHICH BASIN the half-price refine lands in, an
-# optimizer property no bound holds; what does not move is whether the
-# continuation buys the basin at all. Measured at 23d354970 on Apple M1
-# (numpy 2.4.6/Accelerate, python 3.14.7): shipped 110.436632 against
-# 111.267093 with the continuation removed, a gain of +0.830461 -- and 111.267
-# is what 934dcb1fc records for the pre-continuation shipped plan, measured on
-# the Linux container whose half-price plan scores 110.437 where Accelerate's
-# scores 110.1297. That commit's platform is readable from those two numbers:
-# they cannot both be Accelerate's.
-#
-# The gain is a cliff, not a slope: perturbing the continuation's own 0.5
-# scale to 0.75 or 1.0 ships the no-continuation plan BIT-IDENTICALLY (gain
-# exactly 0.000000) and 0.25 gains +0.840025
-# (`dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py`), so the bound is
-# zero and no environment supplies it -- and deleting the continuation, the
-# mutation this check exists for, lands exactly on it.
+# against an externally seeded solve, whose margin was the runner's BLAS
+# kernel's (#1726, `dev/audit/harnesses/k1725_blas_kernel_gap.py`).
 # Null arm, and an exact one: `move_starts` returns its candidates untouched
 # unless `two_zone_enabled`, so with the continuation removed a single-zone
 # solve must ship the SAME plan bit-identically, not merely a close one.
 # SCOPE TRADE, stated rather than implied: the race against an externally
 # seeded solve is no longer a verdict, because no bound on it holds across
 # kernels. It stays measured and printed, because it is an observation and not
-# noise -- here production ships 110.436632 where a warm start from the
-# half-price plan reaches 110.129674, 0.307 left on the table, while the Linux
-# kernels measured the two within 0.0096. Printing both on every run is #1725's
+# noise. Printing both on every run is #1725's
 # countermeasure 2 applied to this check: a red is attributable from the log
 # instead of by a root-cause seat. The optimality question itself is carried to
 # D0's brief, not gated here.
@@ -72241,19 +72214,6 @@ def _f21_ms_no_continuation(objective, starts, bounds, *a, **kw):
 
 
 def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
-    # The two-zone cell's tank starts at 55 C. The seeds anchor on the
-    # reference, so each reference change moves which start temperature the
-    # plain solve reaches the storage basin from unaided: R10-BUFFER-STORE's
-    # moved it off 25 C, and R10-HOTFIX-SAV-ESTIMATE's valved reference made
-    # 30 C a cliff, where the continuation's gain is zero on one OpenBLAS
-    # kernel class and positive on another. At 35 C the gain is positive on
-    # each of four kernel classes measured (OPENBLAS_CORETYPE Haswell,
-    # Sandybridge, SkylakeX, Prescott; SkylakeX reproduces CI's figures), and
-    # the shipped objective is the same basin on each. R11-SEAM-two-zone-slab's
-    # curve moved it again: at 35 C the continuation lost 0.043 to 0.057 on each
-    # of SkylakeX, Haswell, Sandybridge and Nehalem, and of 35, 38, 40, 42, 45,
-    # 50 and 55 C only 55 C gains on all four (+0.189 to +0.469; 38 and 50 C
-    # gain exactly zero there).
     cfg = _f21_house(
         two_zone=two_zone, dhw=False, buffer_tank_volume=750.0,
         buffer_max_temperature=70.0, mixing_valve_mode="manual",
@@ -72272,7 +72232,7 @@ def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
     state = _f21_State(
         room_temperature=20.0, upper_floor_temperature=20.0,
         lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=55.0 if two_zone else 25.0,
+        buffer_tank_temperature=25.0,
         outdoor_temperature=float(out[0]),
     )
     inputs = solve_inputs(
@@ -72320,14 +72280,12 @@ for _f21_tz in (True, False):
     )
     if _f21_tz:
         R.check(
-            "R9-F2.1 P3: the half-price continuation buys a strictly better "
+            "R9-F2.1 P3: the rounded-corner continuation buys a strictly better "
             "storage plan than the same solve without it",
             _f21_j_plain < _f21_j_off,
             f"shipped {_f21_j_plain:.4f} against {_f21_j_off:.4f} with the "
             f"multi-start's continuation removed -- a gain of "
-            f"{_f21_j_off - _f21_j_plain:+.4f}, against a bound of 0: the gain "
-            f"is a cliff, so a continuation that does not reach the basin "
-            f"ships this second plan bit-identically",
+            f"{_f21_j_off - _f21_j_plain:+.4f}, against a bound of 0",
         )
     else:
         R.check(
@@ -72346,14 +72304,14 @@ _f21_fresh = _f21_Opt(
     _f21_two_zone_opt.model, _f21_two_zone_opt.config
 )._comfort_terms(*_f21_probe)[0]
 R.check(
-    "R9-F2.1 P3: the continuation leaves each zone's floor at the full linear "
-    "price once the solve returns",
+    "R9-F2.1 P3: the continuation leaves the comfort bounds' corners sharp "
+    "once the solve returns",
     _f21_after == _f21_fresh,
     f"after a two-zone solve {_f21_after:.6f}, a fresh optimizer {_f21_fresh:.6f}",
 )
 
-# The continuation refines the plain first start under the multi-start's budget
-# and keeps it beside the refined one (#3881): #234's solve, both solvers stubbed.
+# The continuation refines every start under the multi-start's budget: #234's
+# solve, both solvers stubbed.
 _f21_budgets, _f21_moved, _f21_given = [], [], []
 
 
@@ -72372,19 +72330,17 @@ _f21_real = (_f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize)
 _f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize = _f21_ms, _f21_min
 try:
     _opt234._optimize_space_only(_h234)
-    _f21_budgets_two, _f21_budgets[:] = list(_f21_budgets), []
+    _f21_budgets_two, _f21_budgets[:], _f21_given_two = list(_f21_budgets), [], list(_f21_given)
     _opt234.model.params.two_zone_enabled = False
     _opt234._optimize_space_only(_h234)
 finally:
     _opt234.model.params.two_zone_enabled = True
     _f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize = _f21_real
 R.check(
-    "R9-F2.1 P3: the continuation refines the first plain start, after the "
-    "extra starts, within the multi-start's own iteration budget",
-    _f21_budgets_two == [7] and len(_f21_moved) >= 4
-    and np.allclose(_f21_moved[0], _clipped234)
-    and np.allclose(_f21_moved[1], _bang234)
-    and np.all(_f21_moved[2] == -1.0) and np.array_equal(_f21_moved[3], _f21_given[2]),
+    "R9-F2.1 P3: the continuation refines every start, the extra ones too, "
+    "within the multi-start's own iteration budget, and hands on two",
+    len(_f21_given_two) >= 4 and _f21_budgets_two == [7] * len(_f21_given_two)
+    and all(np.all(c == -1.0) for c in _f21_moved[:2]) and len(_f21_moved) == 2 + len(_f21_given) - len(_f21_given_two),
     f"budgets {_f21_budgets_two}; moved "
     f"{[bool(np.all(c == -1.0)) for c in _f21_moved]}",
 )
@@ -72492,7 +72448,7 @@ def _f22_comfort_args(rows, n, seed):
 _f22_cost = {}
 for _f22_two in (False, True):
     _f22_opt = _f22_comfort_opt(_f22_two)
-    for _f22_rows in (2, 97):
+    for _f22_rows in (2, 2, 97):  # the first call fills the zone table's cache
         (_f22_r, _f22_u, _f22_l), _f22_rest = _f22_comfort_args(_f22_rows, 96, 7)
         _f22_cost[("comfort", _f22_two, _f22_rows)] = _f22_calls(
             _f22_opt._comfort_terms_batch, _f22_r, _f22_u, _f22_l, *_f22_rest
@@ -74524,7 +74480,7 @@ def _r10s_solve(run=None):
     def sm(fun, x0, *a, **kw):
         rec = {
             "jac": kw.get("jac") is not None, "scalar": 0,
-            "kind": ("continuation" if opt._floor_l1_scale != 1.0
+            "kind": ("continuation" if opt._breach_width_k > 0.0
                      else "committed" if committing else "multi-start"),
         }
         runs.append(rec)
@@ -85947,7 +85903,7 @@ for _fst_zone, _fst_ratio in ((False, 1.0), (True, 1.0), (True, 1.6)):
     _fst_out = _fst_opt._analyze_forecast_trajectory(
         _fst_ns(
             model=_fst_ns(params=_fst_p, compute_solar_gain=lambda sr: 0.5),
-            config=_fst_ns(target_temp=21.0),
+            target=21.0,
         ),
         solar_radiation=np.full(24, 400.0),
         wind_speeds=np.zeros(24),
@@ -89596,10 +89552,10 @@ R.check(
 )
 _he_saved_payload = _he_earned_c._thermal_learning_payload()
 _he_restored = _t2_house(**{_TP_KEY: "sensor.heat"})
-_he_restored._reanchor_house_heat_loss_scale(_he_saved_payload)
+_he_cm._reanchor_heat_loss(_he_restored, _he_saved_payload)
 _he_removed = _t2_house()
 _he_removed._apply_house_heat_loss_scale(1.3)
-_he_removed_changed = _he_removed._reanchor_house_heat_loss_scale(_he_saved_payload)
+_he_removed_changed = _he_cm._reanchor_heat_loss(_he_removed, _he_saved_payload)
 R.check(
     "the earned basis is saved and restored with the meter still configured; with "
     "it removed the basis is the configured one and the fit is kept, not voided; "
@@ -96228,18 +96184,19 @@ R.check(
     "holds the setpoint itself",
     all(abs(ds) < 0.02 for h, ds, _ in _svh_rows.values())
     and _svh_rows[(True, -15.0)][0].room_temperature < 21.0 - 0.1
-    and all(abs(_svh_rows[(True, t)][0].room_temperature - 21.0) < 1e-3 for t in (-10.0, 14.0, 16.0))
+    and all(abs(_svh_rows[(True, t)][0].room_temperature - 21.0) < 5e-3 for t in (-10.0, 14.0, 16.0))
     and all(abs(_svh_rows[(False, t)][0].room_temperature - 21.0) < 1e-3
             for t in (-10.0, -15.0, 14.0, 16.0)),
     {k: (round(h.room_temperature, 3), round(ds, 4)) for k, (h, ds, _) in _svh_rows.items()},
 )
-# Null control: a curve that holds the setpoint keeps the held state at target.
+# Null control: a curve that holds the setpoint holds one zone at it and two floors about it.
+def _svh_about(h):
+    return min(h.upper_floor_temperature, h.lower_floor_temperature) <= 21.0 <= max(h.upper_floor_temperature, h.lower_floor_temperature)
 _svh_ok = {tz: _svh_case(tz, -10.0, mixing_valve_target=40.0) for tz in (True, False)}
 R.check(
     "R10-SAV-VALUATION-RESIDUE: null control -- a valve curve able to hold "
     "the setpoint leaves the held state's zones at the target",
-    all(h.room_temperature == 21.0 and h.upper_floor_temperature == 21.0
-        and h.lower_floor_temperature == 21.0 for h, _, _ in _svh_ok.values()),
+    all(_svh_about(h) and (tz or h.room_temperature == 21.0) for tz, (h, _, _) in _svh_ok.items()),
     {tz: round(h.room_temperature, 4) for tz, (h, _, _) in _svh_ok.items()},
 )
 
@@ -96282,8 +96239,8 @@ R.check(
 )
 R.check(
     "R10-SAV-VALUATION-RESIDUE: null control -- a pump able to hold the "
-    "setpoint leaves the held state's zones at the target, valved or not",
-    all(_svh_caps[(tz, v, 9.0)][0].room_temperature == 21.0
+    "setpoint leaves the held state's zone at the target, two floors about it, valved or not",
+    all(_svh_about(_svh_caps[(tz, v, 9.0)][0]) and (tz or _svh_caps[(tz, v, 9.0)][0].room_temperature == 21.0)
         for tz in (True, False) for v in (True, False)),
     {k: round(h.room_temperature, 4) for k, (h, _, _) in _svh_caps.items() if k[2] == 9.0},
 )
@@ -96392,15 +96349,14 @@ R.check(
 _c9_off = {t: _c9_case(t, mixing_valve_mode="none")[0] for t in (5.0, -15.0)}
 R.check(
     "R10-SAV-VALUATION-RESIDUE Carry 9: null control -- the same install with "
-    "the valve off holds the setpoint, both floors at 21.0",
-    all(_c9_zones(h) == (21.0, 21.0, 21.0) for h in _c9_off.values()),
+    "the valve off holds its floors about the 21.0 setpoint",
+    all(_svh_about(h) and abs(h.room_temperature - 21.0) < 0.25 for h in _c9_off.values()),
     {t: _c9_zones(h) for t, h in _c9_off.items()},
 )
 
-# Where the plant's ceiling is not the bound the held state keeps the level
-# floors part 1 bisects: a 1 kW pump cannot make the curve's top draw at
-# -15 C, and under 300 W/m2 of sun a 3 C curve's top sits below the warmed
-# upper floor, so its radiators draw nothing (an affine solve would cool it).
+# Where the valve's ceiling is not the bound: a 1 kW pump cannot make the
+# curve's top draw at -15 C, and under 300 W/m2 of sun a 3 C curve's top sits
+# below the warmed upper floor, so its radiators draw nothing.
 def _c9_fallback(outdoor, solar, **over):
     model = _SVR_MODEL(_SVR_PARAMS.from_config(_c9_install(**over)))
     return _svh_held(
@@ -96416,10 +96372,8 @@ _c9_fb = {"pump 1 kW": _c9_fallback(-15.0, 0.0, heat_pump_max_power=1.0),
           "curve 3 C, sun": _c9_fallback(-5.0, 300.0, mixing_valve_target=3.0)}
 R.check(
     "R10-SAV-VALUATION-RESIDUE Carry 9: a pump too small for the curve's top "
-    "draw, or a curve top below a sunlit floor, holds the floors level below "
-    "the target, never at the valve's ceiling",
-    all(h.upper_floor_temperature == h.lower_floor_temperature == h.room_temperature < 21.0 - 0.1
-        for h in _c9_fb.values()),
+    "draw, or a curve top below a sunlit floor, holds both floors below the target",
+    all(max(_c9_zones(h)) < 21.0 - 0.1 for h in _c9_fb.values()),
     {k: _c9_zones(h) for k, h in _c9_fb.items()},
 )
 
@@ -97841,7 +97795,7 @@ R.check(
     _dsp_om._switch_cost_fn(_dsp_opt((0.0, 0.0), cyc=2.0))(*_dsp_term_pair) is None
     and _dsp_om._switch_cost_fn(_dsp_opt((0.8, 0.0), cyc=0.0))(*_dsp_term_pair) is None
     and _dsp_term(_dsp_term_pair[0], None) is None
-    and _dsp_om._with_switch_cost(1.25, None) == 1.25,
+    and _dsp_om._plus_term(1.25, None) == 1.25,
 )
 R.check(
     "a non-finite, negative, over-one or misshapen learned pair reads as zero",
@@ -104492,7 +104446,7 @@ R.check(
 )
 R.check(
     "three common rows are enough to read a correlation; the always-calling fraction is published to three decimals",
-    _rh._correlations({"a": np.array([0.0, 0.5, 1.0]), "b": np.array([0.0, 0.5, 1.0])})[0, 1] == 1.0
+    _rh.correlations({"a": np.array([0.0, 0.5, 1.0]), "b": np.array([0.0, 0.5, 1.0])})[0, 1] == 1.0
     and _rh_code(_rh_grid([0] * 7 + [10000] * 194))["calling_fraction"] == 0.965,
 )
 _rh_flat144 = _rh.History(

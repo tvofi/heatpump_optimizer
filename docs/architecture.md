@@ -212,6 +212,8 @@ custom_components/heatpump_optimizer/
 ├── fabric_learning.py    # The fabric learners' folds as functions of interval
 │                         #   values: buffer cooling, hourly gains, the house
 │                         #   heat-loss step and its re-anchor
+├── zone_learning.py      # Each zone group's own loss ratio: who called for heat, what holds a
+│                         #   ratio back, and the slabs carried between cycles
 ├── draw_range.py         # The metered running draw, and the range it clamps a plan to
 ├── approach.py           # The draw by age after a space run's entry and end (Bankaifan)
 ├── diagnosis.py          # One-input-at-a-time attribution of the last interval's error
@@ -225,9 +227,10 @@ custom_components/heatpump_optimizer/
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
-├── zone_learning.py      # Each zone's own share of the house's heat loss, learned from its thermometer
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
 │                         #   length; and the older step of two floors
+├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
+│                         #   stored heat and the reference thermostat, over one table of zones
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload

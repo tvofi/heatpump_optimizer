@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_thermostat_held_state CMP_BOUND 45bb0f67",
+  "old": "        _thermostat_demand(model, h, target, *weather0, dt, k_slab) >= made",
+  "reason": "Equivalent (CMP_BOUND, `>=` -> `>`). The two sides are equal at one point of `settled_floors`'s bisection bracket, the state it converges to, so the operator decides at most the last halving: 2**-40 of the bracket. Measured: `tests/physics_metamorphic.py`, the R12-SEAM-solver-tank-credit block of `tests/features_plan.py` and `tests/guard_pins.py` stay green under the mutant.",
+  "verdict": "equivalent"
+}

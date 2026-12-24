@@ -770,10 +770,19 @@ def _logistic_weights(
     """Soft top-k weight of each value at threshold ``mid`` (#4692).
 
     Shared by the scalar bisection and its batch twin: scalar passes floats,
-    batch passes per-row columns, so elementwise ops agree to the bit.
+    batch passes per-row columns, so elementwise ops agree to the bit. One
+    array holds every step of ``1 / (1 + exp(-clip(z)))``: a bisection calls
+    this some twenty times a charge.
     """
-    z = np.clip((x - mid) / scale, -60.0, 60.0)
-    return 1.0 / (1.0 + np.exp(-z))
+    w: np.ndarray = x - mid
+    w /= scale
+    np.maximum(w, -60.0, out=w)
+    np.minimum(w, 60.0, out=w)
+    np.negative(w, out=w)
+    np.exp(w, out=w)
+    w += 1.0
+    np.divide(1.0, w, out=w)
+    return w
 
 
 def _rows_with_positive(matrix: np.ndarray) -> np.ndarray:
@@ -837,6 +846,32 @@ def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
     return float(np.sum(w * x))
 
 
+def _checked_bracket(
+    first: np.ndarray, k: int, scale: np.ndarray, lo: float, hi: float,
+    surplus: Callable[[np.ndarray], np.ndarray],
+) -> tuple[np.ndarray, np.ndarray]:
+    """Two levels per row between which its bisection has to read the weight sum.
+
+    The sum falls as the level rises, so where an end reads clear of the
+    bisection's stop, every midpoint past it takes the same side unread. The
+    rows of a gradient have their roots beside the first row's, which a grid
+    finds roughly; an end that does not read clear is no end (infinite). At
+    ``k`` equal to the row's width the bisection stops within a few rounds.
+    """
+    if k == first.shape[1]:
+        return np.full(scale.size, -np.inf), np.full(scale.size, np.inf)
+    root, step = float(lo), float(hi - lo) / 64.0
+    for _ in range(3):
+        levels = root + step * np.arange(65.0)
+        sums = row_sums(_logistic_weights(first, levels[:, None], scale[0])) - k
+        cell = min(max(int(np.count_nonzero(sums > 0)) - 1, 0), 63)
+        root, step = float(levels[cell]), step / 64.0
+    root += 64.0 * step * float(sums[cell]) / max(float(sums[cell] - sums[cell + 1]), 1e-12)
+    below, above = root - 2e-4 * scale, root + 2e-4 * scale
+    return (np.where(surplus(below) > 2e-6, below, -np.inf),
+            np.where(surplus(above) < -2e-6, above, np.inf))
+
+
 def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray:
     """Differentiable approximation to ``sum(sort(row)[-k:])``, per row of a [B, m] matrix.
 
@@ -853,7 +888,9 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
     scalar bisection (``_smooth_topk_sum``) on that row's values to the bit.
     A row whose root is found early is frozen (``np.where`` keeps its
     ``mid``), which is where the scalar ``break`` leaves it. Rows with
-    nothing positive return 0.0, as the scalar guard does.
+    nothing positive return 0.0, as the scalar guard does. A row equal to the
+    first takes its answer: a gradient's probe moves one window of one day,
+    so on every other day its row is the plan's own.
     """
     n_rows, m = values.shape
     out = np.zeros(n_rows)
@@ -864,34 +901,39 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
     if positive.size == 0:
         return out
     x = values[positive]
+    own = np.any(x != x[0], axis=1)
+    own[0] = True
+    x = x[own]
     peak = np.max(x, axis=1)
     scale = np.maximum(tau * peak, 1e-9)
-    # The tie root sits at peak + scale*ln((n-k)/k), which moves with the
-    # peak's own magnitude: a bracket padded by a constant 1 kW stops
-    # containing it once the plateau is high enough, the bisection parks on
-    # the bracket end, and every tied window keeps weight sigmoid(-1/scale)
-    # -- charging a multiple of the billed top-k instead of approximating
-    # it (#925). Pad by the temperature itself; ln((n-k)/k) is under 5.25
-    # for any horizon this optimizer plans, so 40*scale holds the root with
-    # an order of magnitude to spare.
-    pad = 40.0 * scale
+    pad = 40.0 * scale  # the scalar's bracket
     lo = np.min(x, axis=1) - 1.0 - pad
     hi = peak + 1.0 + pad
     mid = 0.5 * (lo + hi)
-    done = np.zeros(positive.size, dtype=bool)
+
+    def surplus(level: np.ndarray) -> np.ndarray:
+        """Each row's weight sum at its ``level``, less ``k``."""
+        return row_sums(_logistic_weights(x, level[:, None], scale[:, None])) - k
+
+    below, above = _checked_bracket(x[:1], k, scale, lo[0], hi[0], surplus)
+    done = np.zeros(x.shape[0], dtype=bool)
     for _ in range(64):
-        w = _logistic_weights(x, mid[:, None], scale[:, None])
-        count = row_sums(w)
-        close = np.abs(count - k) < 1e-6
-        done = done | close
-        if done.all():
-            break
-        over = count > k
-        lo = np.where(done | ~over, lo, mid)
-        hi = np.where(done | over, hi, mid)
+        if (mid <= below).all():
+            lo = mid
+        elif (mid >= above).all():
+            hi = mid
+        else:
+            count = surplus(mid)
+            done = done | (np.abs(count) < 1e-6)
+            if done.all():
+                break
+            lo = np.where(done | ~(count > 0), lo, mid)
+            hi = np.where(done | (count > 0), hi, mid)
         mid = np.where(done, mid, 0.5 * (lo + hi))
     w = _logistic_weights(x, mid[:, None], scale[:, None])
-    out[positive] = row_sums(w * x)
+    sums = row_sums(w * x)
+    out[positive] = sums[0]
+    out[positive[own]] = sums
     return out
 
 
