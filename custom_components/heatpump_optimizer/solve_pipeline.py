@@ -75,7 +75,7 @@ class SolveReads:
 
 @dataclass(frozen=True)
 class SolveEffects:
-    """What a solve causes on the hub, in the order :meth:`SolvePipeline.run` calls them."""
+    """What a solve causes on the hub, in the order :meth:`SolvePipeline.run_solve` calls them."""
 
     announce: Callable[[], None]
     prepare: Callable[[], Awaitable[None]]
@@ -88,7 +88,8 @@ class SolveEffects:
     adopt: Callable[[CurrentAction, datetime], None]
     stamp: Callable[[datetime], None]
     overlay: Callable[[], None]
-    tail: Callable[[SolveRecord, np.ndarray], Awaitable[None]]
+    experiment: Callable[[np.ndarray], Awaitable[None]]
+    tail: Callable[[SolveRecord], Awaitable[None]]
     failed: Callable[[Exception], None]
 
 
@@ -114,7 +115,7 @@ class SolvePipeline:
             optimizer._prev_shipped_plan = np.asarray(self.hub.result.power_schedule, dtype=float).copy()
         return optimizer
 
-    async def run(self) -> str | None:
+    async def run_solve(self) -> str | None:
         """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
         reads, effects = self.reads, self.effects
         _LOGGER.info("Running heat pump optimization (predictive MPC)")
@@ -124,7 +125,7 @@ class SolvePipeline:
             return None
         try:
             effects.announce()  # inside the try: a raising listener must still free the gate (#4360)
-            return await self._solve()
+            return await self._plan_and_commit()
         except Exception as err:
             if reads.stopping():
                 return "shutdown"  # the stop killed the worker; not a solve failure
@@ -137,9 +138,9 @@ class SolvePipeline:
                 # #1754: a request during the solve re-runs it ONCE; skipped once the
                 # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
                 if rerun and not solve_gate.mode_superseded(reads.gate(), reads.mode()):
-                    await self.run()
+                    await self.run_solve()
 
-    async def _solve(self) -> str | None:
+    async def _plan_and_commit(self) -> str | None:
         reads, effects = self.reads, self.effects
         # One clock reading: the anchor and the forecast grid derive from the same instant.
         now = reads.clock()
@@ -171,7 +172,8 @@ class SolvePipeline:
         effects.issued(solve_now, horizon, provenance)
         effects.landed(result, solve_now)
         self.cut(optimizer)
-        await effects.tail(record, horizon.prices)
+        await effects.experiment(horizon.prices)  # a step-response experiment overrides the plan while it runs
+        await effects.tail(record)
         _LOGGER.info(
             "Optimization complete: savings=%s%%, cost=%.2f, status=%s, dhw_enabled=%s, starts=%d, peak=%.1f kW",
             result.savings_percentage, result.predicted_cost, result.status, record.params.dhw_enabled,

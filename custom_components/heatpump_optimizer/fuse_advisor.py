@@ -38,7 +38,7 @@ class FuseWatch:
     verdict: dict[str, Any] = field(default_factory=dict)
     at: datetime | None = None
 
-    async def run(self, ask: FuseQuestion, *, blocked: str | None) -> None:
+    async def review(self, ask: FuseQuestion, *, blocked: str | None) -> None:
         if self.at is None and (loaded := await ask.load()) is not None:
             self.verdict, self.at = loaded
         if blocked is not None:  # a suppressed channel is not evidence about the house's demand

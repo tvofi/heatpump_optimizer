@@ -5670,13 +5670,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             adopt=lambda action, now: boost.adopt_plan(self, action),
             stamp=lambda now: pump_arbiter.stamp_step(pump_arbiter.state_for(self), now),
             overlay=lambda: self._overlay_boost(),
-            tail=lambda record, prices: self._solve_tail(record, prices),
+            experiment=lambda prices: self._run_system_identification(prices),
+            tail=lambda record: self._solve_tail(record),
             failed=lambda err: _note_solve_failure(self, err),
         ))
 
     async def async_run_optimization(self) -> str | None:
         """Solve once through the pipeline; ``None`` or a short reason the service handler reports (#294)."""
-        return await self._pipeline.run()
+        return await self._pipeline.run_solve()
 
     def _note_blocked_channels(self, limits: SolveLimits) -> None:
         """Say which channel the pump's mode takes out of this horizon.
@@ -5707,9 +5708,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         log_held(self, "solve_failure", False)  # a later failure spell warns again
         self._file_lead_predictions(result, solve_now)
 
-    async def _solve_tail(self, record: solve_record.SolveRecord, prices: np.ndarray) -> None:
-        """The experiment, then the best-effort what-ifs; none may break the cycle (#1644)."""
-        await self._run_system_identification(prices)
+    async def _solve_tail(self, record: solve_record.SolveRecord) -> None:
+        """The next cycle's interval and the fit an experiment left, then the best-effort what-ifs (#1644)."""
         _schedule_next_cycle(self)
         self._adopt_system_identification()
         await _best_effort_cycle_step(
@@ -7923,7 +7923,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._fuse_kw() is None or smaller is None:
             return
         signals = self._pump_signals
-        await self._fuse.run(FuseQuestion(
+        await self._fuse.review(FuseQuestion(
             now=dt_util.now(), amps=amps, smaller=smaller, candidate_kw=self.effective_config.fuse_kw_at(smaller),
             load=lambda: _stored_fuse_advisor(self._ledger_store),
             admit=lambda: solve_gate.admit_background(solve_gate.gate_for(self)),
