@@ -12,10 +12,15 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-actuation-feedback-30730d48-mutants: actuation-feedback r2, mutants and proof
+# ciproxy-pinfast-proof-known12: the measuring script against twelve sites whose answer is known (critical path)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-fix-actuation-feedback-r2 refs/heads/handoff/r12-batch-b refs/heads/handoff-wip/r12-actuation-feedback-job`; detached checkout of exactly 30730d48fc0bd9726c3a6a0d82c4e9bc39e8878d; commit ae0c5f19093cd65c19e4887262a3099140c87f99 must be present. Canonical environment as .github/workflows/ci.yml sets it up, PYTHONPATH=tests/hastub.
-Put the five scripts of 7326ceef0de73e3a168fc0fa0a62f4ce8384e775 into a directory <dir> outside the tree (`git show 7326ceef0de73e3a168fc0fa0a62f4ce8384e775:<name> > <dir>/<name>`; af_cloud.sh, afm3.py, chg.py, eqc.py, eqf.py). From the repository root: `bash <dir>/af_cloud.sh 30730d48fc0bd9726c3a6a0d82c4e9bc39e8878d <dir> <out>`. Give it 4 cores and a 120-minute limit; publish stdout and the <out> directory also if the time runs out; do not edit the scripts. Push to refs/heads/ciproxy/actuation-feedback-30730d48-mutants: the whole stdout (stdout.log), every file of <out>, and RESULT.md with `head=30730d48fc0bd9726c3a6a0d82c4e9bc39e8878d`, `rc=<n>`, the eqc/eqf/chg/m4_rate lines and one line per mutant; last line `DONE`. Good reads: eqc SAME, eqf SAME, m4_rate --check rc=0, rc=1 with a FAIL for every mutant except `null`. Report what you read; do not judge. Then end.
+tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. The script exists and is binding; write none of your own and do not change it. It does the checkout, repairs the box, checks itself, measures, publishes its record after every site and from a trap, and writes the one VERDICT line.
+1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py known12.json live3.json c-money.json c-nzone.json c-sysid.json c-other.json; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
+2. Start it once, in the background, from the repository, with PYTHONPATH unset (it sets what each driver needs): `python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-proof-known12 --head a0fcecb386756d1ebf08e13d0d79550722095b0c --from refs/pull/4915/head --only $HOME/pf/known12.json --topic ciproxy-pinfast-proof-known12 --prove > $HOME/pinfast.log 2>&1; touch $HOME/done-pinfast`
+   `--topic` is your seat topic, the one your comms refs carry; the script obeys a STOP by itself.
+3. Wait as CLAIM.md says (wait_for.sh on $HOME/done-pinfast). Your heartbeat stays as the comms text says; the script publishes a sign of life at least every 4 minutes. If the box restarts, start the same command again: it goes on where it ended.
+4. The verdict: PASS = every site killed and pinned. FAIL = a site no driver notices. INCOMPLETE = sites left open; the pins written count all the same. Do not edit the record, do not triage anything, do not rerun a site by hand. Post DONE with the ref and end.
+Never set FRUGAL_ALLOW_INLINE. homeassistant is never installed.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -25,4 +30,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-actuation-feedback-30730d48-mutants`
+Comms topic `ciproxy-pinfast-proof-known12`

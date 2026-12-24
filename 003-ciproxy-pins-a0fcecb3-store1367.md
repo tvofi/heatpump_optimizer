@@ -12,10 +12,12 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-actuation-feedback-30730d48-suites: actuation-feedback r2, the suites
+# ciproxy-pins-a0fcecb3-store1367: one more mutation site of batch A with a longer limit (critical path)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-fix-actuation-feedback-r2 refs/heads/handoff/r12-batch-b refs/heads/handoff-wip/r12-actuation-feedback-job`; detached checkout of exactly 30730d48fc0bd9726c3a6a0d82c4e9bc39e8878d; commit ae0c5f19093cd65c19e4887262a3099140c87f99 must be present. Canonical environment as .github/workflows/ci.yml sets it up, PYTHONPATH=tests/hastub.
-Run, each with its own `name rc=<n>` line, tests/ scripts: features, features_plan, features_model, features_surface, features_cycle, features_dhw, features_inputs, features_actuation, entities, block_duty, manual_plan, guard_pins, doc_claims, harness_headers, arch_score_head, finite_boundary, debug_collect, class_ratchet, typing_ruler, stress; then `python3 tests/structure.py`, then the golden drift check, then `python3 tests/env_drift.py --all origin/main`, then `python3 tools/pr/ci_predict.py --base ae0c5f19093cd65c19e4887262a3099140c87f99` with its full output in ci_predict.txt (the ADDED UNPINNED lines are needed). Do not stop at a red: give its FAIL lines. Push to refs/heads/ciproxy/actuation-feedback-30730d48-suites (updating as you go): RESULT.md with `head=30730d48fc0bd9726c3a6a0d82c4e9bc39e8878d`, the lines, and the logs; last line `DONE`. Then end.
+First of all, before any other work, post your comms INIT line and one heartbeat.
+
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. Check out exactly a0fcecb386756d1ebf08e13d0d79550722095b0c (`git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff/r12-batch-a`), environment as .github/workflows/tests.yml's mutation-pins job, PYTHONPATH=tests/hastub.
+Shard 2 left ONE site unpinned: custom_components/heatpump_optimizer/store.py:1367 GUARD_OFF, timed out in tests/finite_boundary.py. It is not a survivor. Its anchor: "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_wait_for_read GUARD_OFF 03c0e1aa" (tests/mutation_table.py --anchor drives one anchor with --scripts; read the file for the limit option; change no tracked file). Drive it with a longer per-driver time limit. It is an async wait, so the mutant may hang in finite_boundary.py: a hang is NOT a kill. If it hangs again, run every other driver of store.py's closure (tests/closures.json) against the mutant and report what each read. Publish to refs/heads/ciproxy/pins-a0fcecb3-store1367: a new file under tests/mutation_ledger/killed_by/ committed on a0fcecb3 only if it is killed, RESULT.md with head, the site, each driver's outcome and seconds, and run.log; last line `DONE`. Run the long command in the background with a Monitor. Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -25,4 +27,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-actuation-feedback-30730d48-suites`
+Comms topic `ciproxy-pins-a0fcecb3-store1367`
