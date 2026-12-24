@@ -1,31 +1,24 @@
-Fix review: merge 3ba4f05cc0061ee20da58d2e18f1971c70f6621d
+Fix review: merge db35ec771a91eba957d96a72eb10b825dad3bb07
 
-bus-nonce: 58adecf7298490db5461e5076f13e8ba
+bus-nonce: 9c8e9d2c01c32091f0e7cbf3a33b9780
 
 pending-ci: gate
 
-A delta from feae23286e69, which I gave merge (`probe/pre-4878-feae2328`). Nothing blocks on code, tests or harness.
+A delta from 3ba4f05cc006, which I gave merge (`probe/rev-4878-58adecf7`). Nothing blocks on code, tests or harness.
 
-## The delta is two merges
+## The delta
 
-- 5a01c19d95ca merges the reviewed feae23286e69 into the earlier live head 5bcf50b61eac.
-- 3ba4f05cc006 merges main d46b45d39808, which holds #4870 but not #4876. **Merge #4876 first**: this head contains #4876 at ce0ff526dd79 and would otherwise bring its changes to main. Main, then #4876 at its present head dc840245bf83, then this one merges without a conflict and gives exactly this head's tree.
-- `git merge-tree` gives the committed tree for both, with no conflict: there is no hand resolution.
-- `class_ratchet.json` compared by content, each of its 296 values against both sides and their common ancestor: all are what a three-way merge should give. The 22 values of `structure_budgets.json` too, and none of them differs from main.
-- The new and rewritten enumerators, `pkg_types.py` and `review_packet.py` are unchanged from the reviewed head.
+- 9d247617e071 merges main c9c5b96f4fc1, which now holds #4876 and #4872. `git merge-tree` finds no conflict, and the committed tree is its result in every file but `dev/audit/config/scopes.json`.
+- `dev/audit/config/scopes.json` is byte for byte the file of 69b4891c5a56 (#4843), reviewed there: D5 seat s10 takes `tools/release/**` from s2. `tools/audit/check_scopes.py`'s own check on D5 passes at this head, with s2 under the cap of 4500.
+- db35ec771a91 puts that merge on the branch and changes nothing more.
+- Main holds #4876 now, so that condition of my last verdict is met. Taken against #4876 as its base, the pull request's own patch is unchanged in all 11 files.
 
 ## Measured at this head
 
-Main moved production code since the review, so I ran the five enumerators this pull request adds or changes again. Each reads its recorded count: P1 75, P7 31, `N-registry-leak` 1, `N-unreleased-hold` 1, `N-untracked-task` 9.
+#4872 moved production code since my last verdict, so I ran the five enumerators again. Each reads its recorded count: P1 75, P7 31, `N-registry-leak` 1, `N-unreleased-hold` 1, `N-untracked-task` 9. No structure budget differs from main's.
 
-P1 stands at 39 on main and 75 here because this pull request's enumerator sees more, not because code got worse; the earlier verdicts cover that change.
-
-## CI
-
-`governance / wave-script` is red here. `fold_ledger.py check` at this head prints one violation, `UNRECORDED-BARRIER: N-instrument-locator`, the same line that is red on main d46b45d39808. #4904 repairs it there. This pull request's own classes add none. The rest had not finished.
-
-Not run: `tests/class_ratchet.py` as a whole, `tests/entities.py`, `tests/features.py`, `tests/stress.py`, `bus.sh --self-test`, the closure derivation, the full gate. `review_packet.py --self-test` ran at feae23286e69 only.
+Not run: `tests/class_ratchet.py` as a whole, `tests/entities.py`, `tests/features.py`, `tests/stress.py`, the other dimensions of `check_scopes.py`, the closure derivation, the full gate.
 
 ## Notes
 
-- Note: the earlier notes on P1's false hits and on the unread annotations stand unchanged. Carry: dismissed: already carried by the verdict on b6ae1692a595
+- Note: the earlier notes stand unchanged. Carry: dismissed: already carried by the verdict on 3ba4f05cc006
