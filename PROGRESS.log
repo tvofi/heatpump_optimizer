@@ -3,3 +3,4 @@
 1798153270 CKPT checked out pinned head 459a8346, environment set up, starting features.py snapshot dddcd2a05f53
 1798153285 CKPT features.py started detached at 459a8346 snapshot e7801be1ffe1
 1798153296 CKPT features.py run finished; reading status snapshot c26be6d13625
+1798153585 CKPT features.py still running; waiting on done marker snapshot 8c39bddbbc66
