@@ -2,3 +2,4 @@
 1798153126 HB alive
 1798153126 CKPT setup: fetched brief, unshallow fetch running, checkout pending at 459a8346 snapshot d4b31b570b50
 1798153132 INBOX acked through 1
+1798153151 DONE part j stopped by orchestrator STOP; published VERDICT: INCOMPLETE
