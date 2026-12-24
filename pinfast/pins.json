@@ -4,15 +4,30 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() >= 63):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_user GUARD_OFF 16844f12": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if not error:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=32."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors RETURN_DEL 95caef9c": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return errors or _off_window_errors(submit, current)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_quick_setup RETURN_DEL 54c74866": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            return await self._save_or_menu(derived, answered=quick_setup.tank_answers(answers, current))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_off_window_errors RETURN_DEL 82abacde": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {CONF_DHW_WINDOWS: \"dhw_windows_overlap_off\"} if quiet_windows.save_overlap(current, after) else {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error GUARD_OFF 9d89b8ee": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not token:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/coordinator.py:_async_undo_factory_reset GUARD_OFF af3946ab": {
     "killed_by": "tests/features_actuation.py",
@@ -34,15 +49,30 @@
     "old": "    return {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/inputs.py:live_price_errors GUARD_OFF 99296bb1": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not entity_id or not new:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=29."
+  },
   "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off BOOLOP f30308ff": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off(config) or not fault_hold.held(entry):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/quick_setup.py:tank_answers GUARD_OFF 2ff190e9": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if changed.get(FIELD_WOOD_BUFFER_TANK):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=6."
+  },
   "custom_components/heatpump_optimizer/quiet_windows.py:_hot_water_week RETURN_DEL 5a5f9bef": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return [sorted(windows_for_day(weekly, day, flat, day_overrides=overrides)) for day in range(7)]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF 8a3119e1": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if unique_id is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/solve_gate.py:_fetch_failure RETURN_DEL dc41831a": {
     "killed_by": "tests/typing_ruler.py",
