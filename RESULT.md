@@ -28,4 +28,5 @@ guard_pins: NOT RUN
 wave-script rc=0 (5 of 5 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 VERDICT: INCOMPLETE
