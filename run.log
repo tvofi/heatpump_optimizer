@@ -1,0 +1,762 @@
+# run.log: head console (scrubbed paths)
+== install (ci.yml canonical deps)
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: <home>/venv-ci/bin/python3.14 -m pip install --upgrade pip
+install rc=0
+== probe modes
+probe features rc=1
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tests/features.py rc 1 ok 5426 fail 2 1149 s
+  FAIL the HASTUB_TZ subprocess suite passed  [eatpump_optimizer/custom_components/heatpump_optimizer/zone_solver.py", line 210, in zone_configs
+  FAIL D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's displace 2); the tick is what carries the newer step  [([], [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('mqtt', 'publish', {'topic': 'ecl110/displace/set', 'payload': '9', 'qos': 1, 'retain': False}), ('mqtt', 'publish', {'topic': 'ecl110/command', 'payload': '{"source": "heatpump_optimizer", "reason": "scheduled_update", "timestamp": "2026-01-10T06:16:00+00:00", "command": {"type": "ecl110_control", "heat_pump_on": true, "displace": 9}, "context": {"price": 1.0, "mode"
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 344, in on_room_event
+    limit = threshold(inp, now)
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 278, in threshold
+    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
+               ~~~~~~~~^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 268, in _targets
+    for own in zone_configs(inp.opt_config) or (inp.opt_config,)]
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/zone_solver.py", line 210, in zone_configs
+    own = tuple(replace(config, **_zone_fields(config, zone, entry)) for zone, entry in zip(config.zones, _entries(config)))
+                                                                                                          ~~~~~~~~^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/zone_solver.py", line 150, in _entries
+    if config.zone_bands:
+       ^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_bands'
+probe cycle rc=0
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tests/features_cycle.py rc 0 ok 47 fail 0 29 s
+tests/features_model.py rc 0 ok 692 fail 0 195 s
+tests/manual_plan.py rc 0 ok 187 fail 0 26 s
+probe suites rc=1
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tests/features_actuation.py rc 0 ok 376 fail 0 114 s
+tests/features_inputs.py rc 0 ok 288 fail 0 58 s
+tests/features_surface.py rc 0 ok 1123 fail 0 107 s
+tests/features_plan.py rc 0 ok 515 fail 0 1061 s
+tests/entities.py rc 1 ok 3376 fail 70 1758 s
+  FAIL P2 owners: sensor_trajectory is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live  [SEAM ['coordinator.py:2517 in _sim_coldest', 'coordinator.py:2517 in _sim_coldest'] OWNER-MISSING [] STALE-DISPOSITION [] DEAD-RULE False (hits=5)]
+  FAIL and each P2 fact fails on a new sibling outside its owner, and each refusal fires on its planted skip (null controls)  [planted={'two_zone_enabled': {'sensor_trajectory', 'two_zone_enabled'}, 'wood_furnace_on': {'sensor_trajectory', 'wood_furnace_on'}, 'dhw_enabled': {'sensor_trajectory', 'dhw_enabled'}, 'state_age': {'sensor_trajectory', 'state_age'}, 'on_threshold_kw': {'on_threshold_kw', 'sensor_trajectory'}, 'plan_running_rule': {'plan_running_rule', 'sensor_trajectory'}, 'peak_tie_rule': {'sensor_trajectory', 'peak_tie_rule'}, 'cyclic_range_wrap': {'cyclic_range_wrap', 'sensor_traj
+  FAIL every tracked file is either measured or deliberately classified  [these force the FULL suite when touched: cycle_surface_probe/run.sh, cycle_surface_probe/whole_solves.py]
+  FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.heat_pump_optimizer_open_window_detected', 'binary_sensor.heat_pump_optimizer_wood_cheaper', 'button.heat_pump_optimizer_learning_finalize_debug', 'button.heat_pump_optimizer_learning_measure_power_response', 'button.heat_pump_optimizer_learning_reset_comfort_weight', 'button.heat_pump_optimiz
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+  FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [3 constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=55.0', "sensor.heat_pump_optimizer_dhw_mixed_water:available volume_storage='270.0'", 'climate.heat_pump_optimizer.dhw_temperature=55.0']]
+  FAIL a3:no_constructor_defaults  [empty sweep: no published states were judged]
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]
+  FAIL a4:failed  [last_update_success=True]
+  FAIL a4:unavailable  [0 still published: []]
+  FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
+  FAIL a4:buttons  [no button entity in the enabled roster]
+  FAIL a4:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:no_stale  [no available value before the break]
+  FAIL a4:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:recovered  [last_update_success=False stuck=none-published-before]
+  FAIL a10:no_credential  [token(s) in payload: secret-token]
+  FAIL a10:no_precise_location  [1 coordinate(s) beyond 2 dp; ['config.solar.latitude=59.331234 (6 dp)']]
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.1 for dictionary value @ data['house_thermal_mass']"]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['apply_manual_plan__dup', 'assign_entity__dup', 'restore_learned_snapshot__dup']; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_brief', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan', 'suggest_settings']]
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+  FAIL a9:roster_unchanged  [before=1 after=2 only_before=[] only_after=['sensor.b']]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=3/4/3]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+
+-- R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent
+  ok   const.PLATFORMS is absent from production
+  ok   __init__._LAZY_ATTRS is absent from production
+  ok   __init__._lazy is absent from production
+  ok   __init__.__getattr__ is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._TOP_MENU is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS is absent from production
+  ok   climate.HeatPumpOptimizerClimate._enable_turn_on_off_backwards_compat is absent from production
+  ok   coordinator.HeatPumpOptimizerCoordinator.dhw_temperature is absent from production
+  ok   pump_signals.PumpSignals.dhw is absent from production
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+12 of 3336 ENTITY CHECKS FAILED
+tests/guard_pins.py rc 0 ok 647 fail 0 18 s
+tests/dst_checks.py rc 1 ok 131 fail 0 68 s
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        data={"new_state": FakeState("22.5", unit="°C")}))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 344, in on_room_event
+    limit = threshold(inp, now)
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 278, in threshold
+    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
+               ~~~~~~~~^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 268, in _targets
+    for own in zone_configs(inp.opt_config) or (inp.opt_config,)]
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/zone_solver.py", line 210, in zone_configs
+    own = tuple(replace(config, **_zone_fields(config, zone, entry)) for zone, entry in zip(config.zones, _entries(config)))
+                                                                                            ^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'zones'
+tests/env_drift.py rc 0 ok 0 fail 0 138 s
+tests/structure.py rc 0 ok 29 fail 0 49 s
+tests/doc_claims.py rc 0 ok 488 fail 0 403 s
+tests/typing_ruler.py rc 0 ok 21 fail 0 30 s
+tests/class_ratchet.py rc 1 ok 26 fail 1 88 s
+FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one
+CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+CONTROL N-objective-as-money refuse --broken money_prices: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-objective-as-money refuse --broken _solve_objectives: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-step-grid refuse --broken missing --no-card: rc=1 (want non-zero, 'exit status 2')
+CONTROL N-step-grid refuse --broken exit --no-card: rc=1 (want non-zero, 'exit status 3')
+CONTROL N-untracked-task refuse --pkg custom_components/no_such_package: rc=1 (want non-zero, 'missing package directory')
+CONTROL N-untracked-task refuse --pkg custom_components/heatpump_optimizer/translations: rc=1 (want non-zero, 'empty package directory')
+CONTROL N-vocabulary-drift refuse --broken STAGE_KIND: rc=1 (want non-zero, 'STAGE_KIND not found')
+CONTROL N-vocabulary-drift refuse --broken KNOWN_STAGES: rc=1 (want non-zero, 'KNOWN_STAGES not found')
+CONTROL N-vocabulary-drift refuse --broken MECHANICAL_CLASSES: rc=1 (want non-zero, 'MECHANICAL_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken VERDICT_CLASSES: rc=1 (want non-zero, 'VERDICT_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken checkPrBody: rc=1 (want non-zero, 'checkPrBody not found')
+CONTROL N-vocabulary-drift refuse --broken empty: rc=1 (want non-zero, 'MECHANICAL_CLASSES holds no word')
+CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')
+RESULT classes=27 controls_run=24 void=1 failed=1
+tests/finite_boundary.py rc 0 ok 164 fail 0 183 s
+tests/assistant.py rc 0 ok 184 fail 0 5 s
+tests/harness_headers.py rc 1 ok 115 fail 4 249 s
+  FAIL every inlined walk matches the canonical helper and no depth root remains  [FAIL harness contract: dev/audit/harnesses/duty_switch_seeded_descent.py: unexempted ['pin']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed='122']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed='1']
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   an unrecorded run past half its bound still fails the headroom (null control)
+  ok   and an unrecorded run within it passes
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+  ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+  ok   harness contract refuses a harness missing one pin or importing numpy before pins
+  ok   harness contract refuses comment-only thread_factor/RESULT
+  ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+  ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+  ok   harness contract passes a partial copy with no git that lacks an exempted file
+  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+
+4 of 119 HARNESS HEADER CHECKS FAILED
+probe typing rc=0
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: <tmp>/v/bin/python3.14 -m pip install --upgrade pip
+
+=== typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+  ok   every recorded typing count is a finite non-negative integer
+  ok   interpreter is at least Python 3.14.2
+  ok   mypy is pinned at 2.4.1
+  ok   homeassistant-stubs is pinned at 2026.9.3
+  ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.3, numpy==2.6.0rc1, scipy-stubs==1.18.1.2, threadpoolctl==3.8.0, voluptuous==0.16.0]
+  ok   every third-party requirement is installed
+  FAIL mypy exited 0 or 1 (clean, or errors found)  [exit 2; a toolchain that dies emits one or two lines and a naive counter reads that as a near-perfect score. First line: <tmp>/v/lib/python3.14/site-packages/scipy-stubs/sparse/_construct.pyi: error: INTERNAL ERROR -- Please try using mypy master on GitHub:]
+
+1 of 6 typing-ruler checks FAILED
+probe null rc=0
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tree 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+none 615de1a4f29230d1 9.9244 69.8933 dhw 4.2037
+floors 7f4aca6a95ca92a3 10.6288 62.5863 dhw 4.2037
+k1 2702afb50efaa104 9.3705 67.6776 dhw 4.2037
+k2 11ab4eb7de96c6cc 10.8329 63.9556 dhw 4.2037
+k3 98e443386a4aaee1 5.3048 33.064 dhw 4.2037
+k6 3e7cff42b1e6c106 13.0206 56.3996 dhw 4.2037
+k3 lift 608ed0f3b7899696 5.3048 33.064 dhw 4.2037
+none dry fe1ffcb3a0f842a6 9.5064 72.6026 dhw 0.0
+floors dry c33d5324f92225d9 9.5986 61.9823 dhw 0.0
+k1 dry 80002f929da974b9 8.9421 70.3457 dhw 0.0
+k2 dry 278860c48a76adc9 10.1332 64.1905 dhw 0.0
+k3 dry 9831d819315c60c3 4.7987 32.9897 dhw 0.0
+k6 dry 46a8a3a485afb259 12.282 56.5304 dhw 0.0
+k1 against none, dhw True cost 9.9244 9.3705 energy 69.893 67.678 objective 15.984060292821852 15.876792745058136 {'power_schedule': 2.2157, 'dhw_power_schedule': 0.0, 'room_temp_trajectory': 0.0764, 'slab_temp_trajectory': 0.2968} end slab 24.723 24.604
+k1 against none, dhw False cost 9.5064 8.9421 energy 72.603 70.346 objective 15.170663942652602 15.057810783513524 {'power_schedule': 2.2569, 'room_temp_trajectory': 0.0776, 'slab_temp_trajectory': 0.2989} end slab 24.964 24.842
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+none c9361bc6dea311aa 9.9244 69.8933 dhw 4.2037
+floors c97aa23d3bac6cbf 10.6288 62.5863 dhw 4.2037
+k1 8bff70db48c2dfd5 9.3705 67.6776 dhw 4.2037
+k2 6a3879bcc6ac8014 10.8329 63.9556 dhw 4.2037
+k3 41d1df469810e0c3 5.3048 33.064 dhw 4.2037
+k6 ec06ade1481d02bf 13.0206 56.3996 dhw 4.2037
+k3 lift 8d2b4c7b95fdb388 7.6408 34.8164 dhw 4.2037
+none dry f23a5fcba5c22e2b 9.5064 72.6026 dhw 0.0
+floors dry 5008c812ca1aa940 9.5986 61.9823 dhw 0.0
+k1 dry 14162ac6f5686674 8.9421 70.3457 dhw 0.0
+k2 dry 5f2ea398c096c223 10.1332 64.1905 dhw 0.0
+k3 dry 4ef7f046530d6fad 4.7987 32.9897 dhw 0.0
+k6 dry 4657f2e03e0cf8ec 12.282 56.5304 dhw 0.0
+k1 against none, dhw True cost 9.9244 9.3705 energy 69.893 67.678 objective 15.984060292821852 15.876792745058136 {'power_schedule': 2.2157, 'dhw_power_schedule': 0.0, 'room_temp_trajectory': 0.0764, 'slab_temp_trajectory': 0.2968} end slab 24.723 24.604
+k1 against none, dhw False cost 9.5064 8.9421 energy 72.603 70.346 objective 15.170663942652602 15.057810783513524 {'power_schedule': 2.2569, 'room_temp_trajectory': 0.0776, 'slab_temp_trajectory': 0.2989} end slab 24.964 24.842
+none fields 56 differ ['solve_time_ms']
+floors fields 56 differ ['solve_time_ms']
+k1 fields 56 differ ['solve_time_ms']
+k2 fields 56 differ ['solve_time_ms']
+k3 fields 56 differ ['solve_time_ms']
+k6 fields 56 differ ['solve_time_ms']
+k3 lift fields 56 differ ['power_schedule', 'room_temp_trajectory', 'predicted_cost', 'predicted_savings', 'savings_percentage', 'optimal_setpoints', 'solve_time_ms', 'deferred_energy_cost', 'displace_schedule', 'heat_pump_on_schedule', 'objective_value', 'upper_temp_trajectory', 'lower_temp_trajectory', 'zone_temps', 'settlement_schedule', 'space_reasons', 'dhw_reasons', 'space_drivers', 'projected_peak_kw']
+none dry fields 56 differ ['solve_time_ms']
+floors dry fields 56 differ ['solve_time_ms']
+k1 dry fields 56 differ ['solve_time_ms']
+k2 dry fields 56 differ ['solve_time_ms']
+k3 dry fields 56 differ ['solve_time_ms']
+k6 dry fields 56 differ ['solve_time_ms']
+== golden drift vs base
+drift rc=0
+  ok    away_setback is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    building_preset is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    capacity_curve is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    capacity_tariff is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift capacity_tariff_15min: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift confidence_margins: did not move here (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+  ok    config_flow is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    cool_rainy_summer is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_all_features is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_grid_fee is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_minimal is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_pv_forecast_sensor is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_two_zone is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    cop_scale_learned is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    dhw_cold_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    dhw_large_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    dhw_learned_windows is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    dhw_schedule_off is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift direct_flow_carnot: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened)
+  ok    everything_on is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    external_heat_active is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    extreme_prices is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  may-drift fuse_guard: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    horizon_48h is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    horizon_6h is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    legionella_due is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    legionella_due_low_setpoint is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    legionella_off is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    mild_windy_rain is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    negative_prices is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    peak_masked is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    price_risk is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    shoulder_two_zone is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    start_above_band is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    start_below_band is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    summer_dhw_only is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    tariff_plus_two_zone is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_flat_prices is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_low_target is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_small_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_smart_write is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_upper_direct_slab is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wide_band is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_single_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_single_no_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_two_zone_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_two_zone_no_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wood_coil is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wood_two_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wood_two_tank_smart_write is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
+== fold_ledger
+fold rc=0
+JOB-END
+== drift.log
+==========================================================================
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing 37b1d71b55b40c929bc026e57fbfbebca4f203ed from scratch
+  key       66ebe8f94528b955da79751374c4025b315dd41aeb2bbad0364678ad743a8f0f
+  entry     <home>/.cache/heatpump_optimizer/drift-baseline/66ebe8f94528b955da79751374c4025b315dd41aeb2bbad0364678ad743a8f0f.json
+    baseline_commit  af1647c9af58
+    baseline_tree    42254394a892
+    cache_format     391552c099c1
+    driver_sha256    29e6a4436cb4
+    environment      66dfe2b0a15f
+    interpreter      2c0d5a52c59a
+    mode             5cf7504d9781
+    numeric_probe    554d2f4cd907
+    numpy_build      706d9da04a53
+    packages         214aa171e0fa
+    platform         d18bc0c43a77
+    sensitive        541346c5f2b4
+==========================================================================
+  captured 57 scenarios from branch
+  captured 57 scenarios from baseline
+  cached   the 37b1d71b55b40c929bc026e57fbfbebca4f203ed baseline under key 66ebe8f94528b955 in <home>/.cache/heatpump_optimizer/drift-baseline/66ebe8f94528b955da79751374c4025b315dd41aeb2bbad0364678ad743a8f0f.json
+
+########## committed fixtures: staleness (#347) ##########
+  57 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
+
+  values (reported, never failed): 56 fixture(s), 35945 leaf/leaves differ from the committed files in value alone.
+  A float-bearing fixture can only be re-recorded honestly in the environment
+  that records them all; a dev box would poison it. Nothing here is failed on.
+  no committed fixture is stale
+  ok    away_setback is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    building_preset is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    capacity_curve is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    capacity_tariff is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift capacity_tariff_15min: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift confidence_margins: did not move here (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+  ok    config_flow is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    cool_rainy_summer is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_all_features is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_grid_fee is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_minimal is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_pv_forecast_sensor is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    coord_two_zone is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    cop_scale_learned is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    dhw_cold_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    dhw_large_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    dhw_learned_windows is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    dhw_schedule_off is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift direct_flow_carnot: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened)
+  ok    everything_on is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    external_heat_active is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    extreme_prices is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  may-drift fuse_guard: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    horizon_48h is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    horizon_6h is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    legionella_due is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    legionella_due_low_setpoint is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    legionella_off is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    mild_windy_rain is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    negative_prices is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    peak_masked is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    price_risk is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    shoulder_two_zone is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    start_above_band is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    start_below_band is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    summer_dhw_only is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    tariff_plus_two_zone is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_flat_prices is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_low_target is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_small_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_storage_smart_write is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    valve_upper_direct_slab is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wide_band is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_single_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_single_no_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_two_zone_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    winter_two_zone_no_dhw is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wood_coil is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wood_two_tank is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+  ok    wood_two_tank_smart_write is byte-identical to 37b1d71b55b40c929bc026e57fbfbebca4f203ed here
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
+== fold.log
+fold_ledger: 88 classes, 1232 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 199 rca entries
+fold_ledger: 0 violation(s)
+== probe-cycle.log
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tests/features_cycle.py rc 0 ok 47 fail 0 29 s
+tests/features_model.py rc 0 ok 692 fail 0 195 s
+tests/manual_plan.py rc 0 ok 187 fail 0 26 s
+== probe-features.log
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tests/features.py rc 1 ok 5426 fail 2 1149 s
+  FAIL the HASTUB_TZ subprocess suite passed  [eatpump_optimizer/custom_components/heatpump_optimizer/zone_solver.py", line 210, in zone_configs
+  FAIL D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's displace 2); the tick is what carries the newer step  [([], [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('mqtt', 'publish', {'topic': 'ecl110/displace/set', 'payload': '9', 'qos': 1, 'retain': False}), ('mqtt', 'publish', {'topic': 'ecl110/command', 'payload': '{"source": "heatpump_optimizer", "reason": "scheduled_update", "timestamp": "2026-01-10T06:16:00+00:00", "command": {"type": "ecl110_control", "heat_pump_on": true, "displace": 9}, "context": {"price": 1.0, "mode"
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 344, in on_room_event
+    limit = threshold(inp, now)
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 278, in threshold
+    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
+               ~~~~~~~~^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 268, in _targets
+    for own in zone_configs(inp.opt_config) or (inp.opt_config,)]
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/zone_solver.py", line 210, in zone_configs
+    own = tuple(replace(config, **_zone_fields(config, zone, entry)) for zone, entry in zip(config.zones, _entries(config)))
+                                                                                                          ~~~~~~~~^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/zone_solver.py", line 150, in _entries
+    if config.zone_bands:
+       ^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'zone_bands'
+== probe-null.log
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tree 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+none 615de1a4f29230d1 9.9244 69.8933 dhw 4.2037
+floors 7f4aca6a95ca92a3 10.6288 62.5863 dhw 4.2037
+k1 2702afb50efaa104 9.3705 67.6776 dhw 4.2037
+k2 11ab4eb7de96c6cc 10.8329 63.9556 dhw 4.2037
+k3 98e443386a4aaee1 5.3048 33.064 dhw 4.2037
+k6 3e7cff42b1e6c106 13.0206 56.3996 dhw 4.2037
+k3 lift 608ed0f3b7899696 5.3048 33.064 dhw 4.2037
+none dry fe1ffcb3a0f842a6 9.5064 72.6026 dhw 0.0
+floors dry c33d5324f92225d9 9.5986 61.9823 dhw 0.0
+k1 dry 80002f929da974b9 8.9421 70.3457 dhw 0.0
+k2 dry 278860c48a76adc9 10.1332 64.1905 dhw 0.0
+k3 dry 9831d819315c60c3 4.7987 32.9897 dhw 0.0
+k6 dry 46a8a3a485afb259 12.282 56.5304 dhw 0.0
+k1 against none, dhw True cost 9.9244 9.3705 energy 69.893 67.678 objective 15.984060292821852 15.876792745058136 {'power_schedule': 2.2157, 'dhw_power_schedule': 0.0, 'room_temp_trajectory': 0.0764, 'slab_temp_trajectory': 0.2968} end slab 24.723 24.604
+k1 against none, dhw False cost 9.5064 8.9421 energy 72.603 70.346 objective 15.170663942652602 15.057810783513524 {'power_schedule': 2.2569, 'room_temp_trajectory': 0.0776, 'slab_temp_trajectory': 0.2989} end slab 24.964 24.842
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+none c9361bc6dea311aa 9.9244 69.8933 dhw 4.2037
+floors c97aa23d3bac6cbf 10.6288 62.5863 dhw 4.2037
+k1 8bff70db48c2dfd5 9.3705 67.6776 dhw 4.2037
+k2 6a3879bcc6ac8014 10.8329 63.9556 dhw 4.2037
+k3 41d1df469810e0c3 5.3048 33.064 dhw 4.2037
+k6 ec06ade1481d02bf 13.0206 56.3996 dhw 4.2037
+k3 lift 8d2b4c7b95fdb388 7.6408 34.8164 dhw 4.2037
+none dry f23a5fcba5c22e2b 9.5064 72.6026 dhw 0.0
+floors dry 5008c812ca1aa940 9.5986 61.9823 dhw 0.0
+k1 dry 14162ac6f5686674 8.9421 70.3457 dhw 0.0
+k2 dry 5f2ea398c096c223 10.1332 64.1905 dhw 0.0
+k3 dry 4ef7f046530d6fad 4.7987 32.9897 dhw 0.0
+k6 dry 4657f2e03e0cf8ec 12.282 56.5304 dhw 0.0
+k1 against none, dhw True cost 9.9244 9.3705 energy 69.893 67.678 objective 15.984060292821852 15.876792745058136 {'power_schedule': 2.2157, 'dhw_power_schedule': 0.0, 'room_temp_trajectory': 0.0764, 'slab_temp_trajectory': 0.2968} end slab 24.723 24.604
+k1 against none, dhw False cost 9.5064 8.9421 energy 72.603 70.346 objective 15.170663942652602 15.057810783513524 {'power_schedule': 2.2569, 'room_temp_trajectory': 0.0776, 'slab_temp_trajectory': 0.2989} end slab 24.964 24.842
+none fields 56 differ ['solve_time_ms']
+floors fields 56 differ ['solve_time_ms']
+k1 fields 56 differ ['solve_time_ms']
+k2 fields 56 differ ['solve_time_ms']
+k3 fields 56 differ ['solve_time_ms']
+k6 fields 56 differ ['solve_time_ms']
+k3 lift fields 56 differ ['power_schedule', 'room_temp_trajectory', 'predicted_cost', 'predicted_savings', 'savings_percentage', 'optimal_setpoints', 'solve_time_ms', 'deferred_energy_cost', 'displace_schedule', 'heat_pump_on_schedule', 'objective_value', 'upper_temp_trajectory', 'lower_temp_trajectory', 'zone_temps', 'settlement_schedule', 'space_reasons', 'dhw_reasons', 'space_drivers', 'projected_peak_kw']
+none dry fields 56 differ ['solve_time_ms']
+floors dry fields 56 differ ['solve_time_ms']
+k1 dry fields 56 differ ['solve_time_ms']
+k2 dry fields 56 differ ['solve_time_ms']
+k3 dry fields 56 differ ['solve_time_ms']
+k6 dry fields 56 differ ['solve_time_ms']
+== probe-suites.log
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tests/features_actuation.py rc 0 ok 376 fail 0 114 s
+tests/features_inputs.py rc 0 ok 288 fail 0 58 s
+tests/features_surface.py rc 0 ok 1123 fail 0 107 s
+tests/features_plan.py rc 0 ok 515 fail 0 1061 s
+tests/entities.py rc 1 ok 3376 fail 70 1758 s
+  FAIL P2 owners: sensor_trajectory is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live  [SEAM ['coordinator.py:2517 in _sim_coldest', 'coordinator.py:2517 in _sim_coldest'] OWNER-MISSING [] STALE-DISPOSITION [] DEAD-RULE False (hits=5)]
+  FAIL and each P2 fact fails on a new sibling outside its owner, and each refusal fires on its planted skip (null controls)  [planted={'two_zone_enabled': {'sensor_trajectory', 'two_zone_enabled'}, 'wood_furnace_on': {'sensor_trajectory', 'wood_furnace_on'}, 'dhw_enabled': {'sensor_trajectory', 'dhw_enabled'}, 'state_age': {'sensor_trajectory', 'state_age'}, 'on_threshold_kw': {'on_threshold_kw', 'sensor_trajectory'}, 'plan_running_rule': {'plan_running_rule', 'sensor_trajectory'}, 'peak_tie_rule': {'sensor_trajectory', 'peak_tie_rule'}, 'cyclic_range_wrap': {'cyclic_range_wrap', 'sensor_traj
+  FAIL every tracked file is either measured or deliberately classified  [these force the FULL suite when touched: cycle_surface_probe/run.sh, cycle_surface_probe/whole_solves.py]
+  FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.heat_pump_optimizer_open_window_detected', 'binary_sensor.heat_pump_optimizer_wood_cheaper', 'button.heat_pump_optimizer_learning_finalize_debug', 'button.heat_pump_optimizer_learning_measure_power_response', 'button.heat_pump_optimizer_learning_reset_comfort_weight', 'button.heat_pump_optimiz
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+  FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [3 constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=55.0', "sensor.heat_pump_optimizer_dhw_mixed_water:available volume_storage='270.0'", 'climate.heat_pump_optimizer.dhw_temperature=55.0']]
+  FAIL a3:no_constructor_defaults  [empty sweep: no published states were judged]
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]
+  FAIL a4:failed  [last_update_success=True]
+  FAIL a4:unavailable  [0 still published: []]
+  FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
+  FAIL a4:buttons  [no button entity in the enabled roster]
+  FAIL a4:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:no_stale  [no available value before the break]
+  FAIL a4:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:recovered  [last_update_success=False stuck=none-published-before]
+  FAIL a10:no_credential  [token(s) in payload: secret-token]
+  FAIL a10:no_precise_location  [1 coordinate(s) beyond 2 dp; ['config.solar.latitude=59.331234 (6 dp)']]
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.1 for dictionary value @ data['house_thermal_mass']"]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['apply_manual_plan__dup', 'assign_entity__dup', 'restore_learned_snapshot__dup']; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_brief', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan', 'suggest_settings']]
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+  FAIL a9:roster_unchanged  [before=1 after=2 only_before=[] only_after=['sensor.b']]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=3/4/3]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+
+-- R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent
+  ok   const.PLATFORMS is absent from production
+  ok   __init__._LAZY_ATTRS is absent from production
+  ok   __init__._lazy is absent from production
+  ok   __init__.__getattr__ is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._TOP_MENU is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS is absent from production
+  ok   climate.HeatPumpOptimizerClimate._enable_turn_on_off_backwards_compat is absent from production
+  ok   coordinator.HeatPumpOptimizerCoordinator.dhw_temperature is absent from production
+  ok   pump_signals.PumpSignals.dhw is absent from production
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+12 of 3336 ENTITY CHECKS FAILED
+tests/guard_pins.py rc 0 ok 647 fail 0 18 s
+tests/dst_checks.py rc 1 ok 131 fail 0 68 s
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        data={"new_state": FakeState("22.5", unit="°C")}))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 344, in on_room_event
+    limit = threshold(inp, now)
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 278, in threshold
+    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
+               ~~~~~~~~^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/early_cutoff.py", line 268, in _targets
+    for own in zone_configs(inp.opt_config) or (inp.opt_config,)]
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "<repo>/custom_components/heatpump_optimizer/zone_solver.py", line 210, in zone_configs
+    own = tuple(replace(config, **_zone_fields(config, zone, entry)) for zone, entry in zip(config.zones, _entries(config)))
+                                                                                            ^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'zones'
+tests/env_drift.py rc 0 ok 0 fail 0 138 s
+tests/structure.py rc 0 ok 29 fail 0 49 s
+tests/doc_claims.py rc 0 ok 488 fail 0 403 s
+tests/typing_ruler.py rc 0 ok 21 fail 0 30 s
+tests/class_ratchet.py rc 1 ok 26 fail 1 88 s
+FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one
+CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+CONTROL N-objective-as-money refuse --broken money_prices: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-objective-as-money refuse --broken _solve_objectives: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-step-grid refuse --broken missing --no-card: rc=1 (want non-zero, 'exit status 2')
+CONTROL N-step-grid refuse --broken exit --no-card: rc=1 (want non-zero, 'exit status 3')
+CONTROL N-untracked-task refuse --pkg custom_components/no_such_package: rc=1 (want non-zero, 'missing package directory')
+CONTROL N-untracked-task refuse --pkg custom_components/heatpump_optimizer/translations: rc=1 (want non-zero, 'empty package directory')
+CONTROL N-vocabulary-drift refuse --broken STAGE_KIND: rc=1 (want non-zero, 'STAGE_KIND not found')
+CONTROL N-vocabulary-drift refuse --broken KNOWN_STAGES: rc=1 (want non-zero, 'KNOWN_STAGES not found')
+CONTROL N-vocabulary-drift refuse --broken MECHANICAL_CLASSES: rc=1 (want non-zero, 'MECHANICAL_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken VERDICT_CLASSES: rc=1 (want non-zero, 'VERDICT_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken checkPrBody: rc=1 (want non-zero, 'checkPrBody not found')
+CONTROL N-vocabulary-drift refuse --broken empty: rc=1 (want non-zero, 'MECHANICAL_CLASSES holds no word')
+CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')
+RESULT classes=27 controls_run=24 void=1 failed=1
+tests/finite_boundary.py rc 0 ok 164 fail 0 183 s
+tests/assistant.py rc 0 ok 184 fail 0 5 s
+tests/harness_headers.py rc 1 ok 115 fail 4 249 s
+  FAIL every inlined walk matches the canonical helper and no depth root remains  [FAIL harness contract: dev/audit/harnesses/duty_switch_seeded_descent.py: unexempted ['pin']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed='122']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed='1']
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   an unrecorded run past half its bound still fails the headroom (null control)
+  ok   and an unrecorded run within it passes
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+  ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+  ok   harness contract refuses a harness missing one pin or importing numpy before pins
+  ok   harness contract refuses comment-only thread_factor/RESULT
+  ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+  ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+  ok   harness contract passes a partial copy with no git that lacks an exempted file
+  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+
+4 of 119 HARNESS HEADER CHECKS FAILED
+== probe-typing.log
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: <tmp>/v/bin/python3.14 -m pip install --upgrade pip
+
+=== typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+  ok   every recorded typing count is a finite non-negative integer
+  ok   interpreter is at least Python 3.14.2
+  ok   mypy is pinned at 2.4.1
+  ok   homeassistant-stubs is pinned at 2026.9.3
+  ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.3, numpy==2.6.0rc1, scipy-stubs==1.18.1.2, threadpoolctl==3.8.0, voluptuous==0.16.0]
+  ok   every third-party requirement is installed
+  FAIL mypy exited 0 or 1 (clean, or errors found)  [exit 2; a toolchain that dies emits one or two lines and a naive counter reads that as a near-perfect score. First line: <tmp>/v/lib/python3.14/site-packages/scipy-stubs/sparse/_construct.pyi: error: INTERNAL ERROR -- Please try using mypy master on GitHub:]
+
+1 of 6 typing-ruler checks FAILED
+# base re-runs
+== base features.log
+tree 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+tests/features.py rc 1 ok 6650 fail 1 1544 s
+  FAIL D16-s2-01 (note 10b) null control: with no tick queued the cycle writes the action cut at the solve (step 0's displace 2); the tick is what carries the newer step  [([], [('switch', 'turn_on', {'entity_id': 'switch.hp'}), ('mqtt', 'publish', {'topic': 'ecl110/displace/set', 'payload': '9', 'qos': 1, 'retain': False}), ('mqtt', 'publish', {'topic': 'ecl110/command', 'payload': '{"source": "heatpump_optimizer", "reason": "scheduled_update", "timestamp": "2026-01-10T06:16:00+00:00", "command": {"type": "ecl110_control", "heat_pump_on": true, "displace": 9}, "context": {"price": 1.0, "mode"
+  ok   R11-OUTSIDE-ROOMS-3B: a 3 K lift under a 0.5 K half band reads a room_lift push of 1 (clipped), the comfort push against the unlifted floor 1 (clipped); null control, the lift is 6 half bands unclipped
+  ok   R11-OUTSIDE-ROOMS-3B null control: room_lifts None gives the five pre-3B codes and the room_lift row is absent; a zero lift array gives the same five weights byte-equal and a 0.0 room_lift; floor_limits with a zero or absent held lift, or a 0.5 K lift the band clips to zero at every step, hands back the base and no room lifts
+  ok   R11-OUTSIDE-ROOMS-3B: floor_limits' margins are the P2 solve's array and its room lifts the margins less the base, and a what-if's room lifts equal the baseline's after the readings change; null control, the lift is 0.2 K (the 0.5 K day band less the 0.3 K base) once the ramp from 0 has caught up
+  ok   R11-OUTSIDE-ROOMS-3B: the solve's room lifts are the held floor less the floor without the lift (0.5 on the open band), 0 where the mold floor (22.0) or the ceiling clip (19 + 4.1 and 19 + 3.6 both past 22.5) covers the lift, and None without the input; the held floor is clipped to the ceiling less 0.5 (22.5) and raised to the mold floor, and with no adjustment at all is the configured band
+  ok   R11-OUTSIDE-ROOMS-3B: the room lifts never exceed the margins that carry them (0.2 and 0 of a 0.5 K lift over margins 0.2 and 0; 0 with no margins), and a lift longer than the horizon is cut to it; null control, margins carrying the whole lift attribute 0.5
+  ok   R11-OUTSIDE-ROOMS-3B: a margin series shorter than the horizon raises only its own steps, and a negative margin raises nothing (0.3 then 0; 0 then 0.3); null control, the same margins at full length raise both
+
+-- R11-OWNER-CARD-EXTERNAL-HEAT: the binary sensors the card reads by id suffix
+  ok   each binary sensor suffix the card derives an id from is the slug of its sensor class's en.json name (_external_heat_source, _input_problem); null control, the suffix with its last letter dropped does not match
+  ok   a stored true where a number is declared loads as absent at each of the six loaders the P1 sweep named and at the accuracy tracker's pending leads; the numbers beside it load as stored (null control)
+  ok   every declaration in store.DOMAINS that declares a number (a real, an int, a choice of numbers) loads a stored true as absent and in_domain refuses it; every other declaration keeps it; a numeric choice's member loads as stored; the census placed every declaration and drove each numeric kind
+  ok   a stored energy-totals start that is empty or not text is no start; an ISO day is (D3-g03)
+  ok   a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)
+
+1 of 6489 FEATURE CHECKS FAILED
+== base suites.log
+tree 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+tests/features_actuation.py rc 0 ok 363 fail 0 103 s
+tests/features_inputs.py rc 0 ok 288 fail 0 55 s
+tests/features_surface.py rc 0 ok 1122 fail 0 105 s
+tests/features_plan.py rc 0 ok 515 fail 0 1102 s
+tests/entities.py rc 1 ok 3379 fail 67 1906 s
+  FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_sensor.heat_pump_optimizer_open_window_detected', 'binary_sensor.heat_pump_optimizer_wood_cheaper', 'button.heat_pump_optimizer_learning_finalize_debug', 'button.heat_pump_optimizer_learning_measure_power_response', 'button.heat_pump_optimizer_learning_reset_comfort_weight', 'button.heat_pump_optimiz
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+  FAIL a3:device_class_state_class  [1 forbidden pair(s): ['sensor.x:energy+measurement']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer:temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [1 constructor default(s) published as available: ['climate.heat_pump_optimizer.current_temperature=21.0']]
+  FAIL a3:no_constructor_defaults  [3 constructor default(s) published as available: ['sensor.heat_pump_optimizer_dhw_temperature:temperature=55.0', "sensor.heat_pump_optimizer_dhw_mixed_water:available volume_storage='270.0'", 'climate.heat_pump_optimizer.dhw_temperature=55.0']]
+  FAIL a3:no_constructor_defaults  [empty sweep: no published states were judged]
+  FAIL a4:bridged  [last_update_success=False price_feed_stale_raised=True unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=False unavailable=none]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=['button.b', 'sensor.a']]
+  FAIL a4:bridged  [last_update_success=True price_feed_stale_raised=True unavailable=none-published-before]
+  FAIL a4:failed  [last_update_success=True]
+  FAIL a4:unavailable  [0 still published: []]
+  FAIL a4:unavailable  [1 still published: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:buttons  [clickable after fail: ['button.heat_pump_optimizer_run_optimization']]
+  FAIL a4:buttons  [no button entity in the enabled roster]
+  FAIL a4:no_stale  [stale: ['sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:no_stale  [no available value before the break]
+  FAIL a4:recovered  [last_update_success=True stuck=['button.heat_pump_optimizer_run_optimization', 'sensor.heat_pump_optimizer_indoor_temperature_optimizer']]
+  FAIL a4:recovered  [last_update_success=False stuck=none-published-before]
+  FAIL a10:no_credential  [token(s) in payload: secret-token]
+  FAIL a10:no_precise_location  [1 coordinate(s) beyond 2 dp; ['config.solar.latitude=59.331234 (6 dp)']]
+  FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'menu_overview_setup', 'menu_comfort_hot_water', 'menu_savings_energy', 'menu_heating_building', 'menu_sensors'] extra=[] not-save-or-menu=['learning:raise']]
+  FAIL a5:pages_ok  [raised=[] missing=[] extra=[] not-save-or-menu=['learning:refused']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=65B after=7B; added=[] changed=[] dropped=['external_heat_entity']]
+  FAIL a5:byte_unchanged  [stored bytes moved: before=39B after=36B; added=['fresh'] changed=["moved: 'before'->'after'"] dropped=['gone']]
+  FAIL a5:service_examples  [1 example(s) rejected: ["set_mode: MultipleInvalid: value must be one of ['auto', 'boost', 'comfort', 'economy', 'off'] for dictionary value @ data['mode']"]]
+  FAIL a5:service_bounds  [1 bound(s) rejected: ["set_thermal_parameters: MultipleInvalid: value must be at least 0.1 for dictionary value @ data['house_thermal_mass']"]]
+  FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['factory_reset__dup', 'reset_heat_loss_learners__dup', 'set_thermal_parameters__dup']; missing=[]]
+  FAIL a8:deregister  [0 registered after unload; catalog 18; extra=[]; missing=['apply_manual_plan', 'apply_schedule', 'apply_topology', 'assign_entity', 'clear_manual_plan', 'debug_collect', 'diagnose_interval', 'export_tuning_brief', 'factory_reset', 'reset_heat_loss_learners', 'restore_learned_snapshot', 'run_optimization', 'set_away', 'set_boost', 'set_mode', 'set_thermal_parameters', 'simulate_plan', 'suggest_settings']]
+  FAIL a8:deregister  [19 registered after unload; catalog 18; extra=['leftover']; missing=[]]
+  FAIL a8:already_configured  [duplicate setup aborted as None]
+  FAIL a9:reload_loaded  [1 of 2 reload(s) loaded (need 5)]
+  FAIL a9:roster_unchanged  [before=1 after=2 only_before=[] only_after=['sensor.b']]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=4 stop=1; max t/l/s=3/4/3]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=4/1/1]
+  FAIL a9:no_growth  [ceiling tasks=1 listeners=1 stop=1; max t/l/s=6/1/1]
+  FAIL hb:changed_save  [max gap 1000.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
+
+-- R12-SEAM-dead-state (#4674): test-oracle and dead name-kept symbols absent
+  ok   const.PLATFORMS is absent from production
+  ok   __init__._LAZY_ATTRS is absent from production
+  ok   __init__._lazy is absent from production
+  ok   __init__.__getattr__ is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._TOP_MENU is absent from production
+  ok   config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS is absent from production
+  ok   climate.HeatPumpOptimizerClimate._enable_turn_on_off_backwards_compat is absent from production
+  ok   coordinator.HeatPumpOptimizerCoordinator.dhw_temperature is absent from production
+  ok   pump_signals.PumpSignals.dhw is absent from production
+  ok   climate entity keeps TURN_ON and TURN_OFF supported features
+
+9 of 3336 ENTITY CHECKS FAILED
+tests/guard_pins.py rc 0 ok 647 fail 0 18 s
+tests/dst_checks.py rc 0 ok 162 fail 0 79 s
+tests/env_drift.py rc 0 ok 0 fail 0 79 s
+tests/structure.py rc 2 ok 26 fail 0 78 s
+  a budget and a better tree the gate is not loose, it is ABSENT, and
+  the improvement can be given back without anything failing (#350).
+  This belongs in the PR that earned it -- that is the only PR that can
+  say what moved and why.
+
+  Run this, and commit the result with this change:
+
+      python3 tests/structure.py --record
+
+  Then say in the COMMIT message which rows moved and why -- the
+  history of main keeps a commit message, never a PR body.
+
+3 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED
+Nothing here is a violation. Run the command above, commit the
+table with this change, and say in the commit which rows moved.
+tests/doc_claims.py rc 0 ok 488 fail 0 528 s
+tests/typing_ruler.py rc 0 ok 21 fail 0 34 s
+tests/class_ratchet.py rc 1 ok 26 fail 1 122 s
+FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one
+CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+CONTROL N-objective-as-money refuse --broken money_prices: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-objective-as-money refuse --broken _solve_objectives: rc=1 (want non-zero, 'no booking site found for')
+CONTROL N-step-grid refuse --broken missing --no-card: rc=1 (want non-zero, 'exit status 2')
+CONTROL N-step-grid refuse --broken exit --no-card: rc=1 (want non-zero, 'exit status 3')
+CONTROL N-untracked-task refuse --pkg custom_components/no_such_package: rc=1 (want non-zero, 'missing package directory')
+CONTROL N-untracked-task refuse --pkg custom_components/heatpump_optimizer/translations: rc=1 (want non-zero, 'empty package directory')
+CONTROL N-vocabulary-drift refuse --broken STAGE_KIND: rc=1 (want non-zero, 'STAGE_KIND not found')
+CONTROL N-vocabulary-drift refuse --broken KNOWN_STAGES: rc=1 (want non-zero, 'KNOWN_STAGES not found')
+CONTROL N-vocabulary-drift refuse --broken MECHANICAL_CLASSES: rc=1 (want non-zero, 'MECHANICAL_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken VERDICT_CLASSES: rc=1 (want non-zero, 'VERDICT_CLASSES not found')
+CONTROL N-vocabulary-drift refuse --broken checkPrBody: rc=1 (want non-zero, 'checkPrBody not found')
+CONTROL N-vocabulary-drift refuse --broken empty: rc=1 (want non-zero, 'MECHANICAL_CLASSES holds no word')
+CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')
+RESULT classes=27 controls_run=24 void=1 failed=1
+tests/finite_boundary.py rc 0 ok 164 fail 0 194 s
+tests/assistant.py rc 0 ok 184 fail 0 5 s
+tests/harness_headers.py rc 1 ok 114 fail 5 296 s
+  FAIL every inlined walk matches the canonical helper and no depth root remains  [FAIL harness contract: dev/audit/harnesses/duty_switch_seeded_descent.py: unexempted ['pin']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_true matches header  [header='123' printed='122']
+  FAIL dev/audit/rounds/round4/D6/claims.py RESULT claims_false matches header  [header='0' printed='1']
+  FAIL dev/audit/rounds/round4/D7/sysid_estimator_frontier.py costs at most 50% of its CPU bound  [cpu=243.3s against 240s (50% of its 480s bound)]
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   an unrecorded run past half its bound still fails the headroom (null control)
+  ok   and an unrecorded run within it passes
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+  ok   tests/harness.py from a foreign cwd finds its catalogues and its own tree's package
+  ok   tests/harness.py from a foreign cwd resolves a module the cwd's tests/ also holds to its own tests/
+  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
+  ok   harness contract refuses planted numpy+process_time script without pins/RESULT/thread_factor
+  ok   harness contract refuses a harness missing one pin or importing numpy before pins
+  ok   harness contract refuses comment-only thread_factor/RESULT
+  ok   harness contract passes loop-pinned, individually-pinned, and pure-helper scripts (null controls)
+  ok   harness contract refuses stale exemptions and new defect keys on grandfathered files
+  ok   harness contract passes a partial copy with no git that lacks an exempted file
+  ok   harness contract refuses a missing exempted file, and an empty corpus, in a checkout
+
+5 of 119 HARNESS HEADER CHECKS FAILED
+== base typing.log
+tree 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: <tmp>/v/bin/python3.14 -m pip install --upgrade pip
+
+=== typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+  ok   every recorded typing count is a finite non-negative integer
+  ok   interpreter is at least Python 3.14.2
+  ok   mypy is pinned at 2.4.1
+  ok   homeassistant-stubs is pinned at 2026.9.3
+  ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.3, numpy==2.6.0rc1, scipy-stubs==1.18.1.3, threadpoolctl==3.8.0, voluptuous==0.16.0]
+  ok   every third-party requirement is installed
+  ok   mypy exited 0 or 1 (clean, or errors found)
+  ok   production-only by construction: every error line is under custom_components/heatpump_optimizer/
+
+########## errors by module (reported, not ratcheted) ##########
+  coordinator.py                      1
+  dhw_planner.py                      1
+  runs.py                             1
+  tariff.py                           1
+  thermal_model.py                    1
+  valve_store.py                      1
+  zone_learning.py                    1
+  zone_solver.py                      1
+  FAIL errors did not grow  [recorded 0, measured 8 (+8)]
+  FAIL by_code[arg-type] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[no-any-return] did not grow  [recorded 0, measured 7 (+7)]
+  ok   type_ignores did not grow
+
+3 of 11 typing-ruler checks FAILED
+== base rc.txt
+base features rc=1
+base suites rc=1
+base typing rc=0
