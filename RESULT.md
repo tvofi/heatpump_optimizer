@@ -22,7 +22,7 @@ closure-check rc=0
 mutation_table.py rc=0
 stress.py rc=0
 run.sh rc=1
-wave-script: Restore the check source from the base commit <nr>
+wave-script: Restore the check source from the base commit rc=0
 wave-script: Drive the wave script's branching <nr>
 wave-script: Refuse two readers of one concept that disagree <nr>
 wave-script: Show the agreement lane refusing each shape it exists to refuse <nr>
