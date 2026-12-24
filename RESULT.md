@@ -3,7 +3,7 @@ head=3333c94416fe86355faf3857b1c0f17bd2a96e34
 target=3333c94416fe86355faf3857b1c0f17bd2a96e34
 main=0ad00ad3c490ca5b405179bdf6f703acc335f069
 tree=5c677fb8838a0052b882430050eabe94292157f5
-stage=derive_closures
+stage=closure_check
 planned commands and rc:
 structure rc=0
 class_ratchet rc=0
@@ -17,7 +17,7 @@ entities rc=0
 guard_pins rc=0
 tests_run_drift rc=1
 derive_closures rc=0
-closure_check NOT RUN
+closure_check rc=1
 closure_no_copies NOT RUN
 mutation_table NOT RUN
 stress NOT RUN
@@ -113,3 +113,37 @@ FAIL tests_run_drift rc=1: script tests_run_drift
   Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
 
 1 TEST SCRIPT(S) FAILED
+FAIL closure_check rc=1: script closure_check
+note: tests/arch_score.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/arch_score_head.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/backtest.py lists 6 file(s) this run did not touch (safe: over-scoped)
+note: tests/block_duty.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/boost_drift_replay.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/card.mjs lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/card_drift.mjs lists 9 file(s) this run did not touch (safe: over-scoped)
+note: tests/class_ratchet.py lists 77 file(s) this run did not touch (safe: over-scoped)
+note: tests/debug_collect.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/deployment_shape.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/edge.py lists 5 file(s) this run did not touch (safe: over-scoped)
+note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/env_drift.py lists 1 file(s) this run did not touch (safe: over-scoped)
+UNDER-SCOPED: tests/features_model.py really reads 1 file(s) the committed closure does not list:
+    tests/hastub/homeassistant/components/button.py
+note: tests/features_model.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/features_surface.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/finite_boundary.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/golden.py lists 1 file(s) this run did not touch (safe: over-scoped)
+note: tests/guard_pins.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
+note: tests/manual_plan.py lists 2 file(s) this run did not touch (safe: over-scoped)
+note: tests/optimality.py lists 6 file(s) this run did not touch (safe: over-scoped)
+note: tests/plan_view.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/solar_alignment.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/stress.py lists 4 file(s) this run did not touch (safe: over-scoped)
+note: tests/validate.py lists 6 file(s) this run did not touch (safe: over-scoped)
+note: tests/wood_advisor.py lists 4 file(s) this run did not touch (safe: over-scoped)
+
+1 closure(s) are stale. Re-derive the named script:
+    ./tests/derive_closures.sh --single <script>
+and commit tests/closures.json. A full derive_closures.sh off
+Linux replaces node-lane recordings; --single cannot shrink them.
