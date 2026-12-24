@@ -1770,11 +1770,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": "18316ac139aae34ba22847e37cf577de8c60dd02",
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-actuation-lifecycle",
+    "commit": "33b5aef4a5f59c4789d22f2b5dbbe62073a31f55",
     "last_step": null,
-    "next_step": "fixer job fix-actuation-lifecycle claimed; base batch C merged with actuation-release-F 15307de9",
+    "next_step": "review (a1aa9b687ce30f357) and cloud test at 33b5aef4; holds release-F 15307de9 and batch C 18316ac1; join place with acc0",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
    },
    "prework": {
@@ -6841,7 +6841,8 @@
     "Beside the #4908 disinfection carry: a due disinfection either reaches its target or the user is told that it did not, combi store and away included (a643: combi store away with no return or a return in 60 h plans 48.7 C where a separate tank reaches 60.0). A test that fails today belongs to it.",
     "Carried from round 11: #3768 (D1-s1-03, medium, verified; harness: set up on rl.RealHass, wait for the first solve), #3789 (D7-s1-06, low; dev/audit/rounds/round11/D7/s1/m7_layer_edges.py: 13 CARRIER lines, TARGET accuracy carries 5 edges, inputs 4, tariff 2), #3790 (D16-s1-02, low, weakened; dev/audit/rounds/round11/D16/s1/cells.py --no-gates, grep min-cold-tank).",
     "stress.py's check 'cheaper than holding the setpoint' leaves out stored heat: on the shoulder day 2.5 kWh, worth about 0.68 SEK; the 3.96 it shows is the thermostat's cost. Found by the fix review of tank-credit at d41af7ab (probe/pre-solver-tank-credit-d41af7ab-local).",
-    "SEVERITY HIGH, build first when this group starts. A what-if made while away (no planned return) caps the mold floor at the lowered away target; the live plan caps at the configured one (_whatif_solve in coordinator.py, same line on main; 21 C in, -5 C out, 70 % humidity). All readers measured (house away, no planned return, 70 % humidity): card what-if (coldest room 20.76 against 16.0; cost 26.77 against 1.05); price tiles one degree lower and higher (16.0 and 17.0); fuse advisor 20 A to 16 A (its margin of 8.93 kW comes from a plan without the mold floor; near the limit it could call a fuse enough that is not: from reading, not measured). At home, or with a planned return, equal. Harness: tip of branch probe/r12-whatif-mold-away with READERS=1 (not 55bc44a8). The fixer must also check the price tiles monthly money (-35.74 and +35.74), which is worked out another way and was not verified. Repair idea: cap at the asked or configured target as it stood before away."
+    "SEVERITY HIGH, build first when this group starts. A what-if made while away (no planned return) caps the mold floor at the lowered away target; the live plan caps at the configured one (_whatif_solve in coordinator.py, same line on main; 21 C in, -5 C out, 70 % humidity). All readers measured (house away, no planned return, 70 % humidity): card what-if (coldest room 20.76 against 16.0; cost 26.77 against 1.05); price tiles one degree lower and higher (16.0 and 17.0); fuse advisor 20 A to 16 A (its margin of 8.93 kW comes from a plan without the mold floor; near the limit it could call a fuse enough that is not: from reading, not measured). At home, or with a planned return, equal. Harness: tip of branch probe/r12-whatif-mold-away with READERS=1 (not 55bc44a8). The fixer must also check the price tiles monthly money (-35.74 and +35.74), which is worked out another way and was not verified. Repair idea: cap at the asked or configured target as it stood before away.",
+    "#4809 (R12-SEAM-money-tariff, f51da01d) makes two capacity-tariff scenarios work harder: winter/tariff+cycle 1828 -> 2046 evaluations (objective 156.4275 -> 156.1825), shoulder/tariff+pv+cycle 2758 -> 3432 (objective 16.4032, unchanged). Counted on macOS at the merge before and after it, with stress.py's work probe. Probable place: the smooth blend of tied peaks in tariff.py (#4659); that is a reading, not measured."
    ],
    "wave": 12,
    "resume": {
@@ -12552,10 +12553,11 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "handoff",
-    "branch": "handoff/r12-owner-process-flow-card",
+    "stage": "in-progress",
+    "branch": "handoff-wip/r12-process-valve-colour",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
-    "commit": "d6aa05d97bb9130a1bb1bbafe8db0fbea959228e"
+    "commit": "d6aa05d97bb9130a1bb1bbafe8db0fbea959228e",
+    "next_step": "one valve-colour change on ef96c477829c (aa6518b50e56b0732); card tests and join come back at the new head"
    }
   },
   {
