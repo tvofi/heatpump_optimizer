@@ -4470,6 +4470,34 @@ R.check("work a setup stopped waiting for arms and sends nothing, after an unloa
         _lc_got == [(True, [False], 0)] * 2, str(_lc_got))
 
 
+async def _lc_past_bound():
+    """A save past the bound, a named background start, and a failed setup's write in flight at the next setup."""
+    hass, entry, coord, landed = await _lc_setup()
+    names, make = [], hass.async_create_background_task
+    hass.async_create_background_task = lambda coro, name, eager_start=True: names.append(name) or make(coro, name)
+    coord.tasks.spawn(_asyncio.sleep(0), stop=True, background="lc")
+    save = coord.tasks.spawn(_asyncio.sleep(30))
+    await _asyncio.sleep(0)
+    await _lc_unload(hass, entry)
+    ended = save.done()
+    hass, entry, coord, landed = await _lc_setup()
+    coord.tasks.spawn(_lc_cut(hass, entry, coord), stop=True)
+    await _asyncio.sleep(0.03)
+    coord._release_failed_setup()
+    early = _lc_of(landed, "switch.hp")
+    with _lc_mock.patch.object(_lc_et, "END_WAIT_S", 5.0):
+        await _lc_et.settled(entry)
+    return names, ended, early, _lc_of(landed, "switch.hp")
+
+
+with _lc_mock.patch.object(_lc_et, "END_WAIT_S", 0.05):
+    _lc_got = _lc_run(_lc_past_bound())
+R.check("a save still running at the bound has ended when the unload returns; background work starts under its name",
+        _lc_got[:2] == (["lc"], True), str(_lc_got))
+R.check("the retry of a failed setup waits for the write that setup left in flight",
+        _lc_got[2:] == ([], ["off"]), str(_lc_got))
+
+
 async def _lc_ended_twice():
     """What an unload callback after a whole unload starts, and what a second end cancels."""
     hass, entry, coord, _landed = await _lc_setup()
@@ -4522,6 +4550,8 @@ async def _lc_released():
     with _lc_mock.patch.object(_lc_cm, "_await_optimize", _broken):
         await coord.async_run_optimization()
     loud = list(heard)
+    with _lc_mock.patch.object(_lc_so, "on_ledger_loaded", lambda *a: loud.append("backfill")):
+        await coord._async_load_ledger()
     with _lc_mock.patch.object(_lc_so, "_external_installed", _slow_installed), \
             _lc_mock.patch.object(_lc_cm, "_await_optimize", _solve), \
             _lc_mock.patch.object(_lc_cm, "load_mapping", _load), \
@@ -4548,8 +4578,9 @@ async def _lc_released():
 _lc_got = _lc_run(_lc_released())
 R.check("an unload ends both offer searches and the running refresh, and no listener hears of the released entry; "
         "control: a loaded entry's listener hears a solve begin and end",
-        _lc_got[0] == (2, 0, True, 0) and _lc_got[2] == [False, False], str(_lc_got))
-R.check("a ledger read that lands after the unload starts no backfill", _lc_got[1] == [], str(_lc_got))
+        _lc_got[0] == (2, 0, True, 0) and _lc_got[2][:2] == [False, False], str(_lc_got))
+R.check("a ledger read that lands after the unload starts no backfill; control: a loaded entry's does",
+        _lc_got[1] == [] and _lc_got[2][2:] == ["backfill"], str(_lc_got))
 
 
 async def _lc_steady():
