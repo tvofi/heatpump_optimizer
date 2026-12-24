@@ -728,6 +728,36 @@ def _commit_runs(
         return first, scope
 
 
+#: How many times :func:`_served_space` re-solves around the steps it bars before it only clears them.
+_SERVED_ROUNDS = 3
+
+
+def _served_space(
+    opt: HeatPumpOptimizer, space: np.ndarray, scope: _Scope, dhw: np.ndarray, maxiter: int,
+) -> tuple[np.ndarray, _Scope]:
+    """A solved space plan without the draw no leg serves (#4655), and the scope it is scored in.
+
+    Which steps the arbiter collapses to hot water depends on the solved levels, so they are read off
+    the solution. Each is barred, a forced-on pin's too, as its headroom there is 0, and the levels
+    are re-solved around the bars, which only grow. The plan and scope themselves where every heating draw is served."""
+    floor, rule = _duty_floor(opt), _leg_rule(opt)
+    for _ in range(_SERVED_ROUNDS):
+        served = duty_legs.served_heating(space, dhw, floor, rule)
+        if served is space:
+            break
+        bounds = [(0.0, 0.0) if off else b for b, off in zip(scope[0], served != space)]
+        space, scope = served, (bounds, *scope[1:])
+        if _engaged(opt):
+            solved = _resolved_runs(opt, dhw, maxiter, [(space, scope)])
+            space = space if solved is None else solved[1]
+        else:
+            space = np.asarray(_lbfgsb_run(
+                scope[1], scope[2], space, bounds, (dhw,), maxiter, dict[bytes, Any]()).x, dtype=float)
+    else:
+        space = duty_legs.served_heating(space, dhw, floor, rule)
+    return space, scope
+
+
 def _padded_nonneg(values: Any, n_steps: int) -> np.ndarray:
     """A per-step series clipped at zero and fitted to the horizon: cut to
     ``n_steps``, or padded with zeros when the forecast is shorter."""
@@ -2076,6 +2106,7 @@ def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_m
     """W(S, D): the levels :func:`_realize_joint` ships and the space heat the walk receives through the
     vector the adopted solve scored with, never a rebuilt one (:func:`_shipped_and_received`)."""
     space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, opt.model.params.min_electrical_power, p_max)
+    space = duty_legs.served_heating(space, dhw, _duty_floor(opt), _leg_rule(opt))
     return space, dhw, _shipped_and_received(opt, space, dhw, opt._space_avail)[2]
 
 
@@ -5211,6 +5242,7 @@ class HeatPumpOptimizer:
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
+            power, shipped = _served_space(self, power, shipped, dhw_plan, 300)
             # The adopted plan publishes with the vector it was scored with.
             self._space_avail = shipped[3]
             return (
