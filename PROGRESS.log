@@ -2,3 +2,4 @@
 1798142864 CKPT whole test started: plan written, driver running detached snapshot 0c25f7389b54
 1798143235 CKPT driver running; waiting for done-whole snapshot be37c20761c3
 1798143802 CKPT driver still running at 20:21; waiting snapshot 6dc9341e9637
+1798144257 CKPT driver still running at 20:29; waiting snapshot c0033ef669a1
