@@ -37,6 +37,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from collections.abc import Iterable
+from . import const
 from .const import (
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
@@ -192,11 +194,10 @@ class ChargeOffset:
         """Load a stored window whole; one sample non-finite or outside
         [0, FLOW_SUPPLY_MAX_C] leaves the learner empty, at its prior."""
         try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+            got = [float(x) for x in data]
         except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
-            self.samples = got
+            got = []
+        self.samples = got[-CHARGE_OFFSET_WINDOW:] if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got) else []
 
 
 def coupling_phi_sample(c_w_kwh_k: float, d_wood_k_per_h: float, q_wood_loss_kw: float, wood_draw_kw: float,
@@ -249,7 +250,7 @@ class CouplingShare:
     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
     rate: tuple[float, float] | None = None
 
-    def advance_wood(self, ts: float, wood_c: float | None) -> tuple[float, float] | None:
+    def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
         last, or None with no usable pair (a missing reading or a gap past the horizon drops it)."""
         self.rate = None
@@ -257,7 +258,7 @@ class CouplingShare:
         if prev is None or self._anchor is None:
             return None
         dt_h = (ts - prev[0]) / 3600.0
-        if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
+        if not 0.0 < dt_h <= max_h:
             return None
         self.rate = (dt_h, (self._anchor[1] - prev[1]) / dt_h)
         return self.rate
@@ -280,11 +281,20 @@ class CouplingShare:
     def restore(self, data: Any) -> None:
         """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
         try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+            got = [float(x) for x in data]
         except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= 1.0 for x in got):
-            self.samples = got
+            got = []
+        self.samples = got[-CHARGE_OFFSET_WINDOW:] if all(0.0 <= x <= 1.0 for x in got) else []
+
+
+#: The parts of the learned flow bias each entity's readings were folded into.
+FLOW_BIAS_ENTITIES: dict[str, tuple[str, ...]] = {
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: ("bias_k", "samples", "charge_space", "charge_dhw", "coupling"),
+    const.CONF_BUFFER_TANK_TEMP_ENTITY: ("charge_space", "coupling"),
+    const.CONF_DHW_TEMP_ENTITY: ("charge_dhw",),
+    const.CONF_WOOD_TANK_TOP_ENTITY: ("coupling",),
+    const.CONF_WOOD_TANK_BOTTOM_ENTITY: ("coupling",),
+}
 
 
 @dataclass
@@ -430,9 +440,9 @@ class FlowCurveBias:
         elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:
             self.charge_dhw.observe(supply, tank_c, ceiling_c=ceiling_c)
 
-    def advance_coupling(self, now: datetime, wood_c: float | None) -> None:
+    def advance_coupling(self, now: datetime, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> None:
         """Move the coupling share's wood-tank anchor: every closing interval, whatever the gates."""
-        self.coupling.advance_wood(now.timestamp(), wood_c)
+        self.coupling.advance_wood(now.timestamp(), wood_c, max_h)
 
     def fold_coupling(self, dhw_share: float, share_limit: float, plant: tuple[ThermalParameters, ThermalModel],
                       state: ThermalState, power_kw: float | None, heat_kw: float | None,
@@ -443,6 +453,12 @@ class FlowCurveBias:
         if rate is None or dhw_share > share_limit or power_kw is None or heat_kw is None or detector.heating():
             return
         self.coupling.observe_share(coupling_sample(plant[0], plant[1], state, power_kw, heat_kw, rate))
+
+    def void(self, parts: Iterable[str]) -> None:
+        """Return each named part to its unlearned state."""
+        fresh = FlowCurveBias()
+        for part in parts:
+            setattr(self, part, getattr(fresh, part))
 
     # -- persistence --------------------------------------------------------
 
