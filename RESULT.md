@@ -15,7 +15,7 @@ closure no-copies rc=0 (13 s, logs/006.log)
 policy_lint rc=0 (70 s, logs/007.log)
 structure rc=0 (50 s, logs/008.log)
 class_ratchet rc=0 (84 s, logs/009.log)
-run.sh: NOT RUN to its end yet: running for 43 min, last line: [16:01:52] start  python3 tests/arch_score_head.py
+run.sh: NOT RUN to its end yet: running for 46 min, last line: [16:03:57] ok     python3 tests/arch_score_head.py (125s)
 features: NOT RUN
 features_actuation: NOT RUN
 features_cycle: NOT RUN
