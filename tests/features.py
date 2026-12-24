@@ -27951,7 +27951,7 @@ R.check(
 # boundary: nothing it returns may alias the coordinator's live objects.
 _ss_coord = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data=_LC_DATA))
 _ss_record = _solve_record_now(_ss_coord)
-_ss_state, _ss_opt = _ss_record.inputs.state, _ss_record.optimizer()
+_ss_state, _ss_opt = _ss_record.inputs.state, _ss_coord._pipeline.reads.optimizer(_ss_record)
 R.check(
     "the snapshot state is a copy, not the live state",
     _ss_state is not _ss_coord._current_state,
@@ -32553,11 +32553,10 @@ class _StSeams:
         self.optimize, self.off_loop, self.built = [], [], []
         self._pair_error, self._worker_error = pair_error, worker_error
         self._real = (_st_cmod._await_optimize, _st_cmod._await_off_loop,
-                      _st_cmod._await_process, _st_cmod._warm_seeded,
-                      _st_cmod.SolveRecord.optimizer)
+                      _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer)
 
     def __enter__(self):
-        real_opt, real_off, real_proc, real_seed, real_rec = self._real
+        real_opt, real_off, real_proc, real_seed = self._real
 
         async def _opt(hass, optimizer, inputs):
             self.optimize.append((optimizer, inputs))
@@ -32575,23 +32574,17 @@ class _StSeams:
                 raise self._worker_error
             return await real_proc(hass, fn, *args)
 
-        def _seed(coord, optimizer):
-            self.built.append(optimizer)
-            return real_seed(coord, optimizer)
-
-        def _rec(record):
-            made = real_rec(record)
-            self.built.append(made)
+        def _seed(pipe, record):
+            self.built.append(made := real_seed(pipe, record))
             return made
 
         _st_cmod._await_optimize, _st_cmod._await_off_loop = _opt, _off
-        _st_cmod._await_process, _st_cmod._warm_seeded = _proc, _seed
-        _st_cmod.SolveRecord.optimizer = _rec
+        _st_cmod._await_process, _st_cmod.SolvePipeline._optimizer = _proc, _seed
         return self
 
     def __exit__(self, *exc):
         (_st_cmod._await_optimize, _st_cmod._await_off_loop, _st_cmod._await_process,
-         _st_cmod._warm_seeded, _st_cmod.SolveRecord.optimizer) = self._real
+         _st_cmod.SolvePipeline._optimizer) = self._real
 
     def counts(self):
         return len(self.optimize), len(self.off_loop)
@@ -40108,7 +40101,7 @@ R.check(
 _wf_adv = inspect.getsource(_Coord._maybe_run_fuse_advisor)
 R.check(
     "and the advisor declines to answer at all while a channel is blocked",
-    "space_blocked or self._pump_signals.dhw_blocked" in _wf_adv,
+    "if signals.space_blocked or signals.dhw_blocked else None" in _wf_adv,
     "a month in which the pump could not heat is not evidence about how "
     "many amperes the house needs",
 )
@@ -46508,12 +46501,12 @@ from heatpump_optimizer.coordinator import (  # noqa: E402
 from heatpump_optimizer.diagnosis import diagnose_record as _g3_diagnose
 from heatpump_optimizer.optimizer import optimize_in_process as _g3_opt_job
 
-_g3_run = inspect.getsource(Coord.async_run_optimization)
+_g3_run = inspect.getsource(Coord._pipeline.func)
 _g3_sim = inspect.getsource(Coord.async_simulate) + inspect.getsource(Coord._whatif_solve)
 _g3_diag = inspect.getsource(Coord.async_diagnose_interval)
 R.check(
     "async_run_optimization submits a picklable job, not a lambda",
-    "_await_optimize" in _g3_run and "lambda:" not in _g3_run,
+    "_await_optimize(self.hass, optimizer, inputs)" in _g3_run,
 )
 R.check(
     "async_simulate submits a picklable job, not a lambda",
@@ -50955,8 +50948,8 @@ R.check(
     repr(_g9_unready),
 )
 R.check(
-    "live async_run_optimization source does not mention wood_slots",
-    "wood_slots" not in inspect.getsource(Coord.async_run_optimization),
+    "live _solve_record source does not mention wood_slots",
+    "wood_slots" not in inspect.getsource(Coord._solve_record),
 )
 
 
@@ -86540,20 +86533,23 @@ _sr_vocab = {
 _sr_adopt_sites = []
 _sr_unvocab = []
 _sr_causes = set()
-for _sr_name in ("coordinator.py", "boost.py"):
-    _sr_mod = {"coordinator.py": _sr_cmod, "boost.py": _sr_boost}[_sr_name]
+for _sr_name in ("coordinator.py", "boost.py", "solve_pipeline.py"):
+    _sr_mod = {"coordinator.py": _sr_cmod, "boost.py": _sr_boost}.get(_sr_name, _sr_cmod)
     _sr_tree = _sr_ast.parse(
         (_sr_Path(_sr_cmod.__file__).parent / _sr_name).read_text()
     )
+    # ``adopt=lambda ...`` relays the pipeline's own ``effects.adopt(action, now)``, a site there.
+    _sr_relay = {id(_k.value.body) for _k in _sr_ast.walk(_sr_tree)
+                 if isinstance(_k, _sr_ast.keyword) and _k.arg == "adopt" and isinstance(_k.value, _sr_ast.Lambda)}
     for _sr_node in _sr_ast.walk(_sr_tree):
         if not (
             isinstance(_sr_node, _sr_ast.Call)
             and isinstance(_sr_node.func, _sr_ast.Attribute)
-            and _sr_node.func.attr == "adopt_plan"
+            and _sr_ast.unparse(_sr_node.func).endswith((".adopt_plan", ".effects.adopt"))
             and len(_sr_node.args) >= 2
-        ):
+        ) or id(_sr_node) in _sr_relay:
             continue
-        _sr_arg = _sr_node.args[1]
+        _sr_arg = _sr_node.args[_sr_node.func.attr == "adopt_plan"]
         if isinstance(_sr_arg, _sr_ast.Call) and \
                 getattr(_sr_arg.func, "attr", None) == "get_current_action":
             _sr_adopt_sites.append((_sr_name, _sr_node.lineno, "plan"))
@@ -94305,10 +94301,10 @@ _cpd_c = _cp_coord(**_CP_PROBE_CFG)
 _cpd_hub = _cp_cmod._ctx_of(_cpd_c)._thermal_params
 _cpd_hub_max = float(_cpd_hub.max_electrical_power)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 12, _cpd_time.time())
-_cpd_band_c = _cp_cmod._solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config)
+_cpd_band_c = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
 _cpd_cfg_c, _cpd_params_c, _cpd_state_c = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_c)
 _cpd_c._accuracy.draw = _cp_store([0.5 * _cpd_hub_max] * 11, _cpd_time.time())
-_cpd_band_11 = _cp_cmod._solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config)
+_cpd_band_11 = _cp_cmod.solve_record.solve_band(_cpd_c._accuracy.draw, _cpd_hub, _cp_cmod._ctx_of(_cpd_c)._config, _cpd_time.time())
 _cpd_params_11 = _cpd_c._solve_hubs(8, banded=False, band=_cpd_band_11)[1]
 R.check(
     "invariants 1 and 3(iv): twelve store samples at half the hub's maximum put the learned "
@@ -94321,17 +94317,17 @@ R.check(
     and _cpd_params_11.min_electrical_power == _cpd_hub.min_electrical_power,
     f"{_cpd_band_c} copy {_cpd_params_c.max_electrical_power} hub {_cpd_hub.max_electrical_power}",
 )
-# ``_band_fields`` itself, fed bands whose figures differ from the hub's: a
+# ``band_fields`` itself, fed bands whose figures differ from the hub's: a
 # configured band books nothing (the copy keeps the hub's figures byte for
 # byte), the learned band books its own top and bottom (null control).
 _cpd_bf_cfg = _cp_cmod.draw_range.SolveBand(5.0, 9.0, 2.0, "configured", "awaiting_probe", None, 0, None)
 _cpd_bf_probe = _cp_cmod.draw_range.SolveBand(5.0, 3.0, 1.0, "ceiling_probe", "measured_below_configured", 3.0, 12, None)
 R.check(
-    "_band_fields: a configured band returns no fields; a ceiling_probe band returns its "
+    "band_fields: a configured band returns no fields; a ceiling_probe band returns its "
     "max and min as the solve copy's electrical power range",
-    _cp_cmod._band_fields(_cpd_bf_cfg) == {}
-    and _cp_cmod._band_fields(_cpd_bf_probe) == {"max_electrical_power": 3.0, "min_electrical_power": 1.0},
-    f"{_cp_cmod._band_fields(_cpd_bf_cfg)} {_cp_cmod._band_fields(_cpd_bf_probe)}",
+    _cp_cmod.solve_record.band_fields(_cpd_bf_cfg) == {}
+    and _cp_cmod.solve_record.band_fields(_cpd_bf_probe) == {"max_electrical_power": 3.0, "min_electrical_power": 1.0},
+    f"{_cp_cmod.solve_record.band_fields(_cpd_bf_cfg)} {_cp_cmod.solve_record.band_fields(_cpd_bf_probe)}",
 )
 # Invariant 3 through the live cycle: the plan is stamped with the band it
 # was solved on, and the arbiter and the payload read the stamp until the next
@@ -101796,12 +101792,12 @@ _mf_c = _mf_cmod.HeatPumpOptimizerCoordinator(FakeHass(), _r9f13_entry(data=_mf_
 _mf_hub = _mf_cmod._ctx_of(_mf_c)._thermal_params
 _mf_lo, _mf_hi = float(_mf_hub.min_electrical_power), float(_mf_hub.max_electrical_power)
 _mf_c._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
-_mf_cband = _mf_cmod._solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config)
+_mf_cband = _mf_cmod.solve_record.solve_band(_mf_c._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c)._config, _cpd_time.time())
 _mf_copy = _mf_c._solve_hubs(8, banded=False, band=_mf_cband)[1]
 _mf_c2 = _mf_cmod.HeatPumpOptimizerCoordinator(
     FakeHass(), _r9f13_entry(data={k: v for k, v in _mf_on_off.items() if k != "compressor_modulation"}))
 _mf_c2._accuracy.draw = _mf_dr.DrawRange(floor_kw=_mf_lo * 2.0, config=(_mf_lo, _mf_hi))
-_mf_cband2 = _mf_cmod._solve_band(_mf_c2._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c2)._config)
+_mf_cband2 = _mf_cmod.solve_record.solve_band(_mf_c2._accuracy.draw, _mf_hub, _mf_cmod._ctx_of(_mf_c2)._config, _cpd_time.time())
 R.check(
     "metered floor, coordinator: an on/off compressor (levels clamped) books a learned floor of "
     "twice the hub's minimum in the solve copy, its top and the hub untouched; a duty-cycling "
@@ -101809,7 +101805,7 @@ R.check(
     _mf_cband.min_reason == "measured" and _mf_copy.min_electrical_power == 2.0 * _mf_lo
     and _mf_copy.max_electrical_power == _mf_hi and _mf_hub.min_electrical_power == _mf_lo
     and _mf_cband2.min_reason == "cycled"
-    and _mf_cmod._band_fields(_mf_cband2) == {},
+    and _mf_cmod.solve_record.band_fields(_mf_cband2) == {},
     f"{_mf_cband} copy {_mf_copy.min_electrical_power} {_mf_cband2.min_reason}",
 )
 
