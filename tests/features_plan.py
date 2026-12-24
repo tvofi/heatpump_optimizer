@@ -11360,6 +11360,41 @@ R.check(
     and max(np.subtract(_nz_up_tracks[0][1], _nz_up_tracks[2][1])) > 0.1,
     repr([track[3] for track in _nz_up_tracks]),
 )
+def _nz_dhw_gain(k, **plant):
+    """What 1 kW in the last of ``k`` groups adds to each group's end temperature with hot water made meanwhile."""
+    opt, ends = _nz_opt([_NzSpec(f"g{i}", f"g{i}") for i in range(k)], dhw=True, **plant), []
+    for room in (np.tile(np.eye(k)[-1], (8, 1)), None):
+        end = []
+        opt.model.simulate_trajectory_with_dhw(
+            _nz_replace(_NZ_START, dhw_temperature=45.0), np.zeros(8), np.full(8, 1.0),
+            _nz_replace(_nz_calm(8, -5.0), room_heat_kw=room), end_state=end)
+        ends.append(end[0].zone_temperatures)
+    return np.subtract(*ends)
+
+
+_nz_dhw_gains = {}
+for _nz_k, (_nz_name, _nz_plant_kw) in _nz_it.product((1, 2, 3, 6), (("none", {}), ("valve", _NZ_VALVED))):
+    try:
+        _nz_dhw_gains[_nz_k, _nz_name] = _nz_dhw_gain(_nz_k, **_nz_plant_kw)
+    except IndexError:
+        _nz_dhw_gains[_nz_k, _nz_name] = np.full(_nz_k, np.nan)
+R.check(
+    "with hot water on, a room source in the last of one, two, three and six groups warms that group and no other; behind a "
+    "valve the others gain only what that group then leaves of the tank's heat",
+    all(gain[-1] > 0.5 and np.max(gain[:-1], initial=0.0) <= (0.1 * gain[-1] if name == "valve" else 0.0)
+        for (_, name), gain in _nz_dhw_gains.items()),
+    repr({key: gain.round(3).tolist() for key, gain in _nz_dhw_gains.items()}),
+)
+_nz_dhw_lit = {}
+for _nz_k in (1, 3):
+    _nz_specs_k = [_NzSpec(f"g{i}", f"g{i}") for i in range(_nz_k)]
+    _nz_dhw_opt = _nz_opt(_nz_specs_k, dhw=True)
+    _nz_dhw_lit[_nz_k] = _nz_warmed(_nz_dhw_opt, _nz_stove(_nz_dhw_opt, f"g{_nz_k - 1}", _nz_specs_k))[:, -1]
+R.check(
+    "the plan with hot water takes the last group's source at one and at three groups",
+    all(gain[-1] > 0.1 and np.max(np.abs(gain[:-1]), initial=0.0) < 1e-9 for gain in _nz_dhw_lit.values()),
+    repr(_nz_dhw_lit),
+)
 _nz_means = [_dsp_om._day_mean_weather(_nz_replace(_nz_calm(24, -5.0), room_heat_kw=rows), 24).room_heat_kw
              for rows in (np.outer(np.arange(24.0), np.arange(1.0, k + 1.0)) for k in (1, 2, 3, 5))]
 R.check(

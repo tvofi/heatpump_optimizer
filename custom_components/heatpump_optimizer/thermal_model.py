@@ -4316,7 +4316,7 @@ class ThermalModel:
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
                 ext_kw[i], targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, buffer_exo_kw=exo_i, source=lift[i],
-                room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
+                room_heat_kw=None if room_kw is None else tuple(room_kw[i].tolist()),
                 level_kw=level, limits=limits)
             source_kw[i] = self._step_source_kw
 
