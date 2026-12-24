@@ -28,6 +28,8 @@ def unsolved_payload() -> SolvedSlice
 
 **One simplification, checked:** the rows took their zone flag from the payload key `two_zone_enabled`, which `_thermal_view` copies from the same `ThermalParameters`; no later view writes that key. They now read `params.two_zone_enabled` directly.
 
+**Imports, corrected after the approval.** The first patch raised two gated counts: `layer_violations` 2 to 4, because published_plan imported `OptimizationResult` and `AccuracyTracker` at run time and so reached the solver and Home Assistant, and `unloaded_package_imports` 0 to 1, because `coordinator.py` kept its import of plan_slots. The two types are now imported under `TYPE_CHECKING` and the unused line is gone: 2 and 0 again, on P1 and on every later part.
+
 **Files:** `coordinator.py`, published_plan (new), `payload.py` (two docstrings), `entity.py` (one docstring), `tests/seam_map.json` (two entries leave), a closure for the new module, the module map in `docs/architecture.md`. Tests that name a moved function change the name and hand in the arguments: `tests/features.py` (22 lines), `tests/features_plan.py` (9), `tests/plan_view.py` (4), `tests/guard_pins.py` (2), `tests/entities.py` (1). Killed-by records of `tests/mutation_ledger/killed_by/coordinator.py/` for the five functions move with them. `tests/features.py` takes no new line; new checks go in `tests/features_plan.py`.
 
 **Pins** (new checks): the solved and the unsolved slice carry the same key set (kept, now on return values); `solved_payload` called twice on one plan returns equal slices and changes neither the plan nor the action; the module imports neither `coordinator.py` nor Home Assistant.

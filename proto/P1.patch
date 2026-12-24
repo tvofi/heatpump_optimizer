@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 43f9f051e5..f94d91069f 100644
+index 43f9f051e5..b0b1f72179 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -56,9 +56,7 @@ from .payload import (
@@ -46,7 +46,15 @@ index 43f9f051e5..f94d91069f 100644
  from . import hybrid_source, learning_freeze, room_source
  from . import heat_curve
  from . import mixing_valve
-@@ -384,7 +380,6 @@ from .thermal_model import (
+@@ -313,7 +309,6 @@ from .price_model import (
+ )
+ from . import sysid
+ from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
+-from .plan_slots import plan_slots
+ from .plan_step import PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
+ from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
+ from .grid_fee import (
+@@ -384,7 +379,6 @@ from .thermal_model import (
      levels_clamped,
      immersion_level_kw,
      immersion_over,
@@ -54,7 +62,7 @@ index 43f9f051e5..f94d91069f 100644
      planned_draw_runs,
      flow_setpoint_driven, probe_install,
      delivered_heat_kw,
-@@ -445,23 +440,6 @@ _WIND_UNIT_TO_MS = {
+@@ -445,23 +439,6 @@ _WIND_UNIT_TO_MS = {
  }
  
  
@@ -78,7 +86,7 @@ index 43f9f051e5..f94d91069f 100644
  def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
      """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
      if not isinstance(raw, str):
-@@ -3207,131 +3185,6 @@ def _liquid_fraction(
+@@ -3207,131 +3184,6 @@ def _liquid_fraction(
              1.0,
          )
  
@@ -210,7 +218,7 @@ index 43f9f051e5..f94d91069f 100644
  def _effective_house_heat_loss(
      params: ThermalParameters, scale: float
  ) -> float:
-@@ -4842,180 +4695,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4842,180 +4694,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              )
          await save_held(self._thermal_learning_store, "learned thermal parameters", save)
  
@@ -391,7 +399,7 @@ index 43f9f051e5..f94d91069f 100644
      # ------------------------------------------------------------------
      # Measured power, COP learning and external heat detection
      # ------------------------------------------------------------------
-@@ -8050,12 +7729,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -8050,12 +7728,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          if manual_state is not None:
              data["manual_plan"] = manual_state
  
@@ -412,10 +420,10 @@ index 43f9f051e5..f94d91069f 100644
      # Persistence for the new learners
 diff --git a/custom_components/heatpump_optimizer/published_plan.py b/custom_components/heatpump_optimizer/published_plan.py
 new file mode 100644
-index 0000000000..cd28e12b90
+index 0000000000..e292282f04
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/published_plan.py
-@@ -0,0 +1,338 @@
+@@ -0,0 +1,340 @@
 +"""The solved half of the published payload: what one plan looks like to an entity.
 +
 +Pure: a plan, the running action and the few settings a view is drawn with come
@@ -425,13 +433,11 @@ index 0000000000..cd28e12b90
 +
 +from __future__ import annotations
 +
-+from typing import Any
++from typing import TYPE_CHECKING, Any
 +
 +import numpy as np
 +
 +from . import heat_price
-+from .accuracy import AccuracyTracker
-+from .optimizer import OptimizationResult
 +from .payload import (
 +    CurrentAction,
 +    DhwForecastStep,
@@ -443,6 +449,10 @@ index 0000000000..cd28e12b90
 +)
 +from .plan_slots import plan_slots
 +from .thermal_model import ThermalParameters, partload_factor, plan_step_runs
++
++if TYPE_CHECKING:
++    from .accuracy import AccuracyTracker
++    from .optimizer import OptimizationResult
 +
 +
 +def plain_types(value: Any) -> Any:

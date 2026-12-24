@@ -1,8 +1,8 @@
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index f94d91069f..1130ac277e 100644
+index b0b1f72179..67f3d0c715 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -7185,7 +7185,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7184,7 +7184,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
  
          if await heat_curve.publish(
              self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
@@ -11,7 +11,7 @@ index f94d91069f..1130ac277e 100644
          ):
              # One held back or failed by an arm stays owed, and is not the displace in force.
              self._ecl110_last_payload = legacy_payload
-@@ -7218,13 +7218,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7217,13 +7217,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
  
      async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
          """Step-derived writers (best-effort); True if freq or valve still owes a write (#4409)."""
@@ -39,7 +39,7 @@ index f94d91069f..1130ac277e 100644
  
      async def _command_valve_target(self) -> bool:
          """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
-@@ -7249,7 +7256,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7248,7 +7255,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)
          valve = self._valve_target
          if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
@@ -48,7 +48,7 @@ index f94d91069f..1130ac277e 100644
              lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id),
          ):
              return False
-@@ -7296,12 +7303,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7295,12 +7302,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                            self._plan_age_minutes() or 0.0, self._solve_failures)
              return
  
@@ -63,7 +63,7 @@ index f94d91069f..1130ac277e 100644
  
      async def _write_supply(self, on: bool) -> None:
          """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""
-@@ -10201,7 +10208,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -10200,7 +10207,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              return target != self._freq_watchdog.commanded  # True: refused and unheld, the step tick retries it
          try:
              if not await self._freq_watchdog.command(

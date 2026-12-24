@@ -282,20 +282,19 @@ index 0000000000..b07ca1d79e
 +            h["dhw_temp_lo"], h["dhw_temp_hi"], h["dhw_reason"], h["dhw_heat_price"])
 +    ]
 diff --git a/custom_components/heatpump_optimizer/published_plan.py b/custom_components/heatpump_optimizer/published_plan.py
-index cd28e12b90..5d3c270305 100644
+index e292282f04..4e08927ae6 100644
 --- a/custom_components/heatpump_optimizer/published_plan.py
 +++ b/custom_components/heatpump_optimizer/published_plan.py
-@@ -7,7 +7,7 @@ caller names every input a view stands on.
+@@ -7,15 +7,15 @@ caller names every input a view stands on.
  
  from __future__ import annotations
  
--from typing import Any
-+from typing import Any, cast
+-from typing import TYPE_CHECKING, Any
++from typing import TYPE_CHECKING, Any, cast
  
  import numpy as np
  
-@@ -16,8 +16,8 @@ from .accuracy import AccuracyTracker
- from .optimizer import OptimizationResult
+ from . import heat_price
  from .payload import (
      CurrentAction,
 -    DhwForecastStep,
@@ -305,7 +304,7 @@ index cd28e12b90..5d3c270305 100644
      PlanViews,
      SolvedSlice,
      SpaceForecastStep,
-@@ -83,138 +83,78 @@ def dhw_confidence_band(
+@@ -85,138 +85,78 @@ def dhw_confidence_band(
      return lo, hi
  
  
@@ -505,7 +504,7 @@ index cd28e12b90..5d3c270305 100644
  
  
  def solved_payload(
-@@ -225,29 +165,11 @@ def solved_payload(
+@@ -227,29 +167,11 @@ def solved_payload(
  
      Split out of ``_build_data_dict`` so the assembler stays a facade over
      the subsystem views; every key here is read off ``result`` or off one
@@ -539,7 +538,7 @@ index cd28e12b90..5d3c270305 100644
      data: SolvedSlice = {
          "predicted_cost": result.predicted_cost,
          "baseline_cost": result.baseline_cost,
-@@ -258,7 +180,6 @@ def solved_payload(
+@@ -260,7 +182,6 @@ def solved_payload(
          "solve_time_ms": result.solve_time_ms,
          "dhw_heating_cost": result.dhw_heating_cost,
          "dhw_heating_active": current_action.get("dhw_heating_active", False),
@@ -547,7 +546,7 @@ index cd28e12b90..5d3c270305 100644
          # Predictive info. Numpy scalars are converted to plain
          # Python types because these values end up in entity
          # attributes, which Home Assistant must serialize.
-@@ -271,35 +192,7 @@ def solved_payload(
+@@ -273,35 +194,7 @@ def solved_payload(
          "plan_price_known": result.price_known,
          "space_plan": views["space_plan"],
          "dhw_plan": views["dhw_plan"],
@@ -584,7 +583,7 @@ index cd28e12b90..5d3c270305 100644
      }
      # The why-now drivers of the step the action came from; absent when the
      # action carries none, which the card reads as "no data".
-@@ -325,9 +218,8 @@ def unsolved_payload() -> SolvedSlice:
+@@ -327,9 +220,8 @@ def unsolved_payload() -> SolvedSlice:
          "solve_time_ms": 0,
          "dhw_heating_cost": 0.0,
          "dhw_heating_active": False,
