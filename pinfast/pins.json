@@ -1,1 +1,32 @@
-{}
+{
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_user GUARD_OFF 16844f12": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if not error:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=32."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error GUARD_OFF 9d89b8ee": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not token:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_entity GUARD_OFF 27c5839b": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not isinstance(value, str) or _ENTITY_ID.fullmatch(value) is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys BOOLOP fa762c6f": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if isinstance(value, Mapping) and isinstance(kept, Mapping):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(value, Mapping) or isinstance(kept, Mapping):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:deserialize_zone_groups GUARD_OFF 2b13ef97": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if lost := _lost_keys(item, back):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:is_valid_group_id BOOLOP 58bed023": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return isinstance(value, str) and _GROUP_ID.fullmatch(value) is not None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return isinstance(value, str) or _GROUP_ID.fullmatch(value) is not None`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  }
+}

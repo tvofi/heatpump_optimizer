@@ -1,14 +1,32 @@
 {
+ "tests/assistant.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 3.4,
+  "harmless": "LIVES"
+ },
  "tests/backtest.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 104.8,
   "harmless": "not needed"
  },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 32.5,
+  "harmless": "LIVES"
+ },
  "tests/features.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 1465.1,
+  "harmless": "LIVES"
+ },
+ "tests/features_inputs.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 37.0,
   "harmless": "LIVES"
  },
  "tests/features_model.py": {

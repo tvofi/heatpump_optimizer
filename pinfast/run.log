@@ -27,3 +27,18 @@
 17:58:55 PASS no working copy is left behind 
 17:58:55 SELF-TEST PASS
 17:59:00 borrowed from ciproxy/pinfast-b-dbf2bd90-t2: 24 drivers timed or traced, 6 unchanged runs, 8 harmless runs
+17:59:24 11 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/config_flow.py:186
+18:00:39 unchanged tests/config_flow_steps.py: rc=0 failed=0 33s
+18:00:39 KILLED custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF by tests/config_flow_steps.py (31s): Tibber without a token is tibber_token_required
+18:00:39 crash only custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP under tests/config_flow_steps.py: KeyError: 'errors'
+18:00:39 KILLED custom_components/heatpump_optimizer/config_flow.py:2783 GUARD_OFF by tests/config_flow_steps.py (33s): a valid first screen offers finish-setup-now; and carries the plant identity as the flow's unique id; the same answers a second time abort as already_configured
+18:00:39 crash only custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF under tests/config_flow_steps.py: NameError: name 'error' is not defined
+18:00:40 crash only custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF under tests/config_flow_steps.py: NameError: name 'key' is not defined
+18:00:42 unchanged tests/features_inputs.py: rc=0 failed=0 37s
+18:00:42 KILLED custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
+18:00:42 KILLED custom_components/heatpump_optimizer/zone_groups.py:95 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
+18:00:42 KILLED custom_components/heatpump_optimizer/zone_groups.py:208 BOOLOP by tests/features_inputs.py (42s): the reader refuses each payload one step outside a rule, naming the rule
+18:00:42 KILLED custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
+18:00:44 unchanged tests/assistant.py: rc=0 failed=0 3s
+18:00:44 crash only custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP under tests/assistant.py: KeyError: 'errors'
+18:00:44 crash only custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF under tests/assistant.py: NameError: name 'key' is not defined
