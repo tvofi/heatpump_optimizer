@@ -78,8 +78,9 @@ LIFE_CALLS = {"async_call_later", "async_on_unload", "async_create_task", "async
               "async_add_executor_job", "async_listen", "async_listen_once", "add_update_listener"}
 ENTRY_FNS = ("async_setup", "async_setup_entry", "async_unload_entry", "async_remove_entry",
              "async_migrate_entry", "async_update_options")
-# D1.md step 4's solve-thread entries, D9.md's solver entry, and what counts as a retained collection
-SOLVE_FNS, SOLVER_ENTRY = ("_solve_record", "_solve_hubs"), "_multi_start_minimize"
+# D1.md step 4's executor dispatchers, D9.md's solver entry, and what counts as a retained collection
+SOLVE_FNS, EXECUTOR_DISPATCHERS = ("_await_off_loop", "_await_optimize"), ("_await_off_loop", "_await_optimize")
+SOLVER_ENTRY = "_multi_start_minimize"
 CONTAINERS = {"dict", "list", "set", "deque", "defaultdict", "OrderedDict", "Counter"}
 # decision 0018 section 1: the four sources that examine a generality cell
 SOURCES = ("simulation", "bundle", "install-report", "property-test")
@@ -160,6 +161,8 @@ def d17(repo, kind=None, **_):
         for step, body in s.get(sec, {}).get("step", {}).items():
             out.append(f"{kstep} {step}")
             out += [f"{kfield} {step}.{k}" for k in (body.get("data") or {})]
+            for sbody in (body.get("sections") or {}).values():
+                out += [f"{kfield} {step}.{k}" for k in (sbody.get("data") or {})]
     ent = s.get("entity", {})
     out += [f"entity {pl}.{k}" for pl in USER_PLATFORMS for k in ent.get(pl, {})]
     out += [f"blueprint {b}" for b in sorted(tracked(repo)) if b.startswith("blueprints/")]
@@ -378,15 +381,42 @@ def d1inputs(repo, **_):
 
 
 def d1solve(repo, **_):
-    """Step 4's reads: every `self.<attr>` the solve-thread entry functions touch."""
+    """Step 4's reads: coordinator-owned state passed into executor dispatchers (_await_off_loop/_await_optimize)."""
+    tree = parse(repo / PKG / "coordinator.py")
+    candidates = []
+    for item in tree.body:
+        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            candidates.append(item)
+        elif isinstance(item, ast.ClassDef):
+            candidates.extend(m for m in item.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)))
     out, found = set(), set()
-    for n, _q in scoped(parse(repo / PKG / "coordinator.py")):
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in SOLVE_FNS:
-            found.add(n.name)
-            out |= {f"{n.name} self.{a.attr}" for a in ast.walk(n)
-                    if isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id == "self"}
-    if set(SOLVE_FNS) - found:
-        raise Refuse(f"coordinator.py lacks {sorted(set(SOLVE_FNS) - found)}: the solve-thread entry moved, re-point SOLVE_FNS")
+    tracked_locals = {"experiment", "model", "solve_optimizer"}
+    for n in candidates:
+        dispatched = [
+            c for c in ast.walk(n)
+            if isinstance(c, ast.Call) and fname(c) in EXECUTOR_DISPATCHERS and c.args
+        ]
+        if not dispatched:
+            continue
+        owns_state = any(
+            (isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name)
+             and sub.value.id in ("self", "coord") and sub.attr.startswith("_"))
+            or (isinstance(sub, ast.Name) and sub.id in tracked_locals)
+            for c in dispatched for arg in c.args for sub in ast.walk(arg)
+        )
+        if not owns_state:
+            continue
+        found.add(n.name)
+        for a in ast.walk(n):
+            if isinstance(a, ast.Attribute) and isinstance(a.value, ast.Name) and a.value.id in ("self", "coord"):
+                out.add(f"{n.name} {a.value.id}.{a.attr}")
+            elif isinstance(a, ast.Name) and a.id in tracked_locals:
+                out.add(f"{n.name} {a.id}")
+    if not found:
+        raise Refuse(
+            f"coordinator.py has no function passing coordinator-owned state to {list(EXECUTOR_DISPATCHERS)}: "
+            "the executor boundary moved, re-point EXECUTOR_DISPATCHERS"
+        )
     return sorted(out)
 
 
@@ -985,13 +1015,15 @@ def plant(root):
     w(f"{PKG}/y.py", "from custom_components.heatpump_optimizer.v import q\nimport custom_components.heatpump_optimizer.u\n"
       "from custom_components.heatpump_optimizer import t\n")
     w(f"{PKG}/coordinator.py", "class C:\n    def __init__(self):\n        self.a = {}\n        self.b = deque(maxlen=3)\n        self.c = 0\n        self.a = {}\n"
-      "    def _solve_record(self):\n        return self.a, self.c\n    def _solve_hubs(self):\n        return self.b\n    def cycle(self):\n        return go(self)\n    def held(self):\n        return submit(go)\n"
+      "    def _solve_record(self):\n        return self.a, self.c\n    def _solve_hubs(self):\n        return self.b\n"
+      "    async def _run(self):\n        return await _await_optimize(self.hass, self._opt, self.a)\n"
+      "    def cycle(self):\n        return go(self)\n    def held(self):\n        return submit(go)\n"
       "def helper(self):\n    self.z = {}\n")
     for n in ("w", "v", "u", "t", "dhw_planner"):
         w(f"{PKG}/{n}.py", "")
     w(f"{PKG}/services.yaml", "set_a:\n  fields: {}\nset_b:\n")
     w(f"{PKG}/strings.json", json.dumps({"config": {"step": {"user": {"data": {"f1": "", "f2": ""}}}},
-                                         "options": {"step": {"init": {"data": {"o1": ""}}}},
+                                         "options": {"step": {"init": {"data": {"o1": ""}, "sections": {"s1": {"data": {"o2": ""}}}}}},
                                          "entity": {"switch": {"s1": {}}, "sensor": {"z": {"state": {"on": "", "off": ""}, "state_attributes": {"k": {"state": {"u": ""}}}}}}}))
     w(f"{PKG}/translations/en.json", "{}"), w(f"{PKG}/translations/sv.json", "{}"), w(f"{PKG}/www/card.js", "")
     w("blueprints/automation/b.yaml", "")
@@ -1066,7 +1098,7 @@ PLANTED = [
     ("d1-stores", {}, 6, cut(f"{PKG}/store.py", ", K: {}"), 5, put(f"{PKG}/store.py", "")),
     ("d1-inputs", {}, 6, cut(CF, "    _F('s', CONF_F_SENSOR, '', widget=_entity_of('sensor')),\n"), 5,
      both(put(CF, ""), put(f"{PKG}/entry_config.py", "FACTORY_KEPT = {}\n"))),
-    ("d1-solve-state", {}, 3, cut(CO, "return self.a, self.c", "return self.a"), 2, put(CO, "")),
+    ("d1-solve-state", {}, 3, cut(CO, "self.a)", "None)"), 2, put(CO, "")),
     ("d1-excepts", {}, 2, cut(X, "    except ValueError:\n        pass\n"), 1, put(X, "")),
     ("d1-parsers", {}, 4, cut(f"{PKG}/p.py", "    await m.async_subscribe('t')\n"), 3, put(f"{PKG}/p.py", "")),
     ("d2-identities", {}, 2, edit_json(IDENTITIES, lambda d: d["identities"].pop()), 1, edit_json(IDENTITIES, lambda d: d["identities"].clear())),
@@ -1084,7 +1116,7 @@ PLANTED = [
     ("d15-installs", {}, 2, edit_json(BUNDLES, lambda d: d["bundles"].pop()), 1, edit_json(BUNDLES, lambda d: d["bundles"].clear())),
     ("d16-writes", {}, 3, cut(X, "    hass.services.async_call('a', 'b')\n"), 2, put(X, "")),
     ("d16-writes", {"cells": True}, 3 * len(STATES), cut(X, "    log_held('x')\n"), 2 * len(STATES), cut(f"{PKG}/const.py", DUTY)),
-    ("d17-features", {}, 9, cut(f"{PKG}/services.yaml", "set_b:\n"), 8,
+    ("d17-features", {}, 10, cut(f"{PKG}/services.yaml", "set_b:\n"), 9,
      both(put(f"{PKG}/services.yaml", ""), put(f"{PKG}/strings.json", "{}"), rm("blueprints/automation/b.yaml"))),
 ]
 
@@ -1514,8 +1546,8 @@ def self_test(production=False):
         plant_bundles(t)
         edit_json(BUNDLES, lambda d: d["bundles"][0].update(evidence="tests/gone.py"))(t)
         arm("d15 a bundle whose evidence is not in the tree is refused", count("d15-installs", t), "Refuse")
-        cut(CO, "    def _solve_hubs(self):\n        return self.b\n")(t)
-        arm("d1-solve-state a solve-thread entry that moved is refused, not read short", count("d1-solve-state", t), "Refuse")
+        cut(CO, "    async def _run(self):\n        return await _await_optimize(self.hass, self._opt, self.a)\n")(t)
+        arm("d1-solve-state an executor caller that moved is refused, not read short", count("d1-solve-state", t), "Refuse")
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(grid=["no_such_axis"]))(t)
         arm("d2 a grid axis with no level is refused", count("d2-identities", t), "Refuse")
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(grid=["mode"], id=""))(t)

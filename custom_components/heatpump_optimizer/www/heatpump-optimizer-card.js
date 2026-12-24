@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "11.0.4";
+const CARD_VERSION = "11.0.5";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -20248,7 +20248,7 @@ function processCaption(part) {
   return "";
 }
 
-/** The COP tile's value and caption: the sensor's COP, else heat over electricity; null where nothing could give one. */
+/** The COP tile's value and caption: the sensor's COP, else heat over electricity; null where nothing could give one, or no word says truly why it is missing. */
 function processCopTile(flows, read, out) {
   const direct = processPositive(read.num("heat_pump_cop_entity"));
   if (direct !== null) return { value: direct.toFixed(1), caption: L("process.label_measured") };
@@ -20258,10 +20258,10 @@ function processCopTile(flows, read, out) {
   if (power !== null && heat !== null && known) return { value: (heat / power).toFixed(1), caption: L("process.label_calculated") };
   const why = ["heat_pump_cop_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.silent) ? "process.no_reading"
     : flows.run.cooling ? "process.cooling"
-      : flows.run.hp === false ? "process.idle" : "process.no_heat";
+      : heat !== null ? null : flows.run.hp === false ? "process.idle" : out.kw !== null ? "process.no_heat" : null;
   // Without a COP sensor or both power readings there is no COP to miss.
   const expected = read.present("heat_pump_cop_entity") || (read.present("heat_pump_power_entity") && (read.present("heat_pump_thermal_power_entity") || out.kw !== null && known));
-  return expected ? { value: "—", caption: L(why) } : null;
+  return expected && why ? { value: "—", caption: L(why) } : null;
 }
 
 /** Top KPI strip: Outdoor, Heat output, COP now, Stored, Hot water, Indoor. */
@@ -20915,8 +20915,9 @@ class SetupPage {
     return this.applyTopology({ layout, ...this.plumbingDraft }, "setup.plumbing", () => { this.plumbingDraft = {}; });
   }
 
-  persistTanks(dhw, wood) {
-    return this.applyTopology({ layout: this.storedLayout() || "single_tank_valve", dhw, wood }, "setup.tanks");
+  /** Switch one tank (`dhw` or `wood`); naming no layout keeps the stored one (#4453). */
+  persistTank(tank, on) {
+    return this.applyTopology({ [tank]: on }, "setup.tanks");
   }
 
   /** The layout key the coordinator published, or undefined. */
@@ -20965,10 +20966,9 @@ class SetupPage {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const topo = this.host.plan.attrRaw("setup_topology", null) || {};
-        const dhw = !!topo.dhw;
-        const wood = !!(topo.wood && topo.wood.present);
-        if (btn.dataset.tank === "dhw") this.persistTanks(!dhw, wood);
-        else this.persistTanks(dhw, !wood);
+        const { tank } = btn.dataset;
+        const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
+        this.persistTank(tank, !on);
       });
     });
     // The Process view's plumbing answers: a click is an unsaved edit, Save writes them.
