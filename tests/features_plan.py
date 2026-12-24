@@ -3686,7 +3686,7 @@ def _sco_lo_through(arm, first):
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
-    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, arm=arm, kept=kept)
+    return SimpleNamespace(objective_value=_sco_lo_scores[arm], dhw_breach_cost=0.0, status="optimal", arm=arm, kept=kept)
 
 
 _sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
@@ -3912,7 +3912,7 @@ for _zs_two in (False, True):
                     two_zone_enabled=_zs_two, radiator_power_fraction=_zs_frac,
                 )),
                 _zs_cfg,
-            )._zone_setpoints(np.linspace(0.0, 7.0, 15))
+            )._zone_setpoints(np.linspace(0.0, 7.0, 15), [None] * 15)
             _zs_ok = (
                 (_zs_up, _zs_lo) == ([], []) if not _zs_two else
                 max(_zs_lo) == _zs_max
@@ -6825,7 +6825,7 @@ R.check(
 
 # Each side's breach cost counts in the ranking: an incumbent that breaches yields to a dearer plan that
 # holds, and a cheaper challenger that breaches does not displace one that holds.
-_bp_plan = lambda objective, breach: SimpleNamespace(objective_value=objective, dhw_breach_cost=breach)  # noqa: E731
+_bp_plan = lambda objective, breach: SimpleNamespace(objective_value=objective, dhw_breach_cost=breach, status="optimal")  # noqa: E731
 _bp_short, _bp_holds, _bp_cheap = _bp_plan(1.0, 5.0), _bp_plan(2.0, 0.0), _bp_plan(0.5, 5.0)
 R.check(
     "_better_objective ranks objective plus breach cost on both sides: a breaching incumbent yields to a "
@@ -9177,6 +9177,57 @@ R.check(
     "_update_current_state never republishes a replaced context or pre-await state (#4696)",
     _r12sc_rp == [True, True, True],
     f"outcomes={_r12sc_rp}",
+)
+
+R.section("R12-SEAM-modes-F: a degree tile holds its degree before an away return as after it")
+import asyncio as _mt_aio  # noqa: E402
+from dataclasses import replace as _mt_replace  # noqa: E402
+from datetime import datetime as _mt_dt, timedelta as _mt_td, timezone as _mt_tz  # noqa: E402
+from types import SimpleNamespace as _MtNs  # noqa: E402
+
+from heatpump_optimizer import coordinator as _mt_coord, price_tiles as _mt_tiles, whatif as _mt_whatif  # noqa: E402
+from heatpump_optimizer.away import AwayState as _MtAway, solve_bands as _mt_solve_bands  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _MtCfg  # noqa: E402
+
+_MT_T0 = _mt_dt(2026, 1, 15, 8, 0, tzinfo=_mt_tz.utc)
+_MT_STATES = {
+    "home": _MtAway(),
+    "return in 6 h": _MtAway(active=True, setback_temperature=16.0, target_temperature=16.0,
+                             return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
+}
+
+
+class _MtOwner:
+    """The two attributes the tile refresh reads, and a simulate that keeps what it was asked."""
+
+    def __init__(self, asked):
+        self._ctx, self.asked = _MtNs(_config=_MtNs(price_tiles_enabled=True)), asked
+
+    async def async_simulate(self, overrides, *, limited, base, steady):
+        self.asked.append((overrides, base))
+        return {}
+
+
+def _mt_targets(state):
+    """Per degree tile, the comfort target its solve reads now and at the return; then whether the cap tile's record is the solve's own."""
+    bands, _ = _mt_solve_bands(_MtCfg(), _MtNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0), state)
+    record, asked = _mt_coord.SolveRecord(
+        _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None), []
+    for turn in range(2):
+        owner = _MtOwner(asked)
+        _mt_tiles.rotation(owner).cursor = turn
+        _mt_aio.run(_mt_coord.HeatPumpOptimizerCoordinator._maybe_refresh_price_tile(owner, record))
+    solved = [_mt_whatif.scratch_copies(base.config, None, overrides)[0] for overrides, base in asked]
+    return [[c.in_force_at(_MT_T0 + _mt_td(hours=h)).get_comfort_temp(12.0) for h in (0, 6)] for c in solved], \
+        _mt_tiles.tile_base(record, {"power_cap_kw": 3.0}) is record
+
+
+_mt_got = {name: _mt_targets(state) for name, state in _MT_STATES.items()}
+R.check(
+    "a degree tile moves the set-back schedule before the return by the degree it moves the configured one by; "
+    "at home it moves the one schedule, and the cap tile's record is the solve's own",
+    _mt_got == {"home": ([[20.0, 20.0], [22.0, 22.0]], True), "return in 6 h": ([[15.0, 20.0], [17.0, 22.0]], True)},
+    f"{_mt_got}",
 )
 
 R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")

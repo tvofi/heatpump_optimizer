@@ -48302,7 +48302,7 @@ _egb3_resolve = {
     "self._legionella.disinfect.view()": ("disinfection", "view"),
     "self._away_state.as_dict()": ("away", "as_dict"),
     "state.as_dict()": ("away", "as_dict"),
-    "_fold_away(self._away_state, data)": ("coordinator", "_fold_away"),
+    "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
@@ -49427,6 +49427,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.
         ("off_restore.py", "async_forget"): 2,
+        ("services.py", "handle_apply_manual_plan"): 1,
     },
     "one record per failed call, an event and not a held condition (the "
     "sweep's actuation handlers; an unexpected exception in the update cycle is "

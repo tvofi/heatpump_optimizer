@@ -447,6 +447,8 @@ class ManualPlan(TypedDict, total=False):
     dhw_slots: list[dict[str, str]] | None
     released_space: list[ReleasedStep]
     released_dhw: list[ReleasedStep]
+    not_run_space: list[int]
+    not_run_dhw: list[int]
 
 
 class MixingValveRecommendation(TypedDict, total=False):

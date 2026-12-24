@@ -3963,6 +3963,225 @@ R.check(
     repr(_oo_modes),
 )
 
+R.section("R12-SEAM-modes-F — away recovery buys in the cheap hours before the return (D6-s11-14)")
+import asyncio  # noqa: E402
+from dataclasses import replace  # noqa: E402
+from types import SimpleNamespace as _MfNs  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from heatpump_optimizer import away as _mf_away  # noqa: E402
+from heatpump_optimizer import coordinator as _mf_coord  # noqa: E402
+from heatpump_optimizer import optimizer as _mf_opt  # noqa: E402
+from heatpump_optimizer import slot_drivers as _mf_sd  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+from profiles import solve_inputs as _mf_inputs  # noqa: E402
+
+_MF_DHW = _MfNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
+
+_MF_T0 = datetime(2026, 1, 15, 8, 0, tzinfo=UTC)
+_MF_BASE = OptimizationConfig(min_temp=19.0)
+_MF_HOUSES = {
+    "space only": {"dhw_enabled": False, "mixing_valve_mode": "none"},
+    "with hot water": {"dhw_enabled": True, "mixing_valve_mode": "none"},
+    "two-zone": {"dhw_enabled": False, "mixing_valve_mode": "none", "two_zone_mode": "on",
+                 "upper_floor_area": 80, "lower_floor_area": 80},
+    "buffer store": {"dhw_enabled": False, "mixing_valve_mode": "manual", "buffer_tank_volume": 500},
+}
+
+
+def _mf_state(hours, **over):
+    return _mf_away.AwayState(**{
+        "active": True, "target_temperature": 21.0, "setback_temperature": 16.0, "recovery_active": True,
+        "return_time": _MF_T0 + timedelta(hours=hours), "hours_until_return": float(hours), **over})
+
+
+def _mf_solve(house, bands):
+    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+    params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    price = np.ones(96)
+    price[:8] = 10.0
+    start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
+                         upper_floor_temperature=18.6, lower_floor_temperature=18.6, dhw_temperature=50.0)
+    plan = _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
+        inputs=_mf_inputs(initial_state=start, prices=price, outdoor_temps=np.zeros(96), start_time=_MF_T0))
+    rooms = plan.sensor_trajectory(params.two_zone_enabled)
+    return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
+
+
+_mf_built = {name: ThermalParameters.from_config(house) for name, house in _MF_HOUSES.items()}
+R.check(
+    "the houses below are the ones they are named for",
+    {n: (p.two_zone_enabled, p.dhw_enabled, p.buffer_is_store) for n, p in _mf_built.items()}
+    == {"space only": (False, False, False), "with hot water": (False, True, False),
+        "two-zone": (True, False, False), "buffer store": (False, False, True)},
+    f"{ {n: (p.two_zone_enabled, p.dhw_enabled, p.buffer_is_store) for n, p in _mf_built.items()} }",
+)
+_mf_bands, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6))
+_mf_flat, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_away.AwayState())
+_mf_rows = {name: (_mf_solve(house, _mf_bands), _mf_solve(house, _mf_flat)) for name, house in _MF_HOUSES.items()}
+R.check(
+    "recovery with the return in the plan buys less at the 10x price than one band for the whole plan, "
+    "and the room is at the configured floor at the return, on each supported house",
+    all(new[0] < 0.6 * old[0] and new[1] >= 19.0 - 0.1 for new, old in _mf_rows.values()),
+    f"(kWh at 10x, room at return) per step vs one band: {_mf_rows}",
+)
+_mf_cfg = replace(_MF_BASE, **_mf_bands)
+_mf_at = lambda h: _mf_cfg.in_force_at(_MF_T0 + timedelta(hours=h))  # noqa: E731
+R.check(
+    "the setback ends one margin before the return, to the instant",
+    [(_mf_at(h).get_comfort_temp(12.0), _mf_at(h).get_temp_bounds(12.0)[0]) for h in (0.0, 4.99, 5.0, 6.0)]
+    == [(16.0, 16.0), (16.0, 16.0), (21.0, 19.0), (21.0, 19.0)]
+    and _mf_cfg.in_force_at(None) is _mf_cfg,
+    f"{[(h, _mf_at(h).get_comfort_temp(12.0)) for h in (0.0, 4.99, 5.0, 6.0)]}",
+)
+_mf_edges = {
+    "home": _mf_away.AwayState(),
+    "away, no return": _mf_state(6, recovery_active=False, return_time=None, hours_until_return=None, target_temperature=16.0),
+    "return past the plan": _mf_state(26, recovery_active=False, target_temperature=16.0),
+    "past the plan, recovering": _mf_state(25.5),
+    "margin reached": _mf_state(1.0),
+    "half an hour to the margin": _mf_state(1.5),
+    "return passed": _mf_state(-2),
+    "at the plan's end": _mf_state(25.0),
+    "in the plan, not recovering": _mf_state(20, recovery_active=False, target_temperature=16.0),
+}
+_mf_edge_rows = {
+    k: ((b := _mf_away.solve_bands(_MF_BASE, _MF_DHW, st))[0]["min_temp"], "away_until" in b[0], b[1]["dhw_min_temp"],
+        _mf_away.floor_drop_c(_MF_BASE, st))
+    for k, st in _mf_edges.items()
+}
+R.check(
+    "a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery",
+    _mf_edge_rows == {
+        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 3.0),
+        "return past the plan": (16.0, False, 20.0, 3.0), "past the plan, recovering": (19.0, False, 45.0, None),
+        "margin reached": (19.0, False, 45.0, None), "half an hour to the margin": (19.0, True, 45.0, 3.0), "return passed": (19.0, False, 45.0, None),
+        "at the plan's end": (19.0, True, 45.0, 3.0), "in the plan, not recovering": (19.0, True, 20.0, 3.0)},
+    f"{_mf_edge_rows}",
+)
+R.check(
+    "null control: at home with nothing widened the solve gets the configured fields and no other",
+    _mf_flat == {n: getattr(_MF_BASE, n) for n in ("target_temp", "min_temp", "comfort_temp_day", "comfort_temp_night")},
+    f"{_mf_flat}",
+)
+_mf_wide = replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6), (1.5,))[0])
+R.check(
+    "economy widens both sides of the return",
+    [_mf_wide.in_force_at(_MF_T0 + timedelta(hours=h)).get_temp_bounds(12.0)[0] for h in (0, 6)] == [15.0, 17.5],
+    f"{_mf_wide.away_band} then {_mf_wide.min_temp}",
+)
+_mf_times = [_MF_T0 + timedelta(hours=h) for h in (0, 4, 5, 6)]
+_mf_drops = _mf_sd.away_floor_drops(_mf_cfg, np.array([8.0, 12.0, 13.0, 14.0]), _mf_times, 3.0)
+_mf_rail = [
+    _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
+    for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
+R.check(
+    "the why-now away drop and the rails' floor follow the same setback",
+    list(_mf_drops) == [3.0, 3.0, 0.0, 0.0] and _mf_rail == [16.0, 19.0, 19.0]
+    and [_mf_coord._whatif_banded(st) for st in (
+        _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
+    == [True, False, False, False, False],
+    f"drops {_mf_drops}, rails {_mf_rail}",
+)
+_mf_day = _MF_T0.replace(hour=8)
+_mf_hol = replace(_mf_cfg, day_start_hour=6, holiday_day_start_hour=10, holiday_dates=frozenset({_mf_day.date()}))
+_mf_hol_drops = [
+    _mf_sd.away_floor_drops(cfg, np.array([8.0]), [_mf_day], drop).tolist()
+    for cfg, drop in ((replace(_mf_hol, away_until=None), None), (_mf_hol, 0.4), (_mf_cfg, 0.4))]
+R.check(
+    "a holiday step on the night floor adds its 0.5 C to the setback's own drop, set back or not",
+    np.allclose(_mf_hol_drops, [[0.5], [0.9], [0.4]]),
+    f"{_mf_hol_drops}",
+)
+_mf_resolved = [asyncio.run(_mf_away.resolve(
+    _mf_away.AwayConfig(away_temperature=15.5, presence_entity="calendar.away"), now=_MF_T0, presence_raw=raw,
+    presence_attributes=None, return_raw=None, comfort_temp=21.0,
+    estimate_recovery=lambda _t: asyncio.sleep(0, 10.0),
+    override_active=raw is None, override_return_time=_MF_T0 + timedelta(hours=6))) for raw in (None, "on")]
+R.check(
+    "resolve keeps the away target beside the recovery target, switched on or by presence",
+    [(st.source, st.recovery_active, st.target_temperature, st.setback_temperature) for st in _mf_resolved]
+    == [("service", True, 21.0, 15.5), ("calendar.away", True, 21.0, 15.5)],
+    f"{_mf_resolved}",
+)
+
+R.section("R12-SEAM-modes-F: what is written and published reads the band in force at its time")
+from heatpump_optimizer import pump_arbiter as _mf_arb  # noqa: E402
+from heatpump_optimizer.const import CONF_SPACE_SETPOINT_ENTITY  # noqa: E402
+
+_MF_INDOOR = _MfNs(
+    config={CONF_SPACE_SETPOINT_ENTITY: "number.room"}, action={},
+    hass=FakeHass({"number.room": FakeState("20", attributes={"min": 10, "max": 30, "step": 0.5})}))
+_MF_ROWS = {
+    "home": _mf_edges["home"], "no return": _mf_edges["away, no return"],
+    "past the plan": _mf_edges["return past the plan"],
+    **{f"in {h} h": _mf_state(h, recovery_active=h < 10, target_temperature=16.0) for h in (6, 12, 23)},
+}
+
+
+def _mf_plan(house, state):
+    """One real solve at a flat price in an 18 C house, and the optimizer that made it."""
+    params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    opt = _mf_opt.HeatPumpOptimizer(
+        ThermalModel(params), replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, state)[0]))
+    start = ThermalState(room_temperature=18.0, slab_temperature=19.0, outdoor_temperature=0.0,
+                         upper_floor_temperature=18.0, lower_floor_temperature=18.0, dhw_temperature=50.0)
+    return opt, opt.optimize(inputs=_mf_inputs(
+        initial_state=start, prices=np.ones(96), outdoor_temps=np.zeros(96), start_time=_MF_T0))
+
+
+def _mf_floor_gaps(opt, plan, state):
+    """Steps whose set-points are not the step's power between ITS floor and max_temp."""
+    p, bad = opt.model.params, []
+    until = None if opt.config.away_until is None else state.return_time - timedelta(hours=1)
+    for i, (when, kw) in enumerate(zip(plan.timestamps, plan.power_schedule)):
+        low = 16.0 if state.active and (until is None or when < until) else 19.0
+        share = min(1.0, max(0.0, (kw - p.min_electrical_power) / (p.max_electrical_power - p.min_electrical_power)))
+        rows = [plan.optimal_setpoints] + ([plan.upper_setpoints, plan.lower_setpoints] if p.two_zone_enabled else [])
+        if any(row[i] != round(low + share * (opt.config.max_temp - low), 1) for row in rows):
+            bad.append((i, low, kw, [row[i] for row in rows]))
+    return bad
+
+
+_mf_sp = {(house, name): (*_mf_plan(cfg, st), st) for house, cfg in _MF_HOUSES.items() for name, st in _MF_ROWS.items()}
+_mf_written = {
+    key: (plan.power_schedule[0], _mf_arb._space_target(_MF_INDOOR, plan, _MF_T0, None, boosted=False))
+    for key, (_, plan, _st) in _mf_sp.items()}
+R.check(
+    "an indoor set-point is written at the setback floor while the plan holds heat off, whether or not the "
+    "plan reaches the return, on each supported house",
+    all(sp == 16.0 for (_, name), (kw, sp) in _mf_written.items() if name != "home" and kw == 0.0)
+    and sum(kw == 0.0 for (_, name), (kw, _sp) in _mf_written.items() if name.startswith("in ")) >= 8
+    and all(sp >= 19.0 for (_, name), (_kw, sp) in _mf_written.items() if name == "home"),
+    f"(kW, written C) now: {_mf_written}",
+)
+_mf_gaps = {k: g for k, (opt, plan, st) in _mf_sp.items() if (g := _mf_floor_gaps(opt, plan, st))}
+R.check(
+    "every step's set-point maps its power from the floor in force at that step, before and after the setback ends",
+    not _mf_gaps, f"{_mf_gaps}",
+)
+_mf_o, _mf_p, _ = _mf_sp["space only", "in 12 h"]
+_mf_empty = _MfNs(timestamps=[])
+_mf_idle = [_mf_o.get_current_action(_mf_empty, _MF_T0 + timedelta(hours=h))["setpoint"] for h in (0, 11, 12)]
+_mf_early = _mf_o.get_current_action(_mf_p, _MF_T0 - timedelta(hours=2))
+R.check(
+    "the idle action holds the target in force: an empty plan's before and after the setback ends, a clock before the plan",
+    _mf_idle == [16.0, 21.0, 21.0] and (_mf_early["mode"], _mf_early["setpoint"]) == ("idle", 16.0),
+    f"{_mf_idle}, {_mf_early}",
+)
+_mf_folds = {k: _mf_coord._fold_away(st, _MF_BASE) for k, st in _mf_edges.items()}
+_mf_floors = {k: (v.get("min_temperature"), v.get("configured_min_temperature")) for k, v in _mf_folds.items()}
+_mf_solved = {k: replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, st)[0]).in_force_at(_MF_T0).min_temp
+              for k, st in _mf_edges.items()}
+R.check(
+    "the published floor is the one the solve holds now, recovery included, and names the configured one only below it",
+    _mf_floors == {k: (None, None) if v == 19.0 else (v, 19.0) for k, v in _mf_solved.items()}
+    and _mf_floors["half an hour to the margin"] == (16.0, 19.0) and _mf_floors["margin reached"] == (None, None),
+    f"{_mf_floors} against {_mf_solved}",
+)
+
 # D16-k3-2 (#4400): Home Assistant's entity services skip an unavailable entity
 # (``inputs.delivers_to``), so a restore or a release sent while its target reads
 # unavailable changes nothing. Neither may count as landed: the key stays armed,
