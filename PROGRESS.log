@@ -23,3 +23,4 @@
 1798091282 HB waiting on features and entities
 1798091701 HB alive
 1798092306 HB alive
+1798092618 CKPT main moved: #4859 conflicts in the same functions; re-measuring on it, then merging snapshot bbdeb4bbf821
