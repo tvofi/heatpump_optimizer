@@ -22,7 +22,7 @@ self-test owner-only-launcher rc=0 (74 s, logs/013.log)
 self-test corpus-mirror rc=0 (126 s, logs/014.log)
 self-test owner-only-channel rc=0 (95 s, logs/015.log)
 self-test loop-ledger rc=0 (39 s, logs/016.log)
-self-test field-coverage: NOT RUN
+self-test field-coverage rc=1 (16 s, logs/017.log)
 self-test comment-poster: NOT RUN
 self-test push-script-decisions: NOT RUN
 self-test app-push: NOT RUN
@@ -99,6 +99,11 @@ self-test unread: NOT RUN
 finite_boundary: NOT RUN
 mutation rc=1 (1 of 1 steps)
 
+    FAIL replay_cuts: a second synthetic cut leaves the unperturbed first cut green
+    ok   replay_cuts: and its emptied evidence still red
+    ok   a derived check DECLARED lacks is REFUSED as unregistered
+    ok   a DECLARED key the set does not yield is DEAD
 NOTE the plan names no closures, no coverage, no stress: ask another record or GitHub for these
 REASON: mutation_table rc=1: custom_components/heatpump_optimizer/away.py:64 CONST: MAX_RECOVERY_HOURS = 24.0
+REASON: self-test field-coverage rc=1: FAIL replay_cuts: a second synthetic cut leaves the unperturbed first cut green
 VERDICT: INCOMPLETE
