@@ -1,0 +1,1 @@
+1 1798098702 NOTE features.py: the record must name the failing check, the last 40 lines are only ok lines. Publish now, in the same RESULT.md, every line of the features.py output that starts with FAIL (grep -nE '^ *FAIL' on the log) with the 3 lines after it. If only one check failed, run features.py again alone on the free box, once, and publish both results.
