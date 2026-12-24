@@ -47,3 +47,4 @@
 1798103753 CKPT final head verified for parity (12 plants), types 0, structure recorded down; suites and mutants running at it snapshot e028a5731065
 1798103899 HB alive
 1798104503 HB alive
+1798105011 CKPT all 146 mutation sites of the diff killed, triaged or left to mutation-autofix; drift at the head running snapshot 7e7e0d8efdcd
