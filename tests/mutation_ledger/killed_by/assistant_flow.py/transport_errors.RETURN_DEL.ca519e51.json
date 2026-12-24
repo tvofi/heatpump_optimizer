@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:transport_errors RETURN_DEL ca519e51",
-  "killed_by": "tests/assistant.py",
-  "old": "    return {field: TRANSPORT_ERROR_KEYS[err.kind]}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:_step_stored CLAMP_DROP 85101b30",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    excess = max(0.0, surf_val - room_temp)",
-  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`excess = (0.0)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=4."
-}
