@@ -42,3 +42,4 @@
 1798090379 CKPT instrument self-test 24: if test -f tools/audit/app_comment.sh; then bash tools/audit/app_comment.sh --self-test; e rc=0 snapshot c4b788c4ba89
 1798090503 CKPT instrument self-test 25: bash tools/audit/seat/bus.sh --self-test rc=1 snapshot d2a7d4ee7609
 1798090544 CKPT instrument self-test 26: bash tools/audit/seat/train.sh --self-test rc=0 snapshot 334662edac2f
+1798090551 CKPT instrument self-test 27: if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs  rc=0 snapshot fe09855603e2
