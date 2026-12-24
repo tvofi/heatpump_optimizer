@@ -1,0 +1,22 @@
+  ok   the tree as committed reports no drift (null control)
+  ok   at least one canonical fragment is carried by a script, so there is something to compare
+  ok   one character changed in `GH_READ` is reported for all 4 script(s) carrying it (got 4)
+  ok   and for no other fragment
+  ok   two declarations split into two
+  ok   a comment banner ends a declaration rather than being absorbed into it
+  ok   an empty file declares nothing rather than throwing
+  ok   GH_READ and GH_MERGE are split (null control)
+  ok   putting merge_pull_request in GH_READ is reported
+  ok   putting issue_read in GH_MERGE is reported
+  ok   putting merge_pull_request in GH_WRITE is reported
+  ok   no tracked stamp --push lacks --push-key (null control)
+  ok   tools/release/stamp.py would be reported unexempted, so its exemption is load-bearing
+  ok   .claude/workflows/fragments_sync.mjs would be reported unexempted, so its exemption is load-bearing
+  ok   a keyless stamp --push is reported
+  ok   so is one wrapped across lines, as the fragments wrap it
+  ok   the same text with --push-key is not
+  ok   a --push with no stamp.py before it is not
+  ok   nor one a sentence end separates from stamp.py
+  ok   an exempt path is skipped
+
+20 passed, 0 failed
