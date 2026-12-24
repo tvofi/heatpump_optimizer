@@ -7,9 +7,9 @@ state=partial
 written=11
 survivors=0
 
-1 site(s): 0 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 67 min on 4 workers.
+1 site(s): 0 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 71 min on 4 workers.
 
 OPEN custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP -- table's own verdict: killed by tests/features_model.py; crash: {'tests/features_model.py': 'ZeroDivisionError: division by zero', 'tests/features_inputs.py': 'ZeroDivisionError: division by zero', 'tests/features_surface.py': 'homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero', 'tests/features.py': 'ZeroDivisionError: division by zero', 'tests/boost_drift_replay.py': 'ZeroDivisionError: division by zero'}; time limit: none; cannot judge: none; not run: 2 
 
-still running: base tests/entities.py for 2 min; null tests/entities.py for 2 min
+still running: base tests/entities.py for 7 min; null tests/entities.py for 7 min
 VERDICT: INCOMPLETE
