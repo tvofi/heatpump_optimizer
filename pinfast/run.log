@@ -44,3 +44,6 @@
 15:58:09 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_inputs.py: ZeroDivisionError: division by zero
 15:59:24 harmless comment under tests/features_surface.py: LIVES 74s
 15:59:24 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_surface.py: homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero
+16:17:16 unchanged tests/features.py: rc=0 failed=0 1300s
+16:17:16 harmless comment under tests/features.py: LIVES 1274s
+16:17:16 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features.py: ZeroDivisionError: division by zero
