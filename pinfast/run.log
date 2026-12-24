@@ -37,3 +37,9 @@
 17:17:40 KILLED custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL by tests/typing_ruler.py (20s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:17:56 KILLED custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP by tests/typing_ruler.py (19s): errors did not grow; by_code[call-overload] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:17:59 KILLED custom_components/heatpump_optimizer/zone_groups.py:97 RETURN_DEL by tests/typing_ruler.py (19s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:19:33 unchanged tests/features_inputs.py: rc=0 failed=0 37s
+17:19:35 harmless comment under tests/features_inputs.py: LIVES 37s
+17:19:35 KILLED custom_components/heatpump_optimizer/zone_groups.py:120 GUARD_OFF by tests/features_inputs.py (39s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
+17:19:35 KILLED custom_components/heatpump_optimizer/zone_groups.py:132 GUARD_OFF by tests/features_inputs.py (39s): the reader refuses each payload one step outside a rule, naming the rule
+17:19:35 KILLED custom_components/heatpump_optimizer/zone_groups.py:166 GUARD_OFF by tests/features_inputs.py (37s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
+17:19:51 KILLED custom_components/heatpump_optimizer/zone_groups.py:195 RETURN_DEL by tests/features_inputs.py (37s): the reader refuses each payload one step outside a rule, naming the rule; a group stored with every field is written back as it was stored, its slot and order i

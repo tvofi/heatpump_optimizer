@@ -9,10 +9,30 @@
     "old": "    if not quiet and _hot_water_week(after) == _hot_water_week(stored):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not quiet or _hot_water_week(after) == _hot_water_week(stored):`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_adjacency GUARD_OFF ae9276c9": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if not isinstance(pair, (list, tuple)) or len(pair) != 2 or not is_valid_group_id(pair[0]):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_entity RETURN_DEL d4c9e2a6": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return value",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_actuation_slot GUARD_OFF 47dcecbc": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if \"min_flow_share\" in value:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF d9fbbae9": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if item.get(\"sensor_entity\") is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_stored RETURN_DEL d4c9e2a6": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    return value",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
   },
   "custom_components/heatpump_optimizer/zone_groups.py:is_valid_group_id BOOLOP 58bed023": {
     "killed_by": "tests/typing_ruler.py",
