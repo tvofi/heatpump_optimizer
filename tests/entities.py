@@ -31484,15 +31484,33 @@ R.check(
 # behind it -- its producers write their mode as a string literal -- so
 # comparing _attr_options to it would be a check supplying the value it then
 # asserts. Derive the set from the producing SOURCE instead. Rule: inside the
-# named producers, every ``mode = "<literal>"`` assignment and every
-# ``"mode": "<literal>"`` dict entry. A new branch there lands here as an option
-# the list does not cover; the census below refuses a producer not named here.
+# named producers, every ``mode = "<literal>"`` assignment, every
+# ``"mode": "<literal>"`` dict entry and every ``x["mode"] =`` literal. A new
+# branch there lands here; the census below refuses a producer not named here.
 _ACTION_PRODUCERS = {
     "optimizer.py": {"get_current_action", "_idle_action"},
-    "coordinator.py": {"_fixed_mode_action", "_run_system_identification"},
+    "coordinator.py": {"_fixed_mode_action"},
     # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
     "sysid.py": {"override_action"},
+    # The boost and block overlay on the action copy.
+    "boost.py": {"overlay", "_zero_blocked"},
 }
+
+
+def _writes_mode_key(node):
+    """``x["mode"] = ...``"""
+    return isinstance(node, ast.Assign) and any(
+        isinstance(_t, ast.Subscript) and getattr(_t.slice, "value", None) == "mode"
+        for _t in node.targets)
+
+
+def _str_literals(value):
+    """A string literal, or the literal arms of a conditional expression."""
+    if isinstance(value, ast.IfExp):
+        return _str_literals(value.body) | _str_literals(value.orelse)
+    return {value.value} if isinstance(value, ast.Constant) and isinstance(value.value, str) else set()
+
+
 _emitted_modes = set()
 for _fname, _names in _ACTION_PRODUCERS.items():
     _tree = ast.parse((ROOT / _fname).read_text())
@@ -31513,6 +31531,8 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                 )
             ):
                 _emitted_modes.add(_node.value.value)
+            if _writes_mode_key(_node):
+                _emitted_modes |= _str_literals(_node.value)
             if isinstance(_node, ast.Dict):
                 for _k, _v in zip(_node.keys, _node.values):
                     if (
@@ -31522,17 +31542,17 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                         and isinstance(_v.value, str)
                     ):
                         _emitted_modes.add(_v.value)
-# A pump action is a dict holding both "mode" and "heat_pump_on".
+# A pump action is a dict holding both "mode" and "heat_pump_on", or a write of its ["mode"].
 _ACTION_SHAPED = {
     (_p.name, _fn.name)
     for _p in ROOT.rglob("*.py")
     for _fn in ast.walk(ast.parse(_p.read_text()))
     if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef))
     for _d in ast.walk(_fn)
-    if isinstance(_d, ast.Dict)
+    if _writes_mode_key(_d) or isinstance(_d, ast.Dict)
     and {"mode", "heat_pump_on"} <= {getattr(_k, "value", None) for _k in _d.keys}
 }
-#: Holds the two keys without producing an action.
+#: Matches the shape without producing an action.
 _ACTION_NOT_PRODUCERS = {
     ("debugger.py", "cycle_row"): "a recorder row copying the live action for the debug export",
 }
@@ -40249,7 +40269,7 @@ _PD_RUN = re.findall(r"\b(?:node|bash|python3)\s+(?:-I\s+)?([\w./-]+\.(?:mjs|js|
 
 def _pd_tracked(*specs):
     return set(subprocess.run(["git", "ls-files", "-z", "--", *specs],
-                              capture_output=True, text=True, check=True).stdout.split("\0")) - {""}
+                              cwd=_closure.ROOT, capture_output=True, text=True, check=True).stdout.split("\0")) - {""}
 
 
 _PD_PROGRAMS = _pd_tracked(*_PD_RUN) if _PD_RUN else set()
