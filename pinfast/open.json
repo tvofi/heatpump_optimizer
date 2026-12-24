@@ -5,7 +5,20 @@
    "anchor": "custom_components/heatpump_optimizer/assistant.py:_shown_value BOOLOP 450ac8a7",
    "new": "if isinstance(val, (dict, list)) or (type(val) is int or val.bit_length() > 63):",
    "passed": [
+    "tests/arch_score_head.py",
+    "tests/block_duty.py",
+    "tests/boost_duration.py",
+    "tests/class_ratchet.py",
+    "tests/debug_collect.py",
+    "tests/deployment_shape.py",
+    "tests/features.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/features_plan.py",
+    "tests/features_surface.py",
+    "tests/manual_plan.py",
+    "tests/structure.py",
     "tests/typing_ruler.py"
    ],
    "crash": {
@@ -17,24 +30,11 @@
    "why": "",
    "table_says": "killed by tests/assistant.py",
    "not_run": [
-    "tests/arch_score_head.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/structure.py"
+    "tests/harness_headers.py"
    ]
   }
  ],
