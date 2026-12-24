@@ -42,3 +42,4 @@
 1798097524 CKPT memo memory fixed after stress snapshot 8f013f20c6bf
 1798097751 HB waiting on entities and mutation reports
 1798097847 HB alive
+1798098170 CKPT production frozen at caf299cd; stress, drift and entities on it snapshot cb3d6d28c875
