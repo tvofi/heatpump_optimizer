@@ -10,11 +10,20 @@ mode=n/a
 Planned commands (rc, or NOT RUN):
 - (1) | python3 tests/features_surface.py whole | rc=0
 - (2) | python3 tests/validate.py | rc=0
+- (3) | python3 tests/features_plan.py | rc=0
+- (3) | python3 tests/features_cycle.py | rc=0
 
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
 - Traceback (most recent call last):
 -     raise OSError("disk full")
 - OSError: disk full
+- python3 tests/features_plan.py:
+- Error commanding compressor frequency: number.set_value failed
+- Traceback (most recent call last):
+-     raise ValueError("cannot reshape array of size 0 into shape (0,newaxis)")
+- ValueError: cannot reshape array of size 0 into shape (0,newaxis)
+- Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+- Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
 
 VERDICT: INCOMPLETE
