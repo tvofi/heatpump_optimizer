@@ -12647,6 +12647,54 @@
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner group ahead of the text groups; they are ordered after behaviour changes",
     "branch": "handoff/r12-owner-power-switch-on-stop"
    }
+  },
+  {
+   "group": "R12-OWNER-EMITTER-CONDUCTANCE",
+   "lane": "IN",
+   "source": "user",
+   "size": "L",
+   "kind": "defect",
+   "severity": "high",
+   "wave": 12,
+   "after": [],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/sysid.py"
+   ],
+   "brief": "Owner group (tvofi, 24 December), production, high, hotfix class, design first. Seam: physical model, emitter heat. The conductance from stored water to the radiators and floor circuit is derived from the pump's nameplate and no setting or learner writes it, so the plan can believe a cold room is warm. One owner for emitter conductance, a value that comes from the house, the valve law reading the configured outlet sensor; a first part that stops the harm lands on its own. Files also: the learner that will own the value. The round does not close without it. Design at design/r12-owner-emitter-conductance.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner item found 24 December"
+   }
+  },
+  {
+   "group": "R12-OWNER-SLOW-DEVICE-FALLBACK",
+   "lane": "IN",
+   "source": "user",
+   "size": "M",
+   "kind": "defect",
+   "severity": "high",
+   "wave": 12,
+   "after": [
+    "R12-SEAM-solver-objective"
+   ],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/diagnostics.py"
+   ],
+   "brief": "Owner group (tvofi, 24 December), production, high, design first. Seam: solve budget. A solve that takes seconds on a test machine can take many minutes on slow hardware and be killed every time, so no new plan comes: the coordinator hands each solve a budget in evaluations, the solve stays a pure function of its inputs, and the plan says when it was shortened. Files also: the plan's attributes. Design at design/r12-owner-slow-device-fallback.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: a fallback for slow devices"
+   }
   }
  ]
 }
