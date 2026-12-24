@@ -34018,7 +34018,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
 _n_cl = 10
 _pw_cl = np.full(_n_cl, 1.0)
 _pr_cl = np.linspace(0.5, 2.0, _n_cl)
-_room_cl = np.full(_n_cl + 1, 21.0)
+_room_cl = np.linspace(21.0, 22.0, _n_cl + 1)  # warming: a step can store heat
 _min_cl = np.full(_n_cl, 19.0)
 _hl_cl, _wx_cl = np.full(_n_cl, 1.0), {"outdoor": np.zeros(_n_cl), "targets": np.full(_n_cl, 21.0)}
 _reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl, **_wx_cl)
@@ -34038,14 +34038,14 @@ R.check(
     f"{_reasons_cl}",
 )
 
-# The genuine branch must survive: a step ahead of a harsher one reports
-# weather pre-heating, and the harsh step itself does not.
+# The genuine branch must survive: a step ahead of a harsher one pre-heats,
+# after a truly cheap price has explained first; the harsh step does not.
 _hl_hot = _hl_cl.copy()
 _hl_hot[5] = 1.4
 _reasons_hl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_hot, None, _n_cl, **_wx_cl)
 R.check(
-    "steps ahead of a real high-heat-loss step say weather pre-heating; it does not",
-    _reasons_hl[:5] == [_R_PREHEAT] * 5 and _R_PREHEAT not in _reasons_hl[5:],
+    "a step ahead of a real high-heat-loss step says weather pre-heating unless cheap; it does not",
+    _reasons_hl[:5] == [_R_CHEAP] * 4 + [_R_PREHEAT] and _R_PREHEAT not in _reasons_hl[5:],
     f"{_reasons_hl}",
 )
 
@@ -34064,7 +34064,7 @@ _pw_storm[12:30] = 12.0  # 12 m/s: factor 1 + 0.03 * 12 = 1.36 on steps 12-29
 def _pw_reasons(scale, wind):
     _p = _dc_replace(ThermalParameters(), house_heat_loss_scale=scale)
     return _PvOpt(ThermalModel(_p), _PvOptCfg()).optimize(inputs=solve_inputs(
-        initial_state=ThermalState(room_temperature=20.5, outdoor_temperature=2.0),
+        initial_state=ThermalState(room_temperature=18.5, outdoor_temperature=2.0),
         prices=np.full(_pw_n, 1.5), outdoor_temps=np.full(_pw_n, 2.0), wind_speeds=wind,
         start_time=datetime(2026, 1, 10, tzinfo=timezone.utc),
     )).space_reasons
@@ -71473,15 +71473,15 @@ _sw_ts = [
     for i in range(_sw_n)
 ]
 _sw_on = np.ones(_sw_n)
-
+_sw_rise, _sw_wx = np.linspace(21.0, 22.0, _sw_n + 1), {"outdoor": np.zeros(_sw_n), "targets": np.full(_sw_n, 21.0)}
 # optimizer.classify_space_steps: the PV surplus and heat-loss series.
 _sw_space, _sw_err = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.array([1.5, 1.5]), np.array([1.0, 1.0]), _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.array([1.0, 1.0]), np.array([1.0, 1.0]), _sw_n, **_sw_wx,
 ))
 _sw_full, _ = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.full(_sw_n, 1.0), np.zeros(_sw_n), _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.full(_sw_n, 1.0), np.zeros(_sw_n), _sw_n, **_sw_wx,
 ))
 R.check(
     "classify_space_steps reads a short surplus and heat-loss series inside "
@@ -71492,14 +71492,14 @@ R.check(
     f"raised {_sw_err}, short {_sw_space}, absent {_sw_full}",
 )
 _sw_space_hl, _sw_err = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.array([1.5, 1.5]), None, _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.array([1.0, 1.5]), None, _sw_n, **_sw_wx,
 ))
 R.check(
     "...and a short heat-loss series marks weather pre-heat inside it only",
     _sw_err is None
-    and _sw_space_hl[:2] == ["preheat_weather", "preheat_weather"]
-    and _sw_space_hl[2:] == _sw_full[2:],
+    and _sw_space_hl[:1] == ["preheat_weather"] != _sw_full[:1]
+    and _sw_space_hl[1:] == _sw_full[1:],
     f"raised {_sw_err}, {_sw_space_hl} vs {_sw_full}",
 )
 

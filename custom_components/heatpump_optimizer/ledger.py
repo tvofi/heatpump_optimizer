@@ -21,7 +21,7 @@ import calendar
 import logging
 import math
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from typing import Any, Callable, Mapping, NamedTuple, Sequence, cast
 
 import numpy as np
@@ -37,6 +37,7 @@ from .payload import (
     REASON_UNTAGGED,
     SavingsMonth,
 )
+from .plan_step import plan_step_start
 from .pv import covered_share, paid_price
 from .wood_fuel import WOOD_SOURCE
 
@@ -263,7 +264,7 @@ PriceRow = tuple[datetime, "float | None", "float | None", "float | None", "floa
 def price_steps(now: datetime, reads: PriceReads) -> list[tuple[Any, ...]]:
     """``PriceRow`` less the surplus, at ``now`` and each quarter edge two hours ahead."""
     quarter = timedelta(minutes=15)
-    edge = now.replace(minute=now.minute // 15 * 15, second=0, microsecond=0)
+    edge = plan_step_start(now)
     starts = [now, *(utc_shift(edge, quarter * n) for n in range(1, 10))]
     known: list[float | None] = [*reads.spots(starts[:-1])]
     known += [None] * (len(starts) - 1 - len(known))
@@ -318,7 +319,8 @@ def interval_parts(
     start: datetime = pending["when"]
     rows = _rows_of(pending, reads)
     total = elapsed_hours * 3600.0
-    following = _month_start(start).replace(year=start.year + start.month // 12, month=start.month % 12 + 1)
+    # A date walk: adding to the aware stamp itself would be wall-clock arithmetic.
+    following = datetime.combine((start.date().replace(day=1) + timedelta(days=32)).replace(day=1), time(), start.tzinfo)
     offsets = [utc_elapsed_seconds(row[0], start) for row in rows]
     cuts = sorted({0.0, total} | {x for x in (*offsets, utc_elapsed_seconds(following, start)) if 0.0 < x < total})
     groups: dict[tuple[Any, ...], list[tuple[datetime, Piece]]] = {}

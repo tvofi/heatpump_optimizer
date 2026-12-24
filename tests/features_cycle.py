@@ -986,4 +986,157 @@ R.check(
     _ms_pv.surplus_at((None, _ms_np.array([3.0])), _ms_t, _ms_pv.PVConfig(enabled=True)) is None,
 )
 
+R.section("R12 (D12): the settlement's conservation laws over the combination matrix")
+
+from generality_matrix import TWO_ZONE_KEYS as _MX_TWO, generate_covering_array as _mx_pairs
+from harness import FakeState as _MxState
+
+from heatpump_optimizer import price_model as _mx_prices
+
+# The full product is 5184 cells (tens of minutes), so it is pruned to the
+# repository's pairwise covering array: every pair of levels meets in a cell.
+_MX_AXES = {
+    "source": ["tibber", "entity"], "fee": ["none", "fixed", "windows", "entity"],
+    "pv": ["none", "part", "full"], "house": ["one_unvalved", "one_valved", "two_zone"],
+    "water": ["none", "tank", "combi"], "second": ["none", "wood", "hybrid"],
+    "meter": ["yes", "no"], "scenario": ["off", "on"], "baseline": ["yes", "no"],
+}
+_MX_CELLS = _mx_pairs(_MX_AXES)
+_MX_T0, _MX_T1 = _ms_dt(2026, 1, 31, 23, 40, tzinfo=_ms_tz.utc), _ms_dt(2026, 2, 1, 0, 25, tzinfo=_ms_tz.utc)
+
+
+def _mx_config(cell, flat):
+    cfg = {"price_source": cell["source"], "price_entity": "sensor.price"}
+    if cell["fee"] == "fixed":
+        cfg.update(grid_fee_mode="rules", grid_fee_fixed=0.25)
+    elif cell["fee"] == "windows":
+        cfg.update(grid_fee_mode="rules", grid_fee_fixed=0.2,
+                   grid_fee_rules="00:00-24:00 = 0.6" if flat else "00:00-06:00 = 0.6")
+    elif cell["fee"] == "entity":
+        cfg.update(grid_fee_mode="entity", grid_fee_entity="sensor.fee")
+    if cell["pv"] != "none" and not flat:
+        cfg.update(pv_enabled=True, pv_peak_kw=15.0, pv_export_price=0.5)
+    if cell["house"] == "one_valved":
+        cfg.update(mixing_valve_mode="smart_write", two_zone_mode="off")
+    elif cell["house"] == "two_zone":
+        cfg.update(_MX_TWO, two_zone_mode="on")
+    cfg["dhw_enabled"] = cell["water"] != "none"
+    if cell["water"] == "combi":
+        cfg.update(dhw_combi_tank_enabled=True, dhw_combi_tank_type="custom")
+    if cell["second"] == "wood":
+        cfg.update(wood_furnace_enabled=True, wood_price_sek_m3=900.0, external_heat_detection_enabled=True)
+    elif cell["second"] == "hybrid":
+        cfg.update(hybrid_source_enabled=True, hybrid_source_cost=0.6)
+    if cell["meter"] == "yes":
+        cfg["heat_pump_power_entity"] = "sensor.hp_power"
+    if cell["scenario"] == "on":
+        cfg.update(scenario_savings_enabled=True, scenario_source="template", scenario_template="flat",
+                   scenario_flat_price=2.0)
+    return cfg
+
+
+def _mx_published(source, t0, t1, p0, p1):
+    rows = [(t0, p0), (t1, p1)]
+    if source == "tibber":
+        return _mx_prices.prices_from_tibber_payload({"data": {"viewer": {"homes": [{"currentSubscription": {
+            "priceInfo": {"today": [{"total": v, "startsAt": t.isoformat()} for t, v in rows]}}}]}}})
+    return _mx_prices.prices_from_entity_attributes(
+        {"unit_of_measurement": "SEK/kWh", "raw_today": [{"start": t.isoformat(), "value": v} for t, v in rows]})
+
+
+def _mx_coord(cell, flat):
+    coord = _ms_coord(**_mx_config(cell, flat))
+    coord.hass.states.set("sensor.fee", _MxState("0.3", attributes={"unit_of_measurement": "SEK/kWh"}))
+    t0 = _MX_T0.replace(minute=0) if not flat else _ms_dt(2026, 1, 10, 10, tzinfo=_ms_tz.utc)
+    coord._prices = _mx_published(cell["source"], t0, t0 + timedelta(hours=1), 1.0, 1.0 if flat else 2.0)
+    if cell["pv"] != "none" and not flat:
+        coord._pv_surplus = (_MX_T0.replace(minute=30), _ms_np.full(16, 0.8 if cell["pv"] == "part" else 10.0))
+    coord._current_action = {"power": 1.5, "dhw_power": 0.0 if cell["water"] == "none" else 0.5,
+                             "space_reason": "cheap_price", "dhw_reason": "dhw_preheat",
+                             "baseline_kw": 3.0 if cell["baseline"] == "yes" else None}
+    return coord
+
+
+def _mx_drive(coord, cell, t0, t1, one_row=False):
+    """Capture at ``t0`` and settle at ``t1``, both through ``_record_accuracy``."""
+    coord._measured_power = None
+    _fh_dt.freeze(t0)
+    try:
+        coord._record_accuracy()
+        if one_row:
+            coord._pending_prediction = {k: v for k, v in coord._pending_prediction.items() if k != "price_steps"}
+        coord._measured_power = 2.4 if cell["meter"] == "yes" else None
+        _fh_dt.freeze(t1)
+        coord._record_accuracy()
+    finally:
+        _fh_dt.freeze(None)
+    return coord
+
+
+def _mx_broken(coord, cell):
+    """The conservation laws ``coord``'s production totals break, by name."""
+    broken, totals = [], coord._energy_totals
+    months = {m: coord._ledger.months.get(m, {}).get("lines", {}) for m in ("2026-01", "2026-02")}
+
+    def total(names, key, lines):
+        return sum(lines.get(n, {}).get(key, 0.0) for n in names)
+
+    def law(name, a, b):
+        if abs(a - b) > 1e-9:
+            broken.append((name, a, b))
+
+    drawn_kw = 2.4 if cell["meter"] == "yes" else 1.5 + (0.0 if cell["water"] == "none" else 0.5)
+    law("kWh", totals["total_energy_kwh"], drawn_kw * 0.75)
+    law("channels kWh", totals["space_energy_kwh"] + totals["dhw_energy_kwh"], totals["total_energy_kwh"])
+    law("channels cost", totals["space_cost"] + totals["dhw_cost"], totals["total_cost"])
+    law("month costs", sum(total(("dhw", "space"), "sek", lines) for lines in months.values()), totals["total_cost"])
+    for (month, lines), minutes in zip(months.items(), (20, 25)):
+        law(f"{month} share", total(("dhw", "space"), "kwh", lines), drawn_kw * minutes / 60)
+        law(f"{month} bill", total(_ms_l.BILLED_LINES, "sek", lines), total(("dhw", "space"), "sek", lines))
+        reasons = [n for n in lines if n.startswith("reason:")]
+        law(f"{month} reason kWh", total(reasons, "kwh", lines), total(("spot",), "kwh", lines))
+        law(f"{month} reason sek", total(reasons, "sek", lines), total(("spot",), "sek", lines))
+        if ("grid_fee" in lines) != (cell["fee"] != "none" and cell["pv"] != "full"):
+            broken.append((f"{month} fee line", sorted(lines)))
+        if ("surplus_covered" in lines) != (cell["pv"] != "none"):
+            broken.append((f"{month} surplus memo", sorted(lines)))
+        if cell["pv"] == "none":  # each month at its own price and fee: the cell did cross both steps
+            price, fees = (1.0, 0.2) if month == "2026-01" else (2.0, 0.8)
+            fee = {"none": 0.0, "fixed": 0.25, "windows": fees, "entity": 0.3}[cell["fee"]]
+            law(f"{month} price", total(("spot",), "sek", lines), price * total(("spot",), "kwh", lines))
+            law(f"{month} fee", total(("grid_fee",), "sek", lines), fee * total(("spot",), "kwh", lines))
+        for name in ("savings_baseline", "savings_actual"):
+            if (name in lines) != (cell["baseline"] == "yes"):
+                broken.append((f"{month} {name}", sorted(lines)))
+    return broken
+
+
+_mx_bad, _mx_null, _mx_planted = [], [], []
+for _mx_cell in _MX_CELLS:
+    _mx_c = _mx_drive(_mx_coord(_mx_cell, False), _mx_cell, _MX_T0, _MX_T1)
+    if _mx_found := _mx_broken(_mx_c, _mx_cell):
+        _mx_bad.append((_mx_cell, _mx_found))
+    if _mx_cell["fee"] != "none" and _mx_cell["pv"] != "full" and not _mx_planted:
+        for _mx_month in _mx_c._ledger.months.values():
+            _mx_month["lines"].pop("grid_fee", None)
+        _mx_planted = _mx_broken(_mx_c, _mx_cell)
+    _mx_at = _ms_dt(2026, 1, 10, 10, 0, tzinfo=_ms_tz.utc)
+    _mx_a, _mx_b = (_mx_drive(_mx_coord(_mx_cell, True), _mx_cell, _mx_at, _mx_at + timedelta(minutes=45), one)
+                    for one in (False, True))
+    if (_mx_a._ledger.months != _mx_b._ledger.months or _mx_a._energy_totals != _mx_b._energy_totals
+            or not _mx_a._energy_totals["total_cost"]):
+        _mx_null.append((_mx_cell, _mx_a._ledger.months, _mx_b._ledger.months))
+R.check(
+    f"matrix: {len(_MX_CELLS)} pairwise cells keep kWh, cost, bill, reason, month-share and savings laws",
+    not _mx_bad, f"{len(_mx_bad)} broken, first {_mx_bad[:1]}",
+)
+R.check(
+    "matrix null control: flat price and fee, no PV, one month book what a one-row pending books, bit for bit",
+    not _mx_null, f"{len(_mx_null)} differ, first {_mx_null[:1]}",
+)
+R.check(
+    "matrix planted fault: a cell whose fee lines are dropped breaks the bill law",
+    any(name.endswith("bill") for name, *_ in _mx_planted), repr(_mx_planted),
+)
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

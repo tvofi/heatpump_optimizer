@@ -592,8 +592,8 @@ def _apply_backfilled_totals(
     w_mean = sum(weights) / n_cov
     scale_t = cov_hours / n_cov
     a_coeff = (a_pre / cov_hours / e_mean) * scale_t if (a_pre > 0 and e_mean > 0) else 0.0
-    b_coeff = (b_pre / cov_hours / w_mean) * scale_t if (b_pre > 0 and w_mean > 0) else 0.0
-    c_coeff = (c_pre / cov_hours / w_mean) * scale_t if (c_pre > 0 and w_mean > 0) else 0.0
+    b_coeff = (b_pre / cov_hours / w_mean) * scale_t if b_pre > 0 else 0.0
+    c_coeff = (c_pre / cov_hours / w_mean) * scale_t if c_pre > 0 else 0.0
 
     b_kwh = b_sek = a_kwh = a_sek = c_kwh = c_sek = 0.0
     for (total_rate, e_raw, _), w_val in zip(covered, weights):
