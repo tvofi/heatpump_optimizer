@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a synthetic-week ``hpo-debug/2`` debugger bundle.
+"""Generate a synthetic-week ``hpo-debug/3`` debugger bundle.
 
 Promoted from the R9-DBG-0 prototype at ``eae236d66``. Drives
 ``tests/replay.py:run_fixture`` over the committed DHW-only fixture repeated
@@ -107,14 +107,22 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
     fixture = extend_fixture(days)
     import replay
     from homeassistant.util import dt as dt_util
-    from heatpump_optimizer import coordinator as cm
+    from heatpump_optimizer import coordinator as cm, debugger, issued_forecasts
 
     rows: list[dict] = []
     payload_snapshots: list[dict] = []
+    collectors: list[tuple[object, debugger.DebugCollector]] = []
+    issued_fc: list[dict] = []
     seen: dict[str, object] = {}
     real_tick = cm.HeatPumpOptimizerCoordinator._async_update_data
 
     async def recording_tick(self):
+        if debugger.collector_for(self) is None:
+            col = debugger.DebugCollector(
+                self.hass, self.entry.entry_id, lambda coro: coro.close())
+            col.started_at = dt_util.utcnow()
+            debugger.attach(self, col)
+            collectors.append((self, col))
         began = time.perf_counter()
         data = await real_tick(self)
         seen["coord"] = self
@@ -165,6 +173,9 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
             verdict = replay.run_fixture(path, None, None)
     finally:
         cm.HeatPumpOptimizerCoordinator._async_update_data = real_tick
+        for coord_obj, col in collectors:
+            issued_fc.extend(col.issued_forecasts)
+            debugger._COLLECTORS.pop(coord_obj, None)
 
     from homeassistant.helpers import storage as stub_storage
     stores: dict[str, dict] = {}
@@ -182,13 +193,13 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
         diagnostics_view = diag_mod._coordinator_snapshot(coord)
 
     version = (ROOT / "VERSION").read_text().strip()
-    from heatpump_optimizer import debugger
     trace = trace_blocks(fixture)
     return {
         "schema": SCHEMA,
         "manifest": {
             "sections": dict(debugger.SECTION_VERSIONS),
             "trace": debugger.trace_summary(trace),
+            "issued_forecasts": issued_forecasts.horizon_summary(issued_fc),
             "dropped": [],
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "generator": GENERATOR,
@@ -200,6 +211,7 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
         },
         "replay": fixture,
         "trace": trace,
+        "issued_forecasts": issued_fc,
         "lifecycle": [],
         "cycle_rows": rows,
         "payload_snapshots": payload_snapshots,
@@ -239,8 +251,8 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         ("debug generator: before an entity's first row no state is in force",
          _value_at([], window[0]) is None
          and _value_at(one["states"][entity], window[0] - debugger.TRACE_EVERY * 10 ** 6) is None, ""),
-        ("debug generator: schema id is hpo-debug/2",
-         SCHEMA == "hpo-debug/2", SCHEMA),
+        ("debug generator: schema id is hpo-debug/3",
+         SCHEMA == "hpo-debug/3", SCHEMA),
         ("debug generator: extend_fixture(1) keeps the committed window",
          one["window"] == json.loads(FIXTURE.read_text())["window"],
          str(one["window"])),

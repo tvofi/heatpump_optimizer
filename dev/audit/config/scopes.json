@@ -368,10 +368,9 @@
     },
     {
      "files": [
-      "dev/audit/harnesses/**",
+      "dev/audit/harnesses/{g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z}**",
       "tests/features_*",
-      "tools/audit/{archscore,round4}/**",
-      "tools/release/**"
+      "tools/audit/{archscore,round4}/**"
      ],
      "steps": [
       "M1",
@@ -384,7 +383,8 @@
    "s3": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i}*.py"
+      "custom_components/heatpump_optimizer/{_,a,b,c,d,e,f,g,h,i}*.py",
+      "dev/audit/harnesses/{a,b,c,d,e,f}**"
      ],
      "steps": [
       "M1",
@@ -483,7 +483,8 @@
       "tools/plan/**",
       "tools/policy/**",
       "tests/g*",
-      "tools/pr/**"
+      "tools/pr/**",
+      "tools/release/**"
      ],
      "steps": [
       "M1",

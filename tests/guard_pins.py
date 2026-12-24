@@ -1957,7 +1957,7 @@ def _crp_sweep(dmin=None, flat_kw=None):
     if flat_kw is None:
         out = coord._dhw_setpoint_sweep(None)
     else:
-        with mock.patch.object(_crp_mod(), "power_for_heat_per_cop_kw",
+        with mock.patch.object(_crp_mod(), "power_for_heat_kw",
                                lambda *a, **k: flat_kw):
             out = coord._dhw_setpoint_sweep(1.0)
     return (out["recommended_setpoint"],
@@ -3771,7 +3771,7 @@ def _svd_coopt(space0, dhw0, score):
 
 
 def _svd_fd(x0, eps, lb, ub):
-    from heatpump_optimizer.optimizer import _fd_steps
+    from heatpump_optimizer.fd_gradient import _fd_steps
     return float(_fd_steps(np.array([x0]), eps, [(lb, ub)])[0][0])
 
 
@@ -6038,19 +6038,23 @@ def _inp_pin_4403a4c7():
             and coordinator_mod._price_entity_state(hass, {"price_entity": "sensor.price"}) == "STATE")
 
 
-def _inp_inlet(value, age):
+def _inp_inlet(value, age, *, polled=False):
     """_dhw_inlet_c for an inlet probe reading ``value`` aged ``age`` on a frozen clock."""
-    from harness import FakeStates
-    hass = SimpleNamespace(states=FakeStates(
-        {"sensor.inlet": FakeState(str(value), last_updated=_LRN_T0 - age, unit="°C")}))
+    from harness import FakeHass
+    kw = {"last_updated": _LRN_T0 - age, "unit": "°C"}
+    if polled:
+        kw["last_updated"] = _LRN_T0 - age - timedelta(minutes=1)
+        kw["last_reported"] = _LRN_T0 - age
+    hass = FakeHass({"sensor.inlet": FakeState(str(value), **kw)})
     with mock.patch.object(coordinator_mod.dt_util, "utcnow", lambda: _LRN_T0):
         return coordinator_mod._dhw_inlet_c(hass, "sensor.inlet")
 
 
 def _inp_pin_4fd094e9():
-    """D3-wave-4fd094e9727818b3: an inlet reading exactly DHW_INLET_MAX_AGE_MINUTES old is used; a minute older is not (null)."""
-    lim = timedelta(minutes=coordinator_mod.DHW_INLET_MAX_AGE_MINUTES)
-    return _inp_inlet(12.0, lim) == 12.0 and _inp_inlet(12.0, lim + timedelta(minutes=1)) is None
+    """D3-wave-4fd094e9727818b3: a polled inlet reading exactly INPUT_MAX_AGE_MINUTES[CONF_DHW_INLET_ENTITY] old is used; a minute older is not (null)."""
+    from heatpump_optimizer import const as _in_c
+    lim = timedelta(minutes=_in_c.INPUT_MAX_AGE_MINUTES[_in_c.CONF_DHW_INLET_ENTITY])
+    return _inp_inlet(12.0, lim, polled=True) == 12.0 and _inp_inlet(12.0, lim + timedelta(minutes=1), polled=True) is None
 
 
 def _inp_pin_e2b030e0():
@@ -6562,7 +6566,7 @@ def _pin_mpc_ac0a742d():
 
 def _mpc_rise(cop, tank, capacity=0.5):
     """_max_pump_rise for a 2 kW pump whose model COP reads ``cop``, into a ``tank`` of ``capacity`` kWh/K."""
-    params = SimpleNamespace(max_electrical_power=2.0, buffer_tank_thermal_mass=capacity,
+    params = SimpleNamespace(max_electrical_power=2.0, cop_partload_derate=0.0, buffer_tank_thermal_mass=capacity,
                              dhw_store=SimpleNamespace(capacity_kwh_per_c=capacity))
     host = SimpleNamespace(_thermal_params=params, _current_state=SimpleNamespace(outdoor_temperature=0.0),
                            _thermal_model=SimpleNamespace(compute_cop=lambda outdoor: cop))
@@ -7097,7 +7101,7 @@ def _topology_pins() -> dict[str, bool]:
 
 def _mpo_fd(x0, eps, lb, ub):
     """(step, x0 + step) of _fd_steps for one variable."""
-    from heatpump_optimizer.optimizer import _fd_steps
+    from heatpump_optimizer.fd_gradient import _fd_steps
     h = float(_fd_steps(np.array([x0]), eps, [(lb, ub)])[0][0])
     return h, x0 + h
 
@@ -7317,14 +7321,14 @@ def _mpo_row_cost(cop_end, cop_buffer, refill=None):
 
 def _mpo_1a5e5be6():
     """_terminal_row_cost: under a part-load refill, a zero house COP beside a working buffer COP prices finitely (1a5e5be6)."""
-    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    refill = lambda kwh, _heat: 1.25 * kwh  # noqa: E731
     return (math.isfinite(_mpo_row_cost(0.0, 2.0, refill))
             and _mpo_row_cost(0.0, 2.0, refill) > _mpo_row_cost(1.0, 2.0, refill))
 
 
 def _mpo_a8295e2d():
     """_terminal_row_cost: under a part-load refill, a zero buffer COP beside a working house COP prices finitely (a8295e2d)."""
-    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    refill = lambda kwh, _heat: 1.25 * kwh  # noqa: E731
     return (math.isfinite(_mpo_row_cost(2.0, 0.0, refill))
             and _mpo_row_cost(2.0, 0.0, refill) > _mpo_row_cost(2.0, 1.0, refill))
 

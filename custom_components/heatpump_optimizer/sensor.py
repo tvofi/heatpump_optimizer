@@ -22,16 +22,12 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import duty_ledger, duty_switch, hybrid_source, narrative, pump_arbiter, room_history, room_record, solve_gate
+from . import duty_ledger, duty_switch, hybrid_source, narrative, plan_breach, pump_arbiter, room_history, room_record, solve_gate
 from . import topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     DEFAULT_DHW_MIN_TEMP,
@@ -50,8 +46,9 @@ from .coordinator import (
 )
 from .entity import ConfiguredInputMixin as _ConfiguredInputMixin
 from .entity import DHWEntityMixin as _DHWEntityMixin
-from .entity import HeatPumpOptimizerEntity, commanded_power_kw
+from .entity import HeatPumpOptimizerEntity, action_mode, commanded_power_kw
 from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
+from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from .payload import Payload
@@ -64,15 +61,6 @@ if TYPE_CHECKING:
     _SensorMixinBase = HeatPumpOptimizerEntity
 else:
     _SensorMixinBase = object
-
-#: The heat-curve outputs: any one stored means the displace is commanded --
-#: the ECL110 MQTT topics, or the heat-curve entity (R10-GENERIC-HEAT-CURVE).
-ECL110_TOPIC_SLOTS = (
-    CONF_ECL110_DISPLACE_SET_TOPIC,
-    CONF_ECL110_COMMAND_TOPIC,
-    CONF_ECL110_STATE_TOPIC,
-    CONF_HEAT_CURVE_DISPLACE_ENTITY,
-)
 
 #: A temperature DIFFERENCE in K/degC (D10-s2-04): TEMPERATURE would convert it
 #: as an absolute for a Fahrenheit user. Home Assistant 2025.11.0 added this class,
@@ -937,7 +925,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> str | None:
-        return (_as_str(_mapping(self.coordinator.data.get("current_action", {})).get("mode")) or None) if self.coordinator.data else None
+        return (_as_str(action_mode(_mapping(self.coordinator.data.get("current_action", {})))) or None) if self.coordinator.data else None
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -951,7 +939,7 @@ class HeatPumpActionSensor(HeatPumpOptimizerSensorBase):
                 "price": action.get("price"),
                 "power_normalized": action.get("power_normalized"),
                 "heat_pump_on": action.get("heat_pump_on"),
-                "ecl110_displace": action.get("displace_value"),
+                "ecl110_displace": published_displace(self.coordinator.data, self.coordinator.effective_config),
             }
             attrs.update(zone_setpoint_attributes(action))
             if "solar_gain_kw" in action:
@@ -1448,10 +1436,8 @@ class ECL110DisplaceSensor(_PayloadNumberMixin, _ConfiguredInputMixin, HeatPumpO
     _attr_device_class = _TEMPERATURE_DELTA
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_suggested_display_precision = 1
-    # ECL110 hardware is a per-install opt-in (its MQTT topics live on the
-    # heat-curve options page): with no topic stored nothing is commanded or
-    # read, so the readout is off and unavailable; with one, on (#1302).
-    _input_slots = ECL110_TOPIC_SLOTS
+    # Opt-in output: unavailable unless a command topic or curve entity is configured (#1302, #4589).
+    _input_slots = ECL110_COMMAND_SLOTS
     # Diagnostic like every other opt-in hardware advisory here (the
     # frequency advisor, the valve target): an opt-in path's readout belongs
     # with the machinery, not the headline (#177).
@@ -1639,6 +1625,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
         return {
             "plan_kind": self._plan_kind,
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
+            **(plan_breach.breach_of(data, self._plan_kind) or {}),
             "forecast": plan.get("forecast", []),
             "slots": slots,
             "slot_count": len(slots),

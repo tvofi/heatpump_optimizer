@@ -4991,8 +4991,6 @@ STATELESS_EXEMPT: tuple[tuple[str, str, str], ...] = (
     ("README.md", "Home Assistant 2025.6.0 and Python", "the minimum Home Assistant release, stated at installation"),
     ("README.md", "at version 2.2.0", "the fork's attribution names the upstream release it began from, as NOTICE does"),
     ("README.md", "Versions 2.3.0 onward", "the fork's attribution names which releases are this fork's own work"),
-    ("README.md", "visual and hydraulic redesign in Round 12", "forward-looking BETA redesign notice for the Process view, not change history"),
-    ("docs/dashboard-card.md", "visual and hydraulic redesign in Round 12", "forward-looking BETA redesign notice for the Process view, not change history"),
 )
 
 
@@ -5202,7 +5200,7 @@ def check_docs_strings_residue() -> None:
     R.section("reader text against the code that produces it (R10-DOCS-STRINGS-RESIDUE carries 5 to 13)")
     import inspect
     import types
-    from heatpump_optimizer import away, const, coordinator, entry_config, ledger, topology
+    from heatpump_optimizer import away, const, entity as entity_mod, entry_config, ledger, topology
 
     flat = {k: " ".join(v.split()) for k, v in DOCS.items()}
     cfg, en = flat.get("configuration.md", ""), _STRING_FILES["en.json"]
@@ -5251,17 +5249,23 @@ def check_docs_strings_residue() -> None:
 
     # Carry 8: entity display names use the entry title (defaulting to the literal),
     # while entity_ids stay on the fixed prefix (ADR-R12-011).
-    device = re.search(
-        r'DeviceInfo\(\s*identifiers=.*?name=self\.entry\.title or "([^"]+)"',
-        inspect.getsource(coordinator),
-        re.S,
-    )
-    R.check("the coordinator's DeviceInfo names the device from entry.title with a literal default (anchor)", device is not None)
-    name = device.group(1) if device else "<none>"
+    naming = entity_mod.device_naming("")
+    name = naming.get("name", "<none>")
+    R.check("a chosen entry title names the device, and an empty one falls to the default (anchor)",
+            entity_mod.device_naming("North House") == {"name": "North House"} and name == "Heat Pump Optimizer")
     for where, text in (("setup.md", flat.get("setup.md", "")), ("configuration.md", cfg),
                         ("the name option text", en["config"]["step"]["user"]["data_description"]["name"])):
         R.check(f"{where} says display names use this entry's title (default {name!r})",
                 f"this entry's title (default {name})" in text and "appends _2" in text)
+    # An entry left at that default is shown under the device's translation
+    # (D8-s2-01), so each language's text gives the name that language shows.
+    key = naming.get("translation_key", "<none>")
+    R.check("the English device name is the default title", en["device"].get(key, {}).get("name") == name)
+    for path in sorted(pathlib.Path(entity_mod.__file__).parent.glob("translations/*.json")):
+        shipped = json.loads(path.read_text(encoding="utf-8"))
+        shown = shipped["device"].get(key, {}).get("name", "<none>")
+        R.check(f"the {path.stem} name option text gives the device name that language shows",
+                f" {shown})" in shipped["config"]["step"]["user"]["data_description"]["name"], shown)
 
     # Carry 9: both sides of the saving are priced at spot plus the per-kWh fee.
     R.check("observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)",

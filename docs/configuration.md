@@ -84,7 +84,7 @@ Every picker on this second screen is optional; skip any you do not have. Withou
 | Indoor temperature sensor | none | The real room temperature. Without it the optimizer trusts its own model, which drifts over time — this is the sensor worth finding first. |
 | Outdoor temperature sensor | none | A local thermometer beats the forecast for the current hour. |
 | Heat pump on/off switch | none | A `switch`, `input_boolean` or `climate` the optimizer may turn off during expensive hours. In *auto* and *economy* mode it is never switched off less than 10 minutes after it came on, nor on less than 10 minutes after it went off, and a run the plan would end within 10 minutes is not started unless the step heats the tank and the tank needs heat now (below its minimum, or a disinfection hold); a held switch is retried every minute and changes once its 10 minutes have passed. The age is the switch's own, whoever switched it; after a Home Assistant restart it counts from the restart. A boost, the other modes and the measurement experiment are not held. Without it — and without the heat-curve or frequency-control paths — the plan is published on sensors for your own automations to act on ([worked examples](automations.md)). |
-| Solar radiation sensor | none | Irradiance in W/m², the sun on the house now, which the learners read. The plan's later steps take the sun from the weather forecast; the sensor's reading stands in for the whole horizon only when no forecast is available. |
+| Solar radiation sensor | none | Irradiance in W/m², the sun on the house now, which the learners read. The plan's later steps take the sun from the weather forecast; when no forecast is available, the sensor supplies only the current step and later steps are `0` until a forecast arrives. |
 | Solar irradiance source | Weather entity | `Weather entity` reads irradiance from your weather integration, which often does not publish any. `Open-Meteo` fetches a free forecast for the location below; no account needed. |
 | Solar irradiance location | your Home Assistant home location | The coordinate Open-Meteo is asked about. Only used when the source is Open-Meteo. |
 | Floor or radiator loop return temperature sensor | none | Water coming back from the floor loops (on a lower floor heated by radiators, from the radiator loop). Used to gauge how much heat that loop is holding. |
@@ -1413,8 +1413,9 @@ three supply temperatures:
 ```
 
 Both axes must increase, outdoor between -40 and 40 °C, supply between 20 and
-80 °C, and every COP between 1.0 and 10.0. The page refuses a map that breaks
-any of these and names the problem. Between the points the COP is
+80 °C, and every COP between 1.0 and 10.0 and no higher than physics allows
+between its supply and outdoor temperature (the Carnot limit). The page refuses
+a map that breaks any of these and names the problem. Between the points the COP is
 interpolated in both directions (bilinear).
 
 Outside the map:
@@ -1588,7 +1589,7 @@ opt-in learners are on **Advanced learning features**.
 |---|---|---|---|
 | Main fuse size | 0 A | 0–125 | From your grid contract. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
 | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
-| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
+| Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold: `floor_breach_c` on the plan sensor is the worst planned shortfall, `floor_breach_causes` the limits behind it, and past 0.5 °C a repair notice names them. All three are given only in the Auto and Economy modes, the ones that plan. Quiet Off windows and a pump mode that blocks heating report the same way, for the hot water too. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
 | Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
 | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
 | Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
@@ -1758,7 +1759,7 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 
 | Layout | What it is | Requires | Selectable |
 |---|---|---|---|
-| No mixing valve | Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss | no throttling mixing valve | yes |
+| No mixing valve | Everything the pump makes reaches the emitters, up to what its heating flow ceiling can push into them; the tank is a pass-through with a standing loss | no throttling mixing valve | yes |
 | One tank behind a valve | The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank | a throttling mixing valve | yes |
 | Two tanks, one 4-way valve | A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel. With the DHW coil option, the hot water tank is drawn off the wood tank too | a throttling valve, two zones and a wood-tank probe, top or bottom | yes |
 | Valve on the radiators, slab fed direct | Only the radiator circuit sits behind the valve; the slab drinks raw tank water | a throttling valve, two zones, and no wood-tank probe | yes |
@@ -2029,16 +2030,19 @@ of every sensor and switch the entry is set up to read. Each reading is stored
 under the entry's own setting name, such as `indoor_temp_entity`, never under
 an entity's name or id. A number is kept to two decimals, and the only text
 kept is an on/off or selector state; anything else is left blank, and so is
-any value the download's own redaction removes. The diagnostics file is kept
-within 8 MiB by dropping, in this order, all but the first and the newest
-daily snapshot, then hours of the recorded-history part, then the oldest days
-of minute readings, then the recorded-history part itself; the file lists what
-it dropped. A week still over 8 MiB is carried as its summary and the name of
+any value the download's own redaction removes. Each plan also leaves one row
+with the prices, grid fee and weather forecast it was made from. The diagnostics
+file is kept within 8 MiB by dropping, in this order, all but the first and the
+newest daily snapshot, then hours of the recorded-history part, then the oldest
+days of minute readings, then the oldest of those forecast rows, then the
+recorded-history part itself; the file lists what it dropped. A week still over 8 MiB is carried as its summary and the name of
 the store file under `.storage/` that holds the rows. The minute readings make
 the stored collection larger, and the whole collection is rewritten once an
 hour: on an entry reading about 27 sensors that is roughly 11 to 17 MB written
-on its seventh day, against under 2 MB without the minute readings, so leave
-the option off when no bug report needs it.
+on its seventh day, against under 2 MB without the minute readings. The forecast
+rows come on top: about 1 kB for each plan, which at 48 plans a day is roughly
+8 MB more written on the seventh day. So leave the option off when no bug report
+needs it.
 
 **`export_tuning_brief`** (administrator only, returns response) builds and returns the redacted configuration brief and prompt (`brief`, `prompt`, `entry_id`) for an entry without modifying any option, entity, or store. Accepts an optional `entry_id` (required when more than one entry is loaded).
 

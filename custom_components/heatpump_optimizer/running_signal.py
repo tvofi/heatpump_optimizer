@@ -41,10 +41,11 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 from homeassistant.util import dt as dt_util
 
 from . import wear
+from .const import CONF_POWER_ENTITY
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .freq_control import resolve_reading
-from .inputs import state_power_kw
+from .inputs import entry_reader
 
 #: ``() -> (frequency Hz, power kW, threshold kW, by frequency)``, the
 #: arguments of ``wear.compressor_running``.
@@ -88,9 +89,10 @@ def source(
     sensor, meter, states = cfg.compressor_freq_sensor, cfg.heat_pump_power_entity, hass.states
 
     def reader() -> tuple[float | None, float | None, float | None, bool]:
+        r = entry_reader(hass, cfg, now=dt_util.utcnow)
         if sensor:
-            return resolve_reading(None, sensor, states.get, 0.0, 0.0)[0], None, None, True
-        kw = state_power_kw(states.get(meter), "clamp")
+            return resolve_reading(None, sensor, states.get, 0.0, 0.0, reader=r)[0], None, None, True
+        kw = r.read_state_power_kw(CONF_POWER_ENTITY, entity_id=meter, sign="clamp") if meter else None
         if kw is not None and element(kw):
             return None, None, None, False
         return None, kw, threshold_kw(), False

@@ -21,11 +21,14 @@ Usage: python3 -I tools/audit/regret_oracle.py grid [--plane price-weather|all] 
             reason. `regret = C_real - C_same` is a lower bound and never negative: the executed plan is a
             candidate. `--plant-error` scales the plant's heat loss against the model (1.0: the plant is the
             model; learning is off in every loop). A cell whose plant level no loop models prints NO-READ.
-  installs  universe `enumerate.py d15-installs`. Per install given a bundle (`hpo-debug/1`), `C_real` is the
-            energy store's `total_cost` (NO-READ when the store counts from before the bundle's window), beside
-            the metered power times the price over the window as the cross-check; `C_model` is the accuracy
-            store's day-ahead promise cost summed over the window's local dates; the model gap is beside both.
-            `C_same` prints NO-READ, never a number, with the reason the tree gives (NO_SAME_INFORMATION).
+  installs  universe `enumerate.py d15-installs`. Per install given a bundle (`hpo-debug/1`, `hpo-debug/2`,
+            `hpo-debug/3`, or schema-less legacy), `C_real` is the energy store's `total_cost` (NO-READ when
+            the store counts from before the bundle's window), beside the metered power times the price over
+            the window as the cross-check; `C_model` is the accuracy store's day-ahead promise cost summed
+            over the window's local dates; the model gap is beside both; on `hpo-debug/3`, issued-forecast
+            counts, published-price coverage, weather counts and flat-price spread are reported (`NO-READ`
+            on v1/v2/legacy). `C_same` prints NO-READ, never a number, with the reason the tree gives
+            (NO_SAME_INFORMATION).
 Each model gap is judged against `thresholds.band_model_gap` times that cell's `C_real`; `undecided` while the
 owner's value is null. Stdout: every universe item with its read, a MEAN line (each mean with two standard
 errors of its cells), then `RESULT read=regret universe=N examined=n ...`; exit 0. A missing or empty
@@ -52,7 +55,8 @@ PERTURB_TRIES, PERTURB_SEED = 300, 0
 EPS = 1e-9  # a candidate wins only below the incumbent by more than float noise
 VIOL_TOL = 1e-6  # degree-hours: optimality.py's own comfort tolerance
 NO_SAME_INFORMATION = "no code identifies the measured house from a window"
-REPLAY_DOC = "custom_components/heatpump_optimizer/replay_doc.py"
+DEBUGGER = "custom_components/heatpump_optimizer/debugger.py"
+BUNDLE_SCHEMAS = ("hpo-debug/1", "hpo-debug/2", "hpo-debug/3")
 
 
 class Refuse(Exception):
@@ -319,18 +323,18 @@ def read_grid(repo, plane="price-weather", cells=None, plant_error=1.0, days=1, 
 
 # ------------------------------------------------------------------------------------------- install-day
 
-def attribute_keys(repo):
-    tree = ast.parse((Path(repo) / REPLAY_DOC).read_text())
+def section_versions(repo):
+    tree = ast.parse((Path(repo) / DEBUGGER).read_text())
     for n in ast.walk(tree):
-        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "ATTRIBUTE_KEYS" for t in n.targets):
-            return {c.value for c in ast.walk(n.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
-    raise Refuse(f"{REPLAY_DOC}: no ATTRIBUTE_KEYS")
+        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "SECTION_VERSIONS" for t in n.targets):
+            if isinstance(n.value, ast.Dict):
+                return {k.value for k in n.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    raise Refuse(f"{DEBUGGER}: no SECTION_VERSIONS")
 
 
 def same_information_reason(repo):
-    keys = attribute_keys(repo)
-    held = sorted(k for k in keys if "forecast" in k)
-    why = ([] if held else ["replay_doc.py ATTRIBUTE_KEYS keeps no forecast as issued"]) + [NO_SAME_INFORMATION]
+    sections = section_versions(repo)
+    why = ([] if "issued_forecasts" in sections else ["debugger.py SECTION_VERSIONS keeps no issued_forecasts"]) + [NO_SAME_INFORMATION]
     return "NO-READ: " + "; ".join(why)
 
 
@@ -354,14 +358,20 @@ def _at(series, t):
 
 
 def read_bundle(path):
-    """(C_real, its source note, metered cost, C_model or None, its note) from one hpo-debug/1 bundle."""
+    """(C_real, its source note, metered cost, C_model or None, its note) from one hpo-debug/1..3 or legacy bundle."""
     try:
         b = json.loads(Path(path).read_text())
+        if not isinstance(b, dict):
+            raise TypeError("bundle is not a JSON object")
+        if "schema" in b and b["schema"] not in BUNDLE_SCHEMAS:
+            raise Refuse(f"{path}: unsupported bundle schema {b['schema']!r}")
         rp, stores = b["replay"], b["stores"]
         w0, w1 = (datetime.fromisoformat(rp["window"][k]) for k in ("start", "end"))
         entry = rp["entry"]["data"]
+    except Refuse:
+        raise
     except (OSError, ValueError, KeyError, TypeError) as e:
-        raise Refuse(f"{path}: no hpo-debug/1 bundle ({type(e).__name__}: {e})")
+        raise Refuse(f"{path}: no hpo-debug bundle ({type(e).__name__}: {e})")
     energy = next((v for k, v in stores.items() if k.endswith("_energy")), None)
     acc = next((v for k, v in stores.items() if k.endswith("_accuracy")), None)
     if energy is None or "total_cost" not in energy:
@@ -391,6 +401,27 @@ def read_bundle(path):
     return c_real, note, metered, c_model, mnote
 
 
+def read_issued_forecasts(path, repo):
+    """Issued-forecast summary for an ``hpo-debug/3`` bundle, or ``None`` for v1/v2/legacy."""
+    b = json.loads(Path(path).read_text())
+    if b.get("schema") != "hpo-debug/3":
+        return None
+    _paths(repo)
+    from heatpump_optimizer import const, issued_forecasts
+    rows = b.get("issued_forecasts")
+    if not isinstance(rows, list):
+        raise Refuse(f"{path}: issued_forecasts is not a list")
+    decoded = [issued_forecasts.decode_row(row, price_sources=const.PRICE_SOURCES) for row in rows]
+    return {
+        "decisions": len(rows),
+        "published_steps": sum(1 for d in decoded for pk in d["cols"]["price_known"] if pk == 1),
+        "weather_steps": sum(1 for d in decoded for v in d["cols"]["outdoor_temps"] if v is not None),
+        "stale": sum(1 for r in rows if (r.get("weather_stale_h") or 0.0) > 0.0),
+        "fabricated": sum(1 for r in rows if r.get("weather_fabricated") is True),
+        "price_spread": issued_forecasts.price_spread(rows, price_sources=const.PRICE_SOURCES, eps=EPS),
+    }
+
+
 def read_installs(repo, bundles=None):
     items = universe(repo, "d15-installs")
     bundles = dict(bundles or {})
@@ -405,6 +436,7 @@ def read_installs(repo, bundles=None):
             out.append(f"{i}\tnot read: no --bundle for {label}")
             continue
         c_real, note, metered, c_model, mnote = read_bundle(bundles[label])
+        fc = read_issued_forecasts(bundles[label], repo)
         row = f"{i}\tC_real={'NO-READ' if c_real is None else f'{c_real:.4f}'} ({note})\tmetered={metered:.4f}"
         row += f"\tC_model={'NO-READ' if c_model is None else f'{c_model:.4f}'} ({mnote})"
         if c_real is not None and c_model is not None:
@@ -413,6 +445,13 @@ def read_installs(repo, bundles=None):
             row += f"\tmodel_gap={gap:.4f}\tband={judge_gap(gap, c_real, share)}"
         else:
             row += "\tmodel_gap=NO-READ"
+        if fc is None:
+            row += "\tissued_forecasts=NO-READ"
+        else:
+            sp = "NO-READ" if fc["price_spread"] is None else f"{fc['price_spread']:.4f}"
+            row += (f"\tissued_forecasts=decisions={fc['decisions']},published={fc['published_steps']},"
+                    f"weather={fc['weather_steps']},stale={fc['stale']},fabricated={fc['fabricated']},"
+                    f"price_spread={sp}")
         out.append(row + f"\tC_same={why}")
     m, s = mean_2se(gaps)
     out.append(f"MEAN model_gap={m:.4f} 2se={s:.4f} over {len(gaps)} install-days; regret NO-READ per install-day")
@@ -636,8 +675,55 @@ def self_test():
         arm("installs null: the unscaled bundle reads the same gap twice", field(again[0], "model_gap"), field(r1, "model_gap"))
         why = same_information_reason(repo)
         arm("installs: C_same is NO-READ, never a number, in both", [r1.split("\tC_same=")[1], r2.split("\tC_same=")[1]], [why, why])
-        arm("installs: the reason is derived from ATTRIBUTE_KEYS", "ATTRIBUTE_KEYS keeps no forecast as issued" in why,
-            not any("forecast" in k for k in attribute_keys(repo)))
+        arm("installs: v3 bundle reports issued_forecasts counts", "issued_forecasts=decisions=" in r1 and "published=" in r1 and "weather=" in r1, True)
+        # (a)-(f): v2/schema-less NO-READ, v3 counts, price_known flip, flat vs non-flat spread, positive/negative AST
+        v2_path = Path(tmp, "v2.json")
+        v2_path.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/2"}))
+        v2_row = read_installs(repo, {label: str(v2_path)})[0]
+        sl_path = Path(tmp, "legacy.json")
+        sl_path.write_text(json.dumps(synth_bundle()))
+        sl_row = read_installs(repo, {label: str(sl_path)})[0]
+        arm("installs (a): v2 and schema-less bundles print NO-READ for issued forecasts",
+            ("issued_forecasts=NO-READ" in v2_row, "issued_forecasts=NO-READ" in sl_row), (True, True))
+        _paths(repo)
+        from heatpump_optimizer import const as _c, issued_forecasts as _ifc
+        t0_dt = datetime.fromisoformat("2026-01-15T00:00:00+01:00")
+        def _mk_cols(prices, pk):
+            return {"prices": prices, "price_known": pk, "outdoor_temps": [0.0, 0.0, 0.0],
+                    "wind_speeds": [1.0, 1.0, 1.0], "precipitation": [0.0, 0.0, 0.0],
+                    "solar_radiation": [0.0, 0.0, 0.0], "humidity": [50.0, 50.0, 50.0]}
+        fc_flat = _ifc.encode_row(t0_dt, 15, "tibber", _mk_cols([1.5, 1.5, 9.9], [1, 1, 0]),
+                                  price_sources=_c.PRICE_SOURCES, weather_stale_h=0.5, weather_fabricated=True)
+        fc_flip = _ifc.encode_row(t0_dt, 15, "tibber", _mk_cols([1.5, 1.5, 9.9], [1, 0, 0]),
+                                  price_sources=_c.PRICE_SOURCES)
+        fc_nf = _ifc.encode_row(t0_dt, 15, "tibber", _mk_cols([1.5, 2.25, 9.9], [1, 1, 0]),
+                                price_sources=_c.PRICE_SOURCES)
+        p_flat, p_flip, p_nf = Path(tmp, "v3-flat.json"), Path(tmp, "v3-flip.json"), Path(tmp, "v3-nf.json")
+        p_flat.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/3", "issued_forecasts": [fc_flat]}))
+        p_flip.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/3", "issued_forecasts": [fc_flip]}))
+        p_nf.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/3", "issued_forecasts": [fc_nf]}))
+        sf, sfl, snf = read_issued_forecasts(p_flat, repo), read_issued_forecasts(p_flip, repo), read_issued_forecasts(p_nf, repo)
+        arm("installs (b): v3 bundle reports decision, published-step, weather, stale, fabricated counts",
+            (sf["decisions"], sf["published_steps"], sf["weather_steps"], sf["stale"], sf["fabricated"]),
+            (1, 2, 3, 1, 1))
+        arm("installs (c): flipping one price_known bit changes published-step count",
+            sf["published_steps"] - sfl["published_steps"], 1)
+        arm("installs (d): flat-price synthetic v3 bundle reads spread 0.0", sf["price_spread"], 0.0)
+        arm("installs (e): changing one published price moves spread > 0.0", snf["price_spread"], 0.75)
+        fake_pos = Path(tmp, "fake_pos")
+        fake_neg = Path(tmp, "fake_neg")
+        for fp, body in (
+            (fake_pos, 'SECTION_VERSIONS = {"cycle_rows": 2, "issued_forecasts": 1}\n'),
+            (fake_neg, 'SECTION_VERSIONS = {"cycle_rows": 2}\n'),
+        ):
+            dst = fp / DEBUGGER
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(body)
+        arm("installs (f): SECTION_VERSIONS AST check positive and negative",
+            ("issued_forecasts" in same_information_reason(fake_pos),
+             "debugger.py SECTION_VERSIONS keeps no issued_forecasts" in same_information_reason(fake_neg),
+             why == f"NO-READ: {NO_SAME_INFORMATION}"),
+            (False, True, True))
         arm("installs: RESULT", one[-1], f"RESULT read=regret-installs universe={len(universe(repo, 'd15-installs'))} examined=1 value=NO-READ")
         bare = read_installs(repo)
         arm("installs: no bundle is not read, examined 0", (bare[0].split("\t", 1)[1], bare[-1].split()[3]),
@@ -649,6 +735,8 @@ def self_test():
             path.write_text(json.dumps(synth_bundle(edit)))
             arm(f"installs synthetic ({name})", read_bundle(path), want)
         arm("refuse: a --bundle naming no install", _exit("installs", "--repo", str(repo), "--bundle", "nope=x"), (2, False))
+        arm("refuse: an unknown bundle schema", _raises(lambda: read_bundle(
+            (lambda p: (p.write_text(json.dumps({**synth_bundle(), "schema": "hpo-debug/9"})), p)[1])(Path(tmp, "bad-schema.json")))), True)
         # the refusals: an emptied universe source exits 2 with no RESULT; the head exits 0 with one
         fake = Path(tmp, "fake")
         (fake / "tests").mkdir(parents=True)
