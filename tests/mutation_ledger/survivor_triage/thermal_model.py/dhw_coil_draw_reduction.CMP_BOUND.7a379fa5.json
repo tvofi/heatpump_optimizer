@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CMP_BOUND 7a379fa5",
-  "old": "    if held_kw is not None and coil > held_kw:",
-  "reason": "Equivalent up to the rounding the split already carries (CMP_BOUND, `coil > held_kw` -> `>=`): the arms differ only at coil == held_kw, where the mutant returns `(draw_kw - held_kw, held_kw)`, which is `(draw_kw - coil, coil)`; the head returns `(reduced, coil)` with coil computed as `draw_kw - reduced`. The coil half is identical and the draw half is the same difference to one rounding of draw_kw.",
-  "verdict": "equivalent"
-}
