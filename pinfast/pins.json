@@ -9,6 +9,21 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if forwarded.get(\"errors\") or data_schema is not None:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error RETURN_DEL 6e822a46": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None if verdict == \"ok\" else \"invalid_tibber_token\" if verdict == \"invalid_auth\" else \"cannot_connect\"",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_undo_factory_reset RETURN_DEL 80a0007e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return True",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:mode_in_force GUARD_OFF 78f48d02": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if not cfg.compressor_freq_entity and not cfg.compressor_freq_sensor:",
@@ -18,6 +33,16 @@
     "killed_by": "tests/features_actuation.py",
     "old": "    return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return chosen == FREQ_MODE_CONTROL or declared_modulation(config) is False`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:live_price_errors RETURN_DEL 3b0e3530": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {key: \"price_entity_empty\"} if reading_price(read) is None else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/issues.py:clear_issue RETURN_DEL 80a0007e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return True",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off GUARD_OFF f30308ff": {
     "killed_by": "tests/features_actuation.py",
@@ -38,5 +63,20 @@
     "killed_by": "tests/assistant.py",
     "old": "        elif str(marker) != CONF_AFTER_SAVE:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=7."
+  },
+  "custom_components/heatpump_optimizer/settings_index.py:named_range RETURN_DEL edf2966a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return f\"{label} ({accepts} {unit})\" if unit else f\"{label} ({accepts})\"",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/solve_gate.py:async_optimize_now RETURN_DEL dd240a45": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _fetch_failure(coord.last_exception) or gate.reason or \"refresh_failed\"",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:serialize_zone_groups RETURN_DEL 12bb44c2": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [_stored(asdict(group)) for group in groups]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
