@@ -8501,6 +8501,11 @@ _sf_page_got = [_fl_aio.run(_sf_page(None, {"dhw_windows": spec, **more}, stored
     ("We 06:30-08:00", {"dhw_windows_wed": _SF_CLEAR}, _SF_OFF))]
 _sf_prefill = [_sf_flow._prefill_errors({"dhw_windows": spec}, dict(_SF_OFF)) for spec in (_SF_HIT, _SF_CLEAR)]
 R.check(
+    "the Hot water page refuses an unreadable window on its own field, the ordinary and the holiday one",
+    [sorted(_fl_aio.run(_sf_page(None, {k: "not a window"}, {}))) for k in ("dhw_windows", "holiday_dhw_windows")]
+    == [["dhw_windows"], ["holiday_dhw_windows"]],
+)
+R.check(
     "D6-s11-06: the Hot water page and the suggested-keys page refuse the same overlap, with a text of their own",
     _sf_page_got == [{"dhw_windows": "dhw_windows_overlap_off"}, {}, {}, {},
                      *[{"dhw_windows": "dhw_windows_overlap_off"}] * 2, {}, {}]
@@ -8581,12 +8586,14 @@ def _sf_restore(unloads, snap):
 
 _sf_undo = _sf_restore(False, {"before_reset": {"stores": {}, "data": {}, "options": {}}})
 _sf_none = _sf_restore(True, None)
+_sf_undone = _sf_restore(True, {"before_reset": {"stores": {}, "data": {}, "options": {}}})
 R.check(
     "D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is",
     _sf_undo is not None and _sf_undo[0] == "restore_learned_snapshot_undo_refused"
     and _sf_none is not None and _sf_none[0] == "restore_learned_snapshot_no_snapshot"
-    and all(got[2] == _SF_EN["exceptions"][got[0]]["message"].format(**got[1]) for got in (_sf_undo, _sf_none)),
-    f"{_sf_undo} {_sf_none}",
+    and all(got[2] == _SF_EN["exceptions"][got[0]]["message"].format(**got[1]) for got in (_sf_undo, _sf_none))
+    and _sf_undone is None,
+    f"{_sf_undo} {_sf_none} {_sf_undone}",
 )
 
 
@@ -8655,6 +8662,30 @@ R.check(
     "D1-s3-79: an ECL110 publish, a supply write and a frequency write that fail five cycles running log one ERROR, "
     "and one line when they land again",
     len(_sf_counts) == 4 and set(_sf_counts.values()) == {(1, 1)}, f"{_sf_counts}",
+)
+
+
+def _sf_mode_expiry():
+    """(level, notice up) after each of four cycles: read, expired twice, read again."""
+    coord, log, root = _sf_coord(), _SfLines(), _sf_logging.getLogger("heatpump_optimizer")
+    seen, disabled = [], _sf_logging.root.manager.disable
+    _sf_logging.disable(_sf_logging.NOTSET)
+    root.addHandler(log)
+    try:
+        for source in ("sensor", "expired", "expired", "sensor"):
+            coord._pump_signals = _SfNS(mode_source=source)
+            coord._check_pump_mode_expired()
+            seen.append((sum(level == "WARNING" for level, _ in log.lines), "pump_mode_unreadable" in _sf_up(coord.hass)))
+    finally:
+        root.removeHandler(log)
+        _sf_logging.disable(disabled)
+    return seen
+
+
+_sf_expiry = _sf_mode_expiry()
+R.check(
+    "the unreadable-mode notice warns once when the reading expires, and goes without a warning when it returns",
+    _sf_expiry == [(0, False), (1, True), (1, True), (1, False)], f"{_sf_expiry}",
 )
 
 
