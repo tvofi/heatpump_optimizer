@@ -24,3 +24,4 @@
 1798140036 HB alive
 1798140399 CKPT code head pushed; body next snapshot 5d91dc2f775a
 1798140622 INBOX acked through 3
+1798140633 CKPT DONE 6f7ec1d16af4f2e2b886cc91462fdfe4459bc0a8 on handoff/r12-fix-m3-duplication. BODY NOT on handoff-body: body_push refused (predictor: head does not merge into main 6f2a57ea, tests/structure.py; batch C 18316ac1 alone conflicts the same, brief forbids re-merge). Final body is at handoff-wip/r12-fix-m3-duplication-body 7cf77e0a; handoff-body still holds round one's. Needs you: place the body or rule the merge. Reds are batch C's known ones plus stress light_new/winter; check scopes D5 s2 4607/4500 (base 4596). Red history was read before CMD 3, all on batch C commits. snapshot da535cedfffe
