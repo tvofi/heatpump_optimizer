@@ -86,7 +86,7 @@ def _snap(**kw):
         ),
         thermal=None,
         params=kw.get("params") or SimpleNamespace(
-            dhw_min_temp=40.0, dhw_demand_windows=[],
+            dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, dhw_demand_windows=[],
         ),
         action=kw.get("action") or {},
         measured_power_kw=None,
@@ -215,8 +215,8 @@ def _heat_block_panel() -> None:
           lambda: act["dhw_power"] == 0.0 and not act["dhw_heating_active"] and act["power"] == 0.0
           and act["dhw_reason"] == act["space_reason"] == "block")
     check("the arbiter drops hot water and space at +3 h of a six-hour block (past the switches' two)",
-          lambda: arb._without_block(c, "both", t + 3 * H) == "idle"
-          and arb._without_block(c, "dhw", t + 3 * H) == "idle")
+          lambda: boost_mod.unblocked(boost_mod.held_for(c), "both", t + 3 * H) == "idle"
+          and boost_mod.unblocked(boost_mod.held_for(c), "dhw", t + 3 * H) == "idle")
     _press_all(c, active=False)
     check("cancel clears both channels", lambda: held.blocked == {})
 
@@ -256,7 +256,7 @@ def _heat_block_panel() -> None:
           lambda: rh.held_off["space"][0] == boost_mod.RELEASE_ROOM and "space" in rh.blocked
           and not rh.full_block(t0))
     check("held off, the arbiter serves space again while hot water stays blocked",
-          lambda: arb._without_block(rf, "both", t0) == "space")
+          lambda: boost_mod.unblocked(boost_mod.held_for(rf), "both", t0) == "space")
     act_rf = _applied(rf)
     check("held off, the space duty is the plan's and the supply follows the plan",
           lambda: act_rf["power"] == 3.0 and act_rf["heat_pump_on"] is True)
@@ -455,7 +455,7 @@ def _survivor_kills() -> None:
     _press_all(dc)
     boost_mod.held_for(dc).held_off["dhw"] = (boost_mod.RELEASE_LEGIONELLA, NOW)
     check("a held-off DHW block: the arbiter serves hot water again while space stays blocked",
-          lambda: arb._without_block(dc, "both", boost_mod.dt_util.now()) == "dhw")
+          lambda: boost_mod.unblocked(boost_mod.held_for(dc), "both", boost_mod.dt_util.now()) == "dhw")
     from heatpump_optimizer import payload as payload_mod  # noqa: PLC0415
     check("a blocked channel's reason is an idle code: the settlement books no planned heat on it",
           lambda: payload_mod.REASON_BLOCK in payload_mod.IDLE_REASONS)
@@ -551,8 +551,8 @@ def _d12_matrix() -> None:
     dc = _panel_coord()
     _press_all(dc)
     check("D12 duty control: a full block serves the idle row; null control keeps the duty",
-          lambda: arb._without_block(dc, "both", boost_mod.dt_util.now()) == "idle"
-          and arb._without_block(_panel_coord(), "both", NOW) == "both")
+          lambda: boost_mod.unblocked(boost_mod.held_for(dc), "both", boost_mod.dt_util.now()) == "idle"
+          and boost_mod.unblocked(boost_mod.held_for(_panel_coord()), "both", NOW) == "both")
     # Sensors absent: the room floor cannot fire, the cold lease counts an unknown room; no outdoor, no lease.
     no_room = SimpleNamespace(room_temperature=None, outdoor_temperature=-15.0, dhw_temperature=50.0)
     no_out = SimpleNamespace(room_temperature=None, outdoor_temperature=None, dhw_temperature=50.0)
@@ -701,7 +701,7 @@ def main() -> int:
         == boost_mod.RELEASE_DISINFECTION,
     )
     tank_params = SimpleNamespace(
-        dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-23:59"),
+        dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-23:59"),
     )
     tank = _snap(
         state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0),
@@ -713,7 +713,7 @@ def main() -> int:
         == boost_mod.RELEASE_TANK,
     )
     closed_params = SimpleNamespace(
-        dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-01:00"),
+        dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=parse_windows("00:00-01:00"),
     )
     closed = _snap(
         state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0),
@@ -824,7 +824,7 @@ def main() -> int:
     planned = _snap(plan=SimpleNamespace(
         timestamps=[NOW], optimal_setpoints=[21.0],
         predictive_info={"dhw_windows": "00:00-23:59"},
-    ), params=SimpleNamespace(dhw_min_temp=45.0, dhw_demand_windows=[]),
+    ), params=SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=[]),
         state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0),
     )
     check(
@@ -950,8 +950,8 @@ def main() -> int:
         and "space" not in boost_mod.held_for(press).until,
     )
 
-    none_duty = arb._without_block(_Coord(warm), None, NOW)
-    both = arb._without_block(_Coord(warm), "both", NOW)
+    none_duty = boost_mod.unblocked(boost_mod.held_for(_Coord(warm)), None, NOW)
+    both = boost_mod.unblocked(boost_mod.held_for(_Coord(warm)), "both", NOW)
     c = _Coord(warm)
     boost_mod.held_for(c).set("space", True, NOW, block=True)
     check(
@@ -962,14 +962,14 @@ def main() -> int:
     boost_mod.held_for(dhw_only_block).set("dhw", True, NOW, block=True)
     check(
         "a space block turns both into dhw, space into idle, and idle stays idle",
-        lambda: arb._without_block(c, "both", NOW) == "dhw"
-        and arb._without_block(c, "space", NOW) == "idle"
-        and arb._without_block(c, "idle", NOW) == "idle"
-        and arb._without_block(c, None, NOW) == "dhw",
+        lambda: boost_mod.unblocked(boost_mod.held_for(c), "both", NOW) == "dhw"
+        and boost_mod.unblocked(boost_mod.held_for(c), "space", NOW) == "idle"
+        and boost_mod.unblocked(boost_mod.held_for(c), "idle", NOW) == "idle"
+        and boost_mod.unblocked(boost_mod.held_for(c), None, NOW) == "dhw",
     )
     check(
         "a DHW block turns both into space",
-        lambda: arb._without_block(dhw_only_block, "both", NOW) == "space",
+        lambda: boost_mod.unblocked(boost_mod.held_for(dhw_only_block), "both", NOW) == "space",
     )
     equal = _snap(
         state=SimpleNamespace(outdoor_temperature=-11.0, room_temperature=21.0),
@@ -994,7 +994,7 @@ def main() -> int:
     boost_mod.held_for(both_off).set("dhw", True, NOW, block=True)
     check(
         "both channels blocked is idle",
-        lambda: arb._without_block(both_off, "both", NOW) == "idle",
+        lambda: boost_mod.unblocked(boost_mod.held_for(both_off), "both", NOW) == "idle",
     )
 
     disinfection_checks()

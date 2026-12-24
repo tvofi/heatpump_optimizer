@@ -1742,7 +1742,7 @@ def _sweep_level(
 def _run_reason(experiment: "SystemIdentification", now: datetime) -> str:
     """What a finished probe or sweep publishes: neither fits anything."""
     if experiment.kind == KIND_PROBE:
-        ran_h = utc_elapsed_seconds(now, experiment.phase_started) / 3600.0  # the last command stands one more interval
+        ran_h = utc_elapsed_seconds(now, experiment.phase_started or now) / 3600.0  # the last command stands one more interval
         return f"ceiling probe ran {ran_h:.1f} h at {experiment._step_power:.2f} kW"
     return (
         f"power-response sweep held {len(experiment._levels_held)} of "

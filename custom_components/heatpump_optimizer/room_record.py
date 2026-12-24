@@ -3,7 +3,7 @@
 The glue around ``room_history.py``'s pure ring and report: one record per
 coordinator in a ``WeakKeyDictionary`` with its own ``QuarantiningStore``
 (``duty_switch.py``'s pattern), loaded on first use, saved every
-:data:`SAVE_EVERY_ROWS` closed rows and at unload. An install with no room list
+:data:`SAVE_EVERY_ROWS` closed rows, at unload and at Home Assistant's stop. An install with no room list
 makes no record, no store file and no row.
 """
 from __future__ import annotations
@@ -12,9 +12,10 @@ import logging
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
@@ -22,12 +23,15 @@ from .room_history import History, House, Period, drop_ahead, identifiability_re
 from .rooms import RoomReading
 from .store import QuarantiningStore, save_held
 
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
+
 __all__ = ["House", "async_flush", "async_note_and_refresh", "async_note_cycle", "async_refresh_report", "identifiability_report", "record_of", "report_of"]
 
 _LOGGER = logging.getLogger(__name__)
 
 ROOM_HISTORY_STORE_VERSION = 1
-#: Saved every 12th closed row (6 h): a crash loses at most that much of a
+#: Saved every 12th closed period (6 h at half-hour periods): a crash loses at most that much of a
 #: 14-day record, and the Pi's card is written four times a day, not 48.
 SAVE_EVERY_ROWS = 12
 
@@ -51,11 +55,22 @@ def record_of(coord: Any) -> _Record | None:
     return _RECORDS.get(coord)
 
 
+def _new_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> _Record:
+    """An empty record over the entry's store, saved at Home Assistant's stop, which unloads no entry."""
+    rec = _Record(hass, QuarantiningStore(
+        hass, ROOM_HISTORY_STORE_VERSION, f"{DOMAIN}_{entry.entry_id}_room_history"))
+
+    async def _stop(_event: Any) -> None:
+        await _flush(rec)
+
+    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
+    return rec
+
+
 def _record_for(coord: Any) -> _Record:
     rec = _RECORDS.get(coord)
     if rec is None:
-        rec = _RECORDS[coord] = _Record(coord.hass, QuarantiningStore(
-            coord.hass, ROOM_HISTORY_STORE_VERSION, f"{DOMAIN}_{coord.entry.entry_id}_room_history"))
+        rec = _RECORDS[coord] = _new_record(coord.hass, coord.entry)
     return rec
 
 
@@ -119,11 +134,17 @@ async def async_note_and_refresh(
     await async_refresh_report(coord, run_report)
 
 
-async def async_flush(coord: Any) -> None:
-    """Save what the last save missed (unload, a Home Assistant stop included)."""
-    rec = _RECORDS.get(coord)
-    if rec is not None and rec.loaded and rec.unsaved:
+async def _flush(rec: _Record) -> None:
+    """Save what the last save missed; a record not yet read has nothing to save."""
+    if rec.loaded and rec.unsaved:
         await _persist(rec)
+
+
+async def async_flush(coord: Any) -> None:
+    """The unload's save."""
+    rec = _RECORDS.get(coord)
+    if rec is not None:
+        await _flush(rec)
 
 
 def report_of(coord: Any) -> dict[str, Any] | None:
