@@ -15,7 +15,7 @@ closure no-copies rc=0 (17 s, logs/006.log)
 policy_lint rc=0 (88 s, logs/007.log)
 structure rc=0 (83 s, logs/008.log)
 class_ratchet rc=0 (126 s, logs/009.log)
-run.sh: NOT RUN
+run.sh: NOT RUN to its end yet: running for 3 min, last line: [15:08:37] start  python3 tests/edge.py
 features: NOT RUN
 features_actuation: NOT RUN
 features_cycle: NOT RUN
