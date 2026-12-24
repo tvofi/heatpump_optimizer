@@ -40,3 +40,5 @@
 1798143874 HB alive
 1798144479 HB alive
 1798144484 INBOX acked through 11
+1798144785 HB alive
+1798144786 CKPT peak cut: both debts paid, the missing row added (lower end unread now fails), body claims the whole solve only, pushed on handoff/r12-fix-solver-eval-cost. Its body is on the -body wip ref: the tool refuses it against main for batch B's own open ledger rows snapshot 352105218b80
