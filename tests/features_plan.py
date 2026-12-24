@@ -11416,8 +11416,10 @@ _nz_stepped = [_nz_o3.model.simulate_step(_NZ_START, 0.0, -5.0, 0.0, 0.0, 0.0, 0
                for kw in (_nz_past, None)]
 _nz_gained = np.subtract(*_nz_stepped)
 R.check(
-    "two sources' heat of the last interval adds up per group, and the replay's step gives each group its own",
-    np.allclose(_nz_past, (0.1, 0.2, 2.5)) and np.all(np.diff(_nz_gained) > 0.0) and _nz_gained[0] > 0.0,
+    "two sources' heat of the last interval adds up per group, and the replay's step gives each group its own; "
+    "a source not observed yet adds nothing, and one that gave none is no heat at all",
+    np.allclose(_nz_past, (0.1, 0.2, 2.5)) and _nz_rs.interval_kw(_NZ_LIT, _nz_two_on, _nz_o3.model.params) == (0.0, 0.0, 2.0)
+    and _nz_rs.interval_kw({"b": _nz_rs.SlotState()}, _nz_two_on, _nz_o3.model.params) is None and np.all(np.diff(_nz_gained) > 0.0) and _nz_gained[0] > 0.0,
     f"{_nz_past} {_nz_gained}",
 )
 

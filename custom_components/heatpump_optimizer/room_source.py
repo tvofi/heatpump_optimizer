@@ -617,8 +617,7 @@ def interval_kw(
     """Mean kW per zone delivered in the last interval, in ``_zone_weights``' columns; None if inactive/unknown/zero."""
     rows = [[st.mean_kw * w for w in weights] for _spec, st, weights in _active_weighted(config, states, params)
             if st.mean_kw > 0.0]
-    zones = tuple(sum(column) for column in zip(*rows))
-    return zones if any(kw > 0.0 for kw in zones) else None
+    return tuple(sum(column) for column in zip(*rows)) or None
 
 
 def _fill_horizon(n_steps: int, dt_hours: float, cap_h: float, step_at: Any) -> np.ndarray | None:
