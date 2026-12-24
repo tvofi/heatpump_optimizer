@@ -24,7 +24,7 @@ features_inputs rc=0 (56 s, inside tests/run.sh, logs/015.log)
 features_model rc=0 (184 s, inside tests/run.sh, logs/016.log)
 features_plan rc=0 (1413 s, inside tests/run.sh, logs/017.log)
 features_surface rc=0 (128 s, inside tests/run.sh, logs/018.log)
-entities: NOT RUN to its end yet: running for 30 min, last line: ok   the timed replay runs on a pull request whose diff reaches it, and on nothing else in tests.yml (nightly runs it in full)
+entities: NOT RUN to its end yet: running for 33 min, last line: -- The case runner and recorder (R11-CI-CASE-SELECT)
 guard_pins: NOT RUN
 wave-script rc=1 (5 of 5 steps)
 
