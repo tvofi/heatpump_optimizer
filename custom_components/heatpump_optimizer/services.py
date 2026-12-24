@@ -25,6 +25,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
@@ -1091,15 +1092,30 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
     write_setpoint = (
         setpoint is not None and key == CONF_MIXING_VALVE_TARGET_ENTITY
     )
+    # A slot can be an identity slot: re-derive the unique id with it, as the
+    # options flow does (D10-s1-01). Every entry is judged before one is
+    # written, so a refusal leaves them all as they were (#4465).
+    writes = []
+    taken: set[str] = set()
     for entry in targets:
         options = {**dict(entry.options), key: value}
         if write_setpoint:
             options[CONF_MIXING_VALVE_TARGET] = float(setpoint)
-        # A slot can be an identity slot: re-derive the unique id with it,
-        # as the options flow does (D10-s1-01).
-        hass.config_entries.async_update_entry(
-            entry, options=options, **identity_update(hass, entry, options=options)
-        )
+        try:
+            identity = identity_update(hass, entry, options=options)
+            if identity.get("unique_id") in taken:
+                raise AbortFlow("already_configured")
+        except AbortFlow as err:
+            raise ServiceValidationError(
+                f"With this value for {key}, two entries would describe the same heat pump. Nothing was changed",
+                translation_domain=DOMAIN,
+                translation_key="assign_entity_duplicate",
+                translation_placeholders={"key": key},
+            ) from err
+        taken.update(identity.values())
+        writes.append((entry, options, identity))
+    for entry, options, identity in writes:
+        hass.config_entries.async_update_entry(entry, options=options, **identity)
 
     _LOGGER.info(
         "Assigned %s = %s on %d entry(ies)", key, value, len(targets)
@@ -1649,7 +1665,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
     staged_slot = None
     if data.get("stage") and parsed.accepted:
         staged_slot = assistant_flow.stage_proposal(
-            hass, entry.entry_id, parsed.accepted, parsed.refused
+            entry, parsed.accepted, parsed.refused
         )
 
     return {

@@ -877,7 +877,7 @@ async def user_error_branches():
         USER_FINISH,
     )
     entity_ok = await submit(
-        fresh_flow(),
+        fresh_flow(price_hass()),
         "user",
         {
             "name": "x",
@@ -1727,6 +1727,146 @@ def fresh_options(pre_options=None, entry_id="opts-1"):
     flow = config_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
     flow.hass = hass
     return flow, entry, hass
+
+
+def price_hass():
+    """A hass whose price entities the setup reader reads, plus three it cannot.
+
+    A chosen price entity is read before it is saved (#4463), so a flow
+    walked with an entity price source needs one that carries a series.
+    """
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    hass = FakeHass()
+    start = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    rows = [{"start": (start + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]
+    for entity_id in ("sensor.prices_ok", "sensor.nordpool", "sensor.other"):
+        hass.states.set(entity_id, FakeState("0.5", attributes={"raw_today": rows}))
+    hass.states.set("sensor.indoor_temp", FakeState("21.5", unit="°C"))
+    hass.states.set("sensor.price_dead", FakeState("unavailable"))
+    return hass
+
+
+# Each unreadable price-entity answer, and the form error it must show: the
+# reader setup uses (price_model.prices_from_entity_state) yields a
+# PriceFailure for each, so an entry created from it never sets up (#4463).
+_UNREADABLE_PRICE_ENTITIES = (
+    ("sensor.not_there", "price_entity_empty"),
+    ("sensor.price_dead", "price_entity_empty"),
+    ("sensor.indoor_temp", "price_entity_no_series"),
+)
+
+
+async def price_entity_is_read_before_it_is_saved():
+    """#4463: an entity price source is read before the entry is created.
+
+    The user step tested a Tibber token but accepted any price entity, so an
+    absent, unavailable or plain numeric sensor created an entry that raised
+    ConfigEntryNotReady at every setup. Both seams -- the user step and the
+    options entities page -- now read the entity with the setup's own reader.
+    """
+    R.section("config + options: an unreadable price entity is refused")
+    hass = price_hass()
+    base = {
+        "name": "x",
+        const.CONF_WEATHER_ENTITY: "weather.home",
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+    }
+    for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
+        flow = fresh_flow(hass)
+        result = await submit(flow, "user", {**base, const.CONF_PRICE_ENTITY: entity_id})
+        check(
+            "user",
+            "error",
+            f"an unreadable price entity ({entity_id}) is {key}",
+            shows(result, "user")
+            and result.get("errors", {}).get(const.CONF_PRICE_ENTITY) == key,
+            f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
+        )
+        await recover(flow, "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
+    # Null control: the readable series moves on to the sensors page.
+    result = await submit(fresh_flow(hass), "user", {**base, const.CONF_PRICE_ENTITY: "sensor.prices_ok"})
+    check(
+        "user",
+        "happy",
+        "a readable price entity moves on to user_sensors",
+        shows(result, "user_sensors") and not result.get("errors"),
+        f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
+    )
+
+    tibber = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok"}
+    for entity_id, key in _UNREADABLE_PRICE_ENTITIES:
+        entry = FakeEntry(data={}, options=dict(tibber))
+        flow = options_over(entry, hass)
+        await flow.async_step_entities(None)
+        result = await submit(flow, "entities", {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: entity_id,
+        })
+        check(
+            "opt_entities",
+            "error",
+            f"switching to an unreadable price entity ({entity_id}) is {key} and saves nothing",
+            shows(result, "entities")
+            and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == key
+            and entry.options == tibber,
+            f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+        )
+        await recover(flow, "entities", {
+            const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: "sensor.prices_ok",
+            **SAVE_CLOSE,
+        })
+    entry = FakeEntry(data={}, options=dict(tibber))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", {
+        const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+        const.CONF_PRICE_ENTITY: "sensor.prices_ok",
+    })
+    check(
+        "opt_entities",
+        "happy",
+        "switching to a readable price entity saves it",
+        not result.get("errors") and entry.options.get(const.CONF_PRICE_ENTITY) == "sensor.prices_ok",
+        f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+    )
+    # A price entity left stored under a Tibber source was never accepted as
+    # the feed, so switching the source to it reads it.
+    leftover = {**tibber, const.CONF_PRICE_ENTITY: "sensor.price_dead"}
+    entry = FakeEntry(data={}, options=dict(leftover))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", {**leftover, const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY})
+    check(
+        "opt_entities",
+        "error",
+        "switching the source to a price entity stored under Tibber reads it",
+        shows(result, "entities")
+        and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == "price_entity_empty"
+        and entry.options == leftover,
+        f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
+    )
+    await recover(flow, "entities", {
+        **leftover, const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+        const.CONF_PRICE_ENTITY: "sensor.prices_ok", **SAVE_CLOSE,
+    })
+    # Design choice, as a new Tibber token alone is tested: a stored entity
+    # that is down for the moment does not block saving the page unchanged.
+    stored = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_PRICE_ENTITY: "sensor.price_dead"}
+    entry = FakeEntry(data={}, options=dict(stored))
+    flow = options_over(entry, hass)
+    await flow.async_step_entities(None)
+    result = await submit(flow, "entities", dict(stored))
+    check(
+        "opt_entities",
+        "happy",
+        "an unchanged stored price entity is not re-read on save",
+        not result.get("errors"),
+        f"type={result.get('type')} errors={result.get('errors')}",
+    )
 
 
 async def options_room_list():
@@ -4342,7 +4482,7 @@ async def residual_statement_branches():
     entityless_entry = FakeEntry(
         data={const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_WEATHER_ENTITY: "weather.home"}
     )
-    entityless = options_over(entityless_entry, FakeHass())
+    entityless = options_over(entityless_entry, price_hass())
     await entityless.async_step_entities(None)
     result = await submit(entityless, "entities", {})
     check(
@@ -9373,7 +9513,7 @@ async def options_cleared_price_entity_is_refused():
     )
     # Null control: a replacement entity saves, with no error.
     entry = FakeEntry(data=dict(stored_data), options=dict(stored))
-    flow = options_over(entry, FakeHass())
+    flow = options_over(entry, price_hass())
     await flow.async_step_entities(None)
     result = await submit(flow, "entities", {const.CONF_PRICE_ENTITY: "sensor.other"})
     check(
@@ -10718,6 +10858,7 @@ async def main() -> int:
     await setup_widgets_are_the_registry_rows()
     await options_rejected_page_rerenders_the_clear()
     await options_cleared_price_entity_is_refused()
+    await price_entity_is_read_before_it_is_saved()
     await options_room_list()
     await options_fault_text_list()
     await options_pv_forecast_list()

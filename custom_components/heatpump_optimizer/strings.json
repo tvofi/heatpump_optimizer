@@ -432,6 +432,8 @@
       "invalid_tibber_token": "That Tibber token was not accepted. Check it at developer.tibber.com and try again.",
       "tibber_token_required": "A Tibber token is required when the price source is Tibber.",
       "price_entity_required": "A price sensor is required when the price source is an entity.",
+      "price_entity_empty": "That price sensor is missing or unavailable right now. Choose a price sensor that has a value, or check its integration.",
+      "price_entity_no_series": "That sensor publishes no price series. Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices.",
       "cannot_connect": "Could not reach Tibber to check the token. Check the internet connection and try again.",
       "invalid_dhw_windows": "Those time frames could not be read. Use 24-hour times separated by commas, for example \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "A hot water time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame would apply for a whole step, longer than typed. For hot water by a set time, start the frame on the quarter hour at or before it.",
@@ -488,6 +490,9 @@
     },
     "assign_entity_missing": {
       "message": "Entity {entity_id} does not exist"
+    },
+    "assign_entity_duplicate": {
+      "message": "With this value for {key}, two entries would describe the same heat pump. Nothing was changed"
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} is a {domain} entity; {key} accepts {domains}"
@@ -2148,6 +2153,8 @@
       "invalid_tibber_token": "That Tibber token was not accepted. Check it at developer.tibber.com and try again.",
       "tibber_token_required": "A Tibber token is required when the price source is Tibber.",
       "price_entity_required": "A price sensor is required when the price source is an entity.",
+      "price_entity_empty": "That price sensor is missing or unavailable right now. Choose a price sensor that has a value, or check its integration.",
+      "price_entity_no_series": "That sensor publishes no price series. Choose a price sensor from a price integration such as Nord Pool, with today's and tomorrow's prices.",
       "cannot_connect": "Could not reach Tibber to check the token. Check the internet connection and try again.",
       "invalid_dhw_windows": "Those time frames could not be read. Use 24-hour times separated by commas, for example \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "A hot water time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame would apply for a whole step, longer than typed. For hot water by a set time, start the frame on the quarter hour at or before it.",
@@ -2216,6 +2223,7 @@
       "assistant_no_source": "Paste the assistant's reply or choose an AI Task entity, then submit."
     },
     "abort": {
+      "already_configured": "Another entry already uses this price source with these entities, so nothing was saved. Change that entry, or choose other entities here.",
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
       "factory_reset_not_loaded": "The integration is not running, so there is nothing to reset. Fix what stopped it, then try again.",
       "factory_reset_not_applied": "Not applied: Home Assistant refused to unload the integration, or stored learning could not be read (the log names the file), so nothing was changed. Try again, or restart Home Assistant first."

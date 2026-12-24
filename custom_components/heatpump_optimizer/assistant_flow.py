@@ -1,7 +1,7 @@
 """Home Assistant flow mixins and staging slot for the AI setup assistant.
 
 Owns the options-flow assistant page, atomic page-grouped review save, the
-single-use 5-minute staging slot in ``hass.data``, and the setup-flow entry.
+single-use 5-minute staging slot of a loaded entry, and the setup-flow entry.
 Receives config_flow tables via ``FlowContext`` to avoid circular imports.
 """
 from __future__ import annotations
@@ -11,6 +11,7 @@ import json
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
+from weakref import WeakKeyDictionary
 
 import voluptuous as vol
 
@@ -20,7 +21,7 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import assistant, diagnostics, settings_index
-from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE, DOMAIN
+from .const import AFTER_SAVE_CLOSE, CONF_AFTER_SAVE
 from .drift import utc_elapsed_seconds
 from .thermal_model import ThermalParameters, dhw_enabled_from_config, two_zone_from_config
 from .wood_fuel import wood_furnace_on
@@ -38,7 +39,6 @@ else:
     _OptionsFlowBase = object
     _ConfigFlowBase = object
 
-_STAGING_BUCKET: Final = "_assistant_staged"
 _ERROR_KEYS: Final[dict[str, str]] = {
     "unknown-format": "assistant_bad_format",
     "malformed-item": "assistant_bad_format",
@@ -250,58 +250,42 @@ def build_entry_brief(
     return catalog, brief, prompt
 
 
-def _staging_map(hass: HomeAssistant) -> dict[str, _StagedProposal]:
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    staged: dict[str, _StagedProposal] = domain_data.setdefault(_STAGING_BUCKET, {})
-    return staged
+# Each loaded entry's one proposal, keyed by its ``runtime_data``: an unload
+# drops the coordinator, and the proposal with it.
+_STAGED: WeakKeyDictionary[Any, _StagedProposal] = WeakKeyDictionary()
 
 
 def stage_proposal(
-    hass: HomeAssistant,
-    entry_id: str,
+    entry: HeatPumpOptimizerConfigEntry,
     items: Sequence[assistant.AcceptedSuggestion],
     refused: Sequence[assistant.RefusedSuggestion],
     *,
     now: datetime | None = None,
 ) -> _StagedProposal:
-    """Store one single-use proposal for ``entry_id`` in ``hass.data``."""
+    """Store one single-use proposal for the loaded ``entry``."""
     slot = _StagedProposal(
         items=tuple(items),
         refused=tuple(refused),
         staged_at=now or dt_util.utcnow(),
     )
-    _staging_map(hass)[entry_id] = slot
+    _STAGED[entry.runtime_data] = slot
     return slot
 
 
-def _staged_bucket(hass: HomeAssistant) -> dict[str, _StagedProposal] | None:
-    all_data = getattr(hass, "data", None)
-    domain_data = all_data.get(DOMAIN) if isinstance(all_data, dict) else None
-    bucket = domain_data.get(_STAGING_BUCKET) if isinstance(domain_data, dict) else None
-    return bucket if isinstance(bucket, dict) else None
-
-
 def _pop_staged_proposal(
-    hass: HomeAssistant,
-    entry_id: str,
+    entry: HeatPumpOptimizerConfigEntry,
     *,
     now: datetime | None = None,
 ) -> _StagedProposal | None:
     """Pop and return a live staged proposal, dropping any expired slot."""
-    bucket = _staged_bucket(hass)
-    slot = bucket.pop(entry_id, None) if bucket is not None else None
+    runtime = getattr(entry, "runtime_data", None)  # absent while not loaded
+    slot = None if runtime is None else _STAGED.pop(runtime, None)
     if slot is None:
         return None
     ref_now = now or dt_util.utcnow()
     if utc_elapsed_seconds(ref_now, slot.staged_at) > assistant.STAGING_TTL_SECONDS:
         return None
     return slot
-
-
-def clear_staged_proposal(hass: HomeAssistant, entry_id: str) -> None:
-    """Drop any unpopped proposal for ``entry_id`` on unload or removal."""
-    if (bucket := _staged_bucket(hass)) is not None:
-        bucket.pop(entry_id, None)
 
 
 def _page_submit_as_stored(
@@ -447,7 +431,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         async def _parent_menu(self, step_id: str) -> ConfigFlowResult: ...
 
     def _pop_staged(self) -> _StagedProposal | None:
-        return _pop_staged_proposal(self.hass, self._entry.entry_id)
+        return _pop_staged_proposal(self._entry)
 
     async def _load_entry_catalog(self, ctx: FlowContext) -> assistant.CatalogSnapshot:
         translations = await settings_index.load_translations(self.hass, "options")

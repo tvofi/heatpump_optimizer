@@ -251,7 +251,7 @@ def _read_stores(folder: Path, keys: list[str]) -> dict[str, tuple[Any, Any]]:
     for key in keys:
         try:
             doc = json.loads((folder / key).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):
             continue
         if isinstance(doc, dict):
             found[key] = (doc.get("version"), doc.get("data"))
@@ -261,7 +261,7 @@ def _read_stores(folder: Path, keys: list[str]) -> dict[str, tuple[Any, Any]]:
 def _parsed(text: str) -> Any:
     try:
         return _finite(json.loads(text))
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
 
 
