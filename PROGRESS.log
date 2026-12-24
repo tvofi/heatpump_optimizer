@@ -1,3 +1,4 @@
 1798096180 INIT r12-design-card-visual-f-r3
 1798096185 HB alive
 1798096249 CKPT note, verdict and card code read; harness next snapshot 49b4bde5285c
+1798096441 CKPT sweep: mouse also collides from 601 px to about 1200 px; measuring exact thresholds snapshot 673d7816b3c0
