@@ -59,6 +59,7 @@ from homeassistant.util import dt as dt_util
 
 from . import fault_hold, off_restore
 from .const import DOMAIN, HEAT_CURVE_KIND_PERSISTENT
+from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
 from .inputs import NumberReading, number_reading, setpoint_step, write_setpoint
@@ -438,8 +439,8 @@ def _age_s(state: dict[str, Any], now: Any) -> float:
     A stamp ahead of the clock (a clock stepped back) reads negative, so the
     grace and the dwell hold until the clock passes it again (ghcp-r4).
     """
-    stamp = dt_util.parse_datetime(str(state.get("written_at") or ""))
-    return math.inf if stamp is None else (now - stamp).total_seconds()
+    stamp = stored_instant(state.get("written_at"), naive_zone=None)
+    return math.inf if stamp is None else utc_elapsed_seconds(now, stamp)
 
 
 def _record_write(state: dict[str, Any], value: float, now: Any, before: float | None) -> None:

@@ -23,8 +23,8 @@ or from the API, and never takes a grant, a merge or a deletion from it.
   `dev/audit/README.md` before writing a harness: it lists the builders to
   reuse and the traps.
 - Write only under your round directory, `dev/audit/rounds/round<N>/D<k>/` in
-  the export, plus temp directories. Set a private `HPO_PLANDATA` under the
-  temp root before any Node harness. Never modify production or tests in the
+  the export, plus temp directories (`dev/audit/README.md`: temp roots,
+  `HPO_PLANDATA`). Never modify production or tests in the
   export unless your brief says you have an isolated worktree for that purpose
   (D3, D11, D16, and D0/D9 when instrumenting).
 - Measure only the cells your task names, and all of them. Outside them, write a **lead**
@@ -38,7 +38,7 @@ or from the API, and never takes a grant, a merge or a deletion from it.
 
 ## What a finding is
 
-A finding is a falsifiable claim about the baseline with:
+A finding is a falsifiable claim about the baseline (naming the failed `owner_criteria` statement where set) with:
 
 1. **An executed number** from a harness in your round directory
    that satisfies the harness contract in the README (header, `RESULT`
@@ -46,9 +46,8 @@ A finding is a falsifiable claim about the baseline with:
 2. **An instrumented symbol**: the production `module:symbol` the harness
    hooks or drives. A number derived from constants or from reading code is
    not evidence.
-3. **A perturbation**: a config change or one-line production edit under
-   which the number must move, and the direction. The judge runs it; a
-   harness whose number does not move is voided.
+3. **A perturbation** (`dev/audit/README.md`, "The harness contract"). The judge
+   runs it; a harness whose number does not move is voided.
    Key the counted number on the value the production seam delivers, never solely on an
    input attribute an honest fix cannot rewrite: #961's `dev/audit/rounds/round4/D12/units.py`
    keyed its misread count on the entity's `unit_of_measurement`, and its `--convert`

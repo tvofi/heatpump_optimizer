@@ -59,7 +59,7 @@ from . import heat_price, mixing_valve, pv, slot_drivers
 from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
-    DEFAULT_TANK_ROOM_TEMP, HYBRID_SOURCE,
+    DEFAULT_TANK_ROOM_TEMP, ECONOMY_ABSOLUTE_FLOOR, HYBRID_SOURCE,
     WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
@@ -67,6 +67,7 @@ from .dhw_charges import ChargeRuns
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
 from .entry_config import EntryConfig
+from .fd_gradient import batch_fd_gradient as _batch_fd_gradient
 from .manual_plan import _pin_is_free
 from .comfort_floor import mark_room_floor, raised_floor
 from .payload import (
@@ -261,14 +262,15 @@ def _relaxed_plans(
     if arm != _UNPRICED or not priced:
         pair = _descent_pair(opt, scope[1], scope[2])
         res = _multi_start_minimize(
-            pair[0], starts, scope[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1])
+            pair[0], starts, scope[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+            free_batch=partial(pair[1], held=False))
         plans.append(np.clip(res.x, 0.0, headroom))
     if arm != _OPERAND and priced:
         free_room, free = rescope(None)
         pair = _descent_pair(opt, free[1], free[2], _UNPRICED)
         free_res = _multi_start_minimize(
             pair[0], [np.minimum(x, free_room) for x in starts], free[0], args=(dhw_plan,),
-            maxiter=300, batch_objective=pair[1])
+            maxiter=300, batch_objective=pair[1], free_batch=partial(pair[1], held=False))
         plans.append(np.clip(free_res.x, 0.0, free_room))
         res = free_res if res is None else res
     return res, plans
@@ -1454,123 +1456,6 @@ def _scoped_minimize(*args: Any, **kwargs: Any) -> Any:
         return minimize(*args, **kwargs)
 
 
-def _batch_fd_gradient(
-    batch_objective: Callable[..., Any],
-    args: tuple[Any, ...],
-    x0: np.ndarray,
-    f0: float | None,
-    eps: float,
-    bounds: list[tuple[float, float]],
-) -> np.ndarray:
-    """The gradient scipy would estimate itself -- computed as ONE batch.
-
-    Replicates, exactly, what ``approx_derivative`` does for L-BFGS-B with
-    ``jac=None`` and the ``eps`` option: a 2-point forward difference with
-    the absolute step ``eps``, adjusted one-sided at the bounds by
-    scipy's own rule (flip the step when it fits; otherwise take the full
-    distance to the roomier side), and the division ``((x0+h)-x0)`` on
-    the same footing. Byte-identical to scipy's estimate wherever the
-    batched objective's rows are byte-identical to the scalar one --
-    which is the batched simulation's contract (issue #97).
-
-    The perturbed schedules, 97 where every one of 96 steps is free, are
-    evaluated by ONE call to ``batch_objective``: the simulation, which is
-    nearly the whole cost, runs vectorized across the batch instead of once
-    per schedule.
-
-    A FIXED variable (``lb == ub``) is the one place this deliberately
-    departs from scipy (D9-01): there the one-sided rule leaves a zero step
-    and scipy's own divided difference is 0/0 = NaN. That NaN is not a
-    derivative, it is an artefact of dividing by a step the bounds forbade,
-    and the true derivative of a variable that cannot move is 0.0 -- which
-    is what this returns. It matters because scipy survives its own NaN
-    only by accident (its first Fortran evaluation lands one ULP off the
-    pin, x=4.44e-16 against a (0, 0) bound, turning 0/0 into -0.0), while a
-    NaN arriving in a SUPPLIED jac kills L-BFGS-B in the first line search
-    at status 2, nit 0. Free variables are untouched: their entries are
-    still bit-for-bit scipy's, asserted per variable by
-    ``tests/features.py::_grad_parity``.
-
-    ``f0=None`` puts ``x0`` itself at the head of the batch as row 0 and
-    differences against that row, so a caller that needs ``f(x0)`` as well
-    reads it from the same batch instead of the scalar objective
-    (``_fused_value_and_gradient``, R9 D9-s1-02).
-
-    The batch holds one row per FREE variable. A fixed variable's step is
-    zero, so its row would be ``x0`` again: a whole simulated horizon whose
-    value the division then never reads. A committed mask, a full DHW block
-    and a manual plan fix most of the horizon, so those rows were most of
-    such a gradient's cost. The free rows are the same rows as before, and
-    each row's value does not depend on which other rows share its batch
-    (the batched simulation's contract, #97), so no entry moves.
-    """
-    h, free = _fd_steps(x0, eps, bounds)
-    lead = 1 if f0 is None else 0
-    if lead == 0 and not free.any():
-        return np.zeros(x0.size, dtype=float)
-    f = batch_objective(_fd_rows(x0, h, lead, free), *args)
-    if f0 is None:
-        f0 = float(f[0])
-    return _fd_divide(f[lead:], f0, x0, h, free)
-
-
-def _fd_steps(
-    x0: np.ndarray, eps: float, bounds: list[tuple[float, float]],
-) -> tuple[np.ndarray, np.ndarray]:
-    """scipy's 2-point steps for ``x0`` under ``bounds``, and which are free."""
-    n = x0.size
-    lb = np.array([b[0] for b in bounds], dtype=float)
-    ub = np.array([b[1] for b in bounds], dtype=float)
-    free = lb < ub
-    h = np.full(n, eps, dtype=float)
-    # scipy's zero-step fallback, replicated (issue #97): when x0 + eps
-    # lands on the same float -- a zero-range bound, which the with-DHW
-    # solve produces for space heating inside a full DHW block -- scipy
-    # falls back to a relative step of sqrt(machine eps). Without this
-    # the difference is 0/0 NaN and the iterate path diverges.
-    sign_x0 = (x0 >= 0).astype(float) * 2 - 1
-    dx_probe = (x0 + h) - x0
-    h = np.where(
-        dx_probe == 0,
-        np.finfo(np.float64).eps ** 0.5 * sign_x0 * np.maximum(1.0, np.abs(x0)),
-        h,
-    )
-    lower_dist = x0 - lb
-    upper_dist = ub - x0
-    x = x0 + h
-    violated = (x < lb) | (x > ub)
-    fitting = np.abs(h) <= np.maximum(lower_dist, upper_dist)
-    h[violated & fitting] *= -1
-    forward = (upper_dist >= lower_dist) & ~fitting
-    h[forward] = upper_dist[forward]
-    backward = (upper_dist < lower_dist) & ~fitting
-    h[backward] = -lower_dist[backward]
-    return h, free
-
-
-def _fd_rows(
-    x0: np.ndarray, h: np.ndarray, lead: int, free: np.ndarray,
-) -> np.ndarray:
-    """``lead`` copies of ``x0``, then one row per free variable, stepped by ``h``."""
-    stepped = np.flatnonzero(free)
-    rows = np.tile(x0, (lead + stepped.size, 1))
-    rows[lead + np.arange(stepped.size), stepped] = (x0 + h)[stepped]
-    return rows
-
-
-def _fd_divide(
-    f: np.ndarray, f0: float, x0: np.ndarray, h: np.ndarray, free: np.ndarray,
-) -> np.ndarray:
-    """The free rows' divided differences against ``f0``; 0.0 at a fixed variable."""
-    dx = (x0 + h) - x0
-    # ``f`` holds the free variables' rows only (``_fd_rows``), so a fixed
-    # entry keeps the 0.0 it starts as and its 0/0 is never computed. A free
-    # entry is elementwise the IEEE division it always was, bit for bit.
-    grad = np.zeros(x0.size, dtype=float)
-    grad[free] = (f - f0) / dx[free]
-    return grad
-
-
 def _fused_value_and_gradient(
     batch_objective: Callable[..., Any],
     bounds: list[tuple[float, float]],
@@ -1831,6 +1716,62 @@ def _lbfgsb_restart(
     return best
 
 
+class _Descents:
+    """One multi-start's runs, on ``free``, the batch with the supply ceiling lifted, until one ends on refused heat.
+
+    Refused heat warms nothing, so under the law a start over the ceiling
+    crosses a flat stretch. ``objective`` keeps the law: where it reads
+    ``free``'s own value at the point a run ended on, refusing the plan's heat
+    changes no cost there and the run stands. Else that start runs again under
+    the law, and so does every later one: the solve is then the law's own
+    (#4859). With no ``law`` batch there is nothing to lift, and scipy
+    differences ``objective`` itself."""
+
+    def __init__(self, objective: Any, law: Any, free: Any, bounds: list[tuple[float, float]], args: tuple[Any, ...], maxiter: int) -> None:
+        self.objective, self.law, self.scope = objective, law, (bounds, args, maxiter)
+        self.batch = law if law is None or free is None or not _bounds_supported_by_batch(bounds) else free
+        self.memo: dict[bytes, Any] = {}   # starts+polishes share one fun memo
+
+    def run(self, x0: np.ndarray) -> Any:
+        bounds, args, maxiter = self.scope
+        while True:
+            res = _lbfgsb_run(self.objective, self.batch, x0, bounds, args, maxiter, self.memo)
+            res = _lbfgsb_restart(res, self.objective, bounds, args, maxiter, self.batch, self.memo)
+            if self.batch is self.law:
+                return res
+            # The memo's value, not ``res.fun``: after a failed line search that is another point's.
+            seen = self.memo.get(np.asarray(res.x, dtype=float).tobytes())
+            free = self.batch(np.asarray(res.x)[None, :], *args)[0] if seen is None else seen[0]
+            if free == self.objective(res.x, *args):
+                return res
+            self.batch, self.memo = self.law, {}
+
+
+def _with_continuation(
+    opt: HeatPumpOptimizer, first: int, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
+    cands: list[np.ndarray], maxiter: int,
+) -> list[np.ndarray]:
+    """Continuation for a two-zone solve's first start (R9-F2.1).
+
+    Each zone pays the full linear floor price, and a descent that
+    crosses the floor from the smooth guess can bend away from a
+    basin the half price reaches: the backtest's 750 L storage house
+    shipped a plan its own objective scores 0.83 worse. So the guess
+    is refined at the half price (one L-BFGS-B run in the multi-start's
+    budget) and joins the starts BESIDE the plain guess, never in its
+    place: from a low tank the half-price basin is the worse (#3881),
+    and the minimum that ships keeps the better only if both solve.
+    """
+    if not opt.model.params.two_zone_enabled:
+        return cands
+    opt._floor_l1_scale = 0.5
+    try:
+        moved = np.asarray(_lbfgsb_run(*pair, cands[first], bounds, (), maxiter).x, dtype=float)
+    finally:
+        opt._floor_l1_scale = 1.0
+    return cands[:first] + [moved] + cands[first:]
+
+
 def _gil_yield() -> None:
     """Release the GIL for one scheduler tick, from INSIDE a solve.
 
@@ -1858,6 +1799,7 @@ def _multi_start_minimize(
     move_starts: Callable[[list[np.ndarray], int], list[np.ndarray]] = (
         lambda candidates, maxiter: candidates
     ),
+    free_batch: Callable[..., Any] | None = None,
 ) -> Any:
     """Run L-BFGS-B from several starting points and keep the best result.
 
@@ -1908,7 +1850,7 @@ def _multi_start_minimize(
         raise ValueError("no usable starting point")
     scored.sort(key=lambda item: item[0])
 
-    eval_memo: dict[bytes, Any] = {}   # starts+polishes share one fun memo
+    descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
     best = None
     best_score = np.inf
     last_error: Exception | None = None
@@ -1922,10 +1864,7 @@ def _multi_start_minimize(
             # breathing. No effect on any numerical result.
             _time_mod.sleep(0.002)
         try:
-            res = _lbfgsb_run(
-                memoized, batch_objective, guess, bounds, args, maxiter,
-                eval_memo,
-            )
+            res = descents.run(guess)
         except Exception as err:  # pragma: no cover - solver blow-up
             last_error = err
             continue
@@ -1946,9 +1885,6 @@ def _multi_start_minimize(
         # only the best-scoring candidates, a looser polish ftol -- each of
         # which moves the shipped plan. The cost is what the 1.40% is bought
         # with; the stress gate's per-scenario CPU budgets police it.
-        res = _lbfgsb_restart(
-            res, memoized, bounds, args, maxiter, batch_objective, eval_memo,
-        )
         score = float(memoized(res.x, *args))
         if np.isfinite(score) and score < best_score:
             best, best_score = res, score
@@ -1976,11 +1912,13 @@ def _with_buffer_exo(
 
 def _combi_dhw_exo(
     model: ThermalModel, h: _Horizon, schedule: np.ndarray, draw_rates: np.ndarray,
-    tank_exo_kw: np.ndarray | None = None,
+    tank_exo_kw: np.ndarray | None = None, space_kw: np.ndarray | None = None,
 ) -> np.ndarray | None:
     """The hot-water side's net flux into a combi store along ``schedule``'s
     own store walk (``combi_dhw_net_series``), the series the space solve
-    takes as ``buffer_exo_kw``; ``None`` off combi (R10-COMBI-TANK, Solver)."""
+    takes as ``buffer_exo_kw``; ``None`` off combi (R10-COMBI-TANK, Solver).
+    ``space_kw`` is the space plan beside it, where one is fixed (#4656); a
+    descent's is its unknown, and the hot-water draw is then the level."""
     p = model.params
     if not p.combi_tank_active:
         return None
@@ -1989,7 +1927,8 @@ def _combi_dhw_exo(
         outdoor_temps=h.outdoor_temps, draw_rates=draw_rates, dt_hours=h.dt,
         humidity=h.humidity, exo_kw=tank_exo_kw,
     )
-    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt)
+    return combi_dhw_net_series(model, temps, schedule, draw_rates, h.outdoor_temps, h.humidity, dt_hours=h.dt,
+                                level_kw=None if space_kw is None else space_kw + schedule)
 
 
 #: Cap on the combi flux exchange's rounds, each a DHW plan build: each
@@ -2030,7 +1969,7 @@ def _combi_flux_exchange(
 
     def net_under(schedule: np.ndarray, prior: np.ndarray | None) -> np.ndarray:
         """The space side's net flux into the store beside ``schedule``."""
-        dhw_exo = _combi_dhw_exo(model, h, schedule, draw_rates, prior)
+        dhw_exo = _combi_dhw_exo(model, h, schedule, draw_rates, prior, space_kw=space_power)
         buffer_temps = model.simulate_trajectory(
             initial_state=h.initial_state, power_schedule=space_power,
             weather=_with_buffer_exo(weather, dhw_exo, schedule), dt_hours=h.dt,
@@ -2927,6 +2866,7 @@ class OptimizationConfig:
     holiday_day_start_hour: int | None = None
     holiday_day_end_hour: int | None = None
     holiday_dates: frozenset[date] = field(default_factory=frozenset)
+    unwidened_min_temp: float | None = None  # °C before solve_bands widening; None: unwidened
 
     # Optimization parameters
     horizon_hours: float = 24.0
@@ -3085,10 +3025,12 @@ class OptimizationConfig:
     def get_temp_bounds(
         self, hour: float, when: datetime | None = None
     ) -> tuple[float, float]:
-        """Get temperature bounds for a given hour; on a holiday date a saved holiday target below
-        the floor is the floor, a setback delivered (R11-OWNER-COMFORT-HOLIDAY-BAND)."""
+        """Get temperature bounds for a given hour; a holiday setback below the floor wins."""
         _day, _night, start, end = self._comfort_pair(when)
-        floor = self.min_temp if start <= hour < end else self.min_temp - 0.5
+        day = start <= hour < end
+        floor = self.min_temp if day else self.min_temp - 0.5
+        if not day and self.unwidened_min_temp is not None:  # widened night floor stops at 15 C (#4430)
+            floor = max(floor, min(ECONOMY_ABSOLUTE_FLOOR, self.unwidened_min_temp - 0.5))
         return (floor if (setback := self.holiday_setback(hour, when)) is None else min(floor, setback), self.max_temp)
 
     def holiday_setback(self, hour: float, when: datetime | None) -> float | None:
@@ -5691,6 +5633,7 @@ class HeatPumpOptimizer:
             buffer_exo_kw: np.ndarray | None = None,
             avail: np.ndarray | None = None,
             descent: str | None = None,
+            held: bool = True,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5711,6 +5654,7 @@ class HeatPumpOptimizer:
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
+                held=held,
             )
             # The grid sees the combined draw: space plus the fixed DHW plan.
             grid_power = (
@@ -5793,39 +5737,14 @@ class HeatPumpOptimizer:
             baseline_power, prices, bounds, p_max, dt,
         )
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
-
-        def move_starts(
-            cands: list[np.ndarray], maxiter: int
-        ) -> list[np.ndarray]:
-            """Continuation for a two-zone solve's first start (R9-F2.1).
-
-            Each zone pays the full linear floor price, and a descent that
-            crosses the floor from the smooth guess can bend away from a
-            basin the half price reaches: the backtest's 750 L storage house
-            shipped a plan its own objective scores 0.83 worse. So the guess
-            is refined at the half price (one L-BFGS-B run in the multi-start's
-            budget) and joins the starts BESIDE the plain guess, never in its
-            place: from a low tank the half-price basin is the worse (#3881),
-            and the minimum that ships keeps the better only if both solve.
-            """
-            first = len(h.extra_starts or ())
-            if not self.model.params.two_zone_enabled:
-                return cands
-            self._floor_l1_scale = 0.5
-            try:
-                moved = np.asarray(_lbfgsb_run(
-                    descent, descent_batch, cands[first], bounds, (),
-                    maxiter,
-                ).x, dtype=float)
-            finally:
-                self._floor_l1_scale = 1.0
-            return cands[:first] + [moved] + cands[first:]
-
+        free_batch = partial(descent_batch, held=False)
+        move_starts = partial(
+            _with_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
                 descent, starts, bounds, maxiter=200,
-                batch_objective=descent_batch, move_starts=move_starts,
+                batch_objective=descent_batch, move_starts=move_starts, free_batch=free_batch,
             )
             # The start-blind descent can out-rank the off plan (D0-s3-02).
             optimal_power = _commit_runs(
@@ -6071,22 +5990,23 @@ class HeatPumpOptimizer:
                 return None
             space, dhw, heat, status = published
             end: list[ThermalState] = []
-            walk = self.model.simulate_trajectory_with_dhw(
-                initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
-                weather=WeatherSeries.from_horizon(h), step_hours=step_hours, dt_hours=dt,
-                dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, end_state=end,
-            )
-            # The achieved objective, ranking valve schedules and descent arms (combi: at the published
-            # walk's flux); the walk's priced hot-water shortfall ranks beside it (_better_objective).
+            walk_of = partial(
+                self.model.simulate_trajectory_with_dhw, initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
+                weather=weather, step_hours=step_hours, dt_hours=dt, dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets)
+            walk = walk_of(end_state=end)
+            # The achieved objective, ranking valve schedules and descent arms (combi: at the published walk's flux). The priced
+            # shortfall beside it reads the hot water as planned, at its own draw: a shared step's loss would outbid comfort.
+            tank = walk_of(weather=replace(weather, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
                 kept=_arm_state(self),
                 objective_value=float(objective(
                     space, dhw,
-                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt)
+                    combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt,
+                                         level_kw=heat + dhw)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
-                )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
+                )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
@@ -6156,10 +6076,7 @@ class HeatPumpOptimizer:
             dhw_floors=dhw_floor_temps,
             source_kw=source_kw,
             predictive_info={
-                "dhw_peak_usage_hours": [
-                    int(step_hours[idx]) % 24
-                    for idx in np.where(high_usage_mask)[0][:24].tolist()
-                ],
+                "dhw_peak_usage_hours": (np.asarray(step_hours)[high_usage_mask][:24].astype(int) % 24).tolist(),
                 "dhw_preheat_lead_hours": round(dhw_plan.max_lead_hours, 2),
                 "dhw_min_temperature": float(dhw_min_temp),
                 "dhw_target_temperature": float(dhw_setpoint),

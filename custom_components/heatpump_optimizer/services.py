@@ -94,6 +94,7 @@ from .const import (
     POSITIVE_PARAM_FLOOR,
     topology_layout_valid,
 )
+from .entry_config import EntryConfig
 from .config_flow import assistant_runtime, identity_update, option_range
 from .entity import has_hot_water
 from .coordinator import (
@@ -440,11 +441,11 @@ def _refuse_quiet_conflicts(
     ):
         return
     for entry in targets:
-        stored = {**entry.data, **entry.options}
+        stored = EntryConfig.from_mapping({**entry.data, **entry.options})
         _refuse_quiet(
             updates,
-            str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
-            str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
+            stored.quiet_silent_windows,
+            stored.quiet_off_windows,
             str(stored.get(CONF_DHW_WINDOWS) or ""),
             dhw_override=updates.get(CONF_DHW_WINDOWS),
         )
@@ -936,11 +937,11 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
         for k in (CONF_QUIET_SILENT_WINDOWS, CONF_QUIET_OFF_WINDOWS)
     ):
         for _entry_id, coord in targets:
-            stored = coord.effective_config
+            stored = EntryConfig.from_mapping(coord.effective_config)
             _refuse_quiet(
                 params,
-                str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
-                str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
+                stored.quiet_silent_windows,
+                stored.quiet_off_windows,
                 coord.configured_dhw_windows(),
                 dhw_override=params.get(CONF_DHW_WINDOWS),
             )
@@ -1020,11 +1021,11 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         if any(
             k in overrides for k in (CONF_QUIET_SILENT_WINDOWS, CONF_QUIET_OFF_WINDOWS)
         ):
-            stored = coord.effective_config
+            stored = EntryConfig.from_mapping(coord.effective_config)
             overrides = {**overrides, **_refuse_quiet(
                 overrides,
-                str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
-                str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
+                stored.quiet_silent_windows,
+                stored.quiet_off_windows,
                 coord.configured_dhw_windows(),
                 dhw_override=overrides.get(CONF_DHW_WINDOWS),
             )}
@@ -1464,8 +1465,8 @@ async def handle_factory_reset(hass: HomeAssistant, call: ServiceCall) -> dict[s
         if not await async_factory_reset(coord, data["scope"]):
             raise HomeAssistantError(
                 f"The factory reset of {data['entry_id']} was not applied: Home "
-                "Assistant refused to unload the entry; settings and learned state are "
-                "unchanged, and only the undo snapshot the reset takes first was saved",
+                "Assistant refused to unload the entry, or a learned store could not be read "
+                "(the log names it); settings and learned state are unchanged",
                 translation_domain=DOMAIN,
                 translation_key="factory_reset_not_applied",
                 translation_placeholders={"entry_id": data["entry_id"]},

@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_weight RETURN_DEL 91591e28",
-  "killed_by": "tests/features_surface.py",
+  "killed_by": "tests/features_model.py",
   "old": "    return min(p.max_electrical_power, max(0.0, power_for_heat_kw(p, cop_h, demand_th)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
 }

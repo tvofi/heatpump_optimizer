@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Optionale Szenario-Einsparung konfigurieren"
         },
         "data_description": {
-          "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsnamen verwenden den festen Gerätenamen Heat Pump Optimizer.",
+          "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsanzeigenamen verwenden den Titel dieses Eintrags (Standard Heat Pump Optimizer); verwenden Sie für mehrere Einträge unterschiedliche Titel (Home Assistant hängt _2 an die Entitäts-IDs eines zweiten Eintrags an).",
           "price_source": "Tibber verwendet dein API-Token. Entität liest einen Preissensor aus Home Assistant, z. B. Nord Pool.",
           "tibber_token": "Wird verwendet, um deine stündlichen Strompreise abzufragen. Erstelle eines unter developer.tibber.com. Unverändert lassen, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
           "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
@@ -583,7 +583,7 @@
       "message": "Die Optimierung wurde für {entry_ids} nicht ausgeführt: Es waren weniger als vier Strompreisintervalle verfügbar"
     },
     "factory_reset_not_applied": {
-      "message": "Das Zurücksetzen auf Werkseinstellungen von {entry_id} wurde nicht durchgeführt: Home Assistant hat das Entladen des Eintrags verweigert; Einstellungen und Gelerntes sind unverändert, gespeichert wurde nur der Rückgängig-Schnappschuss, den das Zurücksetzen zuerst anlegt"
+      "message": "Das Zurücksetzen auf Werkseinstellungen von {entry_id} wurde nicht durchgeführt: Home Assistant hat das Entladen des Eintrags verweigert, oder gespeichertes Gelerntes konnte nicht gelesen werden (das Protokoll nennt die Datei); Einstellungen und Gelerntes sind unverändert"
     },
     "run_optimization_solve_failed": {
       "message": "Die Optimierung wurde für {entry_ids} nicht ausgeführt: Die Berechnung ist fehlgeschlagen; der Fehler steht im Protokoll der Integration"
@@ -850,19 +850,13 @@
             "name": "Konto und Wetter",
             "data": {
               "price_entity": "Preissensor (Nord Pool oder ähnlich)",
-              "price_source": "Quelle des Strompreises",
               "price_surcharge": "Aufschlag pro kWh",
-              "price_vat": "MwSt.-Faktor",
-              "tibber_token": "Tibber-API-Token",
-              "weather_entity": "Wettervorhersage"
+              "price_vat": "MwSt.-Faktor"
             },
             "data_description": {
               "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
-              "price_source": "Tibber verwendet dein API-Token. „Entität“ liest einen Preissensor aus Home Assistant, etwa Nord Pool.",
               "price_surcharge": "Wird nach der MwSt. addiert, in derselben Währung wie die Preise.",
-              "price_vat": "Angewendet als Wert × MwSt.-Faktor + Aufschlag. 1,0 lässt die Sensorwerte unverändert.",
-              "tibber_token": "Dient zum Lesen deiner stündlichen Strompreise. Ein Token erstellst du unter developer.tibber.com. Lass es unverändert, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
-              "weather_entity": "Woher die Prognose für Außentemperatur, Wind und Regen kommt. Der Optimierer plant 24 Stunden voraus, daher ist eine Vorhersage erforderlich."
+              "price_vat": "Angewendet als Wert × MwSt.-Faktor + Aufschlag. 1,0 lässt die Sensorwerte unverändert."
             }
           },
           "indoor": {
@@ -2225,7 +2219,7 @@
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
       "factory_reset_not_loaded": "Die Integration läuft nicht, daher gibt es nichts zurückzusetzen. Behebe, was sie gestoppt hat, und versuche es dann erneut.",
-      "factory_reset_not_applied": "Nicht angewendet: Home Assistant hat das Entladen der Integration verweigert, daher wurde nichts geändert. Versuche es erneut oder starte zuerst Home Assistant neu."
+      "factory_reset_not_applied": "Nicht angewendet: Home Assistant hat das Entladen der Integration verweigert, oder gespeichertes Gelerntes konnte nicht gelesen werden (das Protokoll nennt die Datei), daher wurde nichts geändert. Versuche es erneut oder starte zuerst Home Assistant neu."
     }
   },
   "selector": {
@@ -2777,7 +2771,7 @@
           "device-fault": "Gerätestörung",
           "frost-hold": "Frostschutz",
           "incomplete": "Unvollständig",
-          "unknown": "Unbekannt",
+          "unmeasured": "Nicht gemessen",
           "baseline": "Grundbetrieb"
         }
       },
@@ -2801,8 +2795,7 @@
           "normal": "Normale Leistung",
           "off": "Aus",
           "pre_heat": "Hohe Leistung",
-          "system_identification": "Systemidentifikation",
-          "unknown": "Unbekannt"
+          "system_identification": "Systemidentifikation"
         }
       },
       "room_average_temperature": {
@@ -2848,8 +2841,7 @@
           "boost": "Schnellheizen",
           "comfort": "Komfort",
           "economy": "Sparbetrieb",
-          "off": "Aus",
-          "unknown": "Unbekannt"
+          "off": "Aus"
         }
       },
       "optimization_schedule": {
@@ -2907,7 +2899,13 @@
         "name": "Vorhersagegenauigkeit"
       },
       "predictive_optimization_insight": {
-        "name": "Einblick prädiktive Optimierung"
+        "name": "Einblick prädiktive Optimierung",
+        "state": {
+          "no_forecast": "Keine Prognose",
+          "normal": "Normalbetrieb",
+          "pre_heating": "Vorheizen",
+          "solar_anticipation": "Sonnenvorausschau"
+        }
       },
       "recommended_power": {
         "name": "Empfohlene Leistung"
@@ -3005,7 +3003,7 @@
         "name": "Innentemperatur (prognostiziert)"
       },
       "hybrid_source": {
-        "name": "Zweite Wärmequelle",
+        "name": "Zweite Wärmequelle: Status",
         "state": {
           "active": "Aktiv",
           "standby": "Bereitschaft",
@@ -3014,7 +3012,7 @@
           "manual": "Manuelle Steuerung",
           "cooling": "Kühlbetrieb",
           "off": "Für Saison aus",
-          "unknown": "Verfügbarkeit unbekannt",
+          "availability_unknown": "Verfügbarkeit unbekannt",
           "stale": "Verfügbarkeit veraltet",
           "refused": "Mit Anlagenlayout unvereinbar"
         },
@@ -3508,7 +3506,7 @@
     },
     "apply_manual_plan": {
       "name": "Manuellen Plan anwenden",
-      "description": "Legt exakt fest, wann Raumheizung und Warmwasser in den nächsten 20 Stunden laufen. Anders als apply_schedule, das nur den Rahmen verschiebt, innerhalb dessen der Optimierer laufend neu entscheidet, fixiert dies die tatsächlichen Laufzeiten, bis die Übersteuerung abläuft. Sicherheit geht trotzdem vor: Fällt der Speicher unter sein Minimum, ist eine Legionellenschaltung fällig oder sinkt das Haus unter seine Komfortuntergrenze, wird der gesperrte Slot freigegeben und das System läuft trotzdem.",
+      "description": "Legt exakt fest, wann Raumheizung und Warmwasser in den nächsten 20 Stunden laufen. Anders als apply_schedule, das nur den Rahmen verschiebt, innerhalb dessen der Optimierer laufend neu entscheidet, fixiert dies die tatsächlichen Laufzeiten, bis die Übersteuerung abläuft. Sicherheit geht trotzdem vor: Fällt der Speicher unter sein Minimum, ist eine Legionellenschaltung fällig oder sinkt das Haus unter seine Komfortuntergrenze, wird der gesperrte Slot freigegeben und das System läuft trotzdem. Im Komfort- und Boost-Modus halten die Vorgaben die Pumpe weiterhin aus, sofern keine Sicherheitsuntergrenze den Schritt freigibt; im Modus Aus bleibt der Optimierer deaktiviert und meldet keine aktive Übersteuerung.",
       "fields": {
         "space_slots": {
           "name": "Raumheizungs-Slots",

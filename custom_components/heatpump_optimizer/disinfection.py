@@ -50,13 +50,14 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
 
 from .const import (
     CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     DHW_DISINFECTION_LOST_MINUTES,
 )
+from .drift import utc_elapsed_seconds
 from .entry_config import EntryConfig
 from .freq_control import FREQ_MODE_CONTROL
 from .inputs import UNBOUNDED, parse_bool
@@ -208,7 +209,7 @@ class DisinfectionSwitch:
                 # The configured switch, unavailable: wait for it.
                 continue
             since = self._unreadable_since.setdefault(owned, now)
-            if now - since < timedelta(minutes=DHW_DISINFECTION_LOST_MINUTES):
+            if utc_elapsed_seconds(now, since) < DHW_DISINFECTION_LOST_MINUTES * 60.0:
                 continue
             self._unreadable_since.pop(owned, None)
             self.owned.remove(owned)

@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/sysid.py:HousePlant.delivered_heat RETURN_DEL 6258322e",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/guard_pins.py",
   "old": "        return cop * power_kw if self.pump is None else float(delivered_heat_kw(self.pump, cop, power_kw))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=12."
 }

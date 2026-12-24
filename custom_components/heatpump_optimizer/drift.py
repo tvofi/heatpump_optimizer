@@ -19,7 +19,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone, tzinfo
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 
@@ -50,21 +50,41 @@ def utc_instant(value: datetime) -> datetime:
     return value.astimezone(timezone.utc)
 
 
+#: The instants a UTC datetime can hold. An aware stamp outside them has no
+#: UTC conversion (it raises ``OverflowError``); comparing is exact and does not.
+_UTC_MIN: Final = utc_instant(datetime.min)
+_UTC_MAX: Final = utc_instant(datetime.max)
+
+
 def comparable_ts(
     raw: Any,
     reference: datetime,
     *,
     local_fn: Callable[[datetime], datetime] | None = None,
+    naive_zone: tzinfo | None = None,
 ) -> datetime | None:
-    """Parse a timestamp so it can be ordered against ``reference``."""
-    try:
-        ts = datetime.fromisoformat(str(raw))
-    except (TypeError, ValueError):
+    """Parse a timestamp so it can be ordered against ``reference``.
+
+    A naive stamp against an aware reference is read in ``naive_zone`` when
+    given, else UTC; an aware stamp against a naive reference uses ``local_fn``
+    or its own wall clock. Returns ``None`` if parsing or UTC conversion
+    overflows.
+    """
+    ts = stored_instant(raw, naive_zone=None)
+    if ts is None:
         return None
     if ts.tzinfo is None and reference.tzinfo is not None:
-        return utc_instant(ts)
+        res = ts.replace(tzinfo=naive_zone) if naive_zone is not None else utc_instant(ts)
+        try:
+            utc_instant(res)
+        except OverflowError:
+            return None
+        return res
     if ts.tzinfo is not None and reference.tzinfo is None:
-        return (local_fn(ts) if local_fn is not None else ts).replace(tzinfo=None)
+        try:
+            return (local_fn(ts) if local_fn is not None else ts).replace(tzinfo=None)
+        except OverflowError:
+            return None
     return ts
 
 
@@ -123,7 +143,8 @@ def stored_instant(
     Home Assistant's configured zone where the loader can see it (the clock
     that reads the value back is in that zone, and a typed time is the user's
     wall clock), UTC in a pure loader that cannot (``Cusum``'s legacy rule).
-    Anything that does not parse is ``None``. The zone is all this decides;
+    Anything that does not parse, or whose UTC conversion leaves datetime's
+    representable range, is ``None``. The zone and range are what this decides;
     how far ahead a stored instant may lie is the store boundary's.
     """
     if isinstance(raw, datetime):
@@ -131,11 +152,18 @@ def stored_instant(
     elif isinstance(raw, str) and raw.strip():
         try:
             when = datetime.fromisoformat(raw.strip())
-        except ValueError:
+        except (ValueError, OverflowError):
             return None
     else:
         return None
-    return when if when.tzinfo is not None else when.replace(tzinfo=naive_zone)
+    result = (
+        when
+        if when.tzinfo is not None or naive_zone is None
+        else when.replace(tzinfo=naive_zone)
+    )
+    if result.tzinfo is not None and not _UTC_MIN <= result <= _UTC_MAX:
+        return None
+    return result
 
 
 def stored_age_seconds(raw: Any, now: datetime) -> float | None:

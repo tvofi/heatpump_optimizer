@@ -174,7 +174,6 @@ def _holiday_dhw_windows(config: Mapping[str, Any]) -> list[Window] | None:
         return None
 
 
-
 def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict[str, Any]:
     """#1067: ``from_config``'s flow-curve fields, kept out of its complexity.
 
@@ -191,9 +190,7 @@ def _flow_curve_values(config: Mapping[str, Any], cop_flow_carnot: bool) -> dict
     )
     return {
         "flow_curve_cop": enabled and not cop_flow_carnot,
-        "flow_curve_indoor_target": finite_float(
-            config.get(const.CONF_TARGET_TEMP), const.DEFAULT_TARGET_TEMP
-        ),
+        "flow_curve_indoor_target": EntryConfig.from_mapping(config).target_temperature,
     }
 
 @dataclass
@@ -1065,8 +1062,8 @@ class ThermalParameters:
         fields that need validating against a set of legal values, deriving
         from another field, or defaulting on *absence* rather than on value.
         """
+        parsed = EntryConfig.from_mapping(config)
         values = cls._tabled_values(config)
-
 
         # The buffer cooling rate has no single right default: it depends on the
         # tank's size. Leave it unset when the user has not configured one, so
@@ -1083,22 +1080,15 @@ class ThermalParameters:
         values["mixing_valve_mode"] = (
             mode if mode in mixing_valve.MODES else mixing_valve.MODE_NONE
         )
-        values["mixing_valve_target"] = (
-            finite_float(config.get(const.CONF_MIXING_VALVE_TARGET))
-            or const.DEFAULT_MIXING_VALVE_TARGET
-        )
-        values["buffer_max_temp"] = finite_float(
-            config.get(const.CONF_BUFFER_MAX_TEMP), const.DEFAULT_BUFFER_MAX_TEMP
-        )
-        values["comfort_ceiling"] = finite_float(
-            config.get(const.CONF_MAX_TEMP), const.DEFAULT_MAX_TEMP
-        )
+        values["mixing_valve_target"] = parsed.mixing_valve_target
+        values["buffer_max_temp"] = parsed.buffer_max_temperature
+        values["comfort_ceiling"] = parsed.max_temperature
         # The COP penalty only means anything when a valve can actually charge
         # the tank, so it follows the mode rather than being separately switched.
         values["cop_flow_carnot"] = mixing_valve.is_throttling(
             values["mixing_valve_mode"]
         )
-        values.update(_flow_curve_values(config, values["cop_flow_carnot"]))
+        values.update(_flow_curve_values(parsed, values["cop_flow_carnot"]))
         values["cop_map"] = cop_law.map_from_config(
             config.get(const.CONF_COP_MAP, const.DEFAULT_COP_MAP),
             config.get(const.CONF_COP_MAP_INCLUDES_DEFROST, const.DEFAULT_COP_MAP_INCLUDES_DEFROST))
@@ -1113,8 +1103,7 @@ class ThermalParameters:
             values["wood_tank_volume"] = 0.0
             values["dhw_wood_coil_enabled"] = False
         else:
-            values["wood_tank_volume"] = (
-                finite_float(config.get(const.CONF_WOOD_TANK_VOLUME)) or const.DEFAULT_WOOD_TANK_VOLUME)
+            values["wood_tank_volume"] = parsed.wood_tank_volume
             values["dhw_wood_coil_enabled"] = bool(config.get(
                 const.CONF_DHW_WOOD_COIL_ENABLED, const.DEFAULT_DHW_WOOD_COIL_ENABLED))
         # The stored layout choice (v3.16.0). An unknown string is dropped
@@ -1138,7 +1127,7 @@ class ThermalParameters:
         values["two_zone_enabled"] = two_zone_from_config(config)
         for key, allowed in PLUMBING_ANSWERS.items():
             values[key] = config.get(key) if config.get(key) in allowed else None
-        values["pump_max_outlet_c"] = finite_float(config.get(const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP))
+        values["pump_max_outlet_c"] = parsed.heat_pump_max_outlet_temp
         values["flow_heat_c"] = configured_flow_heat_c(config)
         values["charge_offset_space_k"], values["charge_offset_dhw_k"] = charge_offset_priors(
             bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
@@ -1182,10 +1171,9 @@ SINGLE_ZONE_HOUSE_FIELDS: tuple[str, ...] = (
     const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT,
 )
 TWO_ZONE_FIELDS: tuple[str, ...] = (
-    const.CONF_UPPER_FLOOR_THERMAL_MASS,
-    const.CONF_LOWER_FLOOR_THERMAL_MASS,
-    const.CONF_INTER_ZONE_TRANSFER,
-    const.CONF_RADIATOR_POWER_FRACTION,
+    const.CONF_UPPER_FLOOR_THERMAL_MASS, const.CONF_LOWER_FLOOR_THERMAL_MASS,
+    const.CONF_UPPER_FLOOR_HEAT_LOSS, const.CONF_LOWER_FLOOR_HEAT_LOSS,
+    const.CONF_INTER_ZONE_TRANSFER, const.CONF_RADIATOR_POWER_FRACTION,
 )
 
 
@@ -1226,6 +1214,17 @@ def dhw_enabled_from_config(config: Mapping[str, Any]) -> bool:
         config.get(key) is not None
         for key in (const.CONF_DHW_TANK_VOLUME, const.CONF_DHW_TEMP_ENTITY, const.CONF_DHW_WINDOWS)
     )
+
+
+def dhw_windows_save_updates(saved: Mapping[str, Any], current: Mapping[str, Any], *, explicit: bool = False) -> dict[str, Any]:
+    """Enable DHW when an options save supplies non-empty ``dhw_windows`` (#4433)."""
+    spec = saved.get(const.CONF_DHW_WINDOWS)
+    if not spec or (not explicit and spec == current.get(const.CONF_DHW_WINDOWS)):
+        return {}
+    merged = {**current, **saved}
+    if dhw_enabled_from_config(merged):
+        return {}
+    return {const.CONF_DHW_ENABLED: True} if dhw_enabled_from_config({k: v for k, v in merged.items() if k != const.CONF_DHW_ENABLED}) else {}
 
 #: The smallest PLANNED draw that runs the pump, in kW. One fact, one owner
 #: (R9 D12-s2-01, #1644 P2). The solve reads a step below the pump's
@@ -1375,6 +1374,12 @@ class InstallCapability:
     cop_sensor: bool = False
     cop_estimated: bool = False
     cop_sees_dhw: bool = False
+    heat_estimated: bool = False
+
+    @property
+    def metered_heat_basis(self) -> bool:
+        """Measured heat eligible for ``HEAT_LOSS_BASES[-1]`` (not a pump estimate, #4671)."""
+        return self.measured_heat and not self.heat_estimated
 
     def cop_electric(self) -> bool:
         """An electrical figure a COP divides by: a heat counter's span reads
@@ -1422,17 +1427,15 @@ class InstallCapability:
     def can_duty_cycle(self) -> bool:
         """A sub-minimum average is realizable.
 
-        A frequency entity means the compressor modulates. A write surface
-        that is not exactly a power switch plus a setpoint is not known to
-        be unable to, so the duty-cycle reading stands. Switch plus setpoint
-        and no frequency cannot: the compressor runs at or above its
-        modulation floor whenever the switch is on. Neither can a compressor
-        declared on/off (``on_off``, from :func:`declared_modulation`),
-        whatever the surface.
+        A frequency entity or sensor means the compressor modulates. Any write
+        surface with a power switch and no frequency cannot (#4588): the
+        compressor runs at or above its modulation floor whenever the switch is
+        on. Neither can a compressor declared on/off (``on_off``, from
+        :func:`declared_modulation`), whatever the surface.
         """
         if self.on_off:
             return False
-        return self.frequency or "frequency" in self.writes or not {"switch", "setpoint"} <= self.writes
+        return self.frequency or "frequency" in self.writes or "switch" not in self.writes
 
     def plan_writes_power(self) -> bool:
         """The plan sets the compressor's draw itself: a frequency write.
@@ -1446,11 +1449,7 @@ class InstallCapability:
 
     def fully_metered(self) -> bool:
         """Power, frequency, and a surface that can realize a duty cycle."""
-        return (
-            self.measured_power
-            and self.frequency
-            and self.can_duty_cycle()
-        )
+        return self.measured_power and self.frequency and self.can_duty_cycle()
 
 
 def plan_step_runs(result: Any, i: int) -> bool:
@@ -1474,6 +1473,18 @@ FLOW_HEAT_KEYS: tuple[str, ...] = (
     const.CONF_FLOW_METER_ENTITY, const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
 
 
+def _install_estimates(cfg: Mapping[str, Any], cop_entity: Any) -> tuple[bool, bool]:
+    """Return ``(cop_estimated, heat_estimated)`` for ``probe_install`` (#4671)."""
+    no_counter = not cfg.get(const.CONF_HEAT_ENERGY_ENTITY)
+    thermal_entity = cfg.get(const.CONF_THERMAL_POWER_ENTITY)
+    heat_est_raw = _estimated(cfg.get(const.CONF_THERMAL_POWER_SOURCE, const.DEFAULT_METER_SOURCE), thermal_entity)
+    heat_est = bool(no_counter and thermal_entity and heat_est_raw)
+    if cop_entity:
+        return _estimated(cfg.get(const.CONF_COP_SOURCE, const.DEFAULT_METER_SOURCE), cop_entity), heat_est
+    power_est = _estimated(cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE), cfg.get(const.CONF_POWER_ENTITY))
+    return no_counter and (heat_est_raw or power_est), heat_est
+
+
 def probe_install(config: Any) -> InstallCapability:
     """The one install-capability probe (#1955)."""
     cfg = config or {}
@@ -1482,22 +1493,16 @@ def probe_install(config: Any) -> InstallCapability:
     flow_heat = not metered and all(cfg.get(key) for key in FLOW_HEAT_KEYS)
     heat_sees_dhw = bool(cfg.get(const.CONF_HEAT_METER_SEES_DHW, const.DEFAULT_HEAT_METER_SEES_DHW))
     cop_entity = cfg.get(const.CONF_COP_ENTITY)
+    cop_estimated, heat_estimated = _install_estimates(cfg, cop_entity)
+    freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == "control"
     return InstallCapability(
         writes=frozenset(filter(None, (
             "switch" if cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY) else None,
             "setpoint" if cfg.get(const.CONF_SPACE_SETPOINT_ENTITY) else None,
-            "frequency" if all((
-                freq_entity,
-                cfg.get(
-                    const.CONF_FREQ_CONTROL_MODE,
-                    const.DEFAULT_FREQ_CONTROL_MODE,
-                ) == "control",
-            )) else None,
+            "frequency" if freq_ctrl else None,
         ))),
         measured_power=bool(cfg.get(const.CONF_POWER_ENTITY)),
-        frequency=bool(
-            freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)
-        ),
+        frequency=bool(freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)),
         measured_heat=metered or flow_heat,
         flow_heat=flow_heat,
         heat_counter=bool(cfg.get(const.CONF_HEAT_ENERGY_ENTITY)),
@@ -1505,13 +1510,9 @@ def probe_install(config: Any) -> InstallCapability:
         heat_sees_dhw=heat_sees_dhw,
         on_off=declared_modulation(cfg) is False,
         cop_sensor=bool(cop_entity),
-        # A COP sensor answers alone; else a counter outranks the entity on its side, and is read as metered.
-        cop_estimated=_estimated(cfg.get(const.CONF_COP_SOURCE, const.DEFAULT_METER_SOURCE), cop_entity) if cop_entity else (
-            not cfg.get(const.CONF_HEAT_ENERGY_ENTITY) and (
-                _estimated(cfg.get(const.CONF_THERMAL_POWER_SOURCE, const.DEFAULT_METER_SOURCE),
-                           cfg.get(const.CONF_THERMAL_POWER_ENTITY))
-                or _estimated(cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE), cfg.get(const.CONF_POWER_ENTITY)))),
+        cop_estimated=cop_estimated,
         cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw)) if cop_entity else heat_sees_dhw,
+        heat_estimated=heat_estimated,
     )
 
 
@@ -1625,18 +1626,12 @@ def duty_cycle_realizable(config: Any) -> bool:
     cap = probe_install(cfg)
     # A fully metered install keeps today's reading: goldens and a
     # frequency-plus-power plant stay byte-identical (#1955).
-    return (
-        True
-        if declared_modulation(cfg) is True
-        else True if cap.fully_metered() else cap.can_duty_cycle()
-    )
+    return declared_modulation(cfg) is True or cap.fully_metered() or cap.can_duty_cycle()
 
 
 def levels_clamped(config: Any) -> bool:
     """Planned levels project onto ``{0} ∪ [p_min, p_max]``."""
-    return (
-        not duty_cycle_realizable(config)
-    )
+    return not duty_cycle_realizable(config)
 
 
 #: Freeze reason when the house-heat-loss learner would train on commanded
@@ -1679,30 +1674,26 @@ def learner_room_unread(config: Any, rooms_whole: bool | None = None) -> str | N
 def learner_unmetered(config: Any) -> str | None:
     """The house-learner freeze, or ``None`` when learning stands.
 
-    No measured power, and the probe says the write surface cannot
-    duty-cycle. A frequency install still learns from the commanded figure
-    (the compressor can realize it); a compressor declared modulating
-    keeps today's learner. Ranked with the boost freeze, after ventilation.
+    No measured power, and a surface that cannot duty-cycle, bar a power switch
+    alone: its plan is clamped (#4588), and it learns from that plan as before.
+    A frequency install or one declared modulating learns from the commanded figure.
     """
     cfg = config or {}
     cap = probe_install(cfg)
-    return (
-        None
-        if declared_modulation(cfg) is True
-        else None
-        if cap.measured_power or cap.can_duty_cycle()
-        else UNMETERED_POWER_FREEZE
-    )
+    switch_alone = cap.writes == {"switch"} and not cap.on_off
+    if declared_modulation(cfg) is True or cap.measured_power or cap.can_duty_cycle() or switch_alone:
+        return None
+    return UNMETERED_POWER_FREEZE
 
 
 def heat_loss_basis(config: Any, earned: bool = False) -> str:
     """The ``HEAT_LOSS_BASES`` entry the heat-loss learners replay on this install.
 
     ``earned``: a fold has replayed a measured heat, which counts while the
-    install still has a heat meter.
+    install still has a non-estimated heat source (#4671).
     """
     cap = probe_install(config or {})
-    return const.HEAT_LOSS_BASES[2 if earned and cap.measured_heat else 1 if cap.measured_power else 0]
+    return const.HEAT_LOSS_BASES[2 if earned and cap.metered_heat_basis else 1 if cap.measured_power else 0]
 
 
 #: The temperature entity each heat-loss learner fits its residual on, by
@@ -2247,17 +2238,18 @@ def dhw_charge_kw(
 
 def combi_dhw_net_series(
     model: ThermalModel, temps: Any, dhw_power: Any, draw_rates: Any,
-    outdoor_temps: Any, humidity: Any = None, *, dt_hours: float,
+    outdoor_temps: Any, humidity: Any = None, *, dt_hours: float, level_kw: Any = None,
 ) -> np.ndarray:
     """``combi_dhw_net_kw`` per step along a DHW plan's own store trajectory
     ``temps`` (length n + 1): the series the space solve takes as
-    ``WeatherSeries.buffer_exo_kw``."""
+    ``WeatherSeries.buffer_exo_kw``. ``level_kw`` is the compressor's draw per
+    step where a space plan is known; without it the DHW draw is the level."""
     store = model.params.dhw_store
     return np.array([
         combi_dhw_net_kw(
             model, store, float(temps[i]), float(dhw_power[i]), float(draw_rates[i]),
             float(outdoor_temps[i]), None if humidity is None else float(humidity[i]),
-            dt_hours=dt_hours)
+            dt_hours=dt_hours, level_kw=None if level_kw is None else float(level_kw[i]))
         for i in range(len(dhw_power))
     ])
 
@@ -2558,10 +2550,10 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     ``1 - cop_partload_derate`` at max power, as heat-exchanger approach grows
     with the heat rate. The hot-water schedule takes it too, on top of its own
     tank lift (``compute_cop_dhw``). Elementwise, so the batch twin's rows and
-    the scalar step share it."""
+    the scalar step share it: 1 at every draw of a fixed-speed pump."""
     band = params.max_electrical_power - params.min_electrical_power
     if band <= 0.0:
-        return 1.0
+        return np.ones_like(electrical_power, dtype=float)[()]
     x = (electrical_power - params.min_electrical_power) / band
     # min/max keep a scalar a float; np.clip is the same IEEE op per row.
     x = min(max(x, 0.0), 1.0) if np.ndim(x) == 0 else np.clip(x, 0.0, 1.0)
@@ -2668,21 +2660,23 @@ def added_power_for_heat_per_cop_kw(
         params, heat_per_cop_kw(params, power_kw, cop, beside_kw) + heat_per_cop, 1.0, cop, beside_kw) - power_kw
 
 
-def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any) -> Any | None:
+def dhw_cap_per_cop_kw(params: ThermalParameters, temp: Any, cop: Any = None) -> Any | None:
     """The hot-water charge's taper at the pump's maximum outlet, as heat per
-    unit of COP (``valve_store.dhw_heat_cap_kw`` at the pump's full draw; the
-    COP cancels), or ``None`` where nothing tapers. Every hot-water power<->heat
-    conversion takes it through the three functions below and nowhere else."""
+    unit of COP (``valve_store.dhw_heat_cap_kw`` at the pump's full draw), or
+    ``None`` where nothing tapers. ``cop`` floors it as the law it bounds is
+    floored (:func:`heat_per_cop_kw`); above the floor the COP cancels. Every
+    hot-water power<->heat conversion takes it through the three functions
+    below and nowhere else."""
     if params.pump_max_outlet_c is None:
         return None
-    return dhw_heat_cap_kw(heat_per_cop_kw(params, params.max_electrical_power), temp,
+    return dhw_heat_cap_kw(heat_per_cop_kw(params, params.max_electrical_power, cop), temp,
                            params.charge_offset_dhw_k, params.pump_max_outlet_c)
 
 
 def dhw_heat_per_cop_kw(params: ThermalParameters, temp: Any, power_kw: Any, cop: Any = None) -> Any:
     """:func:`heat_per_cop_kw` of a hot-water draw into a tank at ``temp``,
     under the taper."""
-    per_cop, cap = heat_per_cop_kw(params, power_kw, cop), dhw_cap_per_cop_kw(params, temp)
+    per_cop, cap = heat_per_cop_kw(params, power_kw, cop), dhw_cap_per_cop_kw(params, temp, cop)
     return per_cop if cap is None else np.minimum(per_cop, cap)
 
 
@@ -2692,7 +2686,7 @@ def dhw_heat_kw(
     """The forward hot-water charge law: the heat a draw of ``power_kw`` puts
     into a tank at ``temp`` at ``cop`` (:func:`delivered_heat_kw`), bounded by
     the taper."""
-    heat, cap = delivered_heat_kw(params, cop, power_kw, level_kw), dhw_cap_per_cop_kw(params, temp)
+    heat, cap = delivered_heat_kw(params, cop, power_kw, level_kw), dhw_cap_per_cop_kw(params, temp, cop)
     return heat if cap is None else np.minimum(heat, cop * cap)
 
 
@@ -2706,7 +2700,7 @@ def dhw_power_kw(params: ThermalParameters, temp: Any, heat_per_cop: Any, cop: A
 def dhw_added_power_kw(params: ThermalParameters, temp: Any, power_kw: Any, heat_per_cop: Any, cop: Any = None) -> Any:
     """The inverse for a top-up of a step already at ``power_kw``: the increment
     buys only the room left under the taper."""
-    cap = dhw_cap_per_cop_kw(params, temp)
+    cap = dhw_cap_per_cop_kw(params, temp, cop)
     if cap is not None:
         heat_per_cop = np.minimum(heat_per_cop, np.maximum(cap - heat_per_cop_kw(params, power_kw, cop), 0.0))
     return added_power_for_heat_per_cop_kw(params, power_kw, heat_per_cop, cop)
@@ -3207,6 +3201,8 @@ class WeatherSeries:
     #: The hot-water plan's draw beside the space schedule, kW: with it the
     #: compressor's level, which sets the part-load factor (#4656).
     dhw_power_kw: np.ndarray | None = None
+    #: The joint walk derates its hot-water leg at that leg's own draw, as it was planned.
+    dhw_alone: bool = False
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -3500,15 +3496,13 @@ class ThermalModel:
 
     def flow_target_for_indoor(self, indoor_target: float, outdoor_temp: float) -> float:
         """The flow temperature the valve curve implies for `indoor_target` (#398): the plant's
-        own behind a valve feeding the slab, at zero wind; else `flow_setpoint` on both floors' loss."""
+        own behind a valve feeding the slab, at zero wind; else `flow_setpoint` on the house's loss."""
         p = self.params
         if p.mixing_valve_mode in mixing_valve.THROTTLING_MODES and not p.slab_fed_direct:
             u, u_lower = self._zone_loss(0.0, 0.0) if p.two_zone_enabled else (
                 self.effective_heat_loss_coefficient(p.heat_loss_coefficient), 0.0)
             return valve_flow_set(p, indoor_target, outdoor_temp, u, valve_ua(p), u_lower)
-        heat_loss = self.effective_heat_loss_coefficient(
-            p.upper_floor_heat_loss
-        ) + self.effective_heat_loss_coefficient(p.lower_floor_heat_loss_learned)
+        heat_loss = self.effective_heat_loss_coefficient(p.house_heat_loss_base)
         design_power = p.max_electrical_power * p.cop_nominal_floored
         return mixing_valve.flow_setpoint(
             target_temp=indoor_target,
@@ -4445,6 +4439,7 @@ class ThermalModel:
         dt_hours: float = 0.25,
         valve_targets: np.ndarray | None = None,
         step_hours: np.ndarray | None = None,
+        held: bool = True,
     ) -> dict[str, np.ndarray]:
         """Simulate B trajectories at once: ``power_matrix`` is [B, n].
 
@@ -4464,6 +4459,8 @@ class ThermalModel:
         values (never re-associated arithmetic), and every expression keeps
         the scalar code's exact operation order -- the comments in the
         two-zone step about division-vs-reciprocal ulps apply here doubly.
+
+        ``held=False`` lifts the supply ceiling: a descent's slope over refused heat (#4859).
 
         Returns dict of arrays shaped [B, n+1]: room, slab, upper, lower,
         buffer, wood (None when not modelled), plus refused [B, n] and source
@@ -4509,7 +4506,7 @@ class ThermalModel:
         C_buf = buffer_capacity(p)
         rad_fraction = p.radiator_power_fraction
         area_ratio = p.upper_floor_area_ratio
-        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours)
+        limits = ua, ceiling_c, sure = direct_limits(p, dt_hours, held)
         store = p.dhw_store
         # Two-zone valve geometry: uniform per batch.
         if p.two_zone_enabled and throttled:
@@ -4711,7 +4708,7 @@ class ThermalModel:
         """
         # astuple: the arrays by reference, in the record's field order.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, _, room_kw, _) = astuple(weather)
+         humidity, external_heat_kw, _, _, room_kw, _, dhw_alone) = astuple(weather)
         n_steps = len(space_power_schedule)
 
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
@@ -4738,21 +4735,23 @@ class ThermalModel:
         # Combi: one node. The hot-water side's net flux joins the space
         # step's tank input, so the two trajectories are one (R10-COMBI-TANK).
         store, limits = combi_store_of(self.params), direct_limits(self.params, dt_hours)
+        ext_kw, targets = _step_floats(n_steps, external_heat_kw), _step_floats(n_steps, valve_targets, None)
 
         for i in range(n_steps):
             sp_i, dw_i = float(space_power_schedule[i]), float(dhw_power_schedule[i])
             draw_i, hum_i = float(dhw_draw_rates[i]), _step_humidity(humidity, i)
             # Both legs of a two-leg step run at the compressor's one level (#4656).
+            level = sp_i + dw_i
+            dhw_level = dw_i if dhw_alone else level
             exo_i = 0.0 if store is None else combi_dhw_net_kw(
                 self, store, state.buffer_tank_temperature, dw_i, draw_i, outdoor_temps[i], hum_i,
-                dt_hours=dt_hours, level_kw=sp_i + dw_i)
+                dt_hours=dt_hours, level_kw=dhw_level)
             state = self.simulate_step(
                 state, sp_i, outdoor_temps[i], wind_speeds[i], precipitation[i], solar_radiation[i], dt_hours,
-                float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
-                float(valve_targets[i]) if valve_targets is not None else None,
+                ext_kw[i], targets[i],
                 hum_i, float(hours[i]) if gains_hours_matter else None, buffer_exo_kw=exo_i, source=lift[i],
                 room_heat_kw=None if room_kw is None else (float(room_kw[i, 0]), float(room_kw[i, 1])),
-                level_kw=sp_i + dw_i, limits=limits)
+                level_kw=level, limits=limits)
             source_kw[i] = self._step_source_kw
 
             if coil and state.wood_tank_temperature is not None:
@@ -4761,9 +4760,7 @@ class ThermalModel:
                 # draw scale (`apply_dhw_coil`).
                 if coil_wood_read is not None:
                     coil_wood_read[i] = state.wood_tank_temperature
-                draw_i = self.apply_dhw_coil(
-                    state, draw_i, state.dhw_temperature, dt_hours
-                )
+                draw_i = self.apply_dhw_coil(state, draw_i, state.dhw_temperature, dt_hours)
 
             if store is not None:
                 new_dhw = state.buffer_tank_temperature
@@ -4771,9 +4768,7 @@ class ThermalModel:
                 # DHW simulation (runs in parallel with space heating)
                 new_dhw = self.simulate_dhw_step(
                     dhw_temp=state.dhw_temperature,
-                    dhw_power_thermal=dhw_charge_kw(
-                        self, state.dhw_temperature, dw_i,
-                        outdoor_temps[i], hum_i, sp_i + dw_i),
+                    dhw_power_thermal=dhw_charge_kw(self, state.dhw_temperature, dw_i, outdoor_temps[i], hum_i, dhw_level),
                     hour_of_day=float(hours[i]),
                     dt_hours=dt_hours,
                     draw_power=draw_i,

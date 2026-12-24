@@ -1235,8 +1235,11 @@ lacks.
 lowers the COP linearly from the minimum to the maximum power, to one minus the
 setting at max power, because larger heat flows need larger temperature
 differences across the heat exchangers. The plan then prices each step at the
-compressor's draw, space heating and hot water together where both run, so a kWh of heat bought at high power costs more than one bought near
-the minimum. The loss never takes the COP below 1, a resistive heater's. A value
+compressor's draw, space heating and hot water together where both run, so a kWh
+of heat bought at high power costs more than one bought near the minimum. The
+search for the hot-water plan runs before the space plan exists, so it prices a
+charge at the charge's own draw. The loss never takes the COP below 1, a resistive
+heater's. A value
 at or above *band / (band + max power)*, band being max minus min power, would
 make more power buy less heat; the setting is then ignored and treated as 0.
 
