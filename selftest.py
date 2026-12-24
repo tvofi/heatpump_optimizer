@@ -197,7 +197,7 @@ sys.exit(p.main())
               kinds.get(("GUARD_OFF", "if x == 55:")) == "tests/dear.py", str(kinds) + show("pinfast/run.log"))
         check("a removed return is the type check's, before the dear script", kinds.get(("RETURN_DEL", "return x  # tail")) == "tests/typing_ruler.py", str(kinds) + show("pinfast/run.log"))
         (d / "first.json").write_text(json.dumps({next(k for k in pins if "dear_only" in k): "tests/typing_ruler.py", next(k for k in pins if "named" in k): "tests/crash.py"}))
-        r, show = go("first", ["dear_only GUARD_OFF", "named GUARD_OFF"], "--first", str(d / "first.json"))
+        r, show = go("first", ["dear_only GUARD_OFF", "named GUARD_OFF"], "--first", str(d / "first.json"), "--workers", "1")   # one worker: with more, another script's sound kill can overtake the known one
         got = {k.split(":")[1].split()[0]: v["killed_by"] for k, v in json.loads(show("pinfast/pins.json") or "{}").items()}
         check("--first: the killer known from an earlier head is tried first; one that no longer kills costs only its run", got == {"dear_only": "tests/typing_ruler.py", "named": "tests/fast.py"}
               and '"tests/crash.py"' in show("pinfast/runs.jsonl"), str(got) + show("pinfast/run.log") + r.stderr[-800:])
