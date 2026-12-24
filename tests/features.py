@@ -32913,9 +32913,9 @@ async def _st_failures():
     coord = await _st_coord()
     entry_id = coord.entry.entry_id
     with _StSeams(worker_error=_st_cmod.ProcessWorkerUnavailable("probe: no worker")) as seams:
-        before = _st_cmod._worker_fallback(coord).streak
+        before = _st_cmod.solve_gate.fallback_for(coord).streak
         answer = await _st_ask(coord, {"min_temp": 18.5}, steady=True)
-        out["streak"] = _st_cmod._worker_fallback(coord).streak - before
+        out["streak"] = _st_cmod.solve_gate.fallback_for(coord).streak - before
         out["unavailable_answer"] = (seams.counts(), _ST_KEY in answer, answer.get("error"))
     _st_cmod._clear_worker_fallback(coord.hass, entry_id)
     # The pair times out: the answer stands without the figure, nothing kept.
@@ -46832,9 +46832,9 @@ _g783_records = {}
 
 
 def _g783_tagged(coord, optimizer, hass, entry_id=None):
-    record = _g783_records.setdefault((hass, entry_id), coord._WorkerFallback(entry_id))
+    record = _g783_records.setdefault((hass, entry_id), coord.solve_gate.WorkerFallback(entry_id))
     context = _g783_contextvars.copy_context()
-    context.run(coord._CURRENT_FALLBACK.set, record)
+    context.run(coord.solve_gate.CURRENT_FALLBACK.set, record)
     return context.run(_asyncio.run, coord._await_optimize(hass, optimizer, "STATE"))
 
 
@@ -46927,7 +46927,7 @@ R.section("#1755 — the worker-fallback streak and cause are per entry, not per
 # Drives the REAL _await_optimize: A's job cannot pickle (_G511LocalOptimizer
 # -> in-process fallback), B's can (_G511Probe -> the child carries it),
 # interleaved on ONE shared hass, each solve tagged with its entry's record the
-# way production tags it (the _CURRENT_FALLBACK contextvar). The null control
+# way production tags it (solve_gate.CURRENT_FALLBACK). The null control
 # (A alone) caps at both ends, so the per-entry key is shown not to weaken
 # #783's single-entry cap.
 

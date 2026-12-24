@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import atexit
 import asyncio
-import contextvars
 import copy
 import functools
 import inspect
@@ -34,7 +33,6 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Final, NamedTuple, NoReturn, cast
-from weakref import WeakKeyDictionary
 
 import aiohttp
 import numpy as np
@@ -1848,31 +1846,6 @@ _PROCESS_ATEXIT = False
 # for a caller that does not name an entry (the pre-#1755 per-hass behaviour).
 _WORKER_FALLBACK_CAUSES: dict[Any, str] = {}
 
-
-@dataclass
-class _WorkerFallback:
-    """One coordinator's consecutive solves its worker did not carry (#783)."""
-
-    entry_id: Any = None
-    streak: int = 0
-
-
-_WORKER_FALLBACKS: WeakKeyDictionary[Any, _WorkerFallback] = WeakKeyDictionary()
-# #1755: the fallback record of the solve in flight, so the streak and cause
-# are per entry. A contextvar (task-scoped): two entries solving concurrently
-# run in separate tasks, so their contexts never mix, and the test doubles that
-# replace ``_await_optimize`` keep the signature they already mimic. A solve no
-# coordinator tagged counts no streak.
-_CURRENT_FALLBACK: contextvars.ContextVar[_WorkerFallback | None] = contextvars.ContextVar(
-    "hpo_current_fallback", default=None
-)
-
-
-def _worker_fallback(coord: Any) -> _WorkerFallback:
-    """This coordinator's fallback record, created on first use."""
-    return _WORKER_FALLBACKS.setdefault(coord, _WorkerFallback(coord.entry.entry_id))
-
-
 class ProcessWorkerUnavailable(RuntimeError):
     """The process route could not carry the job: spawn, transport or unpickle.
 
@@ -2360,9 +2333,9 @@ async def _await_optimize(
     is never silent, or this class of fault ships again. After
     ``WORKER_FALLBACK_CAP`` consecutive fallbacks for the SAME config entry the
     in-process solve is skipped and the last plan stays published (#783),
-    the streak and cause held per entry by ``_CURRENT_FALLBACK`` (#1755).
+    the streak and cause held per entry by ``solve_gate.CURRENT_FALLBACK`` (#1755).
     """
-    fallback = _CURRENT_FALLBACK.get() or _WorkerFallback()
+    fallback = solve_gate.CURRENT_FALLBACK.get() or solve_gate.WorkerFallback()
     entry_id = fallback.entry_id
     try:
         result = await _await_process(hass, optimize_in_process, optimizer, inputs)
@@ -3663,6 +3636,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # hass becomes after unload; tracking costs one set entry.
         self._spawn(self._async_setup_ecl110_state_subscription())
         self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239; the unload flushes it
+        backfill = functools.partial(scenario_offer.on_ledger_loaded, hass, entry, opt_config=opt_config, thermal_model=self._thermal_model, on_refresh=lambda: self._spawn(self.async_request_refresh()))
         for load in (
             self._dhw_learner.async_load_profile,
             self._dhw_learner.async_load_draws,
@@ -3671,7 +3645,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
-            self._async_load_ledger,
+            functools.partial(self._async_load_ledger, backfill),
             self._async_load_snapshots,
             self._async_setup_peak_guard,
             self._async_setup_defrost_watch,
@@ -6308,7 +6282,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._legionella.check_mode_block(limits.dhw_blocked)
             solve_optimizer = _warm_seeded(self, record.optimizer())
             # Process pool: a thread still shares this interpreter's GIL.
-            _CURRENT_FALLBACK.set(_worker_fallback(self))
+            solve_gate.CURRENT_FALLBACK.set(solve_gate.fallback_for(self))
             result = await _await_optimize(
                 self.hass, solve_optimizer, record.inputs
             )
@@ -8070,7 +8044,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await store.async_save(self._price_learner.store_payload())
         await save_held(store, "price model", save)
 
-    async def _async_load_ledger(self) -> None:
+    async def _async_load_ledger(self, on_ledger_loaded: Callable[..., None] = lambda *_: None) -> None:
         """Restore the monthly ledger (T1), then the start counter on every exit.
 
         The counter queued the edges the running signal confirmed before this
@@ -8099,9 +8073,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save,
-                opt_config=self._ctx._opt_config, thermal_model=self._thermal_model,
-                on_refresh=lambda: self._spawn(self.async_request_refresh()))
+            on_ledger_loaded(self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -10886,7 +10858,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
-                _CURRENT_FALLBACK.set(_worker_fallback(self))
+                solve_gate.CURRENT_FALLBACK.set(solve_gate.fallback_for(self))
                 simulated = await _await_optimize(self.hass, scratch, inputs)
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _LOGGER.warning("What-if simulation failed: %s", err)

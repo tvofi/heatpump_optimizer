@@ -43,6 +43,7 @@ publishes them before it solves, the marker kept, since no plan has landed.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -228,3 +229,27 @@ async def async_optimize_now(coord: Any) -> str | None:
     key = getattr(coord.last_exception, "translation_key", None)
     # Every price-failure class keys under tibber_fetch_failed (#3798).
     return "no_prices" if str(key).startswith("tibber_fetch_failed") else "solve_failed"
+
+
+@dataclass
+class WorkerFallback:
+    """One coordinator's consecutive solves its worker did not carry (#783)."""
+
+    entry_id: Any = None
+    streak: int = 0
+
+
+_FALLBACKS: WeakKeyDictionary[Any, WorkerFallback] = WeakKeyDictionary()
+# #1755: the fallback record of the solve in flight, so the streak and cause
+# are per entry. A contextvar (task-scoped): two entries solving concurrently
+# run in separate tasks, so their contexts never mix, and the test doubles that
+# replace ``_await_optimize`` keep the signature they already mimic. A solve no
+# coordinator tagged counts no streak.
+CURRENT_FALLBACK: contextvars.ContextVar[WorkerFallback | None] = contextvars.ContextVar(
+    "hpo_current_fallback", default=None
+)
+
+
+def fallback_for(coord: Any) -> WorkerFallback:
+    """This coordinator's fallback record, created on first use."""
+    return _FALLBACKS.setdefault(coord, WorkerFallback(coord.entry.entry_id))
