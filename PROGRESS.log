@@ -5,3 +5,4 @@
 1798084929 HB alive
 1798085534 HB alive
 1798085541 INBOX acked through 1
+1798085568 CKPT CMD 1 STOP received: head moved to c8e0dd05; finishing in-flight gate run, then exit snapshot f8ca606e2ff6
