@@ -1,42 +1,6 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/config_flow.py:3640 RETURN_DEL",
-   "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_quick_setup RETURN_DEL 54c74866",
-   "new": "pass",
-   "passed": [
-    "tests/typing_ruler.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/structure.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/pump_arbiter.py:374 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:ArbiterInputs.entry_id RETURN_DEL 774cb097",
    "new": "pass",

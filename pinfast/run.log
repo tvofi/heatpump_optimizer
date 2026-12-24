@@ -40,3 +40,6 @@
 17:29:16 KILLED custom_components/heatpump_optimizer/zone_groups.py:185 GUARD_OFF by tests/features_inputs.py (49s): the reader refuses each payload one step outside a rule, naming the rule
 17:29:16 KILLED custom_components/heatpump_optimizer/zone_groups.py:210 GUARD_OFF by tests/features_inputs.py (49s): the reader refuses each payload one step outside a rule, naming the rule
 17:29:17 KILLED custom_components/heatpump_optimizer/zone_groups.py:234 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule; the matrix refuses a spec's conductance that is not one, without the reader before it
+17:30:43 unchanged tests/config_flow_steps.py: rc=0 failed=0 47s
+17:31:31 harmless comment under tests/config_flow_steps.py: LIVES 48s
+17:31:31 KILLED custom_components/heatpump_optimizer/config_flow.py:3640 RETURN_DEL by tests/config_flow_steps.py (40s): submitting writes quick_setup.derive's keys onto the entry's options and returns to the menu; the Configure path derives what the initial path derives from the 
