@@ -24,3 +24,4 @@
 1798151651 HB alive
 1798151862 CKPT For batch D: b8c48db9 itself is red on structure.py, module_excess_loc 19939 over 19930; no raise made here. Final entities and features runs going snapshot 04bdd1dd4bad
 1798152257 HB alive
+1798152797 CKPT For batch D, all from the lockstep merge b8c48db9: typing_ruler.py (4 type ignores), structure.py (+9), entities.py P10 (simulate_trajectory on the loop). Mine are green; waiting on features.py to hand off snapshot 28c45834c2cf
