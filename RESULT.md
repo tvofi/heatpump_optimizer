@@ -7,7 +7,7 @@ state=partial
 written=13
 survivors=0
 
-15 site(s): 13 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 13 min on 4 workers.
+15 site(s): 13 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 17 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF -- killed by tests/config_flow_steps.py: an entity source without a price sensor is price_entity_required; an entity price source with no price sensor is price_entity_required; clea
 pinned   custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP -- killed by tests/config_flow_steps.py: no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02); and a typed prefix that found nothing is not writ
@@ -25,5 +25,5 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:195 RETURN_DEL -- k
 OPEN custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- table's own verdict: killed by tests/assistant.py; crash: {'tests/assistant.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'", 'tests/config_flow_steps.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'"}; time limit: none; cannot judge: none; not run: 19 
 OPEN custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 26 
 
-still running: base tests/features.py for 13 min; custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/features.py for 7 min; custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/features_plan.py for 6 min; base tests/features_plan.py for 5 min
+still running: base tests/features.py for 17 min; custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/features.py for 11 min; custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/features_plan.py for 10 min; base tests/features_plan.py for 9 min
 VERDICT: INCOMPLETE
