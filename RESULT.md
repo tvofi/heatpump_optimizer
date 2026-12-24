@@ -1,4 +1,3 @@
-VERDICT: PASS
 
 head=f2d49502b023c69959fd5caaf7d62c11105953c4
 main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
@@ -33,3 +32,4 @@ Notes:
 - Stable only: log:no_integration_traceback (6 tracebacks). The traceback in the log is the camera component's turbojpeg import failing on a missing native library in this box. Not a4; the box lacks libturbojpeg.
 - Setup: the stable venv was built on Python 3.14 (the script hard-codes 3.13, which 2026.12.3 refuses), via HPO_NIGHTLY_HA_VENV, using the script's own install steps. The floor venv was rebuilt clean after a first attempt left it without the manifest requirements (scipy).
 - Box red history not read here (boxlint skip). Comms: init and heartbeat run on the topic.
+VERDICT: PASS
