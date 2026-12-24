@@ -1,3 +1,4 @@
 1798127414 INIT r12-fix-nzone-config-flow
 1798127467 HB alive
 1798127490 CKPT base merge committed snapshot a80ed6ff84dd
+1798127588 CKPT design record and code mapped; writing tests next snapshot c6f865fd93be
