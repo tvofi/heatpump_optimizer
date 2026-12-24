@@ -8,7 +8,7 @@ tree=fdb9963bca177df8c9faab09a447956c1048979c
 structure rc=1 (75 s, logs/000.log)
 entities rc=1 (1804 s, logs/001.log)
 harness_headers rc=0 (268 s, logs/002.log)
-typing_ruler: NOT RUN
+typing_ruler rc=0 (27 s, logs/003.log)
 check_scopes: NOT RUN
 
     FAIL module_excess_loc 20236 > 20233 (+3)
