@@ -1081,7 +1081,10 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
 
     def rec_base(*a, **kw):
         out = real_base(*a, **kw)
-        first.setdefault("reference", np.asarray(out[0], float))
+        # The last before the solve: a two-zone path books one reference and
+        # anchors its starts on another, floors level (``_start_anchor``).
+        if "objective" not in first:
+            first["reference"] = np.asarray(out[0], float)
         return out
 
     with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", rec_ms), \

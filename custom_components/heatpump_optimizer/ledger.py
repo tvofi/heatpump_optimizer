@@ -81,7 +81,10 @@ REFERENCE_BASIS_META = "reference_basis"
 #: 4 held a two-zone house whose valve feeds the slab short of its setpoint, its
 #: curve missing the slab in series and the gains (released in v10.1.0), which
 #: R11-SEAM-two-zone-slab's curve reaches.
-REFERENCE_BASIS = 5
+#: 5 opened a two-zone reference with its floors level, which no plant holds, and
+#: priced a tank's stored heat at one COP (released in v10.1.5), where
+#: R12-SEAM-solver-tank-credit opens it settled and prices the span.
+REFERENCE_BASIS = 6
 
 #: What ``migrate_ledger_v1`` stamps: every month a v1 store booked savings in predates it.
 OLD_REFERENCE_BASIS = 0
