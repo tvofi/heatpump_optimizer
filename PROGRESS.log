@@ -85,3 +85,4 @@
 1798115031 CKPT goldens and 12 plants clean at the new base; closures of batch B's quiet_windows import recorded; suite finishing, then the handoff snapshot 189cd026eba7
 1798115602 HB alive
 1798115894 CKPT batch B's new #4663 check gave the optimizer parameters for a model; repaired; features_plan and entities rerun whole at the new head, then the handoff (about 20 min) snapshot ec862ac8b692
+1798117345 CKPT FYI batch B f452357c: tests/entities.py 'R12 N-log-flood barrier owners' is red on price_model.series_error calling prices_from_entity_state without an owner (batch B's code, not edited here). Rest of the suite is as known; push follows the last rerun snapshot be8ebee9cbdc
