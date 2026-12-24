@@ -29,6 +29,7 @@ from harness import FakeEntry, FakeHass, Results
 from harness import ha_setup_entry as _ha_setup_entry, ha_unload_entry as _ha_unload_entry
 from plants import (  # the shared fixture plants, not local copies
     _LC_DATA,
+    _R9F13_NOW,
     _R11AR_FOUR,
     _R11AR_IDS,
     _R11AR_T0,
@@ -38,9 +39,11 @@ from plants import (  # the shared fixture plants, not local copies
     _r11ar_hass,
     _r11ar_n,
     _r11ar_settle,
+    _r9f13_make,
 )
 
 from heatpump_optimizer.const import DOMAIN as _DOMAIN
+from heatpump_optimizer.plan_step import plan_step_start as _fg_step_start
 
 R = Results("Feature modules: the cycle seam")
 
@@ -393,5 +396,36 @@ R.check(
     _s0_fc[0] == 120.0 and _s0_fc[4:] == [0.0, 0.0, 0.0, 0.0] and _s0_unset_ser == [0.0, 0.0, 0.0, 0.0],
     f"forecast {_s0_fc!r}, unset {_s0_unset_ser!r}",
 )
+
+R.section("D3-s1-02: the fuse guard's wiring into the scheduled solve")
+
+# The real ``_solve_record`` with a 22 A one-phase fuse (5.06 kW): the lowest
+# per-step ceiling handed to the solver is what the fuse leaves beside the house.
+
+
+def _fg_lowest_cap(guard, house_kw):
+    _fh_dt.freeze(_R9F13_NOW)
+    try:
+        coord = _r9f13_make(f"fuse_{guard}_{house_kw}", {
+            _ff_const.CONF_FUSE_GUARD_ENABLED: guard,
+            _ff_const.CONF_MAIN_FUSE_A: 22,
+            _ff_const.CONF_MAIN_FUSE_PHASES: 1,
+        })[2]
+        coord._measured_house_power, coord._measured_power = house_kw, 0.0
+        now = _fh_dt.now()
+        caps = coord._solve_record(
+            _fg_step_start(now), coord._forecast_arrays(now)).inputs.limits.power_caps_extra
+        return None if caps is None else round(float(min(caps)), 2)
+    finally:
+        _fh_dt.freeze(None)
+
+
+for _fg_name, _fg_guard, _fg_house, _fg_want in (
+    ("a house drawing more than the fuse leaves the pump 0 kW, never a negative ceiling", True, 8.0, 0.0),
+    ("a house below the fuse leaves the pump the rest, 5.06 less 2 kW", True, 2.0, 3.06),
+    ("with the guard off the same fuse and house set no ceiling", False, 8.0, None),
+):
+    _fg_got = _fg_lowest_cap(_fg_guard, _fg_house)
+    R.check(f"D3-s1-02: {_fg_name}", _fg_got == _fg_want, f"lowest ceiling {_fg_got!r}, want {_fg_want!r}")
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
