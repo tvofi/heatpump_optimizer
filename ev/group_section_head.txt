@@ -1,0 +1,20 @@
+  ok   D2-s1-02: a hot-water charge never lifts a combi store past the pump's outlet; null: with none entered it does
+  ok   D2-s1-02: the store's own rating stops the charge below the buffer's
+  ok   D2-s1-02: the combi flux moves the store exactly as the plain tank step does, at and off both limits
+  ok   D2-s1-03: however large the flow and the offset, one step leaves the buffer no colder than the wood tank
+  ok   D2-s1-03 null: with the buffer level with the wood tank or colder nothing crosses; a small flow stays the outlet-driven flux
+  ok   D2-s1-04: the wood tank loses exactly the heat the coil spares the hot-water tank, and never cools past the inlet
+  ok   D2-s1-04 null: a coil the tank can feed splits the draw as before
+  ok   D2-s2-04: the pump never charges the buffer past its outlet, one zone or two, every store; the refused heat is booked
+  ok   D2-s2-04: the batch twin walks the same buffer and books the same refusal, bit for bit
+  ok   D2-s2-04 null: with no outlet entered the tank passes 55 C, bit for bit the walk of one it never reaches
+  ok   D2-s2-04: with a fire burning the batch twin still walks the scalar step's tank
+  ok   D2-s2-04: a wood fire still heats a shared tank past the pump's outlet, and the pump then adds nothing to it
+  ok   D2-s2-04, joined tanks at or over the outlet: the pump never leaves the buffer colder than with it off while less crosses than it makes, nor hotter than it started
+  ok   D2-s2-04, joined tanks: the batch twin walks the scalar step, and the pump's heat is all in the tanks or refused
+  ok   D2-s2-04: the tank's rate and its refused heat at, under and over each ceiling
+  ok   the outlet bound and the tank's: 0 kW over the outlet, a finite figure on a zero step
+  ok   D2-s2-04: the hold, the top draw and the warmest settled house stop at the outlet; null: the curve
+  ok   one zone, no valve, a light slab: the batch twin sub-steps as the scalar step does
+  ok   D17-s1-03: every value of the two-zone page turns Automatic on, Off still wins, and no value leaves one zone
+ALL 19 FEATURE CHECKS (MODEL SEAM) PASSED
