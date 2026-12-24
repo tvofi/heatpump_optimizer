@@ -131,30 +131,54 @@ _QUARANTINE_CLASSES = frozenset(
 )
 
 
-def _boundary_sites() -> tuple[list[str], list[str]]:
-    """Every ``QuarantiningStore(...)`` and raw ``Store(...)`` construction.
+def _boundary_sites(pkg: Path | None = None, root: Path | None = None) -> tuple[list[str], list[str]]:
+    """Every ``QuarantiningStore(...)`` construction, and every reach for a raw ``Store``.
 
-    The enumeration rule: walk the package's AST; a ``Call`` whose callee is the
+    The enumeration rule: walk the package's AST. A ``Call`` whose callee is the
     bare name ``QuarantiningStore`` or a subclass the store module defines is a
-    store-load boundary, and a ``Call``
-    whose callee is the bare name ``Store`` is a boundary that skipped the
-    choke point. ``Store[_T]`` in a base class or a type annotation is neither
-    (a ``Subscript``/base, not a ``Call``), so it never trips the raw check.
+    store-load boundary. ``store.py`` alone may name Home Assistant's ``Store``,
+    and only to import it unaliased and to base a top-level quarantine class on
+    it. Any other mention is raw, whatever the code does with it, so no alias
+    has to be followed: a name, an attribute, an import, or a string with
+    ``Store`` as one of its dotted parts, and outside ``store.py`` any import
+    or string of its module. A comment or a docstring's prose is neither.
+    Residue: reflection that writes neither the class's name nor its module's
+    (``__mro__``, a name joined at run time, source text handed to ``exec``).
     """
+    pkg = PKG if pkg is None else pkg
+    root = ROOT if root is None else root
+    module = "homeassistant.helpers.storage"
+
+    def names_store(node: ast.AST) -> bool:
+        if isinstance(node, ast.Constant):
+            return isinstance(node.value, str) and "Store" in node.value.replace(":", ".").split(".")
+        return "Store" in (getattr(node, "id", None), getattr(node, "attr", None)) or (
+            isinstance(node, ast.alias) and node.name == "Store")
+
+    def names_module(node: ast.AST) -> bool:
+        if isinstance(node, ast.ImportFrom):
+            return node.module == module or (
+                node.module == "homeassistant.helpers" and any(a.name == "storage" for a in node.names))
+        return module in (getattr(node, "name", None), getattr(node, "value", None))
+
     quarantined: list[str] = []
     raw: list[str] = []
-    for path in sorted(PKG.rglob("*.py")):
+    for path in sorted(pkg.rglob("*.py")):
+        rel = str(path.relative_to(root))
         tree = ast.parse(path.read_text(), filename=str(path))
+        owner = path == pkg / "store.py"
+        allowed: set[ast.AST] = set()
+        for node in tree.body if owner else ():
+            if isinstance(node, ast.ImportFrom) and node.module == module:
+                allowed |= {a for a in node.names if a.asname is None}
+            elif isinstance(node, ast.ClassDef) and node.name in _QUARANTINE_CLASSES:
+                allowed |= {b.value if isinstance(b, ast.Subscript) else b for b in node.bases}
         for node in ast.walk(tree):
-            if not isinstance(node, ast.Call):
-                continue
-            func = node.func
-            if isinstance(func, ast.Name):
-                rel = str(path.relative_to(ROOT))
-                if func.id in _QUARANTINE_CLASSES:
-                    quarantined.append(f"{rel}:{node.lineno}")
-                elif func.id == "Store":
-                    raw.append(f"{rel}:{node.lineno}")
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                    and node.func.id in _QUARANTINE_CLASSES:
+                quarantined.append(f"{rel}:{node.lineno}")
+            if node not in allowed and (names_store(node) or (not owner and names_module(node))):
+                raw.append(f"{rel}:{node.lineno}")
     return quarantined, raw
 
 
@@ -168,6 +192,102 @@ R.check(
     "the boundary set is non-empty (a rename erasing it must fail)",
     len(_quarantined) > 0,
     "the AST walk found no QuarantiningStore(...) construction",
+)
+
+
+def _check_boundary_spellings() -> list[str]:
+    """Every planted route to a raw Store must be listed, and no null control may be."""
+    import tempfile
+
+    imp = "from homeassistant.helpers.storage import Store\n"
+    mod = "from homeassistant.helpers import storage\n"
+    call = "X = {}(None, 1, 'a')\n"
+    base = imp + "class QuarantiningStore(Store[dict]):\n    pass\n"
+    # Each plant is a package of its own. The one-arm plants name nothing any
+    # other arm of the rule reads, so an arm dropped is a plant missed.
+    plants: dict[str, dict[str, str]] = {
+        "bare": {"a": imp + call.format("Store")},
+        "attr": {"a": mod + call.format("storage.Store")},
+        "dotted": {"a": "import homeassistant.helpers.storage\n"
+                        + call.format("homeassistant.helpers.storage.Store")},
+        "mod_alias": {"a": "import homeassistant.helpers.storage as st\n" + call.format("st.Store")},
+        "sym_alias": {"a": "from homeassistant.helpers.storage import Store as _S\n" + call.format("_S")},
+        "subclass": {"a": imp + "class _Raw(Store):\n    pass\n" + call.format("_Raw")},
+        "sub_trans": {"a": imp + "class _R1(Store):\n    pass\nclass _R2(_R1):\n    pass\n" + call.format("_R2")},
+        "sub_quarantine_name": {"a": imp + "class QuarantiningStore(Store):\n    pass\n"
+                                         + call.format("QuarantiningStore")},
+        "sub_in_function": {"a": imp + "def f():\n    class _L(Store):\n        pass\n    return _L(None, 1, 'a')\n"},
+        "typed": {"a": imp + call.format("Store[dict]")},
+        "assigned": {"a": mod + "S = storage.Store\n" + call.format("S")},
+        "tuple": {"a": imp + "S, T = Store, 1\n" + call.format("S")},
+        "conditional": {"a": imp + "S = Store if True else None\n" + call.format("S")},
+        "boolean_callee": {"a": imp + call.format("(Store or None)")},
+        "class_attr": {"a": imp + "class K:\n    cls = Store\n    def f(self):\n        return self.cls(None, 1, 'a')\n"},
+        "self_attr": {"a": imp + "class K:\n    def f(self):\n        self._s = Store\n        return self._s(None, 1)\n"},
+        "default": {"a": imp + "def f(cls=Store):\n    return cls(None, 1, 'a')\n"},
+        "partial": {"a": imp + "from functools import partial\nX = partial(Store, None, 1)('a')\n"},
+        "getattr": {"a": mod + "X = getattr(storage, 'Store')(None, 1, 'a')\n"},
+        "sibling_import_alias": {"b": "from homeassistant.helpers.storage import Store as _S\n",
+                                 "a": "from .b import _S\n" + call.format("_S")},
+        "sibling_assigned": {"b": imp + "RawStore = Store\n", "a": "from . import b\n" + call.format("b.RawStore")},
+        "sibling_alias_subclass": {"b": "from homeassistant.helpers.storage import Store as _S\n",
+                                   "a": "from .b import _S\nclass _R(_S):\n    pass\n" + call.format("_R")},
+        # one arm each: the class by name, attribute, import and string
+        "only_name": {"a": "from .store import *\n" + call.format("Store")},
+        "only_attr": {"a": "from homeassistant import helpers\n" + call.format("helpers.storage.Store")},
+        "only_import": {"a": "from .store import Store as _S\n" + call.format("_S")},
+        "only_string": {"a": "from . import store\nX = getattr(store, 'Store')(None, 1, 'a')\n"},
+        "only_dotted_string": {"a": "from operator import attrgetter\nimport homeassistant.helpers as h\n"
+                                    "X = attrgetter('storage.Store')(h)(None, 1, 'a')\n"},
+        "only_colon_string": {"a": "import pkgutil\nX = pkgutil.resolve_name(\n"
+                                   "    'homeassistant.helpers.storage:Store')(None, 1, 'a')\n"},
+        # one arm each: the module, its class spelt at run time
+        "only_module_star": {"a": "from homeassistant.helpers.storage import *\n"},
+        "only_module_from": {"a": mod + "X = getattr(storage, 'St' + 'ore')(None, 1, 'a')\n"},
+        "only_module_import": {"a": "import homeassistant.helpers.storage as s\nX = getattr(s, 'St' + 'ore')(None, 1)\n"},
+        "only_module_string": {"a": "from importlib import import_module\n"
+                                    "X = import_module('homeassistant.helpers.storage')\n"},
+        # store.py itself: the import and the quarantine base, nothing else
+        "owner_call": {"store": base + call.format("Store")},
+        "owner_alias": {"store": base + "RawStore = Store\n"},
+        "owner_import_alias": {"store": base + "from homeassistant.helpers.storage import Store as RawStore\n"},
+        "owner_other_module": {"store": base + "from .b import Store\n"},
+        "owner_subclass": {"store": base + "class _Raw(Store):\n    pass\n"},
+        "owner_nested": {"store": base + "def f():\n    class QuarantiningStore(Store):\n        pass\n"},
+        "owner_namesake": {"store": base, "sub/store": base},
+    }
+    nulls: dict[str, dict[str, str]] = {
+        "owner": {"store": base + "from homeassistant.helpers.storage import UnsupportedStorageVersionError\n"
+                                + call.format("QuarantiningStore")},
+        "owner_plain_base": {"store": imp + "class QuarantiningStore(Store):\n    pass\n"
+                                      + call.format("QuarantiningStore")},
+        "quarantined": {"a": "from .store import QuarantiningStore as _Q\nclass _Mine(dict):\n    pass\nX = _Mine()\n"},
+        "prose": {"a": '"""The Store. Its module, homeassistant.helpers.storage, is store.py\'s."""\n'
+                       "from homeassistant.helpers import selector\nfrom .b import storage\n"
+                       "X = {'Stores': selector, 'storage': storage}\n"},
+    }
+    bad: list[str] = []
+    with tempfile.TemporaryDirectory() as td:
+        for name, modules in {**plants, **nulls}.items():
+            pkg = Path(td) / name
+            for stem, src in modules.items():
+                path = pkg / f"{stem}.py"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(src)
+            quarantined, raw = _boundary_sites(pkg, pkg)
+            if bool(raw) != (name in plants):
+                bad.append(f"{'missed' if name in plants else 'false_pos'}:{name}")
+            if name in nulls and bool(quarantined) != name.startswith("owner"):
+                bad.append(f"quarantined:{name} {quarantined}")
+    return bad
+
+
+_boundary_bad = _check_boundary_spellings()
+R.check(
+    "boundary Arm 1 refuses every route to a raw Store outside store.py's import and quarantine base "
+    "(null controls pass)",
+    not _boundary_bad,
+    f"bad={_boundary_bad}",
 )
 
 
