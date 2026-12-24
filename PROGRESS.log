@@ -23,3 +23,4 @@
 1798103363 HB alive
 1798103368 INBOX acked through 5
 1798103421 CKPT tests written, 5 of 5 new checks pass; nulls byte-equal old to new on 14 houses (one floor, two floors with hot water, separate tank, combi without a miss); suites running snapshot fe279db95117
+1798103529 HB merged #4871's head 00adb22ce8 (its production code is byte-equal to the trial measured so far); full suites restarted on it
