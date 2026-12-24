@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.follow_plant GUARD_OFF 8a4cc9cd",
+  "killed_by": "tests/features_model.py",
+  "old": "        if self.phase == PHASE_ARMED and (why := self.seed_from_plant(self.kind, plant)) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=4."
+}
