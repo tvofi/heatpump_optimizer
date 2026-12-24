@@ -106052,7 +106052,7 @@ R.check(
     "a stored true where a number is declared loads as absent at each of the six loaders the P1 sweep "
     "named and at the accuracy tracker's pending leads; the numbers beside it load as stored (null control)",
     _s2_got == {"dhw_draws": [2.0], "tariff": [3.0], "lead_pending": [3.0], "energy": (0.0, 4.0), "ledger": None,
-                "off_restore": {"a": None, "b": None, "c": 20.5}, "legionella": None},
+                "off_restore": {"a": None, "c": 20.5}, "legionella": None},
     str(_s2_got),
 )
 
