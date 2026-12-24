@@ -2,3 +2,4 @@ setup-git: bash <tmp>/-home-user-heatpump-optimizer/7e500d87-ed1f-5df9-88a9-8638
 python-version: /usr/local/bin/python3.13 --version
 venv: /usr/local/bin/python3.13 -m venv <home>/ciproxy-batchb-work/venv
 pip-install: pip install --require-hashes --build-constraint tests/requirements-build.txt -r tests/requirements-ci.txt
+host-probe: python3 tests/host_probe.py
