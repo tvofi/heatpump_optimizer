@@ -1,0 +1,517 @@
+++ closures_at cl ok
+++ cd <dir>/tmp.HoqtF91o/r
+++ git checkout -q cl
++++ PREPR_RECORD_CLOSURES=1
++++ PREPR_RECORD=<dir>/tmp.HoqtF91o/rec.sh
++++ FIXTURE_REC=<dir>/tmp.HoqtF91o/ok
++++ closures_line fork
++++ local cw kind s v left= strace=0 r=0 rp=
+++++ mktemp -d
+++++ local a
+++++ for a in "$@"
+++++ case $a in
+++++ command mktemp -d <dir>/tmp.XXXXXXXX
++++ cw=<dir>/tmp.06FmNnEO
++++ git diff --no-renames --name-only fork...HEAD
++++ python3 tests/closure.py affected --files-from <dir>/tmp.06FmNnEO/changed.txt --workdir <dir>/tmp.06FmNnEO/aff
+++++ cat <dir>/tmp.06FmNnEO/aff/affected.case
++++ kind=scoped
++++ case "$kind" in
++++ command -v strace
++++ strace=1
++++ :
++++ read -r s
++++ '[' -n tests/class_ratchet.py ']'
+++++ closure_lane tests/class_ratchet.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.PswzyeVZ
+++++ printf '%s\n' tests/class_ratchet.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.PswzyeVZ
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.PswzyeVZ
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/class_ratchet.py
++++ read -r s
++++ '[' -n tests/doc_claims.py ']'
+++++ closure_lane tests/doc_claims.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.YNkzdOLH
+++++ printf '%s\n' tests/doc_claims.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.YNkzdOLH
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.YNkzdOLH
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/doc_claims.py
++++ read -r s
++++ '[' -n tests/entities.py ']'
+++++ closure_lane tests/entities.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.r0BPuwOk
+++++ printf '%s\n' tests/entities.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.r0BPuwOk
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.r0BPuwOk
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/entities.py
++++ read -r s
++++ '[' -n tests/wood_advisor.py ']'
+++++ closure_lane tests/wood_advisor.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.f4Sx3bsT
+++++ printf '%s\n' tests/wood_advisor.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.f4Sx3bsT
+++++ '[' none = lease ']'
+++++ rm -f <dir>/tmp.f4Sx3bsT
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/wood_advisor.py
++++ read -r s
++++ rp=
++++ '[' -s <dir>/tmp.06FmNnEO/record.txt ']'
++++ closures_records_here
++++ '[' 1 = 1 ']'
++++ return 0
+++++ recorder_python
+++++ local cache= out r
+++++ '[' -n '' ']'
++++++ recorder_python_resolve
++++++ local c state=<dir>/tmp.3mflqqkD
++++++ '[' -n '' ']'
++++++ for c in "$state/venv-ci/bin/python3" "python3"
++++++ command -v <dir>/tmp.3mflqqkD/venv-ci/bin/python3
++++++ continue
++++++ for c in "$state/venv-ci/bin/python3" "python3"
++++++ command -v python3
++++++ recorder_parses python3
++++++ python3 -
++++++ printf '%s\n' python3
++++++ return 0
+++++ out=python3
+++++ r=0
+++++ '[' -z '' ']'
+++++ printf '%s\n' python3
+++++ return 0
++++ rp=python3
++++ '[' 0 -ne 1 ']'
++++ '[' -n python3 ']'
++++ heavy_run <dir>/tmp.06FmNnEO/derive.out env GOLDEN_REF=origin/main PYTHON=python3 <dir>/tmp.HoqtF91o/rec.sh --scripts-from <dir>/tmp.06FmNnEO/record.txt --record-only --out-dir <dir>/tmp.06FmNnEO/rec
++++ local log=<dir>/tmp.06FmNnEO/derive.out hpid wpid r m=
++++ shift
++++ case $- in
++++ set -m
++++ hpid=24589
++++ env GOLDEN_REF=origin/main PYTHON=python3 <dir>/tmp.HoqtF91o/rec.sh --scripts-from <dir>/tmp.06FmNnEO/record.txt --record-only --out-dir <dir>/tmp.06FmNnEO/rec
++++ wpid=24590
++++ wait 24589
++++ kill -0 17592
++++ sleep 1
++++ r=0
++++ kill 24590
++++ wait 24590
++++ '[' -n '' ']'
++++ set +m
++++ return 0
++++ '[' 0 -eq 1 ']'
++++ '[' '!' -d <dir>/tmp.06FmNnEO/rec ']'
+++++ closures_verdict <dir>/tmp.06FmNnEO/rec
+++++ local failed out
++++++ python3 - <dir>/tmp.06FmNnEO/rec
+++++ failed=
+++++ '[' -n '' ']'
++++++ PYTHONPATH=tests/hastub
++++++ python3 tests/closure.py check --in-dir <dir>/tmp.06FmNnEO/rec --partial
+++++ out='closure: committed closures cover every file this run touched'
+++++ echo 'scoped recordings are covered'
+++++ return 0
++++ v='scoped recordings are covered'
++++ r=0
++++ echo 'scoped recordings are covered'
++++ rm -rf <dir>/tmp.06FmNnEO
++++ return 0
+++ got='scoped recordings are covered'
+++ echo '0:scoped recordings are covered'
++ got='0:scoped recordings are covered'
++ st '0:scoped recordings are covered' '0:scoped recordings are covered' '6b passes a scoped script its committed closure covers (null control)'
++ '[' '0:scoped recordings are covered' = '0:scoped recordings are covered' ']'
++ st_pass=255
++ printf '  ok   %s\n' '6b passes a scoped script its committed closure covers (null control)'
+++ closures_at cl under
+++ cd <dir>/tmp.HoqtF91o/r
+++ git checkout -q cl
++++ PREPR_RECORD_CLOSURES=1
++++ PREPR_RECORD=<dir>/tmp.HoqtF91o/rec.sh
++++ FIXTURE_REC=<dir>/tmp.HoqtF91o/under
++++ closures_line fork
++++ local cw kind s v left= strace=0 r=0 rp=
+++++ mktemp -d
+++++ local a
+++++ for a in "$@"
+++++ case $a in
+++++ command mktemp -d <dir>/tmp.XXXXXXXX
++++ cw=<dir>/tmp.Zx8xtlhu
++++ git diff --no-renames --name-only fork...HEAD
++++ python3 tests/closure.py affected --files-from <dir>/tmp.Zx8xtlhu/changed.txt --workdir <dir>/tmp.Zx8xtlhu/aff
+++++ cat <dir>/tmp.Zx8xtlhu/aff/affected.case
++++ kind=scoped
++++ case "$kind" in
++++ command -v strace
++++ strace=1
++++ :
++++ read -r s
++++ '[' -n tests/class_ratchet.py ']'
+++++ closure_lane tests/class_ratchet.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.udRMtuqZ
+++++ printf '%s\n' tests/class_ratchet.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.udRMtuqZ
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.udRMtuqZ
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/class_ratchet.py
++++ read -r s
++++ '[' -n tests/doc_claims.py ']'
+++++ closure_lane tests/doc_claims.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.lKglEdGb
+++++ printf '%s\n' tests/doc_claims.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.lKglEdGb
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.lKglEdGb
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/doc_claims.py
++++ read -r s
++++ '[' -n tests/entities.py ']'
+++++ closure_lane tests/entities.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.EqLaEn5l
+++++ printf '%s\n' tests/entities.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.EqLaEn5l
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.EqLaEn5l
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/entities.py
++++ read -r s
++++ '[' -n tests/wood_advisor.py ']'
+++++ closure_lane tests/wood_advisor.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.TYQTgefS
+++++ printf '%s\n' tests/wood_advisor.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.TYQTgefS
+++++ '[' none = lease ']'
+++++ rm -f <dir>/tmp.TYQTgefS
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/wood_advisor.py
++++ read -r s
++++ rp=
++++ '[' -s <dir>/tmp.Zx8xtlhu/record.txt ']'
++++ closures_records_here
++++ '[' 1 = 1 ']'
++++ return 0
+++++ recorder_python
+++++ local cache= out r
+++++ '[' -n '' ']'
++++++ recorder_python_resolve
++++++ local c state=<dir>/tmp.3mflqqkD
++++++ '[' -n '' ']'
++++++ for c in "$state/venv-ci/bin/python3" "python3"
++++++ command -v <dir>/tmp.3mflqqkD/venv-ci/bin/python3
++++++ continue
++++++ for c in "$state/venv-ci/bin/python3" "python3"
++++++ command -v python3
++++++ recorder_parses python3
++++++ python3 -
++++++ printf '%s\n' python3
++++++ return 0
+++++ out=python3
+++++ r=0
+++++ '[' -z '' ']'
+++++ printf '%s\n' python3
+++++ return 0
++++ rp=python3
++++ '[' 0 -ne 1 ']'
++++ '[' -n python3 ']'
++++ heavy_run <dir>/tmp.Zx8xtlhu/derive.out env GOLDEN_REF=origin/main PYTHON=python3 <dir>/tmp.HoqtF91o/rec.sh --scripts-from <dir>/tmp.Zx8xtlhu/record.txt --record-only --out-dir <dir>/tmp.Zx8xtlhu/rec
++++ local log=<dir>/tmp.Zx8xtlhu/derive.out hpid wpid r m=
++++ shift
++++ case $- in
++++ set -m
++++ hpid=24686
++++ env GOLDEN_REF=origin/main PYTHON=python3 <dir>/tmp.HoqtF91o/rec.sh --scripts-from <dir>/tmp.Zx8xtlhu/record.txt --record-only --out-dir <dir>/tmp.Zx8xtlhu/rec
++++ wpid=24687
++++ wait 24686
++++ kill -0 17592
++++ sleep 1
++++ r=0
++++ kill 24687
++++ wait 24687
++++ '[' -n '' ']'
++++ set +m
++++ return 0
++++ '[' 0 -eq 1 ']'
++++ '[' '!' -d <dir>/tmp.Zx8xtlhu/rec ']'
+++++ closures_verdict <dir>/tmp.Zx8xtlhu/rec
+++++ local failed out
++++++ python3 - <dir>/tmp.Zx8xtlhu/rec
+++++ failed=
+++++ '[' -n '' ']'
++++++ PYTHONPATH=tests/hastub
++++++ python3 tests/closure.py check --in-dir <dir>/tmp.Zx8xtlhu/rec --partial
+++++ out='UNDER-SCOPED: tests/wood_advisor.py really reads 1 file(s) the committed closure does not list:
+    .agents/skills/policy-rules/SKILL.md
+
+1 closure(s) are stale. Re-derive the named script:
+    ./tests/derive_closures.sh --single <script>
+and commit tests/closures.json. A full derive_closures.sh off
+Linux replaces node-lane recordings; --single cannot shrink them.'
++++++ printf '%s\n' 'UNDER-SCOPED: tests/wood_advisor.py really reads 1 file(s) the committed closure does not list:
+    .agents/skills/policy-rules/SKILL.md
+
+1 closure(s) are stale. Re-derive the named script:
+    ./tests/derive_closures.sh --single <script>
+and commit tests/closures.json. A full derive_closures.sh off
+Linux replaces node-lane recordings; --single cannot shrink them.'
++++++ grep -m1 'UNDER-SCOPED\|NOT A FILE'
+++++ echo 'UNDER-SCOPED: tests/wood_advisor.py really reads 1 file(s) the committed closure does not list: -- run `./tests/derive_closures.sh --single <script>` for each UNDER-SCOPED script and commit tests/closures.json, the commit closures-autofix would push'
+++++ return 1
++++ v='UNDER-SCOPED: tests/wood_advisor.py really reads 1 file(s) the committed closure does not list: -- run `./tests/derive_closures.sh --single <script>` for each UNDER-SCOPED script and commit tests/closures.json, the commit closures-autofix would push'
++++ r=1
++++ echo 'UNDER-SCOPED: tests/wood_advisor.py really reads 1 file(s) the committed closure does not list: -- run `./tests/derive_closures.sh --single <script>` for each UNDER-SCOPED script and commit tests/closures.json, the commit closures-autofix would push'
++++ rm -rf <dir>/tmp.Zx8xtlhu
++++ return 1
+++ got='UNDER-SCOPED: tests/wood_advisor.py really reads 1 file(s) the committed closure does not list: -- run `./tests/derive_closures.sh --single <script>` for each UNDER-SCOPED script and commit tests/closures.json, the commit closures-autofix would push'
+++ echo 1:UNDER-SCOPED
++ got=1:UNDER-SCOPED
++ st 1:UNDER-SCOPED 1:UNDER-SCOPED '6b refuses a scoped script that reads an unlisted file as UNDER-SCOPED'
++ '[' 1:UNDER-SCOPED = 1:UNDER-SCOPED ']'
++ st_pass=256
++ printf '  ok   %s\n' '6b refuses a scoped script that reads an unlisted file as UNDER-SCOPED'
+++ closures_at cl dead
+++ cd <dir>/tmp.HoqtF91o/r
+++ git checkout -q cl
++++ PREPR_RECORD_CLOSURES=1
++++ PREPR_RECORD=<dir>/tmp.HoqtF91o/rec.sh
++++ FIXTURE_REC=<dir>/tmp.HoqtF91o/dead
++++ closures_line fork
++++ local cw kind s v left= strace=0 r=0 rp=
+++++ mktemp -d
+++++ local a
+++++ for a in "$@"
+++++ case $a in
+++++ command mktemp -d <dir>/tmp.XXXXXXXX
++++ cw=<dir>/tmp.5Z7TR6Iw
++++ git diff --no-renames --name-only fork...HEAD
++++ python3 tests/closure.py affected --files-from <dir>/tmp.5Z7TR6Iw/changed.txt --workdir <dir>/tmp.5Z7TR6Iw/aff
+++++ cat <dir>/tmp.5Z7TR6Iw/aff/affected.case
++++ kind=scoped
++++ case "$kind" in
++++ command -v strace
++++ strace=1
++++ :
++++ read -r s
++++ '[' -n tests/class_ratchet.py ']'
+++++ closure_lane tests/class_ratchet.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.EWNZ7Tb6
+++++ printf '%s\n' tests/class_ratchet.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.EWNZ7Tb6
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.EWNZ7Tb6
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/class_ratchet.py
++++ read -r s
++++ '[' -n tests/doc_claims.py ']'
+++++ closure_lane tests/doc_claims.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.kK2Wkhle
+++++ printf '%s\n' tests/doc_claims.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.kK2Wkhle
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.kK2Wkhle
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/doc_claims.py
++++ read -r s
++++ '[' -n tests/entities.py ']'
+++++ closure_lane tests/entities.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.zaTQqkux
+++++ printf '%s\n' tests/entities.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.zaTQqkux
+++++ '[' slot = lease ']'
+++++ rm -f <dir>/tmp.zaTQqkux
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/entities.py
++++ read -r s
++++ '[' -n tests/wood_advisor.py ']'
+++++ closure_lane tests/wood_advisor.py 1
+++++ local one
++++++ mktemp
++++++ local a
++++++ command mktemp <dir>/tmp.XXXXXXXX
+++++ one=<dir>/tmp.rbhYs5na
+++++ printf '%s\n' tests/wood_advisor.py
++++++ python3 tests/gate_lock.py needs-lease <dir>/tmp.rbhYs5na
+++++ '[' none = lease ']'
+++++ rm -f <dir>/tmp.rbhYs5na
+++++ case "$1" in
+++++ echo record
++++ '[' record '!=' record ']'
++++ printf '%s\n' tests/wood_advisor.py
++++ read -r s
++++ rp=
++++ '[' -s <dir>/tmp.5Z7TR6Iw/record.txt ']'
++++ closures_records_here
++++ '[' 1 = 1 ']'
++++ return 0
+++++ recorder_python
+++++ local cache= out r
+++++ '[' -n '' ']'
++++++ recorder_python_resolve
++++++ local c state=<dir>/tmp.3mflqqkD
++++++ '[' -n '' ']'
++++++ for c in "$state/venv-ci/bin/python3" "python3"
++++++ command -v <dir>/tmp.3mflqqkD/venv-ci/bin/python3
++++++ continue
++++++ for c in "$state/venv-ci/bin/python3" "python3"
++++++ command -v python3
++++++ recorder_parses python3
++++++ python3 -
++++++ printf '%s\n' python3
++++++ return 0
+++++ out=python3
+++++ r=0
+++++ '[' -z '' ']'
+++++ printf '%s\n' python3
+++++ return 0
++++ rp=python3
++++ '[' 0 -ne 1 ']'
++++ '[' -n python3 ']'
++++ heavy_run <dir>/tmp.5Z7TR6Iw/derive.out env GOLDEN_REF=origin/main PYTHON=python3 <dir>/tmp.HoqtF91o/rec.sh --scripts-from <dir>/tmp.5Z7TR6Iw/record.txt --record-only --out-dir <dir>/tmp.5Z7TR6Iw/rec
++++ local log=<dir>/tmp.5Z7TR6Iw/derive.out hpid wpid r m=
++++ shift
++++ case $- in
++++ set -m
++++ hpid=24789
++++ env GOLDEN_REF=origin/main PYTHON=python3 <dir>/tmp.HoqtF91o/rec.sh --scripts-from <dir>/tmp.5Z7TR6Iw/record.txt --record-only --out-dir <dir>/tmp.5Z7TR6Iw/rec
++++ wpid=24790
++++ wait 24789
++++ kill -0 17592
++++ sleep 1
++++ r=0
++++ kill 24790
++++ wait 24790
++++ '[' -n '' ']'
++++ set +m
++++ return 0
++++ '[' 0 -eq 1 ']'
++++ '[' '!' -d <dir>/tmp.5Z7TR6Iw/rec ']'
+++++ closures_verdict <dir>/tmp.5Z7TR6Iw/rec
+++++ local failed out
++++++ python3 - <dir>/tmp.5Z7TR6Iw/rec
+++++ failed='tests/wood_advisor.py (exit 3)'
+++++ '[' -n 'tests/wood_advisor.py (exit 3)' ']'
++++++ echo tests/wood_advisor.py '(exit' '3)'
+++++ echo 'failed while being recorded: tests/wood_advisor.py (exit 3) -- fix the script first; a re-derive would record the same truncation'
+++++ return 1
++++ v='failed while being recorded: tests/wood_advisor.py (exit 3) -- fix the script first; a re-derive would record the same truncation'
++++ r=1
++++ echo 'failed while being recorded: tests/wood_advisor.py (exit 3) -- fix the script first; a re-derive would record the same truncation'
++++ rm -rf <dir>/tmp.5Z7TR6Iw
++++ return 1
+++ got='failed while being recorded: tests/wood_advisor.py (exit 3) -- fix the script first; a re-derive would record the same truncation'
+++ echo '1:failed while being recorded'
++ got='1:failed while being recorded'
++ st '1:failed while being recorded' '1:failed while being recorded' '6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED'
++ '[' '1:failed while being recorded' = '1:failed while being recorded' ']'
++ st_pass=257
++ printf '  ok   %s\n' '6b refuses a recording that exited non-zero as failed, not UNDER-SCOPED'
+++ closures_at sk under
+++ cd <dir>/tmp.HoqtF91o/r
+++ git checkout -q sk
++++ PREPR_RECORD_CLOSURES=1
++++ PREPR_RECORD=<dir>/tmp.HoqtF91o/rec.sh
++++ FIXTURE_REC=<dir>/tmp.HoqtF91o/under
++++ closures_line fork
++++ local cw kind s v left= strace=0 r=0 rp=
+++++ mktemp -d
+++++ local a
+++++ for a in "$@"
+++++ case $a in
+++++ command mktemp -d <dir>/tmp.XXXXXXXX
++++ cw=<dir>/tmp.JHxCWyD2
++++ git diff --no-renames --name-only fork...HEAD
++++ python3 tests/closure.py affected --files-from <dir>/tmp.JHxCWyD2/changed.txt --workdir <dir>/tmp.JHxCWyD2/aff
+++++ cat <dir>/tmp.JHxCWyD2/aff/affected.case
++++ kind=skip
++++ case "$kind" in
++++ echo 'the diff reaches no selectable script'\''s closure'
++++ r=3
++++ rm -rf <dir>/tmp.JHxCWyD2
++++ return 3
+++ got='the diff reaches no selectable script'\''s closure'
+++ echo '3:the diff reaches no selectable script'\''s closure'
++ got='3:the diff reaches no selectable script'\''s closure'
++ st 3 3 '6b skips a diff that reaches no selectable script, recording nothing'
++ '[' 3 = 3 ']'
++ st_pass=258
++ printf '  ok   %s\n' '6b skips a diff that reaches no selectable script, recording nothing'
+++ cd <dir>/tmp.HoqtF91o/r
+++ git checkout -q cl
+++ HPO_RECORDER_PYTHON=/bin/false
+++ PREPR_RECORD=<dir>/tmp.HoqtF91o/rec.sh
+++ FIXTURE_REC=<dir>/tmp.HoqtF91o/ok
+++ closures_line fork
+++ local cw kind s v left= strace=0 r=0 rp=
