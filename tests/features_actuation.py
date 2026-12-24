@@ -6728,4 +6728,173 @@ async def _lc_steady():
 R.check("a steady what-if whose reference days time out or fail answers with the error",
         _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
 
+# R12-NZONE-CYCLE-SURFACE part 1: the comfort rails and the early cut-off hold every zone group to its own floor.
+from dataclasses import replace as _zr_replace  # noqa: E402
+from unittest import mock as _zr_mock  # noqa: E402
+
+from heatpump_optimizer import coordinator as _zr_cm  # noqa: E402
+from heatpump_optimizer import early_cutoff as _zr_ec  # noqa: E402
+from heatpump_optimizer import zone_groups as _zr_zg  # noqa: E402
+from heatpump_optimizer.away import AwayState as _ZrAway  # noqa: E402
+
+_ZR_NOW = datetime(2026, 1, 15, 12, 5, tzinfo=UTC)  # a Thursday
+_ZR_WARM = (21.5, 21.5, 14.5)
+#: A floor-heated group on the house's figures, a radiator group with a lower band, and a store.
+_ZR_THREE = (
+    _zr_zg.ZoneGroupSpec("a", "Ground floor", emitter_share=0.6, emitter_kind="slab", slab_mass_kwh_per_k=6.0, slab_transfer_kw_per_k=1.0),
+    _zr_zg.ZoneGroupSpec("b", "Bedrooms", emitter_share=0.4, comfort_day_c=19.0, comfort_night_c=18.0, comfort_min_c=17.0, comfort_max_c=22.0),
+    _zr_zg.ZoneGroupSpec("c", "Store", emitter_share=0.0, comfort_day_c=14.0, comfort_night_c=14.0, comfort_min_c=5.0, comfort_max_c=20.0))
+
+
+def _zr_coord(groups, zones=None, room=21.5, **more):
+    """A cycle's coordinator at noon with ``groups`` at the temperatures ``zones``; the pump on for an hour."""
+    data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "target_temperature": 21.0,
+            "min_temperature": 19.0, "dhw_enabled": False, "heat_pump_switch_entity": "switch.hp", "room_temperature_entities": ["sensor.r"],
+            "internal_gains": 0.0, "heat_loss_coefficient": 0.2, **({"zone_groups": _zr_zg.serialize_zone_groups(groups)} if groups else {}), **more}
+    coord = _zr_cm.HeatPumpOptimizerCoordinator(FakeHass({
+        "switch.hp": FakeState("on", last_updated=_ZR_NOW - timedelta(hours=1))}), FakeEntry(entry_id=f"zr{next(_R11AR_IDS)}", data=data))
+    state = coord._ctx._current_state
+    state.room_temperature, state.outdoor_temperature, state.zone_temperatures = room, 5.0, zones
+    return coord
+
+
+def _zr_pump(coord):
+    """Whether an idle plan's rails keep the space pump on."""
+    seen = []
+
+    async def _command(_hass, _entry, _config, channel, on, _reason):
+        seen.append(on)
+    coord._current_action = {"heat_pump_on": False}
+    with _zr_mock.patch.object(_zr_cm, "_space_pump_to_drive", lambda _c: "switch.space"), \
+            _zr_mock.patch.object(_zr_cm.circulation, "command", _command), \
+            _zr_mock.patch.object(_zr_cm.pump_schedule, "plan_commands_heat", lambda *_a: (False, False)):
+        _asyncio.run(coord._async_drive_pumps())
+    return seen == [True]
+
+
+def _zr_pin(coord):
+    """Whether safety releases a pin that holds space heating off in comfort mode."""
+    out = []
+    coord._mode, judged = "comfort", SimpleNamespace(judge_now=lambda *a: out.append(_ZrPlan.judge_now(held, *a)))
+    held = SimpleNamespace(channel_pins=lambda channel, _starts, _step: [False] if channel == "space" else None)
+    coord._manual_override = judged
+    with _zr_mock.patch.object(_zr_cm, "apply_fixed_pin", lambda row, *_a: row), \
+            _zr_mock.patch.object(coord, "_get_current_price", lambda: 1.0):
+        coord._fixed_mode_action()
+    return bool(held.released_space)
+
+
+def _zr_cut(coord, room, plan=21.0):
+    """What one reading of the indoor thermometer does: ``cut``, or the reason the pump is held on."""
+    t0, steps = _ZR_NOW - timedelta(minutes=5), range(8)
+    coord._optimization_result = SimpleNamespace(
+        timestamps=[t0 + timedelta(minutes=15 * i) for i in steps], power_schedule=[1.5 for _ in steps],
+        dhw_power_schedule=[0.0 for _ in steps], room_temp_trajectory=[plan] * 9, sensor_trajectory=lambda _two: [plan] * 9)
+    held = _zr_ec.CutoffState(cycle_end=_ZR_NOW + timedelta(minutes=25))
+    with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
+        _zr_ec.on_room_event(held, _zr_ec.CutoffInputs(
+            coord.arbiter_inputs, _ca_boost.held_for(coord), coord.entry, lambda coro, **_k: coro.close()),
+            SimpleNamespace(data={"new_state": FakeState(str(room), unit="°C")}))
+    return "cut" if held.cut_this_cycle else held.last_held
+
+
+from heatpump_optimizer.manual_plan import ManualOverride as _ZrPlan  # noqa: E402
+_ca_dt.freeze(_ZR_NOW)
+_zr_rails = {name: (coord._guard_floor_hold(), _zr_pump(coord), _zr_pin(coord)) for name, coord in (
+    (name, _zr_coord(groups, zones)) for name, groups, zones in (
+        ("all warm", _ZR_THREE, _ZR_WARM), ("the second under its own floor", _ZR_THREE, (21.5, 16.5, 14.5)),
+        ("the second over its own floor, under the house's", _ZR_THREE, (21.5, 18.0, 14.5)),
+        ("the store at 3", _ZR_THREE, (21.5, 21.5, 3.0)), ("the first under the house's floor", _ZR_THREE, (18.5, 21.5, 14.5))))}
+R.check("with three groups the power guard, the space pump and a comfort pin each see the group under its own floor; "
+        "a cold store no emitter heats asks for nothing",
+        _zr_rails == {"all warm": (False,) * 3, "the second under its own floor": (True,) * 3,
+                      "the second over its own floor, under the house's": (False,) * 3, "the store at 3": (False,) * 3,
+                      "the first under the house's floor": (True,) * 3}, str(_zr_rails))
+_zr_one = _zr_zg.ZoneGroupSpec("a", "House")
+_zr_same = {room: [(c._guard_floor_hold(), _zr_pump(c), _zr_pin(c), _zr_cut(c, 21.6), _zr_cut(c, 21.4)) for c in (
+    _zr_coord((), room=room), _zr_coord((_zr_one,), (room,), room=room))] for room in (18.9, 19.0, 19.2, 21.5)}
+R.check("null control: one group on the house's figures is the house without groups, for the rails and the cut",
+        all(none == one for none, one in _zr_same.values()) and [v[0][0] for v in _zr_same.values()] == [True, False, False, False]
+        and [v[0][3:] for v in _zr_same.values()] == [("cut", None)] * 4, str(_zr_same))
+_zr_two = {(room, low): (c._guard_floor_hold(), _zr_cut(c, 22.0)) for room, low in ((21.5, 21.5), (21.5, 18.5), (18.5, 21.5), (21.5, 20.0))
+           for c in [_zr_coord((), room=room, two_zone_mode="on")]
+           for _set in [setattr(c._ctx._current_state, "upper_floor_temperature", room), setattr(c._ctx._current_state, "lower_floor_temperature", low)][:1]}
+R.check("null control: two floors without groups keep the house's one floor and the lower floor's own hold",
+        _zr_two == {(21.5, 21.5): (False, "cut"), (21.5, 18.5): (True, "zone_cold"), (18.5, 21.5): (True, "cut"),
+                    (21.5, 20.0): (False, "zone_cold")}, str(_zr_two))
+
+_zr_away = _zr_coord(_ZR_THREE, _ZR_WARM)
+_zr_floors = []
+for _zr_state in (_ZrAway(), _ZrAway(active=True, hours_until_return=48.0, target_temperature=16.0, setback_temperature=16.0)):
+    _zr_away._away_state = _zr_state
+    _zr_floors.append([floor for _air, floor in _zr_away._floor_rails(_ZR_NOW)])
+R.check("each heated group's rail is its own floor, and away lowers it to the away target, never raises it",
+        _zr_floors == [[19.0, 17.0], [16.0, 16.0]], str(_zr_floors))
+
+_zr_first_cold = tuple(_zr_replace(g, emitter_share=e) for g, e in zip(_ZR_THREE, (0.0, 0.5, 0.5)))
+_zr_cuts = {name: _zr_cut(_zr_coord(groups, zones), room) for name, groups, zones, room in (
+    ("all warm", _ZR_THREE, _ZR_WARM, 21.6), ("not past the first group's target", _ZR_THREE, _ZR_WARM, 21.4),
+    ("the second under its own target", _ZR_THREE, (21.5, 18.9, 14.5), 21.6), ("the second at its own target", _ZR_THREE, (21.5, 19.0, 14.5), 21.6),
+    ("the store under its target", _ZR_THREE, (21.5, 21.5, 3.0), 21.6),
+    ("the first without emitter, the second cold", _zr_first_cold, (21.5, 18.0, 14.5), 21.6),
+    ("the first itself cold", _ZR_THREE, (18.0, 21.5, 14.5), 21.6),
+    ("the first on its own target", (_zr_replace(_ZR_THREE[1], group_id="a"), *_ZR_THREE[2:]), (19.5, 14.5), 21.1))}
+R.check("the cut listens to the first group's target; any other heated group under its own target holds it, a store does not",
+        _zr_cuts == {"all warm": "cut", "not past the first group's target": None, "the second under its own target": "zone_cold",
+                     "the second at its own target": "cut", "the store under its target": "cut",
+                     "the first without emitter, the second cold": "zone_cold", "the first itself cold": "cut",
+                     "the first on its own target": None}
+        and _zr_cut(_zr_coord((_zr_replace(_ZR_THREE[1], group_id="a"),), (19.5,)), 19.6, plan=19.0) == "cut", str(_zr_cuts))
+_zr_far = {"room_temp_trajectory": [20.0], "upper_temp_trajectory": [], "lower_temp_trajectory": []}
+_zr_low = []
+for _zr_groups, _zr_temps in ((_ZR_THREE, {"a": [20.5], "b": [18.2, 18.4], "c": [3.0]}), (_ZR_THREE, {"a": [20.5], "b": [20.2], "c": [3.0]}), ((), {})):
+    _zr_far["zone_temps"], _zr_params = _zr_temps, _zr_coord(_zr_groups)._ctx._thermal_params
+    _zr_low.append(_zr_cm._sim_coldest(SimpleNamespace(**_zr_far), *[_zr_params][:_zr_cm._sim_coldest.__code__.co_argcount - 1]))
+R.check("a what-if's coldest figure is the coldest of the heated groups and the house, never the unheated store",
+        _zr_low == [18.2, 20.0, 20.0], str(_zr_low))
+_zr_floor_cfg = {"two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.18}
+_zr_house = [_zr_coord(groups, zones, **more) for groups, zones, more in (
+    ((), None, {}), ((_zr_one,), (21.5,), {}), ((), None, _zr_floor_cfg), (_ZR_THREE, _ZR_WARM, _zr_floor_cfg))]
+_zr_kw = [round(c._space_demand_kw(), 6) for c in _zr_house]
+R.check("the standing loss is the whole house's: its one figure, its two floors' or its groups', which take the floors' sum",
+        _zr_kw == [3.3, 3.3, 4.95, 4.95], str(_zr_kw))
+
+
+async def _zr_reset(coord):
+    """The settings a factory reset would write for ``coord``."""
+    kept = []
+
+    async def _rewrite(_coord, _voided, settings):
+        kept.append(settings)
+        return False
+    with _zr_mock.patch.object(_zr_cm, "_async_rewrite_entry", _rewrite):
+        await _zr_cm.async_factory_reset(coord, _zr_cm.FACTORY_RESET_SCOPES[0])
+    return kept[0]
+
+
+_zr_modes = [{**d, **o}.get("two_zone_mode") for d, o in (_asyncio.run(_zr_reset(c)) for c in _zr_house)]
+R.check("a factory reset of a house of groups keeps its two floors, from which the groups' losses are taken",
+        _zr_modes == ["off", "off", "on", "on"], str(_zr_modes))
+_ca_dt.freeze(None)
+
+
+async def _zr_calls(groups):
+    """Every entity a call reached through a cycle, a cut, a reload's unload and the end of its grace."""
+    hass, entry, coord, _landed = await _lc_setup(zone_groups=_zr_zg.serialize_zone_groups(groups))
+    await coord._async_update_data()
+    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
+    await _lc_cut(hass, entry, coord)
+    await _lc_unload(hass, entry, final=False)
+    await _rb_or.async_expire(hass, entry)
+    named = [(call[2] or {}).get("entity_id") for call in hass.services.calls]
+    return {e for one in named for e in (one if isinstance(one, list) else [one])}, coord._ctx._thermal_params.zone_groups
+
+
+_zr_slots = tuple(_zr_replace(g, actuation=_zr_zg.ZoneActuationSlot((f"climate.{g.group_id}",), (f"valve.{g.group_id}",), "climate"))
+                  for g in _ZR_THREE)
+(_zr_reached, _zr_stored), (_zr_plain, _) = _lc_run(_zr_calls(_zr_slots)), _lc_run(_zr_calls(_ZR_THREE))
+R.check("a house whose groups store thermostats and valves writes to the heat pump alone, through a cycle, a cut, an unload and its grace",
+        _zr_stored == _zr_slots and "switch.hp" in _zr_reached and not {e for e in _zr_reached if e and e.startswith(("climate.", "valve."))}
+        and _zr_reached == _zr_plain, str(_zr_reached))
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

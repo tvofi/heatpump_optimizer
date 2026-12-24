@@ -956,4 +956,37 @@ _zn_free = {name: [_zn_frozen(groups, more, **facts) for groups in ((), _zn_grou
 R.check("... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat",
         all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
+R.section("R12-NZONE-CYCLE-SURFACE: a short room lifts the plan's floor for its own zone group")
+
+
+def _zl_limits(groups, short="climate.r1", **more):
+    """One real cycle's reading and solve record, every room at 21 but ``short`` at 19: ``(held lift, the solve's limits)``."""
+    _fh_dt.freeze(datetime(2026, 1, 15, 12, 0, tzinfo=_ff_tz.utc))
+    coord = _zn_house(groups, rooms=("climate.r0", "climate.r1", "climate.r2"), room_lift_enabled=True, target_temperature=21.0, **more)
+    coord.hass.states._states.update({
+        **{name: _FF_State(value, unit="°C") for name, value in (
+            ("sensor.indoor", "21.0"), ("sensor.outdoor", "0.0"), *((f"sensor.g{z}", "21.0") for z in range(4)))},
+        **{f"climate.r{z}": _FF_State("heat", attributes={"current_temperature": 19.0 if f"climate.r{z}" == short else 21.0, "temperature": 21.0})
+           for z in range(4)}})
+    with _asyncio.Runner() as loop:
+        loop.run(coord._update_current_state())
+    now, n = _fh_dt.now(), 16
+    horizon = _zn_cm.ForecastArrays(np.ones(n), *[np.zeros(n)] * 4, np.ones(n, dtype=bool), np.zeros(n))
+    record = coord._solve_record(now, horizon)
+    _fh_dt.freeze(None)
+    return _zn_cm.rooms.lift_of(coord), record.inputs.limits
+
+
+_zl_four, _zl_all_warm = _zl_limits(_zn_groups()), _zl_limits(_zn_groups(), short=None)
+_zl_rows = [None if limits.zone_lifts is None else np.asarray(limits.zone_lifts).max(axis=1).round(3).tolist() for _held, limits in (_zl_four, _zl_all_warm)]
+R.check("a room short in the second of four groups lifts that group's floor and no other; with every room at its target nothing is lifted",
+        _zl_rows[0] is not None and _zl_rows[0][1] > 0.5 and _zl_rows[0][:1] + _zl_rows[0][2:] == [0.0] * 3
+        and _zl_four[0].entity_id == "climate.r1" and _zl_rows[1] is None, f"{_zl_rows} {_zl_four[0]}")
+_zl_floors = _zl_limits((), two_zone_mode="on", lower_floor_temp_entity="sensor.g1")
+R.check("null control: the same rooms in a house of two floors without groups stay gated, by the reason two_zone",
+        _zl_floors[0].gate == "two_zone" and _zl_floors[1].zone_lifts is None and _zl_floors[1].room_lifts is None, f"{_zl_floors[0]}")
+_zl_marked = _zl_limits(_zn_groups(), two_zone_mode="on")
+R.check("a house of groups whose old two-floor setting is still on is lifted like any house of groups",
+        _zl_marked[0] == _zl_four[0], f"{_zl_marked[0]}")
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))
