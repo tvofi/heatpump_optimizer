@@ -15,3 +15,4 @@
 1798113974 CKPT whole test: still running 12:06 snapshot 145a69a7c95d
 1798115101 CKPT whole test: self-tests phase, 12:25 snapshot fd2a621c1688
 1798116227 CKPT whole test: self-tests phase, 12:44 snapshot 877922361fad
+1798117101 DONE whole test of 3e7dd8f4 finished: VERDICT FAIL (5 red commands)
