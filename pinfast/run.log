@@ -50,3 +50,7 @@
 17:36:57 harmless comment under tests/config_flow_steps.py: LIVES 29s
 17:36:57 KILLED custom_components/heatpump_optimizer/config_flow.py:906 GUARD_OFF by tests/config_flow_steps.py (28s): a holiday above the ceiling is refused, and its section renders expanded with the code on it; a holiday night above day is refused, and its section renders expa
 17:36:57 KILLED custom_components/heatpump_optimizer/quick_setup.py:192 GUARD_OFF by tests/config_flow_steps.py (29s): the answers are written as the model's own keys; wood tank yes, no probe, close: stored, and read back as answered; wood tank yes, no probe, menu: stored, and r
+17:39:02 harmless comment under tests/features_surface.py: LIVES 66s
+17:39:02 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/setpoint_check.py:229 CMP_BOUND
+17:40:07 unchanged tests/features_surface.py: rc=0 failed=0 66s
+17:40:07 KILLED custom_components/heatpump_optimizer/setpoint_check.py:229 CMP_BOUND by tests/features_surface.py (58s): D6-s6-07: the maximum's notice is silent without hot water, and is judged on the entity's own step and unit
