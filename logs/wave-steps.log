@@ -1,0 +1,5 @@
+wave step 1 [Restore the check source from the base commit] rc=0 -> <scratch>/logs/wave_1.log
+wave step 2 [Drive the wave script's branching] rc=0 -> <scratch>/logs/wave_2.log
+wave step 3 [Refuse two readers of one concept that disagree] rc=0 -> <scratch>/logs/wave_3.log
+wave step 4 [Show the agreement lane refusing each shape it exists to refuse] rc=0 -> <scratch>/logs/wave_4.log
+wave step 5 [Check the bug-class register against the rounds in the tree] rc=0 -> <scratch>/logs/wave_5.log

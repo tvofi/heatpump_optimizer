@@ -1,0 +1,10 @@
+Merge made by the 'ort' strategy.
+ RELEASE_NOTES.md                                   | 30 ++++++++++++
+ VERSION                                            |  2 +-
+ custom_components/heatpump_optimizer/manifest.json |  2 +-
+ .../www/heatpump-optimizer-card.js                 |  2 +-
+ dev/audit/rounds/round4/D6/claims.json             |  2 +-
+ dev/audit/rounds/round4/D6/claims.md               |  2 +-
+ tests/golden/card_claimed_drift.txt                | 53 +---------------------
+ tests/golden/claimed_drift.txt                     |  6 +--
+ 8 files changed, 39 insertions(+), 60 deletions(-)
