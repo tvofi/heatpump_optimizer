@@ -5800,7 +5800,11 @@ class HeatPumpOptimizer:
     def _optimize_with_dhw(
         self, h: _Horizon, planner: DhwPlanner
     ) -> OptimizationResult:
-        """Optimize coordinated space heating + DHW heating.
+        """Optimize coordinated space heating + DHW heating."""
+        return _framed(self, h, partial(self._solve_with_dhw, planner))
+
+    def _solve_with_dhw(self, planner: DhwPlanner, h: _Horizon, ref: _Reference) -> _Solved:
+        """The hot-water path's solve: the planner's schedule and the space descent, iterated.
 
         Decision variables: [P_space[0..n-1], P_dhw[0..n-1]]
         The heat pump can allocate power to space OR DHW, with total
@@ -5810,16 +5814,12 @@ class HeatPumpOptimizer:
             h.initial_state, h.prices, h.dt, h.n_steps
         )
         outdoor_temps = h.outdoor_temps
-        weather = WeatherSeries.from_horizon(h)
-        comfort_targets = h.comfort_targets
-        step_hours, t_start = h.step_hours, h.t_start
+        weather, step_hours = ref.weather, h.step_hours
+        objective, objective_batch = ref.objective, ref.objective_batch
 
-        p_min = self.model.params.min_electrical_power
-        p_max = self.model.params.max_electrical_power
+        p_max = ref.p_max
         dhw_min_temp = self.model.params.dhw_min_temp
         dhw_setpoint = self.model.params.dhw_setpoint
-
-        anticipatory_weights = self._anticipatory_weights(n_steps, dt, h.solar_gains, h.heat_loss_factors)
 
         # ----------------------------------------------------------------
         # DHW demand model
@@ -5859,17 +5859,7 @@ class HeatPumpOptimizer:
         # split is iterated below, re-planning DHW against the space-heating
         # profile it actually has to share the pump with.
 
-        _, objective, objective_batch, paid_cost_of = (
-            self._solve_objectives(h)
-        )
-
-        # The reference holds the comfort schedule, not the plan's (#2255): the
-        # solve's seeds and the baseline cost below both read it.
-        baseline_power, baseline_end = self._compute_baseline_power(
-            weather, initial_state, dt, comfort_targets)
-        anchor_power = self._start_anchor(baseline_power, weather, initial_state, dt, comfort_targets)
-
-        init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights, p_min * 0.5, p_max * 0.8)
+        init_base = np.clip(p_max * 0.6 * _price_guess_weights(prices) * ref.anticipatory_weights, ref.p_min * 0.5, p_max * 0.8)
 
         memos: dict[bytes | None, _DescentMemo] = {}  # per combi flux, which the objective carries
 
@@ -5883,7 +5873,7 @@ class HeatPumpOptimizer:
                 warm_start,
                 h,
                 p_max,
-                init_base, anchor_power,
+                init_base, ref.anchor_power,
                 *_at_exo(exo, objective, objective_batch),
                 *((arm, memos.setdefault(None if exo is None else exo.tobytes(), {})) if h.branch_descents
                   else () if arm == _BOTH else (arm,)),
@@ -5929,111 +5919,78 @@ class HeatPumpOptimizer:
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
-        published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
 
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
             planner._baseline_dhw_economics(
                 outdoor_temps, n_steps, dhw_setpoint,
-                paid_cost_of, baseline_power, heat_space, optimal_dhw, h.humidity,
+                ref.paid_cost_of, ref.baseline_power, heat_space, optimal_dhw, h.humidity,
                 self._combi_dhw_fraction,
             )
         )
 
-        # Settle up the heat the optimized plan left unstored at the horizon end.
-        # The baseline reference ends with a tank at setpoint, so compare against
-        # that rather than against the optimized tank's own starting point.
-        # The plan's end is its published trajectory's last state; a space-only
-        # replay skipped the coil's wood debit (R9 D2-s2-03).
-        baseline_end.dhw_temperature = dhw_setpoint
-        optimized_end = published_end[0]
-        # The tank only has to satisfy the requirement in force at the end of
-        # the horizon. Outside a demand window that is the idle minimum, so a
-        # cold tank at midnight is not treated as borrowed heat.
-        deferred_cost = self._settle_horizon(
-            h, weather, comfort_targets, _sharing_wood_side(baseline_end, optimized_end), optimized_end,
-            float(paid_cost_of(baseline_power)),
-            dhw_caps=self._settlement_caps(
-                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity, room_heat_kw=h.room_heat_kw,
-            ),
-        )
-        fuel_cost = _planned_fuel_sek(h, source_kw)
-        savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
-
-        t_elapsed = (_time_mod.monotonic() - t_start) * 1000
-
-        dhw_active_steps = int(np.sum(optimal_dhw > 0.1))
-        _LOGGER.info(
-            "DHW+Space optimization completed in %.0fms: cost=%.2f (DHW=%.2f in "
-            "%d steps), baseline=%.2f, savings=%s%%, windows=%s",
-            t_elapsed, predicted_cost, dhw_cost, dhw_active_steps, baseline_cost,
-            savings_pct(baseline_cost, savings),
-            dhw_plan.windows_text or "always",
-        )
-
-        result = self._build_result(
-            h,
-            space_power=optimal_space,
+        hot_steps = np.where(optimal_dhw > 0.1)[0]
+        return _Solved(
+            space_power=optimal_space, heat_space=heat_space, status=status, objective_value=shipped.objective_value,
             trajectories=(room_temps, slab_temps, upper_temps, lower_temps),
-            buffer_temps=buffer_temps,
-            wood_temps=wood_temps,
-            objective_value=achieved_objective,
-            status=status,
-            predicted_cost=predicted_cost,
-            baseline_cost=baseline_cost,
-            savings=savings,
-            deferred_cost=deferred_cost,
-            fuel_cost=fuel_cost,
-            baseline_power=baseline_power + baseline_dhw,
-            dhw_power=optimal_dhw,
-            dhw_temps=dhw_temps,
-            dhw_cost=dhw_cost,
-            combi_dhw_fraction=self._combi_dhw_fraction,
-            dhw_in_window=in_demand_window,
-            dhw_ready=dhw_ready_temps,
-            dhw_legionella_step=dhw_plan.legionella_step,
-            dhw_floors=dhw_floor_temps,
-            source_kw=source_kw,
-            zone_walk=self._zone_walk(h, heat_space, shipped.flux, optimal_dhw),
-            predictive_info={
-                "dhw_peak_usage_hours": (np.asarray(step_hours)[high_usage_mask][:24].astype(int) % 24).tolist(),
-                "dhw_preheat_lead_hours": round(dhw_plan.max_lead_hours, 2),
-                "dhw_min_temperature": float(dhw_min_temp),
-                "dhw_target_temperature": float(dhw_setpoint),
-                "dhw_usage_intensity_now": float(usage_intensity[0]) if len(usage_intensity) else 1.0,
-                "dhw_windows": dhw_plan.windows_text,
-                **_dhw_resolved_publish(self.model.params),
-                "dhw_in_demand_window": bool(in_demand_window[0]) if n_steps else False,
-                "dhw_next_window_in_hours": dhw_plan.next_window_in_hours,
-                "dhw_required_temperature_now": (
-                    float(max(dhw_floor_temps[0], dhw_ready_temps[0]))
-                    if n_steps
-                    else float(dhw_min_temp)
-                ),
-                "dhw_idle_min_temperature": float(
-                    self.model.params.dhw_idle_min_temp
-                ),
-                "dhw_legionella_due": dhw_plan.legionella_due,
-                "dhw_legionella_step_hour": dhw_plan.legionella_hour,
-                "dhw_planned_heating_hours": [
-                    round(float(step_hours[idx]), 2)
-                    for idx in np.where(optimal_dhw > 0.1)[0][:48].tolist()
-                ],
-                # Hours of planned heating that happen ahead of a demand
-                # window rather than inside it — the visible sign that the
-                # tank is being charged when electricity is cheap.
-                "dhw_preheat_hours": round(
-                    float(np.sum((optimal_dhw > 0.1) & ~in_demand_window) * dt), 2
-                ),
-                "dhw_cooling_rate": round(
-                    float(self.model.params.dhw_cooling_rate), 3
-                ),
-                "dhw_hold_hours": round(float(self.model.dhw_hold_hours()), 1),
-            },
+            buffer_temps=buffer_temps, wood_temps=wood_temps, source_kw=source_kw,
+            # The plan's end is its published trajectory's last state; a space-only
+            # replay skipped the coil's wood debit (R9 D2-s2-03). The reference ends
+            # with a tank at setpoint, not at the optimized tank's own starting point.
+            end=shipped.end[0], reference_end=replace(ref.baseline_end, dhw_temperature=dhw_setpoint),
+            # The tank only has to satisfy the requirement in force at the end of
+            # the horizon. Outside a demand window that is the idle minimum, so a
+            # cold tank at midnight is not treated as borrowed heat.
+            end_caps=self._settlement_caps(
+                outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity, room_heat_kw=h.room_heat_kw),
+            baseline_power=ref.baseline_power + baseline_dhw, baseline_cost=baseline_cost, predicted_cost=predicted_cost,
+            log=("DHW+Space optimization completed in %.0fms: cost=%.2f (DHW=%.2f in "
+                 "%d steps), baseline=%.2f, savings=%s%%, windows=%s",
+                 (dhw_cost, len(hot_steps)), (dhw_plan.windows_text or "always",)),
+            dhw_power=optimal_dhw, store_flux=shipped.flux,
+            reported=dict(
+                dhw_temps=dhw_temps, dhw_cost=dhw_cost, combi_dhw_fraction=self._combi_dhw_fraction,
+                dhw_in_window=in_demand_window, dhw_ready=dhw_ready_temps,
+                dhw_legionella_step=dhw_plan.legionella_step, dhw_floors=dhw_floor_temps,
+                predictive_info={
+                    "dhw_peak_usage_hours": (np.asarray(step_hours)[high_usage_mask][:24].astype(int) % 24).tolist(),
+                    "dhw_preheat_lead_hours": round(dhw_plan.max_lead_hours, 2),
+                    "dhw_min_temperature": float(dhw_min_temp),
+                    "dhw_target_temperature": float(dhw_setpoint),
+                    "dhw_usage_intensity_now": float(usage_intensity[0]) if len(usage_intensity) else 1.0,
+                    "dhw_windows": dhw_plan.windows_text,
+                    **_dhw_resolved_publish(self.model.params),
+                    "dhw_in_demand_window": bool(in_demand_window[0]) if n_steps else False,
+                    "dhw_next_window_in_hours": dhw_plan.next_window_in_hours,
+                    "dhw_required_temperature_now": (
+                        float(max(dhw_floor_temps[0], dhw_ready_temps[0]))
+                        if n_steps
+                        else float(dhw_min_temp)
+                    ),
+                    "dhw_idle_min_temperature": float(
+                        self.model.params.dhw_idle_min_temp
+                    ),
+                    "dhw_legionella_due": dhw_plan.legionella_due,
+                    "dhw_legionella_step_hour": dhw_plan.legionella_hour,
+                    "dhw_planned_heating_hours": [
+                        round(float(step_hours[idx]), 2)
+                        for idx in hot_steps[:48].tolist()
+                    ],
+                    # Hours of planned heating that happen ahead of a demand
+                    # window rather than inside it — the visible sign that the
+                    # tank is being charged when electricity is cheap.
+                    "dhw_preheat_hours": round(
+                        float(np.sum((optimal_dhw > 0.1) & ~in_demand_window) * dt), 2
+                    ),
+                    "dhw_cooling_rate": round(
+                        float(self.model.params.dhw_cooling_rate), 3
+                    ),
+                    "dhw_hold_hours": round(float(self.model.dhw_hold_hours()), 1),
+                }),
+            stamped=dict(
+                dhw_cop=heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction),
+                dhw_breach_cost=shipped.dhw_breach_cost),
         )
-        result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
-        result.dhw_breach_cost = shipped.dhw_breach_cost
-        return result
 
     def _settlement_caps(
         self, outdoor_temps: np.ndarray, dhw_cap: float | None = None,
