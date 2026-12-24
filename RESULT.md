@@ -10,4 +10,5 @@ rc=0 tests/features_plan.py
 rc=0 tests/features_surface.py
 rc=0 tests/features_inputs.py
 rc=0 tests/features_model.py
-VERDICT: RUNNING quarter1 tests/features_model.py
+rc=0 tests/features_actuation.py
+VERDICT: RUNNING quarter1 tests/features_actuation.py
