@@ -1,0 +1,1 @@
+ack 1 1798090023 NOTE Carry for this group: mutation survivor scenario_offer.py:_backfill_cutoffs CMP_BOUND 3941118f (earliest month start). Kill it with a test or, since equal starts give the same value, record the equivalence proof.
