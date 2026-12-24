@@ -48,3 +48,4 @@
 1798145142 CKPT LOCKSTEP (5): scipy.optimize.minimize does not return between evaluations; its callback can stop a run but not resume it with its history. Stepping it means calling scipy's private _lbfgsb.setulb. Its argument list has changed: scipy 1.18.1 keeps the old one as a comment above the new call. The manifest accepts any scipy>=1.10, so an own loop would need a copy per release, which is also a second copy of the descent. Threads as coroutines use only the public call snapshot 6e324e7229be
 1798145147 INBOX acked through 13
 1798145397 HB alive
+1798145926 INBOX acked through 14
