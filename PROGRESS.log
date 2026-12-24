@@ -1,3 +1,4 @@
 1798082314 INIT r12-fix-money-hybrid-f
 1798082331 HB alive
 1798082438 CKPT design chosen: energy booked per spot price, split at close snapshot d051cd42cd90
+1798082620 CKPT fix written, suites running snapshot e7c8cc661d7d
