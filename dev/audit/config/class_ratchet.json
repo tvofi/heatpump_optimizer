@@ -707,7 +707,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 1,
+   "count": 0,
    "refuse": [
     {
      "args": [
