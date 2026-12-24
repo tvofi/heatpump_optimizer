@@ -4,3 +4,4 @@
 1798120644 CKPT app_push self-test 238 checks 0 failed; other job steps running snapshot 64026a9ceee4
 1798120768 HB alive
 1798121372 HB alive
+1798121561 CKPT fix committed, prepr scoped rc=0; five background self-tests running snapshot ca10cb1146a7
