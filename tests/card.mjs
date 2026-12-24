@@ -19154,6 +19154,51 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("controls: an unmeasured chart keeps the overlay", need(0, top) === false, `${need(0, top)}`);
 }
 
+// R12-MOVE-M5-CARD-SPLIT, part 1: a published value and an entity's state have
+// one owner each in the card file, so a rule corrected there is corrected for
+// every reader.
+{
+  const rules = {
+    "a value nobody published": /([\w.[\]]+) [!=]== (?:null|undefined) (?:\|\||&&) \1 [!=]== (?:null|undefined)/g,
+    "an entity without a live state": /\.state [!=]== "unavailable" (?:\|\||&&) \w+\.state [!=]== "unknown"/g,
+    "the state of a plan sensor": /\.stateOf\(\s*[\w.]+\.resolveEntity\(/g,
+    "the published layout": /attrRaw\("setup_topology"/g,
+    "the input-problem sensor's attributes": /st = planBinaryTwin\(plan, INPUT_PROBLEM_SUFFIX\);\n[^\n]*(?:hasNoState|"unknown")/g,
+  };
+  for (const [what, rule] of Object.entries(rules)) {
+    const sites = cardSrc.match(rule) || [];
+    check(`the card writes the rule for ${what} once`, sites.length === 1, `${sites.length} places`);
+  }
+  // What an owner answers for each input; a missing owner reads as no answer.
+  const answers = (name, inputs) => {
+    let owner;
+    try { owner = fn(name); } catch (_) { return `${name} is not defined`; }
+    return inputs.map((v) => String(owner(v))).join(" ");
+  };
+  const pins = [
+    ["isUnset", "null and undefined alone are unset",
+      [null, undefined, "", 0, false, NaN], "true true false false false false"],
+    ["readNumber", "nothing, an empty text, a word and infinity are no number, and zero is one",
+      [null, undefined, "", "cold", NaN, Infinity, 0, "0", "4.5"], "null null null null null null 0 0 4.5"],
+    ["hasNoState", "missing, unavailable and unknown have no state, any other text is one",
+      [undefined, null, ...["unavailable", "unknown", "off", "", "0"].map((state) => ({ state }))],
+      "true true true true false false false"],
+    ["stateNumber", "no state and a word are no number, and an empty state still reads 0",
+      [undefined, ...["unavailable", "unknown", "cold", "Infinity", "", "0", "-4.5"].map((state) => ({ state }))],
+      "null null null null null 0 0 -4.5"],
+  ];
+  for (const [name, what, inputs, want] of pins) {
+    const got = answers(name, inputs);
+    check(`${name}: ${what}`, got === want, got);
+  }
+  const plan = { resolveEntity: (kind) => `sensor.${kind}`, stateOf: (id) => `state of ${id}` };
+  const kinds = ["space", "dhw", "solar"].map((kind) => {
+    try { return fn("planState")(plan, kind); } catch (_) { return "planState is not defined"; }
+  }).join(", ");
+  check("planState: each kind reads its own sensor",
+    kinds === "state of sensor.space, state of sensor.dhw, state of sensor.solar", kinds);
+}
+
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
 process.exit(fails?1:0);
 
