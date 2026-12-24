@@ -50,7 +50,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  wave-script step 1: set -euo pipefail  (log: logs/039.log)
 - rc=0  wave-script step 2: if test -f .claude/workflows/check-wave-script.mjs; then node .claude/workflows/  (log: logs/040.log)
 - rc=0  wave-script step 3: set -euo pipefail  (log: logs/041.log)
-- NOT RUN  wave-script step 4: if test -f .claude/workflows/agreement.mjs; then node .claude/workflows/agreemen
+- rc=0  wave-script step 4: if test -f .claude/workflows/agreement.mjs; then node .claude/workflows/agreemen  (log: logs/042.log)
 - NOT RUN  wave-script step 5: set -euo pipefail
 - NOT RUN  policy_lint.mjs
 - NOT RUN  brief_lint.mjs
