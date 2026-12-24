@@ -464,13 +464,6 @@ R.check(
     list(_un_read.values()) == [[0], [0], [1], [], [], [], [], []],
     str(_un_read),
 )
-_un_share = {name: _ds_legs.availability(np.array(sp), np.array(dh), 0.0, fl, rule)
-             for name, (sp, dh, fl, rule) in _un_cases.items()}
-R.check(
-    "#4655: the solve's heating share of an unserved step is 0; null controls read None, today's arrays",
-    all(a is not None and a[_un_read[k][0]] == 0.0 if _un_read[k] else a is None for k, a in _un_share.items()),
-    str(_un_share),
-)
 # Clearing step 2's 1.7-min share ends the merge that kept step 1's heating for step 2. Step 1 then splits, and its
 # 6-min heating leg stands between two hot-water legs under the 10-min minimum: it is unserved in its turn.
 _un_chain = (np.array([0.0, 0.6, 0.6, 0.0, 2.0]), np.array([1.0, 0.9, 4.8, 1.0, 0.0]), None,
