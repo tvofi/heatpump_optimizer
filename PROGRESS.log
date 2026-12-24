@@ -40,3 +40,4 @@
 1798089486 CKPT ran selftest:orchestrator-tick rc=1 snapshot cb9c23e5588d
 1798089489 CKPT ran selftest:selftest-wiring rc=1 snapshot d78cb2735878
 1798089499 CKPT ran selftest:review-strength-enumerator rc=1 snapshot ce95ab123791
+1798089503 CKPT ran selftest:critical-path-and-flow rc=1 snapshot 524ce4eda0f8
