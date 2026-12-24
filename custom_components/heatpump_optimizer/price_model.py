@@ -895,6 +895,12 @@ def prices_from_entity_state(
     )
 
 
+def series_error(state: Any) -> str | None:
+    """The form error for a price series the cycle's reader cannot read, keyed on its failure (#4463)."""
+    parsed = prices_from_entity_state(state)
+    return f"price_{parsed.kind}" if isinstance(parsed, PriceFailure) else None
+
+
 async def _tibber_post(session: Any, token: str, body: str) -> tuple[int, Any]:
     headers = {
         "Authorization": f"Bearer {token}",

@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import atexit
 import asyncio
-import contextvars
 import copy
 import contextlib
 import functools
@@ -213,7 +212,7 @@ from .inputs import (
     parse_bool,
     read_rooms,
     read_start_hysteresis,
-    price_per_kwh,
+    reading_price,
     setpoint_grid,
     stale_summary,
     state_power_kw,
@@ -349,11 +348,11 @@ from . import narrative
 from . import diagnosis
 from .freq_control import (
     FREQ_MODE_CONTROL,
-    FREQ_MODE_OBSERVE,
     FREQ_WRITE_MIN_INTERVAL_S,
     FrequencyMap,
     FrequencyWatchdog,
     defrost_interval,
+    mode_in_force,
     resolve_reading,
 )
 from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
@@ -1883,16 +1882,6 @@ _PROCESS_ATEXIT = False
 # entry B's recovery must not withdraw entry A's notice. ``None`` is the key
 # for a caller that does not name an entry (the pre-#1755 per-hass behaviour).
 _WORKER_FALLBACK_CAUSES: dict[Any, str] = {}
-_WORKER_FALLBACK_STREAK = f"{DOMAIN}_worker_fallback_streak"
-# #1755: the config-entry id of the solve in flight, so the worker-fallback
-# streak and cause are keyed per entry. A contextvar (task-scoped): two entries
-# solving concurrently run in separate tasks, so their contexts never mix, and
-# the test doubles that replace ``_await_optimize`` keep the signature they
-# already mimic. The coordinator sets it before each solve; ``_await_optimize``
-# reads it. Default ``None`` is the pre-#1755 per-hass key.
-_CURRENT_ENTRY_ID: contextvars.ContextVar[Any] = contextvars.ContextVar(
-    "hpo_current_entry_id", default=None
-)
 
 class ProcessWorkerUnavailable(RuntimeError):
     """The process route could not carry the job: spawn, transport or unpickle.
@@ -2362,49 +2351,14 @@ def _note_worker_fallback(
 def _clear_worker_fallback(hass: HomeAssistant, entry_id: Any = None) -> None:
     """This entry's process route carried a solve again; withdraw its notice.
 
-    Per entry (#1755): reset only ``entry_id``'s streak, and delete the shared
-    repair issue only once NO entry has a latched cause left -- so entry B's
-    success no longer resets entry A's #783 cap or flaps A's notice.
+    Per entry (#1755): delete the shared repair issue only once NO entry has
+    a latched cause left -- so entry B's success does not flap A's notice.
     """
-    _reset_worker_fallback_streak(hass, entry_id)
     _WORKER_FALLBACK_CAUSES.pop(entry_id, None)
     # Also when nothing was latched: a notice restored from before a restart
     # has no cause in this process and would otherwise never clear (D1-s1-01).
     if not _WORKER_FALLBACK_CAUSES:
         ir.async_delete_issue(hass, DOMAIN, "solve_worker_fallback")
-
-
-def _worker_fallback_streak(hass: HomeAssistant, entry_id: Any = None) -> int:
-    data = getattr(hass, "data", None)
-    if not isinstance(data, dict):
-        return 0
-    bag = data.get(_WORKER_FALLBACK_STREAK)
-    if not isinstance(bag, dict):
-        return 0
-    try:
-        return int(bag.get(entry_id) or 0)
-    except (TypeError, ValueError):
-        return 0
-
-
-def _bump_worker_fallback(hass: HomeAssistant, entry_id: Any = None) -> int:
-    data = getattr(hass, "data", None)
-    if not isinstance(data, dict):
-        return 1
-    bag = data.get(_WORKER_FALLBACK_STREAK)
-    if not isinstance(bag, dict):
-        bag = data[_WORKER_FALLBACK_STREAK] = {}
-    n = _worker_fallback_streak(hass, entry_id) + 1
-    bag[entry_id] = n
-    return n
-
-
-def _reset_worker_fallback_streak(hass: HomeAssistant, entry_id: Any = None) -> None:
-    data = getattr(hass, "data", None)
-    if isinstance(data, dict):
-        bag = data.get(_WORKER_FALLBACK_STREAK)
-        if isinstance(bag, dict):
-            bag.pop(entry_id, None)
 
 
 async def _await_optimize(
@@ -2418,9 +2372,10 @@ async def _await_optimize(
     is never silent, or this class of fault ships again. After
     ``WORKER_FALLBACK_CAP`` consecutive fallbacks for the SAME config entry the
     in-process solve is skipped and the last plan stays published (#783),
-    the streak and cause keyed per entry off ``_CURRENT_ENTRY_ID`` (#1755).
+    the streak and cause held per entry by ``solve_gate.CURRENT`` (#1755).
     """
-    entry_id = _CURRENT_ENTRY_ID.get()
+    gate = solve_gate.CURRENT.get() or solve_gate.SolveGate()
+    entry_id = gate.entry_id
     try:
         result = await _await_process(hass, optimize_in_process, optimizer, inputs)
     except ProcessWorkerTimeout as err:
@@ -2436,7 +2391,7 @@ async def _await_optimize(
         if solve_gate.worker_stopping(hass):
             raise  # the stop killed the worker: no notice, no in-process rerun
         _note_worker_fallback(hass, err, entry_id)
-        n = _bump_worker_fallback(hass, entry_id)
+        n = gate.worker_fallbacks = gate.worker_fallbacks + 1
         if n > WORKER_FALLBACK_CAP:
             _raise_update_failed(
                 "process_worker_unusable", f"The optimization worker failed for {n} consecutive cycles; "
@@ -2445,6 +2400,7 @@ async def _await_optimize(
         return await hass.async_add_executor_job(
             optimize_in_process, optimizer, inputs
         )
+    gate.worker_fallbacks = 0
     _clear_worker_fallback(hass, entry_id)
     log_held(hass, f"process_worker_timeout:{entry_id}", False)
     return result
@@ -2959,17 +2915,12 @@ def _view(name: str) -> property:
 
 def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> float | None:
     """The live fee entity's value per kWh, in its own unit (#1513)."""
-    return _entity_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))
+    return reading_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))
 
 
 def _current_grid_fee_value(schedule: GridFeeSchedule, when: datetime, entity_value: float | None) -> float | None:
     """Current fee, or ``None`` when ``MODE_ENTITY`` has no readable entity value (#4487)."""
     return None if schedule.mode == MODE_ENTITY and entity_value is None else schedule.current_fee(when, entity_value)
-
-
-def _entity_price(reading: InputReading) -> float | None:
-    """A price entity's reading in major currency per kWh, or ``None``."""
-    return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
 
 
 def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any]) -> None:
@@ -3584,6 +3535,7 @@ async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
     stale = _plan_let_go(coord)
     await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
+    await number_restore.async_release_on_off(coord.hass, coord.entry, _ctx_of(coord)._config)
     return stale
 
 
@@ -3721,6 +3673,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # hass becomes after unload; tracking costs one set entry.
         self._spawn(self._async_setup_ecl110_state_subscription())
         self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239; the unload flushes it
+        backfill = functools.partial(scenario_offer.on_ledger_loaded, hass, entry, opt_config=opt_config, thermal_model=self._thermal_model, refresh=self.async_request_refresh)
         for load in (
             self._dhw_learner.async_load_profile,
             self._dhw_learner.async_load_draws,
@@ -3729,7 +3682,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
-            self._async_load_ledger,
+            functools.partial(self._async_load_ledger, backfill),
             self._async_load_snapshots,
             self._async_setup_peak_guard,
             self._async_setup_defrost_watch,
@@ -3740,7 +3693,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         boost.spawn_restore_session(
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
-        scenario_offer.register_backfill_runtime(hass, entry, config, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
@@ -6353,7 +6305,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._legionella.check_mode_block(limits.dhw_blocked)
             solve_optimizer = _warm_seeded(self, record.optimizer())
             # Process pool: a thread still shares this interpreter's GIL.
-            _CURRENT_ENTRY_ID.set(self.entry.entry_id)  # #1755: per-entry fallback key
             result = await _await_optimize(
                 self.hass, solve_optimizer, record.inputs
             )
@@ -8075,7 +8026,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await store.async_save(self._price_learner.store_payload())
         await save_held(store, "price model", save)
 
-    async def _async_load_ledger(self) -> None:
+    async def _async_load_ledger(self, on_ledger_loaded: Callable[..., None] = lambda *_: None) -> None:
         """Restore the monthly ledger (T1), then the start counter on every exit.
 
         The counter queued the edges the running signal confirmed before this
@@ -8104,7 +8055,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            scenario_offer.on_ledger_loaded(self.hass, self.entry, self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
+            on_ledger_loaded(self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -9464,11 +9415,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
-        ctx = getattr(self, "_ctx", self)
-        live = _entity_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY)) if ctx._config.pv_export_price_entity else None
-        if live is not None:
-            return live
-        return self.effective_config.pv_export_price
+        chosen = getattr(self, "_ctx", self)._config.pv_export_price_entity
+        live = reading_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY)) if chosen else None
+        return self.effective_config.pv_export_price if live is None else live
     def _pv_measured_production(self, config: pv_model.PVConfig) -> float | None:
         """Live production in kW from the configured entity, if readable."""
         if not config.production_entity:
@@ -10402,21 +10351,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                cfg.compressor_freq_min_hz, cfg.compressor_freq_max_hz,
                                reader=_live_reader(self))
     def _freq_mode(self) -> str:
-        """The stage actually in force, not the one merely configured.
-
-        Control requires ALL of: the number entity, the explicit opt-in,
-        and a watchdog that has not stood the controller down. Everything
-        else is observe -- a frequency sensor alone is enough to observe
-        (#1067) -- and with neither there is nothing to observe.
-        """
-        ctx = getattr(self, "_ctx", self)
-        number = ctx._config.compressor_freq_entity
-        if not number and not ctx._config.compressor_freq_sensor:
-            return "unconfigured"
-        configured = ctx._config.freq_control_mode
-        if number and configured == FREQ_MODE_CONTROL and not self._freq_fallback:
-            return FREQ_MODE_CONTROL
-        return FREQ_MODE_OBSERVE
+        """The stage in force, not the one merely configured (``freq_control.mode_in_force``)."""
+        return mode_in_force(getattr(self, "_ctx", self)._config, self._freq_fallback)
     def _observe_frequency(self, split: tuple[float, float] | None = None) -> None:
         """One cycle of #61: watchdog first, then the kW-per-Hz fold.
 
@@ -10827,7 +10763,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
-                _CURRENT_ENTRY_ID.set(self.entry.entry_id)  # #1755: per-entry fallback key
                 simulated = await _await_optimize(self.hass, scratch, inputs)
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _LOGGER.warning("What-if simulation failed: %s", err)
