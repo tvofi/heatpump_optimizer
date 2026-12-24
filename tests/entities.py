@@ -12811,7 +12811,7 @@ _UT_NUMBER_CLAIMS = [
      _ut_const.DHW_COOLING_REFERENCE_DELTA, "const.DHW_COOLING_REFERENCE_DELTA"),
     ("services.set_thermal_parameters.fields.dhw_legionella_temperature.description", "55 to 70 °C", 70,
      ThermalParameters(dhw_setpoint=90.0).dhw_hard_max_temp, "ThermalParameters.dhw_hard_max_temp"),
-    *((f"services.{s}.fields.silent_mode_power_fraction.description", "raised to 0.6", 0.6,
+    *((f"services.{s}.fields.silent_mode_power_fraction.description", "window, 0.6 to 1.0", 0.6,
        _ut_const.CAPACITY_FLOOR_FRACTION, "const.CAPACITY_FLOOR_FRACTION")
       for s in ("set_thermal_parameters", "simulate_plan", "apply_schedule")),
     ("services.set_thermal_parameters.fields.slab_heat_transfer.description", "a fifth of a floor slab's", 0.2,
@@ -18943,7 +18943,7 @@ R.check(
 )
 
 # D6-03 (#274): inter_zone_heat_transfer and window_area admitted 0 on three
-# surfaces the set_thermal_parameters schema's own ``_positive()`` already
+# surfaces the set_thermal_parameters schema's own floor already
 # rejected -- the services.yaml selectors, the two config-flow forms that
 # ask for these fields (initial setup and options/preset), and a value
 # stored before any validation ran. Widening every surface to the same
@@ -18958,7 +18958,7 @@ _zero_ok, _ = _example_passes(
 R.check(
     "the set_thermal_parameters schema still rejects 0 for both fields",
     not _zero_ok,
-    "0 was accepted -- _positive()'s floor moved",
+    "0 was accepted -- the options range's floor moved",
 )
 
 _yaml_selectors = {

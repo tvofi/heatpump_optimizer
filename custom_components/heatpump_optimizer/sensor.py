@@ -53,6 +53,7 @@ from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
 from . import plan_rows
 from .payload import Payload, PlanHorizon
+from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
 from .thermal_model import dhw_enabled_from_config, feedback_gaps
@@ -104,12 +105,11 @@ def _resolved_dhw_attribute(resolved_spec: Any) -> dict[str, str]:
 def _quiet_windows_attributes(coordinator: Any, data: Any) -> dict[str, Any]:
     """The #1910 quiet-window attributes, published only when rows exist.
 
-    The two configured specs (with their not-enforced marker when a silent
-    spec has no control that can hold it), so the card's editor works
-    before a solve; and the resolved per-step action the last solve
-    actually assumed, out of the plan's predictive info. Absent -- not
-    null -- whenever no row is configured, so an unchanged install
-    publishes exactly the attributes it did before the feature.
+    The configured specs, so the card's editor works before a solve; the
+    not-enforced marker of a silent spec that no control can hold; the
+    fraction a silent row runs at, never a lower stored one; and the per-step
+    action the last solve assumed. Absent, not null, while no row is
+    configured.
     """
     specs = coordinator.configured_quiet_windows()
     if not (
@@ -120,8 +120,8 @@ def _quiet_windows_attributes(coordinator: Any, data: Any) -> dict[str, Any]:
     out: dict[str, Any] = dict(specs)
     if specs.get("quiet_silent_not_enforced"):
         out["quiet_silent_not_enforced"] = True
-    cfg = coordinator.effective_config
-    out["silent_mode_power_fraction"] = cfg.silent_mode_power_fraction
+    fraction = coordinator.effective_config.silent_mode_power_fraction
+    out["silent_mode_power_fraction"] = None if fraction is None else held_fraction(fraction)
     actions = (data.get("predictive_info") or {}).get("quiet_actions")
     if actions:
         out["quiet_actions"] = actions
