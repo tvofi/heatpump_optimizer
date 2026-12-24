@@ -7,7 +7,7 @@ state=partial
 written=12
 survivors=0
 
-16 site(s): 12 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 55 min on 4 workers.
+16 site(s): 12 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 59 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 CMP_BOUND -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL -- killed by tests/features_surface.py: SEK instance, EUR feed unavailable: options page units stays EUR; SEK instance, EUR feed unavailable: fee page placeholder stays EUR; SEK in
@@ -23,8 +23,8 @@ pinned   custom_components/heatpump_optimizer/slot_drivers.py:54 CMP_BOUND -- ki
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:95 CLAMP_DROP -- killed by tests/features_surface.py: harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
 OPEN custom_components/heatpump_optimizer/ledger.py:905 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 27 
 OPEN custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP -- table's own verdict: killed by tests/features_surface.py; crash: {'tests/features_surface.py': "TypeError: '<' not supported between instances of 'NoneType' and 'float'"}; time limit: none; cannot judge: none; not run: 27 
-OPEN custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_surface.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_model.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_dhw.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_plan.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/boost_drift_replay.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: none; not run: 24 
+OPEN custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_surface.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_model.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_dhw.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/features_plan.py': "TypeError: 'NoneType' object is not subscriptable", 'tests/boost_drift_replay.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: none; not run: 23 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 28 
 
-still running: custom_components/heatpump_optimizer/ledger.py:905 CMP_BOUND tests/features_plan.py for 12 min; custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP tests/features_plan.py for 10 min; custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND tests/features_plan.py for 5 min; custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF tests/optimality.py for 4 min
+still running: custom_components/heatpump_optimizer/ledger.py:905 CMP_BOUND tests/features_plan.py for 16 min; custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP tests/features_plan.py for 14 min; custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND tests/features_plan.py for 9 min; base tests/optimality.py for 3 min
 VERDICT: INCOMPLETE
