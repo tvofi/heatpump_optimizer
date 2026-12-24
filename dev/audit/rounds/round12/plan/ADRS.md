@@ -957,3 +957,21 @@ withdrawn at the re-cut.
 - Alternatives: a carry on the catch-up groups (refused: they are finder seats and open no pull request); a text group (refused: they run after the passes that need the correction); running the passes first and discounting their readings (refused: a finding that rests on a wrong version or a future seed would be judged twice).
 - Consequences: the D15 passes end about 22 h later in the model, and R12-P3-REPLAN with them. The closure does not move. Rank-1 text and closure groups wait on this rank-2 group through R12-P3-REPLAN, and R12-TEXT-verify-docs waits on R12-RATCHET-LOCAL-ROWS through R12-TEXT-dev-docs; this ADR backs those edges.
 - Scenarios: test-suite and governance (a finder's reading rests on an instrument that was shown to read right).
+
+## ADR-R12-052: stored heat is priced at the COP met on the way, and no release carries #4871 without the hot-water repair (R12-SEAM-solver-tank-credit)
+
+- Context: the live roster added this group on 2026-12-24 and named this record, which was on no plan ref. The terminal cost and the deferred energy cost price a tank's whole gap at the COP of its cap temperature, the worst of the span. A combi store ships a plan with an avoidable hot-water breach, and #4871 made that worse in four of eight combi cells and better in two (the roster's carry).
+- Decision, as the roster states it: one pure function prices heat between two tank temperatures at the COP met on the way, and both costs call it. R12-SEAM-solver-dhw-legs merges first, #4871 right before this group, and no stamp falls between the two.
+- Consequences: R12-NZONE-SOLVER waits for this group, so it is on the way to the critical chain.
+- Scenarios: price optimality, comfort.
+
+## ADR-R12-053: the two solve paths share one frame (approved for design: R12-MOVE-M6-SOLVE-FRAME)
+
+- Context: `_optimize_space_only` and `_optimize_with_dhw` spell the same steps in the same order: unpack the horizon, weigh the anticipation, build the objectives, compute the baseline, settle the horizon, price the fuel, compute the saving, build the result. ADR-R12-042 left this pair out because no prototype existed. The savings reference and the settle-up are where this round's solver findings sit (#4871 and R12-SEAM-solver-tank-credit both edit them), and each such change is made twice.
+- Decision: one frame owns the steps before and after the solve; each path supplies only its solve. Design first (`designer.md`), reviewed before a fixer starts. The design prototypes the frame and measures the solve before anything is built.
+- Alternatives: leave it for round 13 (the fallback below); merge the two solves themselves (refused: the hot-water planner's iteration is a different algorithm, not a copy).
+- Consequences: no `coordinator.py` slot. It edits `optimizer.py` after R12-SEAM-solver-tank-credit, R12-NZONE-SOLVER and R12-MOVE-M3-DUPLICATION. The pair's removal is worth +5.22 at two copies left; that is the counter's own formula, not a prototype. It is off the critical chain with about 31 h to spare.
+- Stop, any one: R12-NZONE-SOLVER has not merged by 2026-12-29T00:00Z; the design finds that the frame needs a flag per path; the plans differ in one bit on the golden cells; the stress lane is slower than its noise. The group then goes to round 13 and nothing waits for it.
+- Fitness functions: bit-equal plans on the golden cells, the stress lane, the mutation kill rate of `optimizer.py`, the structure budgets, the tripwires.
+- Benefit: less knowledge written twice is what the arm counts. Fewer defects was tested by the study and not shown. Cheaper change is a judgement from the two groups above.
+- Scenarios: price optimality (a saving is computed one way), maintainability.

@@ -1,5 +1,7 @@
 # Round 12 plan (P3): pre-finder draft
 
+**The plan in force once approved is "Revision 15 (2026-12-24): the owner's plan revision 4", at the end of this file, with `REV4-PLACEMENT.md`.** The older "For tvofi" below is history.
+
 Status: **post-baseline revision 14** (sections "Revision 13" and "Revision 14" at the end state the plan as it stands; where two sections give another number, date, order, edge or state, the later one is right). It incorporates Stage A (`Zone groups`, 7 `R12-NZONE-*` groups) architected Stage-B-ready for Round 13 (`One zone per room`, section "Revision 7" at the end), keeping `R12-LEDGERED-SURVIVORS` (revision 6, owner ruling 2026-12-21) intact, on revision 5 (close every open issue not round 11's and every finding of the finder phase), revision 4 (round 11's coverage gaps), revision 3 (ruling ~10:20Z), revision 2 (rulings of ~09:15Z) and revision 1, which answered plan review `revise` at `35048615`. It follows `dev/governance/roles/architect-planner.md`
 steps 1 to 10 in order. The plan is drafted at origin/main `b29766d502` on 2026-12-20, before
 round 11 closes. Its inputs are the r12pre intake register, the prework branches, the round-11
@@ -2259,6 +2261,13 @@ Recorded with its reason (`orchestrator.md` section 2b). This entry is an append
 - **R12-TRIAGE-FRICTION is done and its eight open friction issues (#3313, #3314, #3369, #3637, #3656, #3706, #3922, #3961) belong to R12-GOV-metrics.** The group's pull request #4884 merged as 9f0a815d and left it owning eight open
   issues, each still owing a measurement or a close. By the owner's rule a done group is not left carries-open. R12-GOV-metrics, not yet handed off, owns the figures those issues are measured by. What each still owes is one carry on that group.
 
+### Deviation, 2026-12-24: config-flow-input is built after config-validation
+
+Recorded with its reason (`orchestrator.md` section 2b). This entry is an append: the projections and the objective check are not run again.
+
+- **R12-SEAM-config-validation lands first; R12-SEAM-config-flow-input gains an after edge on it.** Both touch `async_step_user`. config-flow-input moves config-validation's price-source tests onto the two price pages.
+- When R12-MOVE-M4-OPTIONS-SCHEMA goes on the roster, its brief drops #4416 and #4422: config-flow-input fixes them.
+
 ### Plan move, 2026-12-23: the late D11 and D13 findings, and four review notes
 
 Start: `plan/r12` 608deecda6 and the judge's ref `handoff/audit-r12-judge-d11-d13-late` 058b103409. Where this entry differs from the text above, this entry is right.
@@ -2522,3 +2531,153 @@ The start and finish of every open group are the same in both. The batch that go
 
 - R12-SEAM-learners-admission-F is not on the live roster yet. Its new finding needs the group there.
 - The body of #4843 says `Closes #4760`. That line has to go before its merge: D14-s2-82 is still open then.
+
+## Revision 15 (2026-12-24): the owner's plan revision 4
+
+Asked for by tvofi on 2026-12-24 (R12-OWNER-PLAN-REV4). It starts from plan revision 3 (`db1021c4`) joined with the two later commits of `plan/r12` (`7970d0d1`). Where it differs from the text above, this section is right. It has no plan review yet, and execution goes on by the earlier revision until it is approved.
+
+### For tvofi
+
+- **Recommended: version A.** One structure move is added, off the coordinator and off the critical chain. The projected closure does not move: 2027-01-02T11:30Z, with the target at 2027-01-04T05:19Z.
+- **The score target of +22.7 is reached only with that move:** +27.0 predicted with it, +21.8 without. The judge's rough 17.6 did not count copies that work in the batches has already removed.
+- **The 40 % limit for one arm will not be met.** Copies supply two thirds of the gain. To meet it, all other arms together would need to give 31; they give 6.3. No sound move is that large, because the other high-priced arms already read 0. Your ruling of 22 December (option c) covers this.
+- **The date is not safe at half speed.** Then the round closes on 7 January, with or without this proposal, and the added move goes to round 13 by its own stop date.
+- **Two high findings had no live group.** #4867 merged the Process Flow work with D4-s1-01, D4-s1-02 and D4-s3-03 still open. They are now in R12-OWNER-PROCESS-FLOW-CARD.
+
+Open for you, neither blocks the plan:
+
+1. **D10-s1-01** asks to remove the setting for the optimization interval. That removes a working setting, so no group builds it without your ruling. The plan's advice is to keep the setting and close the finding.
+2. **#4611** asks for two stricter settings on main's branch protection (strict checks and last-push approval). Each costs time at every merge. It sits in R12-CLASS-CLOSE-GOV until you choose.
+
+### Inputs
+
+| input | read at |
+|---|---|
+| judge's ruling | `study/archscore/judge` 624787ea, the final one; c79a2ad7 is its earlier commit |
+| issues and pull requests | 2026-12-24T14:34Z: 268 open issues, 17 open pull requests |
+| live roster | `handoff/audit-r12-roster` 24f6fe7892; its tip 039a4811 changes 8 lines of the same file and was not folded in |
+| main | 4230235afb |
+| batches | A aae53e53, B c0b4ac45 (next), C f1745e2e (next, which also starts batch D: no ref of that name exists) |
+| solve pipeline design | `design/r12-move-m2-solve-pipeline` 4c03bf2c |
+
+Every open issue, open pull request and register id has a group or a reason: `REV4-PLACEMENT.md`. The one issue without a group is #3394, the programme record.
+
+### The score
+
+Read with `score.py --diff` from the fork 3b7bae2f98. The scorer on main is the fork's own, unchanged, and is the one the round is read by (ADR-R12-021). The second column is #4862 with the judge's counters applied, recorded beside it.
+
+| tree | official | with the corrected counters | basis |
+|---|---|---|---|
+| main 4230235a | +10.61 | +7.43 | measured |
+| batch B, next | +12.69 | not finished | measured |
+| batch C, next | **+15.10** | **+11.91** | measured |
+| + #4871 and M3's P4 (copies 4 to 2) | +21.68 | +18.49 | measured together on batch C, with P2 re-cut in the place of #4871: +6.58 under both scorers |
+| + M2 P3 | +21.82 | +18.63 | the design's prototype |
+| + the new move M6 | **+27.04** | **+23.85** | counted bound |
+
+The last three rows are the formula applied to the counters; it gives the two batch C figures exactly.
+
+- **Not admissible today.** Main reads WORSENS: `coord_footprint` is 2516 against 2515 at the fork. Batch B already brings it under.
+- **If M6 falls out, the round misses the target by 0.9.** M4 and M5 aim at 0.89 together, without a prototype, so they are not counted on to close it. The miss is then recorded; no other move is pulled in for the number.
+- **A gain that must not be claimed.** The corrected counters show two shared writes, both at the last line of `draw_range.update_floor`, worth +8.63 if they went. That function is only called by `DrawRange.observe` on its own object, so the owner already does the writing. Making it a method would earn +8.63 and change nothing. It is recorded for R12-OWNER-ARCHSCORE-RECALIBRATION as a false count, and a reviewer reads such a change as `metric-gamed`.
+- **Private names across modules** (6 left, up to +2.81) are three helpers of one to three lines. Renaming them public is one of the judge's known games. No move is planned.
+- **#4915** reads 7 more footprint statements under the corrected counters, 4 in the study's first reading. Its seat explains the number.
+
+The gate still holds per pull request, and nobody is credited for the score alone.
+
+### What round 12 has taught
+
+| fact | consequence here |
+|---|---|
+| Of 16 merged round-12 pull requests with production code, 9 edit `coordinator.py`; the card and the texts follow with 5 | the new move edits neither |
+| A pull request on `coordinator.py` stayed open 20 h at the median, 44 h at most (9 of them, opened to merged) | no added coordinator slot in version A |
+| #4807 needed 4 review rounds; #4843 had 3 reviewed heads. #4853 met 10 conflicting merges. #4854 was rebuilt three times | work in flight is not re-cut |
+| Review counts exist for 14 of 68 merged pull requests | "which groups were re-cut most" is read from the refs, not measured |
+| Two fixes caused reds that others inherited (#4812, #4824). One caused a wrong help text: #4914 makes an idle step write the hot-water mode, carried by R12-TEXT-product-strings | texts keep following behaviour |
+| Merged groups left findings with no open holder: 3 in #4867, 1 in #4855 | at each merge, compare the group's ids with the body before the group is set to done |
+
+### Faults and the module that should own the rule
+
+A class gets the move that removes its cause. Where a group in flight already does that, nothing is added.
+
+| class of open faults | owner of the rule | what cures it |
+|---|---|---|
+| readers that each check range, finiteness and age (P1, N-no-expiry) | `inputs.py` and its codecs | M1, in batch C; R12-SEAM-inputs-freshness-F |
+| a write that belongs to an older step (N-stale-step-actuation, N-record-before-send) | the step's writer | R12-SEAM-actuation-step in batch A, then M2 P4 |
+| tasks and holds that outlive the entry (N-untracked-task, N-unreleased-hold, N-restore-race) | the ordered unload | R12-SEAM-cycle-lifecycle, then -actuation-release-F and -actuation-lifecycle |
+| the saving and the settle-up computed on two paths | one solve frame in `optimizer.py` | #4871, R12-SEAM-solver-tank-credit, then **M6** |
+| option ranges that differ between the flow and the services (D7-s3-03, D4-s2-01) | one option table | M3, then M4 |
+| learners that read a confounded value (N-confounded-learner) | the one admission rule | R12-SEAM-learners-admission-F and -sysid-F, both in a batch |
+
+### What is added
+
+| move | removes or prevents | score | size | after | coordinator slots | delays | what stops it |
+|---|---|---|---|---|---|---|---|
+| **R12-MOVE-M6-SOLVE-FRAME** (ADR-R12-053) | the next fault made on one of the two solve paths only; no open id | +5.22, counted bound | L, design first | SEAM-solver-tank-credit, NZONE-SOLVER, MOVE-M3 | 0 | nothing on the chain; it takes a design seat and one long review | R12-NZONE-SOLVER not merged by 2026-12-29T00:00Z, a flag per path, one differing plan bit, or a slower solve: it then goes to round 13 |
+
+M6 is planned on its own merit, as the owner's words of 24 December allow: this round's solver groups change both paths for one rule. That fewer copies mean fewer faults was tested and not shown, so no fault count is promised.
+
+### What is dropped, merged or moved
+
+- **M3 shrinks from seven prototypes to one.** On batch C, P1, P3, P5, P6 and P7 are already in the tree through other groups, and #4871 removes the pair P2 was cut for. P4 is left, re-cut as `prototypes/rev4_p4_tariff_rule.patch`: the guard and the excess rule of the scalar and the batch charge get one owner. Of 7,088 recorded outputs, none differs. The two correctness findings D7-s3-02 and D7-s3-03 also remain.
+- **#3768, #3789 and #3790 are already fixed on main** and only owe their close. Measured today: 0 of 20 loads open, 0 leaf seams, 0 rigs that charge a cold tank, and each harness still reports a planted fault. They go to R12-CLASS-CLOSE-PRODUCT with those numbers.
+- **#4792 and #4793** go to R12-GOV-metrics (the bot reads both below their threshold), **#4611** to R12-CLASS-CLOSE-GOV.
+- **D4-s1-01, D4-s1-02, D4-s3-03** go to R12-OWNER-PROCESS-FLOW-CARD, and the left meter read of #4490 to R12-SEAM-inputs-freshness-F.
+- **Ids the live roster does not list.** The plan places findings that 17 open groups' lists on the live roster lack. For R12-SEAM-solver-objective (5) and R12-SEAM-test-barriers (6, one of them high) no text of the roster names them at all. The live roster also holds 78 ids or issues in two groups. The roster of this revision has each once.
+- **Unbuilt, by name:** D10-s1-02 and D12-s2-02 have no published section and stay open carries of R12-SEAM-entry-config-F. D10-s1-01 has one and waits for tvofi.
+- **Looked at and refused: the two layer faults** (`snapshots.py` and `setpoint_check.py`, which round 11 kept by decision). The prototype moves about 850 lines of the store's schema for +0.59. The second half also changes the coordinator and raises its footprint by 4, which the gate refuses. The first half is a proposal for round 13.
+- **Looked at and refused:** splitting the text groups into a part before and a part after the zone work. It closes the round 11 h later (2027-01-02T22:22Z), because each split adds a review.
+
+### Order and time
+
+`replan.py --coordinator-cap 3 --start 2026-12-24T15:00:00Z`. "Half speed" doubles every duration in hours of `durations.json`.
+
+| roster | closure | critical path | at half speed |
+|---|---|---|---|
+| live roster as written | 2027-01-03T22:59Z | 246.0 h | 2027-01-08T16:37Z |
+| today: the same, with the delivery states read on origin | 2027-01-02T11:30Z | 210.5 h | 2027-01-07T14:28Z |
+| **version A**: today + M6 | **2027-01-02T11:30Z** | 210.5 h | 2027-01-07T14:28Z |
+| version B: A + the learners' step + the store schema | 2027-01-02T15:22Z | 214.4 h | 2027-01-08T16:50Z |
+
+- **Critical chain:** SEAM-store > NZONE-SCHEMA > NZONE-PHYSICS > NZONE-SOLVER > NZONE-CYCLE-SURFACE > NZONE-CARD-DOCS > TEXT-docs-mechanics > TEXT-verify-strings.
+- **The states matter more than any move here.** 20 groups have their head in a batch and 9 more are handed off or in an open pull request; the live roster calls most of them in progress. The model still prices their review rounds.
+- **M6's design is not priced.** The model has no hours for a designer. The seat can start now, since M6 itself starts on 12-27, and M6 has about 31 h before it would move the closure.
+- **Coordinator cap:** at cap 2 version A closes at the same time, because the cap counts new starts only and most holders have been built.
+- **At half speed nothing in this plan holds 4 January.** The chain is the zone work and its texts, and no planned move shortens it. If the first two links slip past 2026-12-26T12:00Z, the choice is tvofi's: move the date, or close the zone work's card and documentation part in round 13.
+
+**The two versions.** At the assumed speed neither passes the date.
+
+- **Version A** holds the date and reaches the score target.
+- **Version B** adds the store schema above and the one further move the solve pipeline's design names: the learners' state and order to an owner outside the coordinator (35 methods, 1,388 lines, 418 statements, counted and not prototyped). The two cost 4 h at the assumed speed and a day at half speed, one coordinator slot, and an XL design. They buy at most +1.65 and about a sixth of the coordinator's counted statements. **Not recommended for round 12:** it edits the methods R12-NZONE-LEARNER and R12-SEAM-learners-admission-F are changing now. It is a proposal for round 13.
+
+### Waves
+
+1. **Now:** batches A to D as they stand, and #4862. Dispatch at once: the design seat of M6, R12-GOV-ledger-tools and R12-OWNER-PROCESS-FLOW-CARD, which now carries two high findings.
+2. **After batch B:** solver-dhw-legs, then #4871 and R12-SEAM-solver-tank-credit with no stamp between them; M3.
+3. **After batch C:** cycle-lifecycle, then M2 P4 and P3; NZONE-SOLVER, then NZONE-CYCLE-SURFACE; M6 when its design is approved.
+4. **Texts and closures**, as before. TEXT-comments-production, TEXT-docs-mechanics, TEXT-comments-tests, TEXT-dev-docs and CLASS-CLOSE-GOV also wait for M6.
+
+`coordinator.py` keeps the order of the entries above; this revision adds no holder.
+
+### Seats that must be told
+
+| seat | text |
+|---|---|
+| R12-MOVE-M3-DUPLICATION | Build only P4, D7-s3-02 and D7-s3-03. P1, P3, P5, P6 and P7 are already on batch C, and #4871 removes the pair of P2. P4 is re-cut on `plan/r12` as prototypes/rev4_p4_tariff_rule.patch: run the row-parity pins, the structure budgets and the stress lane, which the plan did not. |
+| #4871 (R12-SEAM-solver-objective) | Your diff removes the objective pair. Keep it: M3 no longer builds P2. The live roster does not list your findings D0-s1-02, D0-s1-03, D0-s3-02, D2-s3-06 and D7-s2-06: say in your body what became of each. |
+| R12-SEAM-test-barriers | The live roster does not list D3-s1-01 (high), D3-s3-02 to -05 and D9-s3-03. They are yours. Build each or name it as left. |
+| #4915 (R12-SEAM-learners-admission-F) | After the corrected counters merge, your diff reads 7 more footprint statements, not 4. Explain that number in your body. |
+| R12-SEAM-entry-config-F | Do not build D10-s1-01: it removes a working setting and waits for tvofi. D10-s1-02 and D12-s2-02 have no published text and stay open by name. |
+| R12-OWNER-PROCESS-FLOW-CARD (queued) | You also hold D4-s1-01 (high), D4-s1-02 (high) and D4-s3-03. Reproduce each first. |
+| R12-SEAM-inputs-freshness-F | You also hold the ungated meter read that #4855 left of #4490. |
+| R12-CLASS-CLOSE-PRODUCT (queued) | #3768, #3789 and #3790 are fixed on main. Run the three harnesses named in your carry at your base and close each with its number. |
+| R12-OWNER-ARCHSCORE-RECALIBRATION | `draw_range.update_floor` counts as two shared writes, but only its own object calls it. Record it as known-open, or close it: turning it into a method would read +8.63 for nothing. |
+| orchestrator | Set the 29 delivery states of this roster on the live one. Add the missing ids and drop the duplicates. Add M6 only after the plan is approved. Compare each group's ids with its merged body before it is set to done. |
+
+### Checks
+
+`plan_audit.py objective-check` over a local commit of this directory on main 4230235a: OBJECTIVE PASS, 80 open groups ranked, output in `OBJECTIVE-CHECK.txt`. No register id lacks a group or a reason, and no finding or issue is in two groups. `PROJECTION-r11.json` is version A.
+
+### Not run
+
+No suite, `prepr`, mutation run or finder harness was run on this branch: it holds plan files only. The figures of merged groups' findings rest on their pull requests' bodies, and "not named in the body" was found by searching for the id. For the P4 patch, `tests/structure.py` and `tests/features_plan.py` were started and ran out of time (the second after 76 passes and no failure); `tests/features.py` was not run. The corrected scorer did not finish on batch B.
