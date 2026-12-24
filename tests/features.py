@@ -21773,7 +21773,7 @@ R.check(
 )
 
 from heatpump_optimizer.thermal_model import learner_newton_step as _newton
-from heatpump_optimizer.coordinator import _LEARNER_TRUST_REGION as _HL_TR
+from heatpump_optimizer.fabric_learning import LEARNER_TRUST_REGION as _HL_TR
 from heatpump_optimizer.coordinator import HOUSE_LOSS_ALPHA as _HL_ALPHA
 
 R.section("One bounded Newton step behind both heat-loss learners (#193 S7)")
