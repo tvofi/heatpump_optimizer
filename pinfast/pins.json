@@ -1,1 +1,22 @@
-{}
+{
+  "custom_components/heatpump_optimizer/assistant.py:_is_on_step_grid GUARD_OFF 8593ecf5": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if not math.isfinite(steps):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off({**current, **submit}) or not stands_down_on_off(current):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/issues.py:clear_issue GUARD_OFF 4d9b96f6": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        if not held:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if low is not None and high is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if low is not None or high is not None:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

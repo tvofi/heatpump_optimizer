@@ -27,3 +27,32 @@
 19:19:55 PASS a run that hits its limit is no kill and no survivor 
 19:19:55 PASS no working copy is left behind 
 19:19:55 SELF-TEST PASS
+19:20:22 36 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/assistant.py:43
+19:21:08 unchanged tests/config_flow_steps.py: rc=0 failed=0 45s traced
+19:21:54 unchanged tests/backtest.py: rc=0 failed=0 92s traced
+19:22:00 unchanged tests/edge.py: rc=0 failed=0 52s traced
+19:22:27 unchanged tests/features_model.py: rc=0 failed=0 124s traced
+19:22:42 unchanged tests/features_inputs.py: rc=0 failed=0 41s traced
+19:22:56 unchanged tests/guard_pins.py: rc=0 failed=0 14s traced
+19:22:59 unchanged tests/finite_boundary.py: rc=0 failed=0 157s traced
+19:23:08 unchanged tests/features_actuation.py: rc=0 failed=0 9s traced
+19:23:10 unchanged tests/validate.py: rc=0 failed=0 43s traced
+19:23:14 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+19:23:16 unchanged tests/block_duty.py: rc=0 failed=0 20s traced
+19:23:17 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+19:23:18 unchanged tests/features_surface.py: rc=0 failed=0 84s traced
+19:23:18 unchanged tests/manual_plan.py: rc=0 failed=0 10s traced
+19:23:18 unchanged tests/features_dhw.py: rc=0 failed=0 1s traced
+19:23:19 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+19:23:19 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+19:23:19 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+19:23:19 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
+19:23:20 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+19:23:20 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+19:23:42 unchanged tests/typing_ruler.py: rc=0 failed=0 23s traced
+19:23:49 harmless comment under tests/assistant.py: LIVES 4s
+19:23:49 KILLED custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF by tests/assistant.py (3s): an infinite value is on no step grid
+19:23:49 KILLED custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP by tests/assistant.py (4s): survivor: two-page review save equals hand saves in page order
+19:23:49 KILLED custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP by tests/assistant.py (4s): a range with a lower end only reads from it
+19:23:57 harmless comment under tests/features_actuation.py: LIVES 8s
+19:23:57 KILLED custom_components/heatpump_optimizer/issues.py:100 GUARD_OFF by tests/features_actuation.py (7s): cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the ON la
