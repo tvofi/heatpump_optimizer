@@ -6,7 +6,7 @@ main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=2d1474d144275d38e5e004a97302be55955624cb
 
 doc_claims rc=0 (505 s, logs/000.log)
-features_plan: NOT RUN to its end yet: running for 9 min, last line: ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+features_plan: NOT RUN to its end yet: running for 12 min, last line: ok   T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
