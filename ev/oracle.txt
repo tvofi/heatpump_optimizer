@@ -1,0 +1,5 @@
+Haswell head: ALL 31 PHYSICS METAMORPHIC ORACLES PASSED
+SkylakeX head: ALL 31 PHYSICS METAMORPHIC ORACLES PASSED
+Nehalem head: ALL 31 PHYSICS METAMORPHIC ORACLES PASSED
+verify-perturbations: perturb=dst-wall-clock: rc=1 fails=2 first=FAIL 72-hour UTC-walked grids span 8 autumn/spring transitions without gaps or phantoms  [bad=[('sthlm_autumn_2025', 2, 900.0, 4500.0, 0), ('sthlm_spring_2025', 2, -2700.0, 900.0, 4), ('sthlm_autumn_2026', 2, 900.0, 4500.0, 0), ('sthlm_spring_2026', 2, -2700.0, 900.0, 4), ('sthlm_autumn_2027', 2, 900.0, 4500.0, 0), ('sthlm_spring_2027', 2, -2700.0, 900.0, 4), ('ny_autumn_2026', 2, 900.0, 4500.0, 0), ('ny_spring_2026', 2, -2700.0, 900.0, 4)]]
+ALL 5 PERTURBATIONS DETECTED

@@ -1,0 +1,8 @@
+features_block: prelude of 2 statement(s) written to <seat>/w/f21_prelude.py
+prelude rc=0
+mutant_run: per-mutant timeout 4310s = max(60, 3 x max(tests/features.py recorded 1437s, this host's baseline 1.1s))
+PROOF custom_components/heatpump_optimizer/optimizer.py:3914 LINE_REVERT: killed by tests/features.py, which the diff changed; green on the head and on an inert edit
+3914 rc=0
+mutant_run: per-mutant timeout 4310s = max(60, 3 x max(tests/features.py recorded 1437s, this host's baseline 1.3s))
+PROOF custom_components/heatpump_optimizer/optimizer.py:3896 LINE_REVERT: killed by tests/features.py, which the diff changed; green on the head and on an inert edit
+3896 rc=0

@@ -1,0 +1,29 @@
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing 957fc661c1dac3969162e424fc1157738c600bd5 from scratch
+  captured 57 scenarios from branch
+  captured 57 scenarios from baseline
+########## committed fixtures: staleness (#347) ##########
+  no committed fixture is stale
+  CLAIMED away_setback: 291 leaves moved (deferred_energy_cost down (30.540 -> 29.526): #4450)
+  DRIFT capacity_tariff: 594 leaves moved vs 957fc661c1dac3969162e424fc1157738c600bd5
+  MAY-DRIFT capacity_tariff_15min: 548 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  CLAIMED cool_rainy_summer: 1 leaves moved (one slab temperature by 1e-6: #4450)
+  CLAIMED dhw_cold_tank: 369 leaves moved (deferred_energy_cost up (32.862 -> 32.877): #4450)
+  MAY-DRIFT everything_on: 736 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  MAY-DRIFT flat_prices: 527 leaves moved (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  CLAIMED horizon_48h: 961 leaves moved (deferred_energy_cost up (32.608 -> 32.779): #4450)
+  MAY-DRIFT narrow_band: 394 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  MAY-DRIFT precip_snow: 413 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  MAY-DRIFT shoulder: 314 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  MAY-DRIFT shoulder_two_zone: 469 leaves moved (#1208 polish-every-candidate, third name)
+  CLAIMED start_above_band: 383 leaves moved (deferred_energy_cost up (44.883 -> 46.006): #4450)
+  MAY-DRIFT tariff_plus_two_zone: 709 leaves moved (#1207 keep-gate (2e-2 -> 2e-5),)
+  CLAIMED valve_storage_flat_prices: 687 leaves moved (deferred_energy_cost down (-2.672 -> -2.838): #4450)
+  DRIFT valve_storage_small_tank: 819 leaves moved vs 957fc661c1dac3969162e424fc1157738c600bd5
+  MAY-DRIFT valve_upper_direct_slab: 572 leaves moved (machine-sensitive; the DHW plan can reach it, per local optimum)
+  MAY-DRIFT winter_two_zone_dhw: 567 leaves moved (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  MAY-DRIFT winter_two_zone_no_dhw: 554 leaves moved (#1208 polish-every-candidate, owner)
+  MAY-DRIFT wood_two_tank: 746 leaves moved (machine-sensitive; the DHW plan can reach it, per local optimum)
+  MAY-DRIFT wood_two_tank_smart_write: 750 leaves moved (machine-sensitive; the DHW plan can reach it, per local optimum)
+13 MAY-DRIFT SCENARIO(S) MOVED, plan only
+diffs outside MAY_DRIFT_JUDGED_KEYS are exempt. Plan drift
+2 UNCLAIMED DRIFT(S) vs 957fc661c1dac3969162e424fc1157738c600bd5

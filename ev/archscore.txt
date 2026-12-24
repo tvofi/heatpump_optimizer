@@ -1,0 +1,2 @@
+Architecture score: dS +1.7199 IMPROVES
+  duplication_copies 7 -> 6  +1.7199

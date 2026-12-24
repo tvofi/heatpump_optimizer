@@ -1,0 +1,13 @@
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:258 BOOLOP: if memo is not None and key in memo:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:258 GUARD_OFF: if memo is not None and key in memo:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:263 GUARD_OFF: if memo is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:265 RETURN_DEL: return res
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:365 RETURN_DEL: return (scalar, batch) if exo is None else (partial(scalar, 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:397 BOOLOP: if avail is not None and dhw is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:397 GUARD_OFF: if avail is not None and dhw is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:400 RETURN_DEL: return space, dhw, received, combined, combined if received 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3886 CLAMP_DROP*2: return np.maximum(0, temp_min_bounds - temps), np.maximum(0,
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5310 RETURN_DEL: return None if pins is None else _padded(pins, n_steps)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5615 CLAMP_DROP: np.maximum(comfort_targets - temp_min_bounds, 1.0))
+CI PREDICT: 11 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: no closures, fast, governance or instrument red predicted against 957fc661c1da (a data-file read is not seen)

@@ -1,0 +1,8 @@
+[0] null: PASSES rc=0 by <seat>/plan_r12.py | 
+[1] one-zone ceiling L1 dropped: KILLED rc=1 by <seat>/plan_r12.py | FAIL R12 #4450: a zone over the ceiling pays what the same zone under the floor pays, scalar and batch  [{'one zone, upper, 0.001 K': ((0.00020000000000048885, 0.50050012
+[3] two-zone ceiling L1 dropped: KILLED rc=1 by <seat>/plan_r12.py | FAIL R12 #4450: a zone over the ceiling pays what the same zone under the floor pays, scalar and batch  [{'one zone, upper, 0.001 K': ((0.04020000000004937, 0.50050012500
+[5] valve gate dropped: KILLED rc=1 by <seat>/plan_r12.py | FAIL R12 #4586: smart_write without a write entity keeps its mode and plans no hold; null: with one it plans it  [hold steps 96 without, 96 with]
+[6] valve flag always true: KILLED rc=1 by <seat>/plan_r12.py | FAIL R12 #4586: smart_write without a write entity keeps its mode and plans no hold; null: with one it plans it  [hold steps 96 without, 96 with]
+[7] valve flag line reverted (field default): KILLED rc=1 by <seat>/plan_r12.py | FAIL R12 #4586: smart_write without a write entity keeps its mode and plans no hold; null: with one it plans it  [hold steps 0 without, 0 with]
+[8] memo never hits: KILLED rc=1 by <seat>/plan_r12.py | FAIL R12 #4590: a priced duty switch's arms never run the same descent twice  [8 descents, 5 distinct] || FAIL R12 #4590: the plan is the one the repeated descents ship, to the bit  [8 descents without the memo, 8 with]
+[12] received draw loses the hot water: KILLED rc=1 by <seat>/plan_r12.py | FAIL R12 #4690: the shipped and the received draw each come with their hot water added; null: without hot water both are the space draw itself  [(array([1., 2.]), array([
