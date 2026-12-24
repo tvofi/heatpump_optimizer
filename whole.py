@@ -113,6 +113,8 @@ class Test:
         self.none_selected = False
         self.main = self.tree = self.stop = ""
         self.pushed, self.wait = 0.0, 2.0
+        self.beat, self.now = 180.0, {}  # a line that runs is reported every `beat` seconds: {its index: (seconds so far, its last line)}
+        self.limit = {"ls-remote": 120, "push": 300, "fetch": 1800}  # seconds: a call to the remote that hangs must not stop the test
         self.child = None
         self.env = {**os.environ, "PYTHONPATH": "tests/hastub", "RUNNER_TEMP": str(self.tmp / "rt"), "GIT_TERMINAL_PROMPT": "0"}
         for k in ("FRUGAL_ALLOW_INLINE", "FRUGAL_ALLOW_EXPENSIVE"):
@@ -123,7 +125,10 @@ class Test:
         return subprocess.run(a, cwd=k.pop("cwd", self.repo), env=k.pop("env", self.env), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL, **k)
 
     def git(self, *a) -> str:
-        r = self.sh("git", *a)
+        try:
+            r = self.sh("git", *a, timeout=self.limit.get(a[0]))
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"git {a[0]}: no answer in {self.limit[a[0]]} s") from None
         if r.returncode:
             raise RuntimeError(f"git {a[0]}: {r.stderr.strip()[-300:]}")
         return r.stdout.strip()
@@ -255,8 +260,16 @@ class Test:
         t = time.time()
         with open(self.tmp / "log", "w+", errors="replace") as f:
             self.child = subprocess.Popen(["bash", *(["-e"] if k == "wave" else ["-eo", "pipefail"]), "-c", cmd], cwd=cwd, env=self.env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
-            rc = self.child.wait()
-            self.child = None
+            while True:
+                try:
+                    rc = self.child.wait(timeout=self.beat)
+                    break
+                except subprocess.TimeoutExpired:  # read through a handle of its own: the command writes at f's position
+                    so_far = (self.tmp / "log").read_text(errors="replace")
+                    last = next((l.strip() for l in reversed(so_far.splitlines()) if l.strip()), "no output yet")
+                    self.logs[f"{i:03d}"], self.now = so_far, {i: (int(time.time() - t), self.last(last))}
+                    self.publish()
+            self.child, self.now = None, {}
             f.seek(0)
             log = f.read()
         self.logs[f"{i:03d}"] = log
@@ -288,10 +301,14 @@ class Test:
         s = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}", "<mail>", s)
         return re.sub(r"/(?:home|Users)/[A-Za-z0-9._-]+|/root(?=/)", "~", s)
 
+    def last(self, line: str) -> str:
+        return self.clean(line)[:160]  # cleaned first: half an address is no address to `clean`
+
     def record(self, ended: bool) -> str:
         L = [f"# RESULT: {self.ref.split('/', 1)[-1]}", "", f"head={self.head}", f"target={self.head}", f"main={self.main}", f"tree={self.tree}", ""]
         for i, (name, _, k) in enumerate(self.plan):
-            L.append(f"{name} rc={self.rc[i][0]} ({self.rc[i][1]} s, logs/{i:03d}.log)" if i in self.rc else f"{name}: NOT RUN")
+            L.append(f"{name} rc={self.rc[i][0]} ({self.rc[i][1]} s, logs/{i:03d}.log)" if i in self.rc else
+                     f"{name}: NOT RUN" + (f" to its end yet: running for {self.now[i][0] // 60} min, last line: {self.now[i][1]}" if i in self.now and not ended else ""))
         for k, word in SAY.items():
             mine = [i for i, x in enumerate(self.plan) if x[2] == k]
             if mine and all(i in self.rc for i in mine):
@@ -337,7 +354,7 @@ class Test:
         try:
             tip = self.git("ls-remote", self.remote, f"refs/heads/{self.ref}").split("\t")[0]
             if tip:
-                self.git("fetch", "-q", self.remote, tip)
+                self.git("fetch", "-q", "--no-write-fetch-head", self.remote, tip)  # a line of the plan may be running in this checkout
             out = ""
             for a in (["add", "-f", "RESULT.md", "logs"], ["write-tree"]):
                 q = self.sh("git", *a, cwd=d, env=env)
@@ -511,6 +528,54 @@ def self_test() -> int:
         r = g("show", "ciproxy/net:RESULT.md", c=d / "origin.git")
         check("a network fault between two lines, and at the end: every line ran and the last record landed",
               rc == 0 and len(calls) == 7 and all(f"{x} rc=0" in r for x in "abc") and "SCRIPT" not in r and r.splitlines()[-1].startswith("VERDICT: PART-PASS"), f"{len(calls)} {r}")
+        t = Test(d / "work", "ciproxy/beat", head, f"long :: echo half way; for i in $(seq 100); do git -C {d / 'origin.git'} show ciproxy/beat:RESULT.md > {d / 'seen'} 2>/dev/null && "
+                 f"grep -q 'half way' {d / 'seen'} && git -C {d / 'origin.git'} show ciproxy/beat:logs/000.log | grep -q 'half way' && echo end && exit 0; sleep 0.1; done; exit 1", ["true"])
+        t.beat = 0.3
+        rc = t.run("refs/heads/handoff/x")
+        r, seen = g("show", "ciproxy/beat:RESULT.md", c=d / "origin.git"), (d / "seen").read_text()
+        check("a line that runs is reported while it runs, with its time, last line and log so far, and never as a verdict",
+              rc == 0 and "long: NOT RUN to its end yet: running for 0 min, last line: half way" in seen and seen.endswith("VERDICT: INCOMPLETE\n"), seen)
+        check("... its end replaces that, and its log is whole", "long rc=0" in r and "running for" not in r
+              and g("show", "ciproxy/beat:logs/000.log", c=d / "origin.git").splitlines() == ["half way", "end"], r)
+        # what a running line says last: cleaned before it is cut, and gone once the test has ended
+        cut = ["x" * n + " " + s for s in ("https://user:" + "passwordlong@host.example/x", "someone.name" + "@example-host.com", "gh" + "s_0123456789abcdefABCD") for n in range(120, 161)]
+        t = Test(d / "work", "ciproxy/cut", head, "long :: true", ["true"])
+        told = []
+        t.beat, t.publish = 0.1, lambda **k: told.append(t.record(False))
+        for l in cut[::9]:
+            t.plan = [("long", f"echo '{l}'; sleep 0.4", "suite")]
+            t.part(0)
+            t.rc = {}
+        for l in cut:
+            t.now = {0: (1, t.last(l))}
+            told.append(t.record(False))
+        leaks = [r for r in told if re.search(r"user:p|name@|s_0123", r)]
+        check("an address or a login cut in two by the end of the line is still taken out", sum("xxx" in r for r in told) > len(cut) and not leaks, str(leaks[:1]))
+        k = d / "k2.py"
+        k.write_text(f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parent)!r}); import whole; from pathlib import Path\n"
+                     f"w = whole.Test(Path({str(d / 'work')!r}), 'ciproxy/killred', {head!r}, 'red :: echo FAIL x; exit 1\\nclosures :: echo rc=0 mutation rc=0; sleep 60', ['true'], every=0)\n"
+                     f"w.beat = 0.3\nw.run('refs/heads/handoff/x')\n")
+        p = subprocess.Popen([sys.executable, str(k)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(200):
+            q = subprocess.run(["git", "show", "ciproxy/killred:RESULT.md"], cwd=d / "origin.git", capture_output=True, text=True).stdout
+            if "mutation rc=0" in q:
+                break
+            time.sleep(0.1)
+        p.terminate()
+        p.wait(timeout=60)
+        r = g("show", "ciproxy/killred:RESULT.md", c=d / "origin.git")
+        check("ended from outside with a red before it: the running line is a plain NOT RUN, its words answer for no step",
+              "mutation rc=0" in q and r.endswith("VERDICT: FAIL") and "closures: NOT RUN\n" in r and "mutation rc=0" not in r, r)
+        (d / "slow").mkdir()
+        (d / "slow/git").write_text(f'#!/bin/bash\nif [ "$1" = ls-remote ] && [ ! -e {d}/hung ]; then touch {d}/hung; exec sleep 77; fi\nexec {shutil.which("git")} "$@"\n')
+        (d / "slow/git").chmod(0o755)
+        t = Test(d / "work", "ciproxy/hang", head, "a :: true\nb :: true", ["true"], every=0)
+        t.limit, t.env["PATH"] = {**t.limit, "ls-remote": 10}, f"{d / 'slow'}:{t.env['PATH']}"
+        path, os.environ["PATH"], at = os.environ["PATH"], t.env["PATH"], time.time()
+        rc = t.run("refs/heads/handoff/x")
+        os.environ["PATH"] = path
+        r = g("show", "ciproxy/hang:RESULT.md", c=d / "origin.git")
+        check("a call to the remote that hangs is given up, and the test goes on", (d / "hung").exists() and time.time() - at < 70 and rc == 0 and "a rc=0" in r and "b rc=0" in r and "SCRIPT" not in r, r)
         plain = ("someone" + "@example.org", "gh" + "s_0123456789abcdefABCD", "https://user:" + "hunter2secret@example.org/x", "Authorization: Basic " + "dXNlcjpodW50ZXIyc2VjcmV0")
         def suite(*parts):
             (d / "suite.log").write_text("\n".join(parts) + "\n")
