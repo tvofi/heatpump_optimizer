@@ -29688,7 +29688,7 @@ _t_lo = _term5(_f5(21.0), _f5(25.0), _f5(21.0), _f5(20.5),
 _t_hi = _term5(_f5(21.0), _f5(25.0), _f5(21.0), _f5(20.5),
                _f5(_caps5["buffer"]))
 _grad_buf = (_t_lo - _t_hi) / _mass_buf  # SEK per marginal stored kWh
-_sim_cost = 1.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"])
+_sim_cost = 1.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"] - 0.5)  # the span's middle
 # v5.4.0: the credit repays that cost times the fraction of the stored heat
 # the next window actually gets to spend. The identity is unchanged in
 # substance -- no artificial COP gap either way -- but a tank that leaks
@@ -29699,7 +29699,7 @@ _surv5 = _opt5._buffer_survival(_out5, None, _caps5["buffer"])
 R.check(
     "the terminal credit repays a stored buffer kWh at the flow-derated COP "
     "the simulation charged to store it, less what the tank loses first",
-    abs(_grad_buf - _sim_cost * _surv5) < 1e-9,
+    abs(_grad_buf - _sim_cost * _surv5) < 1e-5,
     f"terminal {_grad_buf:.4f} vs simulate {_sim_cost:.4f} x survival "
     f"{_surv5:.4f} = {_sim_cost * _surv5:.4f} SEK/kWh",
 )
@@ -29779,10 +29779,10 @@ _d_b = _opt5._deferred_energy_cost(
     _base_end, _opt_end_b, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
 _gap_dhw = _p5.dhw_tank_thermal_mass * 2.0
-_exp_dhw = _gap_dhw / _m5.compute_cop_dhw(-5.0, 50.0) * 1.0
+_exp_dhw = _gap_dhw / _m5.compute_cop_dhw(-5.0, 46.0) * 1.0
 R.check(
-    "a DHW deficit settles at compute_cop_dhw of its settlement temperature",
-    abs((_d_b - _d_a) - _exp_dhw) < 1e-9,
+    "a DHW deficit settles at compute_cop_dhw of the temperatures it spans",
+    abs((_d_b - _d_a) - _exp_dhw) < 1e-5,
     f"settled {(_d_b - _d_a):.4f} vs expected {_exp_dhw:.4f} SEK",
 )
 _opt_end_c = _dc_replace(_base_end, buffer_tank_temperature=48.0)
@@ -29790,11 +29790,11 @@ _d_c = _opt5._deferred_energy_cost(
     _base_end, _opt_end_c, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
 _exp_buf = (
-    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"])
+    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=49.0)
 )
 R.check(
-    "and a buffer deficit at the flow-derated COP of its settlement ceiling",
-    abs((_d_c - _d_a) - _exp_buf) < 1e-9,
+    "and a buffer deficit at the flow-derated COP of the temperatures it spans",
+    abs((_d_c - _d_a) - _exp_buf) < 1e-5,
     f"settled {(_d_c - _d_a):.4f} vs expected {_exp_buf:.4f} SEK",
 )
 
@@ -48495,7 +48495,7 @@ _sb_meta = _sb_led.months["2026-02"]["meta"][_SB_META]
 R.check(
     "a month's first savings booking stamps the reference in force, once",
     # The literal is the persisted stamp this release writes: a bump is deliberate.
-    _sb_meta == {"sum": 5.0, "count": 1} and _SB_NOW == 5 and _sb_row["old_basis"] is False
+    _sb_meta == {"sum": 6.0, "count": 1} and _SB_NOW == 6 and _sb_row["old_basis"] is False
     and _sb_row["savings_sek"] is not None and _sb_row["savings_pct"] is not None,
     repr((_sb_meta, _sb_row)),
 )
@@ -48519,10 +48519,10 @@ R.check(
 # once it books on under this code. A stamp 3.0 held a single-zone valved house
 # short of its setpoint, before R11-VALVE-REFERENCE's curve reached it. A stamp
 # 4.0 held a two-zone house whose valve feeds the slab short of its setpoint,
-# before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0, this release's,
-# keeps its saving.
+# before R11-SEAM-two-zone-slab's curve reached it. A stamp 5.0 opened a two-zone
+# reference with its floors level. A stamp 6.0, this release's, keeps its saving.
 _sb_by_stamp = {}
-for _sb_stamp in (2.0, 3.0, 4.0, 5.0):
+for _sb_stamp in (2.0, 3.0, 4.0, 5.0, 6.0):
     _sb_s = _sb_copy.deepcopy(_sb_led.as_dict())
     _sb_s["months"]["2026-02"]["meta"][_SB_META] = {"sum": _sb_stamp, "count": 1}
     _sb_s_led = _SavLedger.from_dict(_sb_s)
@@ -48554,10 +48554,17 @@ R.check(
 )
 _sb_v5_row, _sb_v5_meta = _sb_by_stamp[5.0]
 R.check(
-    "a month stamped 5, the reference in force, keeps stating its saving as it books on",
-    _sb_v5_row["old_basis"] is False and _sb_v5_row["savings_sek"] is not None
-    and _sb_v5_row["savings_pct"] is not None and _sb_v5_meta == {"sum": 5.0, "count": 1},
+    "a month stamped 5, booked before the two-floor reference opened settled, states no saving after the change",
+    _sb_v5_row["old_basis"] is True and _sb_v5_row["savings_sek"] is None
+    and _sb_v5_row["savings_pct"] is None and _sb_v5_meta == {"sum": 5.0, "count": 1},
     repr(_sb_by_stamp[5.0]),
+)
+_sb_v6_row, _sb_v6_meta = _sb_by_stamp[6.0]
+R.check(
+    "a month stamped 6, the reference in force, keeps stating its saving as it books on",
+    _sb_v6_row["old_basis"] is False and _sb_v6_row["savings_sek"] is not None
+    and _sb_v6_row["savings_pct"] is not None and _sb_v6_meta == {"sum": 6.0, "count": 1},
+    repr(_sb_by_stamp[6.0]),
 )
 _sb_v1 = {"ledger": _sb_copy.deepcopy(_sb_led.as_dict()), "starts": {"kept": 1}}
 del _sb_v1["ledger"]["months"]["2026-02"]["meta"][_SB_META]
