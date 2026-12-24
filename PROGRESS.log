@@ -10,3 +10,4 @@
 1798133724 CKPT mutants running; m4_drop and m4_freq read at both ends snapshot ca97c322c862
 1798133857 CKPT structure recorded; suite of the scope started on the head snapshot 85380184ad0e
 1798134009 HB alive
+1798134531 CKPT SITES d292877b642658bcbd8d14bd43395235ff36d36a: 45 unpinned lines (duty_switch 20, dhw_start 13, pump_arbiter 9, freq_control 2, coordinator 1), each run by hand; all killed by the new blocks of features_actuation.py or features_plan.py, pump_arbiter.py:1468 by guard_pins.py; one of the two bounds on duty_switch.py:885 survives (0.0 <= to 0.0 <), read as equivalent. pump_slots.py rows moved from pump_arbiter.py snapshot 8f06cb4c31ad
