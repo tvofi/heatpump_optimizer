@@ -5,3 +5,4 @@
 1798146655 HB alive
 1798147603 CKPT ran tests/features_plan.py rc=1 snapshot 5ece6e838939
 1798147610 CKPT published: after features_plan snapshot 07c8ca4fae82
+1798150341 CKPT ran tests/features.py rc=1 snapshot 33fbed1dda53
