@@ -18,3 +18,4 @@
 1798078139 CKPT closure-no-copies done rc=0 snapshot f0950e4b68e9
 1798078148 CKPT mutation-table done rc=0 snapshot 0121440048b4
 1798078316 CKPT finite-boundary done rc=0 snapshot 24be8b78d7b8
+1798078324 CKPT published RESULT snapshot a1cffcdded6c
