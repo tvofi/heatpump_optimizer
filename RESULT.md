@@ -5,7 +5,7 @@ target=34115b99e8319161fcc80e0cd2da1ce01b2a88ee
 main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=fdb9963bca177df8c9faab09a447956c1048979c
 
-class_ratchet: NOT RUN
+class_ratchet rc=0 (105 s, logs/000.log)
 features: NOT RUN
 features_plan: NOT RUN
 features_inputs: NOT RUN
