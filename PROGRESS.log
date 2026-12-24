@@ -40,3 +40,4 @@
 1798136969 INBOX acked through 8
 1798137232 HB alive
 1798137321 CKPT QUESTION: the body passes its lint and carry now, but body_push still refuses (REVIEW-PACKET): tests/structure.py on the head merged with main breaches class_excess_loc +17 and module_excess_loc +12. Both are join 02aa84cf's (+17, +19 there; this change lowers the second by 7). Paying them is outside my files, a raise is not mine. The full body is at handoff-wip/r12-fix-nzone-cycle-surface-p2-body ca5dde6e48611f4a872abd77447f749d71863e71. Do you take it from there, or name a join that pays the two rows for me to merge, or tell me to push the handoff-body ref directly? snapshot 8b53e232b0e3
+1798137606 INBOX acked through 9
