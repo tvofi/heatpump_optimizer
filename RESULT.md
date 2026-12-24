@@ -10,6 +10,13 @@ tree=6beab4ec41869d0787b96e041f22f30308006bfd
 - `selftest tools/audit/seat/beat_jobs.py` rc=0
 - `selftest tools/audit/seat/cloud_dispatch.py` rc=0
 - `selftest tools/audit/seat/prune_refs.py` rc=0
+- `selftest tools/audit/seat/ref_privacy.py` rc=0
+- `selftest tools/audit/seat/session_yield.py` rc=0
+- `selftest tools/audit/seat/token_ledger.py` rc=0
+- `selftest tools/audit/seat/beat_jobs_selftest.py` rc=0
+- `policy_lint` rc=0
+- `brief_lint` rc=0
+- `closure no-copies` rc=0
 
 ## FAIL lines
 (none)
@@ -17,4 +24,4 @@ tree=6beab4ec41869d0787b96e041f22f30308006bfd
 ## Steps that did not run
 (none)
 
-VERDICT: FAIL
+VERDICT: PASS
