@@ -15,3 +15,4 @@
 1798147269 HB alive
 1798147873 HB alive
 1798148504 CKPT DONE b8a0b43762d3bf97e2e85f3be2602d3f5213dbf1 on handoff/r12-class-close-product-p1. BODY REFUSED by body_push (REFUSED PREDICTOR): ten stale mutation pins inherited from batch D de410bd7 (climate.py, entity.py, optimizer.py x7, switch.py), none from this change. Body, RESUME and REFUSAL are kept at handoff-wip/r12-class-close-product-p1-body 95f64cce. Question: after batch D drops those pins, who re-pushes the body? handoff/class-close-product was not pushed (one head, one ref). snapshot 1dfe58f1b7ec
+1798148507 DONE finished
