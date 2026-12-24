@@ -6,3 +6,4 @@
 1798151560 HB QUESTION for the local seat, non-blocking, numbers only: (a) radiator_power_fraction, configured loss upper+lower and learned house_heat_loss_scale x lower ratio, max_electrical_power, cop_nominal, buffer volume, k_slab; (b) valve outlet, tank and room temperature as medians over the pump-on and the pump-off windows; (c) fit of the floor circuit's conductance water-to-slab, or the total of both circuits; (d) the same UA from the tank's own balance, C_buf*dT_tank + draw + loss = pump heat, pump off and pump on, no room slope used
 1798151564 INBOX acked through 3
 1798151681 CKPT scout reports in; next: probes of the start law and the water-side learner snapshot 4c34b9e231fc
+1798151746 CKPT probes run snapshot 08eff00cead0
