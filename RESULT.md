@@ -1,0 +1,64 @@
+# RESULT: ciproxy-4878-db35ec77 (whole cloud test, round 12, haiku queue)
+
+head=db35ec771a91eba957d96a72eb10b825dad3bb07
+target=db35ec771a91eba957d96a72eb10b825dad3bb07
+main=9f4fa043ef2479bdf117be9265ed451635d18163
+tree=820df03d601f6935e19411eeebe534be039b97a9
+merge=2fe79093432cf86623306e920733148af9f69fef
+
+## Planned commands (rc or NOT RUN)
+
+- NOT RUN  env_drift claims-only origin/main
+- NOT RUN  suite: GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh vs origin/main
+- NOT RUN  tests/structure.py
+- NOT RUN  tests/class_ratchet.py
+- NOT RUN  closures derive (record-only, Linux, ci.yml closures job)
+- NOT RUN  closures check (under-approximation)
+- NOT RUN  coverage measure (coverage job, fast arm, all scripts)
+- NOT RUN  tests/mutation_table.py --base origin/main --max 0
+- NOT RUN  instrument self-test 00: if test -f .claude/workflows/fragments_sync.mjs; then node .claude/workflows/fragments_syn
+- NOT RUN  instrument self-test 01: python3 tools/audit/seat/probe_bridge.py --self-test
+- NOT RUN  instrument self-test 02: python3 -I tools/audit/seat/plan_public.py --self-test
+- NOT RUN  instrument self-test 03: python3 -I tools/audit/seat/outside_intake.py --self-test
+- NOT RUN  instrument self-test 04: python3 -I tools/audit/seat/bottleneck_check.py --self-test
+- NOT RUN  instrument self-test 05: python3 -I tools/audit/seat/scorecard.py --self-test
+- NOT RUN  instrument self-test 06: python3 -I tools/audit/seat/toolchain.py --self-test
+- NOT RUN  instrument self-test 07: python3 -I tools/audit/seat/replay_draws.py --self-test
+- NOT RUN  instrument self-test 08: python3 -I tools/audit/seat/round_metrics.py --self-test
+- NOT RUN  instrument self-test 09: python3 -I tools/audit/seat/plant_recall.py --self-test
+- NOT RUN  instrument self-test 10: python3 -I tools/audit/seat/finder_overlap.py --self-test
+- NOT RUN  instrument self-test 11: python3 -I tools/audit/seat/owner_only.py --self-test
+- NOT RUN  instrument self-test 12: python3 -I tools/audit/seat/corpus_mirror.py --self-test
+- NOT RUN  instrument self-test 13: python3 -I tools/audit/leak_detectors.py --self-test
+- NOT RUN  instrument self-test 14: python3 -I tools/audit/seat/loop_ledger.py --self-test
+- NOT RUN  instrument self-test 15: if test -f .claude/workflows/field_coverage.mjs; then node .claude/workflows/field_coverag
+- NOT RUN  instrument self-test 16: node tools/site/day_chart.mjs --self-test
+- NOT RUN  instrument self-test 17: if test -f tools/audit/record-predicate/sweep.mjs; then node tools/audit/record-predicate/
+- NOT RUN  instrument self-test 18: if test -f tools/audit/push.sh; then bash tools/audit/push.sh --self-test; else bash tools
+- NOT RUN  instrument self-test 19: if test -f tools/audit/app_push.sh; then bash tools/audit/app_push.sh --self-test; else ba
+- NOT RUN  instrument self-test 20: if test -f tools/audit/app_approve.sh; then bash tools/audit/app_approve.sh --self-test; e
+- NOT RUN  instrument self-test 21: python3 tools/pr/merge_main_bot.py --self-test
+- NOT RUN  instrument self-test 22: python3 -I tools/pr/dependabot_merge.py --self-test
+- NOT RUN  instrument self-test 23: python3 -I tools/pr/depgraph.py --self-test
+- NOT RUN  instrument self-test 24: if test -f tools/audit/app_comment.sh; then bash tools/audit/app_comment.sh --self-test; e
+- NOT RUN  instrument self-test 25: bash tools/audit/seat/bus.sh --self-test
+- NOT RUN  instrument self-test 26: bash tools/audit/seat/train.sh --self-test
+- NOT RUN  instrument self-test 27: if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs 
+- NOT RUN  instrument self-test 28: if test -f .claude/workflows/figure_census.mjs; then node .claude/workflows/figure_census.
+- NOT RUN  instrument self-test 29: if test -f tools/audit/round6/D11/fix/codeowners_gap.py; then python3 -I tools/audit/round
+- NOT RUN  fold_ledger check (merged tree as it is, before wave-script restore)
+- NOT RUN  wave-script step 1: set -euo pipefail
+- NOT RUN  wave-script step 2: if test -f .claude/workflows/check-wave-script.mjs; then node .claude/workflows/
+- NOT RUN  wave-script step 3: set -euo pipefail
+- NOT RUN  wave-script step 4: if test -f .claude/workflows/agreement.mjs; then node .claude/workflows/agreemen
+- NOT RUN  wave-script step 5: set -euo pipefail
+- NOT RUN  policy_lint.mjs
+- NOT RUN  brief_lint.mjs
+- NOT RUN  tests/closure.py no-copies
+- NOT RUN  tests/finite_boundary.py last
+
+## FAIL lines
+
+(none)
+
+VERDICT: INCOMPLETE
