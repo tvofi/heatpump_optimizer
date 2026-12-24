@@ -22,7 +22,7 @@ features_cycle rc=0 (1 s, logs/013.log)
 features_dhw rc=0 (0 s, logs/014.log)
 features_inputs rc=0 (36 s, logs/015.log)
 features_model rc=0 (102 s, logs/016.log)
-features_plan: NOT RUN
+features_plan: NOT RUN to its end yet: running for 3 min, last line: ok   clamped caps K1 (combi DHW store): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
 features_surface: NOT RUN
 entities: NOT RUN
 guard_pins: NOT RUN
