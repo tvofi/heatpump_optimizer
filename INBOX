@@ -1,2 +1,3 @@
 1 1798069137 NOTE ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub:custom_components:tests`; without it homeassistant is missing. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 2 1798070278 NOTE your result is in: run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
+3 1798077268 STOP
