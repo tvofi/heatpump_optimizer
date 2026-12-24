@@ -28,3 +28,4 @@
 1798075342 HB alive
 1798075726 CKPT merged head 803e307051: all 31 re-run scripts rc 0; prepr then push snapshot d236c361e488
 1798076360 CKPT e540d13d5d: scope cap repaired, last checks running snapshot d9380f974b14
+1798076896 DONE DONE e540d13d5d9fa5a1593565dce98add951037d180 body ceb213f38b. Blocked item repaired in partload_factor. ALSO found and repaired: at 0cfc99a3b7, hot water + derate shipped 0 kWh space heat as optimal in 8 of 42 houses (base 0); arms now rank at the planned draw. Merged main f9d635d981. Reviewer: judge the ranking change, it is new since the last verdict. Carries name the live r12 groups; the audit reads r11, so fold them by hand.
