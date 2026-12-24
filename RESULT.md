@@ -77,3 +77,10 @@ FAIL instrument self-test 25: bash tools/audit/seat/bus.sh --self-test rc=1
     bus self-test: 271 checks, 1 failed
 
 VERDICT: INCOMPLETE
+
+## Reruns after the first pass (not replacing the rc lines above)
+
+- coverage measure, rerun after installing tests/requirements-coverage.txt with its hashes (pinned by the repository): rc=0. The first run's rc=1 was the missing `coverage` module on this box, per the orchestrator's NOTE. The rerun's measurement reported `tests/entities.py exit=1` inside its traced test list; that exit was not investigated here and is recorded as observed.
+- instrument self-test 25, `bash tools/audit/seat/bus.sh --self-test`, rerun: rc=0 (271 checks, 0 failed). The first run's rc=1 (117 s) did not reproduce; its cause is not determined.
+
+The verdict above stands: the two first-pass rc=1 lines were recorded as failures, so this run is not PASS.
