@@ -285,6 +285,7 @@
   "_actuate_plan": "core",
   "async_apply_held": "core",
   "coordinator._publish_uncycled": "core",
-  "coordinator.predicted_next_room_temp": "core"
+  "coordinator.predicted_next_room_temp": "core",
+  "coordinator._capture_whatif": "core"
  }
 }
