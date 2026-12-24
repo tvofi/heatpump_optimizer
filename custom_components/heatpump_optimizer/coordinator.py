@@ -97,7 +97,6 @@ from .entry_config import EntryConfig, factory_settings, undo_point, undone_sett
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    HOUSE_LOSS_MAX_SAMPLE_HOURS,
     DOMAIN,
     CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
@@ -125,6 +124,7 @@ from .const import (
     DEFAULT_HOUSE_HEAT_LOSS_SCALE,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
+    HOUSE_LOSS_MAX_SAMPLE_HOURS,
     DEFAULT_LOWER_FLOOR_LOSS_RATIO,
     FACTORY_RESET_SCOPES,
     HEAT_LOSS_LEARNERS,
@@ -237,6 +237,7 @@ from .fabric_learning import (
     house_loss_confidence,
     house_loss_terms as _house_loss_terms,
     joint_gains_moments,
+    longest_sample_hours,
     learned_zone_temperature as _learned_zone_temperature,
     reanchor_learned,
     reset_joint_gains_moments,
@@ -349,7 +350,7 @@ from .freq_control import (
     defrost_interval,
     resolve_reading,
 )
-from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
+from .flow_lift import COUPLING_ANCHOR_MAX_H, FlowCurveBias, charge_offset_priors, curve_supply_temp
 from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
 from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
@@ -887,11 +888,11 @@ def _utc_age_seconds(newer: datetime, older: datetime) -> float:
 
 
 def _outage_reading(
-    last_tick_iso: str | None, now: datetime, ahead: bool
+    last_tick_iso: str | None, now: datetime, ahead: bool, limit_min: float = OUTAGE_GAP_MINUTES
 ) -> str | None:
     """What reads as an outage at this restart, or None (#22).
 
-    A gap past ``OUTAGE_GAP_MINUTES`` does. So does a heartbeat ahead of the
+    A gap past ``limit_min`` does. So does a heartbeat ahead of the
     clock (one that ran ahead, or was set back): its gap is unknowable, and
     the store has bounded it to ``now``, so ``ahead`` carries what the bound
     hid, while a raw stamp ahead of ``now`` reads the same way (tvofi, card
@@ -903,7 +904,7 @@ def _outage_reading(
     gap_minutes = _utc_age_seconds(now, last) / 60.0
     if ahead or gap_minutes < 0.0:
         return "A heartbeat ahead of the clock"
-    if gap_minutes <= OUTAGE_GAP_MINUTES:
+    if gap_minutes <= limit_min:
         return None
     return f"Update gap of {gap_minutes:.0f} minutes"
 
@@ -1083,7 +1084,7 @@ async def _observe_hybrid_interval(coord: Any, interval: FabricInterval | None, 
     replayed = await _hybrid_replayed(coord, interval, step, _interval_measured_heat_kw(coord))
     settled_step = hybrid_source.settlement_step(ctx._config, coord._pending_prediction)
     settled = replayed if interval is not None and settled_step == step else await _hybrid_replayed(
-        coord, (interval or _settlement_span(coord._pending_prediction, opening, opening_at)) if settled_step else None, settled_step, None)
+        coord, (interval or _settlement_span(coord._pending_prediction, opening, opening_at, _ctx_of(coord)._config.optimization_interval)) if settled_step else None, settled_step, None)
     hybrid_source.observe(coord, interval=replayed, settled=settled)
 
 
@@ -1104,11 +1105,11 @@ async def _hybrid_replayed(coord: Any, interval: FabricInterval | None, step: An
     ))
 
 
-def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None) -> FabricInterval | None:
+def _settlement_span(pending: dict[str, Any] | None, opening: Any, opening_at: datetime | None, interval_min: float = 30.0) -> FabricInterval | None:
     """The settled interval the fabric gates did not close, from ``opening`` to now at ``pending``'s commanded
     space power (the settlement's own fallback); ``None`` without an opening or where the settlement pairs none."""
     now = dt_util.now()
-    if not pending or "when" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
+    if not pending or "when" not in pending or opening is None or opening_at is None or not pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0, interval_min) or (dt_h := utc_elapsed_seconds(now, opening_at) / 3600.0) <= 0.0:
         return None
     return FabricInterval(opening, opening_at, now, dt_h, _planned_split(pending)[0])
 
@@ -1194,7 +1195,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
         shared=coord._immersion_active or signals.electric_heat.resistive_heat,
         space_served=split.served,
     )
-    if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
+    if kw is not None and prior_at is not None and 0.0 < dt_h <= _longest_h(coord) and (state := await _replay_interval(
         coord, slab_prior(prior, interval), kw, prior_at, dt_h, "Slab estimate",
         _interval_measured_heat_kw(coord),
     )) is not None:
@@ -1211,7 +1212,7 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
     heat, tank = reader.read(CONF_HEAT_ENERGY_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
     heat_energy.meter_of(coord).observe_cycle(
         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
-        HOUSE_LOSS_SAMPLE_BOUNDS_H, ctx._thermal_params, tank.value if tank.ok else None,
+        (HOUSE_LOSS_MIN_SAMPLE_HOURS, _longest_h(coord)), ctx._thermal_params, tank.value if tank.ok else None,
         probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
     )
 
@@ -1737,8 +1738,6 @@ class ForecastArrays(NamedTuple):
 # UA and dividing by it amplifies sensor noise without limit.
 HOUSE_LOSS_MIN_DELTA = 6.0
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
-#: The interval learners' ``(min, max)`` sample length, which a heat counter's span lands inside.
-HOUSE_LOSS_SAMPLE_BOUNDS_H = (HOUSE_LOSS_MIN_SAMPLE_HOURS, HOUSE_LOSS_MAX_SAMPLE_HOURS)
 # What the re-anchor reads back; a store missing any is adopted on load.
 _HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
 # Residuals beyond this are a door left open, a wood stove, or a sensor glitch
@@ -2824,6 +2823,22 @@ def _ctx_of(coord: Any) -> CoordinatorContext:
     """
     ctx: CoordinatorContext = getattr(coord, "_ctx", coord)
     return ctx
+
+
+def _longest_h(coord: Any, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:
+    """The longest gap that is still one cycle here, hours: by the configured interval, the upper bound."""
+    return longest_sample_hours(_ctx_of(coord)._config.optimization_interval, floor)
+
+
+def _interval_in_force(coord: Any) -> float:
+    """Minutes until the next cycle: the configured interval, or a running experiment's shorter one."""
+    minutes: float = coord._sysid.interval_in_force(_ctx_of(coord)._config.optimization_interval)
+    return minutes
+
+
+def _schedule_next_cycle(coord: Any) -> None:
+    """Hand Home Assistant's scheduler the interval in force."""
+    coord.update_interval = timedelta(minutes=_interval_in_force(coord))
 
 
 def _live_reader(coord: Any) -> InputReader:
@@ -4158,6 +4173,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lead=timedelta(hours=MANUAL_PLAN_WINDOW_HOURS),  # D1-s2-54: build_override clamps every expiry to this window
         )
 
+        boost.held_for(self).sample_floor = timedelta(hours=_longest_h(self))
+
         # --- Active system identification (item 18) ------------------------
         self._sysid = SystemIdentification(
             SysIdConfig(
@@ -4183,7 +4200,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         self._ecl110_command_topic: str = ctx._config.ecl110_command_topic
         self._ecl110_state_topic: str = ctx._config.ecl110_state_topic
-        self._ecl110_qos: int = ctx._config.ecl110_mqtt_qos
         self._ecl110_displace_min: float = ctx._config.ecl110_displace_min
         self._ecl110_displace_max: float = ctx._config.ecl110_displace_max
         self._ecl110_current_displace: float = 0.0
@@ -4286,7 +4302,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self.hass,
                 self._ecl110_state_topic,
                 self._async_handle_ecl110_state_message,
-                qos=self._ecl110_qos,
+                qos=_ctx_of(self)._config.ecl110_mqtt_qos,
             )
             # #236: the entry can go away across the await, and the state
             # topic defaults on -- the leak neither guard being on can avoid.
@@ -4747,14 +4763,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         raw_curve = stored.get("curve_learner")
         if isinstance(raw_curve, dict) and heat_curve.commanded(getattr(self, "_ctx", self)._config):
             self._curve_learner = CurveLearner.from_dict(raw_curve)
-        # T7 #61: the kW-per-Hz map is a learner like the envelope above —
-        # snapshots carry it and rollbacks restore it through this same
-        # parser (from_dict is its own corruption barrier).
         raw_freq = stored.get("freq_map")
         if isinstance(raw_freq, dict):
             self._freq_map = FrequencyMap.from_dict(raw_freq)
-        # #1067: the supply-vs-curve bias, through the same one parser, so
-        # the store load and the snapshot restore cannot drift apart.
         raw_flow = stored.get("flow_bias")
         if isinstance(raw_flow, dict):
             self._flow_bias = FlowCurveBias.from_dict(raw_flow)
@@ -4827,10 +4838,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # stand-down latch (a safety fact, exempt from rollback).
             "freq_map": self._freq_map.as_dict(),
             "freq_fallback": bool(self._freq_fallback),
-            # #1067 — the supply-vs-curve bias. ADDITIVE, which is why the
-            # store version is NOT bumped: an older build ignores the key and
-            # this build finds it absent and stays inert, so a version bump
-            # would be a migration for a key that needs none.
+            # #1067: additive, so no store version bump; absent, it stays inert.
             "flow_bias": self._flow_bias.as_dict(),
             "updated_at": dt_util.now().isoformat(),
         }
@@ -5692,7 +5700,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if previous_state is None or previous_time is None or power is None:
             return None
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
-        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > HOUSE_LOSS_MAX_SAMPLE_HOURS:
+        if dt_h < HOUSE_LOSS_MIN_SAMPLE_HOURS or dt_h > _longest_h(self):
             return None
         return FabricInterval(previous_state, previous_time, now, dt_h, power)
 
@@ -6033,9 +6041,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
 
-            self._next_optimization = utc_shift(dt_util.now(), timedelta(
-                minutes=_ctx_of(self)._config.optimization_interval
-            ))
+            self._next_optimization = utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self)))
 
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -6376,6 +6382,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
             # A step-response experiment overrides the plan for its duration.
             await self._run_system_identification(prices)
+            _schedule_next_cycle(self)
             self._adopt_system_identification()
 
             # The monthly fuse right-sizing what-if (#3); rate-limited to
@@ -7621,7 +7628,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _best_effort_cycle_step(
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
         # Off and a stale plan write only the restore of what is still armed: a failed
         # one's retry, and the hand-back on staleness, which a latched fault holds.
         stale = _plan_let_go(self)
@@ -8802,7 +8809,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not getattr(self, "_ctx", self)._config.outage_recovery_enabled:
             return
         now = dt_util.now()
-        if (reading := _outage_reading(last_tick_iso, now, ahead)) is None:
+        limit_min = 60.0 * _longest_h(self, OUTAGE_GAP_MINUTES / 60.0)
+        if (reading := _outage_reading(last_tick_iso, now, ahead, limit_min)) is None:
             return
         self._outage_recovery_until = utc_shift(now, timedelta(
             hours=OUTAGE_RECOVERY_HOURS
@@ -9657,12 +9665,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``delivered_ratio``, restricted to the frosting band as before, so
         that an install with no defrost sensor behaves exactly as it did.
 
-        The two never both fold the same interval. That is not tidiness: they
-        estimate the same quantity from different evidence, and averaging a
-        measurement with an inference of it produces a number that is neither
-        — the more so here, where the inference is known to be biased
-        optimistic and structurally blind to the very event it is standing in
-        for (see ``defrost.py``).
+        The two never both fold the same interval: averaging a measurement
+        with an inference of it, biased optimistic and blind to the event it
+        stands in for (see ``defrost.py``), produces a number that is neither.
         """
         outdoor = sample.outdoor_temp
         if outdoor is None:
@@ -9671,11 +9676,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # A window far from the expected interval length is a restart, a
             # long stall or a reload, not a measurement: the denominator would
             # be meaningless and a duty computed from it would be too.
-            interval_s = (
-                getattr(self, "_ctx", self)._config.optimization_interval
-                * 60.0
-            )
-            if 0.25 * interval_s <= window.seconds <= 3.0 * interval_s:
+            # The window closing at an experiment's start ran the configured length.
+            if 0.25 * _interval_in_force(self) <= window.seconds / 60.0 <= 3.0 * _ctx_of(self)._config.optimization_interval:
                 self._defrost.observe_duty(
                     outdoor, sample.humidity, window.duty, window.events
                 )
@@ -9705,7 +9707,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Whether the derate is allowed to *learn* from it is decided below.
         defrost_window = self._defrost_window.close(now)
         # The wood tank's rate likewise: an anchor held through a cycle that settles nothing spans two intervals (D14-s3-04).
-        self._flow_bias.advance_coupling(now, ctx._current_state.wood_tank_temperature)
+        self._flow_bias.advance_coupling(
+            now, ctx._current_state.wood_tank_temperature, _longest_h(self, COUPLING_ANCHOR_MAX_H))
 
         # T7 #61: one frequency sample for the kW-per-Hz map (plus the
         # control watchdog, when that stage is armed).
@@ -9715,7 +9718,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # draw pairs with that interval's ask and set-point, not the next one's
         # (#2262), within the window the accuracy pairing below trusts; a
         # prediction recording no split is none, and a dwell that saw hot water moves only the approach's run clock.
-        if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
+        if pending is not None and pending.get("split") is not None and pairs_interval(
+                _utc_age_seconds(now, pending["when"]) / 3600.0, ctx._config.optimization_interval):
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
             _fold_flow_lift(self, pending["split"])  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
@@ -9746,7 +9750,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             elapsed = _utc_age_seconds(now, pending["when"]) / 3600.0
             # Only pair up predictions with the interval they were actually
             # about; a restart or a long gap makes the pairing meaningless.
-            if pairs_interval(elapsed):
+            if pairs_interval(elapsed, ctx._config.optimization_interval):
                 price = pending.get("price")  # None: no price covered it (#2229)
                 sample = AccuracySample(
                     when=now,
@@ -9950,6 +9954,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         if self._mode not in (MODE_AUTO, MODE_ECONOMY):
             return None
+        # An experiment's shorter interval pairs no temperature: the refit reads every pair at one length.
+        if _interval_in_force(self) != ctx._config.optimization_interval:
+            return None
         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
         # the action, so the gate above cannot see it — the same
         # suppression, for the same reason, through the other surface.
@@ -9958,15 +9965,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         result = self._optimization_result
         if result is None or not result.room_temp_trajectory:
             return None
-        steps = max(
-            1,
-            int(
-                round(
-                    ctx._config.optimization_interval
-                    / max(ctx._opt_config.time_step_minutes, 1.0)
-                )
-            ),
-        )
+        steps = max(1, int(round(ctx._config.optimization_interval / max(ctx._opt_config.time_step_minutes, 1.0))))
         trajectory = result.sensor_trajectory(ctx._thermal_params.two_zone_enabled)
         idx = min(steps, len(trajectory) - 1)
         return float(trajectory[idx])
@@ -10658,7 +10657,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             dt_util.now(), prices=result.prices, power_schedule=result.power_schedule,
             trajectory=result.room_temp_trajectory, dt_hours=ctx._opt_config.dt_hours,
             comfort_temp_day=ctx._opt_config.comfort_temp_day, min_temp=ctx._opt_config.min_temp,
-            days=ctx._config.optimization_interval / 1440.0)
+            days=_interval_in_force(self) / 1440.0)
         self._apply_comfort_weight()
     async def async_reset_comfort_weight(self) -> None:
         """Return the comfort weight to the configured value; the button refreshes."""
