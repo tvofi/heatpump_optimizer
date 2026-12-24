@@ -6,3 +6,4 @@
 3. valve_storage_small_tank on SkylakeX: where does each tree's solve end? Give the projected gradient norm at the final point, the solver's stop reason and the certificate's gap. Then cross the start points: solve tree B from A's final plan, and tree A from B's final plan. Does B reach A's cheaper plan, or a cheaper one, from there? Give the costs.
 4. The objective along the straight line between the two final plans, 11 points: is it flat, or is there a hump between them?
 Report one PROGRESS line per number, with the command. Draw no conclusion and add no may-drift entry. Commit no change for this; leave the script under proto/ on your comms ref.
+1 1798092006 NOTE #4859 merged as 39655b09 and #4871 now conflicts with main in optimizer.py, tests/golden/claimed_drift.txt and tests/structure_budgets.json. Finish your measurements first (pins and the ordered control), then merge 39655b09 in, and report whether the merged optimizer.py changes any of the 12 sites.
