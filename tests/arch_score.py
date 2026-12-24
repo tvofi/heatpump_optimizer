@@ -1148,17 +1148,18 @@ def footprint_methods() -> None:
         (pkg / "coordinator.py").write_text(_FOOT_PKG % "pass")
         (pkg / "h.py").write_text(
             "def _late(me, owner, k=1):\n    return owner\n\n\ndef _free(who, k=1):\n    return who\n\n\ndef _mine(me):\n    return me\n\n\n"
-            "class Op:\n    late = _late\n    free = staticmethod(_free)\n    mine = _mine\n\n\n"
+            "class Op:\n    late = _late\n    free = staticmethod(_free)\n    mine = _mine\n\n    @sm\n    def held(who, k=1):\n        pass\n\n\n"
+            "_s = staticmethod\nsm = _s\n\n\n"
             "def a(x):\n    pass\n\n\ndef b(x):\n    pass\n\n\ndef c(x):\n    pass\n\n\n"
-            "def go(coord):\n    late, free = Op().late, Op().free\n    late(coord)\n    free(coord)\n"
+            "def go(coord):\n    late, free = Op().late, Op().free\n    late(coord)\n    free(coord)\n    Op().held(coord)\n"
             "    a(Op().late(coord))\n    b(Op().free(coord))\n    c(Op().mine())\n")
         common.reset_caches()
         common.load.cache_clear()
         env, _ = common.engine(common.load(tmp), indirect=True).propagate(None)
     hub = {f"{f}.{p}": common.COORD in env[f"h:{f}"].get(p, ()) for f, p in (
-        ("_late", "me"), ("_late", "owner"), ("_free", "who"), ("_free", "k"), ("a", "x"), ("b", "x"))}
+        ("_late", "me"), ("_late", "owner"), ("_free", "who"), ("_free", "k"), ("Op.held", "who"), ("Op.held", "k"), ("a", "x"), ("b", "x"))}
     R.check("a function a class body names binds a receiver, one it wraps in staticmethod does not, called or held as a value",
-            hub == {"_late.me": False, "_late.owner": True, "_free.who": True, "_free.k": False, "a.x": True, "b.x": True}
+            hub == {"_late.me": False, "_late.owner": True, "_free.who": True, "_free.k": False, "Op.held.who": True, "Op.held.k": False, "a.x": True, "b.x": True}
             and bool(env["h:c"].get("x")), f"{hub} {env['h:c']}")
     # ``twin`` is the coordinator's own method and is handed one: its class counts it, and nothing counts it again.
     own, own_off = reading("return self.twin(self) + 1", "X = 1\n")
