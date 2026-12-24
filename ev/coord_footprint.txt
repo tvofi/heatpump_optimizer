@@ -1,0 +1,14 @@
+main 2512
+4907 2522
+4855own 2512
+base4855 2512
+stack 2522
+main -> 4907: +10
+    {'C._apply_action': (9, 8), 'C._async_step_tail': (1, 2), 'C._async_update_data': (19, 23), 'C._command_valve_target': (14, 15), 'coordinator._async_hand_back': (0, 2), 'pump_arbiter._write': (13, 16)}
+base4855 -> 4855own: +0
+    {'C._freq_entity_reading': (1, 2), 'C._get_current_price': (1, 2), 'C._grid_view': (1, 2), 'C._update_current_state': (81, 76), 'C._update_external_heat_detection': (6, 7), 'C._weather_series': (33, 34)}
+4907 -> stack: +0
+    {'C._freq_entity_reading': (1, 2), 'C._get_current_price': (1, 2), 'C._grid_view': (1, 2), 'C._update_current_state': (81, 76), 'C._update_external_heat_detection': (6, 7), 'C._weather_series': (33, 34)}
+main -> stack: +10
+    {'C._apply_action': (9, 8), 'C._async_step_tail': (1, 2), 'C._async_update_data': (19, 23), 'C._command_valve_target': (14, 15), 'C._freq_entity_reading': (1, 2), 'C._get_current_price': (1, 2), 'C._grid_view': (1, 2), 'C._update_current_state': (81, 76), 'C._update_external_heat_detection': (6, 7), 'C._weather_series': (33, 34), 'coordinator._async_hand_back': (0, 2), 'pump_arbiter._write': (13, 16)}
+

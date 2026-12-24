@@ -1,0 +1,15 @@
+# order
+  FAIL #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing  [[('hand-back', False), ('follower', False), ('take_trailing', False), ('raised'
+1 of 14 FEATURE CHECKS (CYCLE SEAM) FAILED
+# nohandback
+  FAIL #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each  [('off', True, 'UpdateFa
+  FAIL #4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands back the same three writes  [('off', True, 'UpdateFailed', [], {'switch.hp': 'off', 'number.freq': '45', 'number.valve': '18', 
+  FAIL #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it  [[(1, None), (0, 'UpdateFailed')]]
+  FAIL #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing  [[('follower', True), ('take_trailing', False), ('raised', False)]]
+4 of 14 FEATURE CHECKS (CYCLE SEAM) FAILED
+# solar
+  FAIL without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)  [series [600.0, 600.0, 600.0, 600.0, 600.0, 600.0, 600.0, 600.0], empty []]
+1 of 14 FEATURE CHECKS (CYCLE SEAM) FAILED
+# fab
+  FAIL an unavailable weather entity at the first fetch fabricates nothing: the solve plans on the measured outdoor temperature, marked stale (#4492)  [entries 48, series [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0]]
+1 of 14 FEATURE CHECKS (CYCLE SEAM) FAILED
