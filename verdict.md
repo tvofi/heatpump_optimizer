@@ -1,37 +1,43 @@
-Design review: revise 759bdfd6906240d42a2646928d05da1b137956b1 class-open
+Design review: revise 8be84903f983c6800b993d12992469aa7a59bcc0 product-tradeoff-regression
 
-Group R12-SEAM-actuation-feedback, part 2. Read at that commit against base ae0c5f19. The rule itself is right and I want it kept: on a Return set-point, write today's open-loop target until the meter has counted the booked kWh, then write the gate, and only where the gate is not above the room. It has one owner, no pump-size constant, and it changes only what the findings name. Three points must change in the note before a fixer starts.
+The loop is held against the bar fixed before the measurement, on rows of my own the designer has not seen. The controls are red in every setting, so the bar can fail a rule. With one plan for the day every rule holds. Under a solver that plans again every 30 minutes, rules (1a), (1b), (2) and (3) fail in a few rows. The second, unseen set was not opened.
 
-1. The solver does not see the surplus on every installation, and the rule makes that worse. The note says "the solver starts from the measured room and the metered draw, so it has already seen the surplus". In the code:
-   - The room is measured (coordinator.py house_level). Heat still in the floor is not in it yet.
-   - The floor is advanced by _propagated_slab with coord._measured_power, one meter reading taken once per cycle (line 6554), times the whole cycle, 30 minutes by default. It is not the interval's draw.
-   - The interval's heat is known where a heat counter is read (interval_space_heat_kw), and the floor itself is measured where a floor-return sensor is read (slab_seed.py). A buffer with no probe follows the plan's own trajectory.
-   While a pump draws steadily, one reading is a fair guess. Under this rule a run draws hard first and then rests, so the reading is either the full draw or nothing. On the note's own second set, entity minimum 15, four of its cells, each run read at six places in the half hour (ev/seen.py, ev/seen.txt), the draw the solver would be told, as a share of the draw:
+## The bar
+Booked: what the plan in force at the minute a run opens holds for that whole run. Rule (1) in its present words:
 
-   | rows | main: median, told under half | proposal: median, told under half |
-   |---|---|---|
-   | 1-hour runs, pump 5 | 1.02, 5 of 96 | 1.46, 24 of 96 |
-   | 1-hour runs, pump 8 | 1.03, 4 of 96 | 1.27, 16 of 96 |
-   | 1-hour runs, pump 6b | 1.02, 4 of 96 | 1.40, 24 of 96 |
-   | 3-hour runs, all three | 1.00 to 1.01, none | 0.89 to 1.04, none |
+"amended 2026-12-24 after the seen set's result, because a run-by-run comparison lets chance decide when main happens to land close"
+- (1a) No run is further from the booked than main's by more than the margin of rule (2): three minutes' draw, or one meter interval if that is longer.
+- (1b) Over all runs that are not identical to main's, the sum of the absolute distances from the booked is at most half of main's; and no row's own sum is above main's by more than that one margin.
+- A run one side did not make counts the whole booked energy as that side's distance; where nothing was booked, a side counts what it drew.
 
-   A solver told nothing books the heat again; one told half too much takes away heat the house never got. The note's CREDIT=1 and CREDIT=0 rows cover neither. The same reading goes to _interval_space_power, which the house's heat-loss learner and the lower zone's replay use, and to the accuracy record's drawn power and cost. The note's row "slab replay, _interval_space_power: read the meter, which this rule requires: no change" is therefore wrong.
-   Wanted: name the owner of the draw's mean over a cycle and have these readers use it, or limit the rule to installations with a heat counter or a floor-return sensor and say how many are left out. Then the 24 re-solve rows again with what the solver is really told, at several reading times within the cycle, the house's 0.5 K included.
+(2) Each run's kWh at most the larger of main's and the booked, plus the margin. (3) Starts a row at most main's, pauses included, and no run more than one above main's. (4) The house at most 0.5 K under the plan's.
 
-2. The slow-meter rule is missing. It is ruled to ship with this part: two slow gaps in the meter's reports suspend the loop, and it returns only after two hours of fast ones. The note measures slow meters for the new rule but does not say what becomes of the loop that stays, where the gate is above the room and on Flow. Wanted: a line under "Shape" with its owner, its state and its test.
+## What was measured
+Each setting has 248 rows with 1004 runs, under the note's own solver (dev/audit/harnesses/m4_solve.py), entity minimum 15 °C.
 
-3. The row for pass_origin says draw_range.py "learns from sweeps only". It does not: coordinator.py line 9610 calls draw_range.fold every cycle, and an interval whose held command is the gate is an idle reading (is_idle_reading), other intervals feed the window or the run's approach. A run that rests and starts again within one cycle can then give a full draw as an idle reading, or a zero as a run's draw, and the idle figure sets what counts as running (running_kw). Wanted: that reader in the table with what it does in a cycle that holds both, and a test.
+| setting | (1a) | (1b) | (2) | (3) | (4) |
+|---|---|---|---|---|---|
+| one plan for the day | holds | holds, sum 0.02 of main's | holds | holds | holds |
+| a solve every 30 minutes, landing at minute 0, 10 or 20 | fails: 7 runs, at most 0.61 kWh further than main's | sum 0.12 of main's holds; fails on 8 rows, at most 1.14 kWh over | fails: 7 runs, at most 0.62 kWh beyond the margin | fails: 7 rows, one start each | holds |
+| the same, every solve at minute 10 | fails: 5 runs, at most 0.82 kWh | sum 0.11 of main's holds; fails on 5 rows, at most 0.82 kWh over | fails: 5 runs, at most 0.63 kWh beyond the margin | fails: 6 rows, one start each | holds |
 
-Asked of this review, and answered.
-- The bar. "At most main's kWh" and "nearer the plan" contradict each other where main draws less than booked. Wanted wording: at most the larger of main's and the booked, plus a few minutes' draw, and nearer the booked than main. Starts as the note has them, per row. The house at most 0.5 K under the plan's stays.
-- A rest of over 4 hours. I found no new hazard. The step still heats in the plan, so the power switch stays on and the pump keeps its own frost protection and defrost. The value written is the one every idle step writes, close to the frost hold's own. Hot water and disinfection have their own duty and set-point. The circulation pump follows the plan and keeps running, which costs its own power only. The frequency watchdog judges only a reported frequency in the running range, so a resting compressor does not trip it.
-- 0.32 K under the plan on the 4 kW pump. No correction is owed. The synthetic pump makes heat from its draw without standby while its meter shows both. In the product the booked kW, the learned draw range and the learned COP are all on the meter's own figure, so standby is on both sides. The fixer keeps the book on the same reading as running_kw.
-- Flow stays out: ruled. #4402, #4403 and #4747 stay open, and the pull request's body says so.
+Controls on (1b), all red in every setting: main against itself; main with every fifth booked run left out; main with every run stopped at random up to three minutes early or late, 20 draws of 20.
 
-Notes for the fixer.
-- The hot-water leg inside a run is neither in the prototype nor measured: a test with a leg before the kWh are in, and one after. Carry: R12-SEAM-actuation-feedback (item 1)
-- A solve landing after the run is done and before it ends: the book starts empty, so a rest can end in a second start. Pin the number of starts. Carry: R12-SEAM-actuation-feedback (item 2)
-- pump_arbiter.py is also changed by R12-MOVE-M2-SOLVE-PIPELINE part 4, in the step tail. Build after it. Carry: R12-SEAM-actuation-feedback (item 3)
-- The structure budgets are not measured, and the old loop stays beside the new rule. Measure before the handoff. Carry: R12-SEAM-actuation-feedback (item 4)
+The rule before the amendment: with one plan, 3 of 1004 runs lie further from the booked than main's, by at most 0.49 kWh; with the mixed minutes 97, at most 0.61; with minute 10 alone 84, at most 0.82. The note's own rows give 30, 14 and 61 of 252 runs, at most 0.17 kWh. The note must carry both.
 
-Not checked: the note's 120 rows were not run again, and nothing here was read on a real pump. ev/seen.py models one reading per cycle and not the slab replay itself.
+On the whole the loop does what it is for: over all rows it makes 1167 starts against main's 1725 with the mixed minutes, and the sum of its distances is about an eighth of main's. What fails is a small group with two causes.
+
+## What fails, and what the next revision must answer
+1. **A pause ends in a restart when a solve lands in it before the booked steps are over.** dev/audit/harnesses/m4_solve.py, `solve`: its price on a start is asked only when the solver itself had ended the run (`not sched[...]`). When the arbiter ended it, the plan still books the steps ahead, so the solve reads the run as going on and books the remainder as a continuation, however small. The rule then sees fresh booked energy and starts the compressor again for a short stretch. The kWh stays within the bar; the row has one start more than main's (rule 3). Wanted: the solver, or the arbiter's Again rule, treats a compressor at rest inside a booked run as at rest, and a remainder worth less than a start does not open it.
+2. **A run the pump finishes in a fraction of its booked time gets a second, short one near its end.** The heat is delivered hours ahead of the plan, the house loses part of it meanwhile, and a late solve finds a need just over the price of a start. It books two steps. The pump cannot draw so little: the stretch takes about one and a half times what those steps hold. With the first part already near the whole booking, the run ends up to 0.9 kWh over it, 0.6 kWh beyond the margin (rules 1a, 1b, 2), and in some rows that is also one start more than main's (rule 3). Wanted: either the run stops short enough for the tail to fit, or the tail is not opened when the pump's shortest stretch is larger than the need, with the house still within rule (4).
+
+It is planning again at all that matters, not how often or at which minute: without a new solve nothing re-books a run that is done. The minute only decides which rows meet it.
+
+The owner's acceptance of one repeated extra start on the warm Return arm does not cover this: the starts come on the cold Return arm too, and the energy over the booking is not a start.
+
+## The rest of the note
+Read against my earlier points at 759bdfd6906240d42a2646928d05da1b137956b1: each has its answer. Part 1b, one owner of the cycle's mean draw, merges first. The slow meter keeps main's rule. `draw_range.py` gets the rest named as part or whole, and dev/audit/harnesses/m4_fold.py reproduces the note's table (run by me). A pump that draws exactly its plan reads 0 % off, and one that draws 1.2 times its plan reads 20 %, so the measure follows the pump. No revise point here.
+
+No loop where the controlled temperature is not read: decided by the owner; #4747 stays open for those installations and the pull request says so.
+
+Note for the fixer: a house whose runs rest inside every cycle gives `draw_range.py` few samples, so its window learns slowly there.
