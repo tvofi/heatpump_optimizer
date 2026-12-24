@@ -15,7 +15,7 @@ features.py rc=1
 entities.py rc=0
 guard_pins.py rc=0
 fold_ledger check (merged tree) rc=0
-policy_lint.mjs <nr>
+policy_lint.mjs rc=0
 closure.py no-copies <nr>
 derive_closures <nr>
 closure-check <nr>
