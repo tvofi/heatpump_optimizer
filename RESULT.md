@@ -16,7 +16,7 @@ policy_lint rc=0 (78 s, logs/007.log)
 structure rc=0 (66 s, logs/008.log)
 class_ratchet rc=0 (102 s, logs/009.log)
 run.sh rc=1 (8825 s, logs/010.log)
-features: NOT RUN to its end yet: running for 15 min, last line: ok   R9-F2.5 RC-rca1: peak_cost_batch makes the same calls for 97 rows as for 2, on separated peaks and on full plateaus (no per-row interpreter loop in the win
+features: NOT RUN to its end yet: running for 18 min, last line: ok   (m) a heat-led pump of true scale 0.8 under the same flat asks latches follows and loses no interval: 672 of 672 fold, scale 0.800
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
