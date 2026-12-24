@@ -1,3 +1,4 @@
 1798146504 INIT r12-ciproxy-batchb-139858e6-coverage
 1798146724 CKPT coverage driver started at head 139858e6 (detached) snapshot 2daa13ae668c
 1798147247 CKPT coverage measuring step running (detached) snapshot f77ddfe1fd80
+1798150345 DONE coverage result published to ciproxy/batchb-139858e6-coverage: measure rc0, golden.py rc1, ratchet pass
