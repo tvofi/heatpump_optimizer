@@ -56953,7 +56953,7 @@ class _T5Plan:
 def _t5_pumps(*, plan=None, action=None, fail=False, **config):
     """Run one pump tick at a fixed instant."""
     c = _t5_coord(**config)
-    c.entry.entry_id = "t5_pumps_" + "_".join(config)  # its own off-restore record
+    c.entry.entry_id = "t5_pumps_" + "_".join(config)
     for _e in (config.get("vvc_pump_entity"), config.get("space_circulation_pump_entity")):
         if _e:
             c.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
@@ -69437,7 +69437,6 @@ _pa_qw_cfg = {
 
 
 def _pa_qw_cap(switch, power=None):
-    """The window's cap on a 3 kW pump whose silent switch reads ``switch`` and whose meter reads ``power`` kW."""
     states = {"switch.pump_night_mode": None if switch is None else FakeState(switch),
               "sensor.pump_power": None if power is None else FakeState(power, unit="kW")}
     caps = _pa_qw.compose(None, _pa_qw_cfg, states.get, _PA_T0, 8, 0.25, 3.0).caps
