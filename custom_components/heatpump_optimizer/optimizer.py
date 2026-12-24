@@ -136,6 +136,7 @@ from .tariff import (
 )
 from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
 from . import duty_legs, heat_energy, plan_breach, runs
+from .lockstep import run_together
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1754,6 +1755,19 @@ class _Descents:
             self.batch, self.memo = self.law, {}
 
 
+def _start_runs(objective: Any, law: Any, free: Any, guesses: list[np.ndarray], scope: tuple[Any, ...]) -> list[Any]:
+    """Each start's run, side by side, and whether it turned to the law; or what it raised."""
+    def descend(lifted: Any, guess: np.ndarray, shared: Any) -> tuple[Any, bool]:
+        own = _Descents(objective, shared(law), shared(lifted), *scope)
+        batch = own.batch
+        return own.run(guess), own.batch is not batch
+
+    ran = run_together([partial(descend, free, guess) for guess in guesses])
+    # A run that ends on refused heat puts every later start under the law too (``_Descents``).
+    turned = next((i for i, o in enumerate(ran, 1) if not isinstance(o, Exception) and o[1]), len(guesses))
+    return ran[:turned] + run_together([partial(descend, None, guess) for guess in guesses[turned:]])
+
+
 def _with_continuation(
     opt: HeatPumpOptimizer, first: int, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int,
@@ -1817,11 +1831,8 @@ def _multi_start_minimize(
     at a schedule that random perturbation can beat, which is exactly what the
     two-zone case showed.
 
-    Rather than pay for a full solve from every candidate at full cost, the
-    candidates are first scored on the objective directly, which is cheap, and
-    every candidate is then refined (the fixed refinement cut was removed --
-    see the note beside the seed constants above). Scoring only ranks the
-    candidates; the cross-candidate minimum below is what ships.
+    Scoring ranks the candidates; each is then refined, all side by side
+    (``lockstep``), and the cross-candidate minimum ships.
 
     The one-entry memo (#288) holds the last scalar value computed at an
     ``x``, so scoring a point scipy last evaluated re-evaluates nothing on
@@ -1831,7 +1842,6 @@ def _multi_start_minimize(
     # A caller's continuation moves its starts under this call's own
     # iteration budget, so a cut budget reaches it too (R9-F2.1).
     candidates = move_starts(list(candidates), maxiter)
-    _raw_objective = objective
     _memo_key = None
     _memo_val = None
 
@@ -1841,7 +1851,7 @@ def _multi_start_minimize(
         key = np.asarray(x, dtype=float).tobytes()
         if key != _memo_key:
             _memo_key = key
-            _memo_val = float(_raw_objective(x, *a))
+            _memo_val = float(objective(x, *a))
         return _memo_val
 
     scored = []
@@ -1857,31 +1867,21 @@ def _multi_start_minimize(
         raise ValueError("no usable starting point")
     scored.sort(key=lambda item: item[0])
 
-    descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
+    outcomes = _start_runs(memoized, batch_objective, free_batch, [guess for _, guess in scored], (bounds, args, maxiter))
     ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
-    for solve_index, (_, guess) in enumerate(scored):
-        if solve_index:
-            # Timing only, between consecutive starts: each L-BFGS-B run is
-            # Python-heavy and holds the GIL even from an executor thread,
-            # so on the weak hardware Home Assistant usually runs on a long
-            # solve starves the event loop and the whole instance reads as
-            # frozen. A short sleep releases the GIL so the loop keeps
-            # breathing. No effect on any numerical result.
-            _time_mod.sleep(0.002)
-        try:
-            res = descents.run(guess)
-        except Exception as err:  # pragma: no cover - solver blow-up
-            last_error = err
+    for outcome in outcomes:
+        if isinstance(outcome, Exception):
+            last_error = outcome
             continue
+        res, _ = outcome
         # Polish EVERY solved candidate, unbounded (#1208, round 5 D0-02; owner
         # override 2026-09-20, comment eb3540c1): polishing the raw-best end alone
         # shipped up to 1.40% above the best its own code reaches from the same
         # candidates. The restart stops on its own convergence and is ~35% of the
         # solve. Round 7 D9-02 (#1463) priced every cut of it -- a maxiter cap, a cap
         # at the main run's own nit, polishing only the best-scoring candidates, a
-        # looser polish ftol -- and each moves the shipped plan. The stress gate's
-        # per-scenario CPU budgets police the cost.
+        # looser polish ftol -- and each moves the shipped plan.
         score = float(memoized(res.x, *args))
         if np.isfinite(score):
             ended.append((score, res))

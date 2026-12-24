@@ -22,6 +22,7 @@ import math
 import sys
 import warnings
 from datetime import datetime, timedelta, timezone
+from functools import partial
 
 import numpy as np
 
@@ -5064,6 +5065,76 @@ def _pin_3067ff76():
     return _svf_restart(1e5, 99998.0) == "best" and _svf_restart(1e5, 99997.9) == "polished"
 
 
+def _pin_lockstep():
+    """run_together: one batch a round for the works that ask the same objective, each its own values, one thread at a
+    time in order; the batch runs in the caller's thread; a work that raises, or whose rows do, fails alone."""
+    import contextvars
+    import threading
+    from heatpump_optimizer.lockstep import run_together
+    calls, running, here, before = [], [], threading.get_ident(), threading.active_count()
+    def double(rows, scale):
+        calls.append((len(rows), threading.get_ident() == here))
+        if np.any(rows < 0):
+            raise ValueError("below zero")
+        return rows[:, 0] * scale
+    def other(rows, scale):
+        calls.append(("other", len(rows)))
+        return rows[:, 0]
+    def work(start, rounds, shared, batch=double):
+        ask, x = shared(batch), float(start)
+        for _ in range(rounds):
+            running.append(start)
+            x = float(ask(np.full((start, 1), x), 2.0)[-1])
+        return x
+    got = run_together([partial(work, 1, 3), partial(work, 2, 1), partial(work, 3, 2)])
+    if got != [8.0, 4.0, 12.0] or calls != [(6, True), (4, True), (1, True)] or running != [1, 2, 3, 1, 3, 1]:
+        return False
+    def refuse(shared):
+        raise KeyError("own")
+    calls.clear()
+    if run_together([partial(work, 1, 1), partial(work, 1, 1, batch=other), partial(work, 2, 1)]) != [2.0, 1.0, 4.0]:
+        return False
+    if calls != [(3, True), ("other", 1)]:
+        return False
+    told = contextvars.ContextVar("told", default=0)
+    told.set(5)
+    if run_together([lambda shared: told.get()]) != [5]:
+        return False
+    mixed = run_together([partial(work, 1, 1), lambda shared: float(shared(double)(np.array([[-1.0]]), 2.0)[0]), refuse,
+                          partial(work, 1, 1, batch=other), lambda shared: shared(None)])
+    return (mixed[0] == 2.0 and isinstance(mixed[1], ValueError) and isinstance(mixed[2], KeyError)
+            and mixed[3:] == [1.0, None] and run_together([]) == [] and threading.active_count() == before)
+
+
+def _pin_lockstep_law():
+    """_multi_start_minimize: the starts after one that ends on refused heat run under the law, those before it as they
+    were, and what ships is what one start after the other gives."""
+    import heatpump_optimizer.optimizer as om
+    # Refused heat lies over 2; the free batch does not see it, the law and the scored cost do.
+    def cost(x, *a):
+        return float((min(x[0], 2.0) - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2 + (0.5 if x[0] > 2.0 else 0.0))
+    rows = {"law": [], "free": []}
+    def law(m, *a):
+        rows["law"].append(len(m))
+        return np.array([cost(x) for x in m])
+    def free(m, *a):
+        rows["free"].append(len(m))
+        return np.array([float((x[0] - 3.0) ** 2 + 0.1 * (x[1] - 1.0) ** 2) if x[1] > 0.0 else cost(x) for x in m])
+    starts, bounds = [np.array(v) for v in ([1.9, 1.0], [0.5, 3.0], [1.0, 0.5])], [(0.0, 4.0), (0.0, 4.0)]
+    seen, init = [], om._Descents.__init__
+    def spy(self, objective, law_batch, free_batch, *rest):
+        init(self, objective, law_batch, free_batch, *rest)
+        seen.append(free_batch is None)
+    with mock.patch.object(om._Descents, "__init__", spy):
+        res = om._multi_start_minimize(cost, starts, bounds, batch_objective=law, free_batch=free)
+    if rows["free"][0] != 9 or 6 not in rows["law"]:  # three starts' value and gradient rows at once, then two
+        return False
+    one = om._Descents(cost, law, free, bounds, (), 300)
+    alone = [one.run(x) for x in sorted(starts, key=cost)]
+    want = min(alone, key=lambda r: cost(r.x))
+    return seen == [False] * 3 + [True] * 2 and res.x.tobytes() == want.x.tobytes()
+
+
 def _ends_optimizer(cycling_cost, clamp=False):
     import heatpump_optimizer.optimizer as om
     params = om.ThermalParameters()
@@ -5184,6 +5255,8 @@ def _solver_pins_F() -> dict[str, bool]:
         "3067ff76 restart keep threshold is strict": _pin_3067ff76,
         "9aa50bd3 no usable starting point": _pin_9aa50bd3,
         "a multi-start keeps every end": _pin_ends_kept,
+        "runs side by side share a batch and nothing else": _pin_lockstep,
+        "the law holds from the first refused end on": _pin_lockstep_law,
         "the cheapest end with its starts priced ships": _pin_ends_committed,
         "both solve paths commit every end": _pin_ends_reach_commit,
         "1e3d6835 GIL yield between starts": _pin_1e3d6835,
