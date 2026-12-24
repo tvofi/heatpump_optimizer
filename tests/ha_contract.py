@@ -2454,7 +2454,7 @@ def _statistics_window():
         datetime(2026, 1, 1, 1, tzinfo=timezone.utc),
         {"sensor.e"},
         "hour",
-        {"sensor.e": "kWh"},
+        {"energy": "kWh"},
         {"change"},
     )
     assert len(got["sensor.e"]) == 1 and got["sensor.e"][0]["change"] == 1.5 and "mean" not in got["sensor.e"][0]

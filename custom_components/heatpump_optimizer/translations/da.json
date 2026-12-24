@@ -2462,6 +2462,10 @@
       "title": "Varmepumpens effektivitet er faldet",
       "description": "Varmepumpen har leveret cirka {shortfall_percent} % mindre varme pr. kWh, end den plejede under de samme forhold, hvilket koster cirka {cost_month} {currency} pr. måned til de seneste priser. De sædvanlige mistænkte er et tilstoppet filter, for lidt kølemiddel eller et problem med afrimning — værd at se på, før sæsonen bliver koldere. Denne meddelelse forsvinder af sig selv, hvis effektiviteten genvindes."
     },
+    "cop_degradation_no_cost": {
+      "title": "Varmepumpens effektivitet er faldet",
+      "description": "Varmepumpen har leveret cirka {shortfall_percent} % mindre varme pr. kWh, end den plejede under de samme forhold. De sædvanlige mistænkte er et tilstoppet filter, for lidt kølemiddel eller et problem med afrimning — værd at se på, før sæsonen bliver koldere. Denne meddelelse forsvinder af sig selv, hvis effektiviteten genvindes."
+    },
     "accuracy_drift": {
       "title": "Den indlærte model driver",
       "description": "Optimeringens forudsigelser har været konsekvent forkerte i flere dage, hvilket som regel betyder, at noget ved huset eller systemet er ændret hurtigere, end de lærende kan følge med. Kontrollér, at sensorerne læser fornuftigt. Hvis planen er blevet mærkbart dårligere, ruller tjenesten \"Gendan indlært snapshot\" den indlærte model tilbage til det sidste kendt gode ugentlige snapshot. Sensoren Rådgiver for modelgenstart og kortets fane Rådgiver tilbyder det snapshot og, når der findes tre stabile dage med data, en ny tilpasning af husets skala for varmetab med en usikkerhed på cirka ±7-10 %. Intet anvendes, før du accepterer en."
