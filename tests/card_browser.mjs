@@ -2541,6 +2541,228 @@ const states = {
   "sensor.outside": { state: "unavailable", attributes: {} },
 };
 
+// ---- R12-SEAM-card-visual-F: the chart's buttons, tooltip, ports and hover ----
+async function drawingAndControls({ browser, check, plan, states, setupStates }) {
+  const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
+  const open = async (vw, vh, touch, st, dark = false) => {
+    const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, isMobile: touch, hasTouch: touch });
+    await ctx.clock.setFixedTime(FROZEN);
+    const page = await ctx.newPage();
+    page.on("pageerror", (err) => console.log(`  page error: ${err.message}`));
+    await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:8px">');
+    await page.addScriptTag({ path: CARD_SRC });
+    await page.evaluate(([s, dk]) => {
+      const c = document.createElement("heatpump-optimizer-card");
+      document.body.appendChild(c);
+      c.setConfig({ type: "custom:heatpump-optimizer-card" });
+      window.__hass = (language) => ({ states: s, language, locale: { language },
+        themes: { darkMode: dk }, callApi: () => new Promise(() => {}), callService: async () => ({}) });
+      c.hass = window.__hass("en");
+      window.__card = c;
+    }, [st, dark]);
+    return { ctx, page };
+  };
+  const frames = (page) => page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+  });
+
+  // Row 25: the tooltip never covers its own crosshair, and wraps labels only.
+  {
+    const { ctx, page } = await open(375, 812, false, states);
+    await page.evaluate(() => window.__card.dialog.open());
+    await frames(page);
+    const t = await page.evaluate(() => {
+      const c = window.__card;
+      const wrap = c.shadowRoot.querySelector("dialog .chartwrap");
+      const svg = wrap.querySelector("svg");
+      const { plotL, plotR } = c._plot;
+      const out = { covered: [], outside: [], split: [], widths: [], foot: 0, n: 0 };
+      for (let i = 0; i < 15; i++) {
+        const s = svg.getBoundingClientRect();
+        const vb = plotL + ((i + 0.5) / 15) * (plotR - plotL);
+        svg.dispatchEvent(new MouseEvent("mousemove", { clientX: s.left + (vb / 900) * s.width, bubbles: true }));
+        const tt = wrap.querySelector(".tooltip");
+        if (tt.hidden) continue;
+        out.n += 1;
+        const x = s.left + (Number(svg.querySelector(".crosshair").getAttribute("x1")) / 900) * s.width;
+        const r = tt.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+        out.widths.push(Math.round(r.width));
+        out.foot = Math.max(out.foot, Math.round(r.bottom - w.bottom));
+        if (r.left < x - 0.5 && r.right > x + 0.5) out.covered.push(i);
+        if (r.left < w.left - 0.5 || r.right > w.right + 0.5 || r.top < w.top - 0.5) out.outside.push(i);
+        for (const row of tt.querySelectorAll(".tt-row")) {
+          // The value and its unit are whatever follows the label's colon.
+          const nodes = [];
+          const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) nodes.push(n);
+          const text = nodes.map((n) => n.data).join("");
+          const from = text.lastIndexOf(": ") + 2;
+          const at = (off) => { let o = off; for (const n of nodes) { if (o <= n.length) return [n, o]; o -= n.length; } };
+          const range = document.createRange();
+          range.setStart(...at(from));
+          range.setEnd(...at(text.length));
+          const lines = new Set([...range.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)));
+          if (lines.size > 1) out.split.push(text);
+        }
+      }
+      return out;
+    });
+    const widths = `box ${Math.min(...t.widths)}-${Math.max(...t.widths)} px, ${t.n} positions, foot past the chart block ${t.foot} px`;
+    check(`the tooltip never covers the crosshair it describes (${widths})`,
+      t.n >= 12 && !t.covered.length && !t.outside.length, `covered at ${t.covered}; outside at ${t.outside}`);
+    check("a tooltip value stays on one line with its unit", !t.split.length, [...new Set(t.split)].join(" | "));
+    await ctx.close();
+  }
+
+  // Row 26: the zoom and reset buttons never sit over the "now" label.
+  const counted = { touch: { meet: [], still: [], rows: [] }, mouse: { meet: [], still: [], rows: [] } };
+  for (const [vw, vh, touch] of [[375, 812, true], [812, 375, true], [768, 1024, true], [768, 1024, false], [1280, 800, false]]) {
+    const { ctx, page } = await open(vw, vh, touch, states);
+    const places = vw === 1280 ? ["dialog"] : ["tile", "dialog"];
+    for (const where of places) {
+      if (where === "dialog") { await page.evaluate(() => window.__card.dialog.open()); await frames(page); }
+      const r = await page.evaluate((where) => {
+        const c = window.__card;
+        const root = () => c.shadowRoot.querySelector(where === "dialog" ? "dialog" : "ha-card");
+        const meets = (a, b) => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top;
+        const out = { meet: 0, seen: 0, lo: 1, hi: 0, row: false, buttons: 0 };
+        for (const language of ["en", "sv", "de", "fi", "nb", "da"]) {
+          c.view.range = null;
+          c.hass = window.__hass(language);
+          const now = Date.now(), span = c.view.limits.maxSpan;
+          for (let i = 0; i < 20; i++) {
+            c.view.range = { start: now - ((i + 0.5) / 20) * span, span };
+            c._sig = null;
+            c._render();
+            const label = root().querySelector("text.now-label");
+            const buttons = [...root().querySelectorAll(".viewctl button")];
+            if (!label) continue;
+            const l = label.getBoundingClientRect();
+            const s = label.ownerSVGElement.getBoundingClientRect();
+            const f = (l.left - s.left) / s.width;
+            out.seen += 1; out.lo = Math.min(out.lo, f); out.hi = Math.max(out.hi, f);
+            out.buttons = buttons.length;
+            out.row = !!root().querySelector(".viewctl.row");
+            if (buttons.some((b) => meets(l, b.getBoundingClientRect()))) out.meet += 1;
+          }
+        }
+        c.view.range = null;
+        return out;
+      }, where);
+      const at = `${vw}x${vh} ${touch ? "touch" : "mouse"} ${where}`;
+      const bucket = counted[touch ? "touch" : "mouse"];
+      if (!(r.seen >= 100 && r.hi - r.lo > 0.5 && r.buttons === 3)) bucket.still.push(`${at}: seen ${r.seen}, ${r.lo.toFixed(2)}-${r.hi.toFixed(2)}`);
+      if (r.meet) bucket.meet.push(`${at}: ${r.meet} of ${r.seen}`);
+      if (vw === 1280) {
+        check("null: the 1280x800 mouse dialog keeps the buttons over the chart and they meet nothing",
+          !r.row && r.meet === 0 && r.hi - r.lo > 0.5, JSON.stringify(r));
+      }
+    }
+    await ctx.close();
+  }
+  for (const [kind, b] of Object.entries(counted)) {
+    check(`the "now" label moved across the plot under every ${kind} size`, !b.still.length, b.still.join("; "));
+    check(`no chart button meets the "now" label (${kind}, 20 pans, six languages)`, !b.meet.length, b.meet.join("; "));
+  }
+
+  // Row 27: hovering a setup control keeps its text at 4.5:1.
+  const setupPage = async (page) => {
+    await page.evaluate(() => {
+      const c = window.__card;
+      c.dialog.open();
+      c.dialog.page = "setup";
+      c._sig = null;
+      c._render();
+    });
+    await frames(page);
+  };
+  for (const [name, dark, theme] of [
+    ["light", false, "--primary-text-color:#212121;--secondary-text-color:#727272;--primary-color:#03a9f4;--card-background-color:#fff"],
+    ["dark", true, "--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--primary-color:#03a9f4;--card-background-color:#1c1c1c"],
+  ]) {
+    const { ctx, page } = await open(1280, 900, false, setupStates(qaTopologies().base), dark);
+    await page.addStyleTag({ content: `body{${theme}}` });
+    await setupPage(page);
+    await page.locator(".setup-fold-hit").first().click();
+    const at = await page.evaluate(() => {
+      const root = window.__card.shadowRoot.querySelector("dialog");
+      const chip = root.querySelector(".setup-chip-hit");
+      const emptyText = root.querySelector("text.setup-slot.empty");
+      let slot = emptyText;
+      while (slot && !(slot.classList && slot.classList.contains("setup-hit"))) slot = slot.nextElementSibling;
+      chip.setAttribute("data-probe", "chip");
+      slot.setAttribute("data-probe", "slot");
+      emptyText.setAttribute("data-probe-text", "slot");
+      chip.parentNode.querySelector(".setup-chip-page").setAttribute("data-probe-text", "chip");
+      return [chip.getAttribute("data-probe"), slot.getAttribute("data-probe")];
+    });
+    const ratios = {};
+    for (const probe of at) {
+      await page.locator(`[data-probe="${probe}"]`).hover();
+      ratios[probe] = await page.evaluate((p) => {
+        const root = window.__card.shadowRoot;
+        const rgb = (s) => (s.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+        const lum = (c) => c.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const hit = root.querySelector(`[data-probe="${p}"]`);
+        const text = root.querySelector(`[data-probe-text="${p}"]`);
+        let bg = rgb(getComputedStyle(text.closest("g").querySelector(".setup-box")).fill);
+        // What the hover paints under the text, composited onto the card.
+        const layers = p === "chip" ? [hit, hit.nextElementSibling] : [hit];
+        for (const el of layers) {
+          const cs = getComputedStyle(el);
+          if (cs.fill === "none" || cs.fill === "transparent" || cs.fill === "rgba(0, 0, 0, 0)") continue;
+          const a = Number(cs.fillOpacity) * Number((cs.fill.match(/[\d.]+/g) || [])[3] ?? 1);
+          bg = rgb(cs.fill).map((v, i) => a * v + (1 - a) * bg[i]);
+        }
+        const [a, b] = [lum(rgb(getComputedStyle(text).fill)), lum(bg)];
+        return +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2);
+      }, probe);
+    }
+    check(`hovered Configure page name and empty slot keep 4.5:1 (${name})`,
+      ratios.chip >= 4.5 && ratios.slot >= 4.5, JSON.stringify(ratios));
+    await ctx.close();
+  }
+
+  // Row 22: the layout editor's ports take a finger where their neighbours allow.
+  {
+    const topos = qaTopologies();
+    const { ctx, page } = await open(375, 812, true, setupStates(topos.base));
+    for (const [name, topo] of Object.entries(topos)) {
+      await page.evaluate((st) => {
+        const c = window.__card;
+        c.hass = { ...window.__hass("en"), states: st };
+      }, setupStates({ ...layoutCatalogTopo(), ...topo }));
+      await setupPage(page);
+      if (!await page.evaluate(() => !!window.__card.shadowRoot.querySelector(".layout-port-hit"))) {
+        await page.evaluate(() => window.__card.shadowRoot.querySelector(".layout-bar .layout-edit-toggle")
+          .dispatchEvent(new MouseEvent("click", { bubbles: true })));
+        await frames(page);
+      }
+      const p = await page.evaluate(() => {
+        const ports = [...window.__card.shadowRoot.querySelectorAll(".layout-port-hit")].map((el) => ({
+          el, place: el.dataset.place, x: +el.getAttribute("cx"), y: +el.getAttribute("cy"), r: +el.getAttribute("r") }));
+        const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+        const pairs = (rOf) => ports.reduce((n, a, i) =>
+          n + ports.slice(i + 1).filter((b) => gap(a, b) < rOf(a) + rOf(b) - 0.01).length, 0);
+        let small = 0, least = Infinity, most = 0;
+        for (const a of ports) {
+          const d = a.el.getBoundingClientRect().width;
+          least = Math.min(least, d); most = Math.max(most, d);
+          const room = Math.min(...ports.filter((b) => b.place !== a.place).map((b) => gap(a, b) / 2));
+          const unit = d / (2 * a.r);
+          if (d < Math.min(44, 2 * room * unit) - 0.5) small += 1;
+        }
+        return { n: ports.length, small, least: +least.toFixed(1), most: +most.toFixed(1),
+          overlaps: pairs((q) => q.r), at16: pairs(() => 16) };
+      });
+      check(`${name}: each port is 44 px or half way to another box's port, with no new overlap (${p.least}-${p.most} px, ${p.overlaps} overlapping)`,
+        p.n > 8 && !p.small && p.overlaps <= p.at16, JSON.stringify(p));
+    }
+    await ctx.close();
+  }
+}
+
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1024, height: 800 } });
@@ -3724,6 +3946,9 @@ try {
   // perceptible only (1.3:1), never 3:1 — that would drown the series.
   const graphicStates = {
     ...states,
+    // A live indoor reading, so the corner "now" temperature is drawn.
+    "sensor.heat_pump_optimizer_indoor_temperature_optimizer": { state: "21.3",
+      attributes: { unit_of_measurement: "°C", device_class: "temperature" } },
     [SPACE_ID]: {
       ...states[SPACE_ID],
       attributes: {
@@ -3806,6 +4031,8 @@ try {
       return {
         now: against(root.querySelector("line.now"), "stroke", 3),
         nowLabel: against(root.querySelector("text.now-label"), "fill", 4.5),
+        estLabel: against(root.querySelector("text.estimated-label"), "fill", 4.5),
+        nowTemp: against(root.querySelector("text.now-temp"), "fill", 4.5),
         estimatedEdge: against(root.querySelector("line.estimated-edge"), "stroke", 3),
         gridV: against(root.querySelector("line.grid.grid-v"), "stroke", 1.3),
         gridH: against(root.querySelector("line.grid.grid-h"), "stroke", 1.3),
@@ -3832,6 +4059,15 @@ try {
     check(`C4 every .series[data-key] clears 3:1 (${label})`,
       !g.series.missing && g.series.ok,
       g.series.missing ? "no .series[data-key]" : `worst ${g.series.ratio}:1`);
+  }
+
+  // A community dark theme reports darkMode false: the three chart labels
+  // take the theme's own text colour, not the light literal.
+  {
+    const g = await graphicsOf(HA_DARK, false);
+    const bad = ["nowLabel", "estLabel", "nowTemp"].filter((k) => g[k].missing || !g[k].ok);
+    check("chart labels clear 4.5:1 on a dark theme that reports darkMode false", !bad.length,
+      bad.map((k) => `${k} ${g[k].ratio}:1`).join(", "));
   }
 
   // --- R8 D4-01 (#1522): keyboard reading order ---------------------------
@@ -4128,7 +4364,15 @@ try {
   await tileRows({ browser, check, plan, cardSrc: readFileSync(CARD_SRC, "utf8") });
   await cardCollapse({ browser, check, plan, out: process.env.HPO_NL_OUT });
   await processMatrix({ browser, check, plan, out: process.env.HPO_PROCESS_MATRIX_OUT });
+<<<<<<< HEAD
   await dialogKeyboard({ browser, check, plan });
+=======
+  await drawingAndControls({ browser, check, plan, states, setupStates: (topo) => {
+    const st = { ...planStates(plan), ...setupSensorStates() };
+    st[SPACE_ID].attributes.setup_topology = topo;
+    return st;
+  } });
+>>>>>>> wip/cvf-e
 } finally {
   await browser.close();
 }
