@@ -9193,11 +9193,11 @@ R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that jus
 R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water wherever a plan can")
 
 
-def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", rounds=None):
+def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", rounds=None, volume=300.0):
     """The combi cell from 50 C, 12 h at 0 C: the result, and how many space solves priced the store's shortfall."""
     from unittest import mock
 
-    opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant(cell, buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=outlet,
+    opt = _PfOpt(_dsp_om.ThermalModel(_pf_plant(cell, buffer_tank_volume=volume, buffer_max_temp=70.0, pump_max_outlet_c=outlet,
                                                heat_loss_coefficient=0.2)),
                  _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling))
     priced, real = [], _dsp_om._at_exo
@@ -9315,11 +9315,11 @@ def _cbs_round(unpriced, misses):
     return calls, got.name, got.unpriced_space
 
 
-R.check("a cap round solves once: the serving arm alone, from the shipped plan, where that arm made it, else the ordinary arms; those follow only a miss, and the lowest ships",
+R.check("a cap round solves once: the serving arm alone, from the shipped plan and the ordinary one, where that arm made it, else the ordinary arms; those follow only a miss, and the lowest ships",
         _cbs_round(None, (9.0,)) == ([(("clipped", "ranked"), None)], 1, None)
-        and _cbs_round("plan", (0.0,)) == ([(("ranked", "plan"), "clipped")], 1, "plan")
-        and _cbs_round("plan", (0.5, 0.0)) == ([(("ranked", "plan"), "clipped"), (None, None)], 2, None)
-        and _cbs_round("plan", (5.0, 9.0)) == ([(("ranked", "plan"), "clipped"), (None, None)], 1, "plan"))
+        and _cbs_round("plan", (0.0,)) == ([(("plan",), "clipped")], 1, "plan")
+        and _cbs_round("plan", (0.5, 0.0)) == ([(("plan",), "clipped"), (None, None)], 2, None)
+        and _cbs_round("plan", (5.0, 9.0)) == ([(("plan",), "clipped"), (None, None)], 1, "plan"))
 
 # A plan without a miss exists in every one of these cells: the check is that it ships, over the set.
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
@@ -9339,6 +9339,81 @@ def _cbs_repair(cell):
 _cbs_rp, _cbs_rr = _cbs_repair((23.0, (0.1, 6.0), 55.0))
 R.check("the cap repair of a plan the serving arm made re-solves that arm alone, once a round, and carries the ordinary plan; the hot water stays served",
         _cbs_rp[0] == 1 and len(_cbs_rp) > 1 and not any(_cbs_rp[1:]) and _cbs_rr.dhw_breach_cost == 0.0 and _cbs_rr.unpriced_space is not None, repr(_cbs_rp))
+
+
+def _cbs_late(res):
+    """The space heat planned after the last hot-water charge, kWh."""
+    return float(np.sum(res.power_schedule[np.flatnonzero(np.asarray(res.dhw_power_schedule) > 1e-6)[-1] + 1:]) / 4)
+
+
+def _cbs_tied(sign, cell, **house):
+    """``cell`` with equal prices ranked early first (``sign`` 1) or late first (-1). ``np.argsort`` orders ties by the
+    processor's sort, so a day of two prices starts a cap round elsewhere on an x86-64-v3 box than on an older or an ARM one."""
+    ranked = _dsp_om._price_ranked_start
+    with _sa_mk.patch.object(_dsp_om, "_price_ranked_start", lambda prices, *a: ranked(prices + sign * 1e-9 * np.arange(len(prices)), *a)):
+        return _cbs_solve(*cell, **house)[0]
+
+
+# The lowest objectives read over both orders are 190.8, 121.0, 51.4 and 39.4; the plan that heats the store to the end
+# scores 216.7, 146.4, 70.0 and 51.5 and spends 42.7 SEK, the others 28 to 30.
+_cbs_tail = {(c, sign): _cbs_tied(sign, (c, (0.5, 1.5), 55.0)) for c in (21.2, 21.3, 21.5, 23.0) for sign in (1, -1)}
+_cbs_most = {21.2: 195.0, 21.3: 127.0, 21.5: 57.0, 23.0: 43.0}
+R.check("a combi store is not heated on after its last hot-water charge: no late heat, the lower objective and no miss in four cells, whichever way the processor orders equal prices",
+        all(_cbs_late(r) < 0.05 and r.objective_value < _cbs_most[c] and r.predicted_cost < 31.0 and r.dhw_breach_cost == 0.0
+            for (c, _), r in _cbs_tail.items()),
+        repr({k: (round(_cbs_late(r), 2), round(r.objective_value, 2), round(r.predicted_cost, 2)) for k, r in _cbs_tail.items()}))
+_cbs_big = _cbs_tied(1, (23.0, (0.5, 1.5), 55.0), volume=1000.0)
+R.check("nor is a 1000 L store, for which no round lowers a ceiling: 41.4 at 27.9 SEK, and 43.2 at 30.2 without its one round",
+        _cbs_big.objective_value < 42.3 and _cbs_big.predicted_cost < 29.0 and _cbs_big.dhw_breach_cost == 0.0,
+        repr((_cbs_big.objective_value, _cbs_big.predicted_cost)))
+
+_cbs_off, _cbs_quiet = _dsp_om.off_after_charges, _dsp_om.descend_quietened
+_cbs_hot, _cbs_sp = np.array([0.0, 2.0, 0.0, 0.0]), np.array([1.0, 1.0, 3.0, 4.0])
+R.check("off after the last charge: the bound's floor from the step after it on, what stands before it kept; nothing where no charge is planned or the plan is off already",
+        _cbs_off(_cbs_sp, _cbs_hot).tolist() == [1.0, 1.0, 0.0, 0.0] and _cbs_off(_cbs_sp, _cbs_hot, np.full(4, 0.5)).tolist() == [1.0, 1.0, 0.5, 0.5]
+        and _cbs_off(_cbs_sp, np.zeros(4)) is None and _cbs_off(np.array([1.0, 1.0, 0.0, 0.0009]), _cbs_hot) is None
+        and _cbs_off([1.0, 1.0, 0.0, 0.002], _cbs_hot.tolist()) is not None)
+
+
+def _cbs_twice(first, second, x=_cbs_sp):
+    """``descend_quietened`` on a stub descent scoring ``first``, then ``second``: the starts of each, and what ships."""
+    met, funs = [], [first, second]
+    got = _cbs_quiet(lambda starts: (met.append([s.tolist() for s in starts]), SimpleNamespace(x=x, fun=funs[len(met) - 1]))[1], [np.zeros(4)], _cbs_hot, np.zeros(4))
+    return met, got.fun
+
+
+R.check("a quietened descent runs once more from its own plan off after the last charge and the lower ships, the first on a tie; a plan already off descends once",
+        _cbs_twice(2.0, 1.0) == ([[[0.0] * 4], [[1.0, 1.0, 0.0, 0.0]]], 1.0) and _cbs_twice(1.0, 2.0)[1] == 1.0
+        and _cbs_twice(1.0, 0.0, np.zeros(4)) == ([[[0.0] * 4]], 1.0))
+
+
+def _cbs_built(*rounds):
+    """``first_build`` over ``rounds`` of ``(serves, pins)`` on one planner: the number of the build each gets."""
+    kept, made = SimpleNamespace(first_builds={}), []
+    return [_dsp_om.first_build(kept, SimpleNamespace(
+        serve_from=serves or None, dhw_pins=pins, valve_targets=None, power_caps_extra=None, dhw_blocked=False, off_steps=None),
+        lambda: (made.append(1), len(made))[1]) for serves, pins in rounds]
+
+
+R.check("a cap round takes the first hot-water build of the ordinary solve before it, never one made under other pins; an ordinary solve builds its own",
+        _cbs_built((False, 1), (True, 1), (True, 1), (True, 2), (False, 1), (True, 1)) == [1, 1, 1, 2, 3, 3])
+
+
+def _cbs_loop(lowered, unpriced, space, score):
+    """The cap repair on stubs: ``lowered`` per round, a plan scoring 5 and rounds scoring ``score``. The rounds run, what ships."""
+    def plan(fun, carried, sp):
+        return SimpleNamespace(objective_value=fun, dhw_breach_cost=0.0, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot)
+    ran, told = [], iter(lowered)
+    me = SimpleNamespace(_tighten_buffer_caps=lambda *a, **k: next(told), model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0)))
+    with _sa_mk.patch.object(_dsp_om, "_cap_round", lambda *a: (ran.append(1), plan(score, unpriced, space))[1]):
+        got = _PfOpt._repair_throttled_buffer_caps(me, None, None, plan(5.0, unpriced, space), np.full(4, 5.0), 0.25, np.ones(4), None, None, None)
+    return len(ran), got.objective_value
+
+
+R.check("a serving arm's plan with late heat gets one round where no ceiling was lowered, and the better ships; none for another plan, one already off, or after a round; a lowered ceiling's round ships as before",
+        [_cbs_loop(*a) for a in (((False, False), "plan", _cbs_sp, 4.0), ((False, False), "plan", _cbs_sp, 6.0), ((False,), None, _cbs_sp, 4.0),
+                                 ((False,), "plan", np.zeros(4), 4.0), ((True, False), "plan", _cbs_sp, 6.0), ((True, False), None, _cbs_sp, 6.0))]
+        == [(1, 4.0), (1, 5.0), (0, 5.0), (0, 5.0), (1, 6.0), (1, 6.0)])
 R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
         [n > 0 for _, n in _cbs_got] == [False] * 6 + [True] * 2, repr([n for _, n in _cbs_got]))
 _cbs_cut = [_cbs_solve(*cell, rounds=4)[1] for cell in _cbs_cells[:3]]

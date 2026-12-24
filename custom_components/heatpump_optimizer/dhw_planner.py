@@ -406,6 +406,7 @@ class DhwPlanner:
         self.config = config
         self._pv_surplus = pv_surplus
         self._price_known = price_known
+        self.first_builds: dict[bytes, Any] = {}  # of this ``optimize``, for ``dhw_charges.first_build``
         self.charge_runs = charge_runs
 
     def _dhw_planning_prices(
