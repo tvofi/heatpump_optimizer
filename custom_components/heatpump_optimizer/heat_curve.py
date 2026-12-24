@@ -53,6 +53,7 @@ import time
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 from weakref import WeakKeyDictionary
 
@@ -106,6 +107,8 @@ class HeatCurveState:
     #: Set when either kind's due write did not go out: the restore's arm refused it, the entity
     #: stopped reading, or the call raised. :func:`publish` clears it.
     send_failed: bool = False
+    #: When the modelled lag was last advanced (:func:`lag_hours`).
+    lag_at: datetime | None = None
 
 
 _STATES: WeakKeyDictionary[Any, HeatCurveState] = WeakKeyDictionary()
@@ -228,6 +231,14 @@ def ecl110_legacy_payload(
             "pre_heat_urgency": current_action.get("pre_heat_urgency"),
         },
     }
+
+
+def lag_hours(entry: Any, now: datetime, interval_minutes: float) -> float:
+    """Hours the modelled lag advances by: since the last call, else (none yet, or a clock that ran back) one interval."""
+    held = state_for(entry)
+    last, held.lag_at = held.lag_at, now
+    elapsed = -1.0 if last is None else utc_elapsed_seconds(now, last)
+    return (interval_minutes * 60.0 if elapsed < 0.0 else elapsed) / 3600.0
 
 
 def already_sent(last: Ecl110Payload, reported: float, displace_int: int, heat_pump_on: bool) -> bool:
@@ -416,6 +427,8 @@ async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) 
     if domain in DOMAINS:
         target, why, saturated = offset_target(reading, float(displace_int), float(config.heat_curve_offset_band_k))
     if target is None or reading is None:
+        if reading is None or reading.value is None:
+            state_for(entry).send_failed = True  # Home Assistant would drop the call: the write is owed (#3800)
         log_held(entry, "heat_curve_entity", True, "Heat-curve entity %s %s: not written", entity_id, why)
         return False
     log_held(entry, "heat_curve_entity", False)
