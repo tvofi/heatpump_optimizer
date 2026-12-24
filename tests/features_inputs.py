@@ -4866,7 +4866,7 @@ R.check(
     f"fresh {_r12rh_zero_fresh}; dropped {_r12rh_zero_dropped}; healthy {_r12rh_zero_null}",
 )
 try:
-    _r12rh_zero_r = _r12rh._correlations({}).shape
+    _r12rh_zero_r = _r12rh.correlations({}).shape
 except Exception as _r12rh_err:  # noqa: BLE001 - the defect raised here (#4360)
     _r12rh_zero_r = f"raised {type(_r12rh_err).__name__}"
 R.check("#4360: the pairwise correlation matrix of zero rooms is 0 x 0", _r12rh_zero_r == (0, 0), f"{_r12rh_zero_r}")
