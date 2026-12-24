@@ -5,7 +5,7 @@ target=18316ac139aae34ba22847e37cf577de8c60dd02
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=ad05c1d9e6395a1ff173a6980417b41210d36017
 
-derive_closures: NOT RUN to its end yet: running for 61 min, last line: [16:30:51] record tests/edge.py
+derive_closures: NOT RUN to its end yet: running for 64 min, last line: [16:33:53] record tests/validate.py
 closure-check: NOT RUN
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these

@@ -35,3 +35,13 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [16:27:48] record tests/harness_headers.py 
   [16:30:51] done   tests/finite_boundary.py (exit 0)
   [16:30:51] record tests/edge.py 
+  [16:31:53] done   tests/card.mjs (exit 0)
+  [16:31:53] record tests/card_drift.mjs 
+  [16:32:03] done   tests/card_drift.mjs (exit 0)
+  [16:32:03] record tests/features_model.py 
+  [16:32:37] done   tests/edge.py (exit 0)
+  [16:32:37] record tests/features_inputs.py 
+  [16:33:28] done   tests/harness_headers.py (exit 1)
+  [16:33:28] record tests/arch_score_head.py 
+  [16:33:53] done   tests/features_inputs.py (exit 0)
+  [16:33:53] record tests/validate.py 
