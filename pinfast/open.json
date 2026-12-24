@@ -11,6 +11,7 @@
     "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
+    "tests/features_plan.py",
     "tests/guard_pins.py"
    ],
    "crash": {
@@ -36,7 +37,6 @@
     "tests/edge.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
