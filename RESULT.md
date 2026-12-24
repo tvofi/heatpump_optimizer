@@ -44,11 +44,11 @@ PLANNED COMMANDS (rc or status):
  33 PASS rc=0 Show the merge-main bot refusing its own fixtures
  34 PASS rc=0 Show the superseded-run canceller refusing its own fixtures
  35 PASS rc=0 Show the figure-block renderer refusing its own fixtures
- 36 NOT RUN
- 37 NOT RUN
- 38 NOT RUN
- 39 NOT RUN
- 40 NOT RUN
+ 36 PASS rc=0 Show the Dependabot merge decision refusing its own fixtures
+ 37 PASS rc=0 Show the dependency-graph census refusing its own fixtures
+ 38 PASS rc=0 Show the App verdict poster refusing its own fixtures
+ 39 PASS rc=0 Show the verdict bus refusing its own fixtures
+ 40 PASS rc=0 Show the budget-raise gate refusing its own fixtures
  41 NOT RUN
  42 NOT RUN
  43 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 35 of 132 (through step 35)
+STEPS RUN: 40 of 132 (through step 40)
