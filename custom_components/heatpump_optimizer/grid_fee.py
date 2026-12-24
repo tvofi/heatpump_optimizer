@@ -406,6 +406,13 @@ class GridFeeSchedule:
             return self.current_fee(start, entity_value)
         return self.fixed + sum(rule.rate * rule.coverage(start, end) for rule in self.rules)
 
+    def settled_fee(
+        self, start: datetime, end: datetime, point: float, entity_value: float | None = None
+    ) -> float:
+        """``interval_fee``, or ``point`` itself where they agree to rounding."""
+        mean = self.interval_fee(start, end, entity_value)
+        return point if math.isclose(mean, point, rel_tol=1e-9) else mean
+
     def fee_vector(
         self,
         step_starts: list[datetime],
