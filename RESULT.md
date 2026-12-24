@@ -12,6 +12,10 @@ Planned commands (rc, or NOT RUN):
 - (2) | python3 tests/validate.py | rc=0
 - (3) | python3 tests/features_plan.py | rc=0
 - (3) | python3 tests/features_cycle.py | rc=0
+- (4) | python3 tests/entities.py | rc=0
+- (4) | python3 tests/class_ratchet.py | rc=0
+- (4) | python3 tests/doc_claims.py | rc=0
+- (4) | python3 tests/typing_ruler.py | rc=0
 
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
@@ -25,5 +29,41 @@ FAIL lines (sanitized, first 25 per command):
 - ValueError: cannot reshape array of size 0 into shape (0,newaxis)
 - Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
 - Error fetching heatpump_optimizer data: Error updating data; technical detail: r12sc: stop before solve
+- python3 tests/entities.py:
+-   ok   and an unknown language falls back to English rather than a KeyError
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- Traceback (most recent call last):
+- AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+- python3 tests/class_ratchet.py:
+- CONTROL N-leaf-imports-solver refuse --broken: rc=1 (want non-zero, 'FAIL import_errors=1: store')
+- python3 tests/doc_claims.py:
+-   ok   the build exits 0 with no FAIL line
+-   ok   a minimal tree builds: its README and its one row, exit 0, no FAIL line (baseline)
+-   ok   a build that dies without a FAIL line is red, naming its exit
+- Traceback (most recent call last):
+-     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+-     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+- RuntimeError: planted solve failure
 
 VERDICT: INCOMPLETE
