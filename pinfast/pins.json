@@ -29,6 +29,11 @@
     "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off(config) or not fault_hold.held(entry):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF 3d7f52e7": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if unique_id in taken:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/settings_index.py:named_range RETURN_DEL edf2966a": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return f\"{label} ({accepts} {unit})\" if unit else f\"{label} ({accepts})\"",
