@@ -1,0 +1,4 @@
+suite path (tests/run.sh:103):
+check PASS copies of parent before: 1
+reviewer runner's path, custom_components added:
+check FAIL copies of parent before: 2

@@ -1,0 +1,56 @@
+diff of the PR's own diff: da7d20be5e..c5716e3d57 against ebace039ed..638142e321 (hunk headers and delivery rows left out)
+1462a1463,1472
+> diff --git a/tests/mutation_ledger/killed_by/sensor.py/PredictiveInsightSensor.native_value.RETURN_DEL.d7923b87.json b/tests/mutation_ledger/killed_by/sensor.py/PredictiveInsightSensor.native_value.RETURN_DEL.d7923b87.json
+> new file mode 100644
+> --- /dev/null
+> +++ b/tests/mutation_ledger/killed_by/sensor.py/PredictiveInsightSensor.native_value.RETURN_DEL.d7923b87.json
+> +{
+> +  "anchor": "custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.native_value RETURN_DEL d7923b87",
+> +  "killed_by": "tests/typing_ruler.py",
+> +  "old": "        return None",
+> +  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+> +}
+
+--- merged main against head: budgets
+diff --git a/dev/audit/config/class_ratchet.json b/dev/audit/config/class_ratchet.json
+index c64a5f77eb..2a78e58f09 100644
+--- a/dev/audit/config/class_ratchet.json
++++ b/dev/audit/config/class_ratchet.json
+@@ -470,7 +470,7 @@
+     "base": "null"
+    },
+    "gate_self_test": true,
+-   "count": 18
++   "count": 14
+   },
+   "N-step-grid": {
+    "issue": 3783,
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 5dd6364c0b..054865015e 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16326,
++ "class_excess_loc": 16315,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 132,
+  "coordinator_multiassigned_attrs": 99,
+@@ -12,13 +12,13 @@
+  "import_cycle_modules": 0,
+  "in_function_copies": 10,
+  "max_cc": 44,
+- "max_class_loc": 7410,
++ "max_class_loc": 7399,
+  "max_method_loc": 361,
+  "methods_over_150": 13,
+  "methods_over_200": 6,
+- "module_excess_loc": 21469,
++ "module_excess_loc": 21454,
+  "name_kept_members": 35,
+- "recorded_at": "528a8c1ab873eb7edac15d1f30eb3f9dfe9fdd62",
+- "seam_cut_total": 412,
++ "recorded_at": "ed93672c04138000de371b57df5c5c09f228bab3",
++ "seam_cut_total": 410,
+  "unloaded_package_imports": 0
+ }
