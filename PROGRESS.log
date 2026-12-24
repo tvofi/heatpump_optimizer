@@ -22,3 +22,4 @@
 1798103105 CKPT both repairs built; solve CPU on the capped cell 2.5 to 23.8 s, because the served plan fills the tank to its cap and the existing cap repair re-solves; uncapped cells unchanged. Tests next snapshot efb067f064e0
 1798103363 HB alive
 1798103368 INBOX acked through 5
+1798103421 CKPT tests written, 5 of 5 new checks pass; nulls byte-equal old to new on 14 houses (one floor, two floors with hot water, separate tank, combi without a miss); suites running snapshot fe279db95117
