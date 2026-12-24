@@ -1854,6 +1854,8 @@ class SystemIdentification:
         self._sweep: tuple[tuple[int, float], ...] = ()
         #: Hours into the step at a sweep's first command, and the levels commanded since.
         self._first_command: float | None = None
+        #: When :meth:`step` last returned a command. Not persisted.
+        self._commanded_at: datetime | None = None
         self._levels_held: frozenset[int] = frozenset()
         self.probe_run: datetime | None = None
         self.probe_missed: bool = False
@@ -2212,11 +2214,13 @@ class SystemIdentification:
             self.samples[-1].power_kw = house.delivered_heat(thermal_cop, self._step_power)
             if elapsed >= self._step_hours:
                 self._end_step(now)
+            self._commanded_at = now
             return self._step_power
 
         if self.phase == PHASE_RELAX:
             if elapsed >= cfg.relax_hours:
                 self._finish(now)
+            self._commanded_at = now
             return 0.0
 
         return None
@@ -2772,9 +2776,15 @@ class SystemIdentification:
             "result": self.result.as_dict(),
         }
 
-    def interval_in_force(self, configured_min: float) -> float:
-        """Minutes until the next scheduled update, by the phase now; never longer than the configured ones."""
-        return experiment_interval(configured_min, self.phase)
+    def interval_in_force(self, configured_min: float, now: datetime) -> float:
+        """Minutes until the next scheduled update; never longer than the configured ones.
+
+        The experiment's while it runs, and while the command it ended on still stands: that one is due an interval
+        like the others.
+        """
+        due = experiment_interval(configured_min, PHASE_STEP)
+        stands = self._commanded_at is not None and 0.0 <= utc_elapsed_seconds(now, self._commanded_at) < 60.0 * due
+        return due if stands else experiment_interval(configured_min, self.phase)
 
     def state_dict(self) -> dict[str, Any]:
         """Arm-gating fields persisted across restarts (active runs restore armed)."""
