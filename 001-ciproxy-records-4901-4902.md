@@ -9,9 +9,9 @@ ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=
 
 # ciproxy-records-4901-4902: cloud records for the two stamp-batch record PRs
 
-tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except the two result refs. `git fetch --unshallow --tags origin; git fetch origin main refs/pull/4901/head refs/pull/4902/head`. #4901 head ba1276390a0f3a1c4ad4bc9a7e4e90edaf8f3a1b (delivery rows only), #4902 head 77275af45a0152e835c1b31664b383d3d781789c (dev/programme/RULINGS.md only). Set up as `.github/workflows/ci.yml` does.
+tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except the two result refs. `git fetch --unshallow --tags origin; git fetch origin main refs/pull/4901/head refs/pull/4902/head`. #4901 head 8c77f81776c73e4e691c724f8c47dd1860629613 (delivery rows only), #4902 head 77275af45a0152e835c1b31664b383d3d781789c (dev/programme/RULINGS.md only). Set up as `.github/workflows/ci.yml` does.
 For EACH head, in a clean detached checkout with origin/main merged (`python3 tests/env_drift.py --install-merge-driver` first): list the changed files against the merge base (a file outside the description above is a FAIL), run the gate as CI runs it (GATE_SCOPE=auto ./tests/run.sh against origin/main), node tools/policy/policy_lint.mjs, node tools/policy/brief_lint.mjs, python3 tests/closure.py no-copies.
-Publish RESULT.md twice, to refs/heads/ciproxy/4901-ba127639 and refs/heads/ciproxy/4902-77275af4: `head=<head40>`, `target=<head40>`, `main=<sha>`, `tree=<sha>`, every command with its rc, every FAIL line, then a line beginning exactly `VERDICT: PASS` or `VERDICT: FAIL`. Then end.
+Publish RESULT.md twice, to refs/heads/ciproxy/4901-8c77f817 and refs/heads/ciproxy/4902-77275af4: `head=<head40>`, `target=<head40>`, `main=<sha>`, `tree=<sha>`, every command with its rc, every FAIL line, then a line beginning exactly `VERDICT: PASS` or `VERDICT: FAIL`. Then end.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
