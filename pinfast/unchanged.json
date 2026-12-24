@@ -47,6 +47,12 @@
   "seconds": 54.6,
   "harmless": "not needed"
  },
+ "tests/entities.py": {
+  "rc": 1,
+  "failed": 3,
+  "seconds": 1739.9,
+  "harmless": "LIVES"
+ },
  "tests/features.py": {
   "rc": 0,
   "failed": 0,

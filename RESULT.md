@@ -7,7 +7,7 @@ state=partial
 written=35
 survivors=0
 
-36 site(s): 35 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 66 min on 4 workers.
+36 site(s): 35 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 68 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:446 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF -- killed by tests/config_flow_steps.py: Tibber without a token is tibber_token_required
@@ -44,7 +44,8 @@ pinned   custom_components/heatpump_optimizer/switch.py:90 RETURN_DEL -- killed 
 pinned   custom_components/heatpump_optimizer/zone_groups.py:143 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:160 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitt
 pinned   custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF -- killed by tests/features_inputs.py: a save refuses a circuit around the valve beside a wood tank; null control: either alone is admitted
-OPEN custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 13 
+OPEN custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: ['tests/entities.py']; not run: 11 
+UNCHANGED RUN RED tests/entities.py: a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pu
 
-still running: base tests/entities.py for 27 min; null tests/entities.py for 27 min
+still running: custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF tests/features_model.py for 0 min; custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF tests/doc_claims.py for 0 min
 VERDICT: INCOMPLETE

@@ -46,3 +46,4 @@
 {"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 7.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/finite_boundary.py", "seconds": 144.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/features.py", "seconds": 1509.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 16.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
