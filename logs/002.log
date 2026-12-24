@@ -206,3 +206,23 @@
   ok   a flat price curve produces no fictitious saving
   ok   a flat price curve still respects comfort
   ok   a wider price spread yields a larger saving
+  ok   a higher comfort weight is warmer, across the documented range
+  ok   a higher comfort weight saves less, across the documented range
+  ok   the README's comfort-weight table still holds
+  ok   solver noise under an economically nil perturbation stays small
+  ok   a capacity tariff lowers the projected peak
+  ok   and does not wreck comfort doing it
+  ok   a cycling cost reduces compressor starts
+  ok   PV surplus is self-consumed
+  ok   a more efficient heat pump is never worse, and is better somewhere
+  ok   a leakier, larger house costs more to heat
+
+-- Edge conditions
+  ok   all 17 edge conditions produce a sound plan
+  ok   an undersized pump runs flat out rather than giving up
+  ok   negative prices are exploited rather than ignored
+  ok   the baseline scenario plans electric hot water inside the 2 h horizon
+  ok   an external heat source suppresses electric hot water
+  ok   suppression lowers total electric DHW energy, not just moves it
+
+ALL 136 STRESS CHECKS PASSED
