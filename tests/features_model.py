@@ -39,7 +39,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, FakeState, Results
+from harness import FakeEntry, FakeHass, FakeState, Results, with_rows
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
@@ -4704,7 +4704,7 @@ _p5_c = _hy_coord_of(**_p5_cfg)
 _p5_c._optimization_result = replace(
     _p3c_res, power_schedule=[4.0, 4.0, 0.0, 0.0],
     space_cop=[2.7125, 2.5659924612139444, 2.5375, 2.45])
-_p5_d = _p5_c._build_data_dict()
+_p5_d = with_rows(_p5_c._build_data_dict())
 _p5_rows = (_p5_d.get("space_plan") or {}).get("forecast") or []
 _p5_hs = _p5_d.get("hybrid_source") or {}
 
@@ -4771,7 +4771,7 @@ for (_der, _dhw), _want in _p5_dhw_want.items():
     _c = _hy_coord_of(**{**_p5_cfg, _hb_c.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: _der})
     _c._optimization_result = replace(_p5_c._optimization_result, power_schedule=[4.0, 1.4, 0.0, 0.0],
                                       dhw_power_schedule=list(_dhw))
-    _d = _c._build_data_dict()
+    _d = with_rows(_c._build_data_dict())
     _chart = [r.get("heat_price") for r in (_d.get("space_plan") or {}).get("forecast") or []]
     _sensor = (_d.get("hybrid_source") or {}).get("pump_heat_cost")
     if _chart != _want or _sensor != _want:
@@ -4861,7 +4861,7 @@ def _p6_data(mode, derate, dhw, wood, dhw_cop=()):
         _p3c_res, power_schedule=[4.0, 1.4, 0.0, 0.0], dhw_power_schedule=list(dhw), dhw_cop=list(dhw_cop),
         space_cop=_hpr.space_cops(_p3c_tm.ThermalModel(tp), np.array(_p3c_res.outdoor_temps), [None] * 4,
                                   np.array(_p3c_res.buffer_temp_trajectory)))
-    return c._build_data_dict()
+    return with_rows(c._build_data_dict())
 
 
 _p6_flip = [(_p6_data(m, 0.0, [0.0] * 4, True).get("wood_fuel") or {}).get("cheaper_hour_count")
