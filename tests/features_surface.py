@@ -8541,6 +8541,15 @@ R.check(
 _ms_dst = [(_ms_at(3, 29, 1, 45), 1.0, 0.0, None), (_ms_at(3, 29, 3), 5.0, 0.0, None)]
 _ms_parts = _ms_l.interval_parts(_ms_pending(_ms_at(3, 29, 1, 45), _ms_dst), 0.5)
 R.check("the DST night is cut in real minutes", _ms_parts[0].spot == 3.0, repr(_ms_parts))
+# 0.0001 h does not survive the trip through seconds: 0.0001 * 3600 / 3600 != 0.0001.
+_ms_parts = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.0001)
+R.check("an interval left whole carries the elapsed hours exactly", _ms_parts[0].hours == 0.0001, repr(_ms_parts))
+_ms_p = _ms_l.interval_parts(_ms_pending(_ms_t, _ms_hourly), 0.5)[0]
+R.check(
+    "without a surplus a part is priced as one stretch at its own mean, plus its mean fee",
+    _ms_p.priced() == ((0.5, _ms_p.spot + _ms_p.fee, None),),
+    repr(_ms_p.priced()),
+)
 
 R.section("R12: kWh under PV surplus are booked at the export price")
 from datetime import timezone as _ms_tz  # noqa: E402
