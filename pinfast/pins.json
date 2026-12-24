@@ -3,5 +3,15 @@
     "killed_by": "tests/assistant.py",
     "old": "                if item.kind != \"number\" or isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)) or not math.isfinite(float(raw_val)):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:modulation_errors RETURN_DEL 5e4fa825": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/issues.py:clear_issue RETURN_DEL 96c9f042": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return False",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   }
 }

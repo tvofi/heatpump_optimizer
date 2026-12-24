@@ -50,3 +50,7 @@
 17:31:28 harmless comment under tests/features_plan.py: LIVES 1011s
 17:31:34 harmless comment under tests/assistant.py: LIVES 4s
 17:31:34 KILLED custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF by tests/assistant.py (4s): brief scalar/enum/source/size-cap guards raise ValueError; flow handles export/review/setup error branches and dynamic stored save cleanly; admin services raise
+17:34:05 harmless comment under tests/features_actuation.py: LIVES 9s
+17:34:05 KILLED custom_components/heatpump_optimizer/issues.py:107 RETURN_DEL by tests/features_actuation.py (7s): D1-s3-80: a notice whose delete failed once is deleted on the next cycle and then left; null: a delete that lands is made once; one that keeps failing stays not
+17:34:11 harmless comment under tests/typing_ruler.py: LIVES 31s
+17:34:11 KILLED custom_components/heatpump_optimizer/freq_control.py:125 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
