@@ -110,6 +110,7 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
 import heatpump_optimizer as integration
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from homeassistant import const as ha_const
 from heatpump_optimizer import (
     binary_sensor,
@@ -3926,7 +3927,7 @@ def _p2_match_defrost_decides(n, parents):
 
 _P2_STAMPS = {"last_updated", "last_changed", "last_reported"}
 #: The cycle path: where a fenced step's direct call is an unfenced sibling.
-_P2_CYCLE = {"_async_update_data", "async_run_optimization", "_apply_action"}
+_P2_CYCLE = {"_async_update_data", "_solve_tail", "_apply_action"}
 #: Every step the cycle fences at this tree (#1644, F1.3's carry): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
@@ -4374,7 +4375,7 @@ def _p2_registry(sources):
                      "the paired samples' predicted power: below it the ratio is noise",
                  "away.py::estimate_recovery_hours":
                      "a temperature gap in K (target minus room), not a power",
-                 "coordinator.py::HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor":
+                 "fuse_advisor.py::FuseWatch.review":
                      "a comfort shortfall in K (the fuse advisor's breach), not a power",
                  "accuracy.py::pairs_interval":
                      "an elapsed time in hours (the pairing window's lower edge), not a power",
@@ -4584,8 +4585,6 @@ def _p2_registry(sources):
                  and isinstance(n.func.value.op, ast.Sub)),
              owners=["drift.py::utc_elapsed_seconds"], dispositions={
                  "coordinator.py::_utc_age_seconds":
-                     "converts both operands with dt_util.as_utc before subtracting",
-                 "coordinator.py::HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor":
                      "converts both operands with dt_util.as_utc before subtracting",
                  "defrost.py::DefrostWindow._elapsed":
                      "converts both operands with dt_util.as_utc before subtracting",
@@ -32416,11 +32415,14 @@ for _tree in _PKG_TREES.values():
             ):
                 # adopt_plan(coord, value): the value is the second argument.
                 _targets, _value = [_node.func], _node.args[1]
+            elif isinstance(_node, ast.Call) and ast.unparse(_node.func).endswith(".effects.adopt"):
+                # SolvePipeline.cut hands the action it cut to its ``adopt`` effect, first argument.
+                _targets, _value = [_node.func], _node.args[0]
             else:
                 continue
             if not any(
                 isinstance(_t, ast.Attribute)
-                and _t.attr in ("_current_action", "adopt_plan")
+                and _t.attr in ("_current_action", "adopt_plan", "adopt")
                 for _t in _targets
             ):
                 continue
@@ -32440,7 +32442,7 @@ while _pending:
                 _pending.append(_c)
 
 # The derivation has to reach the four D3 named, or it is weaker than the thing
-# it replaces. It reaches five: async_run_optimization is the function that
+# it replaces. It reaches five: SolvePipeline.cut is the function that
 # performs the get_current_action write and D3's list does not contain it -- the
 # list was complete only because the value came from a function that was named.
 R.check(
@@ -51710,7 +51712,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._void_heat_loss_learners'): ('no_fold', _R11_CL_WHY["restore"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_run_optimization'): ('routed', (('coordinator.py', '_interval_measured_heat_kw'),), 'adopts system identification fed by _interval_measured_heat_kw'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_tail'): ('routed', (('coordinator.py', '_interval_measured_heat_kw'),), 'adopts system identification fed by _interval_measured_heat_kw'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_async_earn_heat_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
