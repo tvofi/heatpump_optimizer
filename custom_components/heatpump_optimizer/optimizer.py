@@ -1075,8 +1075,8 @@ def _level_held_state(
         return _emitter_need(model, h, own_temperatures(p, h), *weather0, 0.25, p.slab_heat_transfer_floored)
 
     def held_at(temp: float) -> ThermalState:
-        h = held_zones(model, state, weather0, min(target, temp) if isinstance(target, float) else tuple(
-            min(own, temp) for own in target))
+        h = held_zones(model, state, weather0, tuple(
+            min(own, temp) for own in target) if isinstance(target, tuple) else temp)
         if valved and (h_need := need(h)) > 0.0:
             h.buffer_tank_temperature = valve_hold_temperature(
                 model, h, h_need, outdoor, wind, rain)
@@ -1085,7 +1085,7 @@ def _level_held_state(
     def unreachable(h: ThermalState) -> bool:
         return _held_unreachable(model, h, need(h), weather0, humidity)
 
-    coldest, warmest = (target, target) if isinstance(target, float) else (min(target), max(target))
+    coldest, warmest = (min(target), max(target)) if isinstance(target, tuple) else (target, target)
     held = held_at(warmest)
     if unreachable(held):
         held = _held_at_valve_top(model, held, need(held), weather0, humidity) or _held_bisected(

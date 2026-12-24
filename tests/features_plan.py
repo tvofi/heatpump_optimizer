@@ -9565,6 +9565,17 @@ R.check(
     repr(_nz_mild),
 )
 
+_nz_stock1 = _DspOpt(_DspTM(_DspTP.from_config(_nz_plant())), _DspCfg())
+_nz_stock1.model.params.max_electrical_power = 1.0
+_nz_one = _dsp_om._level_held_state(_nz_stock1.model, _NZ_START, _nz_calm(4, -15.0), 21)
+_nz_leads = [np.zeros(3)]
+R.check(
+    "null: one zone without groups sags to one temperature under a small pump, and its solve descends its own starts alone",
+    _nz_one.room_temperature < 20.0 and _nz_one.zone_temperatures is None
+    and _dsp_om._with_continuation(_nz_stock1, 0, (None, None), [], _nz_leads, 1) is _nz_leads,
+    f"{_nz_one.room_temperature}",
+)
+
 # Behind the valve with a pump large enough, the curve's top is the ceiling. Two level groups settle there, as two
 # floors do; a store room it would heat past its own target is not left there, and the sag caps it.
 _nz_tops = {}
