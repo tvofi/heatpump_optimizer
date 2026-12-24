@@ -1,0 +1,12 @@
+n configured True refusal None RESULT fresh {'second_source': {'capacity_kw': [np.float64(6.0), np.float64(6.0), np.float64(6.0)], 'hold_temp_c': 35.0, 'design_spread_k': 5.0}, 'source_cost': [np.float64(0.77), np.float64(0.77), np.float64(0.77)]} 
+m configured True refusal None RESULT fresh {'second_source': {'capacity_kw': [np.float64(6.0), np.float64(6.0), np.float64(6.0)], 'hold_temp_c': 35.0, 'design_spread_k': 5.0}, 'source_cost': [np.float64(0.77), np.float64(0.77), np.float64(0.77)]} 
+x configured True refusal None RESULT fresh {'second_source': None, 'source_cost': None} 
+n configured True refusal None RESULT stale {'second_source': {'capacity_kw': [np.float64(6.0), np.float64(6.0), np.float64(6.0)], 'hold_temp_c': 35.0, 'design_spread_k': 5.0}, 'source_cost': [np.float64(0.77), np.float64(0.77), np.float64(0.77)]} 
+m configured True refusal None RESULT stale {'second_source': {'capacity_kw': [np.float64(6.0), np.float64(6.0), np.float64(6.0)], 'hold_temp_c': 35.0, 'design_spread_k': 5.0}, 'source_cost': [np.float64(0.77), np.float64(0.77), np.float64(0.77)]} 
+x configured True refusal None RESULT stale {'second_source': None, 'source_cost': None} 
+n configured True refusal None RESULT unavailable {'second_source': None, 'source_cost': None} 
+m configured True refusal None RESULT unavailable {'second_source': None, 'source_cost': None} 
+x configured True refusal None RESULT unavailable {'second_source': None, 'source_cost': None} 
+n configured True refusal None RESULT off {'second_source': None, 'source_cost': None} 
+m configured True refusal None RESULT off {'second_source': None, 'source_cost': None} 
+x configured True refusal None RESULT off {'second_source': None, 'source_cost': None} 
