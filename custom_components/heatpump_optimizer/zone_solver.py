@@ -156,7 +156,8 @@ def _entries(config: OptimizationConfig) -> tuple[Mapping[str, float], ...]:
     if config.zone_bands:
         return config.zone_bands
     if shift := config.zone_shift_c:
-        config = replace(config, **{name: value - shift for name, value in schedule_targets(config).items()})
+        stood: dict[str, Any] = {name: value - shift for name, value in schedule_targets(config).items()}
+        config = replace(config, **stood)
     return tuple(own_figures(config, zone, None, ()) for zone in config.zones)
 
 
@@ -551,10 +552,15 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
     group = _binding(air, h.temp_min_bounds)
     steps = np.arange(group.size)
 
-    def bound(series: np.ndarray | None) -> np.ndarray | None:
-        return None if series is None else series[group, steps]
+    def bound(series: np.ndarray) -> np.ndarray:
+        picked: np.ndarray = series[group, steps]
+        return picked
+
+    def bound_if(series: np.ndarray | None) -> np.ndarray | None:
+        return None if series is None else bound(series)
 
     return replace(
         h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
-        temp_max_bounds=bound(h.temp_max_bounds), comfort_floors=bound(h.comfort_floors),
-        mold_floors=bound(h.mold_floors), away_floor_drops=bound(h.away_floor_drops), room_lifts=bound(h.room_lifts))
+        temp_max_bounds=bound(h.temp_max_bounds), comfort_floors=bound_if(h.comfort_floors),
+        mold_floors=bound_if(h.mold_floors), away_floor_drops=bound_if(h.away_floor_drops),
+        room_lifts=bound_if(h.room_lifts))
