@@ -1,0 +1,9 @@
+UNSELECTED 0
+control, reads=[VERSION] on I2 -> 427 unselected
+4870 --only I2 rc=0 51s RESULT classes=1 controls_run=1 void=2 failed=0
+4870 --only N-instrument-locator rc=0 4s RESULT classes=1 controls_run=1 void=2 failed=0
+4870 --only N-objective-as-money rc=0 3s RESULT classes=1 controls_run=1 void=2 failed=0
+4870 --only N-orphan-doc rc=0 3s RESULT classes=1 controls_run=1 void=2 failed=0
+4870 --only N-uncleared-issue rc=0 28s RESULT classes=1 controls_run=1 void=2 failed=0
+4870 --only N-vocabulary-drift rc=0 2s RESULT classes=1 controls_run=1 void=2 failed=0
+4870 --only N-finally-return rc=0 65s RESULT classes=1 controls_run=0 void=2 failed=0
