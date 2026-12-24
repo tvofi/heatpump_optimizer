@@ -145,7 +145,7 @@ instrument: Show the pin rule refusing every probe and admitting its controls rc
 instrument: Show the GitHub REST client (tools/ci/ghapi.py) refusing its own fixtures rc=0
 instrument: Show the CI prelude (tools/ci/prelude.py) refusing its own fixtures rc=0
 instrument: Show the fast-lane shard planner (tools/ci/shards.py) refusing its own fixtures rc=0
-instrument: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures <nr>
+instrument: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures rc=0
 instrument: Show the gate sweep (tools/ci/sweep.py) refusing its own fixtures <nr>
 instrument: Show the code-scanning alert lister (tools/ci/alert_list.py) refusing its own fixtures <nr>
 instrument: Show the ruleset cut-over instrument (tools/ci/ruleset_cutover.py) refusing its own fixtures <nr>
