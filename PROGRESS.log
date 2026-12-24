@@ -17,3 +17,4 @@
 1798094101 INBOX acked through 2
 1798094219 CKPT trial ref published at 9d911546; entities whole 3293 green there; last scoped script running snapshot b4efbb0266ff
 1798094705 HB alive
+1798094849 CKPT ci_predict refuses the driverless conflict with main b669484a: main merged in, trial ref moved to it, entities whole rerunning snapshot 0176cec0d9d2
