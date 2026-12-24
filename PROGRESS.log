@@ -9,3 +9,4 @@
 1798084366 CKPT mutation proof, waiting on entities and drift snapshot 5952b5894b32
 1798084697 HB alive
 1798084894 HB waiting on entities
+1798085271 CKPT restart reader classified; NOTE 1 applied; entities rerun snapshot ee2a6d7920b7
