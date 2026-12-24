@@ -5,13 +5,13 @@ VERDICT: INCOMPLETE
 head=858965462243bf857608ee04154ce03711103231
 base=72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1 (72bbd506, worktree of the one commit below head)
 tree=9a10e87d00b1881e967f894a51e32b789e322830
-stage=after features
+stage=after features_model
 env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 
 ## Planned commands
 - tests/features_plan.py: rc=1 ok=0 FAIL-lines=0
 - tests/features.py: rc=1 ok=0 FAIL-lines=0
-- tests/features_model.py: NOT RUN
+- tests/features_model.py: rc=1 ok=0 FAIL-lines=0
 - tests/guard_pins.py: NOT RUN
 - tests/optimality.py: NOT RUN
 - tests/manual_plan.py: NOT RUN
@@ -21,6 +21,7 @@ env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 ## Base 72bbd506 reruns of the reds
 - base tests/features_plan.py: rc=0 ok=0 FAIL-lines=0
 - base tests/features.py: rc=0 ok=0 FAIL-lines=0
+- base tests/features_model.py: rc=0 ok=0 FAIL-lines=0
 
 ## Reds on head: FAIL lines with the 3 lines after, and the last 40 lines of the log
 
@@ -114,6 +115,52 @@ last 40 lines:
     |   ok   a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)
     | 
     | 7 of 6489 FEATURE CHECKS FAILED
+```
+
+### tests/features_model.py (rc=1)
+```
+
+last 40 lines:
+    |   ok   coordinator._max_pump_rise, scenario_savings._thermostat_weight, and sysid.step share the part-load law
+    |   ok   sysid books the step, sizes it and tops a probe at the heat the draw delivers, derate 0 the bare product
+    |   ok   a booked draw replays as itself behind a valve at derate 0, 0.2 and 0.3; unvalved the heat goes in as heat
+    |   ok   the hot-water and top-up inverses undo the floored forward law, with and without the outlet's taper
+    |   ok   refill_power_kwh never asks more electricity than the heat it buys, either sign; a warm refill and no heat read as before
+    |   ok   the pump's heat now is the delivered heat: floored at the draw
+    |   ok   every production call of a power inverse carries the COP that floors it
+    |   ok   the planner's coil credit is the walk's own, a wood tank too small to give it included
+    |   ok   the space solve's simulations derate at space + hot water, scalar, batch and published walk to the bit
+    |   ok   a combi store's hot-water charge beside space heat is derated at the level of both
+    |   ok   a walk of the hot water as planned charges the combi store at its own draw, the space leg still at the level of both
+    |   ok   the buffer-cap repair replays and cuts at space + hot water: a two-leg step keeps a higher cap, no derate reads neither
+    |   ok   a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included
+    |   ok   the solver hands its simulations the hot-water plan's draw, and nothing where there is none
+    |   ok   4769 sweep: no modelled store passes its own ceiling at full power or its floor at the tap, over every plant shape
+    |   ok   4769 sweep: a wood tank stays between inlet and its 95 C ceiling, and every COP reader at or under Carnot over -25..20 C
+    |   ok   no derate takes no factor, no flux asks no bound, a step takes one COP, and a light unvalved slab reads alike in the batch
+    |   ok   a space-off step publishes its bare COP whatever hot water draws
+    |   ok   a wood tank's batch track is the scalar walk's
+    |   ok   the combi's floor is the lower of inlet and room: a room under the inlet lets the tank give more
+    |   ok   flow_setpoint_for_level: idle, a missing or non-finite figure and a thin band hold the ceiling; between them it slides; a floor above the ceiling never lifts it
+    |   ok   near the outlet's ceiling the taper binds the forward law, its per-COP reading, and the top-up, which never turns negative
+    |   ok   a zero COP prices a refill, a battery charge and a step finitely, at the floor each reads COP at
+    |   ok   the combi flux a published plan is scored on is derated at space + hot water, one and two zones; at derate 0 the level is not read
+    |   ok   the flux exchange hands the space step a combi flux derated at the level of both legs
+    | Traceback (most recent call last):
+    |   File "/home/user/heatpump_optimizer/tests/features_model.py", line 7756, in <module>
+    |     _pl_opt._combi_flux_exchange(
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         _NS_P6(model=_cl_m, config=None, _pv_surplus=None, _price_known=None, _dhw_requirement=None, _space_avail=None,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<2 lines>...
+    |                heat_loss_factors=None, solar_gains=None, room_heat_kw=None, second_source=None),
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         _NS_P6(charge_runs=None), _lx_sp, _lx_dw, np.ones(4), 5.0)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/optimizer.py", line 1987, in _combi_flux_exchange
+    |     levels.builds = planner.builds
+    |                     ^^^^^^^^^^^^^^
+    | AttributeError: 'types.SimpleNamespace' object has no attribute 'builds'
 ```
 
 ## Reds on base: the same, so that only new reds count
