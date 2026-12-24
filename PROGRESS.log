@@ -16,3 +16,4 @@
 1798088859 CKPT ran selftest:outside-intake rc=0 snapshot ad4491aec422
 1798088863 HB alive
 1798088919 CKPT ran selftest:round-metrics rc=0 snapshot 66cbbf0a7def
+1798088949 CKPT ran selftest:token-ledger rc=1 snapshot b8b9c33f39f8
