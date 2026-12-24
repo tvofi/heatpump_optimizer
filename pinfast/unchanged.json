@@ -57,7 +57,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 434.5,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features.py": {
   "rc": 0,

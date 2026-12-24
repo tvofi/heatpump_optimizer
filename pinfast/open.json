@@ -20,7 +20,8 @@
     "tests/config_flow_steps.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable",
     "tests/assistant.py": "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable",
     "tests/features_surface.py": "TypeError: 'function' object is not subscriptable",
-    "tests/features.py": "TypeError: 'function' object is not subscriptable"
+    "tests/features.py": "TypeError: 'function' object is not subscriptable",
+    "tests/env_drift.py": "subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-go_f_cwb/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-go_f_cwb/w3', '$TMP/env_drift_15w2l_6d/branch.json', "
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -31,7 +32,6 @@
     "tests/class_ratchet.py",
     "tests/deployment_shape.py",
     "tests/entities.py",
-    "tests/env_drift.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
