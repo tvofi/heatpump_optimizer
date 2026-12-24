@@ -6,3 +6,4 @@
 1798149730 HB alive
 1798149871 CKPT heartbeat: tests/entities.py still running (about 25 min in) snapshot 12d9484324d7
 1798150255 DONE batch D entities run published: 1 of 3338 checks red (unpinned cap), ref ciproxy/batchd-3db5c27d-entities at 94ab2bef
+1798150260 DONE finished
