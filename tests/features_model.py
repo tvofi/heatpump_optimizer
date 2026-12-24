@@ -1179,7 +1179,7 @@ R.check(
     f"{_hy_d12} {_hy_wd}",
 )
 
-# The batch twin's store law at its floor: `_valve_two_zone_batch`, lifted
+# The batch twin's store law at its floor: `valve_two_zone_batch`, lifted
 # out of `simulate_trajectory_batch` by this part. A store a tenth of a
 # millikelvin above the coldest zone, the pump off, has less to give than its
 # own loss, so the scalar step zeroes the emitters. The batch twin must too,
@@ -1706,7 +1706,7 @@ _TR_DRIVERS = {
     ("valve_store", "valve_charge_demand"): (
         lambda r: _tr_vs.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
         "more"),
-    ("valve_store", "_valve_two_zone_delivery"): (
+    ("valve_store", "valve_two_zone_delivery"): (
         lambda r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1], "less"),
     ("thermal_model", "ThermalModel.dhw_coast_hours"): (
         lambda r: _tr_tm_model(r).dhw_coast_hours(55.0, 45.0), "less"),

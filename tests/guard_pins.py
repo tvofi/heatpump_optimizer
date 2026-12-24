@@ -1230,13 +1230,13 @@ def _valve_batch_params_pins() -> dict[str, bool]:
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
-            return vsmod._valve_two_zone_delivery(
+            return vsmod.valve_two_zone_delivery(
                 p, s, 0.0, 0.0, loss, vsmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
     out: dict[str, bool] = {}
-    # _valve_two_zone_delivery
+    # valve_two_zone_delivery
     r = valve(False, 0.0, 0.25)
     out["a valved single tank's delivery is bounded by the coldest zone it feeds (D3-wave-19404e3632806509)"] = (
         near(r[:2], [0.5167272727272727, 1.1072727272727272]))
@@ -6202,19 +6202,19 @@ def _pin_msv_4fdd8846():
 
 
 def _msv_valve_delivery(q_buf_loss, ext):
-    """_valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
+    """valve_two_zone_delivery's (q_rad, q_floor) from a 30 C buffer into 20.5/20 C zones, two tanks."""
     import heatpump_optimizer.thermal_model as tm
     import heatpump_optimizer.valve_store as vs
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
     p = tm.ThermalParameters()
-    out = vs._valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
+    out = vs.valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, vs.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
                                       0.25, True)
     return out[0], out[1]
 
 
 def _pin_msv_4f3bbbac():
-    """_valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
+    """valve_two_zone_delivery: two tanks that can back nothing deliver exactly nothing; backed, they deliver (4f3bbbac)."""
     starved, backed = _msv_valve_delivery(1e6, -1e6), _msv_valve_delivery(0.0, 0.0)
     return starved == (0.0, 0.0) and backed[0] > 0.0 and backed[1] > 0.0
 

@@ -49,7 +49,7 @@ from .valve_store import (
     direct_excess_kw, direct_limits, floor_weighted_room, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, two_tank_active, two_zone_lift, two_zone_uas, valve_flow_set,
     valve_ua, charging_outlet_c, dhw_heat_cap_kw, tanks_coupled, two_tank_coupling_kw, PLUMBING_ANSWERS,
-    _direct_two_zone_excess, _two_tank_rates, _valve_two_zone_batch, nzone_flow_set, zone_bypasses_valve,
+    direct_two_zone_excess, two_tank_rates, valve_two_zone_batch, nzone_flow_set, zone_bypasses_valve,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
 from .const import (
@@ -4176,7 +4176,7 @@ class ThermalModel:
                             q_buf_loss, dt, src_i,
                         )
                     elif throttled:
-                        q_rad, q_floor, wood_draw, q_wood_loss = _valve_two_zone_batch(
+                        q_rad, q_floor, wood_draw, q_wood_loss = valve_two_zone_batch(
                             p, (T_upper, T_slab, T_buf, T_wood), flow_set, thermal_power,
                             q_buf_loss, ext, dt, two_tank, (ua_rad, ua_floor, C_buf, C_w),
                         )
@@ -4184,7 +4184,7 @@ class ThermalModel:
                         q_rad = rad_fraction * thermal_power
                         q_floor = (1.0 - rad_fraction) * thermal_power
                         if peak[i] > sure * (ceiling_c - max(T_slab.max(), T_upper.max())):
-                            over_rad, over_floor = _direct_two_zone_excess(p, limits, pump_heat_i, T_upper, T_slab, dt)
+                            over_rad, over_floor = direct_two_zone_excess(p, limits, pump_heat_i, T_upper, T_slab, dt)
                             q_rad = q_rad - over_rad
                             q_floor = q_floor - over_floor
                             over = over_rad + over_floor
@@ -4192,9 +4192,9 @@ class ThermalModel:
                             refused_acc = refused_acc + over
 
                     if two_tank and T_wood is not None:
-                        # The scalar step's own expression (_two_tank_rates).
+                        # The scalar step's own expression (two_tank_rates).
                         q_x = two_tank_coupling_kw(p, pump_heat_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
-                        dT_buf, dT_wood = _two_tank_rates(
+                        dT_buf, dT_wood = two_tank_rates(
                             thermal_power, q_rad, q_floor, q_buf_loss,
                             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
                         )

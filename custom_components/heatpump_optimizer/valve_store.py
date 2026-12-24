@@ -345,7 +345,7 @@ def _valve_draw_circuits(
     """Each emitter circuit behind the valve as ``(ua kW/K, the highest
     water temperature it sees, the zone it heats)``, at the configured
     curve: the circuits ``single_valve_rates`` and
-    ``_valve_two_zone_delivery`` draw through (a direct slab sees raw tank
+    ``valve_two_zone_delivery`` draw through (a direct slab sees raw tank
     water, so no curve caps it)."""
     p = model.params
     if p.nzone_active:
@@ -931,7 +931,7 @@ def _wood_share_vec(
     return np.where(r1, 1.0, np.where(r2, v2, v3))
 
 
-def _valve_two_zone_delivery(
+def valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
     q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
 ) -> tuple[float, float, float, float, float]:
@@ -1044,12 +1044,12 @@ def _valve_two_zone_delivery(
     return q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss, C_w
 
 
-def _valve_two_zone_batch(
+def valve_two_zone_batch(
     p: ThermalParameters, temps: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None],
     flow_set: float, thermal_power: np.ndarray, q_buf_loss: np.ndarray, ext: Any,
     dt: float, two_tank: bool, plant: tuple[float, float, float, float],
 ) -> tuple[np.ndarray, np.ndarray, Any, Any]:
-    """The batch twin of ``_valve_two_zone_delivery``'s store law.
+    """The batch twin of ``valve_two_zone_delivery``'s store law.
 
     ``temps`` is the upper floor, slab, tank and wood tank. ``plant`` is the
     batch's hoisted radiator and floor conductances and tank and wood
@@ -1143,7 +1143,7 @@ def _stores_backing(
     return scale, zero, wood_draw, q_wood_loss
 
 
-def _two_tank_rates(
+def two_tank_rates(
     thermal_power: Any, q_rad: Any, q_floor: Any, q_buf_loss: Any, wood_draw: Any,
     ext: Any, q_wood_loss: Any, C_buf: float, C_w: float, q_x: Any = None,
 ) -> tuple[Any, Any]:
@@ -1166,7 +1166,7 @@ def _two_tank_rates(
     )
 
 
-def _direct_two_zone_excess(
+def direct_two_zone_excess(
     p: ThermalParameters, limits: tuple[float, float, float], pump_heat_kw: Any, upper_c: Any, slab_c: Any, dt_hours: float,
 ) -> tuple[Any, Any]:
     """What an unvalved two-zone plant's radiators and floor each cannot pass
@@ -1178,11 +1178,11 @@ def _direct_two_zone_excess(
     )
 
 
-def _step_two_zone_excess(
+def step_two_zone_excess(
     p: ThermalParameters, limits: tuple[float, float, float] | None, metered: bool,
     pump_heat_kw: float, upper_c: float, slab_c: float, dt_hours: float,
 ) -> tuple[float, float]:
-    """:func:`_direct_two_zone_excess` for one scalar step: nothing on a
+    """:func:`direct_two_zone_excess` for one scalar step: nothing on a
     metered one or from a pump at rest, nor where ``direct_limits`` certifies
     the whole heat."""
     if metered or not pump_heat_kw:
@@ -1190,7 +1190,7 @@ def _step_two_zone_excess(
     limits = limits or direct_limits(p, dt_hours)
     if pump_heat_kw <= limits[2] * (limits[1] - (upper_c if upper_c > slab_c else slab_c)):
         return 0.0, 0.0
-    return _direct_two_zone_excess(p, limits, pump_heat_kw, upper_c, slab_c, dt_hours)
+    return direct_two_zone_excess(p, limits, pump_heat_kw, upper_c, slab_c, dt_hours)
 
 
 def _zone_balance(zones: ZoneArrays, zone_loss_kw_k: np.ndarray, ua: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -1270,7 +1270,7 @@ def nzone_valve_delivery(
     p: ThermalParameters, node: np.ndarray, tanks: tuple[np.ndarray, np.ndarray | None], flow_set: float,
     thermal_power: np.ndarray, ext: float, dt_hours: float, source: SourceStep | None, *, emitter_factor: float = 1.0,
 ) -> ZoneDelivery:
-    """:func:`_valve_two_zone_delivery` for any number of circuits, over a batch.
+    """:func:`valve_two_zone_delivery` for any number of circuits, over a batch.
 
     ``node`` is what each circuit heats, ``[B, K]``. ``tanks`` is the tank and
     the wood tank, ``None`` where it is not its own store. The stores back the

@@ -28,7 +28,7 @@ import numpy as np
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
 from .valve_store import (
-    SourceStep, _step_two_zone_excess, _two_tank_rates, _valve_two_zone_delivery, buffer_capacity, buffer_loss_kw,
+    SourceStep, step_two_zone_excess, two_tank_rates, valve_two_zone_delivery, buffer_capacity, buffer_loss_kw,
     combi_net_floored_kw, coupling_phi, coupling_spread_k, direct_excess_kw, floor_weighted_room,
     lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts, tanks_coupled, two_tank_active,
     two_tank_coupling_kw, two_zone_flow_set, valve_ua,
@@ -244,7 +244,7 @@ def _valved_flows(
         rate = (charge - drawn - loss) / c_buf
     else:
         joined = two_tank_coupling_kw(p, pump_kw, buffer, modelled, (c_buf, c_w), dt)
-        rate, wood_rate = _two_tank_rates(
+        rate, wood_rate = two_tank_rates(
             charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
         wood, wood_refused = _capped(wood_rate, modelled, WOOD_TANK_MAX_TEMP, c_w, dt)
     buffer, refused = _capped(rate, buffer, p.buffer_max_temp, c_buf, dt)
@@ -420,7 +420,7 @@ def step_legacy_two_zone(
     if throttled:
         flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw)
         (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
-         C_w) = _valve_two_zone_delivery(
+         C_w) = valve_two_zone_delivery(
             p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
             emitter_factor=model._emitter_factor,
         )
@@ -436,7 +436,7 @@ def step_legacy_two_zone(
         # -- which is a fair model of this topology and remains the default.
         q_rad_from_buf = rad_fraction * thermal_power
         q_floor_from_buf = (1.0 - rad_fraction) * thermal_power
-        over_rad, over_floor = _step_two_zone_excess(
+        over_rad, over_floor = step_two_zone_excess(
             p, limits, metered, pump_heat_kw, T_upper, T_slab, dt_hours)
         q_rad_from_buf -= over_rad
         q_floor_from_buf -= over_floor
@@ -466,7 +466,7 @@ def step_legacy_two_zone(
         # `C_buf`/`C_w` -- never a floor -- is what the rate, the
         # availability bounds above and `_substeps_and_loss` all use.
         q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
-        dT_buf, dT_wood = _two_tank_rates(
+        dT_buf, dT_wood = two_tank_rates(
             thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,
             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
         )

@@ -382,25 +382,28 @@ class ZoneArrays:
 def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
     """``groups`` as arrays, built once per configuration: a solve asks at every step."""
 
-    def column(name: str) -> np.ndarray:
-        return np.array([getattr(group, name) for group in groups], dtype=np.float64)
+    def column(values: list[Any]) -> np.ndarray:
+        array = np.array(values)
+        array.setflags(write=False)
+        return array
 
-    def share(name: str) -> np.ndarray:
-        shares: np.ndarray = column(name) / column(name).sum()
-        return shares
+    def share(weights: list[float]) -> np.ndarray:
+        return column([weight / sum(weights) for weight in weights])
 
-    arrays = ZoneArrays(
-        c_air=column("thermal_mass_kwh_per_k"), c_slab=column("slab_mass_kwh_per_k"),
-        k_slab=column("slab_transfer_kw_per_k"),
-        is_slab=np.array([group.emitter_kind == "slab" for group in groups]),
-        bypasses_valve=np.array([group.bypasses_valve for group in groups]),
-        ua_share=share("ua_share"), emitter_share=share("emitter_share"),
-        solar_share=share("solar_share"), area_share=share("area_share"),
-        exposure=column("exposure_factor"), conductance=build_inter_zone_matrix(groups),
+    conductance = build_inter_zone_matrix(groups)
+    conductance.setflags(write=False)
+    return ZoneArrays(
+        c_air=column([group.thermal_mass_kwh_per_k for group in groups]),
+        c_slab=column([group.slab_mass_kwh_per_k for group in groups]),
+        k_slab=column([group.slab_transfer_kw_per_k for group in groups]),
+        is_slab=column([group.emitter_kind == "slab" for group in groups]),
+        bypasses_valve=column([group.bypasses_valve for group in groups]),
+        ua_share=share([group.ua_share for group in groups]),
+        emitter_share=share([group.emitter_share for group in groups]),
+        solar_share=share([group.solar_share for group in groups]),
+        area_share=share([group.area_share for group in groups]),
+        exposure=column([group.exposure_factor for group in groups]), conductance=conductance,
     )
-    for name in arrays.__slots__:
-        getattr(arrays, name).setflags(write=False)
-    return arrays
 
 
 def fold_groups(values: np.ndarray) -> Any:
