@@ -267,7 +267,10 @@ async def publish_ecl110_topics(
             )
         except Exception as err:
             sent = False
-            _LOGGER.error("Error publishing ECL110 direct displace MQTT command: %s", err)
+            log_held(hass, f"ECL110 publish to {set_topic}", True, "Error publishing ECL110 direct displace MQTT command: %s", err,
+                     exc_info=err)
+        else:
+            log_held(hass, f"ECL110 publish to {set_topic}", False)
 
     # Backward compatibility path: optional legacy JSON command topic.
     if command_topic:
@@ -285,7 +288,10 @@ async def publish_ecl110_topics(
             )
         except Exception as err:
             sent = False
-            _LOGGER.error("Error publishing ECL110 legacy MQTT command: %s", err)
+            log_held(hass, f"ECL110 publish to {command_topic}", True, "Error publishing ECL110 legacy MQTT command: %s", err,
+                     exc_info=err)
+        else:
+            log_held(hass, f"ECL110 publish to {command_topic}", False)
     return sent
 
 

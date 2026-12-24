@@ -546,6 +546,9 @@
     "manual_plan_invalid_expires_at": {
       "message": "Ogiltigt expires_at \"{expires_at}\": inte en datumtid i ISO 8601-format"
     },
+    "manual_plan_no_hot_water": {
+      "message": "Inget varmvatten är konfigurerat för {entry_ids}: det finns ingen tank att köra tiderna på"
+    },
     "away_invalid_return_time": {
       "message": "Ogiltig return_time \"{return_time}\": inte ett datum med tid"
     },

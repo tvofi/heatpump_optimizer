@@ -8162,6 +8162,8 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
 R.section("R12-SEAM-services-repairs-F: services and repairs")
 
 import json as _sf_json  # noqa: E402
+import logging as _sf_logging  # noqa: E402
+from datetime import datetime as _sf_dt, timedelta as _sf_td, timezone as _sf_tz  # noqa: E402
 from pathlib import Path as _sf_Path  # noqa: E402
 from types import SimpleNamespace as _SfNS  # noqa: E402
 from harness import FakeEntry as _SfEntry, FakeHass as _SfHass, FakeState as _SfState  # noqa: E402
@@ -8170,6 +8172,7 @@ from homeassistant.exceptions import HomeAssistantError as _SfError, ServiceVali
 from heatpump_optimizer import config_flow as _sf_flow, issues as _sf_issues  # noqa: E402
 from heatpump_optimizer import repairs as _sf_repairs, services as _sf_svc  # noqa: E402
 from heatpump_optimizer import setpoint_check as _sf_sp, solve_gate as _sf_gate, topology as _sf_topo  # noqa: E402
+from heatpump_optimizer import coordinator as _sf_coordinator, heat_curve as _sf_curve  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
 
@@ -8196,40 +8199,67 @@ def _sf_refusal(call):
     return None
 
 
-# -- D6-s6-03: a release takes down each notice its own memory holds raised ------
-def _sf_raise_all(coord):
-    """Every notice raised on a change, put up with the memory that remembers it."""
-    guard, held = coord._legionella, _sf_arb.state_for(coord)
-    coord._tibber_outage_cycles, coord._pump_mode_expired_notice = 1, True
-    guard.off_step.signature, guard.overdue_notice, guard.mode_block_notice = (60.0, 55.0, 5.0, 55.0, 60.0), 9, 3
-    guard.ceiling_notice, guard.reverted_notice, guard.write_failed_notice = (60.0, 50.0, 7.0), True, True
-    held.retry, held.cooling_asked, held.return_unheld = {"mode": None}, True, True
-    ids = ["price_feed_stale", "pump_mode_unreadable", "dhw_legionella_off_step", "dhw_legionella_overdue",
-           "dhw_legionella_mode_blocked", "dhw_legionella_above_setpoint", "dhw_disinfection_reverted",
-           "dhw_disinfection_write_failed", "pump_write_ignored", "pump_mode_cooling", "pump_mode_cooling_kept"]
-    for issue_id in ids:
-        _sf_issues.set_issue(coord.hass, issue_id, True)
-    return ids
-
-
-_sf_one = _sf_coord()
-_sf_ids = _sf_raise_all(_sf_one)
-_sf_issues.set_issue(_sf_one.hass, "dhw_legionella_unreachable", True, persistent=True)
-_sf_before = _sf_up(_sf_one.hass)
+# -- D6-s6-03, D10-s2-02: a notice belongs to the entries that hold it --------------
+_SF_CHANGED = ("price_feed_stale", "pump_mode_unreadable", "dhw_legionella_off_step", "dhw_legionella_overdue",
+               "dhw_legionella_mode_blocked", "dhw_disinfection_write_failed", "pump_write_ignored", "pump_mode_cooling",
+               "pump_mode_cooling_kept")
+_sf_one = _sf_coord(entry_id="a")
+_sf_other = _sf_coord(entry_id="b", hass=_sf_one.hass)
+for _sf_id in _SF_CHANGED:
+    _sf_issues.set_issue(_sf_one.hass, _sf_id, True, entry_id="a")
+_sf_issues.set_issue(_sf_one.hass, "dhw_legionella_unreachable", True, persistent=True, entry_id="a")
+_sf_up_before = _sf_up(_sf_one.hass)
+_sf_other._release_registrations()
+_sf_up_other = _sf_up(_sf_one.hass)
 _sf_one._release_registrations()
-_sf_after = _sf_up(_sf_one.hass)
 R.check(
-    "D6-s6-03: an entry's release clears every notice its memory holds raised, and leaves the persistent one",
-    set(_sf_ids) < set(_sf_before) and _sf_after == ["dhw_legionella_unreachable"],
-    f"{len(_sf_before)} up, left {_sf_after}",
+    "D6-s6-03: an entry's release clears each notice it holds that a restart would drop, and keeps the persistent "
+    "one; another entry's release clears none of them",
+    len(_sf_up_before) == 10 and _sf_up_other == _sf_up_before
+    and _sf_up(_sf_one.hass) == ["dhw_legionella_unreachable"],
+    f"{_sf_up_before} {_sf_up_other} {_sf_up(_sf_one.hass)}",
 )
-_sf_two_a = _sf_coord(entry_id="a")
-_sf_two_b = _sf_coord(entry_id="b", hass=_sf_two_a.hass)
-_sf_raise_all(_sf_two_a)
-_sf_two_b._release_registrations()
+
+
+def _sf_shown(hass, issue_id="x"):
+    return [i[2]["translation_placeholders"].get("of") for i in getattr(hass, "issues", []) if i[1] == issue_id]
+
+
+_sf_h, _sf_seen = _SfHass({}), []
+for _sf_up_now, _sf_by in ((True, "a"), (True, "b"), (False, "b"), (False, "b"), (False, "a"), (True, "a"), (True, "b"), (False, None)):
+    _sf_issues.set_issue(_sf_h, "x", _sf_up_now, placeholders={"of": str(_sf_by)}, entry_id=_sf_by)
+    _sf_seen.append(_sf_shown(_sf_h))
 R.check(
-    "D6-s6-03: with two entries, the release of one that raised nothing leaves the other's notices up",
-    _sf_up(_sf_two_a.hass) == sorted(_sf_ids), f"{_sf_up(_sf_two_a.hass)}",
+    "D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's "
+    "values, and goes with the last hold or a clear naming no entry",
+    _sf_seen == [["a"], ["b"], ["a"], ["a"], [], ["a"], ["b"], []], f"{_sf_seen}",
+)
+
+
+def _sf_healthy_second(faulty):
+    """The notices ``faulty`` raises on entry a, and those left once a healthy entry b has judged the same."""
+    hass = _SfHass({"number.dhw": _SfState("40", attributes={"min": 30, "max": 55, "step": 1, "unit_of_measurement": "°C"}),
+                    "sensor.price": _SfState("1", attributes={"unit_of_measurement": "bananas"})})
+    for entry_id, data in (("a", faulty), ("b", {})):
+        coord = _sf_coord(entry_id=entry_id, hass=hass, **data)
+        _sf_coordinator._audit_price_units(hass, coord.effective_config, entry_id)
+        _sf_sp.evaluate(coord)
+        coord._audit_lower_floor_sensor()
+        coord._audit_comfort_band()
+        coord._audit_grid_fee(coord._grid_fee_schedule(), None)
+        if entry_id == "a":
+            raised = set(_sf_up(hass))
+    return raised, set(_sf_up(hass))
+
+
+_sf_pair = _sf_healthy_second(dict(
+    price_source="entity", price_entity="sensor.price", dhw_setpoint_entity="number.dhw", dhw_enabled=True,
+    dhw_tank_volume=200.0, dhw_legionella_enabled=True, dhw_legionella_temperature=60.0, two_zone_mode="on",
+    space_setpoint_entity="number.gone", target_temperature=29.0, max_temperature=23.0, mixing_valve_mode="manual",
+    mixing_valve_target=30.0, grid_fee_rules="00:00-24:00=-5", quiet_silent_windows="22:00-06:00"))
+R.check(
+    "D10-s2-02: a healthy second entry deletes none of the first one's notices",
+    len(_sf_pair[0]) >= 8 and _sf_pair[0] == _sf_pair[1], f"raised {sorted(_sf_pair[0])}, lost {sorted(_sf_pair[0] - _sf_pair[1])}",
 )
 
 
@@ -8493,6 +8523,100 @@ R.check(
     and _sf_none is not None and _sf_none[0] == "restore_learned_snapshot_no_snapshot"
     and all(got[2] == _SF_EN["exceptions"][got[0]]["message"].format(**got[1]) for got in (_sf_undo, _sf_none)),
     f"{_sf_undo} {_sf_none}",
+)
+
+
+# -- D1-s3-79: a failure that lasts is logged once when it starts, and once when it ends --
+class _SfLines(_sf_logging.Handler):
+    def __init__(self):
+        super().__init__(_sf_logging.INFO)
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append((record.levelname, record.getMessage()))
+
+
+async def _sf_repeat(call, refusing, cycles=5):
+    """The ERROR lines of ``cycles`` failing calls, and the INFO line of the first one that lands."""
+    log, root = _SfLines(), _sf_logging.getLogger("heatpump_optimizer")
+    held, disabled = root.level, _sf_logging.root.manager.disable
+    _sf_logging.disable(_sf_logging.NOTSET)
+    root.setLevel(_sf_logging.INFO)
+    root.addHandler(log)
+    try:
+        for refusing[0] in [True] * cycles + [False] * 2:
+            await call()
+    finally:
+        root.removeHandler(log)
+        root.setLevel(held)
+        _sf_logging.disable(disabled)
+    return (sum(level == "ERROR" for level, _ in log.lines), sum(text.startswith("Resolved") for _, text in log.lines))
+
+
+def _sf_failing():
+    refusing, coord = [False], _sf_coord({"number.freq": _SfState("30", attributes={"min": 20.0, "max": 120.0}),
+                                          "switch.pump": _SfState("off")},
+                                         compressor_freq_entity="number.freq", freq_control_mode="control",
+                                         heat_pump_switch_entity="switch.pump")
+
+    async def refused(*_a, **_k):
+        if refusing[0]:
+            raise RuntimeError("refused")
+    coord.hass.services.async_call = refused
+    return refusing, coord
+
+
+async def _sf_log_counts():
+    counts = {}
+    for name, topics in (("ECL110 set topic", ("set", None)), ("ECL110 command topic", (None, "cmd"))):
+        refusing, coord = _sf_failing()
+        counts[name] = await _sf_repeat(
+            lambda c=coord, t=topics: _sf_curve.publish_ecl110_topics(c.hass, *t, 0, False, 1, {}), refusing)
+    refusing, coord = _sf_failing()
+    counts["supply switch"] = await _sf_repeat(lambda: _sf_arb.switch_supply(
+        coord.hass, coord.entry, coord.effective_config, "switch.pump", True, "test"), refusing)
+    refusing, driven = _sf_failing()
+    driven._freq_map.recommend = lambda *_a: 45.0
+
+    async def frequency():
+        driven._freq_last_write = None
+        driven._freq_watchdog.reset()
+        await driven._command_frequency()
+    counts["compressor frequency"] = await _sf_repeat(frequency, refusing)
+    return counts
+
+
+_sf_counts = _fl_aio.run(_sf_log_counts())
+R.check(
+    "D1-s3-79: an ECL110 publish, a supply write and a frequency write that fail five cycles running log one ERROR, "
+    "and one line when they land again",
+    len(_sf_counts) == 4 and set(_sf_counts.values()) == {(1, 1)}, f"{_sf_counts}",
+)
+
+
+# -- D17-s3-05: a manual plan's hot-water slots need a tank, as a boost does --------
+def _sf_pin(slots, dhw):
+    at = _sf_schedule_hass({}, dhw_enabled=dhw)
+    pinned = []
+
+    async def pin(override):
+        pinned.append(override)
+        return {}
+    at.entry.runtime_data.async_apply_manual_plan = pin
+    got = _sf_refusal(_sf_svc.handle_apply_manual_plan(at.hass, _SfNS(data=slots)))
+    return got[0] if got else len(pinned)
+
+
+_sf_from = _sf_dt.now(_sf_tz.utc).replace(microsecond=0) + _sf_td(hours=1)
+_sf_slot = [{"start": _sf_from.isoformat(), "end": (_sf_from + _sf_td(hours=1)).isoformat()}]
+_sf_pins = [_sf_pin(slots, dhw) for slots, dhw in (
+    ({"dhw_slots": _sf_slot}, False), ({"dhw_slots": _sf_slot}, True), ({"space_slots": _sf_slot}, False),
+    ({"dhw_slots": [], "space_slots": _sf_slot}, False))]
+R.check(
+    "D17-s3-05: apply_manual_plan refuses hot-water slots on an entry without hot water; with a tank, or with space "
+    "slots or an empty hot-water list, the plan is pinned",
+    _sf_pins == ["manual_plan_no_hot_water", 1, 1, 1] and "manual_plan_no_hot_water" in _SF_EN["exceptions"],
+    f"{_sf_pins}",
 )
 
 

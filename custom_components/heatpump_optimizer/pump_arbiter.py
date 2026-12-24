@@ -365,6 +365,11 @@ class ArbiterInputs:
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
 
+    @property
+    def entry_id(self) -> str | None:
+        """The entry whose notices a pass raises (``issues.create_issue``)."""
+        return getattr(self.entry, "entry_id", None)
+
     def room_c(self) -> float | None:
         """The room the rails judge, °C; ``None`` is unknown, as a stand-in is (R11-D12-no-indoor-house)."""
         return getattr(self.state, "room_temperature", None) if self.house_measured else None
@@ -1540,7 +1545,7 @@ def hold(coord: Any, now: datetime) -> None:
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
             if held.retry.pop(slot, None) is not None and not held.retry:
-                issues.clear_issue(coord.hass, ISSUE_IGNORED)
+                issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             continue
         del held.written[slot]
         held.misses[slot] = held.misses.get(slot, 0) + 1
@@ -1577,6 +1582,7 @@ def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], n
         coord.hass,
         DOMAIN,
         ISSUE_IGNORED,
+        coord.entry.entry_id,
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_IGNORED,
@@ -1889,7 +1895,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
             _forget(held)
-            issues.clear_issue(coord.hass, ISSUE_IGNORED)
+            issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             await _persist(coord)
         if inp.mode == MODE_OFF:
             return
@@ -1897,7 +1903,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     closed = _observe(held, inp, duty, now, faulted)
     await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
-    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp.hass, held, faulted):
+    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):
         return
     await _adopt(inp, coord.entry, held, now)
     hold(coord, now)
@@ -1910,7 +1916,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     await _write_night_schedule(coord, inp, now)
 
 
-def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
+def _fault_stands(inp: ArbiterInputs, held: ArbiterState, faulted: bool) -> bool:
     """Whether a latched fault suspends this pass (:mod:`fault_hold`).
 
     Nothing is compared or written: the space reading before the next write
@@ -1921,7 +1927,7 @@ def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
     if faulted:
         held.space_before = None
         held.retry.clear()
-        issues.clear_issue(hass, ISSUE_IGNORED)
+        issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
     return faulted
 
 
@@ -2012,11 +2018,12 @@ async def switch_supply(hass: Any, entry: Any, config: Any, entity_id: str, on: 
     try:
         if on or await off_restore.async_arm(hass, entry, config, SUPPLY):
             await _send_supply(hass, entity_id, on)
+            log_held(hass, f"switch write to {entity_id}", False)
             coord = getattr(entry, "runtime_data", None)
             if coord is not None:
                 duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
     except Exception as err:  # noqa: BLE001 -- the next cycle writes again
-        _LOGGER.error("Error toggling heat pump switch %s: %s", entity_id, err)
+        log_held(hass, f"switch write to {entity_id}", True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
 
 
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:

@@ -57,7 +57,8 @@ class ConfigNotices:
       suppresses a repeated create; deleting an absent issue is a no-op.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, entry_id: str | None = None) -> None:
+        self._entry_id = entry_id
         self._raised: dict[str, object] = {}
 
     def report(
@@ -74,14 +75,14 @@ class ConfigNotices:
         issue id); the issue, and so its clearing, stays keyed by the id.
         """
         if offending is None:
-            clear_issue(hass, issue_id)
+            clear_issue(hass, issue_id, self._entry_id)
             self._raised.pop(issue_id, None)
             return
         if self._raised.get(issue_id) == offending:
             return
         set_issue(
             hass, issue_id, True, persistent=True, placeholders=placeholders,
-            translation_key=translation_key,
+            translation_key=translation_key, entry_id=self._entry_id,
         )
         self._raised[issue_id] = offending
 
@@ -106,13 +107,14 @@ def _evaluate(coord: Any, gated: Callable[[float], bool] | None) -> None:
     hass = coord.hass
     config = coord.effective_config
     params = coord.thermal_params
-    _dhw(hass, config, params, gated)
-    _dhw_start(hass, config, params)
-    _space(hass, config)
-    _quiet(hass, config)
+    entry_id = coord.entry.entry_id
+    _dhw(hass, config, params, gated, entry_id)
+    _dhw_start(hass, config, params, entry_id)
+    _space(hass, config, entry_id)
+    _quiet(hass, config, entry_id)
 
 
-def _dhw_start(hass: Any, config: dict[str, Any], params: Any) -> None:
+def _dhw_start(hass: Any, config: dict[str, Any], params: Any, entry_id: str | None = None) -> None:
     """One warning when this pump cannot hold the hot-water minimum.
 
     A pump with a start hysteresis (``dhw_hysteresis_entity``) starts a charge
@@ -139,10 +141,11 @@ def _dhw_start(hass: Any, config: dict[str, Any], params: Any) -> None:
             "target": f"{target:.1f}",
             "hysteresis": "" if hysteresis is None else f"{hysteresis:.1f}",
         },
+        entry_id=entry_id,
     )
 
 
-def _quiet(hass: Any, config: dict[str, Any]) -> None:
+def _quiet(hass: Any, config: dict[str, Any], entry_id: str | None = None) -> None:
     """#1910: one warning when silent rows cannot be enforced.
 
     tvofi's chosen fallback (2026-09-30): normal operation with a warning.
@@ -159,6 +162,7 @@ def _quiet(hass: Any, config: dict[str, Any]) -> None:
         ISSUE_QUIET,
         silent_unenforceable(config, hass.states.get),
         placeholders={"entity": entity_id or ""},
+        entry_id=entry_id,
     )
 
 
@@ -168,7 +172,7 @@ def _dhw_floor(params: Any) -> float:
     return floor if disinfection is None else max(floor, float(disinfection))
 
 
-def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None) -> None:
+def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None, entry_id: str | None = None) -> None:
     # "" for an unconfigured entity, which every reader below treats as unset.
     entity_id = EntryConfig.from_mapping(config).dhw_setpoint_entity or ""
     pump, unit = setpoint_and_unit(hass, entity_id) or (None, None)
@@ -204,12 +208,14 @@ def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None) -> N
         "entity": entity_id,
     }
     set_issue(
-        hass, ISSUE_DHW, active, fixable=True, placeholders=placeholders, data=data
+        hass, ISSUE_DHW, active, fixable=True, placeholders=placeholders, data=data, entry_id=entry_id
     )
-    _dhw_maximum(hass, params, entity_id, grid)
+    _dhw_maximum(hass, params, entity_id, grid, entry_id)
 
 
-def _dhw_maximum(hass: Any, params: Any, entity_id: str, grid: SetpointGrid | None) -> None:
+def _dhw_maximum(
+    hass: Any, params: Any, entity_id: str, grid: SetpointGrid | None, entry_id: str | None = None,
+) -> None:
     """One warning while the set-point entity cannot reach the configured temperature.
 
     Not fixable: a write at the maximum clears :data:`ISSUE_DHW` and still
@@ -226,13 +232,14 @@ def _dhw_maximum(hass: Any, params: Any, entity_id: str, grid: SetpointGrid | No
             "maximum": "" if top_c is None else f"{top_c:.4g}",
             "target": f"{floor:.4g}",
         },
+        entry_id=entry_id,
     )
 
 
-def _space(hass: Any, config: dict[str, Any]) -> None:
+def _space(hass: Any, config: dict[str, Any], entry_id: str | None = None) -> None:
     entity_id = EntryConfig.from_mapping(config).space_setpoint_entity
     if not entity_id:
-        set_issue(hass, ISSUE_SPACE, False)
+        set_issue(hass, ISSUE_SPACE, False, entry_id=entry_id)
         return
     readable = read_setpoint(hass, entity_id) is not None
     set_issue(
@@ -240,4 +247,5 @@ def _space(hass: Any, config: dict[str, Any]) -> None:
         ISSUE_SPACE,
         not readable,
         placeholders={"entity": entity_id},
+        entry_id=entry_id,
     )

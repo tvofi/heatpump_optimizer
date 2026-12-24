@@ -8,8 +8,8 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
 from typing import Any
+from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
 
@@ -21,9 +21,28 @@ DOCUMENTATION_URL = "https://github.com/tvofi/heatpump_optimizer"
 _LOGGER = logging.getLogger(__name__)
 
 
-def create_issue(hass: Any, domain: str, issue_id: str, **kwargs: Any) -> None:
-    """Raise a repair notice, defaulting the documentation link (#558 F2)."""
+#: Per Home Assistant, each notice's holders: entry id -> what that entry raised.
+_HOLDERS: WeakKeyDictionary[Any, dict[str, dict[str, dict[str, Any]]]] = WeakKeyDictionary()
+
+
+def _holders(hass: Any, issue_id: str) -> dict[str, dict[str, Any]]:
+    """The entries that hold ``issue_id`` now; none for a ``hass`` that cannot be keyed."""
+    try:
+        return _HOLDERS.setdefault(hass, {}).setdefault(issue_id, {})
+    except TypeError:
+        return {}
+
+
+def create_issue(hass: Any, domain: str, issue_id: str, entry_id: str | None = None, **kwargs: Any) -> None:
+    """Raise a repair notice, defaulting the documentation link (#558 F2).
+
+    ``entry_id`` is the entry whose state it speaks of. A notice id is shared
+    by every entry, so its holders are kept (D10-s2-02): :func:`clear_issue`
+    of one entry leaves another's up, and :func:`release` drops an entry's own.
+    """
     kwargs.setdefault("learn_more_url", DOCUMENTATION_URL)
+    if entry_id is not None:
+        _holders(hass, issue_id)[entry_id] = kwargs
     ir.async_create_issue(hass, domain, issue_id, **kwargs)
 
 
@@ -37,6 +56,7 @@ def set_issue(
     placeholders: dict[str, str] | None = None,
     data: dict[str, Any] | None = None,
     translation_key: str | None = None,
+    entry_id: str | None = None,
 ) -> None:
     """Raise or clear one repair: the writer every pure finding feeds.
 
@@ -47,7 +67,7 @@ def set_issue(
     an absent one does nothing.
     """
     if not raise_it:
-        clear_issue(hass, issue_id)
+        clear_issue(hass, issue_id, entry_id)
         return
     kwargs: dict[str, Any] = {
         "is_fixable": fixable,
@@ -59,35 +79,49 @@ def set_issue(
         kwargs["is_persistent"] = True
     if data is not None:
         kwargs["data"] = data
-    create_issue(hass, DOMAIN, issue_id, **kwargs)
+    create_issue(hass, DOMAIN, issue_id, entry_id, **kwargs)
 
 
-def clear_issue(hass: Any, issue_id: str) -> None:
-    """Clear one repair, best-effort: a failed clear is logged, never raised."""
+def clear_issue(hass: Any, issue_id: str, entry_id: str | None = None) -> None:
+    """Clear one repair, best-effort: a failed clear is logged, never raised.
+
+    For ``entry_id``'s part only: while another entry holds the notice it
+    stays, showing what that entry raised. Without one, for every holder.
+    """
+    held = _holders(hass, issue_id)
+    if entry_id is None:
+        held.clear()
+    mine = held.pop(entry_id, None) if entry_id is not None else None
     try:
-        ir.async_delete_issue(hass, DOMAIN, issue_id)
+        if not held:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+        elif mine is not None:
+            ir.async_create_issue(hass, DOMAIN, issue_id, **list(held.values())[-1])
     except Exception as err:  # noqa: BLE001 - clearing is best-effort
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
 
 
-def clear_raised(hass: Any, raised: Mapping[str, bool]) -> None:
-    """At an entry's release, clear each notice its own memory still holds raised.
+def release(hass: Any, entry_id: str) -> None:
+    """At an entry's release, clear the notices it holds that a restart would drop.
 
-    A notice raised on a change is cleared on the opposite change, by the
-    instance that remembers raising it. Saving an option reloads the entry, so
-    the next instance never raised it and would leave it up (D6-s6-03). It goes
-    here instead, and a cause that stands raises it again from the empty
-    memory. ``raised`` is the releasing entry's own, so a second entry's
-    notice stays.
+    A notice raised on a change is cleared by the instance that remembers
+    raising it. Saving an option reloads the entry, so the next instance never
+    raised it and left it up (D6-s6-03). A cause that stands raises it again.
+    A persistent notice stays: its fact is in a store or the configuration.
     """
-    for issue_id, up in raised.items():
-        if up:
-            clear_issue(hass, issue_id)
+    try:
+        notices = dict(_HOLDERS.get(hass, {}))
+    except TypeError:
+        return
+    for issue_id, held in notices.items():
+        if not held.get(entry_id, {"is_persistent": True}).get("is_persistent"):
+            clear_issue(hass, issue_id, entry_id)
+        held.pop(entry_id, None)
 
 
 def note_price_outage(
     hass: Any, reason: str, cycles: int, exc_info: bool, covering: list[float] | bool,
-    stale: tuple[str, dict[str, str]] | None = None,
+    stale: tuple[str, dict[str, str]] | None = None, entry_id: str | None = None,
 ) -> bool:
     """Log one failed price fetch, raise its repair, and say whether planning goes on.
 
@@ -109,7 +143,7 @@ def note_price_outage(
         _LOGGER.debug("%s", reason, exc_info=exc_info)
     if bridged:  # once raised it stays through the failed update; recovery clears it
         key, placeholders = stale or ("price_feed_stale", {"error": reason})
-        set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key)
+        set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key, entry_id=entry_id)
     return bridged
 
 

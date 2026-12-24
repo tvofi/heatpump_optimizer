@@ -546,6 +546,9 @@
     "manual_plan_invalid_expires_at": {
       "message": "Virheellinen expires_at \"{expires_at}\": ei ole ISO 8601 -päivämäärä ja kellonaika"
     },
+    "manual_plan_no_hot_water": {
+      "message": "Kohteelle {entry_ids} ei ole määritetty lämmintä vettä: varaajaa, jolle ajat asetettaisiin, ei ole"
+    },
     "away_invalid_return_time": {
       "message": "Virheellinen return_time \"{return_time}\": ei ole päivämäärä ja kellonaika"
     },

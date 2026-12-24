@@ -1388,9 +1388,12 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
             translation_placeholders=err.placeholders,
         ) from err
 
+    targets = _manual_targets(hass, target_entry)
+    if data.get("dhw_slots"):  # an empty list pins nothing on
+        _refuse_hot_water_without_tank(targets, "manual_plan_no_hot_water", "there is no tank to run the slots on")
     applied: dict[str, Any] = {}
     first = True
-    for entry_id, coord in _manual_targets(hass, target_entry):
+    for entry_id, coord in targets:
         # Reuse the already-validated override for the first (usually only)
         # entry; give any further entries their own copy so the transient
         # safety-release annotations of one never bleed into another.
