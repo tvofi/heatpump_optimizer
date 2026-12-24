@@ -65,7 +65,7 @@ instrument: Show the dependency-graph census refusing its own fixtures rc=0
 instrument: Show the App verdict poster refusing its own fixtures rc=0
 instrument: Show the verdict bus refusing its own fixtures rc=0
 instrument: Show the budget-raise gate refusing its own fixtures rc=0
-instrument: Show the machinery ratchet refusing its own fixtures <nr>
+instrument: Show the machinery ratchet refusing its own fixtures rc=0
 instrument: Show the CodeQL leg scope refusing every unsafe skip <nr>
 instrument: Show the merge fast path refusing its own fixtures <nr>
 instrument: Show the P3 move ledger and holdout check refusing their own fixtures <nr>
