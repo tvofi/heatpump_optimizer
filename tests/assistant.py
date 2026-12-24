@@ -2013,6 +2013,20 @@ def test_hostile_answers() -> None:
                 bad.append((key, value[:12], repr(out)[:60]))
     R.check(f"each of {len(keys) * len(values)} hostile key and value pairs is one answer, its refusal a value the service can send",
             bad == [], repr(bad[:4]))
+    one = '{"key": "k", "value": [1], "reason": "r"}'
+    item = assistant._CatalogItem(
+        key="k", page="p", label="k", section=None, kind="boolean", minimum=None, maximum=None, step=None, unit=None, options=())
+    whys = {}
+    for why, count, marked, items in (
+        ("duplicate-key", 2, {"k"}, {"k": item}), ("not-suggestible", 1, set(), {}), ("not-in-this-installation", 1, {"k"}, {})):
+        catalog = assistant.CatalogSnapshot(
+            items=items, marked_keys=frozenset(marked), all_option_keys=frozenset({"k"}), owning_pages={})
+        out = assistant.parse_tuning_answer(
+            '{"format": "%s", "items": [%s]}' % (assistant.ANSWER_FORMAT_VERSION, ", ".join([one] * count)),
+            catalog, {}, lambda _cfg: (False,) * 5)
+        whys[why] = (out.refused[-1].reason_class, out.refused[-1].value)
+    R.check("a container is shown by its type whichever reason refuses it",
+            whys == {why: (why, "list") for why in whys}, repr(whys))
     edge = [parsed(envelope(str(n), key="no_such_key")).refused[0].value for n in (2**63 - 1, 2**63, -(2**63) + 1)]
     R.check("a refused integer is shown up to 64 bits signed, by its type past that",
             edge == [2**63 - 1, "int", -(2**63) + 1], repr(edge))
@@ -2053,7 +2067,7 @@ def test_hostile_answers() -> None:
         for n in (100, 6_000, 24_000):
             assistant._sanitize_reason("[(" * n)
     R.check("the reason's link patterns scan a bounded text whatever the reply's length",
-            seen == [200, assistant._MAX_RAW_REASON_CHARS, assistant._MAX_RAW_REASON_CHARS], repr(seen))
+            seen == [200, 800, 800], repr(seen))
     R.check("a reason of ordinary length is sanitised whole, as before",
             assistant._sanitize_reason("see [the *guide*](http://x/y) " + "a" * 300) == "see the guide " + "a" * 185 + "…",
             assistant._sanitize_reason("see [the *guide*](http://x/y) " + "a" * 300))
