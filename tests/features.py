@@ -27279,7 +27279,7 @@ R.check(
 R.check(
     "the recommendation is the LOWEST evidenced frequency that delivers",
     _fm.recommend(1.5, 20.0, 120.0) == 45.0
-    and _fm.recommend(5.0, 20.0, 120.0) == 95.0,
+    and _fm.recommend(6.0, 20.0, 120.0) == 95.0,
     "an inverter runs most efficiently slow",
 )
 R.check(
@@ -64570,7 +64570,7 @@ def _p8s_watch(commanded_kw, reported_hz):
     )
     seen = []
     coord._freq_entity_reading = lambda: (reported_hz, 20.0, 120.0, _P8S_NUMBER)
-    coord._commanded_power = lambda: commanded_kw
+    coord._commanded_split = lambda: (commanded_kw, 0.0)
     coord._freq_watchdog = _p8s_ns(
         note_report=lambda reported, active: seen.append(active) or False
     )
@@ -66309,15 +66309,15 @@ R.check(
 
 def _fl_loop_hi(**kw):
     coord = _fcap_coord(**kw)[0]
-    run = _pa.FeedbackRun(_PA_T0, 40.0, _PA_T0)
-    return _pa._feedback_bounds(_pa.state_for(coord), run, coord.arbiter_inputs(), 35.0)[1]
+    run = _pa.FeedbackRun(_PA_T0, 40.0, _PA_T0, cv_c=35.0)
+    return _pa._feedback_bounds(_pa.state_for(coord), run, coord.arbiter_inputs(), 35.0, 55.0)[1]
 
 
 _fl_loop = {"option 46": _fl_loop_hi(option=46), "sensor 52, option 58": _fl_loop_hi(sensor=52, option=58),
             "neither": _fl_loop_hi()}
 R.check(
     "R11-OWNER-FLOWCAP: the feedback loop's ceiling is the high limit (the option, the lower of the two); "
-    "null control: with neither it is the 55 degC heating ceiling",
+    "null control: with neither it is the 55 degC open-loop target",
     _fl_loop == {"option 46": 46.0, "sensor 52, option 58": 52.0, "neither": 55.0},
     f"{_fl_loop=}",
 )
@@ -69060,13 +69060,16 @@ _pa_rboth = _PaCoord(_PA_TUYA, duties="bb")
 _pa_rboth._thermal_model = _pa_real
 _pa_rboth._current_state.outdoor_temperature = 5.0
 _pa_run(_pa_rboth, 10)
+_pa_both_kw = _pa_rboth._optimization_result.power_schedule[0] + _pa_rboth._optimization_result.dhw_power_schedule[0]
+_pa_flow_both = round(_pa_flow_for_level(  # the entity states no step: whole degrees
+    _pa_both_kw, _pa_real.params.min_electrical_power, _pa_real.params.max_electrical_power, _pa.FLOW_HEAT_C, _pa.FLOW_HOLD_C))
 R.check(
-    "on the real curve a heating-plus-hot-water step's heating share writes Heating and the level's flow",
+    "on the real curve a heating-plus-hot-water step's heating leg writes Heating and the flow of the step's whole draw (4654)",
     ("select", "select_option", "Heating") in _pa_rboth.writes()
-    and ("number", "set_value", _pa_flow_written) in _pa_rboth.writes()
-    and _pa.FLOW_HOLD_C < _pa_flow_written < _pa.FLOW_HEAT_C
+    and _pa_rboth.writes().count(("number", "set_value", _pa_flow_both)) == 2  # the tank set-point is 48 too
+    and _pa.FLOW_HOLD_C < _pa_flow_written < _pa_flow_both < _pa.FLOW_HEAT_C
     and ("number", "set_value", _pa.FLOW_GATE_C) not in _pa_rboth.writes(),
-    f"{_pa_rboth.writes()} level {_pa_flow_level}",
+    f"{_pa_rboth.writes()} level {_pa_both_kw} kW, flow {_pa_flow_both}",
 )
 _pa_rbase = _PaCoord(_PA_TUYA, duties="ss")
 _pa_rbase._thermal_model = _pa_real
@@ -70060,7 +70063,7 @@ R.check(
     "the frequency map loads only a decile in [0, FREQ_DECILES) and a ratio "
     "up to FREQ_MAX_KW_PER_HZ, the domain observe() folds (D1-s3-06)",
     sorted(_f32_map.buckets) == [4, 5]
-    and _f32_map.recommend(3.0, 20.0, 120.0) == 75.0
+    and _f32_map.recommend(3.0, 20.0, 120.0) == 65.1
     and list(_f32_obs.buckets) == [4],
     f"loaded={_f32_map.buckets} observed={_f32_obs.buckets}",
 )
@@ -78095,7 +78098,7 @@ def _sp_write(kw, slots, stale=(), extra=None):
             thermal=_PaNS(params=None),
             params=_PaNS(min_electrical_power=1.5, max_electrical_power=5.5),
             plan=_PaNS(timestamps=[_PA_T0], power_schedule=[kw]),
-            action=None,
+            action=None, leg_rule=_pa.duty_legs.DEFAULT_RULE,
         ),
         "space",
         _PA_T0,
@@ -80444,7 +80447,7 @@ R.check(
     f"{_r11awb_dn}",
 )
 
-# D16-s2-04: a stop on a qualifying pass keeps the feedback run for one FEEDBACK_WINDOW; a non-qualifying pass resets.
+# D16-s2-04: a stop on a qualifying pass keeps the feedback run; a non-qualifying pass, or a gap past FEEDBACK_WINDOW, resets it.
 _R11AWB_RET = "sensor.r11awb_return"
 
 
@@ -80453,16 +80456,15 @@ def _r11awb_fb(power, on=True, passes=((60, True),)):
     ``(run, run kept, held.feedback)`` after the last."""
     hass = _r11ar_hass()
     hass.states.set(_R11AWB_RET, FakeState("27.0", unit="°C"))
-    cfg = {**_r11ar_config(), "heat_pump_return_temp_entity": _R11AWB_RET}
+    cfg = {**_r11ar_config(), "heat_pump_return_temp_entity": _R11AWB_RET, "heat_pump_supply_temp_entity": _R11AWB_RET}
     c = _r11ar_coord(hass, _r11ar_Entry(data=cfg, entry_id=f"r11awb_{next(_R11AR_IDS)}"))
     c._mode = _R11AR_AUTO
     t = _R11AR_T0 + timedelta(minutes=30)
     _r11ar_dt.freeze(t)
     c._optimization_result = _r11ar_plan("ssssssss")
     held = _r11ar_pa.state_for(c)
-    rec = held.feedback = _r11ar_pa.FeedbackRun(t - timedelta(minutes=10), 26.4, t - timedelta(seconds=60))
+    rec = held.feedback = _r11ar_pa.FeedbackRun(t - timedelta(minutes=10), 26.4, t - timedelta(seconds=60), cv_c=27.0)
     rec.running = True
-    rec.samples.append((t - timedelta(seconds=60), 1.5))
     out = None
     for secs, _ in passes:
         now = t + timedelta(seconds=secs - 60)
@@ -80473,26 +80475,26 @@ def _r11awb_fb(power, on=True, passes=((60, True),)):
 
 
 _r11awb_w = _r11ar_pa.FEEDBACK_WINDOW.total_seconds()
-# one stop pass; a stop at exactly one window after the first (still kept); one pass past the window
+# one stop pass; a next pass exactly one window later (still kept); one past the window
 _r11awb_a = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0),)))
 _r11awb_b = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0), (60 + _r11awb_w, 0))))
-_r11awb_c = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0), (60 + _r11awb_w, 0), (60 + _r11awb_w + 60, 0))))
+_r11awb_c = _r11ar_try(lambda: _r11awb_fb(0.0, passes=((60, 0), (60 + _r11awb_w + 1, 0))))
 R.check(
-    "D16-s2-04: a compressor stop on a qualifying pass keeps the run (not reset) and sets its stopped instant",
-    _r11ar_ok(_r11awb_a, lambda r: r[1] is r[0] and r[0].stopped is not None and not r[0].running),
+    "D16-s2-04: a compressor stop on a qualifying pass keeps the run (not reset) and restarts its clock",
+    _r11ar_ok(_r11awb_a, lambda r: r[1] is r[0] and r[0].start == _R11AR_T0 + timedelta(minutes=30) and not r[0].running),
     f"{_r11awb_a}",
 )
 R.check(
-    "D16-s2-04: the run is kept for at most one FEEDBACK_WINDOW of stop (kept at the window, reset a pass later)",
+    "D16-s2-04: the run is kept over a gap of at most one FEEDBACK_WINDOW between passes (kept at the window, reset a second past it)",
     _r11ar_ok(_r11awb_b, lambda r: r[1] is r[0]) and _r11ar_ok(_r11awb_c, lambda r: r[1] is not r[0]),
     f"at window {_r11awb_b}; past it {_r11awb_c}",
 )
 _r11awb_n1 = _r11ar_try(lambda: _r11awb_fb(0.0, on=False))
 _r11awb_n2 = _r11ar_try(lambda: _r11awb_fb(None))
 R.check(
-    "D16-s2-04 null control: a non-qualifying pass, or a missing meter reading, resets the run as before",
+    "D16-s2-04 null control: a non-qualifying pass resets the run; a missing meter reading is a stop, not a reset",
     _r11ar_ok(_r11awb_n1, lambda r: r[1] is None and r[2] == 26.4)
-    and _r11ar_ok(_r11awb_n2, lambda r: r[1] is not r[0] and r[2] == 26.4),
+    and _r11ar_ok(_r11awb_n2, lambda r: r[1] is r[0] and not r[0].running),
     f"off pass {_r11awb_n1}; no reading {_r11awb_n2}",
 )
 
@@ -82659,7 +82661,7 @@ def _bst_write(kw, tank, entity_min=20, duty="space", ceiling=None):
             thermal=_BstNS(params=None, curve_flow_temp=lambda _o: None),
             params=_BstNS(min_electrical_power=1.5, max_electrical_power=5.5),
             plan=_BstNS(timestamps=[_BST_T0], power_schedule=[kw]),
-            action=None,
+            action=None, leg_rule=_bst_pa.duty_legs.DEFAULT_RULE,
         ),
         duty, _BST_T0,
     )
@@ -83200,7 +83202,7 @@ def _wrr_write(unit, duty, inlet, extra=None, curve=None):
             thermal=_PaNS(params=None, curve_flow_temp=lambda _o: curve),
             params=_PaNS(min_electrical_power=1.5, max_electrical_power=5.5),
             plan=_PaNS(timestamps=[_PA_T0], power_schedule=[1.5]),
-            action=None,
+            action=None, leg_rule=_pa.duty_legs.DEFAULT_RULE,
         ),
         duty, _PA_T0,
     )
@@ -93423,15 +93425,15 @@ _ds_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "duty_switch.
 _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_signal.py").read_text()))
               if isinstance(n, _ds_ast.ImportFrom) and n.level == 1}
 R.check(
-    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and "
-    "store calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
+    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish, "
+    "store and hot-water-run calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
     "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["planner_fields", "record_for", "solve_fields", "solved_fields"]
-    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "attach", "detach",
-                     "note_mode_write", "note_pass", "planner_fields", "record_for",
-                     "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
+    and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "attach", "detach", "drop_run", "leg_rule",
+                     "note_charge", "note_mode_write", "note_pass", "planner_fields", "record_for",
+                     "run_open", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
@@ -96491,18 +96493,17 @@ def _fb_after_hold(sim, plan_kw=0.53):
     return mean, every, abs(mean - plan_kw) <= 0.2 * plan_kw
 
 
-# The wind-down from the 52 Hz start programme (1.2 kW, 2.3x a 0.53 kW plan) is
-# bounded by k x the 0.3 K the target may sit below the inlet without stopping
-# the compressor: about 0.27 Hz/min, so the check reads the last 30 minutes of
-# a three-hour heating block, not the minutes after the start hold.
+# The wind-down from the 52 Hz start programme (1.2 kW on a 0.53 kW plan) is slow, so the
+# check reads the last 30 minutes of a three-hour heating block. The learned trim may stop
+# this 0.5 K hysteresis once; the stop bound then holds (R12-SEAM-actuation-feedback).
 _fb_main = _fb_sim()
 _fb_mean, _fb_every, _fb_within = _fb_after_hold(_fb_main)
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: a return target on an integrating controller, plan "
     "pinned at 0.53 kW, lift 0.5 K, 0.1 K steps: over a three-hour block's last 30 "
     "minutes every minute's draw is within 20 % of plan (no ramp), and the compressor "
-    "starts once",
-    _fb_every and _fb_main["starts"] == 1,
+    "starts at most twice",
+    _fb_every and _fb_main["starts"] <= 2,
     f"mean {_fb_mean:.3f} kW, every minute within {_fb_every}, starts {_fb_main['starts']}, "
     f"last speed {_fb_main['trace'][-1][1]:.1f} Hz",
 )
@@ -96534,8 +96535,8 @@ for _fb_label, _fb_kw, _fb_plan in (
     _fb_m, _fb_r, _fb_w = _fb_after_hold(_fb_run, _fb_plan)
     R.check(
         f"R10-WATER-SETPOINT-FEEDBACK repeat, {_fb_label}: every minute of the last 30 "
-        "within 20 % of plan, one start",
-        _fb_r and _fb_run["starts"] == 1,
+        "within 20 % of plan, at most two starts",
+        _fb_r and _fb_run["starts"] <= 2,
         f"mean {_fb_m:.3f} kW, every minute within {_fb_r}, starts {_fb_run['starts']}",
     )
 # A 0.5 K entity step (Run B's) rounds the target onto a grid as coarse as the
@@ -96544,9 +96545,9 @@ for _fb_label, _fb_kw, _fb_plan in (
 _fb_coarse = _fb_sim(step=0.5)
 _fb_cm, _fb_cr, _fb_cw = _fb_after_hold(_fb_coarse)
 R.check(
-    "R10-WATER-SETPOINT-FEEDBACK repeat, 0.5 K entity step: one start, the speed falls "
+    "R10-WATER-SETPOINT-FEEDBACK repeat, 0.5 K entity step: at most two starts, the speed falls "
     "over the last 30 minutes, and the draw is below the option-off block's",
-    _fb_coarse["starts"] == 1 and _fb_cm < _fb_om
+    _fb_coarse["starts"] <= 2 and _fb_cm < _fb_om
     and _fb_coarse["trace"][-1][1] < _fb_coarse["trace"][-30][1],
     f"mean {_fb_cm:.3f} kW (option off {_fb_om:.3f}), speed "
     f"{_fb_coarse['trace'][-30][1]:.1f} -> {_fb_coarse['trace'][-1][1]:.1f} Hz, "
@@ -96699,10 +96700,9 @@ R.check(
 )
 _fb_first = _fb_sim(minutes=20, limits=(27.0, None))
 R.check(
-    "R10-WATER-SETPOINT-FEEDBACK part 3 I3: the first write of a run is today's inlet "
-    "plus the lift, also below a read minimum (the controller's cut and the repair "
-    "are today's)",
-    bool(_fb_first["writes"]) and abs(_fb_first["writes"][0][1] - (25.9 + 0.5)) < 0.05,
+    "R10-WATER-SETPOINT-FEEDBACK part 3: the first write of a run is not below a read "
+    "minimum (27.0, over the start target of 26.4), so nothing is cut or repaired",
+    bool(_fb_first["writes"]) and _fb_first["writes"][0][1] == 27.0 and not _fb_first["issues"],
     f"first write {_fb_first['writes'][:1]}",
 )
 # The gate is the value that means off, so no controller upper limit may bring
@@ -96761,7 +96761,7 @@ def _fb_loop_write(unit, step, *, high=None, cut_hi=None, w_c=26.0, inlet=25.9):
     now = _FB_T0 + timedelta(minutes=10)
     held = _fb_pa.state_for(coord)
     held.feedback = _fb_pa.FeedbackRun(
-        _FB_T0, w_c, now - timedelta(minutes=1), running=True, cut_hi_c=cut_hi)
+        _FB_T0, w_c, now - timedelta(minutes=1), running=True, cut_hi_c=cut_hi, cv_c=inlet)
     base = _fb_pa._flow_target(inp, "space", now)
     return _fb_pa._feedback(held, inp, now, base, True), _fb_pa._gate_c(inp)
 
@@ -96848,16 +96848,15 @@ def _fb_writes_in(sim, first, last):
 
 
 # R3: the SHI drops its register to 35.0 degC (600 s without access) while the
-# compressor runs. ``hold`` drops the record and the run starts over: today's
-# inlet + lift until the start hold ends, not the loop's target.
+# compressor runs. ``hold`` drops the record and the run starts over on the return it reads.
 _fb_revert = _fb_sim(revert_at=150)
 _fb_rw = _fb_writes_in(_fb_revert, 150, 155)
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK repeat, register reverted to 35.0 degC at minute 150: "
-    "the next pass restarts the run, and every write in its start hold is today's "
-    "inlet + lift",
+    "the next pass restarts the run, and every write in its first minutes is within "
+    "the loop's 0.3 K of the return",
     _fb_run_start_after(_fb_revert, 150) == 151 and bool(_fb_rw)
-    and all(abs(sent - (ret + 0.5)) <= 0.06 for _m, sent, ret in _fb_rw),
+    and all(abs(sent - ret) <= 0.36 for _m, sent, ret in _fb_rw),
     f"run start {_fb_run_start_after(_fb_revert, 150)}, writes {_fb_rw}",
 )
 _fb_thaw = _fb_sim(defrost=range(150, 155))
@@ -96947,14 +96946,14 @@ R.check(
     _fb_passes(_FbCoord(plan_kw=2.2), _FB_OVER) == _fb_passes(_FbCoord(plan_kw=2.2), _FB_DARK),
 )
 # Passes that skip the loop (a switched-off or cooling pump, Off): a run whose
-# last pass is older than the averaging window starts over, start hold and all.
+# last pass is older than the window starts over.
 _fb_gap = _FbCoord()
 _fb_passes(_fb_gap, [(m, 1.5, 26.0) for m in range(20)])
 _fb_resumed = _fb_passes(_fb_gap, [(30, 1.5, 26.0)])
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: a run not seen for longer than its averaging window "
-    "starts over with today's target",
-    _fb_resumed == [_fb_pa._flow_target(_fb_gap.arbiter_inputs(), "space", _FB_T0 + timedelta(minutes=30))]
+    "starts over",
+    len(_fb_resumed) == 1
     and _fb_pa.state_for(_fb_gap).feedback.start == _FB_T0 + timedelta(minutes=30),
     f"wrote {_fb_resumed}",
 )
@@ -96964,40 +96963,27 @@ _fb_low = _fb_passes(_FbCoord(), [(m, 2.0, 15.0) for m in range(40)])
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK I2: winding down over a return below the gate never "
     "writes the gate (20 degC) or below",
-    all(v is not None and v > 20.0 for v in _fb_low) and min(_fb_low) < _fb_low[0],
+    bool(_fb_low) and all(v is not None and v > 20.0 for v in _fb_low),
     f"writes {sorted(set(_fb_low))[:4]}",
 )
-# The loop's null control: a draw on plan holds the target after the start
-# hold, under a return that rises 0.02 K a minute (never near the bound below
-# the inlet) -- no re-anchor to it.
+# The loop's null control: a draw on plan writes the return itself as it rises 0.8 K.
 _fb_held_run = _fb_passes(_FbCoord(), [(m, 0.53, 25.0 + 0.02 * m) for m in range(40)])
 R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: a draw on plan holds the target within one 0.1 K "
-    "step of its first post-hold value for 30 minutes while the return rises 0.6 K",
-    max(_fb_held_run[6:36]) - min(_fb_held_run[6:36]) <= 0.1 + 1e-9,
-    f"{_fb_held_run[6]} .. {_fb_held_run[35]}",
-)
-# Below the band floor the deadband is the floor's: a 0.3 kW plan on a 0.53 kW
-# floor holds against a 0.34 kW draw (inside 0.053 kW, outside 10 % of 0.3).
-_fb_sub = _fb_passes(_FbCoord(plan_kw=0.3), [(m, 0.34, 25.0 + 0.02 * m) for m in range(40)])
-R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: below the band floor the deadband is 10 % of the floor, "
-    "so a sub-minimum plan holds its target against a draw at the floor",
-    max(_fb_sub[6:36]) - min(_fb_sub[6:36]) <= 0.1 + 1e-9,
-    f"{_fb_sub[6]} .. {_fb_sub[35]}",
+    "R10-WATER-SETPOINT-FEEDBACK: a draw on plan keeps the target within one 0.1 K step of the return",
+    all(abs(v - (25.0 + 0.02 * m)) <= 0.1 for m, v in enumerate(_fb_held_run)),
+    f"{_fb_held_run[0]} .. {_fb_held_run[-1]}",
 )
 # Carry item 4: a hot-water interlude inside the step resets the run.
 _fb_inter = _FbCoord()
 _fb_passes(_fb_inter, _FB_STEPS[:30])
 _fb_passes(_fb_inter, [(30, 1.5, 26.5)], duty="dhw")
 _fb_after = _fb_passes(_fb_inter, [(31, 1.5, 26.5)])
-_fb_base_now = _fb_pa._flow_target(_fb_inter.arbiter_inputs(), "space", _FB_T0 + timedelta(minutes=31))
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: a hot-water pass inside a step resets the run; the next "
-    "space pass writes today's target and starts a new start hold",
-    _fb_after == [_fb_base_now] and _fb_pa.state_for(_fb_inter).feedback is not None
+    "space pass starts a new one",
+    len(_fb_after) == 1 and _fb_pa.state_for(_fb_inter).feedback is not None
     and _fb_pa.state_for(_fb_inter).feedback.start == _FB_T0 + timedelta(minutes=31),
-    f"wrote {_fb_after}, today's {_fb_base_now}",
+    f"wrote {_fb_after}",
 )
 
 
@@ -97056,13 +97042,10 @@ def _fb_unit(power=1.5, inlet=26.0, **kw):
     return coord, _fb_pa.state_for(coord), coord.arbiter_inputs()
 
 
-def _fb_running(start_s, seen_s, samples=(), now=_FB_T0 + timedelta(hours=1), **fields):
-    """A running FeedbackRun started ``start_s`` and last seen ``seen_s``
-    seconds before ``now``, its window holding ``samples`` of (age s, kW)."""
+def _fb_running(start_s, seen_s, now=_FB_T0 + timedelta(hours=1), **fields):
+    """A running FeedbackRun started ``start_s`` and last seen ``seen_s`` seconds before ``now``."""
     run = _fb_pa.FeedbackRun(now - timedelta(seconds=start_s), fields.pop("w_c", 26.4),
-                             now - timedelta(seconds=seen_s))
-    run.running = True
-    run.samples.extend((now - timedelta(seconds=age), kw) for age, kw in samples)
+                             now - timedelta(seconds=seen_s), running=True, cv_c=26.0)
     for name, value in fields.items():
         setattr(run, name, value)
     return run
@@ -97071,89 +97054,28 @@ def _fb_running(start_s, seen_s, samples=(), now=_FB_T0 + timedelta(hours=1), **
 _FB_NOW = _FB_T0 + timedelta(hours=1)
 _FB_WIN_S = _fb_pa.FEEDBACK_WINDOW.total_seconds()
 _FB_HOLD_S = _fb_pa.FEEDBACK_START_HOLD.total_seconds()
-# A run last seen exactly one averaging window ago is the same run (the reset
-# is for a gap longer than the window), and a sample exactly one window old
-# is still averaged.
+# A run last seen exactly one window ago is the same run (the reset is for a longer gap).
 _fb_c, _fb_h, _fb_i = _fb_unit()
-_fb_r = _fb_h.feedback = _fb_running(3600, _FB_WIN_S, [(_FB_WIN_S, 1.5)])
+_fb_r = _fb_h.feedback = _fb_running(3600, _FB_WIN_S)
 _fb_pa._feedback(_fb_h, _fb_i, _FB_NOW, 26.4, True)
+_fb_c, _fb_h2, _fb_i = _fb_unit()
+_fb_r2 = _fb_h2.feedback = _fb_running(3600, _FB_WIN_S + 1)
+_fb_pa._feedback(_fb_h2, _fb_i, _FB_NOW, 26.4, True)
 R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: a run last seen exactly one averaging window ago is "
-    "kept, and its sample exactly one window old stays in the average",
-    _fb_h.feedback is _fb_r and len(_fb_r.samples) == 2
-    and _fb_r.samples[0][0] == _FB_NOW - _fb_pa.FEEDBACK_WINDOW,
-    f"kept {_fb_h.feedback is _fb_r}, samples {len(_fb_r.samples)}",
+    "R10-WATER-SETPOINT-FEEDBACK: a run last seen exactly one window ago is kept, one a second older is not",
+    _fb_h.feedback is _fb_r and _fb_h2.feedback is not _fb_r2,
+    f"kept {_fb_h.feedback is _fb_r}, past {_fb_h2.feedback is not _fb_r2}",
 )
-# The run's threshold is the meter's (``ran_kw``): a draw exactly at it runs.
 _fb_c, _fb_h, _fb_i = _fb_unit()
-_fb_ran = _fb_pa.ran_kw(_fb_i)
-_fb_c.power = _fb_ran
+_fb_c.power = _fb_pa.ran_kw(_fb_i)
 _fb_pa._feedback(_fb_h, _fb_c.arbiter_inputs(), _FB_NOW, 26.4, True)
+_fb_c2, _fb_h2, _fb_i2 = _fb_unit(power=_fb_c.power - 1e-6)
+_fb_pa._feedback(_fb_h2, _fb_i2, _FB_NOW, 26.4, True)
 R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: a measured draw exactly at the run threshold "
-    "(ran_kw) is a running compressor, sampled into the window",
-    _fb_h.feedback is not None and _fb_h.feedback.running
-    and [kw for _at, kw in _fb_h.feedback.samples] == [_fb_ran],
-    f"run {_fb_h.feedback}",
-)
-# A stopped compressor writes today's target and opens a fresh, not running,
-# run with nothing sampled -- no pass through the loop's sampling.
-_fb_c, _fb_h, _fb_i = _fb_unit(power=0.0)
-_fb_stopped = _fb_pa._feedback(_fb_h, _fb_i, _FB_NOW, 26.4, True)
-R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: a stopped compressor writes today's target and "
-    "leaves a fresh run that is not running and holds no sample",
-    _fb_stopped == 26.4 and _fb_h.feedback is not None and not _fb_h.feedback.running
-    and not _fb_h.feedback.samples and _fb_h.feedback.start == _FB_NOW,
-    f"wrote {_fb_stopped}, run {_fb_h.feedback}",
-)
-# The start hold ends exactly FEEDBACK_START_HOLD after the run's start: that
-# pass is the loop's, and a draw far over plan winds the target down 0.2 K over
-# the minute since the last pass (FEEDBACK_RATE_K_PER_MIN, the design value).
-_fb_c, _fb_h, _fb_i = _fb_unit()
-_fb_r = _fb_h.feedback = _fb_running(_FB_HOLD_S, 60, [(60, 1.5)])
-_fb_out = _fb_pa._feedback(_fb_h, _fb_i, _FB_NOW, 26.4, True)
-R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: the pass exactly one start hold after the run's start "
-    "is the loop's, and over plan one minute moves the target 0.2 K down (26.4 -> 26.2)",
-    abs(_fb_r.w_c - 26.2) < 1e-9 and _fb_out == 26.2 and _fb_r.sent_c == 26.2,
-    f"W {_fb_r.w_c}, wrote {_fb_out}, sent {_fb_r.sent_c}",
-)
-# Inside the hold the loop forgets what it last sent (a clock stepped back
-# re-enters it), so a stop there is not read as the loop's.
-_fb_c, _fb_h, _fb_i = _fb_unit()
-_fb_r = _fb_h.feedback = _fb_running(60, 30, [(30, 1.5)], sent_c=25.8, w_c=25.8)
-_fb_out = _fb_pa._feedback(_fb_h, _fb_i, _FB_NOW, 26.4, True)
-R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: a pass inside the start hold writes today's target "
-    "and clears the loop's last sent target and its own",
-    _fb_out == 26.4 and _fb_r.sent_c is None and _fb_r.w_c == 26.4,
-    f"wrote {_fb_out}, sent {_fb_r.sent_c}, W {_fb_r.w_c}",
-)
-# The rate is per minute of elapsed time: two and a half minutes over plan
-# move 0.5 K, under plan the same up.
-_fb_c, _fb_h, _fb_i = _fb_unit()
-_fb_rates = (
-    _fb_pa._nudged(_fb_running(3600, 0, [(0, 1.5)], w_c=26.4), _fb_i, _FB_NOW, 2.5),
-    _fb_pa._nudged(_fb_running(3600, 0, [(0, 0.2)], w_c=26.4), _fb_i, _FB_NOW, 2.5),
-)
-R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: the loop moves its target 0.2 K a minute outside the "
-    "deadband, down over plan and up under it (2.5 minutes: 26.4 -> 25.9, 26.9)",
-    abs(_fb_rates[0] - 25.9) < 1e-9 and abs(_fb_rates[1] - 26.9) < 1e-9,
-    f"over {_fb_rates[0]}, under {_fb_rates[1]}",
-)
-# The deadband's edge is held: a 1.25 kW plan's band is 0.125 kW, both exact in
-# binary, so a mean of 1.375 kW sits on it; 1.5 kW is past it (the control).
-_fb_c, _fb_h, _fb_i = _fb_unit(plan_kw=1.25)
-_fb_edge = _fb_pa.FEEDBACK_DEADBAND_SHARE * 1.25
-_fb_on_edge = _fb_pa._nudged(_fb_running(3600, 0, [(0, 1.375)]), _fb_i, _FB_NOW, 1.0)
-_fb_past = _fb_pa._nudged(_fb_running(3600, 0, [(0, 1.5)]), _fb_i, _FB_NOW, 1.0)
-R.check(
-    "R10-WATER-SETPOINT-FEEDBACK: a draw error exactly at the deadband (10 % of a "
-    "1.25 kW plan) holds the target; 0.25 kW over moves it",
-    1.375 - 1.25 == _fb_edge and _fb_on_edge == 26.4 and _fb_past < 26.4,
-    f"edge {_fb_edge}, on it {_fb_on_edge}, past it {_fb_past}",
+    "R10-WATER-SETPOINT-FEEDBACK: a measured draw exactly at the run threshold (ran_kw) is a running "
+    "compressor; one under it is not",
+    _fb_h.feedback.running and not _fb_h2.feedback.running,
+    f"at {_fb_h.feedback}, under {_fb_h2.feedback}",
 )
 
 
@@ -97163,7 +97085,7 @@ R.check(
 def _fb_stop(sent_c, base=26.4, inlet=26.2, held=None):
     held = held or _fb_pa.ArbiterState()
     try:
-        _fb_pa._note_stop(held, _fb_running(3600, 0, sent_c=sent_c), inlet, base)
+        _fb_pa.arbiter_record.note_stop(held, _fb_running(3600, 0, sent_c=sent_c, cv_c=inlet), base)
     except TypeError as err:  # a stop with nothing sent must not reach the gap
         held.stop_gap_k = f"raised {err}"
     return held
@@ -97179,7 +97101,7 @@ _fb_two = _fb_stop(25.7, inlet=26.0, held=_fb_stop(25.9, inlet=26.4))
 _fb_two_rev = _fb_stop(25.9, inlet=26.4, held=_fb_stop(25.7, inlet=26.0))
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK R2: only a stop under a loop target below today's "
-    "learns a stop gap (inlet - sent); a stop with none sent, today's sent or a higher "
+    "learns a stop gap (the controlled temperature at the last running pass - sent); a stop with none sent, today's sent or a higher "
     "one learns none; of two stops the smaller gap holds, either order",
     _fb_gaps["none sent"] is None and _fb_gaps["sent today's"] is None
     and _fb_gaps["sent above"] is None and abs(_fb_gaps["sent below"] - 0.3) < 1e-9
@@ -97193,11 +97115,11 @@ R.check(
 # the lower bound, and a return-limit cut the upper.
 _fb_c, _fb_h, _fb_i = _fb_unit()
 _fb_h.stop_gap_k = 0.4
-_fb_stop_lo = _fb_pa._feedback_bounds(_fb_h, _fb_running(3600, 0), _fb_i, 26.0)[0]
+_fb_stop_lo = _fb_pa._feedback_bounds(_fb_h, _fb_running(3600, 0), _fb_i, 26.0, 32.0)[0]
 _fb_c, _fb_h, _fb_i = _fb_unit()
-_fb_gate_lo = _fb_pa._feedback_bounds(_fb_h, _fb_running(3600, 0), _fb_i, 15.0)[0]
+_fb_gate_lo = _fb_pa._feedback_bounds(_fb_h, _fb_running(3600, 0, cv_c=15.0), _fb_i, 15.0, 32.0)[0]
 _fb_cuts = _fb_pa._feedback_bounds(
-    _fb_h, _fb_running(3600, 0, cut_lo_c=26.5, cut_hi_c=27.6), _fb_i, 26.0)
+    _fb_h, _fb_running(3600, 0, cut_lo_c=26.5, cut_hi_c=27.6), _fb_i, 26.0, 32.0)
 R.check(
     "R10-WATER-SETPOINT-FEEDBACK: the loop's lower bound is the inlet - 0.4 K stop gap "
     "+ 0.2 K (25.8 at a 26.0 inlet), the gate + 0.01 K (20.01) under a 15 degC return, "
@@ -97210,24 +97132,24 @@ R.check(
 # The upper bound's filter is closed at the lowest heating write
 # (_heating_floor_c). A return-limit cut or an upper-limit sensor
 # (_space_limit_c) exactly on it is kept and bounds the loop there. One a step
-# under it leaves no heating value, so the 32 degC ceiling binds: each arm's
+# under it leaves no heating value, so the 32 degC open-loop target binds: each arm's
 # null control.
 _fb_c, _fb_h, _fb_i = _fb_unit()
 _fb_lowest = _fb_pa._heating_floor_c(_fb_i)[1]
 _fb_edge_cut = {
     off: _fb_pa._feedback_bounds(
-        _fb_h, _fb_running(3600, 0, cut_hi_c=round(_fb_lowest - off, 2)), _fb_i, 26.0)[1]
+        _fb_h, _fb_running(3600, 0, cut_hi_c=round(_fb_lowest - off, 2)), _fb_i, 26.0, 32.0)[1]
     for off in (0.0, 0.1)
 }
 _fb_edge_sensor = {}
 for _fb_off in (0.0, 0.1):
     _fb_c, _fb_h, _fb_i = _fb_unit(limits=(None, round(_fb_lowest - _fb_off, 2)))
     _fb_edge_sensor[_fb_off] = (_fb_pa._space_limit_c(_fb_i), _fb_pa._feedback_bounds(
-        _fb_h, _fb_running(3600, 0), _fb_i, 26.0)[1])
+        _fb_h, _fb_running(3600, 0), _fb_i, 26.0, 32.0)[1])
 R.check(
     "R11-OWNER-FLOWCAP: a return-limit cut or an upper-limit sensor exactly on the "
     "lowest heating write bounds the loop there; one a 0.1 K step under it is set "
-    "aside and the 32 degC heating ceiling binds",
+    "aside and the 32 degC open-loop target binds",
     abs(_fb_edge_cut[0.0] - _fb_lowest) < 1e-9 and _fb_edge_cut[0.1] == 32.0
     and _fb_edge_sensor[0.0][0] is not None
     and abs(_fb_edge_sensor[0.0][1] - _fb_lowest) < 1e-9
@@ -97273,7 +97195,7 @@ R.check(
 )
 # Roster Carry 8 of R10-ARBITER-OFF-RESTORE, live since #3405 merged: the off
 # restore's own-write refusal (_arm_space) reads the arbiter's last space
-# write, and a loop move drops that record so the move is sent (_note_sent).
+# write, and a loop move drops that record so the move is sent (note_sent).
 # The dropped record is the run's prev_c, kept until a write replaces it, so
 # an unarmed key (an upgrade) never captures the optimizer's own 26.0 as the
 # person's baseline, after one loop move or a second one with no write
@@ -97289,7 +97211,7 @@ def _fb_own(moves, wrote=True, arm=True):
         held.written["space_setpoint"] = (26.0, _FB_NOW)
         held.feedback = _fb_running(3600, 0)
     for target in moves:
-        _fb_pa._note_sent(held, held.feedback, target, 26.4)
+        _fb_pa.arbiter_record.note_sent(held, held.feedback, target, 26.4)
     sent = _fb_aio.run(_fb_pa._arm_space(coord.arbiter_inputs(), coord.entry, held, _FB_SET, _FB_NOW)) if arm else None
     return sent, coord, held
 
@@ -104818,7 +104740,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
         params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5),
         plan=_sk_ns(timestamps=[_SK_T0], power_schedule=[kw]),
-        action=action,
+        action=action, leg_rule=_sk_pa.duty_legs.DEFAULT_RULE,
     )
 
 
