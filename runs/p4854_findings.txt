@@ -1,0 +1,5 @@
+NOTE lag ratios {15: 1.0, 30: 0.5, 60: 0.25}, intervals mismatching 2 (15 min is the null)
+RESULT lag_fraction_error=0.5 delivered/documented_at_30min
+RESULT thread_factor=1.000
+RESULT load1=0.30
+RESULT swapins=0

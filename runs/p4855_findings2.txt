@@ -1,0 +1,10 @@
+NOTE sweep at interval 15 min, (kW, minutes held): [(1.0, 30), (3.0, 45), (2.0, 15), (5.0, 45), (4.0, 15)]
+NOTE sweep at interval 30 min, (kW, minutes held): [(1.0, 30), (3.0, 30), (2.0, 30), (5.0, 30), (4.0, 30)]
+NOTE sweep at interval 60 min, (kW, minutes held): [(3.0, 60), (5.0, 60), (4.0, 60)]
+NOTE sweep at interval 120 min, (kW, minutes held): [(5.0, 120)]
+RESULT sweep_levels=3 intervals_not_5_levels_of_30_min
+NOTE house heat-loss samples after 16 h by interval: {30: 31, 60: 15, 90: 9, 120: 0} (30 min is the null)
+RESULT long_interval_learner=1 intervals_taking_no_house_samples
+RESULT thread_factor=1.000
+RESULT load1=0.36
+RESULT swapins=0

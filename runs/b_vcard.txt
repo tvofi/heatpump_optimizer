@@ -1,0 +1,3 @@
+RESULT esc_not_prevented=2 of 2 [{"menu":true,"prevented":false,"open":false,"focus":null},{"menu":true,"prevented":false,"open":false,"focus":null}]
+RESULT wrap_widths=4 of 4 {"320":{"ruleMatches":0,"dialog":["wrap",8]},"360":{"ruleMatches":0,"dialog":["wrap",7]},"390":{"ruleMatches":0,"dialog":["wrap",5]},"414":{"ruleMatches":0,"dialog":["wrap",5]},"900":{"ruleMatches":0,"dialog":["wrap",2]}}
+RESULT fallback_pill_in_boost=1

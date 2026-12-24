@@ -1,0 +1,13 @@
+RESULT snapshot=4  | learned quantities a FRESH coordinator lacks after applying a snapshot taken from a trained one.
+  NOTE carried {'duty_direction': False, 'room_coeff': False, 'room_tau': False, 'cop_baseline': False, 'NULL_loss_scale': True}; payload keys ['accuracy', 'comfort', 'defrost', 'dhw_draws', 'dhw_profile', 'price_model', 'thermal_learning']; duty_switch/room_source key present [False, False]
+ERROR room_reset: Traceback (most recent call last):
+  File "p4843/dev/audit/rounds/round12/D6/verify-catchup-m2/verify.py", line 630, in <module>
+    v, n = f(); print(f"RESULT {f.__name__}={v}  | {f.__doc__}\n  NOTE {n}")
+           ~^^
+  File "p4843/dev/audit/rounds/round12/D6/verify-catchup-m2/verify.py", line 483, in room_reset
+    room = boost._room_source_store(coord); rk = getattr(room, "key", getattr(room, "_key", str(room)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.boost' has no attribute '_room_source_store'. Did you mean: 'room_source_store'?
+
+RESULT thread_factor=1.000
+RESULT load1=0.30

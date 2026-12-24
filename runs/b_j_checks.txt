@@ -1,0 +1,32 @@
+RESULT lease_names_refused=3 of 3 ['lease', 'lease', 'lease']
+RESULT lease_scope_files=[['slot', 'slot', 'slot'], ['lease', 'lease', 'none']] (bare name, tests/ name; stress, harness_headers, open_meteo)
+RESULT solar_excess_0.0=0.000 kWh (tagged 0.000)
+RESULT solar_excess_0.05=0.487 kWh (tagged 0.500)
+RESULT solar_excess_0.5=0.375 kWh (tagged 0.500)
+RESULT solar_excess_1.0=0.250 kWh (tagged 0.500)
+RESULT solar_excess_2.0=0.000 kWh (tagged 0.500)
+RESULT translated_names=17
+NOTE unrendered name: ('de', 'config/step/user_sensors/data_description/heat_pump_mode_entity', 'Pump duty control')
+NOTE unrendered name: ('de', 'config/step/user_sensors/sections/plant/data_description/heat_pump_mode_entity', 'Pump duty control')
+NOTE unrendered name: ('de', 'issues/accuracy_drift_rolled_back/description', 'Model Restart Advisor')
+NOTE unrendered name: ('de', 'options/step/assistant/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('de', 'options/step/entities/sections/indoor/data_description/frost_hold', 'Pump duty control')
+NOTE unrendered name: ('de', 'options/step/entities/sections/indoor/data_description/space_setpoint_power_feedback', 'Pump duty control')
+NOTE unrendered name: ('de', 'options/step/rooms/data_description/room_lift_enabled', 'Room Temperature Spread')
+NOTE unrendered name: ('de', 'options/step/thermal_model/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('de', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description', 'Two-zone model')
+NOTE unrendered name: ('fi', 'config/step/assistant_setup/data_description/assistant_answer', 'Quick setup')
+NOTE unrendered name: ('sv', 'options/step/assistant/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('sv', 'options/step/assistant/data_description/shower_flow_lpm', 'DHW Mixed Water')
+NOTE unrendered name: ('sv', 'options/step/hot_water_tank/sections/tank/data_description/shower_flow_lpm', 'DHW Mixed Water')
+NOTE unrendered name: ('sv', 'options/step/rooms/data_description/room_lift_enabled', 'Room Temperature Spread')
+NOTE unrendered name: ('sv', 'options/step/thermal_model/data_description/house_thermal_mass', 'Two-zone model')
+NOTE unrendered name: ('sv', 'services/diagnose_interval/description', 'Prediction Accuracy')
+NOTE unrendered name: ('sv', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description', 'Two-zone model')
+
+RESULT translation_constraints=18
+NOTE token drops 7: [('da', 'services/apply_topology/fields/tank_coupling/description'), ('de', 'services/apply_topology/fields/tank_coupling/description'), ('de', 'services/set_thermal_parameters/fields/house_thermal_mass/description'), ('fi', 'services/apply_topology/fields/tank_coupling/description'), ('nb', 'services/apply_topology/fields/tank_coupling/description'), ('sv', 'services/apply_topology/fields/tank_coupling/description'), ('sv', 'services/set_thermal_parameters/fields/house_thermal_mass/description')]
+NOTE constraint-sentence drops 18: [('sv', 'services/apply_topology/fields/tank_coupling/description'), ('de', 'services/apply_topology/fields/tank_coupling/description'), ('da', 'services/apply_topology/fields/tank_coupling/description'), ('nb', 'services/apply_topology/fields/tank_coupling/description'), ('fi', 'services/apply_topology/fields/tank_coupling/description'), ('sv', 'services/apply_topology/fields/pump_inlet/description'), ('de', 'services/apply_topology/fields/pump_inlet/description'), ('da', 'services/apply_topology/fields/pump_inlet/description'), ('nb', 'services/apply_topology/fields/pump_inlet/description'), ('fi', 'services/apply_topology/fields/pump_inlet/description'), ('sv', 'services/set_thermal_parameters/fields/house_thermal_mass/description'), ('de', 'services/set_thermal_parameters/fields/house_thermal_mass/description'), ('sv', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description'), ('de', 'services/set_thermal_parameters/fields/house_heat_loss_coefficient/description'), ('sv', 'options/step/thermal_model/data_description/house_thermal_mass'), ('de', 'options/step/thermal_model/data_description/house_thermal_mass'), ('sv', 'options/step/assistant/data_description/house_thermal_mass'), ('de', 'options/step/assistant/data_description/house_thermal_mass')]
+
+RESULT thread_factor=1.000
+RESULT load1=0.42

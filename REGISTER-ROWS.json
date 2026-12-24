@@ -1,0 +1,212 @@
+{
+ "_rule": "rows to append to `verdicts` of dev/audit/rounds/round12/plan/REGISTER-r12.json on plan/r12; ids only, no finding text. As for the earlier r12 judge refs, duplicates are not rows; they are listed here so the plan can account for every id.",
+ "verdicts": [
+  {
+   "id": "D6-s1-82",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-fixed-cycle-length"
+  },
+  {
+   "id": "D6-s1-83",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s1-84",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-unreleased-hold"
+  },
+  {
+   "id": "D6-s1-85",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-86",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-87",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-88",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D6",
+   "class": "N-fixed-cycle-length"
+  },
+  {
+   "id": "D6-s1-91",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s1-94",
+   "verdict": "weakened",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "P2"
+  },
+  {
+   "id": "D6-s1-95",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "N-dead-selector"
+  },
+  {
+   "id": "D6-s1-96",
+   "verdict": "verified",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-81",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s5-82",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  },
+  {
+   "id": "D6-s6-83",
+   "verdict": "weakened",
+   "stop_rule_class": "hygiene",
+   "severity": "low",
+   "dimension": "D6",
+   "class": "I5"
+  }
+ ],
+ "duplicates": {
+  "D6-s1-81": [
+   4439
+  ],
+  "D6-s1-89": [
+   4521
+  ],
+  "D6-s1-90": [
+   4522
+  ],
+  "D6-s1-92": [
+   4367
+  ],
+  "D6-s1-93": [
+   "D6-s4-01"
+  ],
+  "D6-s2-81": [
+   "D6-s11-14",
+   "D6-s6-13"
+  ],
+  "D6-s2-82": [
+   "D6-s11-14"
+  ],
+  "D6-s2-83": [
+   "D6-s10-01"
+  ],
+  "D6-s2-84": [
+   4444
+  ],
+  "D6-s2-85": [
+   "D6-s6-13",
+   "D6-s9-01"
+  ],
+  "D6-s2-86": [
+   "D6-s10-01",
+   "D6-s11-14",
+   "D6-s8-01",
+   "D6-s9-01"
+  ],
+  "D6-s2-87": [
+   4531
+  ],
+  "D6-s4-81": [
+   "D6-s4-01"
+  ],
+  "D6-s4-82": [
+   4527
+  ],
+  "D6-s5-83": [
+   4543,
+   "D6-s5-05",
+   "D6-s5-04"
+  ],
+  "D6-s6-81": [
+   "D6-s6-05"
+  ],
+  "D6-s6-82": [
+   "D6-s6-05"
+  ],
+  "D6-s7-81": [
+   "D6-s7-25"
+  ],
+  "D6-s7-82": [
+   4539
+  ]
+ },
+ "refuted": [],
+ "carry": {
+  "D6-s1-82": "R12-SEAM-actuation-step",
+  "D6-s1-83": "R12-SEAM-learners-admission-F",
+  "D6-s1-84": "R12-SEAM-actuation-release-F",
+  "D6-s1-85": "R12-TEXT-docs-mechanics",
+  "D6-s1-86": "R12-TEXT-docs-mechanics",
+  "D6-s1-87": "R12-TEXT-docs-mechanics",
+  "D6-s1-88": "R12-SEAM-learners-sysid-F",
+  "D6-s1-91": "R12-TEXT-docs-setup",
+  "D6-s1-94": "R12-SEAM-card-visual-F",
+  "D6-s1-95": "R12-SEAM-card-visual-F",
+  "D6-s1-96": "R12-TEXT-docs-mechanics",
+  "D6-s5-81": "R12-TEXT-dev-docs",
+  "D6-s5-82": "R12-TEXT-dev-docs",
+  "D6-s6-83": "R12-TEXT-product-strings"
+ },
+ "new_classes": {
+  "N-fixed-cycle-length": {
+   "mechanism": "Work advanced once per coordinator cycle uses a hard-coded step or cycle length, so its rate or reach is wrong at every other allowed interval",
+   "nearest": "N-wrong-law",
+   "differs": "the law is right and only the time step fed to it is a constant that ignores the configured interval"
+  },
+  "N-dead-selector": {
+   "mechanism": "A style rule is scoped to an ancestor the element does not have, so the rule never applies",
+   "nearest": "N-dead-input",
+   "differs": "no user input is ignored; the rule itself can match no element"
+  }
+ }
+}

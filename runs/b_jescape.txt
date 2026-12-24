@@ -1,0 +1,1 @@
+RESULT edits_lost=0 count (menu ["Remove this hot water slot"]; slots before 10, edited 9, after Escape and reopen 9; view open after the edit true, closed by Escape true)

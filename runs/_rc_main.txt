@@ -1,0 +1,11 @@
+m_f1 rc=0
+m_f1p rc=0
+m_f2 rc=0
+m_f2p rc=0
+m_card rc=1
+m_cardp rc=1
+m_solar rc=0
+m_ver rc=0
+m_vcard rc=0
+m_card rc=0 (short TMPDIR)
+m_cardp rc=0 (short TMPDIR)

@@ -1,0 +1,727 @@
+{
+ "round": 12,
+ "dimensions": [
+  "D6"
+ ],
+ "job": "judge-r12-catchup-d6-m2",
+ "baseline": "d8af6f3341834f62e33cd4fb592d1e2929ca4a17",
+ "main": "f9d635d981b8afb2b3c771f0dd48fb6ca77b8244",
+ "register": "plan/r12 608deecda6fc084a60dc7ba55214de4fe678c285",
+ "inputs": {
+  "find": {
+   "D6-catchup-m2": "12b16f091076e5a72f3bdf32e3d9f4179a4f9893"
+  },
+  "verify": {
+   "D6": "d94e3b8bfcb8928fcc19b384311858629cd94e0f"
+  },
+  "earlier_judges": {
+   "a": "e673145639eacc77b24e7f2d907f8101f92b3956",
+   "b": "e141f933247a8029a1f2f3cf61c09ba83c0d1736",
+   "c": "6fc2a18a33a6ab89f4778b6d1c0e2cccb778deaa"
+  },
+  "late_D6_verifier": "adcd13e8ca7a85a730946e2daa8b6a8b998bd084"
+ },
+ "pull_heads_tested": {
+  "#4809": "b779d7ff06125550829c748155dcf24762bde539",
+  "#4843": "3a00e18d32d81381aae3db0eb2f99f2d76431ab5",
+  "#4854": "bd5117ce666415f8c24a7d0e7f935cf86ccf7a31",
+  "#4855": "2479d9c28964f12679e8e2e37fa67032966d9884"
+ },
+ "security_privacy_dropped": 0,
+ "counts": {
+  "verified": 8,
+  "weakened": 6,
+  "duplicate": 19,
+  "refuted": 0,
+  "void": 0,
+  "unreproduced": 0,
+  "void_parts": 1
+ },
+ "method": {
+  "trees": "each finder and verifier harness ran in a tree at the baseline and in one at main, plain and with --perturb; the finder's output matched its recorded output line for line at the baseline",
+  "box": "4 CPUs, load1 0.4 to 1.8; thread_factor 1.000 to 1.001. Counts and written values only, no timing",
+  "duplicates": "j_dups.py changes, in memory, the one sentence an earlier record holds; 13 of 13 harness rows then report the sentence gone, and all 13 are live unaltered. A scout listed the candidates; I read each match in the late D6 verifier's rows or in the issue body. A match marked `read` was not run",
+  "card": "findings_card.mjs crashed at first because my temp path was too long for Chromium's socket; it was re-run with a short one"
+ },
+ "not_done": [
+  "Items the finder marks `by run.py only` were not measured: configuration.md 404, 1788 and 319, dashboard-card.md 889, buffer_cooling_rate, D7.md, D8.md, D9.md and D10-criteria.md lines.",
+  "The finder's 7 non-findings and its coverage counts were not judged.",
+  "No live pump and no real Home Assistant was used; the stop in D6-s1-84 is the stub's, and the verifier read the released ConfigEntry code.",
+  "The 12 names and 16 leaves of D6-s6-83 are counts after removing the rows I could match by key; #4532 may hold more of them.",
+  "The survivors at main were not run against pull requests other than the four listed."
+ ],
+ "new_classes": {
+  "N-fixed-cycle-length": {
+   "mechanism": "Work advanced once per coordinator cycle uses a hard-coded step or cycle length, so its rate or reach is wrong at every other allowed interval",
+   "nearest": "N-wrong-law",
+   "differs": "the law is right and only the time step fed to it is a constant that ignores the configured interval"
+  },
+  "N-dead-selector": {
+   "mechanism": "A style rule is scoped to an ancestor the element does not have, so the rule never applies",
+   "nearest": "N-dead-input",
+   "differs": "no user input is ignored; the rule itself can match no element"
+  }
+ },
+ "findings": {
+  "D6-s1-81": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4439; judge: 4 of 12 rule texts refused; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-partial-payload-parse",
+   "my_number": "4 of 12 rule texts refused",
+   "perturbation": "4.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: the harness at the head of #4809 reads 0",
+   "adds": "nothing new; 0 of 4 texts refused at the head of #4809",
+   "duplicate_of": [
+    4439
+   ],
+   "carry": "Carry: #4439",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s1-82": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: delivered over documented step: 0.5 at 30 min, 0.25 at 60 min; after 3 h at a constant command 0.729 (verify.py, re-run); votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-fixed-cycle-length",
+   "my_number": "delivered over documented step: 0.5 at 30 min, 0.25 at 60 min; after 3 h at a constant command 0.729 (verify.py, re-run)",
+   "perturbation": "the elapsed time passed instead of 0.25 h: 0.5 -> 1.0",
+   "null_control": "15 min interval: 1.0",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "The Effective Displace sensor and the climate attribute lag at half the documented speed at the default interval. I read every use of the value in the package: it is published only, never read by the solver. A wrong published figure that commands nothing is medium, as this round's other judges ruled. Same mechanism as D6-s1-88. Unchanged at the head of #4854.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-SEAM-actuation-step",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s1-83": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(medium); judge: 5 learned quantities survive a successful restore; 3 of them are new to the register; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "my_number": "5 learned quantities survive a successful restore; 3 of them are new to the register",
+   "perturbation": "missing payloads added and cop_baseline_measured applied: 5 -> 0",
+   "null_control": "house loss scale, solar aperture, curve bias and hot-water profile are restored: 0 lost",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Narrowed. The duty-switch half (2 of 5) is already held by D6-s11-14, D6-s8-01 and D6-s9-02, with the behaviour listed there as duty-learner-not-restored. New: the room source's surface coefficient and decay time, and cop_baseline_measured, which is in the snapshot and is not applied. Still 5 at the head of #4843, which works in this seam.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-SEAM-learners-admission-F",
+   "partial_overlap": [
+    "D6-s11-14",
+    "D6-s8-01",
+    "D6-s9-02"
+   ],
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s1-84": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 9 of 9 moved actuators not written back on a Home Assistant stop; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-unreleased-hold",
+   "my_number": "9 of 9 moved actuators not written back on a Home Assistant stop",
+   "perturbation": "the unload restore run on a stop: 9 -> 1 (the edit is in the harness's stop, so it shows that a restore would be seen, not that a listener works)",
+   "null_control": "entry unload on the same plant writes the values back",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Three passages promise a write that does not happen, and README.md:1310 states the opposite. The pump keeps the last command through a stop, which the user was told it would not. Still 9 at the head of #4854. The owner chooses: restore on stop, or correct the pages and the comment at __init__.py:422.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-SEAM-actuation-release-F",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s1-85": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 10 actuators changed back on removal; the README names one kind; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "10 actuators changed back on removal; the README names one kind",
+   "perturbation": "async_unload does nothing: 10 -> 1",
+   "null_control": "the verifier's single scenario gives 8, none of them a different kind",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "The README understates what removal does; the product does the better thing. Still 10 at the head of #4854.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-docs-mechanics",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s1-86": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 5.0 kW planned under a 3.68 kW entered fuse; 16 steps over it; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "5.0 kW planned under a 3.68 kW entered fuse; 16 steps over it",
+   "perturbation": "fuse guard on by default: 5.0 -> 3.68",
+   "null_control": "guard on: 3.68 kW and 0 steps over",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Text only, but it promises a protection that is off by default, so a reader who enters the amperes believes the main fuse is guarded. That keeps it above the other text rows.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-docs-mechanics",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s1-87": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 7 sentences false; 6 count; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "7 sentences false; 6 count",
+   "perturbation": "one in-memory change per row, all 7 moved (1.0 -> 0.5, 60 -> 80, 2 -> 1, 2 -> 0, 100 -> 500, 9.47 -> 3.0, 4 -> 0)",
+   "null_control": "15 min interval writes 1 step; no draw window gives 80 %; no forecast gives 500 W/m2",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Narrowed. The five-start-profiles row is already in #4371 and #4526. The largest price factor, 9.47, needs an extreme day; the bound is already broken at 3.17 by a one-hour peak of five times the price.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-docs-mechanics",
+   "partial_overlap": [
+    4371,
+    4526
+   ],
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s1-88": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: no house sample at 95, 100 or 120 min (7 at 90); sweep keeps 5 levels at 30 min, 3 at 60, 1 at 120; probe length wrong in 5 cells; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-fixed-cycle-length",
+   "my_number": "no house sample at 95, 100 or 120 min (7 at 90); sweep keeps 5 levels at 30 min, 3 at 60, 1 at 120; probe length wrong in 5 cells",
+   "perturbation": "sample limit raised, real cycle used: 1 -> 0, 3 -> 0, 5 -> 0",
+   "null_control": "30 min: 31 samples in 16 h, five levels of 30 min",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "About a quarter of the allowed interval range turns the house heat-loss learner off without a word. The sweep's texts are D6-s11-10; the sweep and the learner themselves are not in the register. Unchanged at the heads of #4843 and #4855.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-SEAM-learners-sysid-F",
+   "partial_overlap": [
+    "D6-s11-10"
+   ],
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s1-89": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4521; judge: 54 rows; 30 degC written under a 30 degC ceiling; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "54 rows; 30 degC written under a 30 degC ceiling",
+   "perturbation": "box_step_rows=54; hold_ceiling=30 -> box_step_rows=0; hold_ceiling=35",
+   "at_main": "yes",
+   "reason": "read: the same 54 rows and the same edit, _number honouring its step",
+   "adds": "one sentence: configuration.md:789 says the bare 35 degC hold is written above a lower ceiling; 30 is written under a 30 degC ceiling. Add it to the fix of #4521",
+   "duplicate_of": [
+    4521
+   ],
+   "carry": "Carry: #4521",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s1-90": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4522; judge: 1: 0 is published where the page says the minimum; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "1: 0 is published where the page says the minimum",
+   "perturbation": "1.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: the harness is keyed on the sentence #4522 quotes",
+   "adds": "nothing new",
+   "duplicate_of": [
+    4522
+   ],
+   "carry": "Carry: #4522",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s1-91": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 2 of 2 start-up states differ: action 'unknown' at the baseline and None at main, steps 0; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "2 of 2 start-up states differ: action 'unknown' at the baseline and None at main, steps 0",
+   "perturbation": "sensors return the README's states: 2 -> 0 (the edit installs the README's values, so it shows sensitivity only)",
+   "null_control": "none beyond the payload itself",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "The states come from the payload built before the first solve.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-docs-setup",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s1-92": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4367; judge: 4 menu answers against three; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "4 menu answers against three",
+   "perturbation": "4.0 -> 3.0",
+   "at_main": "yes",
+   "reason": "run: the harness is keyed on the answers sentence of #4367",
+   "adds": "nothing new",
+   "duplicate_of": [
+    4367
+   ],
+   "carry": "Carry: #4367",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s1-93": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s4-01; judge: 2 of 5 modes switch the pump on with no plan; votes: D6 verifier: weaken (low)",
+   "severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "2 of 5 modes switch the pump on with no plan",
+   "perturbation": "2.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "read: D6-s4-01 holds status.fallback and status.fallback_title in the same driven state, listed there as the behaviour fallback-pill",
+   "adds": "the same statement in docs/dashboard-card.md:73; the pill still reads Fallback at main while boost writes the switch",
+   "duplicate_of": [
+    "D6-s4-01"
+   ],
+   "carry": "Carry: R12-SEAM-card-visual-F",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: weaken (low)",
+   "reproduced": true
+  },
+  "D6-s1-94": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 3 of 3 ways to open the menu: one Escape closes the whole enlarged view; votes: D6 verifier: verify (medium)",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "my_number": "3 of 3 ways to open the menu: one Escape closes the whole enlarged view",
+   "perturbation": "preventDefault in the menu's handler: 3 -> 0",
+   "null_control": "Escape with no menu closes the view (1); an outside tap leaves it open (0)",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Real, but nothing is lost. I removed a slot in the enlarged view, pressed Escape on the next menu and reopened: the edit was still there (10 -> 9 -> 9). The cost is one click and the lost focus, so low. Chromium only.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-SEAM-card-visual-F",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s1-95": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 6 rows at 375 px, 5 to 8 rows at 320 to 414 px; the phone rule matches 0 elements in the open view; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-dead-selector",
+   "my_number": "6 rows at 375 px, 5 to 8 rows at 320 to 414 px; the phone rule matches 0 elements in the open view",
+   "perturbation": "the rule loses its ha-card scope: 6 -> 1",
+   "null_control": "1100 px: 2 rows in both runs",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "The style rule cannot reach the dialog, which is a sibling of ha-card.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-SEAM-card-visual-F",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s1-96": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 26 of 46 slots lie on a page other than the one the button names; 1 idle reason missing; 1 hint shown to a non-admin that does nothing; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "26 of 46 slots lie on a page other than the one the button names; 1 idle reason missing; 1 hint shown to a non-admin that does nothing",
+   "perturbation": "the slots put on the named page 26 -> 0; reason added 1 -> 0; picker opened 1 -> 0",
+   "null_control": "an admin's click opens the picker",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "The hint is a behaviour of the card: show it to an admin only.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-docs-mechanics",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s2-81": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s11-14, D6-s6-13; judge: 10 money labels in the feed's currency; votes: D6 verifier: weaken (low)",
+   "severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "10 money labels in the feed's currency",
+   "perturbation": "10.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: keyed on the sentence the two rows hold in Norwegian and German",
+   "adds": "the English source of the sentence",
+   "duplicate_of": [
+    "D6-s11-14",
+    "D6-s6-13"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: weaken (low)",
+   "reproduced": true
+  },
+  "D6-s2-82": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s11-14; judge: 1: the zone page lacks the field; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "1: the zone page lacks the field",
+   "perturbation": "1.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: keyed on the sentence that row holds in Norwegian",
+   "adds": "the English source of the sentence",
+   "duplicate_of": [
+    "D6-s11-14"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s2-83": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s10-01; judge: 7 at the baseline, 14 at main; with the finder's edit 0 and 7; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "7 at the baseline, 14 at main; with the finder's edit 0 and 7",
+   "perturbation": "7.0 -> 0.0",
+   "at_main": "yes, worse: 14",
+   "reason": "run: keyed on the factory_reset description that row marks as false in English too",
+   "adds": "the full list of kept settings the text leaves out: 7 at the baseline, 14 at main (room source kinds and zones, combi tank flag and type, buffer volume)",
+   "duplicate_of": [
+    "D6-s10-01"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s2-84": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4444; judge: 2 learned values left; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N12-reset-scope",
+   "my_number": "2 learned values left",
+   "perturbation": "2.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: at the head of #4843, with the one renamed store function updated in the harness",
+   "adds": "nothing new; fixed at the head of #4843, see runs/p4843_room_reset.txt",
+   "duplicate_of": [
+    4444
+   ],
+   "carry": "Carry: #4444",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s2-85": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s6-13, D6-s9-01; judge: 2 of 2 notices raised with 0 steps outside the band; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "2 of 2 notices raised with 0 steps outside the band",
+   "perturbation": "2.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: keyed on the sentence the two rows hold in German and Danish",
+   "adds": "the English source of the sentence",
+   "duplicate_of": [
+    "D6-s6-13",
+    "D6-s9-01"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s2-86": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s10-01, D6-s11-14, D6-s8-01, D6-s9-01; judge: 2 levels off; 22 degC written for a 20 degC tank; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "2 levels off; 22 degC written for a 20 degC tank",
+   "perturbation": "feedback_off_lift=2; dhw_gate_low=22 -> feedback_off_lift=0; dhw_gate_low=30",
+   "at_main": "yes",
+   "reason": "run: keyed on both sentences (inlet plus lift; hot water to 30 degC)",
+   "adds": "the English source of both sentences",
+   "duplicate_of": [
+    "D6-s10-01",
+    "D6-s11-14",
+    "D6-s8-01",
+    "D6-s9-01"
+   ],
+   "carry": "Carry: R12-TEXT-product-strings",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s2-87": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4531; judge: 100 added to a EUR total for 100 entered as SEK; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "N-missing-unit-scale",
+   "my_number": "100 added to a EUR total for 100 entered as SEK",
+   "perturbation": "100.0 -> 9.0",
+   "at_main": "yes",
+   "reason": "run: keyed on the sentence of D6-k2-9 in #4531; also held by D6-s10-01",
+   "adds": "the driven figure: 100 entered adds 100 to a EUR total",
+   "duplicate_of": [
+    4531
+   ],
+   "carry": "Carry: #4531",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s4-81": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s4-01; judge: 9 of 12 cells; 3 of 5 with defaults; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "9 of 12 cells; 3 of 5 with defaults",
+   "perturbation": "9.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: keyed on the advisor sentence that row holds, listed there as the behaviour advisor-setpoint",
+   "adds": "it happens on the default install: 60 degC is recommended with covers_heaviest_window false, and on 3 of 5 tank sizes with all else default",
+   "duplicate_of": [
+    "D6-s4-01"
+   ],
+   "carry": "Carry: R12-SEAM-card-visual-F",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s4-82": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4527; judge: grade 100 without a heat reading; price ratio 1.1; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "grade 100 without a heat reading; price ratio 1.1",
+   "perturbation": "grade_without_heat_reading=100; card_partload_note=1.1 -> grade_without_heat_reading=0; card_partload_note=1.0",
+   "at_main": "yes",
+   "reason": "run: keyed on both sentences of #4527 (D6-k1-16 and D6-k1-17)",
+   "adds": "nothing new; the verifier did not name this issue",
+   "duplicate_of": [
+    4527
+   ],
+   "carry": "Carry: #4527",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s5-81": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 8 false rows; 3 are new; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "8 false rows; 3 are new",
+   "perturbation": "the selected scripts and counts set to the page's own: 8 -> 0 (sensitivity only)",
+   "null_control": "the verifier's re-derivation does not use the edit: 5, 9, 38 and 24 scripts against 3, 5, 14 and 4",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Narrowed. #4540 holds the fixture counts and the pull-requests-only scope; D6-s5-14 holds the card selection, the scope, the fixture counts and the browser stand-down. New: the rows for card.mjs, the config flow and the optimizer.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "partial_overlap": [
+    4540,
+    "D6-s5-14"
+   ],
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s5-82": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 1 new sentence. By scope file: stress.py lease, harness_headers.py lease, open_meteo.py none; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "1 new sentence. By scope file: stress.py lease, harness_headers.py lease, open_meteo.py none",
+   "perturbation": "none of its own counts: the finder's lease arm is void. Given a script name, needs_lease answers `lease` for 3 of 3 scripts, open_meteo.py included, so that arm would read the same if the claim were false. My own arm moves with the script: lease, lease, none",
+   "null_control": "open_meteo.py: none",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Kept on my number and not on the finder's. The orchestrator's sentence and its 0010 path are already D6-s7-22, and the path is also #4539. New: web-fragments.md, which says only stress.py needs the lease. Policy text, so the owner approves it.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-dev-docs",
+   "partial_overlap": [
+    "D6-s7-22",
+    4539
+   ],
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": "path half yes; lease half void",
+   "void_part": "finder's lease arm (dev_doc_claims_web_fragments, and one of two in dev_doc_claims_orchestrator)"
+  },
+  "D6-s5-83": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4543, D6-s5-05, D6-s5-04; judge: 1 job that does not exist; 14 of 140 seat files; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "1 job that does not exist; 14 of 140 seat files",
+   "perturbation": "dev_doc_claims_dev_readme=1; dev_doc_claims_audit_readme=14 -> dev_doc_claims_dev_readme=0; dev_doc_claims_audit_readme=0",
+   "at_main": "yes",
+   "reason": "read: the refresh job is D6-k2-21 of #4543 and D6-s5-04; the 14 seat files are D6-s5-05, the same count. The self-test sentence is not in #4543 and stays with D6-s5-05 in R12-TEXT-dev-docs",
+   "adds": "nothing new; the verifier found no duplicate",
+   "duplicate_of": [
+    4543,
+    "D6-s5-05",
+    "D6-s5-04"
+   ],
+   "carry": "Carry: #4543",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s6-81": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s6-05; judge: 24 steps tagged at a constant temperature; votes: D6 verifier: verify (medium)",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-event-misattribution",
+   "my_number": "24 steps tagged at a constant temperature",
+   "perturbation": "24.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: that finding's own perturbation, calm weather, takes this harness to 0",
+   "adds": "nothing new",
+   "duplicate_of": [
+    "D6-s6-05"
+   ],
+   "carry": "Carry: R12-SEAM-money-settlement",
+   "finder_severity": "medium",
+   "votes": "D6 verifier: verify (medium)",
+   "reproduced": true
+  },
+  "D6-s6-82": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s6-05; judge: 2000 told over covered; 4.57 on a small array; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "bug",
+   "class": "N-event-misattribution",
+   "my_number": "2000 told over covered; 4.57 on a small array",
+   "perturbation": "2000.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "run: with no surplus, that finding's own perturbation, the excess is 0; it is 0.49, 0.38, 0.25 and 0 kWh at 0.05, 0.5, 1 and 2 kW",
+   "adds": "nothing new; the 2000 is an extreme of a tiny surplus",
+   "duplicate_of": [
+    "D6-s6-05"
+   ],
+   "carry": "Carry: R12-SEAM-money-settlement",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s6-83": {
+   "ruling": "weakened",
+   "verdict_line": "weakened(low); judge: 18 leaves omit a constraint the English states, 16 of them new; 17 leaves name a label the page does not show, 12 of them new; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "18 leaves omit a constraint the English states, 16 of them new; 17 leaves name a label the page does not show, 12 of them new",
+   "perturbation": "the constraint or the rendered label added to the compared text: 18 -> 0 and 17 -> 0 (sensitivity only)",
+   "null_control": "English carries all of them",
+   "at_main": "yes: same numbers with the harness run in a tree at main",
+   "reason": "Narrowed. D6-s10-01 holds the two Finnish apply_topology leaves and D6-s6-10 holds five German names; #4532 holds four of those as well. The leaves omit a limit, they do not state a false one.",
+   "duplicate_of": null,
+   "carry": "Carry: R12-TEXT-product-strings",
+   "partial_overlap": [
+    "D6-s10-01",
+    "D6-s6-10",
+    4532
+   ],
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s7-81": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of D6-s7-25; judge: 3 of 3 CodeQL legs skipped on a docs push; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "my_number": "3 of 3 CodeQL legs skipped on a docs push",
+   "perturbation": "1.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "read: the same sentence of docs/CONTRIBUTING.md",
+   "adds": "nothing new",
+   "duplicate_of": [
+    "D6-s7-25"
+   ],
+   "carry": "Carry: R12-TEXT-docs-setup",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  },
+  "D6-s7-82": {
+   "ruling": "duplicate",
+   "verdict_line": "duplicate-of #4539; judge: 1 citation of a directory that does not exist; votes: D6 verifier: verify (low)",
+   "severity": "low",
+   "stop_rule_class": "hygiene",
+   "class": "N-move-stale-path",
+   "my_number": "1 citation of a directory that does not exist",
+   "perturbation": "1.0 -> 0.0",
+   "at_main": "yes",
+   "reason": "read: the same path in fixer.md",
+   "adds": "nothing new; also D6-s7-21. The further items marked by run.py only are in #4538",
+   "duplicate_of": [
+    4539
+   ],
+   "carry": "Carry: #4539",
+   "finder_severity": "low",
+   "votes": "D6 verifier: verify (low)",
+   "reproduced": true
+  }
+ },
+ "leads": [
+  {
+   "from": "finder",
+   "status": "not judged",
+   "what": "Continue setup overwrote 9 values derived by Quick setup",
+   "where": "config_flow.py async_step_thermal, async_step_zones",
+   "note": "this is #4447"
+  },
+  {
+   "from": "finder",
+   "status": "not judged",
+   "what": "a local search found cheaper hot-water plans: median 1.7 %, at most 9.8 %, on a tank-only simulation with synthetic prices",
+   "where": "dhw_planner.py _apply_dhw_min_run"
+  },
+  {
+   "from": "finder",
+   "status": "not judged",
+   "what": "assign_entity accepted a sensor the building page refuses as shared; seen once, no harness",
+   "where": "services.py"
+  },
+  {
+   "from": "finder",
+   "status": "not judged",
+   "what": "at a 120 min interval the ceiling probe ran 04:00-06:00, past its 23:00-05:00 window; one run, no harness",
+   "where": "sysid.py",
+   "note": "same seam as D6-s1-88"
+  }
+ ]
+}

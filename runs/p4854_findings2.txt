@@ -1,0 +1,16 @@
+NOTE removal select.pump_mode: before Heating + DHW written DHW (Hot Water) after Heating + DHW RESTORED
+NOTE removal number.dhw_set: before 50 written 60 after 50 RESTORED
+NOTE removal number.water_set: before 45 written 38 after 45 RESTORED
+NOTE removal number.freq: before 70 written 45 after 70 RESTORED
+NOTE removal number.valve: before 22 written 18 after 22 RESTORED
+NOTE removal switch.vvc: before on written off after on RESTORED
+NOTE removal switch.dis: before off written on after off RESTORED
+NOTE removal number.offset: before 0 written 3 after 0 RESTORED
+NOTE removal mqtt:ecl110/displace/set: before 0 written 3 after 0 RESTORED
+NOTE removal mqtt:ecl110/command: before 0 written 3 after 0 RESTORED
+RESULT removal_handed_back=10 actuators_changed_back
+NOTE HA stop: actuators moved by the optimizer 9, written back [] (restoring writes delivered: 0)
+RESULT ha_stop_writes_missing=9 moved_actuators_not_written_back_on_stop
+RESULT thread_factor=1.000
+RESULT load1=0.30
+RESULT swapins=0

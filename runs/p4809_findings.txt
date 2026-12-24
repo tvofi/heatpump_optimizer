@@ -1,0 +1,5 @@
+NOTE fee_rules: 12 texts, refused by options page 0, priced 0 at 12:00 0; '; ' joined null (0, 0)
+RESULT fee_rules_refused=0 rule_texts
+RESULT thread_factor=1.000
+RESULT load1=0.30
+RESULT swapins=0

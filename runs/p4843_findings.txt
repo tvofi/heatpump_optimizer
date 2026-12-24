@@ -1,0 +1,7 @@
+NOTE not restored: ['duty_switch_direction', 'dhw_approach', 'room_surface_coeff', 'room_decay', 'cop_baseline_measured']; controls not restored: 0 []
+RESULT learners_not_restored=5 learned_quantities
+NOTE survivors not named: ['ecl110_command_topic', 'ecl110_displace_set_topic', 'ecl110_mqtt_qos', 'ecl110_mqtt_retain', 'ecl110_state_topic', 'modbus_prefill_prefix', 'solar_forecast_source']
+RESULT factory_reset_survivors=7 fields
+RESULT thread_factor=1.000
+RESULT load1=0.30
+RESULT swapins=0
