@@ -44,3 +44,4 @@
 1798118863 HB alive
 1798119468 HB alive
 1798120072 HB alive
+1798120104 HB DONE a83ac26029bc30bbccfb6e487260f54efc9e2fa9 handoff/r12-fix-solver-dhw-legs-r2, body 2ee22b4574b6eeb2f88f87e0a66c4f90a2c0dc49, base batch-b 4623d0ed. entities.py 2 reds, both batch B's own: unpinned cap 780>779 alone, price_model.py log owner
