@@ -6615,4 +6615,383 @@ R.check("D6-s1-84: a Home Assistant stop writes back none of the moved actuators
 R.check("D6-s1-84: Off after the next start on the same store writes back the values from before the first write",
         _rf_hs[3] == {}, f"{_rf_hs[3]}")
 
+R.section("R12-SEAM-actuation-feedback part 1: the hot-water run the pump cannot start (#4404)")
+# Every case drives the arbiter's own functions on ``_FbCoord``.
+from heatpump_optimizer import duty_switch as _al_ds  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _AlConfig  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _AlState  # noqa: E402
+
+
+def _al_cfg(coord, **extra):
+    coord._config = _AlConfig.from_mapping({**dict(coord._config), **extra})
+    return coord
+
+
+# --- a planned hot-water run on a tank the pump would not start on (#4404) ---
+_AL_SEL, _AL_TANK, _AL_CLIMATE, _AL_DUTY = "select.al_mode", "sensor.al_tank", "climate.al_dhw", "sensor.al_duty"
+_AL_OPTIONS = ["Heating", "DHW (Hot Water)", "Heating + DHW"]
+
+
+def _al_dhw(tank=45.0, *, space=(0.0, 1.5, 1.5, 0.0), dhw=(0.0, 2.0, 2.0, 0.0), mode="Heating", cls=None,
+            assumed=False, climate=None, duty=None, hyst=5.0, **cfg):
+    """A Control install with a mode select and a tank probe (``tank`` None: none), its class settled ``cls``."""
+    coord = _FbCoord(plan_kw=list(space) + [0.0] * (24 - len(space)))
+    coord._optimization_result.dhw_power_schedule = list(dhw) + [0.0] * (24 - len(dhw))
+    attrs = {"options": list(_AL_OPTIONS), **({"assumed_state": True} if assumed else {})}
+    coord.hass.states.set(_AL_SEL, FakeState(mode, attributes=attrs))
+    extra = {"heat_pump_mode_entity": _AL_SEL, "space_setpoint_power_feedback": False, **cfg}
+    if tank is not None:
+        coord.hass.states.set(_AL_TANK, FakeState(str(tank), unit="°C"))
+        extra["dhw_temp_entity"] = _AL_TANK
+    if climate is not None:
+        coord.hass.states.set(_AL_CLIMATE, FakeState("heat", attributes={
+            "hvac_action": climate, "min_temp": 30, "max_temp": 60, "temperature": 48, "current_temperature": tank}))
+        extra["dhw_setpoint_entity"] = _AL_CLIMATE
+    if duty is not None:
+        coord.hass.states.set(_AL_DUTY, FakeState(duty))
+        extra["heat_pump_duty_entity"] = _AL_DUTY
+    _al_cfg(coord, **extra)
+    coord._thermal_params.dhw_cycle_temp, coord._thermal_params.dhw_enabled = None, True
+    coord._current_state = SimpleNamespace(
+        outdoor_temperature=4.0, room_temperature=21.0, dhw_temperature=55.0 if tank is None else tank, dhw_start_hysteresis_k=hyst)
+    rec = _al_ds.record_for(coord)
+    rec.signal.tracker.settled = cls
+    return coord, rec
+
+
+def _al_step(coord, step, minute=1):
+    """The hot water ``_effective`` serves at plan step ``step``, kW."""
+    now = _FB_T0 + timedelta(minutes=15 * step + minute)
+    return _ca_pa._effective(_al_ds.record_for(coord), _ca_boost.held_for(coord), coord.arbiter_inputs(), now).plan.dhw_power_schedule[step]
+
+
+def _al_open(**kw):
+    """Whether the run opening at step 1 is served."""
+    return _al_step(_al_dhw(**kw)[0], 1) == 2.0
+
+
+_BOTH_AL, _DHW_AL = "Heating + DHW", "DHW (Hot Water)"
+_al_rule = {
+    "warm, unsettled": _al_open(), "warm, stopped": _al_open(cls=False), "warm, running, heating": _al_open(cls=True),
+    "warm, left in hot water, unsettled": _al_open(mode=_DHW_AL), "warm, running in a combined mode": _al_open(mode=_BOTH_AL, cls=True),
+    "at the start temperature": _al_open(tank=43.0),
+    "just under it": _al_open(tank=42.9), "no probe": _al_open(tank=None), "hysteresis unread": _al_open(hyst=None),
+    "running in hot water": _al_open(mode=_DHW_AL, cls=True),
+    "the climate heats": _al_open(climate="heating"), "the duty role reads hot water": _al_open(duty="dhw"),
+    "running in hot water, assumed": _al_open(mode=_DHW_AL, cls=True, assumed=True),
+    "the climate idles, running in hot water": _al_open(mode=_DHW_AL, cls=True, climate="idle"),
+}
+_al_served = {"just under it", "no probe", "hysteresis unread", "running in hot water", "the climate heats", "the duty role reads hot water"}
+R.check(
+    "a planned hot-water run opens on a tank under its start temperature, on either of those unread, or on a charge "
+    "the pump, its climate or its class with a read-back hot-water mode reports; never on the plan, the mode left "
+    "standing or an assumed state (#4404)",
+    {k for k, v in _al_rule.items() if v} == _al_served,
+    f"{_al_rule}",
+)
+
+
+def _al_walk(tanks, cls=None, steps=None, **kw):
+    """Steps served as the tank reads ``tanks`` in turn, one pass a step."""
+    coord, rec = _al_dhw(tank=tanks[0], dhw=[2.0] * 12, space=[0.0] * 12, cls=cls, **kw)
+    out = []
+    for i, tank in zip(steps or range(len(tanks)), tanks):
+        coord.hass.states.get(_AL_TANK).state = str(tank)
+        out.append(_al_step(coord, i) > 0.0)
+    return out
+
+
+R.check(
+    "a run open on one step stays open on the next as the tank warms; one judged closed opens once the tank is under its start temperature",
+    _al_walk((42.0, 45.0, 47.0)) == [True] * 3 and _al_walk((45.0, 44.0, 42.0)) == [False, False, True],
+    f"{_al_walk((42.0, 45.0, 47.0))} {_al_walk((45.0, 44.0, 42.0))}",
+)
+_al_gaps = [_al_walk((42.0, 45.0), steps=(4, 4 + n), cls=False)[1] for n in (1, 2, 7, -1)]
+R.check(
+    "an open run carries to the next step only: after a gap with no pass, or on a clock set back, the run is judged afresh",
+    _al_gaps == [True, False, False, False],
+    f"{_al_gaps}",
+)
+
+
+def _al_charge(reads, **kw):
+    """``rec.charge`` after each tank reading of one step."""
+    coord, rec = _al_dhw(tank=reads[0], **kw)
+    out = []
+    for tank in reads:
+        coord.hass.states.get(_AL_TANK).state = str(tank)
+        _al_step(coord, 1)
+        out.append(rec.charge)
+    return out
+
+
+_al_tank = {
+    "to the set-point": _al_charge((42.0, 45.0, 47.9, 48.0), mode=_DHW_AL), "a fall of 1 K": _al_charge((42.0, 46.0, 45.1, 45.0, 45.5), mode=_BOTH_AL),
+    "never under the start": _al_charge((43.0, 47.0), mode=_DHW_AL), "a stopped class": _al_charge((42.0, 45.0), cls=False, mode=_DHW_AL),
+    "a mode without hot water, running": _al_charge((42.0,), cls=True), "switched off": None,
+}
+_al_off = _al_dhw(tank=42.0, mode=_DHW_AL, heat_pump_switch_entity="switch.al")[0]
+_al_off.hass.states.set("switch.al", FakeState("off"))
+_al_step(_al_off, 1)
+_al_tank["switched off"] = _al_ds.record_for(_al_off).charge
+R.check(
+    "the tank is evidence of a charge from under its start temperature to the set-point or a fall of 1 K; a stopped "
+    "or switched-off pump and a mode without hot water say no",
+    _al_tank == {"to the set-point": [True, True, True, False], "a fall of 1 K": [True, True, True, False, False],
+                 "never under the start": [False, False], "a stopped class": [False, False],
+                 "a mode without hot water, running": [False], "switched off": False},
+    f"{_al_tank}",
+)
+
+
+def _al_arbitrated(tank, **kw):
+    """The mode and hot-water writes of one Control pass at the step's start."""
+    coord, _rec = _al_dhw(tank=tank, **kw)
+    _ca_pa.state_for(coord).loaded = True
+    _asyncio.run(_ca_pa._arbitrate(coord, _ca_pa.state_for(coord), coord.arbiter_inputs(), "control", _FB_T0 + timedelta(minutes=16)))
+    return [d.get("option") for _d, _s, d in coord.hass.services.calls if d.get("entity_id") == _AL_SEL]
+
+
+_al_wrote = {
+    "both, tank 45": _al_arbitrated(45.0, mode=_BOTH_AL), "both, tank 40": _al_arbitrated(40.0),
+    "hot water only, tank 45": _al_arbitrated(45.0, space=(0.0,)), "hot water only, tank 40": _al_arbitrated(40.0, space=(0.0,)),
+}
+R.check(
+    "a both step whose run the pump would not start serves heating, and a hot-water step writes no mode; null "
+    "control: a tank under its start temperature gets the hot-water mode on each",
+    _al_wrote == {"both, tank 45": ["Heating"], "both, tank 40": [_DHW_AL], "hot water only, tank 45": [], "hot water only, tank 40": [_DHW_AL]},
+    f"{_al_wrote}",
+)
+
+
+def _al_booked(tank):
+    """The duty the ledger is handed on a both step, and the reason its row closes with."""
+    coord, _rec = _al_dhw(tank=tank)
+    held, seen, real = _ca_pa.state_for(coord), [], _ca_pa._observe
+    held.loaded = True
+    _ca_pa._observe = lambda *a, **kw: seen.append((a[2], a[1].plan.dhw_power_schedule[1])) or real(*a, **kw)
+    try:
+        _asyncio.run(_ca_pa._arbitrate(coord, held, coord.arbiter_inputs(), "control", _FB_T0 + timedelta(minutes=16)))
+    finally:
+        _ca_pa._observe = real
+    return seen
+
+
+R.check("the ledger books the plan's own duty and hot water on a dropped run, as on a served one",
+        _al_booked(45.0) == _al_booked(40.0) == [("both", 2.0)], f"{_al_booked(45.0)} {_al_booked(40.0)}")
+
+
+def _al_lapsed(tank, room=15.0):
+    """The duty the ledger freezes for a hot-water step 100 min into a hot-water-only stretch."""
+    coord, _rec = _al_dhw(tank=tank, space=(0.0, 0.0, 0.0, 0.0))
+    coord._current_state.room_temperature = room
+    coord._optimization_result.optimal_setpoints = [21.0] * 24
+    held, now = _ca_pa.state_for(coord), _FB_T0 + timedelta(minutes=16)
+    held.loaded, held.dhw_since = True, now - timedelta(minutes=100)
+    _asyncio.run(_ca_pa._arbitrate(coord, held, coord.arbiter_inputs(), "control", now))
+    return held.step["planned"]
+
+
+_al_lapses = _al_lapsed(45.0), _al_lapsed(40.0), _al_lapsed(40.0, 23.0)
+R.check("a dropped hot-water step stays the booked one in the ledger past the lease; null: one the pump serves is "
+        "the baseline there, and the booked one in a house at the plan's temperature",
+        _al_lapses == ("dhw", None, "dhw"), f"{_al_lapses}")
+_al_pending = []
+for _al_cls in (False, True):
+    _al_c, _al_r = _al_dhw(mode=_DHW_AL, cls=not _al_cls)
+    _al_r.signal.tracker.pending = (_al_cls, _FB_T0)
+    _al_pending.append(_al_step(_al_c, 1) > 0.0)
+R.check("a pending class is the newest reading: a stop not yet settled ends the evidence of a charge, a start gives it",
+        _al_pending == [False, True], f"{_al_pending}")
+_al_combi = []
+for _al_is in (True, False):
+    _al_c, _al_r = _al_dhw(tank=None, buffer_tank_temp_entity="sensor.al_buffer")
+    _al_c.hass.states.set("sensor.al_buffer", FakeState("45.0", unit="°C"))
+    if _al_is:
+        _al_c._thermal_params.combi_tank_active = True
+    _al_combi.append((_al_step(_al_c, 1), _al_r.tank_unread))
+R.check("a combi tank with no hot-water probe is judged on its buffer probe; null control: another plant's buffer is no tank reading",
+        _al_combi == [(0.0, False), (2.0, True)], f"{_al_combi}")
+
+
+_al_lc, _al_lr = _al_dhw(tank=45.0, dhw=(0.0, 0.5, 0.5, 0.0))
+_al_latch = [_al_step(_al_lc, 1)]
+_al_lc.hass.states.get(_AL_TANK).state = "42.0"
+_al_latch += [_al_step(_al_lc, 1, minute=9), _al_step(_al_lc, 2)]
+_al_idle = _ca_pa._effective(_al_lr, _ca_boost.held_for(_al_lc), _al_lc.arbiter_inputs(), _FB_T0 + timedelta(minutes=46))
+R.check(
+    "a run is judged at its step's first read and that answer holds for the step, at any hot-water level; a step with "
+    "no hot water forgets it",
+    _al_latch == [0.0, 0.0, 0.5] and _al_lr.dhw_run is None and _al_idle.plan is _al_lc._optimization_result,
+    f"{_al_latch} {_al_lr.dhw_run}",
+)
+_al_short = _al_dhw(tank=45.0)[0]
+_al_short._optimization_result.dhw_power_schedule = [0.0]
+R.check("a hot-water plan shorter than the space plan has no run to judge past its end",
+        _ca_pa._effective(_al_ds.record_for(_al_short), _ca_boost.held_for(_al_short), _al_short.arbiter_inputs(),
+                          _FB_T0 + timedelta(minutes=16)).plan is _al_short._optimization_result)
+
+
+def _al_applied(mode):
+    """What a full pass under duty ``mode`` leaves of a run latched under Control."""
+    coord, rec = _al_dhw(pump_duty_mode=mode)
+    _ca_pa.state_for(coord).loaded = True
+    rec.dhw_run, rec.charge = (_FB_T0, True), True
+    _asyncio.run(_ca_pa.apply(coord, _FB_T0 + timedelta(minutes=1)))
+    return rec.dhw_run, rec.charge
+
+
+R.check("a pass with duty Off or Observe forgets a run latched under Control",
+        _al_applied("off") == _al_applied("observe") == (None, None), f"{_al_applied('off')} {_al_applied('observe')}")
+
+
+def _al_freq(tank):
+    """The kW the frequency write, its published view and its watchdog read at a both step on a tank at ``tank``."""
+    coord, _rec = _al_dhw(tank=tank, compressor_freq_entity="number.al_hz")
+    coord.hass.states.set("number.al_hz", FakeState("50", attributes={"min": 20, "max": 120}))
+    asked, struck = [], []
+    coord._commanded_split = lambda: (1.5, 2.0)
+    coord._commanded_power = lambda: 3.5
+    coord._freq_mode = lambda: "control"
+    coord._plan_is_stale = lambda: False
+    coord._freq_entity_reading = lambda: (20.0, 20.0, 120.0, None)
+    coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, SimpleNamespace(defrosting=None)
+    coord._freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
+                                      evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
+    coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
+    _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
+    try:
+        _asyncio.run(Coord._command_frequency(coord))
+        Coord._freq_view(coord)
+        Coord._observe_frequency(coord)
+        if tank == 45.0:
+            coord._commanded_split = lambda: (0.0, 2.0)
+            Coord._observe_frequency(coord)
+    finally:
+        _ca_dt.freeze(None)
+    return asked, struck
+
+
+_al_freqs = {tank: _al_freq(tank) for tank in (45.0, 40.0)}
+R.check(
+    "the frequency write, the published recommendation and the watchdog read the power served: a dropped run asks "
+    "nothing of the compressor and is no strike; null control: a served run counts whole",
+    _al_freqs == {45.0: ([1.5, 1.5, 1.5], [True, False]), 40.0: ([3.5, 3.5, 3.5], [True])},
+    f"{_al_freqs}",
+)
+
+
+def _al_lead(tank):
+    coord, _rec = _al_dhw(tank=tank, mode=_BOTH_AL, heat_pump_switch_entity="switch.al")
+    coord.hass.states.set("switch.al", FakeState("off"))
+    _ca_pa.state_for(coord).loaded = True
+    _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
+    try:
+        _asyncio.run(_ca_pa._lead_mode(coord, True))
+    finally:
+        _ca_dt.freeze(None)
+    return [d.get("option") for _d, _s, d in coord.hass.services.calls if d.get("entity_id") == _AL_SEL]
+
+
+R.check("the mode written ahead of a switch-on is the served duty's too",
+        (_al_lead(45.0), _al_lead(40.0)) == (["Heating"], [_DHW_AL]), f"{_al_lead(45.0)} {_al_lead(40.0)}")
+
+
+def _al_kw(tank=45.0, change=None):
+    """``served_kw`` of 1.5 kW of space and 2.0 of hot water at step 1, after ``change`` on the install."""
+    coord, _rec = _al_dhw(tank=tank)
+    _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
+    try:
+        if change is not None:
+            change(coord)
+        return _ca_pa.served_kw(coord, (1.5, 2.0))
+    finally:
+        _ca_dt.freeze(None)
+
+
+def _al_duty_off(coord):
+    _ca_pa.served_kw(coord, (1.5, 2.0))  # a closed run latched under Control
+    _al_cfg(coord, pump_duty_mode="off")
+
+
+_al_kws = {
+    "closed run": _al_kw(), "tank under its start": _al_kw(40.0), "duty off after Control": _al_kw(change=_al_duty_off),
+    "experiment": _al_kw(change=lambda c: c._current_action.update(mode="system_identification")),
+    "disinfection": _al_kw(change=lambda c: c._current_action.update(dhw_reason=_ca_pa.REASON_LEGIONELLA)),
+    "hot-water boost": _al_kw(change=lambda c: _ca_boost.held_for(c).until.update({_ca_boost.CHANNEL_DHW: _FB_T0 + timedelta(hours=2)})),
+    "space boost": _al_kw(change=lambda c: _ca_boost.held_for(c).until.update({_ca_boost.CHANNEL_SPACE: _FB_T0 + timedelta(hours=2)})),
+}
+R.check(
+    "the frequency target and its watchdog read the served power: 1.5 kW on a run Control does not serve, the whole 3.5 everywhere else",
+    _al_kws == {k: 1.5 if k == "closed run" else 3.5 for k in _al_kws},
+    f"{_al_kws}",
+)
+
+
+def _al_flag(cls, mode, *, tank=45.0, opened=True, charge=False, pending=False, observed=None):
+    """The solve's charge flag under Control on a latched run, the arbiter's own reading being ``charge``."""
+    coord, rec = _al_dhw(tank=tank)
+    _al_step(coord, 1)
+    rec.dhw_run, rec.charge = (_FB_T0 + timedelta(minutes=15), opened), charge
+    if pending:
+        rec.signal.tracker.pending = (cls, _FB_T0)
+    else:
+        rec.signal.tracker.settled = cls
+    cap = _ca_pa.pump_mode.capability(mode)
+    signals = SimpleNamespace(mode=cap, mode_observed=cap.known)
+    got = _al_ds.solve_fields(rec, _AlState(), signals, {"power": 1.5, "dhw_power": 2.0}, observed)
+    return got["state"].dhw_charge_under_way
+
+
+_al_flags = {(cls, mode): _al_flag(cls, mode) for cls in (None, False, True) for mode in _AL_OPTIONS}
+R.check(
+    "the solve's charge flag on an open run nothing reads as charging is True only on a running class in a mode "
+    "that serves hot water, so the plan never holds the run open by itself (design review, dr-12)",
+    {k for k, v in _al_flags.items() if v} == {(True, _DHW_AL), (True, _BOTH_AL)},
+    f"{_al_flags}",
+)
+_al_flag_rows = {
+    "pending running": _al_flag(True, _BOTH_AL, pending=True), "no mode read": _al_flag(True, "unknown"),
+    "closed run": _al_flag(True, _DHW_AL, opened=False), "a charge read": _al_flag(None, "Heating", charge=True),
+    "the duty role reads hot water": _al_flag(None, "Heating", observed=("dhw", None)),
+    "outside Control": _al_flag(None, _DHW_AL, charge=None),
+    "no probe, unsettled": _al_flag(None, "Heating", tank=None), "no probe, stopped": _al_flag(False, "Heating", tank=None),
+}
+R.check(
+    "a pending running class and an unread mode keep an open run's charge, as does a tank no probe reads unless the "
+    "class is stopped; a closed run keeps none, and a charge read is one; "
+    "the duty role decides alone, and outside Control the planned draw still counts",
+    _al_flag_rows == {"pending running": True, "no mode read": True, "closed run": False, "a charge read": True,
+                      "the duty role reads hot water": True, "outside Control": True,
+                      "no probe, unsettled": True, "no probe, stopped": False},
+    f"{_al_flag_rows}",
+)
+
+
+def _al_count(tank, boosted=None):
+    """The solve's ``compressor_running`` with the class unsettled on a hot-water-only step, ``boosted`` a channel boosted on it."""
+    coord, rec = _al_dhw(tank=tank, space=(0.0,))
+    _al_step(coord, 1)
+    if boosted:
+        _ca_boost.held_for(coord).until[boosted] = _FB_T0 + timedelta(hours=2)
+        _al_step(coord, 1, minute=3)
+    signals = SimpleNamespace(mode=_ca_pa.pump_mode.capability("Heating"), mode_observed=True)
+    return _al_ds.solve_fields(rec, _AlState(), signals, {"power": 0.0, "dhw_power": 2.0})["compressor_running"]
+
+
+R.check("a run the arbiter does not serve draws nothing in the solve's start count; one it serves does",
+        (_al_count(45.0), _al_count(40.0)) == (False, True), f"{_al_count(45.0)} {_al_count(40.0)}")
+_al_boosts = {(tank, ch): _al_count(tank, ch) for tank in (45.0, 40.0) for ch in (_ca_boost.CHANNEL_DHW, _ca_boost.CHANNEL_SPACE)}
+R.check("a run judged closed before a boost is served by it, so its draw counts in the solve's start count", all(_al_boosts.values()), f"{_al_boosts}")
+_al_left = _al_dhw()[1]
+_al_step(_al_dhw()[0], 1)
+_al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c = (_FB_T0, True), True, 45.0
+_al_ds.drop_run(_al_left, True)
+_al_stays = (_al_left.dhw_run, _al_left.charge)
+_al_ds.drop_run(_al_left, False)
+R.check("a pass outside Control forgets the run and the charge; one under it does not",
+        _al_stays == ((_FB_T0, True), True) and (_al_left.dhw_run, _al_left.charge, _al_left.charge_peak_c) == (None, None, None),
+        f"{_al_stays}")
+
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

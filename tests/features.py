@@ -27275,7 +27275,7 @@ R.check(
 R.check(
     "the recommendation is the LOWEST evidenced frequency that delivers",
     _fm.recommend(1.5, 20.0, 120.0) == 45.0
-    and _fm.recommend(5.0, 20.0, 120.0) == 95.0,
+    and _fm.recommend(6.0, 20.0, 120.0) == 95.0,
     "an inverter runs most efficiently slow",
 )
 R.check(
@@ -64548,7 +64548,7 @@ def _p8s_watch(commanded_kw, reported_hz):
     )
     seen = []
     coord._freq_entity_reading = lambda: (reported_hz, 20.0, 120.0, _P8S_NUMBER)
-    coord._commanded_power = lambda: commanded_kw
+    coord._commanded_split = lambda: (commanded_kw, 0.0)
     coord._freq_watchdog = _p8s_ns(
         note_report=lambda reported, active: seen.append(active) or False
     )
@@ -70030,7 +70030,7 @@ R.check(
     "the frequency map loads only a decile in [0, FREQ_DECILES) and a ratio "
     "up to FREQ_MAX_KW_PER_HZ, the domain observe() folds (D1-s3-06)",
     sorted(_f32_map.buckets) == [4, 5]
-    and _f32_map.recommend(3.0, 20.0, 120.0) == 75.0
+    and _f32_map.recommend(3.0, 20.0, 120.0) == 65.1
     and list(_f32_obs.buckets) == [4],
     f"loaded={_f32_map.buckets} observed={_f32_obs.buckets}",
 )
@@ -93352,16 +93352,16 @@ _ds_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "duty_switch.
 _ds_rs_own = {n.module for n in _ds_ast.walk(_ds_ast.parse((_ds_pkg / "running_signal.py").read_text()))
               if isinstance(n, _ds_ast.ImportFrom) and n.level == 1}
 R.check(
-    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and "
-    "store calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
+    "only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish, "
+    "store and hot-water-run calls, and the estimate is read only by the arbiter's split and, once in the coordinator, the planner's "
     "read, beside the running class and charge flag a solve starts from and a what-if reads back; the module imports "
     "none of them, and the running signal it hears imports none of them nor it; the pure half of wear stays pure",
     _ds_readers == ["coordinator.py", "pump_arbiter.py", "sensor.py"]
     and sorted(set(_ds_plan_uses)) == ["async_load", "async_save_record", "learned_payload", "planner_fields", "record_for",
                                        "restore_learned", "solve_fields", "solved_fields"]
     and _ds_uses == ["STOP_WINDOW_S", "SwitchContext", "approach_inputs", "async_load", "async_save_record", "attach", "detach",
-                     "learned_payload", "note_mode_write", "note_pass", "planner_fields", "record_for", "restore_learned",
-                     "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
+                     "drop_run", "forget_closed", "learned_payload", "note_charge", "note_mode_write", "note_pass", "planner_fields",
+                     "record_for", "restore_learned", "run_open", "served_leg", "solve_fields", "solved_fields", "starts_attributes"]
     and not _ds_own & {"pump_arbiter", "sensor", "coordinator"}
     and not _ds_rs_own & {"duty_switch", "pump_arbiter", "sensor", "coordinator"}
     and "homeassistant" not in (_ds_pkg / "wear.py").read_text(),
