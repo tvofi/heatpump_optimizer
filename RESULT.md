@@ -5,7 +5,7 @@ target=324ee832aae81a54ce0133ea46cbb16ec9301b94
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=0a5955766255dfd2919357b81a9924b1fad4dfff
 
-coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 21 min, last line: ran tests/finite_boundary.py exit=0 wall=220s
+coverage (the coverage job's measuring step): NOT RUN to its end yet: running for 24 min, last line: ran tests/frontend.py exit=0 wall=0s
 coverage-ratchet: NOT RUN
 stress: NOT RUN
 
