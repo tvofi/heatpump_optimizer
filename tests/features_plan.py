@@ -9554,6 +9554,17 @@ R.check(
         for t, here, above in _nz_sags.values()),
     repr(_nz_sags),
 )
+# A warm evening: outdoors 18 C, a room at 21 beside a store at 16. A pump that makes nothing leaves the sag where
+# no group draws on another, at the coldest target and not at the outdoor temperature above it.
+_nz_o = _nz_opt([_nz_replace(g, solar_share=1.0) for g in _nz_pair(False, 21.0, 16.0)])
+_nz_o.model.params.max_electrical_power, _nz_o.model.params.internal_gains = 1e-6, 0.0
+_nz_mild = _nz_held(_nz_o, 18.0).zone_temperatures
+R.check(
+    "the sag's search opens at the coldest target where outdoors is warmer than it",
+    max(_nz_mild) < 16.1,
+    repr(_nz_mild),
+)
+
 # Behind the valve with a pump large enough, the curve's top is the ceiling. Two level groups settle there, as two
 # floors do; a store room it would heat past its own target is not left there, and the sag caps it.
 _nz_tops = {}
@@ -9625,12 +9636,16 @@ R.check(
     and _dsp_om.slab_settlement_cap(_nz_opt(_nz_pair(False)).model.params, 21.0, -5.0) == 21.0,
     f"{_nz_wc} {_nz_mean} {_nz_alike}",
 )
+_nz_stock_caps = [(_dsp_om.slab_settlement_cap(_nz_two_p, 21.0, out), _nz_zs.zone_caps(_nz_two_p, 21.0, out)["slab"])
+                  for _nz_two_p in (_DspTP.from_config(_nz_plant(two_zone=flag)) for flag in (False, True)) for out in np.linspace(-20.0, 5.0, 60)]
+R.check("the house's one slab cap is its zone's own, to the bit, without groups",
+        all(a == b for a, b in _nz_stock_caps) and len({a for a, _ in _nz_stock_caps}) > 100, repr(_nz_stock_caps[:2]))
 _nz_wood = _nz_opt(_nz_pair(True), **_NZ_VALVED)
-_nz_wood.model.params.wood_tank_configured = True
+_nz_wood.model.params.wood_tank_configured, _nz_wood.model.params.wood_tank_volume = True, 500.0
 _nz_ws = [_nz_wood._stored_thermal_energy(_nz_replace(_NZ_START, wood_tank_temperature=t)) for t in (40.0, 50.0)]
 R.check(
     "the wood tank beside zone groups is a store of the settlement",
-    _nz_wood.model.params.two_tank_modelled and abs(_nz_ws[1] - _nz_ws[0] - 10.0 * _nz_wood.model.params.wood_tank_thermal_mass) < 1e-9,
+    _nz_wood.model.params.two_tank_modelled and _nz_ws[1] > _nz_ws[0] + 1.0 and abs(_nz_ws[1] - _nz_ws[0] - 10.0 * _nz_wood.model.params.wood_tank_thermal_mass) < 1e-9,
     f"{_nz_wood.model.params.two_tank_modelled} {_nz_ws}",
 )
 
