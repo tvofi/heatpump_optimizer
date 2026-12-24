@@ -2400,6 +2400,74 @@ def main() -> int:
         _dt_stub.freeze(None)
 
 
+def test_silent_ceiling_level(R: Results) -> None:
+    """A silent ceiling refuses what is no share, and what an on/off pump cannot run at (D1-s3-09, D12-s3-03)."""
+    from types import SimpleNamespace
+
+    from homeassistant.util import dt as dt_util
+
+    from heatpump_optimizer import plan_step, quiet_windows, silent_mode
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
+
+    t0 = datetime(2026, 1, 10, 6, 0, tzinfo=dt_util.DEFAULT_TIME_ZONE)
+    bad = [(quiet_windows.silent_cap_kw({"silent_mode_power_fraction": v}, None, 5.0),
+            silent_mode.compose(None, {"silent_mode_power_fraction": v, "silent_mode_windows": "00:00-23:59"},
+                                t0, 4, 0.25, 5.0)) for v in (math.nan, math.inf, -math.inf, 10 ** 400)]
+    good = quiet_windows.silent_cap_kw({"silent_mode_power_fraction": 0.7}, None, 5.0)
+    R.check(
+        "D1-s3-09: a share that is not a finite number caps nothing, in a quiet window and in the silent mode; "
+        "null: 0.7 caps at 3.5",
+        all(pair == (None, None) for pair in bad) and abs(good - 3.5) < 1e-9,
+        f"{bad} {good}",
+    )
+    pump = {"silent_mode_power_fraction": 0.6, "heat_pump_capacity_limited_entity": "switch.quiet"}
+
+    def composed(modulation: str, level_kw: float) -> tuple:
+        got = quiet_windows.compose(
+            None, {**pump, "quiet_silent_windows": "06:00-08:00", "compressor_modulation": modulation,
+                   "heat_pump_min_power": level_kw},
+            {"switch.quiet": FakeState("off")}.get, t0, 8, 0.25, 4.0)
+        return (None if got.caps is None else sorted({round(float(v), 6) for v in got.caps}),
+                bool((got.actions == quiet_windows.ACTION_SILENT).any()))
+
+    silent = composed("on_off", 4.0), composed("modulating", 4.0), composed("on_off", 2.4)
+    R.check(
+        "D12-s3-03: a silent window whose 2.4 kW ceiling is under an on/off pump's 4 kW level caps no step, and "
+        "stays a silent window; null: a modulating pump, or one that runs at 2.4 kW, is capped",
+        silent == ((None, True), ([2.4], True), ([2.4], True)),
+        f"{silent!r}",
+    )
+
+    def solved(modulation: str) -> list:
+        """The first step's ceiling in the scheduled solve and in the what-if beside it."""
+        horizon = SimpleNamespace(prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=np.full(4, 80.0),
+                                  series=lambda *a, **k: None)
+        c = HeatPumpOptimizerCoordinator(FakeHass({"switch.quiet": FakeState("off")}), FakeEntry(data={
+            **pump, "tibber_token": "x", "weather_entity": "weather.home", "compressor_modulation": modulation,
+            "heat_pump_max_power": 4.0, "heat_pump_min_power": 3.9, "quiet_silent_windows": "00:00-23:59",
+        }, entry_id=f"silent_{modulation}"))
+        record = c._solve_record(t0, horizon)
+        config, params, state = c._solve_hubs(4, banded=False)
+        whatif = c._whatif_solve({}, config, params, state, horizon, t0, False)[1]
+        caps = [x.limits.power_caps_extra for x in (record.inputs, whatif)]
+        return [None if v is None else round(float(v[0]), 6) for v in caps]
+
+    both = solved("on_off"), solved("modulating")
+    R.check(
+        "D12-s3-03: neither the scheduled solve nor the what-if caps an on/off pump's silent window under its "
+        "level; null: both cap a modulating pump's at 2.4 kW",
+        both == ([None, None], [2.4, 2.4]),
+        f"{both}",
+    )
+    plan = SimpleNamespace(timestamps=[t0 + timedelta(minutes=15 * i) for i in range(3)], optimal_setpoints=[20.0, 21.0])
+    points = [plan_step.planned_value(plan, t0 + timedelta(minutes=m)) for m in (0, 15, 30, 60)]
+    R.check(
+        "a plan series shorter than its stamps answers None past its end; null: 20 and 21 inside it",
+        points == [20.0, 21.0, None, None],
+        f"{points}",
+    )
+
+
 def _run() -> int:
     R = Results("Manual plan override")
     test_parsing(R)
@@ -2411,6 +2479,7 @@ def _run() -> int:
     test_legionella_outside_off_window(R)
     test_legionella_arms_a_solve_horizon_never_builds(R)
     test_quiet_window_arms(R)
+    test_silent_ceiling_level(R)
     test_safety_release(R)
     test_naive_expiry(R)
     test_give_up_is_per_channel(R)

@@ -12,13 +12,13 @@
  "import_cycle_modules": 0,
  "in_function_copies": 6,
  "max_cc": 44,
- "max_class_loc": 7316,
+ "max_class_loc": 7296,
  "max_method_loc": 361,
  "methods_over_150": 13,
  "methods_over_200": 6,
- "module_excess_loc": 21312,
+ "module_excess_loc": 21293,
  "name_kept_members": 35,
- "recorded_at": "b669484abf32c74ee2fb01b441fda0407ac87a36",
+ "recorded_at": "29be5a78490e575a46c17cc2798f3d868a6f12c8",
  "seam_cut_total": 409,
  "unloaded_package_imports": 0
 }

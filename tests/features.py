@@ -5070,7 +5070,7 @@ _block_noon = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
 _block_warm = SimpleNamespace(
     room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=50.0,
 )
-_block_params = SimpleNamespace(dhw_min_temp=40.0, dhw_demand_windows=[])
+_block_params = SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=40.0, dhw_demand_windows=[])
 _block_none = _block_floor_snap(state=_block_warm, params=_block_params)
 R.check(
     "no safety floor is a reason to release a block",
@@ -5109,7 +5109,7 @@ R.check(
 )
 from heatpump_optimizer.dhw_schedule import parse_windows as _block_windows
 _block_tank_params = SimpleNamespace(
-    dhw_min_temp=45.0, dhw_demand_windows=_block_windows("00:00-23:59"),
+    dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_demand_windows=_block_windows("00:00-23:59"),
 )
 _block_tank_state = SimpleNamespace(
     room_temperature=21.0, outdoor_temperature=5.0, dhw_temperature=45.0,
@@ -24325,14 +24325,14 @@ R.check(
 
 # The wiring: the bias joins the displace before the configured clamp,
 # only when the flag is on, and never moves the plan itself.
-_c2 = _t2_coord(curve_learning_enabled=True)
+_c2 = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2._curve_learner.bias = -2.0
 _asyncio.run(_c2.async_publish_ecl110_command(5.0, True))
 R.check(
     "the published displace carries the learned bias",
     _c2._ecl110_current_displace == 3.0,
 )
-_c2b = _t2_coord()
+_c2b = _t2_coord(ecl110_displace_set_topic="ecl/set")
 _c2b._curve_learner.bias = -2.0
 _asyncio.run(_c2b.async_publish_ecl110_command(5.0, True))
 R.check(
@@ -44184,7 +44184,7 @@ _views_s3 = _coord284._build_plan_views(_res_s3)
 _solved_s3: dict = {}
 _s3_solved(_solved_s3, _res_s3, {"dhw_heating_active": True}, _views_s3)
 _unsolved_s3: dict = {}
-_s3_unsolved_fn(_unsolved_s3)
+_s3_unsolved_fn(_unsolved_s3, {})
 
 R.check(
     "the plan views spread into the solved half are non-empty, so the key-set "
@@ -69431,10 +69431,10 @@ R.check(
 
 _pa_idle = _PaCoord(_PA_TUYA, duties="-")
 _pa_offw = _PaCoord(_PA_TUYA, duties="-")
-with_config(_pa_offw, {"quiet_off_windows": "06:00-08:00"})
-with_config(_pa_offw, {"heat_pump_switch_entity": "switch.pump_power"})
-with_config(_pa_offw, {"heat_pump_capacity_limited_entity": "switch.pump_night_mode"})
-_pa_offw.hass.states.set("switch.pump_power", FakeState("on"))
+with_config(_pa_offw, {"quiet_off_windows": "06:00-08:00", "heat_pump_capacity_limited_entity": "switch.pump_night_mode"})
+for _pa_c in (_pa_idle, _pa_offw):  # both run on the switch: an idle row on a running pump gates the tank (D16-k2-11)
+    with_config(_pa_c, {"heat_pump_switch_entity": "switch.pump_power"})
+    _pa_c.hass.states.set("switch.pump_power", FakeState("on"))
 _pa_offw.hass.states.set("switch.pump_night_mode", FakeState("on"))
 _pa_run(_pa_idle, 1)
 _pa_run(_pa_offw, 1)
@@ -76944,7 +76944,7 @@ R.check("UX-5 an empty reason is no cause", _ok and _got is None, str(_got))
 
 # -- R9-DBG-1 (#1939): the debug collector -------------------------------------
 # A week of what the install saw and did, behind the learning page's option,
-# handed to Home Assistant's own diagnostics download as an hpo-debug/2 bundle.
+# handed to Home Assistant's own diagnostics download as an hpo-debug/3 bundle.
 # Driven through the real coordinator's listener API: one row per newly
 # published payload (a listener call that publishes nothing new adds none: the
 # null control), one payload snapshot a day, one save an hour, a reload
@@ -77241,12 +77241,12 @@ async def _dbg_bundle():
 
 _dbg_b, _dbg_dg, _dbg_dg_off = _dbg_aio.run(_dbg_bundle())
 R.check(
-    "DBG-1 the bundle has the pre-study's sections and part F's, as hpo-debug/2",
-    _dbg_b["schema"] == "hpo-debug/2"
+    "DBG-1 the bundle has the pre-study's sections, part F's, and issued_forecasts, as hpo-debug/3",
+    _dbg_b["schema"] == "hpo-debug/3"
     and set(_dbg_b) == {"schema", "manifest", "replay", "cycle_rows", "payload_snapshots",
-                        "stores", "diagnostics", "trace", "lifecycle"}
+                        "stores", "diagnostics", "trace", "issued_forecasts", "lifecycle"}
     and _dbg_b["manifest"]["cycles"] == 3 and len(_dbg_b["cycle_rows"]) == 3
-    and _dbg_b["replay"] is None,
+    and _dbg_b["replay"] is None and _dbg_b["issued_forecasts"] == [],
     str({k: _dbg_b.get(k) for k in ("schema", "manifest")}),
 )
 R.check(
@@ -77268,7 +77268,7 @@ _dbg_dsnap = ((_dbg_dg.get("debug") or {}).get("payload_snapshots") or [{}])[0].
 R.check(
     "DBG-1 Download diagnostics carries the bundle through its own redaction: a name "
     "and a coordinate are redacted inside a payload snapshot",
-    _dbg_dg.get("debug", {}).get("schema") == "hpo-debug/2"
+    _dbg_dg.get("debug", {}).get("schema") == "hpo-debug/3"
     and _dbg_dsnap.get("name") == _DBG_REDACTED
     and _dbg_dsnap.get("solar_diagnostics") == {"latitude": _DBG_REDACTED, "longitude": _DBG_REDACTED},
     str(_dbg_dsnap)[:300],
@@ -84294,7 +84294,7 @@ class _EcCoord(_PaCoord):
         self._optimization_result = _ec_plan(duties, planned)
         self._current_action = {"heat_pump_on": True}
         self._thermal_params = _PaNS(
-            dhw_enabled=True, dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0)
+            dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=False, dhw_setpoint=48.0, dhw_max_temp=48.0)
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
@@ -84809,7 +84809,7 @@ R.check(
 # 275 two-zone cold lower floor: the cut is blocked when a second zone is below target.
 _ec_zone = _EcCoord()
 _ec_zone._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
 _ec_zone._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=18.0, outdoor_temperature=2.0)
 _ec_zone.arm()
@@ -84823,7 +84823,7 @@ R.check(
 # 275 CMP_BOUND: _second_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
-    dhw_enabled=True, dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
+    dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
@@ -84988,7 +84988,7 @@ def _df_valve(entity, state, instance):
     _df_aio.run(coord._command_valve_target())
     _df_aio.run(coord._command_valve_target())
     data = [c[2] for c in coord.hass.services.calls]
-    return [d.get("temperature", d.get("value")) for d in data], coord._valve_target.commanded_c
+    return [d.get("temperature", d.get("value")) for d in data], round(coord._valve_target.commanded_c, 6)
 
 
 _df_valves = {
@@ -85003,11 +85003,11 @@ R.check(
     "and remembered in degC (L1); a climate that reads no target has no baseline "
     "to restore, so it is written and restores nothing (ADR-004)",
     _df_valves == {
-        "climate on degF": ([74], 23.5),
-        "climate on degF, no target": ([74], 23.5),
-        "number declaring degF": ([74], 23.5),
-        "climate on degC": ([23], 23.5),
-        "number declaring degC": ([23], 23.5),
+        "climate on degF": ([74], 23.333333),
+        "climate on degF, no target": ([74], 23.333333),
+        "number declaring degF": ([74], 23.333333),
+        "climate on degC": ([23], 23.0),
+        "number declaring degC": ([23], 23.0),
     },
     f"{_df_valves}",
 )
@@ -86888,7 +86888,7 @@ async def _ls_events_inside_learners():
     await coord._update_current_state()
     expect = coord._thermal_model.update_ecl110_displace_state(
         ThermalState(ecl110_effective_displace=-1.5), 2.0,
-        coord._opt_config.dt_hours).ecl110_effective_displace
+        coord._ctx._config.optimization_interval / 60).ecl110_effective_displace
     return coord._current_state, expect
 
 
@@ -102253,9 +102253,9 @@ def _rm_displace(cmd):
 
 _rm_disp = {c: _rm_displace(c) for c in (2.0, "2", None)}
 R.check(
-    "an action carrying a displace hands it, as a number, to the ECL110 lag and the coordinator's "
-    "read of it; null control, an action with no displace leaves the read where it was",
-    _rm_disp[2.0] == (2.0, 2.0) and _rm_disp["2"] == (2.0, 2.0) and _rm_disp[None][0] == -1.25,
+    "an action carrying a displace hands it, as a number, to the ECL110 lag, not to the coordinator's "
+    "read, which a landed send moves (D16-s1-04); null control, an action with no displace moves neither",
+    _rm_disp[2.0] == (-1.25, 2.0) and _rm_disp["2"] == (-1.25, 2.0) and _rm_disp[None] == (-1.25, 0.0),
     f"{_rm_disp}",
 )
 R.check(
