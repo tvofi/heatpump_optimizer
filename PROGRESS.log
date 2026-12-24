@@ -17,3 +17,4 @@
 1798089917 CKPT instrument self-test 00: if test -f .claude/workflows/fragments_sync.mjs; then node .claude/workflows/fragments_syn rc=0 snapshot a72d24467c28
 1798089924 CKPT instrument self-test 01: python3 tools/audit/seat/probe_bridge.py --self-test rc=0 snapshot 11b1f51ffe82
 1798089931 CKPT instrument self-test 02: python3 -I tools/audit/seat/plan_public.py --self-test rc=0 snapshot bb22e2da5945
+1798089946 CKPT instrument self-test 03: python3 -I tools/audit/seat/outside_intake.py --self-test rc=0 snapshot a89e1828537f
