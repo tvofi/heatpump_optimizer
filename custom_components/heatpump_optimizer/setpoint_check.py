@@ -16,6 +16,7 @@ from .const import MIXING_VALVE_WRITE_EPSILON
 from .entry_config import EntryConfig
 from .issues import clear_issue, set_issue
 from .inputs import (
+    SetpointGrid,
     read_temperature_delta_k,
     read_setpoint,
     setpoint_and_unit,
@@ -28,6 +29,9 @@ from .thermal_model import dhw_start_below_c, dhw_step_target_c
 _LOGGER = logging.getLogger(__name__)
 
 ISSUE_DHW = "dhw_setpoint_below_disinfection"
+#: The set-point entity's own maximum is under the disinfection or minimum
+#: temperature, so no write can reach it (D6-s6-07).
+ISSUE_DHW_MAX = "dhw_setpoint_maximum_too_low"
 ISSUE_SPACE = "space_setpoint_unreadable"
 #: #1910 (SW-1): silent rows configured with no control that can hold
 #: them. A warning, not a fix -- the remedy is an assignment only the
@@ -53,7 +57,8 @@ class ConfigNotices:
       suppresses a repeated create; deleting an absent issue is a no-op.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, entry_id: str | None = None) -> None:
+        self._entry_id = entry_id
         self._raised: dict[str, object] = {}
 
     def report(
@@ -70,14 +75,14 @@ class ConfigNotices:
         issue id); the issue, and so its clearing, stays keyed by the id.
         """
         if offending is None:
-            clear_issue(hass, issue_id)
+            clear_issue(hass, issue_id, self._entry_id)
             self._raised.pop(issue_id, None)
             return
         if self._raised.get(issue_id) == offending:
             return
         set_issue(
             hass, issue_id, True, persistent=True, placeholders=placeholders,
-            translation_key=translation_key,
+            translation_key=translation_key, entry_id=self._entry_id,
         )
         self._raised[issue_id] = offending
 
@@ -102,13 +107,14 @@ def _evaluate(coord: Any, gated: Callable[[float], bool] | None) -> None:
     hass = coord.hass
     config = coord.effective_config
     params = coord.thermal_params
-    _dhw(hass, config, params, gated)
-    _dhw_start(hass, config, params)
-    _space(hass, config)
-    _quiet(hass, config)
+    entry_id = coord.entry.entry_id
+    _dhw(hass, config, params, gated, entry_id)
+    _dhw_start(hass, config, params, entry_id)
+    _space(hass, config, entry_id)
+    _quiet(hass, config, entry_id)
 
 
-def _dhw_start(hass: Any, config: dict[str, Any], params: Any) -> None:
+def _dhw_start(hass: Any, config: dict[str, Any], params: Any, entry_id: str | None = None) -> None:
     """One warning when this pump cannot hold the hot-water minimum.
 
     A pump with a start hysteresis (``dhw_hysteresis_entity``) starts a charge
@@ -135,10 +141,11 @@ def _dhw_start(hass: Any, config: dict[str, Any], params: Any) -> None:
             "target": f"{target:.1f}",
             "hysteresis": "" if hysteresis is None else f"{hysteresis:.1f}",
         },
+        entry_id=entry_id,
     )
 
 
-def _quiet(hass: Any, config: dict[str, Any]) -> None:
+def _quiet(hass: Any, config: dict[str, Any], entry_id: str | None = None) -> None:
     """#1910: one warning when silent rows cannot be enforced.
 
     tvofi's chosen fallback (2026-09-30): normal operation with a warning.
@@ -155,6 +162,7 @@ def _quiet(hass: Any, config: dict[str, Any]) -> None:
         ISSUE_QUIET,
         silent_unenforceable(config, hass.states.get),
         placeholders={"entity": entity_id or ""},
+        entry_id=entry_id,
     )
 
 
@@ -164,7 +172,7 @@ def _dhw_floor(params: Any) -> float:
     return floor if disinfection is None else max(floor, float(disinfection))
 
 
-def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None) -> None:
+def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None, entry_id: str | None = None) -> None:
     # "" for an unconfigured entity, which every reader below treats as unset.
     entity_id = EntryConfig.from_mapping(config).dhw_setpoint_entity or ""
     pump, unit = setpoint_and_unit(hass, entity_id) or (None, None)
@@ -188,26 +196,50 @@ def _dhw(hass: Any, config: dict[str, Any], params: Any, gated: Any = None) -> N
         and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON
         and not (gated and gated(pump))
     )
-    # ``target`` is degC for the notice's text; ``value`` is what Fix writes:
-    # the floor on the step. An on-step floor at or below the ceiling is unchanged.
+    # ``value`` is what Fix writes, the floor on the step inside the entity's
+    # range; ``target`` is the same in degC, so the text states the write.
     data = None
     if active:
         value = round(temperature_from_c(on_step_c, unit), 6)
-        data = {"entity_id": entity_id, "target": floor, "value": value}
+        data = {"entity_id": entity_id, "target": on_step_c, "value": value}
     placeholders = {
         "pump": f"{pump:.1f}" if pump is not None else "",
-        "target": f"{floor:.0f}",
+        "target": f"{on_step_c:.4g}",
         "entity": entity_id,
     }
     set_issue(
-        hass, ISSUE_DHW, active, fixable=True, placeholders=placeholders, data=data
+        hass, ISSUE_DHW, active, fixable=True, placeholders=placeholders, data=data, entry_id=entry_id
+    )
+    _dhw_maximum(hass, params, entity_id, grid, entry_id)
+
+
+def _dhw_maximum(
+    hass: Any, params: Any, entity_id: str, grid: SetpointGrid | None, entry_id: str | None = None,
+) -> None:
+    """One warning while the set-point entity cannot reach the configured temperature.
+
+    Not fixable: a write at the maximum clears :data:`ISSUE_DHW` and still
+    leaves the tank short. A gap between two steps is ``dhw_legionella_off_step``'s.
+    """
+    floor = _dhw_floor(params)
+    top_c = None if grid is None or grid.high_c is None else grid.on_step(grid.high_c, rounding="down")
+    set_issue(
+        hass,
+        ISSUE_DHW_MAX,
+        bool(params.dhw_enabled) and top_c is not None and top_c < floor - MIXING_VALVE_WRITE_EPSILON,
+        placeholders={
+            "entity": entity_id,
+            "maximum": "" if top_c is None else f"{top_c:.4g}",
+            "target": f"{floor:.4g}",
+        },
+        entry_id=entry_id,
     )
 
 
-def _space(hass: Any, config: dict[str, Any]) -> None:
+def _space(hass: Any, config: dict[str, Any], entry_id: str | None = None) -> None:
     entity_id = EntryConfig.from_mapping(config).space_setpoint_entity
     if not entity_id:
-        set_issue(hass, ISSUE_SPACE, False)
+        set_issue(hass, ISSUE_SPACE, False, entry_id=entry_id)
         return
     readable = read_setpoint(hass, entity_id) is not None
     set_issue(
@@ -215,4 +247,5 @@ def _space(hass: Any, config: dict[str, Any]) -> None:
         ISSUE_SPACE,
         not readable,
         placeholders={"entity": entity_id},
+        entry_id=entry_id,
     )

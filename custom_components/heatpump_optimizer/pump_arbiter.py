@@ -366,6 +366,11 @@ class ArbiterInputs:
     #: The rule the plan's legs are served by, set by the pass (:func:`_arbitrate`).
     leg_rule: duty_legs.LegRule = duty_legs.DEFAULT_RULE
 
+    @property
+    def entry_id(self) -> str | None:
+        """The entry whose notices a pass raises (``issues.create_issue``)."""
+        return getattr(self.entry, "entry_id", None)
+
     def room_c(self) -> float | None:
         """The room the rails judge, °C; ``None`` is unknown, as a stand-in is (R11-D12-no-indoor-house)."""
         return getattr(self.state, "room_temperature", None) if self.house_measured else None
@@ -1487,13 +1492,13 @@ def hold(coord: Any, now: datetime) -> None:
             held.misses.pop(slot, None)
             _note_taken(held, slot, value)
             if held.retry.pop(slot, None) is not None and not held.retry:
-                issues.clear_issue(coord.hass, ISSUE_IGNORED)
+                issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             continue
         del held.written[slot]
         held.misses[slot] = held.misses.get(slot, 0) + 1
         if held.misses[slot] > 1:
             entity = _slot_entity(inp.config, slot)
-            _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+            _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
 def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:
@@ -1533,15 +1538,16 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
         and not _cut_of(held.feedback, record[0], observed)
 
 
-def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
+def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
     """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
     _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
                     seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
-        coord.hass,
+        inp.hass,
         DOMAIN,
         ISSUE_IGNORED,
+        inp.entry_id,
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_IGNORED,
@@ -1840,7 +1846,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if held.written or held.retry or held.space_before is not None:
             # A pending retry dies with control, and so does its warning.
             _forget(held)
-            issues.clear_issue(coord.hass, ISSUE_IGNORED)
+            issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             await _persist(coord)
         if inp.mode == MODE_OFF:
             return
@@ -1851,7 +1857,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     closed = _observe(held, booked, _step_duty(coord, booked, now), now, faulted, dropped=inp is not booked)
     await _save_closed_row(held, coord.hass, coord.entry, closed)
     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
-    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp.hass, held, faulted):
+    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):
         return
     await _adopt(inp, coord.entry, held, now)
     hold(coord, now)
@@ -1864,7 +1870,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     await _write_night_schedule(coord, inp, now)
 
 
-def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
+def _fault_stands(inp: ArbiterInputs, held: ArbiterState, faulted: bool) -> bool:
     """Whether a latched fault suspends this pass (:mod:`fault_hold`).
 
     Nothing is compared or written. As in :func:`_pump_off`, the space reading is forgotten, so a reset the
@@ -1873,7 +1879,7 @@ def _fault_stands(hass: Any, held: ArbiterState, faulted: bool) -> bool:
     if faulted:
         held.space_before = None
         held.retry.clear()
-        issues.clear_issue(hass, ISSUE_IGNORED)
+        issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
     return faulted
 
 
