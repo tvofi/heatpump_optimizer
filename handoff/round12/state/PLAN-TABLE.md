@@ -127,7 +127,7 @@ gantt
 | R12-SEAM-learners-admission | CORE | 1 | done | #4444, #4456, #4457, #4697, #4698, #4722, #4760 | opus/opus | - | learning_freeze is the one predicate on which interval a learner takes: the setpoint override goes through it, a hybrid source owning DHW freezes the PLANT-k... |  |
 | R12-SEAM-learners-dhw | CORE | 1 | done | #4434, #4587, #4647, #4669, #4670, #4726, #4756 | opus/opus | - | A hot-water event is booked where it happened: the ChargeSettle window anchors on the charge, floor-censored draws do not pass the ceiling guard, an unseen D... |  |
 | R12-SEAM-money-tariff | CORE | 1 | in-progress | #4653, #4663, #4659, #4692, #4665, #4439, #4725, #4489, #4502 | opus/opus | - | Prices and fees are priced where they are owned: the capacity cap at the COP of its own evidence, the k-th peak against what is already billed, one smooth to... |  |
-| R12-SEAM-money-settlement | CORE | 2 | in-progress | #4552, #4559, #4571, #4662, #4664, #4707, #4709, #4721 | opus/opus | - | The ledger owns settlement, not the coordinator: a settled interval is booked piecewise at its own prices, fee and month, surplus-covered kWh at the export p... |  |
+| R12-SEAM-money-settlement | CORE | 2 | handoff | #4552, #4559, #4571, #4662, #4664, #4707, #4709, #4721 | opus/opus | - | The ledger owns settlement, not the coordinator: a settled interval is booked piecewise at its own prices, fee and month, surplus-covered kWh at the export p... |  |
 | R12-SEAM-money-scenario-hybrid | CORE | 1 | done | #4702, #4701, #4708, #4705 | opus/opus | - | scenario_offer reads units and currency rules from their owners, once; hybrid_source decides 'source heat cheaper' and coerces its cost by one rule; the scen... |  |
 | R12-SEAM-solver-objective | CORE | 1 | in-progress | #3785, #4450, #4451, #4570, #4586, #4590, #4658, #4690, #4713, #4766, #4770 | opus/opus | - | The objective prices what the plan does: a cheaper two-zone basin found, day comfort held to day_end_hour, max_temperature priced like the minimum, terminal... |  |
 | R12-SEAM-solver-publish | CORE | 1 | done | #4361, #4362, #4441, #4657, #4660, #4661, #4771 | opus/opus | - | What a plan publishes is what it solved: the unvalved two-zone buffer trajectory, the valved buffer in single-zone stored heat, predicted_cost on one draw ba... |  |
@@ -136,7 +136,7 @@ gantt
 | R12-SEAM-actuation-release | CORE | 1 | done | #4398, #4399, #4400, #4406, #4407, #4409, #4412, #4499, #4589, #4744 | opus/opus | - | A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and... |  |
 | R12-SEAM-actuation-lifecycle | CORE | 2 | not-started | #3796, #4464, #4485 | opus/opus | - | The dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. |  |
 | R12-SEAM-actuation-feedback | CORE | 1 | handoff | #4402, #4403, #4404, #4405, #4654, #4728, #4747 | claude-fable-5-2/claude-fable-5-2 | - | The flow set-point feedback loop's authority is undecided: prework/r12/4402, 4403 and 4404 are BLOCKED on a design (the loop's down authority on an inlet-int... |  |
-| R12-SEAM-actuation-step | CORE | 1 | handoff | #4408, #4410, #4411, #4436, #4458, #4719 | opus/opus | - | Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the... |  |
+| R12-SEAM-actuation-step | CORE | 1 | in-progress | #4408, #4410, #4411, #4436, #4458, #4719 | opus/opus | - | Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the... |  |
 | R12-SEAM-cycle | CORE | 1 | done | #4454, #4479, #4548, #4565, #4687, #4688, #4696 | opus/opus | - | The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after... |  |
 | R12-SEAM-config-flow-input | CORE | 2 | not-started | #3783, #4416, #4417, #4422, #4424, #4435, #4440, #4442, #4447, #4448, #4449, #4748 | opus/opus | - | A flow step writes only the fields it rendered: Continue setup keeps Quick setup and Pre-fill answers, a DSO product re-applies its row only when chosen, the... |  |
 | R12-SEAM-config-validation | CORE | 1 | handoff | #4463, #4465, #4504, #4498, #4506, #4469 | opus/opus | - | Every source a flow accepts is tested before it is stored: an entity price source, a plant identity another entry holds, a Tibber token's failure kinds logge... |  |
@@ -238,10 +238,10 @@ gantt
 | R12-RESERVE-35 | CORE | 4 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-RESERVE-36 | CORE | 4 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-LEDGERED-SURVIVORS | CORE | 4 | not-started | #4700 | opus/opus | - | Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a lite... |  |
-| R12-NZONE-SCHEMA | CORE | 1 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
+| R12-NZONE-SCHEMA | CORE | 1 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-LEARNER | CORE | 2 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
-| R12-NZONE-PHYSICS | CORE | 2 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone bounda... |  |
-| R12-NZONE-SOLVER | CORE | 3 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-read... |  |
+| R12-NZONE-PHYSICS | CORE | 2 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone bounda... |  |
+| R12-NZONE-SOLVER | CORE | 3 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-read... |  |
 | R12-NZONE-CYCLE-SURFACE | CORE | 4 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-035; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-CONFIG-FLOW | CORE | 3 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-CARD-DOCS | DOCS | 5 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-036 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
@@ -249,18 +249,18 @@ gantt
 | R12-SEAM-plan-breach-surface | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-plan-breach-surface (plan/r12 revision 14 deviation, ADR-R12-011). |  |
 | R12-SEAM-climate-state | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-climate-state (plan/r12 revision 11). |  |
 | R12-INSTR-CLASS-BARRIERS | GOV | 1 | done | - | opus/opus | - | R12-INSTR-CLASS-BARRIERS (plan/r12 revision 11). |  |
-| R12-MOVE-M1-INPUT-BOUNDARY | CORE | 1 | in-progress | - | opus/opus | - | R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). |  |
+| R12-MOVE-M1-INPUT-BOUNDARY | CORE | 1 | handoff | - | opus/opus | - | R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). |  |
 | R12-MOVE-M3-DUPLICATION | CORE | 2 | in-progress | - | opus/opus | - | R12-MOVE-M3-DUPLICATION (plan/r12 revision 13). |  |
 | R12-SEAM-card-visual-F | CARD | 1 | in-progress | - | opus/opus | - | R12-SEAM-card-visual-F (plan/r12 revision 11). |  |
-| R12-SEAM-learners-sysid-F | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-learners-sysid-F (plan/r12 revision 11). |  |
+| R12-SEAM-learners-sysid-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-learners-sysid-F (plan/r12 revision 11). |  |
 | R12-SEAM-money-tariff-F | CORE | 2 | not-started | - | opus/opus | - | R12-SEAM-money-tariff-F (plan/r12 revision 11). |  |
 | R12-SEAM-test-gates-F | GOV | 1 | handoff | #3800 | opus/opus | - | R12-SEAM-test-gates-F (plan/r12 revision 11). |  |
-| R12-SEAM-learners-admission-F | CORE | 1 | handoff | #4760 | opus/opus | - | R12-SEAM-learners-admission-F (plan/r12 revision 13). |  |
+| R12-SEAM-learners-admission-F | CORE | 1 | in-progress | #4760 | opus/opus | - | R12-SEAM-learners-admission-F (plan/r12 revision 13). |  |
 | R12-SEAM-money-scenario-hybrid-F | CORE | 1 | done | - | opus/opus | - | R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). |  |
 | R12-SEAM-plant-shape-F | CORE | 1 | done | - | opus/opus | - | R12-SEAM-plant-shape-F (plan/r12 revision 13). |  |
 | R12-EVAL-REGRET-INSTALLS-F | CORE | 2 | not-started | - | opus/opus | - | R12-EVAL-REGRET-INSTALLS-F (plan/r12 revision 13). |  |
 | R12-FINDERS-LATE | F | 1 | done | - | opus/opus | - | The 20 finder seats left out at the cutoff finish inside round 12 (owner order 2026-12-23): D5 s4 to s10, D6 s4 to s11, D11 s2 and s3, D13 s1 to s3. |  |
-| R12-SEAM-actuation-release-F | CORE | 1 | in-progress | #3749, #4765 | opus/opus | - | R12-SEAM-actuation-release-F (plan/r12 revision 14). |  |
+| R12-SEAM-actuation-release-F | CORE | 1 | handoff | #3749, #4765 | opus/opus | - | R12-SEAM-actuation-release-F (plan/r12 revision 14). |  |
 | R12-SEAM-entry-config-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-entry-config-F (plan/r12 revision 14). |  |
 | R12-SEAM-inputs-freshness-F | CORE | 1 | in-progress | #3774 | opus/opus | - | R12-SEAM-inputs-freshness-F (plan/r12 revision 14). |  |
 | R12-SEAM-structure-counters-F | D3 | 2 | not-started | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-SEAM-structure-counters-F (plan/r12 revision 14). |  |
@@ -278,7 +278,7 @@ gantt
 | R12-INSTR-STALE-STEP-PRECISION | GOV | 1 | done | - | opus/opus | - | R12-INSTR-STALE-STEP-PRECISION (plan/r12 revision 14, ADR-R12-047). |  |
 | R12-TEXT-verify-strings | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-strings (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, UI strings, translations and action te... |  |
 | R12-TEXT-verify-comments | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-comments (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in the package. |  |
-| R12-SEAM-cycle-lifecycle | CORE | 1 | handoff | #4462, #4478 | opus/opus | - | R12-SEAM-cycle-lifecycle (plan/r12 revision 11). |  |
+| R12-SEAM-cycle-lifecycle | CORE | 1 | in-progress | #4462, #4478 | opus/opus | - | R12-SEAM-cycle-lifecycle (plan/r12 revision 11). |  |
 | R12-TEXT-comments-tests | DOCS | 6 | not-started | #4384, #4393, #4394, #4395 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-comments-tests (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-card | DOCS | 6 | not-started | #4527 | opus/opus | - | R12-TEXT-card (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-tests-readme | DOCS | 6 | not-started | #4540 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-TEXT-tests-readme (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
@@ -287,7 +287,7 @@ gantt
 | R12-TEXT-verify-card | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. |  |
 | R12-TEXT-verify-dev | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the devel... |  |
 | R12-SEAM-solver-tank-credit | CORE | 2 | in-progress | - | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
-| R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | not-started | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
+| R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | handoff | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | in-progress | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
 
 ## ETA
