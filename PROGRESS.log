@@ -1,3 +1,4 @@
 1798107692 INIT r12-archscore-evidence
 1798107695 HB alive
 1798108144 CKPT stage 1 pushed: defects.jsonl, 1397 rows open snapshot c2bff51f80ab
+1798108169 CKPT stage 1 is on the study branch now (the previous line was early: that push had been stopped by a false leak alarm) snapshot 23bb5f4ed4d7
