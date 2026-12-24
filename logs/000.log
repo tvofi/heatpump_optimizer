@@ -1,28 +1,3 @@
-  ok   a boundary instant is its own anchor
-  ok   optimize() receives the snapped anchor, not the raw 12:07 instant
-  ok   every published plan timestamp lands on a :00/:15/:30/:45 boundary
-  ok   step 0's price is the quarter in force at 12:07 — the 12:00 hour's
-  ok   the wall-clock action lookup lands on step 0, no pre-horizon clamp
-  ok   filed lead promises mature on quarter boundaries
-  ok   an override expiring 12:05 still pins the [12:00, 12:15) step at 12:07
-  ok   and frees every step starting at or past the expiry
-  ok   the not-yet-expired override is kept, not dropped eagerly
-
--- window snap: day-anchored, across both DST transitions
-  ok   15/30/60-minute snaps match the old keys exactly, fold included
-  ok   the 25-hour autumn day meters 25 distinct 60-minute windows
-  ok   120-minute windows advance the hour on the fold day (0,0,2,2,4,4,…)
-  ok   and on the gap day, straight through the missing wall hour
-  ok   a 12:10 and a 13:30 sample share one 120-minute window
-  ok   elapsed inside a 120-minute window can exceed an hour
-  ok   the window closes on the 2-hour boundary, not every wall hour
-  ok   window_factors samples 12:00/14:00/16:00, not 13:00/15:00/17:00
-
--- planning grid on DST days (#243)
-  ok   all six transition days align prices to real instants
-  ok   the plain day stays a zero null
-  ok   _forecast_arrays and _price_series agree on the spring grid
-  ok   _Horizon.timestamps invents no spring phantom
   ok   one horizon clock: the coordinator's import IS the optimizer's
   ok   coordinator and optimizer stamp the same spring grid
   ok   and on a step that is not a whole number of minutes (spring)
@@ -398,3 +373,28 @@ What-if simulation failed: probe: the shadow solve failed
   ok   the success arm is limited to one solve, which is what makes the check above about the failing arm and not about the call loop (#1448)
 
 -- #2257 — the what-if's steady-start estimator
+  ok   #2257: the what-if's steady figure does not move with where the live house starts, on either degree and under the cap
+  ok   the perturbation reaches the answer: the plan's own figure moves with the start on every row, so a flat steady figure is the estimator's and not a start that was never applied
+  ok   the null control: the held figure's spread is 0.00 on every row
+  ok   #2257: under the steady figure a degree warmer costs and a degree cooler saves at every start, with the held figure's sign
+  ok   #2257: a cap never reads a saving under the steady figure (below -1: the solver's own noise sits inside that)
+  ok   the steady figure is the held pair's spend plus deferred plus the what-if's outside spend, what-if less live, per month; without a pair the key is absent
+  ok   a cap tile reads the steady figure and nothing else: an answer without it is no figure, never the settled one; a degree tile still reads the held one
+  ok   #2257: a held-start solve books no start gap, at every start, on the weekday schedule and under a weekend override
+  ok   and it plans from every zone at its own step-0 target, the solve's comfort_targets and never target_temp
+  ok   the null control: without the flag the solve plans from the house as measured and books the start gap it always did
+  ok   #2257: a steady what-if that moves no comfort target is three solves against a plan it has not priced before (one measured, two held) and two after, the live side kept
+  ok   each held solve runs on an optimizer of its own that has solved nothing: not the measured what-if's, not a record's, not a warm-seeded one
+  ok   the steady pair never becomes the plan: _optimization_result is the same object with the same schedule after it
+  ok   the kept live side is reused only against the same plan object from an equal measured start: a moved tank or a re-solve solves it again
+  ok   the user's slot is spent once: five steady calls start one what-if's solves and the rest are answered from the cache, figure included (#1448)
+  ok   a caller that does not ask for the steady figure pays one solve and gets no key
+Process-solve worker unusable (ProcessWorkerUnavailable: probe: no worker); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+  ok   #783: with the process worker unavailable one steady what-if bumps the fallback streak by exactly one, the measured solve's; the pair falls to the executor outside the streak and still answers
+  ok   #2257: a steady pair that times out leaves the answer standing without the figure: no key, no error, no cap-tile figure, nothing kept
+  ok   and the fuse advisor then publishes its verdict with no money, never the settled figure
+  ok   the fuse advisor asks for the steady figure on the background path and publishes it as its money
+  ok   a tile rotation: each degree tile is one solve and no held one, the cap tile one and the held pair
+  ok   #2257: the cap tile's steady pair is off the per-solve path: a coordinator's first rotation solves the two degree tiles and starts the cap tile's clock, and so does a rotation inside the clock, the cap tile standing; at the clock the slot solves its three again; a clock read behind the last turn is no age, so that turn is taken, and the next one a second later is not
+  ok   the fuse advisor after the cap tile on the same record shares its live side: one measured solve and one held
+  ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
