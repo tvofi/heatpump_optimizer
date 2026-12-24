@@ -86,3 +86,5 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [16:42:13] done   tests/md_tables.mjs (exit 0)
   [16:43:40] done   tests/entities.py (exit 1)
   [16:43:40] record tests/class_ratchet.py 
+  [16:45:46] done   tests/class_ratchet.py (exit 0)
+  [16:45:46] record tests/features_actuation.py 
