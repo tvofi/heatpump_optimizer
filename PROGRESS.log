@@ -35,3 +35,4 @@
 1798090252 CKPT instrument self-test 17: if test -f tools/audit/record-predicate/sweep.mjs; then node tools/audit/record-predicate/ rc=0 snapshot 75cd88277f86
 1798090259 CKPT instrument self-test 18: if test -f tools/audit/push.sh; then bash tools/audit/push.sh --self-test; else bash tools rc=0 snapshot 5a29affd722f
 1798090310 CKPT instrument self-test 19: if test -f tools/audit/app_push.sh; then bash tools/audit/app_push.sh --self-test; else ba rc=0 snapshot 1247e56ce590
+1798090350 CKPT instrument self-test 20: if test -f tools/audit/app_approve.sh; then bash tools/audit/app_approve.sh --self-test; e rc=0 snapshot cb4decce2595
