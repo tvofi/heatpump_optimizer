@@ -135,7 +135,7 @@ gantt
 | R12-SEAM-solver-dhw-legs | CORE | 1 | handoff | #4655, #4401, #4724, #4437 | opus/opus | - | duty_legs owns a both step's legs: a step collapsed to hot water prices no space draw, the hot-water leg is not decided by float noise or a leg measured from... |  |
 | R12-SEAM-modes | CORE | 1 | done | #4430, #4438, #4727, #4718, #4686, #4452 | opus/opus | - | Away, holiday, comfort and manual modes each own one floor: the economy clamp never raises an away floor or lowers a night floor below its own, the away reco... |  |
 | R12-SEAM-actuation-release | CORE | 1 | done | #4398, #4399, #4400, #4406, #4407, #4409, #4412, #4499, #4589, #4744 | opus/opus | - | A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and... |  |
-| R12-SEAM-actuation-lifecycle | CORE | 2 | in-progress | #3796, #4464, #4485 | opus/opus | - | The dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. |  |
+| R12-SEAM-actuation-lifecycle | CORE | 2 | handoff | #3796, #4464, #4485 | opus/opus | - | The dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. |  |
 | R12-SEAM-actuation-feedback | CORE | 1 | handoff | #4402, #4403, #4404, #4405, #4654, #4728, #4747 | claude-fable-5-2/claude-fable-5-2 | - | The flow set-point feedback loop's authority is undecided: prework/r12/4402, 4403 and 4404 are BLOCKED on a design (the loop's down authority on an inlet-int... |  |
 | R12-SEAM-actuation-step | CORE | 1 | in-progress | #4408, #4410, #4411, #4436, #4458, #4719 | opus/opus | - | Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the... |  |
 | R12-SEAM-cycle | CORE | 1 | done | #4454, #4479, #4548, #4565, #4687, #4688, #4696 | opus/opus | - | The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after... |  |
@@ -252,7 +252,7 @@ gantt
 | R12-INSTR-CLASS-BARRIERS | GOV | 1 | done | - | opus/opus | - | R12-INSTR-CLASS-BARRIERS (plan/r12 revision 11). |  |
 | R12-MOVE-M1-INPUT-BOUNDARY | CORE | 1 | handoff | - | opus/opus | - | R12-MOVE-M1-INPUT-BOUNDARY (plan/r12 revision 11). |  |
 | R12-MOVE-M3-DUPLICATION | CORE | 2 | in-progress | - | opus/opus | - | R12-MOVE-M3-DUPLICATION (plan/r12 revision 13). |  |
-| R12-SEAM-card-visual-F | CARD | 1 | in-progress | - | opus/opus | - | R12-SEAM-card-visual-F (plan/r12 revision 11). |  |
+| R12-SEAM-card-visual-F | CARD | 1 | handoff | - | opus/opus | - | R12-SEAM-card-visual-F (plan/r12 revision 11). |  |
 | R12-SEAM-learners-sysid-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-learners-sysid-F (plan/r12 revision 11). |  |
 | R12-SEAM-money-tariff-F | CORE | 2 | in-progress | - | opus/opus | - | R12-SEAM-money-tariff-F (plan/r12 revision 11). |  |
 | R12-SEAM-test-gates-F | GOV | 1 | handoff | #3800 | opus/opus | - | R12-SEAM-test-gates-F (plan/r12 revision 11). |  |
@@ -288,7 +288,7 @@ gantt
 | R12-TEXT-verify-card | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-card (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, card texts. |  |
 | R12-TEXT-verify-dev | DOCS | 7 | not-started | - | opus/opus | - | R12-TEXT-verify-dev (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, comments in tests and tools, and the devel... |  |
 | R12-SEAM-solver-tank-credit | CORE | 2 | in-progress | - | opus/opus | - | R12-SEAM-solver-tank-credit (plan/r12 deviation of 2026-12-24, ADR-R12-052). |  |
-| R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | handoff | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
+| R12-OWNER-PROCESS-FLOW-CARD | CORE | 1 | in-progress | - | opus/- | - | Owner order 2026-12-24 (tvofi): valves fill their open ports; the process view can also be placed as a standalone dashboard card, keeping its place on the se... |  |
 | R12-OWNER-HOME-PATH | IN | 1 | in-progress | - | opus/- | - | Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. |  |
 | R12-MOVE-M6-SOLVE-FRAME | CORE | 4 | not-started | - | opus/opus | - | R12-MOVE-M6-SOLVE-FRAME (plan/r12 revision 4). |  |
 
