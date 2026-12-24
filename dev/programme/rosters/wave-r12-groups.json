@@ -1143,7 +1143,8 @@
     "Behaviour D6-s4-01/pv-surplus-cost (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): The plan cost on the tile and in the narrative prices kWh covered by PV surplus at the import price: 50.00 shown where the optimizer planned 5.00. Where: coordinator.py plan view; narrative.py group_by_reason. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
     "Behaviour D6-s4-01/fuel-added-midmonth (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): A heat source added in mid-month withholds that month's saving. Where: ledger.py fuel basis. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-10, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-20, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s8-06, D5-s9-01, D5-s9-02, D5-s9-03, D5-s10-05, D5-s10-08, D6-s4-01, D6-s5-14, D6-s6-11, D6-s6-12, D6-s6-13, D6-s6-14, D6-s7-14, D6-s7-16, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4531, #4532, #4376, #4519, #4523, #4371, #4372, #4526, #4522, #4387, #4388, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
-    "Mutation survivor of run 51476353030, scenario_offer.py:_backfill_cutoffs CMP_BOUND 3941118f: kill it with a test in this group: earliest is the smallest month start over the pending months in any order; `<` against `<=` only differs on equal starts, which give the same value, so record the equivalence proof if no test can separate them."
+    "Mutation survivor of run 51476353030, scenario_offer.py:_backfill_cutoffs CMP_BOUND 3941118f: kill it with a test in this group: earliest is the smallest month start over the pending months in any order; `<` against `<=` only differs on equal starts, which give the same value, so record the equivalence proof if no test can separate them.",
+    "Re-routed from R12-SEAM-money-scenario-hybrid-F (merged as #4911): Behaviour D6-s4-01/cheap-hours-mean (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): Cheap and dear hours are split on a running mean, not the day mean. Where: driving_grade.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request."
    ],
    "wave": 12,
    "resume": {
@@ -8947,7 +8948,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "design",
     "branch": null,
     "commit": null,
     "last_step": null,
