@@ -10,7 +10,7 @@ planned commands (rc or NOT RUN):
   class_ratchet.py: rc=0
   features_model.py: rc=0
   features_cycle.py: rc=0
-  features_inputs.py: NOT RUN
+  features_inputs.py: rc=0
   features_plan.py: NOT RUN
   features.py: NOT RUN
   entities.py: NOT RUN
@@ -40,3 +40,4 @@ structure.py rc=0
 class_ratchet.py rc=0
 features_model.py rc=0
 features_cycle.py rc=0
+features_inputs.py rc=0
