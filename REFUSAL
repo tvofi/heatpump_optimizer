@@ -1,6 +1,7 @@
-PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/zone_groups.py: read by 2 script(s) whose closure omits it (tests/entities.py, tests/stress.py), a new import from custom_components/heatpump_optimizer/entry_config.py, custom_components/heatpump_optimizer/store.py, ...
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:106 GUARD_OFF: if value in (None, [], ()):
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:112 RETURN_DEL: return ()
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into b669484abf32, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF: if value in (None, [], ()):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:117 RETURN_DEL: return _read_zone_groups(value)[0]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF: if reason:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:643 RETURN_DEL: return sum(g.thermal_mass_kwh_per_k for g in groups) + sum(g
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:30 CONST: ZONE_GROUPS_MAX = 32
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP: return isinstance(value, str) and _GROUP_ID.fullmatch(value)
@@ -65,7 +66,7 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zon
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND*2: if not isinstance(payload, (list, tuple)) or not 1 <= len(pa
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF: if not isinstance(payload, (list, tuple)) or not 1 <= len(pa
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF: if not isinstance(item, Mapping):
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF: if lost := _lost(item, back):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF: if lost := _lost_keys(item, back):
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:287 RETURN_DEL: return tuple(groups)
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:300 BOOLOP: if wood_tank and any(group.bypasses_valve for group in group
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF: if wood_tank and any(group.bypasses_valve for group in group
@@ -74,9 +75,9 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zon
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:306 RETURN_DEL: return groups
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF: if not p.two_zone_enabled:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:336 RETURN_DEL: return upper, lower
-CI PREDICT: 75 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
-CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/entities.py; tests/derive_closures.sh --single tests/stress.py (CI's last recordings of the 2 took 6113 s in all)
-CI PREDICT: 1 predicted red(s) on tests / closures against 9e8d9ab5f87b -- repair before the handoff; the lines above name each arm's repair
+CI PREDICT: 76 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 9f4fa043ef24 -- repair before the handoff; the lines above name each arm's repair
 body_push: the predictor refuses this head (above); repair it, push the code, then the body
 body_push: REFUSED PREDICTOR
 exit 1
