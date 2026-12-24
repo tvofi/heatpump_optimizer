@@ -706,9 +706,9 @@
   "source": "docs/ecl110.md",
   "claim": "the published displace is rounded to a whole number",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=True measured=True",
-  "verdict": "true",
-  "truth": ""
+  "result": "documented=True measured=False",
+  "verdict": "false",
+  "truth": "the true value is False"
  },
  {
   "id": "C80",
