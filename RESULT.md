@@ -38,3 +38,6 @@ step 9 (mutation_table): rc=0 :: python3 tests/mutation_table.py --base origin/m
 step 10 (closures derive (full arm) + check): rc=0 :: GOLDEN_REF=origin/main ./tests/derive_closures.sh --out-dir <path> --record-only && python3 -u tests/closure.py check --in-dir <path>
 step 11 (coverage job + ratchet): rc=1 :: tools/coverage/coverage_tree.sh fast; python3 -I -S tests/coverage_ratchet.py --coverage <path>
 step 12 (instrument self-test selection): rc=0 :: python3 -I tools/ci/selftest_scope.py select --base "$(git merge-base origin/main HEAD)" --head HEAD
+step 12 note: selected self-test steps were listed, not executed: NOT RUN for their results
+step 13 (finite_boundary, background, last): rc=0 :: python3 tests/finite_boundary.py
+VERDICT: NOT RUN
