@@ -13650,7 +13650,7 @@ class _Min234:
         self.success = True
         self.message = "ok"
         self.nit = 0
-        self.nfev = 1
+        self.nfev = self.evaluations = 1
         self.fun = 0.0
 
 
@@ -38659,7 +38659,7 @@ _ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_sta
 class _SsRes:
     def __init__(self, x, success=True, message="ok"):
         self.x, self.ends = np.asarray(x, dtype=float), np.atleast_2d(x)
-        self.success = success
+        self.success, self.evaluations = success, 1
         self.message = message
 
 
@@ -78315,7 +78315,7 @@ def _sp_solve(prices, dhw, loss, relaxed=True, out_mean=2.0):
     # first start as it stands, and the candidate stage commits that.
     kept = _sp_opt_mod._multi_start_minimize
     if not relaxed:
-        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(x=np.asarray(starts[0], float), ends=np.atleast_2d(starts[0]), success=True)
+        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(x=np.asarray(starts[0], float), ends=np.atleast_2d(starts[0]), success=True, evaluations=1)
     try:
         result = _sp_run(opt, prices, out_mean)
     finally:

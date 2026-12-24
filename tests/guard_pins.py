@@ -5093,7 +5093,7 @@ def _pin_ends_reach_commit():
     """Both solve paths hand the stage every end where a start costs, and the winner alone where none does."""
     from profiles import solve_inputs
     x, ends = np.array([9.0, 1.0]), np.array([[9.0, 1.0], [1.0, 9.0]])
-    res, room = SimpleNamespace(x=x, ends=ends), np.array([4.0, 4.0])
+    res, room = SimpleNamespace(x=x, ends=ends, evaluations=1), np.array([4.0, 4.0])
     for cost, shape in ((1.0, (2, 2)), (0.0, (2,))):
         om, opt = _ends_optimizer(cost, clamp=bool(cost))
         scope, held = ([(0.0, 4.0)] * 2, lambda *a, **k: 0.0, lambda *a, **k: 0.0, None), []
