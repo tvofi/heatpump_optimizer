@@ -4348,10 +4348,14 @@ R.check("a settings reset keeps every supported setup's zones, tanks, combi stor
         not _reset_moved, str(_reset_moved))
 
 
+import asyncio as _zg_asyncio  # noqa: E402
 import json as _zg_json  # noqa: E402
 import logging as _zg_logging  # noqa: E402
 from dataclasses import fields as _zg_fields  # noqa: E402
 
+import heatpump_optimizer as _zg_integration  # noqa: E402
+from harness import FakeEntry as _ZgEntry  # noqa: E402
+from harness import ha_setup_entry as _zg_setup_entry, ha_unload_entry as _zg_unload_entry  # noqa: E402
 from heatpump_optimizer import rooms as _zg_rooms  # noqa: E402
 from heatpump_optimizer import store as _zg_store  # noqa: E402
 from heatpump_optimizer import zone_groups as _zg  # noqa: E402
@@ -4516,21 +4520,51 @@ R.check("a settings reset and its undo keep the groups in the options as stored,
 
 
 def _zg_logged(stored):
-    """(the parsed groups, the warnings) of an entry storing ``stored``."""
+    """(the parsed groups, the parse's log lines, setup's) of an entry storing ``stored``."""
     lines = []
     handler = _zg_logging.Handler()
     handler.emit = lambda record: lines.append(record.getMessage())
     _br_ec._LOGGER.addHandler(handler)
     try:
-        return _br_ec.EntryConfig.from_mapping({_in_const.CONF_ZONE_GROUPS: stored}).zone_groups, lines
+        entry = {_in_const.CONF_ZONE_GROUPS: stored}
+        groups, parsing = _br_ec.EntryConfig.from_mapping(entry).zone_groups, list(lines)
+        _br_ec.warn_refused_zone_groups(entry)
+        return groups, parsing, lines
     finally:
         _br_ec._LOGGER.removeHandler(handler)
 
 
 _zg_bad = _zg_logged(_zg_with(emitter_kind="ceiling"))
-R.check("a stored list the reader refuses reads as no groups, with the reason logged; an absent one logs nothing",
-        _zg_bad[0] == () and len(_zg_bad[1]) == 1 and "zone group 1: emitter_kind" in _zg_bad[1][0]
-        and _zg_logged(None) == _zg_logged([]) == ((), []) and len(_zg_logged({})[1]) == 1, str(_zg_bad))
+R.check("a stored list the reader refuses reads as no groups; the parse is silent and setup logs the reason once",
+        _zg_bad[:2] == ((), []) and len(_zg_bad[2]) == 1 and "zone group 1: emitter_kind" in _zg_bad[2][0]
+        and len(_zg_logged({})[2]) == 1, str(_zg_bad))
+R.check("null control: an entry with no groups, or with good ones, logs nothing",
+        _zg_logged(None) == _zg_logged([]) == ((), [], []) and _zg_logged(_zg_house()) == (_zg_groups, [], []))
+
+
+
+async def _zg_setup(stored):
+    """The refusals logged by the real setup of an entry storing ``stored``, its first refresh included."""
+    lines = []
+    handler = _zg_logging.Handler()
+    handler.emit = lambda record: lines.append(record.getMessage())
+    hour = _wp_dt.now().replace(minute=0, second=0, microsecond=0)
+    hass = FakeHass({"sensor.prices": FakeState("0.5", attributes={"raw_today": [
+        {"start": (hour + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]})})
+    entry = _ZgEntry(data={"price_source": "entity", "price_entity": "sensor.prices", "weather_entity": "weather.home"},
+                     options={_in_const.CONF_ZONE_GROUPS: stored})
+    _br_ec._LOGGER.addHandler(handler)
+    try:
+        await _zg_setup_entry(_zg_integration, hass, entry)
+        await _zg_unload_entry(_zg_integration, hass, entry)
+    finally:
+        _br_ec._LOGGER.removeHandler(handler)
+    return [line for line in lines if "zone group" in line]
+
+
+_zg_setups = [_zg_asyncio.run(_zg_setup(stored)) for stored in (_zg_with(emitter_kind="ceiling"), _zg_house())]
+R.check("the entry's own setup names refused groups once, and good ones not at all",
+        len(_zg_setups[0]) == 1 and _zg_setups[1] == [], str(_zg_setups))
 
 # -- the conductance matrix --------------------------------------------------
 _zg_g = _zg.build_inter_zone_matrix(_zg_groups)

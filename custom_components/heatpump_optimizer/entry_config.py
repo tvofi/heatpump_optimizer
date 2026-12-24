@@ -97,19 +97,31 @@ def _entities(value: Any, default: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(str(item) for item in value if item) if isinstance(value, (list, tuple)) else ()
 
 
+def _read_zone_groups(value: Any) -> tuple[tuple[ZoneGroupSpec, ...], str]:
+    """The stored zone groups and why they are refused: () and "" where none is stored."""
+    if value in (None, [], ()):
+        return (), ""
+    try:
+        return validate_zone_groups_payload(value), ""
+    except ValueError as err:
+        return (), str(err)
+
+
 def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGroupSpec, ...]:
     """The stored zone groups; () where none is stored, or where the list is refused.
 
     () is the house its other settings describe, one zone or two floors. The
-    refused list stays in ``raw`` as stored.
+    refused list stays in ``raw`` as stored, and setup names it
+    (``warn_refused_zone_groups``): a parse runs far more often than that.
     """
-    if value in (None, [], ()):
-        return ()
-    try:
-        return validate_zone_groups_payload(value)
-    except ValueError as err:
-        _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", err)
-        return ()
+    return _read_zone_groups(value)[0]
+
+
+def warn_refused_zone_groups(stored: Mapping[str, Any]) -> None:
+    """Log why ``stored``'s zone groups are not used, if they are refused. Setup calls it once."""
+    reason = _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))[1]
+    if reason:
+        _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", reason)
 
 
 def _spec(value: Any, default: str) -> str:

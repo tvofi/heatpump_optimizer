@@ -32,7 +32,9 @@ from .const import (
     CONFIG_ENTRY_VERSION,
     DOMAIN,
 )
-from .entry_config import EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers
+from .entry_config import (
+    EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers, warn_refused_zone_groups,
+)
 
 # Bound here, not loaded lazily. Home Assistant 2026 evaluates
 # ``async_setup_entry``'s annotations with ``get_type_hints``, which looks
@@ -335,6 +337,7 @@ async def async_setup_entry(
         hass, entry, coordinator
     )
 
+    warn_refused_zone_groups(config)
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
     await (await _async_lazy(hass, "fault_log")).async_setup(hass, entry, EntryConfig.from_mapping(config))
 
