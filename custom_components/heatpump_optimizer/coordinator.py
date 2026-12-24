@@ -1551,7 +1551,7 @@ _FACTORY_VOID: Final[tuple[tuple[str, tuple[str, ...] | None], ...]] = (
 async def _async_store_documents(coord: Any) -> dict[str, Any]:
     """Each learned store's document by name, the learners flushed to them first."""
     await _async_save_restored(coord)
-    return {name: await store.async_load() for (name, _), store in zip(_FACTORY_VOID, _restored_stores(coord))}
+    return {name: await store.async_peek() for (name, _), store in zip(_FACTORY_VOID, _restored_stores(coord))}
 
 
 def voided_documents(stored: Mapping[str, Any]) -> dict[str, Any]:
@@ -1570,7 +1570,7 @@ async def _async_rewrite_entry(coord: Any, documents: Callable[[], Awaitable[Map
     written = await documents()
     for (name, _), store in zip(_FACTORY_VOID, _restored_stores(coord)):
         if name in written:
-            await (store.async_remove() if written[name] is None else store.async_save(written[name]))
+            await (store.async_remove() if written[name] is None else store.async_replace(written[name]))
     if settings is not None:
         hass.config_entries.async_update_entry(entry, data=settings[0], options=settings[1])
     await hass.config_entries.async_setup(entry.entry_id)
@@ -1580,9 +1580,9 @@ async def _async_rewrite_entry(coord: Any, documents: Callable[[], Awaitable[Map
 async def async_factory_reset(coord: Any, scope: str) -> bool:
     """``scope``'s settings, learners or both to their defaults (R10-FACTORY-RESET): the undo
     point; then, unloaded so no save in flight writes the old state back, the heat-loss pair's
-    void path, the rest written, the entry set up again. False, only the undo point, if refused."""
-    for store in (*_restored_stores(coord), coord._snapshot_store):
-        await store.async_wait_for_read()
+    void path, the rest written, the entry set up again. False if refused: a store unread, or the unload (only the undo point kept)."""
+    if not all([await store.async_read_landed() for store in (*_restored_stores(coord), coord._snapshot_store)]):
+        return False
     entry, documents = coord.entry, await _async_store_documents(coord)
     coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),
                               coord._inputs_unhealthy() is None,
@@ -3142,7 +3142,7 @@ async def _stored_fuse_advisor(
     (round-9 D14-s1-01). ``None`` -- absent data -- displaces nothing live.
     """
     try:
-        stored = await store.async_load() or {}
+        stored = await store.async_peek() or {}
         if not admitted("ledger", {"fuse_advisor": stored["fuse_advisor"]}):
             return None  # outside its writer's domain (F9.3): absent, not installed
         advisor: FuseAdvisor = stored["fuse_advisor"]
