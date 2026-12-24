@@ -1,0 +1,7 @@
+<export>/custom_components/heatpump_optimizer/sysid.py:966: RuntimeWarning: overflow encountered in exp
+  float(np.exp(x[0])), float(np.exp(x[1])), float(x[2]),
+RESULT white0.05.nights=48 count admitted=34 admitted_over_bar=8 admitted_bias_min=-0.2753 max=+0.0729 all_fits_bias_p5=-0.2865 p95=+0.0724
+RESULT quant0.1.nights=48 count admitted=46 admitted_over_bar=14 admitted_bias_min=-0.0746 max=+0.4922 all_fits_bias_p5=-0.0567 p95=+0.2831
+RESULT thread_factor=1.0000
+RESULT load1=1.04
+rc=0

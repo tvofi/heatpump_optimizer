@@ -1,0 +1,9 @@
+RESULT clean.nights=24 count admitted=15 admitted_over_bar=0 admitted_bias_min=-0.0123 max=+0.0115 all_fits_bias_p5=-0.0138 p95=+0.0120
+RESULT white0.02.nights=48 count admitted=12 admitted_over_bar=0 admitted_bias_min=-0.0259 max=+0.0215 all_fits_bias_p5=-0.1100 p95=+0.0251
+RESULT white0.05.nights=48 count admitted=2 admitted_over_bar=0 admitted_bias_min=+0.0226 max=+0.0265 all_fits_bias_p5=-0.2809 p95=+0.0771
+RESULT quant0.1.nights=48 count admitted=5 admitted_over_bar=0 admitted_bias_min=+0.0107 max=+0.0492 all_fits_bias_p5=-0.0516 p95=+0.2919
+RESULT drift0.02.nights=48 count admitted=1 admitted_over_bar=0 admitted_bias_min=+0.0663 max=+0.0663 all_fits_bias_p5=-0.2212 p95=+0.4618
+RESULT drift0.05.nights=48 count admitted=0 admitted_over_bar=0 admitted_bias_min=+nan max=+nan all_fits_bias_p5=-0.3589 p95=+0.9887
+RESULT thread_factor=1.0000
+RESULT load1=3.05
+rc=0

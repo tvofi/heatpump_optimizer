@@ -1,0 +1,29 @@
+PLANT U=0.1500 kW/K C=10.000 kWh/K gains0=0.300 kW clip=0.90
+CELL A evening slope42=+0.245 slope180=+0.245 slope42_weekly_restart=+0.468 scale_err=+0.0569 max_hour_err_kW=0.367 room_err_K=-0.14
+CELL A morning_evening slope42=+0.230 slope180=+0.230 slope42_weekly_restart=+0.928 scale_err=+0.0358 max_hour_err_kW=0.288 room_err_K=-0.07
+CELL A night_shift slope42=+0.191 slope180=+0.191 slope42_weekly_restart=+0.323 scale_err=-0.0532 max_hour_err_kW=0.468 room_err_K=+0.05
+CELL A cooking_hour slope42=+0.330 slope180=+0.330 slope42_weekly_restart=+0.839 scale_err=+0.0154 max_hour_err_kW=0.325 room_err_K=-0.03
+CELL A sine slope42=+0.218 slope180=+0.218 slope42_weekly_restart=+0.755 scale_err=+0.0405 max_hour_err_kW=0.436 room_err_K=-0.07
+CELL A small_step slope42=+0.244 slope180=+0.244 slope42_weekly_restart=+0.957 scale_err=+0.0140 max_hour_err_kW=0.090 room_err_K=-0.03
+RESULT A_slope=+0.2427 min=+0.1905 max=+0.3296 drop_most_favourable=+0.2532 cells=6
+RESULT A2_reshape_slope=-0.0866
+NULL A flat0.3 mean_gain=0.3000 spread=0.0000 scale_err=+0.0000
+NULL A flat0.6 mean_gain=0.5995 spread=0.0126 scale_err=+0.0000
+RESULT B_scale_bias_sigma0=+0.0000 min=-0.0000 max=+0.0000 drop_most_favourable=-0.0000 cells=10
+  CELL B sigma0 gains_mean=0.300 (true 0.3) predicted_bias=+0.0000 net_err_at_mean_dT=+0.0000 net_err_at_mean+10K=+0.0000
+RESULT B_scale_bias_white0.02=+0.0019 min=-0.0067 max=+0.0094 drop_most_favourable=+0.0010 cells=10
+  CELL B white0.02 gains_mean=0.304 (true 0.3) predicted_bias=+0.0062 net_err_at_mean_dT=+0.0007 net_err_at_mean+10K=+0.0011
+RESULT B_scale_bias_white0.05=+0.0047 min=-0.0169 max=+0.0234 drop_most_favourable=+0.0026 cells=10
+  CELL B white0.05 gains_mean=0.313 (true 0.3) predicted_bias=+0.0389 net_err_at_mean_dT=+0.0012 net_err_at_mean+10K=+0.0023
+RESULT B_scale_bias_white0.1=+0.0094 min=-0.0337 max=+0.0469 drop_most_favourable=+0.0052 cells=10
+  CELL B white0.1 gains_mean=0.341 (true 0.3) predicted_bias=+0.1555 net_err_at_mean_dT=-0.0024 net_err_at_mean+10K=+0.0014
+RESULT B_scale_bias_ar1h_0.1=+0.0081 min=-0.0184 max=+0.0562 drop_most_favourable=+0.0028 cells=10
+  CELL B ar1h_0.1 gains_mean=0.331 (true 0.3) predicted_bias=+0.0344 net_err_at_mean_dT=-0.0008 net_err_at_mean+10K=+0.0021
+RESULT B_scale_bias_quant0.1=+0.0009 min=-0.0056 max=+0.0072 drop_most_favourable=+0.0002 cells=10
+  CELL B quant0.1 gains_mean=0.301 (true 0.3) predicted_bias=+0.0000 net_err_at_mean_dT=+0.0006 net_err_at_mean+10K=+0.0007
+RESULT B_scale_bias_white0.05_calm=+0.0076 min=-0.0330 max=+0.0494 drop_most_favourable=+0.0029 cells=10
+  CELL B white0.05_calm gains_mean=0.336 (true 0.3) predicted_bias=+0.1534 net_err_at_mean_dT=-0.0031 net_err_at_mean+10K=+0.0003
+RESULT B_scale_bias_white0.1_calm=+0.0151 min=-0.0659 max=+0.0988 drop_most_favourable=+0.0058 cells=10
+  CELL B white0.1_calm gains_mean=0.360 (true 0.3) predicted_bias=+0.6135 net_err_at_mean_dT=-0.0023 net_err_at_mean+10K=+0.0033
+RESULT thread_factor=1.0000
+RESULT load1=4.11

@@ -1,0 +1,25 @@
+CELL covariate-moved covariate=none house_scale=1.300 house_samples=400 stale_offset_K=+0.00 dhw_cop_err=+0.0000 samples_to_1K=0
+Learned house_heat_loss_scale reset to the configuration: its zone sensor changed
+CELL covariate-moved covariate=indoor house_scale=1.000 house_samples=0 stale_offset_K=+0.00 dhw_cop_err=+0.0000 samples_to_1K=0
+CELL covariate-moved covariate=outdoor house_scale=1.300 house_samples=400 stale_offset_K=+0.00 dhw_cop_err=+0.0000 samples_to_1K=0
+CELL covariate-moved covariate=flow house_scale=1.300 house_samples=400 stale_offset_K=+6.00 dhw_cop_err=-0.0769 samples_to_1K=49
+CELL covariate-moved covariate=tank house_scale=1.300 house_samples=400 stale_offset_K=+6.00 dhw_cop_err=-0.0769 samples_to_1K=49
+RESULT samples_to_1K_mean=49.0 count min=49 max=49 drop_most_favourable=49.0 cells=10
+RESULT abs_cop_err_mean=0.0701 ratio min=0.0389 max=0.1143 drop_most_favourable=0.0652
+CELL learner-clamps evidence=zero joint=None charge_offset=10.0 (prior 10.0) coupling=None empty_store_scale=1.0 cop_scale=1.0
+CELL learner-clamps evidence=on_clamp joint_from_3.0_and_0.9kW=(1.0000, 0.3000) want (1, 0.3) charge_offset=25.0->8.0 coupling=1.0->0.400
+CELL power-entity-own-estimate power_source=metered basis=metered cop_estimated=False cop_scale=1.6000 measured_cop_rows=0 health_baselines=0 cop_samples=200 refusals=['None']
+CELL power-entity-own-estimate power_source=pump_estimate basis=metered cop_estimated=True cop_scale=1.6000 measured_cop_rows=0 health_baselines=0 cop_samples=200 refusals=['None']
+CELL draw-range-censored samples=uncensored engaged=False planned=None floor_kw=None solve_top_kw=5.0 learned_top=None at_floor(1.5)=False
+CELL draw-range-censored samples=censored_at_minimum_power engaged=True planned=(1.5, 1.5) floor_kw=1.5 solve_top_kw=5.0 learned_top=None at_floor(1.5)=True
+CELL draw-range-censored ceiling_store at_running_floor(cfg_min 1.0): 1.0->True 3.0->False
+CELL tank-fall-after-charge combi_tank=plain(null) combi_active=False learner_calls=10 draw_booked_kwh=0.0223 dhw_now=53.8
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-20T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-20 07:00:00+00:00
+CELL tank-fall-after-charge combi_tank=external_station combi_active=True learner_calls=0 draw_booked_kwh=0.0000 dhw_now=53.8
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-20T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-20 07:00:00+00:00
+CELL tank-fall-after-charge combi_tank=internal_coil combi_active=True learner_calls=0 draw_booked_kwh=0.0000 dhw_now=53.8
+heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-20T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-20 07:00:00+00:00
+CELL tank-fall-after-charge combi_tank=tank_in_tank combi_active=True learner_calls=0 draw_booked_kwh=0.0000 dhw_now=53.8
+RESULT thread_factor=1.0000
+RESULT load1=4.21
+rc=0

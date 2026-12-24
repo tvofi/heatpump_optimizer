@@ -1,0 +1,14 @@
+CELL clean_syn2 shape_true=0.000 shape_learned=-0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=+0.0000 samples=3024
+CELL white0.05_syn2 shape_true=0.000 shape_learned=-0.045 shape_ratio=nan pred_err_kW=0.479 gain_mean_dark=0.779 true_mean_dark=0.300 scale=1.1632 scale_err=+0.1632 samples=3024
+CELL white0.1_syn2 shape_true=0.000 shape_learned=-0.014 shape_ratio=nan pred_err_kW=0.595 gain_mean_dark=0.895 true_mean_dark=0.300 scale=1.5797 scale_err=+0.5797 samples=3024
+CELL quant0.1_syn2 shape_true=0.000 shape_learned=0.017 shape_ratio=nan pred_err_kW=0.085 gain_mean_dark=0.336 true_mean_dark=0.300 scale=1.0235 scale_err=+0.0235 samples=3024
+CELL drift0.2_syn2 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.023 gain_mean_dark=0.323 true_mean_dark=0.300 scale=1.0099 scale_err=+0.0099 samples=3024
+CELL clean_syn5 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=-0.0000 samples=3024
+CELL white0.05_syn5 shape_true=0.000 shape_learned=-0.032 shape_ratio=nan pred_err_kW=0.111 gain_mean_dark=0.407 true_mean_dark=0.300 scale=1.0386 scale_err=+0.0386 samples=3024
+CELL white0.1_syn5 shape_true=0.000 shape_learned=0.002 shape_ratio=nan pred_err_kW=0.402 gain_mean_dark=0.702 true_mean_dark=0.300 scale=1.1286 scale_err=+0.1286 samples=3024
+CELL quant0.1_syn5 shape_true=0.000 shape_learned=-0.017 shape_ratio=nan pred_err_kW=0.076 gain_mean_dark=0.352 true_mean_dark=0.300 scale=1.0189 scale_err=+0.0189 samples=3024
+CELL drift0.2_syn5 shape_true=0.000 shape_learned=0.001 shape_ratio=nan pred_err_kW=0.031 gain_mean_dark=0.331 true_mean_dark=0.300 scale=1.0125 scale_err=+0.0125 samples=3024
+RESULT thread_factor=1.0000
+RESULT load1=2.48
+RESULT swapins=0
+rc=0

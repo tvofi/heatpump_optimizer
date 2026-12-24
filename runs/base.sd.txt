@@ -1,0 +1,22 @@
+CELL w0_syn3_s11 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=+0.0000 samples=3024
+CELL w0_syn3_s12 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=+0.0000 samples=3024
+CELL w0_syn5_s13 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=-0.0000 samples=3024
+CELL w0_syn5_s14 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=-0.0000 samples=2961
+CELL w0_syn7_s15 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=-0.0000 samples=3005
+CELL w0.05_syn3_s11 shape_true=0.000 shape_learned=-0.005 shape_ratio=nan pred_err_kW=0.290 gain_mean_dark=0.590 true_mean_dark=0.300 scale=1.1008 scale_err=+0.1008 samples=3024
+CELL w0.05_syn3_s12 shape_true=0.000 shape_learned=0.057 shape_ratio=nan pred_err_kW=0.298 gain_mean_dark=0.598 true_mean_dark=0.300 scale=1.0969 scale_err=+0.0969 samples=3024
+CELL w0.05_syn5_s13 shape_true=0.000 shape_learned=-0.023 shape_ratio=nan pred_err_kW=0.151 gain_mean_dark=0.350 true_mean_dark=0.300 scale=1.0244 scale_err=+0.0244 samples=3024
+CELL w0.05_syn5_s14 shape_true=0.000 shape_learned=-0.042 shape_ratio=nan pred_err_kW=0.135 gain_mean_dark=0.380 true_mean_dark=0.300 scale=1.0246 scale_err=+0.0246 samples=2961
+CELL w0.05_syn7_s15 shape_true=0.000 shape_learned=-0.006 shape_ratio=nan pred_err_kW=0.090 gain_mean_dark=0.338 true_mean_dark=0.300 scale=1.0148 scale_err=+0.0148 samples=3005
+CELL w0.1_syn3_s11 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.598 gain_mean_dark=0.898 true_mean_dark=0.300 scale=1.3778 scale_err=+0.3778 samples=3024
+CELL w0.1_syn3_s12 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.599 gain_mean_dark=0.899 true_mean_dark=0.300 scale=1.4079 scale_err=+0.4079 samples=3024
+CELL w0.1_syn5_s13 shape_true=0.000 shape_learned=0.007 shape_ratio=nan pred_err_kW=0.262 gain_mean_dark=0.562 true_mean_dark=0.300 scale=1.1157 scale_err=+0.1157 samples=3024
+CELL w0.1_syn5_s14 shape_true=0.000 shape_learned=0.012 shape_ratio=nan pred_err_kW=0.200 gain_mean_dark=0.437 true_mean_dark=0.300 scale=1.0474 scale_err=+0.0474 samples=2962
+CELL w0.1_syn7_s15 shape_true=0.000 shape_learned=-0.024 shape_ratio=nan pred_err_kW=0.139 gain_mean_dark=0.439 true_mean_dark=0.300 scale=1.0535 scale_err=+0.0535 samples=3004
+RESULT scale_err_sigma0=+0.0000 ratio min=-0.0000 max=+0.0000 drop_most_favourable=-0.0000 cells=5
+RESULT scale_err_sigma0.05=+0.0523 ratio min=+0.0148 max=+0.1008 drop_most_favourable=+0.0402 cells=5
+RESULT scale_err_sigma0.1=+0.2005 ratio min=+0.0474 max=+0.4079 drop_most_favourable=+0.1486 cells=5
+RESULT thread_factor=1.0000
+RESULT load1=3.98
+RESULT swapins=0
+rc=0

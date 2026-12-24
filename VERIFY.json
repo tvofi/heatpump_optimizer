@@ -1,0 +1,268 @@
+{
+ "round": 12,
+ "dimension": "D2",
+ "step": "D2.M5",
+ "seats": {
+  "D2-s3 (catch-up)": "79c955521d27c93bc997e16a12e378e6206224b2"
+ },
+ "baseline_sha": "c9e0387c07398f535ebda7fffde2991a4df09003",
+ "main_sha": "0bd38e01a5251f362eaae2743c6cb3df727f6787",
+ "verifier_job": "verify-catchup-d2-m5",
+ "votes": [
+  {
+   "id": "D2-s3-81",
+   "seat": "s3-catchup",
+   "title": "Once the joint heat-loss fit engages, the internal-gains profile stops learning the hour of day",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "A learned value is wrong with no expiry, but only on installs that turned internal-gains learning on, and the worst open-loop room error I measured is 0.14 K over 6 evening hours.",
+   "finder_number": 0.2279,
+   "my_number": 0.2427,
+   "value": 0.2427,
+   "independent_value": 0.2427,
+   "reproduced": true,
+   "metric_definition": "least-squares slope of the 18 learned dark-hour gains on the true ones after 42 days, mean of 6 occupancy shapes; 1 = learned, 0 = not",
+   "population_vs_finder": "The finder reads (evening mean - night mean) learned over true on 6 shaped cells through the live coordinator. Mine uses every dark hour, six different shapes and a hand-written one-node plant that feeds fold_house_heat_loss_step directly. Comparable in meaning, not in cells.",
+   "method": "harnesses/v_gains.py part A",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py",
+    "reproduced": true,
+    "result": 0.2279,
+    "perturbation": "--legacy (JOINT_GAINS_MIN_SAMPLES = inf)",
+    "perturbation_result": 1.0207,
+    "thread_factor": 1.0,
+    "load1": 5.23,
+    "note": "seeded; contention does not reach it"
+   },
+   "my_perturbation": "--legacy: slope 0.2427 to 0.9984 (min 0.9837, max 1.0092)",
+   "attacks": [
+    {
+     "attack": "more time closes it",
+     "outcome": "No: the slope after 180 days equals the slope after 42 in all 6 shapes."
+    },
+    {
+     "attack": "the household changes its hours after the takeover",
+     "outcome": "The profile does not follow: slope on the new shape -0.087 after 60 more days, 0.9985 with the per-hour fold."
+    },
+    {
+     "attack": "the moments are not persisted, so a Home Assistant restart puts the per-hour fold back in charge until 192 samples",
+     "outcome": "Partly true: with a weekly restart the slope is 0.32 to 0.96. The defect is worst on an instance that is not restarted, and the learned shape depends on when the user restarts."
+    },
+    {
+     "attack": "null control, flat true gains",
+     "outcome": "0.3 kW: spread 0, scale error 0. 0.6 kW: joint fold right (0.5995 kW, scale +0.0000), per-hour fold wrong (0.2575 kW, scale -0.081). A fix must keep the joint level."
+    },
+    {
+     "attack": "leave-one-out",
+     "outcome": "0.1905 to 0.3296 over 6 shapes; without the lowest cell 0.2532."
+    },
+    {
+     "attack": "reachable in real Home Assistant",
+     "outcome": "Yes with internal_gains_learning_enabled (default off) and a dT variance of 4 K^2; the finder drives _async_learn_house_heat_loss itself. No executor or stub behaviour is involved."
+    },
+    {
+     "attack": "severity by consequence",
+     "outcome": "Largest single-hour error 0.09 to 0.47 kW, scale error -5.3 to +5.7 %, worst room error 0.14 K. Bounded: medium at most."
+    }
+   ],
+   "corrections": [
+    "The scale bias is not always upward: a night-time peak gives -5.3 % in my cells; the finder states +2 to +11 % for evening peaks.",
+    "The per-hour fold still runs for the first 192 samples after each restart, which the report does not say."
+   ],
+   "seam_rule_enumerates": "Yes: 3 lines at main, the two writes of the joint branch and the per-hour write.",
+   "owner_module": "custom_components/heatpump_optimizer/fabric_learning.py",
+   "duplicate_of": null,
+   "duplicate_note": "Neighbours #4667 and #4668 (closed; their fix introduced the joint fold) and class issue #4750 (open). None names the lost hour of day. docs/how-it-works.md:1444 calls the learner per-hour.",
+   "carry": "Carry: #4750",
+   "class": "N-confounded-learner is a neighbour only. Mechanism: a second estimator replaces a first and drops a dimension the first learned. The judge decides between a new class and the nearest.",
+   "reachable": true,
+   "kind": "production",
+   "main_sha": "0bd38e01a5251f362eaae2743c6cb3df727f6787",
+   "policy_file_change": false,
+   "still_at_main": {
+    "answer": "yes",
+    "why": "fabric_learning.py and flow_lift.py are byte-identical to the baseline; run outputs main against baseline: jg identical, jgl identical, vg identical"
+   }
+  },
+  {
+   "id": "D2-s3-82",
+   "seat": "s3-catchup",
+   "title": "Room-sensor noise biases the joint heat-loss and gains fit upward, up to the gains clip",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "Opt-in, and scale and gains errors cancel near the mean dT while the gains stay under the clip. In calm weather at 0.1 degC the clip breaks the cancelling and the heat need reads about 50 % high.",
+   "finder_number": 0.2005,
+   "my_number": 0.1649,
+   "value": 0.1649,
+   "independent_value": 0.1649,
+   "reproduced": true,
+   "metric_definition": "learned / true heat-loss scale - 1 at white room-reading noise of 0.1 degC, mean over 10 weather and noise seeds, plant equal to its configuration",
+   "population_vs_finder": "The finder averages 5 seeds over three weather widths. I average 10 seeds at one width (sd about 4 K) and report calm weather (sd 1.8 parameter) apart: +0.6264.",
+   "method": "harnesses/v_gains.py part B, plus the closed form sigma^2 C / (dt var(dT) U)",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds",
+    "reproduced": true,
+    "result": 0.2005,
+    "perturbation": "--clean-dt --only w0.1",
+    "perturbation_result": -0.0125,
+    "thread_factor": 1.0,
+    "load1": 3.98,
+    "note": "seeded; contention does not reach it"
+   },
+   "my_perturbation": "--clean-dt: +0.1649 to +0.0094; calm +0.6264 to +0.0151",
+   "attacks": [
+    {
+     "attack": "does the stated mechanism predict the size",
+     "outcome": "Yes: closed form 0.0062, 0.0389, 0.1555 and calm 0.6135 against measured 0.0081, 0.0436, 0.1649 and 0.6264."
+    },
+    {
+     "attack": "is 0.1 degC white noise realistic",
+     "outcome": "It is the high end. 0.02 degC gives +0.8 %, 0.05 degC +4.4 % (calm +16 %), 0.1 degC correlated over 1 h +4.2 %, 0.1 degC quantisation +0.7 %. The headline is one noise level."
+    },
+    {
+     "attack": "does the integration filter the reading first",
+     "outcome": "No: readings 21.0, 21.1, 20.9, 21.2 arrive unchanged in _current_state.room_temperature (harnesses/v_offset.py)."
+    },
+    {
+     "attack": "does the error reach the plan, or do scale and gains cancel",
+     "outcome": "Heat need at the mean dT is off by +0.2 % at 0.05 degC and +1.3 % at 0.1 degC, at 10 K more +1.5 % and +6.2 %. Once the gains sit on the clip (calm, 0.1 degC) +50 % and +54 %."
+    },
+    {
+     "attack": "was the replaced per-hour pair better",
+     "outcome": "At 0.05 degC no: +4.4 % both in my cells. At 0.1 degC yes: +5.6 % against +16.5 %, calm +5.3 % against +62.6 %. A fix must not simply return to it."
+    },
+    {
+     "attack": "null control, no noise",
+     "outcome": "0.0000 in 10 of 10 seeds."
+    },
+    {
+     "attack": "leave-one-out",
+     "outcome": "+0.1261 to +0.2081; without the most favourable (highest) seed +0.1601."
+    },
+    {
+     "attack": "the existing check covers it",
+     "outcome": "No: tests/features_model.py:6270 adds the noise to the residual only and line 6272 passes the noise-free dT."
+    }
+   ],
+   "corrections": [
+    "The consequence is smaller than the +20 % scale error suggests until the gains reach the clip; the plan sees the net heat need.",
+    "The bias grows as the inverse of the dT variance, so weather matters as much as the noise level."
+   ],
+   "seam_rule_enumerates": "Yes for the regressor: 3 lines at main, the moments that take the noisy dT. The target z on the line above them carries the same error.",
+   "owner_module": "custom_components/heatpump_optimizer/fabric_learning.py",
+   "duplicate_of": null,
+   "duplicate_note": "#4668 (closed) is the one-sided clip on the gains, a different mechanism; its fix introduced this fit. Class issue #4750 (open) does not hold this one.",
+   "carry": "Carry: #4750",
+   "class": "N-confounded-learner",
+   "reachable": true,
+   "kind": "production",
+   "main_sha": "0bd38e01a5251f362eaae2743c6cb3df727f6787",
+   "policy_file_change": false,
+   "still_at_main": {
+    "answer": "yes",
+    "why": "fabric_learning.py and flow_lift.py are byte-identical to the baseline; run outputs main against baseline: sd identical, cd identical, noise identical, noisel identical, vg identical"
+   }
+  },
+  {
+   "id": "D2-s3-83",
+   "seat": "s3-catchup",
+   "title": "Learned charging offset survives a change of the supply or tank sensor it was measured with",
+   "vote": "verify",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "severity_note": "A swap heals after at most 49 charging samples and costs about 7 % of hot-water COP meanwhile. Removing the supply sensor never heals (see corrections), which keeps this at medium although the trigger is rare.",
+   "finder_number": 49.0,
+   "my_number": "288 foreign samples kept after a supply change; 96 after a tank or buffer change; 0 with the same entities",
+   "value": 288,
+   "independent_value": 49,
+   "reproduced": true,
+   "metric_definition": "samples in the reloaded coordinator's _flow_bias that were taken on an entity no longer configured (charge_dhw, charge_space, bias_k), after 96 of each",
+   "population_vs_finder": "Different metric: the finder counts charging samples until the offset is within 1 K. I measured that too: 49 at a full window, 6 to 49 by how full it was.",
+   "method": "harnesses/v_offset.py: coordinator save, reload on another entity, published charging offset",
+   "rerun": {
+    "command": "PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py",
+    "reproduced": true,
+    "result": 49.0,
+    "perturbation": "--void (stored flow_bias dropped on the reload)",
+    "perturbation_result": 2.5,
+    "thread_factor": 1.0,
+    "load1": 4.21,
+    "note": "count; contention does not reach it"
+   },
+   "my_perturbation": "--stamp (entity ids recorded and compared, in memory): foreign samples 288 to 0, recovery 28.4 to 5.0 samples",
+   "attacks": [
+    {
+     "attack": "the number is the median window restated",
+     "outcome": "Partly: old window n needs min(n, 48) + 1 new samples: 6, 13, 25, 49, 49 for 5, 12, 24, 48, 96. 49 is the ceiling, not a typical value for a young install."
+    },
+    {
+     "attack": "does the stale value reach pricing",
+     "outcome": "Yes: charge_fields with the new configuration's priors publishes 14.0 K; hot-water COP -7.4 % for a sensor 6 K off."
+    },
+    {
+     "attack": "remove the sensor instead of changing it",
+     "outcome": "Worse: the offset stays 14.0 K after 5000 charging cycles because no sample can arrive, where a fresh install without a probe prices 0.0. Hot-water COP -17.7 %."
+    },
+    {
+     "attack": "a replacement at the same spot makes the carry right",
+     "outcome": "True, and a void then costs 5 samples at the prior (-2.6 % COP in my cell). The heat-loss learners already accept that trade."
+    },
+    {
+     "attack": "a workaround exists",
+     "outcome": "The heat-loss reset does not touch flow_bias; the factory reset does, and it drops everything else too."
+    },
+    {
+     "attack": "null control, same entities",
+     "outcome": "0 foreign samples, offset kept, COP error 0."
+    },
+    {
+     "attack": "reachable in real Home Assistant",
+     "outcome": "Yes: changing the entity reloads the entry, and the store is read back by the production loader. The store in both harnesses is an in-memory double; the payload and parser are production."
+    }
+   ],
+   "corrections": [
+    "Removing the supply sensor belongs in the finding: permanent, not 49 samples.",
+    "The space offset and bias_k are kept in the same way; the finder measured the hot-water offset only.",
+    "The seam rule is narrower than the property: it lists flow_bias and the heat-loss pair. Other persisted learners read from an entity (the finder's two leads: the hot-water profile and draw store, and the heat-loss scale after an outdoor-sensor change) are not on it. Leads, not measured by me."
+   ],
+   "seam_rule_enumerates": "No: it covers the parts of flow_bias, not every persisted learner the property names.",
+   "owner_module": "custom_components/heatpump_optimizer/flow_lift.py",
+   "duplicate_of": null,
+   "duplicate_note": "No issue or register entry found. #3022 is the same mechanism fixed for the two heat-loss learners only. docs/how-it-works.md:1206-1208 states the rule for those two.",
+   "carry": "Carry: dismissed: not carried by the verifier, the judge assigns its group",
+   "class": "new, or the mechanism of R10-HOTFIX-LEARNER-INPUTS (#3022 voided the heat-loss learners on a sensor swap); bugclasses.json has no class for it.",
+   "reachable": true,
+   "kind": "production",
+   "main_sha": "0bd38e01a5251f362eaae2743c6cb3df727f6787",
+   "policy_file_change": false,
+   "still_at_main": {
+    "answer": "yes",
+    "why": "fabric_learning.py and flow_lift.py are byte-identical to the baseline; run outputs main against baseline: cells identical, cellsv identical, vo identical, vos identical"
+   }
+  }
+ ],
+ "non_findings_rerun": [
+  {
+   "item": "sysid-bias",
+   "reproduced": true,
+   "result": "0 over the bar of 35 admitted in 264 nights; worst admitted bias +6.63 %"
+  },
+  {
+   "item": "sysid-bias --no-gate",
+   "reproduced": true,
+   "result": "white 0.05 and quantised admit 8 + 14 = 22 over the bar (finder: 22)"
+  },
+  {
+   "item": "cross-covariate, quantised and drifting",
+   "reproduced": true,
+   "result": "joint +0.0189 to +0.0235 and +0.0099 to +0.0125"
+  },
+  {
+   "item": "booked-against-metered",
+   "reproduced": null,
+   "result": "not re-run in full: stopped at my 100 s limit; the last cell printed (valve_upper_direct_slab, floor) was OK"
+  }
+ ]
+}
