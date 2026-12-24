@@ -22,6 +22,9 @@ Planned commands (rc, or NOT RUN):
 - (6) | python3 tests/structure.py | rc=0
 - (6) | node tools/policy/policy_lint.mjs | rc=0
 
+NOT RUN:
+- (7) | GATE_SCOPE=auto ./tests/run.sh (orchestrator STOP)
+
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
 - Traceback (most recent call last):
