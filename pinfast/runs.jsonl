@@ -79,3 +79,16 @@
 {"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/debug_collect.py", "seconds": 2.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/plan_view.py", "seconds": 3.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/plan_view.py", "seconds": 3.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/assistant.py", "seconds": 4.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/assistant.py", "seconds": 4.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 12.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/block_duty.py", "seconds": 16.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/block_duty.py", "seconds": 18.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/manual_plan.py", "seconds": 19.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/validate.py", "seconds": 47.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/validate.py", "seconds": 44.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/config_flow_steps.py", "seconds": 42.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/edge.py", "seconds": 62.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/edge.py", "seconds": 60.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF", "driver": "tests/backtest.py", "seconds": 97.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP", "driver": "tests/backtest.py", "seconds": 103.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
