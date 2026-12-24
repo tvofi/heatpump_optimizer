@@ -1,1 +1,17 @@
-{}
+{
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_modbus_prefill GUARD_OFF 90e278b4": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if not suggested:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=12."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF c9ed878f": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if cfg.freq_control_mode != FREQ_MODE_CONTROL:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=13."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:modulation_errors GUARD_OFF 029dc040": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

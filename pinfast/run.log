@@ -49,3 +49,7 @@
 18:01:12 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 18:01:13 unchanged tests/manual_plan.py: rc=0 failed=0 11s traced
 18:01:45 unchanged tests/typing_ruler.py: rc=0 failed=0 33s traced
+18:03:26 harmless comment under tests/config_flow_steps.py: LIVES 44s
+18:03:26 KILLED custom_components/heatpump_optimizer/config_flow.py:3962 GUARD_OFF by tests/config_flow_steps.py (45s): no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02); a device with no entity the table names is refused the same way; afte
+18:03:26 KILLED custom_components/heatpump_optimizer/freq_control.py:109 GUARD_OFF by tests/config_flow_steps.py (44s): clearing compressor_freq_entity sticks once the manager validates the post; the same clear without the schema call clears compressor_freq_entity (the old path);
+18:03:26 KILLED custom_components/heatpump_optimizer/freq_control.py:123 GUARD_OFF by tests/config_flow_steps.py (43s): {'compressor_modulation': 'on_off'} over {'compressor_freq_entity': 'number.hz', 'freq_control_mode': 'control'}: refused
