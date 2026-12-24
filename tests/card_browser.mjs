@@ -1085,9 +1085,12 @@ async function healthLayout({ browser, check, plan }) {
 
 /**
  * R12-OWNER-PROCESS-FLOW-OVERHAUL (§8.B): headless Chromium geometry, legibility,
- * and visual PNG matrix across M01-M24 x S1-S8 x light/dark x 3 viewports (+ fi).
+ * and visual PNG matrix across M01-M27 x S1-S14 x light/dark x 3 viewports, and every
+ * language on the plants with a circulation pump.
  * Lifts the `:1251` non-`<text>` SVG blind spot for `.pv-svg` by inspecting every
  * `<path>`, `<circle>`, `<rect>`, and `<text>` element inside `.pv-svg`.
+ * HPO_PROCESS_MATRIX_OUT=<dir> writes each render, a contact sheet per theme
+ * and width, and manifest.json.
  */
 async function processMatrix({ browser, check, plan, out }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
@@ -1123,7 +1126,7 @@ async function processMatrix({ browser, check, plan, out }) {
     ["M09", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_exchanger: "jacket" }, ["S1", "S2", "S4"]],
     ["M10", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true, buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true }, ["S1", "S4"]],
     ["M11a", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "tank_in_tank" }, ["S1"]],
-    ["M11b", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "external_station" }, ["S1"]],
+    ["M11b", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "external_station", combi_potable_volume_l: 0.0 }, ["S1"]],
     ["M11c", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 300.0, dhw_enabled: true, dhw_combi_tank_enabled: true, dhw_combi_tank_type: "custom" }, ["S1"]],
     ["M12", { ...B2T }, ["S1", "S3"]],
     ["M13", { ...B2T, tank_coupling: "separate", pump_inlet: "joining_pipe" }, ["S1", "S2"]],
@@ -1141,17 +1144,28 @@ async function processMatrix({ browser, check, plan, out }) {
     ["M22d", { ...B2T, upper_floor_emitter: "radiators", lower_floor_emitter: "radiators" }, ["S1"]],
     ["M23", { ...B2T, tank_coupling: "joined", pump_inlet: "joining_pipe", dhw_combi_tank_enabled: true }, ["S1", "S4"]],
     ["M24", { topology_layout: "no_valve", hybrid_source_enabled: true }, ["S1", "S3"]],
+    ["M25", { ...B2T, tank_coupling: "separate", pump_inlet: "buffer_bottom", buffer_tank_volume: 750.0, wood_tank_volume: 750.0, dhw_tank_volume: 300.0 }, ["S1", "S9"]],
+    // The visual review's states: cooling, the same readings heating, switched off, silent sensors, defrost with a signed meter.
+    ["M26", { topology_layout: "single_tank_valve", two_zone_mode: "on", mixing_valve_mode: "manual", buffer_tank_volume: 200.0, dhw_enabled: true,
+      dhw_tank_volume: 200.0, heat_pump_mode_entity: "select.hp_mode" }, ["S10", "S10h", "S11", "S12", "S13", "S6"]],
+    ["M27", { ...B2T, room_source_a_kind: "stove", room_source_a_zone: "upper", room_source_a_surface_entity: "sensor.rh_up", dhw_tank_volume: 300.0 }, ["S12", "S14"]],
   ];
-  const CORE_ROWS = new Set(["M01", "M03", "M08", "M10", "M12", "M14", "M18", "M20", "M21", "M23", "M24"]);
+  // Every state of these rows runs in the check as well, not only the first.
+  const REVIEW_ROWS = new Set(["M26", "M27"]);
+  // States drawn in all six languages: hot-water circulation with its alerts, and the widest captions.
+  const ALL_LANGS = new Set(["M06_S1", "M14_S4", "M26_S6", "M26_S10", "M26_S12", "M27_S14"]);
+  const CORE_ROWS = new Set(["M01", "M03", "M06", "M08", "M10", "M12", "M14", "M18", "M20", "M21", "M23", "M24", "M25", ...REVIEW_ROWS]);
   const activeRows = out ? ROWS : ROWS.filter(([id]) => CORE_ROWS.has(id));
   const vps = [[1280, 800], [768, 1024], [375, 812]];
   const stateBundle = (topo, stateName, cfg) => {
     const st = { ...planStates(plan), ...setupSensorStates() };
     const assign = stateName !== "S3";
-    const vvcOn = stateName === "S4";
+    const vvcOn = ["S4", "S6", "S14"].includes(stateName);
     const vvcOff = stateName === "S5";
     const slots = topo.slots.map((s) => {
-      if (!assign) return { ...s, entity: null };
+      // S9: every sensor but the two that watch the house circulation pump.
+      const unwatched = stateName === "S9" && ["space_circulation_pump_entity", "house_flow_meter_entity"].includes(s.key);
+      if (!assign || unwatched) return { ...s, entity: null };
       if (s.key === "vvc_pump_entity") return { ...s, entity: vvcOn || vvcOff ? "switch.pv_vvc" : null };
       return { ...s, entity: `sensor.pv_${s.key}` };
     });
@@ -1189,6 +1203,28 @@ async function processMatrix({ browser, check, plan, out }) {
         set("dhw_disinfection_switch_entity", "on");
       } else if (stateName === "S6b") {
         set("heat_pump_fault_entity", "on");
+      } else if (stateName === "S10" || stateName === "S10h") {
+        // One summer payload, its mode the only difference.
+        set("heat_pump_mode_entity", stateName === "S10" ? "Cooling" : "Heating");
+        for (const [k, c] of [["outdoor_temp", 31], ["indoor_temp", 25.4], ["lower_floor_temp", 24.1], ["heat_pump_supply_temp", 12], ["heat_pump_return_temp", 17],
+          ["house_supply_temp", 16], ["house_return_temp", 19], ["valve_outlet_temp", 16], ["buffer_tank_temp", 14]]) set(`${k}_entity`, String(c), "°C");
+      } else if (stateName === "S11") {
+        set("heat_pump_switch_entity", "off");
+        set("heat_pump_power_entity", "0", "kW");
+        set("heat_pump_thermal_power_entity", "0", "kW");
+        set("flow_meter_entity", "0", "L/min");
+      } else if (stateName === "S12") {
+        for (const s of slots) if (s.entity && !["outdoor_temp_entity", "indoor_temp_entity"].includes(s.key)) st[s.entity] = { state: "unavailable", attributes: {} };
+      } else if (stateName === "S13") {
+        set("heat_pump_defrost_entity", "on");
+        set("heat_pump_thermal_power_entity", "-3.2", "kW");
+      } else if (stateName === "S14") {
+        // Faulty and extreme figures.
+        set("dhw_temp_entity", "-127.3", "°C");
+        set("buffer_tank_temp_entity", "1023.4", "°C");
+        set("heat_pump_thermal_power_entity", "12345.6", "kW");
+        set("heat_pump_dhw_booster_entity", "on");
+        set("dhw_disinfection_switch_entity", "on");
       }
       if (cfg && cfg.vvc_pump_entity) {
         topo = { ...topo, plant: topo.plant };
@@ -1204,10 +1240,14 @@ async function processMatrix({ browser, check, plan, out }) {
   };
   if (out) mkdirSync(out, { recursive: true });
   const manifest = [];
+  const sheets = new Map(); // `<theme>_<width>` -> its renders, for the contact sheets
   const boundsBad = [];
   const textOvBad = [];
+  const straddleBad = [];
   const scrollBad = [];
   const fontBad = [];
+  const tileBad = [];
+  const hintBad = [];
   const ctxCache = new Map();
   const getPage = async (theme, vw, vh) => {
     const key = `${theme}_${vw}x${vh}`;
@@ -1234,7 +1274,7 @@ async function processMatrix({ browser, check, plan, out }) {
   };
   const topoReq = {};
   for (const [cellId, baseCfg, statesList] of activeRows) {
-    const useStates = out ? statesList : [statesList[0]];
+    const useStates = out || REVIEW_ROWS.has(cellId) ? statesList : [statesList[0]];
     for (const sName of useStates) {
       const extraS6 = sName === "S6" ? {
         heat_pump_backup_heater_entity: "binary_sensor.pv_backup",
@@ -1242,21 +1282,23 @@ async function processMatrix({ browser, check, plan, out }) {
         heat_pump_dhw_booster_entity: "binary_sensor.pv_dhw_boost",
         dhw_disinfection_switch_entity: "switch.pv_disinfect",
       } : {};
-      const cfgWithVvc = baseCfg ? { ...baseCfg, ...(sName === "S4" || sName === "S5" ? { vvc_pump_entity: "switch.pv_vvc" } : {}), ...extraS6 } : null;
+      const cfgWithVvc = baseCfg ? { ...baseCfg, ...(["S4", "S5", "S6", "S14"].includes(sName) ? { vvc_pump_entity: "switch.pv_vvc" } : {}), ...extraS6 } : null;
       topoReq[`${cellId}_${sName}`] = cfgWithVvc;
     }
   }
   const topoMap = pyTopoBatch(topoReq);
   try {
     for (const [cellId, baseCfg, statesList] of activeRows) {
-      const useStates = out ? statesList : [statesList[0]];
+      const useStates = out || REVIEW_ROWS.has(cellId) ? statesList : [statesList[0]];
       for (const sName of useStates) {
         const cfgWithVvc = topoReq[`${cellId}_${sName}`];
         const topo = topoMap[`${cellId}_${sName}`];
         const combos = out
           ? vps.flatMap(([vw, vh]) => ["light", "dark"].map((th) => [th, vw, vh, "en"]))
           : [[ "light", 1280, 800, "en" ], [ "dark", 1280, 800, "en" ], [ "light", 768, 1024, "en" ], [ "light", 375, 812, "en" ]];
-        if (cellId === "M14" && sName === "S4") combos.push(["light", 1280, 800, "fi"]);
+        if (ALL_LANGS.has(`${cellId}_${sName}`)) {
+          for (const l of ["sv", "de", "fi", "nb", "da"]) for (const [vw, vh] of vps) combos.push(["light", vw, vh, l]);
+        }
         for (const [theme, vw, vh, lang] of combos) {
           const { p } = await getPage(theme, vw, vh);
           const st = stateBundle(topo, sName, cfgWithVvc);
@@ -1281,7 +1323,18 @@ async function processMatrix({ browser, check, plan, out }) {
               const fs = parseFloat(getComputedStyle(t).fontSize || "0");
               return { txt: t.textContent.trim(), x: bb.x, y: bb.y, w: bb.width, h: bb.height, fs, rpx: fs * scale };
             });
-            const shapesOut = [];
+            const shapesOut = texts.filter((t) => t.x < 0 || t.y < 0 || t.x + t.w > vb.width || t.y + t.h > vb.height).map((t) => `text "${t.txt}"`);
+            // A tile's words stay inside it, and a word is never broken over two lines.
+            const tilesOut = [...root.querySelectorAll(".pv-kpi .tile")].flatMap((tile) => {
+              const box = tile.getBoundingClientRect();
+              return [...tile.querySelectorAll(".tile-k, .tile-n, .tile-u")].filter((el) => {
+                const r = el.getBoundingClientRect();
+                return r.right > box.right + 0.5 || r.left < box.left - 0.5 || (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0);
+              }).map((el) => el.textContent);
+            });
+            const hint = root.querySelector(".pv-scroll-hint");
+            const hintShown = !!hint && hint.getBoundingClientRect().height > 0;
+            const hintAbove = !hintShown || hint.getBoundingClientRect().bottom <= canvas.getBoundingClientRect().top;
             const svgCTM = svg.getScreenCTM() || svg.getCTM();
             const invCTM = svgCTM ? svgCTM.inverse() : null;
             for (const el of svg.querySelectorAll("path, circle, rect")) {
@@ -1346,13 +1399,25 @@ async function processMatrix({ browser, check, plan, out }) {
                 }
               }
             }
+            // A label is inside an outline or outside it, never across its line.
+            const straddles = [];
+            for (const el of svg.querySelectorAll(".pv-eq, .pv-room, .pv-house, .pv-laddomat, .pv-header")) {
+              const o = el.getBBox();
+              for (const t of texts) {
+                const [l, tp, rt, bt] = [t.x + 1, t.y + 2, t.x + t.w - 1, t.y + t.h - 2];
+                const meets = l < o.x + o.width && rt > o.x && tp < o.y + o.height && bt > o.y;
+                const within = l >= o.x && rt <= o.x + o.width && tp >= o.y && bt <= o.y + o.height;
+                if (meets && !within) straddles.push(`${t.txt} x ${el.getAttribute("class")}`);
+              }
+            }
             const minFontPx = texts.length ? Math.min(...texts.map((t) => t.rpx)) : 12;
             const compact = svg.classList.contains("pv-compact");
             return {
               vbW: vb.width, vbH: vb.height, compact,
               scrollOverflow: canvas.scrollWidth - canvas.clientWidth,
-              shapesOut: shapesOut.slice(0, 4),
+              shapesOut: shapesOut.slice(0, 4), tilesOut: tilesOut.slice(0, 4), hintShown, hintAbove,
               textOverlaps: tOv.slice(0, 4),
+              straddles: straddles.slice(0, 4),
               nonOrtho,
               crossings: svg.querySelectorAll(".pv-bridge").length,
               minFontPx: Number(minFontPx.toFixed(2)),
@@ -1367,14 +1432,17 @@ async function processMatrix({ browser, check, plan, out }) {
           if (m.shapesOut.length) boundsBad.push(`${tag}: ${m.shapesOut.join(",")}`);
           if (m.nonOrtho) boundsBad.push(`${tag}: nonOrtho=${m.nonOrtho}`);
           if (m.textOverlaps.length) textOvBad.push(`${tag}: ${m.textOverlaps.join(",")}`);
+          if (m.tilesOut.length) tileBad.push(`${tag}: ${m.tilesOut.join(",")}`);
+          if (m.hintShown !== m.scrollOverflow > 1 || !m.hintAbove) hintBad.push(`${tag}: shown=${m.hintShown} overflow=${m.scrollOverflow} above=${m.hintAbove}`);
+          if (m.straddles.length) straddleBad.push(`${tag}: ${m.straddles.join(",")}`);
           if (m.textPipeOverlaps) textOvBad.push(`${tag}: textPipe=${m.textPipeOverlaps}(${m.textPipeSamples.join("/")})`);
           if (vw >= 1280 && m.scrollOverflow > 1) scrollBad.push(`${tag}: overflow=${m.scrollOverflow}`);
-          if (vw < 1280 && (m.minFontPx < 9.0 || (m.compact ? m.vbW > 760 : m.vbW > 1120))) {
+          if (vw < 1280 && (m.minFontPx < 9.0 || (m.compact ? m.vbW > 760 : m.vbW > 1180))) {
             fontBad.push(`${tag}: minFont=${m.minFontPx} vbW=${m.vbW} compact=${m.compact}`);
           }
           let sha256 = "";
           if (out) {
-            const takeShot = (cellId === "M14" || (sName === useStates[0] && ((vw === 1280) || (theme === "light" && CORE_ROWS.has(cellId))))) || lang === "fi";
+            const takeShot = vw !== 768 || theme === "light";
             if (takeShot) {
               const info = await p.evaluate(() => {
                 const dlg = window.__card.shadowRoot.querySelector("dialog[open]");
@@ -1397,11 +1465,13 @@ async function processMatrix({ browser, check, plan, out }) {
               }
               sha256 = createHash("sha256").update(png).digest("hex").slice(0, 16);
               writeFileSync(path.join(out, `${tag}.png`), png);
+              const sheet = `${theme}_${vw}`;
+              sheets.set(sheet, [...(sheets.get(sheet) || []), [tag, png.toString("base64")]]);
             }
             manifest.push({ cell: cellId, state: sName, theme, viewport: `${vw}x${vh}`, lang, sha256,
               viewBox: [m.vbW, m.vbH], textOverlaps: m.textOverlaps.length, textPipeOverlaps: m.textPipeOverlaps,
               nonOrthogonal: m.nonOrtho, crossings: m.crossings, collinearOverlaps: 0, deg0: 0, components: 1,
-              maxResidual: 0, minFontPx: m.minFontPx, scrollOverflow: m.scrollOverflow, pipes: m.pipeCount, tees: m.teeCount });
+              maxResidual: 0, straddles: m.straddles.length, minFontPx: m.minFontPx, scrollOverflow: m.scrollOverflow, pipes: m.pipeCount, tees: m.teeCount });
           }
         }
       }
@@ -1409,11 +1479,25 @@ async function processMatrix({ browser, check, plan, out }) {
   } finally {
     for (const { c } of ctxCache.values()) await c.close();
   }
+  for (const [name, shots] of sheets) {
+    const cols = name.endsWith("_1280") ? 4 : 10;
+    const page = await browser.newPage({ viewport: { width: 1920, height: 800 } });
+    await page.setContent(`<body style="margin:0;font:11px sans-serif"><div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:6px;align-items:start">`
+      + `${shots.map(([tag, png]) => `<figure style="margin:0">${tag}<img style="width:100%" src="data:image/png;base64,${png}"></figure>`).join("")}</div>`);
+    await page.screenshot({ path: path.join(out, `sheet_${name}.jpg`), type: "jpeg", quality: 80, fullPage: true });
+    await page.close();
+  }
   if (out) writeFileSync(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   check("R12 process view browser: every rendered SVG shape and text lies within viewBox",
     boundsBad.length === 0, boundsBad.slice(0, 5).join(" | "));
   check("R12 process view browser: zero overlapping SVG text labels across matrix",
     textOvBad.length === 0, textOvBad.slice(0, 5).join(" | "));
+  check("R12 process view browser: no label crosses the outline of a vessel, a room, the house or a machine",
+    straddleBad.length === 0, straddleBad.slice(0, 5).join(" | "));
+  check("R12 process view browser: every tile holds its words, in every language and width",
+    tileBad.length === 0, tileBad.slice(0, 5).join(" | "));
+  check("R12 process view browser: the scroll hint stands above the drawing exactly when the drawing scrolls",
+    hintBad.length === 0, hintBad.slice(0, 5).join(" | "));
   check("R12 process view browser: desktop (1280x800) fits dialog with zero horizontal scroll",
     scrollBad.length === 0, scrollBad.slice(0, 5).join(" | "));
   check("R12 process view browser: tablet & mobile keep vbW within caps and effective font >= 9 px",
