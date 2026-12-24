@@ -1,46 +1,11 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/services.py:1069 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF 8a3119e1",
-   "new": "if False:",
-   "passed": [
-    "tests/typing_ruler.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/structure.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/zone_groups.py:legacy_zone_groups GUARD_OFF d85c286a",
    "new": "if False:",
    "passed": [
+    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
@@ -62,7 +27,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
