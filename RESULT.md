@@ -6,15 +6,15 @@ target=e99f8edad0a8fa456d93d75e94181a2c191a00bd
 base=37b1d71b55b40c929bc026e57fbfbebca4f203ed
 main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
 tree=42f254fa5bdc586ee8bb42f6e69b1abf9322c857
-stage=after tests/dst_checks.py
+stage=after tests/backtest.py
 
 ## Commands and rc (NOT RUN = never started)
 - head:layout: 1
 - base:layout: 0
 - head:dst_checks: 1
 - base:dst_checks: 1
-- head:backtest: NOT RUN
-- base:backtest: NOT RUN
+- head:backtest: 1
+- base:backtest: 1
 - head:harness_headers: NOT RUN
 - base:harness_headers: NOT RUN
 - head:class_ratchet: NOT RUN
@@ -260,16 +260,138 @@ stage=after tests/dst_checks.py
     |   ok   a state's age is 60 real minutes over both 2026 clock changes (D1-s2-79); null: over a January hour, and a naive stamp has no age
     | 
     | 8 of 162 DST / QUARTER-GRID CHECKS FAILED
-### head:backtest rc=NOT RUN
+### head:backtest rc=1
     | -- every FAIL line with the 3 lines after it --
+    | 38:  FAIL storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
+    | 39-  ok   and an extreme spread is worth more than a typical one
+    | 40-  ok   knowing about an evening burn is worth real money
+    | 41-  ok   and the informed plan still holds comfort
+    | --
+    | 43:1 of 25 BACKTEST CHECKS FAILED
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
-    | (none matched)
+    | shoulder season        greedy cheapest      5.03   12.58   20.88   0.00       1
+    |   ok   shoulder season: the optimizer beats an always-on thermostat
+    |   ok   shoulder season: the optimizer beats a hand-written night schedule
+    |   ok   shoulder season: the optimizer respects the comfort floor
+    |   ok   shoulder season: the optimizer beats price-only greed outright
+    |   ok   shoulder season: reported savings match the replay
+    |   ok   shoulder season: the plan does not chatter
+    |   ok   storage winter_typical: both arms hold comfort
+    |   ok   storage winter_extreme: both arms hold comfort
+    |   ok   storage flat: both arms hold comfort
+    |   FAIL storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
+    |   ok   and an extreme spread is worth more than a typical one
+    |   ok   knowing about an evening burn is worth real money
+    |   ok   and the informed plan still holds comfort
+    | 
+    | 1 of 25 BACKTEST CHECKS FAILED
     | -- last 40 lines --
-### base:backtest rc=NOT RUN
+    | scenario               strategy             cost     kWh  min °C   viol  starts
+    | winter, single zone    optimizer           23.28   36.00   17.06   0.00       2
+    | winter, single zone    always-on          110.04   74.69   19.74   0.00       1
+    | winter, single zone    night tariff        57.23   74.69   19.81   0.00       2
+    | winter, single zone    greedy cheapest     65.37   74.69   20.52   0.00       4
+    |   ok   winter, single zone: the optimizer beats an always-on thermostat
+    |   ok   winter, single zone: the optimizer beats a hand-written night schedule
+    |   ok   winter, single zone: the optimizer respects the comfort floor
+    |   ok   winter, single zone: the optimizer beats price-only greed outright
+    |   ok   winter, single zone: reported savings match the replay
+    |   ok   winter, single zone: the plan does not chatter
+    | winter, two zone       optimizer           59.35   68.83   16.71   0.00       4
+    | winter, two zone       always-on          132.68   89.41   19.24   0.00       1
+    | winter, two zone       night tariff        68.51   89.41   16.66   0.22       2
+    | winter, two zone       greedy cheapest     83.11   89.41   18.25   0.00       3
+    |   ok   winter, two zone: the optimizer beats an always-on thermostat
+    |   ok   winter, two zone: the optimizer beats a hand-written night schedule
+    |   ok   winter, two zone: the optimizer respects the comfort floor
+    |   ok   winter, two zone: the optimizer beats price-only greed outright
+    |   ok   winter, two zone: reported savings match the replay
+    |   ok   winter, two zone: the plan does not chatter
+    | shoulder season        optimizer            4.76    8.37   20.64   0.00       2
+    | shoulder season        always-on           13.57   12.58   20.68   0.00       3
+    | shoulder season        night tariff         7.55   12.58   20.94   0.00       2
+    | shoulder season        greedy cheapest      5.03   12.58   20.88   0.00       1
+    |   ok   shoulder season: the optimizer beats an always-on thermostat
+    |   ok   shoulder season: the optimizer beats a hand-written night schedule
+    |   ok   shoulder season: the optimizer respects the comfort floor
+    |   ok   shoulder season: the optimizer beats price-only greed outright
+    |   ok   shoulder season: reported savings match the replay
+    |   ok   shoulder season: the plan does not chatter
+    |   ok   storage winter_typical: both arms hold comfort
+    |   ok   storage winter_extreme: both arms hold comfort
+    |   ok   storage flat: both arms hold comfort
+    |   FAIL storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
+    |   ok   and an extreme spread is worth more than a typical one
+    |   ok   knowing about an evening burn is worth real money
+    |   ok   and the informed plan still holds comfort
+    | 
+    | 1 of 25 BACKTEST CHECKS FAILED
+### base:backtest rc=1
     | -- every FAIL line with the 3 lines after it --
+    | 38:  FAIL storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
+    | 39-  ok   and an extreme spread is worth more than a typical one
+    | 40-  ok   knowing about an evening burn is worth real money
+    | 41-  ok   and the informed plan still holds comfort
+    | --
+    | 43:1 of 25 BACKTEST CHECKS FAILED
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
-    | (none matched)
+    | shoulder season        greedy cheapest      5.03   12.58   20.88   0.00       1
+    |   ok   shoulder season: the optimizer beats an always-on thermostat
+    |   ok   shoulder season: the optimizer beats a hand-written night schedule
+    |   ok   shoulder season: the optimizer respects the comfort floor
+    |   ok   shoulder season: the optimizer beats price-only greed outright
+    |   ok   shoulder season: reported savings match the replay
+    |   ok   shoulder season: the plan does not chatter
+    |   ok   storage winter_typical: both arms hold comfort
+    |   ok   storage winter_extreme: both arms hold comfort
+    |   ok   storage flat: both arms hold comfort
+    |   FAIL storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
+    |   ok   and an extreme spread is worth more than a typical one
+    |   ok   knowing about an evening burn is worth real money
+    |   ok   and the informed plan still holds comfort
+    | 
+    | 1 of 25 BACKTEST CHECKS FAILED
     | -- last 40 lines --
+    | scenario               strategy             cost     kWh  min °C   viol  starts
+    | winter, single zone    optimizer           23.28   36.00   17.06   0.00       2
+    | winter, single zone    always-on          110.04   74.69   19.74   0.00       1
+    | winter, single zone    night tariff        57.23   74.69   19.81   0.00       2
+    | winter, single zone    greedy cheapest     65.37   74.69   20.52   0.00       4
+    |   ok   winter, single zone: the optimizer beats an always-on thermostat
+    |   ok   winter, single zone: the optimizer beats a hand-written night schedule
+    |   ok   winter, single zone: the optimizer respects the comfort floor
+    |   ok   winter, single zone: the optimizer beats price-only greed outright
+    |   ok   winter, single zone: reported savings match the replay
+    |   ok   winter, single zone: the plan does not chatter
+    | winter, two zone       optimizer           59.35   68.83   16.71   0.00       4
+    | winter, two zone       always-on          132.68   89.41   19.24   0.00       1
+    | winter, two zone       night tariff        68.51   89.41   16.66   0.22       2
+    | winter, two zone       greedy cheapest     83.11   89.41   18.25   0.00       3
+    |   ok   winter, two zone: the optimizer beats an always-on thermostat
+    |   ok   winter, two zone: the optimizer beats a hand-written night schedule
+    |   ok   winter, two zone: the optimizer respects the comfort floor
+    |   ok   winter, two zone: the optimizer beats price-only greed outright
+    |   ok   winter, two zone: reported savings match the replay
+    |   ok   winter, two zone: the plan does not chatter
+    | shoulder season        optimizer            4.76    8.37   20.64   0.00       2
+    | shoulder season        always-on           13.57   12.58   20.68   0.00       3
+    | shoulder season        night tariff         7.55   12.58   20.94   0.00       2
+    | shoulder season        greedy cheapest      5.03   12.58   20.88   0.00       1
+    |   ok   shoulder season: the optimizer beats an always-on thermostat
+    |   ok   shoulder season: the optimizer beats a hand-written night schedule
+    |   ok   shoulder season: the optimizer respects the comfort floor
+    |   ok   shoulder season: the optimizer beats price-only greed outright
+    |   ok   shoulder season: reported savings match the replay
+    |   ok   shoulder season: the plan does not chatter
+    |   ok   storage winter_typical: both arms hold comfort
+    |   ok   storage winter_extreme: both arms hold comfort
+    |   ok   storage flat: both arms hold comfort
+    |   FAIL storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
+    |   ok   and an extreme spread is worth more than a typical one
+    |   ok   knowing about an evening burn is worth real money
+    |   ok   and the informed plan still holds comfort
+    | 
+    | 1 of 25 BACKTEST CHECKS FAILED
 ### head:harness_headers rc=NOT RUN
     | -- every FAIL line with the 3 lines after it --
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
