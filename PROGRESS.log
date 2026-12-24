@@ -7,3 +7,4 @@
 1798135135 HB alive
 1798135143 INBOX acked through 1
 1798135176 CKPT STOP received from orchestrator: sites moved to another job, publishing nothing snapshot b602c28fb36c
+1798135185 DONE STOPPED by orchestrator: shard 2/12 sites moved to another job; no result published, my pinfast run terminated
