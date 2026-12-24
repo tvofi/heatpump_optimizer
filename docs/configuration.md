@@ -988,9 +988,15 @@ writes, at every 15-minute plan step:
   `_kept`, `_median_off_s` and so on; `dhw_space` is hot water to heating).
 - **The mode goes first when the pump is switched on.** When the on/off switch
   turns the pump on, the step's operating mode is written just before it, so
-  the pump does not start on the duty its old mode named.
+  the pump does not start on the duty its old mode named. The set-points
+  follow as soon as the switch reads on. For its first 45 seconds on, a pump
+  may still show the numbers it reports while off. So nothing read then is
+  taken as a write the pump refused. The very first write to the space-heating
+  set-point waits until the pump shows another number, or those seconds are
+  over; the number shown then is the one kept as yours.
 - **Rails.** A hot-water-only stretch lasts at most 90 minutes (30 below
-  -10 °C outdoors), idle steps after it included, then *Heating + DHW*
+  -10 °C outdoors), idle steps after it included, and so does the hot-water
+  share of a step planned for both. Then *Heating + DHW*
   returns — unless the room is already at or above the step's planned room
   temperature, when a warm house needs no space heat. A stale plan, comfort
   mode, a system-identification experiment and unloading the integration
@@ -1367,7 +1373,7 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump nominal COP | the setup value | 1.5–6.0 | Units of heat per unit of electricity under normal conditions. |
 | Heat pump max power | the setup value | 1–20 kW | Electrical input at full output. |
 | Heat pump min power | the setup value | 0–10 kW | The lowest input the pump can hold without cycling. |
-| Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh. |
+| Heat pump maximum outlet temperature | empty | 40–85 °C | The hottest water the pump delivers. Leave it empty if you do not know it. When set, a hot-water charge slows as the tank nears this temperature and stops there, in the plan and in every refresh, and the pump charges a buffer tank behind a mixing valve no hotter. |
 | Compressor runs below min power | Automatic | Automatic, No: on/off, Yes: modulating | **No: on/off** plans every step at 0 or between min and max power, hot water and space heating together. **Yes: modulating** plans a level below min power as an average the pump reaches by running part of the step. **Automatic** counts a power switch plus a setpoint with no frequency entity as on/off, anything else as modulating. |
 | Heat pump COP loss at max power | zero (no loss) | 0–0.5, 0.01 steps | The share of efficiency lost running at max power rather than at min power, as a fraction (0.1 = 10 %). Larger heat flows need larger temperature differences across the heat exchangers, so the compressor's COP falls with its power; the model prices that as a linear fall across the modulation band, on the space-heating and the hot-water schedules alike. 0 leaves power out of the COP entirely, which is the default because no install without a heat meter can measure the slope; typical air-to-water units lose 0.05 to 0.15. The value must stay below band / (band + max power), band being max minus min power (0.44 for a 1–5 kW pump, 0.17 for a 4–5 kW one): at or above it more power would deliver less heat at the top of the band, so this page refuses it and a stored one is read as 0. |
 | Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
@@ -1592,7 +1598,7 @@ opt-in learners are on **Advanced learning features**.
 | Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
 | Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
 | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
-| Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
+| Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. On an on/off compressor those windows drop their power ceiling where the pump cannot run under it, so the plan still heats inside them; the pump's silent switch is still held on. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
 | Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so on a pump that can run below its minimum this can trim the plan but never leave the house without heat. On an on/off compressor whose minimum power is above the ceiling the pump stays off inside those hours: the plan reports the shortfall and heats hot water outside them. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
 
 ### Transfer fees and contract
