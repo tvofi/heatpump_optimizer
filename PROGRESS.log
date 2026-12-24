@@ -10,3 +10,4 @@
 1798150411 CKPT probe run still in progress snapshot e80915e9b19d
 1798150457 HB alive
 1798150881 CKPT DONE: probe console pushed to refs/heads/ciproxy/job-nzone-joins-both (d97e5630); run rc=0, dst_checks/entities/structure red on all trees snapshot 276a5c997e75
+1798150885 DONE finished
