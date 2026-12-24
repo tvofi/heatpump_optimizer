@@ -15,3 +15,7 @@ Start the long command in the background so that its LAST act is `touch $HOME/do
 `bash $HOME/wait_for.sh $HOME/done-<name>` in the foreground, again and again, until it prints DONE. Each call lasts at most 110 s and prints
 WAITING otherwise. After about every fifth WAITING append your heartbeat. Do not hand the wait to a subagent. Get the script with:
 `git fetch -q origin refs/heads/dispatch/q12-claim && git show FETCH_HEAD:wait_for.sh > $HOME/wait_for.sh`
+
+## When your result is published
+
+Publish RESULT, then end your session: no more heartbeats or other signs of life. A finished seat that stays alive holds a place another job needs.
