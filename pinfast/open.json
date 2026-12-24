@@ -121,36 +121,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/climate.py:178 RETURN_DEL",
-   "anchor": "custom_components/heatpump_optimizer/climate.py:HeatPumpOptimizerClimate.hvac_action RETURN_DEL d7923b87",
-   "new": "pass",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/block_duty.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_model.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/plan_view.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/climate.py:185 RETURN_DEL",
    "anchor": "custom_components/heatpump_optimizer/climate.py:HeatPumpOptimizerClimate.preset_mode RETURN_DEL 652aa139",
    "new": "pass",

@@ -29,10 +29,22 @@
   "seconds": 13.1,
   "harmless": "not needed"
  },
+ "tests/features_model.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 254.7,
+  "harmless": "not needed"
+ },
  "tests/features_surface.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 160.3,
+  "harmless": "not needed"
+ },
+ "tests/finite_boundary.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 297.5,
   "harmless": "not needed"
  },
  "tests/plan_view.py": {
@@ -45,6 +57,6 @@
   "rc": 0,
   "failed": 0,
   "seconds": 43.5,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  }
 }
