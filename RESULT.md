@@ -14,11 +14,11 @@ PLANNED COMMANDS (rc or status):
   3 PASS rc=0 Choose the self-tests this diff reaches
   4 SKIP-IF Install strace for the read-set measurement  [if false: env.SELFTEST_TRACE != '']
   5 PASS rc=0 Start the five slowest self-tests beside the rest of the job
-  6 NOT RUN
-  7 NOT RUN
-  8 NOT RUN
-  9 NOT RUN
- 10 NOT RUN
+  6 PASS rc=0 Refuse a corpus or record-mode check that survives its own deletion
+  7 PASS rc=0 Show the fragment check refusing its own perturbation
+  8 PASS rc=0 Show the lane-skip decision refusing every unsafe skip
+  9 PASS rc=0 Show the probe bridge deriving the reference and refusing without a probed run
+ 10 PASS rc=0 Show the plan page stager refusing a page it may not publish
  11 NOT RUN
  12 NOT RUN
  13 NOT RUN
@@ -143,4 +143,4 @@ PLANNED COMMANDS (rc or status):
 132 NOT RUN
 
 FAIL lines: 0
-STEPS RUN: 5 of 132 (through step 5)
+STEPS RUN: 10 of 132 (through step 10)
