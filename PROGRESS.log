@@ -15,3 +15,4 @@
 1798103702 HB alive
 1798103774 CKPT A C D E merged, card.mjs green; browser suite running snapshot 825029a49719
 1798104029 CKPT row 24 (lead 13) measured: does not reproduce on painted pixels, 16.10:1; browser suite green; waiting for S2 S3 snapshot f37c4efec016
+1798104199 CKPT all rows built and merged with main 744e9a77 snapshot a1a30327ccba
