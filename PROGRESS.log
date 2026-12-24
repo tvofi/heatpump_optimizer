@@ -21,3 +21,4 @@
 1798078603 CKPT 36 suites green, closures committed snapshot cbec3c77bdf1
 1798078949 HB alive
 1798078954 INBOX acked through 2
+1798079100 CKPT NOTE 2: code head pushed to handoff/r12-fix-nzone-schema; body follows snapshot 2672afc03933
