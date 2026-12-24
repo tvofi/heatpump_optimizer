@@ -11345,4 +11345,160 @@ R.check(
     f"{_nz_held_plan.status} {_nz_target}",
 )
 
+# A room source per group (R12-NZONE-CYCLE-SURFACE part 2): the source's heat reaches the plan at any number of zones.
+from heatpump_optimizer import room_source as _nz_rs  # noqa: E402
+from heatpump_optimizer.entry_config import EntryConfig as _NzEntry, choice_repairs as _nz_repairs  # noqa: E402
+from heatpump_optimizer.zone_groups import legacy_zone_groups as _nz_legacy  # noqa: E402
+
+_NZ_STOVE = {"room_source_a_kind": "stove", "room_source_a_surface_entity": "sensor.stove"}
+_NZ_LIT = {"a": _nz_rs.SlotState(release_kw=2.0, stored_kwh=6.0, mean_kw=2.0, mean_excess_k=25.0)}
+
+
+def _nz_stove(opt, zone, groups=()):
+    """The stove's forecast for ``opt``'s house as the cycle makes it, standing at ``zone``."""
+    cfg = {**_NZ_STOVE, "room_source_a_zone": zone, "zone_groups": _nz_stored(groups)}
+    return _nz_rs.forecast(_NZ_LIT, cfg, opt.model.params, 24, 0.25, cooling=False)
+
+
+def _nz_warmed(opt, room, **more):
+    """How much warmer ``room``'s heat makes each zone of ``opt``'s plan with the pump held off, ``[zone, step]``."""
+    held = {"n": 24, "power_caps_extra": np.zeros(24), **more}
+    plans = [_nz_solve(opt, room_heat_kw=heat, **held) for heat in (room, None)]
+    tracks = [np.array(list(plan.zone_temps.values()) or [plan.room_temp_trajectory]) for plan in plans]
+    return tracks[0] - tracks[1]
+
+
+_nz_three = [_NzSpec("a", "a", area_share=1.0), _NzSpec("b", "b", area_share=2.0), _NzSpec("c", "c", area_share=5.0)]
+_nz_o3 = _nz_opt(_nz_three)
+_nz_lit3 = {zone: _nz_warmed(_nz_o3, _nz_stove(_nz_o3, zone, _nz_three)) for zone in ("c", "upper", "lower", "both", "gone")}
+_nz_where = {zone: (gain[:, -1] > 0.1).tolist() for zone, gain in _nz_lit3.items()}
+R.check(
+    "a room source in the third of three groups warms that group in the plan and no other; upper and lower are the first "
+    "and the second group; both, or a group that is gone, warms every group",
+    _nz_where == {"c": [False, False, True], "upper": [True, False, False], "lower": [False, True, False],
+                  "both": [True] * 3, "gone": [True] * 3}
+    and not _nz_lit3["c"][:2].any() and np.array_equal(_nz_lit3["both"], _nz_lit3["gone"]),
+    repr(_nz_where),
+)
+_nz_one_zone = _nz_opt([])
+_nz_one_group = _nz_opt(_nz_legacy(_nz_one_zone.model.params))
+_nz_lit1 = {zone: _nz_warmed(_nz_one_group, _nz_stove(_nz_one_group, zone, _nz_legacy(_nz_one_zone.model.params)))
+            for zone in ("house", "both", "upper", "lower")}
+_nz_lit0 = _nz_warmed(_nz_one_zone, _nz_stove(_nz_one_zone, "both"))
+R.check(
+    "one group's plan takes a room source's heat as the house without groups does, whatever zone the source names",
+    all(np.array_equal(gain, _nz_lit1["house"]) for gain in _nz_lit1.values())
+    and _nz_lit0[0, -1] > 0.1 and np.max(np.abs(_nz_lit1["house"] - _nz_lit0)) < 0.02,
+    f"{_nz_lit1['house'][0, -1]} {_nz_lit0[0, -1]} {np.max(np.abs(_nz_lit1['house'] - _nz_lit0))}",
+)
+_nz_floors = _nz_opt([], two_zone=True)
+_nz_up = _nz_stove(_nz_floors, "upper")
+_nz_by_hand = np.column_stack([_nz_rs.slot_forecast(_nz_rs.specs(_NZ_STOVE)[0], _NZ_LIT["a"], 24, 0.25), np.zeros(24)])
+_nz_up_plans = [_nz_solve(_nz_floors, n=24, room_heat_kw=room) for room in (_nz_up, _nz_by_hand, None)]
+_nz_up_tracks = [(p.power_schedule, p.upper_temp_trajectory, p.lower_temp_trajectory, p.objective_value) for p in _nz_up_plans]
+R.check(
+    "null: two floors with the source upstairs take its whole heat in the first of two columns, and plan it to the bit",
+    np.array_equal(_nz_up, _nz_by_hand) and repr(_nz_up_tracks[0]) == repr(_nz_up_tracks[1])
+    and max(np.subtract(_nz_up_tracks[0][1], _nz_up_tracks[2][1])) > 0.1,
+    repr([track[3] for track in _nz_up_tracks]),
+)
+def _nz_dhw_gain(k, **plant):
+    """What 1 kW in the last of ``k`` groups adds to each group's end temperature with hot water made meanwhile."""
+    opt, ends = _nz_opt([_NzSpec(f"g{i}", f"g{i}") for i in range(k)], dhw=True, **plant), []
+    for room in (np.tile(np.eye(k)[-1], (8, 1)), None):
+        end = []
+        opt.model.simulate_trajectory_with_dhw(
+            _nz_replace(_NZ_START, dhw_temperature=45.0), np.zeros(8), np.full(8, 1.0),
+            _nz_replace(_nz_calm(8, -5.0), room_heat_kw=room), end_state=end)
+        ends.append(end[0].zone_temperatures)
+    return np.subtract(*ends)
+
+
+_nz_dhw_gains = {}
+for _nz_k, (_nz_name, _nz_plant_kw) in _nz_it.product((1, 2, 3, 6), (("none", {}), ("valve", _NZ_VALVED))):
+    try:
+        _nz_dhw_gains[_nz_k, _nz_name] = _nz_dhw_gain(_nz_k, **_nz_plant_kw)
+    except IndexError:
+        _nz_dhw_gains[_nz_k, _nz_name] = np.full(_nz_k, np.nan)
+R.check(
+    "with hot water on, a room source in the last of one, two, three and six groups warms that group and no other; behind a "
+    "valve the others gain only what that group then leaves of the tank's heat",
+    all(gain[-1] > 0.5 and np.max(gain[:-1], initial=0.0) <= (0.1 * gain[-1] if name == "valve" else 0.0)
+        for (_, name), gain in _nz_dhw_gains.items()),
+    repr({key: gain.round(3).tolist() for key, gain in _nz_dhw_gains.items()}),
+)
+_nz_dhw_lit = {}
+for _nz_k in (1, 3):
+    _nz_specs_k = [_NzSpec(f"g{i}", f"g{i}") for i in range(_nz_k)]
+    _nz_dhw_opt = _nz_opt(_nz_specs_k, dhw=True)
+    _nz_dhw_lit[_nz_k] = _nz_warmed(_nz_dhw_opt, _nz_stove(_nz_dhw_opt, f"g{_nz_k - 1}", _nz_specs_k))[:, -1]
+R.check(
+    "the plan with hot water takes the last group's source at one and at three groups",
+    all(gain[-1] > 0.1 and np.max(np.abs(gain[:-1]), initial=0.0) < 1e-9 for gain in _nz_dhw_lit.values()),
+    repr(_nz_dhw_lit),
+)
+_nz_means = [_dsp_om._day_mean_weather(_nz_replace(_nz_calm(24, -5.0), room_heat_kw=rows), 24).room_heat_kw
+             for rows in (np.outer(np.arange(24.0), np.arange(1.0, k + 1.0)) for k in (1, 2, 3, 5))]
+R.check(
+    "the day without weather holds each group's own mean of its room heat, at one, two, three and five columns",
+    [m.tolist() for m in _nz_means] == [[[11.5 * (j + 1) for j in range(k)]] * 24 for k in (1, 2, 3, 5)],
+    repr([m[0].tolist() for m in _nz_means]),
+)
+_nz_named = [_NzSpec("lower", "l"), _NzSpec("upper", "u"), _NzSpec("both", "b", area_share=2.0)]
+_nz_ns = SimpleNamespace(zone_groups=tuple(_nz_named))
+_nz_weighed = {zone: _nz_rs._zone_weights(zone, _nz_ns) for zone in ("lower", "upper", "both")}
+R.check(
+    "a group whose id is a floor's name is that group wherever it stands; both is always every group by area",
+    _nz_weighed == {"lower": (1.0, 0.0, 0.0), "upper": (0.0, 1.0, 0.0), "both": (0.25, 0.25, 0.5)}
+    and _nz_rs._zone_weights("attic", SimpleNamespace(two_zone_enabled=True, upper_floor_area_ratio=0.3)) == (0.3, 0.7)
+    and _nz_rs._zone_weights("lower", None) == (0.5, 0.5),
+    repr(_nz_weighed),
+)
+_nz_parsed = {}
+for _nz_name, _nz_has in _nz_it.product(("c", "gone", "upper", "lower", "both", "Not an id", "", None, 3, ("c",)), (False, True)):
+    _nz_entry = _NzEntry.from_mapping({"room_source_a_zone": _nz_name, "room_source_b_zone": _nz_name,
+                                       **({"zone_groups": _nz_stored(_nz_three)} if _nz_has else {})})
+    _nz_parsed[_nz_name, _nz_has] = _nz_entry.room_source_a_zone, _nz_entry.room_source_b_zone
+R.check(
+    "either room source's zone reads as a stored group's id or one of the three names; a group that is not stored, "
+    "and anything that is no id, is both, and a value that is no text is repaired as before",
+    all(got == ((name if name in ("upper", "lower", "both") or (name == "c" and has) else "both"),) * 2
+        for (name, has), got in _nz_parsed.items())
+    and _NzEntry.from_mapping({}).room_source_a_zone == "both"
+    and _nz_repairs({"room_source_a_zone": ["c"], "room_source_b_zone": "c"}) == {"room_source_a_zone": "both"},
+    repr(_nz_parsed),
+)
+
+
+def _nz_folded(params, zone, groups=()):
+    slots = dict(_NZ_LIT)
+    _nz_rs.fold_coefficient(slots, {**_NZ_STOVE, "room_source_a_zone": zone, "zone_groups": _nz_stored(groups)},
+                            params, 0.1, 6.0, 0.25)
+    return slots["a"].coeff_moments
+
+
+_nz_house_fold = _nz_folded(_nz_one_zone.model.params, "both")
+_nz_group_folds = [_nz_folded(_nz_opt(_nz_three, two_zone=flag).model.params, zone, _nz_three)
+                   for flag in (False, True) for zone in ("a", "c", "both")]
+R.check(
+    "the house's residual reads a source in any group in full, the two-floor flag set or not; of two floors, only its part upstairs",
+    _nz_house_fold is not None and _nz_group_folds == [_nz_house_fold] * 6
+    and _nz_folded(_nz_floors.model.params, "lower") is None
+    and _nz_folded(_nz_floors.model.params, "upper") == _nz_house_fold != _nz_folded(_nz_floors.model.params, "both"),
+    f"{_nz_house_fold} {_nz_group_folds}",
+)
+_nz_two_on = {**_NZ_STOVE, "room_source_a_zone": "c", "room_source_b_kind": "electric-panel", "room_source_b_zone": "both",
+              "room_source_b_power_entity": "sensor.panel", "zone_groups": _nz_stored(_nz_three)}
+_nz_past = _nz_rs.interval_kw({**_NZ_LIT, "b": _nz_rs.SlotState(mean_kw=0.8)}, _nz_two_on, _nz_o3.model.params)
+_nz_stepped = [_nz_o3.model.simulate_step(_NZ_START, 0.0, -5.0, 0.0, 0.0, 0.0, 0.25, room_heat_kw=kw).zone_temperatures
+               for kw in (_nz_past, None)]
+_nz_gained = np.subtract(*_nz_stepped)
+R.check(
+    "two sources' heat of the last interval adds up per group, and the replay's step gives each group its own; "
+    "a source not observed yet adds nothing, and one that gave none is no heat at all",
+    np.allclose(_nz_past, (0.1, 0.2, 2.5)) and _nz_rs.interval_kw(_NZ_LIT, _nz_two_on, _nz_o3.model.params) == (0.0, 0.0, 2.0)
+    and _nz_rs.interval_kw({"b": _nz_rs.SlotState()}, _nz_two_on, _nz_o3.model.params) is None and np.all(np.diff(_nz_gained) > 0.0) and _nz_gained[0] > 0.0,
+    f"{_nz_past} {_nz_gained}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

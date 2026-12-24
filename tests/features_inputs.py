@@ -3040,8 +3040,9 @@ _rs_s_dec0 = _rs_safe(_rs_mod._step_stored, _rs_sp0, _rs_st0, _InNs(value=30.0),
 _rs_s_dt0 = _rs_safe(_rs_mod._step_stored, _rs_sp, _rs_mod.SlotState(stored_kwh=5.0), None, None, None, None, "estimated", 21.0, _rs_now, 0.0)
 R.check(
     "room-source weights clamp the upper ratio to [0, 1], a pure upper zone takes all, a slot is active only for a known slot name",
-    _rs_mod._zone_weights("both", True, -0.5) == (0.0, 1.0) and _rs_mod._zone_weights("both", True, 1.5) == (1.0, 0.0)
-    and _rs_mod._zone_weights("upper", True, 0.3) == (1.0, 0.0) and _rs_mod._zone_weights("lower", True, 0.3) == (0.0, 1.0)
+    [_rs_mod._zone_weights(zone, _InNs(two_zone_enabled=True, upper_floor_area_ratio=ratio))
+     for zone, ratio in (("both", -0.5), ("both", 1.5), ("upper", 0.3), ("lower", 0.3))]
+    == [(0.0, 1.0), (1.0, 0.0), (1.0, 0.0), (0.0, 1.0)]
     and _rs_mod.slot_active(_rs_cfg_stored, "a") and not _rs_mod.slot_active({_in_const.CONF_ROOM_SOURCE_B_KIND: "masonry"}, "z"),
     "",
 )

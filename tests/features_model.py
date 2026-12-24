@@ -5240,13 +5240,15 @@ R.section("R11-OUTSIDE-WOOD-MASONRY-HEATER: room heat in the planner, its caps a
 _rs_hw = lambda rk, n=4: _tr_opt._horizon_weather(  # noqa: E731
     _tr_opt.ForecastSeries(prices=np.ones(6), outdoor_temps=np.zeros(6), room_heat_kw=rk), n).room_heat_kw
 _rs_hw_pad = _rs_hw(np.array([[1.0, 2.0], [3.0, 4.0]]))
-_rs_hw_odd = _rs_hw(np.ones((4, 3)))
+_rs_hw_wide = [_rs_hw(np.ones((2, k))).tolist() for k in (1, 2, 3, 5)]
 R.check(
-    "the horizon's room heat is padded with zero rows to the horizon, cut to it, and None when all-zero or not (n, 2)",
+    "the horizon's room heat is padded with zero rows to the horizon, cut to it, however many its columns; None when all-zero or not a table",
     _rs_hw_pad is not None and _rs_hw_pad.tolist() == [[1.0, 2.0], [3.0, 4.0], [0.0, 0.0], [0.0, 0.0]]
-    and _rs_hw(np.zeros((4, 2))) is None and _rs_hw_odd is None and _rs_hw(None) is None
+    and _rs_hw_wide == [[[1.0] * k] * 2 + [[0.0] * k] * 2 for k in (1, 2, 3, 5)]
+    and all(_rs_hw(none) is None for none in (np.zeros((4, 2)), np.zeros((4, 3)), np.ones(4), np.ones((4, 0)), None))
+    and _rs_hw(np.vstack([np.zeros((4, 3)), np.ones((2, 3))])) is None
     and _rs_hw(np.ones((6, 2))).shape == (4, 2),
-    f"{_rs_hw_pad} {_rs_hw_odd}",
+    f"{_rs_hw_pad} {_rs_hw_wide}",
 )
 R.check(
     "room heat deducts from the demand as a non-negative gain, and None leaves it",
