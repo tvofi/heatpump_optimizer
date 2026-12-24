@@ -2110,7 +2110,7 @@ def _a6_enrich(coord, t0) -> None:
     coord._ledger.add(t0 - _dt.timedelta(days=40), "spot", kwh=3.0, sek=4.0)
     coord._month_reports["2025-12"] = coord._freeze_month_report("2025-12")
     coord._score_day = {"day": ld, "kwh": 2.0, "sek": 3.0, "spot_sum": 4.0, "spot_h": 2.0,
-                        "kwh_lo": 1.0, "sek_lo": 1.0, "free_streak": 1.0}
+                        "bought": {"0.5": [1.0, 0.5], "2.5": [1.0, 2.5]}, "free_streak": 1.0}
     coord._operation_score = 72.0
     coord._start_counter.months["2026-01"] = 3
     coord._start_counter.lifetime = 9
@@ -2721,11 +2721,11 @@ def _a6_kept_arm(seeds, savers) -> dict:
             "month_reports"].update({"2025-11": [1]}))["month_reports"], led["month_reports"]),
         "receipt: a bad reconciling line drops the receipt": (back("ledger", lambda m: m["month_reports"]["2025-12"][
             "lines"]["spot"].update(kwh="x"))["month_reports"].get("2025-12"), None),
-        "book: a bad energy cell zeroes its pair, and the cheap share it splits goes with it": (back(
+        "book: a bad energy cell zeroes its pair, and the prices that split it go with it": (back(
             "ledger", lambda m: m["score_day"].update(kwh="x"))["score_day"],
-            {**without(book, "kwh_lo", "sek_lo"), "kwh": 0.0, "sek": 0.0}),
-        "book: a bad cheap-share cell drops that pair only": (back("ledger", lambda m: m["score_day"].update(
-            sek_lo="x"))["score_day"], without(book, "kwh_lo", "sek_lo")),
+            {**without(book, "bought"), "kwh": 0.0, "sek": 0.0}),
+        "book: a bad price's cell drops that price only": (back("ledger", lambda m: m["score_day"]["bought"].update(
+            {"0.5": [1.0, "x"]}))["score_day"], {**book, "bought": without(book["bought"], "0.5")}),
         "book: a bad day keeps the free-day streak": (back("ledger", lambda m: m["score_day"].update(day="x"))[
             "score_day"], {"free_streak": book["free_streak"]}),
         "tiles: a bad override keeps its sibling": (back("ledger", lambda m: m["price_tiles"]["target_plus_1"][

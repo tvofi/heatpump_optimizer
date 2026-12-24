@@ -8155,4 +8155,79 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
          _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
         == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
 
+# --- D6-s4-01/cheap-hours-mean: the Driving grade's drivers split a day's
+# energy on that day's mean price, which is known only once the day is whole.
+# Four one-hour prices with the mean 3.0: 3 kWh bought at 1.0 save 6 against
+# the mean and 1 kWh at 6.0 loses 3, so 3 of 12 are saved, the grade clips to
+# 100, and the drivers are +200 and -100 in whatever order the hours came.
+import json as _dgs_json  # noqa: E402
+from heatpump_optimizer import driving_grade as _dgs  # noqa: E402
+from heatpump_optimizer.store import admitted as _dgs_admitted  # noqa: E402
+
+_DGS_HOURS = ((1.0, 3.0), (2.0, 0.0), (3.0, 0.0), (6.0, 1.0))
+
+
+def _dgs_admit(part):
+    return _dgs_admitted("ledger", {"score_day": part})
+
+
+def _dgs_grade(book):
+    drivers: dict[str, float] = {}
+    grade = _dgs.fold(drivers, None, book, book["spot_sum"] / book["spot_h"])
+    return grade, {row["code"]: round(row["points"], 6) for row in _dgs.published(drivers, grade)}
+
+
+def _dgs_day(hours, step=1.0, book=None):
+    for spot, kwh in hours:
+        for _ in range(round(1 / step)):
+            book = _dgs.tally(book or {"day": "2026-07-31"}, kwh * step, kwh * step * spot, spot, step)
+    return book
+
+
+_dgs_want = (100.0, {"cheap_hours": 200.0, "dear_hours": -100.0, "earlier_days": 0.0})
+_dgs_got = {
+    "dear last": _dgs_grade(_dgs_day(_DGS_HOURS)),
+    "dear first": _dgs_grade(_dgs_day(_DGS_HOURS[::-1])),
+    "quarters": _dgs_grade(_dgs_day(_DGS_HOURS, step=0.25)),
+}
+R.check("the Driving drivers split a day on the day's mean price, whatever order its prices came in",
+        all(got == _dgs_want for got in _dgs_got.values()), f"{_dgs_got}")
+_dgs_flat = _dgs_grade(_dgs_day([(spot, 1.0) for spot, _kwh in _DGS_HOURS]))
+R.check("null control: energy bought flat through the same prices grades 0 with both drivers at 0",
+        _dgs_flat == (0.0, {"cheap_hours": 0.0, "dear_hours": 0.0, "earlier_days": 0.0}), f"{_dgs_flat}")
+_dgs_at_mean = _dgs.day_drivers({"kwh": 2.0, "sek": 5.0, "bought": {"1.0": [1.0, 1.0], "3.0": [1.0, 4.0]}}, 3.0, 1.0)
+R.check("energy bought at exactly the day's mean price is on the dear side, what it paid over that price included",
+        _dgs_at_mean == {"cheap_hours": 2.0, "dear_hours": -1.0}, f"{_dgs_at_mean}")
+_dgs_paid = _dgs_grade(_dgs_day(((-1.0, 2.0), (2.0, 0.0), (5.0, 1.0))))
+R.check("a paid negative-price hour is bought below the day's mean, its signed SEK included",
+        _dgs_paid[1]["cheap_hours"] > 100.0 > 0.0 > _dgs_paid[1]["dear_hours"], f"{_dgs_paid}")
+
+# A restart mid-day: the book rides the store as JSON, and the day goes on.
+_dgs_half = _dgs.stored_book(_dgs_json.loads(_dgs_json.dumps(_dgs_day(_DGS_HOURS[:2]))), _dgs_admit)
+R.check("a day restarted half way splits as the unbroken day does",
+        _dgs_grade(_dgs_day(_DGS_HOURS[2:], book=_dgs_half)) == _dgs_want, f"{_dgs_half}")
+# The previous release's book kept no prices: only its split was stored, on the
+# running mean. The grade stands, and what no price accounts for is no driver's.
+_dgs_old = _dgs.stored_book({"day": "2026-07-31", "kwh": 3.0, "sek": 3.0, "spot_sum": 3.0, "spot_h": 2.0,
+                             "kwh_lo": 0.0, "sek_lo": 0.0, "free_streak": 0.0}, _dgs_admit)
+_dgs_up = _dgs_grade(_dgs_day(_DGS_HOURS[2:], book=_dgs_old))
+R.check("a day begun under the previous release keeps its grade, and reads its unpriced energy as earlier",
+        _dgs_up == (100.0, {"cheap_hours": 0.0, "dear_hours": -100.0, "earlier_days": 200.0}), f"{_dgs_up}")
+_dgs_cells = {"1.0": [3.0, 3.0]}
+_dgs_bad = {name: _dgs.stored_book({"day": "2026-07-31", "kwh": 3.0, "sek": 3.0, "bought": bad}, _dgs_admit)
+            for name, bad in {
+                "short": {**_dgs_cells, "2.0": [1.0]}, "text": {**_dgs_cells, "2.0": [1.0, "x"]},
+                "scalar": {**_dgs_cells, "2.0": 1.0}, "map": {**_dgs_cells, "2.0": {"0": 1.0, "1": 1.0}},
+                "price": {**_dgs_cells, "dear": [1.0, 1.0]}, "negative": {**_dgs_cells, "2.0": [-1.0, 1.0]},
+            }.items()}
+R.check("an unreadable price in the stored book costs that price alone",
+        all(book.get("bought") == _dgs_cells and book["kwh"] == 3.0 for book in _dgs_bad.values()), f"{_dgs_bad}")
+R.check("a stored book whose prices are no map keeps its energy and drops them",
+        all("bought" not in _dgs.stored_book({"day": "2026-07-31", "kwh": 3.0, "sek": 3.0, "bought": bad}, _dgs_admit)
+            for bad in ([1.0], "x", None, 1.0)))
+_dgs_first = _dgs_day(_DGS_HOURS[:1])
+_dgs_next = _dgs.tally(_dgs_first, 1.0, 1.0, 1.0, 1.0)
+R.check("tally books in a new book: the one it was given keeps its prices",
+        (_dgs_first["bought"], _dgs_next["bought"]) == ({"1.0": [3.0, 3.0]}, {"1.0": [4.0, 4.0]}), f"{_dgs_first}")
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
