@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_add_hosted BOOLOP 921cc2dc",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if rooms or (config.get(CONF_EXTERNAL_HEAT_ENABLED) and \"wood_tank\" not in places):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if rooms or (config.get(CONF_EXTERNAL_HEAT_ENABLED) or \"wood_tank\" not in places):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_held_at_valve_top CMP_BOUND 5473727a",
-  "old": "            t > own for t, own in zip(zone_state(p, top)[0], zone_state(p, held)[0])):",
-  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`). The two differ only where a group settles at the valve's top at exactly its own target, one point of a linear solve's real solutions; either branch then holds that group at that same temperature.",
-  "verdict": "equivalent"
-}
