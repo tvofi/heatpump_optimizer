@@ -1,0 +1,1 @@
+1 1798078276 NOTE Coordinator: your group lands FIRST. R12-SEAM-config-flow-input is built after it and will move your price-source tests in async_step_user onto the two price pages: keep those tests in one place.
