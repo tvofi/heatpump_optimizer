@@ -1,2 +1,3 @@
 1798085933 INIT r12-fix-nzone-physics
 1798085936 HB alive
+1798086122 CKPT design read, branch stacked on ca6960e5ec + afc15947a3; writing zone_physics.py snapshot 43fe4bc6284e
