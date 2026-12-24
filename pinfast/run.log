@@ -45,3 +45,5 @@
 17:05:18 unchanged tests/finite_boundary.py: rc=0 failed=0 164s traced
 17:07:51 harmless comment under tests/features_model.py: LIVES 132s
 17:07:51 KILLED custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP by tests/features_model.py (21s): ended in ZeroDivisionError at the mutated line
+17:08:36 harmless comment under tests/features_inputs.py: LIVES 45s
+17:09:04 harmless comment under tests/features_surface.py: LIVES 73s

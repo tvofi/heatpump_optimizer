@@ -7,9 +7,9 @@ state=partial
 written=1
 survivors=0
 
-1 site(s): 1 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 6 min on 4 workers.
+1 site(s): 1 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP -- killed by tests/features_model.py: ended in ZeroDivisionError at the mutated line
 
-still running: base tests/features.py for 2 min; null tests/features.py for 2 min; null tests/features_inputs.py for 0 min; null tests/features_surface.py for 0 min
+still running: base tests/features.py for 7 min; null tests/features.py for 6 min
 VERDICT: INCOMPLETE
