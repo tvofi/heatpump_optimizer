@@ -46,5 +46,6 @@ coverage-ratchet: not run (no coverage.json produced at the expected path)
 CMD gate-fast: rc=124
 FAIL gate-fast rc=124:   [01:53:54] start  python3 tests/case_select.py run tests/entities.py --sample   [01:56:57] ok     node tests/card.mjs (187s)   [02:17:00] ok     python3 tests/case_select.py run tests/entities.py --sample (1386s)   [02:17:00] start  python3 tests/doc_claims.py 
 CMD gate-arch: rc=0
-NOT RUN: structure policy brief closure-no-copies
+CMD structure: rc=0
+NOT RUN: policy brief closure-no-copies
 VERDICT: FAIL
