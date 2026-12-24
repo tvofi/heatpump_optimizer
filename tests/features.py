@@ -20996,7 +20996,7 @@ from heatpump_optimizer.dhw_schedule import parse_windows as _parse_w
 
 _c6._thermal_params.dhw_windows = _parse_w("06:00-08:30")
 # The pump entity exists: a write to one with no state is never sent (D16-s1-05, inputs.delivers_to).
-_c6.hass.states.set("switch.vvc", "off")
+_c6.hass.states.set("switch.vvc", FakeState("off"))
 _asyncio.run(_c6._async_drive_pumps())
 _first_calls = len(_c6.hass.services.calls)
 _asyncio.run(_c6._async_drive_pumps())
@@ -21021,7 +21021,7 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _c6b = _t2_coord(vvc_pump_entity="switch.vvc")
 _c6b._thermal_params.dhw_enabled = False
 _circ.commanded(_c6b.entry)["switch.vvc"] = False  # last schedule-driven command
-_c6b.hass.states.set("switch.vvc", "off")  # a write to a stateless entity is never sent
+_c6b.hass.states.set("switch.vvc", FakeState("off"))  # a write to a stateless entity is never sent
 _asyncio.run(_c6b._async_drive_pumps())
 R.check(
     "hot water disabled leaves the loop pump ON, never stuck off",
@@ -21100,7 +21100,7 @@ def _stale_plan_coord(stale: bool):
     if coord._plan_is_stale() is not stale:
         raise AssertionError("probe: the staleness precondition did not hold")
     for _e in ("switch.vvc", "switch.space_pump"):
-        coord.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+        coord.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     _asyncio.run(coord._async_drive_pumps())
     return coord
 
@@ -45951,9 +45951,8 @@ _gpa_parse = _ghc_coord(entity=None, entry_id="ghcp_parse")
 _gpa_armed = _asyncio.run(_ghc_restore._armed_record(_gpa_parse.hass, _gpa_parse.entry)).armed
 R.check(
     "a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's "
-    "number, anything else no baseline",
-    _gpa_armed == {"no_value": None, "no_entity": None, "bare": 21.0, "text": None,
-                   "entry": {"entity_id": "number.q", "value": 21.0}},
+    "number, anything else is dropped and restores nothing (D1-s2-08)",
+    _gpa_armed == {"bare": 21.0, "entry": {"entity_id": "number.q", "value": 21.0}},
     repr(_gpa_armed),
 )
 _ghcp_disk["heatpump_optimizer_ghcp_legacy_number_off_restore"] = '{"armed": {"stand_in_no_service": 30}}'
@@ -56953,9 +56952,10 @@ class _T5Plan:
 def _t5_pumps(*, plan=None, action=None, fail=False, **config):
     """Run one pump tick at a fixed instant."""
     c = _t5_coord(**config)
+    c.entry.entry_id = "t5_pumps_" + "_".join(config)  # its own off-restore record
     for _e in (config.get("vvc_pump_entity"), config.get("space_circulation_pump_entity")):
         if _e:
-            c.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+            c.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     if plan is not None:
         c._optimization_result = plan
     if action is not None:
@@ -56996,7 +56996,7 @@ R.check(
 )
 
 _t5_pump_twice = _t5_coord(vvc_pump_entity="switch.vvc")
-_t5_pump_twice.hass.states.set("switch.vvc", "off")  # delivers_to: a stateless entity gets no write
+_t5_pump_twice.hass.states.set("switch.vvc", FakeState("off"))  # delivers_to: a stateless entity gets no write
 dt_util.freeze(_T5_NOW)
 try:
     _t5_drive(_t5_pump_twice, "_async_drive_pumps")
@@ -67026,7 +67026,7 @@ async def _r11ar_interleave_scn(interleave):
     async def racing(domain, service, data=None, **kw):
         if interleave and service == "select_option" and not fired:
             fired.append(True)
-            _r11ar_pa._forget(_r11ar_pa.state_for(c))
+            _r11ar_pa.state_for(c).forget()
             await _r11ar_pa._persist(c)
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
@@ -106039,7 +106039,7 @@ R.check(
     "a stored true where a number is declared loads as absent at each of the six loaders the P1 sweep "
     "named and at the accuracy tracker's pending leads; the numbers beside it load as stored (null control)",
     _s2_got == {"dhw_draws": [2.0], "tariff": [3.0], "lead_pending": [3.0], "energy": (0.0, 4.0), "ledger": None,
-                "off_restore": {"a": None, "b": None, "c": 20.5}, "legionella": None},
+                "off_restore": {"a": None, "c": 20.5}, "legionella": None},
     str(_s2_got),
 )
 
