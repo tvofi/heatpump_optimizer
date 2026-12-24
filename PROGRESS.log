@@ -1,2 +1,3 @@
 1798147429 INIT r12-ciproxy-batchc-ff89bc11-stress
 1798147438 CKPT INIT posted; checking out head ff89bc1 for stress run snapshot a2e92d23bb38
+1798147571 CKPT checked out ff89bc1 (full history); starting tests/stress.py alone detached snapshot f3b31045cf4c
