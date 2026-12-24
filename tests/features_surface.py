@@ -8231,4 +8231,363 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
          _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
         == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
 
+# ---------------------------------------------------------------------------
+# #4700: room_source's unpinned mutation sites
+# ---------------------------------------------------------------------------
+R.section("room_source: learning gates and their boundaries (#4700)")
+
+
+def _m47_try(call):
+    """``call()``'s value, or the exception it raised, so a raise fails one check."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001 - a raise is a delivered outcome
+        return f"raised {type(err).__name__}: {err}"
+
+
+def _m47_room_source() -> None:
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from heatpump_optimizer import room_source as rs
+
+    t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
+    t1 = t0 + timedelta(hours=1)
+    cfg_coeff = {"room_source_a_kind": "masonry", "room_source_a_surface_entity": "sensor.s"}
+    cfg_tau = {**cfg_coeff, "room_source_a_flag_entity": "binary_sensor.f"}
+    spec_c = rs.specs(cfg_coeff)[0]
+    spec_t = rs.specs(cfg_tau)[0]
+
+    got = _m47_try(lambda: rs.learned_spec(spec_c, None))
+    R.check("a slot with no state yet keeps its configured spec", got == spec_c, repr(got))
+    fixed = replace(spec_c, coeff_learned=False)
+    a = rs.learned_spec(fixed, rs.SlotState(coeff_kw_per_k=1.5)).surface_coeff
+    b = rs.learned_spec(spec_c, rs.SlotState()).surface_coeff
+    R.check("a learned coefficient replaces the configured one only while the slot learns it and has one",
+            (a, b) == (spec_c.surface_coeff, spec_c.surface_coeff), f"fixed={a!r} unlearned={b!r}")
+
+    base_prev = {"excess_k": 10.0, "last_at": t0}
+    base_next = {"excess_k": 8.0, "last_at": t1}
+    rows = (
+        ("a flag-off cooling interval", spec_t, {}, {}, 1.0, True),
+        ("an end excess exactly at the floor", spec_t, {}, {"excess_k": 3.0}, 1.0, True),
+        ("an end excess under the floor", spec_t, {}, {"excess_k": 2.9}, 1.0, False),
+        ("a surface that did not cool", spec_t, {}, {"excess_k": 10.0}, 1.0, False),
+        ("an interval of no length", spec_t, {}, {}, 0.0, False),
+        ("a slot that does not learn its decay time", replace(spec_t, tau_learned=False), {}, {}, 1.0, False),
+        ("a fire burning at the start", spec_t, {"firing_since": t0}, {}, 1.0, False),
+        ("a fire lit by the end", spec_t, {}, {"firing_since": t1}, 1.0, False),
+    )
+    wrong = []
+    for label, spec, prev_kw, next_kw, dt_h, folds in rows:
+        prev = rs.SlotState(**{**base_prev, **prev_kw})
+        nxt = rs.SlotState(**{**base_next, **next_kw})
+        out = _m47_try(lambda: rs._fold_tau(spec, prev, nxt, dt_h))
+        if isinstance(out, str) or (out.tau_samples == 1) != folds or (not folds and out != nxt):
+            wrong.append((label, out))
+    R.check("the decay time folds from a flag-off cooling interval at or above the excess floor, and from nothing else",
+            not wrong, repr(wrong))
+
+    one_zone = SimpleNamespace(two_zone_enabled=False)
+    quarter = SimpleNamespace(two_zone_enabled=True, upper_floor_area_ratio=0.25)
+
+    def slot(x, moments, **kw):
+        return rs.SlotState(**{"mean_kw": 1.0, "mean_excess_k": x, "coeff_moments": moments, **kw})
+
+    def fold(states, params=one_zone, residual=0.1, capacity=5.0, dt_h=1.0, cfg=cfg_coeff):
+        return _m47_try(lambda: rs.fold_coefficient(states, cfg, params, residual, capacity, dt_h))
+
+    wide = (47.0, 8.0, 1.0, 100.0, 8.0)
+    refused = []
+    for label, kw in (("an interval of no length", {"dt_h": 0.0}), ("no thermal capacity", {"capacity": 0.0})):
+        states = {"a": slot(12.0, wide)}
+        before = dict(states)
+        got = fold(states, **kw)
+        if got is not None or states != before:
+            refused.append((label, got, states))
+    R.check("the coefficient folds nothing over an interval of no length or a house of no capacity",
+            not refused, repr(refused))
+    two_cfg = {**cfg_coeff, "room_source_b_kind": "masonry", "room_source_b_surface_entity": "sensor.t"}
+    states = {"a": slot(12.0, wide), "b": slot(12.0, wide)}
+    before = dict(states)
+    got = fold(states, cfg=two_cfg)
+    R.check("two slots releasing at once fold neither: one residual cannot be split between them",
+            got is None and states == before, f"{got!r} {states!r}")
+
+    edges = []
+    for label, x, params in (("a mean excess exactly at the floor", 5.0, one_zone),
+                             ("a zone weight exactly at the floor", 12.0, quarter)):
+        states = {"a": slot(x, wide)}
+        got = fold(states, params=params)
+        if got != "a" or states["a"].coeff_samples != 1:
+            edges.append((label, got, states["a"].coeff_samples))
+    R.check("a releasing slot exactly at the excess floor or the zone-weight floor folds, and names itself",
+            not edges, repr(edges))
+
+    # var_edge: at x == mean the fold shrinks the variance by 1/64 to exactly 3 K squared.
+    var_edge = (63.0, 8.0, 1.0, 73.14285714285714, 8.0)
+    wrong = []
+    for label, x, moments, learns in (
+        ("the 48th sample with a wide spread", 12.0, wide, True),
+        ("a spread exactly at its floor", 8.0, var_edge, True),
+        ("a wide spread on too few samples", 12.0, (10.0, 8.0, 1.0, 100.0, 8.0), False),
+        ("enough samples with too narrow a spread", 8.0, (63.0, 8.0, 1.0, 65.0, 8.0), False),
+    ):
+        states = {"a": slot(x, moments)}
+        fold(states)
+        st = states["a"]
+        if (st.coeff_kw_per_k != spec_c.surface_coeff) != learns:
+            wrong.append((label, st.coeff_kw_per_k))
+        if label == "a spread exactly at its floor" and st.coeff_moments[3] - st.coeff_moments[1] ** 2 != 9.0:
+            wrong.append(("the edge case is off its edge", st.coeff_moments))
+    R.check("the coefficient moves once it has both 48 samples and a 3 K excess spread, each bound included",
+            not wrong, repr(wrong))
+
+    # At x == mean the fold leaves the fitted slope as it was: 1.0 kW/K over a 16 K squared spread.
+    states = {"a": slot(8.0, (63.0, 8.0, 1.0, 80.0, 24.0))}
+    fold(states)
+    c0, got = spec_c.surface_coeff, states["a"].coeff_kw_per_k
+    R.check("one fold moves the coefficient a twentieth of the way to the fitted slope",
+            got is not None and abs(got - (c0 + (1.0 - c0) / 20.0)) < 1e-9, repr(got))
+    states = {"a": slot(104.0, (200.0, 8.0, 1.0, 100.0, 8.0))}
+    fold(states)
+    mean_x = states["a"].coeff_moments[1]
+    R.check("past 96 samples a new excess weighs one part in 96 of the running mean",
+            abs(mean_x - 9.0) < 1e-9, repr(mean_x))
+
+    raw = rs.dump({"a": rs.SlotState(last_at=t0, coeff_kw_per_k=0.3, coeff_samples=7, tau_h=12.0, tau_samples=4)},
+                  cfg_tau, t0)
+    states = {}
+    rs.restore(states, cfg_tau, raw, t0)
+    st = states.get("a", rs.SlotState())
+    R.check("a restart restores the learned coefficient and decay time with their sample counts",
+            (st.coeff_kw_per_k, st.coeff_samples, st.tau_h, st.tau_samples) == (0.3, 7, 12.0, 4), repr(st))
+
+
+_m47_room_source()
+
+# ---------------------------------------------------------------------------
+# #4700: scenario_offer's unpinned mutation sites
+# ---------------------------------------------------------------------------
+R.section("scenario_offer: what is read, fetched and stored (#4700)")
+
+
+def _m47_scenario_offer() -> None:
+    import asyncio
+
+    from homeassistant.helpers import entity_registry as er
+
+    from heatpump_optimizer import const as c, scenario_offer as so, scenario_savings as ss
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.grid_fee import GridFeeSchedule
+    from heatpump_optimizer.ledger import MonthlyLedger
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+
+    now = datetime(2026, 12, 14, 10, 15, tzinfo=timezone.utc)
+
+    def cfg(source, template=c.SCENARIO_TEMPLATE_FLAT, entity=None, **extra):
+        return EntryConfig.from_mapping({
+            c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_SOURCE: source,
+            c.CONF_SCENARIO_TEMPLATE: template, c.CONF_SCENARIO_ENTITY: entity, **extra})
+
+    hass = FakeHass()
+    reads = []
+    real_get = hass.states.get
+    hass.states.get = lambda eid: (reads.append(eid), real_get(eid))[1]
+    so.entry_live_scenario_state(hass, cfg(c.SCENARIO_SOURCE_TEMPLATE, entity="sensor.x"), "SEK", 1.0, now, owner=None)
+    so.entry_live_scenario_state(hass, cfg(c.SCENARIO_SOURCE_EXTERNAL), "SEK", 1.0, now, owner=None)
+    R.check("the live price reads a scenario entity only when one is named and the scenario takes one",
+            reads == [], repr(reads))
+
+    rows = [{"start": (now + timedelta(minutes=15 * i)).isoformat(),
+             "end": (now + timedelta(minutes=15 * (i + 1))).isoformat(), "value": 50.0} for i in range(4)]
+    hass = FakeHass()
+    reg = er.async_get(hass)
+    priced = {"unit_of_measurement": "SEK/kWh", "hypothetical": True, "today": rows}
+    for eid, uid in (("sensor.nw_ok", "n_price"), ("sensor.nw_bad", "n_se3_actual")):
+        reg.add(eid, unique_id=uid, config_entry_id="n", platform="nuclear_whatif")
+        hass.states.set(eid, FakeState("50", attributes=priced))
+    got = {eid: so.entry_live_scenario_state(hass, cfg(c.SCENARIO_SOURCE_EXTERNAL, entity=eid), "SEK", 1.0, now, owner=None)[:2]
+           for eid in ("sensor.nw_ok", "sensor.nw_bad")}
+    R.check("an external entity excluded from selection prices nothing at runtime, though its attributes parse",
+            got == {"sensor.nw_ok": (50.0, "ok"), "sensor.nw_bad": (None, "entity_unavailable")}, repr(got))
+
+    hass = FakeHass()
+    hass.states.set("sensor.x", FakeState("1", attributes={"statistic_id": "nuclear_whatif:x"}))
+    entry = FakeEntry(entry_id="m47", data={})
+    ext = [so._collect_stat_targets(hass, entry, cfg(source, c.SCENARIO_TEMPLATE_ENTITY, "sensor.x"))["ext_stat_id"]
+           for source in (c.SCENARIO_SOURCE_TEMPLATE, c.SCENARIO_SOURCE_EXTERNAL)]
+    R.check("only the external source asks for the entity's external statistic",
+            ext == [None, "nuclear_whatif:x"], repr(ext))
+
+    def backfill(conf, ledger):
+        calls = []
+        status = asyncio.run(so.async_backfill_entry(
+            hass=FakeHass(), entry=entry, ledger=ledger,
+            ctx=ss.BackfillContext(conf, GridFeeSchedule(), OptimizationConfig(), ThermalModel(ThermalParameters()),
+                                   1.0, 0.0, "SEK"),
+            utc_now=now, on_save=lambda: calls.append("save"), on_refresh=lambda: calls.append("refresh")))
+        return status, calls
+
+    ledger = MonthlyLedger()
+    ledger.add(now, "space", kwh=1.0, sek=1.0)
+    before = str(ledger.months)
+    status, calls = backfill(EntryConfig.from_mapping({}), ledger)
+    R.check("a backfill on a disabled install writes, saves and refreshes nothing",
+            (status, calls, str(ledger.months)) == ("ok", [], before), f"{status} {calls} {ledger.months}")
+    status, calls = backfill(cfg(c.SCENARIO_SOURCE_EXTERNAL, entity="sensor.x",
+                                 **{c.CONF_SCENARIO_CURRENCY_FACTOR: -1.0}), MonthlyLedger())
+    R.check("a backfill with no month pending ends ok, without judging the hourly inputs",
+            (status, calls) == ("ok", ["save", "refresh"]), f"{status} {calls}")
+
+    steps = []
+
+    class _Flow:
+        _reconfigure_entry = object()
+
+        def __init__(self):
+            self._data = {key: "kept" for key in so.SCENARIO_OPTION_KEYS}
+
+        async def async_step_user_sensors(self):
+            steps.append("user_sensors")
+            return "user_sensors"
+
+        async def async_step_scenario_savings(self):
+            steps.append("scenario_savings")
+            return "scenario_savings"
+
+    for want in (True, False):
+        steps.clear()
+        flow = _Flow()
+        submit = {c.CONF_SCENARIO_SAVINGS_ENABLED: want, "name": "n"}
+        expect = {**flow._data, **submit}
+        got = asyncio.run(so.after_user_step(flow, submit))
+        R.check(f"a reconfigure with scenario savings {'on' if want else 'off'} goes once to the sensors step and keeps the stored options",
+                (got, steps, flow._data) == ("user_sensors", ["user_sensors"], expect), f"{got} {steps} {flow._data}")
+
+
+_m47_scenario_offer()
+
+# ---------------------------------------------------------------------------
+# #4700: scenario_savings' unpinned mutation sites
+# ---------------------------------------------------------------------------
+R.section("scenario_savings: cutoffs, spreading and backfill gates (#4700)")
+
+
+def _m47_scenario_savings() -> None:
+    from heatpump_optimizer import const as c, scenario_savings as ss
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.grid_fee import GridFeeSchedule
+    from heatpump_optimizer.ledger import SETTLED_HOURS_META, MonthlyLedger
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+
+    utc = timezone.utc
+    now = datetime(2026, 12, 14, 10, 15, tzinfo=utc)
+    flat = EntryConfig.from_mapping({c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_FLAT_PRICE: 2.0})
+    basis = ss.scenario_basis(flat)
+    ctx = ss.BackfillContext(flat, GridFeeSchedule(), OptimizationConfig(), ThermalModel(ThermalParameters()),
+                             1.0, 0.0, "SEK")
+
+    def month(mon, **metas):
+        """A ledger holding one month with the given meta sums."""
+        led = MonthlyLedger()
+        stamp = datetime(2026, mon, 1, 12, tzinfo=utc)
+        led._month(f"2026-{mon:02d}")
+        for name, value in metas.items():
+            led.observe_meta_mean(stamp, name, value)
+        return led, stamp
+
+    hour = ss.utc_hour_floor(now).timestamp()
+    stored = now - timedelta(days=2)
+    led, _ = month(12, **{ss.SCENARIO_LIVE_START_META: stored.timestamp()})
+    orphan = _m47_try(lambda: ss.prepare_open_month(led, flat, now)[1])
+    led, _ = month(12, **{ss.SCENARIO_BASIS_META: basis})
+    unstarted = _m47_try(lambda: ss.prepare_open_month(led, flat, now)[1])
+    R.check("the open month keeps a stored cutoff only when its basis is stored with it",
+            (orphan, unstarted) == (hour, hour), f"no basis={orphan!r} no start={unstarted!r}")
+
+    external = EntryConfig.from_mapping({
+        c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_EXTERNAL,
+        c.CONF_SCENARIO_FLAT_PRICE: 7.0})
+    rate = ss._hourly_total_rate(ctx._replace(cfg=external), {"scenario_price": {0: 3.0}}, 0, now)
+    R.check("an entity-priced scenario books the entity's hourly price, never the flat template's",
+            rate == 3.0, repr(rate))
+
+    led, stamp = month(12)
+    led.add(stamp, "space", kwh=10.0, sek=0.0)
+    led.add(stamp, "dhw", kwh=5.0, sek=0.0)
+    weights = ss._thermostat_dhw_weights(led, "2026-12", [(1.0, 1.0, 1.0), (1.0, 1.0, 3.0)])
+    R.check("hot water energy is spread flat over covered hours, in proportion to space heating",
+            weights == [2.0, 4.0], repr(weights))
+
+    def spread(e_kwh, cov_hours, pre):
+        led, stamp = month(11)
+        out = _m47_try(lambda: ss._apply_backfilled_totals(
+            led, stamp, "2026-11", [(1.0, e_kwh, 1.0), (1.0, e_kwh, 1.0)], cov_hours, pre))
+        return out, [led.line("2026-11", name)["kwh"]
+                     for name in (ss.SCENARIO_BASELINE_LINE, ss.SCENARIO_ACTUAL_LINE, ss.SCENARIO_COMFORT_LINE)]
+
+    got = spread(1.0, 0.0, (0.0, 0.0, 0.0))
+    R.check("no covered hour and nothing to spread books zero energy without dividing",
+            got == (None, [0.0, 0.0, 0.0]), repr(got))
+    got = spread(0.0, 2.0, (4.0, 6.0, 0.0))
+    R.check("measured energy with every covered hour at zero books no actual energy, and the baseline whole",
+            got == (None, [4.0, 0.0, 0.0]), repr(got))
+
+    led, stamp = month(11)
+    led.add(stamp, "savings_baseline", kwh=12.0, sek=0.0)
+    led.add(stamp, ss.SCENARIO_BASELINE_LINE, kwh=5.0, sek=0.0)
+    pre = ss._pre_cutoff_context(led, "2026-11", led.months["2026-11"], basis, "2026-12")[3]
+    R.check("a closed month's earlier scenario line is not subtracted from what is still to backfill",
+            pre[0] == 12.0, repr(pre))
+
+    led, _ = month(12, **{ss.SCENARIO_BASIS_META: basis, SETTLED_HOURS_META: 10.0,
+                          ss.SCENARIO_HOURS_META: 2.0, ss.SCENARIO_ELIGIBLE_HOURS_META: 6.0})
+    spread_h = ss._pre_cutoff_context(led, "2026-12", led.months["2026-12"], basis, "2026-12")[2]
+    R.check("the hours left to backfill are the settled ones less the larger of the live and eligible hours",
+            spread_h == 4.0, repr(spread_h))
+
+    def single(mon, settled, cutoff, savings_actual=0.0):
+        led, stamp = month(mon, **{SETTLED_HOURS_META: settled})
+        led.add(stamp, "savings_baseline", kwh=10.0, sek=10.0)
+        led.add(stamp, "savings_actual", kwh=savings_actual, sek=savings_actual)
+        start = datetime(2026, mon, 1, tzinfo=utc)
+        stamps = [int((start + timedelta(hours=h)).timestamp()) for h in range(24)]
+        hourly = {"actual_kwh": dict.fromkeys(stamps, 1.0), "outdoor_temp": dict.fromkeys(stamps, 0.0)}
+        key = f"2026-{mon:02d}"
+        out = _m47_try(lambda: ss._backfill_single_month(
+            led, key, basis, "2026-12", cutoff, ctx, hourly, utc, 0.25))
+        return out, {name: led.meta_mean(key, name) for name in
+                     (ss.SCENARIO_HOURS_META, ss.SCENARIO_LIVE_START_META, ss.SCENARIO_ELIGIBLE_HOURS_META)}, led, key
+
+    cut = datetime(2026, 12, 1, 5, tzinfo=utc)
+    out, metas, _, _ = single(12, 100.0, cut)
+    R.check("the open month backfills only the hours before its cutoff and starts live accounting there",
+            out is None and metas == {ss.SCENARIO_HOURS_META: 5.0, ss.SCENARIO_LIVE_START_META: cut.timestamp(),
+                                      ss.SCENARIO_ELIGIBLE_HOURS_META: 100.0}, f"{out} {metas}")
+    out, metas, _, _ = single(11, 100.0, cut)
+    R.check("a closed month gets no live start and no eligible hours from its backfill",
+            out is None and metas[ss.SCENARIO_LIVE_START_META] is None
+            and metas[ss.SCENARIO_ELIGIBLE_HOURS_META] is None, f"{out} {metas}")
+    out, metas, led, key = single(12, 0.0, cut, savings_actual=3.0)
+    booked = sorted(n for n in led.months[key]["lines"] if n.startswith("scenario_"))
+    R.check("a month with hourly data but no settled hour books no scenario line, hours or eligible hours",
+            out is None and booked == [] and metas[ss.SCENARIO_HOURS_META] is None
+            and metas[ss.SCENARIO_ELIGIBLE_HOURS_META] is None, f"{out} {booked} {metas}")
+
+    led, stamp = month(11)
+    led.add(stamp, "space", kwh=1.0, sek=1.0)
+    led.add(datetime(2026, 10, 1, 12, tzinfo=utc), "savings_baseline", kwh=1.0, sek=1.0)
+    led.observe_meta_mean(datetime(2026, 10, 1, 12, tzinfo=utc), ss.SCENARIO_BACKFILL_BASIS_META, basis)
+    before = str(led.months)
+    cutoffs = {f"2026-{m:02d}": now for m in (9, 10, 11)}
+    out = _m47_try(lambda: ss.backfill_from_hourly(led, ctx, {}, cutoffs, now))
+    R.check("the hourly backfill leaves alone a month that is missing, has no savings baseline, or is already done",
+            out == "ok" and str(led.months) == before, f"{out} {led.months}")
+
+
+_m47_scenario_savings()
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
