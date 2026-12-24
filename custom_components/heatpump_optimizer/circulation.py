@@ -45,7 +45,7 @@ def commanded(entry: Any) -> dict[str, bool]:
 
 async def _send(hass: HomeAssistant, entity_id: str, on: float) -> None:
     await hass.services.async_call(
-        "homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id}
+        "homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id}, blocking=True,
     )
 
 
@@ -61,9 +61,10 @@ async def command(hass: HomeAssistant, entry: Any, config: Any, pump: str, on: b
     if not entity_id or record.get(entity_id) == on or not delivers_to(hass.states.get(entity_id)):
         return
     try:
-        if not await off_restore.async_arm(hass, entry, config, pump):
-            return
-        await _send(hass, entity_id, on)
+        async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it
+            if not await off_restore.async_arm(hass, entry, config, pump):
+                return
+            await _send(hass, entity_id, on)
     except Exception as err:  # noqa: BLE001 - a pump must never kill the cycle
         _LOGGER.warning("Could not command pump %s: %s", entity_id, err)
         return

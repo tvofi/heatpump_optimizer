@@ -37,6 +37,7 @@ import numpy as np
 from homeassistant.util import dt as _sa_dt
 
 from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC
+from plants import _run_supply  # noqa: E402
 from profiles import solve_inputs
 
 from heatpump_optimizer import boost as boost_mod
@@ -1268,7 +1269,7 @@ async def _rb_transition(cut):
     async def _write(_on):
         return None
 
-    held.wiring = _rb_pa.SupplyWiring(lambda: inp, _sh_none, _write, tail=_tail)
+    held.wiring = _rb_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply, tail=_tail)
     if cut:
         held.step_cut = _rb_pa.plan_step_start(_rb_t0)
     await _rb_pa.step_transition(held, _publish, "peak_guard", _rb_t0)
@@ -8753,7 +8754,11 @@ async def _r12sc_shutdown_keeps_inflight():
     gate = _r12sc_aio.Event()
 
     async def _slow():
-        await gate.wait()
+        while not gate.is_set():
+            try:
+                await gate.wait()
+            except _r12sc_aio.CancelledError:
+                pass  # work that ignores the unload's cancel
 
     task = c._spawn(_slow())
     orig_wait = _r12sc_aio.wait
@@ -8763,11 +8768,11 @@ async def _r12sc_shutdown_keeps_inflight():
 
     with _r12sc_mock.patch.object(_r12sc_aio, "wait", _fast_wait):
         await c.async_shutdown()
-    kept_while_running = task in c._background_tasks
+    kept_while_running = task in c.tasks._kept
     gate.set()
     await task
     await _r12sc_aio.sleep(0)
-    dropped_when_done = task not in c._background_tasks
+    dropped_when_done = task not in c.tasks._kept
     return kept_while_running, dropped_when_done
 
 _r12sc_sd_res = _r12sc_aio.run(_r12sc_shutdown_keeps_inflight())

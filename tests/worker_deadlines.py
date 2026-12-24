@@ -35,6 +35,7 @@ if _root not in sys.path:
 # qualified name, so the worker must be driven under the name a real install
 # uses (#511).
 import custom_components.heatpump_optimizer.coordinator as _coord  # noqa: E402
+import custom_components.heatpump_optimizer.worker_pipe as _pipe  # noqa: E402
 
 
 def _submit(run, fn, args):
@@ -151,11 +152,11 @@ def _cancelled_awaits(R, _parent: int) -> None:
         loop = _asyncio.get_running_loop()
         hass = _PoolHass(loop, pool)
         await _coord._await_process(hass, _os.getpid)
-        real_read = _coord._read_reply
+        real_read = _pipe.read_reply
         task = None
 
-        def _read_then_cancel(stdout):
-            reply = real_read(stdout)
+        def _read_then_cancel(*args):
+            reply = real_read(*args)
             loop.call_soon_threadsafe(task.cancel)
             job = getattr(_coord, "_JOB_IN_WORKER", None)
             began = _ct.monotonic()
@@ -165,7 +166,7 @@ def _cancelled_awaits(R, _parent: int) -> None:
                 pass  # the cancel's kill has been sent once it lets go
             return reply
 
-        _coord._read_reply = _read_then_cancel
+        _pipe.read_reply = _read_then_cancel
         try:
             task = _asyncio.ensure_future(_coord._await_process(hass, _os.getpid))
             try:
@@ -174,7 +175,7 @@ def _cancelled_awaits(R, _parent: int) -> None:
                 pass
             pool.shutdown(wait=True)
         finally:
-            _coord._read_reply = real_read
+            _pipe.read_reply = real_read
         handle = _coord._PROCESS_WORKER
         return {"cancelled": task.cancelled(), "handle_dead": handle is not None and handle.poll() is not None}
 
@@ -497,16 +498,16 @@ def run(R, _parent: int) -> None:
         # The reply frame is read under its own deadline: a worker stopped
         # mid-write after serialising its reply (SIGSTOP, a stalled host) must
         # not hold ``pickle.load`` and the lock (#3232 round 3).
-        _wt_frame_saved = _coord._REPLY_FRAME_TIMEOUT_S
+        _wt_frame_saved = _pipe.REPLY_FRAME_TIMEOUT_S
         R.check(
             "the reply frame deadline stays at its 60 s design value",
             _wt_frame_saved == 60.0,
-            f"_REPLY_FRAME_TIMEOUT_S = {_wt_frame_saved!r}",
+            f"REPLY_FRAME_TIMEOUT_S = {_wt_frame_saved!r}",
         )
         R.check(
             "the reply frame size cap stays at its 256 MiB design value",
-            _coord._REPLY_FRAME_MAX_BYTES == 256 * 1024 * 1024,
-            f"_REPLY_FRAME_MAX_BYTES = {_coord._REPLY_FRAME_MAX_BYTES!r}",
+            _pipe.REPLY_FRAME_MAX_BYTES == 256 * 1024 * 1024,
+            f"REPLY_FRAME_MAX_BYTES = {_pipe.REPLY_FRAME_MAX_BYTES!r}",
         )
         _coord.PROCESS_REPLY_TIMEOUT_S = _wt_saved[0]
         _coord._run_in_process(_os.getpid, ())  # warm a worker under the real deadline
@@ -520,7 +521,7 @@ def run(R, _parent: int) -> None:
             f"raised {_wt_big_err!r}; {len(_wt_big or b'')} bytes in {_wt_big_s:.2f} s",
         )
         _wt_big = None
-        _coord._REPLY_FRAME_TIMEOUT_S = 0.5
+        _pipe.REPLY_FRAME_TIMEOUT_S = 0.5
         try:
             _wt_split_ok_err, _wt_split_ok = _submit(
                 _coord._run_in_process, _harness.split_reply, (0.05,))
@@ -564,8 +565,8 @@ def run(R, _parent: int) -> None:
             # The frame's size is bounded as well as its time: the worker's bytes
             # are not trusted, so a reply past the cap is a transport fault that
             # reaps the worker mid-frame and frees the lock (#3232 round 4).
-            _wt_cap_saved = _coord._REPLY_FRAME_MAX_BYTES
-            _coord._REPLY_FRAME_MAX_BYTES = 1_000_000
+            _wt_cap_saved = _pipe.REPLY_FRAME_MAX_BYTES
+            _pipe.REPLY_FRAME_MAX_BYTES = 1_000_000
             try:
                 _wt_cap_ok_err, _wt_cap_ok = _submit(
                     _coord._run_in_process, bytes, (900_000,))
@@ -574,7 +575,7 @@ def run(R, _parent: int) -> None:
                     _coord._run_in_process, bytes, (2_000_000,))
                 _wt_cap_s = _wt_time.monotonic() - _wt_cap_t0
             finally:
-                _coord._REPLY_FRAME_MAX_BYTES = _wt_cap_saved
+                _pipe.REPLY_FRAME_MAX_BYTES = _wt_cap_saved
             _wt_cap_free = _coord._PROCESS_LOCK.acquire(blocking=False)
             if _wt_cap_free:
                 _coord._PROCESS_LOCK.release()
@@ -594,9 +595,9 @@ def run(R, _parent: int) -> None:
             )
             # The cap bounds the WHOLE frame, not each read(): a reply of two
             # 600 kB strings reads each under a 1 MB cap and totals 1.2 MB, and
-            # only the running count in ``_frame_reader`` refuses it. The null
+            # only the running count in ``frame_reader`` refuses it. The null
             # control is a total under the cap, which returns whole.
-            _coord._REPLY_FRAME_MAX_BYTES = 1_000_000
+            _pipe.REPLY_FRAME_MAX_BYTES = 1_000_000
             try:
                 _wt_cum_ok_err, _wt_cum_ok = _submit(
                     _coord._run_in_process, tuple,
@@ -607,7 +608,7 @@ def run(R, _parent: int) -> None:
                     ([bytes(600_000), bytes(600_000)],))
                 _wt_cum_s = _wt_time.monotonic() - _wt_cum_t0
             finally:
-                _coord._REPLY_FRAME_MAX_BYTES = _wt_cap_saved
+                _pipe.REPLY_FRAME_MAX_BYTES = _wt_cap_saved
             _wt_cum_free = _coord._PROCESS_LOCK.acquire(blocking=False)
             if _wt_cum_free:
                 _coord._PROCESS_LOCK.release()
@@ -626,7 +627,7 @@ def run(R, _parent: int) -> None:
                 f"lock_free={_wt_cum_free} worker={_coord._PROCESS_WORKER!r}",
             )
         finally:
-            _coord._REPLY_FRAME_TIMEOUT_S = _wt_frame_saved
+            _pipe.REPLY_FRAME_TIMEOUT_S = _wt_frame_saved
         _coord.PROCESS_REPLY_TIMEOUT_S = 0.5
 
         # The reader's ``readline`` (only text opcodes ask) returns one line and
@@ -634,7 +635,7 @@ def run(R, _parent: int) -> None:
         _wt_rl_r, _wt_rl_w = _os.pipe()
         try:
             _os.write(_wt_rl_w, b"ab\ncd")
-            _wt_rl = _coord._frame_reader(_wt_rl_r, 1.0)
+            _wt_rl = _pipe.frame_reader(_wt_rl_r, 1.0)
             _wt_rl_line, _wt_rl_rest = _wt_rl.readline(), _wt_rl.read(2)
             _os.close(_wt_rl_w)
             _wt_rl_w = None
@@ -655,11 +656,11 @@ def run(R, _parent: int) -> None:
         _wt_dl_r, _wt_dl_w = _os.pipe()
         _wt_dl = []
         try:
-            for _wt_dl_size in (_coord._REPLY_FRAME_MAX_BYTES + 1,
-                                _coord._REPLY_FRAME_MAX_BYTES):
+            for _wt_dl_size in (_pipe.REPLY_FRAME_MAX_BYTES + 1,
+                                _pipe.REPLY_FRAME_MAX_BYTES):
                 _wt_dl_t0 = _wt_time.monotonic()
                 try:
-                    _coord._frame_reader(_wt_dl_r, 0.3).read(_wt_dl_size)
+                    _pipe.frame_reader(_wt_dl_r, 0.3).read(_wt_dl_size)
                     _wt_dl.append(("returned", 0.0))
                 except Exception as _wt_dl_exc:  # noqa: BLE001 - the class is the result
                     _wt_dl.append((type(_wt_dl_exc).__name__, _wt_time.monotonic() - _wt_dl_t0))

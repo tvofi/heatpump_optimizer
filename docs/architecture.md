@@ -149,6 +149,7 @@ custom_components/heatpump_optimizer/
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
+├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
@@ -158,6 +159,7 @@ custom_components/heatpump_optimizer/
 │                         #   and the lift a cold room gives the planned comfort floor
 ├── issues.py             # The repair-notice writer: raise, clear, the docs link
 ├── log_latch.py          # The transition latch for persisting conditions logged at WARNING
+├── entry_tasks.py        # One entry's background work: what an unload refuses, cancels and awaits
 ├── comfort_band.py       # The band's cross-field rules, shared by the config
 │                         #   flow, the apply_schedule service and the thermostat
 │
