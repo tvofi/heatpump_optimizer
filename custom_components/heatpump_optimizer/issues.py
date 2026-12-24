@@ -1,6 +1,6 @@
 """The repair-notice writer: the one place a notice is raised or cleared.
 
-A leaf: it imports only ``const``. So a module that raises a notice -- the
+A leaf: it imports only ``const`` and ``plan_breach``, which imports no more. So a module that raises a notice -- the
 store boundary, the legionella guard, the notifier, the pump-duty arbiter --
 does not inherit the set-point consistency check's own imports (the quiet
 windows and, through them, the solver).
@@ -8,11 +8,15 @@ windows and, through them, the solver).
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.helpers import issue_registry as ir
 
+from . import plan_breach
 from .const import DOMAIN
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 # Manifest ``documentation`` — the URL every repair notice links to (#558 F2).
 DOCUMENTATION_URL = "https://github.com/tvofi/heatpump_optimizer"
@@ -67,6 +71,23 @@ def clear_issue(hass: Any, issue_id: str) -> None:
         ir.async_delete_issue(hass, DOMAIN, issue_id)
     except Exception as err:  # noqa: BLE001 - clearing is best-effort
         _LOGGER.debug("Could not clear %s: %s", issue_id, err)
+
+
+def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any) -> None:
+    """Raise or clear this entry's notices that its plan goes under a floor (D6-s6-01).
+
+    ``data`` is the published payload, the plan sensors' own source;
+    ``None`` clears both (the entry unloads), and so does a payload of a
+    mode that does not solve (``plan_breach.breach_of``). The ids carry the entry,
+    so one entry's recovered plan never clears another's notice.
+    """
+    for kind, issue in plan_breach.ISSUES.items():
+        breach = plan_breach.breach_of(data, kind)
+        key = plan_breach.notice(breach, kind)
+        set_issue(
+            hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
+            placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
+        )
 
 
 def note_price_outage(
