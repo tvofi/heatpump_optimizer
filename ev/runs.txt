@@ -1,0 +1,6 @@
+Reviewer's runs on git's merge of eabe16b4 with main d46b45d3 (tree 588034d6c3bd):
+tests/debug_collect.py rc=0 ALL 232 DEBUG COLLECT CHECKS PASSED
+tools/audit/regret_oracle.py --self-test rc=0 SELF-TEST passed (71 arms)
+tests/closure.py no-copies rc=0
+tests/structure.py rc=0 STRUCTURE RATCHET PASSED
+tests/finite_boundary.py stopped by the reviewer's 300 s limit, no result
