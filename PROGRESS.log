@@ -4,3 +4,4 @@
 1798126572 CKPT finite_boundary rc=0 published; shard 6/8 running snapshot f327e272f2d6
 1798127027 CKPT heartbeat: shard 6/8 still running at head 5bcef59e snapshot 7e2ecfd9f24a
 1798127446 CKPT shard 6/8 rc=0 published; site store.py:1241 BOOLOP is async_peek as expected; shard 7/8 running snapshot e1055440c8e6
+1798127788 CKPT heartbeat: shard 7/8 still running at head 5bcef59e snapshot 6702fb298686
