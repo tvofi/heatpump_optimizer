@@ -10,3 +10,4 @@
 1798130105 CKPT trial repair published on handoff-wip/r12-cycle-surface-p2-trial; own change green on it, null digests equal snapshot 7f4789c2cc28
 1798130406 CKPT change committed locally, mutants running snapshot 3fd58b3c2fb0
 1798130413 INBOX acked through 3
+1798130532 CKPT repaired join 02aa84cf merged, trial dropped, quick checks rerun
