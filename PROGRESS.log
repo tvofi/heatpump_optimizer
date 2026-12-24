@@ -9,3 +9,4 @@
 1798089512 HB alive
 1798089769 CKPT DRIFT ANSWER (SkylakeX, 1d8f7cf7 against 9f4fa043): exactly capacity_tariff and valve_storage_small_tank move. True objective: capacity_tariff 72.9763 to 72.6372 (cheaper, -0.339); valve_storage_small_tank 77.9103 to 78.0027 (DEARER, +0.092, +0.12 pct), the same under either tree's objective; comfort band held at both ends (largest breach 4e-7 K). Haswell null control: neither moves. So NO may-drift entry (step 3's condition fails). Also: env_drift.py MAY_DRIFT_ALLOWED holds neither name, an entry would be refused without a code edit under a ruling snapshot d944b80a499d
 1798090116 HB alive
+1798090500 HB 5615 CLAMP_DROP: KILLED by tests/features_model.py, measured alone at 1d8f7cf7 with no new test (mutation_table --anchor, Haswell). bd84b14a is therefore left out, and so is this seat's own check. The other 11 sites are running
