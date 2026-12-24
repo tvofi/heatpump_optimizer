@@ -30,3 +30,4 @@
 1798153428 CKPT one commit; prepr scoped next snapshot d3c9ced8ea5a
 1798153750 HB alive
 1798154356 CKPT final entities finishing; push next snapshot 6b429dd3081f
+1798154883 CKPT head pushed; body push had to drop nine stale base pins snapshot dbc980f19280
