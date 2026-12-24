@@ -11,4 +11,4 @@ tests/features.py rc=126 (0 s, logs/000.log)
     | bash: line 1: tests/features.py: Permission denied
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: tests/features.py rc=126: bash: line 1: tests/features.py: Permission denied
-VERDICT: INCOMPLETE
+VERDICT: FAIL
