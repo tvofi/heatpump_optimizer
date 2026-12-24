@@ -29,7 +29,7 @@ from .ledger import (
 from .payload import SavingsMonth
 from .plan_step import covering_index
 from .price_model import PriceFailure, apply_price_adjustments, prices_from_entity_attributes
-from .thermal_model import ThermalModel
+from .thermal_model import ThermalModel, power_for_heat_kw
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig
@@ -440,7 +440,7 @@ def _thermostat_weight(
     t_target = opt_config.get_comfort_temp(h_local.hour + h_local.minute / 60.0)
     cop_h = max(float(thermal_model.compute_cop(t_out)), 1e-3)
     demand_th = max(0.0, u_calm * (t_target - t_out) - p.internal_gains)
-    return min(p.max_electrical_power, max(0.0, demand_th / cop_h))
+    return min(p.max_electrical_power, max(0.0, power_for_heat_kw(p, cop_h, demand_th)))
 
 
 def _hourly_entity_status(cfg: EntryConfig, hourly: Mapping[str, Any], feed_currency: str) -> str:
