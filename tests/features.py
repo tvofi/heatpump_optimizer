@@ -45960,8 +45960,8 @@ _gpa_parse = _ghc_coord(entity=None, entry_id="ghcp_parse")
 _gpa_armed = _asyncio.run(_ghc_restore._armed_record(_gpa_parse.hass, _gpa_parse.entry)).armed
 R.check(
     "a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's "
-    "number, anything else no baseline",
-    _gpa_armed == {"no_value": None, "no_entity": None, "bare": 21.0, "text": None,
+    "number, anything else is dropped and restores nothing (D1-s2-08)",
+    _gpa_armed == {"bare": 21.0,
                    "entry": {"entity_id": "number.q", "value": 21.0}},
     repr(_gpa_armed),
 )

@@ -350,7 +350,8 @@ async def _restore_baseline(
     A write that raises or answers False is a failure, latched and still armed.
     """
     entity_id, value = held.armed[key]["entity_id"], held.armed[key]["value"]
-    write, restored = (restorer.write, restorer.restored) if restorer is not None else _WRITERS.get(key, (None, None))
+    # ``_land`` tells a restorer's own ``restored``; a cleared key's is told here.
+    write, restored = (restorer.write, None) if restorer is not None else _WRITERS.get(key, (None, None))
     if write is None:
         _LOGGER.warning("No writer left for %s: %s keeps the optimizer's value; set it to %s by hand",
                         key, entity_id, value)
