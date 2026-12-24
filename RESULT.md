@@ -16,7 +16,7 @@ policy_lint rc=0 (70 s, logs/007.log)
 structure rc=0 (50 s, logs/008.log)
 class_ratchet rc=0 (84 s, logs/009.log)
 run.sh rc=1 (5947 s, logs/010.log)
-features: NOT RUN to its end yet: running for 9 min, last line: ok   and the child is dead and reaped, not abandoned (#533)
+features: NOT RUN to its end yet: running for 12 min, last line: ok   R9-P5 (#1655): the night's free-heat prior is the learned profile over the night window, the configured value by day-only evidence, and the configured valu
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
