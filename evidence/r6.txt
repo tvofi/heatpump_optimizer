@@ -1,0 +1,2 @@
+ref_privacy --check at 573dd2aa10: 37 file(s) with a push site, 14 guarded, 0 refused; rc 0
+token_ledger.py --self-test: no result within 230 s
