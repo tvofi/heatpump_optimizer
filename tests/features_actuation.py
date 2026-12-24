@@ -5352,6 +5352,20 @@ _RF_BAD = [{"entity_id": "switch.p", "value": v} for v in ("abc", None, [], {}, 
 _rf_bad = {repr(v): _ca_run(_rf_stored(v)) for v in _RF_BAD}
 R.check("D1-s2-08: a stored baseline that is not a number sends nothing: a pump that was off stays off",
         len(_rf_bad) == 14 and not any(_rf_bad.values()), f"{ {k: v for k, v in _rf_bad.items() if v} }")
+import logging as _rf_logging  # noqa: E402
+
+_rf_said = []
+_rf_tap = _rf_logging.Handler()
+_rf_tap.emit = lambda rec: _rf_said.append(rec.getMessage()) if "is unusable" in rec.getMessage() else None
+_rf_logging.getLogger().addHandler(_rf_tap)
+_rf_logging.getLogger("heatpump_optimizer").addHandler(_rf_tap)
+_ca_run(_rf_stored({"entity_id": "switch.p", "value": "seen"}))
+_rf_logged = len(set(_rf_said))
+_ca_run(_rf_stored({"entity_id": "switch.p", "value": 0}))
+_rf_logging.getLogger().removeHandler(_rf_tap)
+_rf_logging.getLogger("heatpump_optimizer").removeHandler(_rf_tap)
+R.check("D1-s2-08: the dropped entry is named in the log, and a usable one is not",
+        _rf_logged == 1 and len(set(_rf_said)) == 1 and "circulation_space" in _rf_said[0], f"{_rf_said}")
 _rf_good = [_ca_run(_rf_stored(v)) for v in ({"entity_id": "switch.p", "value": 0.0}, {"entity_id": "switch.p", "value": 1.0}, None)]
 R.check("D1-s2-08 control: a usable baseline and an earlier release's record with none restore as before",
         _rf_good == [[("turn_off", "switch.p")], [("turn_on", "switch.p")], [("turn_on", "switch.p")]], f"{_rf_good}")

@@ -227,7 +227,7 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     async with held.lock:
         if not held.loaded:
             raw = await load_mapping(held.store, "off-restore store") or {}
-            held.armed = _armed_of(raw)
+            held.armed = _armed_of(entry, raw)
             deferred = raw.get("deferred")
             if isinstance(deferred, list):
                 held.deferred = {str(k) for k in deferred}
@@ -238,25 +238,25 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     return held
 
 
-def _armed_of(raw: Mapping[str, Any]) -> dict[str, Any]:
+def _armed_of(owner: Any, raw: Mapping[str, Any]) -> dict[str, Any]:
     """The stored armed set, less every entry that holds no usable value.
 
     An entry is a baseline mapping, a bare number, or None for a neutral one.
     Anything else is dropped, never read as None: a None entry can restore a
-    fixed value, which switched on a pump that was off (D1-s2-08).
+    fixed value, which switched on a pump that was off (D1-s2-08). Each one
+    dropped is logged once per ``owner``.
     """
     armed = raw.get("armed")
     entries: dict[str, Any] = {}
     for key, stored in armed.items() if isinstance(armed, Mapping) else ():
         if isinstance(stored, Mapping):
             entity_id, value = stored.get("entity_id"), finite_float(stored.get("value"))
-            entry = None if value is None or not isinstance(entity_id, str) else {"entity_id": entity_id, "value": value}
-        else:
-            entry = finite_float(stored)
-        if entry is None and stored is not None:
-            _LOGGER.warning("The value stored to restore for %s is unusable (%r): nothing is restored", key, stored)
-            continue
-        entries[str(key)] = entry
+            if isinstance(entity_id, str) and value is not None:
+                entries[str(key)] = {"entity_id": entity_id, "value": value}
+        elif stored is None or finite_float(stored) is not None:
+            entries[str(key)] = finite_float(stored)
+        log_held(owner, f"off_restore_unusable_{key}", str(key) not in entries,
+                 "The value stored to restore for %s is unusable (%r): nothing is restored", key, stored)
     return entries
 
 
@@ -591,7 +591,7 @@ async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
     """
     store = _store(hass, entry_id)
     raw = await load_mapping(store, "off-restore store") or {}
-    for key, current in _armed_of(raw).items():
+    for key, current in _armed_of(store, raw).items():
         if isinstance(current, dict):
             _LOGGER.warning("Removed with %s still displaced by %s: set it to %s by hand",
                             current["entity_id"], key, current["value"])
