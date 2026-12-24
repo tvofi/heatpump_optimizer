@@ -5603,6 +5603,8 @@ P6_CONSUMER_MODULES = {
 #: default across solves, each with the reason. Not a place to park a finding.
 P6_SEED_DEFAULTS_DECLARED = {
     "buffer_tank_temperature": "the flow's install configures no buffer tank",
+    "ecl110_displace_command": "the flow's install configures no heat-curve command output (#4589)",
+    "ecl110_effective_displace": "the flow's install configures no heat-curve command output (#4589)",
     "solar_radiation": "the run's clock is 00:00 UTC in January, where 0 W/m2 is the truth",
 }
 
@@ -32087,7 +32089,7 @@ R.check(
 # copy and passes. The key is the attribute NAME: a same-named attribute of
 # another object is refused too, which is the design choice (no such name
 # exists outside the coordinator's hubs).
-_HUB_NAMES = frozenset({"_opt_config", "_thermal_params", "_current_state"})
+_HUB_NAMES = frozenset({"_opt_config", "_thermal_params", "_current_state", "_thermal_model", "_sysid"})
 _HUB_THREAD_ARGS = {**_P12_THREAD_ARG, "_await_optimize": 1, "_await_off_loop": 1}
 
 
@@ -32108,7 +32110,7 @@ def _hub_handoffs(trees):
 
 _hub_sites = _hub_handoffs(_PKG_TREES)
 R.check(
-    "no live hub is handed to a thread or the process worker (#1736)",
+    "no live hub, thermal model or sysid experiment is handed to a thread or the process worker (#1736, #4565)",
     _hub_sites == [],
     f"{_hub_sites}: hand over the solve's record or a copy built on the loop",
 )
@@ -32119,23 +32121,98 @@ _hub_ctl = {
         "    await hass.async_add_executor_job(fn, coord._thermal_params)\n"
         "    await _await_process(hass, fn, self._ctx._opt_config)\n"
         "    await _await_off_loop(hass, fn, state=ctx._current_state)\n"
+        "    await _await_off_loop(hass, fn, coord._thermal_model)\n"
+        "    await _await_off_loop(hass, fn, self._sysid)\n"
     ),
     "null.py": ast.parse(
-        "async def ok(self, hass, ctx, opt, fn, record):\n"
+        "async def ok(self, hass, ctx, opt, fn, record, coord):\n"
         "    await _await_optimize(hass, opt, record.inputs)\n"
         "    await _await_process(hass, fn, copy.deepcopy(ctx._thermal_params))\n"
         "    await hass.async_add_executor_job(fn, replace(ctx._current_state))\n"
+        "    await _await_off_loop(hass, fn, copy.deepcopy(coord._thermal_model))\n"
+        "    await _await_off_loop(hass, fn, copy.deepcopy(self._sysid))\n"
         "    ctx._opt_config.target_temp = 21.0\n"
     ),
 }
 _hub_ctl_found = _hub_handoffs(_hub_ctl)
 R.check(
-    "the hub barrier refuses a live hub in every hand-off and passes its copies",
+    "the hub barrier refuses a live hub, model or sysid in every hand-off and passes its copies",
     sorted(_s[0] for _s in _hub_ctl_found)
-    == ["probe.py:2", "probe.py:3", "probe.py:4", "probe.py:5"],
+    == ["probe.py:2", "probe.py:3", "probe.py:4", "probe.py:5", "probe.py:6", "probe.py:7"],
     f"found {_hub_ctl_found}; a barrier that misses its own positive control, "
     "or refuses a copy, pins nothing",
 )
+
+
+def _refresh_finally_windows(trees):
+    """Every await in _async_update_data's finally between clearing _refresh_task and take_trailing (#4548)."""
+    hits = []
+    for _fname, _tree in trees.items():
+        for _cls in ast.walk(_tree):
+            if not isinstance(_cls, ast.ClassDef):
+                continue
+            _upd = next(
+                (f for f in _cls.body if isinstance(f, ast.AsyncFunctionDef) and f.name == "_async_update_data"),
+                None,
+            )
+            if _upd is None:
+                continue
+            for _node in ast.walk(_upd):
+                if not (isinstance(_node, ast.Try) and _node.finalbody):
+                    continue
+                _cleared = False
+                for _stmt in _node.finalbody:
+                    _txt = ast.unparse(_stmt)
+                    if not _cleared and isinstance(_stmt, ast.Assign) and any(
+                        ast.unparse(t) == "self._refresh_task" for t in _stmt.targets
+                    ):
+                        _cleared = True
+                        continue
+                    if not _cleared:
+                        continue
+                    if "take_trailing" in _txt:
+                        break
+                    if any(isinstance(x, ast.Await) for x in ast.walk(_stmt)):
+                        hits.append(f"{_fname}:{_stmt.lineno}")
+    return hits
+
+
+_rfw_hits = _refresh_finally_windows(_PKG_TREES)
+R.check(
+    "_async_update_data does not await between clearing _refresh_task and take_trailing (#4548)",
+    _rfw_hits == [],
+    f"await window(s) after clearing _refresh_task: {_rfw_hits}",
+)
+_rfw_ctl = {
+    "probe.py": ast.parse(
+        "class C:\n"
+        "    async def _async_update_data(self):\n"
+        "        try:\n"
+        "            return None\n"
+        "        finally:\n"
+        "            self._refresh_task = None\n"
+        "            await self._follow()\n"
+        "            if take_trailing():\n"
+        "                pass\n"
+    ),
+    "null.py": ast.parse(
+        "class C:\n"
+        "    async def _async_update_data(self):\n"
+        "        try:\n"
+        "            return None\n"
+        "        finally:\n"
+        "            await self._follow()\n"
+        "            self._refresh_task = None\n"
+        "            if take_trailing():\n"
+        "                pass\n"
+    ),
+}
+R.check(
+    "the refresh-window check catches an await after clearing _refresh_task and passes clearing after it",
+    _refresh_finally_windows(_rfw_ctl) == ["probe.py:7"],
+    f"got {_refresh_finally_windows(_rfw_ctl)}",
+)
+
 
 
 _action_producers, _pending = set(), []
@@ -49186,7 +49263,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
         # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
         # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_heating"): 1, ("pump_mode.py", "write_mode"): 1,
+        ("supply_hold.py", "return_heating"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
@@ -49224,10 +49301,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "sweep's actuation handlers; an unexpected exception in the update cycle is "
     "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
-        ("heat_curve.py", "publish_ecl110_topics"): 2, ("circulation.py", "command"): 1,
-        ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
-        ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
-        ("pump_arbiter.py", "switch_supply"): 1,
+        ("circulation.py", "command"): 1,
+        ("disinfection.py", "release"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}

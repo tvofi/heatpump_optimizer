@@ -816,13 +816,13 @@ def known_prices_for(
     step_starts: list[datetime],
     local_fn: Any = None,
 ) -> list[float]:
-    """Published prices covering a leading run of ``step_starts`` (#2236, #4489)."""
+    """Published prices covering a leading run of ``step_starts`` (#2236, #4489), each ingress's own ``total`` (#4687)."""
     parsed = sorted((
         (ts, value)
         for entry in entries
         if step_starts
         and (ts := comparable_ts(entry.get("starts_at"), step_starts[0], local_fn=local_fn)) is not None
-        and (value := _raw_value(entry)) is not None
+        and (value := finite_float(entry.get("total"))) is not None
     ), key=lambda item: item[0])
     starts = [ts for ts, _ in parsed]
     known: list[float] = []

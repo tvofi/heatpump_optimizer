@@ -1673,7 +1673,8 @@
          "bottom",
          "back_top",
          "back_bottom"
-        ]
+        ],
+        "volume_l": 500.0
        },
        {
         "host": "wood_tank",
@@ -1715,17 +1716,8 @@
         ],
         "typical": true,
         "variant": "separate",
+        "volume_l": 200.0,
         "wood_coil": false
-       },
-       {
-        "host": "dhw_tank",
-        "id": "pump_dhw",
-        "kind": "pump",
-        "ports": [
-         "in",
-         "out"
-        ],
-        "role": "dhw_circulation"
        },
        {
         "emitter": null,
@@ -2968,7 +2960,8 @@
          "bottom",
          "back_top",
          "back_bottom"
-        ]
+        ],
+        "volume_l": 500.0
        },
        {
         "host": "wood_tank",
@@ -3010,17 +3003,8 @@
         ],
         "typical": true,
         "variant": "separate",
+        "volume_l": 200.0,
         "wood_coil": false
-       },
-       {
-        "host": "dhw_tank",
-        "id": "pump_dhw",
-        "kind": "pump",
-        "ports": [
-         "in",
-         "out"
-        ],
-        "role": "dhw_circulation"
        },
        {
         "emitter": null,
