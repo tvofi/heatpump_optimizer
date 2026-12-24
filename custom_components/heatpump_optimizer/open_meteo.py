@@ -526,3 +526,23 @@ class OpenMeteoSolar:
             else None,
             "consecutive_failures": self._failures,
         }
+
+
+def overlay_humidity_snow(
+    client: Any,
+    humidity: list[float],
+    snowfall: list[float],
+    step_starts: list[datetime],
+    step: timedelta,
+) -> None:
+    """Overlay Open-Meteo hourly humidity (%) and snowfall (cm/h) onto step lists."""
+    if client is None or not client.available:
+        return
+    for i, step_start in enumerate(step_starts):
+        rh = client.humidity_for(step_start, step)
+        if rh is not None:
+            rh_val = float(rh)
+            humidity[i] = rh_val if math.isnan(rh_val) else min(100.0, max(0.0, rh_val))
+        snow = client.snowfall_for(step_start, step)
+        if snow is not None:
+            snowfall[i] = max(0.0, float(snow))
