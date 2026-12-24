@@ -1,3 +1,4 @@
 1798142157 INIT r12-ciproxy-actfb-p1-d3cb0804-r-coverage
 1798142173 CKPT whole run started (coverage + stress, --no-merge) snapshot 87ac9ab46a90
 1798142782 CKPT whole run still in progress; waiting snapshot b7504c116ca5
+1798144803 CKPT whole run still in progress at 20:38; waiting snapshot 1e26974f02db
