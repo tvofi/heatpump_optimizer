@@ -5,3 +5,4 @@
 1798149070 CKPT step host_probe rc=0 snapshot 23faccad2eef
 1798149075 CKPT step strace_present rc=0 snapshot 4ec9cccf903e
 1798149231 CKPT step derive_closures rc=0 snapshot b29a73b563f5
+1798149235 CKPT step closure_check rc=0 snapshot 0e2c4dec867f
