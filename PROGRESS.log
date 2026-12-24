@@ -13,3 +13,4 @@
 1798077805 INBOX acked through 3
 1798077829 CKPT structure done rc=0 snapshot df457afd1922
 1798077909 CKPT class-ratchet done rc=0 snapshot f245d158f9bc
+1798077985 CKPT policy-lint done rc=0 snapshot 8b575da479bd
