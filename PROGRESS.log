@@ -8,3 +8,4 @@
 1798139006 HB alive
 1798139275 CKPT head: features rc=1 (ImportError), entities rc=124 (my 1500s cap), doc_claims 0, frontend 0, harness_headers rc=1; base features rc=1, harness_headers rc=1; base and head entities reruns (3600s) running snapshot d95f6cab146a
 1798139614 HB alive
+1798139966 CKPT worktree reruns of harness_headers and entities at base and head running detached snapshot 161af3b2bbdd
