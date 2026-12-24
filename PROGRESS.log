@@ -3,3 +3,4 @@
 1798076634 CKPT check moved to entities.py; runs in progress snapshot ea70f8f42f78
 1798077037 HB alive
 1798077640 HB alive
+1798078012 CKPT committed; scoped gate running snapshot f53c39fce2e5
