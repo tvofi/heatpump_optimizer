@@ -110,7 +110,7 @@ instrument: Show the ref pruner refusing its own fixtures rc=0
 instrument: Show the round closeout refusing its own fixtures rc=0
 instrument: Show the programme pulse refusing its own fixtures rc=0
 instrument: Show the record-row generator refusing its own fixtures rc=0
-instrument: Show the workflow read runner refusing its own fixtures <nr>
+instrument: Show the workflow read runner refusing its own fixtures rc=0
 instrument: Show the resume renderer refusing its own fixtures <nr>
 instrument: Show the review packet refusing its own fixtures <nr>
 instrument: Show the review carry deciding its own fixtures <nr>
