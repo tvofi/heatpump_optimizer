@@ -15,7 +15,7 @@ Read:
 - The snapshot is still taken once on the loop, so the monthly pair reads one cap.
 - It merges into batch D's solver head 3db5c27d without a conflict. There a tile's cap and each zone group's move by the same degree.
 
-Run at this head: tests/structure.py, one row improved and not recorded, the base's; features_freeze.py --check, one refusal, the base's. tests/features_plan.py had not finished here when this was written; the fixer's gate reports it green on the same code.
-Not run: entities, the mutation proofs, the architecture score.
+Run at this head: tests/structure.py, one row improved and not recorded, the base's; features_freeze.py --check, one refusal, the base's. The fixer's gate reports tests/features_plan.py green on the same code.
+Not run: tests/features_plan.py (started here and stopped unfinished; batch D's record runs it at the joined head), entities, the mutation proofs, the architecture score.
 Note: the body says the carry's figures (26.77, 1.05, 8.93) were read on another tree. They are what this base gives here, so the difference to the body's 25.36, 1.01 and 9.01 is the box's, not the tree's.
 Note: the body stands on handoff-wip/r12-class-close-product-p1-body because ten stale pins of batch D refuse it. Whoever drops those pins has it pushed.
