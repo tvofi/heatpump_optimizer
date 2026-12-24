@@ -10890,6 +10890,34 @@ _sf_edge = (_sf_drift(_sf_f[0]), _sf_drift(float(np.nextafter(_sf_f[0], 0.0))))
 R.check("#4666: a drift whose F is exactly the 95 % bar widens nothing; null control, a hair above it, the whole intercept difference",
         _sf_edge[0] == 0.0 and _sf_edge[1] == _sf_open > 0.0, f"{_sf_edge} {_sf_open} F={_sf_f[0]:.3f}")
 
+# -- M3 P4: the scalar peak charge and its batch twin ask one guard and one excess rule ---------
+from heatpump_optimizer import tariff as _bt_tar  # noqa: E402
+
+_bt_plans = np.array([[1.0, 6.0, 2.0, 5.0], [0.5, 0.5, 0.5, 0.5], [7.0, 1.0, 4.0, 3.0]])
+_bt_base = np.array([0.5, 0.5, 1.0, 0.0])
+
+
+def _bt_bill(price, threshold):
+    return _bt_tar.PeakBilling(price_per_kw=price, threshold_kw=threshold, window_minutes=60, dt_hours=1.0,
+                               peaks_averaged=2, window_factors=np.array([1.0, 0.5, 1.0, 1.0]))
+
+
+def _bt_read(bill):
+    """``(each row's scalar charge, the batch's, whether the guard answers, whether the scalar has an excess)``."""
+    return ([_bt_tar.peak_cost_smooth(row, _bt_base, bill) for row in _bt_plans],
+            _bt_tar.peak_cost_batch(_bt_plans, _bt_base, bill).tolist(), _bt_tar._bills_nothing(bill),
+            _bt_tar._peak_excess(_bt_plans[0], _bt_base, bill) is None)
+
+
+_bt_off = {(p, t): _bt_read(_bt_bill(p, t)) for p, t in ((0.0, 2.0), (-5.0, 2.0), (40.0, float("inf")), (40.0, float("nan")))}
+R.check("a tariff with no price, a negative one or no finite threshold bills nothing, plan by plan and in the batch",
+        all(v == ([0.0] * 3, [0.0] * 3, True, True) for v in _bt_off.values()), f"{_bt_off}")
+_bt_on = _bt_read(_bt_bill(40.0, 2.0))
+R.check("a priced tariff bills the windows over the threshold at their hour's factor, bit for bit alike in the batch",
+        _bt_on[0] == _bt_on[1] and _bt_on[2:] == (False, False) and _bt_on[0][1] == 0.0 and min(_bt_on[0][0], _bt_on[0][2]) > 0.0
+        and np.allclose(_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None), [0.0, 1.25, 1.0, 3.0], atol=0.2),
+        f"{_bt_on} {_bt_tar._billed_excess(_bt_plans[0] + _bt_base, _bt_bill(40.0, 2.0), None)}")
+
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
