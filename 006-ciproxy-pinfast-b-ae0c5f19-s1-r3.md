@@ -13,15 +13,19 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-pinfast-bases-18316ac1: the test scripts of batch C's tree, unchanged and with a harmless comment (critical path)
+# ciproxy-pinfast-b-ae0c5f19-s1: batch B's pins, shard 1 of 6, the sites still open (critical path)
 
 tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. The script exists and is binding; write none of your own and do not change it. It does the checkout, repairs the box, checks itself, measures, publishes its record after every site and from a trap, and writes the one VERDICT line.
-1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py c-all.json; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
-2. Start it once, in the background, from the repository, with PYTHONPATH unset (it sets what each driver needs): `python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-bases-18316ac1 --head 18316ac139aae34ba22847e37cf577de8c60dd02 --from refs/heads/handoff/r12-batch-c --only $HOME/pf/c-all.json --bases --topic ciproxy-pinfast-bases-18316ac1 --prove > $HOME/pinfast.log 2>&1; touch $HOME/done-pinfast`
+1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
+2. Start it once, from the repository, with exactly this line. It returns at once; the script runs on by itself: `cd <the repository> && unset PYTHONPATH && setsid nohup bash -c "python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-b-ae0c5f19-s1 --head ae0c5f19093cd65c19e4887262a3099140c87f99 --from refs/heads/handoff/r12-batch-b --shard 1/6 --minus a0fcecb386756d1ebf08e13d0d79550722095b0c --minutes 90 --warm ciproxy/pinfast-bases-ae0c5f19 --topic ciproxy-pinfast-b-ae0c5f19-s1-r3 --prove; touch $HOME/done-pinfast" > $HOME/pinfast.log 2>&1 < /dev/null &`
+   Do NOT start it with your tool's own background option: that ends a command after 30 minutes, and two earlier boxes lost their runs so.
    `--topic` is your seat topic, the one your comms refs carry; the script obeys a STOP by itself.
-3. Wait as CLAIM.md says (wait_for.sh on $HOME/done-pinfast, in the foreground, again and again until it is there). NEVER end your turn while the script runs: the box is then taken away and what runs is lost. Your heartbeat stays as the comms text says; the script publishes a sign of life at least every 4 minutes. If the box restarts, start the same command again: it goes on where it ended.
-4. The verdict: PASS = every test script is green on the unchanged tree and lets a harmless comment through. FAIL = one is not. No site is measured here. Do not edit the record, do not triage anything, do not rerun a site by hand. Post DONE with the ref and end.
+3. Wait as CLAIM.md says (wait_for.sh on $HOME/done-pinfast, in the foreground, again and again until it is there). `pgrep -f pinfast.py` shows whether it still runs. NEVER end your turn while the script runs: the box is then taken away and what runs is lost. Your heartbeat stays as the comms text says; the script publishes a sign of life at least every 4 minutes. If the box restarts, start the same command again: it goes on where it ended.
+4. The verdict: PASS = every site killed and pinned. FAIL = a site no driver notices. INCOMPLETE = sites left open; the pins written count all the same. Do not edit the record, do not triage anything, do not rerun a site by hand. Post DONE with the ref and end.
 Never set FRUGAL_ALLOW_INLINE. homeassistant is never installed.
+
+
+The result ref already holds pinned sites from earlier boxes: leave them; the script reads the ref and drives only what is left. Never end your turn while the script runs.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -31,4 +35,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-pinfast-bases-18316ac1`
+Comms topic `ciproxy-pinfast-b-ae0c5f19-s1-r3`
