@@ -29,3 +29,4 @@
 1798098887 HB alive
 1798099015 INBOX acked through 2
 1798099087 CKPT re-merged on physics trial b8b46884 + tank-credit eacf4814; checks running snapshot 49f9e11a38e4
+1798099324 CKPT QUESTION for a ruling, not blocking: design section 6 starts the groups' reference level at their own targets. Tank-credit (eacf4814) starts two floors settled instead, since level floors drift and the saving books the drift. Measured at -5 C, flat, no valve: the stock two floors stored as two groups book 8.59 kWh of heat of drift (49.44 against 45.84 kWh el. a day); with a valve 0.01. I build the approved level start and carry this unless told to settle the groups too. snapshot 3b5a05ca0438
