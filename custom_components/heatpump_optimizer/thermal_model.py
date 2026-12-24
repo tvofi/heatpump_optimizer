@@ -720,7 +720,7 @@ class ThermalParameters:
     # Every positive floor on a parameter lives here, once, with one constant:
     # an inline copy at each point of use is how one sibling lost its clip
     # (D12-s2-03) and how slab_heat_transfer came to be floored at 1e-6 in the
-    # optimizer and 1e-9 in sysid. tests/features.py's R9-P3 block refuses a
+    # optimizer and 1e-9 in sysid. tests/features_cycle.py's R9-P3 census refuses a
     # second floor, a second constant, or a raw divisor beside a floor.
 
     @property
