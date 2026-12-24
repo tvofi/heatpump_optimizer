@@ -14908,9 +14908,8 @@ R.check(
     _li_both == (1.0, 1.0, 0, 0),
     f"(scale, ratio, samples) {_li_both}",
 )
-# Null control: an options change touching neither zone sensor.
-_li_null, _li_null_saves, _ = _li_swap(dict(_LI_CFG, outdoor_temp_entity="sensor.other_outdoor",
-                                            comfort_weight=3.0))
+# Null control: an options change touching no sensor the learners are fitted on.
+_li_null, _li_null_saves, _ = _li_swap(dict(_LI_CFG, comfort_weight=3.0))
 R.check(
     "an unrelated options change keeps both learners verbatim and writes nothing",
     _li_null == _LI_LEARNED and _li_null_saves == 0,
@@ -15150,7 +15149,7 @@ async def _fr_boot(hass, entry):
     c = Coord(hass, entry)
     for load in (c._dhw_learner.async_load_profile, c._dhw_learner.async_load_draws,
                  c._async_load_thermal_learning, c._async_load_price_model,
-                 c._async_load_accuracy, c._async_load_snapshots):
+                 c._async_load_accuracy, c._async_load_snapshots, lambda: _fr_ds.async_load(_fr_ds.record_for(c))):
         await load()
     entry.runtime_data, entry.state = c, _li_state.LOADED
     return c
@@ -15328,7 +15327,7 @@ _FR_FACTS = {
         "lower_floor_loss_anchor", "heat_loss_zone_entities", "measured_cop", "snow_accum_cm",
         "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
     },
-    "accuracy": {"peaks", "mode"},
+    "accuracy": {"peaks", "mode", "learner_entities"},
     "dhw_profile": set(), "dhw_draws": set(), "price_model": set(), "duty_switch": set(),
 }
 _fr_l_setup = _fr_l_before["at_setup"]
@@ -16235,6 +16234,7 @@ async def _src_previous_run():
         await coord._async_update_data()
     await coord._dhw_learner.async_save_draws()
     await coord._async_save_manual_plan()
+    await _fr_ds.async_persist(_fr_ds.record_for(coord))
 
 
 def _src_restart(disk, *, race, refresh=True, only=None):
@@ -22354,7 +22354,17 @@ R.check(
 )
 
 # --- #12 the compressor-health watch --------------------------------------------------
+def _cop_half_month(c, kwh=450.0):
+    """Half of the running month settled at ``kwh``: a COP notice prices twice it."""
+    from heatpump_optimizer import ledger as led
+    now = _dt_mod_led.now()
+    c._ledger._month(led.month_key(now)).update(
+        lines={"spot": {"kwh": kwh, "sek": 0.0}},
+        meta={led.SETTLED_HOURS_META: {"sum": led.month_hours(now) / 2.0, "count": 9}})
+
+
 _ch = _t2_coord()
+_cop_half_month(_ch)
 _ch._current_state.outdoor_temperature = 9.5  # bucket 3, outside frost
 for _ in range(COP_BASELINE_MIN_SAMPLES + 5):
     _ch._observe_cop_health(3.0)
@@ -22403,6 +22413,7 @@ _eur_cop = _Coord(
     ),
 )
 _eur_cop._measured_cop.cop = 2.4
+_cop_half_month(_eur_cop)
 _eur_cop._raise_cop_issue(3.0)
 _eur_cop_issues = [
     i for i in getattr(_eur_hass, "issues", []) if i[1] == "cop_degradation"
@@ -22422,19 +22433,8 @@ R.check(
 # full bill. This drives ``_raise_cop_issue`` directly with a known ledger
 # and price so the claimed SEK/month can be checked by value and for
 # proportionality across two different shortfall magnitudes.
-import homeassistant.util.dt as _cop_dt_mod
-from heatpump_optimizer.ledger import month_key as _cop_month_key
-
 _sek_coord = _t2_coord()
-_sek_now = _cop_dt_mod.now()
-_sek_month = _cop_month_key(_sek_now)
-# 900 kWh/month scaled down to month-to-date the same way the real ledger
-# is read, so the ``* 30.0 / now.day`` re-scale in ``_raise_cop_issue``
-# lands back on 900.0 regardless of what day this runs.
-_sek_coord._ledger._month(_sek_month)["lines"]["spot"] = {
-    "kwh": 900.0 * _sek_now.day / 30.0,
-    "sek": 0.0,
-}
+_cop_half_month(_sek_coord)  # 450 kWh over half the month: 900 kWh a month on any day this runs
 _sek_coord._prices = [{"total": 1.2}]
 
 
@@ -24348,8 +24348,8 @@ _c2c._track_curve_comfort(datetime(2026, 1, 15, 18, 0, tzinfo=UTC))
 _floor_now = float(_c2c._opt_config.get_temp_bounds(18.0)[0])
 R.check(
     "the day's evidence is the WORST margin, not the last one",
-    _c2c._curve_day_worst is not None
-    and abs(_c2c._curve_day_worst - (20.2 - _floor_now)) < 1e-9,
+    _c2c._curve_learner.open_worst is not None
+    and abs(_c2c._curve_learner.open_worst - (20.2 - _floor_now)) < 1e-9,
 )
 _c2c._curve_learner.bias = -1.0
 _c2c._current_state.room_temperature = _floor_now - 0.1
@@ -24363,7 +24363,7 @@ _c2d = _t2_coord()
 _c2d._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 R.check(
     "with the flag off no comfort evidence is even collected",
-    _c2d._curve_day == "" and _c2d._curve_day_worst is None,
+    _c2d._curve_learner.open_day == "" and _c2d._curve_learner.open_worst is None,
 )
 
 # --- persistence: the T4b learners ride the thermal store -------------------------
@@ -24478,7 +24478,7 @@ _c2e._current_state.room_temperature = 15.0  # deep in the away setback
 _c2e._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 R.check(
     "an away setback is not a comfort miss — the bias survives vacations",
-    _c2e._curve_learner.bias == -1.0 and _c2e._curve_day_worst is None,
+    _c2e._curve_learner.bias == -1.0 and _c2e._curve_learner.open_worst is None,
     "the tracker reads the normal floor; away lowers it only inside the "
     "solve envelope",
 )
@@ -24489,7 +24489,7 @@ _c2f._current_state.room_temperature = 15.0
 _c2f._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 R.check(
     "an open window's dip is the window's doing, not the curve's",
-    _c2f._curve_learner.bias == -1.0 and _c2f._curve_day_worst is None,
+    _c2f._curve_learner.bias == -1.0 and _c2f._curve_learner.open_worst is None,
 )
 
 # #30's arithmetic, now a named helper with its own numbers.
@@ -26653,6 +26653,7 @@ for _d14s3_unit in ("EUR/kWh", "SEK/kWh"):
         _d14s3_h, _r9p8_Entry(data=_r9p8_cfg)
     )
     _d14s3_c._measured_cop.cop = 2.4
+    _cop_half_month(_d14s3_c)
     _d14s3_c._raise_cop_issue(3.0)
     _d14s3_cop[_d14s3_unit] = [
         _i[2]["translation_placeholders"]["currency"]
@@ -27413,9 +27414,9 @@ _cextf = _freq_coord()
 _cextf._external_heat_active = True
 _cextf._observe_frequency()
 R.check(
-    "external heat still folds: the map is a compressor curve, not a house learner",
-    bool(_cextf._freq_map.buckets),
-    "#781: do not gate the fold on _learning_frozen wholesale",
+    "external heat never teaches the frequency map",
+    not _cextf._freq_map.buckets,
+    "D7-s2-05: the store it heats raises the condensing temperature, and with it the kW per Hz",
 )
 # D7-s2-01: a defrost reverses the cycle, so the meter reads the pump clearing
 # its own coil rather than the load its frequency delivers. Every other learner
@@ -35263,8 +35264,8 @@ for _eh_name, _eh_sig in (
 
 def _eh_envelope_coord(signals):
     """A real coordinator whose interval would fold the capacity envelope."""
-    c = _t2_coord(capacity_curve_enabled=True, heat_pump_power_entity="sensor.hp_power")
-    c._current_state.outdoor_temperature = 8.0
+    c = _t2_coord(capacity_curve_enabled=True, heat_pump_power_entity="sensor.hp_power", thermal_power_entity="sensor.heat")
+    c._current_state.outdoor_temperature, c._flow_bias.heat_output_kw = 8.0, 14.0
     # Near nameplate (5.0 kW), which is what the envelope accepts as evidence.
     c._current_action = {"power": 4.9}
     c._measured_power = 4.6
@@ -35344,10 +35345,8 @@ R.check(
     "house heat-loss learner of every night for nothing",
 )
 R.check(
-    "while resistive heat does skip the sample",
-    _Split(_EH_HEAT_BOOST)._interval_space_power() is None,
-    "those kilowatts are a different appliance's on the same meter, which is "
-    "the immersion latch's contract",
+    "the booster's kilowatts are the tank's: the plan's space draw stands beside it (D17-s1-02)",
+    _Split(_EH_HEAT_BOOST)._interval_space_power() == 2.0,
 )
 
 # The booster's rising edge books one immersion event per run.
@@ -35796,7 +35795,7 @@ _fl_expected_curve = flow_lift.curve_supply_temp(
 # a residual pinned at the clamp cannot say which curve produced it.
 _fl_fold_supply = _fl_expected_curve + 6.0
 _fl_fold_ok._flow_bias.observe_temps(_fl_fold_supply)
-_fold_flow_lift(_fl_fold_ok, _T6, _fl_fold_ok._commanded_split())
+_fold_flow_lift(_fl_fold_ok, _fl_fold_ok._commanded_split())
 R.check(
     "the control: a space-dominant interval with a fresh supply reading folds",
     _fl_fold_ok._flow_bias.samples == 1,
@@ -35863,7 +35862,7 @@ for _fl_name, _fl_kwargs, _fl_mutate in (
     _fl_blocked = _fl_coord(**_fl_kwargs)
     if _fl_mutate is not None:
         _fl_mutate(_fl_blocked)
-    _fold_flow_lift(_fl_blocked, _T6, _fl_blocked._commanded_split())
+    _fold_flow_lift(_fl_blocked, _fl_blocked._commanded_split())
     R.check(
         f"with {_fl_name} nothing folds",
         _fl_blocked._flow_bias.samples == 0
@@ -35879,14 +35878,14 @@ _fl_valve = {}
 for _fl_zone in ("off", "on"):
     for _fl_mode in ("none", "manual", "smart_read", "smart_write"):
         _fl_v = _fl_coord(two_zone_mode=_fl_zone, mixing_valve_mode=_fl_mode)
-        _fold_flow_lift(_fl_v, _T6, _fl_v._commanded_split())
+        _fold_flow_lift(_fl_v, _fl_v._commanded_split())
         _fl_valve[(_fl_zone, _fl_mode)] = _fl_v._flow_bias.samples
 # The other end of the learner's range: a bias already on its clamp, learned
 # before the valve was configured, is held as it was, not moved.
 _fl_clamped = _fl_coord(two_zone_mode="off", mixing_valve_mode="manual")
 _fl_clamped._flow_bias.observe(_fl_expected_curve - 50.0, _fl_expected_curve)
 _fl_held = _fl_clamped._flow_bias.as_dict()
-_fold_flow_lift(_fl_clamped, _T6, _fl_clamped._commanded_split())
+_fold_flow_lift(_fl_clamped, _fl_clamped._commanded_split())
 _fl_valve["clamped held"] = (
     _fl_clamped._flow_bias.as_dict() == _fl_held
     and abs(_fl_held["bias_k"]) == flow_lift.FLOW_BIAS_CLAMP_K
@@ -53520,10 +53519,10 @@ def _curve_gate_arm(defrost_on, *, dip):
         hass.states.set("sensor.defrost", FakeState("on"))
     if dip:
         hass.states.set("sensor.indoor", FakeState(f"{floor - 0.4:.2f}"))
-    coord._curve_day_worst = None
+    coord._curve_learner.open_worst = None
     _asyncio.run(coord._update_current_state())
     dt_util.freeze(None)
-    return coord._curve_learner.resets, coord._curve_day_worst
+    return coord._curve_learner.resets, coord._curve_learner.open_worst
 
 
 _t2_cg_defrost = _curve_gate_arm(defrost_on=True, dip=True)
@@ -53893,7 +53892,7 @@ def _t2_room_readers(**config):
     return {
         "lead_scored": not c._accuracy.lead_pending,
         "sample_room": [s.actual_temp for s in c._accuracy.samples],
-        "curve_worst": c._curve_day_worst,
+        "curve_worst": c._curve_learner.open_worst,
     }
 
 
@@ -53929,8 +53928,8 @@ except Exception as _t2_nan_err:  # noqa: BLE001 - the check reports it
     _t2_nan_tick = _t2_nan_err
 R.check(
     "#2508: a curve-comfort tick with no finite zone books nothing and raises nothing",
-    _t2_nan_tick is None and _t2_nan_zones._curve_day_worst is None,
-    f"tick {_t2_nan_tick!r} day worst {_t2_nan_zones._curve_day_worst!r}",
+    _t2_nan_tick is None and _t2_nan_zones._curve_learner.open_worst is None,
+    f"tick {_t2_nan_tick!r} day worst {_t2_nan_zones._curve_learner.open_worst!r}",
 )
 
 _t2_hl_mild = _t2_house(outdoor=16.0)
@@ -64541,14 +64540,10 @@ R.check(
 _p8s_cc = _Coord(_FakeHass(), _FakeEntry(data={**_P8_CFG, "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set"}))
 _p8s_cc._learning_frozen = lambda key, **_kw: None
 _p8s_days = []
-_p8s_cc._curve_learner = _p8s_ns(
-    bias=0.0,
-    record_day=lambda now, worst: _p8s_days.append((now.date().isoformat(), worst)),
-    record_miss=lambda margin: None,
-)
+_p8s_cc._curve_learner.record_day = lambda now, worst: _p8s_days.append((now.date().isoformat(), worst))
 _p8s_cc._current_state.room_temperature = 21.5
 _p8s_cc._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
-_p8s_first = _p8s_cc._curve_day_worst
+_p8s_first = _p8s_cc._curve_learner.open_worst
 _p8s_cc._track_curve_comfort(datetime(2026, 1, 16, 12, 0, tzinfo=UTC))
 R.check(
     "a new day folds the previous day's worst margin into the curve learner once",
@@ -78831,7 +78826,7 @@ R.check(
 _cf_fl = _cf_coord()
 _cf_learn(_cf_fl, 2.2)
 _cf_fl._flow_bias.observe_temps(35.0)
-_fold_flow_lift(_cf_fl, _T6, _cf_fl._commanded_split())
+_fold_flow_lift(_cf_fl, _cf_fl._commanded_split())
 R.check(
     "the flow-lift fold takes the same floor: a 14 kW nameplate at 2.2 kW folds",
     _cf_fl._flow_bias.samples == 1,
@@ -78855,7 +78850,7 @@ def _cf_fl_window(dhw_h, space_h):
         *([_cf_he.Segment(start, _cf_he.DHW)] if dhw_h else []),
         _cf_he.Segment(_T6 - timedelta(hours=space_h), _cf_he.SPACE),
     ]
-    _fold_flow_lift(coord, _T6, coord._commanded_split())
+    _fold_flow_lift(coord, coord._commanded_split())
     return coord._commanded_split(), meter.attribution(coord._commanded_split()), coord._flow_bias.samples
 
 
@@ -79343,7 +79338,7 @@ def _df_coord3(warm):
     coord._current_state.outdoor_temperature = 8.0
     coord._learn_measured_cop(coord._accuracy.draw)
     coord._flow_bias.observe_temps(35.0)
-    _fold_flow_lift(coord, _T6, coord._commanded_split())
+    _fold_flow_lift(coord, coord._commanded_split())
     view = _cf_diag._coordinator_snapshot(coord)["cop_learner"]
     return coord._cop_samples, coord._flow_bias.samples, view["power_floor_kw"], view["last_refusal"]
 
@@ -79370,7 +79365,7 @@ def _df_fl_at(warm, under_kw):
     coord._current_action = {"power": floor - under_kw, "dhw_power": 0.0}
     coord._current_state.outdoor_temperature = 8.0
     coord._flow_bias.observe_temps(35.0)
-    _fold_flow_lift(coord, _T6, coord._commanded_split())
+    _fold_flow_lift(coord, coord._commanded_split())
     return round(floor, 9), coord._flow_bias.samples
 
 
@@ -87732,7 +87727,7 @@ def _cv_room_air(latch):
     f._current_state.outdoor_temperature = -10.0
     f._flow_bias.observe_temps(30.0)
     before = f._flow_bias.samples
-    _cv_cm._fold_flow_lift(f, dt_util.now(), f._commanded_split())
+    _cv_cm._fold_flow_lift(f, f._commanded_split())
     out["flow_bias_folds"] = f._flow_bias.samples - before
     return out
 
@@ -105265,7 +105260,7 @@ def _uc_flow(rise, dhw_kw=0.0, observed=False):
         m.dwell.observe(t0, _uc_he.SPACE, t0)
         m.cycle = (t0, t0 + _lf_td(minutes=30))
     c._flow_bias.observe_temps(flow_lift.curve_supply_temp(c._thermal_model, -5.0, c.target_temperature) + 6.0)
-    _fold_flow_lift(c, _T6, c._commanded_split())
+    _fold_flow_lift(c, c._commanded_split())
     return c._flow_bias.samples, round(c._flow_bias.bias_k, 6)
 
 
