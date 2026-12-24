@@ -8878,16 +8878,63 @@ R.check("... the accuracy pairing takes up to the longer of 2 h and 1.25 interva
         _sf_pairs == [True, False, True, True, False, False, True], f"{_sf_pairs}")
 
 
-def _sf_settle(minutes):
-    """Hours of freeze left after a boost cancelled the instant it began, at a ``minutes`` interval."""
-    c = _la_coord(entry_id="sf_settle", optimization_interval=float(minutes))
-    held = _la_boost.held_for(c)
-    held.settle(_LA_T0, _LA_T0)
-    return (held.space_settle_until - _LA_T0) / _la_td(hours=1)
+def _sf_scored(minutes, gap_min):
+    """Whether the accuracy record settles the prediction of a cycle that ran ``gap_min``."""
+    c, made = _la_coord(entry_id="sf_scored", optimization_interval=float(minutes)), []
+    c._pending_prediction = {"when": _LA_T0, "power": 1.0, "predicted_temp": 21.0}
+    _la_dt.freeze(_LA_T0 + _la_td(minutes=gap_min))
+    try:
+        with _la_mock.patch.object(_la_cm, "AccuracySample", side_effect=lambda **k: made.append(k) or _la_acc.AccuracySample(**k)):
+            c._record_accuracy()
+    finally:
+        _la_dt.freeze(None)
+    return len(made)
 
 
-_sf_tail = [_sf_settle(m) for m in (30, 72, 120)]
-R.check("... a boost cancelled inside one cycle keeps the learners frozen for the longest sample at the interval", _sf_tail == [1.5, 1.5, 2.5], f"{_sf_tail}")
+_sf_scores = [_sf_scored(120, 120.1), _sf_scored(120, 149.9), _sf_scored(30, 30.1), _sf_scored(30, 121.0), _sf_scored(120, 151.0)]
+R.check("... and the accuracy record, with the energy it books, settles that cycle's prediction; null control, not a gap's",
+        _sf_scores == [1, 1, 1, 0, 0], f"{_sf_scores}")
+
+
+def _sf_settle(minutes, ran_min):
+    """Hours the learners stay frozen past the end of a boost that ran ``ran_min``, at a ``minutes`` interval: (forecast live, once ended)."""
+    held = _la_boost.held_for(_la_coord(entry_id="sf_settle", optimization_interval=float(minutes)))
+    end = _LA_T0 + _la_td(minutes=ran_min)
+    held.until[_la_boost.CHANNEL_SPACE], held.space_since = end, _LA_T0
+    live = held.freeze_end()
+    del held.until[_la_boost.CHANNEL_SPACE]
+    held.settle(end, _LA_T0)
+    return (live - end) / _la_td(hours=1), (held.space_settle_until - end) / _la_td(hours=1)
+
+
+_sf_tail = {(m, ran): _sf_settle(m, ran) for m in (30, 72, 120) for ran in (0, 18, 120)}
+R.check("... a boost cancelled inside one cycle, or run for 18 minutes, keeps the learners frozen for the longest sample at the interval, "
+        "forecast and once ended alike; null control, a two-hour one's tail is longer and the same at every interval",
+        all(_sf_tail[m, ran] == (want, want) for m, want in ((30, 1.5), (72, 1.5), (120, 2.5)) for ran in (0, 18))
+        and len({_sf_tail[m, 120] for m in (30, 72, 120)}) == 1 and _sf_tail[30, 120][1] > 2.5, f"{_sf_tail}")
+
+
+def _sf_span(minutes, gap_min):
+    """Whether the hybrid settlement replays a span ``gap_min`` long that the fabric gates did not close."""
+    c, spans = _la_coord(entry_id="sf_span", optimization_interval=float(minutes)), []
+    c._pending_prediction = {"when": _LA_T0, "power": 1.0}
+
+    async def replayed(coord, interval, step, heat_kw):
+        spans.append(interval)
+
+    _la_dt.freeze(_LA_T0 + _la_td(minutes=gap_min))
+    try:
+        with _la_mock.patch.object(_la_cm, "_hybrid_replayed", replayed), \
+                _la_mock.patch.object(_la_cm.hybrid_source, "settlement_step", lambda *a: "a source"), \
+                _la_mock.patch.object(_la_cm.hybrid_source, "observe", lambda *a, **k: None):
+            _la_aio.run(_la_cm._observe_hybrid_interval(c, None, c._ctx._current_state, _LA_T0))
+    finally:
+        _la_dt.freeze(None)
+    return spans[-1] is not None
+
+
+_sf_spans = [_sf_span(120, 120.1), _sf_span(30, 30.1), _sf_span(30, 121.0), _sf_span(120, 240.0)]
+R.check("... and the hybrid source's settlement replays that cycle too; null control, not a gap", _sf_spans == [True, True, False, False], f"{_sf_spans}")
 
 
 def _sf_outage(minutes, age, on=True):
@@ -8927,6 +8974,30 @@ _sf_duties = [_sf_duty(120, _sf_sid.PHASE_STEP, 1800.0), _sf_duty(120, _sf_sid.P
               _sf_duty(120, _sf_sid.PHASE_IDLE, 1700.0), _sf_duty(30, _sf_sid.PHASE_IDLE, 1805.0), _sf_duty(30, _sf_sid.PHASE_IDLE, 5401.0)]
 R.check("... a defrost window of an experiment's half-hour cycle, and the configured one that closes at its start, teach the derate; null "
         "control, a stub, a short window outside an experiment and one three intervals long do not", _sf_duties == [1, 1, 0, 0, 1, 0], f"{_sf_duties}")
+
+
+_sf_seed = np.array([0.0, 0.0, 0.3])
+with _la_mock.patch.object(_sf_sid, "_lm_solve", lambda *a, **k: (np.array([0.5, 0.0, 0.3, 0.1]), 0.0)):
+    _sf_blown = [_sf_sid._slab_drift_bias_halfwidth(_sf_seed, lambda x, v=v: np.full(7, 1.0 if x[0] == 0.0 else v), np.full(7, 0.5), 0.3, 1.0)
+                 for v in (float("nan"), float("inf"), 1e-9)]
+R.check("#4666: a drift fit whose error is not finite widens nothing; null control, a fit that explains the night does", _sf_blown[:2] == [0.0, 0.0]
+        and _sf_blown[2] == 0.5, f"{_sf_blown}")
+
+
+def _sf_qos(qos):
+    """The quality of service the ECL110 state subscription asks for."""
+    c, asked = _la_coord(entry_id="sf_qos", ecl110_displace_state_topic="ecl/state", ecl110_state_topic="ecl/state", ecl110_mqtt_qos=qos), []
+
+    async def subscribe(hass, topic, handler, qos=None):
+        asked.append(qos)
+
+    with _la_mock.patch.object(_la_cm.mqtt, "async_subscribe", subscribe, create=True):
+        _la_aio.run(c._async_setup_ecl110_state_subscription())
+    return asked
+
+
+R.check("the ECL110 state subscription asks for the configured quality of service", [_sf_qos(q) for q in (0, 2)] == [[0], [2]],
+        f"{[_sf_qos(q) for q in (0, 2)]}")
 
 # D7-s2-01, D3-s1-03 and the drift half-width's bounds, on the #4564 night above.
 _sf_plant = _r12p5_decl

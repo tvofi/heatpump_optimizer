@@ -3735,6 +3735,14 @@ _xi_sweep = {m: _xi_level_minutes(m) for m in _XI_ALL}
 R.check("D6-s1-88: at every interval from 10 to 120 min a sweep commands its five levels half an hour apart, and says five of five",
         all(gaps == [30] * 4 and n == 5 and why.startswith("power-response sweep held 5 of 5 levels") for gaps, n, why in _xi_sweep.values()),
         f"{ {m: v[:2] for m, v in _xi_sweep.items()} }")
+_xi_twice = _xi_run(30, True)[1]
+_xi_twice.last_attempt = None
+_xi_twice.arm(_SW_T0 + timedelta(days=1), learner_samples=482, probe=_mr_dr.DrawRange(), sweep=_SW_LEVELS)
+for _xi_k in range(8):
+    _xi_twice.step(_SW_T0 + timedelta(days=1, minutes=30 * _xi_k), 21.0, 2.0, 0.5 if _xi_k < 5 else None, _SW_FLAT, 482, 4.0,
+                   cop=3.0, plan_power_kw=2.0, house=_SW_HEAVY)
+R.check("... a second sweep counts its own levels, not the first one's: cut after two, it says two",
+        _xi_twice.result.reason.startswith("power-response sweep held 2 of 5 levels"), _xi_twice.result.reason)
 _xi_force = [getattr(_sw_sid, "experiment_interval", lambda m, _p: m)(float(m), _sw_sid.PHASE_STEP) for m in _XI_ALL]
 R.check("... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the "
         "relax alone; null control, armed, done, aborted and idle keep the configured one",
@@ -3759,10 +3767,16 @@ _xi_probes = {(m, h): _xi_probe(m, h) for m in (10, 15, 30, 60, 90, 120) for h i
 _xi_ran = {k: v for k, v in _xi_probes.items() if len(v) == 4}
 R.check("D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every "
         "interval; armed at 04:00 it waits and names the short night",
-        len(_xi_ran) == 18 and all(abs(ran - sized) < 1e-6 and inside and why.startswith(f"ceiling probe ran {ran:.1f} h")
+        len(_xi_ran) == 18 and all(v[1] == (1.5 if h == 2 else 2.0) for (_m, h), v in _xi_ran.items()) and all(abs(ran - sized) < 1e-6 and inside and why.startswith(f"ceiling probe ran {ran:.1f} h")
                                    for ran, sized, inside, why in _xi_ran.values())
         and all(_xi_probes[m, 4] == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a probe") for m in (10, 15, 30, 60, 90, 120)),
         f"{_xi_probes}")
+_xi_gate = {k: (_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k)) for k in (_sw_sid.KIND_PROBE, _sw_sid.KIND_SWEEP)}
+with _xi_mock.patch.object(_sw_sid, "PROBE_MIN_CYCLES", 3):
+    _xi_three = [_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k) for k in _xi_gate]
+R.check("... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that "
+        "needed three would wait while the sweep starts", set(_xi_gate.values()) == {None}
+        and _xi_three == ["too few cheap night hours are left for a probe", None], f"{_xi_gate} {_xi_three}")
 _xi_short = _sw_sid.SystemIdentification(_sw_cfg())
 _xi_short.arm(_SW_T0, learner_samples=482, probe=_mr_dr.DrawRange())
 _xi_short._baseline_temp = 21.0
@@ -3785,7 +3799,7 @@ async def _xi_once(*args, _solve=_xi_co._await_optimize, **kwargs):
 def _xi_live(minutes, how):
     """A real coordinator through settle, step and ``how`` (finish, abort, freeze), each cycle 5 s after the one it asks for:
     (the intervals it asked for while the experiment ran, reader values that differ from it, quiet days credited over days
-    elapsed, cycles of a shortened interval that filed a next-room temperature, the last interval)."""
+    elapsed, cycles of a shortened interval that filed a next-room temperature, the last interval, cycles with a cut-off end)."""
     start = datetime(2026, 1, 15, 21, 0, tzinfo=UTC)
     _xi_pl._R9F13_NOW = start
     _ca_dt.freeze(start)
@@ -3795,11 +3809,11 @@ def _xi_live(minutes, how):
         "heat_pump_power_entity": "sensor.p", "heat_pump_max_power": 5.0})
     c._prices = [{"total": 0.1 if t.hour >= 22 or t.hour < 6 else 0.5, "starts_at": t.isoformat(), "level": "NORMAL"}
                  for t in (start + timedelta(hours=h - 2) for h in range(72))]
-    credit, asked, wrong, filed, days, now = [], set(), 0, 0, 0.0, start
+    credit, asked, wrong, filed, days, now, cuts = [], set(), 0, 0, 0.0, start, 0
     c._comfort_learner.observe_quiet_period = lambda *a, days, **k: credit.append(days * 1440.0)
 
     async def go():
-        nonlocal wrong, filed, days, now
+        nonlocal wrong, filed, days, now, cuts
         ended = 0
         for i in range(36):
             _ca_dt.freeze(now)
@@ -3822,6 +3836,7 @@ def _xi_live(minutes, how):
             if running:
                 asked.add(ahead)
             cut = _xi_ec.state_for(c).cycle_end
+            cuts += cut is not None
             said = [(_ca_dt.as_utc(data["next_optimization"]) - now).total_seconds() / 60.0,
                     None if cut is None else (cut - now).total_seconds() / 60.0, credit[0] if credit else None]
             wrong += sum(v is not None and abs(v - ahead) > 1e-6 for v in said)
@@ -3841,14 +3856,14 @@ def _xi_live(minutes, how):
         finally:
             _ca_dt.freeze(None)
             _ca_dt.DEFAULT_TIME_ZONE = zone
-    return asked, wrong, round(days / ((now - start).total_seconds() / 60.0), 2), filed, last
+    return asked, wrong, round(days / ((now - start).total_seconds() / 60.0), 2), filed, last, cuts
 
 
 _xi_120 = {how: _xi_live(120, how) for how in ("finish", "abort", "freeze")}
 R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is "
         "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
         "to the time elapsed, and no next-room temperature is filed for a shortened cycle",
-        all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:] == (0, 120.0) for v in _xi_120.values()), f"{_xi_120}")
+        all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:5] == (0, 120.0) and v[5] > 6 for v in _xi_120.values()), f"{_xi_120}")
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
