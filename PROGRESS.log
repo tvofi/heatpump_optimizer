@@ -7,3 +7,4 @@
 1798153848 HB alive
 1798154038 CKPT features.py still running; waiting on done marker snapshot 8af3f2ec055b
 1798154454 HB alive
+1798154493 CKPT DONE: features.py rc=0 seconds=1190, ALL 6488 PASSED; RESULT published to ciproxy/4918-459a8346-p-features at 3773ca52 snapshot 5fe4812ea24d
