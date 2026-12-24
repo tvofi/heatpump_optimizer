@@ -8,3 +8,4 @@
 1798133353 CKPT dS 3.71 alone, 5.22 on M3; extra installs compared snapshot 668522215ae8
 1798133567 HB alive
 1798133568 CKPT two parts, not three: part 2 alone raises module_excess_loc; suites running snapshot 411a358732d2
+1798134135 CKPT positive controls aimed at each term
