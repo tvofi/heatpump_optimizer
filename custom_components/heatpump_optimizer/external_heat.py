@@ -38,7 +38,7 @@ from .const import (
 from .inputs import normalize_power_kw
 from .payload import ExternalHeat, ExternalHeatView
 from .pump_signals import PumpSignals
-from .valve_store import wood_coupling_kw
+from .valve_store import wood_coupled, wood_coupling_kw
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalParameters
@@ -287,17 +287,28 @@ def account_provenance(
 ) -> tuple[float, float, tuple[datetime, float] | None]:
     """Split the wood tank's energy ``e`` into pump-origin and fire-origin
     (R11-OWNER-TWO-TANK-COUPLING-COP): ``(pump-origin kWh, fire share, next
-    anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1."""
+    anchor)``. Separate tanks, or no tank energy: nothing pump-origin, share 1.
+    An unknown coupling credits nothing and keeps the rest."""
     anchor = None if e is None else (obs.now, e)
     dt_h = 0.0 if prev is None else utc_elapsed_seconds(obs.now, prev[0]) / 3600.0
     if not 0.0 < dt_h <= 1.0:
         dt_h, prev = 0.0, None
     coupling = wood_coupling_kw(obs.plant, obs.pump_heat_kw, obs.buffer_temp,
                                 wood_mean_temperature(obs.wood_top, obs.wood_bottom), dt_h or 1.0)
-    if coupling is None or e is None:
+    if e is None or not wood_coupled(obs.plant):
         return 0.0, 1.0, anchor
-    origin = pump_origin_after(pump_origin_kwh, None if prev is None else prev[1], e, coupling, dt_h)
+    origin = pump_origin_after(pump_origin_kwh, None if prev is None else prev[1], e, coupling or 0.0, dt_h)
     return origin, fire_share_of(origin, e), anchor
+
+
+def _split_wood_energy(
+    state: ExternalHeatState, prev: tuple[datetime, float] | None, obs: ExternalHeatObservation
+) -> tuple[datetime, float] | None:
+    """Book this cycle's split on ``state``; the next anchor. An unread joined tank keeps its split and anchor."""
+    if state.wood_energy_kwh is not None or not wood_coupled(obs.plant):
+        state.pump_origin_kwh, state.fire_share, prev = account_provenance(
+            state.wood_energy_kwh, state.pump_origin_kwh, prev, obs)
+    return prev
 
 
 class ExternalHeatDetector:
@@ -468,8 +479,7 @@ class ExternalHeatDetector:
                 * WATER_SPECIFIC_HEAT
             )
 
-        state.pump_origin_kwh, state.fire_share, self._prev_wood = account_provenance(
-            state.wood_energy_kwh, state.pump_origin_kwh, self._prev_wood, obs)
+        self._prev_wood = _split_wood_energy(state, self._prev_wood, obs)
         state.displacement = 0.0
         state.free_heat_kw = 0.0
         if not (state.active or state.fading):
@@ -586,6 +596,8 @@ class ExternalHeatDetector:
             state.fading = False
             return
         elapsed = utc_elapsed_seconds(now, state.last_active) / 60.0
+        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window
+            state.last_active, elapsed = now, 0.0
         remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)
         state.confidence = remaining
         state.fading = remaining > 0.0

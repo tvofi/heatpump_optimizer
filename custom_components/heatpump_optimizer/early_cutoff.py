@@ -206,6 +206,7 @@ def allow_on(held: CutoffState, on: bool, now: datetime | None = None) -> bool:
     if not on or held.cut_at is None or held.wiring is None:
         return on
     now = dt_util.as_utc(now or dt_util.now())
+    held.cut_at = min(held.cut_at, now)  # the clock was set back: the off time starts again, never outlasting MIN_OFF
     if now - held.cut_at >= MIN_OFF:
         return True
     return _exempt(held.wiring.inputs(), held.wiring.boosts, now) is not None
