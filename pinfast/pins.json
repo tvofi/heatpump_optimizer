@@ -9,6 +9,16 @@
     "old": "            if not (error := await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors GUARD_OFF cd0c3e41": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if problem is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow.async_step_modbus_prefill GUARD_OFF 90e278b4": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if not suggested:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=12."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_device_source RETURN_DEL 01356e38": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return resolution, device_prefill.disclaimer(resolution, _display_names(hass, records))",
@@ -34,6 +44,16 @@
     "old": "    return {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/freq_control.py:modulation_errors GUARD_OFF 029dc040": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/inputs.py:live_price_errors BOOLOP ec987dc4": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    new = entity_id != current.get(key) or (reads(merged) and not reads(current))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`new = entity_id != current.get(key) or (reads(merged) or not reads(current))`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
+  },
   "custom_components/heatpump_optimizer/pump_arbiter.py:_arbitrate GUARD_OFF ff1efa44": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):",
@@ -43,6 +63,11 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor, kept)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF 3d7f52e7": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if unique_id in taken:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/topology.py:layout_words RETURN_DEL 59515373": {
     "killed_by": "tests/typing_ruler.py",
