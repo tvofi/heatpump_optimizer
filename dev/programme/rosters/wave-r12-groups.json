@@ -10154,7 +10154,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "handoff/r12-fix-learners-admission-f-r2",
     "commit": "451b4804ef09dd8a5c06ea860858472cbde5b92f",
     "last_step": null,
