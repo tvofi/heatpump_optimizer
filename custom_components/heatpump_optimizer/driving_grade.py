@@ -4,9 +4,10 @@ The grade replays each priced day's energy against that day's flat
 time-mean spot price: buying ``FULL_SAVING`` below flat scores 100, at or
 above flat scores 0, folded over days by ``SCORE_ALPHA``. Its drivers split
 the day's saving against the flat replay exactly in two: the energy bought
-below the day's running mean as it was bought (``tally``), and the rest.
-Each is weighed against the day's own mean and folds with the grade's EMA,
-so they sum to it (``REFERENCE``: flat buying scores 0).
+below the day's mean spot price, and the rest. That mean is known only once
+the day is whole, so the day book keeps the energy by the price it was bought
+at (``tally``) and the close splits it (``day_drivers``). Both fold with the
+grade's EMA, so they sum to it (``REFERENCE``: flat buying scores 0).
 
 The coordinator owns the day book and the grade; the drivers ride this
 module's per-coordinator side table (``held``), persisted beside the grade.
@@ -46,26 +47,32 @@ def tally(day: Mapping[str, Any], kwh: float, sek: float, spot: float, hours: fl
     """The day book with one priced interval booked in it, as a new book.
 
     The kWh and the SEK paid for them (SIGNED: a paid negative-price hour
-    lowers the day's mean paid price), and the time-weighted spot price. For
-    an interval bought below the day's running mean (``spot_sum /
-    spot_h`` with this interval already in it), also the cheap side's share.
+    lowers the day's mean paid price), in total and under the spot price they
+    were bought at (``bought``), and the time-weighted spot price.
     """
     book = dict(day)
     if np.isfinite(sek):
         _add(book, "kwh", max(0.0, kwh))
         _add(book, "sek", sek)
+        if np.isfinite(spot):
+            price = repr(float(spot))  # the store's keys are text
+            bought = book.get("bought", {})
+            kwh_at, sek_at = bought.get(price, (0.0, 0.0))
+            book["bought"] = {**bought, price: [kwh_at + max(0.0, kwh), sek_at + sek]}
     if np.isfinite(spot) and hours > 0:
         _add(book, "spot_sum", spot * hours)
         _add(book, "spot_h", hours)
-        if np.isfinite(sek) and spot < book["spot_sum"] / book["spot_h"]:
-            _add(book, "kwh_lo", max(0.0, kwh))
-            _add(book, "sek_lo", sek)
     return book
 
 
-def book_keys(day: Mapping[str, Any]) -> tuple[str, ...]:
-    """The cheap side's day-book keys a stored ``day`` carries (absent: none booked)."""
-    return tuple(key for key in ("kwh_lo", "sek_lo") if key in day)
+def _stored_bought(stored: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, list[float]]:
+    """The energy by price ``stored`` holds, each price's pair kept or dropped alone."""
+    if not isinstance(stored, Mapping):
+        return {}
+    return {
+        price: [float(half) for half in pair] for price, pair in stored.items()
+        if isinstance(pair, list) and len(pair) == 2 and admit({"bought": {price: pair}})
+    }
 
 
 def stored_book(day: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, Any] | None:
@@ -75,8 +82,8 @@ def stored_book(day: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, 
     The day keys the accumulators: unreadable, only the free-day streak
     (#908) stands, as a day-less book does. The energy (kWh with SEK) and the
     spot clock (sum with hours) are each one record, read as the absent-data
-    zeros when unreadable; the cheap side's share splits the energy, so it
-    goes with it.
+    zeros when unreadable. The energy by price splits that energy, so it goes
+    with it; one unreadable price costs that price alone.
     """
     if not isinstance(day, Mapping):
         return None
@@ -92,26 +99,26 @@ def stored_book(day: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, 
     if "day" not in day or not admit(stamp := {"day": str(day["day"])}):
         return streak
     energy = record(("kwh", "sek"), {})  # empty: unreadable
+    bought = _stored_bought(day.get("bought"), admit) if energy else {}
     return {
         **stamp, **(energy or {"kwh": 0.0, "sek": 0.0}),
         **record(("spot_sum", "spot_h"), {"spot_sum": 0.0, "spot_h": 0.0}),
-        **(record(book_keys(day), {}) if energy else {}), **streak,
+        **({"bought": bought} if bought else {}), **streak,
     }
 
 
 def day_drivers(book: Mapping[str, Any], mean_spot: float, sample: float) -> dict[str, float]:
-    """One priced day's ``sample`` split into its signed drivers, summing to it.
+    """One priced day's ``sample`` split into its signed drivers.
 
-    ``cheap_hours`` pushes the grade up, ``dear_hours`` down; a clipped
-    sample scales both, and one of 0 leaves both at 0.
+    ``cheap_hours``, the energy bought below ``mean_spot``, pushes the grade
+    up, ``dear_hours`` down; a clipped sample scales both, and one of 0 leaves
+    both at 0. They sum to it when ``bought`` holds all the day's energy: what
+    a stored book lost, or kept no price for, is left to ``published``.
     """
-    kwh, sek = finite_float(book.get("kwh"), 0.0), finite_float(book.get("sek"), 0.0)
-    kwh_lo, sek_lo = finite_float(book.get("kwh_lo"), 0.0), finite_float(book.get("sek_lo"), 0.0)
-    saved = {
-        "cheap_hours": mean_spot * kwh_lo - sek_lo,
-        "dear_hours": mean_spot * (kwh - kwh_lo) - (sek - sek_lo),
-    }
-    total = sum(saved.values())
+    saved = dict.fromkeys(CODES, 0.0)
+    for price, (kwh_at, sek_at) in book.get("bought", {}).items():
+        saved["cheap_hours" if float(price) < mean_spot else "dear_hours"] += mean_spot * kwh_at - sek_at
+    total = mean_spot * finite_float(book.get("kwh"), 0.0) - finite_float(book.get("sek"), 0.0)
     scale = sample / total if sample > 0.0 and total > 0.0 else 0.0
     return {code: value * scale for code, value in saved.items()}
 
@@ -137,7 +144,8 @@ def published(drivers: Mapping[str, float], grade: float | None) -> list[dict[st
     """The published drivers of ``grade``: none without one.
 
     What the held drivers do not account for -- a grade folded before they
-    were kept -- is ``earlier_days``, decaying with the EMA.
+    were kept, or energy the day book held no price for -- is
+    ``earlier_days``, decaying with the EMA.
     """
     if grade is None:
         return []
