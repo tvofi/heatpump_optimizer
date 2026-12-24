@@ -2,18 +2,11 @@
 
 head=ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34
 target=ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34
-main=
-tree=
+main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
+tree=7c8f13faafe0b06dd1adf9fb332f4c786ac5ec32
 
 env_drift: NOT RUN
 stress: NOT RUN
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
-SCRIPT: RuntimeError: git fetch: ow.lock': File exists.
-
-Another git process seems to be running in this repository, e.g.
-an editor opened by 'git commit'. Please make sure all processes
-are terminated then try again. If it still fails, a git process
-may have crashed in this repository earlier:
-remove the file manually t
 VERDICT: INCOMPLETE
