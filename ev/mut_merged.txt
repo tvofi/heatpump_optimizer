@@ -1,0 +1,11 @@
+head b847a99ac23173b482815009779a281103141950
+#4669 dhw_learning.py | if heating: | features_model rc=1 fails=1 ['FAIL ChargeSettle anchors at the charge end (06:45), keeps a falling dip open at +20 min (<= 2x sett'] '' 51s
+#4669 dhw_learning.py | False and self.open and | features_model rc=1 fails=3 ['FAIL a no-draw day books <= 5% of a late charge-start dip across 5/10/30 min cadences (late 20/25 mi'] '' 51s
+#4587 heat_energy.py |     if False: | features_inputs rc=1 fails=1 ['FAIL a span whose counter stepped inside an unseen excursion reads no space figure and refuses its C'] '' 40s
+#4647 heat_energy.py | UNPLANNED_CHARGE_RISE_K | features_inputs rc=1 fails=3 ['FAIL unplanned_charge keeps 1.0 K on the 200 L reference tank, smaller stores and unset capacity, sc'] '' 41s
+#4434 pump_signals.py | return False | features_inputs rc=1 fails=2 ['FAIL three booster switch-ons between cycles book 3 rescues (ignoring None/unavailable/unknown/on->o'] '' 41s
+#4670 draw_range.py | return self._ceiling_median() | features_dhw rc=1 fails=2 ['FAIL D2-k3-14 seams (b), (c): a store its own samples contradict learns no top and books the configu'] '' 3s
+#4670 draw_range.py | keyed = draw.config is not None | features_dhw rc=1 fails=1 ['FAIL D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live config'] '' 3s
+control draw_range.py | None | features_dhw rc=0 fails=0 [] '' 3s
+control dhw_learning.py | None | features_model rc=0 fails=0 [] '' 53s
+control heat_energy.py | None | features_inputs rc=0 fails=0 [] '' 43s
