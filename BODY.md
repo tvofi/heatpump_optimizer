@@ -33,10 +33,17 @@ Each point is already theirs in the design note (sections 3.1, 3.5 and 8), so no
 - A list of known keys beside the dataclass: a second owner of the field names. The reader writes the parsed group back and compares instead.
 - The conductance rules repeated in the reader: it builds the matrix, which owns them.
 - A budget raise for symbols without a caller: not needed, each one is reached.
+- Setup's read of the stored groups, in place of the census classification: no existing reader answers it. `EntryConfig.zone_groups` is the parse, `()` for a refused list as for none, and it drops the reason. A refusal field on `EntryConfig` would be state for one log line; an iteration over the fields to find the key would hide the read from the census. So `entry_config.py` joins `_EC_MIGRATED` with this one site dispositioned, and any later read in the module is refused; a module-wide `_EC_RESIDUAL` row would admit it.
 
 ## Head
 
-`ca6960e5ec2e94eb214b86d15866045b3ddac130`: main merged in at `9e8d9ab5f87b0ee0675a2e0323313b6158453bba` (v11.0.6). The suites under Figures ran at `561637d958df51bc9b29685e0d6a99090be6342c` or, for `custom_components/`, the same tree. After it one behaviour moved: the refusal WARNING left the parse for the entry's setup (`entry_config.py`, one call in `__init__.py`). `tests/features_inputs.py`, `tests/structure.py`, `tests/typing_ruler.py`, the score and the mutants of both files were taken again after that.
+`2d9479b74e15db7a5bca0523d4694e53dc01b3b5`: main merged in at `29be5a78490e575a46c17cc2798f3d868a6f12c8` by the tree's merge drivers, without which `tests/closures.json` and `tests/structure_budgets.json` conflict. Since the reviewed `ca6960e5ec2e94eb214b86d15866045b3ddac130` this branch's own delta is two names in `zone_groups.py` (`_slot` is `_read_actuation_slot`, `_lost` is `_lost_keys`, no behaviour) and one classification in `tests/entities.py`. `dev/audit/config/scopes.json` is main's. Main moved while the suites ran, so each figure names its tree:
+
+- this head: `tests/features_inputs.py`, `tests/structure.py`, `no-copies`, and the EntryConfig census of `tests/entities.py` alone;
+- its first parent `1b8eaba34b111c7a9b1a0b6ef91a6e0041890ee6` (main at `0ad00ad3c490ca5b405179bdf6f703acc335f069`): `tests/entities.py` whole, the golden drift, the `PROOF` line, the score;
+- `9d9115465e3ea12ad5733e65ca9c90def4ae3ecb` or its parent (main at `9f4fa043ef2479bdf117be9265ed451635d18163`): the rest of the scoped gate. The later trees differ from it by main's own commits only; it was not run again on them, and CI runs it.
+
+Not taken again, since only names moved: the sweep of every mutant under Mutation proof, and the 20,000 houses under Null control.
 
 ## Mutation proof
 
@@ -58,9 +65,9 @@ Carried survivor, `const.py:buffer_cooling_rate_bounds CLAMP_DROP 0ce0b9e4` (run
 ## Figures
 
 - `python3 tests/features_inputs.py`: passes, with the 23 new checks.
-- `python3 tests/structure.py`: passes; `class_excess_loc` 16325 to 16323, recorded. No raise.
+- `python3 tests/structure.py`: passes; `class_excess_loc` 16209 to 16207, recorded. No raise.
 - `python3 tools/audit/archscore/score.py --diff origin/main HEAD`: `Architecture score: dS +0.0000 NULL`
-- Of the scripts `tests/closure.py select` names for this diff, 37 of the 38 whose closures are re-recorded here exit 0 while recorded, `tests/stress.py` among them (`tests/derive_closures.sh`), and `tests/frontend.py`, `tests/open_meteo.py` and `tests/md_tables.mjs` pass. The 38th is `tests/entities.py`: see Red checks. Golden drift, `python3 tests/env_drift.py --all origin/main`: no unclaimed drift, no stale fixture, 57 scenarios.
+- The scoped gate, `tests/closure.py select`: every script it names was run, on the trees under Head, and exits 0 but `tests/harness_headers.py`, where 1 of 112 checks fails on the speed of the box: `sysid_estimator_frontier.py` is held to 240 s of CPU and took 371 s. Run beside each other there, `origin/main` took 403 s and `9d911546` 383 s, so the branch does not slow it. `tests/golden.py` is replaced by its drift form, `python3 tests/env_drift.py --all origin/main`: no unclaimed drift, no stale fixture, 57 scenarios.
 - Domain of the reader: the `_ZG_REFUSED` table in `tests/features_inputs.py`, each payload one step outside a rule with the words its refusal must carry, and nine payloads on the edges.
 - Seams: `git grep -n 'legacy_zone_groups\|validate_zone_groups_payload\|is_valid_group_id' -- custom_components` lists every caller of the module.
 
@@ -148,6 +155,7 @@ Carried survivor, `const.py:buffer_cooling_rate_bounds CLAMP_DROP 0ce0b9e4` (run
 - `custom_components/heatpump_optimizer/zone_groups.py:300 BOOLOP`: pinned by `mutation-autofix`; `tests/features_inputs.py` fails on it.
 - `custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF`: pinned by `mutation-autofix`; `tests/features_inputs.py` fails on it.
 - `custom_components/heatpump_optimizer/zone_groups.py:302 GUARD_OFF`: pinned by `mutation-autofix`; `tests/features_inputs.py` fails on it.
+- `custom_components/heatpump_optimizer/thermal_model.py:646 RETURN_DEL`: pinned by `mutation-autofix`; `tests/features_inputs.py` fails on it.
 - `custom_components/heatpump_optimizer/zone_groups.py:304 GUARD_OFF`: pinned by `mutation-autofix`; `tests/features_inputs.py` fails on it.
 - `custom_components/heatpump_optimizer/zone_groups.py:306 RETURN_DEL`: pinned by `mutation-autofix`; `tests/features_inputs.py` fails on it.
 - `custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF`: pinned by `mutation-autofix`; `tests/features_inputs.py` fails on it.
@@ -155,7 +163,9 @@ Carried survivor, `const.py:buffer_cooling_rate_bounds CLAMP_DROP 0ce0b9e4` (run
 
 ## Red checks
 
-- `tests/entities.py` failed 2 of its 3291 checks while it was recorded, and both are repaired here. The log-flood barrier refused the WARNING in the parse: it moved to setup, and the barrier's list names that one site. The cheaper detector is that barrier, whose cost is this script's own run. The deployment-shape check expected this script's own closure to list `zone_groups.py`: the recording adds it. The run at this head was still going at the handoff; its result follows in this body.
+- `tests/entities.py`, the EntryConfig census: red at `ca6960e5ec2e94eb214b86d15866045b3ddac130` on the new read in `entry_config.warn_refused_zone_groups`. Dispositioned here; the whole script passes, 3295 checks. Controls on the census alone: the reviewed head's lists refuse the module, a second read added to it is refused as stray, and the read removed leaves a stale row. The cheaper detector is that census, whose cost is the script's own run.
+- `python3 tests/closure.py no-copies`: red at the same head on `_slot` and `_lost`, both only names that a test script also uses. Renamed; it exits 0. It is itself the cheap detector, seconds alone, and a scoped `prepr.sh` skips it, so it was run by hand.
+- The log-flood barrier of `tests/entities.py`, red before that head, was repaired in it: the WARNING moved from the parse to setup.
 - `tests / mutation`: red by construction on the sites under `## Unpinned sites`; `mutation-autofix` pins killed sites after the push.
 
 ## Forward-carry
