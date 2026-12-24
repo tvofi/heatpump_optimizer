@@ -1,0 +1,2 @@
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP", "driver": "tests/guard_pins.py", "seconds": 15.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP", "driver": "tests/typing_ruler.py", "seconds": 30.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

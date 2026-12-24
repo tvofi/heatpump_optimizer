@@ -7,9 +7,9 @@ state=partial
 written=0
 survivors=0
 
-1 site(s): 0 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+1 site(s): 0 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 28 
 
-still running: 
+still running: custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP tests/features_surface.py for 1 min; null tests/features_model.py for 1 min; custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP tests/features.py for 0 min; base tests/features.py for 0 min
 VERDICT: INCOMPLETE
