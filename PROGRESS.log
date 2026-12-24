@@ -3,3 +3,4 @@
 1798123969 HB alive
 1798124306 CKPT waiting on whole.py run for batch B coverage part snapshot 21a1fa9010cd
 1798127448 CKPT whole.py run still going (coverage then stress) snapshot 37e0bfb613c6
+1798128397 CKPT DONE ciproxy-batchb-ae0c5f19-r-coverage: VERDICT FAIL on record ref ciproxy/batchb-ae0c5f19-r-coverage; coverage rc=0, coverage-ratchet rc=0, stress rc=1 (budget-factor check, winter/tariff+cycle 241.1x vs budget 207.3x) snapshot 1b85386b2255
