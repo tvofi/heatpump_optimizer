@@ -11,12 +11,6 @@ tests that look at the mechanism rather than at the outcome.
 """
 from __future__ import annotations
 
-
-
-async def _run_supply(coro):  # EntryTasks.run for a wiring built by hand
-    await coro
-
-
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -113,7 +107,7 @@ def _owned_params(params):
 
 
 from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
-    _CPD_CAP,
+    _CPD_CAP, _run_supply,
     _CP_COORD_DATA,
     _CP_LEAKY,
     _CP_OPTS,
@@ -45193,9 +45187,7 @@ _gpu = _ghc_coord(entry_id="ghc_probe_unload")
 _ghc_pub(_gpu, 2.0)
 _gpu.entry.runtime_data = _gpu
 _asyncio.run(_ghc_unload(_gpu.hass, _gpu.entry))
-_gpu2 = Coord(_gpu.hass, _gpu.entry)
-_gpu.entry.runtime_data = _gpu2
-_asyncio.run(_ghc_restore.async_setup(_gpu.hass, _gpu.entry, _gpu2.effective_config))
+_gpu2 = Coord(_gpu.hass, _gpu.entry); _gpu.entry.runtime_data = _gpu2; _asyncio.run(_ghc_restore.async_setup(_gpu.hass, _gpu.entry, _gpu2.effective_config))
 _ghc_pub(_gpu2, 2.0)
 R.check(
     "unload, then the reloaded coordinator for the same entry inside the grace: 2 is written over "
@@ -84310,8 +84302,7 @@ class _EcCoord(_PaCoord):
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
-                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry,
-                            spawn=lambda coro, **_k: self.hass.async_create_task(coro)))
+                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry, spawn=lambda coro, **_k: self.hass.async_create_task(coro)))
 
     def room(self, value):
         ev = _PaNS(data={"new_state": FakeState(str(value), unit="°C")})

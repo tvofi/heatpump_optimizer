@@ -27,12 +27,6 @@ tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
 """
 from __future__ import annotations
 
-
-
-async def _run_supply(coro):  # EntryTasks.run for a wiring built by hand
-    await coro
-
-
 import asyncio as _asyncio
 import json
 import sys
@@ -43,6 +37,7 @@ import numpy as np
 from homeassistant.util import dt as _sa_dt
 
 from harness import FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC
+from plants import _run_supply  # noqa: E402
 from profiles import solve_inputs
 
 from heatpump_optimizer import boost as boost_mod

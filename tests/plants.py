@@ -208,6 +208,11 @@ _PA_IDS = __import__("itertools").count()
 _ML_OFF = {"mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0}  # the minimum mode legs off (R11-OWNER-MODE-LEGS): its users pin the split alone
 
 
+async def _run_supply(coro):
+    """EntryTasks.run for a wiring built by hand."""
+    await coro
+
+
 def _entry_tasks():
     from heatpump_optimizer.entry_tasks import EntryTasks
     return EntryTasks(FakeHass(), object())

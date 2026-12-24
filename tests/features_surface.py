@@ -8158,4 +8158,127 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
          _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
         == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
 
+R.section("R12-SEAM-cycle-lifecycle: the offer flags, log latches, fenced causes and the solver process")
+# R12-SEAM-cycle-lifecycle's checks that need no set-up entry; the rest drive the real unload in features_actuation.py.
+import asyncio as _lc_aio  # noqa: E402
+from unittest import mock as _lc_mock  # noqa: E402
+from heatpump_optimizer import coordinator as _lc_cm, log_latch as _lc_ll, scenario_offer as _lc_so  # noqa: E402
+from heatpump_optimizer import solve_gate as _lc_sg, worker_pipe as _lc_wp  # noqa: E402
+
+
+def _lc_run(coro):
+    return _lc_aio.run(_lc_aio.wait_for(coro, 60))
+
+
+async def _lc_offer_race():
+    """The flags cached when a save lands inside the read, and with no save."""
+    out = []
+    for saves in (True, False):
+        hass, gate = FakeHass(), _lc_aio.Event()
+
+        async def _read(*_a, **_k):
+            await gate.wait()
+            return {}
+        with _lc_mock.patch.object(_lc_so, "load_mapping", _read):
+            load = _lc_aio.ensure_future(_lc_so.load_offer_state(hass))
+            await _lc_aio.sleep(0)
+            if saves:
+                await _lc_so.async_save_offer_state(hass, {"connect_declined": True})
+            gate.set()
+            got = await load
+        out.append((got.get("connect_declined"), hass.data[_lc_so._CACHE_KEY].get("connect_declined")))
+    return out
+
+
+_lc_got = _lc_run(_lc_offer_race())
+R.check("an offer answer saved while the flags are read stays; control: with no save the read is cached",
+        _lc_got == [(True, True), (False, False)], str(_lc_got))
+
+
+def _lc_latches(others):
+    """The keys left on hass once entry A leaves, with or without entry B loaded."""
+    hass = FakeHass()
+    a, b = FakeEntry(entry_id="lcA", data={"indoor_temp_entity": "sensor.room1", "shared": "sensor.both"},
+                     options={"rooms": [{"entity": "sensor.nested"}], "ecl110_displace_set_topic": "a/set"}), \
+        FakeEntry(entry_id="lcB", data={"indoor_temp_entity": "sensor.room10", "shared": "sensor.both"})
+    a.runtime_data = b.runtime_data = object()
+    hass.config_entries.async_entries = lambda _d=None: [a, b] if others else [a]
+    for key in ("future_stamp:indoor:sensor.room1", "future_stamp:indoor:sensor.room10", "pump_mode_write:sensor.both",
+                "future_stamp:room:sensor.nested", "ecl110_set_topic:a/set", "process_worker_timeout:lcA",
+                "process_worker_timeout:lcB", "off_loop_timeout:rank"):
+        _lc_ll.log_held(hass, key, True, key)
+    _lc_ll.forget_entry(hass, a)
+    return sorted(_lc_ll._HELD_CONDITIONS[hass])
+
+
+R.check("a leaving entry drops its own latches, nested and topic ones too, and no other loaded entry's; alone, all",
+        _lc_latches(True) == ["future_stamp:indoor:sensor.room10", "off_loop_timeout:rank",
+                              "process_worker_timeout:lcB", "pump_mode_write:sensor.both"]
+        and _lc_latches(False) == [], str((_lc_latches(True), _lc_latches(False))))
+
+
+async def _lc_fences():
+    def _bad(text):
+        raise ValueError(text)
+    with _lc_mock.patch.object(_lc_cm, "_FENCED_CAUSES", {}):
+        for i in range(200):
+            await _lc_cm._best_effort_cycle_step(lambda i=i: _bad(f"cause {i}"), "lc: %s")
+        kept = list(_lc_cm._FENCED_CAUSES)
+        return len(kept), kept[-1][1]
+
+
+R.check("only the newest 64 fenced causes are kept", _lc_run(_lc_fences()) == (64, "ValueError: cause 199"))
+
+
+async def _lc_stopping(stopping):
+    """Whether a job whose worker was killed runs again on a thread."""
+    hass, ran = FakeHass(), []
+    hass.data[_lc_sg.WORKER_STOPPING] = stopping
+
+    async def _dead(*_a):
+        raise _lc_wp.ProcessWorkerUnavailable("killed")
+    with _lc_mock.patch.object(_lc_cm, "_await_process", _dead):
+        try:
+            await _lc_cm._await_off_loop(hass, ran.append, 1)
+        except _lc_wp.ProcessWorkerUnavailable:
+            return "raised", ran
+    return "answered", ran
+
+
+R.check("a job whose worker Home Assistant's stop killed is not rerun; control: any other lost worker is",
+        [_lc_run(_lc_stopping(s)) for s in (True, False)] == [("raised", []), ("answered", [1])])
+
+
+def _lc_send(size, reads):
+    """The outcome of a send of ``size`` bytes to a pipe that is read or not."""
+    import os
+    import threading
+    r, w = os.pipe()
+    got = []
+
+    def _drain():
+        while sum(map(len, got)) < size and (chunk := os.read(r, 65536)):
+            got.append(chunk)
+    reader = threading.Thread(target=_drain) if reads else None
+    job = bytes(range(256)) * (size // 256)
+    with os.fdopen(w, "wb") as pipe:
+        if reader:
+            reader.start()
+        try:
+            _lc_wp.send_job(pipe, job)
+            out = "sent"
+        except _lc_wp.ProcessWorkerTimeout:
+            out = "timeout"
+    if reader:
+        reader.join()
+    os.close(r)
+    return out, b"".join(got) == job
+
+
+with _lc_mock.patch.object(_lc_wp, "REPLY_FRAME_TIMEOUT_S", 0.3):
+    _lc_got = [_lc_send(2 << 20, False), _lc_send(2 << 20, True)]
+R.check("a 2 MiB job to a worker that reads nothing times out; control: one that reads gets it whole",
+        _lc_got == [("timeout", False), ("sent", True)], str(_lc_got))
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
