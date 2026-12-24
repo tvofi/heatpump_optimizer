@@ -12,3 +12,4 @@
 1798073065 HB alive
 1798073363 CKPT r12 4809 run: gate in entities.py, still waiting snapshot 25c4f0fd2e06
 1798073670 HB alive
+1798074150 CKPT r12 4809 run: gate still in entities.py, waiting snapshot 69e55c065e3f
