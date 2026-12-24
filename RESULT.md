@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-18 site(s): 16 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 101 min on 4 workers.
+18 site(s): 16 killed, 2 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 105 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -28,5 +28,5 @@ pinned   custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP -- k
 OPEN custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/assistant.py': "TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable", 'tests/features_surface.py': "TypeError: 'function' object is not subscriptable", 'tests/features.py': "TypeError: 'function' object is not subscriptable", 'tests/env_drift.py': "subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-go_f_cwb/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-go_f_cwb/w3', '$TMP/env_drift_15w2l_6d/branch.json', "}; time limit: none; cannot judge: none; not run: 7 
 OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: killed by tests/features_plan.py; crash: {'tests/features_plan.py': 'IndexError AT THE MUTATED LINE, to be read: IndexError: index 2 is out of bounds for axis 0 with size 2'}; time limit: none; cannot judge: none; not run: 8 
 
-still running: custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/entities.py for 27 min; base tests/entities.py for 26 min; null tests/entities.py for 25 min
+still running: custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/entities.py for 31 min; base tests/entities.py for 30 min; null tests/entities.py for 29 min
 VERDICT: INCOMPLETE
