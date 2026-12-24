@@ -54,8 +54,11 @@
    "anchor": "custom_components/heatpump_optimizer/ledger.py:explain_metered BOOLOP a9d9b5d3",
    "new": "if code == REASON_SOLAR_SURPLUS or covered is not None:",
    "passed": [
+    "tests/features_actuation.py",
     "tests/features_cycle.py",
+    "tests/features_dhw.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/guard_pins.py"
    ],
    "crash": {
@@ -82,9 +85,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
@@ -100,50 +100,6 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/narrative.py:235 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/narrative.py:group_by_reason GUARD_OFF 42992546",
-   "new": "if False:",
-   "passed": [],
-   "crash": {
-    "tests/features_surface.py": "KeyError: 'scheduled'"
-   },
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "killed by tests/features_surface.py",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/pv.py:surplus_at GUARD_OFF 64abac10",
    "new": "if False:",
@@ -154,7 +110,8 @@
    ],
    "crash": {
     "tests/features_inputs.py": "TypeError: 'NoneType' object is not subscriptable",
-    "tests/features_surface.py": "TypeError: 'NoneType' object is not subscriptable"
+    "tests/features_surface.py": "TypeError: 'NoneType' object is not subscriptable",
+    "tests/features_model.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -178,7 +135,6 @@
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_dhw.py",
-    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
