@@ -8,7 +8,8 @@
    "crash": {
     "tests/config_flow_steps.py": "KeyError: 'errors'",
     "tests/assistant.py": "KeyError: 'errors'",
-    "tests/features_surface.py": "KeyError: 'errors'"
+    "tests/features_surface.py": "KeyError: 'errors'",
+    "tests/features.py": "KeyError: 'errors'"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -24,7 +25,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
@@ -77,6 +77,7 @@
    "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808",
    "new": "st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None",
    "passed": [
+    "tests/config_flow_steps.py",
     "tests/features_surface.py"
    ],
    "crash": {},
@@ -91,7 +92,6 @@
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
@@ -121,7 +121,8 @@
    "anchor": "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3",
    "new": "if low is not None or high is not None:",
    "passed": [
-    "tests/assistant.py"
+    "tests/assistant.py",
+    "tests/features_surface.py"
    ],
    "crash": {
     "tests/config_flow_steps.py": "TypeError: unsupported format string passed to NoneType.__format__"
@@ -145,7 +146,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
@@ -160,7 +160,8 @@
    "passed": [],
    "crash": {
     "tests/config_flow_steps.py": "NameError: name 'key' is not defined",
-    "tests/assistant.py": "NameError: name 'key' is not defined"
+    "tests/assistant.py": "NameError: name 'key' is not defined",
+    "tests/features_surface.py": "NameError: name 'key' is not defined"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -181,7 +182,6 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
