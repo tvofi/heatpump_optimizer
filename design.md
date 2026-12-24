@@ -6,8 +6,8 @@ Read at fb6a588c058e (actuation-step on #4908's 1a9285d3d9af, on main 744e9a7735
 |---|---|---|---|---|
 | P1 solved payload | none | yes | 321 | approved |
 | P5 one horizon | D9-s2-01 | **no** | 0 | at P1's handoff |
-| P2 fuse-guard pins | D3-s1-02 | **no**, tests only | 0 | now |
-| P4 a write belongs to its step | D16-s2-01 | yes | adds 7 | after cycle-lifecycle part 1 |
+| P2 fuse-guard pins | D3-s1-02 | **no**, tests only | 0 | on the design reviewer's word, before P1 |
+| P4 a write belongs to its step | D16-s2-01, and a lost supply "off" found in design | yes | adds 7 | after cycle-lifecycle part 1 |
 | P3 pipeline, write buffer, solve record | none | yes | 181 | after P1, and the groups named there |
 
 P1, P4 and P3 edit `coordinator.py` and never run at once, so M2 holds one slot at a time. P2 and P5 hold none and run beside anything. If P1 is the only part that lands, the tree is whole; the same holds after each other part.
@@ -120,7 +120,10 @@ Tests only, so it needs no slot and no other part. `proto/fuse_probe.py` drives 
 
 The first case is the finding as filed, and #4410 closed it: it stays as a pin. The class is open in the write half itself, at the finding's own figure of 5, and so is its second half: a stale frequency blocks the right one for five minutes. In the last case of row four the frequency had already gone out in step 0, so the wait is the rate limit doing its work. A cycle sends 10 calls in the first four cases on both sides, and 11 to 14 on P4 where a second pass had something to correct. The independent prototype read the same residual with fewer outputs configured: up to 4, the right frequency 305 s late.
 
-**One worse case the finding does not name, of the same class.** If the quarter begins during the supply switch's own call, `note_supply` stamps the new step with the old step's command. The step tick then sees the step as served, and an "off" of the new step is **never sent in it** (read to minute 30; P4 sends it at minute 16). It is fixed here because the same rule covers it.
+**A lost "off", found in design.** If the quarter begins during the supply switch's own call, `note_supply` stamps the new step with the old step's command. The step tick then sees the step as served, and an "off" of the new step is **never sent in it** (read to minute 30; P4 sends it at minute 16). Same class, same seam, so P4 fixes it (the round's orchestrator ruled it in scope).
+
+- *What a user sees today:* now and then, when a control cycle straddles a quarter, a supply the plan switches off stays on for the whole of the next step.
+- *Owed by P4's pull request:* the body names it as **found in design**, beside D16-s2-01; it has its own failing test; and one release note line, for example: "A heat pump supply that the plan switches off at a quarter boundary is now switched off in that quarter; before, it could stay on for one more step when the boundary fell during the switch's own command."
 
 **Owner.** `pump_arbiter.py` owns the step record, the re-cut and the tick; the rule goes there, once, for cycle, tick and peak guard alike.
 
@@ -133,7 +136,7 @@ async def run_writers(held, inputs, recut, writers) -> bool   # True: one still 
 - A writer whose restore must be saved first asks in_step once more between the save and the send: frequency and valve through one small coordinator method, the displace through a `still` argument of `heat_curve.publish`, asked before each of its sends. A refused send is not recorded.
 - `_apply_action` hands `note_supply` the instant the command was read, not the instant the call returned.
 
-**Failing tests first**, `tests/features_actuation.py`: call 1 (5 to 0), call 4 with a step that stops the pump (never to minute 16), the frequency at call 1 (20 to 15). **Null controls:** the quarter begins never, and before the write half: calls and values equal to the base. During an experiment `step_gate` refuses the re-cut, and all 20 cases read the same on P4 as on the base, call for call; the same gate refuses in a mode without a plan and on a stale plan, which the builder reads too. **Mutation targets:** the re-cut inside the loop, the second pass, the in_step answer after each save, the supply's instant.
+**Failing tests first**, `tests/features_actuation.py`, three checks: call 1 (5 to 0); the frequency at call 1 (20 to 15); and, on its own, the lost "off": call 4 with a step that stops the pump (never to minute 16). **Null controls:** the quarter begins never, and before the write half: calls and values equal to the base. During an experiment `step_gate` refuses the re-cut, and all 20 cases read the same on P4 as on the base, call for call; the same gate refuses in a mode without a plan and on a stale plan, which the builder reads too. **Mutation targets:** the re-cut inside the loop, the second pass, the in_step answer after each save, the supply's instant.
 
 **Relies on cycle-lifecycle** (approved 3dfeec06887d, snapshot 07eac4e932ee), which rewrites the same writers: `async_arm` answers False once the unload has begun, and each write runs inside one in-flight block whose first act is that question. in_step is asked inside the same block, directly after it, so an unload still wins over a step. P4 therefore starts from that group's part 1 and not before. The tail runs inside the task the cycle or the tick owns; it spawns nothing.
 
@@ -168,7 +171,7 @@ sequenceDiagram
 
 **Moved from `coordinator.py`:** the body of `async_run_optimization`, `_warm_seeded`, `_cut_action`'s body, the seven fields; `SolveRecord`, `_tariff_fields`, `_solve_band`, `_band_fields` and the fuse ceiling to a second new module, solve_record, pure. `_solve_hubs` and `_solve_record` stay: they read about 25 members of the hub, and moving them would only hand the coordinator over under another name.
 
-**What the buffer does not do.** The plan calls it the only path that writes hub state after a solve. For the three configuration hubs that already holds: `hub_solve_writes` reads 0 and `_ctx` is replaced whole. It is also not a delay: a learner in the tail reads what the one before it wrote, so holding writes back would change behaviour no finding names.
+**What the buffer does not do** (scope ruled as drawn here). ADR-R12-041 calls it "the only writer of hub state after a solve". That sentence is corrected to: "one HubWriteBuffer is the only writer of what a solve leaves: the plan, its instant, the failure count, the next run and the running action." For the three configuration hubs that already holds: `hub_solve_writes` reads 0 and `_ctx` is replaced whole. It is also not a delay: a learner in the tail reads what the one before it wrote, so holding writes back would change behaviour no finding names.
 
 **Invariants a test pins** (`tests/features_cycle.py`): no await between commit and cut; a released entry, a changed mode, a failed or cancelled solve leaves the buffer as it was; the gate is free after every exit; the module does not import the coordinator; an assignment to a read-only name raises.
 
@@ -225,9 +228,28 @@ At three holders of `coordinator.py` at a time: P1 with cycle-lifecycle part 1 a
 | no supply switch, no frequency, valve, curve or topic | as above | | a writer with nothing configured returns at once, in either pass | |
 | fixed mode, off, stale plan, experiment | as above | | the gate refuses the re-cut: one pass, as today | nine-case table |
 
-## Structure and score
+## Structure and score, against the plan's figures
 
-Read on the pipeline and buffer alone, by the independent prototype at 1a9285d3: `coord_footprint` 2516 to 2453, `coordinator_multiassigned_attrs` 99 to 92, no other scored or gate metric worse, dS +0.1413, no structure budget breached. For the parts here, against the base's own reading of 2520 and 99: the run is queued (`probe/design-m2-measure`) and **no figure is claimed until it is read**. If a budget would rise, the part that raises it comes back here.
+The plan's revision 12 projected `coord_footprint` 1900 and `coordinator_multiassigned_attrs` 70. Revision 13 withdrew both as aims without a prototype. Read with the two counters' own functions, one tree per row (`proto/counters.py`):
+
+| tree | `coord_footprint` | `coordinator_multiassigned_attrs` | `params_over_10` | dS of these three alone |
+|---|---|---|---|---|
+| base, fb6a588c058e | 2520 | 99 | 7 | |
+| P1 | 2482 | 99 | 7 | +0.022 |
+| P1 and P3 | 2437 | 92 | 7 | +0.153 |
+| all parts | 2438 | 92 | 7 | +0.152 |
+| projection, revision 12 | 1900 | 70 | one fewer | +0.90 without the parameter term |
+| the other prototype, its last step 05baa2294c5e | 2455, from 2516 at 1a9285d3 | 92 | 7 | not read |
+
+P5 changes neither counter and P4 adds one statement. The dS column holds every other metric at the base's value. **The full vector and `tests/structure.py` per tree are not read yet** (`probe/design-m2-measure`), so no dS of a part is claimed; a part that would raise a budget comes back here.
+
+**What the projection rested on that does not hold:**
+
+- *That the solve step is a third of the coordinator.* 1900 needs 620 statements to leave. The base's 2520 are 1931 in the class and 589 in functions that are handed the coordinator, chiefly `pump_arbiter.py` 153, `coordinator.py` 153 and `boost.py` 120. The solve path in the class (the run, the cut, the tail's fuse advisor, the record, the hubs, the capacity caps, the plan views, the payload assembly) is 168. If every one left, the reading would be about 2352.
+- *That many shared attributes are the solve's.* 70 needs 29 to leave; the solve owns 7. Of the 99, 68 are written by construction and by at most one other function: they are counted because construction is a function of its own, not because writers compete.
+- *That the function over ten parameters is on this path.* `_replay_step` is the interval replay's model step, for the learners. No part here touches it.
+
+**The one further move that is large enough** is the learners' step: their state and their order to an owner outside the coordinator. Counted by method name, not prototyped, it is 35 methods, 1,388 lines and 418 statements, and about 38 of the 99 attributes have only learner writers besides construction. As upper bounds that is about 2020 and 54, so even with it the footprint stays above 1900; every value a learner still reads from the coordinator takes something off. The cost is an XL design of its own and at least one slot on `coordinator.py`, after learners-admission-F and NZONE-LEARNER, which change the same methods. It is **not** added to this group; whether to plan it is for the architect-planner.
 
 ## Alternatives that lost
 
@@ -238,9 +260,8 @@ Read on the pipeline and buffer alone, by the independent prototype at 1a9285d3:
 
 ## Not run
 
-The suites on this prototype (the tests are not converted), `tests/structure.py`, the architecture score of the parts here. The other prototype's suites: `tests/features_actuation.py` 264 of 264, `tests/features_cycle.py` 14 of 14 on an earlier cut, `tests/features.py` not finished.
+The suites on this prototype (the tests are not converted), `tests/structure.py`, the full score vector of the parts here. The other prototype's suites: `tests/features_actuation.py` 264 of 264, `tests/features_cycle.py` 14 of 14 on an earlier cut, `tests/features.py` not finished.
 
 ## Open questions
 
-1. `decision: orchestrator`: the ADR's wording for the buffer ("the only path writing hub state") against what P3 builds (what a solve leaves). Recommended: P3's scope, and one sentence in the ADR.
-2. `decision: orchestrator`: the lost supply "off" has no finding id. Recommended: fix it in P4 and name it in the body beside D16-s2-01.
+None. The buffer's scope and the lost "off" are ruled, and stand in P3 and P4.
