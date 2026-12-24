@@ -31,7 +31,8 @@ def run_once(
     """
     if batch is None:
         return minimize(fun, x0, **settings)
-    func, bound = batch, ((), {})
+    func: Any = batch
+    bound: Any = None
     if isinstance(batch, partial):
         func, bound = batch.func, (batch.args, batch.keywords)
     done = _DESCENTS_RUN.setdefault(func, {})
