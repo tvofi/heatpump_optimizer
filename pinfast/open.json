@@ -10,7 +10,8 @@
    ],
    "crash": {
     "tests/features_model.py": "ZeroDivisionError: division by zero",
-    "tests/features_inputs.py": "ZeroDivisionError: division by zero"
+    "tests/features_inputs.py": "ZeroDivisionError: division by zero",
+    "tests/features_surface.py": "homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -35,7 +36,6 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_plan.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
