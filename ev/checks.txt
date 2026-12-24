@@ -1,0 +1,11 @@
+4876 --only N-finally-return rc=0 81s RESULT classes=1 controls_run=0 void=2 failed=0
+UNSELECTED 0
+control, reads=[VERSION] on I2 -> 428 unselected
+I2 rc=0 24s RESULT classes=1 controls_run=1 void=2 failed=0
+N-instrument-locator rc=0 6s RESULT classes=1 controls_run=1 void=2 failed=0
+N-objective-as-money rc=0 3s RESULT classes=1 controls_run=1 void=2 failed=0
+N-orphan-doc rc=0 2s RESULT classes=1 controls_run=1 void=2 failed=0
+N-uncleared-issue rc=0 14s RESULT classes=1 controls_run=1 void=2 failed=0
+N-untracked-task rc=0 19s RESULT classes=1 controls_run=1 void=2 failed=0
+N-vocabulary-drift rc=0 2s RESULT classes=1 controls_run=1 void=2 failed=0
+class_ratchet.json: 267 values, 0 differ from the three-way result
