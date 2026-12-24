@@ -3,3 +3,4 @@
 1798141297 HB alive
 1798141496 CKPT rerun whole features.py with python3 plan line (first run rc=126, plan error) snapshot 4c7ffddf93cc
 1798141901 HB alive
+1798141951 CKPT features.py rerun still running, waiting snapshot b257c2bc5f03
