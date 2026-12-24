@@ -1725,7 +1725,7 @@ _walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
-    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod.room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 # R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
 # load is checked against, not the walk above, which reaches only the stores the
@@ -4371,6 +4371,8 @@ def _p2_registry(sources):
                      "an elapsed time in hours (the pairing window's lower edge), not a power",
                  "dhw_learning.py::DhwProfileLearner.async_learn_usage":
                      "a tank draw intensity in K/h, not a power",
+                 "dhw_learning.py::_is_falling":
+                     "a tank cooling margin in K/h above standby, not a power",
                  "ledger.py::freeze_month_report":
                      "a month-report reconciliation tolerance in kWh and SEK, not a power",
                  "narrative.py::build":
@@ -5604,6 +5606,8 @@ P6_CONSUMER_MODULES = {
 #: default across solves, each with the reason. Not a place to park a finding.
 P6_SEED_DEFAULTS_DECLARED = {
     "buffer_tank_temperature": "the flow's install configures no buffer tank",
+    "ecl110_displace_command": "the flow's install configures no heat-curve command output (#4589)",
+    "ecl110_effective_displace": "the flow's install configures no heat-curve command output (#4589)",
     "solar_radiation": "the run's clock is 00:00 UTC in January, where 0 W/m2 is the truth",
 }
 
@@ -13020,7 +13024,7 @@ R.check(
 _reject = FakeCoordinator()
 
 
-async def _refuse(temp):
+async def _refuse(temp, override=False):
     raise ServiceValidationError("out of band")
 
 
@@ -31110,9 +31114,17 @@ R.check(
 for _pf in ("sensor.py", "binary_sensor.py", "button.py", "climate.py", "switch.py", "datetime.py"):
     R.check(
         f"the {_pf[:-3]} platform imports the shared base from .entity",
-        "from .entity import HeatPumpOptimizerEntity" in (ROOT / _pf).read_text(),
+        re.search(r"from \.entity import (HeatPumpOptimizerEntity|KeyedHeatPumpOptimizerEntity)\b", (ROOT / _pf).read_text()) is not None,  # KeyedHeatPumpOptimizerEntity is that base, keyed
         f"{_pf} does not import HeatPumpOptimizerEntity from .entity",
     )
+
+from heatpump_optimizer import binary_sensor as _ke_bs, button as _ke_btn  # noqa: E402
+
+R.check(
+    "the binary_sensor and button bases take their identity from the one keyed initialiser (#4549)",
+    all(issubclass(b, _entity_mod.KeyedHeatPumpOptimizerEntity) and "__init__" not in vars(b)
+        for b in (_ke_bs._OptimizerBinarySensorBase, _ke_btn._OptimizerButtonBase)),
+)
 
 # The audit's own metric (entity_base_classes_outside_entity_py): platform
 # files must no longer declare CoordinatorEntity base classes of their own.
@@ -35340,6 +35352,42 @@ R.check(
     ).get(4) == "died:4",
     "re-baring the gate call must kill the step with exit 4 -- or the check "
     "ran a shell that is not the runner's",
+)
+# The hold, run the same way: `--automerge-check --hold` exits 3 while a
+# deferred gate is still being judged, and that pull request is left alone as
+# on 0; a refusal (1) is rebuilt.
+def _raf_hold_outcomes(job: str) -> dict[int, str]:
+    lines = job.split("\n")
+    at = next((i for i, l in enumerate(lines) if "OPEN_PR=$(" in l), -1)
+    end = next((i for i in range(max(at, 0), len(lines))
+                if "for try in 1 2 3" in lines[i]), -1)
+    if at < 0 or end < 0:
+        return {}
+    script = ('set -uo pipefail\n'
+              'python3() { case "$*" in *--find-open*) echo 7 ;; '
+              '*) return "$STUB_RC" ;; esac; }\n'
+              'status=none\n' + "\n".join(lines[at:end])
+              + '\necho "RECORD AUTOFIX: $status"\n')
+    out = {}
+    for rc in (0, 3, 1, 2):
+        run = subprocess.run(
+            ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+            capture_output=True, text=True, timeout=30,
+            env={"PATH": os.environ.get("PATH", ""), "STUB_RC": str(rc),
+                 "TOKEN": "t", "REPO": "o/r", "OWNER": "o",
+                 "GITHUB_OUTPUT": os.devnull})
+        m = re.search(r"RECORD AUTOFIX: (\S+)", run.stdout)
+        out[rc] = (m.group(1) if run.returncode == 0 and m
+                   else f"died:{run.returncode}")
+    return out
+
+
+_RAF_HOLD_GOT = _raf_hold_outcomes(_RAF_JOB_RAW)
+R.check(
+    "nightly.yml's hold, run under `bash -e`: exit 0 and 3 hold the open "
+    "record pull request, a refusal does not",
+    _RAF_HOLD_GOT == {0: "held", 3: "held", 1: "none", 2: "none"},
+    f"got {_RAF_HOLD_GOT}",
 )
 # The open-or-update lookup keys GET /pulls on `head=<owner>:<branch>`; the
 # API answers [] for `<owner>/<repo>:<branch>`, so the lookup missed the open
@@ -49253,7 +49301,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
         # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
         # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_heating"): 1, ("pump_mode.py", "write_mode"): 1,
+        ("supply_hold.py", "return_heating"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
@@ -49291,10 +49339,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
     "sweep's actuation handlers; an unexpected exception in the update cycle is "
     "held per entry since R11-SEAM-cycle-reporting, D1-s3-06)": {
         ("climate.py", "_async_publish_displace_from_current_action"): 1,
-        ("heat_curve.py", "publish_ecl110_topics"): 2, ("circulation.py", "command"): 1,
-        ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
-        ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
-        ("pump_arbiter.py", "switch_supply"): 1,
+        ("circulation.py", "command"): 1,
+        ("disinfection.py", "release"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}
@@ -51272,6 +51318,7 @@ _R11_CL_REGISTRY = {
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
+    ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),
     ('comfort_learning.py', 'ComfortLearner.record_override'): ('guarded', ('contribution == 0.0',), 'features.py', 'record_override'),
     ('comfort_learning.py', 'ComfortLearner.record_quiet_period'): ('guarded', ('FLAT_PROFILE_BAND_FRACTION',), 'features.py', 'record_quiet_period'),
     ('comfort_learning.py', 'ComfortLearner.reset'): ('no_fold', _R11_CL_WHY["restore"]),
@@ -51472,6 +51519,7 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'ModeDwell.observe'): ('non_parameter', 'mode dwell timer; feeds attribution'),
     ('heat_energy.py', 'ModeDwell.prune'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'ModeDwell.shares'): ('non_parameter', _R11_CL_WHY["split"]),
+    ('heat_energy.py', 'ModeDwell.unseen_within'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_after'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_hours'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -51489,7 +51537,8 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'span_heat'): ('guarded', ('ran_hot_water', 'refusal'), 'features.py', 'span_heat'),
-    ('heat_energy.py', 'unplanned_charge'): ('guarded', ('UNPLANNED_CHARGE_RISE_K', 'a.observed'), 'features.py', 'unplanned_charge'),
+    ('heat_energy.py', 'unplanned_charge'): ('guarded', ('unplanned_charge_rise_k', 'a.observed'), 'features.py', 'unplanned_charge'),
+    ('heat_energy.py', 'unplanned_charge_rise_k'): ('non_parameter', _R11_CL_WHY["split"]),
     ('hybrid_source.py', 'observe'): ('non_parameter', 'per-coordinator observation writer; replay guard is _observe_hybrid_interval'),
     ('hybrid_source.py', 'observed'): ('non_parameter', 'read-only hybrid observation accessor'),
     ('learner_progress.py', 'learner_progress'): ('non_parameter', 'pure status formatter for UI diagnostic entities'),

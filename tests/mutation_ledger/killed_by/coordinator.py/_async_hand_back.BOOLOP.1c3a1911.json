@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_async_hand_back BOOLOP 1c3a1911",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale or not fault_hold.held(coord.entry))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+}

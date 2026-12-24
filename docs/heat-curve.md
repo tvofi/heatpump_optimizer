@@ -203,15 +203,15 @@ uses on NIBE *[documented]*. No source states a generic value.
 **How often.** Nothing is written while the entity already reads the target
 (within half its step). Each write is recorded: a reading that still differs
 within 90 s proves nothing; after that one more write is sent, and if the
-entity still does not hold it a warning is logged and that value is not sent
-again until the target changes or the reading matches. More than
+entity still does not hold it a warning is logged and that value is sent
+again only every 6 hours, until the target changes or the reading matches, so
+a controller that accepts writes again is written without you acting. More than
 2 × 1440 / *optimization interval* writes in 24 hours (96 at the default 30
 minutes) is treated as a loop bug: refused and logged. An entity that is
 missing, unavailable, of another domain or unit, or whose service call
 fails, is not written and the failure is logged once; the MQTT topics are
-published first and are never affected by it. A stale plan is not a reason
-for silence: the peak guard and a mode change publish without checking the
-plan's age, as they do over MQTT.
+published first and are never affected by it. When a plan goes stale, both the
+entity arm and the MQTT topics hand back to 0, as on off or unload.
 
 **Turning it off.** Switching the optimizer to off writes 0 to the entity,
 and so does unloading the integration (a reload after an options change, a
@@ -224,8 +224,7 @@ else is written.
 A write the optimizer made before a crash is restored at the next start's
 first off or unload. When Home Assistant is stopping, the controller's own
 integration may already be gone; the 0 is then attempted, the failure logged,
-and the restore kept for the next off or unload. The MQTT topics are not
-written on off.
+and the restore kept for the next off or unload.
 
 **Example: a Luxtronik controller with the SHI interface** (alpha innotec,
 Novelan and others). python-luxtronik (Bouni/python-luxtronik at
@@ -273,8 +272,10 @@ outside the entity's own range moves it to that range's edge instead, so the
 write back on off is always a value the entity accepts; the optimizer then
 displaces from that edge, which can write over part of your change. A reading still at the value before the
 write is a write that did not land: it is sent once more, and if it still
-does not land a warning is logged and that value is not sent again until the
-target changes.
+does not land a warning is logged and that value is sent again only every 6
+hours, counted on the wall clock across a restart, until the target changes
+or the reading matches. A service call that fails is not counted as a write
+that did not land.
 
 **How often.** Nothing is written while the entity already reads the target.
 After a write, the next waits at least **Least time between writes to a stored

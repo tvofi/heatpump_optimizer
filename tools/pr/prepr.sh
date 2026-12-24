@@ -299,13 +299,15 @@ privacy_line() { # -> one line; rc 0 nothing refused, 1 refused
 
 # Step 3f8's whole body: the added lines of tools/**/*.sh judged by `shell_hazard.py`
 # (a raw `wc -l` string compare, a stub over the host's padded `wc`, an early-exit
-# reader on a pipe under pipefail), which Linux CI cannot see and the macOS seat
+# reader on a pipe under pipefail, a suffixless `sed -i`, a planted HOME), then every
+# tracked line of them for the host-dependent rules (`--check --all`), which Linux CI cannot see and the macOS seat
 # and a large producer found three and three times (R10-RCA-PREPR-DARWIN-SELFTEST,
-# R10-RCA-FAMILY-PIPEFAIL-SIGPIPE). Under 0.1 s; it reads the diff from the merge base.
+# R10-RCA-FAMILY-PIPEFAIL-SIGPIPE). About a second; the added lines are read from the merge base.
 hazard_line() { # -> one line; rc 0 nothing refused, 1 refused
   local out
-  out=$(python3 -I tools/audit/seat/shell_hazard.py --check --base origin/main 2>&1) \
-    && { printf 'no shell hazard on an added tools/**/*.sh line'; return 0; }
+  out=$({ python3 -I tools/audit/seat/shell_hazard.py --check --base origin/main \
+    && python3 -I tools/audit/seat/shell_hazard.py --check --all; } 2>&1) \
+    && { printf 'no shell hazard on an added tools/**/*.sh line, no host hazard on any'; return 0; }
   printf '%s' "$(grep -m3 . <<<"$out" | cut -c1-220 | tr '\n' ';')"
   return 1
 }
@@ -2187,6 +2189,15 @@ selftest_owed() { # changed-paths file -> 0 when a changed path is a self-test i
        END { exit !hit }' <(selftest_inputs) "$1"
 }
 
+# app_push.sh --recarry's question about a merged tree (#4553), so selftest_owed
+# keeps one owner: rc 0 owed, 1 not owed, 2 unreadable.
+if [ "${1:-}" = "--selftest-owed" ]; then
+  [ -f "${2:-}" ] && [ -r "$2" ] || { echo "selftest-owed: unreadable ${2:-}" >&2; exit 2; }
+  selftest_owed "$2"; so=$?
+  case $so in 0) echo "selftest-owed: yes" ;; 1) echo "selftest-owed: no" ;; *) exit 2 ;; esac
+  exit "$so"
+fi
+
 # `pr-contract`'s entry point: `prepr.sh --version-edit <main ref> <head>`. It
 # exits before anything below, which needs a body, node and the closures.
 if [ "${1:-}" = "--version-edit" ]; then
@@ -2971,8 +2982,8 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   printf '#!/bin/sh\nn=$(/usr/bin/wc "$@" | tr -d " ")\nprintf "%%8s\\n" "$n"\n' > "$PW/wc"
   printf '#!/bin/sh\n/usr/bin/wc "$@" | tr -d " "\n' > "$PN/wc"
   chmod +x "$PW/wc" "$PN/wc"
-  st "$(PATH="$PW:$PATH"; printf 'x\n' | wc -l)" "       1" "the padding wc stub pads its count, so the next comparison is measured under it (null control)"
-  st "$(PATH="$PN:$PATH"; printf 'x\n' | wc -l)" "1" "the non-padding wc stub does not pad its count (null control)"
+  st "$(PATH="$PW:$PATH"; printf 'x\n' | wc -l)" "       1" "the padding wc stub pads its count, so the next comparison is measured under it (null control)"  # wc-raw: asserts the stub's own padding
+  st "$(PATH="$PN:$PATH"; printf 'x\n' | wc -l)" "1" "the non-padding wc stub does not pad its count (null control)"  # wc-raw: asserts the stub's own padding
   st "$(PATH="$PW:$PATH"; mg status --porcelain | wc -l | tr -d ' ')" 0 "and the in-place run leaves the work tree clean, under a wc that pads its count"
   st "$(PATH="$PN:$PATH"; mg status --porcelain | wc -l | tr -d ' ')" 0 "and the in-place run leaves the work tree clean, under a wc that does not pad"
   rm -rf "${PW:?}" "${PN:?}"
@@ -3189,7 +3200,7 @@ for p in glob.glob(os.path.join(sys.argv[1], "prepr-ancestry", "*")): os.utime(p
   shared_root /tmp/body.md; st $? 0 "a body directly in /tmp is refused"
   TMPDIR="$SRD/t" shared_root "$SRD/t/body.md"; st $? 0 "a body directly in \$TMPDIR is refused"
   MKF=$(mktemp); shared_root "$MKF"; st $? 0 "a plain mktemp file is refused (the stated choice)"; rm -f "$MKF"
-  HOME="$SRD/h" shared_root "$SRD/h/body.md"; st $? 0 "a body directly in \$HOME is refused"
+  HOME="$SRD/h" shared_root "$SRD/h/body.md"; st $? 0 "a body directly in \$HOME is refused"  # home-ok: shared_root runs path tools only, no python
   shared_root "$SRD/claude-501/body.md"; st $? 0 "a body directly in a claude-<uid> root is refused"
   : > "$SRD/scratchpad/real.md"; ln -s "$SRD/scratchpad/real.md" "$SRD/scratchpad/seat/link.md"
   shared_root "$SRD/scratchpad/seat/link.md"; st $? 0 "a link in a seat directory to a root file is refused"
@@ -3912,6 +3923,11 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   case "$got" in *'tools/q/z.sh:3: early-pipe'*'tools/q/z.sh:4: wc-compare'*) r=0 ;; *) r=1 ;; esac
   st "$r" 0 "and names each file, line and rule"
   (cd "$PDX/r" && git checkout -q hzok && hazard_line >/dev/null); st $? 0 "the here-string and the stripped count pass (null control)"
+  # Tracked but in no commit's diff: only `--check --all` can name it.
+  got=$(cd "$PDX/r" && mkdir -p tools/q && printf 'sed -i s/a/b/ f\n' > tools/q/old.sh && git add tools/q/old.sh && hazard_line); r=$?
+  case "$r $got" in '1 '*'tools/q/old.sh:1: sed-inplace'*) r=0 ;; *) r=1 ;; esac
+  st "$r" 0 "hazard_line refuses a host hazard on a line the diff does not add"
+  (cd "$PDX/r" && git rm -q -f tools/q/old.sh)
   case "$(sed -n '/^# --- 3f8\./,/^step "shell hazard"/p' "$PREPR_PATH")" in *'HAZARD_LINE=$(hazard_line)'*) r=0 ;; *) r=1 ;; esac
   st "$r" 0 "step 3f8 calls hazard_line, the function the rows above drive"
   # Step 3f9: the scan over a scratch tree holding the canonical helpers, `inline_scan`'s own
@@ -4263,6 +4279,11 @@ STUB
     grep -qxF "$p" "$SO.in"; st $? 0 "the derived inputs name $p"
   done
   rm -f "$SO.in"
+  # The same rule through its mode, app_push.sh --recarry's reader.
+  so() { got=$(bash "$PREPR_PATH" --selftest-owed "$1" 2>/dev/null); echo "$?:$got"; }
+  printf '%s\n' "$PREPR_PATH" > "$SO"; st "$(so "$SO")" '0:selftest-owed: yes' "--selftest-owed answers owed, rc 0"
+  printf '%s\n' README.md > "$SO"; st "$(so "$SO")" '1:selftest-owed: no' "--selftest-owed answers not owed, rc 1 (null control)"
+  st "$(so "$SO.absent")" '2:' "--selftest-owed over an unreadable file is rc 2, never not-owed"
   rm -f "$SO"
 
   # THE SELF-TEST'S OWN ENVIRONMENT (R9-RCA-prepr-tmp). Three ways a busy,
@@ -5291,7 +5312,7 @@ rm -f /tmp/prepr-tp.$$
 PRIVACY_LINE=$(privacy_line)
 step "ref privacy" $? "$PRIVACY_LINE"
 
-# --- 3f8. no shell hazard on a line this branch adds to tools/**/*.sh (`hazard_line` above).
+# --- 3f8. no shell hazard added to tools/**/*.sh, no host hazard anywhere in them (`hazard_line` above).
 HAZARD_LINE=$(hazard_line)
 step "shell hazard" $? "$HAZARD_LINE"
 
