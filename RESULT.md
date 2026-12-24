@@ -12,7 +12,7 @@ Planned commands (rc, or NOT RUN):
   tests/features_surface.py rc=NOT RUN
   tests/features_inputs.py rc=NOT RUN
   tests/features_cycle.py rc=0
-  tests/features_dhw.py rc=NOT RUN
+  tests/features_dhw.py rc=0
   tests/doc_claims.py rc=NOT RUN
   tests/class_ratchet.py rc=NOT RUN
 
@@ -25,7 +25,8 @@ tests/features_surface.py rc=NOT RUN
 tests/features_inputs.py rc=NOT RUN
 tests/features_cycle.py rc=0
 
-tests/features_dhw.py rc=NOT RUN
+tests/features_dhw.py rc=0
+
 tests/doc_claims.py rc=NOT RUN
 tests/class_ratchet.py rc=NOT RUN
 Not part of this brief, so not run: the governance wave-script job steps, the fold_ledger check and the diff-scoped instrument self-tests.
