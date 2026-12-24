@@ -68,3 +68,6 @@
 21:44:14 KILLED custom_components/heatpump_optimizer/scenario_savings.py:621 GUARD_OFF by tests/features_surface.py (84s): R11-SCEN-9 (N17+N19): two-zone u_calm, °F->°C DHW fallback, zero-energy guard (no NaN), EntryConfig.heat_pump_energy_entity; R11-SCEN-COV-4: scenario_savings la
 21:46:46 harmless comment under tests/features_inputs.py: LIVES 47s
 21:46:46 KILLED custom_components/heatpump_optimizer/coordinator.py:2827 GUARD_OFF by tests/features_inputs.py (44s): MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain finite; no DHW, one zone
+21:47:26 harmless comment under tests/features_model.py: LIVES 157s
+21:47:26 KILLED custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP by tests/features_model.py (34s): flat-price 2z unvalved: a warmer start still held at the end is not debited
+21:47:26 KILLED custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP by tests/features_model.py (37s): flat-price 2z unvalved: a warmer start still held at the end is not debited

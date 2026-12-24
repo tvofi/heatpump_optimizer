@@ -7,7 +7,7 @@ state=partial
 written=12
 survivors=0
 
-18 site(s): 12 killed, 6 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 14 min on 4 workers.
+18 site(s): 14 killed, 4 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 15 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:3876 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/coordinator.py:2827 GUARD_OFF -- killed by tests/features_inputs.py: MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain fini
@@ -16,6 +16,8 @@ pinned   custom_components/heatpump_optimizer/ledger.py:870 GUARD_OFF -- killed 
 pinned   custom_components/heatpump_optimizer/ledger.py:911 BOOLOP -- killed by tests/features_surface.py: spot 1.0, surplus 0.0: cost, lines, contracts, reasons and savings take the cover, the score day does not; spot -1.0, surplus 0.0: cost, lin
 pinned   custom_components/heatpump_optimizer/ledger.py:1047 GUARD_OFF -- killed by tests/features_surface.py: spot 1.0, surplus 1.0: cost, lines, contracts, reasons and savings take the cover, the score day does not; spot 1.0, surplus 0.0: cost, line
 pinned   custom_components/heatpump_optimizer/narrative.py:235 CMP_BOUND -- killed by tests/features_surface.py: a bought remainder of exactly 1e-9 kWh is not narrated
+pinned   custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP -- killed by tests/features_model.py: flat-price 2z unvalved: a warmer start still held at the end is not debited
+pinned   custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP -- killed by tests/features_model.py: flat-price 2z unvalved: a warmer start still held at the end is not debited
 pinned   custom_components/heatpump_optimizer/plan_slots.py:86 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/pv.py:180 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/scenario_savings.py:619 BOOLOP -- killed by tests/features_surface.py: no covered kWh leaves the SEK as priced; no pre-cutoff kWh spreads no cover
@@ -23,10 +25,8 @@ pinned   custom_components/heatpump_optimizer/scenario_savings.py:621 GUARD_OFF 
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:61 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-solver 2aff1f5c solar_surplus tie
 OPEN custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 34 
 OPEN custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 32 
-OPEN custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 32 
-OPEN custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 32 
 OPEN custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 28 
+OPEN custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 27 
 
-still running: base tests/features.py for 11 min; null tests/features_model.py for 2 min; custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP tests/features_model.py for 0 min; custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP tests/config_flow_steps.py for 0 min
+still running: base tests/features.py for 12 min; custom_components/heatpump_optimizer/optimizer.py:6534 CLAMP_DROP tests/features_model.py for 1 min; custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF tests/features_model.py for 0 min; custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE
