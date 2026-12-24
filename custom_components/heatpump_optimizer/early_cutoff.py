@@ -280,7 +280,9 @@ def _cycle_guard(inp: ArbiterInputs, held: CutoffState, now: datetime) -> str | 
     if held.cut_this_cycle:
         return "already_cut"
     switch = supply_switch(inp)
-    if getattr(switch, "state", None) != "on":
+    # A cut stops heat: a switch that is on, or a climate in its heat mode. Its
+    # other modes may be cooling, which is the user's (``_exempt``).
+    if parse_bool(getattr(switch, "state", None)) is not True:
         return "switch_not_on"
     # A missing stamp, or one ahead of the clock, is an unknown run (#775).
     run = switch_age(switch, now)
