@@ -1,11 +1,14 @@
 {
- "_rule": "One-sided count ratchet per audit class (round-11 closeout, R11-CLASS-RATCHET). tests/class_ratchet.py runs each enumerator at the tree and refuses a count above `count`; a count below it asks for a re-record (lower `count` to the new reading in the same pull request), never a refusal. tools/audit/classes/ratchet.py reads this file: `args` is the tree run, `key` the `key=N` the count is read from, `seam` the regex whose group 1 names a residual seam, `null` the known-clean run (reads 0), `perturb` one planted instance (reads the `base` run plus one, or the literal `expect` where the enumerator checks its own plants). `gate_self_test` false leaves a slow class's controls to `python3 tests/class_ratchet.py --self-test`. `void` lists the classes whose harness does not move under its own perturbation (judge.md step 2): no count is held for them.",
+ "_rule": "One-sided count ratchet per audit class (round-11 closeout, R11-CLASS-RATCHET). tests/class_ratchet.py runs each enumerator at the tree and refuses a count above `count`; a count below it asks for a re-record (lower `count` to the new reading in the same pull request), never a refusal. tools/audit/classes/ratchet.py reads this file: `args` is the tree run, `reads` the scopes of tracked files that run reads (`_scope_matches` in tools/pr/ci_predict.py holds the vocabulary, and its `--class-reads` measures them), `key` the `key=N` the count is read from, `seam` the regex whose group 1 names a residual seam, `null` the known-clean run (reads 0), `perturb` one planted instance (reads the `base` run plus one, or the literal `expect` where the enumerator checks its own plants). `gate_self_test` false leaves a slow class's controls to `python3 tests/class_ratchet.py --self-test`. `void` lists the classes whose harness does not move under its own perturbation (judge.md step 2): no count is held for them.",
  "measured_at": "c6dc0116ea",
  "classes": {
   "N-dropped-refresh": {
    "issue": 3768,
    "enumerator": "tools/audit/classes/n_dropped_refresh.py",
    "args": [],
+   "reads": [
+    "pkg_py_r"
+   ],
    "key": "open",
    "seam": "^OPEN (.+)$",
    "null": {
@@ -26,6 +29,9 @@
    "issue": 3788,
    "enumerator": "tools/audit/classes/n_finally_return.py",
    "args": [],
+   "reads": [
+    "any_py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -46,6 +52,11 @@
    "issue": 3789,
    "enumerator": "tools/audit/classes/n_leaf_imports_solver.py",
    "args": [],
+   "reads": [
+    "pkg_py",
+    "custom_components/heatpump_optimizer/translations/*",
+    "tests/hastub/*"
+   ],
    "key": "leaf_seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -74,6 +85,9 @@
    "issue": 3790,
    "enumerator": "tools/audit/classes/n_mode_coupled_write.py",
    "args": [],
+   "reads": [
+    "pkg_py_r"
+   ],
    "key": "instances",
    "seam": "^INSTANCE (.+)$",
    "null": {
@@ -94,6 +108,9 @@
    "issue": 3772,
    "enumerator": "tools/audit/classes/n_order_coupling.py",
    "args": [],
+   "reads": [
+    "pkg_py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -165,6 +182,9 @@
   "N-record-before-send": {
    "enumerator": "tools/audit/classes/n_record_before_send.py",
    "args": [],
+   "reads": [
+    "pkg_py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -202,6 +222,9 @@
    "issue": 4751,
    "enumerator": "tools/audit/classes/n_restore_race.py",
    "args": [],
+   "reads": [
+    "pkg_py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -288,6 +311,10 @@
    "issue": 3758,
    "enumerator": "tools/audit/classes/n_silent_zero.py",
    "args": [],
+   "reads": [
+    "pkg_py_r",
+    "tools/replay/**/*.py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -346,6 +373,10 @@
    "issue": 3794,
    "enumerator": "tools/audit/classes/n_solve_recompute.py",
    "args": [],
+   "reads": [
+    "pkg_py_r",
+    "custom_components/heatpump_optimizer/manifest.json"
+   ],
    "key": "seams",
    "seam": "^(\\S+\\.py:\\d+\\t.+)$",
    "null": {
@@ -366,6 +397,10 @@
    "issue": 3764,
    "enumerator": "tools/audit/classes/n_stale_step_actuation.py",
    "args": [],
+   "reads": [
+    "pkg_py_r",
+    "custom_components/heatpump_optimizer/manifest.json"
+   ],
    "key": "seams",
    "seam": "^(\\S+\\.py:\\d+\\t.+)$",
    "null": {
@@ -373,19 +408,54 @@
      "--null"
     ]
    },
-   "perturb": {
-    "args": [
-     "--perturb"
-    ],
-    "base": "null"
-   },
+   "perturb": [
+    {
+     "args": [
+      "--perturb",
+      "direct"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "getter"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "helper"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--perturb",
+      "undecided"
+     ],
+     "base": "null"
+    },
+    {
+     "args": [
+      "--shapes"
+     ],
+     "key": "shapes",
+     "expect": 96
+    }
+   ],
    "gate_self_test": true,
-   "count": 30
+   "count": 26
   },
   "N-staleness": {
    "issue": 3774,
    "enumerator": "tools/audit/classes/n_staleness.py",
    "args": [],
+   "reads": [
+    "pkg_py",
+    "tests/hastub/*"
+   ],
    "key": "flagged",
    "seam": "^FLAG (.+)$",
    "null": {
@@ -407,6 +477,12 @@
    "enumerator": "tools/audit/classes/n_step_grid.py",
    "args": [
     "--no-card"
+   ],
+   "reads": [
+    "pkg_py",
+    "custom_components/heatpump_optimizer/services.yaml",
+    "dev/audit/rounds/*/D14/s1/step_grid.py",
+    "tests/hastub/*"
    ],
    "key": "seams_total",
    "seam": "^SEAM (.+)$",
@@ -471,6 +547,11 @@
    "issue": 3784,
    "enumerator": "tools/audit/classes/n_swallowed_failure.py",
    "args": [],
+   "reads": [
+    "pkg_py",
+    "tools/audit/enumerate.py",
+    "dev/audit/rounds/*/D1/s3/out/*"
+   ],
    "key": "seams_not_carried_not_narrow_parse",
    "seam": "^SEAM ((?=.*carried=False)(?=.* broad |.*awaits=True).+)$",
    "null": {
@@ -505,6 +586,9 @@
    "issue": 3765,
    "enumerator": "tools/audit/classes/n_unbudgeted_background.py",
    "args": [],
+   "reads": [
+    "pkg_py"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -542,6 +626,9 @@
    "issue": 3796,
    "enumerator": "tools/audit/classes/n_uncleared_issue.py",
    "args": [],
+   "reads": [
+    "pkg_py_r"
+   ],
    "key": "seams",
    "seam": "^SEAM (.+)$",
    "null": {
@@ -562,6 +649,9 @@
    "issue": 3757,
    "enumerator": "tools/audit/classes/p1_nonfinite_input.py",
    "args": [],
+   "reads": [
+    "pkg_py_r"
+   ],
    "key": "seams_flagged",
    "seam": "^SEAM (\\S+ \\S+) FLAG",
    "null": {
@@ -627,6 +717,9 @@
    "issue": 3800,
    "enumerator": "tools/audit/classes/p11_write_record.py",
    "args": [],
+   "reads": [
+    "pkg_py"
+   ],
    "key": "flagged",
    "seam": "^SEAM (.+) FLAG$",
    "null": {
@@ -762,6 +855,10 @@
    "issue": 3744,
    "enumerator": "tools/audit/classes/p2_fact_twice.py",
    "args": [],
+   "reads": [
+    "pkg_py",
+    "custom_components/heatpump_optimizer/manifest.json"
+   ],
    "key": "seams_live",
    "seam": "^SEAM (?!F02_|F03_|F04_|F13_)(.+)$",
    "null": {
