@@ -1,3 +1,4 @@
 1798151420 INIT r12-ciproxy-batchc-9e9cb15e-nightly-ha
 1798151427 CKPT INIT: claimed ciproxy-batchc-9e9cb15e-nightly-ha, starting checkout snapshot 4da4b136b3d8
 1798151660 CKPT nightly_ha_local floor 2025.6.0 then stable 2026.12.3 started detached; libturbojpeg0 not in apt (not installable) snapshot 0af0ce581874
+1798151739 CKPT relaunch pending: floor run had PYTHONPATH stub set by mistake, checking state snapshot bb0f4762e31b
