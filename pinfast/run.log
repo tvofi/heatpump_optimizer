@@ -64,3 +64,4 @@
 22:08:00 KILLED custom_components/heatpump_optimizer/ledger.py:357 GUARD_OFF by tests/features_surface.py (100s): an interval left whole carries the elapsed hours exactly
 22:08:00 KILLED custom_components/heatpump_optimizer/ledger.py:691 CLAMP_DROP by tests/features_surface.py (96s): a settlement of no time books without dividing by it
 22:08:00 KILLED custom_components/heatpump_optimizer/ledger.py:909 GUARD_OFF by tests/features_surface.py (100s): the resistive carve-out is booked on its own line, at spot
+22:08:04 KILLED custom_components/heatpump_optimizer/ledger.py:1049 CMP_BOUND by tests/features_surface.py (97s): a solar step covered 1.0 narrates one reason, with no empty share
