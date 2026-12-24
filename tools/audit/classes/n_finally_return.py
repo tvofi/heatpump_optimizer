@@ -7,19 +7,16 @@ every tracked JavaScript file the repository runs (`JS_TREES`; #4550), each one
 a seam; key = the statement, not the file name. Python is read from its AST,
 JavaScript from its tokens (`js_seams`).
 
-Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --js | --controls]
+Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --js | --include-archive | --controls]
   --null         CLEAN and JS_CLEAN: finally blocks that only clean up -> seams=0
   --reintroduce  CLEAN, and coordinator.py with a `return` planted in its first
                  finally, in memory -> seams=1
   --js           JS_JUMPS: one escaping jump per line -> one seam per line
-Expected:  RESULT seams_baseline=0; RESULT refind_prefix_957f4a1ed7=1 when a .git
+Expected:  RESULT seams_baseline=0 (exact; dev/archive/ excluded per R11-N-finally-return.md); RESULT refind_prefix_957f4a1ed7=1 when a .git
            is present (else n/a); RESULT seams_reintroduced=1 (exact);
            RESULT runtime_swallowed=1 for the in-memory re-introduction, 0 at baseline.
 Hooked symbol: tests/nightly_ha.py:_async_check_a4 (the R9 D7-s3-51 seam), driven
            with an in-flight CancelledError; and every finally body the walks read.
-Elsewhere: the card. tests/entities.py, whose closure holds it already, reads it
-           with this module's `js_seams`; reading it here would make the class
-           ratchet run on every card change (#1218's closure pin refuses that).
 Not read:  JavaScript under dev/, docs/ and tools/audit/, which no lane runs; a
            statement ended by a line break alone after a loop with no braces.
 """
@@ -76,8 +73,8 @@ CLEAN = ("def f(lock, items):\n    try:\n        return work()\n    finally:\n  
          "        for i in items:\n            if i:\n                break\n")
 
 
-# JavaScript the repository runs, but the card (below). The rest is write-once evidence or a figure's source.
-JS_TREES = ("tests", "tools", ".claude", ".github", ":!tools/audit")
+# JavaScript the repository runs. The rest is write-once evidence or a figure's source.
+JS_TREES = ("custom_components", "tests", "tools", ".claude", ".github", ":!tools/audit")
 JS_TOKEN = re.compile(r"""\s+|//[^\n]*|/\*.*?\*/|(?P<text>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")"""
                       r"""|(?P<word>[A-Za-z_$][\w$]*)|(?P<number>\d[\w.]*)|(?P<mark>=>|.)""", re.S)
 JS_REGEX = re.compile(r"/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\[\n])+/\w*")
@@ -235,8 +232,11 @@ def tracked(*spec):
 
 def files():
     """The tracked .py and JavaScript files (git ls-files), or every .py under ROOT in a pure export."""
+    include_archive = "--include-archive" in sys.argv
+    def keep(rel):
+        return include_archive or not rel.startswith("dev/archive/")
     try:
-        yield from tracked("*.py")
+        yield from filter(keep, tracked("*.py"))
         yield from (f for f in tracked(*JS_TREES) if f.endswith((".js", ".mjs", ".cjs")))
         return
     except (OSError, subprocess.CalledProcessError):
@@ -245,7 +245,9 @@ def files():
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for fn in sorted(fns):
             if fn.endswith(".py"):
-                yield os.path.relpath(os.path.join(dp, fn), ROOT)
+                rel = os.path.relpath(os.path.join(dp, fn), ROOT)
+                if keep(rel):
+                    yield rel
 
 
 def reintroduced():

@@ -4587,8 +4587,6 @@ def _p2_registry(sources):
                      "validates ISO syntax and returns the original text unchanged",
                  "replay_doc.py::_pv_time":
                      "standalone by-path load (tools/replay/export.py, tests/replay.py): no sibling imports; catches (ValueError, OverflowError) around fromisoformat and astimezone(timezone.utc)",
-                 "store.py::_bound_instants":
-                     "owned by R12-SEAM-store (#4481), which waits on R12-SEAM-kernel-time (ADR-R12-001)",
              }),
         # R12-SEAM-kernel-time (#4711, #4569): elapsed seconds between two
         # stamps belong to drift.utc_elapsed_seconds so zoned pairs never
@@ -12843,7 +12841,7 @@ R.check("every raise that passes a translation key falls back to English its cat
         f"{_ut_matched} matched, {_ut_computed} computed; " + "; ".join(_ut_bad[:4]))
 _ut_planted = dict(_UT_PY)
 _ut_planted["services.py"] = _UT_PY["services.py"].replace(
-    "settings and learned state are \"\n                \"unchanged, and only the undo snapshot the reset takes first was saved",
+    "settings and learned state are unchanged",
     "nothing was changed")
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
@@ -20878,15 +20876,18 @@ _D308_COMPARABLE = _D308_TOTAL - sum(
     for _b in sorted(_D308)[_i + 1:]
     if not ((set(_D308[_a]) & _D308_PROD) and (set(_D308[_b]) & _D308_PROD)))
 _D308_FULLCOV = sorted(s for s, fs in _D308.items() if _D308_PROD <= set(fs))
-# The lane is the only full-coverage closure but for two measured
+# The lane is the only full-coverage closure but for three measured
 # exceptions, admitted by name: the architecture score's head check
 # (R9-EG-A1) measures today's tree, so its closure is the package by
-# purpose; and tests/entities.py (round 9) drives the CI ratchet's
+# purpose; tests/entities.py (round 9) drives the CI ratchet's
 # archscore measurement, which walks the package the same way -- its
 # closure grew to the package when that import landed, re-recorded with the
-# #1218 note. A fourth script reaching every file is still refused here.
+# #1218 note; and tests/class_ratchet.py (R12-CLASS-R11-RESIDUE) runs
+# N-instrument-locator across tracked JS/MJS/SH files, including
+# www/heatpump-optimizer-card.js, alongside the existing package-wide
+# enumerators. A fifth script reaching every file is still refused here.
 _D308_ADMITTED = sorted([_D308_DS, "tests/arch_score_head.py",
-                         "tests/entities.py"])
+                         "tests/class_ratchet.py", "tests/entities.py"])
 _D308_SELECTED = _D308_DS in _closure.select(
     ["custom_components/heatpump_optimizer/optimizer.py"])["run"]
 R.check(
@@ -49495,6 +49496,11 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("price_model.py", "from_dict"): 1, ("price_model.py", "_stored_rows"): 1,
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
+        # #4483: one line per load, named by what it scrubbed or refused; #4482: the
+        # rows a landed first read dropped, which no later cycle reads again.
+        ("store.py", "_scrubbed"): 2, ("room_record.py", "_load"): 1,
+        # #4496: one line per factory reset asked for over an unread store.
+        ("store.py", "async_read_landed"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
         # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
         ("flow_meter.py", "house_meter_page"): 1,
@@ -51615,7 +51621,6 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_update_thermal_params'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_async_earn_heat_basis'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_async_learn_heat_span'): ('guarded', ('learning_freeze', 'unplanned_charge'), 'features.py', '_async_learn_heat_span'),
-    ('coordinator.py', '_async_rewrite_entry'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_closed_carrying_lower_zone'): ('guarded', ('two_zone_enabled', 'lower_floor_temp_entity'), 'features_model.py', '_closed_carrying_lower_zone'),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
@@ -51798,6 +51803,8 @@ _R11_CL_REGISTRY = {
     ('snapshots.py', 'SnapshotRing.start_day'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('snapshots.py', 'SnapshotRing.take'): ('non_parameter', _R11_CL_WHY["ledger"]),
     ('solve_gate.py', 'async_optimize_now'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('store.py', 'QuarantiningStore.async_load'): ('non_parameter', _R11_CL_WHY["sink"]),
+    ('store.py', 'QuarantiningStore.async_replace'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save_if_changed'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sysid.py', 'SystemIdentification.book_measured'): ('non_parameter', _R11_CL_WHY["sysid"]),
@@ -51948,22 +51955,6 @@ R.check(
     "level CONF_PV_FORECAST_ENTITIES=absent" in _pvf_cells
     and "level CONF_PV_FORECAST_ENTITIES=present" in _pvf_cells,
     f"matches={[l for l in _pvf_enum if 'PV_FORECAST' in l]}",
-)
-
-# The class ratchet reads every other script the repository runs; see the enumerator's docstring.
-R.section("R12 N-finally-return: no jump leaves a finally block of the card (#4550)")
-sys.path.insert(0, str(_FFZ_ROOT / "tools" / "audit" / "classes"))
-import n_finally_return as _nfr  # noqa: E402
-
-_nfr_card = (_FFZ_ROOT / "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js").read_text(encoding="utf-8")
-_nfr_blocks = re.findall(r"\}\s*finally\s*\{", _nfr_card)
-_nfr_live = _nfr.js_seams(_nfr_card, "card")
-_nfr_planted = [
-    len(_nfr.js_seams(_nfr_card.replace(b, b + " if (0) return;"), "card")) for b in sorted(set(_nfr_blocks))]
-R.check(
-    "every finally block of the card ends by itself, and a return planted in each is found",
-    _nfr_blocks and not _nfr_live and sum(_nfr_planted) == len(_nfr_blocks),
-    f"blocks={len(_nfr_blocks)} live={_nfr_live} planted={_nfr_planted}",
 )
 
 R.section("R12-SEAM-entity-metadata: #4740 and #4768 class sweeps and dr-4 enum checks")
