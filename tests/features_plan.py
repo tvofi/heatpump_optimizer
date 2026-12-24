@@ -9214,7 +9214,7 @@ def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", rounds=N
     return res, sum(priced)
 
 
-def _cbs_arm(combi, miss, served):
+def _cbs_arm(combi, miss, served, first=False):
     """``_served_arm`` on stub arms: what ships, the state it leaves, the state the serving arm entered with."""
     opt = SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(combi_tank_active=combi)),
                           _space_avail=0, _dhw_requirement=0, _combi_dhw_fraction=0)
@@ -9225,7 +9225,7 @@ def _cbs_arm(combi, miss, served):
         opt._space_avail = "arm"
         return SimpleNamespace(objective_value=5.0, dhw_breach_cost=served[again], kept=(f"served {again}",) * 3, space=f"plan {again}")
     got = _dsp_om._served_arm(opt, through, ("entry",) * 3, SimpleNamespace(
-        objective_value=4.0, dhw_breach_cost=miss, kept=("first",) * 3, space="plan"))
+        objective_value=4.0, dhw_breach_cost=miss, kept=("first",) * 3, space="plan"), first)
     return got.kept[0], _dsp_om._arm_state(opt)[0], met
 
 
@@ -9235,6 +9235,9 @@ R.check("a serving arm runs from the entry state and the shipped plan on a combi
         and _cbs_arm(True, 9.5, (0.5, 0.0)) == ("served True", "served True", [("both", "plan", False, _cbs_e), ("both", "plan False", True, _cbs_e)])
         and _cbs_arm(True, 0.5, (9.0, 9.0)) == ("first", "first", [("both", "plan", x, _cbs_e) for x in (False, True)])
         and _cbs_arm(True, 0.0, (0.0, 0.0)) == ("first", 0, []) and _cbs_arm(False, 1.5, (0.0, 0.0)) == ("first", 0, []))
+R.check("a plan the serving arm already made runs only the arm that solves again, and none where it serves",
+        _cbs_arm(True, 9.5, (0.0, 0.0), True) == ("served True", "served True", [("both", "plan", True, _cbs_e)])
+        and _cbs_arm(True, 0.0, (0.0, 0.0), True) == ("first", 0, []))
 
 
 def _cbs_exchange(misses, runs, short=(0.0, 0.0)):
@@ -9283,11 +9286,42 @@ R.check("the continuation moves every two-floor start over corners 0.1 K wide, l
         [m.tolist() for m in _cbs_mv] == [[k, k] for k in (1.0, 2.0)] and _cbs_seen == [(np.sum, "g", "b", (), 7, 0.1)] * 4
         and _cbs_two._breach_width_k == 0.0 and _dsp_om.HeatPumpOptimizer._breach_width_k == 0.0 and _cbs_st[0].tolist() == [0.0, 0.0], repr(_cbs_seen))
 
+
+def _cbs_round(unpriced, misses):
+    """``_cap_round`` on a stub solve, call k's plan of score 3 - k and miss ``misses[k]``: the calls, what ships, its carried plan."""
+    calls = []
+
+    def solve(starts=None, serve_from=None):
+        calls.append((starts, serve_from))
+        return SimpleNamespace(name=len(calls), objective_value=4.0 - len(calls), dhw_breach_cost=misses[len(calls) - 1], unpriced_space=None)
+    got = _dsp_om._cap_round(solve, ("clipped", "ranked"), unpriced)
+    return calls, got.name, got.unpriced_space
+
+
+R.check("a cap round solves once: the serving arm alone, from the shipped plan, where that arm made it, else the ordinary arms; those follow only a miss, and the lowest ships",
+        _cbs_round(None, (9.0,)) == ([(("clipped", "ranked"), None)], 1, None)
+        and _cbs_round("plan", (0.0,)) == ([(("ranked", "plan"), "clipped")], 1, "plan")
+        and _cbs_round("plan", (5.0, 0.0)) == ([(("ranked", "plan"), "clipped"), (None, None)], 2, None)
+        and _cbs_round("plan", (5.0, 9.0)) == ([(("ranked", "plan"), "clipped"), (None, None)], 1, "plan"))
+
 # A plan without a miss exists in every one of these cells: the check is that it ships, over the set.
 _cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
 _cbs_got = [_cbs_solve(*cell) for cell in _cbs_cells]
 R.check("a combi store's plan serves the hot water in every cell where a plan can, the pump's outlet limit entered or not",
         [r.dhw_breach_cost for r, _ in _cbs_got] == [0.0] * len(_cbs_cells), repr([(c, r.dhw_breach_cost) for c, (r, _) in zip(_cbs_cells, _cbs_got)]))
+
+
+def _cbs_repair(cell):
+    """Per solve of ``cell``: how many times the ordinary arms ran, and the served result."""
+    ran, low, one = [], _dsp_om._lowest_arm, _PfOpt._optimize_with_dhw
+    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lambda *a: (ran.append(ran.pop() + 1), low(*a))[1]), \
+            _sa_mk.patch.object(_PfOpt, "_optimize_with_dhw", lambda *a: (ran.append(0), one(*a))[1]):
+        return ran, _cbs_solve(*cell)[0]
+
+
+_cbs_rp, _cbs_rr = _cbs_repair((23.0, (0.1, 6.0), 55.0))
+R.check("the cap repair of a plan the serving arm made re-solves that arm alone, once a round, and carries the ordinary plan; the hot water stays served",
+        _cbs_rp[0] == 1 and len(_cbs_rp) > 1 and not any(_cbs_rp[1:]) and _cbs_rr.dhw_breach_cost == 0.0 and _cbs_rr.unpriced_space is not None, repr(_cbs_rp))
 R.check("the space solve prices the store's shortfall only where the plan it first shipped misses the hot water",
         [n > 0 for _, n in _cbs_got] == [False] * 6 + [True] * 2, repr([n for _, n in _cbs_got]))
 _cbs_cut = [_cbs_solve(*cell, rounds=4)[1] for cell in _cbs_cells[:3]]
