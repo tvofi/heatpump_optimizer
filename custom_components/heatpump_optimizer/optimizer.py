@@ -1909,7 +1909,7 @@ def _multi_start_minimize(
         # cheaper form measured moved the shipped plan (#1463).
         score = float(memoized(res.x, *args))
         if np.isfinite(score) and score < best_score:
-            best, best_score = res, score
+            best, best_score, res.fun = res, score, score  # a failed line search leaves another point's value
     if best is None:
         raise last_error or ValueError("all starting points failed")
     return best

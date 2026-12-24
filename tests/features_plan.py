@@ -9387,6 +9387,19 @@ R.check("a quietened descent runs once more from its own plan off after the last
         and _cbs_twice(1.0, 0.0, np.zeros(4)) == ([[[0.0] * 4]], 1))
 
 
+def _cbs_stale(plan, quiet):
+    """``descend_quietened`` over the real multi-start, each run ending where it starts and reporting ``plan`` or ``quiet``,
+    another point's value, as L-BFGS-B does after a failed line search: the plan that ships and the value it carries."""
+    told = iter((plan, plan, quiet, quiet))
+    with _sa_mk.patch.object(_dsp_om, "_lbfgsb_run", lambda f, b, x0, *a: SimpleNamespace(x=np.array(x0), fun=next(told))):
+        got = _cbs_quiet(lambda starts: _dsp_om._multi_start_minimize(lambda x: float(np.sum(x)), starts, [(0.0, 9.0)] * 4), [_cbs_sp], _cbs_hot, np.zeros(4))
+    return got.x.tolist(), got.fun
+
+
+R.check("the lower plan ships whatever value a failed line search leaves beside it, and a multi-start's result carries its own plan's score",
+        _cbs_stale(1.0, 99.0) == ([1.0, 1.0, 0.0, 0.0], 2.0) == _cbs_stale(99.0, 1.0), repr((_cbs_stale(1.0, 99.0), _cbs_stale(99.0, 1.0))))
+
+
 def _cbs_relaxed(quieten):
     """``_relaxed_plans`` where a stop is priced, from a start past the bound no stop cuts: the starts each descent is handed."""
     met, opt = [], SimpleNamespace(config=SimpleNamespace(start_price=1.0))
