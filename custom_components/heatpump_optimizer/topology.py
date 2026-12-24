@@ -21,7 +21,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace as dataclass_replace
 from typing import Any, Final
 
@@ -127,6 +127,7 @@ _SV: dict[str, str] = {
     "Mixing valve": "Blandningsventil",
     "Hot water tank": "Varmvattentank",
     "Wood furnace tank": "Vedpannans tank",
+    "Also assigned": "Också tilldelat",
     "Outside": "Ute",
     "not configured": "inte konfigurerad",
     "used as a store up to": "används som lager upp till",
@@ -293,6 +294,7 @@ _DE: dict[str, str] = {
         "Warmwasserspeicher",
     "Wood furnace tank":
         "Holzkesselspeicher",
+    "Also assigned": "Außerdem zugewiesen",
     "Outside":
         "Außen",
     "not configured":
@@ -412,6 +414,7 @@ _FI: dict[str, str] = {
     "Mixing valve": "Sekoitusventtiili",
     "Hot water tank": "Käyttövesivaraaja",
     "Wood furnace tank": "Puukattilan varaaja",
+    "Also assigned": "Lisäksi määritetty",
     "Outside": "Ulkona",
     "not configured": "ei määritetty",
     "used as a store up to": "käytetään varastona enintään",
@@ -516,6 +519,7 @@ _NB: dict[str, str] = {
     "Mixing valve": "Shuntventil",
     "Hot water tank": "Varmtvannsbereder",
     "Wood furnace tank": "Vedkjeltank",
+    "Also assigned": "Også tildelt",
     "Outside": "Ute",
     "not configured": "ikke konfigurert",
     "used as a store up to": "brukes som lager opp til",
@@ -621,6 +625,7 @@ _DA: dict[str, str] = {
     "Mixing valve": "Blandeventil",
     "Hot water tank": "Varmtvandsbeholder",
     "Wood furnace tank": "Brændekedeltank",
+    "Also assigned": "Også tildelt",
     "Outside": "Ude",
     "not configured": "ikke konfigureret",
     "used as a store up to": "bruges som lager op til",
@@ -1232,7 +1237,12 @@ def _hybrid_summary(hy: dict[str, Any], t: Any) -> list[str]:
     return lines
 
 
-def render_text_summary(setup: dict[str, Any]) -> str:
+def _undrawn_section(undrawn: Iterable[tuple[str, str | list[str]]], t: Any) -> list[str]:
+    rows = [f"  * {label}: {value if isinstance(value, str) else ', '.join(value)}" for label, value in undrawn]
+    return ["\n".join([t("Also assigned"), *rows])] if rows else []
+
+
+def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str | list[str]]] = ()) -> str:
     """The read-only overview for the config flow, as monospaced markdown.
 
     Item 32's recommended staging: a picture of what is configured so far,
@@ -1240,6 +1250,9 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     as markdown, and a fenced block is the one drawing surface that needs no
     endpoint, no authentication story and no frontend support beyond what
     every install already has.
+
+    ``undrawn`` is the label and entities of each setting ``setup`` draws no
+    slot for; they close the list under their own heading.
     """
     valve = mixing_valve.is_throttling(setup["valve_mode"])
     # Absent on descriptions captured before issue #40, and false is the
@@ -1317,6 +1330,8 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     outside = [t("Outside")]
     outside += _slot_lines(setup, "outdoor")
     parts.append("\n".join(outside))
+
+    parts += _undrawn_section(undrawn, t)
 
     gap_lines = _sensor_gap_lines(setup)
     if gap_lines:
