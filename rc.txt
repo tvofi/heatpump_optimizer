@@ -1,0 +1,2 @@
+solve-1-group rc=0
+solve-3-groups rc=0
