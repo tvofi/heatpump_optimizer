@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:sensor_changed BOOLOP 40219935",
-  "killed_by": "tests/features_model.py",
-  "old": "    return isinstance(was, str) and was != now",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return isinstance(was, str) or was != now`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=17."
-}
