@@ -129,11 +129,11 @@ PLANNED COMMANDS (rc or status):
 118 PASS rc=0 Show the pin rule refusing every probe and admitting its controls
 119 PASS rc=0 Show the GitHub REST client (tools/ci/ghapi.py) refusing its own fixtures
 120 PASS rc=0 Show the CI prelude (tools/ci/prelude.py) refusing its own fixtures
-121 NOT RUN
-122 NOT RUN
-123 NOT RUN
-124 NOT RUN
-125 NOT RUN
+121 PASS rc=0 Show the fast-lane shard planner (tools/ci/shards.py) refusing its own fixtures
+122 PASS rc=0 Show the gate predicate (tools/ci/gate.py) refusing its own fixtures
+123 PASS rc=0 Show the gate sweep (tools/ci/sweep.py) refusing its own fixtures
+124 PASS rc=0 Show the code-scanning alert lister (tools/ci/alert_list.py) refusing its own fixtures
+125 PASS rc=0 Show the ruleset cut-over instrument (tools/ci/ruleset_cutover.py) refusing its own fixtures
 126 NOT RUN
 127 NOT RUN
 128 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 120 of 132 (through step 120)
+STEPS RUN: 125 of 132 (through step 125)
