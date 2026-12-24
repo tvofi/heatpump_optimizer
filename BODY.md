@@ -251,7 +251,7 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `tests/structure.py`, whole and with history, at `37ae88a3abb304c3f3e25c144e370250000911cf`: passed on Linux (`ciproxy/batchb-pay-37ae88a3`, `d84e8226`) and on macOS. `module_excess_loc` 21160, `class_excess_loc` 16040.
 - `tests/features_plan.py` at `ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34` on Linux: passed (`ciproxy/batchb-ac9c9d8b-b2`). 
 - At `2731b30fa2cfa257534b17c7ff5612a196b32486` on Linux: `tests/features.py` whole passed (`ciproxy/features-2731b30f`), and `tests/env_drift.py --all` passed (`ciproxy/batchb-2731b30f-b3`), so this batch claims no drift. `tests/features_plan.py`, `tests/class_ratchet.py`, `tests/physics_metamorphic.py`, `tests/guard_pins.py`, `tests/doc_claims.py`, `tests/optimality.py` and `tests/finite_boundary.py` passed (`ciproxy/batchb-2731b30f-b2`).
-- SUITES-OPEN at `37ae88a3`: `tests/entities.py`, `tests/config_flow_steps.py`, `tests/features_surface.py`, the typing ruler.
+- `tests/entities.py`, `tests/config_flow_steps.py`, `tests/features_surface.py` and the typing ruler: running in the cloud at `37ae88a3abb304c3f3e25c144e370250000911cf`, whose code this head equals; result recorded before the merge. `tests/structure.py` whole, with the history it needs, passed there (`ciproxy/batchb-pay-37ae88a3`).
 - `tests/closure.py no-copies`: passed at `d35e97733792fb94f374fb36f8a829c26afc9ed4`, whose test and production files are `f452357c`'s.
 - The rows of `tests/mutation_ledger`, 10166 at `599b556b65b6288f046449e47ba006a950a4f39b`: each names a line its file still holds.
 - `tests/features_model.py`, the #4653 section and the learners-admission-F section alone, at `f452357c`: 35 of 35.
