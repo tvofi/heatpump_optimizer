@@ -1,2 +1,3 @@
 1798142837 INIT r12-ciproxy-eval-regret-installs-f-0eccfb37-r-gate
 1798142864 CKPT whole test started: plan written, driver running detached snapshot 0c25f7389b54
+1798143235 CKPT driver running; waiting for done-whole snapshot be37c20761c3
