@@ -57,3 +57,8 @@
 21:55:20 KILLED custom_components/heatpump_optimizer/slot_drivers.py:100 CMP_BOUND by tests/guard_pins.py (13s): R11-D3-PINS-solver 000221f3 preheat_weather tie
 21:55:22 harmless comment under tests/features_cycle.py: LIVES 1s
 21:55:22 KILLED custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP by tests/features_cycle.py (1s): one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book
+21:56:15 harmless comment under tests/typing_ruler.py: LIVES 29s
+21:56:15 KILLED custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:56:15 KILLED custom_components/heatpump_optimizer/plan_slots.py:70 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:56:15 KILLED custom_components/heatpump_optimizer/pv.py:130 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:56:15 KILLED custom_components/heatpump_optimizer/scenario_savings.py:634 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON

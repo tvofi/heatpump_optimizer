@@ -4,10 +4,30 @@
     "old": "        if energy > 0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/grid_fee.py:GridFeeSchedule.settled_fee RETURN_DEL 154e9cc9": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return point if math.isclose(mean, point, rel_tol=1e-9) else mean",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/plan_slots.py:paid_prices RETURN_DEL 7b15e5cd": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return paid",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/pv.py:covered_share CLAMP_DROP d7cc12b5": {
     "killed_by": "tests/features_cycle.py",
     "old": "    covered = np.minimum(draw, np.asarray(surplus_kw, dtype=float))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`covered = (draw)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pv.py:surplus_at RETURN_DEL c65f389e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return float(surplus[step]) if 0 <= step < len(surplus) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_pre_covered RETURN_DEL a8227ccf": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return out",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CMP_BOUND 7a374964": {
     "killed_by": "tests/guard_pins.py",

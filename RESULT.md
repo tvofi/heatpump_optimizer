@@ -4,16 +4,19 @@ head=ff89bc1165cafd48c54dc1a6c671b9c6b1c30ed0
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=4/7
 state=partial
-written=3
+written=7
 survivors=0
 
-18 site(s): 4 killed, 14 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 6 min on 4 workers.
+18 site(s): 8 killed, 10 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 7 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 GUARD_OFF -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
+pinned   custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/optimizer.py:2487 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-solver 000221f3 preheat_weather tie
+pinned   custom_components/heatpump_optimizer/plan_slots.py:70 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/pv.py:130 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/pv.py:153 CLAMP_DROP -- killed by tests/features_cycle.py: one hour over surpluses 0, 1, 2, 3 kW books what its four quarters book
+pinned   custom_components/heatpump_optimizer/scenario_savings.py:634 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:100 CMP_BOUND -- killed by tests/guard_pins.py: R11-D3-PINS-solver 000221f3 preheat_weather tie
-OPEN custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/ledger.py:234 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/ledger.py:301 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/ledger.py:351 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
@@ -21,12 +24,9 @@ OPEN custom_components/heatpump_optimizer/ledger.py:913 GUARD_OFF -- table's own
 OPEN custom_components/heatpump_optimizer/ledger.py:1052 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/narrative.py:232 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/optimizer.py:2487 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 32 
-OPEN custom_components/heatpump_optimizer/plan_slots.py:70 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/pv.py:130 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:619 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:619 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/scenario_savings.py:634 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:55 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: base tests/features.py for 2 min; custom_components/heatpump_optimizer/grid_fee.py:424 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/plan_slots.py:70 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/pv.py:130 RETURN_DEL tests/typing_ruler.py for 0 min
+still running: base tests/features.py for 3 min; custom_components/heatpump_optimizer/slot_drivers.py:55 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/ledger.py:234 GUARD_OFF tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/ledger.py:301 BOOLOP tests/features_surface.py for 0 min
 VERDICT: INCOMPLETE
