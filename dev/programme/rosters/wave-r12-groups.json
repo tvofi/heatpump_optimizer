@@ -12520,6 +12520,23 @@
     "branch": null,
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files."
    }
+  },
+  {
+   "lane": "C",
+   "model": "opus",
+   "source": "user",
+   "class": "governance",
+   "kind": "policy",
+   "files": [],
+   "group": "R12-OWNER-ARCHSCORE-STUDY",
+   "size": "L",
+   "after": [],
+   "resume": {
+    "stage": "in-progress"
+   },
+   "brief": "Owner order 2026-12-24 (tvofi): recalibrate the architecture score as soon as possible (study at PIN d38f3c78), then a new plan revision. Briefs: owner-archscore-recalibration.md and owner-plan-revision-4.md in the orchestrator's state. Plan deviation: added on the owner's order. This group: step 0, three study seats, the adversarial verifier and the judge.",
+   "issues": [],
+   "fixes": []
   }
  ]
 }
