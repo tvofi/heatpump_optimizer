@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=fdb9963bca177df8c9faab09a447956c1048979c
 
 structure rc=1 (75 s, logs/000.log)
-entities: NOT RUN to its end yet: running for 15 min, last line: ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
+entities: NOT RUN to its end yet: running for 18 min, last line: ok   after a floor-FAIL re-validation each coverage ledger holds one row per script and no `reused` row
 harness_headers: NOT RUN
 typing_ruler: NOT RUN
 check_scopes: NOT RUN
