@@ -143,6 +143,12 @@
   "seconds": 0.8,
   "harmless": "not needed"
  },
+ "tests/stress.py": {
+  "rc": 1,
+  "failed": 4,
+  "seconds": 946.0,
+  "harmless": "not needed"
+ },
  "tests/typing_ruler.py": {
   "rc": 0,
   "failed": 0,
