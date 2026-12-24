@@ -4,3 +4,4 @@
 1798151481 CKPT code read, scouts out snapshot 213749413bd9
 1798151486 INBOX acked through 2
 1798151560 HB QUESTION for the local seat, non-blocking, numbers only: (a) radiator_power_fraction, configured loss upper+lower and learned house_heat_loss_scale x lower ratio, max_electrical_power, cop_nominal, buffer volume, k_slab; (b) valve outlet, tank and room temperature as medians over the pump-on and the pump-off windows; (c) fit of the floor circuit's conductance water-to-slab, or the total of both circuits; (d) the same UA from the tank's own balance, C_buf*dT_tank + draw + loss = pump heat, pump off and pump on, no room slope used
+1798151564 INBOX acked through 3
