@@ -1,3 +1,4 @@
 1798150806 INIT r12-ciproxy-4918-f2d49502-p-h
 1798150813 CKPT setup: checkout and merge of part h starting snapshot 86acce44d7de
 1798151053 CKPT merged main into head, merged-tree recorded; setup next snapshot cffc0753823e
+1798151078 CKPT part h test run started detached (HPO_FAST_SHARD=6/6 ./tests/run.sh) snapshot f231dd5f8224
