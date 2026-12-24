@@ -1855,6 +1855,7 @@ R.section("the buffer's room follows an optional sensor, the number its fallback
 _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
+    ("thermal_model", "combi_dhw_net_kw"),
     ("thermal_model", "combi_space_net_kw"),
     ("valve_store", "single_valve_rates"),
     ("valve_store", "valve_charge_demand"),
@@ -5995,7 +5996,7 @@ from copy import copy as _kb_copy  # noqa: E402
 _kb_cp = replace(_cp_p, charge_offset_space_k=0.5)
 _kb_m = _hm_tm.ThermalModel(_kb_cp)
 _kb_pr = _kb_copy(_kb_m)
-_kb_st = replace(_cp_s, wood_tank_temperature=40.0)
+_kb_st = replace(_cp_s, buffer_tank_temperature=45.0, wood_tank_temperature=40.0)
 _kb_pr.simulate_step(_kb_st, 2.0, _kb_st.outdoor_temperature, dt_hours=0.05, measured_heat_kw=6.0)
 _kb_smp = _tt_fl.coupling_sample(_kb_cp, _kb_m, _kb_st, 2.0, 6.0, _cv_rate)
 R.check("coupling_sample: an offset of exactly 0.5 K is the learned spread, not the prior",
@@ -6693,7 +6694,7 @@ R.section("R12-SEAM-plant-shape-F: the pump's outlet, the coupling, the coil and
 # Each set-up is a tests/plant_cells.py cell read through from_config, so the
 # plant walked here is the plant the card draws.
 import plant_cells as _pf_pc  # noqa: E402
-from heatpump_optimizer import config_flow as _pf_cf  # noqa: E402
+from heatpump_optimizer import battery as _pf_battery, config_flow as _pf_cf  # noqa: E402
 from heatpump_optimizer import const as _pf_c, thermal_model as _pf_tm, valve_store as _pf_vs  # noqa: E402
 
 _PF_N, _PF_OUTLET = 24, 55.0
@@ -6875,7 +6876,7 @@ _pf_hs = _pf_state(40.0)
 _pf_hold = {c: _pf_vs.valve_hold_temperature(m, _pf_hs, 1e3, -15.0, 0.0, 0.0) for c, m in _pf_hot.items()}
 _pf_draw = {c: _pf_vs.valve_top_draw(m, _pf_hs, -15.0, 0.0, 0.0) for c, m in _pf_hot.items()}
 _pf_eq = {c: _pf_vs.valve_top_equilibrium(m, _pf_hs, -15.0, 0.0, 0.0, 0.0) for c, m in _pf_hot.items()}
-_pf_bat = {c: next(x for x in _tr_bat.build(m.params, _pf_hs, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0, dhw_max=60.0,
+_pf_bat = {c: next(x for x in _pf_battery.build(m.params, _pf_hs, comfort_min=20.0, comfort_max=23.0, dhw_min=40.0, dhw_max=60.0,
                                             cop=3.0).components if x.name == "buffer_tank").max_temperature for c, m in _pf_hot.items()}
 R.check("D2-s2-04: the hold, the top draw, the warmest settled house and the published store stop at the outlet; null: the curve or the rating",
         _pf_hold[35.0] == 35.0 < _pf_hold[None] and _pf_draw[35.0] < _pf_draw[None] - 1.0
