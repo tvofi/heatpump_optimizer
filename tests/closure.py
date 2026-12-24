@@ -1243,7 +1243,7 @@ def _is_archscore(rel: str) -> bool:
     list nobody keeps honest is what ``_is_header_corpus`` replaced. The prose
     (``ABOUT.md``) is read by nothing and stays under the ``tools/audit/`` prefix.
     """
-    return rel.startswith("tools/audit/archscore/") and not rel.endswith(".md")
+    return rel.startswith("tools/audit/archscore/")
 
 
 def _is_class_ratchet(rel: str) -> bool:
