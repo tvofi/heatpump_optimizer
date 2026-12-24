@@ -53,3 +53,4 @@
 15:39:30 KILLED custom_components/heatpump_optimizer/coordinator.py:9183 CMP_BOUND by tests/features_model.py (125s): D14-s3-11: the COP notice states no monthly cost under a day of settled hours or with no draw booked; null control, from a day on the month is scaled by its own
 15:40:57 harmless comment under tests/features_surface.py: LIVES 72s
 15:40:57 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_surface.py: homeassistant.exceptions.ConfigEntryNotReady: Error updating data; technical detail: division by zero
+15:41:32 KILLED custom_components/heatpump_optimizer/pump_signals.py:214 GUARD_OFF by tests/features_model.py (122s): D17-s1-02: the house learner keeps running beside the backup heater, whose draw over the plan replays at a COP of 1, and beside the booster, whose draw is no sp

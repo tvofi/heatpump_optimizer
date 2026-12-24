@@ -34,6 +34,11 @@
     "old": "    return pairs",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/pump_signals.py:PumpElectricHeat.split_draw GUARD_OFF b883fdde": {
+    "killed_by": "tests/features_model.py",
+    "old": "        if not self.resistive_heat:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_model.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/room_record.py:_flush GUARD_OFF 333fb566": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if rec.loaded and rec.unsaved:",
