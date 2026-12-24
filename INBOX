@@ -1,0 +1,1 @@
+1 1798076754 NOTE CHANGE NOW to your script: start value `VERDICT: INCOMPLETE`; PASS is written only after the last step and only if every planned command has rc 0; the EXIT/TERM trap never writes PASS. If your script is already running with a trap that can write PASS, stop it, fix it and rerun, or overwrite RESULT.md with VERDICT: INCOMPLETE unless every command ran with rc 0.
