@@ -59,11 +59,11 @@ PLANNED COMMANDS (rc or status):
  48 PASS rc=0 Render the sweep template, and the policy re-read predicate
  49 PASS rc=0 Show the orchestrator tick deciding its own fixtures
  50 PASS rc=0 Refuse a self-testing seat instrument that no step runs
- 51 NOT RUN
- 52 NOT RUN
- 53 NOT RUN
- 54 NOT RUN
- 55 NOT RUN
+ 51 PASS rc=0 Show the review-strength enumerator deciding its own fixtures
+ 52 PASS rc=0 Show the critical-path and flow instruments deciding their own fixtures
+ 53 PASS rc=0 Show the body PATCH refusing its own fixtures
+ 54 EMULATED rc=0 actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  [emulated: python-path output set to the seat interpreter]
+ 55 PASS rc=0 Show the regret oracle reading its planted and null controls
  56 NOT RUN
  57 NOT RUN
  58 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 50 of 132 (through step 50)
+STEPS RUN: 55 of 132 (through step 55)
