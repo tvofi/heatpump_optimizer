@@ -337,4 +337,4 @@ instrument self-tests rc=0 (1 of 1 steps)
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: structure rc=1: FAIL module_excess_loc 20236 > 20233 (+3)
 REASON: entities rc=1: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breac
-VERDICT: INCOMPLETE
+VERDICT: FAIL
