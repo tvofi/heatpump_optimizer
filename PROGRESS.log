@@ -4,3 +4,4 @@
 1798156172 CKPT setup: fetching history (unshallow) and refs; checkout ba761dca then merge main pending snapshot 68f56ae5e566
 1798156194 CKPT started: python3 tests/entities.py whole (PYTHONPATH=tests/hastub), detached, head 34c5eb6a88 snapshot f8e7f2210b1d
 1798156636 HB alive
+1798156758 CKPT waiting: entities.py still running (batch B whole) snapshot 3bf3a0a10962
