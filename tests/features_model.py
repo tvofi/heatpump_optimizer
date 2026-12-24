@@ -10744,6 +10744,7 @@ def _zk_cycle(minutes=30.0, power=1.5, metered=None, opened=True, slabs=(26.0, 2
     if opened:
         coord._last_house_sample, coord._last_house_sample_time = replace(now, zone_slab_temperatures=slabs), _zk_t0
     coord._current_action = {"power": 2.0}
+    coord._optimization_result = SimpleNamespace(slab_temp_trajectory=[31.0], timestamps=[_zk_t0 + timedelta(minutes=minutes)])
     _zk_zl.watch_of(coord, coord._thermal_params).read = (True, True, False)
 
     async def replay(_coord, interval, label, heat_kw):
@@ -10784,8 +10785,8 @@ R.check("an interval no learner takes, hot water or an unread meter, is replayed
         and all(run["interval"] is False and run["told"] is None and {k: run[k] for k in _ZK_AFTER} == _ZK_AFTER for run in _zk_skipped.values()), f"{_zk_skipped}")
 _zk_lost = {name: _zk_cycle(power=None, **how) for name, how in (("no opening", {"opened": False}), ("over the longest cycle", {"minutes": _ZK_LONGEST + 0.1}),
                                                                ("the same instant", {"minutes": 0.0}), ("a replay that fails", {"fails": True}))}
-R.check("... without an opening, past the longest cycle, at the same instant or when the replay fails, the slabs are the house's one again and the air stays",
-        all((run["air"], run["slabs"]) == ((21.0, 20.0, 19.0), None) for run in _zk_lost.values())
+R.check("... without an opening, past the longest cycle, at the same instant or when the replay fails, the slabs are the house's one again, as the plan foresaw it, and the air stays",
+        all((run["air"], run["slabs"], run["house slab"]) == ((21.0, 20.0, 19.0), None, 31.0) for run in _zk_lost.values())
         and [len([a for a in run["asked"] if a[0] == "Zone groups"]) for run in _zk_lost.values()] == [0, 0, 0, 1], f"{_zk_lost}")
 
 # A house without groups takes none of it.
