@@ -11395,7 +11395,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "design",
+    "stage": "queued",
     "branch": null,
     "commit": null,
     "last_step": null,
