@@ -1,0 +1,25 @@
+s-review_packet rc=0 5s
+s-record_row rc=0 1s
+s-ci_probe rc=0 3s
+s-text_ledger rc=0 0s
+s-shell_hazard rc=0 0s
+s-fold_ledger rc=0 2s
+s-app_push rc=0 75s
+s-merge_train rc=0 103s
+s-app_approve rc=0 45s
+s-body_push rc=0 15s
+s-heartbeat rc=0 2s
+s-seat_venv rc=0 1s
+s-bus rc=1 158s
+s-ci_predict rc=0 205s
+s-pr_args rc=0 378s
+rerun (bus.sh head and main, harness_headers, entities):
+bus-main rc=0
+headers rc=0
+bus-head rc=0
+bus.sh at head, two more runs, instrumented:
+bus self-test: 271 checks, 0 failed
+bus self-test: 271 checks, 0 failed
+first bus.sh run:
+  FAIL null control: a dead holder's lock is taken over and released (P354)
+entities rc=0

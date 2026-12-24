@@ -1,0 +1,35 @@
+== agree
+  discovery: 914 governance code files, 3183 distinct grammars, 54 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=26.0
+AGREEMENT ok
+== agree-main
+  discovery: 914 governance code files, 3183 distinct grammars, 54 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=25.3
+AGREEMENT ok
+== n-agree
+  discovery: 914 governance code files, 3183 distinct grammars, 54 shared by two or more files
+RESULT divergent=0 unregistered=0 dead=0 refused=0 seconds=22.1
+AGREEMENT ok
+== m621
+  UNREGISTERED  "SUMMARY_LINE=.*" in tests/entities.py, tools/audit/seat/merge_train.py
+RESULT divergent=0 unregistered=1 dead=0 refused=0 seconds=29.0
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+== m628
+  UNREGISTERED  "v\\d+\\.\\d+\\.\\d+: stamp\\b" in .claude/workflows/policy_lint.mjs, tools/release/stamp.py
+RESULT divergent=0 unregistered=1 dead=0 refused=0 seconds=29.9
+AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+== scope
+selftest_scope static: 135 gated step(s), 0 problem(s)
+== scope-main
+selftest_scope static: 135 gated step(s), 0 problem(s)
+== n-scope
+selftest_scope static: 135 gated step(s), 0 problem(s)
+== structure
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+== lint
+TOTAL: 0 error(s) across 58 policy file(s)
+
+FIXTURE ok: 97 error(s) hold 288 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+entities: ALL 3292 ENTITY CHECKS PASSED
