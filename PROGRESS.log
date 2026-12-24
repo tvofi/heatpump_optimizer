@@ -7,3 +7,4 @@
 1798071828 CKPT plan_view rc=0 snapshot 00ce30c95efb
 1798072077 CKPT card.mjs rc=0 snapshot 2087c2af03d5
 1798072092 CKPT card_drift.mjs rc=0 snapshot 670da735dae5
+1798072448 CKPT harness_headers rc=1 snapshot 9882c7259ee6
