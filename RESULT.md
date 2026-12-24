@@ -8,7 +8,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 
 ## Planned commands (rc or NOT RUN)
 
-- NOT RUN  env_drift claims-only origin/main
+- rc=0  env_drift claims-only origin/main  (log: logs/000.log)
 - NOT RUN  suite: GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh vs origin/main
 - NOT RUN  tests/structure.py
 - NOT RUN  tests/class_ratchet.py
