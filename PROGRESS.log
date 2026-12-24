@@ -84,3 +84,4 @@
 1798112122 CKPT operation score fixed, failing test first (constant draw 100 -> 0 with solar); card editor being built snapshot 0db350024f9e
 1798112152 HB alive
 1798112756 HB alive
+1798112906 CKPT card editor: export price published, twin pricing in the card, tests being verified snapshot 1c7bee272d44
