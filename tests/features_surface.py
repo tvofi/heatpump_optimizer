@@ -8237,6 +8237,18 @@ R.check(
 )
 
 
+_sf_bare = _SfNS(issues=[])  # cannot key the holders' table
+_sf_issues.set_issue(_sf_bare, "x", True, entry_id="a")
+_sf_bare_up = _sf_shown(_sf_bare)
+_sf_issues.release(_sf_bare, "a")
+_sf_issues.clear_issue(_sf_bare, "x", "a")
+_sf_issues.set_issue(_sf_h, "x", True, placeholders={"of": "no entry"})
+_sf_issues.release(_sf_h, "a")
+R.check(
+    "D10-s2-02: a hass that keys no table still raises and clears, and a release leaves a notice raised for no entry",
+    _sf_bare_up == [None] and _sf_shown(_sf_bare) == [] and _sf_shown(_sf_h) == ["no entry"],
+    f"{_sf_bare_up} {_sf_shown(_sf_bare)} {_sf_shown(_sf_h)}",
+)
 #: Callee -> how many positional arguments name the entry; ``entry_id=`` always does.
 _SF_ATTRIBUTED = {"set_issue": 99, "create_issue": 4, "_create_issue": 4, "clear_issue": 3, "ConfigNotices": 1,
                   "OffStepNotice": 2, "FloorReturnWatch": 2, "_audit_price_units": 3, "note_price_outage": 7,
