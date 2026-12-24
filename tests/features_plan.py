@@ -11378,7 +11378,7 @@ R.check(
     repr(_nz_weighed),
 )
 _nz_parsed = {}
-for _nz_name, _nz_has in _nz_it.product(("c", "gone", "upper", "lower", "both", "Not an id", "", None, 3), (False, True)):
+for _nz_name, _nz_has in _nz_it.product(("c", "gone", "upper", "lower", "both", "Not an id", "", None, 3, ("c",)), (False, True)):
     _nz_entry = _NzEntry.from_mapping({"room_source_a_zone": _nz_name, "room_source_b_zone": _nz_name,
                                        **({"zone_groups": _nz_stored(_nz_three)} if _nz_has else {})})
     _nz_parsed[_nz_name, _nz_has] = _nz_entry.room_source_a_zone, _nz_entry.room_source_b_zone

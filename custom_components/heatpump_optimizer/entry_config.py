@@ -165,20 +165,25 @@ def _rs_kind_slot() -> Any:
     return _key(const.ROOM_SOURCE_KIND_NONE, _OneOf(frozenset(const.ROOM_SOURCE_KINDS)))
 
 
-def _zone_name(value: Any, default: str) -> str:
-    """A floor's name or a group's id as stored, else the default; ``_known_zones`` asks whether the group exists."""
-    return value if is_valid_group_id(value) else default
+class _GroupIds:
+    """Every well-formed zone name: any group's id, the floors' names and ``both`` among them."""
+
+    def __contains__(self, value: object) -> bool:
+        return is_valid_group_id(value)
+
+
+_ZONE_NAME = _OneOf(_GroupIds())
 
 
 def _rs_zone_slot() -> Any:
-    return _key(const.ROOM_SOURCE_ZONE_BOTH, _zone_name)
+    return _key(const.ROOM_SOURCE_ZONE_BOTH, _ZONE_NAME)
 
 
 def _known_zones(parsed: dict[str, Any]) -> dict[str, Any]:
     """``parsed`` with each room source on a zone the entry has: a name no stored group carries is ``both``."""
     known = {*const.ROOM_SOURCE_ZONES, *(group.group_id for group in parsed.get("zone_groups", ()))}
-    gone = [key for key in (const.CONF_ROOM_SOURCE_A_ZONE, const.CONF_ROOM_SOURCE_B_ZONE)
-            if key in parsed and parsed[key] not in known]
+    gone = [f.name for f in fields(EntryConfig)
+            if f.metadata.get("parse") is _ZONE_NAME and parsed.get(f.name, f.default) not in known]
     return parsed | dict.fromkeys(gone, const.ROOM_SOURCE_ZONE_BOTH)
 
 
