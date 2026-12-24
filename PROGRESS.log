@@ -12,3 +12,4 @@
 1798090087 HB alive
 1798090691 HB alive
 1798090697 INBOX acked through 1
+1798090926 CKPT ran: GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh against origin/main rc=1 snapshot 62c9711f6050
