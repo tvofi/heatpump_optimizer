@@ -40897,7 +40897,7 @@ R.check(
     and _pt_specs["power_cap_75"] == {"power_cap_kw": 4.5},
     repr(_pt_specs),
 )
-_pt_all = _PtCfg(comfort_temp_night_weekend=18.0, holiday_comfort_day=20.0,
+_pt_all = _PtCfg(comfort_temp_night_weekend=18.0, holiday_comfort_day=20.0, zones=(None,),
                  comfort_temp_day_weekend=21.5, holiday_comfort_night=17.0)
 R.check(
     "#2257: every level a degree moves is one the what-if applies to its scratch config",

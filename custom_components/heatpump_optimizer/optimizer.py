@@ -93,6 +93,7 @@ from .payload import (
     mark_cap_reasons,
 )
 from .wood_fuel import WOOD_SOURCE
+from .zone_solver import ZoneComfort, zone_comforts
 from .thermal_model import (
     CHANNEL_ACTIVE_KW,
     ThermalModel,
@@ -2952,6 +2953,9 @@ class OptimizationConfig:
     holiday_day_end_hour: int | None = None
     holiday_dates: frozenset[date] = field(default_factory=frozenset)
     unwidened_min_temp: float | None = None  # °C before solve_bands widening; None: unwidened
+    zones: tuple[ZoneComfort, ...] = ()  # the stored groups' own figures; empty: the house is all there is
+    zone_bands: tuple[dict[str, float], ...] = ()  # solve_bands' fields per group; empty: none applied
+    zone_shift_c: float = 0.0  # °C a degree tile moves every group's own targets
 
     # Optimization parameters
     horizon_hours: float = 24.0
@@ -3077,6 +3081,7 @@ class OptimizationConfig:
             price_weight=cfg.price_weight,
             comfort_weight=cfg.comfort_weight,
             clamp_planned_levels=levels_clamped(cfg),
+            zones=zone_comforts(cfg.zone_groups),
         )
 
     def _comfort_pair(

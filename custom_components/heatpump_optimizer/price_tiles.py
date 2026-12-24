@@ -230,7 +230,8 @@ def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
     tiles move what the record's plan was solved with -- during an away
     setback the configured target would make "one degree lower" a raise
     against the setback plan, and the published trade would carry the wrong
-    sign.
+    sign. ``zone_shift_c`` moves the figures a zone group stores of its own by
+    the same degree; a house without groups has no such key.
     """
     # Every comfort level the schedule has set: the target, day and night,
     # and the weekend and holiday overrides that replace them on their days.
@@ -244,7 +245,8 @@ def specs(config: Any, max_kw: float) -> list[tuple[str, dict[str, float]]]:
     }
 
     def degree(step: float) -> dict[str, float]:
-        return {key: round(float(v) + step, 1) for key, v in levels.items() if v is not None}
+        shift = {"zone_shift_c": step} if getattr(config, "zones", ()) else {}
+        return {key: round(float(v) + step, 1) for key, v in levels.items() if v is not None} | shift
 
     return list(zip(TILE_NAMES, (
         degree(-1.0), degree(1.0), {"power_cap_kw": round(0.75 * max_kw, 2)})))

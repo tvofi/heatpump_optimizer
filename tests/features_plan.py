@@ -8909,5 +8909,152 @@ R.check(
     f"outcomes={_r12sc_rp}",
 )
 
+# --- R12-NZONE-SOLVER: each zone group's own comfort figures ------------------
+R.section("Zone groups: the comfort figures a group stores (R12-NZONE-SOLVER)")
+import itertools as _nz_it  # noqa: E402
+from dataclasses import replace as _nz_replace  # noqa: E402
+
+from heatpump_optimizer import away as _nz_away, price_tiles as _nz_tiles, whatif as _nz_whatif  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _NzSpec, serialize_zone_groups as _nz_stored  # noqa: E402
+
+_NZ_DAY = datetime(2026, 12, 24)  # a Thursday
+_NZ_GONE = _nz_away.AwayState(active=True, target_temperature=16.0)
+_NZ_TANK = SimpleNamespace(dhw_min_temp=45.0, dhw_idle_min_temp=40.0)
+_NZ_HOLIDAY = {"holiday_dates": frozenset({_NZ_DAY.date()}), "holiday_comfort_day": 17.0, "holiday_comfort_night": 16.0}
+_NZ_GROUPS = {
+    "none": {},
+    "cold": {"comfort_min_c": 16.0, "comfort_day_c": 17.0, "comfort_night_c": 16.5},
+    "warm": {"comfort_min_c": 21.0, "comfort_day_c": 22.5, "comfort_night_c": 22.0},
+    "store": {"comfort_min_c": 13.0, "comfort_day_c": 14.0, "comfort_night_c": 14.0},
+    "low": {"comfort_min_c": 24.0},
+    "high": {"comfort_max_c": 18.0},
+}
+
+
+def _nz_house(groups=_NZ_GROUPS, **figures):
+    """The configuration a stored group list gives, through the entry's one parse."""
+    stored = _nz_stored([_NzSpec(name, name, **own) for name, own in groups.items()])
+    return _nz_replace(_DspCfg.from_mapping({"zone_groups": stored}), **figures)
+
+
+def _nz_figures(config):
+    """Day target, day floor, night target, night floor on the test's date."""
+    return tuple(round(f, 2) for hour in (12, 2) for when in [_NZ_DAY.replace(hour=hour)]
+                 for f in (config.get_comfort_temp(hour, when), config.get_temp_bounds(hour, when)[0]))
+
+
+def _nz_solved(config, state=None, widen_by=()):
+    """solve_bands' figures: the house's, then by group those of a group that stores them all."""
+    bands = _nz_away.solve_bands(config, _NZ_TANK, state, widen_by)[0]
+    house = _nz_replace(config, **bands)
+    return _nz_figures(house), {
+        zone.group_id: _nz_figures(_nz_replace(house, **{k: v for k, v in entry.items() if k != "mold_cap_c"}))
+        for zone, entry in zip(house.zones, house.zone_bands)}
+
+
+# Read off the approved design's table, each figure written out by hand:
+# (house figures, mode, widening, house, {group: figures}).
+_NZ_CASES = (
+    ({}, None, (), (21.0, 19.0, 19.5, 18.5),
+     {"cold": (17.0, 16.0, 16.5, 15.5), "warm": (22.5, 21.0, 22.0, 20.5), "store": (14.0, 13.0, 14.0, 12.5)}),
+    ({}, None, (1.5,), (21.0, 17.5, 19.5, 17.0),
+     {"cold": (17.0, 15.0, 16.5, 15.0), "store": (14.0, 13.0, 14.0, 12.5)}),
+    ({"min_temp": 17.0}, None, (1.5,), (21.0, 15.5, 19.5, 15.0), {"cold": (17.0, 15.0, 16.5, 15.0)}),
+    ({}, None, (1.5, 1.0), (21.0, 16.5, 19.5, 16.0), {"cold": (17.0, 15.0, 16.5, 15.0)}),
+    ({}, _NZ_GONE, (), (16.0, 16.0, 16.0, 15.5),
+     {"cold": (16.0, 16.0, 16.0, 15.5), "warm": (16.0, 16.0, 16.0, 15.5), "store": (14.0, 13.0, 14.0, 12.5)}),
+    ({}, _NZ_GONE, (1.5,), (16.0, 15.0, 16.0, 15.0), {"cold": (16.0, 15.0, 16.0, 15.0)}),
+    (_NZ_HOLIDAY, None, (), (17.0, 17.0, 16.0, 16.0),
+     {"cold": (17.0, 16.0, 16.0, 15.5), "warm": (17.0, 17.0, 16.0, 16.0)}),
+)
+_nz_got = [_nz_solved(_nz_house(**figures), state, widen) for figures, state, widen, _, _ in _NZ_CASES]
+R.check(
+    "a group's own figures take the rules of economy, an open window, away and a holiday; the group that "
+    "stores none is the house in each (null)",
+    all(house == want_house and groups["none"] == house and all(groups[g] == f for g, f in want.items())
+        for (house, groups), (_, _, _, want_house, want) in zip(_nz_got, _NZ_CASES)),
+    repr(_nz_got),
+)
+
+
+def _nz_entries(config, state=None, widen_by=()):
+    bands = _nz_away.solve_bands(config, _NZ_TANK, state, widen_by)[0]
+    return dict(zip((z.group_id for z in config.zones), bands["zone_bands"]))
+
+
+_nz_weekend = {"comfort_temp_day_weekend": 22.0, "comfort_temp_night_weekend": 20.5, "max_temp": 24.0}
+_nz_plain = _nz_entries(_nz_house(**_nz_weekend))
+R.check(
+    "a group's entry holds only the fields its stored figures decide: a weekend figure moves with the "
+    "everyday one, inside the group's bounds, and a group that stores none has an empty entry",
+    _nz_plain == {
+        "none": {}, "low": {"min_temp": 24.0}, "high": {"max_temp": 18.0, "mold_cap_c": 18.0},
+        "cold": {"min_temp": 16.0, "comfort_temp_day": 17.0, "comfort_temp_day_weekend": 18.0, "target_temp": 17.0,
+                 "comfort_temp_night": 16.5, "comfort_temp_night_weekend": 17.5, "mold_cap_c": 17.0},
+        "warm": {"min_temp": 21.0, "comfort_temp_day": 22.5, "comfort_temp_day_weekend": 23.5, "target_temp": 22.5,
+                 "comfort_temp_night": 22.0, "comfort_temp_night_weekend": 23.0, "mold_cap_c": 22.5},
+        "store": {"min_temp": 13.0, "comfort_temp_day": 14.0, "comfort_temp_day_weekend": 15.0, "target_temp": 14.0,
+                  "comfort_temp_night": 14.0, "comfort_temp_night_weekend": 15.0, "mold_cap_c": 14.0}},
+    repr(_nz_plain),
+)
+_nz_bounded = _nz_entries(_nz_house({
+    "low": {"comfort_min_c": 24.0, "comfort_day_c": 25.0}, "high": {"comfort_max_c": 18.0, "comfort_night_c": 17.0},
+    "under": {"comfort_max_c": 18.0, "comfort_night_c": 18.0}}, comfort_temp_night_weekend=15.0))
+R.check(
+    "a bound the group does not store stays 0.5 K from the one it does, on both sides",
+    _nz_bounded["low"]["comfort_temp_day"] == _nz_bounded["low"]["target_temp"] == 24.5
+    and _nz_bounded["high"]["comfort_temp_night"] == 17.5
+    and _nz_bounded["under"]["comfort_temp_night"] == 18.0
+    and _nz_bounded["under"]["comfort_temp_night_weekend"] == 17.5,
+    repr(_nz_bounded),
+)
+_nz_left = _nz_entries(_nz_house(), _NZ_GONE, (1.5,))
+R.check(
+    "the mold guard's cap is the group's target before away; away and economy move the rest",
+    [_nz_left[g].get("mold_cap_c") for g in ("none", "low", "cold", "warm", "store", "high")]
+    == [None, None, 17.0, 22.5, 14.0, 18.0]
+    and _nz_left["low"] == {"unwidened_min_temp": 16.0, "min_temp": 15.0}
+    and _nz_left["warm"]["target_temp"] == 16.0,
+    repr(_nz_left),
+)
+R.check(
+    "a house that stores no groups solves with the fields it had before groups existed (null)",
+    all("zone_bands" not in _nz_away.solve_bands(_DspCfg(), _NZ_TANK, state, widen)[0]
+        for state, widen in _nz_it.product((None, _NZ_GONE), ((), (1.5,))))
+    and _DspCfg.from_mapping({}) == _DspCfg.from_mapping({"zone_groups": []})
+    and _DspCfg.from_mapping({}).zones == (),
+)
+
+_nz_tile_house = _nz_replace(_nz_house(), **_nz_away.solve_bands(_nz_house(), _NZ_TANK)[0])
+_nz_asks = dict(_nz_tiles.specs(_nz_tile_house, 6.0))
+_nz_null_asks = dict(_nz_tiles.specs(_DspCfg(), 6.0))
+_nz_shifts = [_nz_whatif.scratch_copies(_nz_tile_house, _DspTP(), ask)[0] for ask in _nz_asks.values()]
+R.check(
+    "a degree tile on a house with groups also asks for the degree its groups move by, and the scratch "
+    "configuration takes it beside the bands; the cap tile and a house without groups ask as before (null)",
+    [c.zone_shift_c for c in _nz_shifts] == [-1.0, 1.0, 0.0]
+    and all(c.zone_bands == _nz_tile_house.zone_bands != () for c in _nz_shifts)
+    and {name: {k: v for k, v in ask.items() if k != "zone_shift_c"} for name, ask in _nz_asks.items()} == _nz_null_asks
+    and not any("zone_shift_c" in ask for ask in _nz_null_asks.values()),
+    repr(_nz_asks),
+)
+
+
+def _nz_hubs(stored, banded):
+    c = Coord(FakeHass({}), _DsFakeEntry({"zone_groups": stored}))
+    return c._solve_hubs(4, banded=banded)[0]
+
+
+_nz_list = _nz_stored([_NzSpec(name, name, **own) for name, own in _NZ_GROUPS.items()])
+_nz_live = _nz_hubs(_nz_list, True)
+R.check(
+    "the scheduled solve's configuration carries the bands of every stored group; an unbanded one, and a "
+    "house without groups, carry none (null)",
+    len(_nz_live.zone_bands) == len(_nz_live.zones) == len(_NZ_GROUPS)
+    and _nz_live.zone_bands[1]["min_temp"] == 16.0
+    and _nz_hubs(_nz_list, False).zone_bands == () == _nz_hubs([], True).zone_bands,
+    repr(_nz_live.zone_bands),
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
