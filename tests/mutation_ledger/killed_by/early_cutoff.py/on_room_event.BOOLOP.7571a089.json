@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:on_room_event BOOLOP 7571a089",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if reason is None and _other_zone_cold(inp, limit, now):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if reason is None or _other_zone_cold(inp, limit, now):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=6."
+}

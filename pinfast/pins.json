@@ -24,14 +24,34 @@
     "old": "    heated = [plan.zone_temps.get(group.group_id) for group in params.zone_groups if group.emitter_share > 0.0]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`heated = [plan.zone_temps.get(group.group_id) for group in params.zone_groups if group.emitter_share >= 0.0]`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/early_cutoff.py:_other_zone_cold RETURN_DEL cf19f108": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    return float(inp.state.lower_floor_temperature) < limit - MARGIN_K",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/early_cutoff.py:_thermometer RETURN_DEL b4013626": {
     "killed_by": "tests/features_actuation.py",
     "old": "    return (groups[0].sensor_entity if groups else None) or cfg.indoor_temp_entity",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=4."
   },
+  "custom_components/heatpump_optimizer/early_cutoff.py:on_room_event BOOLOP 7571a089": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if reason is None and _other_zone_cold(inp, limit, now):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if reason is None or _other_zone_cold(inp, limit, now):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/early_cutoff.py:threshold RETURN_DEL 38970c7f": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/inputs.py:room_temperature_c RETURN_DEL 6a799cfb": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return temperature_c(getattr(state, \"state\", None), state_unit(state))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails RETURN_DEL 0573cad7": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    return [(float(z), floors[0]) for z in zones if z is not None]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
   }
 }
