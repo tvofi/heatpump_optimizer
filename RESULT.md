@@ -48,5 +48,6 @@ FAIL gate-fast rc=124:   [01:53:54] start  python3 tests/case_select.py run test
 CMD gate-arch: rc=0
 CMD structure: rc=0
 CMD policy-lint: rc=0
-NOT RUN: brief closure-no-copies
+CMD brief-lint: rc=0
+NOT RUN: closure-no-copies
 VERDICT: FAIL
