@@ -29,3 +29,4 @@
 1798097001 HB alive
 1798097606 HB alive
 1798098210 HB alive
+1798098728 HB RESULT code handoff/r12-fix-solver-tank-credit eacf481480 pushed, stacked on a1a4c839. BODY refused by body_push (BAD-DEST only: carries name R12-NZONE-SOLVER and R12-SEAM-solver-objective, valid on audit-r12-roster, tool reads audit-r11-roster); kept at handoff-wip/r12-fix-solver-tank-credit-body 1a0ff5aba9. RED: tests/backtest.py storage check 0.959 vs 1.0 (base 1.821), a worse local optimum, not storage ending. QUESTION: wait for a start-set repair, take one here, or re-base the check on the owner's word? Also: two-floor residual -0.5971 is the settlement caps; stress floors red here as at a1a4c839.
