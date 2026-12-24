@@ -1,0 +1,22 @@
+## service schemas at 554e1989a404fdf810826d8fe07c01b9a665dadb, calls of the card at 554e1989a404fdf810826d8fe07c01b9a665dadb
+null | simulate_plan | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+null | apply_schedule | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+stored fraction 0.4, one off row | simulate_plan | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> REFUSED value must be at least 0.6 for dictionary value @ data['silent_mode_power_fraction']
+stored fraction 0.4, one off row | apply_schedule | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> REFUSED value must be at least 0.6 for dictionary value @ data['silent_mode_power_fraction']
+stored fraction 0.4, one silent row | simulate_plan | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> REFUSED value must be at least 0.6 for dictionary value @ data['silent_mode_power_fraction']
+stored fraction 0.4, one silent row | apply_schedule | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> REFUSED value must be at least 0.6 for dictionary value @ data['silent_mode_power_fraction']
+stored comfort 14 | simulate_plan | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 14, 'day_end_hour': 22} -> REFUSED value must be at least 15 for dictionary value @ data['target_temp']
+stored comfort 14 | apply_schedule | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 14, 'day_end_hour': 22} -> REFUSED value must be at least 16 for dictionary value @ data['comfort_temp_day']
+stored end 0 | simulate_plan | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 0} -> REFUSED value must be at least 1 for dictionary value @ data['day_end_hour']
+stored end 0 | apply_schedule | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 24} -> accepted
+## service schemas at 18316ac139aae34ba22847e37cf577de8c60dd02, calls of the card at 554e1989a404fdf810826d8fe07c01b9a665dadb
+null | simulate_plan | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+null | apply_schedule | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+stored fraction 0.4, one off row | simulate_plan | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+stored fraction 0.4, one off row | apply_schedule | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+stored fraction 0.4, one silent row | simulate_plan | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+stored fraction 0.4, one silent row | apply_schedule | {'silent_mode_power_fraction': 0.4, 'comfort_temp_day': 21, 'day_end_hour': 22} -> accepted
+stored comfort 14 | simulate_plan | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 14, 'day_end_hour': 22} -> accepted
+stored comfort 14 | apply_schedule | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 14, 'day_end_hour': 22} -> accepted
+stored end 0 | simulate_plan | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 0} -> accepted
+stored end 0 | apply_schedule | {'silent_mode_power_fraction': 1, 'comfort_temp_day': 21, 'day_end_hour': 24} -> accepted

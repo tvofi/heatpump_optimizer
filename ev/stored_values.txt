@@ -1,0 +1,48 @@
+## 554e1989a404fdf810826d8fe07c01b9a665dadb
+fraction 0.4: stored read 0.4
+  quiet row ceiling at 0.4, 5 kW pump: 3.0 | pump's own silent window: 3.0
+  quiet row ceiling at 0.6, 5 kW pump: 3.0 | pump's own silent window: 3.0
+  quiet row ceiling at 0.8, 5 kW pump: 4.0 | pump's own silent window: 4.0
+day end 0: hours at the day temperature 0 | comfort_band: ['day_window_empty']
+day end 24: hours at the day temperature 17 | comfort_band: []
+day end 0 sent by a service, night equal to day: ['day_window_empty'] | night lower: ['day_window_empty']
+comfort 14: planned day temperature 14.0 | comfort_band: []
+charging offset, loaded parameters against the refresh's:
+  active: 5.0 / 5.0
+  switch off: 10.0 / 10.0
+  no valve: 10.0 / 10.0
+  small buffer: 10.0 / 10.0
+  no hot water: 10.0 / 10.0
+peak charge, 400 random tariffs, digest a7ccae116ba0ca3b
+## 18316ac139aae34ba22847e37cf577de8c60dd02
+fraction 0.4: stored read 0.4
+  quiet row ceiling at 0.4, 5 kW pump: 3.0 | pump's own silent window: 3.0
+  quiet row ceiling at 0.6, 5 kW pump: 3.0 | pump's own silent window: 3.0
+  quiet row ceiling at 0.8, 5 kW pump: 4.0 | pump's own silent window: 4.0
+day end 0: hours at the day temperature 0 | comfort_band: ['day_window_empty']
+day end 24: hours at the day temperature 17 | comfort_band: []
+day end 0 sent by a service, night equal to day: ['day_window_empty'] | night lower: ['day_window_empty']
+comfort 14: planned day temperature 14.0 | comfort_band: []
+charging offset, loaded parameters against the refresh's:
+  active: 5.0 / 5.0
+  switch off: 10.0 / 10.0
+  no valve: 5.0 / 10.0
+  small buffer: 5.0 / 10.0
+  no hot water: 5.0 / 10.0
+peak charge, 400 random tariffs, digest a7ccae116ba0ca3b
+## main 4230235afbe0edc4e69dd97d00a50e8d09b10683
+fraction 0.4: stored read 0.4
+  quiet row ceiling at 0.4, 5 kW pump: 3.0 | pump's own silent window: 3.0
+  quiet row ceiling at 0.6, 5 kW pump: 3.0 | pump's own silent window: 3.0
+  quiet row ceiling at 0.8, 5 kW pump: 4.0 | pump's own silent window: 4.0
+day end 0: hours at the day temperature 0 | comfort_band: ['day_window_empty']
+day end 24: hours at the day temperature 17 | comfort_band: []
+day end 0 sent by a service, night equal to day: ['day_window_empty'] | night lower: ['day_window_empty']
+comfort 14: planned day temperature 14.0 | comfort_band: []
+charging offset, loaded parameters against the refresh's:
+  active: 5.0 / 5.0
+  switch off: 10.0 / 10.0
+  no valve: 5.0 / 10.0
+  small buffer: 5.0 / 10.0
+  no hot water: 5.0 / 10.0
+peak charge, 400 random tariffs, digest 2a13cc39252c9023
