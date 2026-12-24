@@ -24,7 +24,7 @@ EOS
 chmod +x gh
 # the function text: from REDS_JQ= through the end of ancestry_reds, plus gh_credential
 awk '/^REDS_JQ=/{p=1} /^reds_line\(\)/{p=0} /^# Step 7c/{p=0} p' "$SRC" > fn.sh
-sed -i 's/^reds_line.*//' fn.sh
+sed -i.bak 's/^reds_line.*//' fn.sh && rm -f fn.sh.bak
 . ./fn.sh
 export GITHUB_TOKEN=x PREPR_GH=$W/gh FIX=$W/fix PREPR_ANCESTRY_TTL_S=0 HPO_STATE_DIR=$W/state
 for br in long two; do : >"$W/calls"; export CALLS=$W/calls
