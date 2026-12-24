@@ -1,1 +1,2 @@
 1798073191 INIT r12-ciproxy-4872-84d75818
+1798080748 DONE ciproxy-4872-84d75818 published RESULT.md: VERDICT FAIL (gate:run.sh rc=1 on golden.py and features.py; finite_boundary not completed, run killed at 2h limit)
