@@ -5950,6 +5950,35 @@ function L(key, vars) {
   return text;
 }
 
+/** A value nobody published: null or undefined. */
+const isUnset = (v) => v === null || v === undefined;
+
+/** A published value as a finite number, or null. `Number(null)` and
+ * `Number("")` are 0, and 0 is finite -- without the first test a value the
+ * backend published as None would read as a measured zero. */
+function readNumber(raw) {
+  if (isUnset(raw) || raw === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** True while an entity has no live state: missing, unavailable or unknown. */
+const hasNoState = (st) =>
+  !st || st.state === "unavailable" || st.state === "unknown";
+
+/** An entity's live state as a finite number, or null. */
+function stateNumber(st) {
+  if (hasNoState(st)) return null;
+  const n = Number(st.state);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** The state object of the plan sensor of one kind ("space", "dhw", "solar"). */
+const planState = (plan, kind) => plan.stateOf(plan.resolveEntity(kind));
+
+/** The system layout the integration publishes, or null before it does. */
+const setupTopology = (plan) => plan.attrRaw("setup_topology", null);
+
 /** The line a failed service call shows, in the viewer's language
  * (D4-s3-01). Home Assistant formats a raised integration exception's
  * `message` from the English translations before it knows who is looking.
@@ -6989,7 +7018,7 @@ function onePrecision(formatted, unit) {
  */
 function fitSlotRow(label, values, inner, size) {
   const alts = (Array.isArray(values) ? values : [values]).filter(
-    (v) => v !== undefined && v !== null
+    (v) => !isUnset(v)
   );
   const labelW = setupTextW(label, size, false);
   // The label never demands more room than it actually needs, so a short
@@ -7490,19 +7519,13 @@ function forecastStepMs(fc) {
   return 15 * 60 * 1000;
 }
 
-function finiteProbe(probe) {
-  if (probe === null || probe === undefined || probe === "") return null;
-  const v = Number(probe);
-  return Number.isFinite(v) ? v : null;
-}
-
 /** Display-only DHW overlay: true σ(0) at the probe, then clip in-window
  * `lo` to the guaranteed-window min. Does not mutate `dhwFc`. Option 2
  * (collapse-after-heat) is not applied. */
 function overlayDhwDisplay(dhwFc, opts = {}) {
   const out = (Array.isArray(dhwFc) ? dhwFc : []).map((p) => ({ ...p }));
   const stepMin = Math.round(forecastStepMs(out) / 60000);
-  const probe = finiteProbe(opts.probe);
+  const probe = readNumber(opts.probe);
   const now = Number(opts.now);
   if (probe != null && Number.isFinite(now)) {
     const centre = Math.round(probe * 100) / 100;
@@ -10289,7 +10312,7 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
       : spFc;
   const either = (field) => {
     // prefer space forecast, fall back to dhw
-    if (spFc.some((p) => p[field] !== undefined && p[field] !== null))
+    if (spFc.some((p) => !isUnset(p[field])))
       return spFc;
     return dhwFc;
   };
@@ -10327,7 +10350,7 @@ function buildSeries({ spFc, dhwFc, solarFc, windowStart, windowEnd, hidden, zoo
         }
         const v = p[field];
         const usable =
-          v !== null && v !== undefined && !Number.isNaN(Number(v));
+          !isUnset(v) && !Number.isNaN(Number(v));
         raw.push({
           t,
           v: usable ? Number(v) : null,
@@ -10571,7 +10594,7 @@ function bandRow(s, t, unit) {
  * (Home Assistant itself is not running yet) or null (today's output). Every
  * doubt is null. `host` is the PlanSource. */
 function startupPhase(host) {
-  const st = host.stateOf(host.resolveEntity("space"));
+  const st = planState(host, "space");
   if (st && st.state === "no plan") {
     const a = st.attributes || {};
     const since = typeof a.first_solve_pending_since === "string" ? Date.parse(a.first_solve_pending_since) : NaN;
@@ -10592,7 +10615,7 @@ function startupText(plan, key) {
 /** The instant the first-solve marker stops holding, or null. */
 function startupDeadline(host) {
   if (startupPhase(host) !== "first_solve") return null;
-  const a = host.stateOf(host.resolveEntity("space")).attributes;
+  const a = planState(host, "space").attributes;
   return Date.parse(a.first_solve_pending_since) + a.first_solve_pending_bound_s * 1000;
 }
 
@@ -10838,7 +10861,7 @@ class PlanSource {
 
   forecast(entityId) {
     const st = this.stateOf(entityId);
-    if (!st || st.state === "unavailable" || st.state === "unknown") return null;
+    if (hasNoState(st)) return null;
     const attrs = st.attributes || {};
     let fc = attrs.forecast;
     if (typeof fc === "string") {
@@ -10863,22 +10886,19 @@ class PlanSource {
   }
 
   attr(name, fallback) {
-    const st = this.stateOf(this.resolveEntity("space"));
-    const raw = ((st && st.attributes) || {})[name];
     // `Number(null)` is 0, and 0 is finite -- so without this guard an
     // attribute the coordinator published as None would read as a real
     // measurement of zero rather than "not known", silently producing a 0 °C
     // comfort target or a hot water ceiling of nothing.
-    if (raw === null || raw === undefined || raw === "") return fallback;
-    const value = Number(raw);
-    return Number.isFinite(value) ? value : fallback;
+    const value = readNumber(this.attrRaw(name, null));
+    return value === null ? fallback : value;
   }
 
   /** A plan-sensor attribute as-is, for the ones that are not numbers. */
   attrRaw(name, fallback) {
-    const st = this.stateOf(this.resolveEntity("space"));
+    const st = planState(this, "space");
     const raw = ((st && st.attributes) || {})[name];
-    return raw === null || raw === undefined ? fallback : raw;
+    return isUnset(raw) ? fallback : raw;
   }
 
   woodFuel() {
@@ -10911,7 +10931,7 @@ class PlanSource {
    */
   manualOverride() {
     for (const which of ["space", "dhw"]) {
-      const st = this.stateOf(this.resolveEntity(which));
+      const st = planState(this, which);
       const info = ((st && st.attributes) || {}).manual_override;
       if (info && info.active) return info;
     }
@@ -10958,7 +10978,7 @@ class PlanSource {
    * sensor.
    */
   lowerFloorModelled() {
-    const topo = this.attrRaw("setup_topology", null);
+    const topo = setupTopology(this);
     const slots = topo && Array.isArray(topo.slots) ? topo.slots : null;
     if (!slots) return false;
     const slot = slots.find(
@@ -10974,7 +10994,7 @@ class PlanSource {
    * (R11-D12-apply-schedule-dhw).
    */
   hotWaterAbsent() {
-    const topo = this.attrRaw("setup_topology", null);
+    const topo = setupTopology(this);
     return !!topo && topo.dhw === false;
   }
 
@@ -10999,7 +11019,7 @@ class PlanSource {
   noPlanHtml() {
     const phase = startupPhase(this);
     if (phase) {
-      const dhw = this.stateOf(this.resolveEntity("dhw"));
+      const dhw = planState(this, "dhw");
       const hideDhw = phase === "ha_starting"
         && (!dhw || (dhw.attributes && dhw.attributes.restored === true));
       return `<div class="empty">${L(`startup.${phase}`)}${hideDhw ? "" : `<br>
@@ -11023,7 +11043,7 @@ class PlanSource {
     if (!st) {
       return prefix + L("errors.diag_not_found", { label, id: esc(id), kind });
     }
-    if (st.state === "unavailable" || st.state === "unknown") {
+    if (hasNoState(st)) {
       return prefix + L("errors.diag_unavailable", {
         label,
         id: esc(id),
@@ -11130,12 +11150,7 @@ class PlanSource {
 
   /** A headline sensor's state as a finite number, or null. */
   statNumber(suffix) {
-    const st = this.statEntity(suffix);
-    if (!st || st.state === "unavailable" || st.state === "unknown") {
-      return null;
-    }
-    const v = Number(st.state);
-    return Number.isFinite(v) ? v : null;
+    return stateNumber(this.statEntity(suffix));
   }
 }
 
@@ -11442,13 +11457,8 @@ class HistorySource {
    * sensor. An unavailable/unknown state is logged as a hole (null), never
    * dropped and never read as zero -- the v5.2.0 rule. */
   absorb(per) {
-    const num = (v) => {
-      if (v === null || v === undefined || v === "") return null;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : null;
-    };
-    const missing = (row) =>
-      row.state === "unavailable" || row.state === "unknown";
+    const num = readNumber;
+    const missing = hasNoState;
     const add = (field, rows, valueOf) => {
       const log = this.log[field] || (this.log[field] = []);
       for (const row of rows || []) {
@@ -11868,7 +11878,7 @@ class ViewWindow {
     // the default view itself. `min` keeps a stale bound from the other
     // direction (a clock tick between the two measurements).
     const leftBound =
-      historyLeft === undefined || historyLeft === null
+      isUnset(historyLeft)
         ? defaultStart
         : Math.min(defaultStart, historyLeft);
     // `defaultEnd` is kept as well as `rightBound`: the two differ whenever the
@@ -11935,7 +11945,7 @@ class ViewWindow {
     const current = this.current();
     const span = clampNum(current.span * factor, lim.minSpan, lim.maxSpan);
     const anchor =
-      anchorT === undefined || anchorT === null
+      isUnset(anchorT)
         ? current.start + current.span / 2
         : clampNum(anchorT, current.start, current.start + current.span);
     // Keep the anchor at the same fraction across the window.
@@ -13359,7 +13369,7 @@ function idleWhyHtml(rows, ctx) {
     // The tank against the published minimum, only when it is above it.
     const temp = Number(fc[i].dhw_temp);
     const min = ctx.dhwMin;
-    if (ch === "dhw" && min !== null && min !== undefined &&
+    if (ch === "dhw" && !isUnset(min) &&
         Number.isFinite(temp) && Number.isFinite(Number(min)) && temp > min) {
       lines.push(L("why.tank_above", { temp: temp.toFixed(1), min }));
     }
@@ -13647,13 +13657,6 @@ function indoorState(host) {
   return (id && states && states[id]) || null;
 }
 
-/** An indoor state as a finite number, or null while it has no live value. */
-function indoorValue(st) {
-  if (!st || st.state === "unavailable" || st.state === "unknown") return null;
-  const n = Number(st.state);
-  return Number.isFinite(n) ? n : null;
-}
-
 /** The plan's price for the step covering `now`, or null.
  *
  * The space plan's forecast first and the hot-water plan's after it, the
@@ -13676,7 +13679,7 @@ function priceNow(plan, now) {
       if (!(now < Date.parse(fc[hit].t) + step)) continue;
     }
     const v = Number(fc[hit].price);
-    if (fc[hit].price !== null && fc[hit].price !== undefined && Number.isFinite(v)) {
+    if (!isUnset(fc[hit].price) && Number.isFinite(v)) {
       return v;
     }
   }
@@ -13687,11 +13690,10 @@ function priceNow(plan, now) {
 function planTotal(plan, attr) {
   let sum = null;
   for (const kind of ["space", "dhw"]) {
-    const st = plan.stateOf(plan.resolveEntity(kind));
-    if (!st || st.state === "unavailable" || st.state === "unknown") continue;
-    const raw = st.attributes && st.attributes[attr];
-    const v = Number(raw);
-    if (raw === null || raw === undefined || raw === "" || !Number.isFinite(v)) continue;
+    const st = planState(plan, kind);
+    if (hasNoState(st)) continue;
+    const v = readNumber(st.attributes && st.attributes[attr]);
+    if (v === null) continue;
     sum = (sum === null ? 0 : sum) + v;
   }
   return sum;
@@ -13716,7 +13718,7 @@ function tilesHtml(plan, cfg, indoor, now) {
     tiles.push({ key: "cost", label: L("tiles.cost"), title: L("tiles.cost_title"),
       value: cost.toFixed(2), unit: plan.currency() });
   }
-  const temp = indoorValue(indoor);
+  const temp = stateNumber(indoor);
   if (temp !== null) {
     const unit = (indoor.attributes && indoor.attributes.unit_of_measurement) || "°C";
     tiles.push({ key: "indoor", label: L("tiles.indoor"), value: temp.toFixed(1), unit });
@@ -14163,9 +14165,9 @@ function statusPill(plan, now) {
     return { key: "manual", tone: "accent", title: "",
       text: known ? L("status.manual", { time: fmtExpiry(until) }) : L("status.manual_open") };
   }
-  const usable = (st) => st && st.state !== "unavailable" && st.state !== "unknown" ? st : null;
-  const space = usable(plan.stateOf(plan.resolveEntity("space")));
-  const dhw = usable(plan.stateOf(plan.resolveEntity("dhw")));
+  const usable = (st) => hasNoState(st) ? null : st;
+  const space = usable(planState(plan, "space"));
+  const dhw = usable(planState(plan, "dhw"));
   const plans = [space, dhw].filter(Boolean);
   if (!plans.length) return null;
   if (plans.every((st) => st.state === "no plan")) {
@@ -14219,15 +14221,6 @@ function statusPillHtml(pill) {
 function statusSignature(plan, now) {
   const pill = statusPill(plan, now);
   return pill ? `${pill.key}:${pill.text}` : "-";
-}
-
-/** A published value as a finite number, or null. `Number(null)` and
- * `Number("")` are 0, and 0 is finite -- without the first test a value the
- * backend published as None would read as a measured zero. */
-function readNumber(raw) {
-  if (raw === null || raw === undefined || raw === "") return null;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : null;
 }
 
 /** The score sensor's three sub-scores, in display order.
@@ -14801,7 +14794,7 @@ function feedbackRowHtml(gaps) {
  * there, so nothing to offer), "configured" (only its sensor is still off) or
  * "" (both steps to go). Asks whether it exists, never what it says. */
 function optInProgress(plan, id) {
-  const topo = plan.attrRaw("setup_topology", null);
+  const topo = setupTopology(plan);
   if (id === "wood") {
     if (plan.statEntity("_wood_burn_advisor")) return "on";
     return topo && topo.wood && topo.wood.present ? "configured" : "";
@@ -14958,15 +14951,21 @@ function fmtMinutes(m) {
   return h ? (t % 60 ? `${h} h ${t % 60} min` : `${h} h`) : `${t} min`;
 }
 
+/** The input-problem sensor's attributes, or null while it has no state. */
+function inputProblemAttrs(plan) {
+  const st = planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX);
+  return hasNoState(st) ? null : st.attributes || {};
+}
+
 /** The header pill over every page of the dialog, or "" with no sensor. */
 function healthPillHtml(plan) {
-  const st = planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX);
-  if (!st || st.state === "unavailable" || st.state === "unknown") return "";
+  const a = inputProblemAttrs(plan);
+  if (!a) return "";
   // Every problem kind counts (unavailable, out of range, stale, ...), one
   // per Health-page row, so the words name no single kind: "stale" here
   // contradicted a row whose own pill read "Unavailable"
   // (R10-HOTFIX-CARD-HEALTH-TEXT).
-  const n = ((st.attributes || {}).problems || []).length;
+  const n = (a.problems || []).length;
   const text = n === 0 ? L("health.pill_ok")
     : L(n === 1 ? "health.pill_one" : "health.pill_other", { n });
   return `<span data-health-pill="${n ? "stale" : "fresh"}" class="status-pill tone-${n ? "warn" : "ok"}">${esc(text)}</span>`;
@@ -15002,7 +15001,7 @@ const HEALTH_INPUT_BY_ROLE = {
  * from an input the Input Problem sensor ages. One predicate for the
  * checklist and the model block. */
 function inputAssigned(plan, key) {
-  const topo = plan.attrRaw("setup_topology", null);
+  const topo = setupTopology(plan);
   const ages = (planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX) || { attributes: {} }).attributes.input_ages_minutes || {};
   return !!((topo && topo.slots) || []).find((s) => s.key === key && s.entity) || key in ages;
 }
@@ -15013,12 +15012,11 @@ function healthRow(attrs, title, detail, pill) {
 }
 
 function healthInputsHtml(plan) {
-  const st = planBinaryTwin(plan, INPUT_PROBLEM_SUFFIX);
-  if (!st || st.state === "unavailable" || st.state === "unknown") return "";
-  const a = st.attributes || {};
+  const a = inputProblemAttrs(plan);
+  if (!a) return "";
   const problems = Array.isArray(a.problems) ? a.problems : [];
   const bad = new Set(problems.map((p) => p.input));
-  const topo = plan.attrRaw("setup_topology", null);
+  const topo = setupTopology(plan);
   const entityOf = (key) => (topoSlot(topo, key) || {}).entity || "";
   const pill = (tone, text) => `<span class="status-pill tone-${tone}">${esc(text)}</span>`;
   // A key the table does not name says "Input" and leads with its entity id.
@@ -15075,7 +15073,7 @@ function healthWaiting(st) {
 /** The model status sensor's attributes, or null while it has none to trust. */
 function healthModelAttrs(plan) {
   const st = plan.statEntity(HEALTH_MODEL_SUFFIX);
-  return !st || st.state === "unavailable" || st.state === "unknown" ? null : st.attributes || {};
+  return hasNoState(st) ? null : st.attributes || {};
 }
 
 const SAVINGS_WAIT_CODES = ["open_month_coverage", "old_basis", "below_meter_floor", "fuel_unpriced"];
@@ -15225,7 +15223,7 @@ function copReading(c) {
 function healthModelHtml(plan) {
   const a = healthModelAttrs(plan);
   if (!a) return "";
-  const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
+  const num = (v) => readNumber(v) ?? NaN;
   const lp = a.learner_progress || {};
   const rows = [];
   const hl = a.heat_loss || {};
@@ -17225,7 +17223,7 @@ class LaneEditor {
     if (!svg) return;
     const focus = (el) =>
       !!(el && typeof el.focus === "function" && (el.focus(), true));
-    if (index !== null && index !== undefined && index >= 0) {
+    if (!isUnset(index) && index >= 0) {
       // `.slot-hit`, not `.slot`: the drawn slot is ink, and the target that
       // takes focus is the one sized to be operable (D4-02).
       for (const slot of svg.querySelectorAll(".slot-hit")) {
@@ -17967,7 +17965,7 @@ class WhatIfPanel {
    * the card, blaming the schedule the integration had just published.
    */
   currentDhwWindows() {
-    const st = this.host.plan.stateOf(this.host.plan.resolveEntity("dhw"));
+    const st = planState(this.host.plan, "dhw");
     const attrs = (st && st.attributes) || {};
     // The configuration itself when the integration publishes it
     // (`dhw_windows_spec`, v6.2.12+), in the grammar this editor writes back;
@@ -20925,7 +20923,7 @@ class SetupPage {
    * could leave the memo describing a slot that no longer says that. */
   openSlot() {
     if (!this.pickerKey) return null;
-    const topo = this.host.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.host.plan);
     return topoSlot(topo, this.pickerKey);
   }
 
@@ -21057,7 +21055,7 @@ class SetupPage {
     // What the select must come up on: the user's own pick this time round,
     // otherwise whatever the slot is configured with.
     const chosen =
-      this.pickerChoice === null || this.pickerChoice === undefined
+      isUnset(this.pickerChoice)
         ? slot.entity || ""
         : this.pickerChoice;
     const listed = new Set(shown);
@@ -21182,7 +21180,7 @@ class SetupPage {
     const st = this.host.hass && this.host.hass.states
       ? this.host.hass.states[slot.entity]
       : null;
-    if (!st || st.state === "unavailable" || st.state === "unknown") {
+    if (hasNoState(st)) {
       return L("setup.unavailable");
     }
     // HA's own formatter applies the user's unit system and any per-entity
@@ -21211,7 +21209,7 @@ class SetupPage {
    * forecast for a roof sensor.
    */
   solarFallback() {
-    const st = this.host.plan.stateOf(this.host.plan.resolveEntity("solar"));
+    const st = planState(this.host.plan, "solar");
     if (!st) return null;
     const v = Number(st.state);
     if (!Number.isFinite(v)) return null;
@@ -21312,7 +21310,7 @@ class SetupPage {
 
   /** The layout key the coordinator published, or undefined. */
   storedLayout() {
-    return (this.host.plan.attrRaw("setup_topology", null) || {}).layout;
+    return (setupTopology(this.host.plan) || {}).layout;
   }
 
   /** The tab's one write: `apply_topology` with `data`, the outcome on the status line. */
@@ -21355,7 +21353,7 @@ class SetupPage {
     root.querySelectorAll("[data-tank]").forEach((btn) => {
       btn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const topo = this.host.plan.attrRaw("setup_topology", null) || {};
+        const topo = setupTopology(this.host.plan) || {};
         const { tank } = btn.dataset;
         const on = tank === "dhw" ? !!topo.dhw : !!(topo.wood && topo.wood.present);
         this.persistTank(tank, !on);
@@ -21511,7 +21509,7 @@ class SetupPage {
         // `null` means "the user did not choose anything this visit", which
         // is a request to keep what the slot already has.
         const chose = this.pickerChoice;
-        const picked = chose === null || chose === undefined ? null : chose;
+        const picked = isUnset(chose) ? null : chose;
         const fromDom =
           select && typeof select.value === "string" && select.value
             ? select.value
@@ -22021,7 +22019,7 @@ class LayoutEditor {
       // screen would show a system that does not exist.
       this.edit = null;
     } else {
-      const topo = this.host.plan.attrRaw("setup_topology", null) || {};
+      const topo = setupTopology(this.host.plan) || {};
       const positions =
         topo.positions && typeof topo.positions === "object"
           ? topo.positions
@@ -22079,7 +22077,7 @@ class LayoutEditor {
   evaluate() {
     const ed = this.edit;
     if (!ed) return;
-    const topo = this.host.plan.attrRaw("setup_topology", null) || {};
+    const topo = setupTopology(this.host.plan) || {};
     const catalog = Array.isArray(topo.catalog) ? topo.catalog : [];
     const drawn = new Set(ed.edges.map(edgeKey));
     const equals = (set) =>
@@ -22176,7 +22174,7 @@ class LayoutEditor {
   refresh() {
     const root = this.host.shadowRoot;
     if (!root) return;
-    const topo = this.host.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.host.plan);
     const canvas = root.querySelector(".setup-canvas");
     if (canvas && topo && Array.isArray(topo.slots)) {
       // A keyboard move or connect redraws the canvas the same way a drag's
@@ -23071,7 +23069,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // "the card's setup page should not need a solve to draw". Gating the
     // only way in on plan data made the one page that can say WHICH sensor is
     // missing reachable only after a solve the missing sensor was preventing.
-    const topo = this.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.plan);
     const anySetup = !!(topo && Array.isArray(topo.slots) && topo.slots.length);
     // An install with genuinely nothing published stays as it was: no plan
     // and no topology is nothing to expand to, and the diagnostics below are
@@ -23259,7 +23257,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // while the sensor has no live value. The indoor sensor is the upper floor
     // in two-zone mode and the room otherwise (both written from one read), so
     // a single reading is the measured counterpart to the house/upper traces.
-    const nowTemp = indoorValue(indoorState(this));
+    const nowTemp = stateNumber(indoorState(this));
     const { svg, plot, geom, viewH, top } = renderChart(built, {
       expanded,
       spaceBlocked,
@@ -23472,7 +23470,7 @@ class HeatpumpOptimizerCard extends PlanCard {
   // collaborator shape.
 
   _setupPageHtml() {
-    const topo = this.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.plan);
     if (!topo || !Array.isArray(topo.slots)) {
       return `<div class="setup-page"><div class="empty">
         ${L("setup.not_published")}</div></div>`;
@@ -23680,7 +23678,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // Window from the published series, then overlay. Prepending at wall-clock
     // now before this would drop a historical fixture out of [now, now+hours].
     const dw = defaultWindow(spFc, rawDhw, cfg.hours, Date.now());
-    const dhwSt = plan.stateOf(plan.resolveEntity("dhw"));
+    const dhwSt = planState(plan, "dhw");
     const dhwAttrs = (dhwSt && dhwSt.attributes) || {};
     // Display order (#1260): the resolved per-day schedule the plan was
     // actually made against when per-day overrides are in force, else the
@@ -23864,7 +23862,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
 
   /** Everything the card shows, as text: an update that moves none of it draws nothing. */
   _signature() {
-    const topo = this.plan.attrRaw("setup_topology", null);
+    const topo = setupTopology(this.plan);
     if (topo !== this._topo.value) this._topo = { value: topo, text: JSON.stringify(topo) };
     const states = this._hass.states || {};
     const readings = ((topo && topo.slots) || []).map(({ entity }) => {
@@ -23881,7 +23879,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
 
   /** The plan sensor's own state, undefined where there is no such sensor. */
   _sensorState() {
-    return (this.plan.stateOf(this.plan.resolveEntity("space")) || {}).state;
+    return (planState(this.plan, "space") || {}).state;
   }
 
   _bodyHtml() {
