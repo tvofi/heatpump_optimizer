@@ -5202,12 +5202,17 @@ _FF_MORE = {**_FF_CFG, _in_const.CONF_PV_FORECAST_ENTITIES: ["sensor.fc_a", "sen
             _in_const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: "binary_sensor.boiler"}
 
 
+_FF_IDS: list = []  # per call: the entities the problem rows name, and those ``problem_inputs`` lists
+
+
 def _ff_problems(make, config=_FF_MORE, **on):
     """The entities the published Input Problem list names with every secondary input set by ``make``."""
     states = {f"sensor.{key}": make(unit) for key, unit in _FF_SECOND.items()}
     states.update({"sensor.fc_a": _ff_at("1"), "sensor.fc_b": make("kWh"), "sensor.fc_c": make("kWh"), "binary_sensor.boiler": make(None)})
     data = _ff_coord({**config, **on}, states)._build_data_dict()
-    return {p["entity_id"]: p["problem"] for p in data["input_problems"]}, data["stale_inputs"], data["input_health"]
+    named = {p["entity_id"]: p["problem"] for p in data["input_problems"]}
+    _FF_IDS.append((sorted(named), data["problem_inputs"]))
+    return named, data["stale_inputs"], data["input_health"]
 
 
 _ep_dt.freeze(_FR_NOW)
@@ -5238,7 +5243,7 @@ R.check(
 )
 R.check(
     "a sensor that reports on change and rests on one value for ten hours, a solar meter at night, is no problem",
-    (_ff_held, _ff_held_keys) == ({}, []), f"{_ff_held} {_ff_held_keys}",
+    (_ff_held, _ff_held_keys) == ({}, []) and all(rows == ids for rows, ids in _FF_IDS), f"{_ff_held} {_ff_held_keys} {_FF_IDS}",
 )
 R.check(
     "a switched-off feature's dead sensors are no problem: only the four read whatever is on",
@@ -5494,6 +5499,37 @@ R.check(
     _ff_bare_walks == _ff_silent_walks == [] and len(_ff_bare.prices) > 0 and not _ff_bare.snowfall.any()
     and _ff_sky_walks == [len(_ff_sky.prices)] and set(_ff_sky.humidity) == {71.0} and set(_ff_sky.snowfall) == {0.5},
     f"{_ff_bare_walks} {_ff_sky_walks} {set(_ff_sky.humidity)}",
+)
+
+# --- #4490: the peak guard's meter event reads its state under the reader's rules
+
+
+def _ff_event(state, **config):
+    """The kW the peak tracker folds from one meter event carrying ``state``, or ``None`` when it is refused."""
+    c = _SlCoord(FakeHass({}), _SlEntry(data={
+        "tibber_token": "x", "peak_tariff_enabled": True, "peak_tariff_price_per_kw": 50.0, **config}))
+    folded = []
+    c._peak_tracker.observe = lambda now, kw, tariff, dt_hours=None: folded.append(kw)
+    c._spawn = lambda coro: coro.close()
+    c._on_power_event(_qs_NS(data={"new_state": state}))
+    return folded[0] if folded else None
+
+
+_FF_HOUSE, _FF_PUMP = {"house_power_entity": "sensor.house"}, {_in_const.CONF_POWER_ENTITY: "sensor.hp"}
+_ep_dt.freeze(_FR_NOW)
+try:
+    _ff_events = {
+        "live": _ff_event(_ff_at("3000", unit="W"), **_FF_HOUSE), "pump only": _ff_event(_ff_at("3", unit="kW"), **_FF_PUMP),
+        "exporting": _ff_event(_ff_at("-2", unit="kW"), **_FF_HOUSE), "stopped": _ff_event(_ff_at("3", 180, True, "kW"), **_FF_HOUSE),
+        "ahead": _ff_event(_ff_at("3", -60, unit="kW"), **_FF_HOUSE), "watchdog off": _ff_event(
+            _ff_at("3", 180, True, "kW"), staleness_watchdog_enabled=False, **_FF_HOUSE),
+    }
+finally:
+    _ep_dt.freeze(None)
+R.check(
+    "a meter event stamped ahead or three hours old on a polling meter is no reading; a live one folds, signed (#4490)",
+    _ff_events == {"live": 3.0, "pump only": 3.0, "exporting": -2.0, "stopped": None, "ahead": None, "watchdog off": 3.0},
+    repr(_ff_events),
 )
 
 # --- D12 matrix: the group's inputs lost, live and unconfigured on each supported setup
