@@ -24,3 +24,4 @@
 1798091701 HB alive
 1798092306 HB alive
 1798092618 CKPT main moved: #4859 conflicts in the same functions; re-measuring on it, then merging snapshot bbdeb4bbf821
+1798092817 CKPT merged main (#4859); D2-s1-04 now cured by it; closures of two scripts recording; suites re-running snapshot 1a419c4c881d
