@@ -59,6 +59,11 @@
     "old": "        out.append({key: max(0.0, held[key] - live[key]) if key == \"kwh\" else held[key] - live[key]",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out.append({key: (0.0) if key == \"kwh\" else held[key] - live[key]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/slot_drivers.py:harsher_ahead CLAMP_DROP 800c03d5": {
+    "killed_by": "tests/features.py",
+    "old": "    m = min(n_steps, len(heat_loss_factors))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`m = (n_steps)`) took tests/features.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:solar_steps RETURN_DEL a8227ccf": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return out",
