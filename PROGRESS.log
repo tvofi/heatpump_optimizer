@@ -34,3 +34,4 @@
 1798090548 HB STEP C (#4809): code head b78926586bb6afa28a597de5492095993d20be1a pushed at handoff/r12-merge3-4809. body_push REFUSES its body: own-pr ambiguous, because the head holds the live heads of #4878, #4859, #4855 and #4809. It clears once the first three merge. Not worked around. The body is kept at handoff-wip/r12-merge3-4809-body 33d08d3a; use it from there or re-push it after the merges. 12 scripts green on C so far, 0 red, rest running
 1798091026 HB alive
 1798092006 HB alive
+1798092610 HB alive
