@@ -22,3 +22,4 @@
 1798078949 HB alive
 1798078954 INBOX acked through 2
 1798079100 CKPT NOTE 2: code head pushed to handoff/r12-fix-nzone-schema; body follows snapshot 2672afc03933
+1798079474 CKPT code head 561637d958df51bc9b29685e0d6a99090be6342c on handoff/r12-fix-nzone-schema, reviewable now; 36 of 38 closures recorded. body_push.sh REFUSES the body (PREDICTOR UNDER-SCOPED: tests/entities.py, tests/stress.py), so it is at handoff-wip/r12-fix-nzone-schema-body 141e040e. Recording those two now; then code+body are pushed. If CI should repair them instead, say how the body is to be published (I do not bypass body_push). snapshot f7409f8c8f4e
