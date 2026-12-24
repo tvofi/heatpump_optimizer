@@ -19878,7 +19878,7 @@ def _gl_auto_lease() -> tuple[bool, str]:
         seconds, rolling = Path(td) / "c.run", Path(td) / "d.run"
         scoped.write_text("tests/entities.py\n")
         stress.write_text("tests/entities.py\ntests/stress.py\n")
-        seconds.write_text("tests/structure.py\n")
+        seconds.write_text("tests/open_meteo.py\n")
         rolling.write_text("tests/rolling.py\n")
         need = [_gate_lock.needs_lease(s)
                 for s in ("", str(stress), str(scoped), str(seconds), str(rolling))]
