@@ -6842,7 +6842,7 @@
     "Carried from round 11: #3768 (D1-s1-03, medium, verified; harness: set up on rl.RealHass, wait for the first solve), #3789 (D7-s1-06, low; dev/audit/rounds/round11/D7/s1/m7_layer_edges.py: 13 CARRIER lines, TARGET accuracy carries 5 edges, inputs 4, tariff 2), #3790 (D16-s1-02, low, weakened; dev/audit/rounds/round11/D16/s1/cells.py --no-gates, grep min-cold-tank).",
     "stress.py's check 'cheaper than holding the setpoint' leaves out stored heat: on the shoulder day 2.5 kWh, worth about 0.68 SEK; the 3.96 it shows is the thermostat's cost. Found by the fix review of tank-credit at d41af7ab (probe/pre-solver-tank-credit-d41af7ab-local).",
     "SEVERITY HIGH, build first when this group starts. A what-if made while away (no planned return) caps the mold floor at the lowered away target; the live plan caps at the configured one (_whatif_solve in coordinator.py, same line on main; 21 C in, -5 C out, 70 % humidity). All readers measured (house away, no planned return, 70 % humidity): card what-if (coldest room 20.76 against 16.0; cost 26.77 against 1.05); price tiles one degree lower and higher (16.0 and 17.0); fuse advisor 20 A to 16 A (its margin of 8.93 kW comes from a plan without the mold floor; near the limit it could call a fuse enough that is not: from reading, not measured). At home, or with a planned return, equal. Harness: tip of branch probe/r12-whatif-mold-away with READERS=1 (not 55bc44a8). The fixer must also check the price tiles monthly money (-35.74 and +35.74), which is worked out another way and was not verified. Repair idea: cap at the asked or configured target as it stood before away.",
-    "#4809 (R12-SEAM-money-tariff, f51da01d) makes two capacity-tariff scenarios work harder: winter/tariff+cycle 1828 -> 2046 evaluations (objective 156.4275 -> 156.1825), shoulder/tariff+pv+cycle 2758 -> 3432 (objective 16.4032, unchanged). Counted on macOS at the merge before and after it, with stress.py's work probe. Probable place: the smooth blend of tied peaks in tariff.py (#4659); that is a reading, not measured."
+    "#4809 (R12-SEAM-money-tariff, f51da01d) makes two capacity-tariff scenarios work harder at practically the same objective. winter/tariff+cycle: Mac 1828 to 2046 evaluations (objective 156.4275 to 156.1825), Linux 1800 to 2056 evaluations (objective 155.2059 to 155.2198, so on Linux slightly worse). shoulder/tariff+pv+cycle: 2758 to 3432 evaluations (counted on macOS, objective 16.4032 unchanged). Counted with stress.py work probe, not timed. Probable place: the smooth blend of tied peaks in tariff.py (#4659); a reading, not measured. A second look runs as fix-batchb-evals; its cause or repair supersedes this reading."
    ],
    "wave": 12,
    "resume": {
@@ -9183,12 +9183,12 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "design",
-    "branch": "design/r12-nzone-cycle-surface",
+    "stage": "in-progress",
+    "branch": "handoff-wip/r12-fix-nzone-cycle-surface-p1",
     "commit": "75477dff66721b2a4c3c1d412eeb45c464e00539",
     "last_step": null,
     "next_step": "part 2 fixer when acc0 names the join of nzone-solver with batch C; parts 1 and 3 wait for their edges",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13. Design APPROVED at 75477dff66721b2a4c3c1d412eeb45c464e00539 (design/r12-nzone-cycle-surface; verdict design-verdict/r12-nzone-cycle-surface 6c8398ba). Three parts, each green alone. Part 1 (two_floors, rails, cut-off, lift, held level, demand): after NZONE-SOLVER, NZONE-LEARNER part 2, M2 P3 and P4; its fixer also waits for the amended sentence of ADR-R12-035. Part 2 (room_source.py, entry_config.py and optimizer.py _horizon_weather and _day_mean_weather only; test through optimize()): on the join of nzone-solver with batch C; no line of coordinator.py. Part 3 (zones, forecast, sensors, battery, services, diagnostics, strings): after part 1 and M2 P5. optimizer.py belongs in this group file list (part 2 alone); the roster queue has no verb for files."
+    "note": "part 1 no longer waits for M2 P3: whichever lands second moves the one call (deviation from design 75477dff, by=orch 2026-12-24)"
    }
   },
   {
@@ -9768,11 +9768,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-m3-duplication",
     "commit": "554e1989a404fdf810826d8fe07c01b9a665dadb",
     "last_step": null,
-    "next_step": "review a643808078aa42831 at 554e1989, a block is coming (card resends stored values the services refuse); whole test waits for the next head; fixer r2 after the verdict",
+    "next_step": "blocked at 554e1989 (card resends stored values the services refuse); fixer r2 claimed; then a delta review by a643808078aa42831, then the whole test",
     "pr": null,
     "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-PHYSICS, R12-NZONE-SOLVER, R12-NZONE-CYCLE-SURFACE, R12-NZONE-CONFIG-FLOW): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -10000,11 +10000,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": "18316ac139aae34ba22847e37cf577de8c60dd02",
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-money-tariff-f",
+    "commit": "d95f382e9e3de2686eb40631d891ee41332190d3",
     "last_step": null,
-    "next_step": "fixer queued as q12 job fix-money-tariff-f, stacked on batch C",
+    "next_step": "cloud opus review queued; split test on trial head d6a13fef (batch C cf85256e)",
     "pr": null,
     "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -12553,10 +12553,10 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff-wip/r12-process-valve-colour",
+    "stage": "handoff",
+    "branch": "handoff/r12-process-valve-colour",
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files.",
-    "commit": "d6aa05d97bb9130a1bb1bbafe8db0fbea959228e",
+    "commit": "dec1f2eb21c85b3a0a2b6d2068c3b9f2385d73b4",
     "next_step": "one valve-colour change on ef96c477829c (aa6518b50e56b0732); card tests and join come back at the new head"
    }
   },
