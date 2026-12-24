@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant.py:build_catalog BOOLOP 3cdd8b27",
-  "killed_by": "tests/assistant.py",
-  "old": "    owning_pages = {row.key: row.step for row in rows if getattr(row, \"suggest\", False) and row.key}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`owning_pages = {row.key: row.step for row in rows if getattr(row, \"suggest\", False) or row.key}`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,0 +1,8 @@
+== checkout rc=0
+== install-ci rc=0
+== install-coverage rc=0
+== host-probe rc=0
+== measure-tree-rc-ignored rc=0
+== coverage-json-present rc=0
+grader/budgets unchanged vs main: 0
+== ratchet rc=0
