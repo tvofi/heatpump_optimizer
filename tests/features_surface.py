@@ -3830,9 +3830,12 @@ R.check(
     "wording and the day's selector token (#1910, #3798)",
     _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
 )
-# Its sibling row: the same off window over a hot-water window the call sets.
+# Its sibling row: the same off window over a hot-water window the call sets, on an entry
+# with hot water. Without it the entry keeps no windows, so there is nothing to overlap.
+_tk_stored, _tk_entry.options = _tk_entry.options, {**_tk_entry.options, "dhw_enabled": True}
 _tk_got = _tk_refusal("apply_schedule", {
     "dhw_windows": "We 06:00-08:30", "quiet_off_windows": "We 07:00-09:00"})
+_tk_entry.options = _tk_stored
 _tk_want = ("quiet_windows_overlap_hot_water",
             {"window": "07:00-09:00", "other": "06:00-08:30", "day": "We"})
 R.check(
@@ -4075,7 +4078,7 @@ try:
     for _t_wood, _t_call, _t_want in _t4453_cases:
         _t_entry = _CrEntry(data={**_t4453_base, "wood_furnace_enabled": _t_wood}, options={})
         _t_written = []
-        _t_hass = _CrNS(config_entries=_CrNS(
+        _t_hass = _CrNS(config=_CrNS(language="en"), config_entries=_CrNS(
             async_update_entry=lambda entry, options, _w=_t_written: _w.append(dict(options))))
         _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_t_entry: [_e]
         try:
@@ -4152,7 +4155,7 @@ for _t_data, _t_call in (
     (_t4453_two_tank, {}),
 ):
     _t_wrote = []
-    _t_hass = _CrNS(config_entries=_CrNS(async_update_entry=lambda e, options, _w=_t_wrote: _w.append(options)))
+    _t_hass = _CrNS(config=_CrNS(language="en"), config_entries=_CrNS(async_update_entry=lambda e, options, _w=_t_wrote: _w.append(options)))
     _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_CrEntry(data=_t_data, options={}): [_e]
     try:
         _cr_aio.run(_cr_svc.handle_apply_topology(_t_hass, _CrNS(data=_t_call)))
@@ -7870,7 +7873,7 @@ def _tc_apply(layout, extra, options=None):
                                      "wood_furnace_enabled": True, "wood_tank_top_entity": "sensor.wt"},
                 options=dict(options or {}))
     written = []
-    hass = _Ns(config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
+    hass = _Ns(config=_Ns(language="en"), config_entries=_Ns(async_update_entry=lambda e, options: written.append(dict(options))))
     saved = _svc._loaded_entries
     _svc._loaded_entries = lambda h, target_entry=None: [entry]
     try:
@@ -8457,5 +8460,729 @@ _dgs_first = _dgs_day(_DGS_HOURS[:1])
 _dgs_next = _dgs.tally(_dgs_first, 1.0, 1.0, 1.0, 1.0)
 R.check("tally books in a new book: the one it was given keeps its prices",
         (_dgs_first["bought"], _dgs_next["bought"]) == ({"1.0": [3.0, 3.0]}, {"1.0": [4.0, 4.0]}), f"{_dgs_first}")
+
+# ---------------------------------------------------------------------------
+# R12-SEAM-services-repairs-F: notices across a reload, a refusal's cause, the
+# windows' one overlap rule, and the set-point entity's own maximum.
+# ---------------------------------------------------------------------------
+R.section("R12-SEAM-services-repairs-F: services and repairs")
+
+import ast as _sf_ast  # noqa: E402
+import json as _sf_json  # noqa: E402
+import logging as _sf_logging  # noqa: E402
+from datetime import datetime as _sf_dt, timedelta as _sf_td, timezone as _sf_tz  # noqa: E402
+from pathlib import Path as _sf_Path  # noqa: E402
+from types import SimpleNamespace as _SfNS  # noqa: E402
+from harness import FakeEntry as _SfEntry, FakeHass as _SfHass, FakeState as _SfState  # noqa: E402
+from plants import _LC_DATA as _SF_LC  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError as _SfError, ServiceValidationError as _SfInvalid  # noqa: E402
+from heatpump_optimizer import config_flow as _sf_flow, issues as _sf_issues  # noqa: E402
+from heatpump_optimizer import repairs as _sf_repairs, services as _sf_svc  # noqa: E402
+from heatpump_optimizer import setpoint_check as _sf_sp, solve_gate as _sf_gate, topology as _sf_topo  # noqa: E402
+from heatpump_optimizer import coordinator as _sf_coordinator, heat_curve as _sf_curve  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
+
+_SF_EN = _sf_json.loads((_sf_Path(_sf_svc.__file__).parent / "strings.json").read_text("utf-8"))
+
+
+def _sf_coord(states=None, entry_id="sf", hass=None, **data):
+    hass = hass or _SfHass(states or {})
+    if not hasattr(hass, "issues"):
+        hass.issues = []
+    return _SfCoord(hass, _SfEntry(data={**_SF_LC, **data}, entry_id=entry_id))
+
+
+def _sf_up(hass):
+    return sorted(i[1] for i in getattr(hass, "issues", []))
+
+
+def _sf_refusal(call):
+    """(translation key, placeholders, str) of what ``call`` raises, or None."""
+    try:
+        _fl_aio.run(call)
+    except (_SfError, _SfInvalid) as err:
+        return err.translation_key, dict(err.translation_placeholders or {}), str(err)
+    return None
+
+
+# -- D6-s6-03, D10-s2-02: a notice belongs to the entries that hold it --------------
+_SF_CHANGED = ("price_feed_stale", "pump_mode_unreadable", "dhw_legionella_off_step", "dhw_legionella_overdue",
+               "dhw_legionella_mode_blocked", "dhw_disinfection_write_failed", "pump_write_ignored", "pump_mode_cooling",
+               "pump_mode_cooling_kept")
+_sf_one = _sf_coord(entry_id="a")
+_sf_other = _sf_coord(entry_id="b", hass=_sf_one.hass)
+for _sf_id in _SF_CHANGED:
+    _sf_issues.set_issue(_sf_one.hass, _sf_id, True, entry_id="a")
+_sf_issues.set_issue(_sf_one.hass, "dhw_legionella_unreachable", True, persistent=True, entry_id="a")
+_sf_up_before = _sf_up(_sf_one.hass)
+_sf_other._release_registrations()
+_sf_up_other = _sf_up(_sf_one.hass)
+_sf_one._release_registrations()
+R.check(
+    "D6-s6-03: an entry's release clears each notice it holds that a restart would drop, and keeps the persistent "
+    "one; another entry's release clears none of them",
+    len(_sf_up_before) == 10 and _sf_up_other == _sf_up_before
+    and _sf_up(_sf_one.hass) == ["dhw_legionella_unreachable"],
+    f"{_sf_up_before} {_sf_up_other} {_sf_up(_sf_one.hass)}",
+)
+
+
+def _sf_shown(hass, issue_id="x"):
+    return [i[2]["translation_placeholders"].get("of") for i in getattr(hass, "issues", []) if i[1] == issue_id]
+
+
+_sf_h, _sf_seen = _SfHass({}), []
+for _sf_up_now, _sf_by in ((True, "a"), (True, "b"), (False, "b"), (False, "b"), (False, "a"), (True, "a"), (True, "b"), (False, None)):
+    _sf_issues.set_issue(_sf_h, "x", _sf_up_now, placeholders={"of": str(_sf_by)}, entry_id=_sf_by)
+    _sf_seen.append(_sf_shown(_sf_h))
+R.check(
+    "D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's "
+    "values, and goes with the last hold or a clear naming no entry",
+    _sf_seen == [["a"], ["b"], ["a"], ["a"], [], ["a"], ["b"], []], f"{_sf_seen}",
+)
+
+
+R.check(
+    "D10-s2-02: an arbiter pass raises its notices for the entry it runs for",
+    _sf_coord(entry_id="mine").arbiter_inputs().entry_id == "mine",
+)
+_sf_bare = _SfNS(issues=[])  # cannot key the holders' table
+_sf_issues.set_issue(_sf_bare, "x", True, entry_id="a")
+_sf_bare_up = _sf_shown(_sf_bare)
+_sf_issues.release(_sf_bare, "a")
+_sf_issues.clear_issue(_sf_bare, "x", "a")
+_sf_issues.set_issue(_sf_h, "x", True, placeholders={"of": "no entry"})
+_sf_issues.release(_sf_h, "a")
+R.check(
+    "D10-s2-02: a hass that keys no table still raises and clears, and a release leaves a notice raised for no entry",
+    _sf_bare_up == [None] and _sf_shown(_sf_bare) == [] and _sf_shown(_sf_h) == ["no entry"],
+    f"{_sf_bare_up} {_sf_shown(_sf_bare)} {_sf_shown(_sf_h)}",
+)
+#: Callee -> how many positional arguments name the entry; ``entry_id=`` always does.
+_SF_ATTRIBUTED = {"set_issue": 99, "create_issue": 4, "_create_issue": 4, "clear_issue": 3, "ConfigNotices": 1,
+                  "OffStepNotice": 2, "FloorReturnWatch": 2, "_audit_price_units": 3, "note_price_outage": 7,
+                  "_dhw": 5, "_dhw_start": 4, "_dhw_maximum": 5, "_space": 3, "_quiet": 3}
+#: The sites that speak for no single entry, and why.
+_SF_UNATTRIBUTED = {
+    "fault_hold.py::_move": "one domain-wide repair; the module keeps its own holders",
+    "fault_hold.py::_clear": "deleted once no entry holds",
+    "coordinator.py::_note_worker_fallback": "one domain-wide repair; _WORKER_FALLBACK_CAUSES keeps its holders",
+    "repairs.py::async_step_confirm": "a person's fix: every holder's, raised again where it stands",
+    "repairs.py::_apply_connect": "the domain's one scenario offer, answered",
+    "scenario_offer.py::*": "the domain's one scenario offer",
+    "store.py::*": "a stored file's version, named in the id",
+    "arbiter_record.py::load_record": "a notice no release raises any more",
+}
+
+
+def _sf_unattributed(sources):
+    """``file::function`` of each call raising or clearing a notice for no entry, and of each raw registry delete."""
+    found = set()
+    for name, text in sources.items():
+        if name == "issues.py":
+            continue
+        for fn in _sf_ast.walk(_sf_ast.parse(text)):
+            if not isinstance(fn, (_sf_ast.FunctionDef, _sf_ast.AsyncFunctionDef)):
+                continue
+            for call in _sf_ast.walk(fn):
+                callee = getattr(getattr(call, "func", None), "attr", getattr(getattr(call, "func", None), "id", ""))
+                if callee == "async_delete_issue" or callee in _SF_ATTRIBUTED and not (
+                        len(call.args) >= _SF_ATTRIBUTED[callee] or any(k.arg == "entry_id" for k in call.keywords)):
+                    found.add(f"{name}::{fn.name}")
+    return found
+
+
+_sf_sources = {f.name: f.read_text("utf-8") for f in _sf_Path(_sf_svc.__file__).parent.glob("*.py")}
+_sf_stray = _sf_unattributed(_sf_sources)
+_sf_excused = {site for site in _sf_stray if site in _SF_UNATTRIBUTED or f"{site.split('::')[0]}::*" in _SF_UNATTRIBUTED}
+_sf_planted = _sf_unattributed({"new.py": "def f(hass):\n    issues.clear_issue(hass, 'x')\n"
+                                          "def g(hass):\n    issues.clear_issue(hass, 'x', entry_id)\n"})
+R.check(
+    "D10-s2-02 census: every site that raises or clears a notice names its entry, or is excused with a reason; a "
+    "planted site without one is found",
+    _sf_stray - _sf_excused - {"coordinator.py::_clear_worker_fallback"} == set() and _sf_planted == {"new.py::f"},
+    f"{sorted(_sf_stray - _sf_excused)} planted {_sf_planted}",
+)
+
+
+def _sf_healthy_second(faulty):
+    """The notices ``faulty`` raises on entry a, and those left once a healthy entry b has judged the same."""
+    hass = _SfHass({"number.dhw": _SfState("40", attributes={"min": 30, "max": 55, "step": 1, "unit_of_measurement": "°C"}),
+                    "sensor.price": _SfState("1", attributes={"unit_of_measurement": "bananas"})})
+    for entry_id, data in (("a", faulty), ("b", {})):
+        coord = _sf_coord(entry_id=entry_id, hass=hass, **data)
+        _sf_coordinator._audit_price_units(hass, coord.effective_config, entry_id)
+        _sf_sp.evaluate(coord)
+        coord._audit_lower_floor_sensor()
+        coord._audit_comfort_band()
+        coord._audit_grid_fee(coord._grid_fee_schedule(), None)
+        if entry_id == "a":
+            raised = set(_sf_up(hass))
+    return raised, set(_sf_up(hass))
+
+
+_sf_pair = _sf_healthy_second(dict(
+    price_source="entity", price_entity="sensor.price", dhw_setpoint_entity="number.dhw", dhw_enabled=True,
+    dhw_tank_volume=200.0, dhw_legionella_enabled=True, dhw_legionella_temperature=60.0, two_zone_mode="on",
+    space_setpoint_entity="number.gone", target_temperature=29.0, max_temperature=23.0, mixing_valve_mode="manual",
+    mixing_valve_target=30.0, grid_fee_rules="00:00-24:00=-5", quiet_silent_windows="22:00-06:00"))
+R.check(
+    "D10-s2-02: a healthy second entry deletes none of the first one's notices",
+    len(_sf_pair[0]) >= 8 and _sf_pair[0] == _sf_pair[1], f"raised {sorted(_sf_pair[0])}, lost {sorted(_sf_pair[0] - _sf_pair[1])}",
+)
+
+
+# -- D6-s6-07: the dialog states the write; a maximum below the target has its own notice --
+_sf_said_max: dict = {}
+
+
+async def _sf_setpoint(top, pump="50", step=1, dhw=True, unit="°C", low=30):
+    attrs = {"min": low, "max": top, "step": step, "unit_of_measurement": unit}
+    written = []
+    coord = _sf_coord({"number.dhw": _SfState(pump, attributes=attrs)}, dhw_setpoint_entity="number.dhw",
+                      dhw_tank_volume=200.0, dhw_enabled=dhw, dhw_legionella_enabled=True,
+                      dhw_legionella_temperature=60.0)
+
+    async def set_value(call):
+        written.append(call.data["value"])
+        coord.hass.states.set("number.dhw", _SfState(str(call.data["value"]), attributes=attrs))
+    coord.hass.services.async_register("number", "set_value", set_value)
+    _sf_sp.evaluate(coord)
+    said = None
+    for issue in [i for i in coord.hass.issues if i[1] == _sf_sp.ISSUE_DHW]:
+        flow = await _sf_repairs.async_create_fix_flow(coord.hass, issue[1], issue[2]["data"])
+        flow.hass, flow.data = coord.hass, issue[2]["data"]
+        said = (await flow.async_step_init())["description_placeholders"]["target"]
+        if issue[2]["translation_placeholders"]["target"] != said:
+            said = "the notice and its dialog differ"
+        await flow.async_step_confirm({})
+    _sf_sp.evaluate(coord)
+    _sf_said_max.update({top: i[2]["translation_placeholders"] for i in coord.hass.issues if i[1] == _sf_sp.ISSUE_DHW_MAX})
+    return said, written, [i for i in _sf_up(coord.hass) if i in (_sf_sp.ISSUE_DHW, _sf_sp.ISSUE_DHW_MAX)]
+
+
+_SF_MAX = [_sf_sp.ISSUE_DHW_MAX]
+_sf_sweep = {top: _fl_aio.run(_sf_setpoint(top)) for top in (45, 50, 53, 55, 59, 60, 70)}
+R.check(
+    "D6-s6-07: over the entity's maximum the dialog states the value written, and a maximum under the "
+    "disinfection temperature keeps its own notice after the fix; at 60 and 70 °C there is none",
+    _sf_sweep == {45: (None, [], _SF_MAX), 50: (None, [], _SF_MAX), 53: ("53", [53.0], _SF_MAX),
+                  55: ("55", [55.0], _SF_MAX), 59: ("59", [59.0], _SF_MAX), 60: ("60", [60.0], []),
+                  70: ("60", [60.0], [])},
+    f"{_sf_sweep}",
+)
+R.check(
+    "D6-s6-07: the maximum's notice names the entity, its maximum and the configured temperature",
+    _sf_said_max.get(55) == {"entity": "number.dhw", "maximum": "55", "target": "60"}, f"{_sf_said_max}",
+)
+_sf_plants = {
+    "no hot water": _fl_aio.run(_sf_setpoint(55, pump="60", dhw=False)),
+    "0.5 step": _fl_aio.run(_sf_setpoint(57.5, step=0.5)),
+    "0.25 °C under, the write tolerance": _fl_aio.run(_sf_setpoint(59.75, step=0.25)),
+    "Fahrenheit, 140 max": _fl_aio.run(_sf_setpoint(140, pump="122", unit="°F", low=86)),
+    "Fahrenheit, 131 max": _fl_aio.run(_sf_setpoint(131, pump="122", unit="°F", low=86)),
+}
+R.check(
+    "D6-s6-07: the maximum's notice is silent without hot water, and is judged on the entity's own step and unit",
+    _sf_plants == {"no hot water": (None, [], []), "0.5 step": ("57.5", [57.5], _SF_MAX),
+                   "0.25 °C under, the write tolerance": ("59.75", [59.75], []),
+                   "Fahrenheit, 140 max": ("60", [140.0], []), "Fahrenheit, 131 max": ("55", [131.0], _SF_MAX)},
+    f"{_sf_plants}",
+)
+
+# -- D6-s11-04: a layout refusal speaks the setup page's words ------------------
+_SF_PLANTS = ({"two_zone_mode": "off"},
+              {"two_zone_mode": "on", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0},
+              {"two_zone_mode": "on", "upper_floor_emitter": "floor"},
+              {"two_zone_mode": "off", "mixing_valve_mode": "manual", "buffer_tank_volume": 300.0})
+
+
+def _sf_layout_words(language):
+    """(refusals, placeholders that differ from the setup page) over plants and layouts."""
+    seen = wrong = 0
+    for plant in _SF_PLANTS:
+        entry = _SfNS(data=dict(plant), options={}, entry_id="e", state=_sf_svc.ConfigEntryState.LOADED, domain="heatpump_optimizer")
+        hass = _SfNS(config=_SfNS(language=language), config_entries=_SfNS(
+            async_entries=lambda *a, _e=entry, **k: [_e], async_get_entry=lambda i, _e=entry: _e,
+            async_loaded_entries=lambda *a, _e=entry, **k: [_e], async_update_entry=lambda *a, **k: None))
+        page = {row["key"]: row for row in _sf_topo.describe_setup(dict(plant), language)["catalog"]}
+        calls = [{"layout": k} for k, layout in _sf_topo.LAYOUTS.items() if layout.selectable]
+        for data in [*calls, {"layout": "no_valve", "tank_coupling": "joined"}]:
+            got = _sf_refusal(_sf_svc.handle_apply_topology(hass, _SfNS(data={**data, "entry_id": "e"})))
+            if got is not None:
+                seen += 1
+                key = "two_tank_4way" if got[0] == "apply_topology_plumbing_layout" else data["layout"]
+                wrong += got[1]["layout"] != page[key]["label"] or got[1].get(
+                    "requirement", page[key]["requirement"]) != page[key]["requirement"]
+    return seen, wrong
+
+
+_sf_words = {code: _sf_layout_words(code) for code in ("en", "sv", "de", "fi", "nb", "da", "fr")}
+R.check(
+    "D6-s11-04: every apply_topology refusal names the layout and its requirement as the setup page does, "
+    "in each language, in an unknown one (English) and for a floor named by position",
+    all(seen > 8 and wrong == 0 for seen, wrong in _sf_words.values()), f"{_sf_words}",
+)
+
+# -- D6-s11-06: one overlap rule for every writer of a window spec --------------
+_SF_OFF = {"quiet_off_windows": "06:00-07:00"}
+_SF_HIT, _SF_CLEAR = "06:30-08:00", "09:00-10:00"
+
+
+def _sf_schedule_hass(options, **data):
+    saved = []
+    coord = _sf_coord(**{"dhw_tank_volume": 200.0, **data, **options})
+    entry = coord.entry
+    entry.runtime_data, entry.state, entry.domain = coord, _sf_svc.ConfigEntryState.LOADED, "heatpump_optimizer"
+    entry.data, entry.options = dict(entry.data), {}
+
+    async def store(params):
+        saved.append(params)
+    coord.async_update_thermal_params = store
+
+    async def simulate(overrides, steady=False):
+        saved.append(overrides)
+        return {}
+    coord.async_simulate = simulate
+    return _SfNS(entry=entry, saved=saved, hass=_SfNS(config=_SfNS(language="en"), config_entries=_SfNS(
+        async_get_entry=lambda i: entry, async_entries=lambda *a, **k: [entry],
+        async_loaded_entries=lambda *a, **k: [entry],
+        async_update_entry=lambda e, options, **k: saved.append(options))))
+
+
+def _sf_write(service, options, call, **data):
+    """The refusal's key, or ``stored``, for one window-writing action."""
+    at = _sf_schedule_hass(options, **data)
+    got = _sf_refusal({"set": _sf_svc.handle_set_thermal_params, "apply": _sf_svc.handle_apply_schedule,
+                       "what-if": _sf_svc.handle_simulate_plan}[service](at.hass, _SfNS(data=dict(call))))
+    return got[0] if got else ("stored" if at.saved else "nothing")
+
+
+_SF_REFUSED = "quiet_windows_overlap_hot_water"
+_sf_writes = {s: (
+    _sf_write(s, _SF_OFF, {"dhw_windows": _SF_HIT}, dhw_enabled=True),
+    _sf_write(s, _SF_OFF, {"dhw_windows": _SF_CLEAR}, dhw_enabled=True),
+    _sf_write(s, {}, {"dhw_windows": _SF_HIT}, dhw_enabled=True),
+    _sf_write(s, {"dhw_windows": _SF_HIT}, _SF_OFF, dhw_enabled=True),
+    # A contradiction stored earlier, sent again unchanged beside another field, or not named at all.
+    _sf_write(s, {**_SF_OFF, "dhw_windows": _SF_HIT}, {"dhw_windows": "6:30-08:00", "dhw_setpoint": 52}, dhw_enabled=True),
+    _sf_write(s, {**_SF_OFF, "dhw_windows": _SF_HIT}, {"dhw_setpoint": 52}, dhw_enabled=True),
+    # A day the off window does not hold.
+    _sf_write(s, {"quiet_off_windows": "weekend 06:00-07:00"}, {"dhw_windows": "weekdays 06:30-08:00"}, dhw_enabled=True),
+) for s in ("set", "apply", "what-if")}
+R.check(
+    "D6-s11-06: set_thermal_parameters, apply_schedule and simulate_plan refuse hot-water windows over a stored "
+    "off window, as they refuse the off window over stored hot-water windows; a clear window, no off window, a "
+    "contradiction the call leaves as it was and another weekday pass",
+    set(_sf_writes.values()) == {(_SF_REFUSED, "stored", "stored", _SF_REFUSED, "stored", "stored", "stored")},
+    f"{_sf_writes}",
+)
+R.check(
+    "D6-s11-06: an entry without hot water stores no windows, so apply_schedule judges none",
+    _sf_write("apply", _SF_OFF, {"dhw_windows": _SF_HIT}, dhw_enabled=False) == "nothing",
+)
+_sf_unset = {s: (_sf_write(s, {}, _SF_OFF, dhw_enabled=True), _sf_write(s, {}, _SF_OFF, dhw_enabled=False),
+                 _sf_write(s, {"dhw_windows": ""}, _SF_OFF, dhw_enabled=True)) for s in ("set", "apply", "what-if")}
+R.check(
+    "D6-s11-06: with no hot-water windows stored each action judges the default ones the plan uses; an install "
+    "without hot water, or with the windows cleared, has none",
+    set(_sf_unset.values()) == {(_SF_REFUSED, "stored", "stored")}, f"{_sf_unset}",
+)
+_sf_canon = _sf_schedule_hass({"dhw_windows": ""}, dhw_enabled=True)
+_fl_aio.run(_sf_svc.handle_set_thermal_params(_sf_canon.hass, _SfNS(data={"quiet_off_windows": "6:00-7:00"})))
+R.check(
+    "set_thermal_parameters stores an off window in the canonical form the plan reads back",
+    _sf_canon.saved == [{"quiet_off_windows": "06:00-07:00"}], f"{_sf_canon.saved}",
+)
+_sf_page = _sf_flow.HeatPumpOptimizerOptionsFlow._hot_water_errors
+_sf_page_got = [_fl_aio.run(_sf_page(None, {"dhw_windows": spec, **more}, stored)) for spec, more, stored in (
+    (_SF_HIT, {}, _SF_OFF), (_SF_CLEAR, {}, _SF_OFF), (_SF_HIT, {}, {}),
+    (_SF_HIT, {}, {**_SF_OFF, "dhw_windows": _SF_HIT}),
+    # An unreadable stored spec is no schedule, so any clashing one is a change.
+    (_SF_HIT, {}, {**_SF_OFF, "dhw_windows": "not a window"}),
+    # The per-weekday fields decide their day: one that clashes, one switched off, one that clears its day's clash.
+    (_SF_CLEAR, {"dhw_windows_wed": _SF_HIT}, _SF_OFF),
+    (_SF_CLEAR, {"dhw_windows_wed": _SF_HIT, "dhw_windows_by_day": False}, _SF_OFF),
+    ("We 06:30-08:00", {"dhw_windows_wed": _SF_CLEAR}, _SF_OFF))]
+_sf_prefill = [_sf_flow._prefill_errors({"dhw_windows": spec}, dict(_SF_OFF)) for spec in (_SF_HIT, _SF_CLEAR)]
+R.check(
+    "the Hot water page refuses an unreadable window on its own field, the ordinary and the holiday one",
+    [sorted(_fl_aio.run(_sf_page(None, {k: "not a window"}, {}))) for k in ("dhw_windows", "holiday_dhw_windows")]
+    == [["dhw_windows"], ["holiday_dhw_windows"]],
+)
+R.check(
+    "D6-s11-06: the Hot water page and the suggested-keys page refuse the same overlap, with a text of their own",
+    _sf_page_got == [{"dhw_windows": "dhw_windows_overlap_off"}, {}, {}, {},
+                     *[{"dhw_windows": "dhw_windows_overlap_off"}] * 2, {}, {}]
+    and _sf_prefill == [{"dhw_windows": "dhw_windows_overlap_off"}, {}]
+    and "dhw_windows_overlap_off" in _SF_EN["options"]["error"],
+    f"{_sf_page_got} {_sf_prefill}",
+)
+
+# An install without hot water has no hot-water windows to clash: never set up (nothing stored that
+# means a tank), switched off, or switched off over a schedule from when it had one.
+_SF_NO_TANK = {"never": {}, "off": {"dhw_enabled": False}, "stale": {"dhw_enabled": False, "dhw_windows": _SF_HIT}}
+_SF_NIGHT = {"quiet_off_windows": "02:00-03:00"}
+
+
+def _sf_posted(schema):
+    """What the frontend posts for a form: each shown default or suggestion, sections nested."""
+    out = {}
+    for marker, value in schema.schema.items():
+        inner = getattr(value, "schema", None)
+        default = getattr(marker, "default", None)
+        if isinstance(getattr(inner, "schema", None), dict):
+            out[str(marker)] = _sf_posted(inner)
+        elif callable(default):
+            out[str(marker)] = default()
+        elif (shown := (getattr(marker, "description", None) or {}).get("suggested_value")) is not None:
+            out[str(marker)] = shown
+    return out
+
+
+def _sf_hot_water_page(stored, **typed):
+    """The Hot water page through its real step: its error, or (hot water on, the windows stored)."""
+    async def run():
+        entry = _SfEntry(data=dict(_SF_LC), options=dict(stored), entry_id="sf-page")
+        hass = _SfHass({})
+        hass.config_entries.entries.append(entry)
+        flow = _sf_flow.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+        flow.hass = hass
+        posted = _sf_flow._flatten_section_input(_sf_posted((await flow.async_step_hot_water(None))["data_schema"]))
+        _sf_shown.append(posted.get("dhw_windows"))
+        got = await flow.async_step_hot_water({**posted, **typed})
+        after = {**entry.data, **entry.options}
+        if got.get("errors"):
+            return got["errors"]["dhw_windows"]
+        return (_sf_flow.dhw_enabled_from_config(after), after.get("dhw_windows"))
+    return _fl_aio.run(run())
+
+
+_sf_shown = []
+_SF_PAGE_NO = "dhw_windows_overlap_off"
+_sf_untouched = {(name, str(off.get("quiet_off_windows"))): (
+    _sf_hot_water_page({**stored, **off}), _sf_hot_water_page({**stored, **off}, dhw_min_temperature=31.0))
+    for name, stored in _SF_NO_TANK.items() for off in (_SF_OFF, _SF_NIGHT, {})}
+R.check(
+    "D6-s11-06: without hot water the Hot water page saves as it is shown, and with another field edited, "
+    "whatever off window is stored (06:00-07:00, the clear 02:00-03:00, none), and turns no hot water on",
+    all(cells == ((False, _SF_NO_TANK[name].get("dhw_windows")),) * 2 for (name, _), cells in _sf_untouched.items())
+    and set(_sf_shown) == {_sf_flow.DEFAULT_DHW_WINDOWS, _SF_HIT},
+    f"{_sf_untouched} {set(_sf_shown)}",
+)
+_sf_typed = {name: tuple(_sf_hot_water_page({**stored, **_SF_OFF}, dhw_windows=spec) for spec in ("06:15-08:00", _SF_CLEAR))
+             for name, stored in _SF_NO_TANK.items()}
+R.check(
+    "D6-s11-06: windows typed on the Hot water page turn hot water on, so without hot water a clash is refused "
+    "and a clear schedule is stored",
+    set(_sf_typed.values()) == {(_SF_PAGE_NO, (True, _SF_CLEAR))}, f"{_sf_typed}",
+)
+_sf_tank_page = [_sf_hot_water_page({"dhw_enabled": True, **_SF_OFF, **stored}, **typed) for stored, typed in (
+    ({"dhw_windows": _SF_CLEAR}, {}), ({"dhw_windows": _SF_CLEAR}, {"dhw_windows": _SF_HIT}), ({}, {}))]
+R.check(
+    "with hot water on the page's own clear windows save, a clash typed over them is refused, and the default "
+    "schedule already in force saves untouched",
+    _sf_tank_page == [(True, _SF_CLEAR), _SF_PAGE_NO, (True, _sf_flow.DEFAULT_DHW_WINDOWS)], f"{_sf_tank_page}",
+)
+_sf_suggested = {name: tuple(_sf_flow._prefill_errors({"dhw_windows": spec}, {**stored, **_SF_OFF}).get("dhw_windows")
+                             for spec in (_sf_flow.DEFAULT_DHW_WINDOWS, _SF_HIT, _SF_CLEAR))
+                 for name, stored in _SF_NO_TANK.items()}
+R.check(
+    "D6-s11-06: the suggested-keys page judges what it would store: the default windows are dropped on an install "
+    "never set up for hot water, and turn it on where it is switched off",
+    _sf_suggested == {"never": (None, _SF_PAGE_NO, None), "off": (_SF_PAGE_NO, _SF_PAGE_NO, None),
+                      "stale": (_SF_PAGE_NO, _SF_PAGE_NO, None)}, f"{_sf_suggested}",
+)
+_sf_no_tank = {(name, s): tuple(_sf_write(s, {**stored, **off}, call, dhw_tank_volume=None) for off, call in (
+    (_SF_OFF, {"dhw_windows": _SF_HIT}), (_SF_NIGHT, {"dhw_windows": _SF_HIT}), ({}, _SF_OFF),
+    ({}, {**_SF_OFF, "dhw_windows": _SF_HIT}))) for name, stored in _SF_NO_TANK.items() for s in ("set", "apply", "what-if")}
+_SF_NO_HW = "set_thermal_params_no_hot_water"
+R.check(
+    "D6-s11-06: without hot water no action refuses for an overlap, over an off window stored, clear or sent, or a "
+    "schedule left from when it had one: simulate_plan runs, apply_schedule keeps the off window alone, and "
+    "set_thermal_parameters refuses the windows for want of a tank",
+    all(cells == {"set": (_SF_NO_HW, _SF_NO_HW, "stored", _SF_NO_HW), "apply": ("nothing", "nothing", "stored", "stored"),
+                  "what-if": ("stored",) * 4}[s] for (_, s), cells in _sf_no_tank.items()), f"{_sf_no_tank}",
+)
+
+
+# -- D6-s11-09 and D6-s8-01/auth-as-solve-failure: a refusal names its own cause --
+def _sf_optimize(key, solve=None):
+    async def refresh():
+        gate.reason = solve
+    gate = _SfNS(reason=None)
+    coord = _SfNS(mode=_sf_gate.MODE_AUTO, async_refresh=refresh, last_update_success=key is None,
+                  last_exception=_SfNS(translation_key=key))
+    held = _sf_gate.gate_for
+    _sf_gate.gate_for = lambda c: gate
+    try:
+        return _fl_aio.run(_sf_gate.async_optimize_now(coord))
+    finally:
+        _sf_gate.gate_for = held
+
+
+_sf_reasons = {k: _sf_optimize(k) for k in (
+    None, "tibber_auth_failed", "tibber_fetch_failed", "tibber_fetch_failed_no_prices", "update_failed")}
+R.check(
+    "D6-s8-01: a refused sign-in is not a solve failure, nor is any refresh that failed before a solve",
+    _sf_reasons == {None: None, "tibber_auth_failed": "sign_in_refused", "tibber_fetch_failed": "no_prices",
+                    "tibber_fetch_failed_no_prices": "no_prices", "update_failed": "refresh_failed"},
+    f"{_sf_reasons}",
+)
+_sf_both = [_sf_optimize("update_failed", "solve_failed"), _sf_optimize("tibber_auth_failed", "solve_failed"),
+            _sf_optimize(None, "solve_failed")]
+R.check(
+    "D6-s8-01: a solve that failed inside a refresh that also failed is still the solve's failure",
+    _sf_both == ["solve_failed", "sign_in_refused", "solve_failed"], f"{_sf_both}",
+)
+_sf_said = {tuple(r): _sf_svc.not_run_error({f"e{n}": x for n, x in enumerate(r)}) for r in (
+    ["no_prices"], ["sign_in_refused"], ["solve_failed"], ["refresh_failed"], ["solve_failed", "solve_failed"],
+    ["no_prices", "solve_failed"], ["a reason with no text"])}
+R.check(
+    "D6-s11-09: run_optimization names a cause only when it is every listed entry's, and its fallback is the catalogue's text",
+    [e.translation_key.removeprefix("run_optimization_") for e in _sf_said.values()] == [
+        "no_prices", "sign_in_refused", "solve_failed", "refresh_failed", "solve_failed", "refresh_failed", "refresh_failed"]
+    and all(str(e) == _SF_EN["exceptions"][e.translation_key]["message"].format(**e.translation_placeholders)
+            for e in _sf_said.values()),
+    f"{[str(e) for e in _sf_said.values()]}",
+)
+_sf_whatif = [_sf_svc._simulate_refused({f"e{n}": {"error": c} for n, c in enumerate(codes)}).translation_key
+              for codes in (["no_plan"], ["no_prices", "no_prices"], ["no_plan", "boom"], ["no_prices", "no_plan"],
+                            ["wood_fuel_not_ready"], ["boom"], [""])]
+R.check(
+    "D6-s11-09: simulate_plan names a cause only when it is every listed entry's",
+    _sf_whatif == [f"simulate_plan_{k}" for k in (
+        "no_plan", "no_prices", "failed", "failed", "wood_fuel_not_ready", "failed", "failed")],
+    f"{_sf_whatif}",
+)
+
+
+def _sf_restore(unloads, snap):
+    async def unload(_entry_id):
+        return unloads
+
+    async def nothing(*_a, **_k):
+        return None
+    coord = _sf_coord()
+    coord.hass.config_entries = _SfNS(async_unload=unload, async_setup=nothing, async_update_entry=lambda *a, **k: None)
+    coord._snapshot_ring = _SfNS(undo_target=lambda: snap)
+    coord._async_save_snapshots = nothing
+    held = _sf_svc._manual_targets
+    _sf_svc._manual_targets = lambda hass, target: [("sf", coord)]
+    try:
+        return _sf_refusal(_sf_svc.handle_restore_snapshot(coord.hass, _SfNS(data={})))
+    finally:
+        _sf_svc._manual_targets = held
+
+
+_sf_undo = _sf_restore(False, {"before_reset": {"stores": {}, "data": {}, "options": {}}})
+_sf_none = _sf_restore(True, None)
+_sf_undone = _sf_restore(True, {"before_reset": {"stores": {}, "data": {}, "options": {}}})
+R.check(
+    "D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is",
+    _sf_undo is not None and _sf_undo[0] == "restore_learned_snapshot_undo_refused"
+    and _sf_none is not None and _sf_none[0] == "restore_learned_snapshot_no_snapshot"
+    and all(got[2] == _SF_EN["exceptions"][got[0]]["message"].format(**got[1]) for got in (_sf_undo, _sf_none))
+    and _sf_undone is None,
+    f"{_sf_undo} {_sf_none} {_sf_undone}",
+)
+
+
+# -- D1-s3-79: a failure that lasts is logged once when it starts, and once when it ends --
+class _SfLines(_sf_logging.Handler):
+    def __init__(self):
+        super().__init__(_sf_logging.INFO)
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append((record.levelname, record.getMessage()))
+
+
+async def _sf_repeat(call, refusing, cycles=5):
+    """The ERROR lines of ``cycles`` failing calls, and the INFO line of the first one that lands."""
+    log, root = _SfLines(), _sf_logging.getLogger("heatpump_optimizer")
+    held, disabled = root.level, _sf_logging.root.manager.disable
+    _sf_logging.disable(_sf_logging.NOTSET)
+    root.setLevel(_sf_logging.INFO)
+    root.addHandler(log)
+    try:
+        for refusing[0] in [True] * cycles + [False] * 2:
+            await call()
+    finally:
+        root.removeHandler(log)
+        root.setLevel(held)
+        _sf_logging.disable(disabled)
+    return (sum(level == "ERROR" for level, _ in log.lines), sum(text.startswith("Resolved") for _, text in log.lines))
+
+
+def _sf_failing():
+    refusing, coord = [False], _sf_coord({"number.freq": _SfState("30", attributes={"min": 20.0, "max": 120.0}),
+                                          "switch.pump": _SfState("off")},
+                                         compressor_freq_entity="number.freq", freq_control_mode="control",
+                                         heat_pump_switch_entity="switch.pump")
+
+    async def refused(*_a, **_k):
+        if refusing[0]:
+            raise RuntimeError("refused")
+    coord.hass.services.async_call = refused
+    return refusing, coord
+
+
+async def _sf_log_counts():
+    counts = {}
+    for name, topics in (("ECL110 set topic", ("set", None)), ("ECL110 command topic", (None, "cmd"))):
+        refusing, coord = _sf_failing()
+        counts[name] = await _sf_repeat(
+            lambda c=coord, t=topics: _sf_curve.publish_ecl110_topics(c.hass, *t, 0, False, 1, {}), refusing)
+    refusing, coord = _sf_failing()
+    counts["supply switch"] = await _sf_repeat(lambda: _sf_arb.switch_supply(
+        coord.hass, coord.entry, coord.effective_config, "switch.pump", True, "test"), refusing)
+    refusing, driven = _sf_failing()
+    driven._freq_map.recommend = lambda *_a: 45.0
+
+    async def frequency():
+        driven._freq_last_write = None
+        driven._freq_watchdog.reset()
+        await driven._command_frequency()
+    counts["compressor frequency"] = await _sf_repeat(frequency, refusing)
+    return counts
+
+
+async def _sf_stand_down():
+    """The watchdog's notice after a commanded 45 Hz the entity never follows."""
+    coord = _sf_failing()[1]
+    coord._commanded_power = lambda: 2.0
+    coord._freq_last_write = None  # the boot stamp blocks the first five minutes
+    coord._freq_map.recommend = lambda *_a: 45.0
+    await coord._command_frequency()
+    coord.hass.states.set("number.freq", _SfState("90", attributes={"min": 20.0, "max": 120.0}))
+    for _ in range(6):
+        coord._observe_frequency()
+    return [(i[2].get("is_persistent"), i[2]["translation_placeholders"]) for i in coord.hass.issues if i[1] == "freq_watchdog"]
+
+
+_sf_stood = _fl_aio.run(_sf_stand_down())
+R.check(
+    "the frequency watchdog's stand-down raises one persistent notice naming the entity",
+    _sf_stood == [(True, {"entity": "number.freq"})], f"{_sf_stood}",
+)
+_sf_counts = _fl_aio.run(_sf_log_counts())
+R.check(
+    "D1-s3-79: an ECL110 publish, a supply write and a frequency write that fail five cycles running log one ERROR, "
+    "and one line when they land again",
+    len(_sf_counts) == 4 and set(_sf_counts.values()) == {(1, 1)}, f"{_sf_counts}",
+)
+
+
+def _sf_mode_expiry():
+    """(level, notice up) after each of four cycles: read, expired twice, read again."""
+    coord, log, root = _sf_coord(), _SfLines(), _sf_logging.getLogger("heatpump_optimizer")
+    seen, disabled = [], _sf_logging.root.manager.disable
+    _sf_logging.disable(_sf_logging.NOTSET)
+    root.addHandler(log)
+    try:
+        for source in ("sensor", "expired", "expired", "sensor"):
+            coord._pump_signals = _SfNS(mode_source=source)
+            coord._check_pump_mode_expired()
+            seen.append((sum(level == "WARNING" for level, _ in log.lines), "pump_mode_unreadable" in _sf_up(coord.hass)))
+    finally:
+        root.removeHandler(log)
+        _sf_logging.disable(disabled)
+    return seen
+
+
+_sf_expiry = _sf_mode_expiry()
+R.check(
+    "the unreadable-mode notice warns once when the reading expires, and goes without a warning when it returns",
+    _sf_expiry == [(0, False), (1, True), (1, True), (1, False)], f"{_sf_expiry}",
+)
+
+
+# -- D17-s3-05: a manual plan's hot-water slots need a tank, as a boost does --------
+def _sf_pin(slots, dhw):
+    at = _sf_schedule_hass({}, dhw_enabled=dhw)
+    pinned = []
+
+    async def pin(override):
+        pinned.append(override)
+        return {}
+    at.entry.runtime_data.async_apply_manual_plan = pin
+    got = _sf_refusal(_sf_svc.handle_apply_manual_plan(at.hass, _SfNS(data=slots)))
+    return got[0] if got else len(pinned)
+
+
+_sf_from = _sf_dt.now(_sf_tz.utc).replace(microsecond=0) + _sf_td(hours=1)
+_sf_slot = [{"start": _sf_from.isoformat(), "end": (_sf_from + _sf_td(hours=1)).isoformat()}]
+_sf_pins = [_sf_pin(slots, dhw) for slots, dhw in (
+    ({"dhw_slots": _sf_slot}, False), ({"dhw_slots": _sf_slot}, True), ({"space_slots": _sf_slot}, False),
+    ({"dhw_slots": [], "space_slots": _sf_slot}, False))]
+R.check(
+    "D17-s3-05: apply_manual_plan refuses hot-water slots on an entry without hot water; with a tank, or with space "
+    "slots or an empty hot-water list, the plan is pinned",
+    _sf_pins == ["manual_plan_no_hot_water", 1, 1, 1] and "manual_plan_no_hot_water" in _SF_EN["exceptions"],
+    f"{_sf_pins}",
+)
+
+
+# -- the unjudged leads -------------------------------------------------------------
+def _sf_mass_refused(value):
+    """The thermal-mass fields that refuse ``value``, each sent alone."""
+    refused = []
+    for field in ("house", "slab", "upper_floor", "lower_floor"):
+        try:
+            _sf_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS({f"{field}_thermal_mass": value})
+        except Exception:  # noqa: BLE001 - voluptuous's own Invalid
+            refused.append(field)
+    return refused
+
+
+_sf_masses = {value: len(_sf_mass_refused(value)) for value in (0.01, 0.099, 0.1, 200, 200.5)}
+R.check(
+    "lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and takes the floor",
+    _sf_masses == {0.01: 4, 0.099: 4, 0.1: 0, 200: 0, 200.5: 4}, f"{_sf_masses}",
+)
+R.check(
+    "lead 5 (does not reproduce): a what-if refuses a wood price or efficiency the options page would, on any fire",
+    [_sf_wood._wood_override_fuel({"wood_type": "birch", "wood_packing": next(iter(_sf_wood.WOOD_KWH_M3["birch"])),
+                                   "wood_price_sek_m3": price, "wood_furnace_efficiency": eff}, {}) is None
+     for price, eff in ((500, 500), (-5, 75), (500, 75))] == [True, True, False],
+)
+_SF_ROOM = {"room_source_a_kind": "stove", "room_source_a_surface_entity": "sensor.stove"}
+
+
+def _sf_assign(key, entity, options):
+    entry = _SfNS(entry_id="e", data={}, options=dict(options), runtime_data=None, unique_id=None, title="t")
+    saved = []
+    hass = _SfNS(states=_SfNS(get=lambda e: object()), config=_SfNS(language="en"), config_entries=_SfNS(
+        async_entries=lambda *a, **k: [entry], async_entry_for_domain_unique_id=lambda *a: None,
+        async_update_entry=lambda e, options, **k: saved.append(options)))
+    held = _sf_svc._loaded_entries
+    _sf_svc._loaded_entries = lambda h, t=None: [entry]
+    try:
+        got = _sf_refusal(_sf_svc.handle_assign_entity(hass, _SfNS(data={"key": key, "entity_id": entity})))
+    finally:
+        _sf_svc._loaded_entries = held
+    return got[:2] if got else len(saved)
+
+
+_sf_shared = {
+    "external heat on the stove's sensor": _sf_assign("external_heat_entity", "sensor.stove", _SF_ROOM),
+    "the stove's sensor on external heat's": _sf_assign(
+        "room_source_a_surface_entity", "sensor.x", {**_SF_ROOM, "external_heat_entity": "sensor.x"}),
+    "a sensor of its own": _sf_assign("external_heat_entity", "sensor.other", _SF_ROOM),
+    "no room heat source": _sf_assign("external_heat_entity", "sensor.stove", {}),
+    "clearing the slot": _sf_assign("external_heat_entity", "", {**_SF_ROOM, "external_heat_entity": "sensor.stove"}),
+    "another slot, the sharing already stored": _sf_assign(
+        "outdoor_temp_entity", "sensor.out", {**_SF_ROOM, "external_heat_entity": "sensor.stove"}),
+}
+R.check(
+    "assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot "
+    "that holds it; its own sensor, no source, a clear and an unrelated slot are stored",
+    list(_sf_shared.values()) == [
+        ("assign_entity_shared", {"entity_id": "sensor.stove", "key": "room_source_a_surface_entity"}),
+        ("assign_entity_shared", {"entity_id": "sensor.x", "key": "external_heat_entity"}), 1, 1, 1, 1],
+    f"{_sf_shared}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
