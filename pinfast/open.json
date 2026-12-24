@@ -10,7 +10,8 @@
    "crash": {
     "tests/features_surface.py": "AttributeError: 'str' object has no attribute '_ledger'",
     "tests/features_cycle.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value",
-    "tests/features_dhw.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value"
+    "tests/features_dhw.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value",
+    "tests/boost_drift_replay.py": "UnboundLocalError: cannot access local variable 'known' where it is not associated with a value"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -21,7 +22,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
