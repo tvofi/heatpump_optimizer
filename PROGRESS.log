@@ -20,3 +20,4 @@
 1798136572 HB alive
 1798136851 CKPT note on dec1f2eb pushed at 8e3ac240; suites finishing, mutants next snapshot 1d5588675f70
 1798137338 INBOX acked through 2
+1798137353 CKPT answer to NOTE 2: it names the owners no test pins, which becomes the fixer's pin list; the rows already read are enough, the rest is the fixer's own mutation proof, so it is stopped; DONE follows with the suite results snapshot 7f344ad4f35f
