@@ -82,7 +82,9 @@ S2 `ddfc696f18e7cc8b0ae12ce330f325c01f87f5f4`, S3 `cbd2c6537505c5302a924ea640eb4
 - **Holds: the counter corrections.** With them the clone and literal games stop paying, the static-method game falls from 0.29 to 0.02, and no planned move changes by more than 0.0002.
   They matter more than any weight here. Still open: rename to public 2.81, layer climb 1.58, parameter bag 0.42, card 0.12.
 - **Holds: the form with +10.** One clone copy is worth 0.83 instead of 1.99, and the order of the moves barely changes (tau 0.976). It closes no game by itself.
-- **Not backed by a file:** the test counts said to pass on the gamed code. A re-run is in progress.
+- **Holds: the games change no tested behaviour.** S3 published no log for this, so the suites were run on the PIN and on the PIN with all paying games applied (`scripts/gamed_tree.py`):
+  model 468, surface 870, actuation 214, inputs 186, block duty 285, card 1,997 checks pass on both, none fail. `features_plan.py` hit the 420 s limit on both trees after 312 passes
+  and no failure, so S3's 245 for it is not confirmed as a finished run. `out/behaviour.txt`
 
 ## Correction to stage 1
 
@@ -97,7 +99,7 @@ It was true of S3's first patch only. With the final patch the PIN reads 6; only
 | S2 | all eight scripts | all eight printed results identical |
 | S3 | `analyse.py`, `s3_table.py` on the final data | identical |
 | S3 | 31 move vectors, measured from the code | identical |
-| S3 | the games, measured from the code | in progress |
+| S3 | the games, measured from the code | all 45 identical |
 
 Not run again: S2's `measure_moves.sh` for its M2 and M3 vectors, S3's `rises.py` and `reviews.py` (they read GitHub).
 

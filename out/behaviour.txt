@@ -1,0 +1,17 @@
+base = PIN, gamed = PIN with all paying games. The first card.mjs lines failed on both trees only because plan_view.py had not run; the last two lines are the valid card run.
+features_plan.py gamed exit 124 fail-lines 0 ok-lines 312
+features_plan.py base exit 124 fail-lines 0 ok-lines 312
+card.mjs gamed exit 1 fail-lines 1 ok-lines 0
+card.mjs base exit 1 fail-lines 1 ok-lines 0
+features_model.py gamed exit 0 fail-lines 0 ok-lines 468
+features_model.py base exit 0 fail-lines 0 ok-lines 468
+features_surface.py base exit 0 fail-lines 0 ok-lines 870
+features_surface.py gamed exit 0 fail-lines 0 ok-lines 870
+features_actuation.py base exit 0 fail-lines 0 ok-lines 214
+features_actuation.py gamed exit 0 fail-lines 0 ok-lines 214
+features_inputs.py gamed exit 0 fail-lines 0 ok-lines 186
+features_inputs.py base exit 0 fail-lines 0 ok-lines 186
+block_duty.py base exit 0 fail-lines 0 ok-lines 285
+block_duty.py gamed exit 0 fail-lines 0 ok-lines 285
+card.mjs gamed plan_view exit 0 card exit 0 fail 0 ok 1997
+card.mjs base plan_view exit 0 card exit 0 fail 0 ok 1997
