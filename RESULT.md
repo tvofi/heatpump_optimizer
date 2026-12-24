@@ -11,9 +11,10 @@ python3 tests/env_drift.py --install-merge-driver rc=0
 git merge --no-edit origin/main rc=0
 GATE_SCOPE=auto ./tests/run.sh rc=1
 python3 tests/stress.py rc=1
+python3 tests/structure.py rc=0
 
 ## FAIL lines
 FAIL GATE_SCOPE=auto ./tests/run.sh rc=1 (log: gate.log)
 FAIL python3 tests/stress.py rc=1 (log: stress.log)
 
-VERDICT: RUNNING structure
+VERDICT: RUNNING policy_lint
