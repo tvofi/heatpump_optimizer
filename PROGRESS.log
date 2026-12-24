@@ -6,3 +6,4 @@
 1798152408 HB alive
 1798152729 CKPT entities whole still running (waiting) snapshot a7c86458088c
 1798153013 HB alive
+1798153509 DONE entities whole PASS rc=0 at d7753c6b; RESULT pushed to ciproxy/batchb-d7753c6b-entities (8d43bf72)
