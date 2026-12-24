@@ -124,11 +124,6 @@ def readings_of(owner: Any) -> tuple[RoomReading, ...]:
     return _READINGS.get(owner, ())
 
 
-def usable_of(owner: Any) -> list[float]:
-    """The temperatures of ``owner``'s rooms that read, degC (:func:`usable_c`)."""
-    return [t for r in readings_of(owner) if (t := usable_c(r)) is not None]
-
-
 def whole_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
     """The whole list's mean, degC: the learners' evidence where no indoor
     thermometer reads (R11-D12-no-indoor-learners). None with no list, on a

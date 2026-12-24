@@ -1528,9 +1528,7 @@ def hold(coord: Any, now: datetime) -> None:
             if held.retry.pop(slot, None) is not None and not held.retry:
                 issues.clear_issue(coord.hass, ISSUE_IGNORED)
             continue
-        del held.written[slot]
-        held.misses[slot] = held.misses.get(slot, 0) + 1
-        if held.misses[slot] > 1:
+        if held.miss(slot) > 1:
             entity = _slot_entity(inp.config, slot)
             _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
@@ -1616,7 +1614,6 @@ async def _write(
         return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
     if await _held_back(inp, coord.entry, held, slot, entity, now, release):
         return slot not in held.retry
-    held.keep_own(slot, _observed(inp, slot))
     domain = entity.split(".", 1)[0]
     service = _service(slot, state, value)
     key = f"arbiter_write:{slot}"
@@ -1727,7 +1724,10 @@ async def _held_back(
         return True
     if slot == "space_setpoint":
         return not await _arm_space(inp, entry, held, entity, now)
-    return not (release or await off_restore.async_arm(inp.hass, entry, inp.config, ROW))
+    if not release and not await off_restore.async_arm(inp.hass, entry, inp.config, ROW):
+        return True
+    held.keep_own(slot, _observed(inp, slot))
+    return False
 
 
 async def _arm_space(inp: ArbiterInputs, entry: Any, held: ArbiterState, entity: str, now: datetime) -> bool:
@@ -1772,8 +1772,7 @@ async def _return_own(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
     for slot, before in list(held.night_before.items()):
         if not await _write(coord, inp, slot, before, now, release=True):
             return False
-        del held.night_before[slot]
-        held.written.pop(slot, None)
+        held.returned(slot)
     return True
 
 
@@ -1791,8 +1790,7 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
     if not spec or not quiet_windows.gchv_schedule_ready(
         inp.config, inp.hass.states.get
     ):
-        for slot in _NIGHT_SLOTS:
-            held.written.pop(slot, None)
+        held.drop(_NIGHT_SLOTS)
         return
     nxt = quiet_windows.next_gchv_window(now, spec)
     if nxt is None:

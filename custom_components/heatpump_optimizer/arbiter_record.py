@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -150,6 +150,22 @@ class ArbiterState:
             reading = False if reading is None and slot == "silent" else reading
             if reading is not None:
                 self.night_before[slot] = reading
+
+    def returned(self, slot: str) -> None:
+        """``slot`` has its own value back: nothing is owed there and nothing held."""
+        del self.night_before[slot]
+        self.drop((slot,))
+
+    def drop(self, slots: Iterable[str]) -> None:
+        """Stop holding ``slots``: their write records go."""
+        for slot in slots:
+            self.written.pop(slot, None)
+
+    def miss(self, slot: str) -> int:
+        """The pump does not hold ``slot``: its record goes, to be written again; the misses in a row."""
+        del self.written[slot]
+        self.misses[slot] = self.misses.get(slot, 0) + 1
+        return self.misses[slot]
 
     def own_space_write(self) -> Any:
         """The arbiter's own last space write, or ``None``: its record, else the one a loop move dropped to be sent
