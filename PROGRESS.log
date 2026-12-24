@@ -21,3 +21,4 @@
 1798131031 CKPT result pushed to ciproxy/pins-a0fcecb3-store1241: store.py:1241 not killed at 3600 s snapshot 25b9d4ceea50
 1798131036 HB DONE: store.py:1241 not killed; result published
 1798131043 DONE finished
+1798131168 HB pushed result to ciproxy/pins-a0fcecb3-store1241-r2 (ref existed from earlier fire)
