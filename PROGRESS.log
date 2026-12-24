@@ -5,3 +5,4 @@
 1798072786 HB alive
 1798073389 HB alive
 1798073600 HB entities running
+1798073910 CKPT Question: code head 2d2ca932db863a4ad218389e55808f2145f02cb9 is at handoff/r12-fix-4809-w2c, no raise left. body_push r12-fix-4809 REFUSED PREDICTOR: it checks handoff/r12-fix-4809 (2ac6510a), which conflicts with main. May I fast-forward handoff/r12-fix-4809 to 2d2ca932 and push the body? The body is kept at handoff-wip/r12-fix-4809-body 5e212dcc0a snapshot 8ef72a9b6fe7
