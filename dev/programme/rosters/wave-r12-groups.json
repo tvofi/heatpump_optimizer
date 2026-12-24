@@ -1863,7 +1863,7 @@
     "commit": "d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
-    "note": "Part 1 lands in batch D without part 2. Part 2 (the power loop) is with a designer: design/r12-seam-actuation-feedback-p2."
+    "note": "Part 1 is handoff/r12-fix-actuation-feedback-p1 at d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13 (merge verdict 19:49Z, 24 December) and lands in batch E behind cycle surface part 1; #4404, #4405 and #4728 stay open until then. Part 1b (the mean draw of the cycle): handoff/r12-fix-cycle-mean-draw at 8ad7219f7772f478fc12df01bfa591d598294702, review queued. Part 2 (the power loop) is with a designer: design/r12-seam-actuation-feedback-p2."
    },
    "prework": {
     "4402": "BLOCKED",
