@@ -20,3 +20,4 @@
 1798152561 HB CMD 2 taken: part 1 round 3 first
 1798152886 CKPT A ROUND 3 HANDED OFF: handoff/r12-fix-m5-card-split-p1 at 234636260883dc03469743ed51e9451873fd8252 (card.mjs 2320 ok 0 fail, drift 50/50); body follows snapshot e219d9e9011b
 1798153016 HB part 1 body kept at handoff-wip/r12-fix-m5-card-split-p1-body a11e87ed (predictor refuses the stack, same 11 as before); on to part 2
+1798153167 HB alive
