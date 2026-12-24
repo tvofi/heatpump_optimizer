@@ -12,7 +12,7 @@ wave-script: Refuse two readers of one concept that disagree rc=0 (35 s, logs/00
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (1 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (2 s, logs/005.log)
 closure no-copies rc=0 (16 s, logs/006.log)
-policy_lint: NOT RUN
+policy_lint rc=0 (96 s, logs/007.log)
 structure: NOT RUN
 class_ratchet: NOT RUN
 run.sh: NOT RUN
