@@ -131,7 +131,15 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
     lanes: list[_Lane] = []
 
     def shares(index: int) -> Callable[[Batch | None], Batch | None]:
-        return lambda batch: None if batch is None else lambda rows, *args: lanes[index].ask(batch, rows, args)
+        def shared(batch: Batch | None) -> Batch | None:
+            if batch is None:
+                return None
+
+            def ask(rows: np.ndarray, *args: Any) -> np.ndarray:
+                return lanes[index].ask(batch, rows, args)
+            ask.asks = batch  # type: ignore[attr-defined]  # whose descents ``fd_gradient.run_once`` keeps
+            return ask
+        return shared
 
     try:
         for index, work in enumerate(works):

@@ -5223,6 +5223,21 @@ def _pin_lockstep_blas():
     return False
 
 
+def _pin_lockstep_repeat():
+    """_multi_start_minimize: the same starts on the same batch once more evaluate no batch (D9-s1-01); another batch does."""
+    import heatpump_optimizer.optimizer as om
+    asked = []
+
+    def batch(m, *a):
+        asked.append(len(m))
+        return np.sum((m - 1.0) ** 2, axis=1)
+    starts, counts, plans = [np.array(x) for x in ([0.0, 3.0], [2.0, 0.5], [3.0, 3.0])], [], []
+    for asks in (batch, batch, lambda m: batch(m)):
+        plans.append(om._multi_start_minimize(lambda x: float(np.sum((x - 1.0) ** 2)), starts, [(0.0, 4.0)] * 2, batch_objective=asks).x.tobytes())
+        counts.append(len(asked))
+    return counts[0] and not counts[1] - counts[0] and counts[2] > counts[1] and not len(set(plans)) - 1
+
+
 def _pin_lockstep_law():
     """_multi_start_minimize: the first start runs alone and tells which way the others go; one that a later refusal overtakes runs
     again under the law. What each start ends on is what one start after the other gives, and the others share batches."""
@@ -5259,7 +5274,7 @@ def _pin_lockstep_law():
         ran = []
         with mock.patch.object(om._Descents, "__init__", spy), mock.patch.object(
                 om, "run_in_order", lambda *a: ran.extend(in_order(*a)) or ran):
-            om._multi_start_minimize(cost, starts, bounds, batch_objective=law, free_batch=free)
+            om._multi_start_minimize(cost, starts, bounds, batch_objective=lambda m: law(m), free_batch=lambda m: free(m))
         if seen != route or [o[1] for o in ran] != held or rows["free"][0] != 3 or (shared and 6 not in rows[shared]):
             return False
         one = om._Descents(cost, law, free, bounds, (), 300)
@@ -5391,6 +5406,7 @@ def _solver_pins_F() -> dict[str, bool]:
         "runs side by side share a batch and nothing else": _pin_lockstep,
         "the law holds from the first refused end on": _pin_lockstep_law,
         "runs side by side leave no thread behind": _pin_lockstep_leaves_no_thread,
+        "a descent repeated beside others is not run again": _pin_lockstep_repeat,
         "runs side by side hold one BLAS limit": _pin_lockstep_blas,
         "the cheapest end with its starts priced ships": _pin_ends_committed,
         "both solve paths commit every end": _pin_ends_reach_commit,
