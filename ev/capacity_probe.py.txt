@@ -1,0 +1,38 @@
+import sys
+sys.path[:0]=['tests/hastub','tests','custom_components']
+import numpy as np
+from unittest import mock
+from heatpump_optimizer import coordinator as cm,const as K
+from harness import FakeEntry,FakeHass
+CFG={"tibber_token":"x","weather_entity":"weather.home",K.CONF_INDOOR_TEMP_ENTITY:"sensor.in",K.CONF_OUTDOOR_TEMP_ENTITY:"sensor.out",K.CONF_POWER_ENTITY:"sensor.kw",K.CONF_BUFFER_TANK_TEMP_ENTITY:"sensor.buf","capacity_curve_enabled":True,K.CONF_BUFFER_TANK_VOLUME:500.0}
+def run(mode,frac,sample_buf,plan_buf,out=-4.0,off=0.0,extra=None):
+    c=cm.HeatPumpOptimizerCoordinator(FakeHass({}),FakeEntry(data={**CFG,**(extra or {}),**({"mixing_valve_mode":mode} if mode else {})},entry_id="x"))
+    p=c._thermal_model.params; p.charge_offset_space_k=off
+    st=c._ctx._current_state; pm=c._ctx._thermal_params.max_electrical_power
+    st.outdoor_temperature=out; hum=p.ambient_humidity
+    c._measured_power=pm
+    with mock.patch.object(type(c),"_commanded_power",lambda s:pm):
+        for i in range(12):
+            st.buffer_tank_temperature=sample_buf
+            m=c._thermal_model
+            cop=m.marginal_cop(out,"buffer",sample_buf,hum) if mode else m.compute_cop(out,humidity=hum)
+            c._fold_capacity_envelope(cop,frac*pm*cop)     # the pump gives ``frac`` of the heat its law promises
+    st.buffer_tank_temperature=plan_buf
+    caps=c._capacity_caps(np.array([out,out+0.9]))
+    return None if caps is None else [round(float(x/pm),3) for x in caps]
+
+CASES=((35.,35.),(50.,50.),(50.,30.),(30.,55.))
+COMBI={"dhw_enabled":True,"dhw_combi_tank_enabled":True,"dhw_combi_tank_type":"custom"}
+TWO={"two_zone_mode":"on"}
+n=ok=0
+for name,extra in (("plain",{}),("combi",COMBI),("two-zone combi",{**TWO,**COMBI})):
+    for mode in (None,"manual","smart_read","smart_write"):
+        t=cm.HeatPumpOptimizerCoordinator(FakeHass({}),FakeEntry(data={**CFG,**extra,**({"mixing_valve_mode":mode} if mode else {})},entry_id="x"))._thermal_model.params
+        print("#",name,mode,"store",t.buffer_is_store,"combi",t.dhw_store.combi,"two",t.two_zone_enabled)
+        for off in (0.0,5.0):
+            for frac in (1.0,0.8):
+                r={c:run(mode,frac,*c,off=off,extra=extra) for c in CASES}
+                good=[(v is None) if frac==1.0 else (v is not None and abs(v[0]-0.8)<=0.001) for v in r.values()]
+                n+=len(good); ok+=sum(good)
+                print(name,mode,"offset",off,"pump at",frac,r if not all(good) else "ok",flush=True)
+print("RESULT",ok,"of",n)
