@@ -567,6 +567,16 @@ async def _save_debug(coord):
                                    integration_version="7.0.0")
             held.rows.append(debugger.cycle_row(view, payload, when, 12.5))
         held.snapshots = [{"t": at.isoformat(), "cycle": 0, "data": json.dumps(payload)}]
+        from heatpump_optimizer import const, issued_forecasts
+        held.issued_forecasts = [issued_forecasts.encode_row(
+            at, 15, const.PRICE_SOURCE_TIBBER,
+            {"prices": [1.0, 2.0], "price_known": [1, 0], "outdoor_temps": [0.0, 1.0],
+             "wind_speeds": [2.0, 2.0], "precipitation": [0.0, 0.5],
+             "solar_radiation": [100.0, 100.0], "humidity": [70.0, 75.0],
+             "grid_fee": [0.2, 0.2], "snowfall": [0.0, 0.1]},
+            price_sources=const.PRICE_SOURCES,
+            weather_stale_h=0.5, weather_fabricated=True,
+        )]
     await held.async_save()
 
 

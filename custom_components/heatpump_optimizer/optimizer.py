@@ -135,7 +135,7 @@ from .tariff import (
     window_factors,
 )
 from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
-from . import duty_legs, heat_energy, runs
+from . import duty_legs, heat_energy, plan_breach, runs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -4939,10 +4939,14 @@ class HeatPumpOptimizer:
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
 
-        self._publish_breach_reports(
+        room_gaps = self._publish_breach_reports(
             result, power_caps_extra, space_blocked, dhw_blocked, n_steps,
             temp_min_bounds, off_steps, quiet_actions,
         )
+        tank_gaps = None if self._dhw_requirement is None or not result.dhw_temp_trajectory else hot_water_gaps(
+            self._dhw_requirement, result.dhw_temp_trajectory)
+        plan_breach.publish_causes(result, room_gaps, tank_gaps, plan_breach.Limits(
+            power_caps_extra, limits.power_caps_reasons, limits.off_steps, self.model.params.max_electrical_power, _duty_floor(self)))
         return result
 
     def _warm_start_starts(self, n_steps: int) -> tuple[np.ndarray, ...] | None:
@@ -5122,18 +5126,14 @@ class HeatPumpOptimizer:
         temp_min_bounds: np.ndarray,
         off_steps: np.ndarray | None = None,
         quiet_actions: np.ndarray | None = None,
-    ) -> None:
-        """Publish the cap and mode-block breach figures onto ``result``.
+    ) -> np.ndarray | None:
+        """Publish the cap and mode-block breach figures onto ``result``; the room's per-step gaps, K, when judged.
 
-        Runs once, after the solve, so nothing here is in a per-solve hot
-        loop. Each key is added only when its cap or block is actually in
-        force, which is what leaves an ordinary install — and every golden
-        fixture — with byte-identical ``predictive_info``. A quiet Off
-        window (#1910) reports through the same space figure — its floor
-        shortfall is the price the plan knowingly paid for the window — and
-        carries the resolved per-step quiet actions beside it, for the plan
-        sensor to draw.
+        Runs once, after the solve. Each key is added only when its cap or block is in force,
+        so an ordinary install's ``predictive_info`` stays byte-identical. A quiet Off window
+        (#1910) reports through the same space figure and carries its per-step actions beside it.
         """
+        gaps = None
         if power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None:
             trajectory = np.asarray(
                 result.sensor_trajectory(self.model.params.two_zone_enabled),
@@ -5146,26 +5146,21 @@ class HeatPumpOptimizer:
             # would miss a breach at the horizon's edge.
             planned = trajectory[1:] if trajectory.size > n_steps else trajectory
             steps = min(planned.size, temp_min_bounds.size)
-            breach = float(np.max(temp_min_bounds[:steps] - planned[:steps], initial=0.0))
-            result.predictive_info["power_cap_breach_c"] = round(breach, 3)
+            gaps = temp_min_bounds[:steps] - planned[:steps]
+            result.predictive_info["power_cap_breach_c"] = round(float(np.max(gaps, initial=0.0)), 3)
 
-        # v5.3.0: the mode block, published rather than merely recorded.
-        # Added only when a channel is actually blocked, so an install with
-        # no mode entity — every golden fixture, and the overwhelming
-        # majority of installs — sees byte-identical predictive_info.
+        # The mode block, published only when a channel is actually blocked.
         if space_blocked:
             result.predictive_info["mode_blocked_space"] = True
         if dhw_blocked:
             result.predictive_info["mode_blocked_dhw"] = True
-            # The DHW analogue of ``power_cap_breach_c``, which is space-only:
-            # without it a hot-water block leaves no number anywhere saying
-            # how badly the tank fell short, and "the tank went cold and the
-            # plan never said so" is the same failure the space figure exists
-            # to prevent (``_dhw_shortfall_k``).
+            # The DHW analogue of ``power_cap_breach_c``, which is space-only;
+            # a cap or an Off window adds it in ``plan_breach.publish_causes``.
             shortfall = _dhw_shortfall_k(self._dhw_requirement, result.dhw_temp_trajectory)
             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
 
         _publish_quiet_actions(result, quiet_actions, n_steps)
+        return gaps
 
     def _solve_space(
         self,

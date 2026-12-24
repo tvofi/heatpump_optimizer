@@ -13,9 +13,9 @@ from heatpump_optimizer.runs import edge_count
 from heatpump_optimizer.dhw_schedule import parse_windows, hour_in_windows
 
 START = datetime(2026,1,15,0,0)
-ISSUES=[]
+FOUND=[]
 def issue(scen,msg):
-    ISSUES.append(f"[{scen}] {msg}")
+    FOUND.append(f"[{scen}] {msg}")
 
 def run(scen, price_p, weather_p, two_zone=False, dhw=True, start=START, **over):
     cfg = house(two_zone=two_zone, dhw=dhw, **over)
@@ -293,5 +293,5 @@ run("winter, no DHW",            "winter_typical","winter_cold", dhw=False)
 run("summer, no DHW",            "summer_typical","summer_warm", dhw=False)
 run("2zone winter, no DHW",      "winter_typical","winter_cold", two_zone=True, dhw=False)
 
-print("\n" + ("NO ISSUES" if not ISSUES else f"{len(ISSUES)} ISSUES:\n  " + "\n  ".join(ISSUES)))
-sys.exit(1 if ISSUES else 0)
+print("\n" + ("NO ISSUES" if not FOUND else f"{len(FOUND)} ISSUES:\n  " + "\n  ".join(FOUND)))
+sys.exit(1 if FOUND else 0)

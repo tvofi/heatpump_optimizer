@@ -48,7 +48,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, Debouncer, UpdateFailed
-from .entity import action_heating_channels
+from .entity import action_heating_channels, device_naming
 from .payload import (
     AwayFold,
     Battery,
@@ -138,7 +138,8 @@ from .const import (
     OPERATION_MODES,
     MODE_OFF,
     MODE_BOOST,
-    SOLAR_SOURCE_OPEN_METEO,
+    PRICE_SOURCE_ENTITY, PRICE_SOURCE_TIBBER, SOLAR_SOURCE_OPEN_METEO,
+    SOLVING_MODES,
     CONF_POWER_ENTITY,
     CONF_THERMAL_POWER_ENTITY,
     CONF_COP_ENTITY,
@@ -190,6 +191,9 @@ from .const import (
     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
     CONFIDENCE_MARGIN_CAP_C,
     SCORE_FREE_SPAN_RESET,
+    CONF_DHW_INLET_ENTITY,
+    CONF_GRID_FEE_ENTITY,
+    CONF_PV_EXPORT_PRICE_ENTITY,
     TEMPERATURE_UNIT_TO_C,
     OUTDOOR_AIR_RANGE_C,
 )
@@ -200,7 +204,7 @@ from .inputs import (
     InputReader,
     InputReading,
     InputReturnWatch,
-    age_of,
+    StateLookupHass,
     delivers_to,
     entry_reader,
     normalize_price_per_kwh,
@@ -241,7 +245,7 @@ from .fabric_learning import (
     reset_joint_gains_moments,
     zone_capacity as _zone_capacity,
 )
-from . import circulation
+from . import circulation, issued_forecasts
 from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
@@ -312,6 +316,7 @@ from .plan_slots import plan_slots
 from .plan_step import PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
+    MODE_ENTITY,
     GridFeeSchedule,
     fee_bound,
     min_component as grid_fee_min_component,
@@ -353,7 +358,7 @@ from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
 from . import pump_schedule
 from homeassistant.helpers import issue_registry as ir
-from .open_meteo import OpenMeteoSolar
+from .open_meteo import OpenMeteoSolar, overlay_humidity_snow
 from .wood_fuel import (
     WOOD_SOURCE,
     simulate_wood_slots,
@@ -978,7 +983,7 @@ def _fold_flow_lift(coord: Any, now: datetime, split: tuple[float, float]) -> No
         share, coord._COP_CURVE_SHARE,
         st.buffer_tank_temperature if cfg.buffer_tank_temp_entity else None,
         st.dhw_temperature if cfg.dhw_temp_entity else None, params.pump_max_outlet_c)
-    measured = meter.interval_space_heat_kw(coord._flow_bias.heat_output_kw, split)
+    measured = meter.interval_space_heat_kw(coord._flow_bias.heat_output_kw, split, params.dhw_store.capacity_kwh_per_c)
     heat = pump_heat_now_kw(coord._thermal_model, measured, st.outdoor_temperature, coord._measured_power)
     coord._flow_bias.fold_coupling(share, coord._COP_CURVE_SHARE, (params, coord._thermal_model), st,
                                    coord._measured_power, heat, coord._external_heat.state)
@@ -1015,7 +1020,7 @@ def _interval_measured_heat_kw(coord: Any) -> float | None:
     The one place the substitution is decided, so the two interval learners
     and the slab estimate cannot diverge about what the interval delivered.
     """
-    return heat_energy.meter_of(coord).interval_space_heat_kw(coord._flow_bias.heat_output_kw, coord._commanded_split())
+    return heat_energy.meter_of(coord).interval_space_heat_kw(coord._flow_bias.heat_output_kw, coord._commanded_split(), _ctx_of(coord)._thermal_params.dhw_store.capacity_kwh_per_c)
 
 
 def _replay_step(
@@ -1173,9 +1178,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
     now = dt_util.now()
     dt_h = 0.0 if prior_at is None else utc_elapsed_seconds(now, prior_at) / 3600.0
     signals = coord._pump_signals
-    split = heat_energy.meter_of(coord).slab_space_split(
-        coord._commanded_split(), signals.space_heat, signals.mode_observed
-    )
+    split = heat_energy.meter_of(coord).slab_space_split(coord._commanded_split(), signals.space_heat, signals.mode_observed, _ctx_of(coord)._thermal_params.dhw_store.capacity_kwh_per_c)
     kw = draw_range.space_draw_kw(
         coord._accuracy.draw,
         coord._measured_power,
@@ -1205,9 +1208,9 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
     )
 
 
-def _ceiling_frozen(coord: Any) -> bool:
-    """A draw-range ceiling sample's ask (D2-s3-09): refused at the running floor in force."""
-    at_floor = draw_range.at_running_floor(coord._accuracy.draw, coord._measured_power)
+def _ceiling_frozen(coord: Any, params: Any) -> bool:
+    """A draw-range ceiling sample's ask (D2-s3-09): refused at the running floor ``params`` puts in force."""
+    at_floor = draw_range.at_running_floor(coord._accuracy.draw, coord._measured_power, params.min_electrical_power)
     return coord._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.CEILING,
                                   evidence=learning_freeze.Evidence(at_running_floor=at_floor)) is not None
 
@@ -1216,9 +1219,7 @@ def _space_evidence(
     coord: Any, split: tuple[float, float], *, room_heat: str = learning_freeze.ROOM_HEAT_UNSEEN,
 ) -> learning_freeze.Evidence:
     """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
-    return learning_freeze.Evidence(
-        unplanned_charge=heat_energy.meter_of(coord).unplanned_charge(split), room_heat=room_heat,
-    )
+    return learning_freeze.Evidence(unplanned_charge=heat_energy.meter_of(coord).unplanned_charge(split, _ctx_of(coord)._thermal_params.dhw_store.capacity_kwh_per_c), room_heat=room_heat)
 
 
 def _replay_gate(
@@ -1273,7 +1274,7 @@ async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
     split = coord._commanded_split()
     modelled_cop = coord._thermal_model.compute_cop(ctx._current_state.outdoor_temperature)
     close = heat_energy.close_span(meter, clean, split, coord._last_house_sample, coord._last_house_sample_time,
-                                   modelled_cop, COP_REFUSED_UNALIGNED, FabricInterval)
+                                   modelled_cop, COP_REFUSED_UNALIGNED, FabricInterval, COP_REFUSED_BLENDED)
     # The span's own evidence; its cycles' facts are already ANDed into ``clean``.
     if frozen := learning_freeze.reason(learning_freeze.Facts(), (), learning_freeze.Sample.SPACE_HEAT,
                                         learning_freeze.Evidence(unplanned_charge=close.unplanned_charge)):
@@ -1388,7 +1389,7 @@ def _settle_interval_diag(
         return
     ctx = getattr(coord, "_ctx", coord)
     # The meter's own booking: the hot water's share, all of it on an unplanned charge (#3760).
-    share = 1.0 - heat_energy.meter_of(coord).booked_dhw_share(_planned_split(pending))
+    share = 1.0 - heat_energy.meter_of(coord).booked_dhw_share(_planned_split(pending), _ctx_of(coord)._thermal_params.dhw_store.capacity_kwh_per_c)
     coord._last_interval_record = {
         "when": now.isoformat(timespec="seconds"),
         "state": diag["state"],
@@ -1656,10 +1657,17 @@ READING_SOURCES: dict[str, str] = {
     "outdoor_temperature": CONF_OUTDOOR_TEMP_ENTITY,
 }
 
-# Age limit for the DHW inlet probe, read outside InputReader. It is
-# genuinely slow-moving (ground temperature), so a day; past that the
-# seasonal model is the honest fallback.
-DHW_INLET_MAX_AGE_MINUTES = 24.0 * 60.0
+_EMPTY_FLOAT: Final = np.array([], dtype=float)
+_EMPTY_FLOAT.setflags(write=False)
+
+
+def _unpack_priced(priced: tuple[np.ndarray, ...]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    return priced[0], priced[1], priced[2], priced[3] if len(priced) > 3 else _EMPTY_FLOAT
+
+
+def _pad_horizon(n_steps: int, *series_list: list[float]) -> None:
+    for series in series_list:
+        series.extend([series[-1] if series else 0.0] * (n_steps - len(series)))
 
 
 class ForecastArrays(NamedTuple):
@@ -1685,21 +1693,20 @@ class ForecastArrays(NamedTuple):
     #: The prior's learned one-sigma dispersion per step (#34), zero on
     #: known steps. Appended, never inserted: the positional consumers
     #: slice by index and an insertion would silently re-map them all.
-    price_sigma: np.ndarray = np.array([], dtype=float)
+    price_sigma: np.ndarray = _EMPTY_FLOAT
     #: Forecast relative humidity per step, % with NaN where unknown (#21).
     #: Appended, never inserted — same rule as above.
-    humidity: np.ndarray = np.array([], dtype=float)
+    humidity: np.ndarray = _EMPTY_FLOAT
     #: Forecast snowfall rate per step, cm/h (#30). Zero when no data.
-    snowfall: np.ndarray = np.array([], dtype=float)
+    snowfall: np.ndarray = _EMPTY_FLOAT
+    raw_precipitation: np.ndarray = _EMPTY_FLOAT
+    raw_solar_radiation: np.ndarray = _EMPTY_FLOAT
+    grid_fee: np.ndarray = _EMPTY_FLOAT
 
     @classmethod
     def empty(cls) -> "ForecastArrays":
         """No usable horizon, so the caller should skip the run."""
-        blank = np.array([], dtype=float)
-        return cls(
-            blank, blank, blank, blank, blank, blank, blank, blank, blank,
-            blank,
-        )
+        return cls(*((_EMPTY_FLOAT,) * 13))
 
     def has_min_prices(self) -> bool:
         """True when at least four steps are backed by published prices (#4454)."""
@@ -2282,7 +2289,9 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     clamp band; both plan sensors publish this one cached answer, where each
     used to re-simulate it on the loop at every state write. An advisory:
     a failed ranking leaves the attribute out and never fails the cycle.
+    The floor-breach notices are read off this same payload, as the sensors' are.
     """
+    issues.note_plan_breaches(coordinator.hass, coordinator.entry, data)
     hp_kw = [  # the numbers only, holes dropped (#1226)
         float(v) for v in data.get("heat_pump_power_series") or ()
         if isinstance(v, (int, float))
@@ -2935,13 +2944,17 @@ def _view(name: str) -> property:
 
 def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> float | None:
     """The live fee entity's value per kWh, in its own unit (#1513)."""
-    return _entity_price(hass, EntryConfig.from_mapping(config).grid_fee_entity)
+    return _entity_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))
 
 
-def _entity_price(hass: HomeAssistant, entity_id: Any) -> float | None:
-    """A price entity's state in major currency per kWh, or ``None``."""
-    state = hass.states.get(entity_id) if entity_id else None
-    return None if state is None else price_per_kwh(state.state, state_unit(state))
+def _current_grid_fee_value(schedule: GridFeeSchedule, when: datetime, entity_value: float | None) -> float | None:
+    """Current fee, or ``None`` when ``MODE_ENTITY`` has no readable entity value (#4487)."""
+    return None if schedule.mode == MODE_ENTITY and entity_value is None else schedule.current_fee(when, entity_value)
+
+
+def _entity_price(reading: InputReading) -> float | None:
+    """A price entity's reading in major currency per kWh, or ``None``."""
+    return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
 
 
 def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any]) -> None:
@@ -2995,20 +3008,13 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any]) -> None:
     )
 
 
-def _dhw_inlet_c(hass: HomeAssistant, entity_id: Any) -> float | None:
-    """The live DHW inlet probe in degC, in its own unit (#1513), or ``None``.
-
-    An inlet probe is slow-moving, so a generous day-scale limit -- but a
-    probe frozen since last winter would otherwise pin the inlet at winter
-    cold forever. Stale or implausible degrades to the seasonal model, which
-    is the configured no-sensor behaviour.
-    """
-    state = hass.states.get(entity_id) if entity_id else None
-    age = age_of(state, dt_util.utcnow()) if state is not None else None
-    if state is None or age is None or age > timedelta(minutes=DHW_INLET_MAX_AGE_MINUTES):
+def _dhw_inlet_c(hass: HomeAssistant, entity_id: Any, *, reader: InputReader | None = None) -> float | None:
+    """Live DHW inlet probe in degC via :class:`InputReader` (#4563), or ``None``."""
+    if not entity_id:
         return None
-    value = temperature_c(state.state, state_unit(state))
-    return value if value is not None and -5.0 <= value <= 35.0 else None
+    r = reader if reader is not None else entry_reader(hass, EntryConfig.from_mapping({}), now=dt_util.utcnow)
+    reading = r.read(CONF_DHW_INLET_ENTITY, entity_id=entity_id)
+    return reading.value if reading.ok else None
 
 
 def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: ThermalParameters, now: datetime) -> dict[str, Any]:
@@ -3017,8 +3023,9 @@ def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: Therma
     The inlet probe wins over the seasonal model (amplitude zero: the configured mean); the
     buffer-room probe, read under the staleness rules, over ``None`` (``buffer_room_temp``'s tank room).
     """
-    inlet = _dhw_inlet_c(hass, config.dhw_inlet_entity)
-    room = entry_reader(hass, config, now=dt_util.utcnow).read(CONF_BUFFER_ROOM_TEMP_ENTITY)
+    reader = entry_reader(hass, config, now=dt_util.utcnow)
+    inlet = _dhw_inlet_c(hass, config.dhw_inlet_entity, reader=reader)
+    room = reader.read(CONF_BUFFER_ROOM_TEMP_ENTITY)
     return {"dhw_inlet_current": params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet,
             "buffer_room_current": room.value if room.ok else None}
 
@@ -3173,15 +3180,11 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
     """48 constant hourly rows from a weather entity's current attributes.
 
     What a failed first fetch plans on, converted like a fetched forecast
-    (#1513): the temperature in degC, 5.0 when it will not parse, and the
-    wind in m/s. The wind used to be scaled here and again in
-    ``_forecast_arrays``, so a km/h entity was planned at 1/3.6 of it.
-
-    Windowed like a fetched forecast too (round-9 D1-s2-02): these rows are
-    built from a live entity's attributes, the same class of input, so an
-    absurd one drops to ``None`` here and takes the fallback below -- 5.0 C
-    for the temperature, the consumers' 0.0 for the wind -- instead of
-    reaching the solve.
+    (#1513): the temperature in degC, the wind in m/s, scaled here only.
+    Windowed like one too (D1-s2-02): an absurd wind drops to ``None``, the
+    consumers' 0.0. A temperature missing (an unavailable entity), unparseable
+    or absurd leaves nothing to fabricate from: no rows, so ``_weather_series``
+    plans on the measured outdoor temperature, not an invented 5.0 C (#4492).
     """
     attrs = getattr(state, "attributes", None) or {}
     start = dt_util.now()
@@ -3194,7 +3197,7 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
         }
         for i in range(48)
     ]))
-    return [r if r["temperature"] is not None else {**r, "temperature": 5.0} for r in rows]
+    return [r for r in rows if r["temperature"] is not None]
 
 
 def _liquid_fraction(
@@ -3310,12 +3313,13 @@ def _apply_result_payload(
         data["why_now"] = current_action["why_now"]
 
 
-def _apply_unsolved_payload(data: Payload) -> None:
+def _apply_unsolved_payload(data: Payload, current_action: CurrentAction) -> None:
     """The not-run half: every solved key present and inert.
 
     The payload keys are frozen, so a solve that never ran publishes the
     same key set rather than a shorter one — an entity reading ``data``
-    never has to test for a missing key.
+    never has to test for a missing key. Hot water's flag is the running
+    action's, as in the solved half: a boost runs without a plan.
     """
     data.update(
         {
@@ -3327,7 +3331,7 @@ def _apply_unsolved_payload(data: Payload) -> None:
             "optimization_status": "not_run",
             "solve_time_ms": 0,
             "dhw_heating_cost": 0.0,
-            "dhw_heating_active": False,
+            "dhw_heating_active": current_action.get("dhw_heating_active", False),
             "dhw_schedule": [],
             "predictive_info": {},
             "schedule": [],
@@ -3558,7 +3562,14 @@ def _plan_let_go(coord: Any) -> bool:
     frequency and the valve are all cut from the plan, so all stop being
     written on it, and ``off_restore.async_cycle`` hands them back.
     """
-    return coord._mode in (MODE_AUTO, MODE_ECONOMY) and bool(coord._plan_is_stale())
+    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
+
+
+async def _async_hand_back(coord: Any) -> bool:
+    """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
+    stale = _plan_let_go(coord)
+    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
+    return stale
 
 
 def _space_let_go(coord: Any) -> bool:
@@ -3715,6 +3726,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         scenario_offer.register_backfill_runtime(hass, entry, config, opt_config, self._thermal_model, self._spawn, self.async_request_refresh)
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
+        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
 
@@ -3730,6 +3742,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         self._entry_released = True
         running_signal.detach(running_signal.signal_for(self))
+        pump_signals.detach_booster(self.entry)
         # #1755 r1: a released entry drops its worker-fallback latch, so a removed
         # entry cannot hold the shared repair issue or leak a key after it is gone.
         _clear_worker_fallback(self.hass, self.entry.entry_id)
@@ -3865,7 +3878,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # One reauth flow per auth outage (D10-08): re-armed on recovery.
         self._tibber_reauth_started: bool = False
         # Solar irradiance and the floor return temperature sensor.
-        self._solar_radiation: float = 0.0
+        self._solar_radiation: float | None = 0.0
         self._floor_return_temp: float | None = None
         self._solar_radiation_forecast: list[float] = []
         self._open_meteo: OpenMeteoSolar | None = None
@@ -4318,7 +4331,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         return DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
-            name=self.entry.title or "Heat Pump Optimizer",
+            **device_naming(self.entry.title),
             manufacturer="tvofi", model="MPC Optimizer",
             sw_version=self.integration_version,
             entry_type=DeviceEntryType.SERVICE,
@@ -5086,7 +5099,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         unplanned charge (#3760), leaves the reading and the ask no space figure.
         """
         commanded_space, dhw_share = self._commanded_split()
-        if heat_energy.ran_hot_water((m := heat_energy.meter_of(self)).attribution(split := (commanded_space, dhw_share))) or m.unplanned_charge(split):
+        if heat_energy.ran_hot_water((m := heat_energy.meter_of(self)).attribution(split := (commanded_space, dhw_share))) or m.unplanned_charge(split, getattr(self, "_ctx", self)._thermal_params.dhw_store.capacity_kwh_per_c):
             return None
         if not getattr(self, "_ctx", self)._config.heat_pump_power_entity:
             return commanded_space
@@ -5249,14 +5262,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         else:
             u = float(params.heat_loss_coefficient)
         return max(0.0, float(u * params.house_heat_loss_scale * (state.room_temperature - state.outdoor_temperature)))
-    def _update_external_heat_detection(self) -> None:
+    def _update_external_heat_detection(self, reader: InputReader | None = None) -> None:
         """Fold this interval's observation into the external-heat detector."""
         ctx = getattr(self, "_ctx", self)
         self._external_heat.config = self._external_heat_config()
         # The wood-furnace sensors go through the stale-aware reader: a
         # stalled hot probe would look like an indefinite free fire, which is
         # the expensive failure direction, so staleness maps to absence.
-        reader = _live_reader(self)
+        reader = reader if reader is not None else _live_reader(self)
         # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
@@ -5992,10 +6005,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #237: the handle ``async_shutdown`` cancels; dropped in the finally
         # below, because on the inline path it is the CALLER's task (#533).
         self._refresh_task = asyncio.current_task()
+        actuated = False
         try:
             await self._async_read_inputs()
 
-            if self._mode in (MODE_AUTO, MODE_ECONOMY):
+            if self._mode in SOLVING_MODES:
                 if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
                     await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
@@ -6009,10 +6023,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 return self._build_data_dict()
 
             await self._actuate_plan()
-
+            actuated = True
             # #3616 phase 3a, before the pairing replaces the settled interval's split.
             await _best_effort_cycle_step(lambda: room_record.async_note_and_refresh(self, dt_util.now(), rooms.readings_of(self), room_record.House(_ctx_of(self)._current_state.outdoor_temperature, self._floor_return_temp,
-                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"))), lambda history: _await_off_loop(self.hass, room_record.identifiability_report, history)), "Room history skipped: %s")
+                self._measured_power, heat_energy.meter_of(self).served_space_alone((self._pending_prediction or {}).get("split"), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)), lambda history: _await_off_loop(self.hass, room_record.identifiability_report, history)), "Room history skipped: %s")
             # Close the loop: pair the previous interval's prediction with what
             # actually happened, accumulate energy, and train the derate.
             # #1644 (D1-s2-91): each step owns its own failure.
@@ -6048,6 +6062,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except Exception as err:
             _fail_update_held(err)
         finally:
+            if not (actuated or self._entry_released):  # failed read still hands back (#4398)
+                await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
             self._refresh_task = None
@@ -6055,12 +6071,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self.entry.async_create_background_task(self.hass, self.async_refresh(), name=f"{DOMAIN}_refresh", eager_start=False)  # direct, once this returns: a debouncer running it holds its lock till then
 
     async def _actuate_plan(self) -> None:
-        """The cycle's and the duty toggle's writes: overlay on the plan base, action, then the step tail."""
+        """Overlay on the plan base, apply the action, then run the step tail."""
         self._overlay_boost()
         await self._apply_action()
-        # After _apply_action, so a failed write never blocks the primary actuation.
-        async with pump_arbiter.state_for(self).tail_lock:
-            await self._async_step_tail()
+        held = pump_arbiter.state_for(self)
+        async with held.tail_lock:
+            await held.run_tail(self._async_step_tail)
 
     async def async_apply_held(self) -> None:
         """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
@@ -6224,12 +6240,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 params.min_electrical_power if config.clamp_planned_levels else None),
             REASON_IDLE_CAPACITY,
         )
+        reader = _live_reader(self)
         source, reading = hybrid_source.forecast(
-            ctx._config, hybrid_source.flags_of(self), _live_reader(self), n, cooling=bool(self._pump_signals.mode.cooling))
+            ctx._config, hybrid_source.flags_of(self), reader, n, cooling=bool(self._pump_signals.mode.cooling))
         hybrid_source.observe(self, reading=reading)
         quiet = quiet_windows.compose_with_silent(
             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
-            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons)
+            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
         return SolveRecord(config, params, SolveInputs(
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
@@ -6253,6 +6270,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 quiet_actions=quiet.actions,
             ),
         ), band)
+
+    def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
+        return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
+
+    def _record_issued_forecast(self, solve_now: datetime, horizon: ForecastArrays, meta: tuple[float | None, bool, str] | None) -> None:
+        if meta is not None and (listener := issued_forecasts.listener_for(self)) is not None:
+            listener(solve_now, horizon, price_source=meta[2], step_minutes=PLAN_STEP_MINUTES, weather_stale_h=meta[0], weather_fabricated=meta[1])
 
     async def async_run_optimization(self) -> str | None:
         """Run the MPC optimization.
@@ -6289,25 +6313,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             solve_now = plan_step_start(now)
             horizon = self._forecast_arrays(now)
             prices = horizon.prices
+            weather_meta = self._forecast_meta()
 
             if not horizon.has_min_prices():
                 _LOGGER.debug("Not enough published price data for optimization (got %d steps, %d published)",
                               len(prices), int(np.sum(horizon.price_known)))
                 return "no_prices"
 
-            _LOGGER.debug(
-                "Forecast data: %d steps (%d from published prices), wind "
-                "range=%.1f-%.1f m/s, precip range=%.1f-%.1f mm/h, solar "
-                "range=%.0f-%.0f W/m²",
-                len(prices),
-                int(np.sum(horizon.price_known)),
-                float(np.min(horizon.wind_speeds)),
-                float(np.max(horizon.wind_speeds)),
-                float(np.min(horizon.precipitation)),
-                float(np.max(horizon.precipitation)),
-                float(np.min(horizon.solar_radiation)),
-                float(np.max(horizon.solar_radiation)),
-            )
+            _LOGGER.debug("%s", issued_forecasts.format_horizon_log(len(prices), int(np.sum(horizon.price_known)), horizon.wind_speeds, horizon.precipitation, horizon.solar_radiation))
 
             # Away mode resolves before the record reads it.
             await self._resolve_away()
@@ -6363,6 +6376,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _record_manual_release(result, pinned_override)
 
             self._optimization_result = replace(result, solve_band=record.band.as_dict())
+            self._record_issued_forecast(solve_now, horizon, weather_meta)
             self._last_optimization = dt_util.now()
             ir.async_delete_issue(self.hass, DOMAIN, "solve_failures")  # a restored one too
             self._solve_failures = 0
@@ -6427,11 +6441,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         boost.note_mode_change(self, self._mode, mode)  # #1935: the mode's settling tail
         await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, self._mode, mode)
         self._mode = mode
-        if mode not in (MODE_AUTO, MODE_ECONOMY):
-            # The plan stops being what runs, so its unmatured promises
-            # (T5 #16) are void: scoring them against a room now driven by
-            # fixed-rule comfort/boost/off would charge the model with
-            # errors it never made. The tank's promises are void likewise.
+        if mode not in SOLVING_MODES:
+            # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
+            # scored against a fixed rule's room or tank, they charge the model with errors it never made.
             self._accuracy.void_pending()
             self._dhw_accuracy.void_pending()
         _LOGGER.info("Operation mode set to: %s", mode)
@@ -6596,21 +6608,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         running_signal.refresh(running_signal.signal_for(self), dt_util.now())
         self._measured_energy = reader.read(CONF_ENERGY_ENTITY).ok_value
 
-        # Solar radiation: a local pyranometer measures this house, so it
-        # wins over any remote estimate; Open-Meteo fills in when no sensor
-        # is configured or the sensor is not reporting.
-        solar = reader.read(CONF_SOLAR_RADIATION_ENTITY)
-        solar_from_sensor = False
-        if solar.ok and (solar_value := solar.value) is not None:
-            self._solar_radiation = solar_value
-            state.solar_radiation = solar_value
-            solar_from_sensor = True
-
-        if not solar_from_sensor and self._open_meteo is not None:
-            observed = self._open_meteo.current_irradiance(dt_util.utcnow())
-            if observed is not None:
-                self._solar_radiation = observed
-                state.solar_radiation = observed
+        # Pyranometer wins; Open-Meteo fills in; a lost source clears rather than holding (#4491).
+        solar, om = reader.read(CONF_SOLAR_RADIATION_ENTITY), self._open_meteo
+        if solar.problem != "not_configured" or om is not None:
+            irradiance = solar.ok_value
+            if irradiance is None and om is not None:
+                irradiance = om.current_irradiance(dt_util.utcnow())
+            self._solar_radiation = irradiance
+            state.solar_radiation = 0.0 if irradiance is None else irradiance
 
         # The tank levels (``tank_levels``): a never-advanced default (55 °C
         # DHW, 40 °C buffer) reached every solve otherwise (D12-s1-01).
@@ -6690,19 +6695,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
 
-        # The health snapshot has to be complete before any learner runs, since
-        # each one consults it to decide whether to freeze.
-        self._input_health = reader.health
-        self._input_returns.arm(reader.health)
-        self._learner_freezes = FreezeRecord()
+        if GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY:
+            reader.read(CONF_GRID_FEE_ENTITY)
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
         _publish_params(self, ambient_humidity=self._current_humidity())
 
-        # Detect external heat before the learners run: while one is active,
-        # every thermal observation is contaminated, and they must know.
-        self._update_external_heat_detection()
+        # External heat runs before health/arm so its slots join both (#4494).
+        self._update_external_heat_detection(reader)
+        # Complete the health snapshot before any learner consults it.
+        self._input_health = reader.health
+        self._input_returns.arm(reader.health)
+        self._learner_freezes = FreezeRecord()
 
         # #2 (gated): the curve learner's daily comfort evidence. Moved here,
         # after the pump signals its ``_learning_frozen`` consult reads (#1331).
@@ -6730,7 +6735,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         state = replace(_ctx_of(self)._current_state)
         # Update ECL110 effective displace state (PID/PI lag approximation)
-        if (displace_cmd := self._current_action.get("displace_value")) is not None:
+        if (displace_cmd := self._current_action.get("displace_value")) is not None and heat_curve.commanded(ctx._config):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
@@ -6856,9 +6861,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         stale forecast forever with no signal at all. Failures now mark
         the forecast stale (``_weather_stale_since``, published as
         ``weather_forecast_stale_hours``) and the outage logs once, not
-        per cycle. The fabricated constant trajectory is only built when
-        nothing better exists -- a first fetch failure with no prior
-        forecast -- and it is stale from birth.
+        per cycle. The fabricated constant trajectory, stale from birth, is
+        built only from an entity temperature on a first failure (#4492).
         """
         weather_entity = getattr(self, "_ctx", self)._config.weather_entity
         if not weather_entity:
@@ -6913,7 +6917,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # on it discloses what it is standing on.
                 try:
                     self._weather_forecast = _fabricated_forecast(state)
-                    self._solar_radiation_forecast = [0.0] * 48
+                    self._solar_radiation_forecast = [0.0] * len(self._weather_forecast)
                 except (ValueError, TypeError):
                     pass
 
@@ -7028,7 +7032,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _price_series(
         self, n_steps: int, midnight: datetime, step_offset: int
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
         """Per-step prices, and a mask of which came from published data.
 
         Returns ``None`` when there are no prices at all. Inventing a flat
@@ -7072,9 +7076,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # `total` includes tax and VAT but not the DSO transfer fee, so this
         # is additive, never double-counted.
         schedule = self._grid_fee_schedule()
-        if schedule.active:
-            prices = prices + self._fee_series(step_starts)
-        return prices, price_known, price_sigma
+        grid_fee = self._fee_series(step_starts) if schedule.active else _EMPTY_FLOAT
+        return (prices + grid_fee if schedule.active else prices), price_known, price_sigma, grid_fee
 
     def _known_prices_for(self, step_starts: list[datetime]) -> list[float]:
         """Published prices covering a leading run of the step grid.
@@ -7117,11 +7120,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if log_held(self, "no_weather_forecast", not self._weather_forecast,
                      "No weather forecast available — using current conditions. "
                      "Predictive optimization will be limited."):
+            solar_steps = ([getattr(self, "_ctx", self)._current_state.solar_radiation] + [0.0] * (n_steps - 1))[:n_steps]
             return (
                 [getattr(self, "_ctx", self)._current_state.outdoor_temperature] * n_steps,
                 [0.0] * n_steps,
                 [0.0] * n_steps,
-                [self._solar_radiation] * n_steps,
+                solar_steps,
                 [float("nan")] * n_steps,
             )
 
@@ -7270,7 +7274,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         priced = self._price_series(n_steps, midnight, step_offset)
         if priced is None:
             return ForecastArrays.empty()
-        prices, price_known, price_sigma = priced
+        prices, price_known, price_sigma, grid_fee = _unpack_priced(priced)
 
         outdoor, wind, precipitation, solar, humidity = self._weather_series(
             n_steps, midnight, step_offset
@@ -7278,28 +7282,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         solar = self._apply_open_meteo(solar, n_steps, midnight, step_offset)
 
         # A forecast shorter than the horizon is held flat at its last value.
-        for series in (outdoor, wind, precipitation, solar, humidity):
-            while len(series) < n_steps:
-                series.append(series[-1] if series else 0.0)
+        _pad_horizon(n_steps, outdoor, wind, precipitation, solar, humidity)
 
         # Open-Meteo's hourly humidity and snowfall overlay the weather
         # entity by wall-clock time, exactly like the irradiance above.
         # Humidity keeps the entity's value where Open-Meteo has none;
         # snowfall has no entity fallback — no data reads as no snow.
         snowfall = [0.0] * n_steps
-        if self._open_meteo is not None and self._open_meteo.available:
-            step = timedelta(minutes=PLAN_STEP_MINUTES)
-            for i, step_start in enumerate(
-                utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset)
-            ):
-                rh = self._open_meteo.humidity_for(step_start, step)
-                if rh is not None:
-                    humidity[i] = float(np.clip(rh, 0.0, 100.0))
-                snow = self._open_meteo.snowfall_for(step_start, step)
-                if snow is not None:
-                    snowfall[i] = max(0.0, float(snow))
+        overlay_humidity_snow(self._open_meteo, humidity, snowfall, utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset), timedelta(minutes=PLAN_STEP_MINUTES))
 
-        precip_array = np.array(precipitation[:n_steps], dtype=float)
+        raw_precip = precip_array = np.array(precipitation[:n_steps], dtype=float)
         snow_array = np.array(snowfall[:n_steps], dtype=float)
         # #30 (gated): weight the rain heat-loss effect by the liquid
         # fraction — snow does not wet the building envelope. The array the
@@ -7310,7 +7302,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 precip_array, snow_array
             )
 
-        solar_list = solar[:n_steps]
+        raw_solar = np.array(solar_list := solar[:n_steps], dtype=float)
         # #30 (gated): a roof under fresh snow admits far less sun. Crude by
         # design — a factor and a holding period, not a melt model.
         if self._update_snow_memory(now, snow_array):
@@ -7330,6 +7322,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             price_sigma=price_sigma,
             humidity=np.array(humidity[:n_steps], dtype=float),
             snowfall=snow_array,
+            raw_precipitation=raw_precip, raw_solar_radiation=raw_solar, grid_fee=grid_fee,
         )
 
     def _update_snow_memory(self, now: datetime, snow_array: np.ndarray) -> bool:
@@ -7371,7 +7364,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         published price covers now.
         """
         spot = self._current_spot_price()
-        return None if spot is None else spot + self._current_grid_fee(dt_util.now())
+        return None if spot is None or (fee := self._current_grid_fee(dt_util.now())) is None else spot + fee
 
     def _current_spot_price(self) -> float | None:
         """The current spot price alone, or None when no entry covers now.
@@ -7475,9 +7468,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                     comfort_band.variant_key(found, "comfort_band_contradiction"))
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
-    def _current_grid_fee(self, when: datetime) -> float:
-        return self._grid_fee_schedule().current_fee(
-            when,
+    def _current_grid_fee(self, when: datetime) -> float | None:
+        return _current_grid_fee_value(
+            self._grid_fee_schedule(), when,
             _grid_fee_entity_value(self.hass, getattr(self, "_ctx", self)._config),
         )
 
@@ -7512,7 +7505,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
             mode_off=self._mode == MODE_OFF, released=self._entry_released,
         ):
-            self._ecl110_last_payload = legacy_payload  # a payload the fault hold kept back stays owed
+            self._ecl110_last_payload = legacy_payload  # one held back or failed by an arm stays owed
 
     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
@@ -7540,40 +7533,26 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                              float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min)))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
-        """The step-derived writers the cycle and the step tick run, each best-effort; True
-        where the frequency's rate limit refused a changed target (the tick retries it)."""
+        """Step-derived writers (best-effort); True if freq or valve still owes a write (#4409)."""
         await _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s")
         await _best_effort_cycle_step(
             functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s")
         pending = await _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s")
-        await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")
+        valve_pending = await _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s")
         await _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")
-        return bool(pending)
+        return bool(pending or valve_pending)
 
-    async def _command_valve_target(self) -> None:
-        """Write the valve target to its controller, in ``smart_write`` mode.
-
-        Commands the plan's target (static target or comfort ceiling), never
-        the read-back entity, so a changed comfort band still reaches it.
-        The write's tail (dedupe, arm, send, record) is
-        ``mixing_valve.ValveTarget``'s; write failures are logged and
-        swallowed so a balky valve never breaks planning.
-        """
+    async def _command_valve_target(self) -> bool:
+        """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
         if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):
-            return
+            return False
         entity_id = ctx._config.mixing_valve_write_entity
         if not entity_id:
-            _LOGGER.debug(
-                "smart_write selected but no valve write entity configured"
-            )
-            return
+            _LOGGER.debug("smart_write selected but no valve write entity configured")
+            return False
         target = params.mixing_valve_target or params.comfort_ceiling
-        # When the plan carries a hold schedule, actuate the current step's
-        # entry instead of the fixed recommendation: low between charging and
-        # the peak so the tank keeps its heat, back up through the peak. Read
-        # from the current action, which already resolved which step is now.
         planned = (self._current_action or {}).get("valve_target")
         if planned is not None:
             target = float(planned)
@@ -7581,23 +7560,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if log_held(self, "valve_flow_needs_two_zone",
                     kind == mixing_valve.WRITE_TARGET_FLOW and not params.two_zone_enabled,
                     "mixing_valve_write_target_kind=flow needs two-zone"):
-            return
+            return False
         if kind == mixing_valve.WRITE_TARGET_FLOW:
-            outdoor = ctx._current_state.outdoor_temperature
-            target = self._thermal_model.flow_target_for_indoor(target, outdoor)
+            target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)
         valve = self._valve_target
         if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
             target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
             lambda target_c: _valve_write_problem(self.hass, entity_id, target_c),
         ):
-            return
-        # One latch for both failures: its text says which, and the next
-        # successful write clears it, so a valve that fails again warns again.
+            return False
         if log_held(self, "valve_write", valve.problem is not None, "Valve write entity %s %s", entity_id, valve.problem):
-            return
-        _LOGGER.info(
-            "Commanded mixing valve target %.1f °C via %s", target, entity_id
-        )
+            return True
+        _LOGGER.info("Commanded mixing valve target %.1f °C via %s", target, entity_id)
+        return False
     def _plan_age_minutes(self) -> float | None:
         """Minutes since the last successful solve; None before the first."""
         if self._last_optimization is None:
@@ -7621,10 +7596,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
-        # Off and a stale plan write only the restore of what is still armed: a failed
-        # one's retry, and the hand-back on staleness, which a latched fault holds.
-        stale = _plan_let_go(self)
-        await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
+        stale = await _async_hand_back(self)
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
@@ -7707,9 +7679,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 for field, entity in READING_SOURCES.items()
             },
             "solar_radiation": self._solar_radiation,
-            "solar_heat_gain": self._thermal_model.compute_solar_gain(
-                self._solar_radiation
-            ),
+            "solar_heat_gain": None if self._solar_radiation is None
+            else self._thermal_model.compute_solar_gain(self._solar_radiation),
             "solar_source": self._solar_forecast_source(),
             "solar_forecast": self._solar_forecast_view(),
             "solar_diagnostics": (
@@ -7899,7 +7870,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # T1: what the same metered month would have cost under each
             # contract type on the market, and the DSO fee actually paid.
             "contract_comparison": self._contract_comparison(),
-            "current_grid_fee": round(self._current_grid_fee(dt_util.now()), 4),
+            "current_grid_fee": None if (fee := self._current_grid_fee(dt_util.now())) is None else round(fee, 4),
             # T2: the headroom broadcast (#5), the fuse advisor's latest
             # answer (#3), the live guard's state (#7) and the recovery
             # window (#22).
@@ -8077,7 +8048,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if result:
             _apply_result_payload(data, result, self._current_action, self._build_plan_views(result, self._current_action, cooling=cooling))
         else:
-            _apply_unsolved_payload(data)
+            _apply_unsolved_payload(data, self._current_action)
 
         return data
 
@@ -8849,8 +8820,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     f"measured {measured:.1f} kW over {params.max_electrical_power:.1f} kW "
                     "nameplate; immersion element running",
                 )
-                self._immersion_events.append(now.isoformat())
-                del self._immersion_events[:-20]
+                pump_signals.record_immersion(self._immersion_events, now)
                 _LOGGER.info(
                     "Immersion element detected (%.1f kW measured, %.1f kW "
                     "nameplate)",
@@ -8863,9 +8833,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if self._immersion_active and self._immersion_clear_count >= 2:
                 self._immersion_active = False
                 self._immersion_log.note(now, "draw back under nameplate; released")
-        if self._pump_signals.electric_heat.dhw_booster_started:
-            self._immersion_events.append(now.isoformat())
-            del self._immersion_events[:-20]
+        if pump_signals.claim_cycle_booster_edge(self.entry, self._pump_signals.electric_heat.dhw_booster, self._pump_signals.electric_heat.dhw_booster_started):
+            pump_signals.record_immersion(self._immersion_events, now)
 
     # -- T5 comfort floors (#16 #54), both gated ---------------------------
 
@@ -9500,8 +9469,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
         ctx = getattr(self, "_ctx", self)
-        entity_id = ctx._config.pv_export_price_entity
-        live = _entity_price(self.hass, entity_id) if entity_id else None
+        live = _entity_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY)) if ctx._config.pv_export_price_entity else None
         if live is not None:
             return live
         return self.effective_config.pv_export_price
@@ -9724,7 +9692,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _fold_flow_lift(self, now, pending["split"])  # #1067: the closing interval's supply residual, on its split
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
                                                  evidence=_space_evidence(self, pending["split"], room_heat=learning_freeze.ROOM_HEAT_EXCLUDED))
-            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
+            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self, ctx._thermal_params), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
 
         # T5 #16: settle every matured lead-time promise against the same
         # measured temperature the one-step sample below uses. The window
@@ -9790,7 +9758,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # above is set — open window, external heat, pump fault, or
                 # an unusable indoor sensor. Energy below is still
                 # accumulated: it really was drawn.
-                unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"))  # #3760: one verdict per interval
+                unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
                 if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
                     self._accuracy.record(sample)
                 self._accumulate_energy(sample, elapsed, pending)
@@ -9912,7 +9880,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         score will use reads the upper floor.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._mode not in (MODE_AUTO, MODE_ECONOMY):
+        if self._mode not in SOLVING_MODES:
             return
         if self._sysid.active:
             # A step-response experiment overrides the plan for its
@@ -9945,14 +9913,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _predicted_next_room_temp(self) -> float | None:
         """What the plan says the room will be at the next interval.
 
-        Only meaningful while the plan is what is actually running. In
-        comfort, boost and off modes `_optimization_result` still holds the
-        *last* auto-mode plan, whose trajectory assumed powers the fixed-rule
-        action is not applying — pairing that stale prediction against reality
-        would charge the model with errors it never made.
+        Only meaningful while the plan is what is actually running (``SOLVING_MODES``):
+        paired against a fixed rule's reality, the last plan would charge the
+        model with errors it never made.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._mode not in (MODE_AUTO, MODE_ECONOMY):
+        if self._mode not in SOLVING_MODES:
             return None
         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
         # the action, so the gate above cannot see it — the same
@@ -10040,7 +10006,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # The interval ``pending`` governed, read at this cycle's close: an
         # unplanned charge books as hot water (the whole-unit rule).
-        dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw))
+        dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)
         dhw_energy = energy * heat_energy.recount_dhw(dhw_share, pending.get("combi_dhw_fraction"))
         space_energy = energy - dhw_energy
 
@@ -10062,7 +10028,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # so every later SEK claim can reconcile against the month's
         # receipts, and the fee never contaminates the spot column the
         # contract comparison settles on.
-        fee = finite_float(pending.get("grid_fee"), 0.0)
+        fee = finite_float(pending.get("grid_fee"), float("nan"))
         # T4a #11: resistive kWh are CARVED OUT of the spot line, not booked
         # on top of it — the lines must sum to the metered energy, or every
         # cross-line total overstates. The fee line keeps the full energy:
@@ -10084,7 +10050,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         metered_space = metered - metered_dhw
         for reason, kwh in explain_metered(metered_space, metered_dhw, space_reason=pending.get("space_reason"), dhw_reason=pending.get("dhw_reason")):
             self._ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * spot)
-        if fee:
+        if np.isfinite(fee) and fee != 0.0:
             self._ledger.add(when, "grid_fee", kwh=energy, sek=energy * fee)
         if resistive_line:
             self._ledger.add(when, resistive_line, kwh=resistive_kwh, sek=resistive_kwh * spot)
@@ -10434,13 +10400,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """(reported Hz, range min, range max, source) for #61; the rules are
         ``freq_control.resolve_reading``'s."""
         cfg = getattr(self, "_ctx", self)._config
-        return resolve_reading(
-            cfg.compressor_freq_entity,
-            cfg.compressor_freq_sensor,
-            self.hass.states.get,
-            cfg.compressor_freq_min_hz,
-            cfg.compressor_freq_max_hz,
-        )
+        return resolve_reading(cfg.compressor_freq_entity, cfg.compressor_freq_sensor, self.hass.states.get,
+                               cfg.compressor_freq_min_hz, cfg.compressor_freq_max_hz,
+                               reader=_live_reader(self))
     def _freq_mode(self) -> str:
         """The stage actually in force, not the one merely configured.
 
@@ -10562,8 +10524,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ):
                 return False
         except Exception as err:  # noqa: BLE001 - never break the cycle
-            _LOGGER.error("Error commanding compressor frequency: %s", err)
-            return False
+            log_held(self.entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
+            return True
+        log_held(self.entry, "freq_write", False)
         self._freq_last_write = now
         _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", target, entity_id)
         return False
@@ -10939,6 +10902,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cap_extra, quiet_windows.overridden_config(snap.config_raw, overrides), snap.quiet_states.get,
             solve_at, n_steps, scratch_config.dt_hours, scratch_params.max_electrical_power,
             optimizer_active=snap.optimizer_active,
+            reader=entry_reader(StateLookupHass(snap.quiet_states.get), EntryConfig.from_mapping(snap.config_raw), now=dt_util.utcnow),
         )
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)
         if wood_err:

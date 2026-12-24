@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurer valgfri scenariebesparelse"
         },
         "data_description": {
-          "name": "Titlen på denne post under Enheder og tjenester. Entitetsvisningsnavne bruger denne posts titel (standard Heat Pump Optimizer); brug forskellige titler ved flere poster (Home Assistant tilføjer _2 til en anden posts entitets-id'er).",
+          "name": "Titlen på denne post under Enheder og tjenester. Entitetsvisningsnavne bruger denne posts titel (standard Heat Pump Optimizer, vist som Varmepumpeoptimering); brug forskellige titler ved flere poster (Home Assistant tilføjer _2 til en anden posts entitets-id'er).",
           "price_source": "Tibber bruger dit API-token. Entitet læser en prissensor i Home Assistant, f.eks. Nord Pool.",
           "tibber_token": "Bruges til at læse dine timepriser på el. Opret et på developer.tibber.com. Lad det stå, som det er, medmindre det er ændret. Ikke nødvendigt, når priskilden er en entitet.",
           "price_entity": "Nødvendig, når priskilden er en entitet. Typiske attributter er raw_today og raw_tomorrow.",
@@ -2658,6 +2658,54 @@
       "title": "Varmepumpen kan ikke holde minimum for varmt vand",
       "description": "Minimum for varmt vand er {floor} °C, men med en starthysterese på {hysteresis} K starter varmepumpen en opladning først, når tanken er under {start} °C (dens mål på {target} °C minus hysteresen). Planen lægger ingen opladning, pumpen ikke ville starte, så den viser tanken falde under minimum før hver opladning. Sænk minimum for varmt vand til {start} °C eller derunder, hæv setpunktet for varmt vand, eller reducér hysteresen på varmepumpen."
     },
+    "plan_below_comfort_floor": {
+      "title": "Planen lader huset falde under komfortbunden",
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Mere end én begrænsning holder varmepumpen tilbage, eller planen kan ikke afgøre hvilken. De begrænsninger, den kender, står i plansensorens attribut floor_breach_causes. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_comfort_floor_idle_fuse": {
+      "title": "Planen lader huset falde under komfortbunden",
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Sikringsvagten holder varmepumpen tilbage: resten af huset efterlader for lidt af hovedsikringen. Flyt andre belastninger til andre timer, eller kontrollér hovedsikringens størrelse i indstillingerne. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_comfort_floor_idle_silent_mode": {
+      "title": "Planen lader huset falde under komfortbunden",
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Et lydsvagt tidsrum eller pumpens egen tidsplan for nattilstand holder varmepumpen tilbage. Forkort tidsrummet, eller hæv den effekt, der beholdes i lydsvag tilstand. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_comfort_floor_idle_capacity": {
+      "title": "Planen lader huset falde under komfortbunden",
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Varmepumpens målte kapacitet holder planen tilbage: varmepumpen er ikke set levere mere i dette vejr. En anden varmekilde kan være nødvendig i de koldeste timer. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_comfort_floor_quiet_off": {
+      "title": "Planen lader huset falde under komfortbunden",
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Et slukketidsrum holder varmepumpen tilbage. Forkort eller flyt tidsrummet. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_comfort_floor_pump_mode": {
+      "title": "Planen lader huset falde under komfortbunden",
+      "description": "Planen for {name} har huset op til {shortfall} °C under komfortbunden inden for de planlagte timer. Varmepumpens driftstilstand blokerer denne opvarmning. Skift driftstilstand på varmepumpen. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_hot_water_floor": {
+      "title": "Planen lader det varme vand falde under sit minimum",
+      "description": "Planen for {name} har det varme vand op til {shortfall} °C under den temperatur, det skal holde, inden for de planlagte timer. Mere end én begrænsning holder varmepumpen tilbage, eller planen kan ikke afgøre hvilken. De begrænsninger, den kender, står i plansensorens attribut floor_breach_causes. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_hot_water_floor_idle_fuse": {
+      "title": "Planen lader det varme vand falde under sit minimum",
+      "description": "Planen for {name} har det varme vand op til {shortfall} °C under den temperatur, det skal holde, inden for de planlagte timer. Sikringsvagten holder varmepumpen tilbage: resten af huset efterlader for lidt af hovedsikringen. Flyt andre belastninger til andre timer, eller kontrollér hovedsikringens størrelse i indstillingerne. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_hot_water_floor_idle_silent_mode": {
+      "title": "Planen lader det varme vand falde under sit minimum",
+      "description": "Planen for {name} har det varme vand op til {shortfall} °C under den temperatur, det skal holde, inden for de planlagte timer. Et lydsvagt tidsrum eller pumpens egen tidsplan for nattilstand holder varmepumpen tilbage. Forkort tidsrummet, eller hæv den effekt, der beholdes i lydsvag tilstand. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_hot_water_floor_idle_capacity": {
+      "title": "Planen lader det varme vand falde under sit minimum",
+      "description": "Planen for {name} har det varme vand op til {shortfall} °C under den temperatur, det skal holde, inden for de planlagte timer. Varmepumpens målte kapacitet holder planen tilbage: varmepumpen er ikke set levere mere i dette vejr. En anden varmekilde kan være nødvendig i de koldeste timer. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_hot_water_floor_quiet_off": {
+      "title": "Planen lader det varme vand falde under sit minimum",
+      "description": "Planen for {name} har det varme vand op til {shortfall} °C under den temperatur, det skal holde, inden for de planlagte timer. Et slukketidsrum holder varmepumpen tilbage. Forkort eller flyt tidsrummet. Meddelelsen forsvinder, når planen retter sig."
+    },
+    "plan_below_hot_water_floor_pump_mode": {
+      "title": "Planen lader det varme vand falde under sit minimum",
+      "description": "Planen for {name} har det varme vand op til {shortfall} °C under den temperatur, det skal holde, inden for de planlagte timer. Varmepumpens driftstilstand blokerer denne opvarmning. Skift driftstilstand på varmepumpen. Meddelelsen forsvinder, når planen retter sig."
+    },
     "scenario_external_offer": {
       "title": "Valgfri scenariekilde fundet: ha-nuclear-whatif",
       "fix_flow": {
@@ -2685,6 +2733,11 @@
           "scenario_invalid_number": "Angiv en valutaomregningsfaktor mellem 0.001 og 1000."
         }
       }
+    }
+  },
+  "device": {
+    "heat_pump_optimizer": {
+      "name": "Varmepumpeoptimering"
     }
   },
   "entity": {
@@ -2976,6 +3029,7 @@
               "plan_writes_power": "Konfigureret: planen skriver selv effekten, så måleren kun gentager den",
               "awaiting_probe": "Konfigureret: loftsonden har endnu for få prøver",
               "lapsed": "Konfigureret: loftsondens måling er for gammel",
+              "contradicted": "Konfigureret: loftsondens prøver er uenige, så husets last begrænsede nogle",
               "not_below_configured": "Konfigureret: det målte maksimum stemmer overens med det",
               "measured_below_configured": "Målt: pumpen trækker tydeligt mindre end sit konfigurerede maksimum"
             }

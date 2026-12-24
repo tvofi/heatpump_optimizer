@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurera valfri scenariobesparing"
         },
         "data_description": {
-          "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas visningsnamn använder den här postens titel (standard Heat Pump Optimizer); använd olika titlar om du lägger till flera poster (Home Assistant lägger till _2 på den andra postens entitets-ID:n).",
+          "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas visningsnamn använder den här postens titel (standard Heat Pump Optimizer, visas som Värmepumpsoptimerare); använd olika titlar om du lägger till flera poster (Home Assistant lägger till _2 på den andra postens entitets-ID:n).",
           "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
           "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos.",
           "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
@@ -2658,6 +2658,54 @@
       "title": "Värmepumpen kan inte hålla varmvattenminimum",
       "description": "Varmvattenminimum är {floor} °C, men med en starthysteres på {hysteresis} K startar värmepumpen en laddning först när tanken ligger under {start} °C (dess mål på {target} °C minus hysteresen). Planen lägger ingen laddning som pumpen inte skulle starta, så den visar tanken falla under minimum före varje laddning. Sänk varmvattenminimum till {start} °C eller lägre, höj varmvattenbörvärdet eller minska hysteresen på värmepumpen."
     },
+    "plan_below_comfort_floor": {
+      "title": "Planen låter huset falla under komfortgolvet",
+      "description": "Planen för {name} har huset upp till {shortfall} °C under komfortgolvet inom de planerade timmarna. Mer än en begränsning håller tillbaka värmepumpen, eller så kan planen inte avgöra vilken. De begränsningar den känner till finns i plansensorns attribut floor_breach_causes. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_comfort_floor_idle_fuse": {
+      "title": "Planen låter huset falla under komfortgolvet",
+      "description": "Planen för {name} har huset upp till {shortfall} °C under komfortgolvet inom de planerade timmarna. Säkringsvakten håller tillbaka värmepumpen: resten av huset lämnar för lite av huvudsäkringen. Flytta andra laster till andra timmar, eller kontrollera huvudsäkringens storlek i alternativen. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_comfort_floor_idle_silent_mode": {
+      "title": "Planen låter huset falla under komfortgolvet",
+      "description": "Planen för {name} har huset upp till {shortfall} °C under komfortgolvet inom de planerade timmarna. Ett tyst fönster eller pumpens eget nattläge-schema håller tillbaka värmepumpen. Korta fönstret, eller höj effekten som behålls i tyst läge. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_comfort_floor_idle_capacity": {
+      "title": "Planen låter huset falla under komfortgolvet",
+      "description": "Planen för {name} har huset upp till {shortfall} °C under komfortgolvet inom de planerade timmarna. Den uppmätta värmepumpskapaciteten håller tillbaka planen: värmepumpen har inte setts leverera mer i det här vädret. En annan värmekälla kan behövas under de kallaste timmarna. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_comfort_floor_quiet_off": {
+      "title": "Planen låter huset falla under komfortgolvet",
+      "description": "Planen för {name} har huset upp till {shortfall} °C under komfortgolvet inom de planerade timmarna. Ett av-fönster håller tillbaka värmepumpen. Korta eller flytta fönstret. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_comfort_floor_pump_mode": {
+      "title": "Planen låter huset falla under komfortgolvet",
+      "description": "Planen för {name} har huset upp till {shortfall} °C under komfortgolvet inom de planerade timmarna. Värmepumpens driftläge blockerar den här uppvärmningen. Ändra driftläget på värmepumpen. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_hot_water_floor": {
+      "title": "Planen låter varmvattnet falla under sitt minimum",
+      "description": "Planen för {name} har varmvattnet upp till {shortfall} °C under den temperatur det måste hålla inom de planerade timmarna. Mer än en begränsning håller tillbaka värmepumpen, eller så kan planen inte avgöra vilken. De begränsningar den känner till finns i plansensorns attribut floor_breach_causes. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_hot_water_floor_idle_fuse": {
+      "title": "Planen låter varmvattnet falla under sitt minimum",
+      "description": "Planen för {name} har varmvattnet upp till {shortfall} °C under den temperatur det måste hålla inom de planerade timmarna. Säkringsvakten håller tillbaka värmepumpen: resten av huset lämnar för lite av huvudsäkringen. Flytta andra laster till andra timmar, eller kontrollera huvudsäkringens storlek i alternativen. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_hot_water_floor_idle_silent_mode": {
+      "title": "Planen låter varmvattnet falla under sitt minimum",
+      "description": "Planen för {name} har varmvattnet upp till {shortfall} °C under den temperatur det måste hålla inom de planerade timmarna. Ett tyst fönster eller pumpens eget nattläge-schema håller tillbaka värmepumpen. Korta fönstret, eller höj effekten som behålls i tyst läge. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_hot_water_floor_idle_capacity": {
+      "title": "Planen låter varmvattnet falla under sitt minimum",
+      "description": "Planen för {name} har varmvattnet upp till {shortfall} °C under den temperatur det måste hålla inom de planerade timmarna. Den uppmätta värmepumpskapaciteten håller tillbaka planen: värmepumpen har inte setts leverera mer i det här vädret. En annan värmekälla kan behövas under de kallaste timmarna. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_hot_water_floor_quiet_off": {
+      "title": "Planen låter varmvattnet falla under sitt minimum",
+      "description": "Planen för {name} har varmvattnet upp till {shortfall} °C under den temperatur det måste hålla inom de planerade timmarna. Ett av-fönster håller tillbaka värmepumpen. Korta eller flytta fönstret. Meddelandet försvinner när planen återhämtar sig."
+    },
+    "plan_below_hot_water_floor_pump_mode": {
+      "title": "Planen låter varmvattnet falla under sitt minimum",
+      "description": "Planen för {name} har varmvattnet upp till {shortfall} °C under den temperatur det måste hålla inom de planerade timmarna. Värmepumpens driftläge blockerar den här uppvärmningen. Ändra driftläget på värmepumpen. Meddelandet försvinner när planen återhämtar sig."
+    },
     "scenario_external_offer": {
       "title": "Valfri scenariokälla upptäckt: ha-nuclear-whatif",
       "fix_flow": {
@@ -2685,6 +2733,11 @@
           "scenario_invalid_number": "Ange en valutaomräkningsfaktor mellan 0.001 och 1000."
         }
       }
+    }
+  },
+  "device": {
+    "heat_pump_optimizer": {
+      "name": "Värmepumpsoptimerare"
     }
   },
   "entity": {
@@ -2976,6 +3029,7 @@
               "plan_writes_power": "Inställd: planen skriver effekten själv, så mätaren visar bara den",
               "awaiting_probe": "Inställd: takprovet har ännu för få mätpunkter",
               "lapsed": "Inställd: takprovets mätning är för gammal",
+              "contradicted": "Inställd: takprovets mätpunkter går isär, så husets last begränsade några",
               "not_below_configured": "Inställd: den uppmätta maxeffekten stämmer med den",
               "measured_below_configured": "Uppmätt: pumpen drar tydligt mindre än sin inställda maxeffekt"
             }

@@ -442,6 +442,7 @@ async def async_unload_entry(
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
         await coordinator.async_shutdown()
+        (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
         # Once more behind the released latch: a write that raced the first
         # pass armed again, and nothing can arm after it.
         await restore(hass, entry, coordinator.effective_config, final=final)

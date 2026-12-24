@@ -273,6 +273,8 @@ custom_components/heatpump_optimizer/
 │                         #   the heat/DHW split from the pump's mode dwell
 ├── silent_mode.py        # The pump's silent-mode schedule as a ceiling on
 │                         #   the plan's power
+├── plan_breach.py        # What a plan under a floor says: the figure's reader, its
+│                         #   cause, when it is worth a notice
 ├── quiet_windows.py      # The user's silent and off windows: per-step
 │                         #   actions, the silent cap, the off mask, and
 │                         #   the save-time overlap rules
@@ -323,6 +325,9 @@ custom_components/heatpump_optimizer/
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by
 │                         #   Download diagnostics
+├── issued_forecasts.py   # The price and weather horizon each committed solve
+│                         #   used, one row per solve: encode, check and read
+│                         #   it for the debug bundle
 ├── replay_doc.py         # The replay document's allowlist and sanitiser, one
 │                         #   copy for that bundle and the repository's export
 ├── diagnostics.py        # Redacted config-entry diagnostics, that bundle included
