@@ -24,7 +24,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  instrument self-test 05: python3 -I tools/audit/seat/scorecard.py --self-test  (log: logs/013.log)
 - rc=0  instrument self-test 06: python3 -I tools/audit/seat/toolchain.py --self-test  (log: logs/014.log)
 - rc=0  instrument self-test 07: python3 -I tools/audit/seat/replay_draws.py --self-test  (log: logs/015.log)
-- NOT RUN  instrument self-test 08: python3 -I tools/audit/seat/round_metrics.py --self-test
+- rc=0  instrument self-test 08: python3 -I tools/audit/seat/round_metrics.py --self-test  (log: logs/016.log)
 - NOT RUN  instrument self-test 09: python3 -I tools/audit/seat/plant_recall.py --self-test
 - NOT RUN  instrument self-test 10: python3 -I tools/audit/seat/finder_overlap.py --self-test
 - NOT RUN  instrument self-test 11: python3 -I tools/audit/seat/owner_only.py --self-test
