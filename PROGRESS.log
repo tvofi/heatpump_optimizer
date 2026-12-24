@@ -1,2 +1,3 @@
 1798086252 INIT r12-ciproxy-4878-db35ec77-cl
 1798086255 HB alive
+1798086303 CKPT closures job started at db35ec77; waiting on derive snapshot ca1a4e7407c4
