@@ -29,6 +29,11 @@
     "old": "            other = next((k for k, v in stored.items() if v == entity_id and k != key), key)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`other = next((k for k, v in stored.items() if v == entity_id or k != key), key)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/services.py:handle_assign_entity GUARD_OFF 98984d97#2": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if raw:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_check_house GUARD_OFF 81ab99eb": {
     "killed_by": "tests/features_inputs.py",
     "old": "        if not 0.0 < total < math.inf:",
