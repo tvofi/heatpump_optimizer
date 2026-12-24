@@ -1,0 +1,25 @@
+ heatpump-optimizer-card  v11.0.7 
+ heatpump-optimizer-card  v11.0.7 
+finiteProbe                  inputs 20 distinct 8 different 0
+readNumber                   inputs 20 distinct 8 different 0
+indoorValue                  inputs 27 distinct 9 different 0
+daySelector                  inputs 24 distinct 10 different 0
+daysNamed                    inputs 24 distinct 7 different 0
+quietServiceFields           inputs 15 distinct 12 different 0
+fmtExpiry                    inputs 145 distinct 145 different 0
+steppedLine                  inputs 240 distinct 240 different 0
+smoothLine                   inputs 240 distinct 240 different 0
+layoutPolylineLength         inputs 240 distinct 201 different 0
+layoutPolylinesCross         inputs 240 distinct 2 different 0
+layoutPolylineHitsRect       inputs 240 distinct 2 different 0
+_coarsePointer/none          inputs 1 distinct 1 different 0
+_reducedMotion/none          inputs 1 distinct 1 different 0
+_coarsePointer/coarse        inputs 1 distinct 1 different 0
+_reducedMotion/coarse        inputs 1 distinct 1 different 0
+_coarsePointer/reduce        inputs 1 distinct 1 different 0
+_reducedMotion/reduce        inputs 1 distinct 1 different 0
+_coarsePointer/boom          inputs 1 distinct 1 different 0
+_reducedMotion/boom          inputs 1 distinct 1 different 0
+currentDhwWindows            inputs 16 distinct 4 different 0
+currentQuietWindows          inputs 16 distinct 16 different 0
+RESULT compared=1515 different=0
