@@ -7,7 +7,7 @@ tree=7c8f13faafe0b06dd1adf9fb332f4c786ac5ec32
 
 tests/class_ratchet.py rc=0 (64 s, logs/000.log)
 tests/features_plan.py rc=0 (615 s, logs/001.log)
-tests/features.py: NOT RUN
+tests/features.py: NOT RUN to its end yet: running for 3 min, last line: -- v4.0.4 — the quarter snap and DST windows, under a real timezone
 tests/physics_metamorphic.py: NOT RUN
 tests/guard_pins.py: NOT RUN
 tests/doc_claims.py: NOT RUN
