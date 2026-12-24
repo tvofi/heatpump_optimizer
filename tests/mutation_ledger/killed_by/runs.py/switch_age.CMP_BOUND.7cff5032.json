@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/runs.py:switch_age CMP_BOUND 7cff5032",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return None if age_s < 0 else timedelta(seconds=age_s)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return None if age_s <= 0 else timedelta(seconds=age_s)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
-}

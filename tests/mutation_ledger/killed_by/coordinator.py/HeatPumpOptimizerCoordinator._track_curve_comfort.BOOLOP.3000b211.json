@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._track_curve_comfort BOOLOP 3000b211",
-  "killed_by": "tests/typing_ruler.py",
-  "old": "        return margin is not None and self._curve_learner.observe(now, margin)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return margin is not None or self._curve_learner.observe(now, margin)`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_load_ledger GUARD_OFF 197bf915",
-  "killed_by": "tests/features_actuation.py",
-  "old": "            if not self._entry_released:  # an ended run starts no backfill",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # an ended run starts no backfill`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
-}

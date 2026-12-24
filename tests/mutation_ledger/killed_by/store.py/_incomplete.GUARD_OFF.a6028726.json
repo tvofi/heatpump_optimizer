@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/store.py:_incomplete GUARD_OFF a6028726",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if needed and not (isinstance(value, dict) and needed <= value.keys()):",
-  "reason": "GUARD_OFF (`if False:`) fails tests/features_surface.py's check '#4480: a tile day row missing its day, sum or count is dropped alone, and the tile still publishes', driven through the whole script; green on the unedited tree."
-}

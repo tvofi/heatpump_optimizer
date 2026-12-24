@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_anchor.py:<module> CONST cc5418a6",
-  "killed_by": "tests/features.py",
-  "old": "SWAP_LOG_ROWS = 192",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`SWAP_LOG_ROWS = 384`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
-}
