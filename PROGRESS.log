@@ -1,3 +1,4 @@
 1798134099 INIT r12-ciproxy-batchc-f2a265ff-b
 1798134231 CKPT INIT: batch C code-finality run, head f2a265ff, fetching full history snapshot 97f7e4a348f6
 1798134386 HB alive
+1798134387 CKPT tests launched side by side: 10 scripts, HEAD f2a265ff snapshot 3c0d6fbc22f6
