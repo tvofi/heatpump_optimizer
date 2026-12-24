@@ -571,6 +571,19 @@ def _tree(repo_dir: str, files: dict[str, str]) -> str:
     return _git(repo_dir, "mktree", stdin=entries).strip()
 
 
+def _content_refusal(repo_dir: str, ref: str, commit: str, tip: str) -> None:
+    """Refuse a push of `commit` over `tip` whose files hold a host or a credential (content_guard.py)."""
+    held = _sibling("content_guard").pushed(repo_dir, [commit], [tip] if tip else [], strict=True)
+    if held:
+        raise Refusal(f"publish refused ({ref}): {'; '.join(held)}")
+
+
+def _lease(ref: str, tip: str) -> str:
+    """The push option that lets a commit onto the tip it was judged over and nowhere else: a plain push would make a
+    ref deleted since again, with all it held."""
+    return f"--force-with-lease=refs/heads/{ref}:{tip}"
+
+
 def _publish(repo_dir: str, ref: str, files: dict[str, str]) -> str:
     """Append one commit holding `files` to `refs/heads/<ref>` on origin; return the tip.
 
@@ -584,7 +597,8 @@ def _publish(repo_dir: str, ref: str, files: dict[str, str]) -> str:
         return tip
     commit = _git(repo_dir, *_SEAT, "commit-tree", tree, *(["-p", tip] if tip else []),
                   "-m", f"dispatch: {ref}").strip()
-    _git(repo_dir, "push", "-q", "origin", f"{commit}:refs/heads/{ref}")
+    _content_refusal(repo_dir, ref, commit, tip)
+    _git(repo_dir, "push", "-q", _lease(ref, tip), "origin", f"{commit}:refs/heads/{ref}")
     return commit
 
 
@@ -653,8 +667,9 @@ def publish_tree_updates(
                 return tip
             parent_args = ("-p", tip) if tip else ()
             commit = _git(str(scratch), *git_args, "commit-tree", tree, *parent_args, "-m", message).strip()
+            _content_refusal(str(scratch), ref, commit, tip)
             r = subprocess.run(
-                ["git", "-C", str(scratch), "push", "-q", "origin", f"{commit}:refs/heads/{ref}"],
+                ["git", "-C", str(scratch), "push", "-q", _lease(ref, tip), "origin", f"{commit}:refs/heads/{ref}"],
                 capture_output=True, text=True,
             )
             if r.returncode == 0:
@@ -1861,7 +1876,49 @@ def _group_checks(check) -> None:
               is_head(ptu_c2)
               and fetched("dispatch/ptu-clean", "a.txt") == "one\n"
               and fetched("dispatch/ptu-clean", "b.txt") == "two\n")
+        # What is published is read as content too: a token has no class in ref_privacy.refusal.
+        token = "gh" + "p_" + "a1" * 18
+        for name, send in (("publish_tree_updates", lambda t: publish_tree_updates(str(work), "dispatch/ptu-clean", {"c.txt": t + "\n"}, "dispatch: x")),
+                           ("_publish", lambda t: _publish(str(work), "dispatch/ptu-clean", {"PROMPT.md": t + "\n"}))):
+            before = git(work, "ls-remote", str(origin), "refs/heads/dispatch/ptu-clean")
+            try:
+                send("use " + token)
+                got = "sent"
+            except Refusal as e:
+                got = str(e)
+            check(f"{name} refuses a credential in the content, unquoted, and pushes nothing",
+                  "CONTENT credential" in got and token not in got and before == git(work, "ls-remote", str(origin), "refs/heads/dispatch/ptu-clean"))
+            check(f"{name} sends the same without it (null control)", is_head(send("use nothing")))
         git(work, "push", "-q", str(origin), ":refs/heads/dispatch/ptu-clean")
+        # A ref deleted between the read of its tip and the push: what it held does not go out again.
+        # publish_tree_updates pushes from a shallow clone, which a bare repository refuses by default and a host may not.
+        real_refusal = globals()["_content_refusal"]
+        git(work, "--git-dir", str(origin), "config", "receive.shallowUpdate", "true")
+        for name, gone in (("publish_tree_updates", "dispatch/ptu-gone"), ("_publish", "dispatch/pub-gone")):
+            def send(text: str) -> str:
+                if name == "_publish":
+                    return _publish(str(work), gone, {"PROMPT.md": text})
+                return publish_tree_updates(str(work), gone, {"PROMPT.md": text}, "dispatch: x")
+
+            def deleting(*a: str) -> None:
+                globals()["_content_refusal"] = real_refusal
+                git(work, "push", "-q", str(origin), f":refs/heads/{gone}")
+                real_refusal(*a)
+            held = send("one\n")
+            over = send("two\n")
+            check(f"null: {name} sends over a ref that stands, on top of what it held",
+                  git(work, "ls-remote", str(origin), f"refs/heads/{gone}").startswith(over) and held in git(work, "--git-dir", str(origin), "rev-list", over))
+            globals()["_content_refusal"] = deleting
+            try:
+                send("three\n")
+            except Refusal:
+                pass
+            finally:
+                globals()["_content_refusal"] = real_refusal
+            now = git(work, "ls-remote", str(origin), f"refs/heads/{gone}").split()[:1]
+            check(f"{name} over a ref deleted before its push sends nothing the ref held",
+                  not now or over not in git(work, "--git-dir", str(origin), "rev-list", now[0]))
+        git(work, "--git-dir", str(origin), "config", "--unset", "receive.shallowUpdate")
         # A step push matches no glob the handoff machinery lists, read from its own source.
         # (carry_fold_arm lists handoff-wip/* on purpose, to read a BLOCKED.md; it moves no PR, so it is not a handoff glob)
         # (the same glob listed by two arms is one glob: the pin is the set the handoff machinery lists, not how often)
