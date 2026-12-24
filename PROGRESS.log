@@ -1,3 +1,4 @@
 1798070892 INIT r12-ciproxy-4897-168acf8e-c4
 1798071116 CKPT merge of origin/main done; starting scripts snapshot 10f0b3d6f5c3
 1798071224 CKPT class_ratchet rc=0 snapshot 907cad1f0664
+1798071236 CKPT deployment_shape rc=0 snapshot e9d74e832a1c
