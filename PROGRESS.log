@@ -5,3 +5,4 @@
 1798151339 CKPT entities.py still running snapshot de98bc4c3daa
 1798151915 HB alive
 1798152521 HB alive
+1798152666 DONE entities whole PASS rc=0 published c450494e to ciproxy/batchb-f2d49502-entities; 52-line ok/footer mismatch and 16 tracebacks flagged
