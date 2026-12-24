@@ -72,6 +72,7 @@ from .const import (
     finite_float,
 )
 from .thermal_model import dhw_enabled_from_config, two_zone_from_config
+from .wood_fuel import wood_furnace_on
 
 #: The quick-setup form's transient fields. These are *questions*, not option
 #: keys — the keys below would collide with real option names if spelled as
@@ -167,16 +168,18 @@ def suggested_answers(current: Mapping[str, Any]) -> dict[str, bool]:
     """What the Configure page suggests: the entry's own answer, what the model
     runs, else the shipped one.
 
-    Zones and hot water run without an answer, on the presence of their keys
-    (``two_zone_from_config``, ``dhw_enabled_from_config``), so a question
-    never answered suggests that. The page suggested the shipped answer there,
-    and the next change to any other question stored it: a house with no hot
-    water got a planned tank, a two-zone house one zone (#4442).
+    Zones, hot water and the wood furnace run without an answer, on the
+    presence of their keys (``two_zone_from_config``,
+    ``dhw_enabled_from_config``, ``wood_furnace_on``), so a question never
+    answered suggests that. The page suggested the shipped answer there, and
+    the next change to any other question stored it: a house with no hot water
+    got a planned tank, a two-zone house one zone, a furnace was off (#4442).
     """
     return {
         **SHIPPED_ANSWERS,
         FIELD_TWO_ZONE: two_zone_from_config(current),
         FIELD_DHW_TANK: dhw_enabled_from_config(current),
+        FIELD_WOOD_FURNACE: wood_furnace_on(current),
         **stored_answers(current),
     }
 
@@ -218,7 +221,7 @@ def _wood_tank_keys(
     return written
 
 
-def _shown(current: Mapping[str, Any], questionnaire: Mapping[str, Any]) -> dict[str, Any]:
+def _configure_baseline(current: Mapping[str, Any], questionnaire: Mapping[str, Any]) -> dict[str, Any]:
     """Every value the Configure page suggests over ``current``."""
     return {
         **suggested_answers(current),
@@ -242,7 +245,7 @@ def reanswer(
     bare post leaves out is unchanged, but a probe missing from a post that
     answers a question is one the user cleared.
     """
-    shown = _shown(current, questionnaire)
+    shown = _configure_baseline(current, questionnaire)
     answered = any(field in submitted for field in FIELD_QUESTIONS)
     cleared = {key for key in WOOD_PROBES if answered and not submitted.get(key)}
     answers = {key: value for key, value in {**shown, **submitted}.items() if key not in cleared}

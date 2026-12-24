@@ -11649,6 +11649,13 @@ async def quick_setup_takes_every_answer():
         "never answered, no hot water, area": ({}, area, (), {qs.FIELD_DHW_TANK: False}, {dhw: None}),
         "never answered, no hot water, wood furnace alone": (
             {}, furnace, (), {qs.FIELD_DHW_TANK: False}, {dhw: None, const.CONF_WOOD_FURNACE_ENABLED: True, wood: None}),
+        "a furnace running on its tank probe, never answered, area": (
+            {top: "sensor.t"}, area, (), {qs.FIELD_WOOD_FURNACE: True}, {const.CONF_WOOD_FURNACE_ENABLED: None, top: "sensor.t"}),
+        "a furnace running on its tank probe, no": (
+            {top: "sensor.t"}, {qs.FIELD_WOOD_FURNACE: False}, (), {}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
+        "a furnace stored off beside a probe, area": (
+            {top: "sensor.t", const.CONF_WOOD_FURNACE_ENABLED: False}, area, (), {qs.FIELD_WOOD_FURNACE: False},
+            {const.CONF_WOOD_FURNACE_ENABLED: False}),
         "never answered, hot water yes": ({}, {qs.FIELD_DHW_TANK: True}, (), {}, {dhw: True}),
         "hot water by its tank, area": (tank, area, (), {qs.FIELD_DHW_TANK: True}, {dhw: None}),
         "hot water by its tank, no": (tank, {qs.FIELD_DHW_TANK: False}, (), {}, {dhw: False}),
@@ -11673,6 +11680,7 @@ async def quick_setup_takes_every_answer():
             check("opt_quick_setup", "happy", f"{name}, {close}",
                   all(shown[k] is v for k, v in suggested.items())
                   and {k: now.get(k) for k in after} == after and runs is wants
+                  and qs.wood_furnace_on(now) is change.get(qs.FIELD_WOOD_FURNACE, shown[qs.FIELD_WOOD_FURNACE])
                   and qs.suggested_answers(now) == {**{f: shown[f] for f in qs.FIELD_QUESTIONS}, **{
                       f: v for f, v in change.items() if f in qs.FIELD_QUESTIONS}},
                   f"shown={shown} after={ {k: now.get(k) for k in after} } hot water={runs}")
@@ -11758,6 +11766,14 @@ async def saved_choices_rewrite_nothing():
     await submit(flow, "grid_fees", {**base, const.CONF_GRID_FEE_RULES: edited[const.CONF_GRID_FEE_RULES]})
     check("opt_grid_fees", "happy", "null control: a newly chosen product writes its row over a typed rule",
           entry.options.get(const.CONF_GRID_FEE_RULES) == row[const.CONF_GRID_FEE_RULES] != "= 0.11", f"{entry.options}")
+    # The way to a newer row of the same product, as the field's help says.
+    flow, entry, _hass = fresh_options(pre_options={**edited, const.CONF_DSO_PRODUCT: product})
+    await submit(flow, "grid_fees", {**base, const.CONF_GRID_FEE_RULES: "= 0.11", const.CONF_DSO_PRODUCT: const.DEFAULT_DSO_PRODUCT})
+    between = entry.options.get(const.CONF_GRID_FEE_RULES)
+    await submit(flow, "grid_fees", {**base, const.CONF_GRID_FEE_RULES: "= 0.11"})
+    check("opt_grid_fees", "happy", "none, saved, then the product again writes the product's row anew",
+          between == "= 0.11" and entry.options.get(const.CONF_GRID_FEE_RULES) == row[const.CONF_GRID_FEE_RULES],
+          f"between={between!r} {entry.options}")
     flow, entry, _hass = fresh_options()
     page = await flow.async_step_modbus_prefill(None)
     after = {str(getattr(m, "schema", m)) for m in page["data_schema"].schema}
