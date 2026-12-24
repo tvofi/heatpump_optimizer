@@ -55,3 +55,4 @@
 1798146316 CKPT CORRECTION: I had put all entities.py reds on this box's shallow clone. One was mine: the stale mark _relaxed_plans CLAMP_DROP b076955e from the first repair. Your tip b216e48c already drops it snapshot ef44f89c4934
 1798146721 HB alive
 1798147326 HB alive
+1798147742 HB alive
