@@ -22,12 +22,13 @@ transitions, and only for entities the user explicitly configured.
 """
 from __future__ import annotations
 
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from datetime import date, datetime
 from typing import Any
 
 from .const import SPACE_PUMP_FLOOR_MARGIN_C
 from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
+from .rooms import RoomReading, usable_c
 
 def vvc_should_run_at(
     now: datetime, params: Any | None, lead_minutes: float, holidays: Collection[date] = (),
@@ -78,10 +79,13 @@ def vvc_should_run(
     return False, "outside every demand window"
 
 
-def zone_temps(state: Any, two_zone: bool) -> list[float]:
+def zone_temps(state: Any, two_zone: bool, rooms: Iterable[RoomReading] = ()) -> list[float]:
     """The zone readings the floor rails compare: the room, and both floors in a
-    two-zone house (``space_pump_should_run``, the power guard's floor hold); unread ones left out."""
-    zones = [state.room_temperature]
+    two-zone house (``space_pump_should_run``, the power guard's floor hold); unread ones left out.
+
+    ``rooms``: the listed rooms' readings, each usable one a zone of the space pump's rail. The house
+    reading can be the list's mean, which hides one cold room (D6-s6-13)."""
+    zones = [state.room_temperature, *map(usable_c, rooms)]
     if two_zone:
         zones += [state.upper_floor_temperature, state.lower_floor_temperature]
     return [float(z) for z in zones if z is not None]
