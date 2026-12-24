@@ -50,3 +50,4 @@
 17:24:26 KILLED custom_components/heatpump_optimizer/config_flow.py:3907 GUARD_OFF by tests/config_flow_steps.py (51s): the pre-fill page offers the switch, and turning it on stores it; the switch alone, turned to True, is stored; the switch alone, turned to False, is stored
 17:24:26 KILLED custom_components/heatpump_optimizer/freq_control.py:111 GUARD_OFF by tests/config_flow_steps.py (51s): control without a frequency number entity is refused on the mode field (#1067); {'freq_control_mode': 'control'} over {'compressor_modulation': 'on_off'}: refus
 17:25:22 KILLED custom_components/heatpump_optimizer/services.py:1060 GUARD_OFF by tests/config_flow_steps.py (55s): assign_entity switch.c on every entry: assign_entity_duplicate
+17:33:20 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
