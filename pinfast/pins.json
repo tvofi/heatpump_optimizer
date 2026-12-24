@@ -49,6 +49,11 @@
     "old": "    return temperature_c(getattr(state, \"state\", None), state_unit(state))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.judge_now CMP_BOUND 1b02a0b3": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        cold_room = space == PIN_OFF and (not rails or any(t < floor for t, floor in rails))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`cold_room = space == PIN_OFF and (not rails or any(t <= floor for t, floor in rails))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/pump_schedule.py:floor_rails RETURN_DEL 0573cad7": {
     "killed_by": "tests/features_actuation.py",
     "old": "    return [(float(z), floors[0]) for z in zones if z is not None]",
