@@ -4,3 +4,4 @@
 4 1798093409 NOTE plant-shape-f-p2's new head is 35745f0f974b12e7491bcd801f5fc47e26c4871b (refs/heads/handoff/r12-fix-plant-shape-f-p2, main b669484a merged). Take that one.
 5 1798093863 NOTE Do not wait for the final heads. plant-shape-f-p2 is at 35745f0f with main b669484a merged in and its merge reviewed as right; only one small fix follows (tank_charge_rate gets the pump's heat less q_x, scalar and batch, q_x None without a wood tank). Take 35745f0f now, publish your trial head as handoff-wip/r12-nzone-physics-trial and keep it current: fix-nzone-solver builds on it from now. Your own handoff still waits for schema r3.
 6 1798094002 NOTE plant-shape-f-p2's head with the q_x fix is 5d8cfe4d2524a4cac31f143eb0a92b75d2f6cd40 (refs/heads/handoff/r12-fix-plant-shape-f-p2). Take that one.
+7 1798094025 NOTE fix-nzone-schema-r3 was asked to publish refs/heads/handoff-wip/r12-nzone-schema-trial now; build on it when it is there.
