@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=fdb9963bca177df8c9faab09a447956c1048979c
 
 class_ratchet rc=0 (105 s, logs/000.log)
-features: NOT RUN to its end yet: running for 15 min, last line: ok   R9-P5: every declared quantity the experiment is handed (including step keywords cop and outdoor_temp) has a role in the adoption gate and a bias axis in t
+features: NOT RUN to its end yet: running for 18 min, last line: ok   R10-WATER-SETPOINT-FEEDBACK part 3 I3: the first write of a run is today's inlet plus the lift, also below a read minimum (the controller's cut and the rep
 features_plan: NOT RUN
 features_inputs: NOT RUN
 features_actuation: NOT RUN
