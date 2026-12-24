@@ -55,7 +55,7 @@ def broken_only(x):
 def dear_only(x):
     if x == 55:
         return 56
-    return x
+    return x  # tail
 
 
 def divides(x):
@@ -77,6 +77,8 @@ DRIVERS = {
     "judge": (4, HEAD + "R = Results('judge')\nR.check('the file is as it was', 'null control' not in Path('" + PKG + "/m.py').read_text())\n"
                         "R.check('j', m.broken_only(77) == 78)\nsys.exit(R.close('CHECKS'))\n"),
     "dear": (200, HEAD + "R = Results('dear')\nR.check('fifty-five', m.dear_only(55) == 56)\nopen(os.environ['PLANT'] + '/dear-ended', 'a').write('x')\nsys.exit(R.close('CHECKS'))\n"),
+    "typing_ruler": (1, "import sys\nfrom pathlib import Path\nsys.path[:0] = ['tests']\nfrom harness import Results\nR = Results('ruler')\nT = Path('" + PKG + "/m.py').read_text()\n"
+                        "R.check('reads fifty-five', 'x == 55' in T)\nR.check('reads the return', '# tail' in T)\nsys.exit(R.close('CHECKS'))\n"),
     "structure": (5, "import sys\nfrom pathlib import Path\nsys.path[:0] = ['tests']\nfrom harness import Results\nR = Results('reader')\n"
                      "R.check('reads forty-four', 'x == 44' in Path('" + PKG + "/m.py').read_text())\nsys.exit(R.close('CHECKS'))\n"),
 }
@@ -142,6 +144,10 @@ def discover(a):
     return pool, pool, inv, a.head, m.load_budgets()
 p.discover = discover
 p.Box.limit = lambda self, s: {limit!r}
+if os.environ.get("SPARE"):   # an unchanged run nothing needs, still going when the last site is killed
+    was = p.Box.order
+    p.Box.limit = lambda self, s: 600.0
+    p.Box.order = lambda self, x: (was(self, x), self.ask("tests/slow.py"))[0]
 sys.exit(p.main())
 ''')
 
@@ -175,6 +181,21 @@ sys.exit(p.main())
         a, b = (json.loads(show(rows[0])) if rows else {}), None
         b = pins.get(a.get("anchor"))
         check("a row is its entry plus its anchor", b and {**b, "anchor": a["anchor"]} == a, a)
+        (w / "tests/slow.py").write_text("import time\ntime.sleep(500)\n")
+        g("add", "-A")
+        g("commit", "-qm", "slow")
+        head = g("rev-parse", "HEAD")
+        g("push", "-q", "origin", "HEAD:refs/heads/handoff/x")
+        os.environ["SPARE"], t = "1", time.monotonic()
+        r, show = go("spare", ["named GUARD_OFF"])
+        del os.environ["SPARE"]
+        check("the box ends when the last site is killed, and an unchanged run ended for that is not called red", time.monotonic() - t < 400 and r.returncode == 0
+              and "slow" not in show("RESULT.md") and show("RESULT.md").rstrip().endswith("VERDICT: PASS"), show("RESULT.md") + show("pinfast/run.log") + r.stderr[-800:])
+        r, show = go("order", ["dear_only GUARD_OFF", "dear_only RETURN_DEL"])
+        kinds = {(k.split()[1], v["old"].strip()): v["killed_by"] for k, v in json.loads(show("pinfast/pins.json") or "{}").items()}
+        check("noticed by a cheap source reader and by a dear script that runs the code: the pin is the dear one's",
+              kinds.get(("GUARD_OFF", "if x == 55:")) == "tests/dear.py", str(kinds) + show("pinfast/run.log"))
+        check("a removed return is the type check's, before the dear script", kinds.get(("RETURN_DEL", "return x  # tail")) == "tests/typing_ruler.py", str(kinds) + show("pinfast/run.log"))
         # without the two untrustworthy drivers: a real survivor, a time limit, and the whole shard green
         for n in ("broken", "judge"):
             del DRIVERS[n]

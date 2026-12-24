@@ -9,7 +9,7 @@ harmless comment every driver must let live, and the record (`pin_results`, `row
   * the cheap drivers' unchanged runs come first and are line-traced; a site starts with the drivers that execute its line. Tracing decides
     the ORDER only: a site is called a survivor only after every driver the table would use has passed on it.
   * the first kill ends a site. The table waits for every driver that comes earlier in its order.
-  * env_drift, entities, stress and the source ratchets run last, only for sites nothing else killed, and only while --minutes last.
+  * env_drift, entities, stress and doc_claims run last, and after them the scripts that only read the source (READS), only for sites nothing else killed, and only while --minutes last.
   * a dear driver's mutated run is ended at its first failed check, when that same check passes in the unchanged run.
 A kill needs: the driver's unchanged run green on this tree on this box, its harmless-comment run not killed, the mutated run red under
 the table's rule, and at least one failed check BY NAME, or a ZeroDivisionError whose trace ends at the mutated line itself where a
@@ -36,7 +36,11 @@ TRACED_UP_TO = 150.0   # recorded seconds: these drivers' unchanged runs are tra
 STOP_OVER = 100.0      # recorded seconds: a mutated run of these is ended at its first failed check
 DEAR = "tests/features.py"
 LAST = {f"tests/{n}.py" for n in ("env_drift", "entities", "stress", "harness_headers", "arch_score", "arch_score_head",
-                                  "class_ratchet", "doc_claims", "cycle_lane", "structure")}
+                                  "class_ratchet", "doc_claims", "cycle_lane", "structure", "layout")}
+# These read the source and never run it, so a kill by one shows nothing about behaviour: they start on a site only after every script
+# that runs the code has passed on it. The one exception is a removed return, where typing_ruler.py stays first.
+RULER, HEADERS = "tests/typing_ruler.py", "tests/harness_headers.py"
+READS = {RULER, *(f"tests/{n}.py" for n in ("structure", "class_ratchet", "arch_score", "arch_score_head", "deployment_shape", "layout"))}
 FAIL_LINE = re.compile(r"^\s*FAIL\s+(.+?)\s*$")
 OK_LINE = re.compile(r"^\s*ok\s+(.+?)\s*$", re.M)
 mt = None  # the tested tree's mutation_table
@@ -159,6 +163,7 @@ class Site:
         self.ordered = False
         self.todo: list[str] = []
         self.rest: list[str] = []
+        self.readers: list[str] = []        # only read the source: after everything that runs the code
         self.runs: dict[str, Run] = {}      # in flight
         self.wait: dict[str, Run] = {}      # red, its driver's unchanged runs not in yet
         self.passed: list[str] = []
@@ -218,6 +223,7 @@ class Box:
         self.entries: dict[str, dict] = {}
         self.runlog: list[dict] = []
         self.dirty = threading.Event()
+        self.own: list[Run] = []            # unchanged and harmless runs, ended when no site needs them any more
         self.trees: list[Path] = []
         self.pushed_tip = ""
         self.publock = threading.Lock()
@@ -234,13 +240,17 @@ class Box:
     def do_base(self, w: int, s: str) -> None:
         extra, env = mt.drive_spec(s, self.ref)
         reach = r = None
+        run = Run()
+        self.own.append(run)
         if s in self.pre and s not in self.reach:
             with tempfile.TemporaryDirectory(prefix="reach-") as d:
                 h = mt.hook_env(Path(d))
                 r = Run().go(s, self.trees[w], self.limit(s), extra, {**env, **h, "PYTHONPATH": mt.traced_pythonpath(h, "tests/hastub")}, False).res
                 reach = mt.collect(Path(d)) if r.rc == 0 else None
         if reach is None:   # the tracer is never what turns an unchanged run red
-            r = Run().go(s, self.trees[w], self.limit(s), extra, env, False).res
+            r = run.go(s, self.trees[w], self.limit(s), extra, env, False).res
+        if run.cancelled:
+            return
         why = "" if r.rc == 0 else " -- " + "; ".join(mt.failed_checks(r)[:3])[:300]
         log(f"unchanged {s}: rc={r.rc} failed={r.failed} {r.seconds:.0f}s{' traced' if reach else ''}{clean(why)}")
         with self.lock:
@@ -253,10 +263,14 @@ class Box:
     def do_null(self, w: int, s: str) -> None:
         extra, env = mt.drive_spec(s, self.ref)
         with mt.null_edit(self.trees[w], self.null):
-            r = Run().go(s, self.trees[w], self.limit(s), extra, env, False).res
+            run = Run()
+            self.own.append(run)
+            r = run.go(s, self.trees[w], self.limit(s), extra, env, False).res
         with self.lock:
-            while s not in self.base and not self.stop:   # the unchanged run is another worker's task
+            while s not in self.base and not (self.stop or self.over):   # the unchanged run is another worker's task
                 self.lock.wait(5)
+            if run.cancelled or self.over:
+                return
             base = self.base.get(s)
             v = "timed out" if r.timed_out else "not judged" if base is None else "killed" if mt.killed(s, r, base) else "LIVES"
             self.nulls[s] = v
@@ -280,14 +294,13 @@ class Box:
         x.ordered = True
         ran = {*x.passed, *x.crash, *x.timeout}   # by an earlier start of this shard
         smith = mt.driver_order(x.mut["file"], [s for s in x.mut["drivers"] if s not in ran], self.cost, self.steer)
-        ruler = "tests/typing_ruler.py"   # reads the source instead of running it, and notices removed returns
-        one = [s for s in smith if s != ruler and self.reach.get(s) and x.mut["line"] in self.reach[s]["hits"].get(x.mut["file"], ())]
-        two = [s for s in smith if s not in one and s not in LAST and s not in self.pre]
-        if ruler in smith:   # half a minute a run: first where a return goes, else after the drivers cheaper than it
-            at = 0 if x.mut["kind"] in ("RETURN_DEL",) else next((i for i, s in enumerate(one) if self.cost.get(s, 0.0) > self.cost.get(ruler, 0.0)), len(one))
-            one.insert(at, ruler)
-        x.todo = one + two
-        x.rest = sorted((s for s in smith if s not in x.todo), key=lambda s: (s in mt.EXCLUSIVE, self.cost.get(s, 0.0)))
+        one = [s for s in smith if s not in READS and self.reach.get(s) and x.mut["line"] in self.reach[s]["hits"].get(x.mut["file"], ())]
+        two = [s for s in smith if s not in one and s not in LAST and s not in READS and s not in self.pre]
+        first = [RULER] if RULER in smith and x.mut["kind"] == "RETURN_DEL" else []
+        x.todo = first + one + two
+        left = sorted((s for s in smith if s not in x.todo), key=lambda s: (s in mt.EXCLUSIVE, self.cost.get(s, 0.0)))
+        x.readers = [s for s in left if s in READS] + [s for s in left if s == HEADERS]   # HEADERS measures time: no pin rests on it alone
+        x.rest = [s for s in left if s not in x.readers]
 
     def ask(self, *drivers: str) -> None:
         for s in drivers:
@@ -403,6 +416,12 @@ class Box:
     # ---- the workers --------------------------------------------------------------------------------
     def take(self):
         """Under the lock: the next task; None when a worker should wait; "again" when the plan changed."""
+        if self.sites and not self.a.supply and all(x.done for x in self.sites):   # an unchanged run no site needs any more
+            self.over = True
+            for r in self.own:
+                r.cancelled = True
+                r.end()
+            return None
         if self.alone:
             return None
         i = next((i for i, (_, s) in enumerate(self.first) if s not in mt.EXCLUSIVE), None)
@@ -419,6 +438,8 @@ class Box:
         for x in live:
             if not x.ordered:
                 self.order(x)
+            if self.tail and x.readers and not (x.todo or x.rest or x.runs or x.wait):
+                x.todo, x.readers = x.readers, []
             while x.todo and self.unusable(x.todo[0]):
                 x.unread.append(x.todo.pop(0))
         # a site with nothing in flight first, cheapest driver first; then a second driver of a site that already runs one
@@ -456,7 +477,7 @@ class Box:
                     if self.a.minutes and self.tail and not self.cut and time.time() - self.t0 > 60 * self.a.minutes:
                         self.cut = f"--minutes {self.a.minutes:g} are over; each open site lists the drivers not run"
                         for x in self.sites:
-                            x.todo = []
+                            x.todo, x.rest, x.readers = [], [], []
                     task = self.take()
                     if task and task != "again":
                         break
