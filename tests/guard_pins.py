@@ -1971,7 +1971,7 @@ def _crp_sweep(dmin=None, flat_kw=None):
     if flat_kw is None:
         out = coord._dhw_setpoint_sweep(None)
     else:
-        with mock.patch.object(_crp_mod(), "power_for_heat_per_cop_kw",
+        with mock.patch.object(_crp_mod(), "power_for_heat_kw",
                                lambda *a, **k: flat_kw):
             out = coord._dhw_setpoint_sweep(1.0)
     return (out["recommended_setpoint"],
@@ -3785,7 +3785,7 @@ def _svd_coopt(space0, dhw0, score):
 
 
 def _svd_fd(x0, eps, lb, ub):
-    from heatpump_optimizer.optimizer import _fd_steps
+    from heatpump_optimizer.fd_gradient import _fd_steps
     return float(_fd_steps(np.array([x0]), eps, [(lb, ub)])[0][0])
 
 
@@ -6576,7 +6576,7 @@ def _pin_mpc_ac0a742d():
 
 def _mpc_rise(cop, tank, capacity=0.5):
     """_max_pump_rise for a 2 kW pump whose model COP reads ``cop``, into a ``tank`` of ``capacity`` kWh/K."""
-    params = SimpleNamespace(max_electrical_power=2.0, buffer_tank_thermal_mass=capacity,
+    params = SimpleNamespace(max_electrical_power=2.0, cop_partload_derate=0.0, buffer_tank_thermal_mass=capacity,
                              dhw_store=SimpleNamespace(capacity_kwh_per_c=capacity))
     host = SimpleNamespace(_thermal_params=params, _current_state=SimpleNamespace(outdoor_temperature=0.0),
                            _thermal_model=SimpleNamespace(compute_cop=lambda outdoor: cop))
@@ -7111,7 +7111,7 @@ def _topology_pins() -> dict[str, bool]:
 
 def _mpo_fd(x0, eps, lb, ub):
     """(step, x0 + step) of _fd_steps for one variable."""
-    from heatpump_optimizer.optimizer import _fd_steps
+    from heatpump_optimizer.fd_gradient import _fd_steps
     h = float(_fd_steps(np.array([x0]), eps, [(lb, ub)])[0][0])
     return h, x0 + h
 
@@ -7331,14 +7331,14 @@ def _mpo_row_cost(cop_end, cop_buffer, refill=None):
 
 def _mpo_1a5e5be6():
     """_terminal_row_cost: under a part-load refill, a zero house COP beside a working buffer COP prices finitely (1a5e5be6)."""
-    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    refill = lambda kwh, _heat: 1.25 * kwh  # noqa: E731
     return (math.isfinite(_mpo_row_cost(0.0, 2.0, refill))
             and _mpo_row_cost(0.0, 2.0, refill) > _mpo_row_cost(1.0, 2.0, refill))
 
 
 def _mpo_a8295e2d():
     """_terminal_row_cost: under a part-load refill, a zero buffer COP beside a working house COP prices finitely (a8295e2d)."""
-    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    refill = lambda kwh, _heat: 1.25 * kwh  # noqa: E731
     return (math.isfinite(_mpo_row_cost(2.0, 0.0, refill))
             and _mpo_row_cost(2.0, 0.0, refill) > _mpo_row_cost(2.0, 1.0, refill))
 

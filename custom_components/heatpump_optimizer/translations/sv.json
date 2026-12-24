@@ -2173,6 +2173,7 @@
       "cop_map_outdoor_range": "Utetemperaturer i kartan måste ligga mellan -40 och 40 °C.",
       "cop_map_supply_range": "Framledningstemperaturer i kartan måste ligga mellan 20 och 80 °C.",
       "cop_map_cop_range": "COP-värden i kartan måste ligga mellan 1,0 och 10,0.",
+      "cop_map_above_carnot": "Ett COP-värde i kartan överskrider Carnot-gränsen för sin framlednings- och utetemperatur.",
       "grid_fee_rules_negative": "En avgiftsregel har en negativ avgift. En överföringsavgift är en kostnad, så varje avgift måste vara noll eller högre – ett minustecken här får planen att behandla de timmarna som subventionerade.",
       "grid_fee_rules_implausible": "En avgiftsregel har en avgift över {fee_bound} {currency}/kWh. Överföringsavgifter ligger på några tiondelar per kWh, så ett så stort värde är nästan alltid öre inskrivet där hela {currency} avsågs – 25 i stället för 0,25.",
       "invalid_peak_months": "Månaderna kunde inte läsas. Använd intervall som \"Nov-Mar\" eller enstaka månader som \"Jul\".",

@@ -153,7 +153,8 @@ ROWS (the job table's `interval_s` in brackets):
                      owner's thresholds, 2026-11-07); a held breach re-prints its
                      first line, so it is new once per trip. A line suggests; the
                      orchestrator decides. `bottleneck: UNREADABLE` on a non-zero rc.
-  scorecard [86400]  token_ledger.py `collect --out S/scorecard/tokens.tsv --projects <dir>...`
+  scorecard [86400]  token_ledger.py `collect --out S/scorecard/tokens.tsv --cloud-repo <checkout>
+                     --cloud-yield-out S/scorecard/cloud-yield.json --projects <dir>...`
                      (the overlay's `claude_projects`, else the checkout's project dir
                      under ~/.claude/projects; a failure is `scorecard: UNREADABLE
                      token_ledger rc=<n>` and the rest still runs), then
@@ -766,6 +767,8 @@ def scorecard(ctx: Ctx) -> None:
     if got is None:
         return
     rc, _, err = ctx.py("tools/audit/seat/token_ledger.py", "collect", "--out", str(ctx.state / "scorecard" / "tokens.tsv"),
+                        "--cloud-repo", str(ctx.repo),
+                        "--cloud-yield-out", str(ctx.state / "scorecard" / "cloud-yield.json"),
                         *[a for p in claude_projects(ctx) for a in ("--projects", p)])
     lines = [] if rc == 0 else [f"scorecard: UNREADABLE token_ledger rc={rc}: {(err.strip().splitlines() or [''])[-1]}"]
     rc, _, err = ctx.py("tools/audit/seat/round_metrics.py", "produce", "--dir", str(ctx.state / "scorecard"),
@@ -784,12 +787,12 @@ def scorecard(ctx: Ctx) -> None:
 
 def claude_projects(ctx: Ctx) -> list[str]:
     """The Claude project directories whose transcripts the token ledger reads: the overlay's
-    `claude_projects` (one path or a list), else the one the client names after the checkout
-    (every character outside [A-Za-z0-9] a `-`) under ~/.claude/projects."""
+    `claude_projects` (one path or a list), else `token_ledger.project_dir(ctx.repo)`."""
     got = ctx.overlay.get("claude_projects")
     if got:
         return [str(p) for p in ([got] if isinstance(got, str) else got)]
-    return [str(Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(ctx.repo.resolve())))]
+    import token_ledger
+    return [str(token_ledger.project_dir(ctx.repo))]
 
 
 def toolchain_promote(ctx: Ctx) -> None:

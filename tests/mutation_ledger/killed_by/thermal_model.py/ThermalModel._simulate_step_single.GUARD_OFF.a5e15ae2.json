@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_single GUARD_OFF a5e15ae2",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not throttled and measured_heat_kw is None and electrical_power:  # a pump at rest has nothing to refuse",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a pump at rest has nothing to refuse`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=6."
+}
