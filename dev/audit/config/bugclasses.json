@@ -8038,6 +8038,7 @@
     "max_per_round": 1,
     "detector": null,
     "barrier": null,
+    "barrier_refusal": "Class-wide barrier refused on numbers (dev/audit/rca/R11-N-instrument-locator.md): a barrier over every instrument's locations costs 1.4x its expected benefit. Only the concrete instance is guarded: tools/audit/classes/n_instrument_locator.py checks that each comment unit of tools/audit/text_ledger.py's scan_c_like sits on its reported line, at count 0 in dev/audit/config/class_ratchet.json, run by tests/class_ratchet.py on the gate. No other instrument's locations are enumerated, so the class stays open.",
     "status": "open",
     "nearest_existing": "I4",
     "mechanism_difference": "the count is right and only the locator is wrong; no second definition disagrees",

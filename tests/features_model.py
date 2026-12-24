@@ -5187,8 +5187,12 @@ _rs_d_dhw = _rs_c_dhw._build_data_dict()
 R.check(
     "replay arguments match baseline identically when no room source releases, and put room_heat_kw after house_heat_kw when active",
     len(_rs_none_args) == 9 and _rs_zero_args[1:] == _rs_none_args[1:]
-    and _rs_zero_args == _rs_empty_args
-    and len(_rs_act_args) == 11 and _rs_act_args[:9] == _rs_zero_args
+    and _rs_zero_args[1:] == _rs_empty_args[1:]
+    and _rs_zero_args[0] is not _rs_empty_args[0]
+    and _rs_zero_args[0].params == _rs_empty_args[0].params
+    and len(_rs_act_args) == 11 and _rs_act_args[1:9] == _rs_zero_args[1:]
+    and _rs_act_args[0] is not _rs_c_zero._thermal_model
+    and _rs_act_args[0].params == _rs_c_zero._thermal_model.params
     and _rs_act_args[9] is None and _rs_act_args[10] == (1.0, 1.0),
     f"none={len(_rs_none_args)} zero={len(_rs_zero_args)} act={_rs_act_args[8:]}",
 )
