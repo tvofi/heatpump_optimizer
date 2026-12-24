@@ -4,3 +4,4 @@
 1798144803 CKPT whole run still in progress at 20:38; waiting snapshot 1e26974f02db
 1798145926 CKPT whole run still in progress at 20:57; waiting snapshot bbc9b0d12ee6
 1798146319 CKPT DONE: record ref ciproxy/actfb-p1-d3cb0804-r-coverage RESULT.md VERDICT PART-PASS; coverage rc=0, stress rc=0; coverage tests/golden.py exit=1 noted; ~150 FAIL lines in record, not dumped snapshot 362a894cc2bb
+1798146324 DONE finished
