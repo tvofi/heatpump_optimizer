@@ -23,6 +23,7 @@ import numpy as np
 from homeassistant.util import dt as dt_util
 
 from heatpump_optimizer import const
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import (
     _handover_stamps,
     _plan_handovers,
@@ -109,14 +110,14 @@ coord._prices = [
 ]
 
 # The solve's optimizer, wrapped so the plan echoes the inputs it was handed.
-from heatpump_optimizer import coordinator as _dst_cmod  # noqa: E402
+from heatpump_optimizer.solve_pipeline import SolvePipeline as _DstPipeline  # noqa: E402
 
-_dst_warm = _dst_cmod._warm_seeded
-_dst_cmod._warm_seeded = lambda c, opt: CapturingOptimizer(_dst_warm(c, opt))
+_dst_warm = _DstPipeline._optimizer
+_DstPipeline._optimizer = lambda p, record: CapturingOptimizer(_dst_warm(p, record))
 try:
     asyncio.run(coord.async_run_optimization())
 finally:
-    _dst_cmod._warm_seeded = _dst_warm
+    _DstPipeline._optimizer = _dst_warm
 result = coord._optimization_result
 
 R.check(

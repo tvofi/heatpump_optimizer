@@ -77,6 +77,7 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
 from profiles import house, prices, weather
 
 import heatpump_optimizer as integ
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 import homeassistant.util.dt as dt_util
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.storage import _reset_store_disk
