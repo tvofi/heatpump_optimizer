@@ -40,6 +40,8 @@ ANSWER_FORMAT_VERSION: Final = "hpo-suggest/1"
 ANSWER_FIELD: Final = "assistant_answer"
 _MAX_SUGGESTIONS: Final = 12
 _MAX_REASON_CHARS: Final = 200
+# Raw reason text sanitised: the link patterns rescan from every "[" (#4506).
+_MAX_RAW_REASON_CHARS: Final = 4 * _MAX_REASON_CHARS
 _MAX_BRIEF_BYTES: Final = 8192
 _MAX_PROMPT_BRIEF_BYTES: Final = 12288
 STAGING_TTL_SECONDS: Final = 300
@@ -329,7 +331,7 @@ def build_catalog(
 
 def _sanitize_reason(text: str) -> str:
     """Strip markdown and URLs from model text and cap length."""
-    cleaned = _RE_MD_IMAGE.sub("", text)
+    cleaned = _RE_MD_IMAGE.sub("", text[:_MAX_RAW_REASON_CHARS])
     cleaned = _RE_MD_LINK.sub(r"\1", cleaned)
     cleaned = _RE_URL.sub("", cleaned)
     cleaned = _RE_MD_CHARS.sub("", cleaned)
@@ -351,7 +353,10 @@ def _same_value(stored: Any, proposed: Any) -> bool:
 def _is_on_step_grid(value: float, minimum: float | None, step: float) -> bool:
     """True when value lands on ``minimum + k * step`` within float tolerance."""
     base = 0.0 if minimum is None else float(minimum)
-    k = round((value - base) / step)
+    steps = (value - base) / step
+    if not math.isfinite(steps):
+        return False
+    k = round(steps)
     snapped = base + k * step
     tol = 1e-6 * max(1.0, abs(step), abs(value))
     return abs(snapped - value) <= tol
@@ -360,7 +365,10 @@ def _is_on_step_grid(value: float, minimum: float | None, step: float) -> bool:
 def _validate_number(item: _CatalogItem, val: Any) -> tuple[bool, str, str]:
     if isinstance(val, bool) or not isinstance(val, (int, float)):
         return False, "wrong-type", f"expected number for {item.key}"
-    fval = float(val)
+    try:
+        fval = float(val)
+    except OverflowError:  # a JSON integer has no size limit (#4498)
+        fval = math.inf
     if not math.isfinite(fval):
         return False, "out-of-range", f"non-finite number for {item.key}"
     if item.minimum is not None and fval < item.minimum:
@@ -442,7 +450,9 @@ def _parse_json_envelope(raw_text: str) -> tuple[list[dict[str, Any]] | None, st
         return None, "unknown-format"
     try:
         doc = json.loads(text, parse_constant=_reject_constant)
-    except (ValueError, TypeError):
+        # A lone surrogate decodes, but no reply or page can carry it.
+        json.dumps(doc, ensure_ascii=False).encode()
+    except (ValueError, TypeError, RecursionError):
         return None, "unknown-format"
     if not isinstance(doc, dict) or set(doc) != {"format", "items"}:
         return None, "unknown-format"
@@ -454,6 +464,14 @@ def _parse_json_envelope(raw_text: str) -> tuple[list[dict[str, Any]] | None, st
     if len(items) > _MAX_SUGGESTIONS:
         return None, "too-many-items"
     return items, None
+
+
+def _shown_value(val: Any) -> Any:
+    """``val`` as a refusal carries it: a container or an integer past 64 bits,
+    which the service's JSON reply cannot, becomes the name of its type."""
+    if isinstance(val, (dict, list)) or (isinstance(val, int) and val.bit_length() > 63):
+        return type(val).__name__
+    return val
 
 
 def _validate_parsed_entry(
@@ -468,19 +486,20 @@ def _validate_parsed_entry(
     key, val, reason_raw = entry["key"], entry["value"], entry["reason"]
     if not isinstance(key, str) or not isinstance(reason_raw, str):
         return "malformed-item", None, None, None
+    shown = _shown_value(val)
     if key in seen_keys:
-        return None, None, RefusedSuggestion(key, val, "duplicate-key", "duplicate key in answer"), None
+        return None, None, RefusedSuggestion(key, shown, "duplicate-key", "duplicate key in answer"), None
     seen_keys.add(key)
     if key not in catalog.all_option_keys:
-        return None, None, RefusedSuggestion(key, val, "unknown-key", "unknown setting key"), None
+        return None, None, RefusedSuggestion(key, shown, "unknown-key", "unknown setting key"), None
     if key not in catalog.marked_keys:
-        return None, None, RefusedSuggestion(key, val, "not-suggestible", "setting is not suggestible"), None
+        return None, None, RefusedSuggestion(key, shown, "not-suggestible", "setting is not suggestible"), None
     item = catalog.items.get(key)
     if item is None:
-        return None, None, RefusedSuggestion(key, val, "not-in-this-installation", "setting inactive here"), None
+        return None, None, RefusedSuggestion(key, shown, "not-in-this-installation", "setting inactive here"), None
     ok, err_cls, detail = _KIND_VALIDATORS[item.kind](item, val)
     if not ok:
-        return None, None, RefusedSuggestion(key, val, err_cls, detail), None
+        return None, None, RefusedSuggestion(key, shown, err_cls, detail), None
     if key in stored and stored[key] is not None and _same_value(stored[key], val):
         return None, None, None, key
     return None, AcceptedSuggestion(key=key, value=val, reason=_sanitize_reason(reason_raw), page=item.page), None, None
@@ -839,11 +858,14 @@ def answer_from_structured(data: Any) -> str:
 
     Nothing is converted or rounded: a dict keeps every key it returned, each
     item only has its value field renamed, so a shape the parser refuses for a
-    pasted answer is refused here alike.
+    pasted answer is refused here alike. Data JSON cannot carry is no answer.
     """
     if not isinstance(data, dict):
         return ""
     mapped = dict(data)
     if isinstance(mapped.get("items"), list):
         mapped["items"] = [_item_from_structured(item) for item in mapped["items"]]
-    return json.dumps(mapped)
+    try:
+        return json.dumps(mapped)
+    except (ValueError, TypeError, RecursionError):
+        return ""

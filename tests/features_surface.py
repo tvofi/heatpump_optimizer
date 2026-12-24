@@ -6379,6 +6379,10 @@ def _r11_scen_coverage_and_mutants() -> None:
     ))
 
     # schedule_backfill + on_ledger_loaded + task cleanup
+    def _keyed_by(hass, entry_id: str) -> list[str]:
+        """The hass.data buckets holding state under ``entry_id``."""
+        return [key for key, held in hass.data.items() if isinstance(held, dict) and entry_id in held]
+
     async def _run_schedule() -> tuple[bool, int]:
         _h_sb = FakeHass()
         _saves: list[int] = []
@@ -6397,24 +6401,20 @@ def _r11_scen_coverage_and_mutants() -> None:
         _e_sb.async_create_background_task = _spawn_bg
         _e_sb.async_on_unload = _unload_sb.append
         _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
-        )
-        _so.register_backfill_runtime(_h_sb, _e_sb, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: _refs.append(1))
-        _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
+            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1),
+            opt_config=_oc_bf, thermal_model=_tm_bf, on_refresh=lambda: _refs.append(1),
         )
         _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
+            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1),
+            opt_config=_oc_bf, thermal_model=_tm_bf, on_refresh=lambda: _refs.append(1),
         )
         for t in list(_tasks_sb):
             try:
                 await t
             except _aio.CancelledError:
                 pass
-        _clean_before_unload = (id(_h_sb), "e_sb") not in _so._BACKFILL_TASKS
-        for cb in _unload_sb:
-            cb()
-        return _clean_before_unload and "e_sb" not in _h_sb.data.get(_so._RUNTIME_KEY, {}), len(_saves)
+        # #4469: the running task is the entry's own, and nothing of it is in hass.data.
+        return _e_sb not in _so._BACKFILL_TASKS and _unload_sb == [] and not _keyed_by(_h_sb, "e_sb"), len(_saves)
 
     _task_cleaned, _save_count = _aio.run(_run_schedule())
 
@@ -6521,21 +6521,18 @@ def _r11_scen_coverage_and_mutants() -> None:
     _e_dis = FakeEntry(entry_id="e_dis", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: False})
     _e_dis.async_on_unload = _unload_dis.append
     _e_dis.async_create_background_task = lambda _h, coro, name="": (_spawn_dis.append(name), coro.close())[1]
-    _so.register_backfill_runtime(_h_dis, _e_dis, _cfg_dis_ext, _oc_bf, _tm_bf, lambda res: res, lambda: None)
-    _rt_dis = dict(_h_dis.data.get(_so._RUNTIME_KEY, {}))
-    _unload_n_dis = len(_unload_dis)
-    # A runtime left registered under an enabled config must not start a backfill for an entry now disabled.
-    _so.register_backfill_runtime(_h_dis, _e_dis, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: None)
     _led_dis = _led.MonthlyLedger()
     _led_dis.add(_ts_now, "savings_baseline", kwh=1.0, sek=1.0)
     _led_dis_before = _json.dumps(_led_dis.months, sort_keys=True, default=str)
-    _so.on_ledger_loaded(_h_dis, _e_dis, _led_dis, lambda: _gf.GridFeeSchedule(), lambda: None)
+    _so.on_ledger_loaded(
+        _h_dis, _e_dis, _led_dis, lambda: _gf.GridFeeSchedule(), lambda: None,
+        opt_config=_oc_bf, thermal_model=_tm_bf, on_refresh=lambda: None)
     R.check(
-        "R11-SCEN-OFF-1: offer declined reads zero scenario states, registers no backfill runtime and spawns no backfill",
+        "R11-SCEN-OFF-1: offer declined reads zero scenario states, holds nothing for the entry and spawns no backfill",
         _pend_dis == {} and _reads_dis == []
-        and _rt_dis == {} and _unload_n_dis == 0
+        and not _keyed_by(_h_dis, "e_dis") and _unload_dis == []
         and _spawn_dis == [] and _json.dumps(_led_dis.months, sort_keys=True, default=str) == _led_dis_before,
-        f"pend={_pend_dis!r} reads={_reads_dis!r} rt={sorted(_rt_dis)!r} unload={_unload_n_dis} spawn={_spawn_dis!r}",
+        f"pend={_pend_dis!r} reads={_reads_dis!r} held={_keyed_by(_h_dis, "e_dis")!r} unload={_unload_dis!r} spawn={_spawn_dis!r}",
     )
 
     # -- scenario_savings.py uncovered branches ------------------------------

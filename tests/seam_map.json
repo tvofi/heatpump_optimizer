@@ -266,6 +266,7 @@
   "coordinator._space_evidence": "learning",
   "coordinator._ceiling_frozen": "core",
   "coordinator._warm_seeded": "core",
+  "coordinator._worker_fallback": "core",
   "coordinator._watch_lift": "learning",
   "coordinator._with_sensor_advisor": "core",
   "coordinator.model_restart_advice": "views",
