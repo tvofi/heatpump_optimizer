@@ -27545,6 +27545,13 @@ R.check(
     "persistent divergence stands control down to observe and latches",
     _ct7._freq_fallback and _ct7._freq_mode() == FREQ_MODE_OBSERVE,
 )
+_ct7_notice = [kw for _d, i, kw in getattr(_ct7.hass, "issues", []) if i == "freq_watchdog"]
+R.check(
+    "the stand-down raises one persistent notice naming the entity",
+    [(kw["translation_key"], kw.get("is_persistent"), kw["translation_placeholders"]) for kw in _ct7_notice]
+    == [("freq_watchdog", True, {"entity": "number.freq"})],
+    f"{_ct7_notice}",
+)
 _n7 = len(_ct7.hass.services.calls)
 _ct7._freq_last_write = None
 _asyncio.run(_ct7._command_frequency())

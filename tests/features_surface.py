@@ -8234,6 +8234,9 @@ R.check(
 
 
 # -- D6-s6-07: the dialog states the write; a maximum below the target has its own notice --
+_sf_said_max: dict = {}
+
+
 async def _sf_setpoint(top, pump="50", step=1, dhw=True, unit="°C", low=30):
     attrs = {"min": low, "max": top, "step": step, "unit_of_measurement": unit}
     written = []
@@ -8251,8 +8254,11 @@ async def _sf_setpoint(top, pump="50", step=1, dhw=True, unit="°C", low=30):
         flow = await _sf_repairs.async_create_fix_flow(coord.hass, issue[1], issue[2]["data"])
         flow.hass, flow.data = coord.hass, issue[2]["data"]
         said = (await flow.async_step_init())["description_placeholders"]["target"]
+        if issue[2]["translation_placeholders"]["target"] != said:
+            said = "the notice and its dialog differ"
         await flow.async_step_confirm({})
     _sf_sp.evaluate(coord)
+    _sf_said_max.update({top: i[2]["translation_placeholders"] for i in coord.hass.issues if i[1] == _sf_sp.ISSUE_DHW_MAX})
     return said, written, [i for i in _sf_up(coord.hass) if i in (_sf_sp.ISSUE_DHW, _sf_sp.ISSUE_DHW_MAX)]
 
 
@@ -8265,6 +8271,10 @@ R.check(
                   55: ("55", [55.0], _SF_MAX), 59: ("59", [59.0], _SF_MAX), 60: ("60", [60.0], []),
                   70: ("60", [60.0], [])},
     f"{_sf_sweep}",
+)
+R.check(
+    "D6-s6-07: the maximum's notice names the entity, its maximum and the configured temperature",
+    _sf_said_max.get(55) == {"entity": "number.dhw", "maximum": "55", "target": "60"}, f"{_sf_said_max}",
 )
 _sf_plants = {
     "no hot water": _fl_aio.run(_sf_setpoint(55, pump="60", dhw=False)),
@@ -8370,10 +8380,20 @@ R.check(
     "D6-s11-06: an entry without hot water stores no windows, so apply_schedule judges none",
     _sf_write("apply", _SF_OFF, {"dhw_windows": _SF_HIT}, dhw_enabled=False) == "nothing",
 )
+_sf_live = _sf_schedule_hass({}, dhw_enabled=True)
+_sf_live.entry.runtime_data.configured_dhw_windows = lambda: _SF_HIT
+_sf_live_got = [_sf_refusal(call(_sf_live.hass, _SfNS(data=dict(_SF_OFF)))) for call in (
+    _sf_svc.handle_set_thermal_params, _sf_svc.handle_simulate_plan)]
+R.check(
+    "D6-s11-06: the two actions on a running coordinator judge the hot-water windows it plans by",
+    [got and got[0] for got in _sf_live_got] == [_SF_REFUSED] * 2, f"{_sf_live_got}",
+)
 _sf_page = _sf_flow.HeatPumpOptimizerOptionsFlow._hot_water_errors
 _sf_page_got = [_fl_aio.run(_sf_page(None, {"dhw_windows": spec, **more}, stored)) for spec, more, stored in (
     (_SF_HIT, {}, _SF_OFF), (_SF_CLEAR, {}, _SF_OFF), (_SF_HIT, {}, {}),
     (_SF_HIT, {}, {**_SF_OFF, "dhw_windows": _SF_HIT}),
+    # An unreadable stored spec is no schedule, so any clashing one is a change.
+    (_SF_HIT, {}, {**_SF_OFF, "dhw_windows": "not a window"}),
     # The per-weekday fields decide their day: one that clashes, one switched off, one that clears its day's clash.
     (_SF_CLEAR, {"dhw_windows_wed": _SF_HIT}, _SF_OFF),
     (_SF_CLEAR, {"dhw_windows_wed": _SF_HIT, "dhw_windows_by_day": False}, _SF_OFF),
@@ -8382,7 +8402,7 @@ _sf_prefill = [_sf_flow._prefill_errors({"dhw_windows": spec}, dict(_SF_OFF)) fo
 R.check(
     "D6-s11-06: the Hot water page and the suggested-keys page refuse the same overlap, with a text of their own",
     _sf_page_got == [{"dhw_windows": "dhw_windows_overlap_off"}, {}, {}, {},
-                     {"dhw_windows": "dhw_windows_overlap_off"}, {}, {}]
+                     *[{"dhw_windows": "dhw_windows_overlap_off"}] * 2, {}, {}]
     and _sf_prefill == [{"dhw_windows": "dhw_windows_overlap_off"}, {}]
     and "dhw_windows_overlap_off" in _SF_EN["options"]["error"],
     f"{_sf_page_got} {_sf_prefill}",
@@ -8463,17 +8483,21 @@ R.check(
 
 
 # -- the unjudged leads -------------------------------------------------------------
-def _sf_mass(value):
-    try:
-        return _sf_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS({f"{k}_thermal_mass": value for k in (
-            "house", "slab", "upper_floor", "lower_floor")})
-    except Exception:  # noqa: BLE001 - voluptuous's own Invalid
-        return None
+def _sf_mass_refused(value):
+    """The thermal-mass fields that refuse ``value``, each sent alone."""
+    refused = []
+    for field in ("house", "slab", "upper_floor", "lower_floor"):
+        try:
+            _sf_svc.SERVICE_SCHEMA_SET_THERMAL_PARAMS({f"{field}_thermal_mass": value})
+        except Exception:  # noqa: BLE001 - voluptuous's own Invalid
+            refused.append(field)
+    return refused
 
 
+_sf_masses = {value: len(_sf_mass_refused(value)) for value in (0.01, 0.099, 0.1, 200, 200.5)}
 R.check(
-    "lead 6: set_thermal_parameters refuses a thermal mass the model would raise to its own floor, and takes the floor",
-    _sf_mass(0.01) is None and _sf_mass(0.099) is None and _sf_mass(0.1) is not None and _sf_mass(200) is not None,
+    "lead 6: set_thermal_parameters refuses each thermal mass the model would raise to its own floor, and takes the floor",
+    _sf_masses == {0.01: 4, 0.099: 4, 0.1: 0, 200: 0, 200.5: 4}, f"{_sf_masses}",
 )
 R.check(
     "lead 5 (does not reproduce): a what-if refuses a wood price or efficiency the options page would, on any fire",
