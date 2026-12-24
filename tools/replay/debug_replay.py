@@ -363,6 +363,11 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
     _, norow_lines, _, _ = run([], *window, cycle_rows=[])
     _, _, failed, _ = run([snap(1, 1)], *window, counts={"finite": 1})
     _, _, voided, _ = run([], *window, counts={"finite": 1})
+    # One edge cut alone: the other half of ``cut`` reads the bundle's own edge.
+    head_late, _, head_word, head_held = run([snap(7, 3)], "--start", hours(6))
+    tail_late, _, end_word, end_held = run([snap(7, 3)], "--end", hours(8))
+    head_good, _, head_good_word, _ = run([snap(5, 2)], "--start", hours(6))
+    tail_good, _, end_good_word, _ = run([snap(-1, 2)], "--end", hours(8))
     odd, _, odd_word, _ = run([{"taken_at": "x", "learners": {}}, {"taken_at": hours(2), "learners": None}], *window)
     return [
         ("debug replay: a cut window is seeded from the newest snapshot at or before its start, "
@@ -380,6 +385,16 @@ def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
          and late_lines == ["RESULT seed=export unit=identifier", "RESULT seed_minus_start_s=50400 unit=s",
                             "SEED LATER than the window's start by 50400 s: the learners hold its future"]
          and failed == verdict("fail") and len(odd) == 3, f"{late_lines} {late_word} {reset_word} {failed}"),
+        ("debug replay: a window cut by --start alone is void with no snapshot before it, and is "
+         "seeded from one that is",
+         head_late == head_held and head_word == verdict("void")
+         and head_good.get(key + "thermal_learning") == {"n": 2} and head_good_word == verdict("pass"),
+         f"{head_word} {head_good} {head_good_word}"),
+        ("debug replay: a window cut by --end alone is void with no snapshot before it, and is "
+         "seeded from one that is",
+         tail_late == end_held and end_word == verdict("void")
+         and tail_good.get(key + "thermal_learning") == {"n": 2} and end_good_word == verdict("pass"),
+         f"{end_word} {tail_good} {end_good_word}"),
         ("debug replay: the uncut replay keeps the export's stores and its verdict, spelled out or "
          "not, though a snapshot precedes it",
          whole == whole_held and spelled == spelled_held and whole_word == verdict("pass")

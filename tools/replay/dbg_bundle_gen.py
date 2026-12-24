@@ -304,6 +304,15 @@ def _restart_checks(planted: list[dict]) -> list[tuple[str, bool, str]]:
     ]
 
 
+class _StandIn:
+    """The coordinator surface a stood-in cycle reads. A class of its own, so the debugger's
+    ``WeakKeyDictionary`` can key on it, which a ``SimpleNamespace`` refuses."""
+
+    def __init__(self) -> None:
+        from harness import FakeEntry, FakeHass
+        self.hass, self.entry = FakeHass(), FakeEntry()
+
+
 def _built_bundle(*argv: str) -> dict:
     """``main()``'s bundle with the replay stood in for: two cycles of one coordinator, then
     one of a new coordinator per ``cold_restarts`` instant. The cycle itself is not driven."""
@@ -311,10 +320,8 @@ def _built_bundle(*argv: str) -> dict:
     import contextlib
     import io
     from datetime import datetime
-    from types import SimpleNamespace
     from unittest import mock
     import replay
-    from harness import FakeHass
     from heatpump_optimizer import coordinator as cm, diagnostics
     from homeassistant.util import dt as dt_util
 
@@ -324,9 +331,9 @@ def _built_bundle(*argv: str) -> dict:
     def run_fixture(path, _step, _inject) -> dict:
         fixture = json.loads(path.read_text())
         start = datetime.fromisoformat(fixture["window"]["start"])
-        first = SimpleNamespace(hass=FakeHass())
+        first = _StandIn()
         cycles = [(first, start), (first, start + timedelta(minutes=30))] + [
-            (SimpleNamespace(hass=FakeHass()), datetime.fromisoformat(at))
+            (_StandIn(), datetime.fromisoformat(at))
             for at in (fixture["controls"]["cold_restarts"] if "controls" in fixture else [])]
         for coordinator, at in cycles:
             dt_util.freeze(at)
@@ -365,9 +372,7 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     log = LifecycleLog([((noon + timedelta(hours=2)).isoformat(), "9.9.10"), (noon.isoformat(), "9.9.9"),
                         ((noon + timedelta(hours=1)).isoformat(), None)])
     empty = log.rows
-    from types import SimpleNamespace
-    from harness import FakeHass
-    first, second = (SimpleNamespace(hass=FakeHass()) for _ in range(2))
+    first, second = _StandIn(), _StandIn()
     ran = [log.cycle(coord, noon + timedelta(hours=h)) for coord, h in (
         (first, -1), (first, -0.5), (second, 0), (second, 1), (first, 2))]
     own = (ROOT / "VERSION").read_text().strip()
