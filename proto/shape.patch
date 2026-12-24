@@ -1,0 +1,168 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 0cf496f09f..15268ac56a 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -38,6 +38,7 @@ class _ShowFormParent(Protocol):
+         preview: str | None = None,
+     ) -> ConfigFlowResult: ...
+ 
++from .const import finite_float
+ from .const import (
+     FACTORY_RESET_SCOPES, DOMAIN, CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN,
+     CONF_PRICE_SOURCE, CONF_PRICE_ENTITY, CONF_PRICE_VAT, CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SOURCE,
+@@ -753,9 +754,9 @@ def _on_grid(
+     ``declared`` value, a step of ``"any"`` and a field with no ``min`` keep
+     ``value``: only what the widening moved is snapped.
+     """
+-    if value == declared or base is None or not isinstance(step, (int, float)) or step <= 0:
++    low, grain = finite_float(base), finite_float(step)
++    if value == declared or low is None or grain is None or grain <= 0:
+         return value
+-    low, grain = float(base), float(step)
+     return round(low + rounding(round((value - low) / grain, 9)) * grain, 9)
+ 
+ 
+@@ -2561,6 +2562,8 @@ def _omit_unstored_defaults(
+ 
+ def _same_setting(stored: Any, posted: Any) -> bool:
+     """True when a form rewrite did not change the setting, only its type."""
++    if isinstance(stored, bool) != isinstance(posted, bool):
++        return False
+     if stored == posted:
+         return True
+     if isinstance(stored, str) and isinstance(posted, (int, float)):
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index e59833e182..ab22b06e66 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -2557,17 +2557,17 @@ def _fold_away(state: away_mode.AwayState, data: Mapping[str, object]) -> AwayFo
+     view = cast(AwayFold, state.as_dict())
+     if not view.get("away_active") or view.get("away_recovery_active"):
+         return view
+-    configured = data.get("min_temperature")
+-    target = view.get("away_target_temperature")
+-    if not isinstance(configured, (int, float)) or not isinstance(target, (int, float)):
++    configured = finite_float(data.get("min_temperature"))
++    target = finite_float(view.get("away_target_temperature"))
++    if configured is None or target is None:
+         return view
+-    floor = min(float(configured), float(target))
+-    if floor == float(configured):
++    floor = min(configured, target)
++    if floor == configured:
+         return view
+     return {
+         **state.as_dict(),
+         "min_temperature": floor,
+-        "configured_min_temperature": float(configured),
++        "configured_min_temperature": configured,
+     }
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/external_heat.py b/custom_components/heatpump_optimizer/external_heat.py
+index 347cff3312..ab88f9e393 100644
+--- a/custom_components/heatpump_optimizer/external_heat.py
++++ b/custom_components/heatpump_optimizer/external_heat.py
+@@ -586,6 +586,8 @@ class ExternalHeatDetector:
+             state.fading = False
+             return
+         elapsed = utc_elapsed_seconds(now, state.last_active) / 60.0
++        if elapsed < 0.0:  # the clock was set back: the fade starts again, and never outlasts its window
++            state.last_active, elapsed = now, 0.0
+         remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)
+         state.confidence = remaining
+         state.fading = remaining > 0.0
+diff --git a/custom_components/heatpump_optimizer/inputs.py b/custom_components/heatpump_optimizer/inputs.py
+index 35ec030cd1..5a95bdcc21 100644
+--- a/custom_components/heatpump_optimizer/inputs.py
++++ b/custom_components/heatpump_optimizer/inputs.py
+@@ -69,6 +69,7 @@ from .const import (
+     TEMPERATURE_UNIT_TO_C,
+ )
+ from .const import finite_float
++from .drift import utc_instant
+ from .entry_config import EntryConfig
+ from .log_latch import log_held
+ from .payload import InputProblem
+@@ -275,7 +276,7 @@ def state_age(state: Any, now: datetime) -> timedelta | None:
+     stamp = state_stamp(state)
+     if stamp is None or stamp.tzinfo is None or now.tzinfo is None:
+         return None
+-    return now - stamp
++    return utc_instant(now) - utc_instant(stamp)
+ 
+ 
+ def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
+diff --git a/custom_components/heatpump_optimizer/open_meteo.py b/custom_components/heatpump_optimizer/open_meteo.py
+index 263b08ed65..b7587074f8 100644
+--- a/custom_components/heatpump_optimizer/open_meteo.py
++++ b/custom_components/heatpump_optimizer/open_meteo.py
+@@ -37,7 +37,6 @@ around sunrise and sunset is the difference between full sun and darkness.
+ from __future__ import annotations
+ 
+ import logging
+-import math
+ from collections import Counter
+ from dataclasses import dataclass
+ from datetime import datetime, timedelta
+@@ -54,6 +53,7 @@ from .const import (
+     OPEN_METEO_SATELLITE_MODEL,
+     OPEN_METEO_SATELLITE_URL,
+     OPEN_METEO_TIMEOUT_SECONDS,
++    finite_float,
+ )
+ from .drift import stored_instant, utc_instant
+ from .replay_doc import MAX_COORDINATE_DECIMALS
+@@ -197,16 +197,9 @@ def _parse_block(
+     times: list[datetime] = []
+     values: list[float] = []
+     for raw_t, raw_v in zip(times_raw, values_raw):
+-        if raw_v is None:
+-            continue
+-        try:
+-            value = float(raw_v)
+-        except (TypeError, ValueError, OverflowError):
+-            continue
+-        # R5-D1-06 (#1297): NaN fails both range comparisons (`nan < 0` and
+-        # `nan > max` are False), so it slipped past the plausibility
+-        # ceiling into the solar seam. Dropped like a null.
+-        if not math.isfinite(value) or value < 0.0 or value > max_value:
++        # Null, NaN, a boolean and text that is no number are all no data.
++        value = finite_float(raw_v)
++        if value is None or value < 0.0 or value > max_value:
+             continue
+         parsed = stored_instant(raw_t)
+         if parsed is None:
+@@ -329,7 +322,8 @@ class OpenMeteoSolar:
+         if force or self._last_attempt is None:
+             return True
+         age = now - self._last_attempt
+-        return age >= timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)
++        # A negative age is a clock set back: refresh rather than wait for it.
++        return not timedelta(0) <= age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)
+ 
+     async def async_refresh(self, now: datetime, force: bool = False) -> bool:
+         """Refresh both series. Returns True when usable data is held.
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index dbf2946ea4..c9bbb09a36 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -831,15 +831,12 @@ class ThermalParameters:
+         when present; otherwise the configured annual mean, whose default is
+         the 10.0 the model always assumed.
+         """
+-        key = (self.dhw_inlet_current, self.dhw_inlet_temp)
++        raw = self.dhw_inlet_current
++        key = (raw, raw.__class__, self.dhw_inlet_temp)
+         cached = self._dhw_inlet_cache
+         if cached is not None and cached[0] == key:
+             return cached[1]
+-        current = self.dhw_inlet_current
+-        if isinstance(current, (int, float)) and np.isfinite(current):
+-            value = float(current)
+-        else:
+-            value = float(self.dhw_inlet_temp)
++        value = finite_float(raw, float(self.dhw_inlet_temp))
+         self._dhw_inlet_cache = (key, value)
+         return value
+ 
