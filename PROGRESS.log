@@ -1,2 +1,3 @@
 1798073424 INIT r12-fix-4854-scopes
 1798073443 HB alive
+1798073551 CKPT POST case (a): origin/main f9d635d981 alone passes, D5 s2 4473/4500; this group's own diff replayed on it (no old history) adds 51: s2 4524, FAIL. Fix: move a block of s2 to a smaller D5 seat, limit stays 4500 snapshot efd29f945db8
