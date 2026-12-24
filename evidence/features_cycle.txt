@@ -13,3 +13,4 @@
   ok   without a forecast, the pyranometer fills step 0 only and later steps carry 0.0 (#4446)
   ok   null controls: forecast present keeps forecast solar and unset sensor stays 0.0 (#4446)
 ALL 14 FEATURE CHECKS (CYCLE SEAM) PASSED
+rc 0

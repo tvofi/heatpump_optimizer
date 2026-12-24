@@ -1,33 +1,27 @@
-Fix review: merge b1ba6677b1800414aff5631b3a290cc61d698e2b
+Fix review: merge 3333c94416fe86355faf3857b1c0f17bd2a96e34
 
-bus-nonce: 722083297b92c3ae95be42b69cba45fc
+bus-nonce: ae5accad4319d917da483cd2210fd142
 pending-ci: gate
 
-Delta review of one merge. It joins two heads that each have a merge verdict: b4f24832 (#4855, `probe/pre-4855-b4f24832-local`) and 96442c21 (the #4854 rebuild, `probe/pre-4854-96442c21-local`), which holds main 9f4fa043. It is to be the next head of #4855, after the #4854 rebuild has merged.
+Carried from b1ba6677, where the verdict was signed on `probe/rev-4855-72208329`. This head adds one merge: #4907 at f57c2603, which holds #4843 at 197f4dc9 and main b669484a. #4907 has its own signed merge verdict on `probe/rev-4907-88cf46b7`.
 
-## The resolution
-
-- One conflict, in `tests/features_cycle.py`: both sides had added sections at the same place. Both are kept whole and in order, each `R.check` closed. 14 checks run, where the #4854 side alone has 10.
-- Checks of both sides still bite. I broke the production code four times on this head, one change at a time (`ev/mutants.txt`):
-  - the refresh handle cleared above the hand-back: #4854's order check fails;
-  - the hand-back in the `finally` switched off: four of #4854's checks fail;
-  - the live solar reading spread over every step: #4855's #4446 check fails;
-  - an unavailable weather entity given 5.0 C again: #4855's #4492 check fails.
-- Production code merged without a conflict. The lines #4854 adds and removes under `custom_components/` and `tools/` are the same on top of #4855 and main as on main alone.
-- `scopes.json` is #4855's, with both approved moves. No structure row is above main's.
+- The merge has no hand-resolved line: only the ledger driver's output against git's automatic merge.
+- 65 of 66 files carry exactly the changed lines read at b1ba6677, each compared against #4907's head it stands on (`ev/own_diff.txt`). The other is `tests/structure_budgets.json`, where all entries this change moves go down, and none is above main or #4907.
+- What the verdict at b1ba6677 found stands, with its four mutants that bite on both sides' checks. They were not run again.
 
 ## Measured on this head
 
-- `tests/features_cycle.py` 14 of 14, `tests/features_actuation.py` 227 of 227.
-- Class counts, each at its record: `N-stale-step-actuation` 26, `N-staleness` 14, `P11` 19, `N-swallowed-failure` 54, `N-restore-race` 17, `N-order-coupling` 5, `N-untracked-task` 9.
-- `N-record-before-send` 3, `N-silent-zero` 52 and `N-unbudgeted-background` 1 are at their records too. D5 comment units: every seat under 4500, `s7` highest at 4463.
-- It merges cleanly with main 9f4fa043, #4871 (1d8f7cf7) and #4843 (197f4dc9).
+- `tests/features_cycle.py` 14 of 14 (`ev/features_cycle.txt`).
+- Class counts at their records: `P7` 31, `N-stale-step-actuation` 26, `N-staleness` 14. `P7` came to main after b1ba6677 was read, so it was counted here for the first time.
+- D5 comment units: every seat under 4500, `s7` highest at 4466.
+- It merges cleanly with main 0ad00ad3 and with #4843's new head 08e01e51.
 
 ## Not run
 
-- `tests/structure.py`, the other class counts, `tests/features.py`, `tests/features_inputs.py`, `tests/features_plan.py`, `tests/features_model.py`, `tests/entities.py`, `tests/stress.py` and the mutation proofs. pending-ci: gate
+- `tests/structure.py`, the other class counts, `tests/features_actuation.py`, `tests/features.py`, `tests/features_inputs.py`, `tests/features_plan.py`, `tests/features_model.py`, `tests/entities.py`, `tests/stress.py` and the mutation proofs, at this head. pending-ci: gate
 
 ## Findings
 
-- Note: merge-order: this head contains the #4854 rebuild, so that pull request merges first; pushed earlier, #4855 would show and deliver both. Carry: #4855
-- Note: architecture-score: `arch-score` is red here because the body does not explain `coord_footprint` 2512 to 2522. All ten statements are #4907's; this pull request's own change adds five and removes five (`ev/coord_footprint.txt`). The body needs the line; the code does not change. Carry: #4855
+- Note: merge-order: this head contains #4907 and merges after it. Carry: #4907
+- Note: merge-order: it conflicts with #4871 at 1d8f7cf7 in `optimizer.py`; whichever lands second merges main in. Carry: #4871
+- Note: merge-order: it conflicts with plant-shape-f-p2 at 5d8cfe4d in `tests/features_model.py`; whichever lands second merges main in. Carry: R12-SEAM-plant-shape-F
