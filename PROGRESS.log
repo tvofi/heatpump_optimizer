@@ -26,3 +26,4 @@
 1798106197 INBOX acked through 1
 1798106362 CKPT entities 2 reds repaired: replay checks moved to the model seam snapshot 685be6687abd
 1798106766 HB alive
+1798106904 CKPT env drift: six coord captures gain two leaves, claimed; verifying snapshot bc040b97e6df
