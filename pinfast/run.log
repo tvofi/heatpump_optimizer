@@ -71,3 +71,5 @@
 23:54:44 KILLED custom_components/heatpump_optimizer/early_cutoff.py:356 GUARD_OFF by tests/features_actuation.py (157s): null control: two floors without groups keep the house's one floor and the lower floor's own hold; the cut listens to the first group's target; any other heated
 23:54:51 KILLED custom_components/heatpump_optimizer/pump_schedule.py:95 CMP_BOUND by tests/features_actuation.py (156s): a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold; with three groups the power guard, t
 23:54:52 KILLED custom_components/heatpump_optimizer/pump_schedule.py:98 GUARD_OFF by tests/features_actuation.py (156s): null control: two floors without groups keep the house's one floor and the lower floor's own hold
+23:55:29 harmless comment under tests/guard_pins.py: LIVES 20s
+23:55:29 KILLED custom_components/heatpump_optimizer/thermal_model.py:632 BOOLOP by tests/guard_pins.py (17s): R11-D3-PINS-actuation 9b72b944 breached zone floor outranks the guard
