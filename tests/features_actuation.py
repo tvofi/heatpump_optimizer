@@ -3634,7 +3634,7 @@ R.check(
 )
 
 R.section("R12-SEAM-modes-F: what is written and published reads the band in force at its time")
-from heatpump_optimizer import price_tiles as _mf_tiles, pump_arbiter as _mf_arb, whatif as _mf_whatif  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _mf_arb  # noqa: E402
 from heatpump_optimizer.const import CONF_SPACE_SETPOINT_ENTITY  # noqa: E402
 
 _MF_INDOOR = _MfNs(
@@ -3706,39 +3706,6 @@ R.check(
     _mf_floors == {k: (None, None) if v == 19.0 else (v, 19.0) for k, v in _mf_solved.items()}
     and _mf_floors["half an hour to the margin"] == (16.0, 19.0) and _mf_floors["margin reached"] == (None, None),
     f"{_mf_floors} against {_mf_solved}",
-)
-
-
-class _MfTileOwner:
-    """The two attributes the tile refresh reads, and a simulate that keeps what it was asked."""
-
-    def __init__(self, asked):
-        self._ctx, self.asked = _MfNs(_config=_MfNs(price_tiles_enabled=True)), asked
-
-    async def async_simulate(self, overrides, *, limited, base, steady):
-        self.asked.append((overrides, base))
-        return {}
-
-
-def _mf_tile_targets(bands):
-    """Per tile, the comfort target its solve reads before and after the setback ends."""
-    asked = []
-    record = _mf_coord.SolveRecord(replace(_MF_BASE, **bands), _MfNs(max_electrical_power=5.0), None, None)
-    for turn in range(2):
-        owner = _MfTileOwner(asked)
-        _mf_tiles.rotation(owner).cursor = turn
-        asyncio.run(_mf_coord.HeatPumpOptimizerCoordinator._maybe_refresh_price_tile(owner, record))
-    cfgs = [_mf_whatif.scratch_copies(base.config, None, overrides)[0] for overrides, base in asked]
-    cap = _mf_tiles.tile_base(record, {"power_cap_kw": 3.0}) is record
-    return [[c.in_force_at(_MF_T0 + timedelta(hours=h)).get_comfort_temp(12.0) for h in (0, 6)] for c in cfgs], cap
-
-
-R.check(
-    "a degree tile moves the schedule by its degree before the return as after it; at home it moves the one "
-    "schedule, and the cap tile's record is the solve's own",
-    (_mf_tile_targets(_mf_bands), _mf_tile_targets(_mf_flat))
-    == (([[15.0, 20.0], [17.0, 22.0]], True), ([[20.0, 20.0], [22.0, 22.0]], True)),
-    f"{_mf_tile_targets(_mf_bands)}, home {_mf_tile_targets(_mf_flat)}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

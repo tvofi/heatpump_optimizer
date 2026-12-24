@@ -8788,5 +8788,56 @@ R.check(
     f"outcomes={_r12sc_rp}",
 )
 
+R.section("R12-SEAM-modes-F: a degree tile holds its degree before an away return as after it")
+import asyncio as _mt_aio  # noqa: E402
+from dataclasses import replace as _mt_replace  # noqa: E402
+from datetime import datetime as _mt_dt, timedelta as _mt_td, timezone as _mt_tz  # noqa: E402
+from types import SimpleNamespace as _MtNs  # noqa: E402
+
+from heatpump_optimizer import coordinator as _mt_coord, price_tiles as _mt_tiles, whatif as _mt_whatif  # noqa: E402
+from heatpump_optimizer.away import AwayState as _MtAway, solve_bands as _mt_solve_bands  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _MtCfg  # noqa: E402
+
+_MT_T0 = _mt_dt(2026, 1, 15, 8, 0, tzinfo=_mt_tz.utc)
+_MT_STATES = {
+    "home": _MtAway(),
+    "return in 6 h": _MtAway(active=True, setback_temperature=16.0, target_temperature=16.0,
+                             return_time=_MT_T0 + _mt_td(hours=6), hours_until_return=6.0),
+}
+
+
+class _MtOwner:
+    """The two attributes the tile refresh reads, and a simulate that keeps what it was asked."""
+
+    def __init__(self, asked):
+        self._ctx, self.asked = _MtNs(_config=_MtNs(price_tiles_enabled=True)), asked
+
+    async def async_simulate(self, overrides, *, limited, base, steady):
+        self.asked.append((overrides, base))
+        return {}
+
+
+def _mt_targets(state):
+    """Per degree tile, the comfort target its solve reads now and at the return; then whether the cap tile's record is the solve's own."""
+    bands, _ = _mt_solve_bands(_MtCfg(), _MtNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0), state)
+    record, asked = _mt_coord.SolveRecord(
+        _mt_replace(_MtCfg(), **bands), _MtNs(max_electrical_power=5.0), None, None), []
+    for turn in range(2):
+        owner = _MtOwner(asked)
+        _mt_tiles.rotation(owner).cursor = turn
+        _mt_aio.run(_mt_coord.HeatPumpOptimizerCoordinator._maybe_refresh_price_tile(owner, record))
+    solved = [_mt_whatif.scratch_copies(base.config, None, overrides)[0] for overrides, base in asked]
+    return [[c.in_force_at(_MT_T0 + _mt_td(hours=h)).get_comfort_temp(12.0) for h in (0, 6)] for c in solved], \
+        _mt_tiles.tile_base(record, {"power_cap_kw": 3.0}) is record
+
+
+_mt_got = {name: _mt_targets(state) for name, state in _MT_STATES.items()}
+R.check(
+    "a degree tile moves the set-back schedule before the return by the degree it moves the configured one by; "
+    "at home it moves the one schedule, and the cap tile's record is the solve's own",
+    _mt_got == {"home": ([[20.0, 20.0], [22.0, 22.0]], True), "return in 6 h": ([[15.0, 20.0], [17.0, 22.0]], True)},
+    f"{_mt_got}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
