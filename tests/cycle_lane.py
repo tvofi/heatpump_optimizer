@@ -45,6 +45,7 @@ import array  # noqa: E402
 import asyncio  # noqa: E402
 import contextlib  # noqa: E402
 import copy  # noqa: E402
+import dataclasses  # noqa: E402
 import gc  # noqa: E402
 import json  # noqa: E402
 import subprocess  # noqa: E402
@@ -226,18 +227,44 @@ def measure(label: str, trace: bool) -> dict:
         dt_util.freeze(None)
 
 
+def _house_spec(combo: dict) -> dict:
+    """The sweep spec's house settings, as `stress.build_case` reads them."""
+    return {k: combo[k] for k in ("two_zone", "dhw", "building", "config", "cycling")
+            if k in combo}
+
+
+def check_scenario_house(coord, combo: dict) -> None:
+    """The coordinator solves the house the sweep solves under the same label
+    (D9-s3-07). `defrost_derate` is the coordinator's own learned table."""
+    _, params, opt_cfg = stress.case_model(**_house_spec(combo))
+    got = coord._thermal_params
+    wrong = {f.name: (getattr(params, f.name), getattr(got, f.name))
+             for f in dataclasses.fields(params)
+             if f.name != "defrost_derate" and getattr(params, f.name) != getattr(got, f.name)}
+    for name in ("target_temp", "min_temp", "max_temp", "horizon_hours", "time_step_minutes"):
+        if getattr(opt_cfg, name) != getattr(coord._opt_config, name):
+            wrong[name] = (getattr(opt_cfg, name), getattr(coord._opt_config, name))
+    if coord._effective_cycling_cost() != opt_cfg.cycling_cost:
+        wrong["cycling_cost"] = (opt_cfg.cycling_cost, coord._effective_cycling_cost())
+    if wrong:
+        raise AssertionError(f"{combo['label']}: (sweep, lane) differ: {wrong}")
+
+
 def _measure(label: str, trace: bool) -> dict:
     combo = next(c for c in stress.sweep_combinations() if c["label"] == label)
     cold = combo.get("season", "winter") == "winter"
     t_out = -3.0 if cold else 6.0
-    cfg = {"tibber_token": "x", "weather_entity": "weather.home",
-           "dhw_tank_volume": 200.0 if combo.get("dhw") else 0.0,
+    cfg = {**stress.case_model(**_house_spec(combo))[0],
+           "tibber_token": "x", "weather_entity": "weather.home",
+           "dhw_enabled": bool(combo.get("dhw")),
            "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
-           "two_zone_mode": "on" if combo.get("two_zone") else "off"}
+           "two_zone_mode": "on" if combo.get("two_zone") else "off",
+           "compressor_cycling_cost": combo.get("cycling", 0.0)}
     hass = FakeHass()
     hass.states.set("sensor.indoor", FakeState("21.0"))
     hass.states.set("sensor.outdoor", FakeState(str(t_out)))
     coord = cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+    check_scenario_house(coord, combo)
     hour = dt_util.now().replace(minute=0, second=0, microsecond=0)
     coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL",
                       "starts_at": (hour + timedelta(hours=h - 2)).isoformat()}
