@@ -9,6 +9,16 @@
     "old": "        return point if math.isclose(mean, point, rel_tol=1e-9) else mean",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/ledger.py:SettledPart.priced GUARD_OFF a7bbebe5": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if all(p.surplus is None for p in self.pieces):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:interval_parts CMP_BOUND d3475544": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        row = next((r for r, x in zip(reversed(rows), reversed(offsets)) if x <= lo), rows[0])",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`row = next((r for r, x in zip(reversed(rows), reversed(offsets)) if x < lo), rows[0])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/plan_slots.py:paid_prices RETURN_DEL 7b15e5cd": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return paid",

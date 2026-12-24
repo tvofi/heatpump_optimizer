@@ -63,3 +63,8 @@
 21:56:15 KILLED custom_components/heatpump_optimizer/pv.py:130 RETURN_DEL by tests/typing_ruler.py (29s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 21:56:15 KILLED custom_components/heatpump_optimizer/scenario_savings.py:634 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 21:56:29 KILLED custom_components/heatpump_optimizer/slot_drivers.py:55 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:59:27 harmless comment under tests/features_surface.py: LIVES 99s
+21:59:27 KILLED custom_components/heatpump_optimizer/ledger.py:234 GUARD_OFF by tests/features_surface.py (95s): without a surplus a part is priced as one stretch at its own mean, plus its mean fee
+21:59:27 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features_surface.py: AttributeError: 'str' object has no attribute '_ledger'
+21:59:27 KILLED custom_components/heatpump_optimizer/ledger.py:351 CMP_BOUND by tests/features_surface.py (92s): a price step inside the interval weighs each price by its own minutes; quarter prices and a fee step each fold at their own minutes; the DST night is cut in rea
+21:59:29 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features_cycle.py: UnboundLocalError: cannot access local variable 'known' where it is not associated with a value
