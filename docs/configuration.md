@@ -988,9 +988,11 @@ writes, at every 15-minute plan step:
   `_kept`, `_median_off_s` and so on; `dhw_space` is hot water to heating).
 - **The mode goes first when the pump is switched on.** When the on/off switch
   turns the pump on, the step's operating mode is written just before it, so
-  the pump does not start on the duty its old mode named.
+  the pump does not start on the duty its old mode named. The set-points
+  follow as soon as the switch reads on.
 - **Rails.** A hot-water-only stretch lasts at most 90 minutes (30 below
-  -10 °C outdoors), idle steps after it included, then *Heating + DHW*
+  -10 °C outdoors), idle steps after it included, and so does the hot-water
+  share of a step planned for both. Then *Heating + DHW*
   returns — unless the room is already at or above the step's planned room
   temperature, when a warm house needs no space heat. A stale plan, comfort
   mode, a system-identification experiment and unloading the integration
