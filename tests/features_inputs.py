@@ -819,6 +819,11 @@ R.check(
     _wp_inlets == ([10.0, 1.0, 10.0, 10.0], [10.0] * 5) and _wp_inlet(8.5, 7, np.float64(6.5)) == [8.5, 7.0, 6.5],
     repr(_wp_inlets),
 )
+_wp_typed = [_br_const.typed_number(v) for v in (True, False, "1", np.int64(1), None, 0, 2, 2.5)]
+R.check(
+    "typed_number itself refuses a boolean, text, a numpy int64 and None; null: 0, 2 and 2.5 pass as they are",
+    _wp_typed == [None] * 5 + [0, 2, 2.5], repr(_wp_typed),
+)
 
 
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
