@@ -8,8 +8,12 @@ import copy
 import pickle
 from collections.abc import Callable
 from typing import Any
+from weakref import WeakKeyDictionary
 
 import numpy as np
+
+#: Each batch objective's answers, which die with the function.
+_DESCENTS_RUN: WeakKeyDictionary[Any, dict[bytes, Any]] = WeakKeyDictionary()
 
 
 def run_once(
@@ -18,15 +22,15 @@ def run_once(
 ) -> Any:
     """``minimize(fun, x0, **settings)``, run once per distinct input on ``batch``'s function.
 
-    The answers are stored on that function, one solve's objective closure, and
-    die with it. The key holds what a partial binds, ``x0`` and every setting.
+    The answers are stored under that function, one solve's objective closure,
+    and die with it. The key holds what a partial binds, ``x0`` and every setting.
     What the closure reads besides must stay constant while it lives. A caller
     that cannot promise that passes no ``batch``.
     """
     if batch is None:
         return minimize(fun, x0, **settings)
     bound = getattr(batch, "args", ()), getattr(batch, "keywords", {})
-    done = getattr(batch, "func", batch).__dict__.setdefault("descents_run", {})
+    done = _DESCENTS_RUN.setdefault(getattr(batch, "func", batch), {})
     key = pickle.dumps((bound, x0, settings))
     if key not in done:
         done[key] = minimize(fun, x0, **settings)

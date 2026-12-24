@@ -675,7 +675,8 @@ def _pl_program(derate):
     """The program's plan, its planner and context, and the last ``linprog`` call with its answer."""
     params = _PlParams(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=4.0,
                        cop_partload_derate=derate)
-    planner = _pl_dp.DhwPlanner(_PlModel(params), SimpleNamespace(pv_export_price=0.0))
+    planner = _pl_dp.DhwPlanner(_PlModel(params), SimpleNamespace(pv_export_price=0.0),
+                                beside_kw=_PL_DEMAND if derate else None)
     ctx = _pl_ctx(prices=_PL_PRICES, outdoor=np.full(_PL_N, -5.0), n=_PL_N, dt=1.0, params=params,
                   c_dhw=params.dhw_store.capacity_kwh_per_c, p_dhw_max=2.5)
     ctx = _pl_replace(ctx, beside_kw=_PL_DEMAND if derate else None)
@@ -748,11 +749,11 @@ def _bl_planner(params, **over):
 
 # The planner's tank walk and the published one, over one schedule of both legs.
 _bl_p = _bl_params()
-_bl_pl = _bl_planner(_bl_p)
+_bl_pl = _bl_planner(_bl_p, beside_kw=np.full(_BL_N, 2.0))
 _bl_space, _bl_plan = np.full(_BL_N, 2.0), np.where(np.arange(_BL_N) % 8 < 3, 2.5, 0.0)
 _bl_hours = np.arange(_BL_N) / 4.0
 _bl_draws = np.asarray(_bl_pl.model.dhw_draw_rates(_bl_hours % 24.0), dtype=float)
-_bl_walk = _bl_pl._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25, beside_kw=_bl_space)
+_bl_walk = _bl_pl._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25)
 _bl_published = _bl_pl.model.simulate_trajectory_with_dhw(
     _BL_STATE, _bl_space, _bl_plan, _bl_tm.WeatherSeries(outdoor_temps=np.full(_BL_N, -5.0)),
     step_hours=_bl_hours, dhw_draw_rates=_bl_draws)[4]
@@ -772,23 +773,27 @@ def _bl_build(planner, space, legionella_hours=None, p_max=5.0, **inputs):
         wind_speeds=np.zeros(_BL_N), precipitation=np.zeros(_BL_N), solar_radiation=np.zeros(_BL_N),
         external_heat_kw=None, valve_targets=None, humidity=None, dhw_pins=None, step_weekdays=None,
         holiday_flags=None, **inputs)
-    real, seen = planner._plan_dhw_min_cost, []
-    planner._plan_dhw_min_cost = lambda ctx, *a, **k: seen.append(ctx) or real(ctx, *a, **k)
-    plan = planner._build_dhw_requirements(horizon, p_max=p_max, space_demand=space)[0]
+    # Patched on the class: at a derate the build runs on a second planner.
+    real, seen = _pl_dp.DhwPlanner._plan_dhw_min_cost, []
+    _pl_dp.DhwPlanner._plan_dhw_min_cost = lambda self, ctx, *a, **k: seen.append(ctx) or real(self, ctx, *a, **k)
+    try:
+        plan = planner._build_dhw_requirements(horizon, p_max=p_max, space_demand=space)[0]
+    finally:
+        _pl_dp.DhwPlanner._plan_dhw_min_cost = real
     return plan.schedule, seen[0]
 
 
 # Null: at derate 0 the context carries no space draw and every conversion is the one without it.
 _bl_zero = _bl_params(0.0)
 _bl_zero_ctx = _bl_build(_bl_planner(_bl_zero), _bl_space)[1]
-_bl_zero_walk = _bl_planner(_bl_zero)
+_bl_zero_walk = _bl_planner(_bl_zero, beside_kw=_bl_space)
 R.check(
     "null: at derate 0 the planner's context carries no space draw, and the walk and the inverse beside one "
     "are bit-equal to those without",
     _bl_zero_ctx.beside_kw is None
     and np.array_equal(
-        _bl_zero_walk._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25, beside_kw=_bl_space),
-        _bl_zero_walk._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25))
+        _bl_zero_walk._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25),
+        _bl_planner(_bl_zero)._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25))
     and _bl_tm.dhw_power_kw(_bl_zero, 50.0, 2.0, 3.0, 2.0) == _bl_tm.dhw_power_kw(_bl_zero, 50.0, 2.0, 3.0),
 )
 _bl_neg_ctx = _bl_build(_bl_planner(_bl_p), np.r_[-1.0, np.full(_BL_N - 1, 2.0)])[1]
@@ -829,8 +834,9 @@ try:
     _bl_runs = _bl_planner(_bl_p, charge_runs=_bl_dc.ChargeRuns(0.5, False, False))
     _bl_schedule, _bl_context = _bl_build(_bl_runs, _bl_space, legionella_hours=24.0 * 30)
     _bl_need = np.where(np.arange(_BL_N) == 40, 55.0, 40.0)
-    _bl_runs._plan_dhw_cheapest_first(_bl_context, 42.0, _bl_need, _bl_draws, np.full(_BL_N, 60.0))
-    _bl_runs._repair_dhw_floor(_bl_context, plan=np.zeros(_BL_N), initial_temp=42.0, draw_rates=_bl_draws,
+    _bl_after = _bl_runs.beside(_bl_context.beside_kw)
+    _bl_after._plan_dhw_cheapest_first(_bl_context, 42.0, _bl_need, _bl_draws, np.full(_BL_N, 60.0))
+    _bl_after._repair_dhw_floor(_bl_context, plan=np.zeros(_BL_N), initial_temp=42.0, draw_rates=_bl_draws,
                                requirement=_bl_need, max_temp=np.full(_BL_N, 60.0))
 finally:
     for _bl_mod, _bl_name, _bl_fn in _bl_real:

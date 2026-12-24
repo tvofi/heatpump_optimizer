@@ -2009,10 +2009,10 @@ def _combi_flux_exchange(
 
     def short(schedule: np.ndarray, net: np.ndarray) -> float:
         """How far the store falls under the requirement at worst, K."""
-        gaps = planner._dhw_shortfall(
+        sized = planner.beside(space_power if model.params.cop_partload_derate else None)
+        gaps = sized._dhw_shortfall(
             None, schedule, float(h.initial_state.dhw_temperature), h.outdoor_temps, draw_rates,
-            h.dt, h.humidity, np.asarray(opt._dhw_requirement), set(), net,
-            space_power if model.params.cop_partload_derate else None)[1]
+            h.dt, h.humidity, np.asarray(opt._dhw_requirement), set(), net)[1]
         return float(np.max(gaps))
 
     kept = short(committed, net_under(committed, space_net)) <= short(dhw_power, space_net) + _COMBI_COMMIT_SLACK_K
