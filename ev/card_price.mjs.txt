@@ -1,0 +1,6 @@
+import fs from 'fs';const s=fs.readFileSync(process.argv[2],'utf8').split('\n');
+const a=s.findIndex(l=>/^  lane\(runs/.test(l)),b=s.findIndex((l,i)=>i>a&&/^  cost\(runs/.test(l));
+const M=eval('({'+s.slice(a,b).join('\n')+'})');const c=JSON.parse(fs.readFileSync(0,'utf8'));
+console.log(JSON.stringify(c.map(r=>{const f=r.map((x,i)=>({t:new Date(9e11+i*9e5).toISOString(),price:x[0]}));
+const l=k=>({forecast:f,kw:(p,t)=>r[(t-9e11)/9e5][k]});
+return M.price([l(1),l(2)],9e5,{exportPrice:r[0][4],surplus:new Map(r.map((x,i)=>[9e11+i*9e5,x[3]]))})})))

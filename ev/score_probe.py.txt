@@ -1,0 +1,16 @@
+"""The operation score of one whole day on the real coordinator: draw shapes against solar cover, spot like a duck curve."""
+import sys, math
+sys.path[:0] = ['tests/hastub', 'tests', 'custom_components']
+from plants import _ms_at, _ms_coord, _ms_pending, _ms_settle
+spot = lambda h: 1.0 + 0.5 * math.sin(2 * math.pi * (h - 14) / 24)
+def day(draw, solar, export):
+    c = _ms_coord()
+    for i in range(97):
+        h = i / 4 % 24
+        p = _ms_pending(_ms_at(1, 10 + i // 96, int(h), 15 * (i % 4)), spot_price=spot(h), grid_fee=0.6, pv_export_price=export)
+        p["price_steps"] = [(p["when"], p["spot_price"], 0.6, None, solar(h))]
+        _ms_settle(p, 0.25, kw=draw(h), coord=c)
+    return c._operation_score
+SUN = {'no sun': lambda h: None, '3 kW noon': lambda h: 3.0 if 10 <= h < 16 else None, '0.5 kW noon': lambda h: 0.5 if 10 <= h < 16 else None}
+for name, d in (('constant 1 kW', lambda h: 1.0), ('cheap hours', lambda h: 1.8 if spot(h) < 1 else 0.2), ('dear hours', lambda h: 0.2 if spot(h) < 1 else 1.8), ('only under the sun', lambda h: 2.0 if 10 <= h < 16 else 0.0)):
+    print(f"{name:20s}", {f"{s}, export {e}": day(d, f, e) for s, f in SUN.items() for e in ((0.3, 1.6) if s == '3 kW noon' else (0.3,))})
