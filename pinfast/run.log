@@ -28,3 +28,15 @@
 21:57:58 PASS no working copy is left behind 
 21:57:58 SELF-TEST PASS
 21:58:03 borrowed from ciproxy/pinfast-bases-ff89bc11: 1 drivers timed or traced, 1 unchanged runs, 1 harmless runs
+21:58:24 15 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/config_flow.py:186
+21:59:16 unchanged tests/config_flow_steps.py: rc=0 failed=0 52s traced
+22:00:16 unchanged tests/edge.py: rc=0 failed=0 60s traced
+22:00:17 unchanged tests/backtest.py: rc=0 failed=0 113s traced
+22:01:04 unchanged tests/features_inputs.py: rc=0 failed=0 47s traced
+22:01:09 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:01:22 unchanged tests/features_model.py: rc=0 failed=0 177s traced
+22:01:24 unchanged tests/finite_boundary.py: rc=0 failed=0 180s traced
+22:01:41 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
+22:01:56 unchanged tests/validate.py: rc=0 failed=0 52s traced
+22:02:02 unchanged tests/guard_pins.py: rc=0 failed=0 21s traced
+22:02:06 unchanged tests/features_surface.py: rc=0 failed=0 110s traced
