@@ -54,11 +54,11 @@ PLANNED COMMANDS (rc or status):
  43 PASS rc=0 Show the merge fast path refusing its own fixtures
  44 PASS rc=0 Show the P3 move ledger and holdout check refusing their own fixtures
  45 PASS rc=0 Refuse a temp or machine path in a tracked script or decision
- 46 NOT RUN
- 47 NOT RUN
- 48 NOT RUN
- 49 NOT RUN
- 50 NOT RUN
+ 46 PASS rc=0 Refuse a bare array expansion in a set -u script
+ 47 PASS rc=0 Refuse a push that names the host, and an unregistered pusher
+ 48 PASS rc=0 Render the sweep template, and the policy re-read predicate
+ 49 PASS rc=0 Show the orchestrator tick deciding its own fixtures
+ 50 PASS rc=0 Refuse a self-testing seat instrument that no step runs
  51 NOT RUN
  52 NOT RUN
  53 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 45 of 132 (through step 45)
+STEPS RUN: 50 of 132 (through step 50)
