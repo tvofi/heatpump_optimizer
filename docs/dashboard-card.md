@@ -342,7 +342,9 @@ last line rather than clipping it. The inferred list says the price once.
 A step none of these fits gets no explanation rather than a guessed one.
 
 The tooltip stays inside the chart: past the middle of the chart it opens to
-the left of the crosshair, and it is never taller than the chart. On a small
+the left of the crosshair, and it is never taller than the chart. Where the box
+is too wide for that side, its labels wrap and each value stays on one line with
+its unit, so the crosshair stays in view. On a small
 dashboard card the list is shortened, last reason first, to what fits; the
 enlarged view has room for all of it.
 
@@ -431,7 +433,9 @@ Pinch to zoom, or hold Ctrl and scroll. Swipe sideways with two fingers to pan,
 hold Shift and scroll, or drag the chart background.
 
 A small row of buttons overlays the top of the chart: zoom out, zoom in, and
-back to the whole plan. There is no pan button — panning is a drag or a
+back to the whole plan. Where the chart is drawn too small for the buttons to
+clear the *now* label (touch screens, and narrower charts with a mouse), they
+sit in a row of their own above it and are always shown. There is no pan button — panning is a drag or a
 sideways gesture only — and the reset button stays disabled until the view has
 actually been changed. The row fades in when you hover the chart or focus one
 of its buttons, and is permanently visible on touch devices, where there is no
@@ -1205,7 +1209,9 @@ The form offers every documented option:
 - **Series shown by default**, as an expandable group of one toggle per
   series, labelled with the same names the legend uses.
 
-Field labels follow the frontend language, like the rest of the card.
+Field labels follow the frontend language, like the rest of the card. An
+**Hours to show** or **Currency** value the card would refuse stays in the form
+with the error under it, and is not saved.
 
 What it writes back is deliberately the leanest config that means what you
 chose. The form shows every default filled in, so a toggle reads as its
