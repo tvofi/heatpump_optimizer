@@ -67,3 +67,4 @@
 1798151212 HB alive
 1798151816 HB alive
 1798152429 CKPT HANDOFF: handoff/r12-fix-solver-lockstep at c3c7aabb45c9, on the peak cut 2206bc36, for batch D. All conditions of your notes 12 and 14 are met, body on its ref (see the last line of the tool: handoff-body, or the -body wip ref where it refuses the head against main). Open for you: the closures job must measure lockstep.py; the full stress.py was not run here; the calibration thread share falls to 0.94; tank at 53 C stays the one worse cell snapshot a114e38c28ab
+1798152450 DONE finished
