@@ -463,6 +463,10 @@ INVENTORY: dict[str, Entry] = {
         "a bare marker class. Tests use harness.FakeHass, never this",
         absent=("states", "config", "bus", "async_add_executor_job"),
     ),
+    "homeassistant.core.HassJob": S(
+        "target and name only, what the integration's shutdown job passes",
+        absent=("job_type", "cancel_on_shutdown"),
+    ),
     "homeassistant.core.ServiceCall": S(
         "a bare marker class; the service tests build their own call objects",
         absent=("data", "domain", "service"),
@@ -1254,6 +1258,46 @@ def _get_none_raises():
         finally:
             await hass.async_stop(force=True)
         raise AssertionError("StateMachine.get(None) returned")
+
+    asyncio.run(main())
+
+
+@contract(
+    "homeassistant.core.HassJob",
+    "a shutdown job completes before a stop listener runs, and its returned callback removes it",
+    cite="core.py HomeAssistant.async_stop -- the shutdown jobs are awaited before EVENT_HOMEASSISTANT_STOP "
+    "is fired; async_add_shutdown_job returns the remover (read in 2026.12.3)",
+    expect="real",
+)
+def _shutdown_job_before_stop():
+    # off_restore turns the power switch on in a shutdown job, while MQTT is still connected.
+    import asyncio
+    import tempfile
+
+    from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+    from homeassistant.core import HassJob, HomeAssistant
+
+    async def main():
+        hass = HomeAssistant(tempfile.mkdtemp())
+        seen = []
+
+        async def job():
+            await asyncio.sleep(0.01)
+            seen.append("job")
+
+        async def removed():
+            seen.append("removed")
+
+        async def listener(_event):
+            seen.append("stop")
+
+        try:
+            hass.async_add_shutdown_job(HassJob(job))
+            hass.async_add_shutdown_job(HassJob(removed))()
+            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, listener)
+        finally:
+            await hass.async_stop(force=True)
+        assert seen == ["job", "stop"], seen
 
     asyncio.run(main())
 
