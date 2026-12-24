@@ -6,7 +6,7 @@ YAML — the integration is configured entirely through Home Assistant's UI, and
 this page follows the same order the UI does.
 
 - [Initial setup](#initial-setup) — the questions asked once, when you add the integration
-- [Changing settings later](#changing-settings-later) — the 29 options pages in a three-level menu
+- [Changing settings later](#changing-settings-later) — the 30 options pages in a three-level menu
 - [The hydronic layout catalog](#the-hydronic-layout-catalog) — which plumbing arrangements are modelled
 - [Services](#services) — every service and its fields
 
@@ -280,6 +280,7 @@ The direct path continues on the two-zone and solar screen:
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | The house has two zones (two floors heated separately) | unticked | on/off | On: the two-zone model runs and the zone fields below apply. Off: the house is modelled as one zone whatever the fields say. An untouched screen answers no. |
+| Set up more than two zones | unticked | on/off | Opens the zone editor after this screen. |
 | Upper floor thermal mass | 3.0 kWh/°C | 0.25–60 | Heat stored in the upper zone. Usually much lower than a heated slab, so the zone reacts faster. |
 | Lower floor thermal mass | 8.0 kWh/°C | 0.25–60 | Heat stored in the lower zone. |
 | Upper floor heat loss | 0.08 kW/°C | 0.001–1.0 | The upper zone's own loss coefficient. |
@@ -294,6 +295,29 @@ The direct path continues on the two-zone and solar screen:
 The tick box at the top decides the two-zone model; the zone fields only apply
 while it is on. The questionnaire path skips this screen, so a fresh install
 is single-zone until you turn two-zone on.
+
+#### Zone groups
+
+The zone editor's list, opened by **Set up more than two zones**. It works as
+*Zone groups* under Configure does.
+
+| Setting | Default | Range | What it means |
+|---|---|---|---|
+| Room thermometers | none | up to 32 | The thermometers you can then place in zones. |
+| What next? | Save the zones | a zone, add, save or remove all | Pick a zone to change it. Nothing is stored until you save the zones. |
+
+#### One zone
+
+| Setting | Default | Range | What it means |
+|---|---|---|---|
+| Name | none | up to 40 characters | Your own name for the zone. |
+| Room thermometers in this zone | none | from the list's thermometers | A thermometer can be in one zone only. |
+| What heats it | Radiators or fan coils | radiators or fan coils, underfloor heating, no emitter | Choose **No emitter** for a room that only gets warmth from the rooms around it. |
+| Floor area | 20 m² | 1–1000 m² | Only the proportions between the zones count. |
+| Heat loss compared with the rest of the house | 1.0 | 0.1–5 | Per square metre. |
+| Target by day | empty | 5–28 °C | Empty follows the house. A zone with no emitter needs it. |
+| Target at night | empty | 5–28 °C | Empty keeps the day target. No higher than the day target. |
+| Remove this zone | unticked | on/off | Shown when you change a zone. |
 
 ### 6 · Hot water — Domestic hot water (DHW) configuration
 
@@ -355,7 +379,7 @@ opens this screen. Enter a valid token and price updates resume.
 
 **Settings → Devices & services → Heat Pump Optimizer → Configure.**
 
-There are **29 pages** in a three-level menu whose first level has seven
+There are **30 pages** in a three-level menu whose first level has seven
 entries: six groups and *Find a setting*. A group opens a menu of its pages,
 and three groups hold a further group, so a page can sit two levels down; every
 menu below the first ends with a *Back* entry. Three of the pages save
@@ -409,6 +433,7 @@ Each first-level entry and the pages it opens (a page two levels down is noted i
 | Heat curve control | MQTT topics, the offset entity, displace limits and the controller response time |
 | Thermal model (expert) | Under **Thermal model & zones (expert)**. The raw single-zone masses, losses, COP and power limits |
 | Two-zone model | Under **Thermal model & zones (expert)**. The two-zone switch and the per-floor numbers |
+| Zone groups | Under **Thermal model & zones (expert)**. More than two zones, each with its own rooms, emitter, floor area and optional target |
 
 | Sensors & heat pump | What lives there |
 |---|---|
@@ -1518,6 +1543,42 @@ energy meter beside it, which the page checks.
 | Share of heat going to radiators | see setup | 0–1 | Share of heat delivered through radiators rather than the slab. |
 | Upper floor area ratio | see setup | 0.1–0.9 | Splits the solar gain between the floors. |
 | Solar orientation factor | the setup value | 0.0–1.0 | How well the glazing faces the sun over a day. |
+
+### Zone groups
+
+*Heating system & building → Thermal model & zones (expert) → Zone groups.* For a
+house that one zone or two floors describe badly: a warm bathroom, an annex, a
+store room. The full setup wizard opens the same editor when you tick **Set up
+more than two zones** on its zone page.
+
+Choose **Add a zone**, describe it, and repeat. Nothing is stored until you
+choose **Save the zones**.
+
+| Zone field | Range | What it means |
+|---|---|---|
+| Name | up to 40 characters | Your own name for the zone. |
+| Room thermometers in this zone | from *Room thermometers* | A thermometer can be in one zone only. |
+| What heats it | radiators or fan coils, underfloor heating, no emitter | Choose **No emitter** for a room that only gets warmth from the rooms around it. |
+| Floor area | 1–1000 m² | Only the proportions between the zones count. |
+| Heat loss compared with the rest of the house | 0.1–5, default 1 | Per square metre. 1.5 suits a corner room with large windows. |
+| Target by day, target at night | 5–28 °C, or empty | Empty by day follows the house; empty at night keeps the day target. The night target can be no higher than the day target. |
+
+A zone with no emitter must have its own day target. The only way to warm such a
+room is to overheat the rooms around it, so holding it at the house's target
+would do exactly that.
+
+The heat storage, slab and heat exchange between zones come from the house's own
+thermal model, divided by floor area when you save. If you change those house
+figures later, open this page and save the zones again.
+
+While zones are stored they replace the one-zone or two-zone choice, which is
+then hidden on *Two-zone model*. **Remove all zones** brings it back, with its
+earlier settings.
+
+The AI setup assistant in the options can propose zones once room thermometers
+are configured. The prompt gives it your rooms and zones as numbers, never their
+names or entity ids, so tell it yourself which room is which. You approve or
+refuse the proposed zones as a whole on the review page.
 
 ### Hot water tank and inlet
 

@@ -2115,7 +2115,8 @@ async def page_save_table():
     writes what that row returns, nothing else (R11-AI-SETUP-ASSISTANT p1)."""
     R.section("options: every page's save is one row of the save table")
     saves = config_flow._SAVES
-    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"}
+    # zone_groups has no registry rows; its save row is the assistant's.
+    pages = {row.step for row in config_flow._OPTION_FIELDS} - {"modbus_prefill"} | {"zone_groups"}
     R.check("the save table holds one row per registry page but the pre-fill page's own sequence",
             set(saves) == pages, f"extra={sorted(set(saves) - pages)} missing={sorted(pages - set(saves))}")
     calls = []
@@ -5530,7 +5531,7 @@ async def registry_drives_every_page():
         name[len("async_step_") :]
         for name in dir(Flow)
         if name.startswith("async_step_")
-    } - {"init", "back", *(n.step for n in config_flow._MENU_NODES
+    } - {"init", "back", "zone_group", *(n.step for n in config_flow._MENU_NODES
                           if isinstance(n, settings_index.Menu))}
     check(
         "registry",
@@ -5565,6 +5566,9 @@ async def registry_drives_every_page():
     # #4244: the find page's one field picks a page to open; it is flow control
     # and never saved (``options_find_setting`` asserts the entry is unchanged).
     transient["find_setting"] = {settings_index.FIND_FIELD}
+    # The zone list's pick opens a zone or finishes; the groups it saves are
+    # the editor's draft, never a posted field.
+    transient["zone_groups"] = {"zone_pick"}
     from heatpump_optimizer import assistant as _assistant_mod
     transient["assistant"] = {_assistant_mod.ANSWER_FIELD}
     # The rest of that page's fields are not its own declarations but the
@@ -6895,7 +6899,8 @@ _NOOP_ALT = {
 # by construction; config_flow.py is the writer under test; const.py names.
 # device_prefill.py reads no configuration: it is handed registry records, and
 # a key there is a role its tables resolve.
-_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py")
+# The zones page's submit lives in zone_flow.py, so it is skipped as a writer too.
+_NOOP_STATIC_SKIP = ("config_flow.py", "const.py", "device_prefill.py", "diagnostics.py", "zone_flow.py")
 
 
 def _noop_hass(now):
@@ -7330,15 +7335,23 @@ async def ordered_pairs_refuse_inversion():
                 seen.add((tag, step, low, high))
                 flow = fresh_flow() if tag == "config" else fresh_options()[0]
                 shown = await getattr(flow, f"async_step_{step}")(None)
-                posted = shown["data_schema"](_post_with(shown["data_schema"], {low: top, high: bottom}))
+                # A new zone has no name to suggest, so the census types one.
+                posted = shown["data_schema"](_post_with(
+                    shown["data_schema"], {"zone_label": "Zone", low: top, high: bottom}))
                 result = await getattr(flow, f"async_step_{step}")(posted)
                 if not (shows(result, step) and result.get("errors")):
                     accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
+                elif (tag, step) == ("config", "zone_group"):
+                    # The wizard goes on from the zone list to hot water and the end.
+                    await recover(flow, step, {"zone_label": "Zone", "zone_emitter": "direct"},
+                                  (("zone_groups", {"zone_pick": "done"}), ("dhw", DHW_SCREEN_ANSWERS), *DHW_FINISH))
                 elif tag == "options":
                     # One submit finishes an options page; the config pages'
                     # codes are recovered by the walks that reach them.
-                    await recover(flow, step, {**shown["data_schema"](_untouched_post(shown["data_schema"])),
-                                               **SAVE_CLOSE})
+                    # A zone is one page of its editor: the list's "done" finishes it.
+                    rest = (("zone_groups", {"zone_pick": "done", **SAVE_CLOSE}),) if step == "zone_group" else ()
+                    untouched = shown["data_schema"](_post_with(shown["data_schema"], {"zone_label": "Zone"}))
+                    await recover(flow, step, {**untouched, **SAVE_CLOSE}, rest)
     check(
         "_census",
         "happy",
@@ -10647,7 +10660,7 @@ async def options_settings_index_generic():
     check("opt_all_settings", "happy",
           "the pages with no registry row are the overview, Quick setup, assistant, reset, find and all_settings",
           pages_without_rows == sorted(["setup_overview", "quick_setup", "assistant", "factory_reset",
-                                        "find_setting", "all_settings"]), str(pages_without_rows))
+                                        "find_setting", "all_settings", "zone_groups"]), str(pages_without_rows))
     transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
     mismatched, raised, text_off, find_off = {}, [], [], []
     for name, cfg in [*installs.items(), ("bare_options", None)]:
@@ -11630,7 +11643,7 @@ async def wizard_pages_keep_held_answers():
     for step in _HELD_PAGES:
         empty = await getattr(fresh_flow(), f"async_step_{step}")(None)
         widgets = {str(getattr(m, "schema", m)): w for m, w in _presented_fields(empty["data_schema"])}
-        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", const.CONF_DHW_ENABLED)}
+        shipped = {k: v for k, v in _shown_values(empty).items() if k not in ("two_zone", "zone_editor", const.CONF_DHW_ENABLED)}
         held = {k: _another_value(k, v, widgets[k]) for k, v in shipped.items()}
         flow = fresh_flow(data=held)
         page = await getattr(flow, f"async_step_{step}")(None)

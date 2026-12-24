@@ -11246,4 +11246,521 @@ R.check("... null control: a day without any of them teaches both, and so does o
         all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
 
+# --- The zone-group editor, in the setup and options flows --------------------
+import asyncio as _ze_aio  # noqa: E402
+
+from heatpump_optimizer import config_flow as _ze_cf, const as _ze_c, zone_answers as _ze_za, zone_flow as _ze_zf  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _ZeTP  # noqa: E402
+
+_ZE_ROOMS = ["sensor.kitchen", "climate.bed", "sensor.cellar"]
+_ZE_KITCHEN = {_ze_zf.FIELD_LABEL: "Kitchen", _ze_zf.FIELD_ROOMS: [_ZE_ROOMS[0]], _ze_zf.FIELD_EMITTER: "slab",
+               _ze_zf.FIELD_AREA: 40.0, _ze_zf.FIELD_LOSS: 1.0}
+_ZE_BED = {**_ZE_KITCHEN, _ze_zf.FIELD_LABEL: "Bedroom", _ze_zf.FIELD_ROOMS: [_ZE_ROOMS[1]],
+           _ze_zf.FIELD_EMITTER: "direct", _ze_zf.FIELD_DAY: 19.0}
+_ZE_CELLAR = {**_ZE_KITCHEN, _ze_zf.FIELD_LABEL: "Cellar", _ze_zf.FIELD_ROOMS: [_ZE_ROOMS[2]],
+              _ze_zf.FIELD_EMITTER: "none", _ze_zf.FIELD_DAY: 12.0}
+
+
+def _ze_keys(shown):
+    keys = []
+
+    def walk(schema):
+        for marker, value in schema.schema.items():
+            keys.append(str(marker))
+            if isinstance(getattr(value, "schema", None), type(schema)):
+                walk(value.schema)
+    walk(shown["data_schema"])
+    return keys
+
+
+def _ze_run(flow, step, user_input=None):
+    return _ze_aio.run(getattr(flow, f"async_step_{step}")(user_input))
+
+
+def _ze_add(flow, zone, rooms=None):
+    """Pick "add" on the list, then submit one zone; the wizard reposts its rooms."""
+    held = {} if rooms is None else {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: rooms}
+    _ze_run(flow, "zone_groups", {**held, _ze_zf.FIELD_PICK: _ze_zf.PICK_ADD})
+    return _ze_run(flow, "zone_group", dict(zone))
+
+
+def _ze_options(data):
+    entry = FakeEntry(data=dict(data), unique_id="ze")
+    hass = FakeHass()
+    hass.config_entries.entries.append(entry)
+    flow = _ze_cf.HeatPumpOptimizerConfigFlow.async_get_options_flow(entry)
+    flow.hass = hass
+    return flow, entry
+
+
+# Wizard, the editor not asked for: the page's untouched post.
+_ze_w = _ze_cf.HeatPumpOptimizerConfigFlow()
+_ze_w.hass = FakeHass()
+_ze_page = _ze_run(_ze_w, "zones")
+_ze_next = _ze_run(_ze_w, "zones", {"two_zone": False, _ze_zf.FIELD_EDITOR: False})
+R.check("wizard zones page offers the editor; untouched it goes on to hot water and stores neither key",
+        _ze_zf.FIELD_EDITOR in _ze_keys(_ze_page) and _ze_next["step_id"] == "dhw"
+        and not {_ze_zf.FIELD_EDITOR, _ze_c.CONF_ZONE_GROUPS} & set(_ze_w._data)
+        and _ze_w._data[_ze_c.CONF_TWO_ZONE_MODE] == _ze_c.TWO_ZONE_MODE_OFF, str(_ze_w._data))
+
+# Wizard, three zones.
+_ze_w = _ze_cf.HeatPumpOptimizerConfigFlow()
+_ze_w.hass = FakeHass()
+_ze_list = _ze_run(_ze_w, "zones", {_ze_zf.FIELD_EDITOR: True})
+for _ze_zone in (_ZE_KITCHEN, _ZE_BED, _ZE_CELLAR):
+    _ze_shown = _ze_add(_ze_w, _ze_zone, _ZE_ROOMS)
+_ze_done = _ze_run(_ze_w, "zone_groups", {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: _ZE_ROOMS,
+                                           _ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+_ze_stored = _ze_za.stored_groups(_ze_w._data)
+R.check("wizard three zones: the list asks the rooms, done stores three groups with their rooms and goes on",
+        _ze_list["step_id"] == "zone_groups" and _ze_c.CONF_ROOM_TEMPERATURE_ENTITIES in _ze_keys(_ze_list)
+        and _ze_shown["step_id"] == "zone_groups" and _ze_done["step_id"] == "dhw"
+        and [(g.label, g.rooms) for g in _ze_stored]
+        == [("Kitchen", (_ZE_ROOMS[0],)), ("Bedroom", (_ZE_ROOMS[1],)), ("Cellar", (_ZE_ROOMS[2],))]
+        and _ze_w._data[_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES] == _ZE_ROOMS
+        and _ze_zf.FIELD_EDITOR not in _ze_w._data, str(_ze_w._data))
+_ze_many = _ze_run(_ze_w, "zone_groups", {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: [f"sensor.r{n}" for n in range(33)]})
+R.check("wizard: more rooms than the list holds is refused and nothing is stored",
+        _ze_many["errors"] == {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: "too_many_rooms"}
+        and _ze_w._data[_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES] == _ZE_ROOMS, str(_ze_many.get("errors")))
+
+# Options: null control, add, refusals.
+_ze_base = {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: _ZE_ROOMS}
+_ze_o, _ze_entry = _ze_options(_ze_base)
+_ze_run(_ze_o, "zone_groups")
+_ze_null = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+R.check("options, no groups: done returns to the menu and writes nothing",
+        _ze_null["type"] == "menu" and _ze_entry.options == {}, str(_ze_entry.options))
+
+_ze_run(_ze_o, "zone_groups")
+_ze_add(_ze_o, _ZE_KITCHEN)
+_ze_dup_label = _ze_add(_ze_o, {**_ZE_BED, _ze_zf.FIELD_LABEL: " kitchen "})
+_ze_dup_room = _ze_run(_ze_o, "zone_group", {**_ZE_BED, _ze_zf.FIELD_ROOMS: [_ZE_ROOMS[0]]})
+_ze_cold = _ze_run(_ze_o, "zone_group", {k: v for k, v in _ZE_CELLAR.items() if k != _ze_zf.FIELD_DAY})
+_ze_long = _ze_run(_ze_o, "zone_group", {**_ZE_BED, _ze_zf.FIELD_LABEL: "x" * (_ze_za.LABEL_MAX_CHARS + 1)})
+_ze_warm = _ze_run(_ze_o, "zone_group", _ZE_CELLAR)
+R.check("options: a taken label, a taken room, an emitterless zone without a target and a long label are refused",
+        [r.get("errors") for r in (_ze_dup_label, _ze_dup_room, _ze_cold, _ze_long)]
+        == [{"zone_label": "zone_label_taken"}, {"zone_rooms": "zone_room_taken"},
+            {"zone_day_c": "zone_target_needed"}, {"zone_label": "zone_label_too_long"}],
+        str([r.get("errors") for r in (_ze_dup_label, _ze_dup_room, _ze_cold, _ze_long)]))
+R.check("options: the same emitterless zone with a target is accepted",
+        _ze_warm["step_id"] == "zone_groups" and "Cellar" in _ze_warm["description_placeholders"]["zones"],
+        str(_ze_warm))
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+_ze_added = _ze_za.stored_groups(_ze_entry.options)
+R.check("options add: done writes both zones", [g.label for g in _ze_added] == ["Kitchen", "Cellar"],
+        str(_ze_entry.options))
+
+_ze_o2, _ze_e2 = _ze_options(_ze_base)
+_ze_run(_ze_o2, "zone_groups")
+_ze_add(_ze_o2, _ZE_CELLAR)
+_ze_none = _ze_run(_ze_o2, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+R.check("options: zones none of which has an emitter are not stored",
+        _ze_none["errors"] == {"base": "zone_no_emitter"} and _ze_e2.options == {}, str(_ze_none))
+
+# Edit: a stored actuation slot survives and is in no schema.
+_ze_slot = {"climate_entities": ["climate.bed"]}
+_ze_held = _ze_za.build_groups(
+    [_ze_za.ZoneAnswer("Kitchen", area_m2=40.0), _ze_za.ZoneAnswer("Bedroom")], _ze_base, _ZeTP.from_config(_ze_base))
+_ze_held[0]["actuation_slot"] = _ze_slot
+_ze_o, _ze_entry = _ze_options({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held})
+_ze_o.hass.config_entries.entries[0].options.clear()
+_ze_top = _ze_run(_ze_o, "zone_groups")
+_ze_one = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: "zone_1"})
+_ze_run(_ze_o, "zone_group", {**_ZE_KITCHEN, _ze_zf.FIELD_LABEL: "Hall"})
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+_ze_edited = _ze_za.stored_groups(_ze_entry.options)
+R.check("options edit: the zone keeps its id and actuation slot under a new label",
+        [g.label for g in _ze_edited] == ["Hall", "Bedroom"]
+        and _ze_edited[0].group_id == _ze_held[0]["group_id"]
+        and _ze_entry.options[_ze_c.CONF_ZONE_GROUPS][0]["actuation_slot"]["climate_entities"] == ["climate.bed"],
+        str(_ze_entry.options))
+R.check("no editor schema carries the actuation slot",
+        not [k for k in _ze_keys(_ze_top) + _ze_keys(_ze_one) if "actuation" in k], str(_ze_keys(_ze_one)))
+
+_ze_run(_ze_o, "zone_groups")
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: "zone_2"})
+_ze_run(_ze_o, "zone_group", {_ze_zf.FIELD_REMOVE: True})
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+R.check("options remove: the removed zone is gone", [g.label for g in _ze_za.stored_groups(_ze_entry.options)] == ["Hall"],
+        str(_ze_entry.options))
+_ze_run(_ze_o, "zone_groups")
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: "zone_1"})
+_ze_run(_ze_o, "zone_group", {_ze_zf.FIELD_REMOVE: True})
+_ze_reopened = _ze_run(_ze_o, "zone_groups")
+R.check("options: opening the list afresh shows the stored zones, not an abandoned draft",
+        "Hall" in _ze_reopened["description_placeholders"]["zones"], str(_ze_reopened["description_placeholders"]))
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_CLEAR})
+R.check("options clear: the stored groups become None",
+        _ze_entry.options[_ze_c.CONF_ZONE_GROUPS] is None, str(_ze_entry.options))
+
+# The two-zone question is hidden only while groups are stored.
+_ze_shows = []
+for _ze_cfg in (_ze_base, {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held}):
+    _ze_o, _ = _ze_options(_ze_cfg)
+    _ze_shows.append((
+        _ze_c.CONF_TWO_ZONE_MODE in _ze_keys(_ze_run(_ze_o, "thermal_model_zones")),
+        "two_zone" in _ze_keys(_ze_run(_ze_o, "quick_setup"))))
+R.check("the two-zone question shows on both pages without stored groups and on neither with them",
+        _ze_shows == [(True, True), (False, False)], str(_ze_shows))
+_ze_listed = []
+for _ze_cfg in (_ze_base, {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held}):
+    _ze_o, _ = _ze_options(_ze_cfg)
+    _ze_text = _ze_run(_ze_o, "all_settings")["description_placeholders"]["settings_text"]
+    _ze_listed.append(f"[{_ze_c.CONF_TWO_ZONE_MODE}]" in _ze_text)
+R.check("the all-settings text lists the two-zone mode only while no groups are stored",
+        _ze_listed == [True, False], str(_ze_listed))
+
+# An assistant's list, through the save table's row.
+_ze_errors, _ze_saved = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](
+    None, "zone_groups", {_ze_c.CONF_ZONE_GROUPS: [{"label": "A", "rooms": [1], "area_m2": 20}]}, _ze_base))
+_ze_refused = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](
+    None, "zone_groups", {_ze_c.CONF_ZONE_GROUPS: []}, _ze_base))[0]
+R.check("an assistant's zones are saved as groups, and an empty list is refused",
+        _ze_errors == {} and _ze_saved[_ze_c.CONF_ZONE_GROUPS][0]["rooms"] == [_ZE_ROOMS[0]]
+        and _ze_refused == {"base": "zone_groups_refused"}, str((_ze_errors, _ze_saved, _ze_refused)))
+
+
+# Night above day, a refused stored list, and stored numbers off any grid.
+_ze_o, _ze_e = _ze_options(_ze_base)
+_ze_run(_ze_o, "zone_groups")
+_ze_hot = _ze_add(_ze_o, {**_ZE_BED, _ze_zf.FIELD_NIGHT: _ZE_BED[_ze_zf.FIELD_DAY] + 1.0})
+_ze_even = _ze_run(_ze_o, "zone_group", {**_ZE_BED, _ze_zf.FIELD_NIGHT: _ZE_BED[_ze_zf.FIELD_DAY]})
+_ze_night = [{"label": "A", "area_m2": 20, "day_c": 19, "night_c": 20}]
+try:
+    _ze_za.suggested_answers(_ze_night, _ze_base)
+    _ze_said = ""
+except ValueError as err:
+    _ze_said = str(err)
+_ze_row = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](
+    None, "zone_groups", {_ze_c.CONF_ZONE_GROUPS: _ze_night}, _ze_base))[0]
+R.check("night above day is refused by the form and the assistant; night equal to day is taken",
+        _ze_hot["errors"] == {_ze_zf.FIELD_NIGHT: "zone_night_above_day"} and _ze_even["step_id"] == "zone_groups"
+        and "night above day" in _ze_said and _ze_row == {"base": "zone_groups_refused"},
+        str((_ze_hot.get("errors"), _ze_said, _ze_row)))
+
+_ze_o, _ze_e = _ze_options({**_ze_base, _ze_c.CONF_ZONE_GROUPS: [{"group_id": "x"}]})
+_ze_list = _ze_run(_ze_o, "zone_groups")
+_ze_picks = [o["value"] for m, w in _ze_list["data_schema"].schema.items() if str(m) == _ze_zf.FIELD_PICK
+             for o in w.config["options"]]
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_CLEAR})
+R.check("a stored list no load would use shows as no zones and can still be cleared",
+        _ze_za.stored_groups({_ze_c.CONF_ZONE_GROUPS: [{"group_id": "x"}]}) == ()
+        and _ze_zf.PICK_CLEAR in _ze_picks and _ze_e.options == {_ze_c.CONF_ZONE_GROUPS: None},
+        str((_ze_picks, _ze_e.options)))
+
+_ze_odd = _ze_za.build_groups(
+    [_ze_za.ZoneAnswer("A", area_m2=22.537, loss_factor=1.2345, day_c=21.3, night_c=18.17),
+     _ze_za.ZoneAnswer("B")], _ze_base, _ZeTP.from_config(_ze_base))
+_ze_o, _ze_e = _ze_options({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_odd})
+_ze_run(_ze_o, "zone_groups")
+_ze_form = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: "zone_1"})
+_ze_shown = {str(m): (m.default() if callable(m.default) else m.description["suggested_value"])
+             for m in _ze_form["data_schema"].schema if callable(m.default) or m.description}
+_ze_steps = {str(m): w.config["step"] for m, w in _ze_form["data_schema"].schema.items()
+             if type(w).__name__ == "NumberSelector"}
+_ze_after = _ze_run(_ze_o, "zone_group", _ze_form["data_schema"](_ze_shown))
+R.check("stored numbers off any grid are shown, take any step and submit untouched",
+        (_ze_shown[_ze_zf.FIELD_AREA], _ze_shown[_ze_zf.FIELD_LOSS], _ze_shown[_ze_zf.FIELD_DAY])
+        == (22.537, 1.2345, 21.3) and set(_ze_steps.values()) == {"any"} and len(_ze_steps) == 4
+        and _ze_after["step_id"] == "zone_groups", str((_ze_shown, _ze_steps, _ze_after.get("errors"))))
+
+# D12: three zones saved through the options editor in every shape of house and plant.
+_ZE_SHAPES = {
+    "single zone": {},
+    "two zones on": {_ze_c.CONF_TWO_ZONE_MODE: "on"},
+    "two zones from floor keys": {_ze_c.CONF_TWO_ZONE_MODE: "auto", _ze_c.CONF_UPPER_FLOOR_THERMAL_MASS: 4.0,
+                                  _ze_c.CONF_LOWER_FLOOR_THERMAL_MASS: 9.0},
+}
+_ZE_VALVE = {_ze_c.CONF_MIXING_VALVE_MODE: "manual"}
+_ZE_PLANTS = {
+    "no valve": {},
+    "throttling valve": _ZE_VALVE,
+    "slab fed direct": {**_ZE_VALVE, _ze_c.CONF_TOPOLOGY_LAYOUT: _ze_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB},
+    "buffer as store": {**_ZE_VALVE, _ze_c.CONF_BUFFER_TANK_VOLUME: 500.0},
+    "wood tank": {**_ZE_VALVE, _ze_c.CONF_WOOD_FURNACE_ENABLED: True,
+                  _ze_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top", _ze_c.CONF_WOOD_TANK_VOLUME: 500.0},
+}
+
+
+def _ze_cell(data):
+    """What is wrong with three zones saved and cleared over ``data``, as a list."""
+    key, wrong = _ze_c.CONF_ZONE_GROUPS, []
+    before = _ZeTP.from_config(data)
+    flow, entry = _ze_options(data)
+    _ze_run(flow, "zone_groups")
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+    if entry.options:
+        wrong.append("an empty finish wrote")
+    _ze_run(flow, "zone_groups")
+    for zone in (_ZE_KITCHEN, _ZE_BED, _ZE_CELLAR):
+        _ze_add(flow, zone)
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+    stored = entry.options.get(key)
+    config = {**entry.data, **entry.options}
+    house = _ZeTP.from_config(config)
+    if stored is None or len(house.zone_groups) != 3:
+        return [*wrong, "not stored or not loaded"]
+    again = _ze_za.build_groups(_ze_za.answers_of(config), config, house)
+    _ze_run(flow, "zone_groups")
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+    if again != stored or entry.options[key] != stored:
+        wrong.append("a rebuild moved the stored groups")
+    slab = sum(g.slab_mass_kwh_per_k for g in house.zone_groups)
+    between = sum(weight for g in house.zone_groups for _, weight in g.adjacency)
+    if not np.isclose(slab, house.slab_thermal_mass) or not np.isclose(between, house.inter_zone_transfer):
+        wrong.append(f"slab {slab} or conductance {between} not the house's")
+    direct = before.slab_fed_direct and not before.wood_tank_configured
+    if [g.bypasses_valve for g in house.zone_groups] != [direct, False, False]:
+        wrong.append("bypass differs from the plant")
+    if before.wood_tank_configured and not house.two_tank_modelled:
+        wrong.append("the wood tank is no longer modelled")
+    _ze_run(flow, "zone_groups")
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_CLEAR})
+    if _ZeTP.from_config({**entry.data, **entry.options}) != before:
+        wrong.append("clearing did not restore the house")
+    return wrong
+
+
+_ze_wrong, _ze_seen = {}, set()
+for _ze_shape, _ze_s in _ZE_SHAPES.items():
+    for _ze_plant, _ze_p in _ZE_PLANTS.items():
+        for _ze_dhw in (False, True):
+            _ze_data = {**_ze_base, **_ze_s, **_ze_p, _ze_c.CONF_DHW_ENABLED: _ze_dhw}
+            _ze_h = _ZeTP.from_config(_ze_data)
+            _ze_seen.add((_ze_h.two_zone_enabled, _ze_h.slab_fed_direct, _ze_h.buffer_is_store,
+                          _ze_h.wood_tank_configured, _ze_h.dhw_enabled))
+            if _ze_found := _ze_cell(_ze_data):
+                _ze_wrong[f"{_ze_shape} / {_ze_plant} / dhw {_ze_dhw}"] = _ze_found
+R.check("the combination cells reach two zones, a direct slab, a store, a wood tank and hot water",
+        all({row[i] for row in _ze_seen} == {False, True} for i in range(5)), str(sorted(_ze_seen)))
+R.check("every house x plant x hot water cell: saved zones load, rebuild unchanged, keep slab and coupling, "
+        "clear back to the house, and an empty finish writes nothing", not _ze_wrong, str(_ze_wrong))
+
+# A wood tank added after the slab zone was saved as bypassing the valve.
+_ze_direct = {**_ze_base, **_ZE_SHAPES["two zones on"], **_ZE_PLANTS["slab fed direct"]}
+_ze_held_direct = _ze_za.build_groups(
+    [_ze_za.ZoneAnswer("A", emitter="slab"), _ze_za.ZoneAnswer("B")], _ze_direct, _ZeTP.from_config(_ze_direct))
+_ze_added_wood = {**_ze_direct, **_ZE_PLANTS["wood tank"], _ze_c.CONF_ZONE_GROUPS: _ze_held_direct}
+_ze_rebuilt = _ze_za.build_groups(
+    _ze_za.answers_of(_ze_added_wood), _ze_added_wood, _ZeTP.from_config(_ze_added_wood))
+R.check("a wood tank added to a house with a direct slab: the next save drops the bypass",
+        [g["bypasses_valve"] for g in _ze_held_direct] == [True, False]
+        and [g["bypasses_valve"] for g in _ze_rebuilt] == [False, False], str(_ze_rebuilt))
+
+
+# The editor's edges, each a behaviour a changed line would alter.
+from heatpump_optimizer import assistant as _ze_as, assistant_flow as _ze_af  # noqa: E402
+
+
+def _ze_refusal(value, config=_ze_base):
+    try:
+        _ze_za.suggested_answers(value, config)
+    except ValueError as err:
+        return str(err)
+    return ""
+
+
+def _ze_field(shown, key):
+    return next(((m, w) for m, w in shown["data_schema"].schema.items() if str(m) == key), (None, None))
+
+
+def _ze_picks_of(shown):
+    return [o["value"] for o in _ze_field(shown, _ze_zf.FIELD_PICK)[1].config["options"]]
+
+
+def _ze_build(answers, config):
+    return _ze_za.build_groups(answers, config, _ZeTP.from_config(config))
+
+
+_ze_one_zone = [{"label": "A", "area_m2": 20}]
+R.check("the assistant's zones: each refusal names what is wrong",
+        ["rooms is not a list" in _ze_refusal([{**_ze_one_zone[0], "rooms": "1"}]),
+         "emitter is none of" in _ze_refusal([{**_ze_one_zone[0], "emitter": "steam"}]),
+         "label is not a name" in _ze_refusal([{"label": 7, "area_m2": 20}]),
+         "label is not a name" in _ze_refusal([{"label": "a\nb", "area_m2": 20}]),
+         "label is not a name" in _ze_refusal([{"label": "x" * 41, "area_m2": 20}]),
+         "label needed" in _ze_refusal([{"label": " ", "area_m2": 20}]),
+         "night needs day" in _ze_refusal([{**_ze_one_zone[0], "night_c": 18}])] == [True] * 7)
+_ze_stored_two = {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held}
+R.check("the assistant's zones: a kept zone named twice is refused, and zone 1 is the first stored one",
+        "named twice" in _ze_refusal([{"zone": 1, "area_m2": 20}, {"zone": 1, "label": "B", "area_m2": 20}], _ze_stored_two)
+        and _ze_za.suggested_answers([{"zone": 1, "area_m2": 20}], _ze_stored_two)[0].label == "Kitchen")
+_ze_whole = {"label": "x" * 40, "rooms": [1], "emitter": "slab", "area_m2": 1000, "loss_factor": 5.0, "day_c": 28,
+             "night_c": 5}
+R.check("the assistant's zones: a 40-character name and figures on both bounds are taken",
+        _ze_refusal([_ze_whole]) == "" and _ze_refusal([{"label": "A", "area_m2": 1, "loss_factor": 0.1}]) == "")
+_ze_eight = {"zone": 1, "label": "A", "rooms": [1], "emitter": "slab", "area_m2": 20, "loss_factor": 1.0, "day_c": 20,
+             "night_c": 19}
+R.check("the assistant's zones: a zone carrying every key it may is accepted",
+        len(_ze_eight) == 8 and _ze_refusal([_ze_eight], _ze_stored_two) == "")
+_ze_both = _ze_za.ZoneAnswer("A", rooms=(_ZE_ROOMS[0],))
+try:
+    _ze_build([_ze_both, _ze_both._replace(label="B")], _ze_base)
+    _ze_dup = False
+except ValueError:
+    _ze_dup = True
+R.check("a list the store would refuse is never built", _ze_dup)
+
+_ze_twins = _ze_build([_ze_za.ZoneAnswer("Loft!"), _ze_za.ZoneAnswer("Loft?"), _ze_za.ZoneAnswer("y" * 40)], _ze_base)
+R.check("new zones get distinct ids from their names, the second suffixed 2 and a long name cut to 28",
+        [g["group_id"] for g in _ze_twins] == ["loft", "loft_2", "y" * 28], str([g["group_id"] for g in _ze_twins]))
+_ze_third = _ze_build([_ze_za.ZoneAnswer("A", area_m2=30.0, loss_factor=1 / 3)], _ze_base)
+R.check("a stored zone reads back its loss factor to four places",
+        _ze_za.answers_of({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_third})[0].loss_factor == 0.3333)
+_ze_tight = {**_ze_base, _ze_c.CONF_MIN_TEMP: 21.0, _ze_c.CONF_COMFORT_TEMP_NIGHT: 20.0,
+             _ze_c.CONF_MAX_TEMP: 21.0, _ze_c.CONF_COMFORT_TEMP_DAY: 22.0}
+_ze_band = _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0, night_c=17.0)], _ze_tight)[0]
+R.check("a house band narrower than its targets adds no margin to a zone's",
+        (_ze_band["comfort_min_c"], _ze_band["comfort_max_c"]) == (17.0, 19.0), str(_ze_band))
+_ze_own = _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0)], _ze_base)
+_ze_own[0].update(comfort_min_c=10.0, solar_share=7.0)
+_ze_again = _ze_build(_ze_za.answers_of({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own}),
+                      {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_own})[0]
+R.check("an unchanged target keeps the stored floor, and a stored share of the sun stays",
+        (_ze_again["comfort_min_c"], _ze_again["solar_share"]) == (10.0, 7.0), str(_ze_again))
+_ze_floors = {**_ze_base, **_ZE_SHAPES["two zones from floor keys"]}
+R.check("in a two-zone house the zones share both floors' air mass",
+        np.isclose(sum(g["thermal_mass_kwh_per_k"] for g in _ze_build(
+            [_ze_za.ZoneAnswer("A"), _ze_za.ZoneAnswer("B")], _ze_floors)), 4.0 + 9.0))
+
+# The forms.
+_ze_o, _ze_e = _ze_options(_ze_base)
+_ze_new = _ze_run(_ze_o, "zone_group")
+R.check("a new zone's form: its fields, 20 m2 at factor 1, the rooms as a many-picker, m2 as the unit, no remove",
+        _ze_keys(_ze_new) == [_ze_zf.FIELD_LABEL, _ze_zf.FIELD_ROOMS, _ze_zf.FIELD_EMITTER, _ze_zf.FIELD_AREA,
+                              _ze_zf.FIELD_LOSS, _ze_zf.FIELD_DAY, _ze_zf.FIELD_NIGHT]
+        and _ze_field(_ze_new, _ze_zf.FIELD_AREA)[0].default() == 20.0
+        and _ze_field(_ze_new, _ze_zf.FIELD_LOSS)[0].default() == 1.0
+        and _ze_field(_ze_new, _ze_zf.FIELD_AREA)[1].config["unit_of_measurement"] == "m\u00b2"
+        and _ze_field(_ze_new, _ze_zf.FIELD_ROOMS)[1].config["multiple"] is True
+        and _ze_field(_ze_new, _ze_zf.FIELD_ROOMS)[1].config["include_entities"] == _ZE_ROOMS, str(_ze_keys(_ze_new)))
+_ze_o, _ze_e = _ze_options({})
+_ze_bare = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_ADD})
+R.check("with no room thermometer the form has no room picker", _ze_zf.FIELD_ROOMS not in _ze_keys(_ze_bare))
+_ze_o, _ze_e = _ze_options({})
+_ze_closed = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE, _ze_c.CONF_AFTER_SAVE: _ze_c.AFTER_SAVE_CLOSE})
+R.check("finishing nothing with close closes the dialog and writes no key",
+        _ze_closed["type"] == "create_entry" and _ze_closed["data"] == {}, str(_ze_closed))
+_ze_o, _ze_e = _ze_options(_ze_stored_two)
+_ze_list = _ze_run(_ze_o, "zone_groups")
+_ze_edit = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: "zone_2"})
+_ze_gone = _ze_run(_ze_o, "zone_group", {_ze_zf.FIELD_REMOVE: True})
+R.check("the list numbers its zones from 1 and offers add, done and clear; an edit offers remove, unticked",
+        _ze_picks_of(_ze_list) == ["zone_1", "zone_2", "add", "done", "clear"]
+        and _ze_field(_ze_edit, _ze_zf.FIELD_REMOVE)[0].default() is False and _ze_gone["step_id"] == "zone_groups",
+        str(_ze_picks_of(_ze_list)))
+_ze_o, _ze_e = _ze_options(_ze_base)
+_ze_run(_ze_o, "zone_groups")
+_ze_fits = _ze_add(_ze_o, {**_ZE_BED, _ze_zf.FIELD_LABEL: "x" * 40, _ze_zf.FIELD_NIGHT: 17.5})
+R.check("a 40-character name is taken and the list shows the zone's area and targets",
+        _ze_fits["step_id"] == "zone_groups"
+        and _ze_fits["description_placeholders"]["zones"] == "- **" + "x" * 40 + "**: 40 m\u00b2, 19 / 17.5 \u00b0C",
+        str(_ze_fits.get("description_placeholders")))
+vars(_ze_o)["_zone_editor"].draft = (_ze_both, _ze_both._replace(label="B"))
+_ze_bad = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+R.check("a draft the store refuses is shown as refused and nothing is written",
+        _ze_bad["errors"] == {"base": "zone_groups_refused"} and _ze_e.options == {}, str(_ze_bad.get("errors")))
+_ze_many_zones = _ze_build([_ze_za.ZoneAnswer(f"Z{n}") for n in range(32)], _ze_base)
+_ze_o, _ = _ze_options({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_many_zones})
+R.check("a full list offers no add", "add" not in _ze_picks_of(_ze_run(_ze_o, "zone_groups")))
+
+# The wizard.
+_ze_w = _ze_cf.HeatPumpOptimizerConfigFlow()
+_ze_w.hass = FakeHass()
+_ze_asked = _ze_field(_ze_run(_ze_w, "zones"), _ze_zf.FIELD_EDITOR)[0].description
+R.check("the wizard offers the editor unticked, and an answer without it goes on to hot water",
+        _ze_asked == {"suggested_value": False} and _ze_run(_ze_w, "zones", {})["step_id"] == "dhw")
+_ze_w._data[_ze_c.CONF_ZONE_GROUPS] = _ze_held
+_ze_run(_ze_w, "zone_groups")
+_ze_full = _ze_run(_ze_w, "zone_groups", {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: [f"sensor.r{n}" for n in range(32)],
+                                           _ze_zf.FIELD_PICK: _ze_zf.PICK_ADD})
+_ze_cleared = _ze_run(_ze_w, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_CLEAR})
+R.check("the wizard takes 32 rooms; a cleared room list and cleared zones leave no key behind",
+        _ze_full["step_id"] == "zone_group" and _ze_cleared["step_id"] == "dhw"
+        and not {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES, _ze_c.CONF_ZONE_GROUPS} & set(_ze_w._data), str(_ze_w._data))
+_ze_w = _ze_cf.HeatPumpOptimizerConfigFlow()
+_ze_w.hass = FakeHass()
+_ze_run(_ze_w, "zone_groups")
+_ze_add(_ze_w, _ZE_KITCHEN, _ZE_ROOMS)
+_ze_run(_ze_w, "zone_groups", {_ze_c.CONF_ROOM_TEMPERATURE_ENTITIES: _ZE_ROOMS[1:], _ze_zf.FIELD_PICK: "zone_1"})
+R.check("a room removed in the wizard leaves the zone that held it",
+        vars(_ze_w)["_zone_editor"].draft[0].rooms == (), str(vars(_ze_w)["_zone_editor"].draft))
+
+# The assistant's side.
+_ze_told = _ze_as.describe_zones([{"area_m2": 20}, {"area_m2": 10}])
+R.check("the review names unnamed zones from 1", _ze_told.startswith("zone 1,") and "; zone 2," in _ze_told, _ze_told)
+_ze_made = _ze_as.suggest_structure(k for k in ("a", _ze_c.CONF_ZONE_GROUPS))
+_ze_fields = _ze_made["items"]["selector"]["object"]["fields"]
+R.check("the structured reply's keys survive a one-shot iterable",
+        _ze_fields["key"]["selector"]["select"]["options"] == ["a", _ze_c.CONF_ZONE_GROUPS] and "value_zones" in _ze_fields)
+_ze_item = {"key": _ze_c.CONF_ZONE_GROUPS, "value_zones": ["junk"], "reason": "r"}
+R.check("a structured zone that is no object is passed on for the validator to refuse",
+        _ze_as._item_from_structured(_ze_item)["value"] == ["junk"])
+_ze_same = _ze_as.stored_value(_ze_c.CONF_ZONE_GROUPS, _ze_stored_two)
+_ze_catalog = _ze_as.with_zones(_ze_as.CatalogSnapshot({}, frozenset(), frozenset(), {}), _ze_stored_two)
+_ze_left = _ze_af._revalidate_items(
+    [_ze_as.AcceptedSuggestion(_ze_c.CONF_ZONE_GROUPS, _ze_same, "r", "zone_groups")], [], _ze_catalog,
+    _ze_stored_two, lambda a, b: a == b)[0]
+R.check("a staged zone list equal to the stored zones is no change on review", _ze_left == (), str(_ze_left))
+_ze_wide = _ze_build([_ze_za.ZoneAnswer("A", day_c=19.0, night_c=17.0)], {
+    **_ze_base, _ze_c.CONF_MIN_TEMP: 18.0, _ze_c.CONF_COMFORT_TEMP_NIGHT: 20.0,
+    _ze_c.CONF_COMFORT_TEMP_DAY: 21.0, _ze_c.CONF_MAX_TEMP: 24.0})[0]
+R.check("a zone's band is the house's own margins around its targets",
+        (_ze_wide["comfort_min_c"], _ze_wide["comfort_max_c"]) == (15.0, 22.0), str(_ze_wide))
+R.check("the assistant may propose as many zones as the list holds",
+        _ze_refusal([{"label": f"Z{n}", "area_m2": 20} for n in range(32)]) == "")
+R.check("a structured zones value that is no list is passed on as it is",
+        _ze_as._item_from_structured({"key": "k", "value_zones": "ab"})["value"] == "ab")
+
+
+import heatpump_optimizer.entry_config as _ze_ec  # noqa: E402
+
+# A room source reads the zone name "both" as every zone, so no group may answer to it.
+_ze_free = {**_ze_base}
+_ze_named = _ze_za.build_groups(
+    [_ze_za.ZoneAnswer("Both"), _ze_za.ZoneAnswer("Hall")], _ze_free, _ZeTP.from_config(_ze_free))
+_ze_hall = {**_ze_free, _ze_c.CONF_ZONE_GROUPS: _ze_named}
+_ze_relabelled = _ze_za.build_groups(
+    [a._replace(label="Attic" if a.label == "Both" else "Both") for a in _ze_za.answers_of(_ze_hall)],
+    _ze_hall, _ZeTP.from_config(_ze_hall))
+_ze_slot = {"climate_entities": ["climate.a"], "valve_entities": [], "control_mode": "monitor", "min_flow_share": 0.0}
+_ze_old = {**_ze_free, _ze_c.CONF_ZONE_GROUPS: [
+    {**_ze_named[0], "group_id": "both", "actuation_slot": _ze_slot}, {**_ze_named[1], "adjacency": []}]}
+_ze_old_house = _ZeTP.from_config(_ze_old)
+_ze_renamed = _ze_za.build_groups(_ze_za.answers_of(_ze_old), _ze_old, _ze_old_house)
+_ze_ids = [[g["group_id"] for g in groups] for groups in (_ze_named, _ze_relabelled, _ze_renamed)]
+R.check('no save gives a zone group the id "both": a new zone, a renamed one, and one already stored under it',
+        all("both" not in ids and len(set(ids)) == 2 for ids in _ze_ids) and _ze_ids[0] == _ze_ids[1], str(_ze_ids))
+R.check('an entry holding the id "both" still loads its zones, and the save that renames it keeps what no form shows',
+        len(_ze_old_house.zone_groups) == 2 and _ze_renamed[0].get("actuation_slot") == _ze_slot
+        and [g["label"] for g in _ze_renamed] == ["Both", "Hall"], str(_ze_renamed))
+
+
+class _ZeLog(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.said = []
+
+    def emit(self, record):
+        self.said.append(record.getMessage())
+
+
+def _ze_warned(stored):
+    log, handler = logging.getLogger("heatpump_optimizer.entry_config"), _ZeLog()
+    log.addHandler(handler)
+    try:
+        _ze_ec.warn_refused_zone_groups(stored)
+    finally:
+        log.removeHandler(handler)
+    return handler.said
+
+
+_ze_told, _ze_quiet = _ze_warned(_ze_old), _ze_warned(_ze_hall)
+R.check('setup says in words that the zone stored as "both" gets another id at the next save; other ids say nothing',
+        len(_ze_told) == 1 and "Both" in _ze_told[0] and "Zone groups" in _ze_told[0] and _ze_quiet == [],
+        str((_ze_told, _ze_quiet)))
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))

@@ -1578,7 +1578,7 @@ async def handle_suggest_settings(hass: HomeAssistant, call: ServiceCall) -> dic
         "entry_id": entry.entry_id,
         "brief": brief,
         "accepted": [
-            {"key": i.key, "value": i.value, "current": stored.get(i.key, "unset"), "reason": i.reason, "page": i.page}
+            {"key": i.key, "value": i.value, "current": assistant_flow.shown_current(i.key, stored), "reason": i.reason, "page": i.page}
             for i in parsed.accepted
         ],
         "refused": [
