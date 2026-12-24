@@ -6,3 +6,4 @@
 1798140267 CKPT recording still running snapshot 775cf2811092
 1798140752 HB alive
 1798140758 INBOX acked through 1
+1798140831 CKPT NOTE received: running tests/harness_headers.py on the head snapshot f37e449d1894
