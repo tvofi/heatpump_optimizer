@@ -15943,8 +15943,8 @@ class ExpandedDialog {
    * open dialog is replaced by a fresh element that has to be shown again.
    * `attachBody(dlg)` wires whatever page is inside (the host's business),
    * after `showModal`, which would otherwise take back the focus the setup
-   * page's picker claims when it opens; `onPageChange()` is what a tab click asks the host to do once the
-   * page and the scroll offset are reset.
+   * page's picker claims when it opens; `onPageChange()` is what a tab click
+   * asks the host to do once the page and the scroll offset are reset.
    */
   sync(root, { attachBody, onPageChange }) {
     const dlg = root.querySelector("dialog");
