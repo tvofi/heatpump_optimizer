@@ -621,10 +621,15 @@ for _aw_name in _aw_setups:
         f"#4437 ({_aw_name}): away, a tank under the away minimum is still charged to it",
         _aw_cold > 0.0 and _aw_top >= 20.0, f"{_aw_cold:.3f} kWh to {_aw_top:.1f} C",
     )
+    # A combi store's walk refuses the charge over the store's rating (60 C here) before it takes out the heat
+    # the house draws in the same step, so its published peak reads 0.48 C under the rating, at home too.
     _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
+    _, _, _aw_home_top = _aw_plan(_aw_name, None, hours_since=1000.0)
+    _aw_slack = 0.5 if _aw_hp.combi_tank_active else 0.1
     R.check(
         f"#4437 ({_aw_name}): away, a due legionella cycle still reaches the disinfection temperature",
-        _aw_leg > 0.0 and _aw_top >= _aw_hp.dhw_legionella_temp - 0.1, f"{_aw_leg:.3f} kWh to {_aw_top:.1f} C",
+        _aw_leg > 0.0 and _aw_top >= _aw_hp.dhw_legionella_temp - _aw_slack and _aw_top >= _aw_home_top - 0.1,
+        f"{_aw_leg:.3f} kWh to {_aw_top:.2f} C, at home {_aw_home_top:.2f} C",
     )
 
 _aw_coord = _dh_coord(dhw_windows="06:00-09:00", dhw_quantile_targets_enabled=True)
