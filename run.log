@@ -1,0 +1,51 @@
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: <home>/q12work/venv/bin/python3.14 -m pip install --upgrade pip
+pinned-deps rc=0
+=== run.sh null rc=0 ===
+tree e99f8edad0a8fa456d93d75e94181a2c191a00bd
+tree 37b1d71b55b40c929bc026e57fbfbebca4f203ed
+none ef530e873149dcb9 9.9244 69.8933 dhw 4.2037
+floors 089f1e3dfcb0b4dc 10.6288 62.5863 dhw 4.2037
+k1 b93c031a178824c9 9.3705 67.6776 dhw 4.2037
+k2 df0685cd65df7aac 10.8329 63.9556 dhw 4.2037
+k3 a7ec0f16067b2cfb 5.3048 33.064 dhw 4.2037
+k6 72359113f6801f8a 13.0206 56.3996 dhw 4.2037
+k3 lift bce9a17cf733c269 5.3048 33.064 dhw 4.2037
+none dry 2c5c1960c60d5ee3 9.5064 72.6026 dhw 0.0
+floors dry 5f6516cb43d1b219 9.5986 61.9823 dhw 0.0
+k1 dry 11b23b5fdc411d5f 8.9421 70.3457 dhw 0.0
+k2 dry 5e26c4d229215a40 10.1332 64.1905 dhw 0.0
+k3 dry 9b5f1bdeff89a53d 4.7987 32.9897 dhw 0.0
+k6 dry fb475c244150f8d6 12.282 56.5304 dhw 0.0
+k1 against none, dhw True cost 9.9244 9.3705 energy 69.893 67.678 objective 15.984060292821852 15.876792745058136 {'power_schedule': 2.2157, 'dhw_power_schedule': 0.0, 'room_temp_trajectory': 0.0764, 'slab_temp_trajectory': 0.2968} end slab 24.723 24.604
+k1 against none, dhw False cost 9.5064 8.9421 energy 72.603 70.346 objective 15.170663942652602 15.057810783513524 {'power_schedule': 2.2569, 'room_temp_trajectory': 0.0776, 'slab_temp_trajectory': 0.2989} end slab 24.964 24.842
+tree 081d8b5b646fc96c039445dfc099a344581bb877
+none 9d5b2d7492026a00 9.9244 69.8933 dhw 4.2037
+floors f1208f2c61194820 10.6288 62.5863 dhw 4.2037
+k1 2c21ff35c554d11d 9.3705 67.6776 dhw 4.2037
+k2 9c1314e9f77ecef4 10.8329 63.9556 dhw 4.2037
+k3 8d14f90e40d83e85 5.3048 33.064 dhw 4.2037
+k6 a25883129c1e1889 13.0206 56.3996 dhw 4.2037
+k3 lift ea3dfb0847d523c7 7.6408 34.8164 dhw 4.2037
+none dry 345336ba0934a197 9.5064 72.6026 dhw 0.0
+floors dry e84889c23642db07 9.5986 61.9823 dhw 0.0
+k1 dry fb67cd41325a057f 8.9421 70.3457 dhw 0.0
+k2 dry 9aaa30148afd74ae 10.1332 64.1905 dhw 0.0
+k3 dry 924332d579a23398 4.7987 32.9897 dhw 0.0
+k6 dry c85e42770691cf09 12.282 56.5304 dhw 0.0
+k1 against none, dhw True cost 9.9244 9.3705 energy 69.893 67.678 objective 15.984060292821852 15.876792745058136 {'power_schedule': 2.2157, 'dhw_power_schedule': 0.0, 'room_temp_trajectory': 0.0764, 'slab_temp_trajectory': 0.2968} end slab 24.723 24.604
+k1 against none, dhw False cost 9.5064 8.9421 energy 72.603 70.346 objective 15.170663942652602 15.057810783513524 {'power_schedule': 2.2569, 'room_temp_trajectory': 0.0776, 'slab_temp_trajectory': 0.2989} end slab 24.964 24.842
+none fields 56 differ ['solve_time_ms']
+floors fields 56 differ ['solve_time_ms']
+k1 fields 56 differ ['solve_time_ms']
+k2 fields 56 differ ['solve_time_ms']
+k3 fields 56 differ ['solve_time_ms']
+k6 fields 56 differ ['solve_time_ms']
+k3 lift fields 56 differ ['power_schedule', 'room_temp_trajectory', 'predicted_cost', 'predicted_savings', 'savings_percentage', 'optimal_setpoints', 'solve_time_ms', 'deferred_energy_cost', 'displace_schedule', 'heat_pump_on_schedule', 'objective_value', 'upper_temp_trajectory', 'lower_temp_trajectory', 'zone_temps', 'settlement_schedule', 'space_reasons', 'dhw_reasons', 'space_drivers', 'projected_peak_kw']
+none dry fields 56 differ ['solve_time_ms']
+floors dry fields 56 differ ['solve_time_ms']
+k1 dry fields 56 differ ['solve_time_ms']
+k2 dry fields 56 differ ['solve_time_ms']
+k3 dry fields 56 differ ['solve_time_ms']
+k6 dry fields 56 differ ['solve_time_ms']
