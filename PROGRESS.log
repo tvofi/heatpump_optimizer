@@ -1,3 +1,4 @@
 1798135530 INIT r12-fix-eval-regret-installs-f
 1798135556 HB alive
 1798135748 CKPT base checked, self-test green, measuring finding snapshot a108e95e089b
+1798136026 CKPT fix written, self-test after snapshot 7fe4ce44b3fa
