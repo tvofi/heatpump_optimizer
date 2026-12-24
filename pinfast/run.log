@@ -58,3 +58,5 @@
 22:04:48 harmless comment under tests/typing_ruler.py: LIVES 31s
 22:04:48 KILLED custom_components/heatpump_optimizer/ledger.py:236 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 22:04:48 KILLED custom_components/heatpump_optimizer/pv.py:156 RETURN_DEL by tests/typing_ruler.py (30s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+22:06:12 harmless comment under tests/features_cycle.py: LIVES 1s
+22:06:12 KILLED custom_components/heatpump_optimizer/ledger.py:301 GUARD_OFF by tests/features_cycle.py (1s): a price unpublished at capture is read at settlement
