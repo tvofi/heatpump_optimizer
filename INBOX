@@ -1,1 +1,2 @@
 1 1798085714 NOTE RE-TARGET: the PR is #4905 and its live head is afc15947a3a627595f56b2f4f3eedeec9cd107f1 (git fetch origin pull/4905/head). Test THAT head, not 238dd63f, and publish to refs/heads/ciproxy/4905-afc15947 with head= and target= that sha: one line per command rc, derive_closures rc= and closure-check rc=, exactly one VERDICT line without other words. If you already ran on 238dd63f, discard it and run again.
+2 1798092756 STOP #4905 is merged; this test is withdrawn. End.
