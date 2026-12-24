@@ -1870,7 +1870,10 @@ def _mts_pin_bisection_reads():
     alone, odd = np.random.default_rng(3).uniform(0.0, 5.0, (12, 9)), probed.copy()
     odd[2, 4] = np.nan
     read = {}
-    for name, x, k in (("probed", probed, 1), ("alone", alone, 2), ("odd", odd, 1), ("all", probed[:, :2], 2)):
+    # A second row whose root lies under the first row's bracket, and one whose root lies over it.
+    under, over = probed[:2] - [[0.0], [1.0]], probed[:2] + [[0.0], [1.0]]
+    for name, x, k in (("probed", probed, 1), ("alone", alone, 2), ("odd", odd, 1), ("all", probed[:, :2], 2),
+                       ("under", under, 1), ("over", over, 1)):
         rows, single = [], []
         with mock.patch.object(tariff_mod, "_logistic_weights", lambda v, *a: rows.append(np.shape(v)) or weights(v, *a)):
             got = tariff_mod._smooth_topk_sum_batch(x, k, tau)
