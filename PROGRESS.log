@@ -29,3 +29,4 @@
 1798098079 HB alive
 1798098328 CKPT QUESTION: main moved to 29be5a78 and conflicts with 1d8f7cf7 in optimizer.py, with or without the pins commit. body_push refuses the body for that alone (REVIEW-PACKET: no clean merge); it is kept at handoff-wip/r12-fix-4871-pins-body be647387. The code head handoff/r12-fix-4871-pins 7c4039cb stands on 1d8f7cf7 as briefed. This seat does not merge main: the brief limits it to the ledger and the drift answer. Send a NOTE if it should. entities.py is running snapshot cb3d90c40170
 1798098683 HB alive
+1798099003 INBOX acked through 4
