@@ -25,7 +25,7 @@ import numpy as np
 from heatpump_optimizer import away as away_mode
 from heatpump_optimizer import boost as boost_mod
 from heatpump_optimizer import battery as battery_view
-from heatpump_optimizer import presets, price_tiles, pv
+from heatpump_optimizer import presets, price_tiles, pv, zone_learning
 from heatpump_optimizer import solve_gate
 
 from heatpump_optimizer.accuracy import (
@@ -9199,8 +9199,7 @@ class _LearnPersist:
         self._buffer_cooling_samples = 3
         self._house_heat_loss_scale = 1.1
         self._house_heat_loss_samples = 12
-        self._lower_floor_loss_ratio = 1.05
-        self._lower_floor_loss_samples = 4
+        self._splits = {"lower": zone_learning.Split(1.05, 4)}
         self._cop_scale = 0.85
         self._cop_samples = 20
         self._vent_cusum = _Cusum(threshold=1.2, drift=0.08, side=-1)
@@ -9232,8 +9231,6 @@ class _LearnPersist:
     def _apply_house_heat_loss_scale(self, scale: float) -> None:
         self._house_heat_loss_scale = float(scale)
 
-    def _apply_lower_floor_loss_ratio(self, ratio: float) -> None:
-        self._lower_floor_loss_ratio = float(ratio)
 
 
 _learn_store = _FakeLearnStore()
@@ -21759,7 +21756,7 @@ R.check(
 )
 
 # --- #193 S7: one bounded Newton step behind both heat-loss learners ---------
-# `_async_learn_house_heat_loss` and `_async_learn_lower_floor_loss` each
+# `_async_learn_house_heat_loss` and `_async_learn_splits` each
 # carried the same Newton/trust-region/EWMA/step-limit block; the structure
 # duplication table named both call sites. It now lives once in
 # thermal_model. The replay below is the null control for that move: the
@@ -24429,7 +24426,7 @@ R.check(
 # the gains learner is an open-loop integrator converging to alpha/ridge
 # times the true correction.
 _hl_src = inspect.getsource(_Coord._async_learn_house_heat_loss)
-_lf_src = inspect.getsource(_Coord._async_learn_lower_floor_loss)
+_lf_src = inspect.getsource(inspect.getmodule(_Coord)._async_learn_splits)
 # R9-UX-10: the replay both learners share is a module-level helper, so the
 # profile is pinned where the call now lives -- and the pin also holds both
 # learners to calling it, or a re-inlined replay would drop the profile with
@@ -53607,7 +53604,7 @@ R.check(
 
 
 # -- the two replay learners: the arms that reject an interval -------------
-# `_async_learn_house_heat_loss` and `_async_learn_lower_floor_loss` replay
+# `_async_learn_house_heat_loss` and `_async_learn_splits` replay
 # the elapsed interval through the optimizer's own model and attribute the
 # residual to a heat-loss term. Both persist what they conclude, so the
 # rejecting arms below are the difference between "one sample skipped" and
@@ -70732,7 +70729,7 @@ _P5_DISPOSED = {
     "_apply_buffer_cooling_rate": "clamp setter; its evidence caller is a feeder",
     "_apply_cop_scale": "clamp setter; its evidence caller is a feeder",
     "_apply_house_heat_loss_scale": "clamp setter; its evidence callers are feeders",
-    "_apply_lower_floor_loss_ratio": "clamp setter; its evidence caller is a feeder",
+    "_apply_split": "clamp setter; its evidence caller is a feeder",
     "_apply_learner_payloads": "restores a stored snapshot (drift rollback)",
     "_async_load_thermal_learning": "restore from the store",
     "_load_t4b_learners": "restore from the store",
@@ -79874,10 +79871,10 @@ def _df_saves(before, held):
         saves.append(coord._cop_samples)
 
     coord._close_fabric_interval = lambda: None
-    coord._async_learn_lower_floor_loss = _none
     coord._async_learn_house_heat_loss = _none
     coord._async_save_thermal_learning = _save
-    _aio.run(coord._async_learn_interval(coord._current_state, slab_unsensed=False))
+    with _f21_mock.patch.object(inspect.getmodule(Coord), "_async_learn_splits", _none):
+        _aio.run(coord._async_learn_interval(coord._current_state, slab_unsensed=False))
     return saves
 
 
@@ -89927,14 +89924,15 @@ def _he_span_learners(clean):
         return learner
 
     c._async_learn_house_heat_loss = spy("house")
-    c._async_learn_lower_floor_loss = spy("lower")
+    lower = spy("lower")
     m = _he.meter_of(c)
     for i in range(3):
         at = NOW + timedelta(hours=0.5 * i)
         m.observe_counters(at, 100.0 + 3.0 * i, 50.0 + 1.0 * i, configured=True, cadence_h=0.5,
                            bounds_h=_HE_BOUNDS, max_heat_kw=30.0)
         c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
-        _asyncio.run(_he_cm._async_learn_heat_span(c, clean))
+        with _f21_mock.patch.object(_he_cm, "_async_learn_splits", lambda _c, *a: lower(*a)):
+            _asyncio.run(_he_cm._async_learn_heat_span(c, clean))
     return calls
 
 

@@ -9556,5 +9556,56 @@ R.check("a ramp that explains the whole path widens the interval by its 0.1; one
         abs(_zl_widths[0] - 0.1) < 1e-12 and _zl_widths[1] == 0.0, f"{_zl_widths}")
 
 
+# The learner itself, driven without a coordinator: it is the module's own.
+R.section("R12-NZONE-LEARNER: zone_learning fits a zone's share of the loss from states alone")
+from heatpump_optimizer import coordinator as _zl_cm  # noqa: E402
+from heatpump_optimizer import zone_learning as _zl  # noqa: E402
+
+_zl_house = _tr_tm.ThermalParameters(two_zone_enabled=True)
+_zl_has = SimpleNamespace(lower_floor_temp_entity="sensor.lower")
+_zl_zones = _zl.split_zones(_zl_house, _zl_has)
+R.check("the lower floor is a measurable zone with two floors and its own thermometer, on its configured loss and mass; "
+        "null controls, one zone or no thermometer has none",
+        [(z.zone_id, z.base_u, z.capacity) for z in _zl_zones]
+        == [("lower", _zl_house.lower_floor_heat_loss, _zl_house.lower_floor_thermal_mass)]
+        and _zl.split_zones(_tr_tm.ThermalParameters(), _zl_has) == ()
+        and _zl.split_zones(_zl_house, SimpleNamespace(lower_floor_temp_entity=None)) == (), f"{_zl_zones}")
+
+
+def _zl_state(lower, outdoor=0.0, sun=0.0):
+    return _tr_tm.ThermalState(room_temperature=21.0, lower_floor_temperature=lower, outdoor_temperature=outdoor, solar_radiation=sun)
+
+
+_zl_open = {
+    "dark, 6 K": len(_zl.measurable(_zl_zones, _zl_state(6.0))), "dark, under 6 K": len(_zl.measurable(_zl_zones, _zl_state(5.99))),
+    "sunlit": len(_zl.measurable(_zl_zones, _zl_state(20.0, sun=200.0))), "dark, 20 K": len(_zl.measurable(_zl_zones, _zl_state(20.0)))}
+R.check("an interval teaches a zone in the dark, from 6 K above the outdoor temperature on",
+        _zl_open == {"dark, 6 K": 1, "dark, under 6 K": 0, "sunlit": 0, "dark, 20 K": 1}, f"{_zl_open}")
+
+
+def _zl_fold(residual, held=_zl.Split(1.2, 5)):
+    return list(_zl.fold_splits(_zl_zones, {"lower": held}, 1.0, _zl_state(20.0), _zl_state(20.0 + residual), _zl_state(20.0), 0.5))
+
+
+_zl_folds = {r: _zl_fold(r) for r in (-0.1, 0.0, 0.1, 1.0, 1.01, -1.01, float("nan"), float("inf"))}
+R.check("a zone colder than predicted loses more than configured and a warmer one less, one sample each; "
+        "a residual past 1 K or not a number teaches nothing",
+        _zl_folds[-0.1][0][1].ratio > 1.2 > _zl_folds[0.1][0][1].ratio and abs(_zl_folds[0.0][0][1].ratio - 1.2) < 1e-12
+        and all(len(_zl_folds[r]) == 1 and _zl_folds[r][0][1].samples == 6 for r in (-0.1, 0.0, 0.1, 1.0))
+        and not any(_zl_folds[r] for r in (1.01, -1.01)) and [len(v) for v in _zl_folds.values()][-2:] == [0, 0], f"{_zl_folds}")
+_zl_ends = (_zl_fold(-0.9, _zl.Split(3.0, 5))[0][1].ratio, _zl_fold(0.9, _zl.Split(_zl.clipped(0.0), 5))[0][1].ratio)
+R.check("a fold never leaves the ratio's bounds, from either one",
+        _zl_ends == (_zl.clipped(99.0), _zl.clipped(0.0)), f"{_zl_ends}")
+
+_zl_set = _zl_coord(**_ZL_FLOORS, **_ZL_SENSOR)
+set_lower_split(_zl_set, 1.4, 9)
+_zl_cm._apply_split(_zl_set, "lower", _zl.Split(float("nan"), 50))
+_zl_kept = (tuple(lower_split(_zl_set)), _zl_set._thermal_params.lower_floor_loss_ratio)
+_zl_cm._apply_split(_zl_set, "lower", _zl.Split(99.0, 10))
+R.check("a ratio that is not a number leaves the split and the model as they were; one past the bounds is held at the bound in both",
+        _zl_kept == ((1.4, 9), 1.4) and lower_split(_zl_set).ratio == _zl_set._thermal_params.lower_floor_loss_ratio == _zl.clipped(99.0),
+        f"{_zl_kept} {lower_split(_zl_set)}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 

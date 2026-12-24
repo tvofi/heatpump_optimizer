@@ -6825,7 +6825,7 @@ def _pin_mpc_16fff8db_house():
 
 
 def _mpc_lower_logged(lower1):
-    """_async_learn_lower_floor_loss on a two-zone house over a 30-minute interval ending with the lower
+    """_async_learn_splits on a two-zone house over a 30-minute interval ending with the lower
     floor at ``lower1``; the levels of its "too large to be a heat loss error" records."""
     c = _mpc_coord({"sensor.lower": FakeState("20.0", unit="°C")}, upper_floor_thermal_mass=3.0,
                    lower_floor_thermal_mass=8.0, lower_floor_temp_entity="sensor.lower")
@@ -6841,7 +6841,7 @@ def _mpc_lower_logged(lower1):
 
 
 def _pin_mpc_16fff8db_lower():
-    """_async_learn_lower_floor_loss: a NaN residual is dropped silently, never reported as an oversized one;
+    """_async_learn_splits: a NaN residual is dropped silently, never reported as an oversized one;
     a 10 K residual is reported (16fff8db)."""
     return _mpc_lower_logged(float("nan")) == [] and _mpc_lower_logged(11.0) == ["DEBUG"]
 

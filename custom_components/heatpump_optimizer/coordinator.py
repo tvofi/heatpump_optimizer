@@ -124,11 +124,8 @@ from .const import (
     DEFAULT_HOUSE_HEAT_LOSS_SCALE,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
-    DEFAULT_LOWER_FLOOR_LOSS_RATIO,
     FACTORY_RESET_SCOPES,
     HEAT_LOSS_LEARNERS,
-    LOWER_FLOOR_LOSS_RATIO_MAX,
-    LOWER_FLOOR_LOSS_RATIO_MIN,
     MIXING_VALVE_WRITE_EPSILON,
     MODE_AUTO,
     MODE_COMFORT,
@@ -232,8 +229,9 @@ from . import external_heat as extheat
 from . import boost
 from .fabric_learning import (
     HOUSE_LOSS_ALPHA,
+    HOUSE_LOSS_MAX_RESIDUAL,
+    HOUSE_LOSS_MIN_DELTA,
     HeatLossLearned,
-    LEARNER_TRUST_REGION as _LEARNER_TRUST_REGION,
     carried_lower_zone, opening_lower_interval, slab_prior,
     fold_buffer_cooling,
     fold_house_heat_loss_step,
@@ -243,11 +241,13 @@ from .fabric_learning import (
     house_loss_terms as _house_loss_terms,
     joint_gains_moments,
     learned_zone_temperature as _learned_zone_temperature,
+    loss_residual_rejected,
     reanchor_learned,
     reset_joint_gains_moments,
     zone_capacity as _zone_capacity,
 )
-from . import circulation, issued_forecasts
+from . import circulation, issued_forecasts, zone_learning
+from .zone_learning import LOWER
 from . import cop_law
 from . import driving_grade
 from . import battery as battery_view
@@ -380,7 +380,6 @@ from .thermal_model import (
     channel_heating_steps,
     dhw_mixed_litres,
     is_sunlit_interval,
-    learner_newton_step,
     ROOMS_PARTIAL_FREEZE,
     learner_room_unread,
     learner_unmetered,
@@ -1277,6 +1276,46 @@ async def _replay_fabric(coord: Any, interval: FabricInterval, heat_kw: float | 
     return await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h, label, heat_kw)
 
 
+async def _async_learn_splits(coord: Any, interval: FabricInterval | None, span_heat_kw: float | None = None) -> bool:
+    """Each zone's share of the loss, from its own thermometer (``zone_learning``), on the house learner's contract.
+
+    Frozen with no indoor entity, as the house learner is: the replay couples
+    every zone to the first, which then starts at a stand-in.
+    """
+    ctx = _ctx_of(coord)
+    zones = zone_learning.split_zones(ctx._thermal_params, ctx._config)
+    if not zones:
+        return False
+    heat_kw, clean, frozen, fold = _replay_gate(coord, interval, span_heat_kw, learner_room_unread(
+        ctx._config, rooms.whole_since(coord, ctx._thermal_params.two_zone_enabled)) or coord._learning_frozen(
+        CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *(z.sensor_key for z in zones), CONF_THERMAL_POWER_ENTITY,
+        sample=learning_freeze.Sample.SPACE_HEAT,
+        evidence=_space_evidence(coord, coord._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED)))
+    if frozen:
+        coord._learner_freezes.note_freeze("lower", frozen)
+        return clean
+    observed = ctx._current_state
+    if interval is None or not fold or not (open_ := zone_learning.measurable(zones, interval.state)):
+        return clean
+    if (predicted := await _replay_fabric(coord, interval, heat_kw, "Lower floor loss")) is None:
+        return clean
+    for zone_id, split, residual, target in zone_learning.fold_splits(
+            open_, coord._splits, coord._house_heat_loss_scale, interval.state, observed, predicted, interval.dt_h):
+        _apply_split(coord, zone_id, split)
+        _LOGGER.debug("Learned %s loss split: residual %.3f°C over %.2fh suggests ratio %.3f, model now %.3f (%d samples)",
+                      zone_id, residual, interval.dt_h, target, split.ratio, split.samples)
+        if split.samples % 10 == 0:
+            await coord._async_save_thermal_learning()
+    return clean
+
+
+def _apply_split(coord: Any, zone_id: str, split: zone_learning.Split) -> None:
+    """Hold ``split`` and publish its ratio; a non-finite one leaves the split as it was."""
+    if math.isfinite(split.ratio):
+        coord._splits[zone_id] = split = split._replace(ratio=zone_learning.clipped(split.ratio))
+        _publish_params(coord, lower_floor_loss_ratio=split.ratio)
+
+
 async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
     """A heat counter's span, folded at its close on every learner's ANDed gates (#2261).
 
@@ -1301,7 +1340,7 @@ async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
             coord._measured_cop.refusal = COP_REFUSED_FROZEN
         return
     if close.lower:
-        await coord._async_learn_lower_floor_loss(close.interval, close.space_kw)
+        await _async_learn_splits(coord, close.interval, close.space_kw)
     if close.house:
         await coord._async_learn_house_heat_loss(close.interval, close.space_kw)
     if close.cop:
@@ -1747,36 +1786,11 @@ class ForecastArrays(NamedTuple):
 
 # House heat loss learning: the interval gates. The estimator, its step
 # constants and the folds are ``fabric_learning``'s.
-# Below this indoor/outdoor difference the residual says almost nothing about
-# UA and dividing by it amplifies sensor noise without limit.
-HOUSE_LOSS_MIN_DELTA = 6.0
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
 #: The interval learners' ``(min, max)`` sample length, which a heat counter's span lands inside.
 HOUSE_LOSS_SAMPLE_BOUNDS_H = (HOUSE_LOSS_MIN_SAMPLE_HOURS, HOUSE_LOSS_MAX_SAMPLE_HOURS)
 # What the re-anchor reads back; a store missing any is adopted on load.
 _HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
-# Residuals beyond this are a door left open, a wood stove, or a sensor glitch
-# rather than a heat loss error.
-HOUSE_LOSS_MAX_RESIDUAL = 1.0  # °C
-
-
-def _loss_residual_rejected(residual: float, what: str) -> bool:
-    """Whether a fabric-loss residual is too large to be a heat-loss error.
-
-    The one magnitude gate both loss learners fold behind; a refusal is
-    logged naming the learner (``what``), so the two cannot disagree on the
-    bound or on whether a refused sample is reported.
-    """
-    if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:
-        return False
-    _LOGGER.debug(
-        "Ignoring %s sample: residual %.2f°C is too large to be a heat loss error",
-        what,
-        residual,
-    )
-    return True
-
-
 #: The confidence one EWMA time constant (``1 / HOUSE_LOSS_ALPHA`` samples)
 #: reaches, about ``1 - 1/e``: from here on more of the scale is measurement
 #: than starting prior. Derived from the learner's constant, no tuning of its own.
@@ -3936,8 +3950,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._house_heat_loss_samples: int = 0
         self._last_house_sample: ThermalState | None = None
         self._last_house_sample_time: datetime | None = None
-        self._lower_floor_loss_ratio: float = DEFAULT_LOWER_FLOOR_LOSS_RATIO
-        self._lower_floor_loss_samples: int = 0
+        #: Each zone's learned share of the loss, by zone id (``zone_learning``).
+        self._splits: dict[str, zone_learning.Split] = {LOWER: zone_learning.Split()}
 
         self._thermal_learning_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass,
@@ -4683,13 +4697,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         n = [_stored_learner(stored, key, samples, apply) for key, samples, apply in (
             ("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_cooling_rate),
             ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_heat_loss_scale),
-            ("lower_floor_loss_ratio", "lower_floor_loss_samples", self._apply_lower_floor_loss_ratio),
+            ("lower_floor_loss_ratio", "lower_floor_loss_samples",
+             lambda ratio: _apply_split(self, LOWER, self._splits[LOWER]._replace(ratio=ratio))),
             (learns_cop(getattr(self, "_ctx", self)._config)
              and cop_law.scale_key(stored, getattr(self, "_ctx", self)._thermal_params.cop_map, _COP_STORE_KEY) or None,
              "cop_samples", self._apply_cop_scale))]
-        cur = (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples, self._cop_samples)
-        (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples,
-         self._cop_samples) = (c if v is None else v for v, c in zip(n, cur))
+        cur = (self._buffer_cooling_samples, self._house_heat_loss_samples, self._splits[LOWER].samples, self._cop_samples)
+        self._buffer_cooling_samples, self._house_heat_loss_samples, lower, self._cop_samples = (c if v is None else v for v, c in zip(n, cur))
+        self._splits[LOWER] = self._splits[LOWER]._replace(samples=lower)
 
     def _load_t4b_learners(self, stored: dict[str, Any]) -> None:
         """Parse the additive learners' keys (#12 #17 #36 #53 #2).
@@ -4744,8 +4759,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **self._heat_loss_anchors(),
             "house_heat_loss_scale": self._house_heat_loss_scale,
             "house_heat_loss_samples": self._house_heat_loss_samples,
-            "lower_floor_loss_ratio": self._lower_floor_loss_ratio,
-            "lower_floor_loss_samples": self._lower_floor_loss_samples,
+            "lower_floor_loss_ratio": self._splits[LOWER].ratio,
+            "lower_floor_loss_samples": self._splits[LOWER].samples,
             # Every plan is priced through the COP curve, so a learned
             # correction that evaporated on restart silently re-based
             # all costs on the nameplate figure.
@@ -5497,12 +5512,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._house_heat_loss_scale = float(np.clip(scale, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
         _publish_params(self, house_heat_loss_scale=self._house_heat_loss_scale)
 
-    @_refuses_non_finite
-    def _apply_lower_floor_loss_ratio(self, ratio: float) -> None:
-        """Clamp the learned zone split and push it to the model."""
-        self._lower_floor_loss_ratio = float(np.clip(ratio, LOWER_FLOOR_LOSS_RATIO_MIN, LOWER_FLOOR_LOSS_RATIO_MAX))
-        _publish_params(self, lower_floor_loss_ratio=self._lower_floor_loss_ratio)
-
     def _void_heat_loss_learners(self, learners: Sequence[str], why: str) -> bool:
         """The one void path (a zone-sensor swap, the reset action): each named learner to 1.0, no samples."""
         if HEAT_LOSS_LEARNERS[0] in learners:
@@ -5510,8 +5519,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._house_heat_loss_samples = 0
             reset_joint_gains_moments(self)
         if HEAT_LOSS_LEARNERS[1] in learners:
-            self._apply_lower_floor_loss_ratio(DEFAULT_LOWER_FLOOR_LOSS_RATIO)
-            self._lower_floor_loss_samples = 0
+            _apply_split(self, LOWER, zone_learning.Split())
         for learner in learners:
             _LOGGER.warning("Learned %s reset to the configuration: %s", learner, why)
         return bool(learners)
@@ -5526,7 +5534,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The ``_HEAT_LOSS_ANCHOR_KEYS`` as the configuration in force writes them."""
         ctx = getattr(self, "_ctx", self)
         return heat_loss_anchors(
-            ctx._thermal_params, ctx._config, heat_energy.meter_of(self).earned, self._lower_floor_loss_ratio
+            ctx._thermal_params, ctx._config, heat_energy.meter_of(self).earned, self._splits[LOWER].ratio
         )
 
     def _reanchor_house_heat_loss_scale(self, stored: Mapping[str, Any]) -> bool:
@@ -5555,22 +5563,21 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         re-expressed at the voided ratio so the law cannot write it back. Returns
         whether the stored state changed, so callers can gate the one write."""
         heat_energy.meter_of(self).restore_basis(stored.get("house_heat_loss_basis"))
-        ratio_was, lower_then = self._lower_floor_loss_ratio, finite_float(stored.get("lower_floor_loss_anchor"), 0.0)
+        ratio_was, lower_then = self._splits[LOWER].ratio, finite_float(stored.get("lower_floor_loss_anchor"), 0.0)
         fitted = swapped_learners(stored.get("heat_loss_zone_entities"), self._heat_loss_anchors()["heat_loss_zone_entities"])
         swapped = self._void_heat_loss_learners([k for k in HEAT_LOSS_LEARNERS if k in fitted], "its temperature sensor changed")
-        anchor = finite_float(stored.get("house_heat_loss_anchor"), 0.0) - lower_then * (ratio_was - self._lower_floor_loss_ratio)
+        anchor = finite_float(stored.get("house_heat_loss_anchor"), 0.0) - lower_then * (ratio_was - self._splits[LOWER].ratio)
         learned = reanchor_learned(
-            HeatLossLearned(self._house_heat_loss_scale, self._house_heat_loss_samples,
-                            self._lower_floor_loss_ratio, self._lower_floor_loss_samples),
+            HeatLossLearned(self._house_heat_loss_scale, self._house_heat_loss_samples, *self._splits[LOWER]),
             (anchor, lower_then), stored.get("house_heat_loss_basis"), self._heat_loss_anchors(),
         )
         if learned is None:
             # Below the gate, or a pre-fix store with no anchor to re-express,
             # which the caller adopts on its next save.
             return swapped
-        self._house_heat_loss_samples, self._lower_floor_loss_samples = learned.scale_samples, learned.ratio_samples
+        self._house_heat_loss_samples = learned.scale_samples
         self._apply_house_heat_loss_scale(learned.scale)
-        self._apply_lower_floor_loss_ratio(learned.ratio)
+        _apply_split(self, LOWER, zone_learning.Split(learned.ratio, learned.ratio_samples))
         return True
 
     async def _async_learn_buffer_cooling(self, buffer_temp: float) -> None:
@@ -5747,7 +5754,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return clean
         if not fold:
             return clean
-        if _loss_residual_rejected(residual, "house heat loss"):
+        if loss_residual_rejected(residual, "house heat loss"):
             return clean
 
         # T4b (#36 #53): sunny intervals inform solar aperture; dark ones (#2223) feed internal gains.
@@ -5794,7 +5801,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         prior_at, opening = self._last_house_sample_time, self._last_house_sample
         interval = await _closed_carrying_lower_zone(self)
         await _observe_hybrid_interval(self, interval, opening, prior_at)
-        clean = {"lower": await self._async_learn_lower_floor_loss(interval)}
+        clean = {"lower": await _async_learn_splits(self, interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
 
         # Observed COP (a power entity only), saved on the house learner's
@@ -5807,89 +5814,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_save_thermal_learning()
         await boost.persist_room_source(self, self.effective_config, throttle=True)
         return await _propagated_slab(self, prior, prior_at, interval) if slab_unsensed else None
-
-    async def _async_learn_lower_floor_loss(
-        self, interval: FabricInterval | None, span_heat_kw: float | None = None
-    ) -> bool:
-        """Redistribute the heat loss between the two zones (item 31).
-
-        Only reachable with a real lower-floor sensor: without one the lower zone is
-        the floor return-water estimate, derived from the slab's own sensor, so it
-        would fit the model's own prior. Frozen with no indoor entity, as the house
-        learner is (``learner_room_unread``): the replay couples the lower zone to an
-        upper one started at the house state, the 21.0 stand-in. Item 30 makes it measurable.
-
-        The split, not the level. ``house_heat_loss_scale`` multiplies both zones
-        and is fitted from the upper one; this ratio multiplies only the lower.
-        Two parameters against two independent measurements, so neither can
-        absorb the other's error and drift.
-
-        Same Newton step as the house learner, taken about the lower zone:
-        predicted lower-zone change is linear in its own U with slope
-        ``-(T_lower - T_out)·Δt / C_lower``, over the house learner's ``interval``,
-        or its counter span with ``span_heat_kw`` (the house learner's contract).
-        """
-        ctx = getattr(self, "_ctx", self)
-        params = ctx._thermal_params
-        observed = ctx._current_state.lower_floor_temperature
-
-        if not params.two_zone_enabled or not ctx._config.lower_floor_temp_entity:
-            return False
-        heat_kw, clean, frozen, fold = _replay_gate(self, interval, span_heat_kw, learner_room_unread(
-            ctx._config, rooms.whole_since(self, params.two_zone_enabled)) or self._learning_frozen(
-            CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY,
-            sample=learning_freeze.Sample.SPACE_HEAT,
-            evidence=_space_evidence(self, self._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED),
-        ))
-        if frozen:
-            self._learner_freezes.note_freeze("lower", frozen)
-            return clean
-        if interval is None or observed is None or not fold:
-            return clean
-        previous_state, dt_h = interval.state, interval.dt_h
-        delta_t = previous_state.lower_floor_temperature - previous_state.outdoor_temperature
-        # #2223: the same dark gate; the lower replay carries the same sun term.
-        if delta_t < HOUSE_LOSS_MIN_DELTA or is_sunlit_interval(previous_state.solar_radiation):
-            return clean
-
-        # Same physics as the solve when #53 is on; inert when off.
-        predicted_state = await _replay_fabric(self, interval, heat_kw, "Lower floor loss")
-        if predicted_state is None:
-            return clean
-
-        residual = observed - predicted_state.lower_floor_temperature
-        if not np.isfinite(residual):
-            return clean
-        if _loss_residual_rejected(residual, "lower floor loss"):
-            return clean
-
-        base_u = params.lower_floor_heat_loss * self._house_heat_loss_scale
-        capacity = params.lower_floor_thermal_mass
-        step = learner_newton_step(
-            self._lower_floor_loss_ratio,
-            base_u, capacity, residual, delta_t, dt_h,
-            trust_region=_LEARNER_TRUST_REGION,
-            alpha=HOUSE_LOSS_ALPHA,
-        )
-        if step is None:
-            return clean
-        target_ratio, new_ratio = step
-        self._apply_lower_floor_loss_ratio(new_ratio)
-        self._lower_floor_loss_samples += 1
-
-        _LOGGER.debug(
-            "Learned lower floor loss split: residual %.3f°C over %.2fh at "
-            "ΔT=%.1f°C suggests ratio %.3f, model now %.3f (%d samples)",
-            residual,
-            dt_h,
-            delta_t,
-            target_ratio,
-            self._lower_floor_loss_ratio,
-            self._lower_floor_loss_samples,
-        )
-        if self._lower_floor_loss_samples % 10 == 0:
-            await self._async_save_thermal_learning()
-        return clean
 
     def _check_pump_mode_expired(self) -> None:
         """Say so when the mode entity has gone quiet long enough to stop acting.
@@ -7704,12 +7628,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "house_heat_loss_effective": _effective_house_heat_loss(
                 ctx._thermal_params, self._house_heat_loss_scale
             ),
-            "lower_floor_loss_ratio": round(self._lower_floor_loss_ratio, 3),
-            "lower_floor_loss_samples": self._lower_floor_loss_samples,
-            "lower_floor_loss_learned": self._lower_floor_loss_samples > 0,
+            "lower_floor_loss_ratio": round((lower := self._splits[LOWER]).ratio, 3),
+            "lower_floor_loss_samples": lower.samples,
+            "lower_floor_loss_learned": lower.samples > 0,
             "learner_progress": learner_progress_view(
                 ctx._current_state, ctx._thermal_params, ctx._config, snaps,
-                (self._house_heat_loss_samples, self._lower_floor_loss_samples, self._solar_aperture["n"]),
+                (self._house_heat_loss_samples, lower.samples, self._solar_aperture["n"]),
                 {k: boost.learning_freeze(self, r) for k, r in self._learner_freezes.items()}),
             "cop_scale": round(self._cop_scale, 3),
             **cop_law.basis_view(ctx._thermal_params.cop_map),

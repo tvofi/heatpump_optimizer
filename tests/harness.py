@@ -751,20 +751,23 @@ class LowerSplit(NamedTuple):
 
 def lower_split(coord: Any) -> LowerSplit:
     """What ``coord`` has learned of the lower floor's share of the heat loss."""
-    return LowerSplit(coord._lower_floor_loss_ratio, coord._lower_floor_loss_samples)
+    return LowerSplit(*coord._splits["lower"])
 
 
 def set_lower_split(coord: Any, ratio: float | None = None, samples: int | None = None) -> None:
     """Put ``coord`` at a learned ratio, through its own setter, or a sample count, or both."""
-    if ratio is not None:
-        coord._apply_lower_floor_loss_ratio(ratio)
-    if samples is not None:
-        coord._lower_floor_loss_samples = samples
+    from heatpump_optimizer.coordinator import _apply_split
+
+    held = coord._splits["lower"]
+    _apply_split(coord, "lower", held._replace(
+        ratio=held.ratio if ratio is None else ratio, samples=held.samples if samples is None else samples))
 
 
 async def learn_lower(coord: Any, interval: Any, span_heat_kw: float | None = None) -> bool:
     """One run of the lower floor's learner over ``interval``."""
-    return await coord._async_learn_lower_floor_loss(interval, span_heat_kw)
+    from heatpump_optimizer.coordinator import _async_learn_splits
+
+    return await _async_learn_splits(coord, interval, span_heat_kw)
 
 
 def minutes_ago(minutes: float, now: datetime | None = None) -> datetime:
