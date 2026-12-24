@@ -13,7 +13,10 @@ WHAT IT READS: the refs `git ls-remote` lists (branches, tags, pull request head
 Each is fetched under refs/origin-scan/, judged by content_guard.judge_push against main and every commit already judged, and
 the fetched ref is dropped. `seed` records the refs as they stand without reading them: for the day a full scan was done by hand.
 
-OUTPUT: `ORIGIN-LEAK <ref> <sha8> <class> <path> <n>` for each finding, never the matched text, and `ORIGIN-UNREAD <ref> <why>`
+The name of every ref is judged too, each pass, whether its commit is new or not.
+
+OUTPUT: `ORIGIN-LEAK <ref> <sha8> <class> <path> <n>` for each finding, never the matched text, the path `(ref name)` for the
+name itself, and `ORIGIN-UNREAD <ref> <why>`
 for a ref it could not judge. A finding stands until its ref is gone or moved, or is accepted by `accept` at that commit.
 Exit 0 with nothing to say, 1 with lines, 2 when origin could not be listed. Unread refs are tried again next pass.
 A pass ends at --refs or on its --budget, keeps what it judged, and says `ORIGIN-LEFT <n>`; the next goes on behind the last ref it judged.
@@ -60,8 +63,8 @@ def load(state: Path) -> dict:
     try:
         d = json.loads((state / "origin-scan.json").read_text())
     except FileNotFoundError:
-        return {"seen": {}, "found": {}, "accepted": {}, "cursor": ""}
-    return {"seen": d["seen"], "found": d["found"], "accepted": d.get("accepted", {}), "cursor": d.get("cursor", "")}
+        return {"seen": {}, "found": {}, "accepted": {}, "cursor": "", "names": {}}
+    return {"seen": d["seen"], "found": d["found"], "accepted": d.get("accepted", {}), "cursor": d.get("cursor", ""), "names": d.get("names", {})}
 
 
 def save(state: Path, d: dict) -> None:
@@ -70,6 +73,16 @@ def save(state: Path, d: dict) -> None:
     with os.fdopen(fd, "w") as fh:
         json.dump(d, fh, indent=0, sort_keys=True)
     os.replace(tmp, state / "origin-scan.json")
+
+
+def leaking_names(live: dict[str, str], ident) -> dict[str, dict]:
+    """{ref: its commit and one line per class} for each ref whose own name publishes a host. A clean chunk is judged once."""
+    refs, out = sorted(live), {}
+    for i in range(0, len(refs), cg.CHUNK):
+        part = refs[i:i + cg.CHUNK]
+        if rp.leaks("\n".join(part), ident):
+            out.update({r: {"sha": live[r], "lines": [f"{c} (ref name) 1" for c in got]} for r in part if (got := rp.leaks(r, ident))})
+    return out
 
 
 def scan(repo: str, remote: str, state: Path, budget: float, out=print, limit: int = 400) -> int:
@@ -137,18 +150,19 @@ def scan(repo: str, remote: str, state: Path, budget: float, out=print, limit: i
         save(state, d)
     d["found"] = {r: f for r, f in d["found"].items() if r in live}
     d["seen"] = {r: s for r, s in d["seen"].items() if r in live}
+    d["names"] = leaking_names(live, ident)
     save(state, d)
     n = 0
-    for ref, f in sorted(d["found"].items()):
+    for ref, f in sorted([*d["found"].items(), *d["names"].items()], key=lambda x: x[0]):
         if d["accepted"].get(ref, {}).get("sha") == f["sha"]:
             continue
-        shown = "(name withheld)" if rp.leaks(ref, ident) else ref
+        shown = "(name withheld)" if ref in d["names"] else ref
         for ln in f["lines"]:
             n += 1
             out(f"ORIGIN-LEAK {shown} {f['sha'][:8]} {ln}")
     for ref, why in sorted(unread.items()):
         n += 1
-        out(f"ORIGIN-UNREAD {ref} {why}")
+        out(f"ORIGIN-UNREAD {'(name withheld)' if ref in d['names'] else ref} {why}")
     if waiting:
         n += 1
         out(f"ORIGIN-LEFT {waiting} ref(s) that moved are not judged yet")
@@ -174,10 +188,11 @@ def main(argv: list[str]) -> int:
     if a.cmd == "seed":
         d["seen"] = listed(a.repo, a.remote)
     else:
-        if not a.why or a.ref not in d["found"]:
+        stands = d["found"].get(a.ref) or d["names"].get(a.ref)
+        if not a.why or not stands:
             print("origin_scan: REFUSE: accept names a ref that stands as a finding, and why", file=sys.stderr)
             return 1
-        d["accepted"][a.ref] = {"sha": d["found"][a.ref]["sha"], "why": a.why}
+        d["accepted"][a.ref] = {"sha": stands["sha"], "why": a.why}
     save(a.state, d)
     print(f"origin_scan: {a.cmd}: {len(d['seen'])} ref(s) recorded, {len(d['found'])} standing, {len(d['accepted'])} accepted")
     return 0
@@ -275,6 +290,27 @@ def self_test() -> int:
         ok("... and the next goes on behind it, though the first has moved again", list(dict.fromkeys(ln.split()[1] for ln in run(limit=1)[1])), ["refs/heads/late", "refs/heads/z", "1"])
         ok("... and the next pass has them", {ln.split()[1] for ln in run()[1]}, {"refs/heads/late", "refs/heads/z"})
         ok("nothing is left behind here", git(here, "for-each-ref", SCRATCH + "n/"), "")
+        for r in ("late", "z"):
+            git(seat, "push", "-q", "origin", f":refs/heads/{r}")
+        os.environ.update(HOME=path, USER="somebody", LOGNAME="somebody")
+        git(seat, "push", "-q", "--no-verify", "origin", "main:refs/heads/h0", "main:refs/heads/-Users-" + "somebody-x")
+        tip = git(seat, "rev-parse", "main").strip()
+        rc, got = run()
+        ok("a ref whose own name is the finding is named by its commit, never spelled, though that commit was judged before",
+           (rc, {ln.rsplit(" ", 4)[0] for ln in got}, {ln[-13:] for ln in got}, "somebody" in "".join(got)),
+           (1, {f"ORIGIN-LEAK (name withheld) {tip[:8]}"}, {" (ref name) 1"}, False))
+        ok("... and stands on the next pass", run(), (rc, got))
+        stuck, real = [], git
+        try:
+            globals()["git"] = lambda repo, *a, **k: "" if a[0] == "rev-parse" and a[-1].startswith(SCRATCH + "n/") else real(repo, *a, **k)
+            scan(here, "origin", Path(t, "s3"), 60, stuck.append)
+        finally:
+            globals()["git"] = real
+        ok("... nor spelled when it cannot be read", (sum(ln.startswith("ORIGIN-UNREAD (name withheld)") for ln in stuck), "somebody" in "".join(stuck)), (1, False))
+        main(["accept", "--state", str(state), "--ref", "refs/heads/-Users-" + "somebody-x", "--why", "ruled"])
+        ok("... is quiet once accepted", run(), (0, []))
+        git(seat, "push", "-q", "origin", ":refs/heads/-Users-" + "somebody-x")
+        ok("... and gone with the ref", (run(), load(state)["names"]), ((0, []), {}))
         got = []
         ok("a remote that does not answer is not a clean pass", (scan(here, t + "/none", state, 60, got.append), got[0].split()[0]), (2, "ORIGIN-UNREAD"))
         main(["seed", "--state", str(Path(t, "s2"))] + ["-C", here])

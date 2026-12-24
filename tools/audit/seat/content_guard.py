@@ -10,11 +10,11 @@ ref_privacy.py's `guard` judges a ref's name, its commits' messages and their id
 and `guard --commits` calls it, so each path that pushes through the guard is read here too.
 
 WHAT IT READS: every blob that <head>'s commits, or <tree>, hold and <base> (default origin/main) does not. A line that a later
-commit takes out is still seen. Another branch that holds a commit clears nothing: nobody may have judged it there. A line
+commit takes out is still seen, and so is the name of each file one of those commits adds, whatever the file holds. Another branch that holds a commit clears nothing: nobody may have judged it there. A line
 main holds in any file is public already and is not charged. A gzip blob is judged decompressed.
 
 THE HOOK judges a push no script of ours makes: a `git push` typed in a cloud seat or here. It charges only what the push
-adds: blobs and commit messages no ref of that remote holds, and in them lines that the commits the push builds on do not
+adds: the names of the refs it writes, blobs and commit messages no ref of that remote holds, and in them lines that the commits the push builds on do not
 hold in the same file. .claude/hooks/session-start.sh installs it in each clone, as it does the merge drivers. `--no-verify`
 and a push through the GitHub API pass it by; origin_scan.py reads what arrived.
 
@@ -89,11 +89,14 @@ def read_new(repo: str, tree: str | None, heads: list[str], known: list[str], me
             built_on.append(sha[1:])
         elif path or messages:
             want.setdefault(sha, path)
+    names = added_names(repo, revs)
     raw = git(repo, "diff", "--raw", "--no-abbrev", "--no-renames", heads[0], tree) if tree else b""
     for ln in raw.decode("utf-8", "replace").splitlines():
-        m = re.match(r":\d+ (\d+) \w+ (\w+) [AMT]\t(.*)", ln)
+        m = re.match(r":\d+ (\d+) \w+ (\w+) ([AMT])\t(.*)", ln)
+        if m and m[3] == "A":
+            names.append(m[4])
         if m and m[1] != "160000":
-            want.setdefault(m[2], m[3])
+            want.setdefault(m[2], m[4])
     r = subprocess.run(["git", "-C", repo, "cat-file", "--batch"], input="\n".join(want).encode() + b"\n" * bool(want),
                        capture_output=True)
     if r.returncode:
@@ -109,7 +112,20 @@ def read_new(repo: str, tree: str | None, heads: list[str], known: list[str], me
             out.append((path or "(blob)", raw[end + 1:at - 1]))
         elif messages and kind in (b"commit", b"tag"):  # the headers' identities are ref_privacy.py's own arm
             out.append((f"{kind.decode()} {sha[:8]}", raw[end + 1:at - 1].partition(b"\n\n")[2]))
-    return out, built_on
+    judged = {path for path, _ in out}
+    return out + [(n, b"") for n in dict.fromkeys(names) if n not in judged], built_on
+
+
+def added_names(repo: str, revs: str) -> list[str]:
+    """Each path a commit of <revs> (rev-list's stdin) holds and none of its parents does. A blob is listed once, under one
+    path, and not at all when it is known: a second name of it, an empty file and a rename are seen only here."""
+    new = subprocess.run(["git", "-C", repo, "rev-list", "--stdin"], input=revs.encode(), capture_output=True)
+    diff = subprocess.run(["git", "-C", repo, "diff-tree", "--stdin", "--no-commit-id", "-r", "--root", "-c", "--no-renames", "--raw", "-z"],
+                          input=new.stdout, capture_output=True)
+    if new.returncode or diff.returncode:
+        raise Unread(f"git {'rev-list' if new.returncode else 'diff-tree'} rc={new.returncode or diff.returncode}")
+    part = iter(diff.stdout.decode("utf-8", "replace").split("\0"))
+    return [path for head, path in zip(part, part) if set(head.rsplit(" ", 1)[-1]) == {"A"}]
 
 
 def on_main(repo: str, lines: list[str]) -> set[str]:
@@ -252,6 +268,12 @@ def pre_push(remote: str, repo: str = ".") -> int:
     heads = [r[1] for r in rows if len(r) == 4 and not ZERO.match(r[1])]
     if not heads:
         return 0
+    import ref_privacy as rp
+    ident = rp.Identity.of_host()
+    bad = [f"REF-NAME {c} (name withheld)" for r in rows if len(r) == 4 and not ZERO.match(r[1]) for c in rp.leaks(r[2], ident)]
+    if bad:  # a deletion is let through: it is how such a ref goes away
+        print("\n".join([*bad, "pre-push: refused. The name of a ref is published as its content is: push to another name."]), file=sys.stderr)
+        return 1
     try:
         known = tracked(repo, remote)
         have = [r[3] for r in rows if len(r) == 4 and not ZERO.match(r[3])
@@ -373,6 +395,7 @@ def self_test() -> int:
         ok("another branch holding the leak does not clear it", "home-directory" in seen(), True)
         g("update-ref", "refs/remotes/origin/main", "HEAD")
         ok("main's own commits are not charged", seen(), set())
+        name_test(g, d, ident, ok)
         hook_test(d, g, put, env, ok)
         g("update-ref", "-d", "refs/remotes/origin/main")
         try:
@@ -383,6 +406,42 @@ def self_test() -> int:
         ok("no origin/main refuses", got, "refused")
     print(f"SELF-TEST {'FAIL ' + str(bad) if bad else 'PASS'}")
     return 1 if bad else 0
+
+
+def name_test(g, d: str, ident, ok) -> None:
+    """A file's name is judged at the commit that adds it, whatever the file holds: each case's content is on main or is empty."""
+    tip, bad = g("rev-parse", "HEAD"), "-Users-" + "somebody-n/x"
+
+    def commit(paths, *parents):
+        """A commit on <parents> whose tree is main's and <paths>, {path: blob}."""
+        g("read-tree", tip)
+        for path, blob in paths.items():
+            g("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
+        return g("commit-tree", g("write-tree"), *(x for p in parents or (tip,) for x in ("-p", p)), "-m", "c")
+
+    held, empty = g("rev-parse", "HEAD:a"), g("hash-object", "-w", "--stdin")
+    plain, named = (g("commit-tree", g("rev-parse", c + "^{tree}"), "-m", "a root") for c in (tip, commit({"z/" + bad: held})))
+    twice = subprocess.run(["git", "-C", d, "hash-object", "-w", "--stdin"], input="new here\n", capture_output=True, text=True).stdout.strip()
+    named_once = commit({bad: held})
+    for label, head, want in (("a leaking name on content main holds", named_once, True), ("null: a plain name on it", commit({"n/x": held}), False),
+                              ("a leaking name on an empty file", commit({bad: empty}), True), ("null: a plain name on one", commit({"n/x": empty}), False),
+                              ("the second name of one new blob", commit({"-A": twice, bad: twice}), True),
+                              ("a leaking name a later commit takes out", commit({}, named_once), True),
+                              ("a leaking name only a merge adds", commit({bad: held}, commit({"b": held}), commit({"c": held})), True),
+                              ("null: a merge that adds plain names", commit({"b": held, "c": held}, commit({"b": held}), commit({"c": held})), False),
+                              ("a leaking name in a root commit", named, True), ("null: a root commit of plain names", plain, False)):
+        said = refusal(d, head, ident=ident)
+        ok(f"name: {label}", ([ln.split()[1] for ln in said if "(name withheld)" in ln] != [], "somebody" in "".join(said)), (want, False))
+    g("read-tree", tip)
+    for path in ("-A", bad):
+        g("update-index", "--add", "--cacheinfo", f"100644,{twice},{path}")
+    said = refusal(d, tip, tree=g("write-tree"), ident=ident)
+    ok("name: the second name of one new blob in a tree not committed yet", (len(said) > 0, "somebody" in "".join(said)), (True, False))
+    g("update-ref", "refs/heads/named", named_once)
+    on_top = commit({bad: held, "n/y": held}, named_once)
+    ok("name: null: a commit on top of a published name is not charged for it", judge_push(d, [on_top], [named_once], ident), Counter())
+    g("update-ref", "-d", "refs/heads/named")
+    g("read-tree", tip)
 
 
 def hook_test(d: str, g, put, env, ok) -> None:
@@ -424,6 +483,17 @@ def hook_test(d: str, g, put, env, ok) -> None:
     g("commit", "-qam", "takes it out again")
     push("a line a later commit takes out", "refused", "origin", "HEAD:refs/heads/two")
     push("a deletion", "sent", "origin", ":refs/heads/one")
+    named_ref = "refs/heads/-Users-" + "somebody-x"
+    r = subprocess.run(["git", "-C", d, "push", "origin", f"{good}:{named_ref}"], capture_output=True, text=True, env={**env, "PATH": py + ":" + env.get("PATH", "")})
+    ours = [ln for ln in r.stderr.splitlines() if ln.startswith(("REF-NAME", "pre-push:"))]
+    ok("hook: a ref whose own name is the finding is refused, and the name is not in what the hook says",
+       (r.returncode != 0, len(ours) > 1, "somebody" in "".join(ours)), (True, True, False))
+    push("null: the same commit under a plain name", "sent", "origin", good + ":refs/heads/h0")
+    push("one such name among plain ones", "refused", "origin", good + ":refs/heads/h1", f"{good}:{named_ref}")
+    g("push", "-q", "--no-verify", "origin", f"{good}:{named_ref}")
+    push("the deletion of such a ref, beside a plain push", "sent", "origin", ":" + named_ref, good + ":refs/heads/h1")
+    g("push", "-q", "--no-verify", "origin", ":refs/heads/h1")
+    g("push", "-q", "--no-verify", "origin", ":refs/heads/h0")
     g("reset", "-q", "--hard", good)
     g("commit", "-q", "--allow-empty", "-m", "from " + path)
     push("a commit message", "refused", "origin", "HEAD:refs/heads/two")
