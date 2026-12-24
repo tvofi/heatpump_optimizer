@@ -4638,6 +4638,72 @@ def _p2_registry(sources):
                  "wood_fuel.py::_wood_override_fuel":
                      "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
              }),
+        # #4709: one savings percentage. The plan and the settled rows each
+        # divided by their own baseline, clipped and guarded differently.
+        dict(fact="savings_percentage", finding="#4709",
+             match=_p2_match_node(
+                 (ast.BinOp,), r"baseline",
+                 lambda n: isinstance(n.op, (ast.Mult, ast.Div))
+                 and any(getattr(x, "value", None) == 100 for x in ast.walk(n))
+                 and any(isinstance(getattr(x, "op", None), ast.Div) for x in ast.walk(n))),
+             owners=["ledger.py::savings_pct"], dispositions={}),
+        # #4664: PV surplus covers min(draw, surplus) of a draw, at the export
+        # price. pv.covered_share owns the share and pv.paid_price the price.
+        dict(fact="pv_covered_price", finding="#4664",
+             match=_p2_match_node(
+                 (ast.Call,), r"surplus",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None)) in ("min", "minimum")),
+             owners=["pv.py::covered_share", "pv.py::paid_price"],
+             dispositions={
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.energy_cost":
+                     "the solve's vectorised objective: the same piecewise cost "
+                     "inline, row sums bit for bit on every backend",
+                 "optimizer.py::HeatPumpOptimizer._pv_self_consumed":
+                     "the surplus energy a plan draws, kWh: no price",
+                 "pv.py::blended_block_prices":
+                     "the hot-water planner's rank price for a block of fixed "
+                     "power, per step before any plan draws",
+             }),
+        # #4707: what a schedule costs, power times price times step.
+        dict(fact="plan_spend", finding="#4707",
+             match=_p2_match_node(
+                 (ast.Call,), r"price.*\*|\*.*price",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None))
+                 in ("sum", "fsum", "dot", "row_sums")),
+             owners=["plan_slots.py::spend"],
+             dispositions={
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.grid_only_cost":
+                     "the solve's vectorised objective, not a published figure",
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.energy_cost":
+                     "the solve's vectorised objective, not a published figure",
+                 "dhw_charges.py::commit_charges.cost":
+                     "ranks candidate charges at the planning prices; publishes nothing",
+             }),
+        # #4559 (P8): a money figure's currency keeps the adopted code while
+        # the feed is down, so figure_currency is called with it.
+        dict(fact="adopted_currency_passed", finding="#4559",
+             match=_p2_match_node(
+                 (ast.Call,), r"^figure_currency\(",
+                 lambda n: getattr(n.func, "id", None) == "figure_currency"
+                 and len(n.args) < 3 and not any(k.arg == "adopted" for k in n.keywords)),
+             owners=["currency.py::figure_currency"],
+             dispositions={
+                 "coordinator.py::HeatPumpOptimizerCoordinator.__init__":
+                     "construction: no code adopted yet",
+                 "scenario_offer.py::run_config_scenario_step":
+                     "the initial config flow: no entry, so nothing adopted",
+             }),
+        # #4571: the meter floor judges the lines its row publishes. Every
+        # caller is listed; the line names themselves have no shape of their own.
+        dict(fact="meter_floor_rows", finding="#4571",
+             match=_p2_match_node(
+                 (ast.Call,), r"^below_meter_floor\(",
+                 lambda n: getattr(n.func, "id", None) == "below_meter_floor"),
+             owners=["ledger.py::below_meter_floor"],
+             dispositions={
+                 "ledger.py::build_savings_row":
+                     "reads the row's own baseline_name and actual_name",
+             }),
     ]
 
 
@@ -4892,6 +4958,22 @@ _P2_PLANTS["slot_floor_rule"] = (
     "\n\ndef _p2_plant(now):\n"
     "    return now.replace(minute=now.minute - now.minute % 15,"
     " second=0, microsecond=0)\n"
+)
+_P2_PLANTS["savings_percentage"] = (
+    "\n\ndef _p2_plant(saved, baseline):\n    return saved / baseline * 100.0\n"
+)
+_P2_PLANTS["pv_covered_price"] = (
+    "\n\ndef _p2_plant(draw, surplus):\n    return min(draw, surplus) / draw\n"
+)
+_P2_PLANTS["plan_spend"] = (
+    "\n\ndef _p2_plant(powers, prices, dt):\n"
+    "    return sum(p * price for p, price in zip(powers, prices)) * dt\n"
+)
+_P2_PLANTS["adopted_currency_passed"] = (
+    "\n\ndef _p2_plant(hass, feed):\n    return figure_currency(hass, feed)\n"
+)
+_P2_PLANTS["meter_floor_rows"] = (
+    "\n\ndef _p2_plant(booked, metered):\n    return below_meter_floor(booked, metered)\n"
 )
 _P2_PLANTS["supply_switch_reading"] = (
     "\n\ndef _p2_plant(inp):\n    return supply_switch(inp).state == \"on\"\n"
@@ -14904,6 +14986,8 @@ def _sav_store(*, wood=True, wood_basis=True, priced=True, hybrid_unpriced=False
                 unpriced = start.month == 12 and hour == 5
                 snap.update(hybrid_basis=True, fuel={"hybrid": [None if unpriced else 0.0, 1.0]})
             led.observe_spot_and_settle_savings(start + timedelta(hours=hour), 1.0, snap, 1.2, 1.0)
+    if wood and not wood_basis:  # nor did that release stamp the fuel account
+        del led.months["2026-12"]["meta"][_sav_ledger_mod.FUEL_ACCOUNT_META]
     for key, basis in (("2026-11", closed_basis), ("2026-12", open_basis)):
         if basis is not None:
             led.months[key]["meta"][_sav_ledger_mod.REFERENCE_BASIS_META] = {"sum": float(basis), "count": 1}
@@ -18563,6 +18647,7 @@ async def _r11ul_cycle(hass):
     out["scheduled"] = any("scenario_backfill" in str(name) for name in entry.background_tasks)
     # #4469: per-entry state belongs to the entry's runtime data, not hass.data.
     out["held"] = [key for key, held in hass.data.items() if isinstance(held, dict) and entry.entry_id in held]
+    tasks = entry.runtime_data.tasks
     try:
         out["ok"] = await ha_unload_entry(integration, hass, entry)
         out["err"] = ""
@@ -18570,7 +18655,7 @@ async def _r11ul_cycle(hass):
         out["ok"] = False
         out["err"] = f"{type(err).__name__}: {err}"
     out["state"] = entry.state
-    out["dropped"] = (task := _r11ul_so._BACKFILL_TASKS.get(entry)) is None or task.done()
+    out["dropped"] = all(task.done() for task in tasks._kept)
     return out
 
 
@@ -48307,6 +48392,8 @@ _egb3_resolve = {
     "_fold_away(self._away_state, ctx._opt_config)": ("coordinator", "_fold_away"),
     "rooms.published(rooms.readings_of(self), rooms.lift_of(self))": ("rooms", "published"),
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
+    "published_plan.unsolved_payload(self._current_action)": ("published_plan", "unsolved_payload"),
+    "published_plan.solved_payload(result, self._current_action, active=action_heating_channels(self._current_action), params=ctx._thermal_params, dt_hours=ctx._opt_config.dt_hours, dhw_accuracy=self._dhw_accuracy, cooling=cooling, source_field=hybrid_source.step_price_field(ctx._config, hybrid_source.flags_of(self), self.hass, entry_reader, dt_util.utcnow, cooling=cooling))": ("published_plan", "solved_payload"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
@@ -48343,8 +48430,7 @@ def _egb3_enumerate(fn, unresolved):
 
 def _egb3_published():
     build = _egb3_fn("coordinator", "_build_data_dict")
-    roots = [build] + [_egb3_fn("coordinator", n) for n in (
-        "_apply_result_payload", "_apply_unsolved_payload", "_with_sensor_advisor")]
+    roots = [build, _egb3_fn("coordinator", "_with_sensor_advisor")]
     for n in ast.walk(build):  # the views the assembler loops over
         if isinstance(n, ast.For) and isinstance(n.iter, ast.Tuple):
             roots += [_egb3_fn("coordinator", e.attr) for e in n.iter.elts]
@@ -49394,7 +49480,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
         # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
         # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_heating"): 1,
+        ("supply_hold.py", "return_to_heat"): 1,
+        # D9-s2-02: once per cause among the newest 64, in a dict the rule
+        # does not read as a latch; one dropped warns again if it returns.
+        ("coordinator.py", "_best_effort_cycle_step"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
@@ -49424,7 +49513,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # or refused by Home Assistant's unload.
         ("coordinator.py", "async_factory_reset"): 1,
         ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "async_simulate"): 1,
-        ("coordinator.py", "async_adopt_heat_loss_refit"): 1, ("coordinator.py", "async_shutdown"): 1,
+        ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
+        # Once per unload, or per setup, that work outlives its bound.
+        ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
+        ("off_restore.py", "_warn_waiting"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.

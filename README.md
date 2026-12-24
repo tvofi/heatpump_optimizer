@@ -669,7 +669,7 @@ group it is in.
 | Sensor | Unit | What it tells you | Notes |
 |---|---|---|---|
 | Plan Predicted Savings | CUR | Saving over 24 h against a simulated conventional thermostat following the same comfort schedule, with no wood: heat from wood counts in the saving, firewood's cost does not | Only the hot-water half of the baseline is always-on |
-| Plan Savings Percentage | % | The same saving as a percentage | |
+| Plan Savings Percentage | % | The same saving as a percentage; unknown when the thermostat's cost is near zero | |
 | Cost Predicted | CUR | Cost of the optimized 24 h plan | |
 | Cost Baseline | CUR | Cost of the baseline over the same 24 h | |
 | DHW Heating Cost (next 24 h) | CUR | Estimated cost of the planned hot water | On a combi tank, the `dhw_split` attribute says this is counted by use: the tap's share of the heat the plan draws from the tank, with space heat drawn from the tank counted as space heating |

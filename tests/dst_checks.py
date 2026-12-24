@@ -2428,7 +2428,7 @@ def _ec_cut_at(arm_at, switch_since, reading_at):
     cfg = SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0)
     dt_util.freeze(arm_at)
     inp = replace(inp, opt_config=cfg)
-    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry()))
+    asyncio.run(_ec.arm(held, lambda: inp, _EcBoost(), lambda _f: None, dt_util.now(), entry=FakeEntry(), spawn=lambda coro, **_k: hass.async_create_task(coro)))
     dt_util.freeze(reading_at)
     _ec.on_room_event(held, held.wiring, SimpleNamespace(
         data={"new_state": FakeState("22.5", unit="°C")}))
@@ -3165,6 +3165,24 @@ R.check(
     and _kt_stored_iso("2026-01-02T03:04:05", None).tzinfo is None
     and _kt_stored_iso("2026-01-02T03:04:05+00:00", None).tzinfo is timezone.utc,
     "plain control failed",
+)
+
+
+def _kt_state_age(start_utc):
+    """state_age in minutes, 60 minutes after ``start_utc``, both ends in one ZoneInfo."""
+    from heatpump_optimizer.inputs import state_age
+    stamp, now = (v.astimezone(STHLM) for v in (start_utc, start_utc + timedelta(minutes=60)))
+    return state_age(FakeState("1", last_updated=stamp), now).total_seconds() / 60.0
+
+
+_kt_ages = [_kt_state_age(datetime(2026, *at, 30, tzinfo=timezone.utc)) for at in ((3, 29, 0), (10, 25, 0), (1, 10, 0))]
+from heatpump_optimizer.inputs import state_age as _kt_age_of  # noqa: E402
+
+_kt_naive = _kt_age_of(FakeState("1", last_updated=datetime(2026, 1, 10, 0, 30)), datetime(2026, 1, 10, 1, tzinfo=STHLM))
+R.check(
+    "a state's age is 60 real minutes over both 2026 clock changes (D1-s2-79); null: over a January hour, and a naive "
+    "stamp has no age",
+    _kt_ages == [60.0, 60.0, 60.0] and _kt_naive is None, f"{_kt_ages} {_kt_naive}",
 )
 
 sys.exit(R.close("DST / QUARTER-GRID CHECKS"))

@@ -434,7 +434,7 @@ def solve_bands(
     thermal_params: _SetbackThermal,
     state: AwayState | None = None,
     widen_by: tuple[float, ...] = (),
-) -> tuple[dict[str, Any], dict[str, float]]:
+) -> tuple[dict[str, Any], dict[str, float | None]]:
     """The comfort fields one solve plans with, as values (#1736).
 
     The configured ones, set back while away. A return the plan reaches ends
@@ -444,6 +444,7 @@ def solve_bands(
     A return it does not reach leaves one band for the whole plan, the
     configured one once recovery is active. Hot water has one band per plan
     and gets its configured minimum back when recovery starts.
+    A set-back solve also plans no hot-water draws, learned target or margin.
     Each of ``widen_by`` -- economy, an open window -- then lowers the
     floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
     already under it (#4430). The pre-widening floor rides along as
@@ -454,14 +455,16 @@ def solve_bands(
     while it runs survives (#1517).
     """
     config: dict[str, Any] = _widened(_setback_fields(opt_config, state), widen_by)
-    dhw = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
+    floors = dict(zip(_DHW_FIELDS, (thermal_params.dhw_min_temp, thermal_params.dhw_idle_min_temp)))
+    dhw: dict[str, float | None] = {**floors}
     if state is None or not state.active:
         return config, dhw
     if (until := _planned_end(opt_config, state)) is not None:
         config = {**_widened(_setback_fields(opt_config, None), widen_by), "away_until": until, "away_band": config}
     if not state.recovery_active:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
-        dhw = {n: min(v, floor) for n, v in dhw.items()}
+        dhw = {**{n: min(v, floor) for n, v in floors.items()},
+               "dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
     return config, dhw
 
 

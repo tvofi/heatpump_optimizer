@@ -33,6 +33,7 @@ from heatpump_optimizer.const import (  # noqa: E402
     SPACE_PUMP_FLOOR_MARGIN_C,
 )
 from heatpump_optimizer.dhw_schedule import parse_windows  # noqa: E402
+from heatpump_optimizer.entry_tasks import EntryTasks  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
 
 UTC = timezone.utc
@@ -59,6 +60,7 @@ class _Coord:
         self.refreshed = 0
         self.held_applies = 0
         self.entry = SimpleNamespace(entry_id="block-duty")
+        self.tasks = EntryTasks(self.hass, self.entry)
 
     def arbiter_inputs(self):
         return self._snap
@@ -113,7 +115,7 @@ def _panel_coord(*, dhw=True, snap=None, config=None, states=None):
         coord._snap = _snap(config=config or {})
         coord._snap = replace(coord._snap, hass=coord.hass)
     coord.persists = []
-    coord.hass.async_create_task = lambda coro: (coord.persists.append(1), coro.close())
+    coord.hass.async_create_task = lambda coro: (coord.persists.append(1), coro.close())[1]
     return coord
 
 

@@ -994,9 +994,9 @@ def prices_from_entity_state(
     )
 
 
-def series_error(state: Any) -> str | None:
+def series_error(state: Any, owner: Any) -> str | None:
     """The form error for a price series the cycle's reader cannot read, keyed on its failure (#4463)."""
-    parsed = prices_from_entity_state(state)
+    parsed = prices_from_entity_state(state, owner=owner)
     return f"price_{parsed.kind}" if isinstance(parsed, PriceFailure) else None
 
 

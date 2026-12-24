@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import asyncio
+import time
 import contextlib
 import dataclasses
 import logging
@@ -51,6 +52,7 @@ from homeassistant.util import dt as dt_util
 from dataclasses import replace
 from zoneinfo import ZoneInfo
 from heatpump_optimizer import coordinator as coordinator_mod
+from heatpump_optimizer import entry_tasks as entry_tasks_mod
 from heatpump_optimizer import drift as drift_mod
 from heatpump_optimizer import plan_step as plan_step_mod
 from heatpump_optimizer.snapshots import SnapshotRing
@@ -2071,6 +2073,8 @@ def _crp_pin_ac6bedc7():
 
 
 def _crp_plan_views(n, **kw):
+    from heatpump_optimizer import published_plan
+    from heatpump_optimizer.accuracy import AccuracyTracker
     from heatpump_optimizer.optimizer import OptimizationResult
     t0 = datetime(2026, 1, 10, 0, 0, tzinfo=timezone.utc)
     base = dict(
@@ -2084,12 +2088,9 @@ def _crp_plan_views(n, **kw):
         dhw_temp_trajectory=[50.0] * (n + 1),
     )
     base.update(kw)
-    me = SimpleNamespace(
-        _opt_config=SimpleNamespace(dt_hours=0.25),
-        _thermal_params=ThermalParameters(),
-        _dhw_confidence_band=lambda temps, dt: ([None] * len(temps), [None] * len(temps)))
-    return _crp_mod().HeatPumpOptimizerCoordinator._build_plan_views(
-        me, OptimizationResult(**base))
+    return published_plan.plan_views(
+        OptimizationResult(**base), active=(False, False), params=ThermalParameters(), dt_hours=0.25,
+        dhw_accuracy=AccuracyTracker(), source_field={}, cooling=False)
 
 
 def _crp_pin_4498461f():
@@ -3935,10 +3936,10 @@ def _solver_safe(fn):
 
 
 def _pin_e670e7e0():
-    """_savings_percentage: savings beyond the baseline read +/-100 %, never more (e670e7e0)."""
-    from heatpump_optimizer.optimizer import _savings_percentage
-    return (_savings_percentage(2.0, 1.0) == 100.0 and _savings_percentage(-3.0, 1.0) == -100.0
-            and abs(_savings_percentage(0.4, 1.0) - 40.0) < 1e-9)
+    """The plan's savings percentage is unclipped: beyond the baseline it reads past +/-100 % (e670e7e0)."""
+    from heatpump_optimizer.optimizer import savings_pct
+    return (savings_pct(1.0, 2.0) == 200.0 and savings_pct(1.0, -3.0) == -300.0
+            and abs(savings_pct(1.0, 0.4) - 40.0) < 1e-9)
 
 
 def _svd_opt(n=4, **params):
@@ -4090,14 +4091,14 @@ def _pin_09e80cfe():
 
 
 def _pin_8206a42b():
-    """_savings_percentage: a baseline of exactly 0.01 is still too small to quote a percentage (8206a42b)."""
-    from heatpump_optimizer.optimizer import _savings_percentage
-    return _savings_percentage(0.005, 0.01) == 0.0 and abs(_savings_percentage(0.005, 0.02) - 25.0) < 1e-9
+    """savings_pct: a baseline of exactly 0.01 is still too small to quote a percentage (8206a42b)."""
+    from heatpump_optimizer.optimizer import savings_pct
+    return savings_pct(0.01, 0.005) is None and abs(savings_pct(0.02, 0.005) - 25.0) < 1e-9
 
 
 def _solver_pins_D() -> dict[str, bool]:
     names = {
-        "e670e7e0 savings percentage stays in [-100, 100]": _pin_e670e7e0,
+        "e670e7e0 savings percentage is unclipped": _pin_e670e7e0,
         "eee37674 near-zero price mean takes the rank guess": _pin_eee37674,
         "23b144fb 0.15 kW band graded in-band": _pin_23b144fb,
         "68ef00f4 manual plan repaired at most three rounds": _pin_68ef00f4,
@@ -4113,7 +4114,7 @@ def _solver_pins_D() -> dict[str, bool]:
         "9e9ab1d6 one-step rank weight is 1.0": _pin_9e9ab1d6,
         "01e740ed zero dt gives the all-off start": _pin_01e740ed,
         "09e80cfe no step written after the energy is placed": _pin_09e80cfe,
-        "8206a42b baseline of exactly 0.01 reads 0 %": _pin_8206a42b,
+        "8206a42b baseline of exactly 0.01 states no percentage": _pin_8206a42b,
     }
     return {name: _solver_safe(fn) for name, fn in names.items()}
 # <<< R11-D3-PINS-solver D
@@ -4156,22 +4157,26 @@ def _svb_hold(prices):
     return ["hold" if v == 19.0 else "default" if v == top else "other" for v in out]
 
 
-def _svb_reason(room1=22.0, surplus0=None, loss0=1.0):
+def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None):
     """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
     from heatpump_optimizer.optimizer import classify_space_steps
+    from heatpump_optimizer.slot_drivers import WeatherOutlook
     power = np.zeros(20)
     power[0] = 2.0
     prices = np.full(20, 2.0)
     prices[0] = 1.0
     rooms = np.full(21, 22.0)
-    rooms[1] = room1
+    rooms[0], rooms[1] = 21.0, room1  # step 0 warms the room
     surplus = None
     if surplus0 is not None:
         surplus = np.zeros(20)
         surplus[0] = surplus0
-    loss = np.ones(20)
-    loss[0] = loss0
-    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), loss, surplus, 20)[0]
+    outdoor = np.zeros(20)
+    if later_outdoor is not None:  # step 0 needs 20 K, the rest 10 K (mean under 20), step 5 more
+        outdoor[1:] = 10.0
+        outdoor[5] = later_outdoor
+    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), np.ones(20), surplus, 20,
+                                outlook=WeatherOutlook(outdoor, np.full(20, 20.0)))[0]
 
 
 def _pin_00298af0():
@@ -4263,13 +4268,14 @@ def _pin_8171db17():
 
 
 def _pin_2aff1f5c():
-    """classify_space_steps: a PV surplus of exactly 1e-6 kW is not solar_surplus (2aff1f5c)."""
-    return _svb_reason(surplus0=1e-6) == "cheap_price" and _svb_reason(surplus0=0.5) == "solar_surplus"
+    """classify_space_steps: a surplus covering exactly half the step's 2 kW draw is solar_surplus, less is not (2aff1f5c)."""
+    return _svb_reason(surplus0=1.0) == "solar_surplus" and _svb_reason(surplus0=0.999) == "cheap_price"
 
 
 def _pin_000221f3():
-    """classify_space_steps: a heat-loss factor of exactly 1.1 is not preheat_weather (000221f3)."""
-    return _svb_reason(loss0=1.1) == "cheap_price" and _svb_reason(loss0=1.3) == "preheat_weather"
+    """classify_space_steps: a later step needing exactly 10 % more heat is not preheat_weather (000221f3)."""
+    return (_svb_reason(later_outdoor=-2.0) == "cheap_price"
+            and _svb_reason(later_outdoor=-2.000001) == "preheat_weather")
 
 
 def _solver_pins_B() -> dict[str, bool]:
@@ -5848,7 +5854,7 @@ def _act_pin_e880fd35():
 
 
 def _act_shutdown(task_seconds):
-    """async_shutdown on a live coordinator holding one background task that
+    """async_shutdown on a live coordinator holding one background task that ignores a cancel and
     sleeps ``task_seconds``, the 5 s cap scaled to 0.2 s: (task done after
     shutdown, cap warnings logged)."""
     coord = _crp_coord({"sensor.indoor": FakeState("21.0"), "sensor.outdoor": FakeState("-3.0")})
@@ -5858,18 +5864,29 @@ def _act_shutdown(task_seconds):
     async def capped(fs, timeout=None, **kw):
         return await real_wait(fs, timeout=None if timeout is None else timeout / 25.0, **kw)
 
+    async def work(let_go):
+        end = time.monotonic() + task_seconds
+        while not let_go and (left := end - time.monotonic()) > 0:
+            try:
+                await asyncio.sleep(left)
+            except asyncio.CancelledError:
+                pass
+
     async def go():
-        task = asyncio.get_running_loop().create_task(asyncio.sleep(task_seconds))
-        coord._background_tasks.add(task)
+        let_go = []
+        task = asyncio.get_running_loop().create_task(work(let_go))
+        coord.tasks._kept.add(task)
         await coordinator_mod.HeatPumpOptimizerCoordinator.async_shutdown(coord)
         done = task.done()
+        let_go.append(1)
         task.cancel()
         return done
 
     with mock.patch.object(coordinator_mod.asyncio, "wait", capped), \
-            mock.patch.object(coordinator_mod._LOGGER, "warning", lambda *a, **k: warned.append(a)):
+            mock.patch.object(entry_tasks_mod, "END_WAIT_S", 0.2), \
+            mock.patch.object(entry_tasks_mod._LOGGER, "warning", lambda *a, **k: warned.append(a)):
         done = asyncio.run(go())
-    return done, sum("did not finish" in str(a[0]) for a in warned)
+    return done, sum("did not end" in str(a[0]) for a in warned)
 
 
 def _act_pin_94285425():

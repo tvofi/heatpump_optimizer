@@ -51,6 +51,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
+from functools import partial
 from typing import Any
 
 from .const import (
@@ -83,6 +84,11 @@ WRITE_TIMEOUT_S: float = 10.0
 ON_ATTEMPTS_PER_BOOST: int = 2
 
 
+async def _unguarded(write: Callable[[], Awaitable[bool]]) -> bool:
+    """The default guard: the write runs."""
+    return await write()
+
+
 async def _no_persist() -> None:
     """The default persistence hook: nothing to save to."""
 
@@ -91,8 +97,11 @@ class DisinfectionSwitch:
     """Reads, and in control mode writes, the pump's disinfection switch."""
 
     def __init__(
-        self, config: Mapping[str, Any], service: ServiceCall, read_state: ReadState
+        self, config: Mapping[str, Any], service: ServiceCall, read_state: ReadState,
+        guard: Callable[[Callable[[], Awaitable[bool]]], Awaitable[bool]] = _unguarded,
     ) -> None:
+        #: Runs a cycle's write where an unload waits for it, or refuses it unstarted.
+        self._guard = guard
         #: The live effective configuration, read on every call.
         self._config = config
         self._service = service
@@ -163,6 +172,10 @@ class DisinfectionSwitch:
             return True
         if self.on_attempts >= ON_ATTEMPTS_PER_BOOST:
             return False
+        return await self._guard(lambda: self._claim_on(entity_id))
+
+    async def _claim_on(self, entity_id: str) -> bool:
+        """The ON, its record saved first and withdrawn if the write fails."""
         self.on_attempts += 1
         claimed = entity_id not in self.owned
         if claimed:
@@ -202,7 +215,7 @@ class DisinfectionSwitch:
             if flag is not None:
                 self._unreadable_since.pop(owned, None)
                 if flag:
-                    if await self._write(owned, "turn_off"):
+                    if await self._guard(partial(self._write, owned, "turn_off")):
                         self.owned.remove(owned)
                     continue
                 self.owned.remove(owned)
