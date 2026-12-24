@@ -7,7 +7,7 @@ merged=c16df79c19f791c52d62441a17e52fde413e1d0d
 ## Planned commands, with rc
 structure.py rc=0
 class_ratchet.py rc=0
-features_actuation.py <nr>
+features_actuation.py rc=0
 features_model.py <nr>
 features_inputs.py <nr>
 features_dhw.py <nr>
