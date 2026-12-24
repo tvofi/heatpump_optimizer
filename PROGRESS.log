@@ -1,3 +1,4 @@
 1798148346 INIT r12-ciproxy-batchd-3db5c27d-entities
 1798148380 CKPT started batch D entities run detached (history fetch, checkout 3db5c27d, tests/entities.py) snapshot a2592ff88105
 1798148520 HB alive
+1798148856 CKPT heartbeat: batch D entities run still in progress (history fetch / tests/entities.py) snapshot d483112767f2
