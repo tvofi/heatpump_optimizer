@@ -21,3 +21,4 @@
 1798139829 CKPT finding: a features_plan.py fake of the multi-start lacks the new ends field and crashed the script; fixture updated, rerunning; golden, env_drift, backtest, guard_pins, features_model, _dhw, _cycle, _actuation green snapshot 6901b5d8a225
 1798140076 HB alive
 1798140197 CKPT correction: best three is over main's plan in 7 of 28 runs, not 8; every other figure of that line stands. Suites: golden, env_drift, optimality, backtest, guard_pins, features_* green, features_plan rerun and features.py still running snapshot e61b551f74ba
+1798140413 CKPT head moved on top for two test fixtures that read the stage's plans (features_plan.py stub, one expression in features.py); production unchanged since 8c52bad3; features.py restarted on it snapshot f9a81cdb125b
