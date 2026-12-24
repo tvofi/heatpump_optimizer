@@ -32,3 +32,4 @@
 15:49:03 unchanged tests/features_model.py: rc=0 failed=0 132s traced
 15:49:57 unchanged tests/finite_boundary.py: rc=0 failed=0 186s traced
 16:01:54 unchanged tests/boost_drift_replay.py: rc=0 failed=0 318s
+16:07:29 harmless comment under tests/boost_drift_replay.py: LIVES 335s
