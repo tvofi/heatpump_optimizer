@@ -6,3 +6,4 @@
 1798117348 CKPT S2 move bootstrap done; S3 analysis re-run; held-out harness ready, rows awaited snapshot 7c38b21b260a
 1798117447 HB alive
 1798117589 CKPT verify stage 1 pushed to study/archscore/verify; WAITING for the held-out rows' ref by NOTE; harness is ready snapshot 90516d2f1c69
+1798118029 INBOX acked through 1
