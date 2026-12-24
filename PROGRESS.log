@@ -2,3 +2,4 @@
 1798070390 HB alive
 1798070643 CKPT merged origin/main; scoped test run started (part a2) snapshot ae7b016e0470
 1798070994 HB alive
+1798071099 CKPT still running: env_drift/golden-equivalent capture snapshot f05027041969
