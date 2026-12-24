@@ -5560,7 +5560,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             copy.deepcopy(ctx._thermal_params),
             **{**self._model_corrections(now),
                **self._dhw_plan_fields(now),
-               **solve_record.band_fields(band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config)),
+               **solve_record.band_fields(band or solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, now.timestamp())),
                **dhw_bands},
         )
         state = replace(
@@ -5593,7 +5593,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         n = len(horizon.prices)
-        band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config)
+        band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp())
         config, params, state = self._solve_hubs(n, banded=True, band=band)
         space_pins, dhw_pins = self._manual_pins(solve_now, n)
         # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump

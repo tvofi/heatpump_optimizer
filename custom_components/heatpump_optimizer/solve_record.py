@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from homeassistant.util import dt as dt_util
 
 from . import draw_range
 from .entry_config import EntryConfig
@@ -59,11 +58,13 @@ def tariff_fields(
     }
 
 
-def solve_band(draw: draw_range.DrawRange, hub: ThermalParameters, config: Any) -> draw_range.SolveBand:
-    """This moment's ``draw_range.solve_band`` from the hub and the store;
+def solve_band(
+    draw: draw_range.DrawRange, hub: ThermalParameters, config: Any, now_ts: float
+) -> draw_range.SolveBand:
+    """``draw_range.solve_band`` at ``now_ts`` (epoch seconds) from the hub and the store;
     the learned floor applies where the plan's levels are clamped to the band."""
     return draw_range.solve_band(
-        draw, hub, probe_install(config), dt_util.now().timestamp(),
+        draw, hub, probe_install(config), now_ts,
         applies_floor=levels_clamped(config),
     )
 
