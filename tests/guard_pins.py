@@ -8405,6 +8405,8 @@ def main() -> int:
         R.check(f"R12-SEAM-money-tariff {name}", ok)
     for name, ok in {**_r12_kernel_time_pins(), **_instant_lookup_pins()}.items():
         R.check(f"R12-SEAM-kernel-time {name}", ok)
+    for name, ok in _scenario_entity_pins().items():
+        R.check(f"R12-MUTATION scenario_offer {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 
@@ -8638,6 +8640,41 @@ def _cop_observed_refusal_pins() -> dict[str, bool]:
         "healthy heat (observed COP 3.0) is accepted and reaches health watch": (
             r_ok == [None] and s_ok == 1.0 and h_ok == 1
         ),
+    }
+
+
+def _scenario_entity_pins() -> dict[str, bool]:
+    """Which stored price entity a scenario's form checks and its live price reads."""
+    from heatpump_optimizer import const as c, scenario_offer
+    from heatpump_optimizer.entry_config import EntryConfig
+
+    off = {
+        c.CONF_SCENARIO_SAVINGS_ENABLED: False, c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_TEMPLATE,
+        c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_ENTITY, c.CONF_SCENARIO_ENTITY: "sensor.gone",
+        c.CONF_SCENARIO_CURRENCY_FACTOR: 1.0,
+    }
+    on = {**off, c.CONF_SCENARIO_SAVINGS_ENABLED: True}
+
+    def refused(stored: dict) -> dict[str, str]:
+        return scenario_offer.validate_scenario_input(FakeHass({}), {c.CONF_SCENARIO_SAVINGS_ENABLED: True}, stored)
+
+    def asked(cfg: dict) -> list:
+        """The entity ids the live price asks Home Assistant for."""
+        hass, seen = FakeHass({}), []
+        real = hass.states.get
+        hass.states.get = lambda ent_id: (seen.append(ent_id), real(ent_id))[1]
+        scenario_offer.entry_live_scenario_state(
+            hass, EntryConfig.from_mapping(cfg), "SEK", 1.0, datetime(2026, 12, 1, 12, tzinfo=UTC), owner=None)
+        return seen
+
+    return {
+        "switching the scenario on over a stored entity that is gone is refused": (
+            refused(off) == {c.CONF_SCENARIO_ENTITY: "price_entity_empty"}),
+        "control: a scenario already on keeps its stored entity": refused(on) == {},
+        "an entity scenario with no entity asks for no state": asked({**on, c.CONF_SCENARIO_ENTITY: None}) == [],
+        "a flat scenario does not read the entity stored beside it": asked(
+            {**on, c.CONF_SCENARIO_TEMPLATE: c.SCENARIO_TEMPLATE_FLAT, c.CONF_SCENARIO_FLAT_PRICE: 1.0}) == [],
+        "control: an entity scenario reads its entity": asked(on) == ["sensor.gone"],
     }
 
 
