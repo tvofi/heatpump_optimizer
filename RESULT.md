@@ -3,11 +3,11 @@
 head=dbf2bd908aeb5ab9f3774f41d580150909cf2c86
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 shard=8/12
-state=partial
+state=complete
 written=15
 survivors=0
 
-15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 22 min on 4 workers.
+15 site(s): 15 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 23 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant_flow.py:232 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:446 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -24,6 +24,4 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:185 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:200 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/zone_groups.py:210 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:234 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; the matrix refuses a spec's conductance that is not one, without t
-
-still running: base tests/features.py for 21 min
-VERDICT: INCOMPLETE
+VERDICT: PASS

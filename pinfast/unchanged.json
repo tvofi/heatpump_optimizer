@@ -11,6 +11,12 @@
   "seconds": 47.0,
   "harmless": "LIVES"
  },
+ "tests/features.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 1356.8,
+  "harmless": "LIVES"
+ },
  "tests/features_inputs.py": {
   "rc": 0,
   "failed": 0,
