@@ -1030,7 +1030,7 @@ _CR_SILENT_SEAMS = [  # D1-s3-07's seven, and the evidence fallbacks D1-s3-07's 
     ("coordinator.py", "of"), ("diagnostics.py", "_coordinator_snapshot"),
     ("diagnostics.py", "_never_breaks"), ("optimizer.py", "_lbfgsb_restart"),
     ("coordinator.py", "_stored_fuse_advisor"), ("coordinator.py", "_track_curve_comfort"),
-    ("coordinator.py", "_raise_cop_issue"), ("optimizer.py", "_solver_status"),
+    ("optimizer.py", "_solver_status"),
     ("config_flow.py", "_omit_unstored_computed"),
     ("config_flow.py", "_prefilled_values"), ("diagnosis.py", "attribute"),
 ]

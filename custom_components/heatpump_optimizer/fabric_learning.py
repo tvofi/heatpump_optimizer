@@ -19,8 +19,16 @@ from weakref import WeakKeyDictionary, WeakSet
 import numpy as np
 
 from .const import (
+    CONF_BUFFER_TANK_TEMP_ENTITY,
+    CONF_COP_SCALE,
+    CONF_DHW_TEMP_ENTITY,
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+    CONF_INDOOR_TEMP_ENTITY,
+    CONF_LOWER_FLOOR_TEMP_ENTITY,
+    CONF_OUTDOOR_TEMP_ENTITY,
     DEFAULT_TANK_ROOM_TEMP,
     DHW_COOLING_REFERENCE_DELTA,
+    HEAT_LOSS_LEARNERS,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     INTERNAL_GAINS_ALPHA,
@@ -35,7 +43,6 @@ from .thermal_model import (
     heat_loss_anchor_pair,
     heat_loss_basis,
     heat_loss_basis_voids,
-    heat_loss_zone_entities,
     learner_newton_step,
     reanchor_heat_loss,
 )
@@ -394,6 +401,62 @@ def house_heat_loss_anchor(params: ThermalParameters, ratio: float) -> float:
     return float(params.heat_loss_coefficient)
 
 
+#: Each temperature sensor and the stored evidence fitted on it, by store key
+#: (``a/b`` is one leaf), over the thermal-learning and the accuracy stores
+#: (R10-HOTFIX-LEARNER-INPUTS, D2-s3-04). Evidence fitted against one sensor
+#: says nothing about a sensor in another place. The hot-water stores carry
+#: their tank sensor themselves (``DhwProfileLearner``).
+_COP_EVIDENCE = (CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope")
+_RESIDUAL_EVIDENCE = ("vent_cusum", "solar_aperture", "internal_gains_profile")
+SENSOR_LEARNERS: dict[str, tuple[str, ...]] = {
+    CONF_INDOOR_TEMP_ENTITY: (HEAT_LOSS_LEARNERS[0], *_RESIDUAL_EVIDENCE, "curve_learner"),
+    CONF_LOWER_FLOOR_TEMP_ENTITY: (HEAT_LOSS_LEARNERS[1],),
+    CONF_OUTDOOR_TEMP_ENTITY: (*HEAT_LOSS_LEARNERS, *_RESIDUAL_EVIDENCE, *_COP_EVIDENCE, "flow_bias", "defrost"),
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: (*_COP_EVIDENCE, "flow_bias"),
+    CONF_BUFFER_TANK_TEMP_ENTITY: ("buffer_cooling_rate", "flow_bias/charge_space"),
+    CONF_DHW_TEMP_ENTITY: ("flow_bias/charge_dhw",),
+}
+
+
+def learner_entities(config: Any) -> dict[str, str | None]:
+    """The ``SENSOR_LEARNERS`` ids configured now, ``None`` where unset."""
+    cfg = config or {}
+    return {key: cfg.get(key) or None for key in SENSOR_LEARNERS}
+
+
+def swapped_learners(was: Any, now: Mapping[str, Any]) -> tuple[str, ...]:
+    """The evidence whose sensor changed between the stored ids ``was`` and ``now``.
+
+    An added or removed entity is a change. A store from before the record,
+    or a key it does not hold, voids nothing: the next save adopts the ids.
+    """
+    if not isinstance(was, Mapping):
+        return ()
+    return tuple(dict.fromkeys(
+        learner for key, learners in SENSOR_LEARNERS.items()
+        if key in was and (was[key] or None) != now.get(key) for learner in learners
+    ))
+
+
+def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any]) -> dict[str, Any]:
+    """``stored`` without the evidence of a swapped sensor, so it loads unlearned.
+
+    The heat-loss pair stays: its own path voids it and re-anchors what is
+    left (``_reanchor_house_heat_loss_scale``).
+    """
+    kept = dict(stored)
+    for path in swapped_learners(was, now):
+        head, _, leaf = path.partition("/")
+        if head in HEAT_LOSS_LEARNERS or not kept.get(head):
+            continue
+        if leaf and isinstance(kept[head], Mapping):
+            kept[head] = {k: v for k, v in kept[head].items() if k != leaf}
+        else:
+            del kept[head]
+        _LOGGER.warning("Learned %s starts again: its temperature sensor changed", path)
+    return kept
+
+
 def heat_loss_anchors(params: ThermalParameters, config: Any, earned: bool, ratio: float) -> dict[str, Any]:
     """The stored anchor keys as the configuration in force writes them."""
     return {
@@ -401,7 +464,7 @@ def heat_loss_anchors(params: ThermalParameters, config: Any, earned: bool, rati
         "lower_floor_loss_anchor": params.lower_floor_heat_loss
         if params.two_zone_enabled else None,
         "house_heat_loss_basis": heat_loss_basis(config, earned),
-        "heat_loss_zone_entities": heat_loss_zone_entities(config),
+        "heat_loss_zone_entities": learner_entities(config),
     }
 
 
