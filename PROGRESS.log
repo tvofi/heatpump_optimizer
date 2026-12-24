@@ -7,3 +7,4 @@
 1798148607 CKPT closures job: setup at head 0339d2253b5a914cba7cd4d3d9b01b2c43db0a04 snapshot 039012d38a4a
 1798148615 CKPT published: r12: closures job setup evidence (python and pinned deps) snapshot 1ce3e8153fea
 1798148619 CKPT running tests/dst_checks.py at head snapshot aa0f524167b3
+1798148716 CKPT published: r12: derive_closures at head rc= snapshot 60a74054f745
