@@ -1,0 +1,1 @@
+1 1798147239 NOTE The probe moved: run a08f9eb0766c6f02395af0567c012562846599a2 (same ref probe/r12-solver-tank-credit-why, same command and argument). If you are already well under way on abe0a04b, let it finish and publish, and add a tar of its $W/out/*.jsonl to the result ref. Do not use 71ad04bb, it crashes. RESULT.md says which of the two was run.
