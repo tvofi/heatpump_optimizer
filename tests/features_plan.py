@@ -9192,6 +9192,12 @@ R.check(
     [(c.min_temp, c.max_temp, c.comfort_temp_day) for c in _nz_gaps] == [(24.0, 24.5, 24.0), (17.5, 18.0, 18.0)],
     repr([(c.min_temp, c.max_temp, c.comfort_temp_day) for c in _nz_gaps]),
 )
+_nz_low_holiday = _nz_zs.zone_configs(_nz_house({"low": {"comfort_min_c": 22.0, "comfort_max_c": 23.0}}, **_NZ_HOLIDAY))[0]
+R.check(
+    "the house's holiday setback reaches a group whose stored minimum is above it, as it does the house",
+    _nz_figures(_nz_low_holiday) == (17.0, 17.0, 16.0, 16.0),
+    repr(_nz_figures(_nz_low_holiday)),
+)
 
 # Every subset of a group's four figures at two levels, on a plain and a full schedule.
 _nz_many = {
@@ -9359,15 +9365,37 @@ R.check(
     f"{_nz_caps} {_nz_sustained}",
 )
 
+_nz_wide = _nz_zs.zone_table(_nz_opt([_NzSpec("a", "a", ua_share=3.0, area_share=1.0), _NzSpec("b", "b", ua_share=1.0, area_share=3.0)]).model.params)
+_nz_wide_p = _nz_opt([_NzSpec("a", "a", ua_share=3.0), _NzSpec("b", "b", ua_share=1.0)]).model.params
+_nz_wide_ua = _nz_wide_p.house_heat_loss_base * _nz_wide_p.house_heat_loss_scale
+R.check(
+    "the house's demand is each group's loss at its own target; one figure for the house weighs them by loss; "
+    "two floors' room heat over other groups is shared by area, a figure per group is that group's",
+    abs(_nz_zs.steady_loss_kw(_nz_wide_p, (21.0, 17.0), -5.0) - _nz_wide_ua * (0.75 * 26.0 + 0.25 * 22.0)) < 1e-9
+    and _nz_zs.steady_loss_kw(_nz_wide_p, (21.0, 21.0), -5.0) == _nz_zs.steady_loss_kw(_nz_wide_p, 21.0, -5.0)
+    and _nz_zs.ua_mean(_nz_wide_p, (21.0, 17.0)) == 20.0 and _nz_zs.ua_mean(_nz_wide_p, 21.0) == 21.0
+    and _nz_zs.zone_room_heat(_nz_wide, (0.1, 0.2)) == (0.1, 0.2)
+    and np.allclose(_nz_zs.zone_room_heat(_nz_wide, (0.1, 0.2, 0.1)), (0.1, 0.3)),
+    f"{_nz_zs.zone_room_heat(_nz_wide, (0.1, 0.2, 0.1))}",
+)
+_nz_two_air = np.array([[21.0, 18.9, 21.0, 19.0], [17.0, 17.0, 16.4, 16.0]])
+_nz_bound = _nz_zs.binding_room(_nz_two_air, np.array([[19.0] * 3, [16.0] * 3]))
+R.check(
+    "the binding group is the one with the least margin over its own floor, not the coldest; the first of equals",
+    _nz_bound[0].tolist() == [21.0, 18.9, 16.4, 19.0] and _nz_bound[1].tolist() == [19.0, 16.0, 19.0],
+    repr(_nz_bound),
+)
+
 # The K-form against the two-floor functions it replaced, their answers on the same inputs taken from the tree before the move.
 _NZ_FROZEN = [
     "0x1.1a7fffffffffap+7",
     "0x1.01851eb851eb7p-1",
-    "0x1.faec0fba88278p+4",
+    "0x1.033897396d092p+5",
     "0x1.0ed78d4fdf3b6p+8",
-    "0x1.7600000000000p+4",
+    "0x1.769999999999ap+4",
+    "0x1.4d6625d51f878p+1",
 ]
-_nz_two = _DspOpt(_DspTM(_DspTP.from_config(_nz_plant(two_zone=True))), _DspCfg())
+_nz_two = _DspOpt(_DspTM(_DspTP.from_config({**_nz_plant(two_zone=True), "upper_floor_area_ratio": 0.6})), _DspCfg())
 _nz_kstate = _NzState(room_temperature=20.4, upper_floor_temperature=20.4, lower_floor_temperature=19.7,
                       slab_temperature=24.3, buffer_tank_temperature=31.0, outdoor_temperature=-4.0)
 _nz_air = np.array([[20.0, 18.2, 23.4, 21.1]]), np.array([[20.0, 19.4, 17.1, 21.9]])
@@ -9376,9 +9404,10 @@ _nz_frozen = [
     _dsp_om._emitter_need(_nz_two.model, _nz_kstate, 21.0, -4.0, 5.0, 0.7, 120.0, 0.25, 1.0),
     _nz_two._stored_thermal_energy(_nz_kstate, caps={"room": 20.0, "slab": 23.0}),
     _dsp_om.slab_settlement_cap(_nz_two.model.params, 21.0, -4.0, (0.1, 0.2)),
+    _nz_two._terminal_cost(np.linspace(0.5, 1.5, 3), np.full(3, -4.0))[0](*(_nz_air[i][0] for i in (0, 1, 0, 1, 1))),
 ]
 R.check(
-    "two floors read the zone table to the bit: comfort, demand, stored heat and slab cap as the older forms had them",
+    "two floors read the zone table to the bit: comfort, demand, stored heat, slab cap and terminal cost as the older forms had them",
     [float(v).hex() for v in _nz_frozen] == _NZ_FROZEN,
     repr([float(v).hex() for v in _nz_frozen]),
 )

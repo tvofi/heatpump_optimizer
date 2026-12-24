@@ -49587,13 +49587,13 @@ R.check(
 # it must not) moves ``stored_kw_th`` by a known amount.
 import types as _sw_types
 from heatpump_optimizer.optimizer import _settlement_schedule as _sw_sched
-from heatpump_optimizer.thermal_model import ThermalState as _SwState
+from heatpump_optimizer.thermal_model import ThermalParameters as _SwParams, ThermalState as _SwState
 
 
 def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
-    params = _sw_types.SimpleNamespace(
+    params = _SwParams(
         two_zone_enabled=two_zone, heat_loss_coefficient=0.2, internal_gains=0.5,
-        lower_floor_heat_loss_learned=0.1, upper_floor_area_ratio=0.5,
+        lower_floor_heat_loss=0.1, upper_floor_area_ratio=0.5,
     )
     model = _sw_types.SimpleNamespace(
         params=params, compute_cop=lambda out, humidity=None: cop,
@@ -49601,7 +49601,7 @@ def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
         compute_solar_gain=lambda s: 0.0, solar_gain_per_zone=lambda s: (0.0, 0.0),
     )
     opt = _sw_types.SimpleNamespace(
-        model=model, config=_sw_types.SimpleNamespace(target_temp=21.0),
+        model=model, target=21.0,
         _stored_thermal_energy=lambda s: (
             s.room_temperature + 10 * s.slab_temperature + 100 * s.upper_floor_temperature
             + 1000 * s.lower_floor_temperature + 10000 * s.buffer_tank_temperature

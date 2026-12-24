@@ -955,46 +955,38 @@ def _settlement_schedule(
     )
     targets = _baseline_targets(h.comfort_targets, h.n_steps, opt.target)
     room_heat_series = getattr(h, "room_heat_kw", None)
-    state = replace(h.initial_state)
 
     def _l(x: Any) -> list[Any]:
         return list(np.asarray(x, dtype=float).tolist())
 
-    rooms = _l(room_temps)
-    slabs = _l(slab_temps)
-    uppers, lowers = (_l(upper_temps), _l(lower_temps)) if p.two_zone_enabled else (rooms, rooms)
+    tracks: dict[str, list[Any]] = {"room_temperature": _l(room_temps), "slab_temperature": _l(slab_temps)}
+    if p.two_zone_enabled:
+        tracks |= {"upper_floor_temperature": _l(upper_temps), "lower_floor_temperature": _l(lower_temps)}
+    if buffer_temps is not None and len(buffer_temps) > h.n_steps:
+        tracks["buffer_tank_temperature"] = _l(buffer_temps)
     # Per boundary, the zones the shortfall is judged on.
-    walked = None if zone_walk is None else [_l(track.T) for track in zone_walk]
-    air = [[value] for value in lowers] if walked is None else walked[0]
-    bufs = _l(buffer_temps) if buffer_temps is not None and len(buffer_temps) > h.n_steps else None
+    air = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
+    if zone_walk is not None:
+        air, slab = (_l(track.T) for track in zone_walk)
+        tracks |= {"zone_temperatures": [tuple(row) for row in air], "zone_slab_temperatures": [tuple(row) for row in slab]}
     outs = _l(h.outdoor_temps)
     winds = _l(h.wind_speeds)
     precs = _l(h.precipitation)
     suns = _l(h.solar_radiation)
     baseline = _baseline_power_list(baseline_power)
     schedule: list[CurrentAction] = []
-    stored = opt._stored_thermal_energy
     compute_cop = model.compute_cop
     dt = h.dt
     n_base = len(baseline)
 
-    def stand_at(j: int) -> None:
-        state.room_temperature = rooms[j]
-        state.slab_temperature = slabs[j]
-        state.upper_floor_temperature = uppers[j]
-        state.lower_floor_temperature = lowers[j]
-        if walked is not None:
-            state.zone_temperatures, state.zone_slab_temperatures = (tuple(track[j]) for track in walked)
-        if bufs is not None:
-            state.buffer_tank_temperature = bufs[j]
+    def stored_at(j: int) -> float:
+        return opt._stored_thermal_energy(replace(h.initial_state, **{name: track[j] for name, track in tracks.items()}))
 
-    stand_at(0)
-    before = stored(state)
+    before = stored_at(0)
     for i in range(h.n_steps):
         out = outs[i]
         cop = max(compute_cop(out, humidity=hums[i]), 1e-3)
-        stand_at(i + 1)
-        after = stored(state)
+        after = stored_at(i + 1)
         short = shortfall_kw(
             model, targets[i], (air[i], air[i + 1]), (out, winds[i], precs[i], suns[i]),
             None if room_heat_series is None else _l(room_heat_series[i]))
@@ -3592,6 +3584,14 @@ def _terminal_row_cost(
     return row_cost, terms
 
 
+def _judged(result: OptimizationResult, two_zone: bool, floors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The temperature a plan is held to a floor by, and that floor: the indoor
+    sensor's, or where the zone groups have a floor each the binding group's at each step."""
+    if np.ndim(floors) > 1:
+        return binding_room(np.array(list(result.zone_temps.values())), floors)
+    return np.asarray(result.sensor_trajectory(two_zone), dtype=float), floors
+
+
 def _comfort_bounds(
     config: OptimizationConfig, steps: list[tuple[float, datetime | None]], min_temp_margins: np.ndarray | None,
     min_temp_floors: np.ndarray | None, room_lifts: np.ndarray | None,
@@ -5035,13 +5035,6 @@ class HeatPumpOptimizer:
             power_caps = np.minimum(power_caps, caps_extra_arr)
         return throttling, power_caps, caps_extra_arr
 
-    def _judged(self, result: OptimizationResult, floors: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """The temperature a plan is held to a floor by, and that floor: the
-        indoor sensor's, or with zone groups the binding group's at each step."""
-        if result.zone_temps:
-            return binding_room(np.array(list(result.zone_temps.values())), floors)
-        return np.asarray(result.sensor_trajectory(self.model.params.two_zone_enabled), dtype=float), floors
-
     def _publish_breach_reports(
         self,
         result: OptimizationResult,
@@ -5065,7 +5058,7 @@ class HeatPumpOptimizer:
         sensor to draw.
         """
         if power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None:
-            trajectory, floors = self._judged(result, temp_min_bounds)
+            trajectory, floors = _judged(result, self.model.params.two_zone_enabled, temp_min_bounds)
             # Trajectories carry n+1 entries with index 0 the *initial*
             # state — the same convention the objectives use (`room_t[1:]`
             # vs bounds). Judging the starting temperature against the cap
@@ -5366,7 +5359,7 @@ class HeatPumpOptimizer:
 
         release_space: list[int] = []
         if space_pins is not None:
-            room, floors = self._judged(result, temp_min_bounds)
+            room, floors = _judged(result, self.model.params.two_zone_enabled, temp_min_bounds)
             for i in range(len(result.power_schedule)):
                 temp = room[i + 1] if i + 1 < len(room) else room[-1]
                 floor = (
