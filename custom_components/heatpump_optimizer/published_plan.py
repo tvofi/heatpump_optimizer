@@ -310,12 +310,13 @@ def solved_payload(
     return data
 
 
-def unsolved_payload() -> SolvedSlice:
+def unsolved_payload(current_action: CurrentAction) -> SolvedSlice:
     """The not-run half: every solved key present and inert.
 
     The payload keys are frozen, so a solve that never ran publishes the
     same key set rather than a shorter one — an entity reading ``data``
-    never has to test for a missing key.
+    never has to test for a missing key. Hot water's flag is the running
+    action's, as in the solved half: a boost runs without a plan.
     """
     return {
         "predicted_cost": None,
@@ -326,7 +327,7 @@ def unsolved_payload() -> SolvedSlice:
         "optimization_status": "not_run",
         "solve_time_ms": 0,
         "dhw_heating_cost": 0.0,
-        "dhw_heating_active": False,
+        "dhw_heating_active": current_action.get("dhw_heating_active", False),
         "dhw_schedule": [],
         "predictive_info": {},
         "schedule": [],
