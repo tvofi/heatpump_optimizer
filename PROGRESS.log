@@ -1,3 +1,4 @@
 1798140389 INIT r12-ciproxy-batchb-ac9c9d8b-b2
 1798140407 CKPT whole run started at head ac9c9d8b snapshot 92ce678380cd
 1798141368 CKPT whole run: class_ratchet rc=0, features_plan rc=0; waiting snapshot ca1a5527fab3
+1798142545 CKPT whole run: features.py rc=1 (named in RESULT); physics_metamorphic, guard_pins rc=0; still waiting snapshot d29054ae22b5
