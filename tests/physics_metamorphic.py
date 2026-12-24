@@ -395,21 +395,22 @@ def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float,
     return opt.optimize(inputs=inputs)
 
 
-def _fixed_charge() -> tuple[dict[str, float], dict[str, float], str]:
+def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[str, float], str]:
     """What one fixed tank charge saves at a flat price: as production credits it, and control.
 
-    Two fixed plans, no solve: hold the house, and hold it with the last step
-    at full power. The extra electricity is paid at the flat price; production
-    credits the extra heat twice, in the savings settlement
+    Two fixed plans, no solve: hold the house, and hold it with the last
+    ``steps`` steps at full power. The extra electricity is paid at the flat
+    price; production credits the extra heat twice, in the savings settlement
     (``_deferred_energy_cost``) and in the objective (``_terminal_cost``). At a
     flat price heat bought early saves nothing, so either net saving above zero
     is an over-credit. The solver may or may not ship such a plan, by its BLAS
     kernel; these figures do not depend on it.
 
-    The control prices the same tank heat at the COP of the tank's end
-    temperature, the dearest heat the charge can have bought.
+    The control prices each tank kelvin at the COP the simulation charges at
+    that temperature (a fine midpoint sum), and the slab and room at the plain
+    curve, each up to its cap, the objective's tank share times its survival.
     """
-    outdoor_c, price = 0.0, 1.5
+    price = 1.5
     opt, inputs = _flat_case(False, "smart_read", outdoor_c, price, carnot=True)
     model, p, state = opt.model, opt.model.params, inputs.state
     prices, outdoor = inputs.forecast.prices, inputs.forecast.outdoor_temps
@@ -417,7 +418,7 @@ def _fixed_charge() -> tuple[dict[str, float], dict[str, float], str]:
     q_need = p.heat_loss_coefficient * (21.0 - outdoor_c) - p.internal_gains
     hold = np.full(n, q_need / model.compute_cop(outdoor_c))
     charge = hold.copy()
-    charge[-1] = p.max_electrical_power
+    charge[-steps:] = p.max_electrical_power
     runs = [
         model.simulate_trajectory(state, plan, tm_mod.WeatherSeries(outdoor_temps=outdoor), dt_hours=dt)
         for plan in (hold, charge)
@@ -430,21 +431,64 @@ def _fixed_charge() -> tuple[dict[str, float], dict[str, float], str]:
         for r in runs
     ]
     paid = price * float(np.sum(charge - hold)) * dt
+    caps = opt._settlement_caps(outdoor)
+    terminal, _ = opt._terminal_cost(prices, outdoor)
+    left = [terminal(r[0], r[1], r[2], r[3], r[4]) for r in runs]
+    booked = {
+        "settlement": -paid - opt._deferred_energy_cost(ends[0], ends[1], prices, outdoor, caps=caps),
+        "objective": -paid - (left[1] - left[0]),
+    }
+    low, high = (min(e.buffer_tank_temperature, caps["buffer"]) for e in ends)
+    kelvin = low + (np.arange(400) + 0.5) * (high - low) / 400
+    tank = p.buffer_tank_thermal_mass * (high - low) * float(np.mean(
+        [1.0 / model.marginal_cop(outdoor_c, "buffer", store_temp=float(t)) for t in kelvin]))
+    mass = (
+        p.slab_thermal_mass * (min(ends[1].slab_temperature, caps["slab"]) - min(ends[0].slab_temperature, caps["slab"]))
+        + p.room_thermal_mass * (min(ends[1].room_temperature, caps["room"]) - min(ends[0].room_temperature, caps["room"]))
+    ) / model.compute_cop(outdoor_c)
+    survival = opt._buffer_survival(outdoor, None, caps["buffer"], None)
+    control = {
+        "settlement": price * (mass + tank) - paid,
+        "objective": price * (mass + survival * tank) - paid,
+    }
+    return booked, control, f"out={outdoor_c:.0f} steps={steps} paid={paid:.3f} buf={low:.2f}->{high:.2f}"
 
-    def saving() -> dict[str, float]:
-        terminal, _ = opt._terminal_cost(prices, outdoor)
-        left = [terminal(r[0], r[1], r[2], r[3], r[4]) for r in runs]
-        return {
-            "settlement": -paid - opt._deferred_energy_cost(
-                ends[0], ends[1], prices, outdoor, caps=opt._settlement_caps(outdoor)),
-            "objective": -paid - (left[1] - left[0]),
-        }
 
-    booked = saving()
-    end_cop = model.marginal_cop(outdoor_c, "buffer", store_temp=ends[1].buffer_tank_temperature)
-    with mock.patch.object(model, "marginal_cop", return_value=end_cop):
-        control = saving()
-    return booked, control, f"paid={paid:.4f} buf={runs[0][4][-1]:.2f}->{runs[1][4][-1]:.2f}"
+def _held_drift(two_zone: bool, valve: str, outdoor_c: float, *, direct: bool = False) -> tuple[float, float, float]:
+    """How far one hour of the thermostat moves its own held state, the floors' spread, and its need, kW."""
+    opt, inputs = _flat_case(two_zone, valve, outdoor_c, 1.0, carnot=valve != "none")
+    p = opt.model.params
+    if direct:
+        p.topology_layout_override = "valve_upper_direct_slab"
+    calm = tm_mod.WeatherSeries(
+        outdoor_temps=np.full(2, outdoor_c), wind_speeds=np.zeros(2), precipitation=np.zeros(2), solar_radiation=np.zeros(2))
+    held = opt_mod._thermostat_held_state(opt.model, inputs.state, calm, 21.0, 0.5)
+    power, end = opt._compute_baseline_power(calm, inputs.state, 0.5, np.full(2, 21.0))
+    zones = ("upper_floor_temperature", "lower_floor_temperature", "slab_temperature")
+    moved = max(abs(getattr(end, z) - getattr(held, z)) for z in zones)
+    return moved, abs(held.upper_floor_temperature - held.lower_floor_temperature), float(power[0])
+
+
+def _uncapped_two_floor(outdoor_c: float) -> tuple[float, float]:
+    """A flat-price two-floor saving booked with no heat cap, and what its plan's cooler floors kept in.
+
+    With every stored kWh settled, at both ends, a flat price leaves one way to
+    save: lose less heat through the walls than the reference does.
+    """
+    opt, inputs = _flat_case(True, "none", outdoor_c, 1.5)
+    model, real = opt.model, opt._deferred_energy_cost
+    with mock.patch.object(opt, "_deferred_energy_cost", lambda *a, caps=None, **k: real(*a, **k)):
+        res = opt.optimize(inputs=inputs)
+    n, dt = len(res.power_schedule), opt.config.dt_hours
+    calm = tm_mod.WeatherSeries(
+        outdoor_temps=np.full(n, outdoor_c), wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n))
+    held = opt_mod._thermostat_held_state(model, inputs.state, calm, 21.0, dt)
+    ref = model.simulate_trajectory(held, np.asarray(res.baseline_power_schedule), calm, dt_hours=dt)
+    u_upper, u_lower = model._zone_loss(0.0, 0.0)
+    kept = dt * (
+        u_upper * float(np.sum(np.asarray(ref[2])[:-1] - np.asarray(res.upper_temp_trajectory)[:-1]))
+        + u_lower * float(np.sum(np.asarray(ref[3])[:-1] - np.asarray(res.lower_temp_trajectory)[:-1])))
+    return res.predicted_savings, 1.5 * kept / model.compute_cop(outdoor_c)
 
 
 def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> None:
@@ -470,19 +514,35 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         abs(acct_v - res_v.predicted_savings) <= 1e-9,
         f"acct_diff={acct_v - res_v.predicted_savings:.2e}",
     )
-    booked, control, charged = _fixed_charge()
-    for term, saving in booked.items():
-        _xfail_strict(
-            rec,
-            f"flat-price 1z valved (carnot=True): the {term} credits a fixed tank charge "
-            "no more than it cost (cap COP over-credits it)",
-            saving <= 1e-9,
-            f"sav={saving:.4f} {charged}",
+    cells = [_fixed_charge(out, steps) for out in (-10.0, 0.0, 7.0) for steps in (1, 2, 4)]
+    for term in ("settlement", "objective"):
+        worst = max(cells, key=lambda c: c[0][term])
+        rec.check(
+            f"flat-price 1z valved: the {term} credits no fixed tank charge more than it cost (-10, 0, 7 C; 1, 2, 4 steps)",
+            worst[0][term] <= 1e-9,
+            f"worst sav={worst[0][term]:.4f} {worst[2]}",
         )
+        off = max(cells, key=lambda c: abs(c[0][term] - c[1][term]))
+        rec.check(
+            f"flat-price 1z valved: the {term} prices a tank charge at the COP of each kelvin it spans",
+            abs(off[0][term] - off[1][term]) <= 5e-3,
+            f"worst booked={off[0][term]:.4f} control={off[1][term]:.4f} {off[2]}",
+        )
+
+    for label, valve, direct in (("no valve", "none", False), ("valve", "smart_read", False), ("slab shunt", "manual", True)):
+        # A mild day, a winter day, and one past the pump, where the house has sagged to what the rating holds.
+        moved, spread, power = (list(v) for v in zip(*(
+            _held_drift(True, valve, out, direct=direct) for out in (12.0, 0.0, -32.0))))
+        rec.check(
+            f"two-floor held state ({label}): the reference's own step leaves it where it starts, floors apart",
+            max(moved) <= 2e-3 and min(spread) > 0.02 and 0.1 < power[0] < power[1] < power[2] <= 6.0,
+            f"moved={moved} K spread={spread} K power={power} kW",
+        )
+    saved, kept = _uncapped_two_floor(0.0)
     rec.check(
-        "flat-price 1z valved: priced at the tank's end-temperature COP, the same charge saves nothing",
-        all(saving <= 1e-9 for saving in control.values()),
-        " ".join(f"{term}={saving:.4f}" for term, saving in control.items()),
+        "flat-price 2z unvalved: with every stored kWh settled, the saving is the envelope loss avoided, within 0.05",
+        abs(saved - kept) <= 2e-3 and abs(saved) <= 0.05,
+        f"sav={saved:.4f} envelope={kept:.4f}",
     )
 
     res_2 = _flat_solve(True, "none", 0.0, 1.5)
@@ -492,9 +552,16 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         abs(acct_2 - res_2.predicted_savings) <= 1e-9,
         f"acct_diff={acct_2 - res_2.predicted_savings:.2e}",
     )
+    rec.check(
+        "flat-price 2z unvalved: the published saving credits nothing and understates by under 0.65",
+        -0.65 <= res_2.predicted_savings <= 0.05,
+        f"sav={res_2.predicted_savings:.4f}",
+    )
+    # What is left is the caps: the plan's end heat above the target is not
+    # credited, while the start's is debited in full (``_start_gap_cost``).
     _xfail_strict(
         rec,
-        "flat-price 2z unvalved: equilibrium savings delta exceeds tolerance",
+        "flat-price 2z unvalved: capped savings delta exceeds tolerance",
         abs(res_2.predicted_savings) <= 0.05,
         f"sav={res_2.predicted_savings:.4f} sav%={res_2.savings_percentage:.2f}% def={res_2.deferred_energy_cost:.4f}",
     )
