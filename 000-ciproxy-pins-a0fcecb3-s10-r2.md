@@ -14,6 +14,8 @@ ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=
 
 # ciproxy-pins-a0fcecb3-s10-r2: pin shard 10 of 12 (critical path: it decides batch A's landing time)
 
+Two earlier seats of this job died right after their claim, before any comms. Do this first, in this order: (1) post your comms INIT and one heartbeat; (2) only then set up the checkout; (3) start the pin run as a background command and wait on it with a Monitor, never in the foreground.
+
 tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no push to any handoff or pull-request branch. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff/r12-batch-a`; detached checkout of exactly a0fcecb386756d1ebf08e13d0d79550722095b0c; origin/main is 4230235afbe0edc4e69dd97d00a50e8d09b10683 (if it moved, record the sha you used and keep going). Set up as .github/workflows/tests.yml's mutation-pins job does (pinned modules, PYTHONPATH=tests/hastub and nothing else).
 One script with a trap that publishes what exists on exit:
    python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 3 --shard 10/12
