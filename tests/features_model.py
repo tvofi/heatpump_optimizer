@@ -8359,6 +8359,17 @@ R.check(
     str(_r12m_prom and _r12m_prom["cost"][-1]),
 )
 
+# The card's editor prices with the solve's export price (card.mjs holds the sensor's publication of it).
+for _r12m_s, _r12m_want in ((0.5, _R12M_EXPORT), (None, None)):
+    _r12m_data = _r12m_coord(_r12m_result(_r12m_s))._build_plan_views(_r12m_result(_r12m_s))
+    R.check(
+        f"#4707 the space plan carries the solve's export price only under surplus ({_r12m_s})",
+        _r12m_data["space_plan"].get("pv_export_price") == _r12m_want
+        and ("pv_export_price" in _r12m_data["space_plan"]) == (_r12m_s is not None)
+        and "pv_export_price" not in _r12m_data["dhw_plan"],
+        f"{_r12m_data['space_plan'].get('pv_export_price')}",
+    )
+
 # #4709: one savings percentage, the ledger's.
 R.check(
     "#4709 the savings percentage is unclipped, and None on a baseline at or below 0.01",

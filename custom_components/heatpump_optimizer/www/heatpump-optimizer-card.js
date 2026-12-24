@@ -7728,23 +7728,43 @@ const SlotModel = {
     return on.reduce((a, b) => a + b, 0) / on.length;
   },
 
-  /** Cost of running a channel over these runs, at the horizon's prices. */
-  cost(runs, forecast, powerKw, stepMs) {
-    if (!powerKw) return 0;
-    const dtHours = stepMs / 3600000;
-    let total = 0;
-    for (const point of forecast || []) {
-      const t = Date.parse(point.t);
-      const price = Number(point.price);
-      if (!Number.isFinite(t) || !Number.isFinite(price)) continue;
-      // A step counts when its midpoint is covered, so a run that starts
-      // mid-step is not double-counted at both ends.
-      const mid = t + stepMs / 2;
-      if (runs.some((r) => mid >= r.start && mid < r.end)) {
-        total += powerKw * dtHours * price;
+  /** A channel as `price` takes it: `powerKw` while a run covers the step. */
+  lane(runs, forecast, powerKw, stepMs) {
+    // A step counts when its midpoint is covered, so a run that starts
+    // mid-step is not double-counted at both ends.
+    const kw = (p, t) => (runs.some(
+      (r) => t + stepMs / 2 >= r.start && t + stepMs / 2 < r.end) ? powerKw : 0);
+    return { forecast, kw };
+  },
+
+  /** What the channels cost together, priced as the plan's published cost is:
+   * each step's TOTAL draw, the part under the PV surplus at the export
+   * compensation (`pv.paid_price`'s twin; the margin keeps its sign).
+   * `solar` is `{surplus: Map(time -> kW), exportPrice}`, or null. */
+  price(lanes, stepMs, solar) {
+    const steps = new Map();
+    for (const { forecast, kw } of lanes) {
+      for (const point of forecast || []) {
+        const t = Date.parse(point.t);
+        const price = Number(point.price);
+        if (!Number.isFinite(t) || !Number.isFinite(price)) continue;
+        const step = steps.get(t) || { draw: 0, price };
+        step.draw += kw(point, t);
+        steps.set(t, step);
       }
     }
-    return total;
+    let total = 0;
+    for (const [t, { draw, price }] of steps) {
+      const surplus = (solar && solar.surplus.get(t)) || 0;
+      const covered = surplus > 0 ? Math.min(draw, surplus) : 0;
+      total += draw * price - (covered ? covered * (price - solar.exportPrice) : 0);
+    }
+    return total * (stepMs / 3600000);
+  },
+
+  /** Cost of running one channel over these runs, at the horizon's prices. */
+  cost(runs, forecast, powerKw, stepMs) {
+    return this.price([this.lane(runs, forecast, powerKw, stepMs)], stepMs, null);
   },
 };
 
@@ -16163,8 +16183,8 @@ class ManualPlan {
    * still chooses the power within each slot.
    */
   costDelta() {
-    let planned = 0;
-    let edited = 0;
+    const planned = [];
+    const edited = [];
     const runs = this.draft();
     for (const spec of this.laneSpecs()) {
       const forecast = this.host.plan.forecastOf(spec.channel);
@@ -16173,12 +16193,25 @@ class ManualPlan {
       const base = SlotModel.runsFrom(
         forecast, spec.field, 0.05, PLAN_STEP_MS
       );
-      planned += SlotModel.cost(base, forecast, power, PLAN_STEP_MS);
-      edited += SlotModel.cost(
+      planned.push(SlotModel.lane(base, forecast, power, PLAN_STEP_MS));
+      edited.push(SlotModel.lane(
         runs[spec.channel] || [], forecast, power, PLAN_STEP_MS
-      );
+      ));
     }
-    return { planned, edited, delta: edited - planned };
+    const [was, now] = [this.priced(planned), this.priced(edited)];
+    return { planned: was, edited: now, delta: now - was };
+  }
+
+  /** `SlotModel.price` on the published solar terms: the space plan's surplus
+   * and the solve's export price, both absent without solar. */
+  priced(lanes) {
+    const exportPrice = this.host.plan.attr("pv_export_price", null);
+    const solar = exportPrice === null ? null : {
+      exportPrice,
+      surplus: new Map(this.host.plan.forecastOf("space")
+        .map((p) => [Date.parse(p.t), Number(p.pv_surplus) || 0])),
+    };
+    return SlotModel.price(lanes, PLAN_STEP_MS, solar);
   }
 
   deltaHtml() {

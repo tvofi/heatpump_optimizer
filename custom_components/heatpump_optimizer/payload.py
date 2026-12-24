@@ -799,6 +799,7 @@ class SpacePlan(TypedDict, total=False):
     total_cost: float
     active_now: bool
     valve_target_schedule: list[float]
+    pv_export_price: float
 
 
 class DhwPlan(TypedDict, total=False):

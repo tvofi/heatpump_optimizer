@@ -20,7 +20,7 @@ import numpy as np
 
 from . import pv
 from .drift import utc_shift
-from .payload import PlanSlot
+from .payload import PlanSlot, SpacePlan
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:
@@ -47,6 +47,13 @@ def solar_share(result: Any) -> list[float]:
     """The covered share of each step's total draw."""
     share: list[float] = pv.covered_share(*_draw_and_surplus(result)).tolist()
     return share
+
+
+def price_basis(result: Any) -> SpacePlan:
+    """What the card needs besides the rows' surplus to price a plan: none without surplus."""
+    if not getattr(result, "pv_surplus", None):
+        return {}
+    return {"pv_export_price": round(result.pv_export_price, 4)}
 
 
 def paid_prices(result: Any, space: Sequence[float] | None = None) -> list[float]:

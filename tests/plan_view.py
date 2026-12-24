@@ -69,6 +69,29 @@ for key in ("space_plan","dhw_plan"):
         print("  first slot:", json.dumps(v["slots"][0]))
         print("  last slot :", json.dumps(v["slots"][-1]))
 
+# ---- a solar day (#4707) ----------------------------------------------------
+# The same house with surplus at noon and a low export compensation, published
+# through the real plan sensors: card.mjs prices the editor on these attributes
+# and compares it with the published totals.
+import dataclasses
+from harness import FakeCoordinator, FakeEntry
+from heatpump_optimizer.sensor import DHWHeatingPlanSensor, SpaceHeatingPlanSensor
+_pv_oc = dataclasses.replace(oc, pv_export_price=0.1)
+_pv_opt = HeatPumpOptimizer(ThermalModel(p), _pv_oc)
+_pv_surplus = np.zeros(len(pr))
+_pv_surplus[36:68] = 3.0 * np.sin(np.linspace(0.0, np.pi, 32))
+_pv_r = _pv_opt.optimize(inputs=solve_inputs(
+    initial_state=st, prices=pr, outdoor_temps=ot, wind_speeds=wind,
+    precipitation=rain, solar_radiation=sol, start_time=START, pv_surplus=_pv_surplus,
+))
+_pv_views = Fake()._build_plan_views(_pv_r, _pv_opt.get_current_action(_pv_r, START))
+_pv_data = FakeCoordinator({**_pv_views, "dhw_enabled": True})
+views["solar_plan"] = {
+    key: {name: value for name, value in sensor(_pv_data, FakeEntry()).extra_state_attributes.items()
+          if name in ("forecast", "total_cost", "total_energy_kwh", "pv_export_price")}
+    for key, sensor in (("space", SpaceHeatingPlanSensor), ("dhw", DHWHeatingPlanSensor))
+}
+
 # ---- reason codes and price provenance (items 16, 7) ---------------------
 #
 # The plan sensors used to publish which slots were chosen but never why, which
