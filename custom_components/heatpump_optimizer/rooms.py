@@ -22,15 +22,16 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import TYPE_CHECKING, Any, NotRequired, TypedDict
 from weakref import WeakKeyDictionary
 
 import numpy as np
 
 from .drift import utc_step_starts
 from .payload import Room, RoomLift, Rooms, RoomsView
+from .zone_solver import zone_configs
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig
@@ -222,19 +223,22 @@ class HeldLift:
     """What one solve was given. The lift, K, before its per-step clip; the
     room that set it; the gate that zeroed it; and the house's margin over
     its comfort floor at that solve, K (negative under it), which the ramp
-    starts from."""
+    starts from. With zone groups ``groups`` holds each group's own, in their
+    order, and the lift beside it is the largest of them."""
 
     lift_c: float = 0.0
     entity_id: str | None = None
     gate: str | None = None
     anchor_c: float = 0.0
+    groups: tuple[HeldLift, ...] = ()
 
 
 class FloorLimits(TypedDict):
-    """The two ``SolveLimits`` keywords :func:`floor_limits` returns, splatted."""
+    """The ``SolveLimits`` keywords :func:`floor_limits` returns, splatted."""
 
     min_temp_margins: np.ndarray | None
     room_lifts: np.ndarray | None
+    zone_lifts: NotRequired[np.ndarray]
 
 
 _LIFTS: WeakKeyDictionary[Any, HeldLift] = WeakKeyDictionary()
@@ -262,7 +266,8 @@ def gate(
     choice. With a window open the coldest room is the one with the window.
     A manual pin's release is judged against the floor, which a lift must not
     move. A two-zone model applies one margin to both floors while the
-    list does not say which floor a room is on.
+    list does not say which floor a room is on; zone groups name their rooms,
+    so a house of groups passes ``two_zone`` False.
     """
     fired = {
         "disabled": not enabled, "economy": economy, "open_window": open_window,
@@ -310,6 +315,7 @@ def _margins(base: np.ndarray | None, n_steps: int) -> np.ndarray:
 def resolve(
     readings: Sequence[RoomReading], previous: HeldLift | None, gated: str | None,
     config: OptimizationConfig, house_c: float, start_time: datetime,
+    zone_temps: Sequence[float] | None = None,
 ) -> HeldLift:
     """The lift a scheduled solve starting at ``start_time`` is given.
 
@@ -318,7 +324,19 @@ def resolve(
     largest room shortfall less the house's own against step 0's comfort
     target of ``config``, clipped to the cap; ``previous``'s lift is kept
     while the two differ by less than the deadband.
+
+    With zone groups each group is resolved so on its own rooms, comfort and
+    temperature in ``zone_temps``, and the largest lift is the answer's. A
+    group without a quorum lifts nothing and blocks no other; a room in no
+    group lifts nothing. Without ``zone_temps`` no group's margin is known.
     """
+    if config.zones:
+        temps = [math.nan] * len(config.zones) if zone_temps is None else zone_temps
+        before = [None] * len(config.zones) if previous is None or not previous.groups else previous.groups
+        groups = tuple(
+            resolve([r for r in readings if r.entity_id in zone.rooms], held, gated, replace(own, zones=()), temp, start_time)
+            for zone, own, held, temp in zip(config.zones, zone_configs(config), before, temps))
+        return replace(max(groups, key=lambda held: (held.lift_c, held.gate is None)), groups=groups)
     holiday, target_c, floor_c = _comfort_at(config, start_time)
     worst = largest_shortfall(readings)
     if gated is None:
@@ -359,20 +377,34 @@ def floor_limits(
     A what-if passes the lift its baseline was given (:func:`lift_of`) with
     its own ``config``: a lift resolved afresh would put the rooms' drift
     since the baseline into the difference the what-if reports.
+
+    With zone groups the lifts are ``zone_lifts``, one row per group under that
+    group's own comfort, and the two house figures stay as they were.
     """
+    unlifted: FloorLimits = {"min_temp_margins": base, "room_lifts": None}
     if held is None or not held.lift_c:
-        return {"min_temp_margins": base, "room_lifts": None}
+        return unlifted
     margins = _margins(base, n_steps)
     # ``drift.utc_step_starts`` is the one horizon clock: the solver's steps.
     steps = utc_step_starts(start_time, n_steps, timedelta(hours=config.dt_hours))
+    if config.zones:
+        lifts = np.array([
+            _lift_series(own_held, margins, own, steps)
+            for own_held, own in zip(held.groups, zone_configs(config))])
+        return {**unlifted, "zone_lifts": lifts} if lifts.any() else unlifted
+    lift = _lift_series(held, margins, config, steps)
+    return {"min_temp_margins": margins + lift, "room_lifts": lift} if lift.any() else unlifted
+
+
+def _lift_series(
+    held: HeldLift, margins: np.ndarray, config: OptimizationConfig, steps: Sequence[datetime],
+) -> np.ndarray:
+    """``held``'s lift at each of ``steps``, K, over a floor ``margins`` already raised."""
     band = np.array([
         0.0 if holiday else target_c - floor_c
         for holiday, target_c, floor_c in (_comfort_at(config, t) for t in steps)
     ]) - margins
     ramp = max(held.anchor_c - float(margins[0]), 0.0) \
-        + ROOM_LIFT_RAMP_C_PER_H * config.dt_hours * np.arange(n_steps)
-    lift = np.clip(np.minimum(np.minimum(band, ramp), held.lift_c), 0.0, None)
-    if not lift.any():
-        return {"min_temp_margins": base, "room_lifts": None}
-    return {"min_temp_margins": margins + lift, "room_lifts": lift}
-
+        + ROOM_LIFT_RAMP_C_PER_H * config.dt_hours * np.arange(len(steps))
+    lift: np.ndarray = np.clip(np.minimum(np.minimum(band, ramp), held.lift_c), 0.0, None)
+    return lift
