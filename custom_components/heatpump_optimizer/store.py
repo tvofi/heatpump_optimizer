@@ -90,8 +90,9 @@ _NEWER_ON_DISK: set[str] = set()
 #: file, which Home Assistant re-raises as ``HomeAssistantError`` (only corrupt
 #: JSON is moved aside and reads as none). The loader starts from its defaults
 #: in memory, and a save of those would replace the intact document, so none
-#: lands until the owner's read does (#4496). Keyed, as ``_NEWER_ON_DISK`` is.
-_UNREAD: set[str] = set()
+#: lands until the owner's read does (#4496). Keyed, as ``_NEWER_ON_DISK`` is;
+#: the value is the WARNING that says so, held until a read lands.
+_UNREAD: dict[str, str] = {}
 
 
 #: No writer stores a number this large (an epoch in ms is 1.8e12), so one that
@@ -1152,7 +1153,7 @@ class QuarantiningStore(Store[_StorePayload]):
             try:
                 _NEWER_ON_DISK.discard(self._store_key)
                 data, self.bounded = await self._async_read()
-                _UNREAD.discard(self._store_key)
+                _UNREAD.pop(self._store_key, None)
                 if self.bounded and _saved_back(_where(self), data, self.bounded):
                     # Saved as bounded, so no later boot bounds it afresh and re-opens
                     # its window (#4481). A reader's save does not wait on its own load.
@@ -1165,19 +1166,20 @@ class QuarantiningStore(Store[_StorePayload]):
                 self._surface_version("store_version_newer", "it was saved by a newer release than this one")
                 raise
             except NotImplementedError:  # read, at a version no migration reads: a reset, saved
-                _UNREAD.discard(self._store_key)
+                _UNREAD.pop(self._store_key, None)
                 raise
             except asyncio.CancelledError:  # nothing was installed, so nothing may be saved
-                _UNREAD.add(self._store_key)
+                # Not logged here: a shutdown cancels reads no save follows. ``async_save`` says it.
+                _UNREAD.setdefault(self._store_key, (
+                    f"{self._store_key}: its read was cancelled; its loader starts afresh, and nothing is saved "
+                    "over the stored file until a restart reads it"))
                 raise
             except Exception as err:
-                _UNREAD.add(self._store_key)
+                _UNREAD[self._store_key] = (
+                    f"{self._store_key}: could not be read ({err}); its loader starts afresh, and nothing is saved over "
+                    "the stored file until a restart reads it (delete the file to start over)")
                 # Latched on hass: a loader that reads again each cycle warns once.
-                log_held(
-                    self._issue_hass, f"store_unread_{self._store_key}", True,
-                    "%s: could not be read (%s); its loader starts afresh, and nothing is saved over the "
-                    "stored file until a restart reads it (delete the file to start over)", self._store_key, err,
-                )
+                log_held(self._issue_hass, f"store_unread_{self._store_key}", True, _UNREAD[self._store_key])
                 raise
 
     async def async_peek(self) -> _StorePayload | None:
@@ -1263,6 +1265,8 @@ class QuarantiningStore(Store[_StorePayload]):
         if asyncio.current_task() not in self._readers:
             await self.async_wait_for_read()
         if self._kept():
+            if self._store_key in _UNREAD:  # said already after a failed read; first here after a cancelled one
+                log_held(self._issue_hass, f"store_unread_{self._store_key}", True, _UNREAD[self._store_key])
             _LOGGER.debug("%s: a newer release's or an unread document is kept; not saved", self._store_key)
             return
         await super().async_save(data)
@@ -1285,7 +1289,7 @@ class QuarantiningStore(Store[_StorePayload]):
 
     async def async_replace(self, data: Any) -> None:
         """Save ``data`` over a document no read landed on: a user's undo, whole and deliberate."""
-        _UNREAD.discard(self._store_key)
+        _UNREAD.pop(self._store_key, None)
         await self.async_save(data)
 
     async def async_save_if_changed(self, data: Any) -> None:

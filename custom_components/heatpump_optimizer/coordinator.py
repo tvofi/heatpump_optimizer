@@ -1577,10 +1577,11 @@ async def _async_rewrite_entry(coord: Any, documents: Callable[[], Awaitable[Map
 async def async_factory_reset(coord: Any, scope: str) -> bool:
     """``scope``'s settings, learners or both to their defaults (R10-FACTORY-RESET): the undo
     point; then, unloaded so no save in flight writes the old state back, the heat-loss pair's
-    void path, the rest written, the entry set up again. False if refused: a store unread, or the unload (only the undo point kept)."""
+    void path, the rest written, the entry set up again. False if refused, with nothing kept: a store unread, or the unload."""
     if not all([await store.async_read_landed() for store in (*_restored_stores(coord), coord._snapshot_store)]):
         return False
     entry, documents = coord.entry, await _async_store_documents(coord)
+    held = list(coord._snapshot_ring.snapshots)
     coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),
                               coord._inputs_unhealthy() is None,
                               {**undo_point(scope, entry.data, entry.options), "stores": documents})
@@ -1597,6 +1598,9 @@ async def async_factory_reset(coord: Any, scope: str) -> bool:
         entry.data, entry.options, two_zone=ctx._thermal_params.two_zone_enabled,
         dhw=ctx._thermal_params.dhw_enabled, wood=wood_furnace_on(ctx._config))
     done = await _async_rewrite_entry(coord, voided, settings)
+    if not done:  # nothing to undo: a restore would put today's state back over what is learned since
+        coord._snapshot_ring.snapshots[:] = held
+        await coord._async_save_snapshots()
     _LOGGER.warning("Factory reset (%s) %s", scope, "applied; restore_learned_snapshot undoes it" if done
                     else "not applied: Home Assistant refused to unload the entry")
     return done
