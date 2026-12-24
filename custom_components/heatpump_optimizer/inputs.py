@@ -933,10 +933,9 @@ def price_per_kwh(raw: Any, unit: Any) -> float | None:
     return converted if math.isfinite(converted) else None
 
 
-def entity_price(hass: Any, entity_id: Any) -> float | None:
-    """A price entity's state in major currency per kWh, or ``None``."""
-    state = hass.states.get(entity_id) if entity_id else None
-    return None if state is None else price_per_kwh(state.state, state_unit(state))
+def reading_price(reading: InputReading) -> float | None:
+    """A price entity's reading in major currency per kWh, or ``None``."""
+    return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
 
 
 def live_price_errors(
@@ -945,15 +944,18 @@ def live_price_errors(
 ) -> dict[str, str]:
     """The refusal of a price entity the cycle could not read (#4463).
 
-    Nothing reports a live price that stops reading: the cycle falls back
-    without a word. So one is read when it is chosen, and when a save is what
-    makes the cycle read it (``reads``, asked of a configuration). One already
-    in force is not read again: a feed down for now does not block the page.
+    Without a price the cycle falls back, so one is read when it is chosen,
+    by the cycle's own reader, and when a save is what makes the cycle read
+    it (``reads``, asked of a configuration). One already in force is not
+    read again: a feed down for now does not block the page.
     """
     merged = {**current, **submit}
     entity_id = merged.get(key)
     new = entity_id != current.get(key) or (reads(merged) and not reads(current))
-    return {key: "price_entity_empty"} if entity_id and new and entity_price(hass, entity_id) is None else {}
+    if not entity_id or not new:
+        return {}
+    read = entry_reader(hass, EntryConfig.from_mapping(merged)).read(key)
+    return {key: "price_entity_empty"} if reading_price(read) is None else {}
 
 
 def _value_in_model_units(
@@ -1121,6 +1123,22 @@ def reads_on(raw: Any, entity_id: str | None) -> bool | None:
     return token != "off" if str(entity_id or "").startswith("climate.") else parse_bool(token)
 
 
+class _StatesView:
+    __slots__ = ("get",)
+
+    def __init__(self, get: Callable[[str], Any]) -> None:
+        self.get = get
+
+
+class StateLookupHass:
+    """Weak-referenceable ``hass`` shim holding only ``.states.get``."""
+
+    __slots__ = ("states", "__weakref__")
+
+    def __init__(self, get_state: Callable[[str], Any]) -> None:
+        self.states = _StatesView(get_state)
+
+
 def entry_reader(
     hass: Any, config: Any, *, now: Callable[[], datetime] | None = None
 ) -> InputReader:
@@ -1168,14 +1186,10 @@ class InputReader:
     def _age_minutes(self, state: Any) -> float | None:
         """Minutes since the sensor last reported, or ``None`` if not knowable.
 
-        The stamp chain (:func:`state_stamp`) and the comparison are :func:`state_age`'s.
+        Delegates to :func:`age_of`, which refuses stamps ahead of now (#775).
         """
-        age = state_age(state, self._utcnow())
-        # A stamp ahead of now is not freshness. Clamping to 0.0 made a
-        # backward host-clock step report every input as brand new (#775).
-        if age is None or age < timedelta(0):
-            return None
-        return age.total_seconds() / 60.0
+        age = age_of(state, self._utcnow())
+        return None if age is None else age.total_seconds() / 60.0
 
     def _begin(
         self,
@@ -1248,7 +1262,7 @@ class InputReader:
         # cleared by every fresh read, so a stamp ahead again warns again.
         if log_held(
             self.hass, f"future_stamp:{reading.key}:{reading.entity_id}",
-            self.enabled and limit is not None and future,
+            self.enabled and future,
             "Input %s (%s) has a last-reported stamp ahead of the host "
             "clock; treating as stale rather than age 0",
             reading.key,

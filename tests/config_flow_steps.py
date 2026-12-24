@@ -8957,9 +8957,9 @@ def _picker_keys():
             if isinstance(r.widget, (sel.EntitySelector, config_flow._EntityByHass))}
 
 
-#: What judges each picked entity. A price nobody can read is replaced by a
-#: fallback and reported nowhere, so the four the input monitor does not read
-#: are read before they are stored. #4463's claim is these four, not the rest.
+#: What judges each picked entity. A price that cannot be read makes the cycle
+#: fall back, so each of the four is read before it is stored, whether or not
+#: the input monitor names it afterwards. #4463's claim is these four.
 _READ_BEFORE_SAVED = {
     const.CONF_PRICE_ENTITY, const.CONF_GRID_FEE_ENTITY, const.CONF_PV_EXPORT_PRICE_ENTITY, const.CONF_SCENARIO_ENTITY,
 }
@@ -8968,11 +8968,11 @@ _NOT_A_PRICE = {
     **dict.fromkeys((
         const.CONF_HEAT_PUMP_SWITCH_ENTITY, const.CONF_SPACE_SETPOINT_ENTITY, const.CONF_DHW_SETPOINT_ENTITY,
         const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_VVC_PUMP_ENTITY, "space_circulation_pump_entity",
-        const.CONF_COMPRESSOR_FREQ_ENTITY, const.CONF_MIXING_VALVE_WRITE_ENTITY, const.CONF_HEAT_CURVE_DISPLACE_ENTITY,
+        const.CONF_MIXING_VALVE_WRITE_ENTITY, const.CONF_HEAT_CURVE_DISPLACE_ENTITY,
     ), "a written entity"),
     **dict.fromkeys((
         "away_presence_entity", "holiday_calendar_entity", const.CONF_COMPRESSOR_FREQ_SENSOR, "space_hysteresis_entity",
-        "dhw_hysteresis_entity", const.CONF_DHW_INLET_ENTITY, "heat_pump_fault_text_entities", "mixing_valve_target_entity",
+        "dhw_hysteresis_entity", "heat_pump_fault_text_entities", "mixing_valve_target_entity",
         const.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, "room_source_a_flag_entity", "room_source_b_flag_entity",
         "room_temperature_entities", const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     ), "an observed value that is no price"),
@@ -8988,9 +8988,9 @@ async def every_price_source_is_read_before_it_is_saved():
     check(
         "_sources", "happy",
         "every picked entity is monitored each cycle, read before it is stored, or named as no price",
-        unjudged == _READ_BEFORE_SAVED | _NOT_A_PRICE.keys() and not _READ_BEFORE_SAVED & _NOT_A_PRICE.keys(),
+        unjudged - _READ_BEFORE_SAVED == _NOT_A_PRICE.keys() and _READ_BEFORE_SAVED <= _picker_keys(),
         f"unnamed={sorted(unjudged - _READ_BEFORE_SAVED - _NOT_A_PRICE.keys())} "
-        f"gone={sorted((_READ_BEFORE_SAVED | _NOT_A_PRICE.keys()) - unjudged)}",
+        f"monitored now={sorted(_NOT_A_PRICE.keys() - unjudged)}",
     )
     series = {"today": [{"start": "2026-12-01T00:00:00+00:00", "value": 1.0}], "unit_of_measurement": "SEK/kWh"}
     number = {"unit_of_measurement": "SEK/kWh"}

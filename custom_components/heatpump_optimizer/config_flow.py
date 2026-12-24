@@ -2536,7 +2536,6 @@ def _omit_unstored_computed(
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING,
-    CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
     CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HYBRID_SOURCE_OWNS_DHW,
@@ -3842,9 +3841,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     # Transfer fees and contract shadow price.
     async_step_grid_fees = _registry_step("grid_fees", _fee_placeholders)
 
-    async def _grid_fee_errors(
-        self, submit: dict[str, Any], current: dict[str, Any]
-    ) -> dict[str, str]:
+    async def _grid_fee_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
         errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity)
         fee_problem = grid_fee.spec_problem(
             submit.get(CONF_GRID_FEE_RULES, ""), figure_currency(self.hass, price_feed(current))

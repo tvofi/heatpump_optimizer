@@ -518,7 +518,7 @@ class DrawRange:
             return None
         if not 0.0 <= now_s - newest <= CEILING_LAPSE_DAYS * 86400.0:
             return None  # lapsed, or stamped ahead of the clock: age unknowable
-        return self._ceiling_median()
+        return None if ceiling_contradicted(self) else self._ceiling_median()
 
     def _ceiling_median(self) -> float:
         return float(np.median([d for d, *_ in self.ceiling]))
@@ -951,16 +951,38 @@ def floor_in_force_kw(draw: DrawRange) -> float:
     return cfg_min if draw.floor_kw is None else draw.floor_kw
 
 
-def at_running_floor(draw: DrawRange, drawn_kw: float | None) -> bool:
+def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float) -> bool:
     """Whether an experiment's draw sat at the running floor in force (D2-s3-09).
 
     Within ``AGREE_TOLERANCE`` above :func:`floor_in_force_kw`, or under it:
     the house's load was below the pump's minimum, so the compressor ran its
     floor whatever the ceiling set-point asked, and the draw says nothing of
     the top. Stored as one, it narrowed the band every solve books.
+    ``cfg_min_kw`` is the live configured minimum: the floor of a record with
+    no window, or one keyed to another range (D2-k3-14).
     """
-    floor = floor_in_force_kw(draw)
+    keyed = draw.config is not None and draw.config[0] == float(cfg_min_kw)
+    floor = floor_in_force_kw(draw) if keyed else float(cfg_min_kw)
     return drawn_kw is not None and floor > 0.0 and drawn_kw <= (1.0 + AGREE_TOLERANCE) * floor
+
+
+def ceiling_contradicted(draw: DrawRange) -> bool:
+    """Whether the ceiling store's own samples overdraw its median (D2-k3-14).
+
+    The store's sibling of :func:`at_running_floor`, for a censored draw no
+    floor tells: load only bounds a ceiling-commanded draw below the top, so
+    every store sample is a lower bound on it. ``CEILING_OVERDRAWS`` samples
+    above the median by more than ``AGREE_TOLERANCE`` show the pump draws more,
+    and the median is the house's load, not the top. Read on a store of at
+    least ``CEILING_MIN_SAMPLES`` samples.
+
+    It is silent on fewer such samples: draws held at the load, clear of the
+    floor in force, leave the store a pump with that low a top leaves. Their
+    median is learned until two ordinary ceiling-written intervals overdraw
+    it (``DrawRange._overdrawn``).
+    """
+    bound = (1.0 + AGREE_TOLERANCE) * draw._ceiling_median()
+    return sum(1 for d, *_ in draw.ceiling if d > bound) >= CEILING_OVERDRAWS
 
 
 def floor_evidence(draw: DrawRange) -> tuple[float | None, int]:
@@ -1390,7 +1412,9 @@ def solve_band(
         return band(cfg_max, "configured", "plan_writes_power")
     learned = draw.learned_max_kw(now_s)
     if learned is None:
-        return band(cfg_max, "configured", "lapsed" if samples >= CEILING_MIN_SAMPLES else "awaiting_probe")
+        if samples < CEILING_MIN_SAMPLES:
+            return band(cfg_max, "configured", "awaiting_probe")
+        return band(cfg_max, "configured", "contradicted" if ceiling_contradicted(draw) else "lapsed")
     if learned >= (1.0 - AGREE_TOLERANCE) * cfg_max:
         return band(cfg_max, "configured", "not_below_configured", learned)
     return band(learned, "ceiling_probe", "measured_below_configured", learned)

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:detach_booster BOOLOP 5b8b2740",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    if slot is not None and slot[0] is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if slot is not None or slot[0] is not None:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
