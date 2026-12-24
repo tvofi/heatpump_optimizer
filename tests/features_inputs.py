@@ -678,6 +678,23 @@ R.check(
     repr(_wp_fresh.as_dict()),
 )
 
+
+def _wp_hours(minutes, gap_min):
+    """Pump-origin kWh after two updates ``gap_min`` apart, the detector's sample limit as the coordinator derives it at ``minutes``."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0, max_sample_hours=max(1.0, 1.5 * minutes / 60.0)))
+    for at in (_WP_T0, _WP_T0 + timedelta(minutes=gap_min)):
+        st = det.update(ExternalHeatObservation(now=at, outlet_temp=60.0, wood_top=50.0, wood_bottom=50.0, hp_tank_temp=45.0,
+                                                buffer_temp=80.0, plant=_WP_JOINED, pump_heat_kw=6.0))
+    return st.pump_origin_kwh
+
+
+_wp_long = {k: _wp_hours(*k) for k in ((30, 30.1), (60, 60.1), (90, 90.1), (120, 120.1), (30, 61.0), (120, 240.0))}
+R.check(
+    "D6-s1-88: joined tanks credit the pump's heat over a cycle five seconds past its interval at every interval, so it is no "
+    "longer booked as fire at 60 min and up; null control, 61 min at a 30 min interval and a four-hour gap credit none",
+    all(v > 0.5 for v in list(_wp_long.values())[:4]) and list(_wp_long.values())[4:] == [0.0, 0.0], repr(_wp_long),
+)
+
 # The provenance arithmetic's own bounds, as values (mutation survivors of PR #4333 the detector runs above never reach).
 from heatpump_optimizer.external_heat import (  # noqa: E402
     account_provenance as _wp_acc,
