@@ -24,3 +24,4 @@
 1798129852 HB alive
 1798129916 CKPT tests moved to their seams; entities.py re-running at head and base; push after snapshot 991f2c9635e8
 1798130517 HB entities.py at head and base still running
+1798131485 CKPT code head 33b5aef4a5f59c4789d22f2b5dbbe62073a31f55 and body pushed; one body check being answered snapshot 5640f4eb52c7
