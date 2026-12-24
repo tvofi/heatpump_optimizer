@@ -51728,7 +51728,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_settle_interval_diag'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.booked_dhw_share'),), 'books space power at the meter share booked_dhw_share leaves, none on an unplanned charge'),
     ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
-    ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading"),
+    ('coordinator.py', '_space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
     ('coordinator.py', 'async_factory_reset.voided'): ('no_fold', 'stores the undo point, then resets the learners; folds no interval'),
