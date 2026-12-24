@@ -2,3 +2,4 @@
 1798100116 CKPT whole test: features_inputs rc=0; running features_plan snapshot bbcc4a98ffd9
 1798101019 CKPT whole test: features_plan rc=0; features.py running ~15 min snapshot 0ca27af9e28a
 1798101809 CKPT whole test: features.py still running (~30 min); runner alive snapshot 06d194d80171
+1798102712 CKPT whole test: still running at 08:58; features.py long snapshot b51d5000015f
