@@ -4,14 +4,15 @@ head=168acf8e0e219c4e108ffa2458fdaa1f0499846e
 target=168acf8e0e219c4e108ffa2458fdaa1f0499846e
 main=0bd38e01a5251f362eaae2743c6cb3df727f6787
 tree=b129f8237f2bd0cee219221c50339edc27540611
-stage=arch_score_head
+stage=boost_drift_replay
 
 ## commands
 class_ratchet rc=0
 deployment_shape rc=0
 arch_score_head rc=0
+boost_drift_replay rc=0
 
 ## FAIL lines
 none
 
-VERDICT: RUNNING arch_score_head
+VERDICT: RUNNING boost_drift_replay
