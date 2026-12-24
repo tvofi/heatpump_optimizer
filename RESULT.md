@@ -7,7 +7,7 @@ planned commands (rc or NOT RUN):
   env_drift install-merge-driver: rc=0
   git merge origin/main: rc=0
   structure.py: rc=0
-  class_ratchet.py: NOT RUN
+  class_ratchet.py: rc=0
   features_model.py: NOT RUN
   features_cycle.py: NOT RUN
   features_inputs.py: NOT RUN
@@ -37,3 +37,4 @@ commands run:
 env_drift install-merge-driver rc=0
 git merge origin/main rc=0
 structure.py rc=0
+class_ratchet.py rc=0
