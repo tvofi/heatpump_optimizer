@@ -221,7 +221,10 @@
           "zone_emitter": "Wähle keine Wärmeübergabe für einen Raum, der nur Wärme aus den Räumen ringsum bekommt.",
           "zone_loss_factor": "Pro Quadratmeter: 1 ist wie im übrigen Haus, 1,5 passt zu einem Eckraum mit großen Fenstern.",
           "zone_day_c": "Leer lassen, um dem Haus zu folgen. Nötig für eine Zone ohne Wärmeübergabe: Sonst überheizt der Plan die anderen Räume, um diesen auf das Ziel des Hauses zu bringen.",
-          "zone_night_c": "Leer lassen, um das Tagesziel rund um die Uhr zu halten."
+          "zone_night_c": "Leer lassen, um das Tagesziel rund um die Uhr zu halten.",
+          "zone_label": "Ein eigener Name für die Zone.",
+          "zone_area_m2": "Es zählt nur das Verhältnis zwischen den Zonen.",
+          "zone_remove": "Die Zone entfällt, wenn du die Zonen speicherst."
         }
       },
       "dhw": {
@@ -2048,7 +2051,8 @@
           "after_save": "Nach dem Speichern"
         },
         "data_description": {
-          "zone_pick": "Wähle eine Zone, um sie zu ändern. Gespeichert wird erst, wenn du die Zonen speicherst."
+          "zone_pick": "Wähle eine Zone, um sie zu ändern. Gespeichert wird erst, wenn du die Zonen speicherst.",
+          "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
         }
       },
       "zone_group": {
@@ -2069,7 +2073,10 @@
           "zone_emitter": "Wähle keine Wärmeübergabe für einen Raum, der nur Wärme aus den Räumen ringsum bekommt.",
           "zone_loss_factor": "Pro Quadratmeter: 1 ist wie im übrigen Haus, 1,5 passt zu einem Eckraum mit großen Fenstern.",
           "zone_day_c": "Leer lassen, um dem Haus zu folgen. Nötig für eine Zone ohne Wärmeübergabe: Sonst überheizt der Plan die anderen Räume, um diesen auf das Ziel des Hauses zu bringen.",
-          "zone_night_c": "Leer lassen, um das Tagesziel rund um die Uhr zu halten."
+          "zone_night_c": "Leer lassen, um das Tagesziel rund um die Uhr zu halten.",
+          "zone_label": "Ein eigener Name für die Zone.",
+          "zone_area_m2": "Es zählt nur das Verhältnis zwischen den Zonen.",
+          "zone_remove": "Die Zone entfällt, wenn du die Zonen speicherst."
         }
       },
       "modbus_prefill": {
@@ -2248,7 +2255,8 @@
           "capacity_curve_enabled": "Das Maximum auf dem Typenschild ist ein Laborwert. Dies lernt, wie viel Wärme die Pumpe bei jeder Außentemperatur tatsächlich geliefert hat, und plant innerhalb davon, sodass ein Plan für eine Kältewelle keine Leistung mehr verspricht, die die Maschine nie erbracht hat. Es kann nur Optimismus beschneiden – mindestens 60 % des Typenschildwerts bleiben immer verfügbar.",
           "solar_aperture_learning_enabled": "Fensterfläche und Verschattung sind konfigurierte Schätzungen. Dies vergleicht Vorhersagen für sonnige Stunden mit dem tatsächlichen Verlauf und skaliert den solaren Wärmeeintrag entsprechend, zwischen einem Drittel und dem Doppelten des konfigurierten Werts.",
           "internal_gains_learning_enabled": "Menschen, Kochen und Geräte heizen das Haus in einem Tagesrhythmus, den die flache Konstante nicht sieht. Dies lernt ein Stundenprofil aus Vorhersagefehlern in den dunklen Stunden, sanft an den konfigurierten Wert gebunden, sodass es eine Verfeinerung bleibt und keine Neuschreibung wird.",
-          "curve_learning_enabled": "Die meisten Heizkurven wurden einmal vorsichtig von einem Installateur eingestellt, der nie wiederkam. Dies lernt eine dauerhafte Korrektur aus Tagen, an denen der Komfort mit Reserve gehalten wurde – höchstens sechs Zehntelgrad pro Woche kühler, und bei jeder Komfortverfehlung sofort zurück auf die Kurve des Installateurs. Es kann nur eine zu heiße Kurve abkühlen, nie erhöhen."
+          "curve_learning_enabled": "Die meisten Heizkurven wurden einmal vorsichtig von einem Installateur eingestellt, der nie wiederkam. Dies lernt eine dauerhafte Korrektur aus Tagen, an denen der Komfort mit Reserve gehalten wurde – höchstens sechs Zehntelgrad pro Woche kühler, und bei jeder Komfortverfehlung sofort zurück auf die Kurve des Installateurs. Es kann nur eine zu heiße Kurve abkühlen, nie erhöhen.",
+          "zone_groups": "Speichert die gesamte vorgeschlagene Zonenliste; abwählen, um deine Zonen unverändert zu lassen."
         }
       }
     },

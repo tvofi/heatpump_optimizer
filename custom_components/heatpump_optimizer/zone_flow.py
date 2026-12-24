@@ -131,18 +131,19 @@ class ZoneEditor:
             options.append({"value": PICK_CLEAR, "label": "Remove all zones"})
         fields = {
             **self.extra(typed),
-            vol.Required(FIELD_PICK, default=PICK_DONE if draft else PICK_ADD): selector.SelectSelector(
+            vol.Required(FIELD_PICK, default=PICK_DONE): selector.SelectSelector(
                 selector.SelectSelectorConfig(
-                    options=options, translation_key=FIELD_PICK, mode=selector.SelectSelectorMode.LIST
+                    options=options, translation_key=FIELD_PICK, mode=selector.SelectSelectorMode.DROPDOWN
                 )
             ),
         }
-        return self.flow.async_show_form(
+        result: ConfigFlowResult = self.flow.async_show_form(
             step_id="zone_groups",
             errors=errors or {},
             data_schema=self.form(fields),
             description_placeholders={"zones": "\n".join(map(_zone_line, draft)) or "-"},
         )
+        return result
 
     async def groups(self, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         """The zones as a list: pick one, add one, finish or clear."""
@@ -232,7 +233,10 @@ class ZoneEditor:
         fields[suggested(FIELD_NIGHT)] = _box(TARGET_C, "°C")
         if self.at is not None:
             fields[vol.Optional(FIELD_REMOVE, default=False)] = selector.BooleanSelector()
-        return self.flow.async_show_form(step_id="zone_group", errors=errors or {}, data_schema=vol.Schema(fields))
+        result: ConfigFlowResult = self.flow.async_show_form(
+            step_id="zone_group", errors=errors or {}, data_schema=vol.Schema(fields)
+        )
+        return result
 
 
 class _SetupEditor(ZoneEditor):
@@ -254,7 +258,7 @@ class _SetupEditor(ZoneEditor):
     async def groups(self, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         if user_input is not None:
             # A cleared selector is absent from the submit, so absent means none.
-            chosen = list(user_input.get(CONF_ROOM_TEMPERATURE_ENTITIES) or ())
+            chosen = list(user_input.get(CONF_ROOM_TEMPERATURE_ENTITIES, []))
             if len(chosen) > rooms.ROOMS_MAX:
                 return self.overview({CONF_ROOM_TEMPERATURE_ENTITIES: "too_many_rooms"}, chosen)
             if chosen:

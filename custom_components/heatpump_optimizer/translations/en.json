@@ -221,7 +221,10 @@
           "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
           "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
           "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
-          "zone_night_c": "Leave empty to keep the day target around the clock."
+          "zone_night_c": "Leave empty to keep the day target around the clock.",
+          "zone_label": "A name of your own for the zone.",
+          "zone_area_m2": "Only the proportions between the zones count.",
+          "zone_remove": "Leaves the zone out when you save the zones."
         }
       },
       "dhw": {
@@ -2048,7 +2051,8 @@
           "after_save": "After saving"
         },
         "data_description": {
-          "zone_pick": "Pick a zone to change it. Nothing is saved until you choose to save the zones."
+          "zone_pick": "Pick a zone to change it. Nothing is saved until you choose to save the zones.",
+          "after_save": "Saving writes through immediately; this chooses where the dialog goes next."
         }
       },
       "zone_group": {
@@ -2069,7 +2073,10 @@
           "zone_emitter": "Choose no emitter for a room that only gets warmth from the rooms around it.",
           "zone_loss_factor": "Per square metre: 1 is like the rest, 1.5 suits a corner room with large windows.",
           "zone_day_c": "Leave empty to follow the house. Needed for a zone with no emitter: without it the plan overheats the other rooms to bring this one up to the house's target.",
-          "zone_night_c": "Leave empty to keep the day target around the clock."
+          "zone_night_c": "Leave empty to keep the day target around the clock.",
+          "zone_label": "A name of your own for the zone.",
+          "zone_area_m2": "Only the proportions between the zones count.",
+          "zone_remove": "Leaves the zone out when you save the zones."
         }
       },
       "modbus_prefill": {
@@ -2248,7 +2255,8 @@
           "capacity_curve_enabled": "The nameplate maximum is a laboratory number. This learns how much heat the pump has actually delivered at each outdoor temperature and plans within it, so a cold-snap plan stops promising output the machine has never produced. It can only trim optimism — at least 60% of nameplate always stays available.",
           "solar_aperture_learning_enabled": "Window area and shading are configured guesses. This compares sunny-hour predictions with what actually happened and scales the solar gain accordingly, between a third and double the configured value.",
           "internal_gains_learning_enabled": "People, cooking and appliances heat the house on a daily rhythm the flat constant cannot see. This learns a per-hour profile from dark-hour prediction errors, gently tethered to the configured value so it stays a refinement, not a rewrite.",
-          "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat."
+          "curve_learning_enabled": "Most heat curves were set once, conservatively, by an installer who never came back. This learns a standing correction from days that held comfort with room to spare — creeping cooler by at most six tenths of a degree per week, and snapping back to the installer's curve instantly on any comfort miss. It can only cool an over-hot curve, never heat.",
+          "zone_groups": "Saves the whole proposed list of zones; untick to keep your zones as they are."
         }
       }
     },
