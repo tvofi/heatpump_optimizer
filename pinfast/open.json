@@ -5,6 +5,9 @@
    "anchor": "custom_components/heatpump_optimizer/ledger.py:explain_metered BOOLOP a9d9b5d3",
    "new": "if code == REASON_SOLAR_SURPLUS or covered is not None:",
    "passed": [
+    "tests/boost_drift_replay.py",
+    "tests/boost_duration.py",
+    "tests/debug_collect.py",
     "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
@@ -12,7 +15,11 @@
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
-    "tests/guard_pins.py"
+    "tests/guard_pins.py",
+    "tests/optimality.py",
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {
     "tests/features_surface.py": "TypeError: '<' not supported between instances of 'NoneType' and 'float'"
@@ -26,12 +33,9 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
@@ -40,14 +44,10 @@
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
+    "tests/validate.py"
    ]
   },
   {
@@ -55,11 +55,16 @@
    "anchor": "custom_components/heatpump_optimizer/pv.py:surplus_at GUARD_OFF 64abac10",
    "new": "if False:",
    "passed": [
+    "tests/boost_duration.py",
     "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/manual_plan.py",
-    "tests/optimality.py"
+    "tests/optimality.py",
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {
     "tests/features_inputs.py": "TypeError: 'NoneType' object is not subscriptable",
@@ -79,10 +84,8 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
@@ -91,57 +94,10 @@
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
     "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND",
-   "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND 6186b2a2",
-   "new": "b_coeff = (b_pre / cov_hours / w_mean) * scale_t if b_pre >= 0 else 0.0",
-   "passed": [
-    "tests/features.py",
-    "tests/features_surface.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
+    "tests/validate.py"
    ]
   }
  ],
