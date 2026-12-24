@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:_internal_gains_ceiling CLAMP_DROP 08b0bc34",
-  "killed_by": "tests/features_surface.py",
-  "old": "    return INTERNAL_GAINS_MAX_FACTOR * max(float(params.internal_gains), 0.05)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return INTERNAL_GAINS_MAX_FACTOR * (float(params.internal_gains))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

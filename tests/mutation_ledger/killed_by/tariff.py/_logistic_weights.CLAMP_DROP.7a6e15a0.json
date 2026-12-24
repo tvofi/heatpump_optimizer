@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/tariff.py:_logistic_weights CLAMP_DROP 7a6e15a0",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    z = np.clip((x - mid) / scale, -60.0, 60.0)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`z = ((x - mid) / scale)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
-}
