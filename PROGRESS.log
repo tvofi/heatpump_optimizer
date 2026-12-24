@@ -20,3 +20,4 @@
 1798086605 HB DECISION NEEDED, step A (#4855) and so B and C: body_push refuses the handoff, REVIEW-PACKET class-ratchet N-stale-step-actuation 27 over 26. The two new seams are false: bare-name joins through whatif.steady_pair's callback parameter build (#4872). Fix: rename that parameter, 4 tokens in whatif.py, no behaviour, measured 26. The brief says product diffs stay unchanged, so I have not made it. Send NOTE rename-ok to have it in A, or NOTE rename-no. Refused body kept at handoff-wip/r12-fix-4855-m1-body
 1798086653 HB alive
 1798086657 INBOX acked through 5
+1798087181 HB NOTES 4 and 5 taken: B does not need A (its conflict is with #4872 on main), so B is rebuilt on main alone and goes first; then A plus the rename as one commit; then C over both
