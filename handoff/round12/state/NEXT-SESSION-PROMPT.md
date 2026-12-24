@@ -36,7 +36,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-NZONE-LEARNER (stage in-progress, branch `design/r12-nzone-learner`): `git fetch origin design/r12-nzone-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-PHYSICS (stage handoff, branch `handoff/r12-fix-nzone-physics-r2`): `git fetch origin handoff/r12-fix-nzone-physics-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-NZONE-CYCLE-SURFACE (stage design): no branch pushed yet, so nothing to fetch
+- R12-NZONE-CYCLE-SURFACE (stage design, branch `design/r12-nzone-cycle-surface`): `git fetch origin design/r12-nzone-cycle-surface && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-CONFIG-FLOW (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-plan-breach-surface (stage in-progress, branch `fix/r12-seam-plan-breach-surface`): `git fetch origin fix/r12-seam-plan-breach-surface && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-climate-state (stage in-progress, branch `fix/r12-seam-climate-state`): `git fetch origin fix/r12-seam-climate-state && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -50,7 +50,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-EVAL-REGRET-INSTALLS-F (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-release-F (stage handoff, branch `handoff/r12-fix-actuation-release-f`): `git fetch origin handoff/r12-fix-actuation-release-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-entry-config-F (stage in-progress, branch `handoff/r12-fix-entry-config-f-r2`): `git fetch origin handoff/r12-fix-entry-config-f-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-inputs-freshness-F (stage in-progress): no branch pushed yet, so nothing to fetch
+- R12-SEAM-inputs-freshness-F (stage handoff, branch `handoff/r12-fix-inputs-freshness-f`): `git fetch origin handoff/r12-fix-inputs-freshness-f && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-services-repairs-F (stage handoff, branch `handoff/r12-fix-services-repairs-f-r3`): `git fetch origin handoff/r12-fix-services-repairs-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-act-wrong-first (stage in-progress, branch `handoff/r12-fix-act-wrong-first`): `git fetch origin handoff/r12-fix-act-wrong-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-modes-F (stage handoff, branch `handoff/r12-fix-modes-f-r3`): `git fetch origin handoff/r12-fix-modes-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
