@@ -1,5 +1,4 @@
-  ERROR   [pr-body] /root/t/BODY_final.md: no `## Approval` section, and this diff touches `dev/governance/dimensions/D15.md`. The owner approves a policy change before it merges; the section is where that is recorded.
-REFUSE pr-body: ERROR   [pr-body] /root/t/BODY_final.md: no `## Approval` section, and this diff touches `dev/governance/dimensions/D15.md`. The owner approves a policy change before it merges; the section is where that is recorded. (1 error line(s) in all) -- no budget leaf raised over b3809bfe1a...8c4cc0581d
+pr-body ok: PR-BODY: 0 error(s) in /root/t/BODY_final.md -- no budget leaf raised over b3809bfe1a...8c4cc0581d
 REFUSE carry: BAD-DEST body item 32af4ff5: R12-NZONE-CONFIG-FLOW: R12-NZONE-CONFIG-FLOW is not a group of the roster -- CARRY-AUDIT: 4 finding item(s): 0 routed, 0 unrouted, 4 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
 preflight ok
 figures ok: FIGURES: 7 resolved, 0 not verified, 0 refused

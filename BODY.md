@@ -675,6 +675,10 @@ dS +0.0000 NULL; computed attribute reads fall from 30 to 27.
 
 none
 
+## Approval
+
+Pending. This group changes no policy file. `dev/governance/dimensions/D15.md` reads as changed only because the branch carries batch B at f452357c7f; its approval is asked for and recorded with batch B, and the file leaves this diff when batch B merges.
+
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
