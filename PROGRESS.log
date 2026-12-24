@@ -9,3 +9,4 @@
 1798097635 CKPT proof done, gate and predictor running snapshot 0a472956b4a4
 1798097753 HB alive
 1798098357 HB alive
+1798098691 CKPT merged main 29be5a78 (budget file conflict without the driver); rerunning the scope snapshot f0f8995199a4
