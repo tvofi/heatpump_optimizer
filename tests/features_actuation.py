@@ -4848,4 +4848,96 @@ def _as_ran(share):
 _as_rans = _as_ran(1.0), _as_ran(0.99)
 R.check("a draw exactly at the running line counts as a run; null: one under it does not", _as_rans == ([True], [False]), f"{_as_rans}")
 
+
+# The pass the switch-on starts reads a pump that may still show the number it reports while off (25). The
+# entity leaves it ``lag`` seconds after the switch-on: for the early write where the pump took it, else for
+# the pump's own 45. Passes run at the switch-on, at each change of the entity and at each minute tick.
+def _as_wake(lag=3.0, armed=None, takes=True, restart=False, on="on", off="25", flow=True, own="45", switch=True):
+    coord = _PaCoord(_PA_TUYA, duties="s" * 16, flow=flow)
+    if switch:
+        coord._config = EntryConfig.from_mapping({**coord._config, "heat_pump_switch_entity": "switch.hp"})
+    if not flow:
+        coord.hass.states.set("number.water_set", FakeState(own, attributes={"min": 5, "max": 63}))
+    water, calls, sent = "number.water_set", coord.hass.services.calls, []
+
+    def passed(at, takes_it):
+        _pa_run(coord, at)
+        for _d, _s, data in calls:
+            value = str(data.get("option", data.get("value")))
+            if data["entity_id"] != water:
+                coord.device(data["entity_id"], value)
+            else:
+                sent.append(float(value))
+                if takes_it:
+                    coord.device(water, value)
+        calls.clear()
+
+    if armed is not None:  # an earlier run: the user's ``armed`` captured, the plan's value written
+        coord.device(water, armed)
+        if switch:
+            coord.hass.states.set("switch.hp", FakeState("on", last_updated=_PA_T0 - timedelta(hours=1)))
+        passed(0, True)
+        sent.clear()
+    t_on = _PA_T0 + timedelta(minutes=10)
+    if switch and not restart:
+        coord.hass.states.set("switch.hp", FakeState("off", last_updated=_PA_T0 + timedelta(minutes=5)))
+        passed(9, False)
+    if restart:  # Home Assistant restarts while the pump is off: a new coordinator reads the stored record
+        old, coord = coord, _PaCoord(_PA_TUYA, duties="s" * 16, flow=flow)
+        coord._config, coord.entry = old._config, FakeEntry(entry_id=old.entry.entry_id)
+        coord.hass.data = old.hass.data
+        calls = coord.hass.services.calls
+        if not flow:
+            coord.hass.states.set(water, FakeState(own, attributes={"min": 5, "max": 63}))
+    coord.device(water, off)
+    if switch:
+        coord.hass.states.set("switch.hp", FakeState(on, last_updated=t_on))
+    passed(10, False)
+    early, seen = (sent[-1] if sent else None), len(sent)
+    coord.device(water, str(early) if takes and early is not None else own)
+    passed(10 + lag / 60, True)
+    for minute in (11, 12, 13):
+        passed(minute, True)
+    kept = _asyncio.run(_hc_or.async_armed_entry(coord.hass, coord.entry, _pa.CONSUMER))
+    held = _pa.state_for(coord)
+    return (kept and float(kept["value"]), float(coord.hass.states.get(water).state), seen, bool(held.retry))
+
+
+_as_plan_c = _as_wake(armed="40")[1]
+_as_woken = {
+    "first arm, taken": [_as_wake(lag=v) for v in (3.0, 25.0)],
+    "first arm, dropped": [_as_wake(lag=v, takes=False) for v in (3.0, 25.0)],
+    "armed, dropped": [_as_wake(lag=v, armed="40", takes=False) for v in (3.0, 25.0)],
+    "armed, taken": [_as_wake(lag=v, armed="40") for v in (3.0, 25.0)],
+    "restart, nothing stored": [_as_wake(lag=v, restart=True, takes=False) for v in (3.0, 25.0)],
+    "restart, stored, dropped": [_as_wake(lag=v, restart=True, armed="40", takes=False) for v in (3.0, 25.0)],
+}
+R.check(
+    "#4411: with nothing armed, the number a pump shows as it wakes is never the baseline: the user's 45 is captured, "
+    "also across a restart, and the plan's value is written once it is",
+    all(v == [(45.0, _as_plan_c, 0, False)] * 2 for k, v in _as_woken.items() if "first" in k or "nothing" in k),
+    f"{_as_woken}",
+)
+R.check(
+    "#4411: with 40 armed, the row is sent at the switch-on; a pump that drops that write gets it again within the "
+    "minute ticks, with no refused-write warning, the baseline still 40, also across a restart",
+    all(v == [(40.0, _as_plan_c, 1, False)] * 2 for k, v in _as_woken.items() if k.startswith(("armed", "restart, stored"))),
+    f"{_as_woken}",
+)
+_as_dead = {
+    "unreadable switch": [_as_wake(on=state) for state in ("unavailable", "unknown")],
+    "unreadable set-point": [_as_wake(off=state, lag=25.0) for state in ("unavailable", "unknown")],
+    "indoor": _as_wake(flow=False, off="16", own="21"),
+    "no switch": _as_wake(switch=False),
+}
+R.check(
+    "#4411 domain: a switch that is unavailable or unknown captures no baseline and counts no miss; a set-point unread "
+    "at the switch-on is not captured; an indoor 21 is kept against 16; null: with no switch configured the first "
+    "reading is the baseline, as before",
+    all(v[0] is None and v[2:] == (0, False) for v in _as_dead["unreadable switch"])
+    and all(v[0] == 45.0 for v in _as_dead["unreadable set-point"])
+    and _as_dead["indoor"][0] == 21.0 and _as_dead["no switch"][0] == 25.0 and _as_dead["no switch"][2] == 1,
+    f"{_as_dead}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

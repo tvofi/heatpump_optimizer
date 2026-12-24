@@ -70,6 +70,7 @@ from .const import (
 )
 from .const import finite_float
 from .entry_config import EntryConfig
+from .drift import utc_elapsed_seconds
 from .log_latch import log_held
 from .payload import InputProblem
 from .rooms import RoomReading
@@ -688,6 +689,30 @@ def _on_step(value: float, step: float, rounding: str) -> float:
     near = round(ratio)
     turns = near if abs(ratio - near) < 1e-6 else _ROUNDINGS[rounding](ratio)
     return round(turns * step, 6)
+
+
+def switch_age(switch: Any, now: datetime) -> timedelta | None:
+    """How long the switch has held its value, by its ``last_changed``, or ``None``.
+
+    The run length is the age of the VALUE: :func:`state_stamp` answers
+    when the entity was last heard from, which a re-reported ``on`` resets.
+    A stamp missing or ahead of ``now`` is unknowable, never 0 (#775).
+    """
+    since = getattr(switch, "last_changed", None)
+    age_s = -1.0 if since is None else utc_elapsed_seconds(now, since)
+    return None if age_s < 0 else timedelta(seconds=age_s)
+
+
+#: How long after a pump's supply switch reads on its set-point entities may still show the
+#: numbers it reports while off: Home Assistant's default 30 s poll and its answer.
+SUPPLY_SETTLE_S = 45.0
+
+
+def supply_settled(switch: Any, on: bool | None, now: datetime) -> bool:
+    """Whether a set-point read now is a running pump's own: the switch has read on for
+    :data:`SUPPLY_SETTLE_S`. An unreadable one is not settled; an unknowable age is."""
+    age = switch_age(switch, now)
+    return on is True and (age is None or age.total_seconds() >= SUPPLY_SETTLE_S)
 
 
 def delivers_to(state: Any) -> bool:
