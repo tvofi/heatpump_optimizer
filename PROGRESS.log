@@ -69,3 +69,4 @@
 1798109172 CKPT merge e5dce2d8 committed; suites and 6 closure recordings running snapshot 4abc73f5fd42
 1798109473 HB merged-head harness readings taken; suites, drift, closures running
 1798109671 HB alive
+1798110167 CKPT drift, proofs, suites green on the merge; entities and closure recordings left snapshot 95cf89d9052b
