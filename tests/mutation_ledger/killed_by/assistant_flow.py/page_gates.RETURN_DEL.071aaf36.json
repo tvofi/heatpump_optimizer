@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:page_gates RETURN_DEL 071aaf36",
-  "killed_by": "tests/assistant.py",
-  "old": "    return assistant.build_page_gates(two_zone_from_config, dhw_enabled_from_config)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
