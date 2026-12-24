@@ -1,4 +1,4 @@
-{"arms": {}, "function": "__init__.py", "size": [438, 138, 31]}
+{"arms": {"coordinator_multiassigned_attrs": 1, "literal_clone_copies": 1}, "function": "__init__.py", "size": [438, 138, 31]}
 {"arms": {}, "function": "__init__.py::<module>", "size": [158, 28, 0]}
 {"arms": {}, "function": "__init__.py::__getattr__", "size": [16, 9, 3]}
 {"arms": {}, "function": "__init__.py::_async_lazy", "size": [12, 2, 1]}
@@ -15,7 +15,7 @@
 {"arms": {"coordinator_multiassigned_attrs": 1}, "function": "__init__.py::async_setup_entry", "size": [83, 20, 2]}
 {"arms": {}, "function": "__init__.py::async_unload_entry", "size": [31, 11, 3]}
 {"arms": {}, "function": "__init__.py::async_update_options", "size": [26, 7, 3]}
-{"arms": {}, "function": "accuracy.py", "size": [985, 419, 208]}
+{"arms": {"computed_attr_access": 2, "literal_clone_copies": 2}, "function": "accuracy.py", "size": [985, 419, 208]}
 {"arms": {}, "function": "accuracy.py::<module>", "size": [287, 75, 0]}
 {"arms": {}, "function": "accuracy.py::AccuracySample.as_dict", "size": [15, 1, 1]}
 {"arms": {}, "function": "accuracy.py::AccuracySample.from_dict", "size": [32, 10, 8]}
@@ -57,7 +57,7 @@
 {"arms": {}, "function": "accuracy.py::measured_since", "size": [22, 9, 12]}
 {"arms": {}, "function": "accuracy.py::pairs_interval", "size": [4, 2, 1]}
 {"arms": {}, "function": "accuracy.py::plan_promise", "size": [38, 16, 12]}
-{"arms": {}, "function": "away.py", "size": [630, 302, 119]}
+{"arms": {"computed_attr_access": 2, "coord_footprint": 28}, "function": "away.py", "size": [630, 302, 119]}
 {"arms": {}, "function": "away.py::<module>", "size": [200, 62, 0]}
 {"arms": {}, "function": "away.py::AwayState.as_dict", "size": [23, 1, 4]}
 {"arms": {}, "function": "away.py::_apply_return", "size": [19, 12, 5]}
@@ -88,7 +88,7 @@
 {"arms": {}, "function": "batchmath.py", "size": [64, 27, 6]}
 {"arms": {}, "function": "batchmath.py::<module>", "size": [25, 4, 0]}
 {"arms": {}, "function": "batchmath.py::row_sums", "size": [39, 22, 6]}
-{"arms": {}, "function": "battery.py", "size": [392, 103, 36]}
+{"arms": {"shape_copies": 2}, "function": "battery.py", "size": [392, 103, 36]}
 {"arms": {}, "function": "battery.py::<module>", "size": [96, 23, 0]}
 {"arms": {}, "function": "battery.py::StorageComponent.as_dict", "size": [9, 1, 1]}
 {"arms": {"shape_copies": 1}, "function": "battery.py::StorageComponent.soc", "size": [7, 5, 2]}
@@ -105,7 +105,7 @@
 {"arms": {}, "function": "battery.py::VirtualBattery.usable_capacity_kwh", "size": [3, 1, 2]}
 {"arms": {}, "function": "battery.py::build", "size": [174, 16, 8]}
 {"arms": {}, "function": "battery.py::label_measured", "size": [29, 13, 6]}
-{"arms": {}, "function": "binary_sensor.py", "size": [340, 128, 46]}
+{"arms": {"duplication_copies": 1, "shape_copies": 2}, "function": "binary_sensor.py", "size": [340, 128, 46]}
 {"arms": {}, "function": "binary_sensor.py::<module>", "size": [145, 36, 0]}
 {"arms": {}, "function": "binary_sensor.py::AwayModeBinarySensor.__init__", "size": [4, 1, 1]}
 {"arms": {}, "function": "binary_sensor.py::AwayModeBinarySensor.extra_state_attributes", "size": [11, 2, 1]}
@@ -131,7 +131,7 @@
 {"arms": {}, "function": "binary_sensor.py::WoodCheaperBinarySensor.is_on", "size": [4, 2, 3]}
 {"arms": {"shape_copies": 1}, "function": "binary_sensor.py::_OptimizerBinarySensorBase.__init__", "size": [10, 3, 1]}
 {"arms": {}, "function": "binary_sensor.py::async_setup_entry", "size": [17, 3, 1]}
-{"arms": {}, "function": "boost.py", "size": [820, 424, 181]}
+{"arms": {"coord_footprint": 98, "coordinator_private_reach": 1}, "function": "boost.py", "size": [820, 424, 181]}
 {"arms": {}, "function": "boost.py::<module>", "size": [223, 60, 0]}
 {"arms": {}, "function": "boost.py::BoostState._boosted_with", "size": [5, 4, 3]}
 {"arms": {}, "function": "boost.py::BoostState._clear_spent", "size": [6, 4, 5]}
@@ -180,7 +180,7 @@
 {"arms": {"coord_footprint": 1}, "function": "boost.py::space_boost_active", "size": [11, 2, 3]}
 {"arms": {"coord_footprint": 4}, "function": "boost.py::space_learning_frozen", "size": [26, 7, 5]}
 {"arms": {"coord_footprint": 5}, "function": "boost.py::spawn_restore_session", "size": [20, 6, 2]}
-{"arms": {}, "function": "button.py", "size": [255, 91, 27]}
+{"arms": {"shape_copies": 1}, "function": "button.py", "size": [255, 91, 27]}
 {"arms": {}, "function": "button.py::<module>", "size": [126, 30, 0]}
 {"arms": {}, "function": "button.py::DebugFinalizeButton.__init__", "size": [4, 1, 1]}
 {"arms": {}, "function": "button.py::DebugFinalizeButton.async_press", "size": [4, 3, 2]}
@@ -200,7 +200,7 @@
 {"arms": {}, "function": "button.py::SystemIdentificationButton.available", "size": [5, 1, 2]}
 {"arms": {"shape_copies": 1}, "function": "button.py::_OptimizerButtonBase.__init__", "size": [10, 3, 1]}
 {"arms": {}, "function": "button.py::async_setup_entry", "size": [16, 5, 1]}
-{"arms": {}, "function": "climate.py", "size": [355, 153, 38]}
+{"arms": {"duplication_copies": 1, "shape_copies": 1}, "function": "climate.py", "size": [355, 153, 38]}
 {"arms": {}, "function": "climate.py::<module>", "size": [107, 34, 0]}
 {"arms": {}, "function": "climate.py::HeatPumpOptimizerClimate.__init__", "size": [24, 6, 1]}
 {"arms": {}, "function": "climate.py::HeatPumpOptimizerClimate._async_publish_displace_from_current_action", "size": [6, 4, 2]}
@@ -219,14 +219,14 @@
 {"arms": {}, "function": "climate.py::HeatPumpOptimizerClimate.native_target_temperature", "size": [11, 3, 1]}
 {"arms": {}, "function": "climate.py::HeatPumpOptimizerClimate.preset_mode", "size": [6, 2, 2]}
 {"arms": {}, "function": "climate.py::async_setup_entry", "size": [8, 3, 1]}
-{"arms": {}, "function": "comfort_band.py", "size": [282, 64, 27]}
+{"arms": {"params_over_10": 1, "shape_copies": 1}, "function": "comfort_band.py", "size": [282, 64, 27]}
 {"arms": {}, "function": "comfort_band.py::<module>", "size": [81, 11, 0]}
 {"arms": {"params_over_10": 1}, "function": "comfort_band.py::_pair_violations", "size": [64, 15, 11]}
 {"arms": {}, "function": "comfort_band.py::describe", "size": [3, 2, 2]}
 {"arms": {"shape_copies": 1}, "function": "comfort_band.py::effective", "size": [12, 2, 1]}
 {"arms": {}, "function": "comfort_band.py::errors", "size": [3, 2, 2]}
 {"arms": {}, "function": "comfort_band.py::violations", "size": [119, 27, 11]}
-{"arms": {}, "function": "comfort_learning.py", "size": [262, 112, 28]}
+{"arms": {"layer_violations": 1}, "function": "comfort_learning.py", "size": [262, 112, 28]}
 {"arms": {"layer_violations": 1}, "function": "comfort_learning.py::<module>", "size": [100, 33, 0]}
 {"arms": {}, "function": "comfort_learning.py::ComfortLearner._decay", "size": [9, 8, 3]}
 {"arms": {}, "function": "comfort_learning.py::ComfortLearner._maybe_adjust", "size": [20, 9, 2]}
@@ -238,7 +238,7 @@
 {"arms": {}, "function": "comfort_learning.py::ComfortLearner.reset", "size": [6, 5, 1]}
 {"arms": {}, "function": "comfort_learning.py::ComfortLearner.summary", "size": [8, 1, 1]}
 {"arms": {}, "function": "comfort_learning.py::OverrideEvent.evidence", "size": [11, 5, 2]}
-{"arms": {}, "function": "config_flow.py", "size": [4095, 1144, 479]}
+{"arms": {"literal_clone_copies": 35, "private_cross_module": 1, "shape_copies": 1}, "function": "config_flow.py", "size": [4095, 1144, 479]}
 {"arms": {"literal_clone_copies": 33, "private_cross_module": 1}, "function": "config_flow.py::<module>", "size": [1473, 105, 0]}
 {"arms": {}, "function": "config_flow.py::HeatPumpOptimizerConfigFlow.__init__", "size": [7, 4, 1]}
 {"arms": {}, "function": "config_flow.py::HeatPumpOptimizerConfigFlow._async_save_reconfigure", "size": [26, 11, 5]}
@@ -382,14 +382,14 @@
 {"arms": {}, "function": "config_flow.py::entry_identity", "size": [17, 6, 4]}
 {"arms": {}, "function": "config_flow.py::identity_update", "size": [28, 9, 6]}
 {"arms": {}, "function": "config_flow.py::validate_tibber_token", "size": [30, 13, 5]}
-{"arms": {}, "function": "const.py", "size": [1929, 669, 25]}
+{"arms": {"dead_members": 1, "literal_clone_copies": 3, "public_unused": 1}, "function": "const.py", "size": [1929, 669, 25]}
 {"arms": {"dead_members": 1, "literal_clone_copies": 3, "public_unused": 1}, "function": "const.py::<module>", "size": [1831, 621, 0]}
 {"arms": {}, "function": "const.py::buffer_cooling_rate_bounds", "size": [16, 7, 3]}
 {"arms": {}, "function": "const.py::buffer_tank_surface_area", "size": [13, 7, 2]}
 {"arms": {}, "function": "const.py::default_buffer_cooling_rate", "size": [13, 6, 3]}
 {"arms": {}, "function": "const.py::finite_float", "size": [24, 10, 8]}
 {"arms": {}, "function": "const.py::topology_layout_valid", "size": [32, 10, 9]}
-{"arms": {}, "function": "coordinator.py", "size": [11422, 4380, 1752]}
+{"arms": {"computed_attr_access": 5, "coord_footprint": 2127, "coordinator_multiassigned_attrs": 255, "duplication_copies": 2, "hub_solve_writes": 1, "literal_clone_copies": 7, "private_cross_module": 2, "reflective_writes": 3, "shared_inplace_writes": 2}, "function": "coordinator.py", "size": [11422, 4380, 1752]}
 {"arms": {"coord_footprint": 1, "literal_clone_copies": 3, "private_cross_module": 2}, "function": "coordinator.py::<module>", "size": [1374, 216, 0]}
 {"arms": {}, "function": "coordinator.py::CoordinatorContext.publish", "size": [4, 3, 2]}
 {"arms": {"computed_attr_access": 1}, "function": "coordinator.py::CoordinatorDiagnostics.of", "size": [28, 11, 4]}
@@ -780,13 +780,13 @@
 {"arms": {}, "function": "curve_learning.py::CurveLearner.record_miss", "size": [18, 7, 2]}
 {"arms": {}, "function": "curve_learning.py::CurveLearner.summary", "size": [6, 1, 1]}
 {"arms": {}, "function": "curve_learning.py::worst_zone_margin_k", "size": [9, 3, 5]}
-{"arms": {}, "function": "datetime.py", "size": [48, 25, 4]}
+{"arms": {"private_cross_module": 1, "shape_copies": 1}, "function": "datetime.py", "size": [48, 25, 4]}
 {"arms": {"private_cross_module": 1}, "function": "datetime.py::<module>", "size": [26, 14, 0]}
 {"arms": {"shape_copies": 1}, "function": "datetime.py::AwayReturnDateTime.__init__", "size": [7, 2, 1]}
 {"arms": {}, "function": "datetime.py::AwayReturnDateTime.async_set_value", "size": [3, 2, 1]}
 {"arms": {}, "function": "datetime.py::AwayReturnDateTime.native_value", "size": [5, 1, 1]}
 {"arms": {}, "function": "datetime.py::async_setup_entry", "size": [7, 2, 1]}
-{"arms": {}, "function": "debugger.py", "size": [730, 384, 190]}
+{"arms": {"coord_footprint": 12, "literal_clone_copies": 2}, "function": "debugger.py", "size": [730, 384, 190]}
 {"arms": {}, "function": "debugger.py::<module>", "size": [184, 43, 0]}
 {"arms": {}, "function": "debugger.py::DebugCollector.__init__", "size": [21, 15, 1]}
 {"arms": {}, "function": "debugger.py::DebugCollector._async_finish", "size": [27, 12, 5]}
@@ -836,7 +836,7 @@
 {"arms": {}, "function": "debugger.py::spread", "size": [5, 3, 2]}
 {"arms": {}, "function": "debugger.py::store_keys", "size": [3, 2, 3]}
 {"arms": {}, "function": "debugger.py::store_report", "size": [9, 6, 2]}
-{"arms": {}, "function": "defrost.py", "size": [838, 286, 123]}
+{"arms": {"literal_clone_copies": 6}, "function": "defrost.py", "size": [838, 286, 123]}
 {"arms": {"literal_clone_copies": 2}, "function": "defrost.py::<module>", "size": [269, 43, 0]}
 {"arms": {}, "function": "defrost.py::DefrostDerate._bucket", "size": [10, 1, 2]}
 {"arms": {}, "function": "defrost.py::DefrostDerate._decide", "size": [42, 13, 6]}
@@ -882,7 +882,7 @@
 {"arms": {}, "function": "dhw_draws.py::DrawStats.take_back", "size": [12, 5, 1]}
 {"arms": {}, "function": "dhw_draws.py::labels_for", "size": [2, 1, 2]}
 {"arms": {}, "function": "dhw_draws.py::window_label", "size": [10, 8, 5]}
-{"arms": {}, "function": "dhw_learning.py", "size": [639, 286, 97]}
+{"arms": {"computed_attr_access": 2, "literal_clone_copies": 1, "reflective_writes": 2}, "function": "dhw_learning.py", "size": [639, 286, 97]}
 {"arms": {}, "function": "dhw_learning.py::<module>", "size": [132, 38, 0]}
 {"arms": {}, "function": "dhw_learning.py::ChargeSettle.advance", "size": [25, 18, 9]}
 {"arms": {}, "function": "dhw_learning.py::ChargeSettle.classify", "size": [19, 5, 5]}
@@ -905,7 +905,7 @@
 {"arms": {}, "function": "dhw_learning.py::DhwProfileLearner.pattern_for", "size": [21, 9, 6]}
 {"arms": {}, "function": "dhw_learning.py::DhwProfileLearner.payload", "size": [17, 2, 1]}
 {"arms": {}, "function": "dhw_learning.py::DhwProfileLearner.set_cooling_rate", "size": [7, 3, 1]}
-{"arms": {}, "function": "dhw_planner.py", "size": [2307, 760, 220]}
+{"arms": {"private_cross_module": 3}, "function": "dhw_planner.py", "size": [2307, 760, 220]}
 {"arms": {"private_cross_module": 3}, "function": "dhw_planner.py::<module>", "size": [226, 61, 0]}
 {"arms": {}, "function": "dhw_planner.py::DhwPlanner.__init__", "size": [11, 4, 1]}
 {"arms": {}, "function": "dhw_planner.py::DhwPlanner._apply_dhw_min_run", "size": [94, 27, 5]}
@@ -962,7 +962,7 @@
 {"arms": {}, "function": "dhw_planner.py::drop_unstartable", "size": [17, 8, 3]}
 {"arms": {}, "function": "dhw_planner.py::place_startable", "size": [25, 9, 4]}
 {"arms": {}, "function": "dhw_planner.py::startable_steps", "size": [23, 10, 4]}
-{"arms": {}, "function": "dhw_schedule.py", "size": [683, 326, 145]}
+{"arms": {"literal_clone_copies": 2}, "function": "dhw_schedule.py", "size": [683, 326, 145]}
 {"arms": {}, "function": "dhw_schedule.py::<module>", "size": [159, 19, 0]}
 {"arms": {"literal_clone_copies": 1}, "function": "dhw_schedule.py::_format_day_selector", "size": [20, 12, 10]}
 {"arms": {}, "function": "dhw_schedule.py::_normalize", "size": [17, 13, 7]}
@@ -995,7 +995,7 @@
 {"arms": {}, "function": "diagnosis.py::_room_after", "size": [21, 5, 9]}
 {"arms": {}, "function": "diagnosis.py::attribute", "size": [54, 30, 11]}
 {"arms": {}, "function": "diagnosis.py::diagnose_record", "size": [26, 11, 4]}
-{"arms": {}, "function": "diagnostics.py", "size": [419, 122, 93]}
+{"arms": {"coord_footprint": 11, "coordinator_private_reach": 1}, "function": "diagnostics.py", "size": [419, 122, 93]}
 {"arms": {}, "function": "diagnostics.py::<module>", "size": [155, 21, 0]}
 {"arms": {}, "function": "diagnostics.py::_aged_problem", "size": [8, 3, 2]}
 {"arms": {}, "function": "diagnostics.py::_aged_problems", "size": [6, 2, 3]}
@@ -1011,7 +1011,7 @@
 {"arms": {}, "function": "diagnostics.py::_without_values", "size": [12, 8, 7]}
 {"arms": {}, "function": "diagnostics.py::async_get_config_entry_diagnostics", "size": [35, 8, 6]}
 {"arms": {}, "function": "diagnostics.py::config_view", "size": [11, 2, 4]}
-{"arms": {}, "function": "disinfection.py", "size": [276, 136, 45]}
+{"arms": {"layer_violations": 1}, "function": "disinfection.py", "size": [276, 136, 45]}
 {"arms": {"layer_violations": 1}, "function": "disinfection.py::<module>", "size": [94, 18, 0]}
 {"arms": {}, "function": "disinfection.py::DisinfectionSwitch.__init__", "size": [25, 13, 1]}
 {"arms": {}, "function": "disinfection.py::DisinfectionSwitch._flag_now", "size": [4, 3, 2]}
@@ -1060,7 +1060,7 @@
 {"arms": {}, "function": "draw_range.py::solve_band", "size": [33, 15, 6]}
 {"arms": {}, "function": "draw_range.py::space_draw_kw", "size": [20, 4, 4]}
 {"arms": {}, "function": "draw_range.py::space_share", "size": [7, 3, 2]}
-{"arms": {}, "function": "drift.py", "size": [362, 163, 73]}
+{"arms": {"duplication_copies": 1, "shape_copies": 1}, "function": "drift.py", "size": [362, 163, 73]}
 {"arms": {}, "function": "drift.py::<module>", "size": [104, 22, 0]}
 {"arms": {}, "function": "drift.py::Cusum._clipped", "size": [4, 3, 2]}
 {"arms": {}, "function": "drift.py::Cusum._departure", "size": [46, 23, 8]}
@@ -1077,7 +1077,7 @@
 {"arms": {}, "function": "drift.py::utc_elapsed_seconds", "size": [9, 2, 1]}
 {"arms": {}, "function": "drift.py::utc_shift", "size": [11, 4, 2]}
 {"arms": {}, "function": "drift.py::utc_step_starts", "size": [18, 6, 4]}
-{"arms": {}, "function": "driving_grade.py", "size": [127, 67, 29]}
+{"arms": {"coord_footprint": 1}, "function": "driving_grade.py", "size": [127, 67, 29]}
 {"arms": {}, "function": "driving_grade.py::<module>", "size": [51, 11, 0]}
 {"arms": {}, "function": "driving_grade.py::_add", "size": [2, 1, 1]}
 {"arms": {}, "function": "driving_grade.py::as_stored", "size": [3, 2, 2]}
@@ -1102,7 +1102,7 @@
 {"arms": {}, "function": "duty_legs.py::switch_ban", "size": [24, 11, 4]}
 {"arms": {}, "function": "duty_legs.py::switch_weight", "size": [12, 2, 1]}
 {"arms": {}, "function": "duty_legs.py::switch_weights_batch", "size": [31, 12, 3]}
-{"arms": {}, "function": "duty_switch.py", "size": [568, 320, 153]}
+{"arms": {"coord_footprint": 14}, "function": "duty_switch.py", "size": [568, 320, 153]}
 {"arms": {}, "function": "duty_switch.py::<module>", "size": [260, 87, 0]}
 {"arms": {}, "function": "duty_switch.py::Direction._latch", "size": [7, 5, 5]}
 {"arms": {}, "function": "duty_switch.py::Direction.book", "size": [16, 13, 7]}
@@ -1141,7 +1141,7 @@
 {"arms": {"coord_footprint": 3}, "function": "duty_switch.py::planner_fields", "size": [5, 4, 2]}
 {"arms": {"coord_footprint": 4}, "function": "duty_switch.py::record_for", "size": [7, 5, 2]}
 {"arms": {"coord_footprint": 1}, "function": "duty_switch.py::starts_attributes", "size": [4, 3, 2]}
-{"arms": {}, "function": "early_cutoff.py", "size": [340, 167, 64]}
+{"arms": {"coord_footprint": 1}, "function": "early_cutoff.py", "size": [340, 167, 64]}
 {"arms": {}, "function": "early_cutoff.py::<module>", "size": [159, 39, 0]}
 {"arms": {}, "function": "early_cutoff.py::CutoffState.interval_cut", "size": [9, 2, 2]}
 {"arms": {}, "function": "early_cutoff.py::_cycle_guard", "size": [14, 12, 7]}
@@ -1158,7 +1158,7 @@
 {"arms": {}, "function": "early_cutoff.py::release", "size": [5, 4, 2]}
 {"arms": {"coord_footprint": 1}, "function": "early_cutoff.py::state_for", "size": [3, 2, 1]}
 {"arms": {}, "function": "early_cutoff.py::threshold", "size": [5, 4, 1]}
-{"arms": {}, "function": "entity.py", "size": [459, 152, 74]}
+{"arms": {"coord_footprint": 4}, "function": "entity.py", "size": [459, 152, 74]}
 {"arms": {}, "function": "entity.py::<module>", "size": [144, 24, 0]}
 {"arms": {}, "function": "entity.py::ConfiguredInputMixin.available", "size": [3, 1, 2]}
 {"arms": {}, "function": "entity.py::ConfiguredInputMixin.entity_registry_enabled_default", "size": [3, 1, 2]}
@@ -1206,7 +1206,7 @@
 {"arms": {}, "function": "entry_config.py::undo_point", "size": [7, 5, 5]}
 {"arms": {}, "function": "entry_config.py::undone_settings", "size": [11, 7, 6]}
 {"arms": {}, "function": "entry_config.py::with_settings", "size": [5, 4, 4]}
-{"arms": {}, "function": "external_heat.py", "size": [497, 244, 76]}
+{"arms": {"layer_violations": 1}, "function": "external_heat.py", "size": [497, 244, 76]}
 {"arms": {"layer_violations": 1}, "function": "external_heat.py::<module>", "size": [159, 53, 0]}
 {"arms": {}, "function": "external_heat.py::ExternalHeatDetector.__init__", "size": [7, 6, 2]}
 {"arms": {}, "function": "external_heat.py::ExternalHeatDetector._activate", "size": [13, 10, 2]}
@@ -1255,13 +1255,13 @@
 {"arms": {}, "function": "freq_control.py::FrequencyWatchdog.reset", "size": [5, 4, 1]}
 {"arms": {}, "function": "freq_control.py::defrost_interval", "size": [15, 2, 1]}
 {"arms": {}, "function": "freq_control.py::resolve_reading", "size": [41, 19, 11]}
-{"arms": {}, "function": "frontend.py", "size": [197, 84, 33]}
+{"arms": {"reflective_writes": 1}, "function": "frontend.py", "size": [197, 84, 33]}
 {"arms": {}, "function": "frontend.py::<module>", "size": [37, 11, 0]}
 {"arms": {}, "function": "frontend.py::_register_lovelace_resource", "size": [102, 50, 25]}
 {"arms": {"reflective_writes": 1}, "function": "frontend.py::_register_static_path", "size": [36, 9, 4]}
 {"arms": {}, "function": "frontend.py::_www_dir", "size": [3, 2, 1]}
 {"arms": {}, "function": "frontend.py::async_register_frontend", "size": [19, 8, 3]}
-{"arms": {}, "function": "grid_fee.py", "size": [517, 213, 84]}
+{"arms": {"layer_violations": 1}, "function": "grid_fee.py", "size": [517, 213, 84]}
 {"arms": {"layer_violations": 1}, "function": "grid_fee.py::<module>", "size": [236, 38, 0]}
 {"arms": {}, "function": "grid_fee.py::FeeRule.applies", "size": [10, 9, 7]}
 {"arms": {}, "function": "grid_fee.py::GridFeeSchedule.active", "size": [8, 6, 4]}
@@ -1308,7 +1308,7 @@
 {"arms": {}, "function": "heat_curve.py::write_displace", "size": [41, 30, 11]}
 {"arms": {}, "function": "heat_curve.py::write_persistent", "size": [39, 26, 13]}
 {"arms": {}, "function": "heat_curve.py::writes_today", "size": [3, 2, 3]}
-{"arms": {}, "function": "heat_energy.py", "size": [621, 328, 153]}
+{"arms": {"coord_footprint": 1}, "function": "heat_energy.py", "size": [621, 328, 153]}
 {"arms": {}, "function": "heat_energy.py::<module>", "size": [266, 96, 0]}
 {"arms": {}, "function": "heat_energy.py::CounterDelta.delta_over", "size": [6, 5, 5]}
 {"arms": {}, "function": "heat_energy.py::CounterDelta.observe", "size": [10, 9, 6]}
@@ -1343,7 +1343,7 @@
 {"arms": {}, "function": "heat_energy.py::resolution_refusal", "size": [11, 5, 4]}
 {"arms": {}, "function": "heat_energy.py::space_heat_kw", "size": [14, 7, 6]}
 {"arms": {}, "function": "heat_energy.py::span_heat", "size": [26, 13, 11]}
-{"arms": {}, "function": "inputs.py", "size": [1415, 567, 248]}
+{"arms": {"duplication_copies": 2}, "function": "inputs.py", "size": [1415, 567, 248]}
 {"arms": {}, "function": "inputs.py::<module>", "size": [435, 69, 0]}
 {"arms": {}, "function": "inputs.py::InputHealth.ages", "size": [6, 1, 3]}
 {"arms": {}, "function": "inputs.py::InputHealth.details", "size": [21, 8, 5]}
@@ -1430,7 +1430,7 @@
 {"arms": {}, "function": "learner_progress.py::log_skip", "size": [10, 3, 2]}
 {"arms": {}, "function": "learner_progress.py::pauses", "size": [22, 7, 4]}
 {"arms": {}, "function": "learner_progress.py::snapshot_rates", "size": [28, 16, 6]}
-{"arms": {}, "function": "ledger.py", "size": [741, 302, 151]}
+{"arms": {"duplication_copies": 2}, "function": "ledger.py", "size": [741, 302, 151]}
 {"arms": {}, "function": "ledger.py::<module>", "size": [182, 32, 0]}
 {"arms": {}, "function": "ledger.py::MonthlyLedger._month", "size": [7, 6, 2]}
 {"arms": {}, "function": "ledger.py::MonthlyLedger._prune", "size": [3, 2, 2]}
@@ -1463,7 +1463,7 @@
 {"arms": {}, "function": "ledger.py::restate_total", "size": [11, 6, 2]}
 {"arms": {}, "function": "ledger.py::roll_receipts", "size": [44, 11, 7]}
 {"arms": {}, "function": "ledger.py::savings_pct", "size": [11, 4, 2]}
-{"arms": {}, "function": "legionella.py", "size": [787, 332, 115]}
+{"arms": {"duplication_copies": 2}, "function": "legionella.py", "size": [787, 332, 115]}
 {"arms": {}, "function": "legionella.py::<module>", "size": [108, 28, 0]}
 {"arms": {}, "function": "legionella.py::LegionellaGuard.__init__", "size": [68, 23, 1]}
 {"arms": {}, "function": "legionella.py::LegionellaGuard._drive_switch", "size": [51, 17, 7]}
@@ -1489,7 +1489,7 @@
 {"arms": {}, "function": "legionella.py::OffStepNotice.__init__", "size": [4, 2, 1]}
 {"arms": {}, "function": "legionella.py::OffStepNotice.check", "size": [32, 18, 9]}
 {"arms": {}, "function": "legionella.py::days_since_confirmed", "size": [8, 5, 4]}
-{"arms": {}, "function": "log_latch.py", "size": [76, 25, 8]}
+{"arms": {"coord_footprint": 10}, "function": "log_latch.py", "size": [76, 25, 8]}
 {"arms": {}, "function": "log_latch.py::<module>", "size": [29, 7, 0]}
 {"arms": {}, "function": "log_latch.py::forget_held", "size": [8, 2, 1]}
 {"arms": {"coord_footprint": 10}, "function": "log_latch.py::log_held", "size": [39, 14, 7]}
@@ -1533,7 +1533,7 @@
 {"arms": {}, "function": "modbus_prefill.py::notes", "size": [12, 3, 2]}
 {"arms": {}, "function": "modbus_prefill.py::package_prefix", "size": [17, 11, 6]}
 {"arms": {}, "function": "modbus_prefill.py::snapshot", "size": [16, 9, 4]}
-{"arms": {}, "function": "name_match.py", "size": [420, 120, 48]}
+{"arms": {"literal_clone_copies": 7}, "function": "name_match.py", "size": [420, 120, 48]}
 {"arms": {"literal_clone_copies": 7}, "function": "name_match.py::<module>", "size": [259, 26, 0]}
 {"arms": {}, "function": "name_match.py::Named.device_class", "size": [3, 1, 1]}
 {"arms": {}, "function": "name_match.py::Named.domain", "size": [3, 1, 1]}
@@ -1549,12 +1549,12 @@
 {"arms": {}, "function": "name_match.py::matches", "size": [39, 25, 11]}
 {"arms": {}, "function": "name_match.py::score_name", "size": [14, 6, 3]}
 {"arms": {}, "function": "name_match.py::tokens", "size": [9, 4, 3]}
-{"arms": {}, "function": "narrative.py", "size": [238, 45, 20]}
+{"arms": {"literal_clone_copies": 2}, "function": "narrative.py", "size": [238, 45, 20]}
 {"arms": {}, "function": "narrative.py::<module>", "size": [121, 6, 0]}
 {"arms": {"literal_clone_copies": 1}, "function": "narrative.py::build", "size": [58, 16, 9]}
 {"arms": {"literal_clone_copies": 1}, "function": "narrative.py::group_by_reason", "size": [26, 11, 7]}
 {"arms": {}, "function": "narrative.py::render", "size": [33, 9, 4]}
-{"arms": {}, "function": "notifier.py", "size": [339, 156, 79]}
+{"arms": {"coord_footprint": 3}, "function": "notifier.py", "size": [339, 156, 79]}
 {"arms": {}, "function": "notifier.py::<module>", "size": [128, 34, 0]}
 {"arms": {}, "function": "notifier.py::FloorReturnWatch.__init__", "size": [3, 2, 1]}
 {"arms": {}, "function": "notifier.py::FloorReturnWatch.handle", "size": [12, 6, 3]}
@@ -1612,7 +1612,7 @@
 {"arms": {}, "function": "open_meteo.py::OpenMeteoSolar.snowfall_for", "size": [3, 2, 1]}
 {"arms": {}, "function": "open_meteo.py::_ensure_utc", "size": [14, 2, 1]}
 {"arms": {}, "function": "open_meteo.py::_parse_block", "size": [68, 34, 20]}
-{"arms": {}, "function": "optimizer.py", "size": [6499, 2106, 745]}
+{"arms": {"duplication_copies": 5, "layer_violations": 1, "params_over_10": 1, "private_cross_module": 3, "shape_copies": 2}, "function": "optimizer.py", "size": [6499, 2106, 745]}
 {"arms": {"layer_violations": 1, "private_cross_module": 3}, "function": "optimizer.py::<module>", "size": [1015, 211, 0]}
 {"arms": {}, "function": "optimizer.py::HeatPumpOptimizer.__init__", "size": [23, 8, 1]}
 {"arms": {}, "function": "optimizer.py::HeatPumpOptimizer._analyze_forecast_trajectory", "size": [102, 31, 5]}
@@ -1776,7 +1776,7 @@
 {"arms": {}, "function": "plan_step.py", "size": [41, 10, 1]}
 {"arms": {}, "function": "plan_step.py::<module>", "size": [23, 6, 0]}
 {"arms": {}, "function": "plan_step.py::plan_step_start", "size": [18, 3, 1]}
-{"arms": {}, "function": "power_guard.py", "size": [159, 68, 17]}
+{"arms": {"duplication_copies": 1, "layer_violations": 1, "shape_copies": 1}, "function": "power_guard.py", "size": [159, 68, 17]}
 {"arms": {"layer_violations": 1}, "function": "power_guard.py::<module>", "size": [62, 16, 0]}
 {"arms": {"duplication_copies": 1, "shape_copies": 1}, "function": "power_guard.py::GuardState._note", "size": [3, 2, 1]}
 {"arms": {}, "function": "power_guard.py::GuardState.throttled", "size": [5, 4, 2]}
@@ -1795,7 +1795,7 @@
 {"arms": {}, "function": "presets.py::house_grade", "size": [38, 6, 3]}
 {"arms": {}, "function": "presets.py::preset_from_config", "size": [26, 2, 1]}
 {"arms": {}, "function": "presets.py::response_hours", "size": [15, 8, 2]}
-{"arms": {}, "function": "price_model.py", "size": [898, 406, 186]}
+{"arms": {"duplication_copies": 2, "layer_violations": 1}, "function": "price_model.py", "size": [898, 406, 186]}
 {"arms": {"layer_violations": 1}, "function": "price_model.py::<module>", "size": [258, 43, 0]}
 {"arms": {}, "function": "price_model.py::PriceShapeLearner.adopt_model", "size": [3, 2, 1]}
 {"arms": {}, "function": "price_model.py::PriceShapeLearner.fold", "size": [14, 11, 9]}
@@ -1831,7 +1831,7 @@
 {"arms": {}, "function": "price_model.py::pull_prices", "size": [50, 32, 14]}
 {"arms": {}, "function": "price_model.py::quarters_from_entries", "size": [20, 7, 9]}
 {"arms": {}, "function": "price_model.py::tibber_query_body", "size": [6, 1, 1]}
-{"arms": {}, "function": "price_tiles.py", "size": [326, 120, 58]}
+{"arms": {"coord_footprint": 2}, "function": "price_tiles.py", "size": [326, 120, 58]}
 {"arms": {}, "function": "price_tiles.py::<module>", "size": [149, 26, 0]}
 {"arms": {}, "function": "price_tiles.py::_aware", "size": [5, 3, 2]}
 {"arms": {}, "function": "price_tiles.py::_within", "size": [4, 3, 3]}
@@ -1854,7 +1854,7 @@
 {"arms": {}, "function": "process_worker.py::_describe", "size": [6, 4, 2]}
 {"arms": {}, "function": "process_worker.py::_dump", "size": [21, 7, 3]}
 {"arms": {}, "function": "process_worker.py::run_worker", "size": [21, 13, 5]}
-{"arms": {}, "function": "pump_arbiter.py", "size": [2301, 1024, 523]}
+{"arms": {"computed_attr_access": 2, "coord_footprint": 164, "duplication_copies": 2}, "function": "pump_arbiter.py", "size": [2301, 1024, 523]}
 {"arms": {}, "function": "pump_arbiter.py::<module>", "size": [731, 136, 0]}
 {"arms": {}, "function": "pump_arbiter.py::_action_supply", "size": [10, 4, 4]}
 {"arms": {}, "function": "pump_arbiter.py::_adopt", "size": [13, 8, 4]}
@@ -2006,7 +2006,7 @@
 {"arms": {}, "function": "quick_setup.py::derive", "size": [69, 14, 6]}
 {"arms": {}, "function": "quick_setup.py::stored_answers", "size": [44, 15, 8]}
 {"arms": {}, "function": "quick_setup.py::suggested_answers", "size": [9, 2, 1]}
-{"arms": {}, "function": "quiet_windows.py", "size": [670, 266, 117]}
+{"arms": {"layer_violations": 1}, "function": "quiet_windows.py", "size": [670, 266, 117]}
 {"arms": {"layer_violations": 1}, "function": "quiet_windows.py::<module>", "size": [166, 24, 0]}
 {"arms": {}, "function": "quiet_windows.py::_fmt", "size": [4, 3, 1]}
 {"arms": {}, "function": "quiet_windows.py::_gchv_at", "size": [3, 2, 1]}
@@ -2080,7 +2080,7 @@
 {"arms": {}, "function": "replay_doc.py::text_ok", "size": [15, 12, 11]}
 {"arms": {}, "function": "replay_doc.py::tibber_price_candidates", "size": [10, 2, 8]}
 {"arms": {}, "function": "replay_doc.py::violations", "size": [13, 6, 4]}
-{"arms": {}, "function": "sensor.py", "size": [3098, 1144, 388]}
+{"arms": {"coord_footprint": 18, "duplication_copies": 1, "shape_copies": 25}, "function": "sensor.py", "size": [3098, 1144, 388]}
 {"arms": {}, "function": "sensor.py::<module>", "size": [1523, 444, 0]}
 {"arms": {"shape_copies": 1}, "function": "sensor.py::BaselineCostSensor.__init__", "size": [3, 2, 1]}
 {"arms": {}, "function": "sensor.py::BufferTankTempSensor.__init__", "size": [4, 1, 1]}
@@ -2264,7 +2264,7 @@
 {"arms": {}, "function": "sensor.py::_sysid_outcome", "size": [14, 5, 2]}
 {"arms": {}, "function": "sensor.py::async_setup_entry", "size": [89, 4, 1]}
 {"arms": {"coord_footprint": 3}, "function": "sensor.py::valve_throttling", "size": [15, 5, 3]}
-{"arms": {}, "function": "services.py", "size": [1399, 375, 142]}
+{"arms": {"literal_clone_copies": 18}, "function": "services.py", "size": [1399, 375, 142]}
 {"arms": {"literal_clone_copies": 18}, "function": "services.py::<module>", "size": [435, 42, 0]}
 {"arms": {}, "function": "services.py::_canonical_quiet_spec", "size": [11, 5, 2]}
 {"arms": {}, "function": "services.py::_canonical_quiet_updates", "size": [9, 8, 3]}
@@ -2292,7 +2292,7 @@
 {"arms": {}, "function": "services.py::handle_set_mode", "size": [6, 5, 2]}
 {"arms": {}, "function": "services.py::handle_set_thermal_params", "size": [94, 26, 15]}
 {"arms": {}, "function": "services.py::handle_simulate_plan", "size": [83, 21, 15]}
-{"arms": {}, "function": "setpoint_check.py", "size": [206, 77, 27]}
+{"arms": {"coord_footprint": 1, "layer_violations": 1}, "function": "setpoint_check.py", "size": [206, 77, 27]}
 {"arms": {"layer_violations": 1}, "function": "setpoint_check.py::<module>", "size": [69, 17, 0]}
 {"arms": {}, "function": "setpoint_check.py::ConfigNotices.__init__", "size": [2, 1, 1]}
 {"arms": {}, "function": "setpoint_check.py::ConfigNotices.report", "size": [16, 9, 3]}
@@ -2316,7 +2316,7 @@
 {"arms": {}, "function": "slot_drivers.py::space_drivers", "size": [32, 12, 6]}
 {"arms": {}, "function": "slot_drivers.py::step_reasons", "size": [10, 5, 4]}
 {"arms": {}, "function": "slot_drivers.py::why_now_at", "size": [18, 11, 12]}
-{"arms": {}, "function": "snapshots.py", "size": [294, 130, 52]}
+{"arms": {"layer_violations": 1}, "function": "snapshots.py", "size": [294, 130, 52]}
 {"arms": {"layer_violations": 1}, "function": "snapshots.py::<module>", "size": [96, 26, 0]}
 {"arms": {}, "function": "snapshots.py::SnapshotRing.as_dict", "size": [9, 1, 1]}
 {"arms": {}, "function": "snapshots.py::SnapshotRing.auto_rollback_justified", "size": [9, 2, 2]}
@@ -2328,7 +2328,7 @@
 {"arms": {}, "function": "snapshots.py::SnapshotRing.start_day", "size": [3, 2, 1]}
 {"arms": {}, "function": "snapshots.py::SnapshotRing.take", "size": [31, 2, 4]}
 {"arms": {}, "function": "snapshots.py::SnapshotRing.undo_target", "size": [11, 4, 3]}
-{"arms": {}, "function": "store.py", "size": [862, 281, 111]}
+{"arms": {"literal_clone_copies": 5}, "function": "store.py", "size": [862, 281, 111]}
 {"arms": {"literal_clone_copies": 4}, "function": "store.py::<module>", "size": [499, 77, 0]}
 {"arms": {}, "function": "store.py::LedgerStore._async_migrate_func", "size": [6, 3, 3]}
 {"arms": {}, "function": "store.py::QuarantiningStore.__init__", "size": [28, 8, 1]}
@@ -2366,7 +2366,7 @@
 {"arms": {}, "function": "supply_hold.py::hold_supply", "size": [19, 13, 9]}
 {"arms": {}, "function": "supply_hold.py::switch_age", "size": [12, 6, 3]}
 {"arms": {}, "function": "supply_hold.py::tank_reason", "size": [9, 6, 4]}
-{"arms": {}, "function": "switch.py", "size": [234, 112, 22]}
+{"arms": {"shape_copies": 2}, "function": "switch.py", "size": [234, 112, 22]}
 {"arms": {}, "function": "switch.py::<module>", "size": [121, 49, 0]}
 {"arms": {"shape_copies": 1}, "function": "switch.py::AwaySwitch.__init__", "size": [7, 2, 1]}
 {"arms": {}, "function": "switch.py::AwaySwitch.async_turn_off", "size": [3, 2, 1]}
@@ -2384,7 +2384,7 @@
 {"arms": {}, "function": "switch.py::TimedDutySwitch.extra_state_attributes", "size": [8, 6, 3]}
 {"arms": {}, "function": "switch.py::TimedDutySwitch.is_on", "size": [7, 5, 2]}
 {"arms": {}, "function": "switch.py::async_setup_entry", "size": [17, 3, 1]}
-{"arms": {}, "function": "sysid.py", "size": [2483, 866, 317]}
+{"arms": {"duplication_copies": 2, "layer_violations": 1, "literal_clone_copies": 18, "shared_inplace_writes": 1}, "function": "sysid.py", "size": [2483, 866, 317]}
 {"arms": {"layer_violations": 1}, "function": "sysid.py::<module>", "size": [485, 97, 0]}
 {"arms": {}, "function": "sysid.py::HousePlant.of_params", "size": [22, 3, 2]}
 {"arms": {}, "function": "sysid.py::SysIdResult.as_dict", "size": [31, 1, 6]}
@@ -2441,7 +2441,7 @@
 {"arms": {}, "function": "sysid.py::slab_mode_tau_fast", "size": [12, 4, 4]}
 {"arms": {}, "function": "sysid.py::slab_ua_adoption_halfwidth", "size": [28, 6, 4]}
 {"arms": {}, "function": "sysid.py::step_detached", "size": [12, 3, 1]}
-{"arms": {}, "function": "tariff.py", "size": [1227, 477, 154]}
+{"arms": {"duplication_copies": 3, "layer_violations": 1}, "function": "tariff.py", "size": [1227, 477, 154]}
 {"arms": {"layer_violations": 1}, "function": "tariff.py::<module>", "size": [234, 51, 0]}
 {"arms": {}, "function": "tariff.py::CapacityTariff.billing_summary", "size": [12, 2, 1]}
 {"arms": {}, "function": "tariff.py::CapacityTariff.marginal_price_per_kw", "size": [13, 4, 3]}
@@ -2482,7 +2482,7 @@
 {"arms": {}, "function": "tariff.py::plan_window_days", "size": [13, 2, 2]}
 {"arms": {}, "function": "tariff.py::realised_peak", "size": [19, 5, 2]}
 {"arms": {}, "function": "tariff.py::window_factors", "size": [26, 5, 5]}
-{"arms": {}, "function": "thermal_model.py", "size": [5021, 1610, 553]}
+{"arms": {"computed_attr_access": 10, "duplication_copies": 5, "literal_clone_copies": 6, "params_over_10": 3, "reflective_writes": 2}, "function": "thermal_model.py", "size": [5021, 1610, 553]}
 {"arms": {"literal_clone_copies": 6}, "function": "thermal_model.py::<module>", "size": [927, 179, 0]}
 {"arms": {}, "function": "thermal_model.py::DhwStore.space_flux", "size": [4, 2, 2]}
 {"arms": {}, "function": "thermal_model.py::DhwStore.store_temp_for_tap", "size": [5, 4, 2]}
@@ -2647,7 +2647,7 @@
 {"arms": {}, "function": "thermal_model.py::valve_top_equilibrium", "size": [38, 13, 5]}
 {"arms": {}, "function": "thermal_model.py::weather_or_calm", "size": [10, 2, 4]}
 {"arms": {}, "function": "thermal_model.py::wood_share", "size": [61, 15, 3]}
-{"arms": {}, "function": "topology.py", "size": [1223, 251, 120]}
+{"arms": {"computed_attr_access": 2, "layer_violations": 1, "params_over_10": 1}, "function": "topology.py", "size": [1223, 251, 120]}
 {"arms": {"layer_violations": 1}, "function": "topology.py::<module>", "size": [564, 39, 0]}
 {"arms": {}, "function": "topology.py::_advisor_edge_params", "size": [17, 6, 3]}
 {"arms": {}, "function": "topology.py::_advisor_replay", "size": [17, 6, 2]}
@@ -2679,7 +2679,7 @@
 {"arms": {}, "function": "wear.py::StartCounter.observe", "size": [43, 25, 8]}
 {"arms": {}, "function": "wear.py::compressor_running", "size": [17, 5, 6]}
 {"arms": {}, "function": "wear.py::wear_price_per_start", "size": [5, 4, 3]}
-{"arms": {}, "function": "whatif.py", "size": [217, 74, 22]}
+{"arms": {"computed_attr_access": 2, "coord_footprint": 1, "reflective_writes": 2}, "function": "whatif.py", "size": [217, 74, 22]}
 {"arms": {}, "function": "whatif.py::<module>", "size": [122, 25, 0]}
 {"arms": {}, "function": "whatif.py::limited_answer", "size": [12, 4, 3]}
 {"arms": {}, "function": "whatif.py::schedule_days", "size": [14, 3, 3]}
@@ -2687,7 +2687,7 @@
 {"arms": {}, "function": "whatif.py::slot_counts", "size": [8, 4, 2]}
 {"arms": {"coord_footprint": 1}, "function": "whatif.py::state_for", "size": [3, 2, 1]}
 {"arms": {}, "function": "whatif.py::steady_pair", "size": [26, 11, 5]}
-{"arms": {}, "function": "wood_fuel.py", "size": [669, 311, 179]}
+{"arms": {"literal_clone_copies": 3}, "function": "wood_fuel.py", "size": [669, 311, 179]}
 {"arms": {}, "function": "wood_fuel.py::<module>", "size": [92, 12, 0]}
 {"arms": {}, "function": "wood_fuel.py::_as_dt", "size": [18, 15, 9]}
 {"arms": {}, "function": "wood_fuel.py::_attach_night_advice", "size": [26, 9, 9]}
@@ -2717,7 +2717,7 @@
 {"arms": {}, "function": "wood_fuel.py::wood_sek_per_kwh", "size": [7, 4, 2]}
 {"arms": {}, "function": "wood_fuel.py::wood_slots_to_kw", "size": [29, 20, 14]}
 {"arms": {}, "function": "wood_fuel.py::wood_tank_soc_from_probes", "size": [18, 7, 3]}
-{"arms": {}, "function": "www/heatpump-optimizer-card.js", "size": 79244}
+{"arms": {"card_clone_copies": 103, "card_rule_copies": 70}, "function": "www/heatpump-optimizer-card.js", "size": 79244}
 {"arms": {"card_clone_copies": 22, "card_rule_copies": 10}, "function": "www/heatpump-optimizer-card.js::<arrow>", "size": 10226}
 {"arms": {}, "function": "www/heatpump-optimizer-card.js::GLYPH_W", "size": 142}
 {"arms": {}, "function": "www/heatpump-optimizer-card.js::L", "size": 92}
