@@ -3,3 +3,4 @@
 1798151597 CKPT nightly_ha_local.sh started detached for 2025.6.0 then 2026.12.3 snapshot 256cfb53cb9c
 1798151752 CKPT floor arm 2025.6.0 running (stable arm blocked: script pins python3.13, HA 2026.12.3 needs 3.14.2) snapshot 79a91f8d9d55
 1798151923 CKPT result pushed to ciproxy/batchb-d7753c6b-nightly-ha: floor arm ok, stable arm setup refused, VERDICT: SETUP-REFUSED snapshot 471bd1484300
+1798151928 DONE finished
