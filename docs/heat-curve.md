@@ -153,16 +153,16 @@ the command as if it took effect instantly would make the thermal model expect
 heat that has not been delivered yet.
 
 The integration models this as a first-order lag with the time constant you
-configure: each interval, the effective displace moves a fraction
-`interval / time constant` of the remaining distance toward the command, and
-the result is clamped to the same min/max range. That modelled value is what
+configure: at each update, the effective displace moves a fraction
+`time since the last update / time constant` of the remaining distance toward
+the command, and the result is clamped to the same min/max range. That modelled value is what
 **Heat-Curve Effective Displace** publishes, and it is replaced by the controller's
 own figure whenever a status payload reports `effective_displace`.
 
-The lag is applied twice on purpose: the optimizer smooths its planned displace
-schedule with it, so the plan only asks for shifts the controller can follow,
-and the coordinator then tracks what the controller has reached, so the model
-prices the heat that has actually arrived rather than the heat requested.
+The lag is applied twice, separately. The optimizer smooths its planned displace
+schedule with it, starting each plan from 0, so the plan only asks for shifts the
+controller can follow. The tracked value above is published only: the plan does
+not start from it.
 
 ## Without MQTT: a number entity
 

@@ -45,7 +45,7 @@ class EntryTasks:
             coro.close()
             return None
         if background:
-            task = self._hass.async_create_background_task(coro, background)
+            task = self._entry.async_create_background_task(self._hass, coro, background)
         else:
             task = self._hass.async_create_task(coro)
         if task is None:  # the bare test stub closes the coroutine

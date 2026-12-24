@@ -104,6 +104,12 @@ class ArbiterState:
     #: it; ``None`` unknown (a restart, or the power switch read off since).
     #: A later reading that is neither this nor the write is a person's edit.
     space_before: float | None = None
+    #: The space set-point read while the power switch last read off: the pump's number while off, which the
+    #: entity may still show as it wakes (:func:`_arm_space`). Never persisted.
+    space_off: float | None = None
+    #: The last space write went out before the pump settled, so ``space_before`` is unknown until the settled
+    #: entity shows it (``pump_arbiter.hold``). Never persisted.
+    space_waking: bool = False
     #: The power-feedback loop's live run, and the inlet-to-target gap at
     #: which a loop-lowered target stopped the compressor (:func:`_feedback`).
     feedback: FeedbackRun | None = None
