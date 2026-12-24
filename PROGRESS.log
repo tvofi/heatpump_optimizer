@@ -2,3 +2,4 @@
 1798084164 CKPT test script started at 69b4891c, merged origin/main snapshot 536eb5844833
 1798084508 HB step 1 running: class_ratchet rc=0, entities.py running
 1798085076 HB step 1 still running (entities.py), step 2 queued
+1798085642 HB entities.py still running at 22 min; no failure seen
