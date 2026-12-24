@@ -95086,8 +95086,8 @@ R.check(
 )
 _dg_first = _gd_mod.tally({}, 1.0, 5.0, 2.0, 1.0)
 R.check(
-    "R10-GRADE-DRIVERS tally: the first interval is at the running mean, not below it",
-    "kwh_lo" not in _dg_first and _dg_first["spot_h"] == 1.0,
+    "R10-GRADE-DRIVERS tally: an interval books its energy under its own spot price",
+    _dg_first["bought"] == {"2.0": [1.0, 5.0]} and _dg_first["spot_h"] == 1.0,
     f"{_dg_first}",
 )
 _dg_empty = _gd_mod.day_drivers({}, 2.0, 50.0)
@@ -95096,7 +95096,7 @@ R.check(
     _dg_empty == {"cheap_hours": 0.0, "dear_hours": 0.0},
     f"{_dg_empty}",
 )
-_dg_book = {"kwh": 2.0, "sek": 2.0, "kwh_lo": 1.0, "sek_lo": 0.5}
+_dg_book = {"kwh": 2.0, "sek": 2.0, "bought": {"0.5": [1.0, 0.5], "2.5": [1.0, 1.5]}}
 _dg_neg = _gd_mod.day_drivers(_dg_book, 1.0, -10.0)
 R.check(
     "R10-GRADE-DRIVERS day_drivers: a negative sample leaves both drivers at 0",
