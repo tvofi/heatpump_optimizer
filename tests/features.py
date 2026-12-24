@@ -22425,15 +22425,13 @@ import homeassistant.util.dt as _cop_dt_mod
 from heatpump_optimizer.ledger import month_key as _cop_month_key
 
 _sek_coord = _t2_coord()
-_sek_now = _cop_dt_mod.now()
-_sek_month = _cop_month_key(_sek_now)
-# 900 kWh/month scaled down to month-to-date the same way the real ledger
-# is read, so the ``* 30.0 / now.day`` re-scale in ``_raise_cop_issue``
-# lands back on 900.0 regardless of what day this runs.
-_sek_coord._ledger._month(_sek_month)["lines"]["spot"] = {
-    "kwh": 900.0 * _sek_now.day / 30.0,
-    "sek": 0.0,
-}
+_cop_dt_mod.freeze(datetime(2026, 1, 16, 12, 0, tzinfo=timezone.utc))
+_sek_month = _cop_month_key(_cop_dt_mod.now())
+# 900 kWh/month, of which half of January's 744 h are settled: the ledger's
+# coverage factor (2) scales the 450 booked kWh back to 900.
+_sek_entry = _sek_coord._ledger._month(_sek_month)
+_sek_entry["meta"]["settled_hours"] = {"sum": 372.0, "count": 1}
+_sek_entry["lines"]["spot"] = {"kwh": 450.0, "sek": 0.0}
 _sek_coord._prices = [{"total": 1.2}]
 
 
@@ -22448,6 +22446,7 @@ def _raise_and_read(coord, baseline, current):
 
 _shortfall_1pct, _sek_1pct = _raise_and_read(_sek_coord, baseline=3.0, current=2.97)
 _shortfall_20pct, _sek_20pct = _raise_and_read(_sek_coord, baseline=3.0, current=2.4)
+_cop_dt_mod.freeze(None)
 R.check(
     "a modest 1% shortfall claims roughly monthly_kwh*price*shortfall, not the full bill",
     abs(_shortfall_1pct - 1.0) < 0.5 and abs(_sek_1pct - (900.0 * 1.2 * 0.01)) < 2.0,
@@ -29789,10 +29788,10 @@ _d_c = _opt5._deferred_energy_cost(
     _base_end, _opt_end_c, _prices5, _out5, include_dhw=True, caps=_caps_dhw
 )
 _exp_buf = (
-    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=_caps5["buffer"])
+    _mass_buf * 2.0 / _m5.compute_cop(-5.0, flow_temp=49.0)
 )
 R.check(
-    "and a buffer deficit at the flow-derated COP of its settlement ceiling",
+    "and a buffer deficit at the flow-derated COP midway between its two ends",
     abs((_d_c - _d_a) - _exp_buf) < 1e-9,
     f"settled {(_d_c - _d_a):.4f} vs expected {_exp_buf:.4f} SEK",
 )
@@ -34009,7 +34008,7 @@ from heatpump_optimizer.payload import (  # noqa: E402
     REASON_TERMINAL_VALUE as _R_TERMINAL,
 )
 from heatpump_optimizer.optimizer import (  # noqa: E402
-    classify_space_steps as _classify,
+    classify_space_steps as _classify, slot_drivers as _cl_sd, EndGap as _cl_gap,
     slab_settlement_cap as _slab_cap,
 )
 
@@ -34019,10 +34018,10 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
 _n_cl = 10
 _pw_cl = np.full(_n_cl, 1.0)
 _pr_cl = np.linspace(0.5, 2.0, _n_cl)
-_room_cl = np.full(_n_cl + 1, 21.0)
+_room_cl = np.linspace(21.0, 22.0, _n_cl + 1)  # warming: a step can store heat
 _min_cl = np.full(_n_cl, 19.0)
-_hl_cl = np.full(_n_cl, 1.0)  # ordinary weather: nothing to anticipate
-_reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl)
+_hl_cl, _wx_cl = np.full(_n_cl, 1.0), {"outlook": _cl_sd.WeatherOutlook(np.zeros(_n_cl), np.full(_n_cl, 21.0))}
+_reasons_cl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_cl, None, _n_cl, **_wx_cl)
 R.check(
     "an ordinary mid-price step is no longer called weather pre-heating",
     _R_PREHEAT not in _reasons_cl,
@@ -34039,14 +34038,14 @@ R.check(
     f"{_reasons_cl}",
 )
 
-# The genuine branch must survive: a step whose heat-loss factor says the
-# weather is turning still reports weather pre-heating.
+# The genuine branch must survive: a step ahead of a harsher one pre-heats,
+# after a truly cheap price has explained first; the harsh step does not.
 _hl_hot = _hl_cl.copy()
 _hl_hot[5] = 1.4
-_reasons_hl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_hot, None, _n_cl)
+_reasons_hl = _classify(_pw_cl, _pr_cl, _room_cl, _min_cl, _hl_hot, None, _n_cl, **_wx_cl)
 R.check(
-    "a real high-heat-loss step still says weather pre-heating",
-    _reasons_hl[5] == _R_PREHEAT,
+    "a step ahead of a real high-heat-loss step says weather pre-heating unless cheap; it does not",
+    _reasons_hl[:5] == [_R_CHEAP] * 4 + [_R_PREHEAT] and _R_PREHEAT not in _reasons_hl[5:],
     f"{_reasons_hl}",
 )
 
@@ -34065,7 +34064,7 @@ _pw_storm[12:30] = 12.0  # 12 m/s: factor 1 + 0.03 * 12 = 1.36 on steps 12-29
 def _pw_reasons(scale, wind):
     _p = _dc_replace(ThermalParameters(), house_heat_loss_scale=scale)
     return _PvOpt(ThermalModel(_p), _PvOptCfg()).optimize(inputs=solve_inputs(
-        initial_state=ThermalState(room_temperature=20.5, outdoor_temperature=2.0),
+        initial_state=ThermalState(room_temperature=18.5, outdoor_temperature=2.0),
         prices=np.full(_pw_n, 1.5), outdoor_temps=np.full(_pw_n, 2.0), wind_speeds=wind,
         start_time=datetime(2026, 1, 10, tzinfo=timezone.utc),
     )).space_reasons
@@ -34082,10 +34081,10 @@ R.check(
 )
 R.check(
     "a forecast wind spell still labels weather pre-heating, at scale 1.0 and "
-    "1.24, and only on the spell's steps",
+    "1.24, and only on steps ahead of the spell",
     all(
         _R_PREHEAT in _pw_windy[s]
-        and all(12 <= i < 30 for i, r in enumerate(_pw_windy[s]) if r == _R_PREHEAT)
+        and all(i < 12 for i, r in enumerate(_pw_windy[s]) if r == _R_PREHEAT)
         for s in (1.0, 1.24)
     ),
     f"{_pw_windy}",
@@ -40444,7 +40443,7 @@ R.check(
 )
 _ah_space_why = _ah_opt.classify_space_steps(
     np.array(_ah_sp), np.array([1.0] * 6), np.full(7, 21.0), np.full(6, 19.0),
-    np.ones(6), None, 6, other=np.array(_ah_dw),
+    np.ones(6), None, 6, idle=_ah_opt.IdleContext(other=np.array(_ah_dw)),
 )
 _ah_dhw_why = _ah_opt.classify_dhw_steps(
     np.array(_ah_dw), np.zeros(6, dtype=bool), np.zeros(6), None, 6,
@@ -49047,6 +49046,7 @@ def _sb_wood_free_row(free_meter, fire_meter, *, wood=True, flag=True, free_hour
         led.observe_spot_and_settle_savings(
             _SavDT(2026, 2, 9, hour, 0), price, pending, fire_meter if fire else free_meter, 1.0
         )
+    flag or led.months["2026-02"]["meta"].pop("fuel_account", None)  # an earlier release's month
     return led.savings_months(_SavDT(2026, 3, 2, 0, 0), wood_configured=wood)[0]
 
 
@@ -49310,7 +49310,7 @@ def _sb_start_gap(wood, buffer):
            upper_floor_temperature=21.0, lower_floor_temperature=21.0,
            buffer_tank_temperature=buffer, wood_tank_temperature=wood),
         _W(outdoor_temps=out, wind_speeds=zero, precipitation=zero, solar_radiation=zero),
-        None, price, out, opt._settlement_caps(out), None, 500.0, 0.0,
+        None, price, out, opt._settlement_caps(out), None, 500.0, _cl_gap(0.0),
     )
 
 
@@ -49943,7 +49943,7 @@ _hs_capped = _hs_opt._deferred_energy_cost(
     _hs_held, _hs_warm, _hs_px, _hb_out, caps=_hs_caps)
 _hs_free = _hs_opt._deferred_energy_cost(_hs_held, _hs_warm, _hs_px, _hb_out, caps=None)
 _hs_gap = lambda cost, end=0.0: _hs_opt._start_gap_cost(  # noqa: E731
-    _hs_warm, _hs_ws, None, _hs_px, _hb_out, _hs_caps, None, cost, end)
+    _hs_warm, _hs_ws, None, _hs_px, _hb_out, _hs_caps, None, cost, _cl_gap(end))
 R.check(
     "precondition: the pre-heated start carries heat above the caps",
     _hs_free < _hs_capped - 0.5,
@@ -49986,7 +49986,7 @@ _hs_cold_capped = _hs_opt._deferred_energy_cost(
 R.check(
     "a start colder than the held house is settled at the caps, with no surplus to debit",
     _hs_cold_held.slab_temperature > 21.5
-    and abs(_hs_opt._start_gap_cost(_hs_cold, _hs_ws, None, _hs_px, _hb_out, _hs_tight, None, 0.0, 0.0)
+    and abs(_hs_opt._start_gap_cost(_hs_cold, _hs_ws, None, _hs_px, _hb_out, _hs_tight, None, 0.0, _cl_gap(0.0))
             - _hs_cold_capped) < 1e-9,
     f"held slab {_hs_cold_held.slab_temperature!r} capped {_hs_cold_capped!r}",
 )
@@ -50019,7 +50019,7 @@ _hd_real_def = _hd_opt._deferred_energy_cost
 
 def _hd_record(*a, **k):
     _hd_bounds.append((b := inspect.signature(_hd_real).bind(*a, **k).arguments)["space_baseline_cost"])
-    _hd_ends.append((b["end_cost"], list(_hd_settled)))
+    _hd_ends.append((b["end"].cost, list(_hd_settled)))
     return _hd_real(*a, **k)
 
 
@@ -50053,7 +50053,7 @@ R.check(
 _hd_end, _hd_before = _hd_ends[0] if len(_hd_ends) == 1 else (None, [])
 R.check(
     "the hot-water path hands the start the house's end settlement, not the tank-inclusive one",
-    [v for dhw, v in _hd_before if not dhw] == [_hd_end]
+    [v for dhw, v in _hd_before if not dhw] == [_hd_end] * 2  # the end, then the uncapped held-over gap
     and [v for dhw, v in _hd_before if dhw] != [_hd_end],
     f"end handed {_hd_end!r}, settled before it {_hd_before!r}",
 )
@@ -71473,15 +71473,15 @@ _sw_ts = [
     for i in range(_sw_n)
 ]
 _sw_on = np.ones(_sw_n)
-
+_sw_rise, _sw_wx = np.linspace(21.0, 22.0, _sw_n + 1), {"outlook": _cl_sd.WeatherOutlook(np.zeros(_sw_n), np.full(_sw_n, 21.0))}
 # optimizer.classify_space_steps: the PV surplus and heat-loss series.
 _sw_space, _sw_err = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.array([1.5, 1.5]), np.array([1.0, 1.0]), _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.array([1.0, 1.0]), np.array([1.0, 1.0]), _sw_n, **_sw_wx,
 ))
 _sw_full, _ = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.full(_sw_n, 1.0), np.zeros(_sw_n), _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.full(_sw_n, 1.0), np.zeros(_sw_n), _sw_n, **_sw_wx,
 ))
 R.check(
     "classify_space_steps reads a short surplus and heat-loss series inside "
@@ -71492,14 +71492,14 @@ R.check(
     f"raised {_sw_err}, short {_sw_space}, absent {_sw_full}",
 )
 _sw_space_hl, _sw_err = _sw_try(lambda: _sw_space_steps(
-    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), np.full(_sw_n + 1, 21.0),
-    np.full(_sw_n, 18.0), np.array([1.5, 1.5]), None, _sw_n,
+    _sw_on, np.array([2.0, 2.0, 2.0, 2.0]), _sw_rise,
+    np.full(_sw_n, 18.0), np.array([1.0, 1.5]), None, _sw_n, **_sw_wx,
 ))
 R.check(
     "...and a short heat-loss series marks weather pre-heat inside it only",
     _sw_err is None
-    and _sw_space_hl[:2] == ["preheat_weather", "preheat_weather"]
-    and _sw_space_hl[2:] == _sw_full[2:],
+    and _sw_space_hl[:1] == ["preheat_weather"] != _sw_full[:1]
+    and _sw_space_hl[1:] == _sw_full[1:],
     f"raised {_sw_err}, {_sw_space_hl} vs {_sw_full}",
 )
 
@@ -76609,7 +76609,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
     IdleContext as _Ux5Idle,
     classify_dhw_steps as _ux5_dhw,
     classify_space_steps as _ux5_space,
-    idle_codes as _ux5_idle_codes,
+    idle_codes as _ux5_idle_codes, IdleContext as _ux5_context,
 )
 from heatpump_optimizer.away import AwayState as _Ux5Away  # noqa: E402
 from heatpump_optimizer.coordinator import _fold_away as _ux5_fold  # noqa: E402
@@ -76653,7 +76653,7 @@ R.check(
 _ux5_caps = np.array([5.0, 0.0, 5.0, 5.0])
 _ux5_fused = _ux5_space(
     _ux5_power, _ux5_cheap, _ux5_at_floor, _ux5_floor, _ux5_loss, None, _ux5_n,
-    caps=_ux5_caps,
+    idle=_ux5_context(caps=_ux5_caps),
 )
 R.check(
     "UX-5 an idle step whose fuse cap leaves no room says the fuse",
@@ -76665,7 +76665,7 @@ R.check(
     "UX-5 an idle step whose other channel is drawing says so, ahead of the fuse",
     _ux5_space(
         _ux5_power, _ux5_cheap, _ux5_at_floor, _ux5_floor, _ux5_loss, None, _ux5_n,
-        other=_ux5_other, caps=_ux5_caps,
+        idle=_ux5_context(other=_ux5_other, caps=_ux5_caps),
     )[1] == _UX5_OTHER,
 )
 _ux5_sun = np.array([0.0, 0.0, 1.5, 0.0])
@@ -85791,7 +85791,7 @@ R.check(
 _fd_acc_priced = _fd_coord()
 _fd_acc_priced._accumulate_energy(
     AccuracySample(when=_FD_T0, predicted_power_kw=2.0, actual_power_kw=2.0),
-    0.5, {"when": _FD_T0, "price": 2.0, "spot_price": 1.5,
+    0.5, {"when": _FD_T0, "price": 2.0, "spot_price": 1.5, "grid_fee": 0.5,
           "space_power": 2.0, "dhw_power": 0.0})
 R.check(
     "#2229 null control: a priced interval still books its cost and spot sample",
@@ -85808,8 +85808,8 @@ _fd_dt.freeze(_FD_T0 + timedelta(minutes=30))
 _fd_ac._record_accuracy()
 _fd_ac_priced = _fd_coord()
 _fd_ac_priced._measured_power = 1.0
-_fd_ac_priced._pending_prediction = {"when": _FD_T0, "power": 2.0, "price": 2.0,
-                                     "predicted_temp": None, "outdoor": None}
+_fd_ac_priced._pending_prediction = {"when": _FD_T0, "power": 2.0, "price": 2.0, "spot_price": 1.5,
+                                     "grid_fee": 0.5, "predicted_temp": None, "outdoor": None}
 _fd_ac_priced._record_accuracy()
 _fd_dt.freeze(None)
 _fd_ac_last = _fd_ac._accuracy.samples[-1] if _fd_ac._accuracy.samples else None
