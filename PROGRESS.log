@@ -1,3 +1,4 @@
 1798125944 INIT r12-ciproxy-pins-5bcef59e-store
 1798125989 CKPT pin run started at head 5bcef59e: finite_boundary, then shards 6/8 and 7/8 snapshot b573b923ed7e
 1798126230 CKPT heartbeat: pin run still in progress at head 5bcef59e snapshot d1dc7db1dfd6
+1798126572 CKPT finite_boundary rc=0 published; shard 6/8 running snapshot f327e272f2d6
