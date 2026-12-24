@@ -46,3 +46,4 @@
 15:34:34 harmless comment under tests/features_inputs.py: LIVES 47s
 15:34:34 crash only custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP under tests/features_inputs.py: ZeroDivisionError: division by zero
 15:34:35 KILLED custom_components/heatpump_optimizer/coordinator.py:6718 GUARD_OFF by tests/features_inputs.py (47s): R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room list with no indoor sensor (17.25 less the 19.0 floor), from the indoor 
+15:35:20 KILLED custom_components/heatpump_optimizer/room_record.py:139 GUARD_OFF by tests/features_inputs.py (45s): Home Assistant's stop saves the closed rows the last save missed; no room list hooks nothing, an unread record saves nothing
