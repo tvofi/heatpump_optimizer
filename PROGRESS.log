@@ -77,3 +77,4 @@
 1798113005 CKPT CMD 7: batch-b's f563ce82 fails structure (its _store_admitted unmapped, fixed on its tip), so its tip f452357c is the one merge; s4 4499, s7 4472; suite running snapshot 3af4571af1f2
 1798113011 HB alive
 1798113615 HB alive
+1798113620 INBOX acked through 9
