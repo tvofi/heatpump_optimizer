@@ -19,6 +19,11 @@
     "old": "    return SettledPart(found[0][0], sum(hours), spot, fee, scenario, pieces)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered CMP_BOUND 7aa154ca": {
+    "killed_by": "tests/features_plan.py",
+    "old": "    if part.fee is not None and part.fee != 0.0 and bought > 0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if part.fee is not None and part.fee != 0.0 and bought >= 0:`) took tests/features_plan.py from rc=0 failed=0 to a failed check, at which the run was ended."
+  },
   "custom_components/heatpump_optimizer/ledger.py:interval_paid_price RETURN_DEL 30e7aa45": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return _mean_of(prices, [part.hours for part in parts])",
