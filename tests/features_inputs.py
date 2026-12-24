@@ -4890,4 +4890,46 @@ R.check("a settings reset keeps every supported setup's zones, tanks, combi stor
         not _reset_moved, str(_reset_moved))
 
 
+R.section("R12-SEAM-cycle-lifecycle: an overlapping room-history read")
+import asyncio as _lc_aio  # noqa: E402
+from datetime import datetime as _lc_datetime, timedelta as _lc_timedelta, timezone as _lc_timezone  # noqa: E402
+from heatpump_optimizer import room_record as _lc_rr  # noqa: E402
+
+
+def _lc_run(coro):
+    return _lc_aio.run(_lc_aio.wait_for(coro, 60))
+
+
+async def _lc_rooms():
+    """The closed first half-hour after a second cycle's read of the same store resolves late."""
+    from heatpump_optimizer.rooms import RoomReading
+    coord = type("C", (), {})()
+    coord.hass, coord.entry = FakeHass(), FakeEntry(entry_id="lc_rooms")
+    rec, gates = _lc_rr._record_for(coord), [_lc_aio.Event(), _lc_aio.Event()]
+    waiting = iter(gates)
+
+    async def _load():
+        await next(waiting).wait()
+        return None
+    rec.store.async_load = _load
+    t0, house = _lc_datetime(2026, 1, 15, 10, 0, tzinfo=_lc_timezone.utc), _lc_rr.House(0.0, 30.0, 2.0, True)
+
+    def _cycle(minutes, temp):
+        return _lc_rr.async_note_cycle(coord, t0 + _lc_timedelta(minutes=minutes), [RoomReading(
+            entity_id="sensor.r1", temperature_c=temp, target_c=21.0, calling=True)], house)
+    first = _lc_aio.ensure_future(_cycle(0, 20.5))
+    second = _lc_aio.ensure_future(_cycle(1, 20.5))
+    await _lc_aio.sleep(0)
+    gates[0].set()
+    await first
+    await _cycle(30, 20.7)
+    rows = len(rec.history.times)
+    gates[1].set()
+    await second
+    return rows, len(rec.history.times)
+
+
+R.check("an overlapping room-history read that lands second replaces no closed row",
+        _lc_run(_lc_rooms()) == (1, 1), str(_lc_run(_lc_rooms())))
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

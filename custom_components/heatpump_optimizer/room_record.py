@@ -71,6 +71,8 @@ async def _load(rec: _Record, now: datetime) -> None:
     except Exception as err:  # noqa: BLE001 - an unreadable record is read again
         _LOGGER.debug("Could not load the room history: %s", err)
         return
+    if rec.loaded:  # an overlapping read landed first and may hold a newer row
+        return
     rec.history, rec.loaded = loaded(raw), True
     if ahead := drop_ahead(rec.history, int(now.timestamp()) // 60):
         _LOGGER.warning("Room history: %d stored row(s) are ahead of the clock; dropped", ahead)

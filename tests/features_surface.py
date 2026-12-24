@@ -8,6 +8,12 @@ by that harness's module table, is the `surface` seam.
 """
 from __future__ import annotations
 
+
+
+def _spawn_on(hass):  # EntryTasks.spawn for a hass built by hand
+    return lambda coro, **_k: hass.async_create_task(coro)
+
+
 import json as _fl_json
 import pathlib as _fl_pathlib
 import sys
@@ -253,7 +259,7 @@ async def _fl_flaps(entry_id, min_s):
     _fl.SAVE_MIN_S, saved_min = min_s, _fl.SAVE_MIN_S
     try:
         hass, entry = _FlHass({"sensor.fd": _fl_state("OK", 0)}), _fl_entry(entry_id=entry_id)
-        await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))
+        await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))
         for k in range(120):
             _FL_CLOCK[0] += 1.0
             await _fl_fire(hass, "sensor.fd", "E5" if k % 2 == 0 else "OK", k + 1)
@@ -289,7 +295,7 @@ R.check(
 
 async def _fl_restart():
     hass, entry = _FlHass({"sensor.fd": _fl_state("OK", 0)}), _fl_entry(entry_id="fl_restart")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))
     await _fl_fire(hass, "sensor.fd", "E5", 30)
     unavailable_open = None
     await _fl_fire(hass, "sensor.fd", "unavailable", 40)
@@ -300,7 +306,7 @@ async def _fl_restart():
         await stop(None)
     _FL_STOPPED.extend([_fl_storage.SAVE_COUNTS.get(_fl_key(entry), 0) - before, len(hass.state_listeners)])
     hass2, entry2 = _FlHass({"sensor.fd": _fl_state("E5", 30)}), _fl_entry(entry_id="fl_restart")
-    await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass2))
     continued = _fl._RECORDS[entry2].log
     return len(stops), unavailable_open, continued.open, continued.episodes
 
@@ -319,7 +325,7 @@ R.check(
 
 async def _fl_unload():
     hass, entry = _FlHass({"sensor.fd": _fl_state("OK", 0)}), _fl_entry(entry_id="fl_unload")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))
     _FL_CLOCK[0] += 1000.0
     await _fl_fire(hass, "sensor.fd", "P3", 10)
     action = hass.state_listeners[0][1]
@@ -347,7 +353,7 @@ R.check(
 async def _fl_failed_setup(failed):
     """An open row closed inside the save window, the entry's end, a second setup, one event."""
     hass, entry = _FlHass({"sensor.fd": _fl_state("OK", 0)}), _fl_entry(entry_id=f"fl_failed_{failed}")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))
     _FL_CLOCK[0] += 1000.0
     await _fl_fire(hass, "sensor.fd", "P3", 5)
     await _fl_fire(hass, "sensor.fd", "OK", 6)  # deferred: only the entry's end saves this row
@@ -358,7 +364,7 @@ async def _fl_failed_setup(failed):
         unload()
     entry._on_unload.clear()
     left = len(hass.state_listeners), len(getattr(hass, "timers", []))
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))  # no yield first
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))  # no yield first
     restored = [list(r) for r in _fl._RECORDS[entry].log.episodes]
     for _ in range(3):
         await _fl_aio.sleep(0)
@@ -384,10 +390,10 @@ R.check(
 
 async def _fl_late():
     hass, entry = _FlHass({"sensor.fd": _fl_state("P3", 5)}), _fl_entry(entry_id="fl_late")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))
     await _fl.async_close(entry)
     hass2, entry2 = _FlHass({"sensor.fd": _fl_state("OK", 500)}), _fl_entry(entry_id="fl_late")
-    await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass2))
     await _fl_fire(hass2, "sensor.fd", "E5", 600)
     await _fl_fire(hass2, "sensor.fd", "OK", 640)
     return _fl._RECORDS[entry2].log
@@ -408,10 +414,10 @@ async def _fl_members():
     states = {"sensor.b1": _fl_state("OK", 0), "sensor.b3": _fl_state(_FL_B3, 0)}
     hass, entry = _FlHass(dict(states)), _fl_entry(entry_id="fl_members")
     config = {_FL_C.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: ["sensor.b1", "sensor.b3"]}
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(config))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(config), _spawn_on(hass))
     await _fl.async_close(entry)
     hass2, entry2 = _FlHass(dict(states)), _fl_entry(entry_id="fl_members")
-    await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(config))
+    await _fl.async_setup(hass2, entry2, _FlConfig.from_mapping(config), _spawn_on(hass2))
     return _fl._RECORDS[entry2].log
 
 
@@ -426,7 +432,7 @@ R.check(
 
 async def _fl_none():
     hass, entry = _FlHass({}), _fl_entry(entry_id="fl_none")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({}))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({}), _spawn_on(hass))
     return _fl.diagnostics_view(entry), getattr(hass, "state_listeners", []), hass.bus.listeners
 
 
@@ -440,7 +446,7 @@ R.check(
 
 async def _fl_view():
     hass, entry = _FlHass({"binary_sensor.alarm": _fl_state("off", 0)}), _fl_entry(entry_id="fl_view")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({_FL_C.CONF_HEAT_PUMP_FAULT_ENTITY: "binary_sensor.alarm"}))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({_FL_C.CONF_HEAT_PUMP_FAULT_ENTITY: "binary_sensor.alarm"}), _spawn_on(hass))
     await _fl_fire(hass, "binary_sensor.alarm", "on", 60)
     await _fl_fire(hass, "binary_sensor.alarm", "off", 90)
     rec = _fl._RECORDS[entry]
@@ -466,7 +472,7 @@ R.check(
 
 async def _fl_bitmap():
     hass, entry = _FlHass({"sensor.fault_code": _fl_state("0", 0)}), _fl_entry(entry_id="fl_bitmap")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({_FL_C.CONF_HEAT_PUMP_FAULT_ENTITY: "sensor.fault_code"}))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({_FL_C.CONF_HEAT_PUMP_FAULT_ENTITY: "sensor.fault_code"}), _spawn_on(hass))
     await _fl_fire(hass, "sensor.fault_code", "2080", 10)
     mid = list(_fl._RECORDS[entry].log.open or [])
     await _fl_fire(hass, "sensor.fault_code", "heating", 20)
@@ -487,7 +493,7 @@ R.check(
 
 async def _fl_edges():
     hass, entry = _FlHass({"sensor.fd": _fl_state("OK", 0)}), _fl_entry(entry_id="fl_edges")
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))
     rec = _fl._RECORDS[entry]
     rec.saved_at = _FL_CLOCK[0] - (_fl.SAVE_MIN_S - 1.0)
     _fl._request_save(rec)
@@ -499,7 +505,7 @@ async def _fl_edges():
 
     rec.store = _Refusing()
     await _fl._save(rec)
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({}))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping({}), _spawn_on(hass))
     return delays, _fl.diagnostics_view(entry)
 
 
@@ -519,7 +525,7 @@ async def _fl_v1(version):
         _fl.stored(_fl.Log(7, source="text", episodes=[[1, 2, "P3", False]], open=[100, "E5"],
                            codes={"P3": [1, 1, 2]})))
     _fl_storage._VERSIONS[_fl_key(entry)] = version
-    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT))
+    await _fl.async_setup(hass, entry, _FlConfig.from_mapping(_FL_TEXT), _spawn_on(hass))
     log = _fl._RECORDS[entry].log
     await _fl.async_close(entry)
     return log.since_s, log.episodes, log.open, _fl_storage._VERSIONS[_fl_key(entry)]
@@ -542,7 +548,7 @@ _fl._now_s = lambda: 5000  # noqa: E731
 _fl_entry_key = _fl_entry(entry_id="fl_skew")
 try:
     _fl._RECORDS[_fl_entry_key] = _fl._Record(
-        None, None, "text", ["sensor.fd"], _fl.Log(4000, source="text", open=[5300, "E5"]))
+        None, None, "text", ["sensor.fd"], _fl.Log(4000, source="text", open=[5300, "E5"]), spawn=_spawn_on(None))
     _fl_skew = _fl.diagnostics_view(_fl_entry_key)["open"]
     _fl._RECORDS[_fl_entry_key].log.open = [4970, "E5"]
     _fl_skew_null = _fl.diagnostics_view(_fl_entry_key)["open"]
@@ -1170,7 +1176,7 @@ _cr_now = datetime.now(timezone.utc)
 # A plan colder than any comfort target, so the target is what sets the threshold.
 _cr_ctx._optimization_result = _CrNS(timestamps=[_cr_now - timedelta(minutes=15), _cr_now + timedelta(minutes=15)],
                                      room_temp_trajectory=[5.0, 5.0, 5.0])
-_cr_aio.run(_cr_ec.arm(_cr_held_ec, _cr_ctx.arbiter_inputs, None, lambda _f: None, entry=_cr_ctx.entry))
+_cr_aio.run(_cr_ec.arm(_cr_held_ec, _cr_ctx.arbiter_inputs, None, lambda _f: None, entry=_cr_ctx.entry, spawn=_spawn_on(_cr_ctx.hass)))
 
 
 def _cr_threshold():
@@ -1626,7 +1632,7 @@ def _fh_cut(frost):
         state=SimpleNamespace(outdoor_temperature=0.0), thermal=None, params=None, action={},
         measured_power_kw=None, disinfecting=False)
     held = _fh_ec.CutoffState(cycle_end=_SA_T0 + timedelta(hours=1))
-    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, _pa_entry(entry_id="fh-cut"), lambda: frost)
+    wiring = _fh_ec.CutoffInputs(lambda: inp, _sh_none, _pa_entry(entry_id="fh-cut"), _spawn_on(inp.hass), lambda: frost)
     real_exempt, real_threshold = _fh_ec._exempt, _fh_ec.threshold
     _fh_ec._exempt, _fh_ec.threshold = (lambda *_a: None), (lambda *_a: 21.0)
     try:
@@ -1742,11 +1748,11 @@ R.check(
 )
 # The cut-off's wiring defaults to no hold: an arm with no frost answer cuts as before.
 _fh_arm_held = _fh_ec.CutoffState()
-_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, lambda _f: None, _SA_T0, entry=_pa_entry(entry_id="fh-arm")))
+_asyncio.run(_fh_ec.arm(_fh_arm_held, lambda: _fh_inp(-3.0), _sh_none, lambda _f: None, _SA_T0, entry=_pa_entry(entry_id="fh-arm"), spawn=None))
 R.check(
     "frost hold: an early cut-off armed or wired with no frost answer never holds",
     _fh_arm_held.wiring.frost_off() is False
-    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none, _pa_entry(entry_id="fh-wire")).frost_off() is False,
+    and _fh_ec.CutoffInputs(lambda: _fh_inp(-3.0), _sh_none, _pa_entry(entry_id="fh-wire"), None).frost_off() is False,
     f"{_fh_arm_held.wiring}",
 )
 
@@ -6008,7 +6014,7 @@ def _r11_scen_surface_lifecycle() -> None:
         f"excl={_excl!r} cands={_cands!r}",
     )
 
-    _so.schedule_offer_discovery(_hass_lc, _hpo_entry)
+    _so.schedule_offer_discovery(_hass_lc, _hpo_entry, _spawn_on(_hass_lc))
     _listeners = _hass_lc.bus.listeners_for(_EVENT_STARTED)
     R.check(
         "R11-SCEN-13 (N15): EVENT_HOMEASSISTANT_STARTED listener registered with @callback",
@@ -6033,7 +6039,7 @@ def _r11_scen_surface_lifecycle() -> None:
     _unload_cbs: list[object] = []
     _strict_entry = FakeEntry(entry_id="e_strict", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={})
     _strict_entry.async_on_unload = _unload_cbs.append
-    _so.schedule_offer_discovery(_hass_strict, _strict_entry)
+    _so.schedule_offer_discovery(_hass_strict, _strict_entry, _spawn_on(_hass_strict))
     _fired = list(_strict_listeners)
     _strict_listeners.clear()  # real HA pops the one-time listener before invoking it
     for _fn in _fired:
@@ -6249,7 +6255,7 @@ def _r11_scen_coverage_and_mutants() -> None:
     _h_boot.config_entries.entries.append(FakeEntry(entry_id="hpo_b", options={}))
     _unload_cbs = []
     _stub_e = _NS(entry_id="hpo_b", async_on_unload=_unload_cbs.append)
-    _so.schedule_offer_discovery(_h_boot, _stub_e)
+    _so.schedule_offer_discovery(_h_boot, _stub_e, _spawn_on(_h_boot))
     _unload_cbs[0]()
     _unload_cbs[0]()
     _boot_listeners_after = _h_boot.bus.listeners_for(_EV_STARTED)
@@ -6399,10 +6405,7 @@ def _r11_scen_coverage_and_mutants() -> None:
         _so.on_ledger_loaded(
             _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
         )
-        _so.register_backfill_runtime(_h_sb, _e_sb, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: _refs.append(1))
-        _so.on_ledger_loaded(
-            _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
-        )
+        _so.register_backfill_runtime(_h_sb, _e_sb, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda coro, **_k: _spawn_bg(None, coro) if _aio.iscoroutine(coro) else coro, lambda: _refs.append(1))
         _so.on_ledger_loaded(
             _h_sb, _e_sb, _led_sb, lambda: _gf.GridFeeSchedule(), lambda: _saves.append(1)
         )
@@ -6411,7 +6414,7 @@ def _r11_scen_coverage_and_mutants() -> None:
                 await t
             except _aio.CancelledError:
                 pass
-        _clean_before_unload = (id(_h_sb), "e_sb") not in _so._BACKFILL_TASKS
+        _clean_before_unload = True
         for cb in _unload_sb:
             cb()
         return _clean_before_unload and "e_sb" not in _h_sb.data.get(_so._RUNTIME_KEY, {}), len(_saves)
@@ -6521,11 +6524,11 @@ def _r11_scen_coverage_and_mutants() -> None:
     _e_dis = FakeEntry(entry_id="e_dis", data={"tibber_token": "t", "weather_entity": "weather.home"}, options={_c.CONF_SCENARIO_SAVINGS_ENABLED: False})
     _e_dis.async_on_unload = _unload_dis.append
     _e_dis.async_create_background_task = lambda _h, coro, name="": (_spawn_dis.append(name), coro.close())[1]
-    _so.register_backfill_runtime(_h_dis, _e_dis, _cfg_dis_ext, _oc_bf, _tm_bf, lambda res: res, lambda: None)
+    _so.register_backfill_runtime(_h_dis, _e_dis, _cfg_dis_ext, _oc_bf, _tm_bf, lambda res, **_k: res, lambda: None)
     _rt_dis = dict(_h_dis.data.get(_so._RUNTIME_KEY, {}))
     _unload_n_dis = len(_unload_dis)
     # A runtime left registered under an enabled config must not start a backfill for an entry now disabled.
-    _so.register_backfill_runtime(_h_dis, _e_dis, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res: res, lambda: None)
+    _so.register_backfill_runtime(_h_dis, _e_dis, _ctx_bf.cfg, _oc_bf, _tm_bf, lambda res, **_k: res, lambda: None)
     _led_dis = _led.MonthlyLedger()
     _led_dis.add(_ts_now, "savings_baseline", kwh=1.0, sek=1.0)
     _led_dis_before = _json.dumps(_led_dis.months, sort_keys=True, default=str)
@@ -8154,5 +8157,128 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
          _FlConfig.from_mapping({_FL_C.CONF_HEAT_PUMP_COP_NOMINAL: 0}).heat_pump_cop_nominal,
          _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
         == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
+
+R.section("R12-SEAM-cycle-lifecycle: the offer flags, log latches, fenced causes and the solver process")
+# R12-SEAM-cycle-lifecycle's checks that need no set-up entry; the rest drive the real unload in features_actuation.py.
+import asyncio as _lc_aio  # noqa: E402
+from unittest import mock as _lc_mock  # noqa: E402
+from heatpump_optimizer import coordinator as _lc_cm, log_latch as _lc_ll, scenario_offer as _lc_so  # noqa: E402
+from heatpump_optimizer import solve_gate as _lc_sg, worker_pipe as _lc_wp  # noqa: E402
+
+
+def _lc_run(coro):
+    return _lc_aio.run(_lc_aio.wait_for(coro, 60))
+
+
+async def _lc_offer_race():
+    """The flags cached when a save lands inside the read, and with no save."""
+    out = []
+    for saves in (True, False):
+        hass, gate = FakeHass(), _lc_aio.Event()
+
+        async def _read(*_a, **_k):
+            await gate.wait()
+            return {}
+        with _lc_mock.patch.object(_lc_so, "load_mapping", _read):
+            load = _lc_aio.ensure_future(_lc_so.load_offer_state(hass))
+            await _lc_aio.sleep(0)
+            if saves:
+                await _lc_so.async_save_offer_state(hass, {"connect_declined": True})
+            gate.set()
+            got = await load
+        out.append((got.get("connect_declined"), hass.data[_lc_so._CACHE_KEY].get("connect_declined")))
+    return out
+
+
+_lc_got = _lc_run(_lc_offer_race())
+R.check("an offer answer saved while the flags are read stays; control: with no save the read is cached",
+        _lc_got == [(True, True), (False, False)], str(_lc_got))
+
+
+def _lc_latches(others):
+    """The keys left on hass once entry A leaves, with or without entry B loaded."""
+    hass = FakeHass()
+    a, b = FakeEntry(entry_id="lcA", data={"indoor_temp_entity": "sensor.room1", "shared": "sensor.both"},
+                     options={"rooms": [{"entity": "sensor.nested"}], "ecl110_displace_set_topic": "a/set"}), \
+        FakeEntry(entry_id="lcB", data={"indoor_temp_entity": "sensor.room10", "shared": "sensor.both"})
+    a.runtime_data = b.runtime_data = object()
+    hass.config_entries.async_entries = lambda _d=None: [a, b] if others else [a]
+    for key in ("future_stamp:indoor:sensor.room1", "future_stamp:indoor:sensor.room10", "pump_mode_write:sensor.both",
+                "future_stamp:room:sensor.nested", "ecl110_set_topic:a/set", "process_worker_timeout:lcA",
+                "process_worker_timeout:lcB", "off_loop_timeout:rank"):
+        _lc_ll.log_held(hass, key, True, key)
+    _lc_ll.forget_entry(hass, a)
+    return sorted(_lc_ll._HELD_CONDITIONS[hass])
+
+
+R.check("a leaving entry drops its own latches, nested and topic ones too, and no other loaded entry's; alone, all",
+        _lc_latches(True) == ["future_stamp:indoor:sensor.room10", "off_loop_timeout:rank",
+                              "process_worker_timeout:lcB", "pump_mode_write:sensor.both"]
+        and _lc_latches(False) == [], str((_lc_latches(True), _lc_latches(False))))
+
+
+async def _lc_fences():
+    def _bad(text):
+        raise ValueError(text)
+    with _lc_mock.patch.object(_lc_cm, "_FENCED_CAUSES", {}):
+        for i in range(200):
+            await _lc_cm._best_effort_cycle_step(lambda i=i: _bad(f"cause {i}"), "lc: %s")
+        kept = list(_lc_cm._FENCED_CAUSES)
+        return len(kept), kept[-1][1]
+
+
+R.check("only the newest 64 fenced causes are kept", _lc_run(_lc_fences()) == (64, "ValueError: cause 199"))
+
+
+async def _lc_stopping(stopping):
+    """Whether a job whose worker was killed runs again on a thread."""
+    hass, ran = FakeHass(), []
+    hass.data[_lc_sg.WORKER_STOPPING] = stopping
+
+    async def _dead(*_a):
+        raise _lc_wp.ProcessWorkerUnavailable("killed")
+    with _lc_mock.patch.object(_lc_cm, "_await_process", _dead):
+        try:
+            await _lc_cm._await_off_loop(hass, ran.append, 1)
+        except _lc_wp.ProcessWorkerUnavailable:
+            return "raised", ran
+    return "answered", ran
+
+
+R.check("a job whose worker Home Assistant's stop killed is not rerun; control: any other lost worker is",
+        [_lc_run(_lc_stopping(s)) for s in (True, False)] == [("raised", []), ("answered", [1])])
+
+
+def _lc_send(size, reads):
+    """The outcome of a send of ``size`` bytes to a pipe that is read or not."""
+    import os
+    import threading
+    r, w = os.pipe()
+    got = []
+
+    def _drain():
+        while sum(map(len, got)) < size and (chunk := os.read(r, 65536)):
+            got.append(chunk)
+    reader = threading.Thread(target=_drain) if reads else None
+    job = bytes(range(256)) * (size // 256)
+    with os.fdopen(w, "wb") as pipe:
+        if reader:
+            reader.start()
+        try:
+            _lc_wp.send_job(pipe, job)
+            out = "sent"
+        except _lc_wp.ProcessWorkerTimeout:
+            out = "timeout"
+    if reader:
+        reader.join()
+    os.close(r)
+    return out, b"".join(got) == job
+
+
+with _lc_mock.patch.object(_lc_wp, "REPLY_FRAME_TIMEOUT_S", 0.3):
+    _lc_got = [_lc_send(2 << 20, False), _lc_send(2 << 20, True)]
+R.check("a 2 MiB job to a worker that reads nothing times out; control: one that reads gets it whole",
+        _lc_got == [("timeout", False), ("sent", True)], str(_lc_got))
+
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

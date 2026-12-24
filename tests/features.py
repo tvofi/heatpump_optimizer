@@ -107,7 +107,7 @@ def _owned_params(params):
 
 
 from plants import (  # noqa: E402 -- R11-ARBITER-PLANT: the shared fixture plants
-    _CPD_CAP,
+    _CPD_CAP, _run_supply,
     _CP_COORD_DATA,
     _CP_LEAKY,
     _CP_OPTS,
@@ -31427,7 +31427,7 @@ async def _bg_drive() -> None:
     _bg_task = _bg._spawn(_bg_save())
     R.check(
         "a spawned task is tracked until it lands",
-        _bg_task in _bg._background_tasks and not _bg_task.done(),
+        _bg_task in _bg.tasks._kept and not _bg_task.done(),
         "the tracker never saw the task",
     )
     await _bg.async_shutdown()
@@ -31436,8 +31436,8 @@ async def _bg_drive() -> None:
 _asyncio.run(_bg_drive())
 R.check(
     "shutdown lets a pending background save finish",
-    _bg_done["n"] == 1 and not _bg._background_tasks,
-    f"saves done: {_bg_done['n']}, still tracked: {len(_bg._background_tasks)}",
+    _bg_done["n"] == 1 and not _bg.tasks._kept,
+    f"saves done: {_bg_done['n']}, still tracked: {len(_bg.tasks._kept)}",
 )
 
 # A save that changes nothing must not reload. The options flow rewrites the
@@ -45187,7 +45187,7 @@ _gpu = _ghc_coord(entry_id="ghc_probe_unload")
 _ghc_pub(_gpu, 2.0)
 _gpu.entry.runtime_data = _gpu
 _asyncio.run(_ghc_unload(_gpu.hass, _gpu.entry))
-_gpu2 = Coord(_gpu.hass, _gpu.entry)
+_gpu2 = Coord(_gpu.hass, _gpu.entry); _gpu.entry.runtime_data = _gpu2; _asyncio.run(_ghc_restore.async_setup(_gpu.hass, _gpu.entry, _gpu2.effective_config))
 _ghc_pub(_gpu2, 2.0)
 R.check(
     "unload, then the reloaded coordinator for the same entry inside the grace: 2 is written over "
@@ -52409,7 +52409,7 @@ async def _f14_race(marker, writer):
             getattr(coord, writer)())
         await _asyncio.sleep(0)  # the writer reaches its read-wait, or saves
         gate.set()
-        await _asyncio.wait({save, *coord._background_tasks}, timeout=5)
+        await _asyncio.wait({save, *coord.tasks._kept}, timeout=5)
         raced = _f14_markers(coord)[marker]
     finally:
         _f14_storage.Store.async_load = orig_load
@@ -52417,7 +52417,7 @@ async def _f14_race(marker, writer):
     # the disk the racing writer left behind.
     third = HeatPumpOptimizerCoordinator(
         _RC2Hass(), FakeEntry(data=dict(_T1_DATA), entry_id=entry_id))
-    await _asyncio.wait(set(third._background_tasks), timeout=5)
+    await _asyncio.wait(set(third.tasks._kept), timeout=5)
     for key in [k for k in _f14_storage._DISK if entry_id in k]:
         del _f14_storage._DISK[key]
     return raced, save.exception(), _f14_markers(third)[marker], want[marker]
@@ -80251,7 +80251,7 @@ async def _r11awb_cycle(c, minute, plan):
 async def _r11awb_tick(c, minute):
     _r11ar_dt.freeze(_R11AR_T0 + timedelta(minutes=minute))
     held = _r11ar_pa.state_for(c)
-    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply)
+    wiring = getattr(held, "wiring", None) or _r11ar_pa.SupplyWiring(c.arbiter_inputs, boost_mod.held_for(c), c._write_supply, _run_supply)
     if held.supply is not None or hasattr(held, "wiring"):  # the base arms its tick only with a supply switch
         await _r11ar_pa.supply_tick(held, wiring)
 
@@ -84302,7 +84302,7 @@ class _EcCoord(_PaCoord):
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
-                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry))
+                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry, spawn=lambda coro, **_k: self.hass.async_create_task(coro)))
 
     def room(self, value):
         ev = _PaNS(data={"new_state": FakeState(str(value), unit="°C")})
@@ -85737,7 +85737,7 @@ R.check(
 
 # R10 round 6 (#2351): a failed solve starts as an ERROR carrying its
 # traceback (the pre-latch level), repeats at DEBUG, and the clearing call the
-# success path makes lets the next failure spell ERROR again. forget_held, run
+# success path makes lets the next failure spell ERROR again. forget_entry, run
 # at shutdown, drops a hass-owned condition so a reloaded entry reports it.
 _fd_sf = _fd_coord()
 _fd_sf_tb = []
@@ -85759,7 +85759,7 @@ def _fd_sf_run():
         _fd_cm.log_held(_fd_sf, "solve_failure", False)
         _fd_cm._note_solve_failure(_fd_sf, RuntimeError("fd solve"))
         _fd_cm.log_held(_fd_sf.hass, "fd_hass_condition", True, "Probe %s", "hass-owned")
-        _fd_cm.forget_held(_fd_sf.hass)
+        _fd_cm.forget_entry(_fd_sf.hass, _fd_sf.entry)
         _fd_cm.log_held(_fd_sf.hass, "fd_hass_condition", True, "Probe %s", "hass-owned")
     finally:
         logger.removeHandler(tb)
@@ -85768,7 +85768,7 @@ def _fd_sf_run():
 _fd_sf_log = _fd_logged(_fd_sf_run)
 R.check(
     "#2351: a failed solve ERRORs with its traceback once per spell, DEBUGs on "
-    "repeats, ERRORs again after the success path clears it; forget_held re-arms",
+    "repeats, ERRORs again after the success path clears it; forget_entry re-arms",
     _fd_sf_tb[:1] == [("ERROR", True)]
     and _fd_sf_log.count("ERROR", "Optimization failed") == 2
     and _fd_sf_log.count("DEBUG", "Optimization failed") == 1
@@ -91006,7 +91006,7 @@ async def _sh_tick(mode):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -91164,7 +91164,7 @@ async def _sh_tick_over(**over):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return wrote, held.supply_held
 
 
@@ -91201,7 +91201,7 @@ async def _sr_tick(restore):
     async def _write(on):
         wrote.append(on)
 
-    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write), _SA_T0 + timedelta(minutes=3))
+    await _sa_pa.supply_tick(held, _sa_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply), _SA_T0 + timedelta(minutes=3))
     return landed, wrote, held.supply_held, [c[:2] for c in inp.hass.services.calls]
 
 
@@ -91461,14 +91461,14 @@ async def _cg_release(leave):
     held = _cg_pa.state_for(coord)
     held.supply_unsub = lambda: None  # the tick is driven by hand below
     on, _calls = await _cg_cycle(coord, boosted=False)
-    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply), on, _CG_T0)
+    _cg_pa.note_supply(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply), on, _CG_T0)
     if leave:
         hass.states.set("select.hp_mode", FakeState("Heating", last_updated=_CG_T0 + timedelta(minutes=1)))
     seen = []
     for minute in (2, 15):
         _cg_dt.freeze(_CG_T0 + timedelta(minutes=minute))
         try:
-            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply))
+            await _cg_pa.supply_tick(held, _cg_pa.SupplyWiring(coord.arbiter_inputs, _cg_boost.held_for(coord), coord._write_supply, _run_supply))
         finally:
             _cg_dt.freeze(None)
         seen.append([c[1] for c in hass.services.calls if c[0] == "switch"])
@@ -91724,7 +91724,7 @@ def _fz_cut(fault_since, frost=False):
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=False, entry=entry,
         opt_config=SimpleNamespace(get_comfort_temp=lambda hour, when=None: 21.0))
     _sa_dt.freeze(_PA_T0)
-    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, frost_off=lambda: frost))
+    _asyncio.run(_sa_ec.arm(held, lambda: inp, _sa_boost.BoostState(), lambda _f: None, _PA_T0, entry=entry, spawn=lambda coro, **_k: inp.hass.async_create_task(coro), frost_off=lambda: frost))
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=12))
     _sa_ec.on_room_event(held, held.wiring, SimpleNamespace(data={"new_state": FakeState("22.5", unit="°C")}))
     _sa_dt.freeze(None)
@@ -95029,7 +95029,7 @@ R.check(
     f"{_rp2_boundary}",
 )
 
-# #2351 carry 1: the production async_shutdown calls forget_held(hass), so a
+# #2351 carry 1: the production async_shutdown calls forget_entry(hass, entry), so a
 # reloaded entry warns a hass-owned held condition again.
 _rp3 = Coord(_FakeHass(), _FakeEntry(data=_LC_DATA))
 
@@ -95048,7 +95048,7 @@ def _rp3_run(shutdown):
     finally:
         logger.removeHandler(capture)
         logger.setLevel(real_level)
-        _coord_mod.forget_held(_rp3.hass)
+        _coord_mod.forget_entry(_rp3.hass, _rp3.entry)
     return [lv for lv, msg in capture.records if "Probe hass-owned" in msg]
 
 

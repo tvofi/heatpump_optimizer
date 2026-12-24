@@ -18661,14 +18661,10 @@ async def _r11ul_direct(enabled):
     _r11ul_so.register_backfill_runtime(
         hass, entry, SimpleNamespace(scenario_savings_enabled=enabled),
         object(), object(), lambda c: None, lambda: None)
-    key = (id(hass), "r11ul_direct")
-    _r11ul_so._BACKFILL_TASKS[key] = object()
     pre = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-           key in _r11ul_so._BACKFILL_TASKS, len(entry._on_unload))
+           len(entry._on_unload))
     await ha_unload_entry(_r11ul_Integration(), hass, entry)
-    post = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-            key in _r11ul_so._BACKFILL_TASKS)
-    _r11ul_so._BACKFILL_TASKS.pop(key, None)
+    post = "r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
     return pre, post, entry.state
 
 
@@ -18676,7 +18672,7 @@ _r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(True))
 R.check(
     "R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and "
     "queues one on_unload callback (precondition)",
-    _r11ul_pre == (True, True, 1), str(_r11ul_pre),
+    _r11ul_pre == (True, 1), str(_r11ul_pre),
 )
 R.check(
     "R11-HOTFIX-10416 direct: the unload ends NOT_LOADED",
@@ -18684,16 +18680,12 @@ R.check(
 )
 R.check(
     "R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket",
-    _r11ul_post[0] is False, str(_r11ul_post),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key",
-    _r11ul_post[1] is False, str(_r11ul_post),
+    _r11ul_post is False, str(_r11ul_post),
 )
 _r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(False))
 R.check(
     "R11-HOTFIX-10416 direct control: with scenario savings off nothing is registered",
-    _r11ul_pre == (False, True, 0), str(_r11ul_pre),
+    _r11ul_pre == (False, 0), str(_r11ul_pre),
 )
 
 
@@ -49255,7 +49247,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
         # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
         # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_heating"): 1,
+        ("supply_hold.py", "return_to_heat"): 1,
+        # D9-s2-02: once per cause among the newest 64, in a dict the rule
+        # does not read as a latch; one dropped warns again if it returns.
+        ("coordinator.py", "_best_effort_cycle_step"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
@@ -49283,7 +49278,9 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # or refused by Home Assistant's unload.
         ("coordinator.py", "async_factory_reset"): 1,
         ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "async_simulate"): 1,
-        ("coordinator.py", "async_adopt_heat_loss_refit"): 1, ("coordinator.py", "async_shutdown"): 1,
+        ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
+        # Once per unload, or per setup, that work outlives its bound.
+        ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.

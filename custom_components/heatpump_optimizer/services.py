@@ -100,10 +100,10 @@ from .entity import has_hot_water
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
-    ProcessWorkerUnavailable,
     async_adopt_heat_loss_refit,
     async_factory_reset,
 )
+from .worker_pipe import ProcessWorkerUnavailable
 from .solve_gate import async_optimize_now
 from .dhw_schedule import (
     DHWWindowError,
