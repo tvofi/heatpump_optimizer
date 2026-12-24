@@ -1,0 +1,1063 @@
+Rows behind design.md: m4_runs.py's output lines. WORSE is against main's row of the same group.
+File names: the set (4x1, 3x3 or the first set), then the pump. Commands: the headers of m4_done.py and m4_floor.py.
+
+== main, entity minimum 25
+-- b25-3x3-5-0
+RESULT 5|ret_cold|0   kw=[4.111, 4.09, 4.091] starts=[3, 3, 3] inside=[3, 3, 3] kwh=36.87 planned=14.4 warmer=(0.0, 7.25)
+RESULT 5|ret_cold|1   kw=[4.536, 4.375, 4.391] starts=[2, 3, 3] inside=[2, 3, 3] kwh=39.91 planned=14.4 warmer=(0.0, 8.24)
+RESULT 5|ret_cold|2   kw=[3.725, 3.698, 3.7] starts=[1, 1, 1] inside=[1, 1, 1] kwh=33.37 planned=14.4 warmer=(0.0, 6.09)
+RESULT 5|ret_cold|3   kw=[4.587, 4.572, 4.611] starts=[1, 1, 1] inside=[1, 1, 1] kwh=41.31 planned=14.4 warmer=(0.0, 8.68)
+RESULT 5|ret_cold|4   kw=[3.725, 3.698, 3.7] starts=[1, 1, 1] inside=[1, 1, 1] kwh=33.37 planned=14.4 warmer=(0.0, 6.09)
+RESULT 5|ret_cold|5   kw=[4.587, 4.572, 4.611] starts=[1, 1, 1] inside=[1, 1, 1] kwh=41.31 planned=14.4 warmer=(0.0, 8.68)
+-- b25-3x3-5-6
+RESULT 5|ret_cold|6   kw=[4.082, 4.043, 3.946] starts=[6, 6, 5] inside=[6, 6, 5] kwh=36.21 planned=14.4 warmer=(0.0, 7.03)
+RESULT 5|ret_cold|7   kw=[4.237, 4.466, 4.36] starts=[5, 3, 4] inside=[5, 3, 4] kwh=39.19 planned=14.4 warmer=(0.0, 8.01)
+RESULT 5|ret_cold|8   kw=[3.465, 3.445, 3.476] starts=[1, 1, 1] inside=[1, 1, 1] kwh=31.16 planned=14.4 warmer=(0.0, 5.39)
+RESULT 5|ret_cold|9   kw=[4.375, 4.243, 4.239] starts=[1, 1, 1] inside=[1, 1, 1] kwh=38.57 planned=14.4 warmer=(0.0, 7.79)
+RESULT 5|ret_cold|10  kw=[3.465, 3.445, 3.476] starts=[1, 1, 1] inside=[1, 1, 1] kwh=31.16 planned=14.4 warmer=(0.0, 5.39)
+RESULT 5|ret_cold|11  kw=[4.375, 4.243, 4.239] starts=[1, 1, 1] inside=[1, 1, 1] kwh=38.57 planned=14.4 warmer=(0.0, 7.79)
+-- b25-3x3-6b-0
+RESULT 6b|ret_cold|0  kw=[4.892, 4.746, 4.849] starts=[4, 5, 4] inside=[4, 5, 4] kwh=43.46 planned=18.0 warmer=(-0.001, 8.23)
+RESULT 6b|ret_cold|1  kw=[5.212, 5.172, 5.171] starts=[3, 3, 3] inside=[3, 3, 3] kwh=46.66 planned=18.0 warmer=(-0.001, 9.27)
+RESULT 6b|ret_cold|2  kw=[4.621, 4.567, 4.575] starts=[1, 1, 1] inside=[1, 1, 1] kwh=41.29 planned=18.0 warmer=(-0.001, 7.49)
+RESULT 6b|ret_cold|3  kw=[5.471, 5.426, 5.433] starts=[1, 1, 1] inside=[1, 1, 1] kwh=48.99 planned=18.0 warmer=(-0.001, 10.0)
+RESULT 6b|ret_cold|4  kw=[4.621, 4.567, 4.575] starts=[1, 1, 1] inside=[1, 1, 1] kwh=41.29 planned=18.0 warmer=(-0.001, 7.49)
+RESULT 6b|ret_cold|5  kw=[5.471, 5.426, 5.433] starts=[1, 1, 1] inside=[1, 1, 1] kwh=48.99 planned=18.0 warmer=(-0.001, 10.0)
+-- b25-3x3-6b-6
+RESULT 6b|ret_cold|6  kw=[4.73, 4.722, 4.719] starts=[7, 7, 7] inside=[7, 7, 7] kwh=42.51 planned=18.0 warmer=(0.0, 7.92)
+RESULT 6b|ret_cold|7  kw=[4.678, 4.984, 4.637] starts=[7, 5, 7] inside=[7, 5, 7] kwh=42.9 planned=18.0 warmer=(0.0, 8.04)
+RESULT 6b|ret_cold|8  kw=[4.247, 4.227, 3.952] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.27 planned=18.0 warmer=(0.0, 6.19)
+RESULT 6b|ret_cold|9  kw=[5.093, 5.137, 5.01] starts=[1, 1, 1] inside=[1, 1, 1] kwh=45.72 planned=18.0 warmer=(0.0, 8.93)
+RESULT 6b|ret_cold|10 kw=[4.247, 4.227, 3.952] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.27 planned=18.0 warmer=(0.0, 6.19)
+RESULT 6b|ret_cold|11 kw=[5.093, 5.137, 5.01] starts=[1, 1, 1] inside=[1, 1, 1] kwh=45.72 planned=18.0 warmer=(0.0, 8.93)
+-- b25-3x3-8-0
+RESULT 8|ret_cold|0   kw=[5.233, 5.21, 5.218] starts=[5, 5, 5] inside=[5, 5, 5] kwh=46.98 planned=27.0 warmer=(-0.004, 6.44)
+RESULT 8|ret_cold|1   kw=[5.339, 5.308, 5.274] starts=[5, 5, 5] inside=[5, 5, 5] kwh=47.76 planned=27.0 warmer=(-0.004, 6.69)
+RESULT 8|ret_cold|2   kw=[6.439, 6.346, 6.368] starts=[1, 1, 1] inside=[1, 1, 1] kwh=57.46 planned=27.0 warmer=(-0.004, 9.8)
+RESULT 8|ret_cold|3   kw=[6.608, 6.299, 6.269] starts=[2, 2, 2] inside=[2, 2, 2] kwh=57.53 planned=27.0 warmer=(-0.004, 9.82)
+RESULT 8|ret_cold|4   kw=[6.439, 6.346, 6.368] starts=[1, 1, 1] inside=[1, 1, 1] kwh=57.46 planned=27.0 warmer=(-0.004, 9.8)
+RESULT 8|ret_cold|5   kw=[6.569, 6.495, 6.495] starts=[2, 2, 2] inside=[2, 2, 2] kwh=58.68 planned=27.0 warmer=(-0.004, 10.21)
+-- b25-3x3-8-6
+RESULT 8|ret_cold|6   kw=[5.274, 5.207, 5.225] starts=[7, 7, 7] inside=[7, 7, 7] kwh=47.12 planned=27.0 warmer=(0.0, 6.47)
+RESULT 8|ret_cold|7   kw=[5.583, 5.149, 5.352] starts=[6, 7, 6] inside=[6, 7, 6] kwh=48.25 planned=27.0 warmer=(0.0, 6.83)
+RESULT 8|ret_cold|8   kw=[5.524, 5.49, 5.461] starts=[2, 2, 2] inside=[2, 2, 2] kwh=49.42 planned=27.0 warmer=(0.0, 7.2)
+RESULT 8|ret_cold|9   kw=[6.73, 6.22, 6.758] starts=[1, 3, 1] inside=[1, 3, 1] kwh=59.12 planned=27.0 warmer=(0.0, 10.35)
+RESULT 8|ret_cold|10  kw=[5.786, 5.734, 5.669] starts=[1, 1, 1] inside=[1, 1, 1] kwh=51.57 planned=27.0 warmer=(0.0, 7.91)
+RESULT 8|ret_cold|11  kw=[6.73, 6.691, 6.688] starts=[1, 1, 1] inside=[1, 1, 1] kwh=60.33 planned=27.0 warmer=(0.0, 10.74)
+-- b25-4x1-5-0
+RESULT 5|ret_cold|0   kw=[3.865, 4.053, 4.052, 4.053] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=20.52 planned=6.4 warmer=(0.0, 4.41)
+RESULT 5|ret_cold|1   kw=[4.201, 4.223, 4.222, 4.222] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=21.44 planned=6.4 warmer=(0.0, 4.69)
+RESULT 5|ret_cold|2   kw=[4.616, 4.644, 4.65, 4.649] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.24 planned=6.4 warmer=(0.0, 5.25)
+RESULT 5|ret_cold|3   kw=[4.722, 4.749, 4.755, 4.754] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.75 planned=6.4 warmer=(0.0, 5.42)
+RESULT 5|ret_cold|4   kw=[4.616, 4.647, 4.645, 4.645] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.64 planned=6.4 warmer=(0.0, 5.38)
+RESULT 5|ret_cold|5   kw=[4.722, 4.778, 4.749, 4.753] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=24.15 planned=6.4 warmer=(0.0, 5.54)
+-- b25-4x1-5-6
+RESULT 5|ret_cold|6   kw=[3.978, 3.984, 3.984, 3.984] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=20.31 planned=6.4 warmer=(0.0, 4.33)
+RESULT 5|ret_cold|7   kw=[3.972, 3.985, 3.984, 3.984] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=20.31 planned=6.4 warmer=(0.0, 4.33)
+RESULT 5|ret_cold|8   kw=[4.33, 4.389, 4.401, 4.389] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=22.14 planned=6.4 warmer=(0.0, 4.91)
+RESULT 5|ret_cold|9   kw=[4.683, 4.674, 4.66, 4.692] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.46 planned=6.4 warmer=(0.0, 5.32)
+RESULT 5|ret_cold|10  kw=[4.33, 4.39, 4.392, 4.392] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=22.38 planned=6.4 warmer=(0.0, 4.98)
+RESULT 5|ret_cold|11  kw=[4.683, 4.688, 4.699, 4.682] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.67 planned=6.4 warmer=(0.0, 5.38)
+-- b25-4x1-6b-0
+RESULT 6b|ret_cold|0  kw=[4.455, 4.583, 4.582, 4.582] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=23.27 planned=8.0 warmer=(-0.001, 4.77)
+RESULT 6b|ret_cold|1  kw=[4.843, 4.933, 4.579, 4.579] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=23.99 planned=8.0 warmer=(-0.001, 4.97)
+RESULT 6b|ret_cold|2  kw=[5.527, 5.553, 5.556, 5.556] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.48 planned=8.0 warmer=(-0.001, 6.08)
+RESULT 6b|ret_cold|3  kw=[5.652, 5.66, 5.667, 5.665] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.97 planned=8.0 warmer=(-0.001, 6.23)
+RESULT 6b|ret_cold|4  kw=[5.527, 5.548, 5.547, 5.547] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.85 planned=8.0 warmer=(-0.001, 6.19)
+RESULT 6b|ret_cold|5  kw=[5.652, 5.638, 5.614, 5.622] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=28.18 planned=8.0 warmer=(-0.001, 6.3)
+-- b25-4x1-6b-6
+RESULT 6b|ret_cold|6  kw=[4.711, 4.727, 4.727, 4.727] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=24.03 planned=8.0 warmer=(0.0, 5.0)
+RESULT 6b|ret_cold|7  kw=[4.717, 4.715, 4.716, 4.716] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=23.88 planned=8.0 warmer=(0.0, 4.95)
+RESULT 6b|ret_cold|8  kw=[5.212, 5.275, 5.275, 5.275] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=26.13 planned=8.0 warmer=(0.0, 5.65)
+RESULT 6b|ret_cold|9  kw=[5.566, 5.604, 5.617, 5.604] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.56 planned=8.0 warmer=(0.0, 6.1)
+RESULT 6b|ret_cold|10 kw=[5.212, 5.245, 5.267, 5.245] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=26.38 planned=8.0 warmer=(0.0, 5.73)
+RESULT 6b|ret_cold|11 kw=[5.566, 5.609, 5.609, 5.609] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.85 planned=8.0 warmer=(0.0, 6.19)
+-- b25-4x1-8-0
+RESULT 8|ret_cold|0   kw=[5.636, 5.752, 5.755, 5.755] starts=[3, 3, 3, 3] inside=[3, 2, 2, 2] kwh=29.11 planned=12.0 warmer=(-0.004, 5.34)
+RESULT 8|ret_cold|1   kw=[5.752, 6.411, 5.751, 6.415] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=30.52 planned=12.0 warmer=(-0.004, 5.8)
+RESULT 8|ret_cold|2   kw=[7.357, 7.352, 7.352, 7.352] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.08 planned=12.0 warmer=(-0.004, 7.52)
+RESULT 8|ret_cold|3   kw=[7.476, 7.507, 7.499, 7.502] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.5 planned=12.0 warmer=(-0.004, 7.66)
+RESULT 8|ret_cold|4   kw=[7.357, 7.341, 7.341, 7.341] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.05 planned=12.0 warmer=(-0.004, 7.51)
+RESULT 8|ret_cold|5   kw=[7.476, 7.49, 7.484, 7.484] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.86 planned=12.0 warmer=(-0.004, 7.77)
+-- b25-4x1-8-6
+RESULT 8|ret_cold|6   kw=[6.097, 6.105, 6.105, 6.105] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=30.43 planned=12.0 warmer=(0.0, 5.75)
+RESULT 8|ret_cold|7   kw=[6.181, 6.096, 6.206, 6.099] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=30.78 planned=12.0 warmer=(0.0, 5.86)
+RESULT 8|ret_cold|8   kw=[6.867, 6.872, 6.873, 6.873] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=33.89 planned=12.0 warmer=(0.0, 6.84)
+RESULT 8|ret_cold|9   kw=[7.411, 6.954, 6.926, 6.927] starts=[1, 3, 3, 3] inside=[1, 2, 2, 2] kwh=34.44 planned=12.0 warmer=(0.0, 6.99)
+RESULT 8|ret_cold|10  kw=[7.012, 7.016, 7.028, 7.015] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=34.76 planned=12.0 warmer=(0.0, 7.1)
+RESULT 8|ret_cold|11  kw=[7.411, 7.362, 7.361, 7.361] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.22 planned=12.0 warmer=(0.0, 7.56)
+== main, entity minimum 15
+-- b15-1st-4-ret_cold-0
+RESULT 4|ret_cold|0   kw=[3.704, 3.709, 3.709, 3.709, 3.13] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=48.44 planned=35.0 warmer=(-0.005, 3.95)
+RESULT 4|ret_cold|1   kw=[3.724, 3.726, 3.726, 3.726, 3.748] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=52.29 planned=35.0 warmer=(-0.005, 5.25)
+RESULT 4|ret_cold|2   kw=[3.64, 3.651, 3.651, 3.651, 2.944] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=46.85 planned=35.0 warmer=(-0.005, 3.43)
+RESULT 4|ret_cold|3   kw=[3.845, 3.844, 3.85, 3.85, 3.842] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=53.83 planned=35.0 warmer=(-0.005, 5.72)
+RESULT 4|ret_cold|4   kw=[3.699, 3.734, 3.728, 3.726, 3.02] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=47.89 planned=35.0 warmer=(-0.0, 3.76)
+RESULT 4|ret_cold|5   kw=[3.833, 3.819, 3.808, 3.835, 3.769] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=53.21 planned=35.0 warmer=(-0.0, 5.51)
+-- b15-1st-4-ret_cold-6
+RESULT 4|ret_cold|6   kw=[3.401, 3.412, 3.398, 3.401, 2.899] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=44.61 planned=35.0 warmer=(-0.0, 2.8)
+RESULT 4|ret_cold|7   kw=[3.833, 3.819, 3.808, 3.835, 3.769] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=53.21 planned=35.0 warmer=(-0.0, 5.51)
+RESULT 4|ret_cold|8   kw=[3.601, 3.624, 3.619, 3.621, 3.472] starts=[2, 2, 2, 2, 4] inside=[2, 2, 2, 2, 4] kwh=49.76 planned=35.0 warmer=(0.0, 4.44)
+RESULT 4|ret_cold|9   kw=[3.823, 3.659, 3.8, 3.808, 3.687] starts=[1, 1, 2, 2, 2] inside=[1, 1, 2, 2, 2] kwh=52.3 planned=35.0 warmer=(0.0, 5.24)
+RESULT 4|ret_cold|10  kw=[3.374, 3.403, 3.383, 3.4, 3.281] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=46.81 planned=35.0 warmer=(0.0, 3.55)
+RESULT 4|ret_cold|11  kw=[3.823, 3.659, 3.716, 3.728, 3.415] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=50.34 planned=35.0 warmer=(0.0, 4.58)
+-- b15-1st-4-ret_warm-0
+RESULT 4|ret_warm|0   kw=[3.656, 3.705, 3.709, 3.709, 3.13] starts=[1, 2, 2, 2, 2] inside=[1, 2, 2, 2, 2] kwh=48.34 planned=35.0 warmer=(-0.006, 3.92)
+RESULT 4|ret_warm|1   kw=[3.856, 3.726, 3.726, 3.726, 3.748] starts=[1, 2, 2, 2, 2] inside=[1, 2, 2, 2, 2] kwh=52.56 planned=35.0 warmer=(-0.006, 5.32)
+RESULT 4|ret_warm|2   kw=[3.656, 3.658, 3.651, 3.651, 2.944] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=46.89 planned=35.0 warmer=(-0.006, 3.45)
+RESULT 4|ret_warm|3   kw=[3.856, 3.842, 3.85, 3.85, 3.842] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=53.85 planned=35.0 warmer=(-0.006, 5.72)
+RESULT 4|ret_warm|4   kw=[3.4, 3.717, 3.734, 3.728, 3.037] starts=[1, 2, 2, 2, 2] inside=[1, 2, 2, 2, 2] kwh=47.38 planned=35.0 warmer=(-0.001, 3.64)
+RESULT 4|ret_warm|5   kw=[3.847, 3.813, 3.808, 3.826, 3.742] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=53.04 planned=35.0 warmer=(-0.001, 5.45)
+-- b15-1st-4-ret_warm-6
+RESULT 4|ret_warm|6   kw=[3.4, 3.412, 3.397, 3.4, 2.903] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=44.64 planned=35.0 warmer=(-0.001, 2.81)
+RESULT 4|ret_warm|7   kw=[3.847, 3.813, 3.808, 3.826, 3.742] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=53.04 planned=35.0 warmer=(-0.001, 5.45)
+RESULT 4|ret_warm|8   kw=[3.633, 3.621, 3.621, 3.621, 3.427] starts=[2, 2, 2, 2, 3] inside=[2, 2, 2, 2, 3] kwh=49.55 planned=35.0 warmer=(0.0, 4.37)
+RESULT 4|ret_warm|9   kw=[3.817, 3.67, 3.776, 3.796, 3.62] starts=[2, 1, 2, 2, 2] inside=[2, 1, 2, 2, 2] kwh=51.84 planned=35.0 warmer=(0.0, 5.07)
+RESULT 4|ret_warm|10  kw=[3.394, 3.408, 3.41, 3.405, 3.279] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=46.91 planned=35.0 warmer=(0.0, 3.58)
+RESULT 4|ret_warm|11  kw=[3.702, 3.62, 3.714, 3.688, 3.727] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=51.81 planned=35.0 warmer=(0.0, 5.11)
+-- b15-1st-6-ret_cold-0
+RESULT 6|ret_cold|0   kw=[3.044, 2.963, 2.969, 2.969, 4.191] starts=[5, 5, 5, 5, 8] inside=[5, 5, 5, 5, 8] kwh=49.03 planned=16.8 warmer=(0.0, 10.06)
+RESULT 6|ret_cold|1   kw=[3.392, 3.386, 3.386, 3.387, 4.703] starts=[4, 4, 4, 4, 6] inside=[4, 4, 4, 4, 6] kwh=55.32 planned=16.8 warmer=(0.0, 12.01)
+RESULT 6|ret_cold|2   kw=[3.131, 3.359, 3.303, 3.328, 2.775] starts=[1, 1, 1, 1, 2] inside=[1, 1, 1, 1, 2] kwh=42.89 planned=16.8 warmer=(0.0, 7.83)
+RESULT 6|ret_cold|3   kw=[3.502, 3.609, 3.593, 3.585, 3.698] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=50.77 planned=16.8 warmer=(0.0, 10.34)
+RESULT 6|ret_cold|4   kw=[4.061, 4.097, 4.097, 4.097, 4.256] starts=[5, 5, 5, 5, 7] inside=[5, 5, 5, 5, 7] kwh=58.24 planned=16.8 warmer=(0.0, 12.61)
+RESULT 6|ret_cold|5   kw=[4.113, 4.132, 4.133, 4.133, 5.257] starts=[5, 5, 5, 5, 5] inside=[5, 5, 5, 5, 5] kwh=64.56 planned=16.8 warmer=(0.0, 14.75)
+-- b15-1st-6-ret_cold-6
+RESULT 6|ret_cold|6   kw=[4.377, 4.419, 4.43, 4.422, 3.695] starts=[1, 1, 1, 1, 2] inside=[1, 1, 1, 1, 2] kwh=57.46 planned=16.8 warmer=(0.0, 12.19)
+RESULT 6|ret_cold|7   kw=[5.109, 5.076, 5.086, 5.05, 5.237] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=72.06 planned=16.8 warmer=(0.0, 16.81)
+RESULT 6|ret_cold|8   kw=[3.851, 3.888, 3.888, 3.888, 4.07] starts=[8, 7, 7, 7, 20] inside=[8, 7, 7, 7, 20] kwh=55.45 planned=16.8 warmer=(0.0, 11.77)
+RESULT 6|ret_cold|9   kw=[4.143, 4.138, 4.155, 4.154, 4.422] starts=[7, 7, 7, 7, 16] inside=[7, 7, 7, 7, 16] kwh=59.71 planned=16.8 warmer=(0.0, 13.09)
+RESULT 6|ret_cold|10  kw=[3.705, 3.789, 3.752, 3.782, 3.412] starts=[2, 2, 2, 2, 4] inside=[2, 2, 2, 2, 4] kwh=50.53 planned=16.8 warmer=(0.0, 10.16)
+RESULT 6|ret_cold|11  kw=[4.471, 4.554, 4.484, 4.385, 3.409] starts=[1, 1, 1, 1, 2] inside=[1, 1, 1, 1, 2] kwh=56.24 planned=16.8 warmer=(0.0, 11.74)
+-- b15-1st-6-ret_warm-0
+RESULT 6|ret_warm|0   kw=[3.554, 2.953, 2.969, 2.969, 4.191] starts=[4, 5, 5, 5, 8] inside=[4, 5, 5, 5, 8] kwh=50.03 planned=16.8 warmer=(0.0, 10.32)
+RESULT 6|ret_warm|1   kw=[3.618, 3.11, 3.488, 3.11, 4.689] starts=[4, 5, 4, 5, 6] inside=[4, 5, 4, 5, 6] kwh=54.78 planned=16.8 warmer=(0.0, 11.83)
+RESULT 6|ret_warm|2   kw=[3.782, 3.203, 3.352, 3.303, 2.784] starts=[1, 1, 1, 1, 2] inside=[1, 1, 1, 1, 2] kwh=43.98 planned=16.8 warmer=(0.0, 8.1)
+RESULT 6|ret_warm|3   kw=[4.439, 3.394, 3.657, 3.563, 3.251] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=49.61 planned=16.8 warmer=(0.0, 9.81)
+RESULT 6|ret_warm|4   kw=[4.079, 4.098, 4.097, 4.097, 4.256] starts=[5, 5, 5, 5, 7] inside=[5, 5, 5, 5, 7] kwh=58.27 planned=16.8 warmer=(0.0, 12.62)
+RESULT 6|ret_warm|5   kw=[4.151, 4.135, 4.133, 4.133, 5.257] starts=[5, 5, 5, 5, 5] inside=[5, 5, 5, 5, 5] kwh=64.64 planned=16.8 warmer=(0.0, 14.77)
+-- b15-1st-6-ret_warm-6
+RESULT 6|ret_warm|6   kw=[4.502, 4.451, 4.417, 4.418, 3.703] starts=[1, 1, 1, 1, 2] inside=[1, 1, 1, 1, 2] kwh=57.8 planned=16.8 warmer=(0.0, 12.28)
+RESULT 6|ret_warm|7   kw=[5.287, 5.047, 5.103, 5.052, 5.234] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=72.38 planned=16.8 warmer=(0.0, 16.89)
+RESULT 6|ret_warm|8   kw=[3.832, 3.888, 3.887, 3.888, 4.07] starts=[8, 7, 7, 7, 20] inside=[8, 7, 7, 7, 20] kwh=55.41 planned=16.8 warmer=(0.0, 11.76)
+RESULT 6|ret_warm|9   kw=[4.137, 4.154, 4.154, 4.154, 4.422] starts=[7, 7, 7, 7, 16] inside=[7, 7, 7, 7, 16] kwh=59.73 planned=16.8 warmer=(0.0, 13.1)
+RESULT 6|ret_warm|10  kw=[3.635, 3.785, 3.764, 3.781, 3.418] starts=[2, 2, 2, 2, 4] inside=[2, 2, 2, 2, 4] kwh=50.44 planned=16.8 warmer=(0.0, 10.14)
+RESULT 6|ret_warm|11  kw=[4.381, 4.529, 4.487, 4.472, 4.235] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=61.15 planned=16.8 warmer=(0.0, 13.4)
+-- b15-3x3-5-0
+RESULT 5|ret_cold|0   kw=[4.069, 4.089, 4.087] starts=[4, 4, 4] inside=[4, 4, 4] kwh=36.74 planned=14.4 warmer=(-0.0, 7.22)
+RESULT 5|ret_cold|1   kw=[4.368, 4.376, 4.497] starts=[3, 3, 2] inside=[3, 3, 2] kwh=39.72 planned=14.4 warmer=(-0.0, 8.19)
+RESULT 5|ret_cold|2   kw=[3.566, 3.576, 3.575] starts=[1, 1, 1] inside=[1, 1, 1] kwh=32.15 planned=14.4 warmer=(-0.0, 5.7)
+RESULT 5|ret_cold|3   kw=[4.454, 4.565, 4.54] starts=[1, 1, 1] inside=[1, 1, 1] kwh=40.68 planned=14.4 warmer=(-0.0, 8.48)
+RESULT 5|ret_cold|4   kw=[3.566, 3.576, 3.575] starts=[1, 1, 1] inside=[1, 1, 1] kwh=32.15 planned=14.4 warmer=(-0.0, 5.7)
+RESULT 5|ret_cold|5   kw=[4.454, 4.565, 4.54] starts=[1, 1, 1] inside=[1, 1, 1] kwh=40.68 planned=14.4 warmer=(-0.0, 8.48)
+-- b15-3x3-5-6
+RESULT 5|ret_cold|6   kw=[3.883, 3.842, 3.858] starts=[5, 5, 5] inside=[5, 5, 5] kwh=34.75 planned=14.4 warmer=(0.0, 6.56)
+RESULT 5|ret_cold|7   kw=[4.389, 4.352, 4.384] starts=[3, 4, 4] inside=[3, 4, 4] kwh=39.37 planned=14.4 warmer=(0.0, 8.07)
+RESULT 5|ret_cold|8   kw=[3.342, 3.349, 3.341] starts=[1, 1, 1] inside=[1, 1, 1] kwh=30.09 planned=14.4 warmer=(0.0, 5.05)
+RESULT 5|ret_cold|9   kw=[4.15, 4.119, 4.064] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.0 planned=14.4 warmer=(0.0, 7.28)
+RESULT 5|ret_cold|10  kw=[3.342, 3.349, 3.341] starts=[1, 1, 1] inside=[1, 1, 1] kwh=30.09 planned=14.4 warmer=(0.0, 5.05)
+RESULT 5|ret_cold|11  kw=[4.15, 4.119, 4.064] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.0 planned=14.4 warmer=(0.0, 7.28)
+-- b15-3x3-6b-0
+RESULT 6b|ret_cold|0  kw=[4.828, 4.682, 4.836] starts=[4, 5, 4] inside=[4, 5, 4] kwh=43.04 planned=18.0 warmer=(-0.001, 8.1)
+RESULT 6b|ret_cold|1  kw=[4.969, 4.969, 4.968] starts=[4, 4, 4] inside=[4, 4, 4] kwh=44.72 planned=18.0 warmer=(-0.001, 8.64)
+RESULT 6b|ret_cold|2  kw=[4.482, 4.484, 4.481] starts=[1, 1, 1] inside=[1, 1, 1] kwh=40.34 planned=18.0 warmer=(-0.001, 7.18)
+RESULT 6b|ret_cold|3  kw=[5.331, 5.431, 5.419] starts=[1, 1, 1] inside=[1, 1, 1] kwh=48.54 planned=18.0 warmer=(-0.001, 9.86)
+RESULT 6b|ret_cold|4  kw=[4.482, 4.484, 4.481] starts=[1, 1, 1] inside=[1, 1, 1] kwh=40.34 planned=18.0 warmer=(-0.001, 7.18)
+RESULT 6b|ret_cold|5  kw=[5.331, 5.431, 5.419] starts=[1, 1, 1] inside=[1, 1, 1] kwh=48.54 planned=18.0 warmer=(-0.001, 9.86)
+-- b15-3x3-6b-6
+RESULT 6b|ret_cold|6  kw=[4.493, 4.49, 4.509] starts=[8, 8, 8] inside=[8, 8, 8] kwh=40.48 planned=18.0 warmer=(0.0, 7.26)
+RESULT 6b|ret_cold|7  kw=[4.665, 5.01, 4.843] starts=[7, 5, 6] inside=[7, 5, 6] kwh=43.55 planned=18.0 warmer=(0.0, 8.27)
+RESULT 6b|ret_cold|8  kw=[4.142, 4.138, 4.122] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.2 planned=18.0 warmer=(0.0, 6.19)
+RESULT 6b|ret_cold|9  kw=[4.832, 4.987, 4.927] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.24 planned=18.0 warmer=(0.0, 8.46)
+RESULT 6b|ret_cold|10 kw=[4.142, 4.138, 4.122] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.2 planned=18.0 warmer=(0.0, 6.19)
+RESULT 6b|ret_cold|11 kw=[4.832, 4.987, 4.927] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.24 planned=18.0 warmer=(0.0, 8.46)
+-- b15-3x3-8-0
+RESULT 8|ret_cold|0   kw=[5.023, 5.313, 5.344] starts=[6, 5, 5] inside=[6, 5, 5] kwh=47.04 planned=27.0 warmer=(-0.004, 6.48)
+RESULT 8|ret_cold|1   kw=[5.413, 5.325, 5.32] starts=[5, 5, 5] inside=[5, 5, 5] kwh=48.17 planned=27.0 warmer=(-0.005, 6.83)
+RESULT 8|ret_cold|2   kw=[6.107, 6.319, 6.165] starts=[3, 1, 3] inside=[3, 1, 3] kwh=55.78 planned=27.0 warmer=(-0.004, 9.28)
+RESULT 8|ret_cold|3   kw=[6.269, 6.307, 6.311] starts=[3, 2, 2] inside=[3, 2, 2] kwh=56.66 planned=27.0 warmer=(-0.005, 9.57)
+RESULT 8|ret_cold|4   kw=[6.293, 6.312, 6.327] starts=[1, 1, 1] inside=[1, 1, 1] kwh=56.8 planned=27.0 warmer=(-0.004, 9.59)
+RESULT 8|ret_cold|5   kw=[6.485, 6.462, 6.512] starts=[2, 2, 2] inside=[2, 2, 2] kwh=58.38 planned=27.0 warmer=(-0.005, 10.12)
+-- b15-3x3-8-6
+RESULT 8|ret_cold|6   kw=[5.346, 5.323, 5.323] starts=[7, 7, 7] inside=[7, 7, 7] kwh=47.98 planned=27.0 warmer=(0.0, 6.76)
+RESULT 8|ret_cold|7   kw=[5.283, 5.142, 5.27] starts=[7, 7, 7] inside=[7, 7, 7] kwh=47.08 planned=27.0 warmer=(0.0, 6.46)
+RESULT 8|ret_cold|8   kw=[5.501, 5.506, 5.468] starts=[2, 2, 2] inside=[2, 2, 2] kwh=49.43 planned=27.0 warmer=(0.0, 7.21)
+RESULT 8|ret_cold|9   kw=[6.421, 6.606, 6.319] starts=[2, 2, 3] inside=[2, 2, 3] kwh=58.04 planned=27.0 warmer=(0.0, 10.0)
+RESULT 8|ret_cold|10  kw=[5.71, 5.664, 5.64] starts=[1, 1, 1] inside=[1, 1, 1] kwh=51.04 planned=27.0 warmer=(0.0, 7.75)
+RESULT 8|ret_cold|11  kw=[6.478, 6.589, 6.387] starts=[1, 1, 1] inside=[1, 1, 1] kwh=58.36 planned=27.0 warmer=(0.0, 10.1)
+-- b15-4x1-5-0
+RESULT 5|ret_cold|0   kw=[3.502, 3.587, 3.624, 3.587] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=14.3 planned=6.4 warmer=(-0.0, 2.46)
+RESULT 5|ret_cold|1   kw=[3.503, 4.17, 4.17, 4.17] starts=[3, 2, 2, 2] inside=[3, 2, 2, 2] kwh=16.01 planned=6.4 warmer=(-0.0, 3.02)
+RESULT 5|ret_cold|2   kw=[4.456, 4.53, 4.53, 4.53] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.05 planned=6.4 warmer=(-0.0, 3.63)
+RESULT 5|ret_cold|3   kw=[4.614, 4.694, 4.695, 4.695] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.7 planned=6.4 warmer=(-0.0, 3.83)
+RESULT 5|ret_cold|4   kw=[4.456, 4.53, 4.53, 4.53] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.05 planned=6.4 warmer=(-0.0, 3.63)
+RESULT 5|ret_cold|5   kw=[4.614, 4.694, 4.695, 4.695] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.7 planned=6.4 warmer=(-0.0, 3.83)
+-- b15-4x1-5-6
+RESULT 5|ret_cold|6   kw=[3.97, 3.984, 3.984, 3.984] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=15.92 planned=6.4 warmer=(0.0, 2.97)
+RESULT 5|ret_cold|7   kw=[3.97, 3.981, 3.979, 3.979] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=15.91 planned=6.4 warmer=(0.0, 2.96)
+RESULT 5|ret_cold|8   kw=[4.076, 4.164, 4.158, 4.159] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=16.56 planned=6.4 warmer=(0.0, 3.16)
+RESULT 5|ret_cold|9   kw=[4.451, 4.556, 4.56, 4.559] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.13 planned=6.4 warmer=(0.0, 3.66)
+RESULT 5|ret_cold|10  kw=[4.076, 4.164, 4.158, 4.159] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=16.56 planned=6.4 warmer=(0.0, 3.16)
+RESULT 5|ret_cold|11  kw=[4.451, 4.556, 4.56, 4.559] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.13 planned=6.4 warmer=(0.0, 3.66)
+-- b15-4x1-6b-0
+RESULT 6b|ret_cold|0  kw=[4.057, 4.173, 4.173, 4.173] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=16.58 planned=8.0 warmer=(-0.001, 2.67)
+RESULT 6b|ret_cold|1  kw=[4.053, 4.215, 4.215, 4.215] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=16.7 planned=8.0 warmer=(-0.001, 2.71)
+RESULT 6b|ret_cold|2  kw=[5.367, 5.44, 5.441, 5.441] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=21.69 planned=8.0 warmer=(-0.001, 4.27)
+RESULT 6b|ret_cold|3  kw=[5.509, 5.59, 5.59, 5.59] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=22.28 planned=8.0 warmer=(-0.001, 4.45)
+RESULT 6b|ret_cold|4  kw=[5.367, 5.44, 5.441, 5.441] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=21.69 planned=8.0 warmer=(-0.001, 4.27)
+RESULT 6b|ret_cold|5  kw=[5.509, 5.59, 5.59, 5.59] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=22.28 planned=8.0 warmer=(-0.001, 4.45)
+-- b15-4x1-6b-6
+RESULT 6b|ret_cold|6  kw=[4.707, 4.722, 4.722, 4.722] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=18.87 planned=8.0 warmer=(0.0, 3.39)
+RESULT 6b|ret_cold|7  kw=[4.707, 4.72, 4.72, 4.72] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=18.87 planned=8.0 warmer=(0.0, 3.38)
+RESULT 6b|ret_cold|8  kw=[4.961, 5.073, 5.074, 5.074] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=20.18 planned=8.0 warmer=(0.0, 3.8)
+RESULT 6b|ret_cold|9  kw=[5.367, 5.391, 5.411, 5.407] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=21.58 planned=8.0 warmer=(0.0, 4.23)
+RESULT 6b|ret_cold|10 kw=[4.961, 5.073, 5.074, 5.074] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=20.18 planned=8.0 warmer=(0.0, 3.8)
+RESULT 6b|ret_cold|11 kw=[5.367, 5.391, 5.411, 5.407] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=21.58 planned=8.0 warmer=(0.0, 4.23)
+-- b15-4x1-8-0
+RESULT 8|ret_cold|0   kw=[5.253, 5.402, 5.402, 5.402] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=21.46 planned=12.0 warmer=(-0.004, 2.95)
+RESULT 8|ret_cold|1   kw=[5.371, 5.397, 5.397, 5.397] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=21.56 planned=12.0 warmer=(-0.005, 2.98)
+RESULT 8|ret_cold|2   kw=[6.323, 6.403, 6.402, 6.402] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=25.53 planned=12.0 warmer=(-0.004, 4.22)
+RESULT 8|ret_cold|3   kw=[6.331, 6.403, 6.403, 6.403] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=25.54 planned=12.0 warmer=(-0.005, 4.22)
+RESULT 8|ret_cold|4   kw=[7.193, 7.281, 7.281, 7.281] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=29.03 planned=12.0 warmer=(-0.004, 5.31)
+RESULT 8|ret_cold|5   kw=[7.357, 7.425, 7.425, 7.425] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=29.63 planned=12.0 warmer=(-0.005, 5.5)
+-- b15-4x1-8-6
+RESULT 8|ret_cold|6   kw=[6.124, 6.136, 6.136, 6.136] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=24.53 planned=12.0 warmer=(0.0, 3.9)
+RESULT 8|ret_cold|7   kw=[6.112, 6.126, 6.126, 6.126] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=24.49 planned=12.0 warmer=(0.0, 3.89)
+RESULT 8|ret_cold|8   kw=[6.753, 6.125, 6.125, 6.125] starts=[2, 3, 3, 3] inside=[2, 3, 3, 3] kwh=25.13 planned=12.0 warmer=(0.0, 4.07)
+RESULT 8|ret_cold|9   kw=[6.886, 6.969, 6.969, 6.969] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=27.79 planned=12.0 warmer=(0.0, 4.92)
+RESULT 8|ret_cold|10  kw=[6.784, 6.897, 6.898, 6.898] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=27.48 planned=12.0 warmer=(0.0, 4.82)
+RESULT 8|ret_cold|11  kw=[7.12, 7.292, 7.284, 7.286] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=28.98 planned=12.0 warmer=(0.0, 5.29)
+== proposal (ARM=open), 15
+-- o15-1st-4-ret_cold-0
+RESULT 4|ret_cold|0   kw=[2.463, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.39 planned=35.0 warmer=(-0.303, -0.3)
+RESULT 4|ret_cold|1   kw=[2.463, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.39 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_cold|2   kw=[2.463, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.39 planned=35.0 warmer=(-0.303, -0.3)
+RESULT 4|ret_cold|3   kw=[2.463, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.39 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_cold|4   kw=[2.454, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.35 planned=35.0 warmer=(-0.318, -0.32)
+RESULT 4|ret_cold|5   kw=[2.454, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.35 planned=35.0 warmer=(-0.318, -0.32)
+-- o15-1st-4-ret_cold-6
+RESULT 4|ret_cold|6   kw=[2.454, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.35 planned=35.0 warmer=(-0.318, -0.32)
+RESULT 4|ret_cold|7   kw=[2.454, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.35 planned=35.0 warmer=(-0.318, -0.32)
+RESULT 4|ret_cold|8   kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_cold|9   kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_cold|10  kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_cold|11  kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+-- o15-1st-4-ret_warm-0
+RESULT 4|ret_warm|0   kw=[2.455, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.38 planned=35.0 warmer=(-0.307, -0.31)
+RESULT 4|ret_warm|1   kw=[2.455, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.38 planned=35.0 warmer=(-0.308, -0.31)
+RESULT 4|ret_warm|2   kw=[2.455, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.38 planned=35.0 warmer=(-0.307, -0.31)
+RESULT 4|ret_warm|3   kw=[2.455, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.38 planned=35.0 warmer=(-0.308, -0.31)
+RESULT 4|ret_warm|4   kw=[2.483, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.41 planned=35.0 warmer=(-0.303, -0.3)
+RESULT 4|ret_warm|5   kw=[2.483, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.41 planned=35.0 warmer=(-0.303, -0.3)
+-- o15-1st-4-ret_warm-6
+RESULT 4|ret_warm|6   kw=[2.483, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.41 planned=35.0 warmer=(-0.303, -0.3)
+RESULT 4|ret_warm|7   kw=[2.483, 2.455, 2.455, 2.488, 2.441] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.41 planned=35.0 warmer=(-0.303, -0.3)
+RESULT 4|ret_warm|8   kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_warm|9   kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_warm|10  kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+RESULT 4|ret_warm|11  kw=[2.467, 2.467, 2.467, 2.467, 2.444] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.4 planned=35.0 warmer=(-0.304, -0.3)
+-- o15-1st-6-ret_cold-0
+RESULT 6|ret_cold|0   kw=[1.259, 1.25, 1.25, 1.25, 1.2] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.22 planned=16.8 warmer=(0.0, 0.01)
+RESULT 6|ret_cold|1   kw=[1.221, 1.253, 1.254, 1.254, 1.201] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.17 planned=16.8 warmer=(-0.004, -0.0)
+RESULT 6|ret_cold|2   kw=[1.259, 1.25, 1.25, 1.25, 1.2] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.22 planned=16.8 warmer=(0.0, 0.01)
+RESULT 6|ret_cold|3   kw=[1.221, 1.253, 1.254, 1.254, 1.201] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.17 planned=16.8 warmer=(-0.004, -0.0)
+RESULT 6|ret_cold|4   kw=[1.256, 1.263, 1.263, 1.263, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.32 planned=16.8 warmer=(0.0, 0.03)
+RESULT 6|ret_cold|5   kw=[1.26, 1.265, 1.266, 1.266, 1.205] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.34 planned=16.8 warmer=(0.0, 0.04)
+-- o15-1st-6-ret_cold-6
+RESULT 6|ret_cold|6   kw=[1.256, 1.263, 1.263, 1.263, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.32 planned=16.8 warmer=(0.0, 0.03)
+RESULT 6|ret_cold|7   kw=[1.26, 1.265, 1.266, 1.266, 1.205] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.34 planned=16.8 warmer=(0.0, 0.04)
+RESULT 6|ret_cold|8   kw=[1.248, 1.26, 1.26, 1.26, 1.203] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.27 planned=16.8 warmer=(0.0, 0.02)
+RESULT 6|ret_cold|9   kw=[1.249, 1.261, 1.261, 1.261, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.29 planned=16.8 warmer=(0.0, 0.02)
+RESULT 6|ret_cold|10  kw=[1.248, 1.26, 1.26, 1.26, 1.203] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.27 planned=16.8 warmer=(0.0, 0.02)
+RESULT 6|ret_cold|11  kw=[1.249, 1.261, 1.261, 1.261, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.29 planned=16.8 warmer=(0.0, 0.02)
+-- o15-1st-6-ret_warm-0
+RESULT 6|ret_warm|0   kw=[1.264, 1.249, 1.25, 1.25, 1.2] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.23 planned=16.8 warmer=(0.0, 0.01)
+RESULT 6|ret_warm|1   kw=[1.226, 1.252, 1.254, 1.254, 1.201] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.18 planned=16.8 warmer=(-0.002, -0.0)
+RESULT 6|ret_warm|2   kw=[1.264, 1.249, 1.25, 1.25, 1.2] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.23 planned=16.8 warmer=(0.0, 0.01)
+RESULT 6|ret_warm|3   kw=[1.226, 1.252, 1.254, 1.254, 1.201] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.18 planned=16.8 warmer=(-0.002, -0.0)
+RESULT 6|ret_warm|4   kw=[1.253, 1.263, 1.263, 1.263, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.31 planned=16.8 warmer=(0.0, 0.03)
+RESULT 6|ret_warm|5   kw=[1.256, 1.265, 1.266, 1.266, 1.205] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.34 planned=16.8 warmer=(0.0, 0.04)
+-- o15-1st-6-ret_warm-6
+RESULT 6|ret_warm|6   kw=[1.253, 1.263, 1.263, 1.263, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.31 planned=16.8 warmer=(0.0, 0.03)
+RESULT 6|ret_warm|7   kw=[1.256, 1.265, 1.266, 1.266, 1.205] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.34 planned=16.8 warmer=(0.0, 0.04)
+RESULT 6|ret_warm|8   kw=[1.245, 1.26, 1.26, 1.26, 1.203] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.27 planned=16.8 warmer=(0.0, 0.01)
+RESULT 6|ret_warm|9   kw=[1.246, 1.261, 1.261, 1.261, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.28 planned=16.8 warmer=(0.0, 0.02)
+RESULT 6|ret_warm|10  kw=[1.245, 1.26, 1.26, 1.26, 1.203] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.27 planned=16.8 warmer=(0.0, 0.01)
+RESULT 6|ret_warm|11  kw=[1.246, 1.261, 1.261, 1.261, 1.204] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.28 planned=16.8 warmer=(0.0, 0.02)
+-- o15-3x3-5-0
+RESULT 5|ret_cold|0   kw=[1.602, 1.613, 1.585] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.4 planned=14.4 warmer=(-0.07, -0.07)
+RESULT 5|ret_cold|1   kw=[1.602, 1.613, 1.613] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.48 planned=14.4 warmer=(-0.042, -0.04)
+RESULT 5|ret_cold|2   kw=[1.602, 1.613, 1.585] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.4 planned=14.4 warmer=(-0.07, -0.07)
+RESULT 5|ret_cold|3   kw=[1.602, 1.613, 1.613] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.48 planned=14.4 warmer=(-0.042, -0.04)
+RESULT 5|ret_cold|4   kw=[1.602, 1.613, 1.585] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.4 planned=14.4 warmer=(-0.07, -0.07)
+RESULT 5|ret_cold|5   kw=[1.602, 1.613, 1.613] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.48 planned=14.4 warmer=(-0.042, -0.04)
+-- o15-3x3-5-6
+RESULT 5|ret_cold|6   kw=[1.593, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.36 planned=14.4 warmer=(-0.084, -0.08)
+RESULT 5|ret_cold|7   kw=[1.593, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.36 planned=14.4 warmer=(-0.084, -0.08)
+RESULT 5|ret_cold|8   kw=[1.593, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.36 planned=14.4 warmer=(-0.084, -0.08)
+RESULT 5|ret_cold|9   kw=[1.593, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.36 planned=14.4 warmer=(-0.084, -0.08)
+RESULT 5|ret_cold|10  kw=[1.593, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.36 planned=14.4 warmer=(-0.084, -0.08)
+RESULT 5|ret_cold|11  kw=[1.593, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.36 planned=14.4 warmer=(-0.084, -0.08)
+-- o15-3x3-6b-0
+RESULT 6b|ret_cold|0  kw=[2.012, 1.995, 1.994] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.0 planned=18.0 warmer=(-0.083, -0.08)
+RESULT 6b|ret_cold|1  kw=[2.012, 1.994, 1.994] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.0 planned=18.0 warmer=(-0.084, -0.08)
+RESULT 6b|ret_cold|2  kw=[2.012, 1.995, 1.994] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.0 planned=18.0 warmer=(-0.083, -0.08)
+RESULT 6b|ret_cold|3  kw=[2.012, 1.994, 1.994] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.0 planned=18.0 warmer=(-0.084, -0.08)
+RESULT 6b|ret_cold|4  kw=[2.012, 1.995, 1.994] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.0 planned=18.0 warmer=(-0.083, -0.08)
+RESULT 6b|ret_cold|5  kw=[2.012, 1.994, 1.994] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.0 planned=18.0 warmer=(-0.084, -0.08)
+-- o15-3x3-6b-6
+RESULT 6b|ret_cold|6  kw=[2.008, 2.012, 2.012] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.1 planned=18.0 warmer=(-0.055, -0.05)
+RESULT 6b|ret_cold|7  kw=[2.008, 2.012, 2.012] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.09 planned=18.0 warmer=(-0.055, -0.06)
+RESULT 6b|ret_cold|8  kw=[2.008, 2.012, 2.012] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.1 planned=18.0 warmer=(-0.055, -0.05)
+RESULT 6b|ret_cold|9  kw=[2.008, 2.012, 2.012] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.09 planned=18.0 warmer=(-0.055, -0.06)
+RESULT 6b|ret_cold|10 kw=[2.008, 2.012, 2.012] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.1 planned=18.0 warmer=(-0.055, -0.05)
+RESULT 6b|ret_cold|11 kw=[2.008, 2.012, 2.012] starts=[1, 1, 1] inside=[1, 1, 1] kwh=18.09 planned=18.0 warmer=(-0.055, -0.06)
+-- o15-3x3-8-0
+RESULT 8|ret_cold|0   kw=[3.025, 2.999, 3.0] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.07 planned=27.0 warmer=(-0.095, -0.1)
+RESULT 8|ret_cold|1   kw=[3.025, 3.0, 3.0] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.07 planned=27.0 warmer=(-0.095, -0.09)
+RESULT 8|ret_cold|2   kw=[3.025, 2.999, 3.0] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.07 planned=27.0 warmer=(-0.095, -0.1)
+RESULT 8|ret_cold|3   kw=[3.025, 3.0, 3.0] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.07 planned=27.0 warmer=(-0.095, -0.09)
+RESULT 8|ret_cold|4   kw=[3.025, 2.999, 3.0] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.07 planned=27.0 warmer=(-0.095, -0.1)
+RESULT 8|ret_cold|5   kw=[3.025, 3.0, 3.0] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.07 planned=27.0 warmer=(-0.095, -0.09)
+-- o15-3x3-8-6
+RESULT 8|ret_cold|6   kw=[3.029, 3.033, 3.033] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.28 planned=27.0 warmer=(-0.029, -0.03)
+RESULT 8|ret_cold|7   kw=[3.029, 3.032, 3.032] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.28 planned=27.0 warmer=(-0.03, -0.03)
+RESULT 8|ret_cold|8   kw=[3.029, 3.033, 3.033] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.28 planned=27.0 warmer=(-0.029, -0.03)
+RESULT 8|ret_cold|9   kw=[3.029, 3.032, 3.032] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.28 planned=27.0 warmer=(-0.03, -0.03)
+RESULT 8|ret_cold|10  kw=[3.029, 3.033, 3.033] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.28 planned=27.0 warmer=(-0.029, -0.03)
+RESULT 8|ret_cold|11  kw=[3.029, 3.032, 3.032] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.28 planned=27.0 warmer=(-0.03, -0.03)
+-- o15-4x1-5-0
+RESULT 5|ret_cold|0   kw=[1.641, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|1   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|2   kw=[1.641, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|3   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|4   kw=[1.641, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|5   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+-- o15-4x1-5-6
+RESULT 5|ret_cold|6   kw=[1.696, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|7   kw=[1.695, 1.708, 1.708, 1.708] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|8   kw=[1.696, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|9   kw=[1.695, 1.708, 1.708, 1.708] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|10  kw=[1.696, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|11  kw=[1.695, 1.708, 1.708, 1.708] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+-- o15-4x1-6b-0
+RESULT 6b|ret_cold|0  kw=[2.137, 2.088, 2.088, 2.088] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|1  kw=[2.136, 2.089, 2.089, 2.089] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|2  kw=[2.137, 2.088, 2.088, 2.088] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|3  kw=[2.136, 2.089, 2.089, 2.089] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|4  kw=[2.137, 2.088, 2.088, 2.088] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|5  kw=[2.136, 2.089, 2.089, 2.089] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+-- o15-4x1-6b-6
+RESULT 6b|ret_cold|6  kw=[2.125, 2.137, 2.137, 2.137] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.54 planned=8.0 warmer=(0.0, 0.15)
+RESULT 6b|ret_cold|7  kw=[2.125, 2.138, 2.138, 2.138] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.54 planned=8.0 warmer=(0.0, 0.16)
+RESULT 6b|ret_cold|8  kw=[2.125, 2.137, 2.137, 2.137] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.54 planned=8.0 warmer=(0.0, 0.15)
+RESULT 6b|ret_cold|9  kw=[2.125, 2.138, 2.138, 2.138] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.54 planned=8.0 warmer=(0.0, 0.16)
+RESULT 6b|ret_cold|10 kw=[2.125, 2.137, 2.137, 2.137] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.54 planned=8.0 warmer=(0.0, 0.15)
+RESULT 6b|ret_cold|11 kw=[2.125, 2.138, 2.138, 2.138] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.54 planned=8.0 warmer=(0.0, 0.16)
+-- o15-4x1-8-0
+RESULT 8|ret_cold|0   kw=[3.074, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.5 planned=12.0 warmer=(-0.004, 0.14)
+RESULT 8|ret_cold|1   kw=[3.075, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.51 planned=12.0 warmer=(-0.005, 0.14)
+RESULT 8|ret_cold|2   kw=[3.074, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.5 planned=12.0 warmer=(-0.004, 0.14)
+RESULT 8|ret_cold|3   kw=[3.075, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.51 planned=12.0 warmer=(-0.005, 0.14)
+RESULT 8|ret_cold|4   kw=[3.074, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.5 planned=12.0 warmer=(-0.004, 0.14)
+RESULT 8|ret_cold|5   kw=[3.075, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.51 planned=12.0 warmer=(-0.005, 0.14)
+-- o15-4x1-8-6
+RESULT 8|ret_cold|6   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|7   kw=[3.086, 3.099, 3.099, 3.099] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.38 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|8   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|9   kw=[3.086, 3.099, 3.099, 3.099] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.38 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|10  kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|11  kw=[3.086, 3.099, 3.099, 3.099] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.38 planned=12.0 warmer=(0.0, 0.1)
+== proposal, 25: identical to main
+-- n25-4x1-5-0
+RESULT 5|ret_cold|0   kw=[3.865, 4.053, 4.052, 4.053] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=20.52 planned=6.4 warmer=(0.0, 4.41)
+RESULT 5|ret_cold|1   kw=[4.201, 4.223, 4.222, 4.222] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=21.44 planned=6.4 warmer=(0.0, 4.69)
+RESULT 5|ret_cold|2   kw=[4.616, 4.644, 4.65, 4.649] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.24 planned=6.4 warmer=(0.0, 5.25)
+RESULT 5|ret_cold|3   kw=[4.722, 4.749, 4.755, 4.754] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.75 planned=6.4 warmer=(0.0, 5.42)
+RESULT 5|ret_cold|4   kw=[4.616, 4.647, 4.645, 4.645] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.64 planned=6.4 warmer=(0.0, 5.38)
+RESULT 5|ret_cold|5   kw=[4.722, 4.778, 4.749, 4.753] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=24.15 planned=6.4 warmer=(0.0, 5.54)
+-- n25-4x1-5-6
+RESULT 5|ret_cold|6   kw=[3.978, 3.984, 3.984, 3.984] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=20.31 planned=6.4 warmer=(0.0, 4.33)
+RESULT 5|ret_cold|7   kw=[3.972, 3.985, 3.984, 3.984] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=20.31 planned=6.4 warmer=(0.0, 4.33)
+RESULT 5|ret_cold|8   kw=[4.33, 4.389, 4.401, 4.389] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=22.14 planned=6.4 warmer=(0.0, 4.91)
+RESULT 5|ret_cold|9   kw=[4.683, 4.674, 4.66, 4.692] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.46 planned=6.4 warmer=(0.0, 5.32)
+RESULT 5|ret_cold|10  kw=[4.33, 4.39, 4.392, 4.392] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=22.38 planned=6.4 warmer=(0.0, 4.98)
+RESULT 5|ret_cold|11  kw=[4.683, 4.688, 4.699, 4.682] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.67 planned=6.4 warmer=(0.0, 5.38)
+-- n25-4x1-6b-0
+RESULT 6b|ret_cold|0  kw=[4.455, 4.583, 4.582, 4.582] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=23.27 planned=8.0 warmer=(-0.001, 4.77)
+RESULT 6b|ret_cold|1  kw=[4.843, 4.933, 4.579, 4.579] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=23.99 planned=8.0 warmer=(-0.001, 4.97)
+RESULT 6b|ret_cold|2  kw=[5.527, 5.553, 5.556, 5.556] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.48 planned=8.0 warmer=(-0.001, 6.08)
+RESULT 6b|ret_cold|3  kw=[5.652, 5.66, 5.667, 5.665] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.97 planned=8.0 warmer=(-0.001, 6.23)
+RESULT 6b|ret_cold|4  kw=[5.527, 5.548, 5.547, 5.547] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.85 planned=8.0 warmer=(-0.001, 6.19)
+RESULT 6b|ret_cold|5  kw=[5.652, 5.638, 5.614, 5.622] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=28.18 planned=8.0 warmer=(-0.001, 6.3)
+-- n25-4x1-6b-6
+RESULT 6b|ret_cold|6  kw=[4.711, 4.727, 4.727, 4.727] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=24.03 planned=8.0 warmer=(0.0, 5.0)
+RESULT 6b|ret_cold|7  kw=[4.717, 4.715, 4.716, 4.716] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=23.88 planned=8.0 warmer=(0.0, 4.95)
+RESULT 6b|ret_cold|8  kw=[5.212, 5.275, 5.275, 5.275] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=26.13 planned=8.0 warmer=(0.0, 5.65)
+RESULT 6b|ret_cold|9  kw=[5.566, 5.604, 5.617, 5.604] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.56 planned=8.0 warmer=(0.0, 6.1)
+RESULT 6b|ret_cold|10 kw=[5.212, 5.245, 5.267, 5.245] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=26.38 planned=8.0 warmer=(0.0, 5.73)
+RESULT 6b|ret_cold|11 kw=[5.566, 5.609, 5.609, 5.609] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.85 planned=8.0 warmer=(0.0, 6.19)
+-- n25-4x1-8-0
+RESULT 8|ret_cold|0   kw=[5.636, 5.752, 5.755, 5.755] starts=[3, 3, 3, 3] inside=[3, 2, 2, 2] kwh=29.11 planned=12.0 warmer=(-0.004, 5.34)
+RESULT 8|ret_cold|1   kw=[5.752, 6.411, 5.751, 6.415] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=30.52 planned=12.0 warmer=(-0.004, 5.8)
+RESULT 8|ret_cold|2   kw=[7.357, 7.352, 7.352, 7.352] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.08 planned=12.0 warmer=(-0.004, 7.52)
+RESULT 8|ret_cold|3   kw=[7.476, 7.507, 7.499, 7.502] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.5 planned=12.0 warmer=(-0.004, 7.66)
+RESULT 8|ret_cold|4   kw=[7.357, 7.341, 7.341, 7.341] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.05 planned=12.0 warmer=(-0.004, 7.51)
+RESULT 8|ret_cold|5   kw=[7.476, 7.49, 7.484, 7.484] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.86 planned=12.0 warmer=(-0.004, 7.77)
+-- n25-4x1-8-6
+RESULT 8|ret_cold|6   kw=[6.097, 6.105, 6.105, 6.105] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=30.43 planned=12.0 warmer=(0.0, 5.75)
+RESULT 8|ret_cold|7   kw=[6.181, 6.096, 6.206, 6.099] starts=[3, 4, 4, 4] inside=[3, 3, 3, 3] kwh=30.78 planned=12.0 warmer=(0.0, 5.86)
+RESULT 8|ret_cold|8   kw=[6.867, 6.872, 6.873, 6.873] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=33.89 planned=12.0 warmer=(0.0, 6.84)
+RESULT 8|ret_cold|9   kw=[7.411, 6.954, 6.926, 6.927] starts=[1, 3, 3, 3] inside=[1, 2, 2, 2] kwh=34.44 planned=12.0 warmer=(0.0, 6.99)
+RESULT 8|ret_cold|10  kw=[7.012, 7.016, 7.028, 7.015] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=34.76 planned=12.0 warmer=(0.0, 7.1)
+RESULT 8|ret_cold|11  kw=[7.411, 7.362, 7.361, 7.361] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=36.22 planned=12.0 warmer=(0.0, 7.56)
+== rule over main's loop (ARM=guard), 15
+-- g15-1st-4-ret_cold-0
+RESULT 4|ret_cold|0   kw=[2.467, 2.472, 2.472, 2.472, 2.422] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=34.3 planned=35.0 warmer=(-0.32, -0.32)
+RESULT 4|ret_cold|1   kw=[2.468, 2.474, 2.474, 2.474, 2.435] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=34.39 planned=35.0 warmer=(-0.297, -0.3)
+RESULT 4|ret_cold|2   kw=[2.457, 2.468, 2.468, 2.468, 2.414] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.2 planned=35.0 warmer=(-0.344, -0.34)
+RESULT 4|ret_cold|3   kw=[2.465, 2.469, 2.47, 2.47, 2.44] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.39 planned=35.0 warmer=(-0.301, -0.3)
+RESULT 4|ret_cold|4   kw=[2.462, 2.463, 2.463, 2.463, 2.418] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=34.21 planned=35.0 warmer=(-0.342, -0.34)
+RESULT 4|ret_cold|5   kw=[2.473, 2.474, 2.475, 2.475, 2.443] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.45 planned=35.0 warmer=(-0.283, -0.28)
+-- g15-1st-4-ret_cold-6
+RESULT 4|ret_cold|6   kw=[2.46, 2.448, 2.448, 2.448, 2.412] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.08 planned=35.0 warmer=(-0.37, -0.37)
+RESULT 4|ret_cold|7   kw=[2.473, 2.474, 2.475, 2.475, 2.443] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.45 planned=35.0 warmer=(-0.283, -0.28)
+RESULT 4|ret_cold|8   kw=[2.463, 2.464, 2.464, 2.464, 2.428] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=34.28 planned=35.0 warmer=(-0.325, -0.33)
+RESULT 4|ret_cold|9   kw=[2.463, 2.464, 2.463, 2.463, 2.438] starts=[1, 2, 2, 2, 2] inside=[1, 2, 2, 2, 2] kwh=34.33 planned=35.0 warmer=(-0.316, -0.32)  WORSE 9 starts, not 8
+RESULT 4|ret_cold|10  kw=[2.448, 2.466, 2.466, 2.469, 2.428] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.26 planned=35.0 warmer=(-0.32, -0.32)
+RESULT 4|ret_cold|11  kw=[2.463, 2.452, 2.463, 2.462, 2.429] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.26 planned=35.0 warmer=(-0.33, -0.33)
+-- g15-1st-4-ret_warm-0
+RESULT 4|ret_warm|0   kw=[2.456, 2.472, 2.472, 2.472, 2.422] starts=[1, 2, 2, 2, 2] inside=[1, 2, 2, 2, 2] kwh=34.28 planned=35.0 warmer=(-0.326, -0.33)
+RESULT 4|ret_warm|1   kw=[2.464, 2.474, 2.474, 2.474, 2.435] starts=[1, 2, 2, 2, 2] inside=[1, 2, 2, 2, 2] kwh=34.38 planned=35.0 warmer=(-0.299, -0.3)
+RESULT 4|ret_warm|2   kw=[2.456, 2.467, 2.468, 2.468, 2.414] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.2 planned=35.0 warmer=(-0.345, -0.35)
+RESULT 4|ret_warm|3   kw=[2.464, 2.468, 2.47, 2.47, 2.44] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.39 planned=35.0 warmer=(-0.302, -0.3)
+RESULT 4|ret_warm|4   kw=[2.457, 2.463, 2.463, 2.463, 2.418] starts=[1, 2, 2, 2, 2] inside=[1, 2, 2, 2, 2] kwh=34.2 planned=35.0 warmer=(-0.345, -0.34)
+RESULT 4|ret_warm|5   kw=[2.452, 2.473, 2.475, 2.475, 2.443] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.41 planned=35.0 warmer=(-0.295, -0.29)
+-- g15-1st-4-ret_warm-6
+RESULT 4|ret_warm|6   kw=[2.457, 2.45, 2.448, 2.448, 2.409] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.07 planned=35.0 warmer=(-0.377, -0.38)
+RESULT 4|ret_warm|7   kw=[2.452, 2.473, 2.475, 2.475, 2.443] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.41 planned=35.0 warmer=(-0.295, -0.29)
+RESULT 4|ret_warm|8   kw=[2.461, 2.464, 2.464, 2.464, 2.429] starts=[2, 2, 2, 2, 3] inside=[2, 2, 2, 2, 3] kwh=34.28 planned=35.0 warmer=(-0.324, -0.32)
+RESULT 4|ret_warm|9   kw=[2.459, 2.462, 2.463, 2.463, 2.433] starts=[2, 2, 2, 2, 2] inside=[2, 2, 2, 2, 2] kwh=34.29 planned=35.0 warmer=(-0.328, -0.33)  WORSE 10 starts, not 9
+RESULT 4|ret_warm|10  kw=[2.463, 2.449, 2.465, 2.446, 2.423] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.18 planned=35.0 warmer=(-0.346, -0.35)
+RESULT 4|ret_warm|11  kw=[2.473, 2.449, 2.446, 2.464, 2.432] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=34.25 planned=35.0 warmer=(-0.337, -0.34)
+-- g15-1st-6-ret_cold-0
+RESULT 6|ret_cold|0   kw=[1.182, 1.175, 1.175, 1.175, 1.188] starts=[3, 2, 2, 2, 5] inside=[3, 2, 2, 2, 5] kwh=16.54 planned=16.8 warmer=(-0.165, -0.16)
+RESULT 6|ret_cold|1   kw=[1.203, 1.214, 1.214, 1.214, 1.18] starts=[2, 2, 2, 2, 5] inside=[2, 2, 2, 2, 5] kwh=16.77 planned=16.8 warmer=(-0.104, -0.1)
+RESULT 6|ret_cold|2   kw=[1.2, 1.211, 1.215, 1.215, 1.178] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=16.75 planned=16.8 warmer=(-0.123, -0.12)
+RESULT 6|ret_cold|3   kw=[1.204, 1.225, 1.228, 1.228, 1.184] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=16.87 planned=16.8 warmer=(-0.087, -0.09)
+RESULT 6|ret_cold|4   kw=[1.256, 1.221, 1.221, 1.221, 1.191] starts=[2, 2, 2, 2, 5] inside=[2, 2, 2, 2, 5] kwh=16.99 planned=16.8 warmer=(-0.056, -0.06)
+RESULT 6|ret_cold|5   kw=[1.232, 1.236, 1.236, 1.236, 1.193] starts=[2, 2, 2, 2, 4] inside=[2, 2, 2, 2, 4] kwh=17.04 planned=16.8 warmer=(-0.041, -0.04)
+-- g15-1st-6-ret_cold-6
+RESULT 6|ret_cold|6   kw=[1.258, 1.237, 1.238, 1.238, 1.189] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.07 planned=16.8 warmer=(-0.041, -0.04)
+RESULT 6|ret_cold|7   kw=[1.242, 1.249, 1.25, 1.25, 1.197] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.16 planned=16.8 warmer=(-0.013, -0.01)
+RESULT 6|ret_cold|8   kw=[1.24, 1.21, 1.21, 1.21, 1.197] starts=[3, 3, 3, 3, 7] inside=[3, 3, 3, 3, 7] kwh=16.92 planned=16.8 warmer=(-0.074, -0.07)
+RESULT 6|ret_cold|9   kw=[1.246, 1.259, 1.259, 1.259, 1.202] starts=[3, 2, 2, 2, 6] inside=[3, 2, 2, 2, 6] kwh=17.26 planned=16.8 warmer=(0.0, 0.02)
+RESULT 6|ret_cold|10  kw=[1.234, 1.237, 1.239, 1.239, 1.189] starts=[1, 1, 1, 1, 2] inside=[1, 1, 1, 1, 2] kwh=17.03 planned=16.8 warmer=(-0.047, -0.05)
+RESULT 6|ret_cold|11  kw=[1.246, 1.218, 1.221, 1.221, 1.183] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=16.91 planned=16.8 warmer=(-0.089, -0.09)
+-- g15-1st-6-ret_warm-0
+RESULT 6|ret_warm|0   kw=[1.237, 1.171, 1.175, 1.175, 1.188] starts=[2, 2, 2, 2, 5] inside=[2, 2, 2, 2, 5] kwh=16.64 planned=16.8 warmer=(-0.139, -0.14)
+RESULT 6|ret_warm|1   kw=[1.227, 1.214, 1.214, 1.214, 1.18] starts=[2, 2, 2, 2, 5] inside=[2, 2, 2, 2, 5] kwh=16.82 planned=16.8 warmer=(-0.092, -0.09)
+RESULT 6|ret_warm|2   kw=[1.204, 1.21, 1.215, 1.215, 1.178] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=16.75 planned=16.8 warmer=(-0.123, -0.12)
+RESULT 6|ret_warm|3   kw=[1.22, 1.224, 1.228, 1.228, 1.184] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=16.9 planned=16.8 warmer=(-0.08, -0.08)
+RESULT 6|ret_warm|4   kw=[1.22, 1.221, 1.221, 1.221, 1.191] starts=[2, 2, 2, 2, 5] inside=[2, 2, 2, 2, 5] kwh=16.91 planned=16.8 warmer=(-0.074, -0.07)
+RESULT 6|ret_warm|5   kw=[1.236, 1.235, 1.236, 1.236, 1.193] starts=[2, 2, 2, 2, 4] inside=[2, 2, 2, 2, 4] kwh=17.05 planned=16.8 warmer=(-0.04, -0.04)
+-- g15-1st-6-ret_warm-6
+RESULT 6|ret_warm|6   kw=[1.23, 1.237, 1.238, 1.238, 1.189] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.02 planned=16.8 warmer=(-0.055, -0.05)
+RESULT 6|ret_warm|7   kw=[1.251, 1.249, 1.25, 1.25, 1.197] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=17.18 planned=16.8 warmer=(-0.009, -0.01)
+RESULT 6|ret_warm|8   kw=[1.238, 1.21, 1.21, 1.21, 1.197] starts=[3, 3, 3, 3, 7] inside=[3, 3, 3, 3, 7] kwh=16.92 planned=16.8 warmer=(-0.075, -0.08)
+RESULT 6|ret_warm|9   kw=[1.245, 1.258, 1.259, 1.259, 1.202] starts=[3, 2, 2, 2, 6] inside=[3, 2, 2, 2, 6] kwh=17.26 planned=16.8 warmer=(0.0, 0.02)
+RESULT 6|ret_warm|10  kw=[1.222, 1.235, 1.239, 1.239, 1.185] starts=[1, 1, 1, 1, 2] inside=[1, 1, 1, 1, 2] kwh=16.98 planned=16.8 warmer=(-0.061, -0.06)
+RESULT 6|ret_warm|11  kw=[1.246, 1.222, 1.221, 1.221, 1.181] starts=[1, 1, 1, 1, 1] inside=[1, 1, 1, 1, 1] kwh=16.9 planned=16.8 warmer=(-0.091, -0.09)
+-- g15-3x3-5-0
+RESULT 5|ret_cold|0   kw=[1.606, 1.59, 1.59] starts=[3, 3, 3] inside=[3, 3, 3] kwh=14.36 planned=14.4 warmer=(-0.074, -0.07)
+RESULT 5|ret_cold|1   kw=[1.607, 1.587, 1.587] starts=[3, 3, 3] inside=[3, 3, 3] kwh=14.34 planned=14.4 warmer=(-0.079, -0.08)  WORSE 9 starts, not 8
+RESULT 5|ret_cold|2   kw=[1.596, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.37 planned=14.4 warmer=(-0.078, -0.08)
+RESULT 5|ret_cold|3   kw=[1.588, 1.597, 1.597] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.34 planned=14.4 warmer=(-0.085, -0.08)
+RESULT 5|ret_cold|4   kw=[1.596, 1.596, 1.596] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.37 planned=14.4 warmer=(-0.078, -0.08)
+RESULT 5|ret_cold|5   kw=[1.588, 1.597, 1.597] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.34 planned=14.4 warmer=(-0.085, -0.08)
+-- g15-3x3-5-6
+RESULT 5|ret_cold|6   kw=[1.602, 1.581, 1.58] starts=[4, 4, 4] inside=[4, 4, 4] kwh=14.29 planned=14.4 warmer=(-0.1, -0.1)
+RESULT 5|ret_cold|7   kw=[1.601, 1.576, 1.577] starts=[3, 3, 3] inside=[3, 3, 3] kwh=14.26 planned=14.4 warmer=(-0.109, -0.11)
+RESULT 5|ret_cold|8   kw=[1.565, 1.57, 1.564] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.1 planned=14.4 warmer=(-0.164, -0.16)
+RESULT 5|ret_cold|9   kw=[1.593, 1.593, 1.591] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.33 planned=14.4 warmer=(-0.09, -0.09)
+RESULT 5|ret_cold|10  kw=[1.565, 1.57, 1.564] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.1 planned=14.4 warmer=(-0.164, -0.16)
+RESULT 5|ret_cold|11  kw=[1.593, 1.593, 1.591] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.33 planned=14.4 warmer=(-0.09, -0.09)
+-- g15-3x3-6b-0
+RESULT 6b|ret_cold|0  kw=[2.01, 1.992, 1.992] starts=[3, 3, 3] inside=[3, 3, 3] kwh=17.98 planned=18.0 warmer=(-0.077, -0.08)
+RESULT 6b|ret_cold|1  kw=[2.009, 1.991, 1.993] starts=[3, 3, 3] inside=[3, 3, 3] kwh=17.98 planned=18.0 warmer=(-0.079, -0.08)
+RESULT 6b|ret_cold|2  kw=[1.98, 2.005, 2.007] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.98 planned=18.0 warmer=(-0.088, -0.09)
+RESULT 6b|ret_cold|3  kw=[1.986, 2.005, 2.006] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.99 planned=18.0 warmer=(-0.084, -0.08)
+RESULT 6b|ret_cold|4  kw=[1.98, 2.005, 2.007] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.98 planned=18.0 warmer=(-0.088, -0.09)
+RESULT 6b|ret_cold|5  kw=[1.986, 2.005, 2.006] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.99 planned=18.0 warmer=(-0.084, -0.08)
+-- g15-3x3-6b-6
+RESULT 6b|ret_cold|6  kw=[1.993, 1.998, 1.998] starts=[4, 4, 4] inside=[4, 4, 4] kwh=17.97 planned=18.0 warmer=(-0.085, -0.09)
+RESULT 6b|ret_cold|7  kw=[1.993, 1.994, 1.994] starts=[4, 4, 4] inside=[4, 4, 4] kwh=17.94 planned=18.0 warmer=(-0.094, -0.09)
+RESULT 6b|ret_cold|8  kw=[1.973, 1.968, 1.973] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.74 planned=18.0 warmer=(-0.163, -0.16)
+RESULT 6b|ret_cold|9  kw=[1.996, 1.986, 1.98] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.89 planned=18.0 warmer=(-0.121, -0.12)
+RESULT 6b|ret_cold|10 kw=[1.973, 1.968, 1.973] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.74 planned=18.0 warmer=(-0.163, -0.16)
+RESULT 6b|ret_cold|11 kw=[1.996, 1.986, 1.98] starts=[1, 1, 1] inside=[1, 1, 1] kwh=17.89 planned=18.0 warmer=(-0.121, -0.12)
+-- g15-3x3-8-0
+RESULT 8|ret_cold|0   kw=[2.995, 2.983, 2.984] starts=[4, 4, 4] inside=[4, 4, 4] kwh=26.89 planned=27.0 warmer=(-0.128, -0.13)
+RESULT 8|ret_cold|1   kw=[3.023, 2.999, 2.96] starts=[3, 4, 3] inside=[3, 4, 3] kwh=26.95 planned=27.0 warmer=(-0.114, -0.11)
+RESULT 8|ret_cold|2   kw=[3.015, 2.997, 3.001] starts=[2, 2, 2] inside=[2, 2, 2] kwh=27.04 planned=27.0 warmer=(-0.09, -0.09)
+RESULT 8|ret_cold|3   kw=[3.009, 2.992, 2.993] starts=[2, 2, 2] inside=[2, 2, 2] kwh=26.98 planned=27.0 warmer=(-0.108, -0.11)
+RESULT 8|ret_cold|4   kw=[2.993, 2.983, 3.017] starts=[1, 1, 1] inside=[1, 1, 1] kwh=26.98 planned=27.0 warmer=(-0.119, -0.12)
+RESULT 8|ret_cold|5   kw=[3.017, 3.02, 3.021] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.17 planned=27.0 warmer=(-0.059, -0.06)
+-- g15-3x3-8-6
+RESULT 8|ret_cold|6   kw=[3.001, 3.0, 3.0] starts=[4, 4, 4] inside=[4, 4, 4] kwh=27.0 planned=27.0 warmer=(-0.097, -0.1)
+RESULT 8|ret_cold|7   kw=[3.02, 3.018, 3.018] starts=[4, 4, 4] inside=[4, 4, 4] kwh=27.17 planned=27.0 warmer=(-0.043, -0.04)
+RESULT 8|ret_cold|8   kw=[2.98, 2.987, 3.001] starts=[2, 2, 3] inside=[2, 2, 3] kwh=26.91 planned=27.0 warmer=(-0.136, -0.14)  WORSE 7 starts, not 6
+RESULT 8|ret_cold|9   kw=[2.99, 3.015, 3.016] starts=[2, 2, 2] inside=[2, 2, 2] kwh=27.06 planned=27.0 warmer=(-0.088, -0.09)
+RESULT 8|ret_cold|10  kw=[2.963, 2.974, 2.971] starts=[1, 1, 1] inside=[1, 1, 1] kwh=26.72 planned=27.0 warmer=(-0.2, -0.2)
+RESULT 8|ret_cold|11  kw=[2.992, 2.979, 3.001] starts=[1, 1, 1] inside=[1, 1, 1] kwh=26.92 planned=27.0 warmer=(-0.141, -0.14)
+-- g15-4x1-5-0
+RESULT 5|ret_cold|0   kw=[1.624, 1.675, 1.675, 1.675] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=6.65 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|1   kw=[1.623, 1.676, 1.676, 1.676] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=6.65 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|2   kw=[1.639, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.66 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|3   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|4   kw=[1.639, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.66 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|5   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+-- g15-4x1-5-6
+RESULT 5|ret_cold|6   kw=[1.63, 1.707, 1.707, 1.707] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=6.75 planned=6.4 warmer=(0.0, 0.1)
+RESULT 5|ret_cold|7   kw=[1.629, 1.708, 1.708, 1.708] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=6.75 planned=6.4 warmer=(0.0, 0.1)
+RESULT 5|ret_cold|8   kw=[1.691, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.81 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|9   kw=[1.691, 1.708, 1.708, 1.708] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.81 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|10  kw=[1.691, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.81 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|11  kw=[1.691, 1.708, 1.708, 1.708] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.81 planned=6.4 warmer=(0.0, 0.12)
+-- g15-4x1-6b-0
+RESULT 6b|ret_cold|0  kw=[2.036, 1.988, 1.988, 1.988] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=8.0 planned=8.0 warmer=(-0.013, -0.01)
+RESULT 6b|ret_cold|1  kw=[2.033, 1.989, 1.989, 1.989] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=8.0 planned=8.0 warmer=(-0.012, -0.01)
+RESULT 6b|ret_cold|2  kw=[2.131, 2.087, 2.087, 2.087] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.39 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|3  kw=[2.133, 2.088, 2.089, 2.089] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|4  kw=[2.131, 2.087, 2.087, 2.087] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.39 planned=8.0 warmer=(-0.001, 0.11)
+RESULT 6b|ret_cold|5  kw=[2.133, 2.088, 2.089, 2.089] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.4 planned=8.0 warmer=(-0.001, 0.11)
+-- g15-4x1-6b-6
+RESULT 6b|ret_cold|6  kw=[2.123, 2.037, 2.037, 2.037] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=8.23 planned=8.0 warmer=(0.0, 0.06)
+RESULT 6b|ret_cold|7  kw=[2.124, 2.038, 2.038, 2.038] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=8.24 planned=8.0 warmer=(0.0, 0.06)
+RESULT 6b|ret_cold|8  kw=[2.115, 2.135, 2.135, 2.135] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.52 planned=8.0 warmer=(0.0, 0.15)
+RESULT 6b|ret_cold|9  kw=[2.118, 2.137, 2.137, 2.137] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.53 planned=8.0 warmer=(0.0, 0.15)
+RESULT 6b|ret_cold|10 kw=[2.115, 2.135, 2.135, 2.135] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.52 planned=8.0 warmer=(0.0, 0.15)
+RESULT 6b|ret_cold|11 kw=[2.118, 2.137, 2.137, 2.137] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.53 planned=8.0 warmer=(0.0, 0.15)
+-- g15-4x1-8-0
+RESULT 8|ret_cold|0   kw=[3.039, 3.036, 3.036, 3.036] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.15 planned=12.0 warmer=(-0.004, 0.03)
+RESULT 8|ret_cold|1   kw=[3.041, 3.036, 3.036, 3.036] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.15 planned=12.0 warmer=(-0.005, 0.03)
+RESULT 8|ret_cold|2   kw=[3.152, 2.997, 3.074, 3.074] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.3 planned=12.0 warmer=(-0.004, 0.08)
+RESULT 8|ret_cold|3   kw=[3.053, 2.997, 3.074, 3.074] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.2 planned=12.0 warmer=(-0.005, 0.05)
+RESULT 8|ret_cold|4   kw=[3.064, 3.138, 3.138, 3.138] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.48 planned=12.0 warmer=(-0.004, 0.14)
+RESULT 8|ret_cold|5   kw=[3.068, 3.14, 3.14, 3.14] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.49 planned=12.0 warmer=(-0.005, 0.14)
+-- g15-4x1-8-6
+RESULT 8|ret_cold|6   kw=[3.163, 3.177, 3.177, 3.177] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.69 planned=12.0 warmer=(0.0, 0.2)
+RESULT 8|ret_cold|7   kw=[3.161, 3.17, 3.171, 3.171] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.67 planned=12.0 warmer=(0.0, 0.19)
+RESULT 8|ret_cold|8   kw=[3.159, 3.174, 3.174, 3.174] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.68 planned=12.0 warmer=(0.0, 0.2)
+RESULT 8|ret_cold|9   kw=[3.157, 3.094, 3.095, 3.095] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=12.44 planned=12.0 warmer=(0.0, 0.12)
+RESULT 8|ret_cold|10  kw=[3.062, 3.089, 3.089, 3.089] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.33 planned=12.0 warmer=(0.0, 0.09)
+RESULT 8|ret_cold|11  kw=[3.067, 3.095, 3.095, 3.095] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.35 planned=12.0 warmer=(0.0, 0.09)
+== rule without the guard (ARM=done), 25
+-- d25-3x3-5-0
+RESULT 5|ret_cold|0   kw=[1.589, 1.59, 1.59] starts=[3, 4, 4] inside=[3, 3, 3] kwh=17.3 planned=14.4 warmer=(-0.034, 0.88)  WORSE 11 starts, not 9
+RESULT 5|ret_cold|1   kw=[1.592, 1.593, 1.589] starts=[2, 4, 3] inside=[2, 3, 2] kwh=17.3 planned=14.4 warmer=(-0.03, 0.87)  WORSE 9 starts, not 8
+RESULT 5|ret_cold|2   kw=[1.585, 1.6, 1.597] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.49 planned=14.4 warmer=(-0.039, 0.93)  WORSE 5 starts, not 3
+RESULT 5|ret_cold|3   kw=[1.6, 1.604, 1.583] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.53 planned=14.4 warmer=(-0.025, 0.94)  WORSE 5 starts, not 3
+RESULT 5|ret_cold|4   kw=[1.585, 1.594, 1.59] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.75 planned=14.4 warmer=(-0.039, 1.01)  WORSE 5 starts, not 3
+RESULT 5|ret_cold|5   kw=[1.6, 1.601, 1.583] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.75 planned=14.4 warmer=(-0.025, 1.01)  WORSE 5 starts, not 3
+-- d25-3x3-5-6
+RESULT 5|ret_cold|6   kw=[1.604, 1.597, 1.596] starts=[3, 4, 4] inside=[3, 3, 3] kwh=17.42 planned=14.4 warmer=(-0.019, 0.91)
+RESULT 5|ret_cold|7   kw=[1.602, 1.593, 1.593] starts=[3, 4, 4] inside=[3, 3, 3] kwh=17.4 planned=14.4 warmer=(-0.021, 0.9)
+RESULT 5|ret_cold|8   kw=[1.573, 1.569, 1.569] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.19 planned=14.4 warmer=(-0.052, 0.83)  WORSE 5 starts, not 3
+RESULT 5|ret_cold|9   kw=[1.584, 1.585, 1.588] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.38 planned=14.4 warmer=(-0.041, 0.89)  WORSE 5 starts, not 3
+RESULT 5|ret_cold|10  kw=[1.573, 1.578, 1.569] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.39 planned=14.4 warmer=(-0.052, 0.9)  WORSE 5 starts, not 3
+RESULT 5|ret_cold|11  kw=[1.584, 1.584, 1.585] starts=[1, 2, 2] inside=[1, 1, 1] kwh=17.58 planned=14.4 warmer=(-0.041, 0.96)  WORSE 5 starts, not 3
+-- d25-3x3-6b-0
+RESULT 6b|ret_cold|0  kw=[1.988, 2.003, 2.011] starts=[3, 4, 4] inside=[3, 3, 3] kwh=21.39 planned=18.0 warmer=(-0.038, 1.03)
+RESULT 6b|ret_cold|1  kw=[2.012, 2.005, 1.99] starts=[3, 4, 4] inside=[3, 3, 3] kwh=21.39 planned=18.0 warmer=(-0.014, 1.03)  WORSE 11 starts, not 9
+RESULT 6b|ret_cold|2  kw=[1.984, 1.988, 1.987] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.39 planned=18.0 warmer=(-0.046, 1.01)  WORSE 5 starts, not 3
+RESULT 6b|ret_cold|3  kw=[2.008, 2.001, 2.004] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.52 planned=18.0 warmer=(-0.022, 1.06)  WORSE 5 starts, not 3
+RESULT 6b|ret_cold|4  kw=[1.984, 1.987, 1.989] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.65 planned=18.0 warmer=(-0.046, 1.1)  WORSE 5 starts, not 3
+RESULT 6b|ret_cold|5  kw=[2.008, 1.988, 1.988] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.73 planned=18.0 warmer=(-0.022, 1.12)  WORSE 5 starts, not 3
+-- d25-3x3-6b-6
+RESULT 6b|ret_cold|6  kw=[1.993, 2.014, 2.012] starts=[4, 5, 5] inside=[4, 4, 4] kwh=21.46 planned=18.0 warmer=(-0.034, 1.05)
+RESULT 6b|ret_cold|7  kw=[1.994, 2.01, 2.015] starts=[4, 5, 5] inside=[4, 4, 4] kwh=21.3 planned=18.0 warmer=(-0.034, 0.99)
+RESULT 6b|ret_cold|8  kw=[1.978, 1.978, 1.965] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.18 planned=18.0 warmer=(-0.052, 0.95)  WORSE 5 starts, not 3
+RESULT 6b|ret_cold|9  kw=[1.988, 1.997, 1.987] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.47 planned=18.0 warmer=(-0.042, 1.04)  WORSE 5 starts, not 3
+RESULT 6b|ret_cold|10 kw=[1.978, 1.966, 1.965] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.35 planned=18.0 warmer=(-0.052, 1.0)  WORSE 5 starts, not 3
+RESULT 6b|ret_cold|11 kw=[1.988, 1.986, 1.997] starts=[1, 2, 2] inside=[1, 1, 1] kwh=21.61 planned=18.0 warmer=(-0.042, 1.08)  WORSE 5 starts, not 3
+-- d25-3x3-8-0
+RESULT 8|ret_cold|0   kw=[2.995, 2.993, 2.996] starts=[3, 3, 3] inside=[3, 2, 2] kwh=27.21 planned=27.0 warmer=(-0.044, -0.03)
+RESULT 8|ret_cold|1   kw=[3.028, 2.976, 2.995] starts=[3, 3, 3] inside=[3, 2, 2] kwh=27.25 planned=27.0 warmer=(-0.043, -0.02)
+RESULT 8|ret_cold|2   kw=[2.985, 2.957, 2.954] starts=[1, 1, 1] inside=[1, 0, 0] kwh=29.42 planned=27.0 warmer=(-0.056, 0.67)
+RESULT 8|ret_cold|3   kw=[3.02, 2.986, 2.948] starts=[1, 1, 1] inside=[1, 0, 0] kwh=29.6 planned=27.0 warmer=(-0.02, 0.72)
+RESULT 8|ret_cold|4   kw=[2.985, 2.957, 2.954] starts=[1, 1, 1] inside=[1, 0, 0] kwh=29.42 planned=27.0 warmer=(-0.056, 0.67)
+RESULT 8|ret_cold|5   kw=[3.02, 2.986, 2.948] starts=[1, 1, 1] inside=[1, 0, 0] kwh=29.6 planned=27.0 warmer=(-0.02, 0.72)
+-- d25-3x3-8-6
+RESULT 8|ret_cold|6   kw=[2.996, 2.974, 2.974] starts=[4, 4, 4] inside=[4, 3, 3] kwh=27.69 planned=27.0 warmer=(-0.04, 0.12)
+RESULT 8|ret_cold|7   kw=[2.949, 2.977, 2.981] starts=[3, 4, 3] inside=[3, 3, 2] kwh=27.91 planned=27.0 warmer=(-0.089, 0.18)
+RESULT 8|ret_cold|8   kw=[2.992, 2.944, 2.953] starts=[2, 2, 2] inside=[2, 1, 1] kwh=29.25 planned=27.0 warmer=(-0.047, 0.62)
+RESULT 8|ret_cold|9   kw=[2.984, 2.971, 2.938] starts=[1, 1, 1] inside=[1, 0, 0] kwh=30.32 planned=27.0 warmer=(-0.058, 0.96)
+RESULT 8|ret_cold|10  kw=[2.973, 2.935, 2.928] starts=[1, 1, 1] inside=[1, 0, 0] kwh=29.37 planned=27.0 warmer=(-0.068, 0.65)
+RESULT 8|ret_cold|11  kw=[2.984, 2.971, 2.938] starts=[1, 1, 1] inside=[1, 0, 0] kwh=30.32 planned=27.0 warmer=(-0.058, 0.96)
+-- d25-4x1-5-0
+RESULT 5|ret_cold|0   kw=[1.689, 1.709, 1.615, 1.615] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=15.7 planned=6.4 warmer=(0.0, 2.91)
+RESULT 5|ret_cold|1   kw=[1.691, 1.713, 1.616, 1.7] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=15.69 planned=6.4 warmer=(0.0, 2.9)
+RESULT 5|ret_cold|2   kw=[1.689, 1.702, 1.693, 1.691] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=16.26 planned=6.4 warmer=(0.0, 3.08)  WORSE 10 starts, not 7
+RESULT 5|ret_cold|3   kw=[1.691, 1.703, 1.692, 1.689] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=16.26 planned=6.4 warmer=(0.0, 3.08)  WORSE 10 starts, not 7
+RESULT 5|ret_cold|4   kw=[1.689, 1.694, 1.657, 1.583] starts=[1, 3, 3, 2] inside=[1, 1, 1, 0] kwh=16.55 planned=6.4 warmer=(0.0, 3.17)  WORSE 9 starts, not 7
+RESULT 5|ret_cold|5   kw=[1.691, 1.697, 1.657, 1.583] starts=[1, 3, 3, 2] inside=[1, 1, 1, 0] kwh=16.56 planned=6.4 warmer=(0.0, 3.17)  WORSE 9 starts, not 7
+-- d25-4x1-5-6
+RESULT 5|ret_cold|6   kw=[1.711, 1.695, 1.692, 1.691] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=15.59 planned=6.4 warmer=(0.0, 2.87)
+RESULT 5|ret_cold|7   kw=[1.712, 1.695, 1.693, 1.691] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=15.62 planned=6.4 warmer=(0.0, 2.87)
+RESULT 5|ret_cold|8   kw=[1.711, 1.693, 1.689, 1.688] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=16.03 planned=6.4 warmer=(0.0, 3.0)  WORSE 10 starts, not 7
+RESULT 5|ret_cold|9   kw=[1.712, 1.692, 1.688, 1.69] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=16.03 planned=6.4 warmer=(0.0, 3.01)  WORSE 10 starts, not 7
+RESULT 5|ret_cold|10  kw=[1.711, 1.689, 1.684, 1.681] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=16.57 planned=6.4 warmer=(0.0, 3.18)  WORSE 10 starts, not 7
+RESULT 5|ret_cold|11  kw=[1.712, 1.688, 1.685, 1.68] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=16.54 planned=6.4 warmer=(0.0, 3.17)  WORSE 10 starts, not 7
+-- d25-4x1-6b-0
+RESULT 6b|ret_cold|0  kw=[2.102, 1.992, 1.958, 1.953] starts=[1, 4, 3, 3] inside=[1, 2, 1, 1] kwh=17.87 planned=8.0 warmer=(-0.001, 3.08)
+RESULT 6b|ret_cold|1  kw=[2.098, 1.993, 1.958, 1.957] starts=[1, 4, 3, 3] inside=[1, 2, 1, 1] kwh=17.97 planned=8.0 warmer=(-0.001, 3.12)
+RESULT 6b|ret_cold|2  kw=[2.102, 2.078, 1.997, 1.996] starts=[1, 3, 2, 2] inside=[1, 1, 0, 0] kwh=18.26 planned=8.0 warmer=(-0.001, 3.21)  WORSE 8 starts, not 7
+RESULT 6b|ret_cold|3  kw=[2.098, 2.078, 1.998, 1.998] starts=[1, 3, 2, 2] inside=[1, 1, 0, 0] kwh=18.25 planned=8.0 warmer=(-0.001, 3.21)  WORSE 8 starts, not 7
+RESULT 6b|ret_cold|4  kw=[2.102, 1.996, 1.999, 1.996] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=18.25 planned=8.0 warmer=(-0.001, 3.2)
+RESULT 6b|ret_cold|5  kw=[2.098, 1.996, 1.999, 1.998] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=18.25 planned=8.0 warmer=(-0.001, 3.2)
+-- d25-4x1-6b-6
+RESULT 6b|ret_cold|6  kw=[2.141, 2.101, 2.094, 2.091] starts=[1, 4, 4, 4] inside=[1, 2, 2, 2] kwh=18.53 planned=8.0 warmer=(0.0, 3.29)
+RESULT 6b|ret_cold|7  kw=[2.139, 2.101, 2.094, 2.09] starts=[1, 4, 4, 4] inside=[1, 2, 2, 2] kwh=18.44 planned=8.0 warmer=(0.0, 3.26)
+RESULT 6b|ret_cold|8  kw=[2.141, 2.094, 2.077, 2.11] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=18.86 planned=8.0 warmer=(0.0, 3.4)  WORSE 10 starts, not 7
+RESULT 6b|ret_cold|9  kw=[2.139, 2.097, 2.086, 2.115] starts=[1, 3, 3, 3] inside=[1, 1, 1, 1] kwh=18.86 planned=8.0 warmer=(0.0, 3.4)  WORSE 10 starts, not 7
+RESULT 6b|ret_cold|10 kw=[2.141, 2.08, 1.99, 1.989] starts=[1, 3, 2, 2] inside=[1, 1, 0, 0] kwh=19.15 planned=8.0 warmer=(0.0, 3.48)  WORSE 8 starts, not 7
+RESULT 6b|ret_cold|11 kw=[2.139, 2.088, 1.994, 1.996] starts=[1, 3, 2, 2] inside=[1, 1, 0, 0] kwh=19.14 planned=8.0 warmer=(0.0, 3.48)  WORSE 8 starts, not 7
+-- d25-4x1-8-0
+RESULT 8|ret_cold|0   kw=[3.015, 2.955, 2.88, 2.93] starts=[2, 2, 2, 3] inside=[2, 0, 0, 1] kwh=19.34 planned=12.0 warmer=(-0.004, 2.27)
+RESULT 8|ret_cold|1   kw=[3.021, 2.948, 2.881, 2.872] starts=[2, 2, 2, 2] inside=[2, 0, 0, 0] kwh=19.0 planned=12.0 warmer=(-0.004, 2.16)
+RESULT 8|ret_cold|2   kw=[3.156, 3.152, 3.077, 3.094] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=19.46 planned=12.0 warmer=(-0.004, 2.3)
+RESULT 8|ret_cold|3   kw=[3.161, 3.154, 3.078, 3.096] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=19.47 planned=12.0 warmer=(-0.004, 2.31)
+RESULT 8|ret_cold|4   kw=[3.156, 3.199, 3.122, 3.157] starts=[1, 2, 2, 2] inside=[1, 1, 0, 0] kwh=19.65 planned=12.0 warmer=(-0.004, 2.36)
+RESULT 8|ret_cold|5   kw=[3.161, 3.069, 3.052, 3.049] starts=[1, 2, 2, 2] inside=[1, 1, 0, 0] kwh=19.48 planned=12.0 warmer=(-0.004, 2.31)
+-- d25-4x1-8-6
+RESULT 8|ret_cold|6   kw=[2.968, 2.984, 2.933, 2.981] starts=[1, 3, 2, 3] inside=[1, 1, 0, 1] kwh=21.18 planned=12.0 warmer=(-0.016, 2.87)
+RESULT 8|ret_cold|7   kw=[2.97, 2.978, 2.933, 2.983] starts=[1, 3, 2, 3] inside=[1, 1, 0, 1] kwh=20.93 planned=12.0 warmer=(-0.015, 2.79)
+RESULT 8|ret_cold|8   kw=[2.968, 2.97, 2.933, 2.982] starts=[1, 3, 2, 3] inside=[1, 1, 0, 1] kwh=20.85 planned=12.0 warmer=(-0.016, 2.76)
+RESULT 8|ret_cold|9   kw=[3.102, 3.052, 3.063, 2.968] starts=[1, 2, 2, 3] inside=[1, 0, 0, 1] kwh=21.1 planned=12.0 warmer=(0.0, 2.83)
+RESULT 8|ret_cold|10  kw=[3.1, 3.052, 3.062, 3.053] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=20.86 planned=12.0 warmer=(0.0, 2.75)
+RESULT 8|ret_cold|11  kw=[3.102, 3.055, 3.064, 3.057] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=20.87 planned=12.0 warmer=(0.0, 2.75)
+== lower bound without a stop (m4_floor.py), 25
+-- f25-4x1-5-0
+RESULT 5|ret_cold|0   kw=[4.006, 4.262, 4.261, 4.261] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=21.32 planned=6.4 warmer=(-0.005, 4.66)  WORSE run 1 draws 4.01, not 3.87; run 2 draws 4.26, not 4.05; run 3 draws 4.26, not 4.05; run 4 draws 4.26, not 4.05
+RESULT 5|ret_cold|1   kw=[4.103, 4.299, 4.298, 4.298] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=21.55 planned=6.4 warmer=(-0.004, 4.73)  WORSE run 2 draws 4.30, not 4.22; run 3 draws 4.30, not 4.22; run 4 draws 4.30, not 4.22
+RESULT 5|ret_cold|2   kw=[3.7, 3.921, 3.922, 3.922] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=20.25 planned=6.4 warmer=(-0.005, 4.32)
+RESULT 5|ret_cold|3   kw=[3.78, 3.964, 3.964, 3.964] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=20.35 planned=6.4 warmer=(-0.004, 4.35)
+RESULT 5|ret_cold|4   kw=[3.129, 3.298, 3.301, 3.301] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=18.23 planned=6.4 warmer=(-0.005, 3.69)
+RESULT 5|ret_cold|5   kw=[3.181, 3.353, 3.354, 3.354] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=18.35 planned=6.4 warmer=(-0.004, 3.72)
+-- f25-4x1-5-6
+RESULT 5|ret_cold|6   kw=[3.666, 3.83, 3.829, 3.829] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=19.66 planned=6.4 warmer=(-0.001, 4.13)
+RESULT 5|ret_cold|7   kw=[3.71, 3.869, 3.868, 3.868] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=19.86 planned=6.4 warmer=(-0.001, 4.2)
+RESULT 5|ret_cold|8   kw=[2.873, 2.387, 2.087, 1.967] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=17.44 planned=6.4 warmer=(-0.001, 3.44)
+RESULT 5|ret_cold|9   kw=[2.924, 2.476, 2.197, 2.076] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=17.65 planned=6.4 warmer=(-0.001, 3.5)
+RESULT 5|ret_cold|10  kw=[2.472, 1.719, 1.393, 0.967] starts=[1, 2, 2, 3] inside=[1, 0, 0, 1] kwh=15.94 planned=6.4 warmer=(-0.001, 2.95)  WORSE 8 starts, not 7
+RESULT 5|ret_cold|11  kw=[2.523, 1.816, 1.484, 1.347] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=16.44 planned=6.4 warmer=(-0.001, 3.12)
+-- f25-4x1-6b-0
+RESULT 6b|ret_cold|0  kw=[4.29, 5.096, 5.068, 5.068] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=24.62 planned=8.0 warmer=(-0.008, 5.21)  WORSE run 2 draws 5.10, not 4.58; run 3 draws 5.07, not 4.58; run 4 draws 5.07, not 4.58
+RESULT 6b|ret_cold|1  kw=[4.909, 5.122, 5.121, 5.121] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=25.37 planned=8.0 warmer=(-0.007, 5.43)  WORSE run 1 draws 4.91, not 4.84; run 2 draws 5.12, not 4.93; run 3 draws 5.12, not 4.58; run 4 draws 5.12, not 4.58
+RESULT 6b|ret_cold|2  kw=[3.964, 4.749, 4.726, 4.726] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.58 planned=8.0 warmer=(-0.008, 4.89)
+RESULT 6b|ret_cold|3  kw=[4.586, 4.776, 4.776, 4.776] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=24.27 planned=8.0 warmer=(-0.007, 5.08)
+RESULT 6b|ret_cold|4  kw=[3.355, 4.091, 4.072, 4.072] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=21.26 planned=8.0 warmer=(-0.008, 4.16)
+RESULT 6b|ret_cold|5  kw=[3.975, 4.122, 4.124, 4.124] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=21.99 planned=8.0 warmer=(-0.007, 4.37)
+-- f25-4x1-6b-6
+RESULT 6b|ret_cold|6  kw=[4.586, 4.717, 4.717, 4.717] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.63 planned=8.0 warmer=(-0.002, 4.88)
+RESULT 6b|ret_cold|7  kw=[4.627, 4.754, 4.754, 4.754] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.92 planned=8.0 warmer=(-0.002, 4.97)
+RESULT 6b|ret_cold|8  kw=[3.603, 3.787, 3.786, 3.786] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=20.12 planned=8.0 warmer=(-0.002, 3.77)
+RESULT 6b|ret_cold|9  kw=[3.652, 3.836, 3.835, 3.835] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=20.34 planned=8.0 warmer=(-0.002, 3.84)
+RESULT 6b|ret_cold|10 kw=[3.007, 2.97, 2.858, 2.818] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=18.47 planned=8.0 warmer=(-0.002, 3.25)
+RESULT 6b|ret_cold|11 kw=[3.057, 3.059, 2.971, 2.939] starts=[1, 2, 2, 2] inside=[1, 0, 0, 0] kwh=18.61 planned=8.0 warmer=(-0.002, 3.3)
+-- f25-4x1-8-0
+RESULT 8|ret_cold|0   kw=[4.73, 6.412, 5.24, 6.06] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=28.7 planned=12.0 warmer=(-0.026, 5.25)  WORSE run 2 draws 6.41, not 5.75; run 4 draws 6.06, not 5.75
+RESULT 8|ret_cold|1   kw=[5.486, 6.625, 5.844, 6.385] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=30.75 planned=12.0 warmer=(-0.023, 5.88)  WORSE run 2 draws 6.62, not 6.41; run 3 draws 5.84, not 5.75
+RESULT 8|ret_cold|2   kw=[4.378, 6.289, 4.895, 5.915] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.96 planned=12.0 warmer=(-0.026, 5.02)
+RESULT 8|ret_cold|3   kw=[5.147, 6.318, 5.645, 6.124] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=29.67 planned=12.0 warmer=(-0.023, 5.55)
+RESULT 8|ret_cold|4   kw=[3.716, 5.691, 4.624, 5.419] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=26.32 planned=12.0 warmer=(-0.026, 4.51)
+RESULT 8|ret_cold|5   kw=[4.501, 5.707, 5.395, 5.577] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.92 planned=12.0 warmer=(-0.023, 5.0)
+-- f25-4x1-8-6
+RESULT 8|ret_cold|6   kw=[6.432, 6.502, 6.502, 6.502] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=32.26 planned=12.0 warmer=(-0.008, 6.32)  WORSE run 1 draws 6.43, not 6.10; run 2 draws 6.50, not 6.11; run 3 draws 6.50, not 6.11; run 4 draws 6.50, not 6.11
+RESULT 8|ret_cold|7   kw=[6.475, 6.536, 6.536, 6.536] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=32.33 planned=12.0 warmer=(-0.007, 6.35)  WORSE run 1 draws 6.47, not 6.18; run 2 draws 6.54, not 6.10; run 3 draws 6.54, not 6.21; run 4 draws 6.54, not 6.10
+RESULT 8|ret_cold|8   kw=[5.274, 5.391, 5.39, 5.39] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.92 planned=12.0 warmer=(-0.008, 4.96)
+RESULT 8|ret_cold|9   kw=[5.324, 5.441, 5.44, 5.44] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=27.99 planned=12.0 warmer=(-0.007, 4.98)
+RESULT 8|ret_cold|10  kw=[4.147, 4.303, 4.303, 4.303] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.61 planned=12.0 warmer=(-0.008, 3.61)
+RESULT 8|ret_cold|11  kw=[4.198, 4.349, 4.349, 4.349] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=23.98 planned=12.0 warmer=(-0.007, 3.72)
+== main, Flow
+-- bflow-4-0
+RESULT 4|flow|0       kw=[2.472, 2.496, 2.505, 2.5, 2.441] starts=[6, 6, 6, 6, 18] inside=[6, 5, 5, 5, 17] kwh=35.26 planned=35.0 warmer=(-0.06, 0.06)
+RESULT 4|flow|1       kw=[2.473, 2.482, 2.487, 2.487, 2.432] starts=[6, 6, 6, 6, 17] inside=[6, 5, 5, 5, 16] kwh=35.17 planned=35.0 warmer=(-0.053, 0.03)
+RESULT 4|flow|2       kw=[2.463, 2.484, 2.49, 2.487, 2.491] starts=[5, 5, 5, 5, 13] inside=[5, 4, 4, 4, 12] kwh=35.69 planned=35.0 warmer=(-0.029, 0.19)
+RESULT 4|flow|3       kw=[2.429, 2.464, 2.467, 2.467, 2.442] starts=[5, 5, 5, 5, 13] inside=[5, 4, 4, 4, 12] kwh=35.21 planned=35.0 warmer=(-0.054, 0.05)
+-- bflow-4-4
+RESULT 4|flow|4       kw=[2.55, 2.545, 2.545, 2.545, 2.483] starts=[8, 8, 8, 8, 24] inside=[8, 7, 7, 7, 23] kwh=35.95 planned=35.0 warmer=(-0.008, 0.26)
+RESULT 4|flow|5       kw=[2.546, 2.535, 2.535, 2.543, 2.482] starts=[8, 8, 8, 8, 24] inside=[8, 7, 7, 7, 23] kwh=35.93 planned=35.0 warmer=(-0.003, 0.26)
+RESULT 4|flow|6       kw=[2.53, 2.546, 2.546, 2.546, 2.319] starts=[2, 2, 2, 2, 2] inside=[2, 1, 1, 1, 1] kwh=35.1 planned=35.0 warmer=(-0.036, -0.04)
+RESULT 4|flow|7       kw=[2.546, 2.515, 2.515, 2.515, 2.286] starts=[2, 2, 2, 2, 2] inside=[2, 1, 1, 1, 1] kwh=34.8 planned=35.0 warmer=(-0.134, -0.13)
+-- bflow-4-8
+RESULT 4|flow|8       kw=[2.596, 2.652, 2.656, 2.656, 2.682] starts=[11, 11, 11, 11, 31] inside=[11, 10, 10, 10, 30] kwh=37.93 planned=35.0 warmer=(0.0, 0.89)
+RESULT 4|flow|9       kw=[2.636, 2.62, 2.617, 2.616, 2.594] starts=[11, 11, 11, 11, 32] inside=[11, 10, 10, 10, 31] kwh=37.3 planned=35.0 warmer=(0.0, 0.67)
+RESULT 4|flow|10      kw=[2.529, 2.511, 2.511, 2.504, 2.292] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=34.66 planned=35.0 warmer=(-0.173, -0.17)
+RESULT 4|flow|11      kw=[2.53, 2.525, 2.525, 2.525, 2.289] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=34.75 planned=35.0 warmer=(-0.146, -0.15)
+-- bflow-6-0
+RESULT 6|flow|0       kw=[1.138, 1.245, 1.245, 1.245, 1.283] starts=[10, 11, 11, 11, 27] inside=[10, 10, 10, 10, 26] kwh=18.11 planned=16.8 warmer=(-0.052, 0.41)
+RESULT 6|flow|1       kw=[1.131, 1.238, 1.24, 1.24, 1.252] starts=[10, 10, 10, 10, 28] inside=[10, 9, 9, 9, 27] kwh=17.88 planned=16.8 warmer=(-0.051, 0.33)
+RESULT 6|flow|2       kw=[0.99, 1.163, 1.158, 1.158, 1.064] starts=[8, 8, 8, 8, 22] inside=[8, 7, 7, 7, 21] kwh=16.09 planned=16.8 warmer=(-0.235, -0.23)
+RESULT 6|flow|3       kw=[1.057, 1.129, 1.129, 1.129, 0.99] starts=[7, 8, 8, 8, 23] inside=[7, 7, 7, 7, 22] kwh=15.6 planned=16.8 warmer=(-0.406, -0.4)
+-- bflow-6-4
+RESULT 6|flow|4       kw=[1.277, 1.474, 1.472, 1.472, 1.546] starts=[11, 12, 12, 12, 30] inside=[11, 11, 11, 11, 29] kwh=21.27 planned=16.8 warmer=(0.0, 1.38)
+RESULT 6|flow|5       kw=[1.201, 1.444, 1.448, 1.446, 1.503] starts=[11, 12, 12, 12, 31] inside=[11, 11, 11, 11, 30] kwh=20.72 planned=16.8 warmer=(-0.008, 1.22)
+RESULT 6|flow|6       kw=[1.008, 1.256, 1.273, 1.267, 1.207] starts=[8, 9, 9, 9, 24] inside=[8, 7, 8, 8, 23] kwh=17.55 planned=16.8 warmer=(-0.134, 0.23)
+RESULT 6|flow|7       kw=[1.053, 1.176, 1.174, 1.185, 1.093] starts=[8, 9, 9, 9, 24] inside=[8, 8, 8, 8, 23] kwh=16.42 planned=16.8 warmer=(-0.15, -0.14)
+-- bflow-6-8
+RESULT 6|flow|8       kw=[1.377, 1.666, 1.658, 1.663, 1.771] starts=[14, 15, 15, 15, 39] inside=[14, 14, 14, 14, 38] kwh=23.91 planned=16.8 warmer=(0.0, 2.2)
+RESULT 6|flow|9       kw=[1.364, 1.604, 1.613, 1.621, 1.629] starts=[14, 15, 14, 14, 41] inside=[14, 14, 13, 13, 40] kwh=22.8 planned=16.8 warmer=(0.0, 1.84)
+RESULT 6|flow|10      kw=[1.022, 1.07, 1.076, 1.076, 0.969] starts=[9, 10, 10, 10, 29] inside=[9, 8, 8, 8, 27] kwh=15.4 planned=16.8 warmer=(-0.472, -0.46)
+RESULT 6|flow|11      kw=[1.021, 1.055, 1.09, 1.079, 0.97] starts=[9, 10, 11, 10, 30] inside=[9, 8, 9, 8, 28] kwh=15.34 planned=16.8 warmer=(-0.483, -0.48)
+== ecbe8108, Flow
+-- r2flow-4-0
+RESULT 4|flow|0       kw=[2.335, 2.346, 2.346, 2.344, 2.369] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.66 planned=35.0 warmer=(-0.404, -0.4)
+RESULT 4|flow|1       kw=[2.332, 2.353, 2.339, 2.349, 2.376] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.72 planned=35.0 warmer=(-0.384, -0.38)
+RESULT 4|flow|2       kw=[2.335, 2.346, 2.346, 2.344, 2.369] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.66 planned=35.0 warmer=(-0.404, -0.4)
+RESULT 4|flow|3       kw=[2.332, 2.353, 2.339, 2.349, 2.376] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.72 planned=35.0 warmer=(-0.384, -0.38)
+-- r2flow-4-4
+RESULT 4|flow|4       kw=[2.342, 2.353, 2.353, 2.35, 2.372] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.8 planned=35.0 warmer=(-0.365, -0.36)
+RESULT 4|flow|5       kw=[2.344, 2.352, 2.353, 2.349, 2.379] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.84 planned=35.0 warmer=(-0.35, -0.35)
+RESULT 4|flow|6       kw=[2.342, 2.353, 2.353, 2.35, 2.372] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.8 planned=35.0 warmer=(-0.365, -0.36)  WORSE run 5 draws 2.37, not 2.32
+RESULT 4|flow|7       kw=[2.344, 2.352, 2.353, 2.349, 2.379] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.84 planned=35.0 warmer=(-0.35, -0.35)  WORSE run 5 draws 2.38, not 2.29
+-- r2flow-4-8
+RESULT 4|flow|8       kw=[2.36, 2.363, 2.361, 2.361, 2.376] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.95 planned=35.0 warmer=(-0.323, -0.32)
+RESULT 4|flow|9       kw=[2.362, 2.361, 2.362, 2.36, 2.384] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=34.0 planned=35.0 warmer=(-0.307, -0.31)
+RESULT 4|flow|10      kw=[2.36, 2.363, 2.361, 2.361, 2.376] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.95 planned=35.0 warmer=(-0.323, -0.32)  WORSE run 5 draws 2.38, not 2.29
+RESULT 4|flow|11      kw=[2.362, 2.361, 2.362, 2.36, 2.384] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=34.0 planned=35.0 warmer=(-0.307, -0.31)  WORSE run 5 draws 2.38, not 2.29
+-- r2flow-6-0
+RESULT 6|flow|0       kw=[1.358, 1.366, 1.369, 1.365, 1.365] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=19.73 planned=16.8 warmer=(0.0, 0.88)  WORSE run 1 draws 1.36, not 1.14; run 2 draws 1.37, not 1.25; run 3 draws 1.37, not 1.25; run 4 draws 1.36, not 1.25; run 5 draws 1.36, not 1.28
+RESULT 6|flow|1       kw=[1.383, 1.391, 1.392, 1.392, 1.388] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=20.05 planned=16.8 warmer=(0.0, 0.98)  WORSE run 1 draws 1.38, not 1.13; run 2 draws 1.39, not 1.24; run 3 draws 1.39, not 1.24; run 4 draws 1.39, not 1.24; run 5 draws 1.39, not 1.25
+RESULT 6|flow|2       kw=[1.358, 1.367, 1.371, 1.366, 1.364] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=19.86 planned=16.8 warmer=(0.0, 0.92)  WORSE run 1 draws 1.36, not 0.99; run 2 draws 1.37, not 1.16; run 3 draws 1.37, not 1.16; run 4 draws 1.37, not 1.16; run 5 draws 1.36, not 1.06
+RESULT 6|flow|3       kw=[1.383, 1.389, 1.388, 1.389, 1.388] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=20.17 planned=16.8 warmer=(0.0, 1.01)  WORSE run 1 draws 1.38, not 1.06; run 2 draws 1.39, not 1.13; run 3 draws 1.39, not 1.13; run 4 draws 1.39, not 1.13; run 5 draws 1.39, not 0.99
+-- r2flow-6-4
+RESULT 6|flow|4       kw=[1.362, 1.376, 1.381, 1.377, 1.353] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=19.73 planned=16.8 warmer=(0.0, 0.88)  WORSE run 1 draws 1.36, not 1.28
+RESULT 6|flow|5       kw=[1.386, 1.413, 1.41, 1.417, 1.402] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=20.27 planned=16.8 warmer=(0.0, 1.04)  WORSE run 1 draws 1.39, not 1.20
+RESULT 6|flow|6       kw=[1.362, 1.375, 1.38, 1.376, 1.352] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=19.78 planned=16.8 warmer=(0.0, 0.89)  WORSE run 1 draws 1.36, not 1.01; run 2 draws 1.38, not 1.26; run 3 draws 1.38, not 1.27; run 4 draws 1.38, not 1.27; run 5 draws 1.35, not 1.21
+RESULT 6|flow|7       kw=[1.386, 1.409, 1.415, 1.413, 1.401] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=20.34 planned=16.8 warmer=(0.0, 1.06)  WORSE run 1 draws 1.39, not 1.05; run 2 draws 1.41, not 1.18; run 3 draws 1.42, not 1.17; run 4 draws 1.41, not 1.19; run 5 draws 1.40, not 1.09
+-- r2flow-6-8
+RESULT 6|flow|8       kw=[1.371, 1.415, 1.412, 1.412, 1.357] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=19.98 planned=16.8 warmer=(0.0, 0.95)
+RESULT 6|flow|9       kw=[1.438, 1.491, 1.475, 1.499, 1.428] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=20.97 planned=16.8 warmer=(0.0, 1.25)  WORSE run 1 draws 1.44, not 1.36
+RESULT 6|flow|10      kw=[1.371, 1.415, 1.412, 1.412, 1.357] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=19.98 planned=16.8 warmer=(0.0, 0.95)  WORSE run 1 draws 1.37, not 1.02; run 2 draws 1.42, not 1.07; run 3 draws 1.41, not 1.08; run 4 draws 1.41, not 1.08; run 5 draws 1.36, not 0.97
+RESULT 6|flow|11      kw=[1.438, 1.491, 1.475, 1.499, 1.428] starts=[1, 2, 2, 2, 2] inside=[1, 1, 1, 1, 1] kwh=20.97 planned=16.8 warmer=(0.0, 1.25)  WORSE run 1 draws 1.44, not 1.02; run 2 draws 1.49, not 1.05; run 3 draws 1.48, not 1.09; run 4 draws 1.50, not 1.08; run 5 draws 1.43, not 0.97
+== ecbe8108, Flow, PLAIN_LOOP=1
+-- plflow-4-0
+RESULT 4|flow|0       kw=[2.335, 2.346, 2.346, 2.344, 2.369] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.66 planned=35.0 warmer=(-0.404, -0.4)
+RESULT 4|flow|1       kw=[2.374, 2.331, 2.334, 2.379, 2.359] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.62 planned=35.0 warmer=(-0.417, -0.42)
+RESULT 4|flow|2       kw=[2.335, 2.346, 2.346, 2.344, 2.369] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.66 planned=35.0 warmer=(-0.404, -0.4)
+RESULT 4|flow|3       kw=[2.374, 2.331, 2.334, 2.379, 2.359] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.62 planned=35.0 warmer=(-0.417, -0.42)
+-- plflow-4-4
+RESULT 4|flow|4       kw=[2.342, 2.353, 2.353, 2.35, 2.372] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.8 planned=35.0 warmer=(-0.365, -0.36)
+RESULT 4|flow|5       kw=[2.346, 2.351, 2.35, 2.355, 2.378] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.85 planned=35.0 warmer=(-0.35, -0.35)
+RESULT 4|flow|6       kw=[2.342, 2.353, 2.353, 2.35, 2.372] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.8 planned=35.0 warmer=(-0.365, -0.36)  WORSE run 5 draws 2.37, not 2.32
+RESULT 4|flow|7       kw=[2.346, 2.351, 2.35, 2.355, 2.378] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.85 planned=35.0 warmer=(-0.35, -0.35)  WORSE run 5 draws 2.38, not 2.29
+-- plflow-4-8
+RESULT 4|flow|8       kw=[2.36, 2.363, 2.361, 2.361, 2.376] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.95 planned=35.0 warmer=(-0.323, -0.32)
+RESULT 4|flow|9       kw=[2.367, 2.637, 2.229, 2.791, 2.339] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=34.72 planned=35.0 warmer=(-0.106, -0.11)  WORSE run 4 draws 2.79, not 2.62
+RESULT 4|flow|10      kw=[2.36, 2.363, 2.361, 2.361, 2.376] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=33.95 planned=35.0 warmer=(-0.323, -0.32)  WORSE run 5 draws 2.38, not 2.29
+RESULT 4|flow|11      kw=[2.367, 2.637, 2.229, 2.791, 2.339] starts=[1, 1, 1, 1, 1] inside=[1, 0, 0, 0, 0] kwh=34.72 planned=35.0 warmer=(-0.106, -0.11)  WORSE run 2 draws 2.64, not 2.52; run 4 draws 2.79, not 2.52
+-- plflow-6-0
+RESULT 6|flow|0       kw=[1.202, 1.296, 1.27, 1.205, 1.659] starts=[3, 3, 4, 4, 4] inside=[3, 2, 3, 3, 3] kwh=20.57 planned=16.8 warmer=(-0.019, 1.23)  WORSE run 1 draws 1.20, not 1.14; run 2 draws 1.30, not 1.25; run 5 draws 1.66, not 1.28
+RESULT 6|flow|1       kw=[1.349, 1.35, 1.299, 1.298, 1.44] starts=[2, 3, 4, 4, 4] inside=[2, 2, 3, 3, 3] kwh=19.9 planned=16.8 warmer=(0.0, 0.95)  WORSE run 1 draws 1.35, not 1.13; run 2 draws 1.35, not 1.24; run 3 draws 1.30, not 1.24; run 4 draws 1.30, not 1.24; run 5 draws 1.44, not 1.25
+RESULT 6|flow|2       kw=[1.202, 1.309, 1.525, 1.285, 1.221] starts=[3, 3, 4, 3, 3] inside=[3, 2, 3, 2, 2] kwh=18.74 planned=16.8 warmer=(-0.019, 0.57)  WORSE run 1 draws 1.20, not 0.99; run 2 draws 1.31, not 1.16; run 3 draws 1.52, not 1.16; run 4 draws 1.28, not 1.16; run 5 draws 1.22, not 1.06
+RESULT 6|flow|3       kw=[1.349, 1.34, 1.322, 1.292, 1.427] starts=[2, 3, 3, 4, 4] inside=[2, 2, 2, 3, 3] kwh=19.96 planned=16.8 warmer=(0.0, 0.97)  WORSE run 1 draws 1.35, not 1.06; run 2 draws 1.34, not 1.13; run 3 draws 1.32, not 1.13; run 4 draws 1.29, not 1.13; run 5 draws 1.43, not 0.99
+-- plflow-6-4
+RESULT 6|flow|4       kw=[1.349, 1.323, 1.387, 1.346, 2.872] starts=[2, 3, 4, 3, 4] inside=[2, 2, 3, 2, 3] kwh=28.64 planned=16.8 warmer=(-0.01, 3.92)  WORSE run 1 draws 1.35, not 1.28; run 5 draws 2.87, not 1.55
+RESULT 6|flow|5       kw=[1.345, 1.395, 1.396, 1.396, 1.46] starts=[3, 4, 4, 4, 4] inside=[3, 3, 3, 3, 3] kwh=20.43 planned=16.8 warmer=(0.0, 1.11)  WORSE run 1 draws 1.34, not 1.20
+RESULT 6|flow|6       kw=[1.349, 1.358, 1.335, 1.392, 1.408] starts=[2, 3, 3, 3, 3] inside=[2, 2, 2, 2, 2] kwh=20.02 planned=16.8 warmer=(-0.01, 0.98)  WORSE run 1 draws 1.35, not 1.01; run 2 draws 1.36, not 1.26; run 3 draws 1.33, not 1.27; run 4 draws 1.39, not 1.27; run 5 draws 1.41, not 1.21
+RESULT 6|flow|7       kw=[1.345, 1.421, 1.407, 1.403, 1.464] starts=[3, 4, 4, 4, 4] inside=[3, 3, 3, 3, 3] kwh=20.64 planned=16.8 warmer=(0.0, 1.17)  WORSE run 1 draws 1.34, not 1.05; run 2 draws 1.42, not 1.18; run 3 draws 1.41, not 1.17; run 4 draws 1.40, not 1.19; run 5 draws 1.46, not 1.09
+-- plflow-6-8
+RESULT 6|flow|8       kw=[2.665, 2.806, 1.525, 1.433, 1.391] starts=[4, 4, 2, 3, 3] inside=[4, 3, 1, 2, 2] kwh=25.67 planned=16.8 warmer=(-0.019, 2.47)  WORSE run 1 draws 2.67, not 1.38; run 2 draws 2.81, not 1.67
+RESULT 6|flow|9       kw=[1.461, 1.491, 1.491, 1.491, 1.45] starts=[3, 4, 4, 4, 4] inside=[3, 3, 3, 3, 3] kwh=21.17 planned=16.8 warmer=(0.0, 1.31)  WORSE run 1 draws 1.46, not 1.36
+RESULT 6|flow|10      kw=[3.409, 3.202, 3.202, 3.202, 3.658] starts=[3, 3, 3, 3, 3] inside=[3, 3, 3, 3, 3] kwh=47.97 planned=16.8 warmer=(-0.019, 9.57)  WORSE run 1 draws 3.41, not 1.02; run 2 draws 3.20, not 1.07; run 3 draws 3.20, not 1.08; run 4 draws 3.20, not 1.08; run 5 draws 3.66, not 0.97
+RESULT 6|flow|11      kw=[1.461, 1.445, 1.362, 1.365, 1.418] starts=[3, 5, 7, 7, 7] inside=[3, 4, 6, 6, 6] kwh=20.37 planned=16.8 warmer=(0.0, 1.07)  WORSE run 1 draws 1.46, not 1.02; run 2 draws 1.45, not 1.05; run 3 draws 1.36, not 1.09; run 4 draws 1.36, not 1.08; run 5 draws 1.42, not 0.97
+== ecbe8108, Return, 25
+-- r2-4x1-5
+RESULT 5|ret_cold|0   kw=[2.149, 1.597, 1.611, 1.607] starts=[2, 3, 3, 3] inside=[2, 1, 1, 1] kwh=15.23 planned=6.4 warmer=(-0.001, 2.75)
+RESULT 5|ret_cold|1   kw=[2.169, 1.59, 1.619, 1.606] starts=[2, 3, 3, 3] inside=[2, 1, 1, 1] kwh=15.21 planned=6.4 warmer=(-0.001, 2.75)
+RESULT 5|ret_cold|2   kw=[4.106, 4.269, 4.27, 4.269] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=21.57 planned=6.4 warmer=(-0.001, 4.74)
+RESULT 5|ret_cold|3   kw=[4.251, 4.437, 4.434, 4.434] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=22.27 planned=6.4 warmer=(-0.001, 4.96)
+RESULT 5|ret_cold|4   kw=[4.106, 4.253, 4.258, 4.257] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=22.03 planned=6.4 warmer=(-0.001, 4.88)
+RESULT 5|ret_cold|5   kw=[4.251, 4.455, 4.45, 4.451] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=22.69 planned=6.4 warmer=(-0.001, 5.09)
+RESULT 5|ret_cold|6   kw=[2.218, 1.492, 1.502, 1.47] starts=[2, 3, 3, 3] inside=[2, 1, 1, 1] kwh=15.64 planned=6.4 warmer=(0.0, 2.88)
+RESULT 5|ret_cold|7   kw=[2.229, 1.683, 2.917, 2.251] starts=[2, 3, 3, 3] inside=[2, 1, 1, 2] kwh=16.62 planned=6.4 warmer=(0.0, 3.18)
+RESULT 5|ret_cold|8   kw=[3.897, 3.966, 3.965, 3.964] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=20.48 planned=6.4 warmer=(0.0, 4.39)
+RESULT 5|ret_cold|9   kw=[4.116, 4.238, 4.238, 4.238] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=21.4 planned=6.4 warmer=(0.0, 4.68)
+RESULT 5|ret_cold|10  kw=[3.897, 3.957, 3.963, 3.962] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=20.71 planned=6.4 warmer=(0.0, 4.46)
+RESULT 5|ret_cold|11  kw=[4.116, 4.22, 4.227, 4.248] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=21.65 planned=6.4 warmer=(0.0, 4.76)
+-- r2-4x1-8
+RESULT 8|ret_cold|0   kw=[5.431, 3.244, 3.681, 3.663] starts=[1, 3, 3, 3] inside=[1, 2, 2, 2] kwh=22.36 planned=12.0 warmer=(-0.015, 3.17)
+RESULT 8|ret_cold|1   kw=[3.291, 3.735, 3.711, 3.711] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=20.73 planned=12.0 warmer=(-0.014, 2.73)
+RESULT 8|ret_cold|2   kw=[5.431, 6.351, 5.771, 6.154] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=30.13 planned=12.0 warmer=(-0.015, 5.69)
+RESULT 8|ret_cold|3   kw=[6.135, 6.601, 6.285, 6.469] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=31.85 planned=12.0 warmer=(-0.014, 6.21)
+RESULT 8|ret_cold|4   kw=[5.431, 6.122, 5.654, 5.98] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=30.06 planned=12.0 warmer=(-0.015, 5.66)
+RESULT 8|ret_cold|5   kw=[6.135, 6.313, 6.202, 6.243] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=31.67 planned=12.0 warmer=(-0.014, 6.16)
+RESULT 8|ret_cold|6   kw=[3.694, 3.843, 3.84, 3.837] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=21.2 planned=12.0 warmer=(-0.002, 2.86)
+RESULT 8|ret_cold|7   kw=[3.798, 3.965, 3.964, 3.967] starts=[2, 3, 3, 3] inside=[2, 2, 2, 2] kwh=21.84 planned=12.0 warmer=(-0.002, 3.07)
+RESULT 8|ret_cold|8   kw=[7.097, 7.088, 7.11, 7.09] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=34.73 planned=12.0 warmer=(-0.002, 7.1)
+RESULT 8|ret_cold|9   kw=[7.214, 7.345, 7.29, 7.299] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=35.48 planned=12.0 warmer=(-0.002, 7.33)
+RESULT 8|ret_cold|10  kw=[7.097, 7.092, 7.083, 7.082] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=34.95 planned=12.0 warmer=(-0.002, 7.16)
+RESULT 8|ret_cold|11  kw=[7.214, 7.25, 7.292, 7.263] starts=[1, 2, 2, 2] inside=[1, 1, 1, 1] kwh=35.66 planned=12.0 warmer=(-0.002, 7.39)
+== main, re-solve 30 min, surplus credited, 15
+-- b-solve1-3x3-5
+RESULT 5|ret_cold|0   kw=[1.804, 1.589, 1.59] starts=[4, 3, 3] inside=[4, 3, 3] kwh=14.95 planned=14.4 warmer=(-0.0, 0.1)
+RESULT 5|ret_cold|3   kw=[1.907, 1.539, 1.549] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.98 planned=14.4 warmer=(-0.0, 0.1)
+RESULT 5|ret_cold|6   kw=[1.99, 1.327, 1.581] starts=[4, 3, 4] inside=[4, 3, 4] kwh=14.7 planned=14.4 warmer=(0.0, 0.01)
+RESULT 5|ret_cold|8   kw=[1.728, 1.593, 1.387] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.12 planned=14.4 warmer=(-0.174, -0.17)
+RESULT 5|ret_cold|10  kw=[1.728, 1.593, 1.387] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.12 planned=14.4 warmer=(-0.174, -0.17)
+RESULT 5|ret_cold|11  kw=[1.807, 1.519, 1.524] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.55 planned=14.4 warmer=(-0.036, -0.04)
+-- b-solve1-3x3-8
+RESULT 8|ret_cold|0   kw=[2.995, 3.019, 3.019] starts=[4, 4, 4] inside=[4, 4, 4] kwh=27.1 planned=27.0 warmer=(-0.057, -0.06)
+RESULT 8|ret_cold|3   kw=[3.388, 3.071, 3.414] starts=[2, 1, 2] inside=[2, 1, 2] kwh=29.62 planned=27.0 warmer=(-0.005, 0.74)
+RESULT 8|ret_cold|6   kw=[3.001, 3.0, 3.0] starts=[4, 4, 4] inside=[4, 4, 4] kwh=27.0 planned=27.0 warmer=(-0.097, -0.1)
+RESULT 8|ret_cold|8   kw=[3.215, 3.248, 2.79] starts=[2, 2, 2] inside=[2, 2, 2] kwh=27.76 planned=27.0 warmer=(0.0, 0.11)
+RESULT 8|ret_cold|10  kw=[3.032, 3.062, 3.064] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.47 planned=27.0 warmer=(-0.006, 0.04)
+RESULT 8|ret_cold|11  kw=[3.399, 2.95, 2.907] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.77 planned=27.0 warmer=(0.0, 0.1)
+-- b-solve1-4x1-5
+RESULT 5|ret_cold|0   kw=[1.683, 1.817, 1.817, 1.817] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=7.13 planned=6.4 warmer=(-0.0, 0.22)
+RESULT 5|ret_cold|3   kw=[2.29, 2.336, 1.092, 2.336] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.05 planned=6.4 warmer=(-0.0, 0.49)
+RESULT 5|ret_cold|6   kw=[1.963, 1.975, 1.975, 1.975] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=7.89 planned=6.4 warmer=(0.0, 0.45)
+RESULT 5|ret_cold|8   kw=[2.366, 2.406, 1.207, 2.406] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.38 planned=6.4 warmer=(0.0, 0.6)
+RESULT 5|ret_cold|10  kw=[2.366, 2.406, 1.207, 2.406] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.38 planned=6.4 warmer=(0.0, 0.6)
+RESULT 5|ret_cold|11  kw=[2.378, 2.428, 1.208, 2.427] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=8.44 planned=6.4 warmer=(0.0, 0.61)
+-- b-solve1-4x1-8
+RESULT 8|ret_cold|0   kw=[4.36, 2.738, 2.739, 2.739] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.58 planned=12.0 warmer=(-0.004, 0.11)
+RESULT 8|ret_cold|3   kw=[4.341, 2.819, 2.82, 2.82] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=12.8 planned=12.0 warmer=(-0.005, 0.18)
+RESULT 8|ret_cold|6   kw=[4.362, 3.043, 3.044, 3.044] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=13.49 planned=12.0 warmer=(0.0, 0.4)
+RESULT 8|ret_cold|8   kw=[5.003, 3.04, 3.04, 3.04] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=14.12 planned=12.0 warmer=(0.0, 0.58)
+RESULT 8|ret_cold|10  kw=[3.781, 3.826, 3.826, 1.9] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=13.33 planned=12.0 warmer=(0.0, 0.33)
+RESULT 8|ret_cold|11  kw=[3.808, 3.861, 3.861, 1.899] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=13.43 planned=12.0 warmer=(0.0, 0.36)
+== proposal, the same
+-- o3-solve1-3x3-5
+RESULT 5|ret_cold|0   kw=[1.602, 1.613, 1.585] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.4 planned=14.4 warmer=(-0.07, -0.07)
+RESULT 5|ret_cold|3   kw=[1.602, 1.613, 1.585] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.4 planned=14.4 warmer=(-0.07, -0.07)  WORSE run 2 draws 1.61, not 1.54
+RESULT 5|ret_cold|6   kw=[1.593, 1.624, 1.624] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.52 planned=14.4 warmer=(-0.032, -0.03)  WORSE run 2 draws 1.62, not 1.33
+RESULT 5|ret_cold|8   kw=[1.593, 1.624, 1.624] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.52 planned=14.4 warmer=(-0.032, -0.03)  WORSE run 3 draws 1.62, not 1.39
+RESULT 5|ret_cold|10  kw=[1.593, 1.624, 1.624] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.52 planned=14.4 warmer=(-0.032, -0.03)  WORSE run 3 draws 1.62, not 1.39
+RESULT 5|ret_cold|11  kw=[1.593, 1.624, 1.624] starts=[1, 1, 1] inside=[1, 1, 1] kwh=14.52 planned=14.4 warmer=(-0.032, -0.03)  WORSE run 2 draws 1.62, not 1.52; run 3 draws 1.62, not 1.52
+-- o3-solve1-3x3-8
+RESULT 8|ret_cold|0   kw=[3.025, 3.044, 3.044] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.34 planned=27.0 warmer=(-0.02, -0.01)
+RESULT 8|ret_cold|3   kw=[3.025, 3.044, 3.044] starts=[1, 1, 1] inside=[1, 1, 1] kwh=27.34 planned=27.0 warmer=(-0.019, -0.01)
+RESULT 8|ret_cold|6   kw=[3.118, 2.899, 2.899] starts=[1, 1, 1] inside=[1, 1, 1] kwh=26.75 planned=27.0 warmer=(-0.213, -0.21)  WORSE run 1 draws 3.12, not 3.00
+RESULT 8|ret_cold|8   kw=[3.118, 2.899, 2.899] starts=[1, 1, 1] inside=[1, 1, 1] kwh=26.75 planned=27.0 warmer=(-0.213, -0.21)  WORSE run 3 draws 2.90, not 2.79
+RESULT 8|ret_cold|10  kw=[3.118, 2.899, 2.899] starts=[1, 1, 1] inside=[1, 1, 1] kwh=26.75 planned=27.0 warmer=(-0.213, -0.21)  WORSE run 1 draws 3.12, not 3.03
+RESULT 8|ret_cold|11  kw=[3.118, 2.899, 2.899] starts=[1, 1, 1] inside=[1, 1, 1] kwh=26.75 planned=27.0 warmer=(-0.214, -0.21)
+-- o3-solve1-4x1-5
+RESULT 5|ret_cold|0   kw=[1.641, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|3   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)  WORSE run 3 draws 1.68, not 1.09
+RESULT 5|ret_cold|6   kw=[1.696, 1.707, 1.707, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)
+RESULT 5|ret_cold|8   kw=[1.696, 1.707, 1.707, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)  WORSE run 3 draws 1.71, not 1.21
+RESULT 5|ret_cold|10  kw=[1.696, 1.707, 1.707, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)  WORSE run 3 draws 1.71, not 1.21
+RESULT 5|ret_cold|11  kw=[1.695, 1.708, 1.708, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)  WORSE run 3 draws 1.71, not 1.21
+-- o3-solve1-4x1-8
+RESULT 8|ret_cold|0   kw=[3.074, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.5 planned=12.0 warmer=(-0.004, 0.14)  WORSE run 2 draws 3.14, not 2.74; run 3 draws 3.14, not 2.74; run 4 draws 3.14, not 2.74
+RESULT 8|ret_cold|3   kw=[3.075, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.51 planned=12.0 warmer=(-0.005, 0.14)  WORSE run 2 draws 3.14, not 2.82; run 3 draws 3.14, not 2.82; run 4 draws 3.14, not 2.82
+RESULT 8|ret_cold|6   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)  WORSE run 2 draws 3.10, not 3.04; run 3 draws 3.10, not 3.04; run 4 draws 3.10, not 3.04
+RESULT 8|ret_cold|8   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)  WORSE run 2 draws 3.10, not 3.04; run 3 draws 3.10, not 3.04; run 4 draws 3.10, not 3.04
+RESULT 8|ret_cold|10  kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)  WORSE run 4 draws 3.10, not 1.90
+RESULT 8|ret_cold|11  kw=[3.086, 3.099, 3.099, 3.099] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.38 planned=12.0 warmer=(0.0, 0.1)  WORSE run 4 draws 3.10, not 1.90
+== main, re-solve 30 min, not credited
+-- b-solve0-3x3-5
+RESULT 5|ret_cold|0   kw=[4.069, 4.089, 4.087] starts=[4, 4, 4] inside=[4, 4, 4] kwh=36.74 planned=14.4 warmer=(-0.0, 7.22)
+RESULT 5|ret_cold|3   kw=[4.454, 4.565, 4.54] starts=[1, 1, 1] inside=[1, 1, 1] kwh=40.68 planned=14.4 warmer=(-0.0, 8.48)
+RESULT 5|ret_cold|6   kw=[3.883, 3.842, 3.858] starts=[5, 5, 5] inside=[5, 5, 5] kwh=34.75 planned=14.4 warmer=(0.0, 6.56)
+RESULT 5|ret_cold|8   kw=[3.342, 3.349, 3.341] starts=[1, 1, 1] inside=[1, 1, 1] kwh=30.09 planned=14.4 warmer=(0.0, 5.05)
+RESULT 5|ret_cold|10  kw=[3.342, 3.349, 3.341] starts=[1, 1, 1] inside=[1, 1, 1] kwh=30.09 planned=14.4 warmer=(0.0, 5.05)
+RESULT 5|ret_cold|11  kw=[4.15, 4.119, 4.064] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.0 planned=14.4 warmer=(0.0, 7.28)
+-- b-solve0-3x3-8
+RESULT 8|ret_cold|0   kw=[5.023, 5.313, 5.344] starts=[6, 5, 5] inside=[6, 5, 5] kwh=47.04 planned=27.0 warmer=(-0.004, 6.48)
+RESULT 8|ret_cold|3   kw=[6.269, 6.307, 6.311] starts=[3, 2, 2] inside=[3, 2, 2] kwh=56.66 planned=27.0 warmer=(-0.005, 9.57)
+RESULT 8|ret_cold|6   kw=[5.346, 5.323, 5.323] starts=[7, 7, 7] inside=[7, 7, 7] kwh=47.98 planned=27.0 warmer=(0.0, 6.76)
+RESULT 8|ret_cold|8   kw=[5.501, 5.506, 5.468] starts=[2, 2, 2] inside=[2, 2, 2] kwh=49.43 planned=27.0 warmer=(0.0, 7.21)
+RESULT 8|ret_cold|10  kw=[5.71, 5.664, 5.64] starts=[1, 1, 1] inside=[1, 1, 1] kwh=51.04 planned=27.0 warmer=(0.0, 7.75)
+RESULT 8|ret_cold|11  kw=[6.478, 6.589, 6.387] starts=[1, 1, 1] inside=[1, 1, 1] kwh=58.36 planned=27.0 warmer=(0.0, 10.1)
+-- b-solve0-4x1-5
+RESULT 5|ret_cold|0   kw=[3.502, 3.587, 3.624, 3.587] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=14.3 planned=6.4 warmer=(-0.0, 2.46)
+RESULT 5|ret_cold|3   kw=[4.614, 4.694, 4.695, 4.695] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.7 planned=6.4 warmer=(-0.0, 3.83)
+RESULT 5|ret_cold|6   kw=[3.97, 3.984, 3.984, 3.984] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=15.92 planned=6.4 warmer=(0.0, 2.97)
+RESULT 5|ret_cold|8   kw=[4.076, 4.164, 4.158, 4.159] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=16.56 planned=6.4 warmer=(0.0, 3.16)
+RESULT 5|ret_cold|10  kw=[4.076, 4.164, 4.158, 4.159] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=16.56 planned=6.4 warmer=(0.0, 3.16)
+RESULT 5|ret_cold|11  kw=[4.451, 4.556, 4.56, 4.559] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.13 planned=6.4 warmer=(0.0, 3.66)
+-- b-solve0-4x1-8
+RESULT 8|ret_cold|0   kw=[5.253, 5.402, 5.402, 5.402] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=21.46 planned=12.0 warmer=(-0.004, 2.95)
+RESULT 8|ret_cold|3   kw=[6.331, 6.403, 6.403, 6.403] starts=[2, 2, 2, 2] inside=[2, 2, 2, 2] kwh=25.54 planned=12.0 warmer=(-0.005, 4.22)
+RESULT 8|ret_cold|6   kw=[6.124, 6.136, 6.136, 6.136] starts=[3, 3, 3, 3] inside=[3, 3, 3, 3] kwh=24.53 planned=12.0 warmer=(0.0, 3.9)
+RESULT 8|ret_cold|8   kw=[6.753, 6.125, 6.125, 6.125] starts=[2, 3, 3, 3] inside=[2, 3, 3, 3] kwh=25.13 planned=12.0 warmer=(0.0, 4.07)
+RESULT 8|ret_cold|10  kw=[6.784, 6.897, 6.898, 6.898] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=27.48 planned=12.0 warmer=(0.0, 4.82)
+RESULT 8|ret_cold|11  kw=[7.12, 7.292, 7.284, 7.286] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=28.98 planned=12.0 warmer=(0.0, 5.29)
+== proposal, the same
+-- o3-solve0-3x3-5
+RESULT 5|ret_cold|0   kw=[3.241, 3.246, 3.246] starts=[1, 1, 1] inside=[1, 1, 1] kwh=29.2 planned=14.4 warmer=(-0.0, 4.71)
+RESULT 5|ret_cold|3   kw=[3.241, 3.246, 3.246] starts=[1, 1, 1] inside=[1, 1, 1] kwh=29.2 planned=14.4 warmer=(-0.0, 4.71)
+RESULT 5|ret_cold|6   kw=[3.287, 3.289, 3.289] starts=[1, 1, 1] inside=[1, 1, 1] kwh=29.6 planned=14.4 warmer=(0.0, 4.83)
+RESULT 5|ret_cold|8   kw=[3.287, 3.289, 3.289] starts=[1, 1, 1] inside=[1, 1, 1] kwh=29.6 planned=14.4 warmer=(0.0, 4.83)
+RESULT 5|ret_cold|10  kw=[3.287, 3.289, 3.289] starts=[1, 1, 1] inside=[1, 1, 1] kwh=29.6 planned=14.4 warmer=(0.0, 4.83)
+RESULT 5|ret_cold|11  kw=[3.287, 3.289, 3.289] starts=[1, 1, 1] inside=[1, 1, 1] kwh=29.59 planned=14.4 warmer=(0.0, 4.83)
+-- o3-solve0-3x3-8
+RESULT 8|ret_cold|0   kw=[5.134, 5.126, 5.125] starts=[2, 2, 2] inside=[2, 2, 2] kwh=46.16 planned=27.0 warmer=(-0.004, 6.1)  WORSE run 1 draws 5.13, not 5.02
+RESULT 8|ret_cold|3   kw=[5.124, 5.13, 5.13] starts=[2, 2, 2] inside=[2, 2, 2] kwh=46.15 planned=27.0 warmer=(-0.005, 6.1)
+RESULT 8|ret_cold|6   kw=[5.414, 5.426, 5.426] starts=[2, 2, 2] inside=[2, 2, 2] kwh=48.8 planned=27.0 warmer=(0.0, 6.95)  WORSE run 1 draws 5.41, not 5.35; run 2 draws 5.43, not 5.32; run 3 draws 5.43, not 5.32
+RESULT 8|ret_cold|8   kw=[5.391, 5.395, 5.395] starts=[2, 2, 2] inside=[2, 2, 2] kwh=48.54 planned=27.0 warmer=(0.0, 6.87)
+RESULT 8|ret_cold|10  kw=[5.379, 5.381, 5.381] starts=[2, 2, 2] inside=[2, 2, 2] kwh=48.42 planned=27.0 warmer=(0.0, 6.83)  WORSE 6 starts, not 3
+RESULT 8|ret_cold|11  kw=[5.392, 5.382, 5.382] starts=[2, 2, 2] inside=[2, 2, 2] kwh=48.47 planned=27.0 warmer=(0.0, 6.84)  WORSE 6 starts, not 3
+-- o3-solve0-4x1-5
+RESULT 5|ret_cold|0   kw=[1.641, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|3   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|6   kw=[1.696, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|8   kw=[1.696, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|10  kw=[1.696, 1.707, 1.707, 1.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+RESULT 5|ret_cold|11  kw=[1.695, 1.708, 1.708, 1.708] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.82 planned=6.4 warmer=(0.0, 0.12)
+-- o3-solve0-4x1-8
+RESULT 8|ret_cold|0   kw=[3.074, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.5 planned=12.0 warmer=(-0.004, 0.14)
+RESULT 8|ret_cold|3   kw=[3.075, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.51 planned=12.0 warmer=(-0.005, 0.14)
+RESULT 8|ret_cold|6   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|8   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|10  kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)
+RESULT 8|ret_cold|11  kw=[3.086, 3.099, 3.099, 3.099] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.38 planned=12.0 warmer=(0.0, 0.1)
+== credited, counted from the run's opening
+-- o-solve1-3x3-5
+RESULT 5|ret_cold|0   kw=[1.214, 1.474, 1.474] starts=[1, 1, 1] inside=[1, 1, 1] kwh=12.49 planned=14.4 warmer=(-0.666, -0.67)
+RESULT 5|ret_cold|3   kw=[1.213, 1.474, 1.474] starts=[1, 1, 1] inside=[1, 1, 1] kwh=12.48 planned=14.4 warmer=(-0.667, -0.67)
+RESULT 5|ret_cold|6   kw=[1.093, 1.597, 1.458] starts=[1, 1, 1] inside=[1, 1, 1] kwh=12.44 planned=14.4 warmer=(-0.675, -0.68)  WORSE run 2 draws 1.60, not 1.33
+RESULT 5|ret_cold|8   kw=[1.093, 1.597, 1.458] starts=[1, 1, 1] inside=[1, 1, 1] kwh=12.44 planned=14.4 warmer=(-0.675, -0.68)  WORSE run 3 draws 1.46, not 1.39
+RESULT 5|ret_cold|10  kw=[1.093, 1.597, 1.458] starts=[1, 1, 1] inside=[1, 1, 1] kwh=12.44 planned=14.4 warmer=(-0.675, -0.68)  WORSE run 3 draws 1.46, not 1.39
+RESULT 5|ret_cold|11  kw=[1.093, 1.597, 1.457] starts=[1, 1, 1] inside=[1, 1, 1] kwh=12.44 planned=14.4 warmer=(-0.676, -0.68)  WORSE run 2 draws 1.60, not 1.52
+-- o-solve1-3x3-8
+RESULT 8|ret_cold|0   kw=[2.536, 2.556, 2.556] starts=[1, 1, 1] inside=[1, 1, 1] kwh=22.95 planned=27.0 warmer=(-1.416, -1.42)
+RESULT 8|ret_cold|3   kw=[2.536, 2.557, 2.557] starts=[1, 1, 1] inside=[1, 1, 1] kwh=22.95 planned=27.0 warmer=(-1.415, -1.41)
+RESULT 8|ret_cold|6   kw=[2.274, 2.633, 2.633] starts=[1, 1, 1] inside=[1, 1, 1] kwh=22.62 planned=27.0 warmer=(-1.504, -1.5)
+RESULT 8|ret_cold|8   kw=[2.274, 2.633, 2.633] starts=[1, 1, 1] inside=[1, 1, 1] kwh=22.62 planned=27.0 warmer=(-1.504, -1.5)
+RESULT 8|ret_cold|10  kw=[2.274, 2.633, 2.633] starts=[1, 1, 1] inside=[1, 1, 1] kwh=22.62 planned=27.0 warmer=(-1.504, -1.5)
+RESULT 8|ret_cold|11  kw=[2.273, 2.633, 2.633] starts=[1, 1, 1] inside=[1, 1, 1] kwh=22.62 planned=27.0 warmer=(-1.505, -1.5)
+-- o-solve1-4x1-5
+RESULT 5|ret_cold|0   kw=[1.641, 1.675, 1.675, 1.675] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)
+RESULT 5|ret_cold|3   kw=[1.639, 1.676, 1.676, 1.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.67 planned=6.4 warmer=(-0.0, 0.07)  WORSE run 3 draws 1.68, not 1.09
+RESULT 5|ret_cold|6   kw=[1.696, 1.707, 1.707, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)
+RESULT 5|ret_cold|8   kw=[1.696, 1.707, 1.707, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)  WORSE run 3 draws 1.71, not 1.21
+RESULT 5|ret_cold|10  kw=[1.696, 1.707, 1.707, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)  WORSE run 3 draws 1.71, not 1.21
+RESULT 5|ret_cold|11  kw=[1.695, 1.708, 1.708, 1.291] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=6.4 planned=6.4 warmer=(-0.024, -0.02)  WORSE run 3 draws 1.71, not 1.21
+-- o-solve1-4x1-8
+RESULT 8|ret_cold|0   kw=[3.074, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.5 planned=12.0 warmer=(-0.004, 0.14)  WORSE run 2 draws 3.14, not 2.74; run 3 draws 3.14, not 2.74; run 4 draws 3.14, not 2.74
+RESULT 8|ret_cold|3   kw=[3.075, 3.144, 3.144, 3.144] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.51 planned=12.0 warmer=(-0.005, 0.14)  WORSE run 2 draws 3.14, not 2.82; run 3 draws 3.14, not 2.82; run 4 draws 3.14, not 2.82
+RESULT 8|ret_cold|6   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)  WORSE run 2 draws 3.10, not 3.04; run 3 draws 3.10, not 3.04; run 4 draws 3.10, not 3.04
+RESULT 8|ret_cold|8   kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)  WORSE run 2 draws 3.10, not 3.04; run 3 draws 3.10, not 3.04; run 4 draws 3.10, not 3.04
+RESULT 8|ret_cold|10  kw=[3.087, 3.1, 3.1, 3.1] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.39 planned=12.0 warmer=(0.0, 0.1)  WORSE run 4 draws 3.10, not 1.90
+RESULT 8|ret_cold|11  kw=[3.086, 3.099, 3.099, 3.099] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=12.38 planned=12.0 warmer=(0.0, 0.1)  WORSE run 4 draws 3.10, not 1.90
+== main, meter reporting every 10 min
+-- b-hold10-3x3-5
+RESULT 5|ret_cold|0   kw=[4.637, 4.93, 4.93] starts=[2, 1, 1] inside=[2, 1, 1] kwh=43.49 planned=14.4 warmer=(-0.0, 9.41)
+RESULT 5|ret_cold|3   kw=[4.521, 4.519, 4.471] starts=[1, 1, 1] inside=[1, 1, 1] kwh=40.53 planned=14.4 warmer=(-0.0, 8.43)
+RESULT 5|ret_cold|6   kw=[4.738, 4.98, 4.98] starts=[2, 1, 1] inside=[2, 1, 1] kwh=44.1 planned=14.4 warmer=(0.0, 9.6)
+RESULT 5|ret_cold|8   kw=[3.383, 3.384, 3.409] starts=[1, 1, 1] inside=[1, 1, 1] kwh=30.53 planned=14.4 warmer=(0.0, 5.2)
+RESULT 5|ret_cold|10  kw=[3.383, 3.384, 3.409] starts=[1, 1, 1] inside=[1, 1, 1] kwh=30.53 planned=14.4 warmer=(0.0, 5.2)
+RESULT 5|ret_cold|11  kw=[4.06, 4.199, 4.144] starts=[1, 1, 1] inside=[1, 1, 1] kwh=37.21 planned=14.4 warmer=(0.0, 7.36)
+-- b-hold10-3x3-8
+RESULT 8|ret_cold|0   kw=[6.217, 5.756, 5.859] starts=[3, 3, 3] inside=[3, 3, 3] kwh=53.49 planned=27.0 warmer=(-0.004, 8.5)
+RESULT 8|ret_cold|3   kw=[6.26, 5.882, 5.995] starts=[3, 3, 2] inside=[3, 3, 2] kwh=54.41 planned=27.0 warmer=(-0.005, 8.81)
+RESULT 8|ret_cold|6   kw=[5.972, 6.148, 6.151] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.81 planned=27.0 warmer=(0.0, 8.95)
+RESULT 8|ret_cold|8   kw=[6.036, 6.106, 6.096] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.71 planned=27.0 warmer=(0.0, 8.91)
+RESULT 8|ret_cold|10  kw=[5.709, 5.695, 5.681] starts=[1, 1, 1] inside=[1, 1, 1] kwh=51.25 planned=27.0 warmer=(0.0, 7.81)
+RESULT 8|ret_cold|11  kw=[6.551, 6.587, 6.674] starts=[1, 1, 1] inside=[1, 1, 1] kwh=59.44 planned=27.0 warmer=(0.0, 10.46)
+-- b-hold10-4x1-5
+RESULT 5|ret_cold|0   kw=[3.911, 4.841, 4.841, 4.841] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=18.43 planned=6.4 warmer=(-0.0, 3.78)
+RESULT 5|ret_cold|3   kw=[4.647, 4.706, 4.707, 4.707] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.77 planned=6.4 warmer=(-0.0, 3.86)
+RESULT 5|ret_cold|6   kw=[4.213, 4.957, 4.957, 4.957] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=19.08 planned=6.4 warmer=(0.0, 3.98)
+RESULT 5|ret_cold|8   kw=[4.159, 4.213, 4.204, 4.194] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=16.77 planned=6.4 warmer=(0.0, 3.23)
+RESULT 5|ret_cold|10  kw=[4.159, 4.213, 4.204, 4.194] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=16.77 planned=6.4 warmer=(0.0, 3.23)
+RESULT 5|ret_cold|11  kw=[4.475, 4.523, 4.532, 4.531] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=18.06 planned=6.4 warmer=(0.0, 3.63)
+-- b-hold10-4x1-8
+RESULT 8|ret_cold|0   kw=[6.078, 7.676, 7.676, 7.676] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=29.11 planned=12.0 warmer=(-0.004, 5.39)
+RESULT 8|ret_cold|3   kw=[6.116, 7.679, 7.679, 7.679] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=29.15 planned=12.0 warmer=(-0.005, 5.4)
+RESULT 8|ret_cold|6   kw=[6.59, 7.9, 7.9, 7.9] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=30.29 planned=12.0 warmer=(0.0, 5.74)
+RESULT 8|ret_cold|8   kw=[6.629, 7.9, 7.9, 7.9] starts=[2, 1, 1, 1] inside=[2, 1, 1, 1] kwh=30.33 planned=12.0 warmer=(0.0, 5.76)
+RESULT 8|ret_cold|10  kw=[6.84, 6.941, 6.938, 6.939] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=27.66 planned=12.0 warmer=(0.0, 4.88)
+RESULT 8|ret_cold|11  kw=[7.19, 7.203, 7.218, 7.216] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=28.83 planned=12.0 warmer=(0.0, 5.24)
+== proposal, the same
+-- o-hold10-3x3-5
+RESULT 5|ret_cold|0   kw=[1.714, 1.696, 1.668] starts=[1, 1, 1] inside=[1, 1, 1] kwh=15.23 planned=14.4 warmer=(-0.0, 0.2)
+RESULT 5|ret_cold|3   kw=[1.713, 1.696, 1.668] starts=[1, 1, 1] inside=[1, 1, 1] kwh=15.23 planned=14.4 warmer=(-0.0, 0.19)
+RESULT 5|ret_cold|6   kw=[1.704, 1.707, 1.707] starts=[1, 1, 1] inside=[1, 1, 1] kwh=15.36 planned=14.4 warmer=(0.0, 0.24)
+RESULT 5|ret_cold|8   kw=[1.704, 1.707, 1.707] starts=[1, 1, 1] inside=[1, 1, 1] kwh=15.36 planned=14.4 warmer=(0.0, 0.24)
+RESULT 5|ret_cold|10  kw=[1.704, 1.707, 1.707] starts=[1, 1, 1] inside=[1, 1, 1] kwh=15.36 planned=14.4 warmer=(0.0, 0.24)
+RESULT 5|ret_cold|11  kw=[1.704, 1.707, 1.707] starts=[1, 1, 1] inside=[1, 1, 1] kwh=15.35 planned=14.4 warmer=(0.0, 0.24)
+-- o-hold10-3x3-8
+RESULT 8|ret_cold|0   kw=[3.202, 3.177, 3.177] starts=[1, 1, 1] inside=[1, 1, 1] kwh=28.67 planned=27.0 warmer=(-0.004, 0.42)
+RESULT 8|ret_cold|3   kw=[3.203, 3.178, 3.178] starts=[1, 1, 1] inside=[1, 1, 1] kwh=28.68 planned=27.0 warmer=(-0.005, 0.42)
+RESULT 8|ret_cold|6   kw=[3.162, 3.166, 3.166] starts=[1, 1, 1] inside=[1, 1, 1] kwh=28.48 planned=27.0 warmer=(0.0, 0.36)
+RESULT 8|ret_cold|8   kw=[3.162, 3.166, 3.166] starts=[1, 1, 1] inside=[1, 1, 1] kwh=28.48 planned=27.0 warmer=(0.0, 0.36)
+RESULT 8|ret_cold|10  kw=[3.162, 3.166, 3.166] starts=[1, 1, 1] inside=[1, 1, 1] kwh=28.48 planned=27.0 warmer=(0.0, 0.36)
+RESULT 8|ret_cold|11  kw=[3.162, 3.166, 3.166] starts=[1, 1, 1] inside=[1, 1, 1] kwh=28.48 planned=27.0 warmer=(0.0, 0.35)
+-- o-hold10-4x1-5
+RESULT 5|ret_cold|0   kw=[1.974, 1.925, 1.925, 1.925] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=7.75 planned=6.4 warmer=(-0.0, 0.41)
+RESULT 5|ret_cold|3   kw=[1.973, 1.926, 1.926, 1.926] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=7.75 planned=6.4 warmer=(-0.0, 0.41)
+RESULT 5|ret_cold|6   kw=[1.946, 1.957, 1.957, 1.957] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=7.82 planned=6.4 warmer=(0.0, 0.43)
+RESULT 5|ret_cold|8   kw=[1.946, 1.957, 1.957, 1.957] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=7.82 planned=6.4 warmer=(0.0, 0.43)
+RESULT 5|ret_cold|10  kw=[1.946, 1.957, 1.957, 1.957] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=7.82 planned=6.4 warmer=(0.0, 0.43)
+RESULT 5|ret_cold|11  kw=[1.945, 1.958, 1.958, 1.958] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=7.82 planned=6.4 warmer=(0.0, 0.43)
+-- o-hold10-4x1-8
+RESULT 8|ret_cold|0   kw=[3.741, 3.677, 3.677, 3.677] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=14.77 planned=12.0 warmer=(-0.004, 0.85)
+RESULT 8|ret_cold|3   kw=[3.742, 3.677, 3.677, 3.677] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=14.77 planned=12.0 warmer=(-0.005, 0.85)
+RESULT 8|ret_cold|6   kw=[3.621, 3.634, 3.634, 3.634] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=14.52 planned=12.0 warmer=(0.0, 0.77)
+RESULT 8|ret_cold|8   kw=[3.621, 3.634, 3.634, 3.634] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=14.52 planned=12.0 warmer=(0.0, 0.77)
+RESULT 8|ret_cold|10  kw=[3.621, 3.634, 3.634, 3.634] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=14.52 planned=12.0 warmer=(0.0, 0.77)
+RESULT 8|ret_cold|11  kw=[3.62, 3.633, 3.633, 3.633] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=14.52 planned=12.0 warmer=(0.0, 0.77)
+== main, meter unread two minutes in three
+-- b-gone3-3x3-5
+RESULT 5|ret_cold|0   kw=[4.936, 4.93, 4.93] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.39 planned=14.4 warmer=(-0.0, 9.68)
+RESULT 5|ret_cold|3   kw=[4.935, 4.93, 4.93] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.39 planned=14.4 warmer=(-0.0, 9.68)
+RESULT 5|ret_cold|6   kw=[4.982, 4.98, 4.98] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.83 planned=14.4 warmer=(0.0, 9.82)
+RESULT 5|ret_cold|8   kw=[4.982, 4.98, 4.98] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.83 planned=14.4 warmer=(0.0, 9.82)
+RESULT 5|ret_cold|10  kw=[4.982, 4.98, 4.98] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.83 planned=14.4 warmer=(0.0, 9.82)
+RESULT 5|ret_cold|11  kw=[4.982, 4.981, 4.981] starts=[1, 1, 1] inside=[1, 1, 1] kwh=44.83 planned=14.4 warmer=(0.0, 9.82)
+-- b-gone3-3x3-8
+RESULT 8|ret_cold|0   kw=[5.91, 5.832, 5.828] starts=[3, 3, 3] inside=[3, 3, 3] kwh=52.71 planned=27.0 warmer=(-0.004, 8.25)
+RESULT 8|ret_cold|3   kw=[6.101, 5.973, 6.002] starts=[2, 2, 2] inside=[2, 2, 2] kwh=54.23 planned=27.0 warmer=(-0.005, 8.74)
+RESULT 8|ret_cold|6   kw=[6.131, 6.155, 6.155] starts=[3, 3, 3] inside=[3, 3, 3] kwh=55.33 planned=27.0 warmer=(0.0, 9.1)
+RESULT 8|ret_cold|8   kw=[6.111, 6.103, 6.099] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.94 planned=27.0 warmer=(0.0, 8.97)
+RESULT 8|ret_cold|10  kw=[6.071, 6.082, 6.088] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.72 planned=27.0 warmer=(0.0, 8.9)
+RESULT 8|ret_cold|11  kw=[6.112, 6.068, 6.082] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.78 planned=27.0 warmer=(0.0, 8.92)
+-- b-gone3-4x1-5
+RESULT 5|ret_cold|0   kw=[4.807, 4.841, 4.841, 4.841] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.33 planned=6.4 warmer=(-0.0, 4.03)
+RESULT 5|ret_cold|3   kw=[4.806, 4.841, 4.841, 4.841] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.33 planned=6.4 warmer=(-0.0, 4.03)
+RESULT 5|ret_cold|6   kw=[4.946, 4.957, 4.957, 4.957] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.82 planned=6.4 warmer=(0.0, 4.18)
+RESULT 5|ret_cold|8   kw=[4.946, 4.957, 4.957, 4.957] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.82 planned=6.4 warmer=(0.0, 4.18)
+RESULT 5|ret_cold|10  kw=[4.946, 4.957, 4.957, 4.957] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.82 planned=6.4 warmer=(0.0, 4.18)
+RESULT 5|ret_cold|11  kw=[4.945, 4.957, 4.957, 4.957] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.82 planned=6.4 warmer=(0.0, 4.18)
+-- b-gone3-4x1-8
+RESULT 8|ret_cold|0   kw=[7.607, 7.676, 7.676, 7.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=30.63 planned=12.0 warmer=(-0.004, 5.81)
+RESULT 8|ret_cold|3   kw=[7.608, 7.679, 7.679, 7.679] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=30.65 planned=12.0 warmer=(-0.005, 5.81)
+RESULT 8|ret_cold|6   kw=[7.887, 7.9, 7.9, 7.9] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.1)
+RESULT 8|ret_cold|8   kw=[7.887, 7.9, 7.9, 7.9] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.1)
+RESULT 8|ret_cold|10  kw=[7.887, 7.9, 7.9, 7.9] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.1)
+RESULT 8|ret_cold|11  kw=[7.886, 7.902, 7.902, 7.902] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.11)
+== proposal, the same
+-- o-gone3-3x3-5
+RESULT 5|ret_cold|0   kw=[4.741, 4.737, 4.737] starts=[1, 1, 1] inside=[1, 1, 1] kwh=42.65 planned=14.4 warmer=(-0.0, 9.11)
+RESULT 5|ret_cold|3   kw=[4.741, 4.738, 4.738] starts=[1, 1, 1] inside=[1, 1, 1] kwh=42.65 planned=14.4 warmer=(-0.0, 9.11)
+RESULT 5|ret_cold|6   kw=[4.704, 4.703, 4.703] starts=[1, 1, 1] inside=[1, 1, 1] kwh=42.33 planned=14.4 warmer=(0.0, 9.0)
+RESULT 5|ret_cold|8   kw=[4.704, 4.703, 4.703] starts=[1, 1, 1] inside=[1, 1, 1] kwh=42.33 planned=14.4 warmer=(0.0, 9.0)
+RESULT 5|ret_cold|10  kw=[4.704, 4.703, 4.703] starts=[1, 1, 1] inside=[1, 1, 1] kwh=42.33 planned=14.4 warmer=(0.0, 9.0)
+RESULT 5|ret_cold|11  kw=[4.704, 4.703, 4.703] starts=[1, 1, 1] inside=[1, 1, 1] kwh=42.33 planned=14.4 warmer=(0.0, 9.0)
+-- o-gone3-3x3-8
+RESULT 8|ret_cold|0   kw=[5.91, 5.832, 5.828] starts=[3, 3, 3] inside=[3, 3, 3] kwh=52.71 planned=27.0 warmer=(-0.004, 8.25)
+RESULT 8|ret_cold|3   kw=[6.101, 5.973, 6.002] starts=[2, 2, 2] inside=[2, 2, 2] kwh=54.23 planned=27.0 warmer=(-0.005, 8.74)
+RESULT 8|ret_cold|6   kw=[6.131, 6.155, 6.155] starts=[3, 3, 3] inside=[3, 3, 3] kwh=55.33 planned=27.0 warmer=(0.0, 9.1)
+RESULT 8|ret_cold|8   kw=[6.111, 6.103, 6.099] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.94 planned=27.0 warmer=(0.0, 8.97)
+RESULT 8|ret_cold|10  kw=[6.071, 6.082, 6.088] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.72 planned=27.0 warmer=(0.0, 8.9)
+RESULT 8|ret_cold|11  kw=[6.112, 6.068, 6.082] starts=[3, 3, 3] inside=[3, 3, 3] kwh=54.78 planned=27.0 warmer=(0.0, 8.92)
+-- o-gone3-4x1-5
+RESULT 5|ret_cold|0   kw=[4.724, 4.758, 4.758, 4.758] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.0 planned=6.4 warmer=(-0.0, 3.93)
+RESULT 5|ret_cold|3   kw=[4.723, 4.758, 4.758, 4.758] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.0 planned=6.4 warmer=(-0.0, 3.93)
+RESULT 5|ret_cold|6   kw=[4.862, 4.873, 4.873, 4.873] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.48 planned=6.4 warmer=(0.0, 4.08)
+RESULT 5|ret_cold|8   kw=[4.862, 4.873, 4.873, 4.873] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.48 planned=6.4 warmer=(0.0, 4.08)
+RESULT 5|ret_cold|10  kw=[4.862, 4.873, 4.873, 4.873] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.48 planned=6.4 warmer=(0.0, 4.08)
+RESULT 5|ret_cold|11  kw=[4.861, 4.874, 4.874, 4.874] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=19.48 planned=6.4 warmer=(0.0, 4.08)
+-- o-gone3-4x1-8
+RESULT 8|ret_cold|0   kw=[7.607, 7.676, 7.676, 7.676] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=30.63 planned=12.0 warmer=(-0.004, 5.81)
+RESULT 8|ret_cold|3   kw=[7.608, 7.679, 7.679, 7.679] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=30.65 planned=12.0 warmer=(-0.005, 5.81)
+RESULT 8|ret_cold|6   kw=[7.887, 7.9, 7.9, 7.9] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.1)
+RESULT 8|ret_cold|8   kw=[7.887, 7.9, 7.9, 7.9] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.1)
+RESULT 8|ret_cold|10  kw=[7.887, 7.9, 7.9, 7.9] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.1)
+RESULT 8|ret_cold|11  kw=[7.886, 7.902, 7.902, 7.902] starts=[1, 1, 1, 1] inside=[1, 1, 1, 1] kwh=31.59 planned=12.0 warmer=(0.0, 6.11)
