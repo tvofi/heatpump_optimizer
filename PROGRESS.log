@@ -18,3 +18,4 @@
 1798129547 CKPT gate run still in progress snapshot 0f9d272bd164
 1798130565 CKPT gate run still in progress snapshot f6be09e5b221
 1798131580 CKPT gate run still in progress snapshot 86ae70312384
+1798131932 DONE ciproxy-4914 gate published PART-FAIL gate at 865deea1: run.sh rc=1, entities rc=1, closure-check rc=2 (my invocation lacked --in-dir)
