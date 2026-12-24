@@ -215,8 +215,9 @@ async def async_optimize_now(coord: Any) -> str | None:
     """Optimize Now and ``run_optimization``: one fetch-solve-actuate-publish refresh (D17-s3-01).
 
     A fixed mode's refresh solves nothing, so its private plan is solved first.
-    None when the solve ran, else why not: the solve's reason, or a failed
-    refresh's (``"no_prices"`` when no published price covers now).
+    None when the solve ran, else why not: a failed refresh's own cause
+    (``"no_prices"`` when no published price covers now), then the solve's
+    reason, then ``"refresh_failed"``.
     """
     gate = gate_for(coord)
     gate.reason = None
@@ -225,13 +226,13 @@ async def async_optimize_now(coord: Any) -> str | None:
     await coord.async_refresh()
     if coord.last_update_success:
         return gate.reason
-    return _refresh_failure(coord.last_exception)
+    return _fetch_failure(coord.last_exception) or gate.reason or "refresh_failed"
 
 
-def _refresh_failure(error: Any) -> str:
-    """Why a refresh that raised ``error`` ended before its solve (D6-s8-01)."""
+def _fetch_failure(error: Any) -> str | None:
+    """The price source's failure in a refresh that raised ``error``: it ended before its solve (D6-s8-01)."""
     key = str(getattr(error, "translation_key", None))
     if key == "tibber_auth_failed":
         return "sign_in_refused"
     # Every price-failure class keys under tibber_fetch_failed (#3798).
-    return "no_prices" if key.startswith("tibber_fetch_failed") else "refresh_failed"
+    return "no_prices" if key.startswith("tibber_fetch_failed") else None

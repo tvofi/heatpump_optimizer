@@ -8417,13 +8417,14 @@ R.check(
 
 
 # -- D6-s11-09 and D6-s8-01/auth-as-solve-failure: a refusal names its own cause --
-def _sf_optimize(key):
+def _sf_optimize(key, solve=None):
     async def refresh():
-        return None
+        gate.reason = solve
+    gate = _SfNS(reason=None)
     coord = _SfNS(mode=_sf_gate.MODE_AUTO, async_refresh=refresh, last_update_success=key is None,
                   last_exception=_SfNS(translation_key=key))
     held = _sf_gate.gate_for
-    _sf_gate.gate_for = lambda c: _SfNS(reason=None)
+    _sf_gate.gate_for = lambda c: gate
     try:
         return _fl_aio.run(_sf_gate.async_optimize_now(coord))
     finally:
@@ -8437,6 +8438,12 @@ R.check(
     _sf_reasons == {None: None, "tibber_auth_failed": "sign_in_refused", "tibber_fetch_failed": "no_prices",
                     "tibber_fetch_failed_no_prices": "no_prices", "update_failed": "refresh_failed"},
     f"{_sf_reasons}",
+)
+_sf_both = [_sf_optimize("update_failed", "solve_failed"), _sf_optimize("tibber_auth_failed", "solve_failed"),
+            _sf_optimize(None, "solve_failed")]
+R.check(
+    "D6-s8-01: a solve that failed inside a refresh that also failed is still the solve's failure",
+    _sf_both == ["solve_failed", "sign_in_refused", "solve_failed"], f"{_sf_both}",
 )
 _sf_said = {tuple(r): _sf_svc.not_run_error({f"e{n}": x for n, x in enumerate(r)}) for r in (
     ["no_prices"], ["sign_in_refused"], ["solve_failed"], ["refresh_failed"], ["solve_failed", "solve_failed"],
