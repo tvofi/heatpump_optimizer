@@ -4,3 +4,4 @@
 1798134759 CKPT pinned deps installed; first-step import OK; entities.py and harness_headers.py running detached snapshot 7798e2e6d04f
 1798135104 HB alive
 1798135110 INBOX acked through 2
+1798135556 CKPT heartbeat: entities.py and harness_headers.py still running snapshot c9e4367731c1
