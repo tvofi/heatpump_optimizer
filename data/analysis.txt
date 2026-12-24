@@ -1,0 +1,53 @@
+== 1. one instance less at PIN, and what the arm did in 312 merges
+arm                                weight   PIN worth of -1  to zero   up down blocks alone
+hub_solve_writes                     5.44     0      0.0000     0.00    0    2            0
+shared_inplace_writes                5.44     0      0.0000     0.00    0    6            0
+duplication_copies                   8.93     6      1.9855    25.06    0   17            0
+untyped_payload_keys                 6.90     0      0.0000     0.00    0    0            0
+dead_members                         1.00     0      0.0000     0.00    0    2            0
+family_splits                        5.47     0      0.0000     0.00    0    0            0
+coord_footprint                      1.00  2509      0.0006    11.29   34   60           33
+coordinator_multiassigned_attrs      1.00    99      0.0145     6.64    0    8            0
+coordinator_private_reach            1.00     0      0.0000     0.00    0    1            0
+import_cycle_modules                 1.00     0      0.0000     0.00    0    0            0
+public_unused                        1.00     0      0.0000     0.00    0    0            0
+params_over_10                       1.00     7      0.1926     3.00    1    2            0
+layer_violations                     1.00     2      0.5850     1.58    1    5            1
+private_cross_module                 1.00     6      0.2224     2.81    0    7            0
+literal_clone_copies                 1.00    92      0.0156     6.54    0   10            0
+card_dead_definitions                1.00     0      0.0000     0.00    1    1            1
+card_clone_copies                    1.00   100      0.0144     6.66    1    5            1
+reflective_writes                    0.00    10      0.0000     0.00    0    2            0
+computed_attr_access                 0.00    27      0.0000     0.00    0    1            0
+family_orphan_overrides              0.00     0      0.0000     0.00    0    0            0
+unread_private_globals               0.00     0      0.0000     0.00    0    0            0
+unused_boundary_imports              0.00     0      0.0000     0.00    0    1            0
+shape_copies                         0.00    21      0.0000     0.00    0    8            0
+card_rule_copies                     0.00    67      0.0000     0.00    2    4            2
+merges with a rise 39 with coord_footprint the only rise 33
+share of all |term| by arm: duplication_copies 33.9%, shared_inplace_writes 32.8%, hub_solve_writes 16.7%, layer_violations 4.0%, card_dead_definitions 2.9%, dead_members 2.4%, coordinator_private_reach 2.1%, private_cross_module 2.0%, literal_clone_copies 1.3%, params_over_10 1.0%, coord_footprint 0.4%, card_clone_copies 0.2%, coordinator_multiassigned_attrs 0.2%
+== 2. overlap: pairs of arms that rise in the same merge, against 2000 column shuffles
+  rise null: pairs together >=3 in one shuffled table 0 of 0 | real 0
+  fall duplication_copies & shape_copies: together 5 of 17/8, p 0.0005 (x45 pairs)
+  fall coord_footprint & coordinator_multiassigned_attrs: together 7 of 60/8, p 0.0005 (x45 pairs)
+  fall shared_inplace_writes & coordinator_multiassigned_attrs: together 3 of 6/8, p 0.0010 (x45 pairs)
+  fall null: pairs together >=3 in one shuffled table 2 of 45 | real 8
+== 3. the moves: rank under each weight halved and doubled
+  today: M3 together +12.02, #4871 +1.72, #4809 +1.72, M5 aim (card 100->60) +0.73, M4 aim (literal -10) +0.16, M2 all parts +0.16, #4915 +0.08, #4910 +0.06, #4909 +0.06, #4912 +0.00, #4858 +0.00, #4914 -0.00, #4880 -0.00, #4879 -0.00
+  duplication_copies: tau 0.976 / 1.000, sign changes [0, 0]
+  coord_footprint: tau 1.000 / 0.976, sign changes [0, 0]
+  private_cross_module: tau 1.000 / 0.976, sign changes [0, 0]
+  weights shuffled among arms: tau median 0.906, 5% 0.647
+  all weights 1: tau 0.929
+== 4. forms, same moves. share = the largest arm's part of all |term| over the moves
+  log2 (today)         tau 1.000 share duplication_copies 90% | one dup copy at PIN 1.99 | one footprint statement 0.0006 | games card_if0 +0.12, dup_annotate +10.91, footprint_static -4.46, footprint_static_clean +0.29, layer_climb +1.58, literal_or +3.08, params_bag +0.42, private_rename +2.81, writers_setter -16.07, writers_setter_clean +0.05
+  log2, +10            tau 0.976 share duplication_copies 81% | one dup copy at PIN 0.83 | one footprint statement 0.0006 | games card_if0 +0.11, dup_annotate +3.71, footprint_static -1.53, footprint_static_clean +0.29, layer_climb +0.26, literal_or +2.35, params_bag +0.18, private_rename +0.68, writers_setter -3.93, writers_setter_clean +0.04
+  linear per instance  tau 0.718 share coord_footprint 48% | one dup copy at PIN 0.89 | one footprint statement 0.1000 | games card_if0 +0.80, dup_annotate +3.57, footprint_static +55.40, footprint_static_clean +45.60, layer_climb +0.20, literal_or +8.20, params_bag +0.20, private_rename +0.60, writers_setter -3.01, writers_setter_clean +0.80
+  square root          tau 0.929 share duplication_copies 70% | one dup copy at PIN 1.91 | one footprint statement 0.0100 | games card_if0 +0.41, dup_annotate +9.24, footprint_static +0.94, footprint_static_clean +4.78, layer_climb +1.41, literal_or +6.43, params_bag +0.41, private_rename +2.45, writers_setter -13.60, writers_setter_clean +0.20
+== 5. the footprint gate over rounds 10 to 12, by the size of rise it lets through
+  net of all merges read -148 | rises 34 | all of them together 163
+  tolerance 0: merges stopped by any arm 39, statements let through 0
+  tolerance 3: merges stopped by any arm 17, statements let through 35
+  tolerance 5: merges stopped by any arm 14, statements let through 49
+  tolerance 10: merges stopped by any arm 9, statements let through 87
+  no footprint gate: merges stopped 6

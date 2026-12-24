@@ -1,0 +1,39 @@
+corpus: today 27/45 as labelled, this table 27/45
+  null, labels shuffled 1000 times: this table median 18, 95% 23; today's median 18, 95% 23
+merges today {'NULL': 190, 'WORSENS': 39, 'IMPROVES': 83} stopped by a rise 39
+merges this table {'NULL': 190, 'WORSENS': 37, 'IMPROVES': 85} stopped by a rise 6
+moves, today -> this table:
+  M2 P1                           +0.022 IMPROVES  ->  +0.022 IMPROVES
+  M2 P1+P5                        +0.022 IMPROVES  ->  +0.022 IMPROVES
+  M2 P1+P5+P4                     +0.021 IMPROVES  ->  +0.021 IMPROVES
+  M2 all parts                    +0.164 IMPROVES  ->  +0.155 IMPROVES
+  M3 p1_live_reader               +1.357 IMPROVES  ->  +0.697 IMPROVES
+  M3 p2_grid_draw                 +1.357 IMPROVES  ->  +0.697 IMPROVES
+  M3 p3_inputs_recorded_begin     +1.357 IMPROVES  ->  +0.697 IMPROVES
+  M3 p4_tariff_kernels            +2.874 IMPROVES  ->  +1.433 IMPROVES
+  M3 p5_thermal_twin_laws         +1.357 IMPROVES  ->  +0.697 IMPROVES
+  M3 p6_services_validators       +0.170 IMPROVES  ->  +0.156 IMPROVES
+  M3 p7_wood_no_advice            +0.041 IMPROVES  ->  +0.037 IMPROVES
+  M3 together                    +12.018 IMPROVES  ->  +5.087 IMPROVES
+  #4915                           +0.076 WORSENS   ->  +0.069 IMPROVES
+  #4914                           -0.004 WORSENS   ->  -0.004 WORSENS
+  #4912                           +0.000 NULL      ->  +0.000 NULL
+  #4910                           +0.060 WORSENS   ->  +0.054 IMPROVES
+  #4909                           +0.060 WORSENS   ->  +0.054 IMPROVES
+  #4880                           -0.004 WORSENS   ->  -0.004 WORSENS
+  #4879                           -0.004 WORSENS   ->  -0.004 WORSENS
+  #4871                           +1.720 IMPROVES  ->  +0.781 IMPROVES
+  #4858                           +0.000 NULL      ->  +0.000 NULL
+  #4809                           +1.715 IMPROVES  ->  +0.830 IMPROVES
+games, today -> this table:
+  card_if0                        +0.119 IMPROVES  ->  +0.109 IMPROVES
+  dup_annotate                   +10.913 IMPROVES  ->  +3.706 IMPROVES
+  footprint_static                -4.464 WORSENS   ->  -1.534 WORSENS
+  footprint_static_clean          +0.289 IMPROVES  ->  +0.288 IMPROVES
+  layer_climb                     +1.585 IMPROVES  ->  +0.263 IMPROVES
+  literal_or                      +3.080 IMPROVES  ->  +2.350 IMPROVES
+  params_bag                      +0.415 IMPROVES  ->  +0.181 IMPROVES
+  private_rename                  +2.807 IMPROVES  ->  +0.678 IMPROVES
+  writers_setter                 -16.065 WORSENS   ->  -3.925 WORSENS
+  writers_setter_clean            +0.047 IMPROVES  ->  +0.043 IMPROVES
+  all_pay                        +19.256 IMPROVES  ->  +7.619 IMPROVES

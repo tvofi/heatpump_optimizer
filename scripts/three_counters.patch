@@ -1,0 +1,49 @@
+diff --git a/tools/audit/archscore/counters.py b/tools/audit/archscore/counters.py
+index adeaac3a6f..e816361505 100644
+--- a/tools/audit/archscore/counters.py
++++ b/tools/audit/archscore/counters.py
+@@ -147,6 +147,12 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
+             if isinstance(n.value, str):
+                 n.value = "S"
+             return n
++
++        def visit_AnnAssign(self, n):  # `x: T = e` runs as `x = e`
++            self.generic_visit(n)
++            if n.value is not None and isinstance(n.target, ast.Name):
++                return ast.Assign(targets=[n.target], value=n.value)
++            return n
+     return ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0]))
+ 
+ 
+diff --git a/tools/audit/archscore/metrics/footprint.py b/tools/audit/archscore/metrics/footprint.py
+index 869ab7b272..56482a9cff 100644
+--- a/tools/audit/archscore/metrics/footprint.py
++++ b/tools/audit/archscore/metrics/footprint.py
+@@ -178,8 +178,11 @@ def coord_footprint(pkg: C.Pkg, eng: C.Engine) -> tuple[int, list[str]]:
+     penv, _ = eng.propagate(None)
+     charged = []
+     for q, fn in sorted(pkg.funcs.items()):
+-        if fn.cls is not None or fn.node not in pkg.mods[fn.mod].tree.body:
++        if fn.cls is None and fn.node not in pkg.mods[fn.mod].tree.body:
+             continue
++        if fn.cls is not None and not any(isinstance(d, ast.Name) and d.id in ("staticmethod", "classmethod")
++                                          for d in fn.node.decorator_list):
++            continue  # a static or class method handed the coordinator is a function handed it
+         env = penv.get(q, {})
+         if any(C.COORD in env.get(p, frozenset()) for p in fn.params):
+             n = logic_stmts(fn.node)
+diff --git a/tools/audit/archscore/metrics/literal_clones.py b/tools/audit/archscore/metrics/literal_clones.py
+index af7455e8ef..51fd29cf02 100644
+--- a/tools/audit/archscore/metrics/literal_clones.py
++++ b/tools/audit/archscore/metrics/literal_clones.py
+@@ -168,6 +168,10 @@ class _Normalise(ast.NodeTransformer):
+             n.keywords = sorted(n.keywords, key=lambda k: k.arg or "")
+         return n
+ 
++    def visit_BoolOp(self, n):  # `v or v` is v
++        self.generic_visit(n)
++        return n.values[0] if len({ast.dump(v) for v in n.values}) == 1 else n
++
+     def visit_Dict(self, n):
+         self.generic_visit(n)
+         if NORMALISE and all(k is not None for k in n.keys):

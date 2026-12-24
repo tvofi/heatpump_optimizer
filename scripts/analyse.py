@@ -4,7 +4,7 @@ import json, math, random, sys
 from collections import Counter
 sys.path.insert(0, sys.argv[4] + "/tools/audit")
 from archscore import score, vector
-M = [json.loads(l) for l in open(sys.argv[1])]; MV = json.load(open(sys.argv[2])); GA = json.load(open(sys.argv[3])); rnd = random.Random(int(sys.argv[5]) if len(sys.argv) > 5 else 12)
+M = [json.loads(l) for l in open(sys.argv[1])]; MV = json.load(open(sys.argv[2])); GA = {k: v for f in sys.argv[3].split(",") for k, v in json.load(open(f)).items()}; rnd = random.Random(int(sys.argv[5]) if len(sys.argv) > 5 else 12)
 W = score.weights(); ARMS = [*vector.SCORE_METRICS, *vector.GATE_ONLY]; PIN = GA["null_none"]["vector"]
 D = [{a: (r["vector_after"].get(a) or 0) - (r["vector_before"].get(a) or 0) for a in ARMS} for r in M]
 print(f"== 1. one instance less at PIN, and what the arm did in {len(M)} merges")
@@ -37,13 +37,14 @@ pairs(S, "rise"); pairs(F, "fall")
 print("== 3. the moves: rank under each weight halved and doubled")
 V = MV["vectors"]; mv = [(n, V[a], V[b]) for n, a, b in MV["pairs"] if "_error" not in V[a] and "_error" not in V[b]]
 aim = lambda **k: {**PIN, **k}
+mv = [x for x in mv if not (x[0].startswith("M3 ") and x[0] != "M3 together") and x[0] not in ("M2 P1+P5", "M2 P1+P5+P4", "M2 P1")]  # each change once
 mv += [("M4 aim (literal -10)", PIN, aim(literal_clone_copies=PIN["literal_clone_copies"]-10)), ("M5 aim (card 100->60)", PIN, aim(card_clone_copies=60))]
 def rank(w, form=None):
     f = form or (lambda w, b, c, a: score.term(w, b, c)); d = {n: sum(f(w[a], b[a], c[a], a) for a in w if b.get(a) is not None and c.get(a) is not None) for n, b, c in mv}
     return sorted(d, key=lambda n: -d[n]), d
-def tau(x, y):
-    p = [(a, b) for i, a in enumerate(x) for b in x[i+1:]]; q = {n: i for i, n in enumerate(y)}; return sum(1 if q[a] < q[b] else -1 for a, b in p) / len(p)
-r0, d0 = rank(W); print("  today:", ", ".join(f"{n} {d0[n]:+.2f}" for n in r0))
+def tau(x, y):  # pairs today's score cannot tell apart are left out
+    p = [(a, b) for i, a in enumerate(x) for b in x[i+1:] if abs(d0[a] - d0[b]) > .001]; q = {n: i for i, n in enumerate(y)}; return sum(1 if q[a] < q[b] else -1 for a, b in p) / len(p)
+d0 = {}; r0, d0 = rank(W); print("  today:", ", ".join(f"{n} {d0[n]:+.2f}" for n in r0))
 for a in W:
     t = [tau(r0, rank({**W, a: W[a]*f})[0]) for f in (.5, 2)]
     sg = [sum((d0[n] > 0) != (rank({**W, a: W[a]*f})[1][n] > 0) for n in r0) for f in (.5, 2)]
@@ -63,3 +64,7 @@ for n, f in forms.items():
         for a in W: c[a] += abs(f(W[a], b[a], x[a], a)) if b.get(a) is not None and x.get(a) is not None else 0
     top = c.most_common(2); g = {k: sum(f(W[a], PIN[a], x["moved"][a][1], a) for a in W if a in x["moved"]) for k, x in GA.items() if x.get("kind") == "PAY"}
     print(f"  {n:20} tau {tau(r0, r):.3f} share {top[0][0]} {top[0][1]/sum(c.values()):.0%} | one dup copy at PIN {f(W['duplication_copies'],6,5,''):.2f} | one footprint statement {f(1,2509,2508,''):.4f} | games " + ", ".join(f"{k} {v:+.2f}" for k, v in g.items()))
+print("== 5. the footprint gate over rounds 10 to 12, by the size of rise it lets through")
+fp = [d["coord_footprint"] for d in D]; print("  net of all merges read", sum(fp), "| rises", sum(x > 0 for x in fp), "| all of them together", sum(x for x in fp if x > 0))
+for t in (0, 3, 5, 10): print(f"  tolerance {t}: merges stopped by any arm {sum(1 for d in D if any(v > (t if a == 'coord_footprint' else 0) for a, v in d.items()))}, statements let through {sum(x for x in fp if 0 < x <= t)}")
+print("  no footprint gate: merges stopped", sum(1 for d in D if any(v > 0 for a, v in d.items() if a != "coord_footprint")))

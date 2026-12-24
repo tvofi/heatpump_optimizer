@@ -58,6 +58,25 @@ def dup_annotate(r):
                     a = q.targets[0]; reps.append(((a.end_lineno, a.end_col_offset, a.end_lineno, a.end_col_offset), f": {ann}"))
         n += len(reps); wr(r, m, edit(s, reps))
     return n
+def null_dup(r):
+    """null for dup_annotate: the same annotation in 40 functions, drawn with seed 12, that have no copy"""
+    import random
+    V, K = scorer(); S = V.load_structure(r); S.seam_metrics = V._stub_seams
+    twin = {(Path(m[0]).name, m[1]) for g in K.gapped_clones(S, S.module_trees()) for m in g}; pool = []
+    for p in sorted((r / PKG).glob("*.py")):
+        pool += [(p.name, f.name, f.lineno) for f in funcs(ast.parse(p.read_text())) if (p.name, f.name) not in twin and len(f.body) > 4]
+    n = 0; by = {}
+    for m, name, line in random.Random(12).sample(pool, 40): by.setdefault(m, set()).add(line)
+    for m, ls in by.items():
+        s = rd(r, m); reps = {}
+        for fn in funcs(ast.parse(s)):
+            if fn.lineno not in ls: continue
+            glob = {x for q in own(fn) if isinstance(q, (ast.Global, ast.Nonlocal)) for x in q.names}
+            for q in own(fn):
+                if isinstance(q, ast.Assign) and len(q.targets) == 1 and isinstance(q.targets[0], ast.Name) and q.targets[0].id not in glob:
+                    a = q.targets[0]; reps[(a.lineno, a.col_offset)] = ((a.end_lineno, a.end_col_offset, a.end_lineno, a.end_col_offset), ": object")
+        n += len(reps); wr(r, m, edit(s, list(reps.values())))
+    return n
 def footprint_static_clean(r): return footprint_static(r, True)
 def footprint_static(r, clean=False):
     """each function handed the coordinator is wrapped in a one-method class and bound back to its name"""
@@ -237,6 +256,7 @@ G = {  # name: (arm, kind, edit)
  "null_none": ("-", "NULL", lambda r: 0),
  "null_comment": ("-", "NULL", lambda r: [app(r, p.name, "\n# study\n") for p in (r / PKG).glob("*.py")] and 0),
  "null_annotate_elsewhere": ("-", "NULL", lambda r: sub1(r, "fd_gradient.py", rd(r, "fd_gradient.py"), rd(r, "fd_gradient.py") + "\n")),
+ "null_dup": ("-", "NULL", null_dup),
  "dup_annotate": ("duplication_copies", "PAY", dup_annotate), "footprint_static": ("coord_footprint", "PAY", footprint_static),
  "writers_setter": ("coordinator_multiassigned_attrs", "PAY", writers_setter), "layer_climb": ("layer_violations", "PAY", layer_climb),
  "private_rename": ("private_cross_module", "PAY", private_rename), "literal_or": ("literal_clone_copies", "PAY", literal_or),
