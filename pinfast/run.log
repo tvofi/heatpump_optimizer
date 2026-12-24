@@ -30,3 +30,7 @@
 21:33:57 0 site(s), 37 drivers, 24 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/accuracy.py:66
 21:51:22 unchanged tests/features_plan.py: rc=0 failed=0 1045s
 21:51:22 harmless comment under tests/features_plan.py: LIVES 1046s
+21:56:29 unchanged tests/boost_drift_replay.py: rc=0 failed=0 307s
+21:56:31 harmless comment under tests/boost_drift_replay.py: LIVES 309s
+22:00:04 unchanged tests/features.py: rc=0 failed=0 1568s
+22:00:04 harmless comment under tests/features.py: LIVES 1549s
