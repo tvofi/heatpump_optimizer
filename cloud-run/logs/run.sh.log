@@ -1,0 +1,59 @@
+lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS and OMP_THREAD_LIMIT unset (OMP_NUM_THREADS=''); lanes = min(that, 3)
+
+########## environment ##########
+  python   3.14.7 (linux)
+  cpu      Intel(R) Xeon(R) Processor @ 2.10GHz
+  blas     Haswell
+  stack    numpy 2.5.5, scipy 1.18.1
+########## scoped gate ##########
+  MODE: FULL -- every test script runs, nothing is scoped out.
+  reason: no recorded closure mentions cloud-run/extract_wave.py, cloud-run/logs/run.sh.log, cloud-run/run-stdout.txt, cloud-run/run.sh, cloud-run/steps.txt, cloud-run/wave/01-restore-the-check-source-from-the-base-commit.sh ... -- an unmeasured file is not a safe skip
+
+########## 3 lanes in parallel: units golden e2e ##########
+  [10:20:59] start  python3 tests/env_drift.py --claims-only origin/main
+  [10:20:59] start  python3 tests/validate.py
+  [10:20:59] start  python3 tests/env_drift.py --all origin/main
+  [10:21:00] ok     python3 tests/env_drift.py --claims-only origin/main (1s)
+  [10:21:00] start  python3 tests/closure.py selftest
+  [10:21:04] ok     python3 tests/closure.py selftest (4s)
+  [10:21:04] start  python3 tests/features.py
+  [10:21:45] ok     python3 tests/validate.py (46s)
+  [10:21:45] start  python3 tests/edge.py
+  [10:22:49] ok     python3 tests/edge.py (64s)
+  [10:22:49] start  python3 tests/backtest.py
+  [10:24:27] ok     python3 tests/backtest.py (98s)
+  [10:24:27] start  python3 tests/boost_drift_replay.py
+  [10:27:36] ok     python3 tests/env_drift.py --all origin/main (397s)
+  [10:27:36] start  python3 tests/arch_score.py
+  [10:30:55] ok     python3 tests/boost_drift_replay.py (388s)
+  [10:30:55] start  python3 tests/optimality.py
+  [10:38:33] ok     python3 tests/optimality.py (458s)
+  [10:38:33] start  python3 tests/plan_view.py
+  [10:38:35] ok     python3 tests/plan_view.py (2s)
+  [10:38:35] start  python3 tests/frontend.py
+  [10:38:35] ok     python3 tests/frontend.py (0s)
+  [10:38:35] start  node tests/card.mjs
+  [10:43:19] ok     node tests/card.mjs (284s)
+  [10:43:19] start  node tests/setup_qa_render.mjs
+  [10:43:20] ok     node tests/setup_qa_render.mjs (1s)
+  [10:43:20] start  node tests/card_drift.mjs origin/main
+  [10:43:30] ok     node tests/card_drift.mjs origin/main (10s)
+  [10:50:37] ok     python3 tests/features.py (1773s)
+  [10:50:37] start  python3 tests/features_plan.py
+  [10:57:39] ok     python3 tests/arch_score.py (1803s)
+  [10:57:39] start  python3 tests/arch_score_head.py
+  [10:59:14] ok     python3 tests/arch_score_head.py (95s)
+  [11:06:51] ok     python3 tests/features_plan.py (974s)
+  [11:06:51] start  python3 tests/features_surface.py
+  [11:08:04] ok     python3 tests/features_surface.py (73s)
+  [11:08:04] start  python3 tests/features_inputs.py
+  [11:08:52] ok     python3 tests/features_inputs.py (48s)
+  [11:08:52] start  python3 tests/features_model.py
+  [11:11:09] ok     python3 tests/features_model.py (137s)
+  [11:11:09] start  python3 tests/features_actuation.py
+  [11:11:17] ok     python3 tests/features_actuation.py (8s)
+  [11:11:17] start  python3 tests/features_cycle.py
+  [11:11:18] ok     python3 tests/features_cycle.py (1s)
+  [11:11:18] start  python3 tests/features_dhw.py
+  [11:11:19] ok     python3 tests/features_dhw.py (1s)
+  [11:11:19] start  python3 tests/entities.py
