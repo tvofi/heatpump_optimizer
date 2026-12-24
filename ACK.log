@@ -1,0 +1,1 @@
+ack 1 1798075633 NOTE v11.0.6 is tagged and main is now 9e8d9ab5: merge 9e8d9ab5 (not f9d635d9). The stamp emptied the claim files: if your PR claims golden drift, keep exactly that PR's own claim lines with claims-for equal to VERSION.
