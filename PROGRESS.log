@@ -8,3 +8,4 @@
 1798075968 CKPT prepr rc 0; waiting on features, entities, features_plan snapshot 86d0428b2ccf
 1798076425 HB alive
 1798077029 HB alive
+1798077234 HB DONE 258951c6edf596c67d4b2c4e68601bda605b4446 handoff/r12-merge2-4880, body fc48fcf8; no budget raised; scoped checks green; advisory: class ratchet P1 seams_flagged 38 below recorded 39, not re-recorded
