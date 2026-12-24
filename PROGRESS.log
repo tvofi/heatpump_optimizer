@@ -1,3 +1,4 @@
 1798146769 INIT r12-ciproxy-job-cycle-surface-p1-closures-r2
 1798146780 HB alive
 1798147093 CKPT setup done at e99f8ed snapshot 1ff3ca106a08
+1798147178 CKPT driver started detached: 8 scripts head+base, closures record snapshot 9e3a47ad529b
