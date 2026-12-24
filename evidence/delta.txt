@@ -1,6 +1,104 @@
-2c2e174b0beb: 4e2da14c merged into the branch; same tree as 4e2da14c
-458342e47fa1: main 0bd38e01 merged in; tree 9143edc8fe5f = git's automatic merge, no conflict
-own patch, stable patch-id (first 16): 4e2da14c against its merge base 27de281a 6cf5d88f9954fb4e; this head against main 0bd38e01 6cf5d88f9954fb4e
-unpinned mutation sites: main 0bd38e01 558, this head 558, none added
-strict golden.py, coord_* (6), winter_single_dhw, flat_prices*: main 9 differ, 0 ok; this head 9 differ, 0 ok
-the two reports differ in one line, coord_all_features: on this head the setup_topology.plant leaves no longer differ from the fixture
+7220c9c20f5c751bf27709b2cc88033c59ed50bc 458342e47fa164190c27d58ad031ec7cfacb61f9 9e8d9ab5f87b0ee0675a2e0323313b6158453bba tvofi Merge origin/main (v11.0.6); keep this branch's two volume_l claims over the emptied claim list
+base 0bd38e01a5251f362eaae2743c6cb3df727f6787
+11.0.6
+== files where the merge differs from git's own merge
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides rewrote the same scenario's claims
+  coord_dhw: this branch ['R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors']; the merge brings in (deleted)
+  coord_all_features: this branch ['R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors']; the merge brings in (deleted)
+A claim excuses one release's golden diff and is written for
+that diff alone, and a may-drift line exempts its fixture, so no
+rule says which of two lines is meant. Every other scenario and
+fixture merges per side. Resolve these by hand: keep the lines
+that describe THIS branch's diff and delete the rest.
+MERGE-CLAIM: resolved tests/golden/card_claimed_drift.txt
+ tests/golden/claimed_drift.txt | 3 ---
+ 1 file changed, 3 deletions(-)
+== claim file against main
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index aea0f3698c..77c4fb0a8b 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -873,3 +873,11 @@
+ # leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
+ # entities page, bare and seeded, the seeded weather_entity, and their entries in
+ # find_setting's option list. Every other fixture is byte-identical to main.
++
++# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 3: each tank part of setup_topology.plant
++# publishes its configured volume_l. Over env_drift.py --all against 27de281a29
++# exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
++# coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
++# The other captures draw no tank with a volume and are byte-identical.
++coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
++coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
+== claim file against the reviewed head
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index 87af9c4381..77c4fb0a8b 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -65,9 +65,9 @@
+ # about one release's diff, it does not expire with the stamp and is not part
+ # of the inherited-claims comparison.
+ #
+-# claims-for: 11.0.5
++# claims-for: 11.0.6
+ #
+-# v11.0.5: Fixes for notifications, services, repairs and unusable input values. The stamp empties the list; the
++# v11.0.6: Fixes for plant settings, times, modes, prices and sensors. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+== PR's own diff, old and new
+ tests/card.mjs                                     |   318 +-
+ tests/card_browser.mjs                             |   112 +-
+ tests/doc_claims.py                                |     2 -
+ tests/features_surface.py                          |    38 +
+ tests/golden/card_claimed_drift.txt                |    54 +
+ tests/golden/claimed_drift.txt                     |    19 +-
+ tests/golden/coord_all_features.json               |    28 +-
+ tests/golden/coord_dhw.json                        |     2 +
+ .../_add_sources.GUARD_OFF.bca84bf0.json           |     6 +
+ .../cooling_spellings.RETURN_DEL.7dd40497.json     |     6 +
+ tests/plant_cells.py                               |     9 +
+ 29 files changed, 13625 insertions(+), 370 deletions(-)
+ tests/card.mjs                                     |   318 +-
+ tests/card_browser.mjs                             |   112 +-
+ tests/doc_claims.py                                |     2 -
+ tests/features_surface.py                          |    38 +
+ tests/golden/card_claimed_drift.txt                |    54 +
+ tests/golden/claimed_drift.txt                     |     8 +
+ tests/golden/coord_all_features.json               |    28 +-
+ tests/golden/coord_dhw.json                        |     2 +
+ .../_add_sources.GUARD_OFF.bca84bf0.json           |     6 +
+ .../cooling_spellings.RETURN_DEL.7dd40497.json     |     6 +
+ tests/plant_cells.py                               |     9 +
+ 29 files changed, 13624 insertions(+), 360 deletions(-)
+same README.md
+same custom_components/heatpump_optimizer/process_plant.py
+same custom_components/heatpump_optimizer/pump_mode.py
+same custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+same dev/audit/rounds/round12/process-flow-p3/before-after_dark_1280.jpg
+same dev/audit/rounds/round12/process-flow-p3/before-after_dark_375.jpg
+same dev/audit/rounds/round12/process-flow-p3/before-after_light_1280.jpg
+same dev/audit/rounds/round12/process-flow-p3/before-after_light_375.jpg
+same dev/audit/rounds/round12/process-flow-p3/candidates.jpg
+same dev/audit/rounds/round12/process-flow-p3/manifest.json
+same dev/audit/rounds/round12/process-flow-p3/phone-scrolled_dark_375.jpg
+same dev/audit/rounds/round12/process-flow-p3/sheet_dark_1280.jpg
+same dev/audit/rounds/round12/process-flow-p3/sheet_dark_375.jpg
+same dev/audit/rounds/round12/process-flow-p3/sheet_light_1280.jpg
+same dev/audit/rounds/round12/process-flow-p3/sheet_light_375.jpg
+same dev/audit/rounds/round12/process-flow-p3/volume-and-unwatched-pump.jpg
+same dev/programme/delivery/4867.md
+same docs/dashboard-card.md
+same tests/card.mjs
+same tests/card_browser.mjs
+same tests/doc_claims.py
+same tests/features_surface.py
+same tests/golden/card_claimed_drift.txt
+DIFF tests/golden/claimed_drift.txt
+same tests/golden/coord_all_features.json
+same tests/golden/coord_dhw.json
+same tests/mutation_ledger/killed_by/process_plant.py/_add_sources.GUARD_OFF.bca84bf0.json
+same tests/mutation_ledger/killed_by/pump_mode.py/cooling_spellings.RETURN_DEL.7dd40497.json
+same tests/plant_cells.py
