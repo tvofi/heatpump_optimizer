@@ -1196,6 +1196,10 @@ INERT_EXCEPT = (
     "tests/mutation_survivors.json",
     "tools/audit/check_scopes.py",
     "tools/audit/enumerate.py",
+    # R12-HARN-D15-REPLAY: tools/replay/dbg_bundle_gen.py's gate checks, which
+    # tests/entities.py runs, execute the restart reader over planted tags and a
+    # planted restart, so an edit to it can turn that script red.
+    "dev/audit/harnesses/d15_restart_gaps.py",
 )
 
 
