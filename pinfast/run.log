@@ -64,3 +64,8 @@
 21:53:22 crash only custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP under tests/config_flow_steps.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable
 21:53:28 harmless comment under tests/assistant.py: LIVES 5s
 21:53:28 crash only custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP under tests/assistant.py: TypeError AT THE MUTATED LINE, to be read: TypeError: 'NoneType' object is not callable
+21:56:28 harmless comment under tests/features_surface.py: LIVES 89s
+21:56:28 crash only custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP under tests/features_surface.py: TypeError: 'function' object is not subscriptable
+21:56:28 KILLED custom_components/heatpump_optimizer/ledger.py:368 GUARD_OFF by tests/features_surface.py (97s): an interval with no spot has no paid price
+21:56:28 KILLED custom_components/heatpump_optimizer/ledger.py:907 BOOLOP by tests/features_surface.py (98s): a covered interval with no spot still charges the fee on what was bought; with nothing covered the fee line is the bought kWh at the fee, to the bit, and no unn
+21:56:38 KILLED custom_components/heatpump_optimizer/narrative.py:233 CMP_BOUND by tests/features_surface.py (94s): a step past the covered list is narrated as bought

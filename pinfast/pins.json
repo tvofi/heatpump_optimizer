@@ -14,10 +14,25 @@
     "old": "    return sum(cast(float, v) * h for v, h in zip(values, hours)) / sum(hours)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered BOOLOP d4ffbc47": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`fee_sek = energy * (price - at_spot) if share or part.spot is not None else bought * part.fee`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/ledger.py:drawn RETURN_DEL e309ea16": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return cast(float, _mean_of(paid, hours)), share",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:interval_paid_price GUARD_OFF 7e38d387": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if part.spot is None or part.fee is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/narrative.py:group_by_reason CMP_BOUND 562d5d90": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            solar = kwh * (covered[i] if i < len(covered) else 0.0)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`solar = kwh * (covered[i] if i <= len(covered) else 0.0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._start_gap_cost RETURN_DEL a7840151": {
     "killed_by": "tests/typing_ruler.py",
