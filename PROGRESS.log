@@ -20,3 +20,4 @@
 1798132745 CKPT plan suite green; features_surface's 5 reds compared with the join; proof and suites running snapshot e2277e6873ff
 1798132754 HB alive
 1798133359 HB alive
+1798133438 CKPT config_flow_steps regression found and fixed (zone slot stays a _OneOf) snapshot 651e2d5b9629
