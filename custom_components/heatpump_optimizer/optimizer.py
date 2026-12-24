@@ -6301,8 +6301,8 @@ class HeatPumpOptimizer:
         electrical = stored_gap / cop
 
         # v4.0.5: the tank shares of the gap re-price at their own marginal
-        # COP — the buffer refills at the flow-derated COP of its settlement
-        # temperature, the DHW tank at `compute_cop_dhw` — because that is
+        # COP — the buffer at the flow-derated COP midway between its two
+        # ends, the DHW tank at `compute_cop_dhw` — because that is
         # what the simulation would actually charge to put the heat back;
         # at the plain curve a cold tank was cheap to refill. Written as
         # corrections on the plain-COP total so every store still priced at
@@ -6314,9 +6314,10 @@ class HeatPumpOptimizer:
         # store already counted as the buffer is not counted again as DHW.
         tanks: list[tuple[str, float, float | None, float, float]] = []
         if mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode):
-            tanks.append(("buffer", p.buffer_tank_thermal_mass, caps.get("buffer"),
-                          baseline_end.buffer_tank_temperature,
-                          optimized_end.buffer_tank_temperature))
+            ends = baseline_end.buffer_tank_temperature, optimized_end.buffer_tank_temperature
+            # The gap was charged between its ends, not at the cap: a COP read there overpays it.
+            midway = sum(_capped_value(end, caps, "buffer") for end in ends) / 2.0 if "buffer" in caps else None
+            tanks.append(("buffer", p.buffer_tank_thermal_mass, midway, *ends))
         if include_dhw and not (p.dhw_store.combi and mixing_valve.buffer_modelled(p.two_zone_enabled, p.mixing_valve_mode)):
             dhw_cap = caps.get("dhw")
             tanks.append(("dhw", p.dhw_store.capacity_kwh_per_c,
@@ -6475,9 +6476,12 @@ class HeatPumpOptimizer:
         end = house_end if dhw_caps is None else self._deferred_energy_cost(
             baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
             include_dhw=True, caps=dhw_caps, humidity=h.humidity, source_price=source_price)
+        held_over = self._deferred_energy_cost(
+            baseline_end, optimized_end, h.money_prices, h.outdoor_temps,
+            humidity=h.humidity, source_price=source_price)
         return end - self._start_gap_cost(
             h.initial_state, weather, reference_targets, h.money_prices, h.outdoor_temps,
-            caps, h.humidity, space_baseline_cost, house_end, source_price,
+            caps, h.humidity, space_baseline_cost, house_end, source_price, held_over,
         )
 
     def _start_gap_cost(
@@ -6492,6 +6496,7 @@ class HeatPumpOptimizer:
         space_baseline_cost: float,
         end_cost: float,
         source_price: float | None = None,
+        held_over: float = 0.0,
     ) -> float:
         """The start's side of the stored-heat settlement (#2255), netted off the end's.
 
@@ -6501,12 +6506,16 @@ class HeatPumpOptimizer:
         heat the thermostat buys plus the end's credit (``end_cost`` below 0),
         never more -- a summer house's passive warmth displaced nothing.
         ``source_price`` values it at the space source's price, as the end's.
+        ``held_over`` is the end's gap uncapped: heat the plan still holds at
+        the end displaced nothing, so a warmer start is debited only the excess given up.
         """
         held = _held_reference(self.model, initial_state, weather, comfort_targets, self.config.target_temp)
         capped, uncapped = (self._deferred_energy_cost(
             held, initial_state, prices, outdoor_temps, caps=c, humidity=humidity, source_price=source_price) for c in (caps, None))
         displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)
-        return max(min(capped, uncapped), -displaced)
+        start = min(capped, uncapped)
+        given_up = max(0.0, min(0.0, held_over) - start) + max(0.0, -end_cost)
+        return max(start, -min(displaced, given_up))
 
     def _stored_thermal_energy(
         self,
