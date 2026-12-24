@@ -51372,6 +51372,7 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', '_space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
     ('coordinator.py', 'async_adopt_heat_loss_refit'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'async_factory_reset'): ('no_fold', 'resets the learners; folds no interval'),
+    ('coordinator.py', 'async_factory_reset.voided'): ('no_fold', 'stores the undo point, then resets the learners; folds no interval'),
     ('coordinator.py', 'learner_progress_view'): ('non_parameter', 'read-only sensor progress view; learns no parameter'),
     ('curve_learning.py', 'CurveLearner._step_down'): ('learner', _R11_CL_WHY["learn"]),
     ('curve_learning.py', 'CurveLearner.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),

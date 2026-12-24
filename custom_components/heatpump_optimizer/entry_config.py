@@ -513,8 +513,6 @@ def _restore(raw: dict[str, Any], parsed: dict[str, Any]) -> EntryConfig:
 _WIRING: dict[str, str] = {
     "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
     const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
-    const.CONF_ROOM_TEMPERATURE_ENTITIES: "entity assignments: the room thermometers",
-    const.CONF_PV_FORECAST_ENTITIES: "entity assignments: PV production forecast sensors",
     const.CONF_PRICE_SOURCE: "the price source",
     const.CONF_TIBBER_TOKEN: "the price source's credential",
     const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
@@ -526,6 +524,9 @@ _WIRING: dict[str, str] = {
     const.CONF_DHW_COMBI_TANK_ENABLED: "tank plumbing: hot water drawn from the buffer store",
     const.CONF_DHW_COMBI_TANK_TYPE: "tank plumbing: the combi tank's construction",
     const.CONF_BUFFER_TANK_VOLUME: "tank plumbing: a combi store needs its buffer volume to stay active",
+    const.CONF_TANK_COUPLING: "tank plumbing: whether the two tanks are joined",
+    const.CONF_PUMP_INLET: "tank plumbing: where the pump draws from",
+    const.CONF_DHW_EXCHANGER: "tank plumbing: the separate hot-water tank's coil or jacket",
     const.CONF_WOOD_FURNACE_ENABLED: "furnace topology, written as the settings in force derive it",
     const.CONF_DHW_WOOD_COIL_ENABLED: "tank plumbing: a coil the furnace heats",
     const.CONF_ROOM_SOURCE_A_KIND: "what room source A's assigned entities are",
@@ -554,7 +555,7 @@ FACTORY_KEPT: Mapping[str, str] = MappingProxyType({
     **{
         key: "an entity assignment"
         for name, key in vars(const).items()
-        if name.startswith("CONF_") and isinstance(key, str) and key.endswith("_entity")
+        if name.startswith("CONF_") and isinstance(key, str) and key.endswith(("_entity", "_entities"))
     },
     **_WIRING,
 })

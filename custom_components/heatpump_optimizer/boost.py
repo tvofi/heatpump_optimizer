@@ -796,7 +796,7 @@ async def restore(coord: Any) -> None:
                 and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
             ):
                 _restore_block(held, channel, parsed_block, block, now)
-    held.ignore_extheat_block = bool(raw.get("ignore_extheat_block"))
+    held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
     if held.held_to_length:
@@ -878,7 +878,8 @@ _ROOM_SAVED_AT: WeakKeyDictionary[Any, datetime] = WeakKeyDictionary()
 def _room_source_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
     return QuarantiningStore(
         coord.hass, room_source.ROOM_SOURCE_STORE_VERSION,
-        f"{DOMAIN}_{coord.entry.entry_id}_room_source", lead=None,
+        f"{DOMAIN}_{coord.entry.entry_id}_room_source",
+        naive_zone=dt_util.DEFAULT_TIME_ZONE,  # room_source.restore's zone, its reading clock's
     )
 
 
