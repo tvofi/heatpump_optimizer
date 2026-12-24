@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_deduct_room_heat CLAMP_DROP a182748e",
-  "killed_by": "tests/features_model.py",
-  "old": "        q_raw -= max(0.0, gain)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`q_raw -= (0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}
