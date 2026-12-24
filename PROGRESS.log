@@ -6,3 +6,4 @@
 1798127446 CKPT shard 6/8 rc=0 published; site store.py:1241 BOOLOP is async_peek as expected; shard 7/8 running snapshot e1055440c8e6
 1798127788 CKPT heartbeat: shard 7/8 still running at head 5bcef59e snapshot 6702fb298686
 1798127941 CKPT pin run finished; verifying final results and publish state snapshot 2c96258c6fde
+1798128048 DONE finished
