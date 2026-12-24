@@ -9,3 +9,17 @@
 1798104310 CKPT prototype green on cycle+actuation, admissible; probes next snapshot 41699d513eb0
 1798104522 CKPT late-step rule prototyped on actuation-step head snapshot 491eeca6c34a
 1798104528 INBOX acked through 3
+1798104624 HB M2 1/13 base 1a9285d3: coord_footprint 2516, coordinator_multiassigned_attrs 99, params_over_10 7, layer_violations 2, private_cross_module 6
+1798104624 HB M2 2/13 prototype on 1a9285d3: footprint 2453, multiassigned 92, no rise in any scored or gate-only metric, archscore dS +0.1413 IMPROVES
+1798104624 HB M2 3/13 same tree, tests/structure.py: no breach; class_excess_loc -183, module_excess_loc -181, max_class_loc -161, methods_over_150 -1, coordinator_attrs -6
+1798104624 HB M2 4/13 shape: solve_pipeline.py (SolvePipeline, HubWriteBuffer; handed callables, never the coordinator), fuse_advisor.py owns its verdict; the old names are read-only views, tests/solve_state.py gives tests setters
+1798104624 HB M2 5/13 tests with those setters: features_actuation 231/231 on the second cut (before fuse_advisor.py), 264/264 on the snapshot (fb6a588c merged). features_cycle 14/14 on the first cut only. features.py: no FAIL when stopped, NOT finished
+1798104624 HB M2 6/13 D16-s2-01 (no round-12 finder harness found; own probe dev-proto/late_step.py): tail past the boundary: 2 to 4 old-step outputs on 1a9285d3, 0 on fb6a588c
+1798104624 HB M2 7/13 D16-s2-01 residual on fb6a588c: boundary crossed during the writes still sends up to 4 old-step outputs, right frequency 305 s late; recut_late runs once, before _apply_action. Null inside one step: 0
+1798104624 HB M2 8/13 candidate for 7: write_step re-cuts before each tail writer and restarts once. NOT measured: the probe crashed on the read-only names (it needs tests/solve_state.py on its path)
+1798104624 HB M2 9/13 D3-s1-02: dev-proto/fuse_guard.py 6/6; clamp off fails 1, flag negated fails 4, baseline dropped fails 2; features_cycle.py passes with clamp off and flag negated. Other suites not tried
+1798104624 HB M2 10/13 D9-s2-01: a one-table payload was started, stopped unfinished, NOT measured and not in this snapshot
+1798104624 HB M2 11/13 cut: P1 fuse-guard tests (tests only, now) | P2 HubWriteBuffer and views | P3 SolvePipeline, then write_step, after actuation-step | P4 payload table, after money-settlement; P1 and P4 can run beside P2/P3
+1798104624 HB M2 12/13 conflicts with the prototype's first cut: fb6a588c none; cycle-lifecycle 07eac4e9 coordinator.py (button.py conflicts with base too); learners-F 184f5c22 and money 84872743 in coordinator.py, as with base already
+1798104624 HB M2 13/13 not looked at: actuation-release-F, inputs-freshness-F and M1. Late obedience: notes 1 and 2 were acked by the loop but not acted on by the seat
+1798104624 CKPT STOP obeyed: prototype snapshot and numbers above snapshot 05baa2294c5e
