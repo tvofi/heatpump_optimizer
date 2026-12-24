@@ -129,6 +129,7 @@ from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 import numpy as np  # noqa: E402
 
 from heatpump_optimizer import draw_range  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.accuracy import AccuracySample  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  # noqa: E402

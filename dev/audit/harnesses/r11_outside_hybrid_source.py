@@ -40,6 +40,7 @@ import math
 import numpy as np
 
 from heatpump_optimizer import valve_store as vs
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.thermal_model import (
     ThermalModel, ThermalParameters, ThermalState, WeatherSeries)
 from profiles import house
