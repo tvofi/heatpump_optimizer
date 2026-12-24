@@ -12197,7 +12197,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F, R12-SEAM-inputs-freshness-F, R12-SEAM-services-repairs-F, R12-TEXT-verify-comments, R12-SEAM-cycle-lifecycle): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Parts of this group (design/r12-move-m2-solve-pipeline): P1 solved payload (fix-m2-p1), P5 one horizon (D9-s2-01, after P1 handoff), P2 solve record (D3-s1-02), P3 hub writer, P4 pipeline and step tail (D16-s2-01). One coordinator.py part at a time; above the coordinator cap."
    },
    "prework": {
     "4480": "no STATUS line",
