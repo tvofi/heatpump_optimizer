@@ -1,3 +1,4 @@
 1798152330 INIT r12-ciproxy-4918-d7753c6b-p-a
 1798152337 CKPT init done; shard 1/6 running snapshot 0e5de295ec4e
 1798152344 INBOX acked through 1
+1798152901 CKPT shard 1/6 still running snapshot 7c38100442d3
