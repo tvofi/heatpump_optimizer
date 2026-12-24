@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:_widened RETURN_DEL 44ebbcb4",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return {**config, \"unwidened_min_temp\": floor, \"min_temp\": lowered}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
