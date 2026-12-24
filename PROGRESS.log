@@ -15,3 +15,4 @@
 1798124915 CKPT pins 5/5 run still in progress (WAITING x45) snapshot 699aa35515f2
 1798124923 INBOX acked through 1
 1798125053 CKPT STOP received: shard 5/5 run stopped; publishing measured sites snapshot 6a7e1337cdb4
+1798125185 HB alive
