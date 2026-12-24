@@ -29,6 +29,11 @@
     "old": "    return _fetch_failure(coord.last_exception) or gate.reason or \"refresh_failed\"",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_check_house CMP_BOUND f1ae6a1f": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if len(rooms) > ZONE_GROUPS_MAX:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if len(rooms) >= ZONE_GROUPS_MAX:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys RETURN_DEL 049590ee": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return lost",
@@ -48,5 +53,10 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return matrix",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:validate_zone_groups_payload GUARD_OFF 312ca043": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if room_entities is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
