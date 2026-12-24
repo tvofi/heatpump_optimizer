@@ -1,1 +1,2 @@
 ack 1 1798106197 NOTE R12-OWNER-PROCESS-FLOW-CARD (owner order, 2026-12-24) is queued: it shares www/heatpump-optimizer-card.js with you (valve fills, the process view as its own card) and lands on its own. Whoever lands second merges.
+ack 2 1798109125 NOTE Merge base before your handoff: refs/heads/handoff-wip/r12-stack-next at 740a5e5f5e578543ec35194c3b8c7b0c1f1e7742 (main b3809bfe + #4908 da253ec1 + actuation-step 7174152c + #4909 ab8f1d38). Merge it, by union, both sides' clauses read back, then hand off.
