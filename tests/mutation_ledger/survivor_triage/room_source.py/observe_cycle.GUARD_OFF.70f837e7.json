@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:observe_cycle GUARD_OFF 70f837e7",
-  "old": "    if not active:",
-  "reason": "Equivalent: with the guard off and no active slot, observe_cycle falls through: default_dt is computed from the sanitised optimization_interval, the loop over the empty `active` runs zero times, then states.clear() and states.update({}) leave states empty and a fresh empty dict is returned, the same state and result as the early return.",
-  "verdict": "equivalent"
-}
