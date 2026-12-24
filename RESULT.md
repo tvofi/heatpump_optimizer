@@ -104,11 +104,11 @@ PLANNED COMMANDS (rc or status):
  93 PASS rc=0 Show the stamp round-close mutation harness pinning its own plants
  94 PASS rc=0 Show the ledger mutation harness pinning its own plants
  95 PASS rc=0 Show the mandate-guard mutation harness pinning its own plants
- 96 NOT RUN
- 97 NOT RUN
- 98 NOT RUN
- 99 NOT RUN
-100 NOT RUN
+ 96 PASS rc=0 Show the roster library refusing its own fixtures
+ 97 PASS rc=0 Show the roster-sync reconciler refusing its own fixtures
+ 98 PASS rc=0 Show the twin-run reader refusing its own fixtures
+ 99 PASS rc=0 Show the seat venv recipe refusing its own fixtures
+100 PASS rc=0 Show the gh call-log shim refusing its own fixtures
 101 NOT RUN
 102 NOT RUN
 103 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 95 of 132 (through step 95)
+STEPS RUN: 100 of 132 (through step 100)
