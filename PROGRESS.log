@@ -11,3 +11,4 @@
 1798147967 CKPT STEP: class_ratchet rc=0 ok=27 FAIL=0 snapshot ab067f561d4f
 1798148310 HB alive
 1798148317 INBOX acked through 1
+1798148559 DONE stopped on orchestrator STOP; partial result pushed da70cc19 (features_plan, typing_ruler, class_ratchet reported; entities and later scripts NOT RUN)
