@@ -12415,9 +12415,9 @@ def _ct_solve(rounds=None):
         return None, None
     opt = _StoreOpt(ThermalModel(p), _StoreCfg(horizon_hours=24, time_step_minutes=15,
                                                target_temp=21.0, min_temp=19.0, max_temp=23.0))
-    saved = getattr(_optmod, "_COMBI_EXCHANGE_ROUNDS", None)
-    if rounds is not None:
-        _optmod._COMBI_EXCHANGE_ROUNDS = rounds
+    saved = _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm
+    if rounds is not None:  # without the serving arm, which covers a miss of its own accord
+        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = rounds, lambda _opt, _through, _entry, plan, *_a: plan
     try:
         r = opt.optimize(inputs=solve_inputs(
             initial_state=ThermalState(room_temperature=21.0, slab_temperature=23.0,
@@ -12427,15 +12427,14 @@ def _ct_solve(rounds=None):
             precipitation=np.zeros(96), solar_radiation=np.zeros(96),
             start_time=datetime(2026, 1, 15)))
     finally:
-        if rounds is not None:
-            _optmod._COMBI_EXCHANGE_ROUNDS = saved
+        _optmod._COMBI_EXCHANGE_ROUNDS, _optmod._served_arm = saved
     req = np.asarray(opt._dhw_requirement)
     traj = np.asarray(r.dhw_temp_trajectory)[1:req.size + 1]
     return float(np.max(req - traj)), r
 
 
 _ct_gap_x, _ct_res = _ct_solve()
-_ct_gap_0, _ = _ct_solve(rounds=0)
+_ct_gap_0, _ct_gap_y = (_ct_solve(rounds=n)[0] for n in (0, _optmod._COMBI_EXCHANGE_ROUNDS))
 R.check(
     "combi flux exchange: the joint plan's store meets the hot-water requirement the "
     "space side drains, and its published DHW and buffer trajectories are one",
@@ -12445,9 +12444,9 @@ R.check(
 )
 R.check(
     "combi flux exchange null control: with no exchange round the space side drains "
-    "the store below the requirement",
-    _ct_gap_0 is not None and _ct_gap_0 > 1.0,
-    f"worst shortfall without the exchange {_ct_gap_0}",
+    "the store below the requirement; with them it does not, the serving arm off in both",
+    _ct_gap_0 is not None and _ct_gap_0 > 1.0 and _ct_gap_y <= 0.05,
+    f"worst shortfall without the exchange {_ct_gap_0}, with it {_ct_gap_y}",
 )
 
 # Censuses (P2, _P2_CENSUSES in tests/entities.py). Each asserts its own reach.
@@ -13649,7 +13648,7 @@ class _Min234:
         self.success = True
         self.message = "ok"
         self.nit = 0
-        self.nfev = 1
+        self.nfev = self.evaluations = 1
         self.fun = 0.0
 
 
@@ -38657,7 +38656,7 @@ _ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_sta
 class _SsRes:
     def __init__(self, x, success=True, message="ok"):
         self.x, self.ends = np.asarray(x, dtype=float), np.atleast_2d(x)
-        self.success = success
+        self.success, self.evaluations = success, 1
         self.message = message
 
 
@@ -74399,7 +74398,7 @@ R.check(
 # Null control, exact: that scalar-valued solve ships the same plan bit for
 # bit -- the fusion is value-neutral, because a batched row is the scalar
 # objective (the batched simulation's contract, #97).
-import contextlib as _r10s_ctx  # noqa: E402
+import contextlib as _r10s_ctx, threading as _r10s_threads  # noqa: E401, E402
 from unittest import mock as _r10s_mock  # noqa: E402
 
 from profiles import house as _r10s_house, prices as _r10s_prices  # noqa: E402
@@ -74468,12 +74467,12 @@ def _r10s_solve(run=None):
 
     def traj(self, *a, **k):
         for rec in live:
-            rec["scalar"] += 1
+            rec["scalar"] += rec["thread"] == _r10s_threads.get_ident()  # runs overlap, one thread each
         return real_traj(self, *a, **k)
 
     def sm(fun, x0, *a, **kw):
         rec = {
-            "jac": kw.get("jac") is not None, "scalar": 0,
+            "jac": kw.get("jac") is not None, "scalar": 0, "thread": _r10s_threads.get_ident(),
             "kind": ("continuation" if opt._breach_width_k > 0.0
                      else "committed" if committing else "multi-start"),
         }
@@ -74482,7 +74481,7 @@ def _r10s_solve(run=None):
         try:
             return real_sm(fun, x0, *a, **kw)
         finally:
-            live.remove(rec)
+            live[:] = [r for r in live if r is not rec]
 
     with _r10s_mock.patch.object(_r10s_optmod, "_scoped_minimize", sm), \
             _r10s_mock.patch.object(_r10s_optmod, "_commit_runs", commit), \
@@ -78307,7 +78306,7 @@ def _sp_solve(prices, dhw, loss, relaxed=True, out_mean=2.0):
     # first start as it stands, and the candidate stage commits that.
     kept = _sp_opt_mod._multi_start_minimize
     if not relaxed:
-        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(x=np.asarray(starts[0], float), ends=np.atleast_2d(starts[0]), success=True)
+        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(x=np.asarray(starts[0], float), ends=np.atleast_2d(starts[0]), success=True, evaluations=1)
     try:
         result = _sp_run(opt, prices, out_mean)
     finally:
