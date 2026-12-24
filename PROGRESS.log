@@ -13,3 +13,4 @@
 1798077395 HB alive
 1798078023 HB alive
 1798078196 CKPT code pushed to handoff/r12-merge2-4845; pushing the body snapshot 3f7c42602d0e
+1798078471 HB DONE 942d87c72a96f3890d9016102cd230b01aa3ccf8 merge of main 9e8d9ab5 at handoff/r12-merge2-4845, body 3678aeae; no budget above either parent; merges cleanly with main d46b45d3; harness_headers has 1 CPU-bound red on this box, equal on main (382.9 s and 382.3 s); advisory: class_ratchet P1 38 below recorded 39
