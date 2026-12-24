@@ -1242,7 +1242,11 @@ def check_a5_byte_unchanged(checks: Checks, before: dict, after: dict) -> None:
 # Options pages whose untouched submit is refused on the page with the named
 # error, nothing written (R11-HOTFIX-AI-ASK-SILENT): the assistant page offers
 # no setting, and an empty submit says what to fill instead of leaving silently.
-EMPTY_SUBMIT_REFUSED: dict[str, str] = {"assistant": "assistant_no_source"}
+# The pre-fill page refuses a source that suggests nothing (D4-s2-02), which is
+# every untouched submit on an install without the Modbus package.
+EMPTY_SUBMIT_REFUSED: dict[str, str] = {
+    "assistant": "assistant_no_source", "modbus_prefill": "prefill_nothing_suggested",
+}
 
 
 def empty_submit_refused(step: str, result) -> bool:
