@@ -938,7 +938,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": null,
     "commit": "81a35b0c1a15365bfd27dab9c63227b611747cdc",
     "last_step": null,
@@ -4991,7 +4991,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": null,
     "commit": "9f36712654179a20f8358f2a483fca6d030d121d",
     "last_step": null,
@@ -5253,7 +5253,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": null,
     "commit": "145018f7004e16daae0ccbbf437614e32c9e4591",
     "last_step": null,
@@ -5427,7 +5427,7 @@
     "E12-COVERAGE"
    ],
    "resume": {
-    "stage": "in-review",
+    "stage": "in-progress",
     "branch": null,
     "commit": "5c977e21b367d329938e1f0bdc8108fb65a5c280",
     "last_step": null,
@@ -11374,9 +11374,9 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r12-instr-untracked-task",
-    "commit": "dc840245bf838748d902e18f18e64ca5f3b29892",
+    "commit": "c9c5b96f4fc1dfcf5918245b6e50f6ba1caebd75",
     "last_step": null,
     "next_step": "review, then merge",
     "pr": 4876,
