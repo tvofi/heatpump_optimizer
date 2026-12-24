@@ -79,7 +79,9 @@ Each of these reads the same on the base `a301a922ab9b`, measured there, and is 
 
 `budget-raise-gate` is red for the stack until tvofi approves at its head: batch D raises a cap in `tests/features_frozen_budgets.json`. This part raises none and does not touch that file.
 
-`tools/pr/prepr.sh`, scoped, code steps skipped, refuses "inline walks" and "merged structure": the harness pin and the line count above.
+`mutation`: `ci_predict.py` predicts one red against `main`, on the mutation ledger, for a stale pin of a Python line batch D changed; the cheaper detector is that predictor, and it named it before the push. Batch D repairs it.
+
+`tools/pr/prepr.sh`, scoped, code steps skipped, refuses five steps of the stack against `main`, each for batch D: "inline walks" (the harness pin), "merged structure" (the line count), "ci predict" (the ledger pin), "unpinned sites" (905 of batch D's Python lines) and "pr-body", which asks a justification for the cap batch D raises. This part changes no Python line.
 
 The red history of the commits below this one was not read here; the pull request's own check reads it.
 
