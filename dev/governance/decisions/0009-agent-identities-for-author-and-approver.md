@@ -235,9 +235,8 @@ changes and budget raises after the session. Same shape as decisions
 - The `--author` every seat pins on its commits changes with the account
   switch, in the change that follows verification; no policy file in the tree
   carries the string (0008's consequence, kept).
-- `pr-contract`'s `## Approval` section and the verdict comment stay: they
-  carry what GitHub's review event does not — the SHA measured and the
-  finder's harness (0008's consequence, kept).
+- `0008`'s consequence on `pr-contract`'s `## Approval` section and the verdict
+  comment stays (kept verbatim in `0008`).
 - What changes from 0008's design once the rule is live: 0007's
   "owner approval per pull request" is satisfied for GitHub by an approving
   seat rather than the owner, on the mechanism this checklist builds; the

@@ -44,25 +44,11 @@ name.
 
 `tests/stress.py` measures this machine while it solves, so only one agent on
 a box may run it at a time. `run.sh` takes the lease or slot
-`tests/gate_lock.py needs-lease` names, or none (`gate-scoping.md`). By hand, to
-measure across commands, use `tests/gate_lock.py` — not `mkdir /tmp/hpo-gate.lock`
-and a shell pid:
-
-```bash
-python3 tests/gate_lock.py take --label <your-label>
-python3 tests/gate_lock.py renew --label <your-label>   # between commands
-python3 tests/gate_lock.py release --label <your-label>
-python3 tests/gate_lock.py status
-```
-
-The owner file at `/tmp/hpo-gate.lock/owner` carries your label and an
-`expires_at` lease (30 minutes, above the longest observed stress run). Waiters
-queue by priority band, then arrival (`ticket-<n>`; a dead or expired ticket is
-skipped), and `renew` exits 75 while one waits. An expired lease, or an
-abandoned hold (`holding` marker, no live flock), may be taken without
-forensics. Whoever runs `stress.py` under the lease holds `flock` on
-`/tmp/hpo-gate.lock/flock`, so a crash drops it and the next waiter takes at
-once (#404).
+`tests/gate_lock.py needs-lease` names, or none; lease terms, queue order,
+`renew` exit codes, and `take`/`renew`/`release` commands are owned by
+`dev/governance/rules/gate-scoping.md`. Whoever runs `stress.py` under the lease
+holds `flock` on `/tmp/hpo-gate.lock/flock`, so a crash drops it and the next
+waiter takes at once (#404).
 
 ### How a closure is derived
 

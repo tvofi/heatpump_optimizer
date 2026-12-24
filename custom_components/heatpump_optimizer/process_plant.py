@@ -32,7 +32,6 @@ from .const import (
     CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_NO_COOLING_CIRCUIT,
     CONF_PV_ENABLED,
-    CONF_ROOM_TEMPERATURE_ENTITIES,
     CONF_VVC_PUMP_ENTITY,
     DEFAULT_BUFFER_TANK_VOLUME,
     DEFAULT_DHW_COMBI_TANK_TYPE,
@@ -41,6 +40,7 @@ from .const import (
     WATER_CP_KJ_PER_KG_K,
     WATER_KG_PER_L,
 )
+from .entry_config import EntryConfig
 from .thermal_model import ThermalParameters
 
 #: The four buffer presences, by the predicates of ``buffer_presence``.
@@ -73,13 +73,6 @@ def _combi_type(config: Mapping[str, Any]) -> str:
     """The combi store's exchanger type; an unknown answer is the default."""
     value = config.get(CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE)
     return value if value in COMBI_TANK_PRESETS or value == COMBI_TANK_CUSTOM else DEFAULT_DHW_COMBI_TANK_TYPE
-
-
-def _rooms(config: Mapping[str, Any]) -> list[str]:
-    value = config.get(CONF_ROOM_TEMPERATURE_ENTITIES) or []
-    if isinstance(value, str):
-        value = [value]
-    return [str(entity) for entity in value if entity]
 
 
 class _Builder:
@@ -363,7 +356,7 @@ def describe_plant(
         "parts": list(b.parts.values()),
         "pipes": b.pipes,
         "junctions": b.junctions,
-        "rooms": _rooms(config),
+        "rooms": list(EntryConfig.from_mapping(config).room_temperature_entities),
         # The heat meter's leg: the common heat-pump supply when it sees hot
         # water, else the space (A) leg. Read from the key, never stored again.
         "meter_leg": "common" if config.get(CONF_HEAT_METER_SEES_DHW) else "a",

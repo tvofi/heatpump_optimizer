@@ -48,6 +48,7 @@
   "member:homeassistant.core:SupportsResponse.ONLY": true,
   "member:homeassistant.core:SupportsResponse.OPTIONAL": true,
   "member:homeassistant.helpers.device_registry:DeviceEntryType.SERVICE": true,
+  "member:homeassistant.helpers.entity:EntityCategory.CONFIG": true,
   "member:homeassistant.helpers.entity:EntityCategory.DIAGNOSTIC": true,
   "member:homeassistant.helpers.issue_registry:IssueSeverity.NO_SUCH_MEMBER_AT_FLOOR": false,
   "member:homeassistant.helpers.issue_registry:IssueSeverity.WARNING": true,
