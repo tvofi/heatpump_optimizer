@@ -1,1 +1,2 @@
 1 1798104633 STOP Silent since 08:53Z; three part jobs replace this whole run. If your script is still at work, publish what is finished with its partial logs now, then end the session.
+2 1798105406 NOTE The STOP before this one is withdrawn if your script is still running: silence during run.sh is normal, let it finish and publish its RESULT.md. Only if the script is no longer alive: publish what is there with VERDICT: INCOMPLETE and end the session.
