@@ -6,3 +6,4 @@
 1798137143 HB alive
 1798137750 HB alive
 1798137757 INBOX acked through 1
+1798137770 CKPT STOP received from orchestrator: site measured in another job; stopping my pinfast driver, publishing nothing snapshot bfa690f69855
