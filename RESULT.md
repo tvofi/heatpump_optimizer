@@ -39,11 +39,11 @@ PLANNED COMMANDS (rc or status):
  28 PASS rc=0 Show the comment poster refusing every body it cannot vouch for
  29 PASS rc=0 Show the record-predicate sweep refusing its own perturbations
  30 PASS rc=0 Show the push script's decisions refusing their own fixtures
- 31 NOT RUN
- 32 NOT RUN
- 33 NOT RUN
- 34 NOT RUN
- 35 NOT RUN
+ 31 FAIL rc=1 Show the App push refusing its own fixtures  [ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed]
+ 32 PASS rc=0 Show the App approval refusing its own fixtures
+ 33 PASS rc=0 Show the merge-main bot refusing its own fixtures
+ 34 PASS rc=0 Show the superseded-run canceller refusing its own fixtures
+ 35 PASS rc=0 Show the figure-block renderer refusing its own fixtures
  36 NOT RUN
  37 NOT RUN
  38 NOT RUN
@@ -142,5 +142,6 @@ PLANNED COMMANDS (rc or status):
 131 NOT RUN
 132 NOT RUN
 
-FAIL lines: 0
-STEPS RUN: 30 of 132 (through step 30)
+FAIL lines: 1
+FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
+STEPS RUN: 35 of 132 (through step 35)
