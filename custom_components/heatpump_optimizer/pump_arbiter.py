@@ -2060,7 +2060,6 @@ async def run_writers(
     re-cut stamped it), so all run once more. True, and the tick runs the tail again, where a writer
     still owes its write or the second pass outlasted its step. A released entry ends the loop.
     """
-    owed = late = False
     for _pass in range(2):
         recut_late(held, inputs, recut, dt_util.now())
         cut, owed = held.step_cut, False

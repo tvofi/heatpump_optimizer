@@ -6532,6 +6532,8 @@ R.check(
     and [len(r[1]) for r in (_wh_never, _wh_before)] == [10, 10],
     f"{_wh_never[1]} {_wh_before[1]}",
 )
+R.check("null: the tick that retries the frequency each minute repeats no topic: one send in each step",
+        Counter(k for _m, k, _v in _wh_never[0])["mqtt:ecl110/displace/set"] == 2, f"{_wh_never[0]}")
 _wh_one = _as(_wh_run, 1, ticks=30)
 R.check("D16-s2-01: a quarter that begins during the cycle's first call leaves no output on the ended step's value",
         _wh_stale(_wh_one[1]) == [], f"{_wh_one[1]}")
@@ -6614,11 +6616,15 @@ async def _wh_answers():
     _ca_dt.freeze(_R11AR_T0)
     c._last_optimization = _ca_dt.now()
     c._cut_action()
-    return [await c._legionella.follower.async_follow(), await c.async_publish_current_action(), await c._async_drive_pumps()]
+    answers = [await c._legionella.follower.async_follow(), await c.async_publish_current_action()]
+    sent = len(c.hass.services.calls)
+    return [*answers, await c._async_drive_pumps()], sent
 
 
 R.check("the follower, the topics and the pumps answer nothing, so only the frequency and the valve can owe a write",
-        _as(_wh_answers) == [None] * 3, str(_as(_wh_answers)))
+        _as(_wh_answers)[0] == [None] * 3, str(_as(_wh_answers)))
+R.check("a publish outside the tail (a mode change, the peak guard) asks no step and is sent on both topics",
+        _as(_wh_answers)[1] == 2, str(_as(_wh_answers)))
 
 
 async def _wh_ahead(ends):
@@ -6633,14 +6639,44 @@ async def _wh_ahead(ends):
     with _lc_mock.patch.object(_wh_or, "async_save_state", _save):
         out = await _wh_hc.write_persistent(hass, entry, EntryConfig.from_mapping(entry.data), 2, lambda: running[0])
     state = _wh_or.consumer_state(entry, _wh_hc.CONSUMER)
-    return out, len(hass.services.calls), {"written", "count"} & set(state), _wh_hc.state_for(entry).send_failed
+    return out, len(hass.services.calls), sorted(set(state) - {"day", "misses", "previous", "written_at"}), _wh_hc.state_for(entry).send_failed
 
 
 R.check("a persistent curve write whose step ends while its record is saved sends nothing, keeps the record before it "
         "and stays owed; null: with the step running it is sent and recorded",
         (_as(_wh_ahead, True), _as(_wh_ahead, False))
-        == ((False, 0, set(), True), (True, 1, {"written", "count"}, False)),
+        == ((False, 0, ["entity_id"], True), (True, 1, ["count", "entity_id", "written"], False)),
         f"{_as(_wh_ahead, True)} {_as(_wh_ahead, False)}")
+
+
+async def _wh_raised(prior):
+    """The record after a call that never reached the entity, and how often it was saved."""
+    entry, state, saves = FakeEntry(data={}, entry_id=f"wh_{next(_R11AR_IDS)}"), {**prior, "misses": 7}, []
+
+    async def _save(*_a):
+        saves.append(state["misses"])
+
+    async def _send(*_a):
+        return False
+    with _lc_mock.patch.object(_wh_or, "async_save_state", _save), _lc_mock.patch.object(_wh_hc, "_send", _send):
+        return await _wh_hc._send_recorded(None, entry, "number.x", 2.0, state, prior, lambda: True), saves
+
+
+R.check("a persistent write that never reached the entity is no miss: the count before it is saved again",
+        [_as(_wh_raised, prior) for prior in ({"misses": 1}, {})] == [(False, [7, 1]), (False, [7, 0])],
+        str([_as(_wh_raised, prior) for prior in ({"misses": 1}, {})]))
+
+
+async def _wh_topics(asks):
+    """Both topics where the step runs for the first ``asks`` questions."""
+    hass, left = FakeHass({}), iter([True] * asks)
+    out = await _wh_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {}, lambda: next(left, False))
+    return out, [data["topic"] for _d, _s, data in hass.services.calls]
+
+
+R.check("a displace whose step ends between its two topics is not taken as sent; null: inside the step it is, on both",
+        [_as(_wh_topics, n) for n in (0, 1, 2)] == [(False, []), (False, ["ecl/set"]), (True, ["ecl/set", "ecl/cmd"])],
+        str([_as(_wh_topics, n) for n in (0, 1, 2)]))
 
 
 async def _wh_loop(answers, lasts=()):
