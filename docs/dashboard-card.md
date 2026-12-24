@@ -1035,7 +1035,9 @@ light and dark mode.
 ### The process view
 
 **BETA:** The Process (Process Flow) schematic view is currently **BETA**:
-its drawing can still change between releases.
+its drawing can still change between releases. The same drawing can also be
+placed on a dashboard, see
+[The process view as its own card](#the-process-view-as-its-own-card).
 
 A **Setup | Process** switch sits at the top of the Setup tab; Setup is the
 default and unchanged. **Process** draws the same configured plant as a
@@ -1070,6 +1072,22 @@ there is one, else the state its entity reports.
 Pipes are drawn as thin solid cased lines coloured by the temperature their
 sensor reads (neutral grey without one, except the cold mains, which is blue), with rounded elbows, tee dots at
 connecting junctions, and localized bridge cutouts at non-connecting crossings.
+Each valve is drawn as one triangle per way, meeting in the middle: three for a
+3-way valve or a diverter, four for a 4-way valve. A **filled** triangle is a way
+that is open, an **outlined** one is closed or has no water moving through it. The
+valve and its pipes are read from the same flow, so a filled way always has a
+moving pipe on it. A mixing valve that is part-way open has both inlets filled;
+an inlet that carries less than 0.6 L/min counts as closed. The line under the
+drawing says the same in words, for example `Diverter: Open AB + A`, with
+`(assumed)` where no sensor confirms the flow or the valve's position. A valve
+at rest reads `no flow`, and one whose sensors give nothing reads `no reading`
+or `not configured`: its ways are never filled on a guess.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/card/process-valves-dark.png">
+  <img src="img/card/process-valves-light.png" alt="Four close-ups of valves from the process view. The diverter while heating: the ways AB and A are filled, B is an outline. The diverter while charging hot water: AB and B are filled, A is an outline. The 4-way valve on the wood tank: A, C and AB are filled, B is an outline. The 4-way valve with the pumps stopped: all four ways are outlines.">
+</picture>
+
 Subtle animated dashes and static arrowheads show flow direction and speed and
 stop when nothing flows, and a standing pipe is pale with a thin outline; an open ring marks where cold water enters and hot
 water leaves the drawing; with reduced motion turned on in your system
@@ -1098,6 +1116,69 @@ elsewhere must be applied again). Suggestions may be wrong, you review every
 value before saving, and comfort and hot-water temperatures are never proposed.
 **Ask**, shown when an AI Task entity can generate data, sends the brief to the entity picked beside it; while a call runs every button is disabled, and the status line then shows the number of suggestions or why none was usable.
 
+## The process view as its own card
+
+This card is optional: it puts the process view on a dashboard in addition to
+its place on the [Setup tab](#the-process-view), which stays as it is. You have
+the card only if you add it. Like the view on the Setup tab it is **BETA**.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/card/process-card-dark.png">
+  <img src="img/card/process-card-light.png" alt="The process card on a dashboard. A strip of six figures shows outdoor temperature, heat output, COP, stored heat, hot water and indoor temperature. Under it the plant is drawn from left to right: wood boiler, wood tank, 4-way valve, buffer tank, heat pump, diverter, hot-water tank and a house with two floors. Below are the temperature ramp, the flow figures and the legend.">
+</picture>
+
+It shows a title with the BETA mark, the strip of figures, the drawing, the
+temperature ramp, the flow figures and the legend. It is the same drawing as on
+the Setup tab, so everything in [The process view](#the-process-view) holds here
+too.
+
+### Adding it
+
+1. Open the dashboard and choose **Edit dashboard**.
+2. Choose **Add card**, open the **By card** tab and type `heat pump` in the
+   search box.
+3. Pick **Heat Pump Optimizer Process Card**.
+4. Change the title or the figures if you like, then choose **Save**.
+
+![Home Assistant's card picker with "heat pump" in the search box. It lists two cards, Heat Pump Optimizer Card and Heat Pump Optimizer Process Card, each with a preview.](img/card/process-card-picker.png)
+
+There is nothing more to install: the card comes in the same file as the main
+card. If the picker does not list it, reload the browser without its cache.
+
+In YAML:
+
+```yaml
+type: custom:heatpump-optimizer-process-card
+title: Boiler room      # optional
+show_stats: true        # optional
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `type` | string | — | Must be `custom:heatpump-optimizer-process-card`. |
+| `title` | string | localized | Header text. Left out, it reads `Process` in the language of your Home Assistant. An empty string shows no text. |
+| `space_entity` | string | found by itself | The space-heating plan sensor, which carries the description of your system. Set it only if you run the integration for more than one heat pump. |
+| `show_stats` | boolean | `true` | Show the strip of figures above the drawing. |
+
+### Size
+
+In a **sections** view the card takes a full section and is as tall as the
+drawing. You can make it narrower in the card's **Layout** tab, down to half a
+section, or wider by giving its section more columns. In a **panel** view it
+uses the whole width. Where the card is narrower than the drawing can be read,
+as on a phone, the drawing keeps its size and scrolls sideways, with a hint above it.
+
+### What it does not do
+
+The card only shows. It changes no setting, starts nothing and has no
+buttons. Assigning sensors, the plumbing answers and the AI setup assistant stay on
+the Setup tab of the main card. It redraws when a value it shows has changed.
+The flow dashes stand still while the card is scrolled out of sight, and always
+when your system asks for reduced motion.
+
+Until the integration has published a description of your system, the card says so
+and names the sensor it is waiting for.
+
 ## Keyboard and screen readers
 
 Everything the card lets you click is a real button: the legend chips, the
@@ -1120,8 +1201,11 @@ The plan's editable slots and the setup page's assignment rows are covered
 above, under [Editing without a pointer](#editing-without-a-pointer) and
 [The setup page](#the-setup-page).
 
-The card's one animation — the zoom controls fading in — is dropped entirely
-when the browser reports `prefers-reduced-motion: reduce`.
+The process view's drawing carries one spoken label, which names the open ways of
+each valve.
+
+The zoom controls' fade-in and the process view's moving dashes are dropped
+entirely when the browser reports `prefers-reduced-motion: reduce`.
 
 ## Installation
 

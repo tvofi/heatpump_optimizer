@@ -36,6 +36,16 @@
       "height": 992,
       "structure": "10447dc0f4b62f8b"
     },
+    "process-card-light.png": {
+      "width": 1068,
+      "height": 788,
+      "structure": "6fd0ded681194c4d"
+    },
+    "process-valves-light.png": {
+      "width": 1068,
+      "height": 282,
+      "structure": "5fc189cdd2bc0e3d"
+    },
     "tile-dark.png": {
       "width": 900,
       "height": 757,
@@ -70,6 +80,16 @@
       "width": 1056,
       "height": 992,
       "structure": "10447dc0f4b62f8b"
+    },
+    "process-card-dark.png": {
+      "width": 1068,
+      "height": 788,
+      "structure": "6fd0ded681194c4d"
+    },
+    "process-valves-dark.png": {
+      "width": 1068,
+      "height": 282,
+      "structure": "5fc189cdd2bc0e3d"
     }
   }
 }
