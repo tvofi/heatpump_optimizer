@@ -8,3 +8,4 @@
 1798072778 HB alive
 1798073382 HB alive
 1798073390 CKPT checks green; pushing handoff snapshot 507bf5e4b72d
+1798073820 DONE DONE feae23286e690b65e753cc9f2f0a34cee622cc12 handoff/r12-merge-4878, body 9420872d10fd; 27 classes, all with reads; P1 re-recorded 80->75; lacks main f9d635d9 (landed at push time; merges clean, class_ratchet and structure pass on the scratch merge); fold_ledger check red UNRECORDED-BARRIER N-instrument-locator is inherited from #4870 and needs its repair there
