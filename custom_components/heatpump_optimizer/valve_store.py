@@ -860,8 +860,8 @@ def wood_share(
       exactly where region 2's all-HP limit meets it (round-4 D2-03, issue #927).
 
     Pure energy-priority ("drain the wood tank first, whatever its
-    temperature") was considered and rejected: the Euler availability term
-    lets any real tank cover a whole step, so priority degenerates to
+    temperature") was considered and rejected. The Euler availability term
+    lets any real tank cover a whole step. So priority degenerates to
     "wood to the floor" even at 30 °C against a 40 °C curve.
 
     Module-level and pure: two copies of this law would drift the first time
