@@ -13646,7 +13646,7 @@ _seen234 = []
 
 class _Min234:
     def __init__(self, x):
-        self.x = x
+        self.x, self.ends = x, np.atleast_2d(x)
         self.success = True
         self.message = "ok"
         self.nit = 0
@@ -38660,7 +38660,7 @@ _ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_sta
 
 class _SsRes:
     def __init__(self, x, success=True, message="ok"):
-        self.x = np.asarray(x, dtype=float)
+        self.x, self.ends = np.asarray(x, dtype=float), np.atleast_2d(x)
         self.success = success
         self.message = message
 
@@ -78357,12 +78357,12 @@ def _sp_solve(prices, dhw, loss, relaxed=True, out_mean=2.0):
     # first start as it stands, and the candidate stage commits that.
     kept = _sp_opt_mod._multi_start_minimize
     if not relaxed:
-        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(
-            x=np.asarray(starts[0], float), success=True)
+        _sp_opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: _SpNS(x=np.asarray(starts[0], float), ends=np.atleast_2d(starts[0]), success=True)
     try:
         result = _sp_run(opt, prices, out_mean)
     finally:
         _sp_opt_mod._multi_start_minimize = kept
+    assert "failed" not in result.status, result.status
     return np.asarray(result.power_schedule, float), float(result.objective_value)
 
 
@@ -78397,7 +78397,7 @@ R.check(
     "a buffered rounded install with price spread books above the floor in the cheapest "
     "steps, and its own objective scores the plan lower than the solve without the "
     "relaxed start",
-    _sp_above_min_kwh(_sp_fix) > 1.0 and _sp_fix_obj < _sp_ctl_obj - 0.5,
+    _sp_above_min_kwh(_sp_fix) > 1.0 and _sp_fix_obj < _sp_ctl_obj - 0.5 and _sp_ctl_obj < 60.0,
     f"above-min kWh {_sp_above_min_kwh(_sp_fix):.2f} (control "
     f"{_sp_above_min_kwh(_sp_ctl):.2f}), objective {_sp_fix_obj:.3f} vs {_sp_ctl_obj:.3f}",
 )
@@ -99613,7 +99613,7 @@ R.check(
 # that hands back a marked vector.
 _dsp_marked = np.full(96, 0.5)
 _dsp_real_commit = _dsp_om._commit_runs
-_dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (relaxed[0], (*scope[:3], _dsp_marked))
+_dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (np.atleast_2d(relaxed[0])[0], (*scope[:3], _dsp_marked))
 try:
     _dsp_e.opt._solve_space(*next(a for a in _dsp_e.solves if a[8:9] != (_dsp_om._OFF,)))
 finally:
@@ -100103,11 +100103,11 @@ R.check(
     "plan, and ships a plan the true objective scores no higher than the all-off "
     "plan (D0-s3-02)",
     all(
-        len(v.relaxed) == 2 and not np.any(v.relaxed[-1] > 0)
+        len(v.stages[-1][3]) == 2 and not np.any(v.relaxed[-1] > 0)
         and _hsr_scores(v)[0] <= float(v.objectives[-1][1](v.relaxed[-1])) + 1e-12
         for v in _hsr_engaged.values()
     ),
-    f"{({k: (len(v.relaxed), round(float(np.sum(v.space)) * 0.25, 3), round(_hsr_scores(v)[0], 4), round(float(v.objectives[-1][1](v.relaxed[-1])), 4)) for k, v in _hsr_engaged.items()})}",
+    f"{({k: (len(v.stages[-1][3]), round(float(np.sum(v.space)) * 0.25, 3), round(_hsr_scores(v)[0], 4), round(float(v.objectives[-1][1](v.relaxed[-1])), 4)) for k, v in _hsr_engaged.items()})}",
 )
 R.check(
     "acceptance: an engaged plan ships no step between the running rule and the "
