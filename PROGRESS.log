@@ -21,3 +21,4 @@
 1798121402 INBOX acked through 1
 1798121440 HB NOTE 1 read. ad4e0112 and its body were already published when it came; it is cf89928a plus 3 lines in tests/closures.json. DONE is held: waiting for probe/pre-config-flow-input-cf89928a-local
 1798121451 HB alive
+1798121458 INBOX acked through 2
