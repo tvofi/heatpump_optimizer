@@ -885,6 +885,10 @@ The first 19 are this change's. The others are lines of the join against main. T
 
 none asked, breaches inherited from the join, paid in batch D
 
+Payments tried: none owed here; this change lowers `module_excess_loc` by 7 and leaves `class_excess_loc` as it was.
+
+Architecture score: dS +0.0000 NULL
+
 ## Forward-carry
 
 none

@@ -1,11 +1,13 @@
-  ERROR   [pr-body] /root/w/BODY.md: `## Raise justification` lacks a `Payments tried:` line and an `Architecture score: dS` line from score.py -- budget_raise_gate.py refuses this body at merge time, so it is refused here: a raise's body carries `## Raise justification` with a `Payments tried: <what>` line and an `Architecture score: dS <n> <IMPROVES|NULL|WORSENS>` line inside it, before the next `#` or `##` heading.
-REFUSE pr-body: ERROR   [pr-body] /root/w/BODY.md: `## Raise justification` lacks a `Payments tried:` line and an `Architecture score: dS` line from score.py -- budget_raise_gate.py refuses this body at merge time, so it is refused here: a raise's body carries `## Raise justification` with a `Payments tried: <what>` line and an `Architecture score: dS <n> <IMPROVES|NULL|WORSENS>` line inside it, before the next `#` or `##` heading. (1 error line(s) in all) -- no budget leaf raised over 4230235afb...cb41cd00b5
-carry ok: CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
-preflight ok
-figures ok: FIGURES: 8 resolved, 1 not verified, 0 refused
-figure blocks ok: figure_block verify: 0 stored block marker(s) refused
-ref_privacy ok: ref_privacy --check at HEAD: 37 file(s) with a push site, 14 guarded, 30524 line(s) added since 4230235afbe0 judged, 0 refused
-ref_privacy (body) ok: no host identity in the body
-body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
-body_push: REFUSED BODY-LINT
+review_packet: ADVISORY class-ratchet: N-order-coupling: seams=2 below recorded 5: re-record count=2 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-record-before-send: seams=0 below recorded 3: re-record count=0 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-registry-leak: seams=0 below recorded 1: re-record count=0 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-restore-race: seams=16 below recorded 17: re-record count=16 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-silent-zero: seams=51 below recorded 52: re-record count=51 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-solve-recompute: seams=28 below recorded 29: re-record count=28 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: N-swallowed-failure: seams_not_carried_not_narrow_parse=51 below recorded 53: re-record count=51 in dev/audit/config/class_ratchet.json
+review_packet: ADVISORY class-ratchet: P1: seams_flagged=69 below recorded 70: re-record count=69 in dev/audit/config/class_ratchet.json
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: message: main's history keeps it and never a pull-request body.
+review-packet handoff: no group at cb41cd00b571, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
 exit 1
