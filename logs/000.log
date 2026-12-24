@@ -69,3 +69,20 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [16:39:30] done   tests/wood_advisor.py (exit 0)
   [16:39:30] record tests/open_meteo.py 
   [16:39:31] done   tests/open_meteo.py (exit 0)
+  [16:40:53] done   tests/features_surface.py (exit 0)
+  [16:40:53] record tests/layout.py 
+  [16:41:23] done   tests/layout.py (exit 0)
+  [16:41:23] record tests/guard_pins.py 
+  [16:42:02] done   tests/guard_pins.py (exit 0)
+  [16:42:02] record tests/assistant.py 
+  [16:42:07] done   tests/assistant.py (exit 0)
+  [16:42:07] record tests/features_cycle.py 
+  [16:42:09] done   tests/features_cycle.py (exit 0)
+  [16:42:09] record tests/solar_alignment.py 
+  [16:42:11] done   tests/solar_alignment.py (exit 0)
+  [16:42:11] record tests/ha_contract.py 
+  [16:42:13] done   tests/ha_contract.py (exit 0)
+  [16:42:13] record tests/md_tables.mjs 
+  [16:42:13] done   tests/md_tables.mjs (exit 0)
+  [16:43:40] done   tests/entities.py (exit 1)
+  [16:43:40] record tests/class_ratchet.py 
