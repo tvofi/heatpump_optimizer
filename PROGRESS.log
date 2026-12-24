@@ -60,3 +60,4 @@
 1798090344 CKPT ran selftest:ledger-mutation-harness rc=1 snapshot 53033e52134b
 1798090350 CKPT ran selftest:roster-library rc=1 snapshot bfe71ccad1c7
 1798090355 CKPT ran selftest:roster-sync-reconciler rc=1 snapshot 28988a6b36db
+1798090360 CKPT ran selftest:seat-venv-recipe rc=1 snapshot 2f8c23e87277
