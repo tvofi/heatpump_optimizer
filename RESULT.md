@@ -48,7 +48,7 @@ self-test body-patch rc=0 (37 s, logs/039.log)
 self-test regret-oracle rc=0 (38 s, logs/040.log)
 self-test self-tests-outside-seat rc=1 (250 s, logs/041.log)
 self-test cloud-dispatcher rc=0 (14 s, logs/042.log)
-self-test cloud-relay: NOT RUN to its end yet: running for 3 min, last line: ok   a verdict returned before the pass is POSTED before handoff_arm starts
+self-test cloud-relay rc=0 (252 s, logs/043.log)
 self-test obligations-ledger: NOT RUN
 self-test post-merge-record-line: NOT RUN
 self-test post-merge-bookkeeping: NOT RUN
