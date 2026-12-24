@@ -21,3 +21,4 @@
 1798150733 HB alive
 1798150845 HB waiting on entities and features, the last two scripts
 1798151147 CKPT merged b8c48db9 (final), features check fixed, reruns going. Stack red: unpinned total over its cap, entities.py snapshot 0e759d9b3c73
+1798151651 HB alive
