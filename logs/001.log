@@ -111,3 +111,22 @@
   whole-solve CPU: median 1.015x of the baseline beside this run over 44 of 44 covered scenarios, on work the counts vouch for; factor 1.414x
   ok   the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)
   ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
+  ok   production calls were captured on this tree and the baseline
+  production calls: 14 of 20 family members judged against origin/main (6f2a57ea021b) in 114 s; re-planned: ['shoulder/cycle', 'winter/pv+cycle', 'winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the production-call meter counted every scenario on both trees
+  ok   no scenario's production calls grew past what its work counts vouch for, on an unchanged plan (round 9)
+  FAIL the production-call check covers at least 15 of 20 families  [14 covered; re-planned: shoulder/cycle, winter/pv+cycle, winter/tariff, winter/tariff+cycle, winter/tariff+pv, winter/tariff+pv+cycle]
+  warm production calls: 14 of 20 family members judged; re-planned: ['shoulder/cycle', 'winter/pv+cycle', 'winter/tariff', 'winter/tariff+cycle', 'winter/tariff+pv', 'winter/tariff+pv+cycle']; new on this branch: []
+  ok   the warm production-call meter counted every scenario on both trees
+  ok   no warm scenario's production calls grew past what its work counts vouch for
+  FAIL the warm production-call check covers at least 15 of 20 families  [14 covered; re-planned: shoulder/cycle, winter/pv+cycle, winter/tariff, winter/tariff+cycle, winter/tariff+pv, winter/tariff+pv+cycle]
+  ok   no warm scenario's solver evaluations grew past SCENARIO_WORK_FACTOR
+  ok   no warm scenario's simulate steps grew past SCENARIO_WORK_FACTOR
+  FAIL the warm solver-work check covers at least 15 of 20 families  [14 covered; re-planned: shoulder/cycle (objective 14.53655258 here vs 14.69552916 at the baseline; 1584 evaluations vs 1528), winter/pv+cycle (objective 91.06301234 here vs 91.20365716 at the baseline; 2588 evaluations vs 2322), winter/tariff (objective 154.3028441 here vs 154.8503271 at the baseline; 2256 evaluations vs 1856), winter/tariff+cycle (objective 153.0545891 here vs 155.2058754 at the baseline; 2622 evaluations vs 1884), winter/tariff+pv (objective 154.3028441 here vs 154.8503271 at the baseline; 2256 evaluations vs 1856), winter/tariff+pv+cycle (objective 153.0545891 here vs 155.2058754 at the baseline; 2622 evaluations vs 1884)]
+  ok   the solver-work check still covers most of the sweep
+  ok   the solver-work floor is a literal, not an environment override
+  ok   the room history at 32 rooms by 672 rows stores under 0.5 MB at indent 2 and holds under 8 MB
+  ok   its report costs less than one reference solve
+
+-- Memory (D9-04)
+  empty-probe baseline (same imports, no scenario): 114.1 MiB of RSS, subtracted from every probe below
