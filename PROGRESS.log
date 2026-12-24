@@ -31,3 +31,4 @@
 1798114097 CKPT gate: shard 4 green, entities' seam finding repaired and re-running; batch-b taken after snapshot 54f99a1ba701
 1798114542 HB alive
 1798115146 HB alive
+1798115718 CKPT entities 3312 of 3312 at the repaired head; arch and shard 4 green; shard 2 running snapshot 8488212f6f43
