@@ -7,7 +7,7 @@ state=partial
 written=0
 survivors=0
 
-10 site(s): 0 killed, 10 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+10 site(s): 0 killed, 10 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 4 min on 4 workers.
 
 OPEN custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
@@ -20,5 +20,5 @@ OPEN custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP -- table's 
 OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 
-still running: 
+still running: base tests/features.py for 0 min; null tests/features.py for 0 min; custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF tests/assistant.py for 0 min; null tests/assistant.py for 0 min
 VERDICT: INCOMPLETE
