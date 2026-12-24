@@ -17,7 +17,7 @@ planned commands (rc or NOT RUN):
   guard_pins.py: rc=0
   run.sh GATE_SCOPE=auto GOLDEN_MODE=drift: rc=1
   derive_closures rc: rc=0
-  closure-check rc: NOT RUN
+  closure-check rc: rc=0
   mutation_table.py: NOT RUN
   stress.py: NOT RUN
   wave: check-wave-script.mjs: NOT RUN
@@ -47,6 +47,7 @@ entities.py rc=0
 guard_pins.py rc=0
 run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1
 derive_closures rc rc=0
+closure-check rc rc=0
 FAIL run.sh GATE_SCOPE=auto GOLDEN_MODE=drift rc=1: command failed; last 40 lines of its log follow:
      174s  python3 tests/cycle_lane.py
       29s  python3 tests/structure.py
