@@ -8888,9 +8888,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-merge8-nzone",
-    "commit": "875864e07b5c0677edc5093e63c0974261220ee1",
+    "commit": "e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)",
