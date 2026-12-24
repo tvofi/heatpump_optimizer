@@ -1,1 +1,3 @@
 1798080201 INIT r12-ciproxy-4888-9033fedd-it
+1798080338 HB alive
+1798080338 CKPT q12 ciproxy-4888: starting run of instrument-self-tests and wave-script steps snapshot 5e5c337a690f
