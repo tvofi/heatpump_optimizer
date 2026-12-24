@@ -71,3 +71,7 @@
 21:59:40 KILLED custom_components/heatpump_optimizer/ledger.py:1052 CMP_BOUND by tests/features_surface.py (99s): a solar step covered 0.0 narrates one reason, with no empty share
 21:59:43 KILLED custom_components/heatpump_optimizer/ledger.py:913 GUARD_OFF by tests/features_cycle.py (1s): an interval still unpriced takes its kWh and no cost
 22:01:01 KILLED custom_components/heatpump_optimizer/narrative.py:232 GUARD_OFF by tests/features_surface.py (92s): a step past the covered list is narrated as bought
+22:01:10 KILLED custom_components/heatpump_optimizer/scenario_savings.py:619 CMP_BOUND by tests/features_surface.py (87s): no pre-cutoff kWh spreads no cover
+22:01:16 KILLED custom_components/heatpump_optimizer/scenario_savings.py:619 CMP_BOUND by tests/features_surface.py (96s): no covered kWh leaves the SEK as priced
+22:01:32 harmless comment under tests/features_dhw.py: LIVES 8s
+22:01:32 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features_dhw.py: UnboundLocalError: cannot access local variable 'known' where it is not associated with a value
