@@ -10432,10 +10432,10 @@ def _zk_pair(then, now, ratios=(1.0,), step=1.0):
 
 _zk_tiny = 1e-9
 _zk_arms = {
-    "the first zone gone": _zk_pair((1.0, (0.5,)), (0.4, (0.4,)), step=0.5), "the first zone at the smallest loss": _zk_pair((4e-9, (3e-9,)), (4.0, (1.0,))),
+    "the first zone gone": _zk_pair((1.0, (0.5,)), (0.4, (0.4,)), step=0.5), "the first zone at the smallest loss": _zk_pair((2.7500000000000002e-09, (1.7500000000000002e-09,)), (4.0, (1.0,))),
     "a zone at the smallest loss": _zk_pair((1.0, (_zk_tiny,)), (3.0, (1.0,))), "a zone moved by the step itself": _zk_pair((2.0, (1.0,)), (3.0, (2.0,)))}
 R.check("the ratios are re-anchored only where the first zone and a known one have a loss on both sides and moved past the step; else the total alone",
-        _zk_arms == {"the first zone gone": ((1.0, (0.0,)), (0.4, (0.0,))), "the first zone at the smallest loss": ((4e-9, (0.0,)), (4.0, (0.0,))),
+        _zk_arms == {"the first zone gone": ((1.0, (0.0,)), (0.4, (0.0,))), "the first zone at the smallest loss": ((2.7500000000000002e-09, (0.0,)), (4.0, (0.0,))),
                      "a zone at the smallest loss": ((1.0, (0.0,)), (3.0, (0.0,))), "a zone moved by the step itself": None}, f"{_zk_arms}")
 
 
@@ -10450,6 +10450,19 @@ R.check("... a level on its bound is kept, one past it is reset and says so, and
 _zk_told = _zk_fl.reanchor_zones((1.0, 400), {"g1": (1.2, 400), "g2": (1.2, 400)}, (0.34, (0.1, 0.1)), (0.232, (0.1, 0.01)), False)
 R.check("... and a ratio that is reset loses its count, its neighbour does not",
         _zk_told is not None and _zk_told[1]["g2"] == (1.0, 0) and _zk_told[1]["g1"][1] == 400, f"{_zk_told}")
+
+
+
+def _zk_moments(spread):
+    """240 dark samples of a 0.2 kW/K house whose dT varies by ``spread`` K^2 within each hour of the day."""
+    held = _zk_fl.JointGainsMoments()
+    held.hours[:] = 10.0 * np.array([1.0, 20.0, 20.0, -4.0, 400.0 + spread, -0.2 * (400.0 + spread)])
+    return held.solve()
+
+
+_zk_spreads = {spread: _zk_moments(spread) for spread in (1.9, 2.1)}
+R.check("the joint fit of loss and gains waits for 2 K^2 of spread within the hours of the day, and then reads the loss",
+        _zk_spreads[1.9] is None and _zk_spreads[2.1] is not None and abs(_zk_spreads[2.1][0] - 0.2) < 1e-9, f"{ {k: v and v[0] for k, v in _zk_spreads.items()} }")
 
 # What the cycles saw.
 _zk_t0 = datetime(2026, 1, 1, tzinfo=UTC)
@@ -10827,6 +10840,9 @@ _zk_peaks = [_tr_sysid._predict_step_excursion_plant(
     model=_tr_tm.ThermalModel(p))[0] for p in (_zk_sided, _zk_even)]
 R.check("a step is bounded by the hottest group: a light second group moves the peak though the first is heavy; null control, even groups",
         _zk_peaks[0] > 0.75 > 0.3 > _zk_peaks[1] and _tr_sysid.HousePlant.of_params(_zk_sided).capacity == 8.0, f"{_zk_peaks}")
+_zk_alone = replace(_zk_sided, room_thermal_mass=5.0, zone_groups=_zk_groups(1, thermal_mass_kwh_per_k=[9.0]))
+R.check("... and a house of one group is sized as the one zone it is", _tr_sysid.HousePlant.of_params(_zk_alone).capacity == 5.0,
+        f"{_tr_sysid.HousePlant.of_params(_zk_alone)}")
 _zk_exp = _tr_sysid.SystemIdentification(_tr_sysid.SysIdConfig())
 _zk_arms = [_zk_exp.seed_from_plant(kind, replace(_zk_sided, zone_groups=_zk_groups(k))) for kind, k in (
     (_tr_sysid.KIND_FIT, 2), (_tr_sysid.KIND_PROBE, 2), (_tr_sysid.KIND_FIT, 1))]
