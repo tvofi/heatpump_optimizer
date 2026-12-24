@@ -1,1 +1,2 @@
 1 1798088301 NOTE Order: run tests/structure.py and tests/class_ratchet.py FIRST and publish them on their own (refs/heads/ciproxy/4854-96442c21-r1) before the rest; then tests/features_actuation.py, features_plan.py, features_model.py, entities.py, features.py, then the rest as your brief says; the whole record at ciproxy/4854-96442c21.
+2 1798090255 NOTE 96442c21 is now live as #4907 (8fefed0c, same content plus main merge and a delivery row). Run tests/structure.py and tests/class_ratchet.py first and publish those results early.
