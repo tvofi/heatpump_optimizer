@@ -478,7 +478,7 @@ const STRINGS = {
     "receipt.not_priced": "not priced",
     "receipt.peak": "peak {kw} kW",
     "receipt.starts": "{n} starts",
-    "receipt.covers": "Covers {lines}. The savings figure compares only the spot price and the per-kWh grid fee.",
+    "receipt.covers": "Covers {lines}. The savings figure compares only the spot price and the per-kWh grid fee. kWh your solar surplus covered count at the export compensation.",
     "receipt.by_reason": "Where the money went",
     "replay.title": "Yesterday: the plan against reality",
     "replay.promised": "Promised by the plan at {time}",
@@ -1614,7 +1614,7 @@ const STRINGS = {
     "receipt.not_priced": "ej prissatt",
     "receipt.peak": "topp {kw} kW",
     "receipt.starts": "{n} starter",
-    "receipt.covers": "Omfattar {lines}. Sparandet jämför bara spotpriset och nätavgiften per kWh.",
+    "receipt.covers": "Omfattar {lines}. Sparandet jämför bara spotpriset och nätavgiften per kWh. kWh som solöverskottet täckt räknas till exportersättningen.",
     "receipt.by_reason": "Vart pengarna gick",
     "replay.title": "I går: planen mot verkligheten",
     "replay.promised": "Utlovat av planen kl. {time}",
@@ -2691,7 +2691,7 @@ const STRINGS = {
     "receipt.not_priced": "nicht bewertet",
     "receipt.peak": "Spitze {kw} kW",
     "receipt.starts": "{n} Starts",
-    "receipt.covers": "Umfasst {lines}. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh.",
+    "receipt.covers": "Umfasst {lines}. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh. Vom Solarüberschuss gedeckte kWh zählen zur Einspeisevergütung.",
     "receipt.by_reason": "Wohin das Geld ging",
     "replay.title": "Gestern: der Plan gegenüber der Realität",
     "replay.promised": "Vom Plan um {time} zugesagt",
@@ -3594,7 +3594,7 @@ const STRINGS = {
     "receipt.not_priced": "ei hinnoiteltu",
     "receipt.peak": "huippu {kw} kW",
     "receipt.starts": "{n} käynnistystä",
-    "receipt.covers": "Kattaa: {lines}. Säästölukema vertaa vain pörssihintaa ja kWh-kohtaista verkkomaksua.",
+    "receipt.covers": "Kattaa: {lines}. Säästölukema vertaa vain pörssihintaa ja kWh-kohtaista verkkomaksua. Aurinkoylijäämän kattamat kWh lasketaan vientikorvauksen hinnalla.",
     "receipt.by_reason": "Mihin rahat menivät",
     "replay.title": "Eilen: suunnitelma todellisuutta vasten",
     "replay.promised": "Suunnitelman lupaama klo {time}",
@@ -4490,7 +4490,7 @@ const STRINGS = {
     "receipt.not_priced": "ikke priset",
     "receipt.peak": "topp {kw} kW",
     "receipt.starts": "{n} starter",
-    "receipt.covers": "Omfatter {lines}. Besparelsen sammenligner bare spotprisen og nettleien per kWh.",
+    "receipt.covers": "Omfatter {lines}. Besparelsen sammenligner bare spotprisen og nettleien per kWh. kWh dekket av soloverskuddet regnes til eksportgodtgjørelsen.",
     "receipt.by_reason": "Hvor pengene gikk",
     "replay.title": "I går: planen mot virkeligheten",
     "replay.promised": "Lovet av planen kl. {time}",
@@ -5386,7 +5386,7 @@ const STRINGS = {
     "receipt.not_priced": "ikke prissat",
     "receipt.peak": "spids {kw} kW",
     "receipt.starts": "{n} starter",
-    "receipt.covers": "Dækker {lines}. Besparelsestallet sammenligner kun spotprisen og netgebyret pr. kWh.",
+    "receipt.covers": "Dækker {lines}. Besparelsestallet sammenligner kun spotprisen og netgebyret pr. kWh. kWh dækket af soloverskuddet regnes til eksportafregningen.",
     "receipt.by_reason": "Hvor pengene gik hen",
     "replay.title": "I går: planen mod virkeligheden",
     "replay.promised": "Lovet af planen kl. {time}",
@@ -7829,23 +7829,43 @@ const SlotModel = {
     return on.reduce((a, b) => a + b, 0) / on.length;
   },
 
-  /** Cost of running a channel over these runs, at the horizon's prices. */
-  cost(runs, forecast, powerKw, stepMs) {
-    if (!powerKw) return 0;
-    const dtHours = stepMs / 3600000;
-    let total = 0;
-    for (const point of forecast || []) {
-      const t = Date.parse(point.t);
-      const price = Number(point.price);
-      if (!Number.isFinite(t) || !Number.isFinite(price)) continue;
-      // A step counts when its midpoint is covered, so a run that starts
-      // mid-step is not double-counted at both ends.
-      const mid = t + stepMs / 2;
-      if (runs.some((r) => mid >= r.start && mid < r.end)) {
-        total += powerKw * dtHours * price;
+  /** A channel as `price` takes it: `powerKw` while a run covers the step. */
+  lane(runs, forecast, powerKw, stepMs) {
+    // A step counts when its midpoint is covered, so a run that starts
+    // mid-step is not double-counted at both ends.
+    const kw = (p, t) => (runs.some(
+      (r) => t + stepMs / 2 >= r.start && t + stepMs / 2 < r.end) ? powerKw : 0);
+    return { forecast, kw };
+  },
+
+  /** What the channels cost together, priced as the plan's published cost is:
+   * each step's TOTAL draw, the part under the PV surplus at the export
+   * compensation (`pv.paid_price`'s twin; the margin keeps its sign).
+   * `solar` is `{surplus: Map(time -> kW), exportPrice}`, or null. */
+  price(lanes, stepMs, solar) {
+    const steps = new Map();
+    for (const { forecast, kw } of lanes) {
+      for (const point of forecast || []) {
+        const t = Date.parse(point.t);
+        const price = Number(point.price);
+        if (!Number.isFinite(t) || !Number.isFinite(price)) continue;
+        const step = steps.get(t) || { draw: 0, price };
+        step.draw += kw(point, t);
+        steps.set(t, step);
       }
     }
-    return total;
+    let total = 0;
+    for (const [t, { draw, price }] of steps) {
+      const surplus = (solar && solar.surplus.get(t)) || 0;
+      const covered = surplus > 0 ? Math.min(draw, surplus) : 0;
+      total += draw * price - (covered ? covered * (price - solar.exportPrice) : 0);
+    }
+    return total * (stepMs / 3600000);
+  },
+
+  /** Cost of running one channel over these runs, at the horizon's prices. */
+  cost(runs, forecast, powerKw, stepMs) {
+    return this.price([this.lane(runs, forecast, powerKw, stepMs)], stepMs, null);
   },
 };
 
@@ -14108,13 +14128,14 @@ function statusPill(plan, now) {
         title: L("startup.pill_planning_title") };
     }
     // Comfort and boost, and a boost switch outside off, write the supply switch
-    // with no plan, so the pump is not left to its own curve. The switches are
-    // read whether or not this card draws the boost strip.
+    // with no plan, so the pump is not left to its own curve; with no supply
+    // switch assigned nothing is written and it is. The boost switches are read
+    // whether or not this card draws the boost strip.
     const sw = planTwin(plan, "switch", "_optimizer_active");
     const mode = sw && sw.attributes ? sw.attributes.mode : null;
     const boosted = mode === "boost" || ((mode === "auto" || mode === "economy")
       && BOOST_ROWS.some((row) => (boostSwitch(plan, row.suffix, row.key) || {}).state === "on"));
-    if (boosted || mode === "comfort") {
+    if ((boosted || mode === "comfort") && inputAssigned(plan, "heat_pump_switch_entity")) {
       return { key: "unplanned", tone: "accent", title: "",
         text: L(boosted ? "status.boost_unplanned" : "status.comfort_unplanned") };
     }
@@ -16345,8 +16366,8 @@ class ManualPlan {
    * still chooses the power within each slot.
    */
   costDelta() {
-    let planned = 0;
-    let edited = 0;
+    const planned = [];
+    const edited = [];
     const runs = this.draft();
     for (const spec of this.laneSpecs()) {
       const forecast = this.host.plan.forecastOf(spec.channel);
@@ -16355,12 +16376,25 @@ class ManualPlan {
       const base = SlotModel.runsFrom(
         forecast, spec.field, 0.05, PLAN_STEP_MS
       );
-      planned += SlotModel.cost(base, forecast, power, PLAN_STEP_MS);
-      edited += SlotModel.cost(
+      planned.push(SlotModel.lane(base, forecast, power, PLAN_STEP_MS));
+      edited.push(SlotModel.lane(
         runs[spec.channel] || [], forecast, power, PLAN_STEP_MS
-      );
+      ));
     }
-    return { planned, edited, delta: edited - planned };
+    const [was, now] = [this.priced(planned), this.priced(edited)];
+    return { planned: was, edited: now, delta: now - was };
+  }
+
+  /** `SlotModel.price` on the published solar terms: the space plan's surplus
+   * and the solve's export price, both absent without solar. */
+  priced(lanes) {
+    const exportPrice = this.host.plan.attr("pv_export_price", null);
+    const solar = exportPrice === null ? null : {
+      exportPrice,
+      surplus: new Map(this.host.plan.forecastOf("space")
+        .map((p) => [Date.parse(p.t), Number(p.pv_surplus) || 0])),
+    };
+    return SlotModel.price(lanes, PLAN_STEP_MS, solar);
   }
 
   deltaHtml() {

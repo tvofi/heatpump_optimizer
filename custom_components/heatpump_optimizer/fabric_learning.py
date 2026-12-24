@@ -26,16 +26,20 @@ from .const import (
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
+    CONF_WOOD_TANK_BOTTOM_ENTITY,
+    CONF_WOOD_TANK_TOP_ENTITY,
     DEFAULT_TANK_ROOM_TEMP,
     DHW_COOLING_REFERENCE_DELTA,
     HEAT_LOSS_LEARNERS,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
+    HOUSE_LOSS_MAX_SAMPLE_HOURS,
     INTERNAL_GAINS_ALPHA,
     INTERNAL_GAINS_MAX_FACTOR,
     LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN,
 )
+from .drift import utc_elapsed_seconds
 from .thermal_model import (
     ThermalModel,
     ThermalParameters,
@@ -87,6 +91,29 @@ HOUSE_LOSS_MAX_STEP = 0.05
 # in UA is the same whether the learned value sits in the settings or in
 # the multiplier.
 LEARNER_TRUST_REGION = 0.5
+# Below this indoor/outdoor difference the residual says almost nothing about
+# UA and dividing by it amplifies sensor noise without limit.
+HOUSE_LOSS_MIN_DELTA = 6.0
+# Residuals beyond this are a door left open, a wood stove, or a sensor glitch
+# rather than a heat loss error.
+HOUSE_LOSS_MAX_RESIDUAL = 1.0  # °C
+
+
+def loss_residual_rejected(residual: float, what: str) -> bool:
+    """Whether a fabric-loss residual is too large to be a heat-loss error.
+
+    The one magnitude gate both loss learners fold behind; a refusal is
+    logged naming the learner (``what``), so the two cannot disagree on the
+    bound or on whether a refused sample is reported.
+    """
+    if abs(residual) <= HOUSE_LOSS_MAX_RESIDUAL:
+        return False
+    _LOGGER.debug(
+        "Ignoring %s sample: residual %.2f°C is too large to be a heat loss error",
+        what,
+        residual,
+    )
+    return True
 
 
 def house_loss_confidence(samples: int) -> float:
@@ -276,18 +303,52 @@ JOINT_GAINS_DECAY = 0.9995
 #: Minimum accumulated effective dark samples before joint OLS replaces the two
 #: independent 1-D EWMAs (above the convergence gate's ~114 samples, preserving #2223).
 JOINT_GAINS_MIN_SAMPLES = 192.0
-#: Minimum variance of indoor-outdoor ``dT`` (K^2, i.e. sd >= 2.0 K) required for
-#: ``UA`` and ``G`` to separate cleanly in the joint regression.
-JOINT_GAINS_MIN_DT_VAR = 4.0
+#: The indoor-outdoor variance WITHIN the hours of day the joint fit needs, K^2, noise left out by the lag.
+#: Half the 4 K^2 once asked of the raw variance, of which a 2 K daily swing alone, centred out, was the other half.
+JOINT_GAINS_MIN_DT_VAR = 2.0
+
+
+def longest_sample_hours(interval_min: float, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:
+    """The longest gap that is still one cycle at the configured interval, hours: a refresh is scheduled once the
+    last one has ended, so a cycle runs over its interval."""
+    return max(floor, 1.25 * interval_min / 60.0)
 
 
 class JointGainsMoments:
-    """Decayed sufficient statistics of ``z = G_true - UA_true * dT`` per coordinator."""
+    """Decayed sums per hour of day of ``z = G(hour) - UA * dT``: ``(1, dT, w, z, w*dT, w*z)``,
+    ``w`` the dT one interval earlier, whose reading noise ``z`` does not hold."""
 
-    __slots__ = ("n", "x", "xx", "y", "xy")
+    __slots__ = ("hours", "last")
 
     def __init__(self) -> None:
-        self.n = self.x = self.xx = self.y = self.xy = 0.0
+        self.hours = np.zeros((24, 6))
+        self.last: tuple[datetime, float] | None = None
+
+    def add(self, hour: int, at: datetime, delta_t: float, z: float, dt_h: float) -> bool:
+        """Fold one interval opened ``at``; False where none preceded it closely enough to lend its dT."""
+        last, self.last = self.last, (at, delta_t)
+        if last is None or not 0.0 < utc_elapsed_seconds(at, last[0]) / 3600.0 <= longest_sample_hours(60.0 * dt_h):
+            return False
+        self.hours *= JOINT_GAINS_DECAY
+        self.hours[hour] += (1.0, delta_t, last[1], z, last[1] * delta_t, last[1] * z)
+        return True
+
+    def solve(self) -> tuple[float, np.ndarray, np.ndarray] | None:
+        """``(UA, gains per hour, weight per hour)``, or None below the evidence gates.
+
+        UA is the pooled slope within the hours: centring each hour takes out
+        the time of day that gains and dT share, and the lagged dT as the
+        instrument the reading noise. An hour never sampled weighs 0.
+        """
+        n, x, lx, y, lxx, lxy = self.hours.T
+        if (total := float(n.sum())) < JOINT_GAINS_MIN_SAMPLES:
+            return None
+        per = np.divide(1.0, n, out=np.zeros(24), where=n > 0.0)
+        spread = float((lxx - lx * x * per).sum()) / total
+        if spread < JOINT_GAINS_MIN_DT_VAR:
+            return None
+        ua = -float((lxy - lx * y * per).sum()) / total / spread
+        return ua, (y + ua * x) * per, n
 
 
 _JOINT_MOMENTS: WeakKeyDictionary[Any, JointGainsMoments] = WeakKeyDictionary()
@@ -332,33 +393,27 @@ def fold_joint_heat_loss_and_gains(
     z = residual * capacity / dt_h - base_u * scale * delta_t + g_cur
     if not np.isfinite(z):
         return None
-    w = JOINT_GAINS_DECAY
-    moments.n = w * moments.n + 1.0
-    moments.x = w * moments.x + delta_t
-    moments.xx = w * moments.xx + delta_t * delta_t
-    moments.y = w * moments.y + z
-    moments.xy = w * moments.xy + delta_t * z
-    if moments.n < JOINT_GAINS_MIN_SAMPLES:
+    if not moments.add(hour, previous_time, delta_t, z, dt_h) or (fit := moments.solve()) is None:
         return None
-    mx, my = moments.x / moments.n, moments.y / moments.n
-    var_x = moments.xx / moments.n - mx * mx
-    if var_x < JOINT_GAINS_MIN_DT_VAR:
-        return None
-    cov_xy = moments.xy / moments.n - mx * my
-    ua_hat = -cov_xy / var_x
-    g_hat = my + ua_hat * mx
-    if not (np.isfinite(ua_hat) and np.isfinite(g_hat)):
-        return None
+    ua_hat, g_hat, weight = fit
     target_scale = float(np.clip(ua_hat / base_u, HOUSE_HEAT_LOSS_SCALE_MIN, HOUSE_HEAT_LOSS_SCALE_MAX))
-    new_scale = float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale))
     g_hi = _internal_gains_ceiling(params)
-    g_level = float(np.clip(g_hat, 0.0, g_hi))
-    if profile is None:
-        new_profile = [g_level] * 24
-    else:
-        shift = g_level - float(np.mean(profile))
-        new_profile = [float(np.clip(v + HOUSE_LOSS_ALPHA * shift, 0.0, g_hi)) for v in profile]
-    return new_scale, new_profile
+    old = np.array([g0] * 24 if profile is None else profile, dtype=float)
+    level = float(np.clip(np.average(g_hat, weights=weight), 0.0, g_hi))
+    # An hour never sampled in the dark keeps its shape and moves with the level.
+    target = np.where(weight > 0.0, np.clip(g_hat, 0.0, g_hi), old + level - float(np.average(old, weights=weight)))
+    new_profile = np.clip(old + HOUSE_LOSS_ALPHA * (target - old), 0.0, g_hi)
+    return float(scale + HOUSE_LOSS_ALPHA * (target_scale - scale)), [float(v) for v in new_profile]
+
+
+def restored_gains_profile(stored: Any, held: list[float] | None) -> list[float] | None:
+    """The stored hourly gains, each at least 0; ``held`` where no 24 are stored, None where one is unreadable."""
+    if not isinstance(stored, list) or len(stored) != 24:
+        return held
+    try:
+        return [max(0.0, float(g)) for g in stored]
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 def fold_house_heat_loss_step(
@@ -413,8 +468,10 @@ SENSOR_LEARNERS: dict[str, tuple[str, ...]] = {
     CONF_LOWER_FLOOR_TEMP_ENTITY: (HEAT_LOSS_LEARNERS[1],),
     CONF_OUTDOOR_TEMP_ENTITY: (*HEAT_LOSS_LEARNERS, *_RESIDUAL_EVIDENCE, *_COP_EVIDENCE, "flow_bias", "defrost"),
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: (*_COP_EVIDENCE, "flow_bias"),
-    CONF_BUFFER_TANK_TEMP_ENTITY: ("buffer_cooling_rate", "flow_bias/charge_space"),
+    CONF_BUFFER_TANK_TEMP_ENTITY: ("buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling"),
     CONF_DHW_TEMP_ENTITY: ("flow_bias/charge_dhw",),
+    CONF_WOOD_TANK_TOP_ENTITY: ("flow_bias/coupling",),
+    CONF_WOOD_TANK_BOTTOM_ENTITY: ("flow_bias/coupling",),
 }
 
 

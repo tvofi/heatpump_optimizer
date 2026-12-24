@@ -888,6 +888,7 @@ R.check(
     and _sw_sid.cheap_night_cycles(_sw_cfg(start_hour=0, end_hour=24), _SW_T0, _SW_FLAT) == 48,
     f"{_sw_sid.cheap_night_cycles(_sw_cfg(), _SW_T0, _SW_SPIKE)}",
 )
+_SW_NARROW = "the band between the water and the heating ceiling is too narrow for a sweep"
 _sw_gate = lambda at, horizon: _sw_sid._sweep_start_refusal(_sw_cfg(), at, horizon)  # noqa: E731
 R.check(
     "the sweep's start gate: two levels must fit the cheap night hours left once the "
@@ -919,12 +920,12 @@ def _sw_at(kind, phase, band, calls=None):
 _sw_band_reads = []
 R.check(
     "the sweep's hold on the water: armed or settling, a band of 8 K passes and one "
-    "under it reads 'the water is too warm for a sweep'; with no band read it says "
+    "under it names the band, not the water (D6-s11-10); with no band read it says "
     "so; once the levels run, and for any other kind, nothing is held and the band is "
     "not even read",
     _sw_at("power_sweep", _sw_sid.PHASE_ARMED, 8.0) is None
     and _sw_at("power_sweep", _sw_sid.PHASE_ARMED, 7.9) == _sw_sid.SWEEP_WARM_REASON
-    == "the water is too warm for a sweep"
+    == _SW_NARROW
     and _sw_at("power_sweep", _sw_sid.PHASE_SETTLING, 7.9) == _sw_sid.SWEEP_WARM_REASON
     and _sw_at("power_sweep", _sw_sid.PHASE_SETTLING, 8.0) is None
     and _sw_at("power_sweep", _sw_sid.PHASE_ARMED, None) == "no flow set-point band is read"
@@ -1040,9 +1041,9 @@ R.check(
 _sw_warm, _sw_warm_out = _sw_run(band=6.0, cycles=3)
 _sw_cooled, _sw_cooled_out = _sw_run(band=lambda k: 6.0 if k < 2 else 20.0, cycles=4)
 R.check(
-    "an armed sweep on water too warm stays armed and publishes the reason as its "
+    "an armed sweep on too narrow a band stays armed and publishes the reason as its "
     "hold; once the band opens it starts and the hold clears",
-    _sw_warm.phase == _sw_sid.PHASE_ARMED and _sw_warm.held == "the water is too warm for a sweep"
+    _sw_warm.phase == _sw_sid.PHASE_ARMED and _sw_warm.held == _SW_NARROW
     and _sw_warm_out == [None] * 3 and _sw_warm.as_dict()["held"] == _sw_warm.held
     and _sw_cooled.phase == _sw_sid.PHASE_SETTLING and _sw_cooled.held is None,
     f"{_sw_warm.phase} {_sw_warm.held!r} / {_sw_cooled.phase} {_sw_cooled.held!r}",
@@ -1072,8 +1073,8 @@ R.check(
     "an armed sweep's hold is the cycle's own: a cycle nothing stood down clears an "
     "earlier hold while the hour is wrong, and at 03:00 names the short night; so does "
     "an armed probe's and fit's (R11-RECUT-sysid); null, a cycle that stands the probe "
-    "down again holds it with that cycle's reason; the sweep's start gate is its own: "
-    "a probe starts at 03:00 on a night too short for a sweep",
+    "down again holds it with that cycle's reason; a probe waits at 03:00 too, since "
+    "one cheap cycle is left after its settle and it needs two (D6-s1-88's probe window)",
     _sw_stale_noon == (_sw_sid.PHASE_ARMED, None)
     and (_sw_stale.phase, _sw_stale.held) == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a sweep")
     and _sw_stale_probe.kind == _sw_sid.KIND_PROBE and _sw_stale_probe_noon == (_sw_sid.PHASE_ARMED, None)
@@ -1082,7 +1083,7 @@ R.check(
     and (_sw_stale_fit.phase, _sw_stale_fit.held) == (_sw_sid.PHASE_ARMED, None)
     and _sw_sid._sweep_start_refusal(_sw_cfg(), _sw_short_at, _SW_SPREAD) is not None
     and (_sw_short_probe.kind, _sw_short_probe.phase, _sw_short_probe.held)
-    == (_sw_sid.KIND_PROBE, _sw_sid.PHASE_SETTLING, None),
+    == (_sw_sid.KIND_PROBE, _sw_sid.PHASE_ARMED, "too few cheap night hours are left for a probe"),
     f"{_sw_stale_noon} {_sw_stale.held!r} {_sw_stale_probe_noon} {_sw_stale_probe.held!r} "
     f"{_sw_stale_fit.kind} {_sw_stale_fit.phase} {_sw_stale_fit.held!r} "
     f"{_sw_short_probe.phase} {_sw_short_probe.held!r}",
@@ -1093,7 +1094,7 @@ R.check(
     "r15: the band is read through the settle, to the cycle that maps the levels; "
     "collapsed there, the sweep ends with the reason and commands nothing; collapsed "
     "only once the levels run (the water has warmed under a held floor), it runs on",
-    _sw_r15.phase == _sw_sid.PHASE_ABORTED and _sw_r15.result.reason == "the water is too warm for a sweep"
+    _sw_r15.phase == _sw_sid.PHASE_ABORTED and _sw_r15.result.reason == _SW_NARROW
     and _sw_r15_out == [None] * 10 and _sw_running_out == _sw_full_out,
     f"{_sw_r15.phase} {_sw_r15.result.reason!r}",
 )
@@ -1144,6 +1145,7 @@ R.check(
 def _sw_level_at(elapsed_h):
     s = _sw_sid.SystemIdentification(_sw_cfg())
     s.kind, s._sweep = _sw_sid.KIND_SWEEP, ((0, 1.0), (0, 2.5))
+    s._first_command = _sw_sid.CYCLE_HOURS
     try:
         return _sw_sid._sweep_level(s, _SW_T0, elapsed_h, 0.5, _SW_FLAT), s._step_power, s.phase
     except IndexError as err:
@@ -2162,7 +2164,7 @@ R.check(
     "the reason, and once the band opens that hold is gone; the band is read from the "
     "arbiter's inputs for a sweep's cycle only -- an armed probe's cycle reads no "
     "entity for it",
-    _sw_c_held == (_sw_sid.PHASE_ARMED, "the water is too warm for a sweep")
+    _sw_c_held == (_sw_sid.PHASE_ARMED, _SW_NARROW)
     and _sw_c_sweep._sysid.held is None
     and _sw_band_calls == 2 and len(_sw_seen_band) == 2
     and all(isinstance(i, _mr_pa.ArbiterInputs) for i in _sw_seen_band),
@@ -3873,142 +3875,6 @@ R.check(
     all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
 )
 
-R.section("R12-SEAM-modes-F — away recovery buys in the cheap hours before the return (D6-s11-14)")
-import asyncio  # noqa: E402
-from dataclasses import replace  # noqa: E402
-from types import SimpleNamespace as _MfNs  # noqa: E402
-
-import numpy as np  # noqa: E402
-
-from heatpump_optimizer import away as _mf_away  # noqa: E402
-from heatpump_optimizer import coordinator as _mf_coord  # noqa: E402
-from heatpump_optimizer import optimizer as _mf_opt  # noqa: E402
-from heatpump_optimizer import slot_drivers as _mf_sd  # noqa: E402
-from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
-from profiles import solve_inputs as _mf_inputs  # noqa: E402
-
-_MF_DHW = _MfNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
-
-_MF_T0 = datetime(2026, 1, 15, 8, 0, tzinfo=UTC)
-_MF_BASE = OptimizationConfig(min_temp=19.0)
-_MF_HOUSES = {
-    "space only": {"dhw_enabled": False, "mixing_valve_mode": "none"},
-    "with hot water": {"dhw_enabled": True, "mixing_valve_mode": "none"},
-    "two-zone": {"dhw_enabled": False, "mixing_valve_mode": "none", "two_zone_enabled": True,
-                 "upper_floor_area": 80, "lower_floor_area": 80},
-    "buffer store": {"dhw_enabled": False, "mixing_valve_mode": "manual", "buffer_tank_volume": 500},
-}
-
-
-def _mf_state(hours, **over):
-    return _mf_away.AwayState(**{
-        "active": True, "target_temperature": 21.0, "setback_temperature": 16.0, "recovery_active": True,
-        "return_time": _MF_T0 + timedelta(hours=hours), "hours_until_return": float(hours), **over})
-
-
-def _mf_solve(house, bands):
-    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
-    params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
-    price = np.ones(96)
-    price[:8] = 10.0
-    start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
-                         upper_floor_temperature=18.6, lower_floor_temperature=18.6, dhw_temperature=50.0)
-    plan = _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
-        inputs=_mf_inputs(initial_state=start, prices=price, outdoor_temps=np.zeros(96), start_time=_MF_T0))
-    rooms = plan.sensor_trajectory(params.two_zone_enabled)
-    return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
-
-
-_mf_bands, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6))
-_mf_flat, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_away.AwayState())
-_mf_rows = {name: (_mf_solve(house, _mf_bands), _mf_solve(house, _mf_flat)) for name, house in _MF_HOUSES.items()}
-R.check(
-    "recovery with the return in the plan buys less at the 10x price than one band for the whole plan, "
-    "and the room is at the configured floor at the return, on each supported house",
-    all(new[0] < 0.6 * old[0] and new[1] >= 19.0 - 0.1 for new, old in _mf_rows.values()),
-    f"(kWh at 10x, room at return) per step vs one band: {_mf_rows}",
-)
-_mf_cfg = replace(_MF_BASE, **_mf_bands)
-_mf_at = lambda h: _mf_cfg.in_force_at(_MF_T0 + timedelta(hours=h))  # noqa: E731
-R.check(
-    "the setback ends one margin before the return, to the instant",
-    [(_mf_at(h).get_comfort_temp(12.0), _mf_at(h).get_temp_bounds(12.0)[0]) for h in (0.0, 4.99, 5.0, 6.0)]
-    == [(16.0, 16.0), (16.0, 16.0), (21.0, 19.0), (21.0, 19.0)]
-    and _mf_cfg.in_force_at(None) is _mf_cfg,
-    f"{[(h, _mf_at(h).get_comfort_temp(12.0)) for h in (0.0, 4.99, 5.0, 6.0)]}",
-)
-_mf_edges = {
-    "home": _mf_away.AwayState(),
-    "away, no return": _mf_state(6, recovery_active=False, return_time=None, hours_until_return=None, target_temperature=16.0),
-    "return past the plan": _mf_state(26, recovery_active=False, target_temperature=16.0),
-    "past the plan, recovering": _mf_state(25.5),
-    "margin reached": _mf_state(1.0),
-    "half an hour to the margin": _mf_state(1.5),
-    "return passed": _mf_state(-2),
-    "at the plan's end": _mf_state(25.0),
-    "in the plan, not recovering": _mf_state(20, recovery_active=False, target_temperature=16.0),
-}
-_mf_edge_rows = {
-    k: ((b := _mf_away.solve_bands(_MF_BASE, _MF_DHW, st))[0]["min_temp"], "away_until" in b[0], b[1]["dhw_min_temp"],
-        _mf_away.floor_drop_c(_MF_BASE, st))
-    for k, st in _mf_edges.items()
-}
-R.check(
-    "a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery",
-    _mf_edge_rows == {
-        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 3.0),
-        "return past the plan": (16.0, False, 20.0, 3.0), "past the plan, recovering": (19.0, False, 45.0, None),
-        "margin reached": (19.0, False, 45.0, None), "half an hour to the margin": (19.0, True, 45.0, 3.0), "return passed": (19.0, False, 45.0, None),
-        "at the plan's end": (19.0, True, 45.0, 3.0), "in the plan, not recovering": (19.0, True, 20.0, 3.0)},
-    f"{_mf_edge_rows}",
-)
-R.check(
-    "null control: at home with nothing widened the solve gets the configured fields and no other",
-    _mf_flat == {n: getattr(_MF_BASE, n) for n in ("target_temp", "min_temp", "comfort_temp_day", "comfort_temp_night")},
-    f"{_mf_flat}",
-)
-_mf_wide = replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6), (1.5,))[0])
-R.check(
-    "economy widens both sides of the return",
-    [_mf_wide.in_force_at(_MF_T0 + timedelta(hours=h)).get_temp_bounds(12.0)[0] for h in (0, 6)] == [15.0, 17.5],
-    f"{_mf_wide.away_band} then {_mf_wide.min_temp}",
-)
-_mf_times = [_MF_T0 + timedelta(hours=h) for h in (0, 4, 5, 6)]
-_mf_drops = _mf_sd.away_floor_drops(_mf_cfg, np.array([8.0, 12.0, 13.0, 14.0]), _mf_times, 3.0)
-_mf_rail = [
-    _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
-    for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
-R.check(
-    "the why-now away drop and the rails' floor follow the same setback",
-    list(_mf_drops) == [3.0, 3.0, 0.0, 0.0] and _mf_rail == [16.0, 19.0, 19.0]
-    and [_mf_coord._whatif_banded(st) for st in (
-        _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
-    == [True, False, False, False, False],
-    f"drops {_mf_drops}, rails {_mf_rail}",
-)
-_mf_day = _MF_T0.replace(hour=8)
-_mf_hol = replace(_mf_cfg, day_start_hour=6, holiday_day_start_hour=10, holiday_dates=frozenset({_mf_day.date()}))
-_mf_hol_drops = [
-    _mf_sd.away_floor_drops(cfg, np.array([8.0]), [_mf_day], drop).tolist()
-    for cfg, drop in ((replace(_mf_hol, away_until=None), None), (_mf_hol, 0.4), (_mf_cfg, 0.4))]
-R.check(
-    "a holiday step on the night floor adds its 0.5 C to the setback's own drop, set back or not",
-    np.allclose(_mf_hol_drops, [[0.5], [0.9], [0.4]]),
-    f"{_mf_hol_drops}",
-)
-_mf_resolved = [asyncio.run(_mf_away.resolve(
-    _mf_away.AwayConfig(away_temperature=15.5, presence_entity="calendar.away"), now=_MF_T0, presence_raw=raw,
-    presence_attributes=None, return_raw=None, comfort_temp=21.0,
-    estimate_recovery=lambda _t: asyncio.sleep(0, 10.0),
-    override_active=raw is None, override_return_time=_MF_T0 + timedelta(hours=6))) for raw in (None, "on")]
-R.check(
-    "resolve keeps the away target beside the recovery target, switched on or by presence",
-    [(st.source, st.recovery_active, st.target_temperature, st.setback_temperature) for st in _mf_resolved]
-    == [("service", True, 21.0, 15.5), ("calendar.away", True, 21.0, 15.5)],
-    f"{_mf_resolved}",
-)
-
 R.section("R12-SEAM-config-validation: a compressor declared on/off has no frequency to command (D12-s3-05)")
 # A stored control mode only observes there, and what an earlier release wrote
 # is handed back in the next cycle with nobody asked. The null controls are
@@ -4098,6 +3964,444 @@ R.check(
     and _oo_fc.mode_errors({**_OO_NUMBER, **_OO_CONTROL}, {}) == {} == _oo_fc.modulation_errors(_OO_OFF, _OO_NUMBER),
     repr(_oo_modes),
 )
+
+R.section("R12-SEAM-modes-F — away recovery buys in the cheap hours before the return (D6-s11-14)")
+import asyncio  # noqa: E402
+from dataclasses import replace  # noqa: E402
+from types import SimpleNamespace as _MfNs  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from heatpump_optimizer import away as _mf_away  # noqa: E402
+from heatpump_optimizer import coordinator as _mf_coord  # noqa: E402
+from heatpump_optimizer import optimizer as _mf_opt  # noqa: E402
+from heatpump_optimizer import slot_drivers as _mf_sd  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+from profiles import solve_inputs as _mf_inputs  # noqa: E402
+
+_MF_DHW = _MfNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
+
+_MF_T0 = datetime(2026, 1, 15, 8, 0, tzinfo=UTC)
+_MF_BASE = OptimizationConfig(min_temp=19.0)
+_MF_HOUSES = {
+    "space only": {"dhw_enabled": False, "mixing_valve_mode": "none"},
+    "with hot water": {"dhw_enabled": True, "mixing_valve_mode": "none"},
+    "two-zone": {"dhw_enabled": False, "mixing_valve_mode": "none", "two_zone_mode": "on",
+                 "upper_floor_area": 80, "lower_floor_area": 80},
+    "buffer store": {"dhw_enabled": False, "mixing_valve_mode": "manual", "buffer_tank_volume": 500},
+}
+
+
+def _mf_state(hours, **over):
+    return _mf_away.AwayState(**{
+        "active": True, "target_temperature": 21.0, "setback_temperature": 16.0, "recovery_active": True,
+        "return_time": _MF_T0 + timedelta(hours=hours), "hours_until_return": float(hours), **over})
+
+
+def _mf_solve(house, bands):
+    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+    params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    price = np.ones(96)
+    price[:8] = 10.0
+    start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
+                         upper_floor_temperature=18.6, lower_floor_temperature=18.6, dhw_temperature=50.0)
+    plan = _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
+        inputs=_mf_inputs(initial_state=start, prices=price, outdoor_temps=np.zeros(96), start_time=_MF_T0))
+    rooms = plan.sensor_trajectory(params.two_zone_enabled)
+    return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
+
+
+_mf_built = {name: ThermalParameters.from_config(house) for name, house in _MF_HOUSES.items()}
+R.check(
+    "the houses below are the ones they are named for",
+    {n: (p.two_zone_enabled, p.dhw_enabled, p.buffer_is_store) for n, p in _mf_built.items()}
+    == {"space only": (False, False, False), "with hot water": (False, True, False),
+        "two-zone": (True, False, False), "buffer store": (False, False, True)},
+    f"{ {n: (p.two_zone_enabled, p.dhw_enabled, p.buffer_is_store) for n, p in _mf_built.items()} }",
+)
+_mf_bands, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6))
+_mf_flat, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_away.AwayState())
+_mf_rows = {name: (_mf_solve(house, _mf_bands), _mf_solve(house, _mf_flat)) for name, house in _MF_HOUSES.items()}
+R.check(
+    "recovery with the return in the plan buys less at the 10x price than one band for the whole plan, "
+    "and the room is at the configured floor at the return, on each supported house",
+    all(new[0] < 0.6 * old[0] and new[1] >= 19.0 - 0.1 for new, old in _mf_rows.values()),
+    f"(kWh at 10x, room at return) per step vs one band: {_mf_rows}",
+)
+_mf_cfg = replace(_MF_BASE, **_mf_bands)
+_mf_at = lambda h: _mf_cfg.in_force_at(_MF_T0 + timedelta(hours=h))  # noqa: E731
+R.check(
+    "the setback ends one margin before the return, to the instant",
+    [(_mf_at(h).get_comfort_temp(12.0), _mf_at(h).get_temp_bounds(12.0)[0]) for h in (0.0, 4.99, 5.0, 6.0)]
+    == [(16.0, 16.0), (16.0, 16.0), (21.0, 19.0), (21.0, 19.0)]
+    and _mf_cfg.in_force_at(None) is _mf_cfg,
+    f"{[(h, _mf_at(h).get_comfort_temp(12.0)) for h in (0.0, 4.99, 5.0, 6.0)]}",
+)
+_mf_edges = {
+    "home": _mf_away.AwayState(),
+    "away, no return": _mf_state(6, recovery_active=False, return_time=None, hours_until_return=None, target_temperature=16.0),
+    "return past the plan": _mf_state(26, recovery_active=False, target_temperature=16.0),
+    "past the plan, recovering": _mf_state(25.5),
+    "margin reached": _mf_state(1.0),
+    "half an hour to the margin": _mf_state(1.5),
+    "return passed": _mf_state(-2),
+    "at the plan's end": _mf_state(25.0),
+    "in the plan, not recovering": _mf_state(20, recovery_active=False, target_temperature=16.0),
+}
+_mf_edge_rows = {
+    k: ((b := _mf_away.solve_bands(_MF_BASE, _MF_DHW, st))[0]["min_temp"], "away_until" in b[0], b[1]["dhw_min_temp"],
+        _mf_away.floor_drop_c(_MF_BASE, st))
+    for k, st in _mf_edges.items()
+}
+R.check(
+    "a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery",
+    _mf_edge_rows == {
+        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 3.0),
+        "return past the plan": (16.0, False, 20.0, 3.0), "past the plan, recovering": (19.0, False, 45.0, None),
+        "margin reached": (19.0, False, 45.0, None), "half an hour to the margin": (19.0, True, 45.0, 3.0), "return passed": (19.0, False, 45.0, None),
+        "at the plan's end": (19.0, True, 45.0, 3.0), "in the plan, not recovering": (19.0, True, 20.0, 3.0)},
+    f"{_mf_edge_rows}",
+)
+R.check(
+    "null control: at home with nothing widened the solve gets the configured fields and no other",
+    _mf_flat == {n: getattr(_MF_BASE, n) for n in ("target_temp", "min_temp", "comfort_temp_day", "comfort_temp_night")},
+    f"{_mf_flat}",
+)
+_mf_wide = replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6), (1.5,))[0])
+R.check(
+    "economy widens both sides of the return",
+    [_mf_wide.in_force_at(_MF_T0 + timedelta(hours=h)).get_temp_bounds(12.0)[0] for h in (0, 6)] == [15.0, 17.5],
+    f"{_mf_wide.away_band} then {_mf_wide.min_temp}",
+)
+_mf_times = [_MF_T0 + timedelta(hours=h) for h in (0, 4, 5, 6)]
+_mf_drops = _mf_sd.away_floor_drops(_mf_cfg, np.array([8.0, 12.0, 13.0, 14.0]), _mf_times, 3.0)
+_mf_rail = [
+    _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
+    for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
+R.check(
+    "the why-now away drop and the rails' floor follow the same setback",
+    list(_mf_drops) == [3.0, 3.0, 0.0, 0.0] and _mf_rail == [16.0, 19.0, 19.0]
+    and [_mf_coord._whatif_banded(st) for st in (
+        _mf_state(6), _mf_state(-2), _mf_state(0), _mf_state(6, hours_until_return=None), _mf_away.AwayState())]
+    == [True, False, False, False, False],
+    f"drops {_mf_drops}, rails {_mf_rail}",
+)
+_mf_day = _MF_T0.replace(hour=8)
+_mf_hol = replace(_mf_cfg, day_start_hour=6, holiday_day_start_hour=10, holiday_dates=frozenset({_mf_day.date()}))
+_mf_hol_drops = [
+    _mf_sd.away_floor_drops(cfg, np.array([8.0]), [_mf_day], drop).tolist()
+    for cfg, drop in ((replace(_mf_hol, away_until=None), None), (_mf_hol, 0.4), (_mf_cfg, 0.4))]
+R.check(
+    "a holiday step on the night floor adds its 0.5 C to the setback's own drop, set back or not",
+    np.allclose(_mf_hol_drops, [[0.5], [0.9], [0.4]]),
+    f"{_mf_hol_drops}",
+)
+_mf_resolved = [asyncio.run(_mf_away.resolve(
+    _mf_away.AwayConfig(away_temperature=15.5, presence_entity="calendar.away"), now=_MF_T0, presence_raw=raw,
+    presence_attributes=None, return_raw=None, comfort_temp=21.0,
+    estimate_recovery=lambda _t: asyncio.sleep(0, 10.0),
+    override_active=raw is None, override_return_time=_MF_T0 + timedelta(hours=6))) for raw in (None, "on")]
+R.check(
+    "resolve keeps the away target beside the recovery target, switched on or by presence",
+    [(st.source, st.recovery_active, st.target_temperature, st.setback_temperature) for st in _mf_resolved]
+    == [("service", True, 21.0, 15.5), ("calendar.away", True, 21.0, 15.5)],
+    f"{_mf_resolved}",
+)
+
+R.section("R12-SEAM-modes-F: what is written and published reads the band in force at its time")
+from heatpump_optimizer import pump_arbiter as _mf_arb  # noqa: E402
+from heatpump_optimizer.const import CONF_SPACE_SETPOINT_ENTITY  # noqa: E402
+
+_MF_INDOOR = _MfNs(
+    config={CONF_SPACE_SETPOINT_ENTITY: "number.room"}, action={},
+    hass=FakeHass({"number.room": FakeState("20", attributes={"min": 10, "max": 30, "step": 0.5})}))
+_MF_ROWS = {
+    "home": _mf_edges["home"], "no return": _mf_edges["away, no return"],
+    "past the plan": _mf_edges["return past the plan"],
+    **{f"in {h} h": _mf_state(h, recovery_active=h < 10, target_temperature=16.0) for h in (6, 12, 23)},
+}
+
+
+def _mf_plan(house, state):
+    """One real solve at a flat price in an 18 C house, and the optimizer that made it."""
+    params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    opt = _mf_opt.HeatPumpOptimizer(
+        ThermalModel(params), replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, state)[0]))
+    start = ThermalState(room_temperature=18.0, slab_temperature=19.0, outdoor_temperature=0.0,
+                         upper_floor_temperature=18.0, lower_floor_temperature=18.0, dhw_temperature=50.0)
+    return opt, opt.optimize(inputs=_mf_inputs(
+        initial_state=start, prices=np.ones(96), outdoor_temps=np.zeros(96), start_time=_MF_T0))
+
+
+def _mf_floor_gaps(opt, plan, state):
+    """Steps whose set-points are not the step's power between ITS floor and max_temp."""
+    p, bad = opt.model.params, []
+    until = None if opt.config.away_until is None else state.return_time - timedelta(hours=1)
+    for i, (when, kw) in enumerate(zip(plan.timestamps, plan.power_schedule)):
+        low = 16.0 if state.active and (until is None or when < until) else 19.0
+        share = min(1.0, max(0.0, (kw - p.min_electrical_power) / (p.max_electrical_power - p.min_electrical_power)))
+        rows = [plan.optimal_setpoints] + ([plan.upper_setpoints, plan.lower_setpoints] if p.two_zone_enabled else [])
+        if any(row[i] != round(low + share * (opt.config.max_temp - low), 1) for row in rows):
+            bad.append((i, low, kw, [row[i] for row in rows]))
+    return bad
+
+
+_mf_sp = {(house, name): (*_mf_plan(cfg, st), st) for house, cfg in _MF_HOUSES.items() for name, st in _MF_ROWS.items()}
+_mf_written = {
+    key: (plan.power_schedule[0], _mf_arb._space_target(_MF_INDOOR, plan, _MF_T0, None, boosted=False))
+    for key, (_, plan, _st) in _mf_sp.items()}
+R.check(
+    "an indoor set-point is written at the setback floor while the plan holds heat off, whether or not the "
+    "plan reaches the return, on each supported house",
+    all(sp == 16.0 for (_, name), (kw, sp) in _mf_written.items() if name != "home" and kw == 0.0)
+    and sum(kw == 0.0 for (_, name), (kw, _sp) in _mf_written.items() if name.startswith("in ")) >= 8
+    and all(sp >= 19.0 for (_, name), (_kw, sp) in _mf_written.items() if name == "home"),
+    f"(kW, written C) now: {_mf_written}",
+)
+_mf_gaps = {k: g for k, (opt, plan, st) in _mf_sp.items() if (g := _mf_floor_gaps(opt, plan, st))}
+R.check(
+    "every step's set-point maps its power from the floor in force at that step, before and after the setback ends",
+    not _mf_gaps, f"{_mf_gaps}",
+)
+_mf_o, _mf_p, _ = _mf_sp["space only", "in 12 h"]
+_mf_empty = _MfNs(timestamps=[])
+_mf_idle = [_mf_o.get_current_action(_mf_empty, _MF_T0 + timedelta(hours=h))["setpoint"] for h in (0, 11, 12)]
+_mf_early = _mf_o.get_current_action(_mf_p, _MF_T0 - timedelta(hours=2))
+R.check(
+    "the idle action holds the target in force: an empty plan's before and after the setback ends, a clock before the plan",
+    _mf_idle == [16.0, 21.0, 21.0] and (_mf_early["mode"], _mf_early["setpoint"]) == ("idle", 16.0),
+    f"{_mf_idle}, {_mf_early}",
+)
+_mf_folds = {k: _mf_coord._fold_away(st, _MF_BASE) for k, st in _mf_edges.items()}
+_mf_floors = {k: (v.get("min_temperature"), v.get("configured_min_temperature")) for k, v in _mf_folds.items()}
+_mf_solved = {k: replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, st)[0]).in_force_at(_MF_T0).min_temp
+              for k, st in _mf_edges.items()}
+R.check(
+    "the published floor is the one the solve holds now, recovery included, and names the configured one only below it",
+    _mf_floors == {k: (None, None) if v == 19.0 else (v, 19.0) for k, v in _mf_solved.items()}
+    and _mf_floors["half an hour to the margin"] == (16.0, 19.0) and _mf_floors["margin reached"] == (None, None),
+    f"{_mf_floors} against {_mf_solved}",
+)
+
+# D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one.
+import copy as _xi_copy  # noqa: E402
+import inspect as _xi_inspect  # noqa: E402
+from unittest import mock as _xi_mock  # noqa: E402
+
+import plants as _xi_pl  # noqa: E402
+from heatpump_optimizer import coordinator as _xi_co  # noqa: E402
+from heatpump_optimizer import early_cutoff as _xi_ec  # noqa: E402
+
+_XI_ALL = (10, 15, 20, 25, 30, 35, 45, 60, 90, 95, 120)
+
+
+def _xi_ahead(s, minutes, now):
+    """Minutes to the next update as the coordinator's scheduler asks ``s`` for them."""
+    if not hasattr(s, "interval_in_force"):
+        return minutes
+    return s.interval_in_force(minutes, now) if "now" in _xi_inspect.signature(s.interval_in_force).parameters else s.interval_in_force(minutes)
+
+
+def _xi_run(minutes, sweep, at=_SW_T0, house=_SW_HEAVY, late=5):
+    """(commands as (time, kW), the experiment) with each update ``late`` s after the interval the experiment asks for."""
+    s = _sw_sid.SystemIdentification(_sw_cfg())
+    s.arm(at, learner_samples=482, probe=_mr_dr.DrawRange(), sweep=_SW_LEVELS if sweep else None)
+    now, out = at, []
+    for _ in range(60):
+        night = now.hour >= 23 or now.hour < 5
+        if not night and s.phase == _sw_sid.PHASE_ARMED:
+            break
+        steps = [now + timedelta(minutes=15 * k) for k in range(96)]
+        horizon = np.array([0.1 if t.hour >= 23 or t.hour < 5 else 0.3 for t in steps])
+        kw = s.step(now, 21.0, 2.0, 0.1 if night else 0.3, horizon, 482, 4.0, cop=3.0, plan_power_kw=2.0, house=house)
+        ahead = _xi_ahead(s, float(minutes), now)
+        if kw is not None:
+            out.append((now, kw, ahead))
+        now += timedelta(minutes=ahead, seconds=late)
+        if not s.active:
+            break
+    return out, s
+
+
+def _xi_level_minutes(minutes):
+    """Minutes each sweep level stands, the last one to the update after it; the levels commanded; and the text."""
+    out, s = _xi_run(minutes, True)
+    firsts = [t for i, (t, kw, _a) in enumerate(out) if i == 0 or kw != out[i - 1][1]] + [out[-1][0] + timedelta(minutes=out[-1][2])]
+    return [round((b - a).total_seconds() / 60.0) for a, b in zip(firsts, firsts[1:])], len(firsts) - 1, s.result.reason
+
+
+_xi_sweep = {m: _xi_level_minutes(m) for m in _XI_ALL}
+R.check("D6-s1-88: at every interval from 10 to 120 min each of a sweep's five levels stands half an hour, the last one too, and it says five of five",
+        all(gaps == [30] * 5 and n == 5 and why.startswith("power-response sweep held 5 of 5 levels") for gaps, n, why in _xi_sweep.values()),
+        f"{ {m: v[:2] for m, v in _xi_sweep.items()} }")
+_xi_twice = _xi_run(30, True)[1]
+_xi_twice.last_attempt = None
+_xi_twice.arm(_SW_T0 + timedelta(days=1), learner_samples=482, probe=_mr_dr.DrawRange(), sweep=_SW_LEVELS)
+for _xi_k in range(8):
+    _xi_twice.step(_SW_T0 + timedelta(days=1, minutes=30 * _xi_k), 21.0, 2.0, 0.5 if _xi_k < 5 else None, _SW_FLAT, 482, 4.0,
+                   cop=3.0, plan_power_kw=2.0, house=_SW_HEAVY)
+R.check("... a second sweep counts its own levels, not the first one's: cut after two, it says two",
+        _xi_twice.result.reason.startswith("power-response sweep held 2 of 5 levels"), _xi_twice.result.reason)
+_xi_force = [getattr(_sw_sid, "experiment_interval", lambda m, _p: m)(float(m), _sw_sid.PHASE_STEP) for m in _XI_ALL]
+R.check("... the interval in force is the longest of 10, 15 and 30 min not above the configured one, in the settle, the step and the "
+        "relax alone; null control, armed, done, aborted and idle keep the configured one",
+        _xi_force == [10, 15, 15, 15, 30, 30, 30, 30, 30, 30, 30]
+        and all(_sw_sid.experiment_interval(120.0, p) == 30.0 for p in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_RELAX))
+        and all(_sw_sid.experiment_interval(120.0, p) == 120.0 for p in (
+            _sw_sid.PHASE_ARMED, _sw_sid.PHASE_DONE, _sw_sid.PHASE_ABORTED, _sw_sid.PHASE_IDLE)), f"{_xi_force}")
+
+_xi_cmd = _sw_sid.SystemIdentification(_sw_cfg())
+_xi_never = _xi_ahead(_xi_cmd, 120.0, _SW_T0)
+_xi_cmd._commanded_at, _xi_cmd.phase = _SW_T0, _sw_sid.PHASE_DONE
+_xi_stands = [_xi_ahead(_xi_cmd, m, _SW_T0 + timedelta(seconds=s)) for m, s in ((120.0, 0), (120.0, 1799), (120.0, 1800), (120.0, -1), (20.0, 899), (20.0, 900))]
+R.check("... the command an experiment ended on stands one interval of it, a re-run inside that included; null control, from then on, "
+        "before any command, and by a clock set back, the configured interval holds",
+        _xi_never == 120.0 and _xi_stands == [30.0, 30.0, 120.0, 120.0, 15.0, 20.0], f"{_xi_never} {_xi_stands}")
+
+
+def _xi_probe(minutes, hour):
+    """(hours commanded, hours sized, the last command's end, text) of a probe armed at ``hour``; None where it never commands."""
+    day = 1 if hour < 12 else 0
+    out, s = _xi_run(minutes, False, at=_SW_T0.replace(hour=hour) + timedelta(days=day), late=0)
+    if not out:
+        return s.phase, s.held
+    end = out[-1][0] + timedelta(minutes=out[-1][2])
+    return (end - out[0][0]).total_seconds() / 3600.0, s._step_hours, (end.hour * 60 + end.minute) <= 300, s.result.reason
+
+
+_xi_probes = {(m, h): _xi_probe(m, h) for m in (10, 15, 30, 60, 90, 120) for h in (0, 1, 2, 4)}
+_xi_ran = {k: v for k, v in _xi_probes.items() if len(v) == 4}
+R.check("D6-s1-88: a probe commands the hours it was sized for, states them, and ends by the close of the cheap night at every "
+        "interval; armed at 04:00 it waits and names the short night",
+        len(_xi_ran) == 18 and all(v[1] == (1.5 if h == 2 else 2.0) for (_m, h), v in _xi_ran.items()) and all(abs(ran - sized) < 1e-6 and inside and why.startswith(f"ceiling probe ran {ran:.1f} h")
+                                   for ran, sized, inside, why in _xi_ran.values())
+        and all(_xi_probes[m, 4] == (_sw_sid.PHASE_ARMED, "too few cheap night hours are left for a probe") for m in (10, 15, 30, 60, 90, 120)),
+        f"{_xi_probes}")
+_xi_gate = {k: (_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k)) for k in (_sw_sid.KIND_PROBE, _sw_sid.KIND_SWEEP)}
+with _xi_mock.patch.object(_sw_sid, "PROBE_MIN_CYCLES", 3):
+    _xi_three = [_sw_sid._sweep_start_refusal(_sw_cfg(), _SW_T0.replace(hour=2, minute=30), None, k) for k in _xi_gate]
+R.check("... the start gate asks each kind for its own fewest cycles: two are left at 02:30, enough for both, and a probe that "
+        "needed three would wait while the sweep starts", set(_xi_gate.values()) == {None}
+        and _xi_three == ["too few cheap night hours are left for a probe", None], f"{_xi_gate} {_xi_three}")
+_xi_last = _xi_run(30, False, at=_SW_T0.replace(hour=2, minute=30) + timedelta(days=1), late=0)
+R.check("... a probe with exactly two cheap cycles left runs both", [t.hour * 60 + t.minute for t, _kw, _a in _xi_last[0]] == [240, 270]
+        and _xi_last[1].result.reason.startswith("ceiling probe ran 1.0 h"), f"{_xi_last[0]} {_xi_last[1].result.reason!r}")
+_xi_short = _sw_sid.SystemIdentification(_sw_cfg())
+_xi_short.arm(_SW_T0, learner_samples=482, probe=_mr_dr.DrawRange())
+_xi_short._baseline_temp = 21.0
+_xi_short._begin_step_phase(_SW_T0.replace(hour=4) + timedelta(days=1), 2.0, 4.0, 3.0, _SW_HEAVY, _SW_SPREAD)
+R.check("... and a probe whose cheap hours shrank during the settle ends with that reason, unmissed",
+        (_xi_short.phase, _xi_short.result.reason, _xi_short.probe_missed)
+        == (_sw_sid.PHASE_ABORTED, "too few cheap night hours are left for a probe", False), f"{_xi_short.phase} {_xi_short.result.reason!r}")
+
+
+_xi_plan = []
+
+
+async def _xi_once(*args, _solve=_xi_co._await_optimize, **kwargs):
+    """The plan of the first solve again: what these cycles read of it is not what they check."""
+    if not _xi_plan:
+        _xi_plan.append(await _solve(*args, **kwargs))
+    return _xi_copy.deepcopy(_xi_plan[0])
+
+
+def _xi_live(minutes, how, kind="fit", commands=None):
+    """A real coordinator through settle, step and ``how`` (finish, abort, freeze), each cycle 5 s after the one it asks for.
+
+    ``kind`` is the experiment; ``commands`` collects (start, kW, minutes to the next cycle) of each command it gave.
+    Returns the intervals it asked for while the experiment ran and the count of reader values that differ from them. Then
+    the quiet days credited over the days elapsed, and the shortened cycles that filed a next-room temperature. Last, the
+    final interval and the cycles with a cut-off end."""
+    start = datetime(2026, 1, 15, 21, 0, tzinfo=UTC)
+    _xi_pl._R9F13_NOW = start
+    _ca_dt.freeze(start)
+    zone = _ca_dt.DEFAULT_TIME_ZONE
+    hass, _entry, c = _xi_pl._r9f13_make(f"xi_{minutes}_{how}", {
+        "optimization_interval": float(minutes), "comfort_learning_enabled": True, "dhw_enabled": False,
+        "heat_pump_power_entity": "sensor.p", "heat_pump_max_power": 5.0})
+    c._prices = [{"total": 0.1 if t.hour >= 22 or t.hour < 6 else 0.5, "starts_at": t.isoformat(), "level": "NORMAL"}
+                 for t in (start + timedelta(hours=h - 2) for h in range(72))]
+    credit, asked, wrong, filed, days, now, cuts = [], set(), 0, 0, 0.0, start, 0
+    c._comfort_learner.observe_quiet_period = lambda *a, days, **k: credit.append(days * 1440.0)
+
+    async def go():
+        nonlocal wrong, filed, days, now, cuts
+        ended = 0
+        for i in range(36):
+            _ca_dt.freeze(now)
+            hass._now = now
+            for e, v, unit in (("sensor.indoor", "21.0", "°C"), ("sensor.outdoor", "0.0", "°C"), ("sensor.p", "1.5", "kW")):
+                st = FakeState(v, attributes={"unit_of_measurement": unit})
+                st.last_updated = st.last_changed = st.last_reported = now
+                hass.states.set(e, st)
+            sid = c._sysid
+            if i == 0:
+                sid.arm(now, c._thermal_params, 0 if kind == "fit" else 482, None if kind == "fit" else _mr_dr.DrawRange(),
+                        sweep=_SW_LEVELS if kind == "power_sweep" else None)
+            if how == "abort" and sid.phase == _sw_sid.PHASE_STEP:
+                sid.abort("test")
+            credit.clear()
+            given.clear()
+            frozen = how == "freeze" and sid.phase == _sw_sid.PHASE_STEP
+            with _xi_mock.patch.object(_sw_sid, "hold_reason", (lambda *a, **k: "frozen") if frozen else _sw_sid.hold_reason):
+                data = await c._async_update_data()
+            ahead = c.update_interval.total_seconds() / 60.0
+            if commands is not None:
+                commands.extend((now, kw, ahead) for kw in given)
+            running = sid.phase in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_STEP, _sw_sid.PHASE_RELAX)
+            if running or given:
+                asked.add(ahead)
+            cut = _xi_ec.state_for(c).cycle_end
+            cuts += cut is not None
+            said = [(_ca_dt.as_utc(data["next_optimization"]) - now).total_seconds() / 60.0,
+                    None if cut is None else (cut - now).total_seconds() / 60.0, credit[0] if credit else None]
+            wrong += sum(v is not None and abs(v - ahead) > 1e-6 for v in said)
+            filed += ahead != minutes and (c._pending_prediction or {}).get("predicted_temp") is not None
+            days += sum(credit)
+            now += timedelta(minutes=ahead, seconds=5)
+            ended += i > 4 and not sid.active
+            if ended == 2:
+                break
+        return ahead
+
+    given, real = [], _sw_sid.override_action
+    with _xi_mock.patch.object(_sw_sid.SystemIdentification, "_unadoptable", lambda *a, **k: None), \
+            _xi_mock.patch.object(_sw_sid, "sweep_hold_reason", lambda *a, **k: None), \
+            _xi_mock.patch.object(_sw_sid, "override_action", lambda action, kw, *a: given.append(kw) or real(action, kw, *a)), \
+            _xi_mock.patch.object(_xi_co, "_await_optimize", _xi_once):
+        try:
+            _ca_dt.DEFAULT_TIME_ZONE = UTC
+            last = _asyncio.run(go())
+        finally:
+            _ca_dt.freeze(None)
+            _ca_dt.DEFAULT_TIME_ZONE = zone
+    return asked, wrong, round(days / ((now - start).total_seconds() / 60.0), 2), filed, last, cuts
+
+
+_xi_120 = {how: _xi_live(120, how) for how in ("finish", "abort", "freeze")}
+R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while the experiment runs and every 120 after it ends, is "
+        "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
+        "to the time elapsed, and no next-room temperature is filed for a shortened cycle",
+        all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:5] == (0, 120.0) and v[5] > 6 for v in _xi_120.values()), f"{_xi_120}")
+
+
+def _xi_stood(minutes, kind):
+    """(minutes each command of a finished ``kind`` stood, whether the last ends in the cheap night) at a ``minutes`` interval."""
+    given = []
+    _xi_live(minutes, "finish", kind, given)
+    end = given[-1][0] + timedelta(minutes=given[-1][2])
+    return [a for _t, _kw, a in given], end.hour * 60 + end.minute <= 360
+
+
+_xi_kinds = {(m, k): _xi_stood(m, k) for m in (30, 60, 90, 120) for k in ("fit", "ceiling_probe", "power_sweep")}
+R.check("D6-s1-88, driven: the last command of every experiment kind stands half an hour like the others at 60, 90 and 120 min, so each "
+        "commands as long as at 30 min, the null control, and none runs past the cheap night",
+        all(stood == [30.0] * len(stood) == _xi_kinds[30, k][0] and len(stood) > 1 and inside for (_m, k), (stood, inside) in _xi_kinds.items()),
+        f"{ {k: (len(v[0]), v[0][-1:], v[1]) for k, v in _xi_kinds.items()} }")
+_xi_30 = _xi_live(30, "finish")
+R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
+
 
 # D16-k3-2 (#4400): Home Assistant's entity services skip an unavailable entity
 # (``inputs.delivers_to``), so a restore or a release sent while its target reads
@@ -5445,6 +5749,51 @@ _as_graces = _as_grace(20), _as_grace(19)
 R.check(
     "a differing reading 20 s after a write is a miss and drops the record; null: at 19 s it proves nothing",
     _as_graces == ((False, 1), (True, None)), f"{_as_graces}",
+)
+
+
+from unittest.mock import patch as _cb_patch  # noqa: E402
+
+
+def _cb_allow(*minutes):
+    """allow_on at each clock reading, minutes after one cut, on a plant where nothing exempts the pump."""
+    from heatpump_optimizer import early_cutoff as ec
+    held = ec.CutoffState(cut_at=_PA_T0, wiring=SimpleNamespace(inputs=lambda: None, boosts=None))
+    with _cb_patch.object(ec, "_exempt", lambda *a: None):
+        return [ec.allow_on(held, True, _PA_T0 + timedelta(minutes=m)) for m in minutes]
+
+
+_cb_cut = _cb_allow(-60, -51, -50), _cb_allow(0, 9, 10)
+R.check(
+    "a clock set back 60 minutes after a cut keeps the pump off for MIN_OFF from then, not for 70 minutes (D1-s2-10's "
+    "sibling); null: on a steady clock it is refused at 0 and 9 minutes and allowed at 10",
+    _cb_cut == ([False, False, True],) * 2, f"{_cb_cut}",
+)
+
+
+def _cb_probe(run_days, now_days=0.0, sampled_days=None):
+    """The ceiling probe's wait for a run and a stored sample ``*_days`` from T0, asked at ``now_days``."""
+    at = lambda d: _SW_T0 + timedelta(days=d)
+    probe = SimpleNamespace(learned_max_kw=lambda now_s: None,
+                            probe_since=lambda: None if sampled_days is None else at(sampled_days).timestamp())
+    return _sw_sid._probe_waits(probe, None if run_days is None else at(run_days), at(now_days).timestamp())
+
+
+def _cb_fit(run_days):
+    return _sw_sid._fit_waits(_sw_cfg(), _SW_T0, _SW_T0 + timedelta(days=run_days), 0)
+
+
+_cb_ahead = _cb_probe(1), _cb_probe(None, 0.0, 1), _cb_fit(1)
+_cb_after = _cb_probe(-1 / 24, 0.0, 1), _cb_probe(0), _cb_fit(0)
+R.check(
+    "an experiment stamped a day ahead of the clock is no run, so the probe and the fit may arm; null: a run under the "
+    "new clock, an hour ago or now, waits although the store still holds the stamp ahead",
+    _cb_ahead == (None, None, None) and all(w is not None for w in _cb_after), f"{_cb_ahead} {_cb_after}",
+)
+_cb_days = [_cb_probe(-d) is None for d in (1, 6.9, 7)], [_cb_fit(-d) is None for d in (1, 29.9, 30)]
+R.check(
+    "null: on a steady clock the probe waits at 1 and 6.9 days and arms at 7, the fit at its minimum of 30",
+    _cb_days == ([False, False, True],) * 2, f"{_cb_days}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

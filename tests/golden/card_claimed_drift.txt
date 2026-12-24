@@ -909,7 +909,7 @@ setup_single_buffer  # buttons in their own row
 setup_two_tank  # buttons in their own row
 setup_coil  # buttons in their own row
 advisor_page  # buttons in their own row; the configured wood furnace row asks only for its sensor
-savings_page  # stylesheet only
+savings_page  # stylesheet, and R12-SEAM-money-settlement: receipt.covers adds one sentence, solar-surplus kWh count at the export compensation
 savings_empty  # stylesheet only
 health_page  # buttons in their own row
 setup_not_published  # buttons in their own row
