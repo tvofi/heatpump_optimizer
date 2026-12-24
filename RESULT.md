@@ -151,7 +151,7 @@ instrument: Show the code-scanning alert lister (tools/ci/alert_list.py) refusin
 instrument: Show the ruleset cut-over instrument (tools/ci/ruleset_cutover.py) refusing its own fixtures rc=0
 instrument: Show the sweep driver (tools/audit/seat/sweep_driver.py) refusing its own fixtures rc=0
 instrument: Show the beat's Gantt, verdict-audit, owed-watch and churn-guard instruments (sweep_gantt.py, verdict_audit.py, owed_watch.py, churn_guard.py) refusing their own fixtures rc=0
-instrument: Show the survivor-list check (tools/audit/seat/survivor_list.py) refusing its own fixtures <nr>
+instrument: Show the survivor-list check (tools/audit/seat/survivor_list.py) refusing its own fixtures rc=0
 instrument: Show the mutant router (tools/audit/seat/mutant_router.py) refusing its own fixtures <nr>
 instrument: Show the CI probe instrument (tools/audit/seat/ci_probe.py) refusing its own fixtures <nr>
 instrument: Show the code-scanning wait (tools/ci/codescan_wait.py) driving alert_list over fakes <nr>
