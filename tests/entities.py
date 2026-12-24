@@ -4933,6 +4933,12 @@ def _p2_fails(rows):
 _P2_SOURCES = {p.name: p.read_text() for p in sorted(ROOT.glob("*.py"))}
 _P2_REGISTRY = _p2_registry(_P2_SOURCES)
 _p2_rows = _p2_scan(_P2_SOURCES, _P2_REGISTRY)
+_p2_fenced_found = _p2_fence_args(_P2_SOURCES["coordinator.py"])
+R.check(
+    "P2 owners: the steps the coordinator fences are exactly _P2_FENCED, so a new fence is listed",
+    _p2_fenced_found == _P2_FENCED,
+    f"unlisted={sorted(_p2_fenced_found - _P2_FENCED)} unfenced={sorted(_P2_FENCED - _p2_fenced_found)}",
+)
 for _p2_fact, _p2_hits, _p2_stray, _p2_missing, _p2_stale, _p2_dead in _p2_rows:
     R.check(
         f"P2 owners: {_p2_fact} is decided only by its owner or a dispositioned "
@@ -5044,6 +5050,43 @@ _P2_PLANTS["scenario_stat_unit_scale"] = (
     "\n\ndef _p2_plant(v, u):\n"
     "    return v * 0.001 if u == 'Wh' else v\n"
 )
+_P2_PLANTS.update({
+    fact: f"\n\ndef _p2_plant({args}):\n    {body}\n"
+    for fact, args, body in (
+        ("killed_worker_reap", "worker",
+         "worker.wait()"),
+        ("entry_key_placement", "hass, entry",
+         "hass.config_entries.async_update_entry(entry, data={})"),
+        ("planned_split", "row",
+         "return float(row.get('space_power') or 0.0)"),
+        ("loss_residual_gate", "r",
+         "return r > HOUSE_LOSS_MAX_RESIDUAL"),
+        ("sensor_trajectory", "two_zone, res",
+         "return two_zone and res.upper_temp_trajectory"),
+        ("billed_window_pad", "n, billed",
+         "return np.ones(n - billed.size)"),
+        ("plan_window_count", "n",
+         "return metering_windows(np.zeros(n)).size"),
+        ("evidence_attributes", "self, attrs",
+         "attrs['waiting_for'] = self._waiting_for"),
+        ("ranked_peak_lists", "ranked",
+         "return [kw for kw, _ in ranked]"),
+        ("window_partition", "window_minutes, dt_hours",
+         "return round(window_minutes / max(dt_hours * 60, 1))"),
+        ("window_starts_walk", "t",
+         "return t if t is None else t.astimezone(timezone.utc)"),
+        ("water_heat_capacity", "litres",
+         "return litres * 4.186"),
+        ("naive_instant_zone", "t",
+         "return t.replace(tzinfo=timezone.utc)"),
+        ("evidence_cap", "evidence",
+         "del evidence[:-6]"),
+        ("stored_instant_decode", "text",
+         "return datetime.fromisoformat(text)"),
+        ("elapsed_seconds_owner", "now, then",
+         "return (now - then).total_seconds()"),
+    )
+})
 # D8-s1-01's rule reads three spellings of the channel line; the plant above
 # is the renamed one. The literal and a second module-level constant are each
 # their own plant, and each must fail alone.
@@ -5068,6 +5111,11 @@ R.check(
     all(_p2_channel_planted.values()),
     f"{_p2_channel_planted}",
 )
+#: Planted outside _P2_PLANTS: _p2_unfenced below removes a fence from the source.
+_P2_PLANTED_ELSEWHERE = {"fenced_cycle_step"}
+_p2_unplanted = sorted({e["fact"] for e in _P2_REGISTRY} - set(_P2_PLANTS) - _P2_PLANTED_ELSEWHERE)
+R.check("P2 owners: every registry fact has a null-control plant",
+        not _p2_unplanted, f"unplanted={_p2_unplanted}")
 _p2_planted = {
     fact: _p2_fails(_p2_scan(
         {**_P2_SOURCES, "topology.py": _P2_SOURCES["topology.py"] + plant}, _P2_REGISTRY))
@@ -9350,26 +9398,41 @@ R.check(
 # by no test at all. Published on the slot now, from the same row as the
 # domains, so the two cannot describe different slots.
 #
-# The configuration below has every conditional place present, so every slot in
-# the table is in the answer: two zones, a hot water tank, a wood tank, a valve.
-_dc_setup = topology.describe_setup(
-    {
-        "indoor_temp_entity": "sensor.indoor",
-        "outdoor_temp_entity": "sensor.outdoor",
-        "upper_floor_thermal_mass": 3.0,
-        "lower_floor_thermal_mass": 4.5,
-        "dhw_tank_volume": 200.0,
-        "mixing_valve_mode": "manual",
-        "buffer_tank_volume": 750.0,
-        const.CONF_EXTERNAL_HEAT_ENABLED: True,
-        const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
-    }
+# The two configurations below have every conditional place present and every
+# assigned-only slot assigned. Two, because a room source reads its surface probe
+# when it stores heat and its power meter when it does not.
+_dc_config = {
+    "indoor_temp_entity": "sensor.indoor",
+    "outdoor_temp_entity": "sensor.outdoor",
+    "upper_floor_thermal_mass": 3.0,
+    "lower_floor_thermal_mass": 4.5,
+    "dhw_tank_volume": 200.0,
+    "mixing_valve_mode": "smart_write",
+    "buffer_tank_volume": 750.0,
+    const.CONF_EXTERNAL_HEAT_ENABLED: True,
+    const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
+    **{_k: "sensor.assigned" for _k in setup_slots.ASSIGNED_ONLY},
+}
+_dc_setups = [
+    topology.describe_setup({
+        **_dc_config,
+        const.CONF_ROOM_SOURCE_A_KIND: _kind,
+        const.CONF_ROOM_SOURCE_B_KIND: _kind,
+    })
+    for _kind in ("stove", "air-to-air")
+]
+_dc_all = [s for _setup in _dc_setups for s in _setup["slots"]]
+_dc_slots = {s["key"]: s for s in _dc_all}
+_dc_table = {row[0] for row in setup_slots.SLOTS}
+R.check(
+    "every slot in the table is in the answer",
+    set(_dc_slots) == _dc_table,
+    str(sorted(set(_dc_slots) ^ _dc_table)),
 )
-_dc_slots = {s["key"]: s for s in _dc_setup["slots"]}
 R.check(
     "every slot says what it is asking for, even when the answer is nothing",
-    all("device_class" in s for s in _dc_setup["slots"]),
-    str([s["key"] for s in _dc_setup["slots"] if "device_class" not in s]),
+    all("device_class" in s for s in _dc_all),
+    str([s["key"] for s in _dc_all if "device_class" not in s]),
 )
 _dc_expected = {
     const.CONF_INDOOR_TEMP_ENTITY: "temperature",
@@ -9382,6 +9445,27 @@ _dc_expected = {
     const.CONF_HOUSE_POWER_ENTITY: "power",
     const.CONF_SOLAR_RADIATION_ENTITY: "irradiance",
     const.CONF_PV_PRODUCTION_ENTITY: "power",
+    const.CONF_FLOOR_RETURN_TEMP_ENTITY: "temperature",
+    const.CONF_FLOW_METER_ENTITY: "volume_flow_rate",
+    const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "temperature",
+    const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "temperature",
+    const.CONF_THERMAL_POWER_ENTITY: "power",
+    const.CONF_HOUSE_FLOW_METER_ENTITY: "volume_flow_rate",
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "temperature",
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: "temperature",
+    const.CONF_MIXING_VALVE_TARGET_ENTITY: "temperature",
+    const.CONF_WOOD_TANK_TOP_ENTITY: "temperature",
+    const.CONF_WOOD_TANK_BOTTOM_ENTITY: "temperature",
+    const.CONF_VALVE_OUTLET_TEMP_ENTITY: "temperature",
+    const.CONF_HEAT_ENERGY_ENTITY: "energy",
+    const.CONF_COMPRESSOR_FREQ_SENSOR: "frequency",
+    const.CONF_DHW_INLET_ENTITY: "temperature",
+    const.CONF_BUFFER_ROOM_TEMP_ENTITY: "temperature",
+    const.CONF_INDOOR_HUMIDITY_ENTITY: "humidity",
+    const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "temperature",
+    const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "power",
+    const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "temperature",
+    const.CONF_ROOM_SOURCE_B_POWER_ENTITY: "power",
 }
 for _key, _want in _dc_expected.items():
     R.check(
@@ -9394,6 +9478,25 @@ _dc_unranked = (
     const.CONF_HEAT_PUMP_MODE_ENTITY,
     const.CONF_HEAT_PUMP_DEFROST_ENTITY,
     const.CONF_EXTERNAL_HEAT_ENTITY,
+    const.CONF_HEAT_PUMP_ONLINE_ENTITY,
+    const.CONF_HEAT_PUMP_FAULT_ENTITY,
+    const.CONF_HEAT_PUMP_DUTY_ENTITY,
+    const.CONF_SPACE_PUMP_ENTITY,
+    const.CONF_MIXING_VALVE_WRITE_ENTITY,
+    const.CONF_VVC_PUMP_ENTITY,
+    const.CONF_COP_ENTITY,
+    const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
+    const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY,
+    const.CONF_ROOM_SOURCE_A_FLAG_ENTITY,
+    const.CONF_ROOM_SOURCE_B_FLAG_ENTITY,
+)
+R.check(
+    "every slot key is expected to have a class or to have none, not both",
+    set(_dc_expected) | set(_dc_unranked) == _dc_table
+    and not set(_dc_expected) & set(_dc_unranked),
+    str(sorted(_dc_table ^ (set(_dc_expected) | set(_dc_unranked)))),
 )
 R.check(
     "a slot with no narrower answer than its domains says so, not a guess",
@@ -9485,13 +9588,13 @@ R.check(
     "and nothing asks for a class its own domains could never carry",
     all(
         "sensor" in s["domains"]
-        for s in _dc_setup["slots"]
+        for s in _dc_all
         if s.get("device_class") is not None
     ),
     str(
         [
             s["key"]
-            for s in _dc_setup["slots"]
+            for s in _dc_all
             if s.get("device_class") is not None
             and "sensor" not in s["domains"]
         ]
@@ -12691,7 +12794,8 @@ R.check("the probe a field-set read does not name: set_thermal_parameters' schem
 from heatpump_optimizer import config_flow as _ss_config_flow
 
 _SS_SAVED_BY_SCHEDULE = {"target_temp": _ut_const.CONF_TARGET_TEMP, "comfort_temp_day": "comfort_temp_day",
-                         "dhw_setpoint": _ut_const.CONF_DHW_SETPOINT, "dhw_min_temperature": "dhw_min_temperature"}
+                         "dhw_setpoint": _ut_const.CONF_DHW_SETPOINT, "dhw_min_temperature": "dhw_min_temperature",
+                         "day_start_hour": "day_start_hour", "day_end_hour": "day_end_hour"}
 _SS_SAVED_BY_OPTIONS = {"min_temp": _ut_const.CONF_MIN_TEMP, "max_temp": _ut_const.CONF_MAX_TEMP,
                         "comfort_weight": _ut_const.CONF_COMFORT_WEIGHT,
                         "comfort_temp_night": _ut_const.CONF_COMFORT_TEMP_NIGHT}
@@ -12733,6 +12837,7 @@ def _ss_findings(catalog: dict, schemas: dict) -> list[str]:
             cfg = options[_SS_SAVED_BY_OPTIONS[field]].config
             saved = (cfg["min"], cfg["max"])
         else:
+            out.append(f"simulate_plan.{field}: in no disposition, map it to its save path or exempt it")
             continue
         if not (saved == _ss_range(sim[field]) == (lo, hi)):
             out.append(f"simulate_plan.{field}: selector {lo}..{hi}, schema {_ss_range(sim[field])}, saved {saved}")
@@ -12744,12 +12849,17 @@ R.check("simulate_plan: every number field refuses one step past its selector, a
         not (_ss_bad := _ss_findings(services, _UT_SCHEMAS)), "; ".join(_ss_bad[:4]))
 _ss_planted_schemas = dict(_UT_SCHEMAS)
 _ss_planted_schemas["simulate_plan"] = _ut_vol.Schema({**_UT_SCHEMAS["simulate_plan"].schema,
-                                                       _ut_vol.Optional("comfort_weight"): _ut_vol.Coerce(float)})
+                                                       _ut_vol.Optional("comfort_weight"): _ut_vol.Coerce(float),
+                                                       _ut_vol.Optional("planted_number"): _ut_vol.All(
+                                                           _ut_vol.Coerce(float), _ut_vol.Range(0, 1))})
 _ss_planted = json.loads(json.dumps(services))
 _ss_planted["simulate_plan"]["fields"]["min_temp"]["selector"]["number"]["max"] = 24
-R.check("null control: an unbounded comfort_weight and a min_temp selector narrower than its saved range are both "
-        "refused, and nothing else", {f.split(":")[0] for f in _ss_findings(_ss_planted, _ss_planted_schemas)}
-        == {"simulate_plan.comfort_weight", "simulate_plan.min_temp"}, repr(_ss_findings(_ss_planted, _ss_planted_schemas)))
+_ss_planted["simulate_plan"]["fields"]["planted_number"] = {"selector": {"number": {"min": 0, "max": 1}}}
+R.check("null control: an unbounded comfort_weight, a min_temp selector narrower than its saved range and a bounded "
+        "number field in no disposition are refused, and nothing else",
+        {f.split(":")[0] for f in _ss_findings(_ss_planted, _ss_planted_schemas)}
+        == {"simulate_plan.comfort_weight", "simulate_plan.min_temp", "simulate_plan.planted_number"},
+        repr(_ss_findings(_ss_planted, _ss_planted_schemas)))
 
 
 # r11-service-schema: an example is sent verbatim by the service form's "fill example data", and an absolute instant
@@ -13251,8 +13361,8 @@ R.check(
 )
 # The check that ties the two together, and the one whose absence let a
 # slider advertise a minimum it always refused: walk every position the
-# control offers and require the coordinator to accept it.
-_slider_coord = FakeCoordinator()
+# control offers and require the real coordinator method to accept it.
+_slider_coord = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={}))
 _slider_refused = []
 for _i in range(
     int(round((clim._attr_max_temp - clim._attr_min_temp)
@@ -13261,11 +13371,12 @@ for _i in range(
     _pos = round(
         clim._attr_min_temp + _i * clim._attr_target_temperature_step, 2
     )
-    _probe = comfort_band.violations({const.CONF_TARGET_TEMP: _pos}, {})
-    if _probe:
-        _slider_refused.append((_pos, comfort_band.describe(_probe)))
+    try:
+        asyncio.run(_slider_coord.async_set_target_temperature(_pos))
+    except ServiceValidationError as _err:
+        _slider_refused.append((_pos, str(_err)))
 R.check(
-    "every position the slider offers is one the band will accept",
+    "every position the slider offers is one the coordinator accepts",
     not _slider_refused,
     f"refused: {_slider_refused}",
 )
@@ -16449,6 +16560,50 @@ R.check(
     "every entity pre-assigns its suggested object id",
     not _bad_ids,
     ", ".join(_bad_ids),
+)
+# The ids new installs have always got, written out: the translation key cannot
+# vouch for itself, since renaming it moves the derived id with it.
+_PINNED_OBJECT_IDS = {
+    "binary_sensor": """
+        away_mode external_heat_source input_problem mold_floor_breach open_window_detected wood_cheaper
+    """,
+    "button": """
+        learning_finalize_debug learning_measure_power_response learning_reset_comfort_weight
+        learning_reset_heat_loss learning_run_system_identification optimize_now
+        prediction_diagnose_last_interval
+    """,
+    "datetime": """
+        away_return
+    """,
+    "sensor": """
+        buffer_tank_temperature_model compressor_frequency_advisor compressor_starts cost_baseline
+        cost_contract_comparison cost_current_electricity_price cost_monthly_peak_power cost_power_headroom
+        cost_predicted dhw_cost dhw_energy dhw_heating_cost dhw_heating_schedule dhw_heavy_day_demand
+        dhw_mixed_water dhw_setpoint_advisor dhw_temperature duty_step ecl110_displace ecl110_effective_displace
+        floor_heating_return_temperature heat_pump_action hybrid_source indoor_temperature_optimizer
+        indoor_temperature_predicted last_optimization learning_comfort_weight learning_estimated_cop
+        learning_model_status learning_observed_cop lifetime_cost_total_heating lifetime_space_heating_cost
+        lifetime_space_heating_energy lifetime_total_energy lower_floor_temperature measured_power
+        model_restart_advisor next_optimization optimal_setpoint optimization_mode optimization_schedule
+        optimization_schedule_steps optimization_status outdoor_temperature_optimizer plan_dhw_heating
+        plan_monthly_savings plan_narrative plan_optimization_score plan_predicted_savings
+        plan_savings_percentage plan_space_heating prediction_accuracy predictive_optimization_insight
+        recommended_power room_average_temperature room_separability room_temperature_spread sensor_gap_advisor
+        slab_temperature_estimated solar_heat_gain solar_irradiance solar_surplus_forecast
+        thermal_battery_charge thermal_battery_energy upper_floor_temperature valve_target_recommendation
+        wood_burn_advisor
+    """,
+    "switch": """
+        away block_dhw block_space boost_space dhw_boost external_heat_ignore_block hybrid_manual hybrid_source
+        optimizer_active
+    """,
+}
+_want_ids = sorted(f"{_p}.heat_pump_optimizer_{_s}" for _p, _ids in _PINNED_OBJECT_IDS.items() for _s in _ids.split())
+_got_ids = sorted(str(e.entity_id) for _p, e in _named_entities if _p != "climate")
+R.check(
+    "the suggested object ids are the pinned list new installs have always got",
+    _got_ids == _want_ids,
+    f"added {sorted(set(_got_ids) - set(_want_ids))}, gone {sorted(set(_want_ids) - set(_got_ids))}",
 )
 
 
@@ -20425,8 +20580,8 @@ def _gl_heavy_slots() -> tuple[bool, str]:
 
 
 def _gl_heavy_slot_reclaim() -> tuple[bool, str]:
-    """A slot whose lease expired, or whose named owner process is gone, is
-    reclaimed instead of wedging the pool; a live one is not (the control)."""
+    """A slot whose named owner process is gone, or an expired one naming no
+    process, is reclaimed; a live owner's is not, expired or not."""
     with _tempfile.TemporaryDirectory() as td:
         d = Path(td) / "slots"
         dead = _subprocess.Popen([sys.executable, "-c", "pass"])
@@ -20446,7 +20601,20 @@ def _gl_heavy_slot_reclaim() -> tuple[bool, str]:
             live_admitted = True
         except BlockingIOError:
             live_admitted = False
-        return stolen and not live_admitted, f"stolen={stolen} live_admitted={live_admitted}"
+        past = datetime.now(UTC) - timedelta(seconds=1)
+        expired = {}
+        for name, pid in (("bare", None), ("named", _os.getpid())):
+            lock = Path(td) / name
+            pool = _gate_lock.pool_dir(lock)
+            pool.mkdir(parents=True)
+            _gate_lock.Owner("old", past, past, pid).write(_gate_lock._slot_path(pool, 0))
+            try:
+                _gate_lock.take_slot("heir", lock_dir=lock, slots=1, wait=False)
+                expired[name] = True
+            except BlockingIOError:
+                expired[name] = False
+        return (stolen and not live_admitted and expired == {"bare": True, "named": False},
+                f"stolen={stolen} live_admitted={live_admitted} expired_taken={expired}")
 
 
 _gl_slots_ok, _gl_slots_detail = _gl_heavy_slots()
@@ -21219,7 +21387,7 @@ import dbg_bundle_gen as _dbg_gen  # noqa: E402
 # closure -- an unmeasured file is not a safe skip. That is right, and it was
 # quietly making gates full: renaming one identifier in setup_qa_render.mjs, a
 # script people run by hand, ran all sixteen scripts including stress.py.
-# Every tracked file must therefore sit in exactly one of four places: a
+# Every tracked file must therefore sit in at least one of four places: a
 # measured closure, INERT, GATE_FILES, or SLOW_GATED. This is the check that
 # says so, and it is the reason a new file cannot silently cost every future
 # pull request a full suite.
@@ -24693,7 +24861,7 @@ R.check(
 # could not simply gain a member.
 #
 # The last three inert workflows made the same move for decision 0009 step 3b
-# (#954), and the reason outlived it: the ledger-lane pin below requires
+# (#954), and the reason outlived it: the scan after the loop below requires
 # `SEAT_AUTHOR_TOKEN` in NO workflow file (#1086 removed its one use), so an
 # edit to any of these three must select this script. So none is inert any more; each is read by this script and
 # classified the way `governance.yml` and `release.yml` are below.
@@ -24724,6 +24892,28 @@ for _wf in _NON_GATE_WORKFLOWS:
         "select this script, and it sets no gate variable and runs no gate "
         "script, so it must not force FULL",
     )
+
+
+def _seat_token_files(texts):
+    """The workflow names whose text names the seat author's token."""
+    return sorted(n for n, t in texts.items() if "SEAT_AUTHOR_TOKEN" in t)
+
+
+_seat_token_texts = {p.name: p.read_text()
+                     for p in Path(".github/workflows").glob("*.y*ml")}
+R.check(
+    "no workflow file names SEAT_AUTHOR_TOKEN",
+    "tests.yml" in _seat_token_texts
+    and _seat_token_files(_seat_token_texts) == [],
+    f"{_seat_token_files(_seat_token_texts)}",
+)
+R.check(
+    "null control: a workflow naming the token is the one the scan returns",
+    _seat_token_files({"clean.yml": "secrets.OTHER",
+                       "planted.yml": "${{ secrets.SEAT_AUTHOR_TOKEN }}"})
+    == ["planted.yml"],
+    "the scan must name the planted file and not the clean one",
+)
 
 # The third classification, and the one that has to be checked rather than
 # asserted: read by the gate, so not INERT; not the gate, so not a gate file.
@@ -25592,12 +25782,17 @@ R.check(
     and "tests/entities.py" in _HF_PLAN["run"],
     f"{_HF_CASE}; select mode={_HF_PLAN['mode']} run={_HF_PLAN['run']}",
 )
+# The universe is the directory, so a workflow GATE_FILES newly accepts is seen.
+_GATE_WORKFLOWS = {"ci.yml", "gate-sweep.yml", "nightly.yml", "tests.yml"}
+_WF_ALL = {p.name: f".github/workflows/{p.name}"
+           for p in (_closure.ROOT / ".github" / "workflows").glob("*.yml")}
+_WF_GATE = {n for n, _wf in _WF_ALL.items() if _closure.is_gate_file(_wf)}
+_WF_FULL = sorted(n for n, _wf in _WF_ALL.items()
+                  if n not in _GATE_WORKFLOWS and _closure.affected([_wf])["case"] == "full")
 R.check(
-    "and no non-gate workflow forces the FULL suite, whatever else it does",
-    all(_closure.affected([_wf])["case"] != "full"
-        for _wf in [*_NON_GATE_WORKFLOWS, _GOV_WF, _REL_WF]),
-    str({_wf: _closure.affected([_wf])["case"]
-         for _wf in [*_NON_GATE_WORKFLOWS, _GOV_WF, _REL_WF]}),
+    "and the gate workflows are exactly these, and no other workflow forces the FULL suite",
+    _WF_GATE == _GATE_WORKFLOWS and not _WF_FULL,
+    f"gate={sorted(_WF_GATE)} full={_WF_FULL}",
 )
 
 # --- the Marketplace validators on a clock (#2965 C5) -----------------------
@@ -31782,18 +31977,41 @@ R.check(
 )
 
 # HEAT_PUMP_ACTION_STATES is the one option list with no production constant
-# behind it -- the four producers write their mode as a string literal -- so
+# behind it -- its producers write their mode as a string literal -- so
 # comparing _attr_options to it would be a check supplying the value it then
 # asserts. Derive the set from the producing SOURCE instead. Rule: inside the
-# four named producers, every ``mode = "<literal>"`` assignment and every
-# ``"mode": "<literal>"`` dict entry. A fifth producer, or a new branch in
-# these four, lands here as an option the list does not cover.
+# named producers, every ``mode = "<literal>"`` assignment, every
+# ``"mode": "<literal>"`` dict entry and every ``_mode_writes`` literal. A new
+# branch there lands here; the census below refuses a producer not named here.
 _ACTION_PRODUCERS = {
     "optimizer.py": {"get_current_action", "_idle_action"},
-    "coordinator.py": {"_fixed_mode_action", "_run_system_identification"},
+    "coordinator.py": {"_fixed_mode_action"},
     # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
     "sysid.py": {"override_action"},
+    # The boost and block overlay on the action copy.
+    "boost.py": {"overlay", "_zero_blocked"},
+    # A comfort or boost row under the manual pins.
+    "manual_plan.py": {"apply_fixed_pin"},
 }
+
+
+def _mode_writes(node):
+    """The values ``node`` writes to a mode key: ``x["mode"] =``, ``x.update(mode=)``, ``dict(mode=)``."""
+    if isinstance(node, ast.Assign):
+        return [node.value for _t in node.targets
+                if isinstance(_t, ast.Subscript) and getattr(_t.slice, "value", None) == "mode"]
+    if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", None)) in ("update", "dict"):
+        return [_k.value for _k in node.keywords if _k.arg == "mode"]
+    return []
+
+
+def _str_literals(value):
+    """A string literal, or the literal arms of a conditional expression."""
+    if isinstance(value, ast.IfExp):
+        return _str_literals(value.body) | _str_literals(value.orelse)
+    return {value.value} if isinstance(value, ast.Constant) and isinstance(value.value, str) else set()
+
+
 _emitted_modes = set()
 for _fname, _names in _ACTION_PRODUCERS.items():
     _tree = ast.parse((ROOT / _fname).read_text())
@@ -31814,6 +32032,8 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                 )
             ):
                 _emitted_modes.add(_node.value.value)
+            for _written in _mode_writes(_node):
+                _emitted_modes |= _str_literals(_written)
             if isinstance(_node, ast.Dict):
                 for _k, _v in zip(_node.keys, _node.values):
                     if (
@@ -31823,6 +32043,28 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                         and isinstance(_v.value, str)
                     ):
                         _emitted_modes.add(_v.value)
+# A pump action is a dict holding both "mode" and "heat_pump_on", or a write of its mode.
+_ACTION_SHAPED = {
+    (_p.name, _fn.name)
+    for _p in ROOT.rglob("*.py")
+    for _fn in ast.walk(ast.parse(_p.read_text()))
+    if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+    for _d in ast.walk(_fn)
+    if _mode_writes(_d) or isinstance(_d, ast.Dict)
+    and {"mode", "heat_pump_on"} <= {getattr(_k, "value", None) for _k in _d.keys}
+}
+#: Matches the shape without producing an action.
+_ACTION_NOT_PRODUCERS = {
+    ("debugger.py", "cycle_row"): "a recorder row copying the live action for the debug export",
+}
+_action_named = {(_f, _n) for _f, _names in _ACTION_PRODUCERS.items() for _n in _names}
+R.check(
+    "every function building a pump action is a named producer",
+    not (_ACTION_SHAPED - _action_named - set(_ACTION_NOT_PRODUCERS))
+    and set(_ACTION_NOT_PRODUCERS) <= _ACTION_SHAPED,
+    f"unnamed={sorted(_ACTION_SHAPED - _action_named - set(_ACTION_NOT_PRODUCERS))} "
+    f"stale={sorted(set(_ACTION_NOT_PRODUCERS) - _ACTION_SHAPED)}",
+)
 R.check(
     "the action options cover every mode its producers actually write",
     _emitted_modes and _emitted_modes <= set(const.HEAT_PUMP_ACTION_STATES),
@@ -40596,7 +40838,8 @@ R.check(
 # WHAT IT READS: the ref the restore comes from and the pathspec that names the
 # graders, so a step that dropped either token fails here -- a `git checkout`
 # with no ref restores the pull request's own copy and reads exactly like the
-# fix. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added
+# fix -- and every tracked program a later step runs must match a quoted
+# pathspec. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added
 # as a MODULE beside `policy_lint.mjs` is a file the base does not have, so no
 # pathspec can restore it and this check passes while the corpus is graded by
 # the pull request's copy again. That residual, and the criteria files the pin
@@ -40616,6 +40859,28 @@ R.check(
     "Deleting the step reddens this check; without it the corpus, the Cursor "
     "rules and the fragment copies are all graded by the copy the pull request "
     "carries, which is #1403 (D11-02)",
+)
+
+_GOV_PD_STEPS = ["\n".join(_l for _l in _s.splitlines() if not _l.lstrip().startswith("#"))
+                 for _s in _GOV_PD.split("\n      - ")]
+_PD_AT = next((_i for _i, _s in enumerate(_GOV_PD_STEPS)
+               if "Restore the check source from the base commit" in _s), len(_GOV_PD_STEPS))
+_PD_SPECS = re.findall(r"'([^'\n]+)'", "".join(_GOV_PD_STEPS[_PD_AT:_PD_AT + 1]))
+_PD_RUN = re.findall(r"\b(?:node|bash|python3)\s+(?:-I\s+)?([\w./-]+\.(?:mjs|js|py|sh))",
+                     "\n".join(_GOV_PD_STEPS[_PD_AT + 1:]))
+
+
+def _pd_tracked(*specs):
+    return set(subprocess.run(["git", "ls-files", "-z", "--", *specs],
+                              cwd=_closure.ROOT, capture_output=True, text=True, check=True).stdout.split("\0")) - {""}
+
+
+_PD_PROGRAMS = _pd_tracked(*_PD_RUN) if _PD_RUN else set()
+_PD_UNPINNED = sorted(_PD_PROGRAMS - (_pd_tracked(*_PD_SPECS) if _PD_SPECS else set()))
+R.check(
+    "and every tracked program `policy-docs` runs after the restore is one the restore covers",
+    _PD_PROGRAMS and not _PD_UNPINNED,
+    f"programs={len(_PD_PROGRAMS)} unmatched={_PD_UNPINNED}",
 )
 
 # --- the release lane's attestation grant and subject (#960, D11-07) ---------
@@ -42508,6 +42773,72 @@ R.check(
     f"(line, kind, mutant) -> {_WI_GOT}; every mutant parses: {_WI_PARSE}",
 )
 
+# D3-s3-01: AST column offsets count UTF-8 bytes, so every operator that cuts
+# a line by one must, or a non-ASCII character before the cut shifts it.
+_U8_SRC = (
+    "def f(x, y):\n"
+    "    if x == '°C':  # why\n        return 1\n"
+    "    while x != 'é':\n        x = max('°', y) if x > 'å' else y\n"
+    "    try:\n        y = 1\n"
+    "    except Ärr as err:\n        y = 2\n"
+    "    return y\n\n\n"
+    "Ö_HEX = 0x10\n_EXP = 2e-5  # ö\n")
+_U8_DIR = Path(_tempfile.mkdtemp(prefix="mutation-utf8-"))
+_U8_GOT = sorted(
+    (m["line"], m["kind"], m["new"].strip()) for m in _mut.candidates(
+        _mut_write(_U8_DIR / "u.py", _U8_SRC), kinds=_mut.LISTED)
+    if m["kind"] not in ("RAISE_DEL", "RETURN_DEL"))
+_mut_shutil.rmtree(_U8_DIR, ignore_errors=True)
+R.check(
+    "every operator cuts a non-ASCII line at the AST's byte offsets, and CONST "
+    "doubles a hex or exponent literal whole (D3-s3-01)",
+    _U8_GOT == [
+        (2, "GUARD_OFF", "if False:  # why"), (4, "WHILE_OFF", "while False:"),
+        (5, "CLAMP_DROP", "x = ('°') if x > 'å' else y"),
+        (5, "CMP_BOUND", "x = max('°', y) if x >= 'å' else y"),
+        (8, "EXCEPT_OFF", "except () as err:"), (13, "CONST", "Ö_HEX = 32"),
+        (14, "CONST", "_EXP = 4e-05  # ö")],
+    f"(line, kind, mutant) -> {_U8_GOT}",
+)
+
+
+def _u8_unparsed(sites: list[dict]) -> list[str]:
+    """The mutants that do not parse, each read inside its own def or
+    top-level statement: a whole-file parse per mutant takes minutes."""
+    files: dict[str, tuple] = {}
+    bad = []
+    for m in sites:
+        if m["file"] not in files:
+            src = (_mut.ROOT / m["file"]).read_text()
+            tree = ast.parse(src)
+            spans = [(min(x.lineno for x in (n, *getattr(n, "decorator_list", ()))),
+                      n.end_lineno)
+                     for n in (*tree.body, *(n for n in ast.walk(tree) if isinstance(
+                         n, (ast.FunctionDef, ast.AsyncFunctionDef))))]
+            files[m["file"]] = (src.splitlines(), spans)
+        lines, spans = files[m["file"]]
+        a, b = min((s for s in spans if s[0] <= m["line"] <= s[1]),
+                   key=lambda s: s[1] - s[0])
+        chunk = lines[a - 1:b]
+        chunk[m["line"] - a] = m["new"]
+        wrap = ["if 1:"] if chunk[0][:1].isspace() else []
+        try:
+            ast.parse("\n".join(wrap + chunk))
+        except SyntaxError:
+            bad.append(f"{m['file']}:{m['line']} {m['kind']}: {m['new'].strip()}")
+    return bad
+
+
+_U8_SITES = _mut.inventory(kinds=_mut.LISTED)
+_U8_BAD = _u8_unparsed(_U8_SITES)
+_U8_PLANT = _u8_unparsed([dict(_U8_SITES[0], new=_U8_SITES[0]["old"] + " (")])
+R.check(
+    "no mutant the operators generate over the package fails to parse (D3-s3-01)",
+    len(_U8_SITES) > 1000 and not _U8_BAD and len(_U8_PLANT) == 1,
+    f"{len(_U8_BAD)} of {len(_U8_SITES)} unparseable: {_U8_BAD[:5]}; a planted "
+    f"one is seen: {len(_U8_PLANT)}",
+)
+
 # The completeness check, both directions, plus the empty-inventory null
 # control. A stale mark (a disposition whose key+old no longer names a site)
 # and an empty inventory are each REFUSED; a consistent ledger passes.
@@ -44260,6 +44591,19 @@ R.check(
     f"HEAD -> {_MUT_SKIP('HEAD', _mut.ROOT)!r} -- env_drift refuses a ref that "
     "resolves to HEAD (a gate that cannot fail), so tests/run.sh skips it out "
     "loud; a driver dropped here is the same decision, not a silent pass",
+)
+_MUT_TYPING = "tests/typing_ruler.py"
+_MUT_TY_NET = ["tests/entities.py", _MUT_TYPING]
+_MUT_TY_DRIVE = getattr(_mut, "drivable", lambda a, _r, _e: a)
+_MUT_TY_GOT = [_MUT_TY_DRIVE(list(_MUT_TY_NET), None, env) for env in (
+    {}, {"HPO_TYPING_PYTHON": ""}, {"HPO_TYPING_PYTHON": "python"})]
+R.check(
+    "the typing ruler drives no mutant without the interpreter its census "
+    "needs, and drives them with it (D3-s2-01)",
+    _MUT_TY_GOT == [["tests/entities.py"], ["tests/entities.py"], _MUT_TY_NET]
+    and _typing_ruler_mod.PINNED_ENV == _mut.ENV_DRIVEN.get(_MUT_TYPING)
+    and "allow = drivable(allow, ref, os.environ)" in _inspect.getsource(_mut.main),
+    f"(unset, empty, set) -> {_MUT_TY_GOT}",
 )
 # The ref the drivers are handed is resolved exactly as run.sh reads it:
 # GOLDEN_REF when the environment sets it, HEAD^1 for the nightly otherwise.
@@ -46375,12 +46719,9 @@ R.check(
     and "no mutant was measured to a verdict" in _MUT_BRT_OUT[1][1],
     f"out={[(rc, txt.strip().splitlines()[-3:]) for rc, txt in _MUT_BRT_OUT]!r}",
 )
-# Wired, against the YAML: each caller passes a budget under its timeout, the
-# pull request's pin step only to a base program that has the flag.
+# Wired, against the YAML: each budget is under its job timeout, the pin step's
+# goes only to a base with the flag. The plan's is the shards', not its own.
 _MUT_BW_MISSING = [(j, w) for j, w in (
-    ("mutation-nightly", "--budget-minutes 270"),
-    ("mutation-ledger", "--budget-minutes 200"),
-    ("mutation-ledger-plan", "--budget-minutes 200"),
     ("mutation-pins", "&& budget=(--budget-minutes 260)"),
     ("mutation-pins", '"${budget[@]}" "${shard[@]}" 2>&1 | tee "$RUNNER_TEMP/pin-run.txt"'),
     # The budget's ceilings, derived 2026-10-09 from the draw_range-class
@@ -46393,12 +46734,23 @@ _MUT_BW_MISSING = [(j, w) for j, w in (
     # checkout, pip install and upload.
     ("mutation-pins", "timeout-minutes: 340"),
     ("mutation-pins", "timeout-minutes: 350"),
-) if w not in _workflow_job(_NIGHTLY_YML if j.startswith(("mutation-nightly", "mutation-ledger"))
-                               else _TESTS_YML, j)]
+) if w not in _workflow_job(_TESTS_YML, j)]
+_MUT_BW_NUMS = {}
+for _j in ("mutation-nightly", "mutation-ledger", "mutation-ledger-plan", "mutation-pins"):
+    _job = "\n".join(_l for _l in _workflow_job(
+        _TESTS_YML if _j == "mutation-pins" else _NIGHTLY_YML, _j).splitlines()
+        if not _l.lstrip().startswith("#"))
+    _MUT_BW_NUMS[_j] = tuple(
+        int(_m.group(1)) if (_m := re.search(_rx, _job, re.M)) else None
+        for _rx in (r"--budget-minutes (\d+)", r"^    timeout-minutes: (\d+)"))
 R.check(
-    "mutation-nightly, mutation-ledger and the pin step each pass a budget",
-    not _MUT_BW_MISSING,
-    f"missing={_MUT_BW_MISSING!r}",
+    "mutation-nightly, mutation-ledger and the pin step each pass a budget under their "
+    "timeout, and the plan deals the ledger's budget",
+    not _MUT_BW_MISSING
+    and all(b is not None and t is not None and b < t
+            for b, t in (v for j, v in _MUT_BW_NUMS.items() if j != "mutation-ledger-plan"))
+    and _MUT_BW_NUMS["mutation-ledger-plan"][0] == _MUT_BW_NUMS["mutation-ledger"][0],
+    f"missing={_MUT_BW_MISSING!r} budget,timeout={_MUT_BW_NUMS}",
 )
 # R9-F10.12 round 1 (the review's P1): a budget cut must fall on an anchor
 # boundary. A disposition covers every site under its anchor, so a cut between
@@ -46607,9 +46959,9 @@ R.check(
 
 # Pin equality, on a fixture shaped like the ledger's kills: four drivers,
 # tests/features.py the costliest and the likeliest killer, one mutant a
-# cheap driver kills at once, two survivors. Completion order under the
-# split is the inverse of driver order -- the cheap driver finishes first --
-# and the named killer must still be the serial sweep's first killer.
+# cheap driver kills at once, two survivors. Mutant 4 has two killers, and
+# under the split the later one in driver order, tests/b.py, finishes first:
+# the named killer must still be the serial sweep's first, features.py.
 _MUT_E_DRIVERS = ["tests/a.py", "tests/features.py", "tests/b.py",
                   "tests/env_drift.py"]
 _MUT_E_COST = {"tests/a.py": 10, "tests/features.py": 500, "tests/b.py": 40,
@@ -46619,7 +46971,7 @@ _MUT_E_POOL = [{"file": f"m{i}.py", "line": i, "kind": "CONST",
                 "drivers": list(_MUT_E_DRIVERS)}
                for i in range(6)]
 _MUT_E_KILLS = {(0, "tests/features.py"), (1, "tests/a.py"),
-                (3, "tests/b.py"), (4, "tests/features.py")}
+                (3, "tests/b.py"), (4, "tests/features.py"), (4, "tests/b.py")}
 
 
 def _mut_e_run(schedule, workers):
@@ -46647,8 +46999,9 @@ R.check(
     "schedule's, the named killer included",
     _MUT_E_OUT is not None
     and _MUT_E_OUT[0] == _MUT_E_OUT[1]
-    and sum(v.startswith("killed by") for v in _MUT_E_OUT[0][0]) == 4
-    and _MUT_E_OUT[0][0][1] == "killed by tests/a.py",
+    and _MUT_E_OUT[0][0] == [
+        "killed by tests/features.py", "killed by tests/a.py", "LIVES",
+        "killed by tests/b.py", "killed by tests/features.py", "LIVES"],
     f"serial={_MUT_E_OUT[0]!r} split={_MUT_E_OUT[1]!r}"
     if _MUT_E_OUT else f"drive_pin_pool="
                        f"{'absent' if _mut_pin is None else 'present'}",
@@ -47763,12 +48116,19 @@ R.check(
     and not re.search(r"[^A-Za-z_]MIN_POWER[^A-Za-z_]", _const_src),
     "a bare MIN_POWER in a comment names no real symbol",
 )
+# Read from the syntax tree, so a comment naming it cannot satisfy this.
+_min_power_reads = [
+    n for n in ast.walk(ast.parse(_optimizer_src))
+    if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Load)
+    and n.attr == "min_electrical_power"
+    and ast.unparse(n.value).endswith(".params")
+]
 R.check(
-    "optimizer.py names the real min_electrical_power attribute at all "
-    "(the symbol the comment should point readers at)",
-    "min_electrical_power" in _optimizer_src
-    and hasattr(optimizer_mod, "HeatPumpOptimizer"),
-    "the real attribute the comment should name",
+    "optimizer.py reads min_electrical_power off the model's params, and "
+    "ThermalParameters has that field",
+    bool(_min_power_reads)
+    and "min_electrical_power" in optimizer_mod.ThermalParameters.__dataclass_fields__,
+    f"{len(_min_power_reads)} attribute read(s)",
 )
 R.check(
     "and optimizer.py's baseline comment itself uses the real name",
