@@ -1,0 +1,12 @@
+ ...Optimizer._comfort_terms_batch.breaches.CLAMP_DROP.450e7dee.json | 6 ++++++
+ .../HeatPumpOptimizer._normalise_pins.RETURN_DEL.8ae2844a.json      | 6 ++++++
+ .../HeatPumpOptimizer._solve_objectives.CLAMP_DROP.2a623dd6.json    | 6 ++++++
+ .../killed_by/optimizer.py/_at_exo.RETURN_DEL.f5af8124.json         | 6 ++++++
+ .../killed_by/optimizer.py/_descend.BOOLOP.15430fbe.json            | 6 ++++++
+ .../killed_by/optimizer.py/_descend.GUARD_OFF.15430fbe.json         | 6 ++++++
+ .../killed_by/optimizer.py/_descend.GUARD_OFF.cd3f9429.json         | 6 ++++++
+ .../killed_by/optimizer.py/_descend.RETURN_DEL.636fec37.json        | 6 ++++++
+ .../optimizer.py/_shipped_and_received.BOOLOP.712ab5ee.json         | 6 ++++++
+ .../optimizer.py/_shipped_and_received.GUARD_OFF.712ab5ee.json      | 6 ++++++
+ .../optimizer.py/_shipped_and_received.RETURN_DEL.3dad7d00.json     | 6 ++++++
+ 11 files changed, 66 insertions(+)

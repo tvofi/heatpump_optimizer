@@ -1,0 +1,11 @@
+ok [3886] HeatPumpOptimizer._comfort_terms_batch.breaches CLAMP_DROP 450e7dee tests/plan_view.py
+ok [5310] HeatPumpOptimizer._normalise_pins RETURN_DEL 8ae2844a tests/guard_pins.py
+ok [5615] HeatPumpOptimizer._solve_objectives CLAMP_DROP 2a623dd6 tests/features_model.py
+ok [365] _at_exo RETURN_DEL f5af8124 tests/plan_view.py
+ok [258] _descend BOOLOP 15430fbe tests/plan_view.py
+ok [258] _descend GUARD_OFF 15430fbe tests/features_plan.py
+ok [263] _descend GUARD_OFF cd3f9429 tests/features_plan.py
+ok [265] _descend RETURN_DEL 636fec37 tests/plan_view.py
+ok [397] _shipped_and_received BOOLOP 712ab5ee tests/typing_ruler.py
+ok [397] _shipped_and_received GUARD_OFF 712ab5ee tests/features.py
+ok [400] _shipped_and_received RETURN_DEL 3dad7d00 tests/plan_view.py
