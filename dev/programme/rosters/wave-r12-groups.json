@@ -9126,7 +9126,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "722c2052bedc97ebde6c001a329f87ef1b0fd74e",
+    "commit": "c70ca3d1a86c3574d892fdb2dd3f652eb201c524",
     "last_step": "fixer claimed 2026-12-23T06:47Z: claim/q12/fix-r12-seam-climate-state-c1 305eb0a704",
     "next_step": "dispatch fixer.md",
     "pr": 4880,
