@@ -1804,7 +1804,7 @@ def _crp_pin_fafb0d2c():
     return raised_at == [3]
 
 
-def _crp_fallbacks(broken, cycles=10):
+def _crp_fallbacks(broken, cycles=10, user=False):
     """(in-process solves, cycles carried, what ended the run) of
     ``_await_optimize`` over a worker that is unusable every cycle."""
     co = _crp_mod()
@@ -1818,10 +1818,17 @@ def _crp_fallbacks(broken, cycles=10):
     async def healthy(*a, **k):
         return "worker-plan"
 
+    gate = co.solve_gate.gate_for(owner)
+    gate.worker_fallbacks = 0 if broken else 2  # a healthy solve ends the streak it finds
+
     async def run():
         n = 0
-        # One coordinator's main solve, begun as production begins it.
-        co.solve_gate.begin_solve(co.solve_gate.gate_for(owner))
+        # One coordinator's solve, entered as production enters it: the main
+        # solve's start, or the what-if's slot.
+        if user:
+            await co.solve_gate.user_slot(gate).__aenter__()
+        else:
+            co.solve_gate.begin_solve(gate)
         for _ in range(cycles):
             try:
                 await co._await_optimize(hass, object(), object())
@@ -1837,13 +1844,14 @@ def _crp_fallbacks(broken, cycles=10):
     # The notice's cause latches under the solving entry, and only when it fell back.
     latched = "crp" in co._WORKER_FALLBACK_CAUSES
     co._clear_worker_fallback(hass, "crp")
-    return len(solves), carried, ended if latched is broken else f"latched={latched}"
+    return len(solves), carried, ended if latched is broken and bool(gate.worker_fallbacks) is broken else (
+        f"latched={latched} streak={gate.worker_fallbacks}")
 
 
 def _crp_pin_676e8bfb():
     """Three in-process fallbacks, then the solve is skipped; a healthy
     worker never falls back."""
-    return (_crp_fallbacks(True) == (3, 3, "UpdateFailed")
+    return (_crp_fallbacks(True) == _crp_fallbacks(True, user=True) == (3, 3, "UpdateFailed")
             and _crp_fallbacks(False) == (0, 10, None))
 
 
