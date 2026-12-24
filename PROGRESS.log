@@ -7,3 +7,4 @@
 1798076534 INBOX acked through 1
 1798077138 HB alive
 1798077144 INBOX acked through 2
+1798077153 CKPT verdict rule noted: PASS only if every planned command rc 0; running script cannot write PASS here (stalled lanes FAILED, claims-only run by hand rc 0). Not editing the live script; will confirm VERDICT on publish. snapshot b11ce0051aeb
