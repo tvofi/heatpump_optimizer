@@ -1,43 +1,6 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba",
-   "new": "if forwarded.get(\"errors\") or data_schema is not None:",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/manual_plan.py"
-   ],
-   "crash": {
-    "tests/config_flow_steps.py": "KeyError: 'errors'",
-    "tests/assistant.py": "KeyError: 'errors'",
-    "tests/features_surface.py": "KeyError: 'errors'",
-    "tests/features.py": "KeyError: 'errors'",
-    "tests/doc_claims.py": "KeyError: 'errors'",
-    "tests/env_drift.py": "subprocess.CalledProcessError: Command '['/opt/hpo/venv-ci/bin/python3', '$TMP/pinfast-7ibuq681/w3/tests/env_drift.py', '--capture', '$TMP/pinfast-7ibuq681/w3', '$TMP/env_drift_gvd167ui/branch.json', ",
-    "tests/entities.py": "KeyError: 'errors'"
-   },
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "killed by tests/config_flow_steps.py",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/class_ratchet.py",
-    "tests/harness_headers.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808",
    "new": "st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None",
@@ -49,7 +12,9 @@
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
     "tests/debug_collect.py",
+    "tests/deployment_shape.py",
     "tests/doc_claims.py",
+    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -74,8 +39,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
@@ -90,7 +53,9 @@
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/debug_collect.py",
+    "tests/deployment_shape.py",
     "tests/doc_claims.py",
+    "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
     "tests/features_actuation.py",
@@ -99,7 +64,8 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/manual_plan.py"
+    "tests/manual_plan.py",
+    "tests/typing_ruler.py"
    ],
    "crash": {
     "tests/config_flow_steps.py": "TypeError: unsupported format string passed to NoneType.__format__"
@@ -111,48 +77,8 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/class_ratchet.py",
-    "tests/deployment_shape.py",
-    "tests/entities.py",
     "tests/harness_headers.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
-   ]
-  },
-  {
-   "site": "custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/settings_index.py:refused_fields GUARD_OFF 559948e7",
-   "new": "if False:",
-   "passed": [
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/finite_boundary.py",
-    "tests/manual_plan.py"
-   ],
-   "crash": {
-    "tests/config_flow_steps.py": "NameError: name 'key' is not defined",
-    "tests/assistant.py": "NameError: name 'key' is not defined",
-    "tests/features_surface.py": "NameError: name 'key' is not defined",
-    "tests/features.py": "NameError: name 'key' is not defined",
-    "tests/entities.py": "NameError: name 'key' is not defined"
-   },
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "killed by tests/config_flow_steps.py",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/class_ratchet.py",
-    "tests/harness_headers.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
+    "tests/structure.py"
    ]
   }
  ],
