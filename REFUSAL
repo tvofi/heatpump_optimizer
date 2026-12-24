@@ -1,0 +1,28 @@
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 7e94959af0a1, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF: if not math.isfinite(steps):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:472 BOOLOP: if isinstance(val, (dict, list)) or (isinstance(val, int) an
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND: if isinstance(val, (dict, list)) or (isinstance(val, int) an
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF: if isinstance(val, (dict, list)) or (isinstance(val, int) an
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL: return val
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:445 RETURN_DEL: return "cannot_connect"
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:450 GUARD_OFF: if not token:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:453 RETURN_DEL: return None if verdict == "ok" else "invalid_tibber_token" i
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:458 RETURN_DEL: return current.get(CONF_PRICE_ENTITY) if current.get(CONF_PR
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:467 GUARD_OFF: if not entity_id:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:470 RETURN_DEL: return f"price_{parsed.kind}" if isinstance(parsed, str) els
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:2755 GUARD_OFF: if user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) =
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:2760 GUARD_OFF: if not error:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3348 GUARD_OFF: if not (error := await tibber_token_error(self.hass, user_in
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3663 GUARD_OFF: if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRIC
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3666 RETURN_DEL: return {CONF_PRICE_ENTITY: error} if error else {}
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:627 BOOLOP: if cur is not None and _BACKFILL_TASKS.get(entry) is cur:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/scenario_offer.py:627 GUARD_OFF: if cur is not None and _BACKFILL_TASKS.get(entry) is cur:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/services.py:1107 GUARD_OFF: if unique_id in taken:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/services.py:1116 GUARD_OFF: if unique_id is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:122 RETURN_DEL: return _GATES.setdefault(owner, SolveGate(entry_id=getattr(g
+CI PREDICT: 21 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against d46b45d39808 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
