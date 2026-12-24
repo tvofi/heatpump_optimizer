@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_source.py:fold_coefficient BOOLOP 97963251",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if not (spec.coeff_learned and _is_releasing(st)) or st.mean_excess_k < COEFF_MIN_EXCESS_K or weight < COEFF_MIN_ZONE_WEIGHT:",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`if not (spec.coeff_learned or _is_releasing(st)) or st.mean_excess_k < COEFF_MIN_EXCESS_K or weight < COEFF_MIN_ZONE_WEIGHT:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3."
-}
