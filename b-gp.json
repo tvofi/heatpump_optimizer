@@ -1,0 +1,1 @@
+["custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input BOOLOP 38906fcb", "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808", "custom_components/heatpump_optimizer/issues.py:clear_issue GUARD_OFF 4d9b96f6"]
