@@ -1654,6 +1654,7 @@
         ],
         "typical": true,
         "variant": "separate",
+        "volume_l": 200.0,
         "wood_coil": false
        },
        {
@@ -2807,6 +2808,7 @@
         ],
         "typical": true,
         "variant": "separate",
+        "volume_l": 200.0,
         "wood_coil": false
        },
        {
