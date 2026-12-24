@@ -6,8 +6,10 @@ when the optimizer lets go of it: on ``MODE_OFF``, on ``async_unload_entry``,
 and once more for a write left armed by a crash, at the first of either after
 the restart. This module is that seam's one owner; a consumer registers a
 factory at import (:func:`register_consumer`) and calls :func:`async_arm`
-before each write, and the coordinator and ``__init__`` call
-:func:`async_restore` and :func:`async_forget`. Everything is keyed on the
+before each write. The coordinator calls :func:`async_mode_change` and
+:func:`async_cycle`, and its shutdown runs :func:`async_unload` once no write is
+in flight; ``__init__`` calls :func:`async_setup`, :func:`async_expire` and
+:func:`async_forget`. Everything is keyed on the
 config entry, never the coordinator, so a consumer needs no coordinator to
 reach it and a restart's new coordinator finds the same persisted record. A second consumer -- the pump
 arbiter's space set-point (R10-ARBITER-OFF-RESTORE) -- registers its own

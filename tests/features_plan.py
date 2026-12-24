@@ -8773,11 +8773,11 @@ async def _r12sc_shutdown_keeps_inflight():
 
     with _r12sc_mock.patch.object(_r12sc_aio, "wait", _fast_wait):
         await c.async_shutdown()
-    kept_while_running = task in c.tasks._store
+    kept_while_running = task in c.tasks._kept
     gate.set()
     await task
     await _r12sc_aio.sleep(0)
-    dropped_when_done = task not in c.tasks._store
+    dropped_when_done = task not in c.tasks._kept
     return kept_while_running, dropped_when_done
 
 _r12sc_sd_res = _r12sc_aio.run(_r12sc_shutdown_keeps_inflight())

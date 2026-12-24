@@ -36,8 +36,8 @@ from .const import DOMAIN
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
     HeatPumpOptimizerCoordinator,
-    ProcessWorkerUnavailable,
 )
+from .worker_pipe import ProcessWorkerUnavailable
 from .solve_gate import async_optimize_now
 from .entity import HeatPumpOptimizerEntity, off_the_action
 

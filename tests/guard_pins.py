@@ -5675,7 +5675,7 @@ def _act_shutdown(task_seconds):
     async def go():
         let_go = []
         task = asyncio.get_running_loop().create_task(work(let_go))
-        coord.tasks._store.add(task)
+        coord.tasks._kept.add(task)
         await coordinator_mod.HeatPumpOptimizerCoordinator.async_shutdown(coord)
         done = task.done()
         let_go.append(1)

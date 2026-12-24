@@ -84310,7 +84310,8 @@ class _EcCoord(_PaCoord):
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
-                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry))
+                            _ec_boost_mod.held_for(self), self.entry.async_on_unload, at, entry=self.entry,
+                            spawn=lambda coro, **_k: self.hass.async_create_task(coro)))
 
     def room(self, value):
         ev = _PaNS(data={"new_state": FakeState(str(value), unit="°C")})

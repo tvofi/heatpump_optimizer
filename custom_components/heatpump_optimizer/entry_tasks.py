@@ -27,8 +27,9 @@ class EntryTasks:
 
     def __init__(self, hass: Any, entry: Any) -> None:
         self._hass, self._entry = hass, entry
+        #: Every task still running, and the ones of them the end cancels.
+        self._kept: set[Any] = set()
         self._stop: set[Any] = set()
-        self._store: set[Any] = set()
         self.refused = False
         self._ended = False
 
@@ -43,13 +44,17 @@ class EntryTasks:
         if self._ended or (self.refused and stop):
             coro.close()
             return None
-        task = (self._hass.async_create_background_task(coro, background) if background
-                else self._hass.async_create_task(coro))
+        if background:
+            task = self._hass.async_create_background_task(coro, background)
+        else:
+            task = self._hass.async_create_task(coro)
         if task is None:  # the bare test stub closes the coroutine
             return None
-        kept = self._stop if stop else self._store
-        kept.add(task)
-        task.add_done_callback(kept.discard)
+        self._kept.add(task)
+        task.add_done_callback(self._kept.discard)
+        if stop:
+            self._stop.add(task)
+            task.add_done_callback(self._stop.discard)
         return task
 
     async def run(self, coro: Coroutine[Any, Any, Any]) -> None:
@@ -76,10 +81,11 @@ class EntryTasks:
         if self._ended:  # Home Assistant runs the coordinator's shutdown again as an unload callback
             return
         me = asyncio.current_task()
-        for task in (stop := {t for t in (*self._stop, refresh) if t is not None and t is not me and not t.done()}):
+        stop = {t for t in (*self._stop, refresh) if t is not None and t is not me}
+        for task in stop:
             task.cancel()
         deadline = asyncio.get_running_loop().time() + END_WAIT_S
-        while left := {t for t in stop | self._store if t is not me and not t.done()}:
+        while left := {t for t in stop | self._kept if t is not me and not t.done()}:
             if (left_s := deadline - asyncio.get_running_loop().time()) <= 0:
                 break
             await asyncio.wait(left, timeout=left_s)

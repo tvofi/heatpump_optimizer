@@ -641,7 +641,7 @@ def register_backfill_runtime(
     config: EntryConfig,
     opt_config: Any,
     thermal_model: ThermalModel,
-    spawn_fn: Callable[[Any], Any],
+    spawn_fn: Callable[..., Any],
     refresh_fn: Callable[[], Any],
 ) -> None:
     """Register coordinator runtime refs for ledger-load backfill without extra coordinator edges."""
