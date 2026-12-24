@@ -46,7 +46,6 @@ def is_valid_group_id(value: object) -> bool:
 
 
 def zone_place(group_id: str) -> str:
-    """The setup diagram's place for a group."""
     return f"zone_{group_id}"
 
 

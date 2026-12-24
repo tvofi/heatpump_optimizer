@@ -438,8 +438,7 @@ def step_legacy_two_zone(
     new_wood, q_x = state.wood_tank_temperature, None
     model._step_wood_refused = model._step_wood_draw_kw = model._step_wood_loss_kw = 0.0
     if two_tank and wood_temp is not None:
-        model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss  # read by the coupling estimator
-        # Heat the wood tank's ceiling refuses is booked, never deleted (R5-D2-01).
+        model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss
         q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
         dT_buf, dT_wood = two_tank_rates(
             thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,

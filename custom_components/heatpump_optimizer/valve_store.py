@@ -958,13 +958,23 @@ def valve_two_zone_delivery(
     ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w)``, the last three for the
     two-tank ledger (zero when that topology is off).
 
-    ``_simulate_step_two_zone``'s throttled branch, called once per step: the
-    class it was written in is capped, and this law is the bulk of what the
-    store cost it. The caller owns the tank state; nothing here writes back.
-    The step's own ``state`` travels as it is: its four temperatures as
-    parameters would pass the ten-parameter guard. ``flow_set``
-    is the curve the valve holds (``valve_store.two_zone_flow_set``) and
-    ``c_buf`` the tank's capacity, read here where the caller has not.
+    ``flow_set`` is the curve the valve holds (``two_zone_flow_set``) and
+    ``c_buf`` the tank's capacity, read here where the caller has not. The caller
+    owns the tank state; nothing here writes back.
+
+    The valve mixes return water into the flow, so the emitters see the curve,
+    or the hotter tank where that is colder, never raw tank water. A slab fed
+    around the valve is the exception: it sees the tank itself.
+
+    No tank delivers heat it does not have: what it holds above the coldest zone
+    it feeds, and its own input. The energy is bounded, never the temperature,
+    which would credit the emitters with heat from nowhere. A wood shortfall
+    shifts to the heat pump's tank first, and what neither can back starves the
+    emitters in proportion.
+
+    The two-tank branch keeps the single tank's operations in their order, so at
+    no wood share it gives the same bits; one ulp has moved a solve into another
+    basin.
     """
     T_upper = state.upper_floor_temperature
     T_slab = state.slab_temperature
@@ -973,12 +983,6 @@ def valve_two_zone_delivery(
     if c_buf is None:
         c_buf = buffer_capacity(p)
     ua_rad, ua_floor = two_zone_uas(p)
-    # The valve mixes return water into the flow, so the emitters see
-    # the curve temperature, never raw tank water -- that is what makes
-    # stored heat leave at house-demand rate instead of dumping within
-    # a step. It cannot make water hotter than the tank, so below the
-    # curve it saturates wide open. With two tanks the supply side is
-    # whichever tank is hotter -- the 4-way valve draws on both.
     supply_temp = (
         max(wood_temp, T_buf)
         if two_tank and wood_temp is not None
@@ -988,43 +992,16 @@ def valve_two_zone_delivery(
     q_rad_from_buf = mixing_valve.emitter_delivery(
         mix_temp=t_mix, zone_temp=T_upper, ua=ua_rad
     ) * emitter_factor
-    # In the valve_upper_direct_slab layout (v3.16.0) only the
-    # radiator circuit sits behind the valve; the slab drinks raw
-    # tank water, so its delivery follows the tank temperature with
-    # no curve cap. Its validity predicate excludes a wood probe,
-    # so this and the two-tank branch are mutually exclusive by
-    # construction. The energy bound below still applies: a direct
-    # pipe cannot draw heat the tank does not hold.
     q_floor_from_buf = mixing_valve.emitter_delivery(
         mix_temp=(T_buf if p.slab_fed_direct else t_mix),
         zone_temp=T_slab,
         ua=ua_floor,
     ) * emitter_factor
 
-    # ...and the tank cannot deliver heat it does not have. Capping the
-    # emitters at the curve made the discharge physical for any tank a step
-    # cannot empty, which is every realistic size. But a 10 L separator
-    # against a 40 K flow-to-room difference still overshoots its own Euler
-    # step and goes through zero.
-    # Measured before this bound, a 10 L tank coasting from 60 C reached
-    # -8.04 C with a 34 K single-step swing.
-    #
-    # Bound the *energy*, not the temperature: clipping T_buf at a floor
-    # while still crediting the emitters conserves nothing and turns the
-    # tank into a heat source. The floor is the coldest zone it feeds,
-    # which is where `emitter_delivery` reaches zero of its own accord.
     floor_temp = min(T_upper, T_slab)
     drawn = q_rad_from_buf + q_floor_from_buf
     wood_draw = q_wood_loss = C_w = 0.0
     if two_tank:
-        # Per-tank energy bounds, the same fix generalized: neither
-        # tank can deliver heat it does not have, each judged against
-        # its own contents and its own input. Every expression here
-        # mirrors the single-tank branch's arithmetic: same operations,
-        # same order, division not reciprocal multiplication. So at
-        # w == 0 this path is bit-identical to it. One ulp moved a
-        # 96-step solve into a different basin when this was first
-        # written with `* (1/dt)`.
         T_w = T_buf if wood_temp is None else wood_temp
         C_w = p.wood_tank_thermal_mass
         q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)
@@ -1036,9 +1013,6 @@ def valve_two_zone_delivery(
             0.0, T_buf - floor_temp
         ) / max(dt_hours, 1e-6)
         wood_draw = min(w * drawn, max(avail_wood, 0.0))
-        # A wood shortfall shifts to the HP side first — the physical
-        # valve shift as the wood side depletes — and only what
-        # neither tank can back starves the emitters, proportionally.
         hp_draw = min(drawn - wood_draw, max(avail_hp, 0.0))
         delivered = wood_draw + hp_draw
         if drawn > delivered > 0.0:
