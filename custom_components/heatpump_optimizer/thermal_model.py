@@ -4215,11 +4215,10 @@ class ThermalModel:
                             thermal_power = thermal_power - over
                             refused_acc = refused_acc + over
 
-                    warming_i = pump_heat_i
+                    q_x = None
                     if two_tank and T_wood is not None:
                         # The scalar step's own expression (two_tank_rates).
                         q_x = two_tank_coupling_kw(p, pump_heat_i, T_buf, T_wood, (C_buf, C_w), dt) if coupled else None
-                        warming_i = pump_heat_i if q_x is None else pump_heat_i - q_x  # what stays in the buffer
                         dT_buf, dT_wood = two_tank_rates(
                             thermal_power, q_rad, q_floor, q_buf_loss,
                             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
@@ -4230,7 +4229,7 @@ class ThermalModel:
                         dT_buf = (thermal_power - q_rad - q_floor - q_buf_loss) / C_buf
                     if throttled:
                         # Accumulated per substep, averaged at record time, as the scalar path does.
-                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, warming_i, T_buf, C_buf, dt)
+                        dT_buf, refused_sub = tank_charge_rate(p, dT_buf, pump_heat_i, T_buf, C_buf, dt, q_x)
                         refused_acc = refused_acc + refused_sub
                     if src_i is not None:
                         q_rad = q_rad + src_rad

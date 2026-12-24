@@ -184,19 +184,23 @@ def dhw_heat_cap_kw(full_kw: Any, temp_c: Any, offset_k: float, ceiling_c: float
 
 def tank_charge_rate(
     p: ThermalParameters, dT_buf: Any, pump_kw: Any, T_buf: Any, c_buf: float, dt_hours: float,
+    crossed_kw: Any = None,
 ) -> tuple[Any, Any]:
     """The valved tank's rate under its two ceilings, K/h, and the heat they
     refuse, kW: the one clamp of every throttled step, scalar or batch.
 
     All heat stops at ``buffer_max_temp``. The pump's part, ``pump_kw``, also
     stops at its maximum outlet; what warms the tank without it (a wood fire, a
-    combi store's hot-water side) does not. Only the charging direction is
+    combi store's hot-water side) does not. Of the pump's heat,
+    ``crossed_kw`` has left ``dT_buf`` for a joined wood tank and is not this
+    tank's to refuse. Only the charging direction is
     clamped: a tank read above a ceiling cools at its physical rate, its excess
     never deleted."""
     per_hour = max(dt_hours, 1e-6)
     dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_hour
     if p.pump_max_outlet_c is not None:
-        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - pump_kw / c_buf, (p.pump_max_outlet_c - T_buf) / per_hour))
+        kept_kw = pump_kw if crossed_kw is None else pump_kw - crossed_kw
+        dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - kept_kw / c_buf, (p.pump_max_outlet_c - T_buf) / per_hour))
     return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - dT_cap) * c_buf
 
 

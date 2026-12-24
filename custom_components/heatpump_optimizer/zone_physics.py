@@ -232,18 +232,16 @@ def _valved_flows(
         p, node, (buffer, modelled), step.flow_set, charge, step.ext, dt, step.source, emitter_factor=emitter_factor)
     drawn, loss = sum_groups(got.stores), buffer_loss_kw(p, buffer)
     wood_refused: Any = 0.0
-    warming_kw = pump_kw  # the pump's heat that stays in the tank it charges
+    joined = None  # what crosses between joined tanks, kW
     if modelled is None:
         rate = (charge - drawn - loss) / c_buf
     else:
         joined = two_tank_coupling_kw(p, pump_kw, buffer, modelled, (c_buf, c_w), dt)
         rate, wood_rate = two_tank_rates(
             charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
-        if joined is not None:
-            warming_kw = pump_kw - joined
         held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)
         wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
-    rate, refused = tank_charge_rate(p, rate, warming_kw, buffer, c_buf, dt)
+    rate, refused = tank_charge_rate(p, rate, pump_kw, buffer, c_buf, dt, joined)
     source: Any = 0.0 if step.source is None else sum_groups(got.source)
     return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
                   got.wood_draw, got.wood_loss)
@@ -439,8 +437,7 @@ def step_legacy_two_zone(
         refused = over_rad + over_floor
         thermal_power -= refused
 
-    new_wood = state.wood_tank_temperature
-    warming_kw = pump_heat_kw  # the pump's heat that stays in the tank it charges
+    new_wood, q_x = state.wood_tank_temperature, None  # q_x: what crosses between joined tanks
     # Reset before the wood block rather than beside the buffer's below:
     # the booking at the block's end must not be wiped by it, and a step
     # without a wood reading must still clear a stale figure.
@@ -463,8 +460,6 @@ def step_legacy_two_zone(
         # `C_buf`/`C_w` -- never a floor -- is what the rate, the
         # availability bounds above and `_substeps_and_loss` all use.
         q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
-        if q_x is not None:
-            warming_kw = pump_heat_kw - q_x
         dT_buf, dT_wood = two_tank_rates(
             thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,
             wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
@@ -478,7 +473,8 @@ def step_legacy_two_zone(
         dT_buf = (thermal_power - q_rad_from_buf - q_floor_from_buf - q_buf_loss) / C_buf
     model._step_buffer_refused = refused
     if throttled:
-        dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(p, dT_buf, warming_kw, T_buf, C_buf, dt_hours))
+        dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
+            p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
     # The tank paid its share above; the zones get the source's too.
     model._step_source_kw = src_rad + src_floor
 
