@@ -13,7 +13,7 @@ from heatpump_optimizer import coordinator as cm
 DHW = {"dhw_enabled": True}
 SETUPS = {
     "single": DHW, "two_zone": {**DHW, "two_zone_mode": "on"}, "no_dhw": {},
-    "combi": {**DHW, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "tank_in_tank", "buffer_tank_volume": 500, "mixing_valve_mode": "thermostatic"},
+    "combi": {**DHW, "dhw_combi_tank_enabled": True, "dhw_combi_tank_type": "tank_in_tank", "buffer_tank_volume": 500, "mixing_valve_mode": "manual"},
     "meter": {**DHW, "heat_pump_power_entity": "sensor.p", "house_power_entity": "sensor.h", "heat_meter_power_entity": "sensor.q"},
     "observe": {**DHW, "pump_duty_mode": "observe", "heat_pump_mode_entity": "select.m"},
 }
