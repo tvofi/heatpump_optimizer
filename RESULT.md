@@ -12,7 +12,7 @@ planned commands (rc or NOT RUN):
   features_cycle.py: rc=0
   features_inputs.py: rc=0
   features_plan.py: rc=0
-  features.py: NOT RUN
+  features.py: rc=1
   entities.py: NOT RUN
   guard_pins.py: NOT RUN
   run.sh GATE_SCOPE=auto GOLDEN_MODE=drift: NOT RUN
@@ -42,3 +42,4 @@ features_model.py rc=0
 features_cycle.py rc=0
 features_inputs.py rc=0
 features_plan.py rc=0
+features.py rc=1
