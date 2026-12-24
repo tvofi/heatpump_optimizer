@@ -78,6 +78,7 @@ from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
+from .inputs import switch_age
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_on, supply_switch)
@@ -163,20 +164,6 @@ def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None)
     if held.cool_off != marked:
         boost.persist_soon(coord)
     return out
-
-
-def switch_age(switch: Any, now: datetime) -> timedelta | None:
-    """How long the switch has held its value, by its ``last_changed``, or ``None``.
-
-    The run length is the age of the VALUE: ``inputs.state_stamp`` answers
-    when the entity was last heard from, which a re-reported ``on`` resets.
-    A stamp missing or ahead of ``now`` is unknowable, never 0 (#775).
-    """
-    since = getattr(switch, "last_changed", None)
-    if since is None:
-        return None
-    since, now = dt_util.as_utc(since), dt_util.as_utc(now)
-    return None if since > now else now - since
 
 
 def _passes(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
