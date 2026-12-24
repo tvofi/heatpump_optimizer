@@ -1,3 +1,4 @@
 1798091562 INIT r12-ciproxy-4880-fd3556a4
 1798091905 HB alive
 1798091910 INBOX acked through 1
+1798092132 CKPT suites running; waiting on done-ciproxy snapshot 9fe7977e7e16
