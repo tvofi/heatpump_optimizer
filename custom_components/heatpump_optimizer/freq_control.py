@@ -26,7 +26,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Mapping
 from typing import Any, Callable
 
 import numpy as np
@@ -34,11 +34,12 @@ import numpy as np
 # The two stages live in const (entry_config parses them, and this module now
 # reads thermal_model, which reads entry_config); re-exported here, explicitly,
 # for the modules that import them from the frequency map's own module.
+from .const import CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_MODULATION, CONF_FREQ_CONTROL_MODE
 from .const import FREQ_MODE_CONTROL as FREQ_MODE_CONTROL
 from .const import FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE
 from .const import finite_float
 from .payload import FreqMapBucket
-from .thermal_model import planned_draw_runs
+from .thermal_model import declared_modulation, planned_draw_runs
 
 #: Where the reading comes from. Only a number can be written, so control
 #: needs ``number``; a sensor alone (#1067: a Modbus package with no
@@ -63,6 +64,38 @@ FREQ_WATCHDOG_TICKS = 3
 FREQ_WRITE_MIN_INTERVAL_S = 300.0
 #: Re-writing the same value is noise on the wire.
 FREQ_WRITE_EPSILON_HZ = 1.0
+
+
+def stands_down_on_off(config: Any) -> bool:
+    """Whether control is chosen for a compressor declared on/off (D12-s3-05).
+
+    Such a compressor has no frequency to follow, so the forms refuse the
+    pair and a stored one only observes. ``config`` answers ``get``, a flow's
+    mapping or the coordinator's ``EntryConfig``.
+    """
+    return bool(config.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL and declared_modulation(config) is False)
+
+
+def mode_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """The refusals of a page that saves the frequency mode: only a number
+    entity can be written, and only on a compressor that modulates; a sensor
+    alone observes."""
+    if submit.get(CONF_FREQ_CONTROL_MODE) != FREQ_MODE_CONTROL:
+        return {}
+    if not submit.get(CONF_COMPRESSOR_FREQ_ENTITY):
+        return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_number"}
+    if stands_down_on_off({**current, **submit}):
+        return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_modulating"}
+    return {}
+
+
+def modulation_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """The refusal of a page that saves the compressor's modulation, when this
+    save is what declares it on/off under frequency control. A pair already
+    stored only observes, and does not block another edit of the page."""
+    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):
+        return {CONF_COMPRESSOR_MODULATION: "freq_control_needs_modulating"}
+    return {}
 
 
 def defrost_interval(defrosting: bool | None) -> bool:

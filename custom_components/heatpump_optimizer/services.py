@@ -1605,6 +1605,7 @@ def _entry_brief(
             "Could not build the tuning brief for this configuration; verify stored values and try again.",
             translation_domain=DOMAIN,
             translation_key="assistant_brief_failed",
+            translation_placeholders=assistant_flow.brief_failure(err),
         ) from err
 
 

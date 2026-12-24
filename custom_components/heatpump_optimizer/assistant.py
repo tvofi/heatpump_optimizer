@@ -537,6 +537,15 @@ def parse_tuning_answer(
     return _ParsedSuggestions(tuple(guarded), tuple(refused), tuple(unchanged), error=None)
 
 
+class StoredValueError(ValueError):
+    """A stored setting the tuning brief cannot carry, with what the setting accepts."""
+
+    def __init__(self, detail: str, label: str, *, minimum: float | None = None, maximum: float | None = None,
+                 unit: str | None = None, options: tuple[str, ...] = ()) -> None:
+        super().__init__(detail)
+        self.accepts: tuple[Any, ...] = (label, minimum, maximum, unit, options)
+
+
 def _check_scalar(val: Any, kind: str) -> Any:
     """Validate a scalar brief leaf strictly against its path-table kind."""
     if val is None:
@@ -585,10 +594,9 @@ def _brief_config_block(
             ok, _cls, detail = _KIND_VALIDATORS[item.kind](item, raw_val)
             if not ok:
                 # Stored values outside bounds stay numeric if finite; reject strings on numeric slots.
-                if item.kind == "number" and (isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)) or not math.isfinite(float(raw_val))):
-                    raise ValueError(detail)
-                if item.kind != "number":
-                    raise ValueError(detail)
+                if item.kind != "number" or isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)) or not math.isfinite(float(raw_val)):
+                    raise StoredValueError(detail, item.label, minimum=item.minimum, maximum=item.maximum,
+                                           unit=item.unit, options=item.options)
             val: Any = raw_val
         else:
             val = "unset"
@@ -629,8 +637,9 @@ def _apply_brief_row(
         key = row.path[0]
         if key in stored and stored[key] is not None:
             val = stored[key]
-            if not isinstance(val, str) or val not in enum_choices.get(key, ()):
-                raise ValueError(f"Invalid stored enum value for {key}: {val!r}")
+            choices = enum_choices.get(key, ())
+            if not isinstance(val, str) or val not in choices:
+                raise StoredValueError(f"Invalid stored enum value for {key}: {val!r}", key, options=choices)
             brief.setdefault("shape", {})[row.key] = val
         else:
             brief.setdefault("shape", {})[row.key] = "unset"

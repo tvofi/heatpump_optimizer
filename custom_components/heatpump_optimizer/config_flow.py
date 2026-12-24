@@ -351,6 +351,7 @@ from . import (
     comfort_band,
     device_prefill,
     duty_legs,
+    freq_control,
     grid_fee,
     mixing_valve,
     modbus_prefill,
@@ -893,7 +894,8 @@ class _StoredValuesAlwaysFit:
             )
             if value is not None
         }
-        fitted, widened = _fit_stored_values(forwarded.get("data_schema"))
+        declared = forwarded.get("data_schema")
+        fitted, widened = _fit_stored_values(declared)
         if widened:
             forwarded["data_schema"] = fitted
             shown = dict(forwarded.get("errors") or {})
@@ -904,6 +906,12 @@ class _StoredValuesAlwaysFit:
                 shown.setdefault(field, ERROR_STORED_VALUE_OUT_OF_RANGE)
             forwarded["errors"] = shown
         if forwarded.get("errors") and "data_schema" in forwarded:
+            # The declared range, not the widened one the form now carries.
+            forwarded["description_placeholders"] = {
+                settings_index.REFUSED_PLACEHOLDER: settings_index.refused_fields(
+                    cast(Any, self), step_id, declared, forwarded["errors"]),
+                **(description_placeholders or {}),
+            }
             forwarded["data_schema"], forwarded["errors"] = _surface_section_errors(
                 forwarded["data_schema"], forwarded["errors"])
         parent = cast(_ShowFormParent, super())
@@ -1995,7 +2003,9 @@ def _field_marker(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:
     value = (
         default.of(current, hass)
         if isinstance(default, _Computed)
-        else current.get(row.key, default)
+        # ``None`` is a cleared answer (``quick_setup.tank_answers``), which no
+        # number field accepts back.
+        else default if (stored := current.get(row.key)) is None else stored
     )
     return (vol.Required if row.required else vol.Optional)(row.key, default=value)
 
@@ -2297,6 +2307,21 @@ def _device_records(hass: HomeAssistant, device_id: str) -> list[device_prefill.
     ]
 
 
+def _device_source(hass: HomeAssistant, device_id: str) -> tuple[device_prefill.Resolution, dict[str, str]]:
+    """What a picked device's entities resolve to, and the page's account of
+    which roles were read by name, each under the name the rest of Home
+    Assistant shows (#1262)."""
+    records = _device_records(hass, device_id)
+    resolution = device_prefill.resolve_with_fallback(records)
+    return resolution, device_prefill.disclaimer(resolution, _display_names(hass, records))
+
+
+def _suggestions(snap: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """The option values a snapshot suggests over ``current``, each one its field accepts."""
+    inferred = modbus_prefill.infer(snap, {**_ABSENT_FALLBACKS, **current})
+    return {key: value for key, value in inferred.items() if _prefill_fits(key, value)}
+
+
 def _records_by_device(hass: HomeAssistant) -> dict[str, list[device_prefill.EntityRecord]]:
     """Every device's records at once, in one pass over the entity registry.
 
@@ -2566,7 +2591,8 @@ def _omit_unstored_defaults(
     comes back as ``None`` (``_clear_absent``), so an untouched submit used
     to write every such key and turn an unchanged configuration into an
     options change -- and, through ``async_update_options``, a reload.
-    Dropped only for ``_ABSENT_FALLBACKS``; a stored key is always kept.
+    Dropped only for ``_ABSENT_FALLBACKS``; a stored key is always kept, and
+    a key stored as ``None`` reads as absent.
 
     The DHW presence pair is additionally dropped at its own defaults over an
     entry with no hot water at all (no explicit ``dhw_enabled`` and nothing
@@ -2582,7 +2608,7 @@ def _omit_unstored_defaults(
         for key, value in user_input.items()
         if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
                 and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value))
-        and (key in current or key not in _ABSENT_FALLBACKS
+        and (current.get(key) is not None or key not in _ABSENT_FALLBACKS
              or not _same_setting(_ABSENT_FALLBACKS[key], value))
     }
 
@@ -2655,10 +2681,11 @@ async def _registry_save(flow: Any, step: str, flat: dict[str, Any], stored: dic
 async def _thermal_save(_flow: Any, _step: str, flat: dict[str, Any], stored: dict[str, Any]
                         ) -> tuple[dict[str, str], dict[str, Any]]:
     """Sequence (b), the two thermal pages': power, part-load, COP-map and
-    silent-floor refusals, then a hand-edited derived value disarms the
-    questionnaire."""
+    silent-floor refusals and the on/off compressor's, then a hand-edited
+    derived value disarms the questionnaire."""
     if errors := (
             _power_errors(flat, stored) or _partload_errors(flat, stored)
+            or freq_control.modulation_errors(flat, stored)
             or cop_law.map_errors(flat.get(CONF_COP_MAP), CONF_COP_MAP)
             or _silent_floor_errors(flat, stored, CONF_HEAT_PUMP_MIN_POWER)
     ):
@@ -2868,20 +2895,13 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
             device_id = user_input.get(_PREFILL_DEVICE)
             if not device_id:
                 return await self.async_step_finish_setup()
-            records = _device_records(self.hass, str(device_id))
-            resolution = device_prefill.resolve_with_fallback(records)
+            resolution, sourced = _device_source(self.hass, str(device_id))
             snapshot = (
                 modbus_prefill.snapshot(self.hass.states.get, resolution.roles)
                 if prefill_offer.qualifies(resolution)
                 else {}
             )
-            suggested = {
-                key: value
-                for key, value in modbus_prefill.infer(
-                    snapshot, {**_ABSENT_FALLBACKS, **self._data}
-                ).items()
-                if _prefill_fits(key, value)
-            }
+            suggested = _suggestions(snapshot, self._data)
             if not suggested:
                 # A device no source recognises, one that filled too few
                 # roles, or one whose entities hold nothing to suggest: say so
@@ -2891,14 +2911,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                     modbus_prefill.notes({}),
                     {"base": "prefill_device_unreadable"},
                 )
-            notes = {
-                **modbus_prefill.notes(snapshot),
-                # #1262: the roles read by NAME are named the way the rest of
-                # Home Assistant names an entity, not by their registry key.
-                **device_prefill.disclaimer(
-                    resolution, _display_names(self.hass, records)
-                ),
-            }
+            notes = {**modbus_prefill.notes(snapshot), **sourced}
             self._device_prefill = (tuple(suggested), notes)
             return self._device_prefill_form(
                 vol.Schema(_prefill_fields(suggested, suggested, self._data)), notes, {}
@@ -2915,6 +2928,9 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
                 self, "device_prefill", vol.Schema(_prefill_fields(keys, saved, self._data)), notes, errors
             )
         self._device_prefill = None
+        # Hot water windows kept here switch the planning on, as the options
+        # page's do (#4433): quick setup may have switched it off (D17-s2-02).
+        saved.update(dhw_windows_save_updates(saved, self._data, explicit=True))
         self._data.update(
             _omit_unstored_defaults(
                 _omit_unstored_computed(saved, self._data, self.hass),
@@ -3021,7 +3037,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
         """
         if user_input is not None:
             self._assistant_setup_suggestions = None
-            self._data.update(quick_setup.derive(dict(user_input)))
+            self._data.update(quick_setup.derive(user_input, self._data))
             return await self.async_step_device_prefill()
 
         return self.async_show_form(
@@ -3420,7 +3436,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             self.hass.config_entries.async_update_entry(self._entry, **identity)
         return self.async_create_entry(title="", data=options)
 
-    async def _save_or_menu(self, user_input: dict[str, Any], step_id: str | None = None) -> ConfigFlowResult:
+    async def _save_or_menu(
+        self, user_input: dict[str, Any], step_id: str | None = None, *, answered: Mapping[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Persist one page, then stay in the dialog or close it (#100).
 
         The default is the section menu: changing settings in two sections
@@ -3436,7 +3454,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         The after-save choice is read here and stripped before the merge,
         so it can never persist. The page returns to the menu listing it:
         ``step_id``, else ``cur_step`` -- set by ``async_show_form`` on
-        every render -- names the page.
+        every render -- names the page. ``answered`` is stored as it is:
+        an answer that equals the shipped default is still an answer.
         """
         user_input = _omit_unstored_defaults(
             _omit_unstored_computed(
@@ -3446,6 +3465,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             ),
             self._current,
         )
+        user_input.update(answered or {})
         choice = user_input.pop(CONF_AFTER_SAVE, AFTER_SAVE_MENU)
         if choice == AFTER_SAVE_CLOSE:
             return self._save(user_input)
@@ -3568,33 +3588,18 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     ) -> ConfigFlowResult:
         """The quick-setup questions over an existing entry (#1258).
 
-        The same page the initial flow shows after its second screen, asked
-        here from Configure: an install that missed Quick setup at the start
-        had no one-page way to answer the house questions, because the finish
-        menu is initial-flow-only and reconfigure routes through the first
-        screen and saves. The answers go through ``quick_setup.derive`` onto
-        the entry's EXISTING option keys -- the transient question names are
-        mapped away by the same module the initial path uses, so this page is
-        a second caller of one mapping, never a second mapping -- and the
-        omission rules of ``_save_or_menu`` apply as on every page.
+        The page the initial flow shows after its second screen, through the
+        same mapping (``quick_setup.derive``) onto the entry's existing option
+        keys, under ``_save_or_menu``'s omission rules -- but for a changed
+        tank answer, whose stored value can be the shipped default (D17-s1-04).
 
-        The questions are SUGGESTED, never defaulted (#1273): each one
-        suggests the entry's own recorded answer, a question the entry has
-        never answered suggests the shipped default, and a submission that
-        answers nothing the page did not already say writes nothing at all.
-        An untouched submit is therefore a no-op rather than a re-answer at
-        the shipped defaults -- which used to flip two_zone_mode off on real
-        entries that had never answered the question.
+        The questions are suggested, never defaulted (#1273): each suggests
+        the entry's own answer, else the shipped default, and a submission
+        that says nothing the page did not already say writes nothing.
 
-        The device pre-fill deliberately does NOT run here. On the fresh-add
-        quick path it follows the questions because a user who chose that
-        path asked for autodetection and the entry is empty; from Configure
-        the entry's entity slots are already answered, so an automatic device
-        read would mostly have nothing to add and could only suggest over
-        deliberate configuration -- the clobber the reconfigure step's own
-        design refuses. The pre-fill stays where an existing entry already
-        reaches it on purpose: the Pre-fill from a heat pump device page on
-        the first menu.
+        The device pre-fill does not run here: the entry's entity slots are
+        already answered, so it could only suggest over deliberate
+        configuration. It has its own page on the first menu.
         """
         if user_input is not None:
             # ``after_save`` rides the page like every options page, but it
@@ -3607,15 +3612,9 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 for key, value in user_input.items()
                 if key != CONF_AFTER_SAVE
             }
-            # #1273: the baseline is exactly what the form suggested -- the
-            # entry's own answers where it has them, the shipped defaults
-            # where it does not, the stored questionnaire and probes. The
-            # five questions carry no ``default``, so voluptuous cannot
-            # refill a bare post with shipped answers, and a submission that
-            # says nothing the page did not already say writes NOTHING: an
-            # untouched submit used to be treated as an answer and re-derived
-            # real entries at the questions' shipped defaults, flipping
-            # their two-zone mode off (the nightly-ha a5 red).
+            # The baseline is exactly what the form suggested (#1273): the
+            # entry's own answers, else the shipped ones, and the stored
+            # questionnaire and probes.
             baseline: dict[str, Any] = {
                 **quick_setup.suggested_answers(current),
                 **{
@@ -3639,10 +3638,10 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 if user_input.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
                     return self._save({})
                 return await self._parent_menu("quick_setup")
-            derived = quick_setup.derive(answers)
+            derived = quick_setup.derive(answers, current)
             if user_input.get(CONF_AFTER_SAVE) is not None:
                 derived[CONF_AFTER_SAVE] = user_input[CONF_AFTER_SAVE]
-            return await self._save_or_menu(derived)
+            return await self._save_or_menu(derived, answered=quick_setup.tank_answers(answers, current))
         return self.async_show_form(
             step_id="quick_setup",
             data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),
@@ -3668,14 +3667,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     # Solar, power and compressor frequency sensors.
     async_step_entities_metering = _registry_step("entities_metering")
 
-    async def _metering_errors(
-        self, submit: dict[str, Any], _current: dict[str, Any]
-    ) -> dict[str, str]:
-        """Only a number entity can be written; a sensor alone observes."""
-        errors: dict[str, str] = {}
-        if submit.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL and not submit.get(CONF_COMPRESSOR_FREQ_ENTITY):
-            errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
-        return errors
+    async def _metering_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
+        return freq_control.mode_errors(submit, current)
 
     async_step_entities_pump = _registry_step("entities_pump")
 
@@ -3909,6 +3902,22 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         """The options flow's pre-fill page (``_prefill_page``)."""
         return _prefill_page(self, "modbus_prefill", schema, notes, errors)
 
+    async def _prefill_refused(
+        self, user_input: dict[str, Any], current: dict[str, Any], notes: dict[str, str], error: str
+    ) -> ConfigFlowResult:
+        """A first submit whose source suggests nothing: refused on the page
+        rather than opened as an empty form (D4-s2-02).
+
+        The offer switch is on this form alone, so a submit that names no
+        source and changed the switch is saved; otherwise it stays as posted.
+        """
+        posted = {key: value for key, value in user_input.items() if key != _PREFILL_DEVICE}
+        shown = {CONF_MODBUS_PREFILL_PREFIX: DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER: DEFAULT_PREFILL_OFFER, **current}
+        changed = {key for key in (CONF_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER) if posted.get(key, shown[key]) != shown[key]}
+        if changed == {CONF_PREFILL_OFFER} and not user_input.get(_PREFILL_DEVICE):
+            return await self._save_or_menu(posted)
+        return self._prefill_form(self._prefill_phase_one({**current, **posted}), notes, {"base": error})
+
     async def async_step_modbus_prefill(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -3949,12 +3958,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 # that table left empty. Nothing after this differs, and the
                 # page is told which of the two answered for each role.
                 prefix = None
-                records = _device_records(self.hass, str(device_id))
-                resolution = device_prefill.resolve_with_fallback(records)
+                resolution, sourced = _device_source(self.hass, str(device_id))
                 resolved = resolution.roles
-                sourced = device_prefill.disclaimer(
-                    resolution, _display_names(self.hass, records)
-                )
             else:
                 prefix = str(
                     user_input.get(CONF_MODBUS_PREFILL_PREFIX)
@@ -3962,23 +3967,12 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
                 )
                 resolved = modbus_prefill.candidates(prefix)
             snap = modbus_prefill.snapshot(self.hass.states.get, resolved)
-            if prefix is None and not snap:
-                # A device no source recognises, or one whose mapped entities
-                # hold no state: say so on the page rather than open an empty
-                # form the user cannot act on.
-                return self._prefill_form(
-                    self._prefill_phase_one(current),
-                    modbus_prefill.notes({}),
-                    {"base": "prefill_device_unreadable"},
-                )
-            suggested = {
-                key: value
-                for key, value in modbus_prefill.infer(
-                    snap, {**_ABSENT_FALLBACKS, **current}
-                ).items()
-                if _prefill_fits(key, value)
-            }
+            suggested = _suggestions(snap, current)
             notes = {**modbus_prefill.notes(snap), **sourced}
+            if not suggested:
+                return await self._prefill_refused(
+                    user_input, current, notes,
+                    "prefill_nothing_suggested" if snap or not device_id else "prefill_device_unreadable")
             self._prefill = (prefix if snap else None, tuple(suggested), notes)
             return self._prefill_form(_prefill_schema(suggested, suggested, current), notes, {})
         matched_prefix, keys, notes = self._prefill

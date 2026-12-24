@@ -225,6 +225,13 @@ def build_entry_catalog(
     )
 
 
+def brief_failure(err: ValueError) -> dict[str, str]:
+    """The placeholder naming the stored setting that stopped the brief, ``-``
+    when the failure is not a setting's (D4-s2-04)."""
+    named = settings_index.named_range(*err.accepts) if isinstance(err, assistant.StoredValueError) else "-"
+    return {settings_index.REFUSED_PLACEHOLDER: named}
+
+
 def build_entry_brief(
     hass: HomeAssistant,
     entry: Any,
@@ -469,8 +476,8 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             translations = await settings_index.load_translations(self.hass, "options")
             try:
                 catalog, _brief, prompt = build_entry_brief(self.hass, self._entry, ctx, translations)
-            except ValueError:
-                return await self._render_assistant_export(ctx, errors={"base": "assistant_brief_failed"})
+            except ValueError:  # the export page builds the same brief and names what stopped it
+                return await self._render_assistant_export(ctx)
             try:
                 answer = await async_answer_from_ai_task(self.hass, entity, prompt, tuple(catalog.items))
             except AssistantTransportError as err:
@@ -491,10 +498,12 @@ class OptionsAssistantMixin(_OptionsFlowBase):
         self, ctx: FlowContext, *, errors: dict[str, str] | None = None
     ) -> ConfigFlowResult:
         translations = await settings_index.load_translations(self.hass, "options")
+        named: dict[str, str] = {}
         try:
             _cat, _brief, prompt = build_entry_brief(self.hass, self._entry, ctx, translations)
             body = prompt
-        except ValueError:
+        except ValueError as err:
+            named = brief_failure(err)
             body = "Could not build a tuning brief for the current state."
             errors = {**(errors or {}), "base": "assistant_brief_failed"}
         schema = _answer_schema(ctx.multiline_text)
@@ -513,6 +522,7 @@ class OptionsAssistantMixin(_OptionsFlowBase):
             description_placeholders={
                 "stage_banner": "Copy the prompt below into your assistant and paste its JSON reply.",
                 "summary": body,
+                **named,
             },
         )
 

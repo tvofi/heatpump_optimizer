@@ -344,6 +344,7 @@ from .freq_control import (
     FrequencyWatchdog,
     defrost_interval,
     resolve_reading,
+    stands_down_on_off,
 )
 from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
 from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
@@ -7566,10 +7567,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
-        # Off and a stale plan write only the restore of what is still armed: a failed
-        # one's retry, and the hand-back on staleness, which a latched fault holds.
+        # Only restores of what is still armed: a failed one's retry, and on staleness (a latched fault holds it).
         stale = _plan_let_go(self)
         await off_restore.async_cycle(self.hass, self.entry, _ctx_of(self)._config, self._mode == MODE_OFF, stale and not fault_hold.held(self.entry))
+        await number_restore.async_release_on_off(self.hass, self.entry, _ctx_of(self)._config)
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
@@ -10389,17 +10390,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _freq_mode(self) -> str:
         """The stage actually in force, not the one merely configured.
 
-        Control requires ALL of: the number entity, the explicit opt-in,
-        and a watchdog that has not stood the controller down. Everything
-        else is observe -- a frequency sensor alone is enough to observe
-        (#1067) -- and with neither there is nothing to observe.
+        Control requires ALL of: the number entity, the explicit opt-in, a
+        compressor not declared on/off, and a watchdog that has not stood
+        the controller down. Else observe -- a sensor alone is enough
+        (#1067) -- and with neither entity there is nothing to observe.
         """
         ctx = getattr(self, "_ctx", self)
         number = ctx._config.compressor_freq_entity
         if not number and not ctx._config.compressor_freq_sensor:
             return "unconfigured"
-        configured = ctx._config.freq_control_mode
-        if number and configured == FREQ_MODE_CONTROL and not self._freq_fallback:
+        if number and ctx._config.freq_control_mode == FREQ_MODE_CONTROL and not (
+                self._freq_fallback or stands_down_on_off(ctx._config)):
             return FREQ_MODE_CONTROL
         return FREQ_MODE_OBSERVE
     def _observe_frequency(self) -> None:
