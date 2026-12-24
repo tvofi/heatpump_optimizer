@@ -1,0 +1,81 @@
+The climate entity shows what the pump delivers now, from one derived view of the published action and payload (R12-SEAM-climate-state, ADR-R12-011). Five findings, no issue filed for any of them, so this closes none.
+
+- **D8-s1-02**: a single-channel block leaves `heat_pump_on` as planned, because the supply command reads it. `boost._zero_blocked` is unchanged. `entity.action_heating` and the new `entity.action_mode` ask which channel still draws under a block: none is idle, hot water alone is `hot_water`. `action_heating_channels` (the plan views' `active_now`) shares the switch rule. Heat Pump Action, which published the same stale mode, reads the same helper.
+- **D8-s1-03**: `_apply_unsolved_payload` takes `dhw_heating_active` from the running action, as the solved half does. The key set is unchanged.
+- **D8-s1-05**: `entity.published_displace` reads the payload's `ecl110_displace`, fallback included, for the climate entity and Heat Pump Action. With no heat-curve output configured and none in the action it stays empty: no displacement leaves the integration there, so the payload's fallback is in force nowhere.
+- **D8-s1-06**: `entity.dhw_setpoint` is empty when `dhw_enabled` is false. The key stays.
+- **D8-s2-01**: `_attr_name = None` stays and the device's default name is translated (`DeviceInfo.translation_key`, a `device` section in every catalogue). Main now names the device from the entry title (#4365), and Home Assistant lets `translation_key` win over `name`, so `entity.device_naming` holds both rules: a title the user chose is shown as typed, and an empty or default title ("Heat Pump Optimizer") follows the language. Removing `_attr_name` was the alternative; with `has_entity_name` Home Assistant joins device and entity name, so English would read "Heat Pump Optimizer Heat Pump Optimizer". The precedence was read in Home Assistant 2025.6.0 and 2026.12.3 (`helpers/device_registry.py`), not run in an instance.
+
+What a user sees change: in da, de, fi, nb and sv, an entry left at its default title shows the device, and so the first part of every entity's full name, in the language, on existing installations too unless the user renamed the device. An entry with a title of its own shows that title. Entity ids and unique ids do not change. The setup text names the title rule and the name each language shows for the default. With the default title, sorted by FULL name, the climate entity (the device name alone) still leads the list in every language; with a chosen title it sorts under that title.
+
+The heat-curve slot table moved from `sensor.py` to `entity.py`, whose helper reads it, so the `curve` row of `dev/audit/config/supported_installs.json` names `entity.py` as its gate's owner. The checks sit in `tests/features_actuation.py`, the section's home by `dev/audit/harnesses/features_freeze.py`; its closure is re-recorded, with the climate and sensor modules and their stubs added and nothing removed.
+
+Limits: the displayed mode for a space draw under the plan's running floor (0.05 to 0.1 kW) with hot water blocked is `eco`, the plan's own lowest mode, since `hot_water` would name the blocked channel. An action that was `off` reads `idle` while a block is in force, as a full block already made it.
+
+## Head
+
+`5bd30cfb42996a94ff0af0a43dce03cc11839cd8` stacks this change on #4845 and on origin/main `9f4fa043ef2479bdf117be9265ed451635d18163`: into `c70ca3d1a86c3574d892fdb2dd3f652eb201c524` it merges #4845's live head `81a35b0c1a15365bfd27dab9c63227b611747cdc`, then that main. Until #4845 merges, this diff against main carries #4845's changes too, and #4845 merges first. No file conflicted in either merge, `tests/features_actuation.py` included: #4845 does not touch it, and the merged file is main's plus this change's 177 added lines. The ledger merge driver resolved `tests/structure_budgets.json`; every value that differs from main's is lower. One commit follows the merges: `dev/audit/config/scopes.json` as in `69b4891c5a569e4a2a6a4a7856c1bfb83877217b` (#4843), which moves `tools/release/**` from D5 seat s2 to s10, because s2 held 4539 units over the cap of 4500 (4505 on that main).
+
+`c70ca3d1a86c3574d892fdb2dd3f652eb201c524` merges the authored code head `258951c6edf596c67d4b2c4e68601bda605b4446` and then merges origin/main `d46b45d398` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
+`258951c6edf596c67d4b2c4e68601bda605b4446` merges origin/main `9e8d9ab5f87b0ee0675a2e0323313b6158453bba` (v11.0.6) into `99608e5265daada0d3bc259d998cc4e961e2acd1`. One file conflicted: both sides appended a section to `tests/features_actuation.py`, and both are kept whole. `tests/structure_budgets.json` was resolved by the repository's driver and keeps this change's lower value. No budget is raised, and no claim file differs from main.
+
+`99608e52` was the earlier merge, of origin/main `957fc661c1dac3969162e424fc1157738c600bd5` into `722c2052bedc97ebde6c001a329f87ef1b0fd74e`. Eight files conflicted there and were resolved by hand, keeping both sides; that commit's message lists each hunk. Its device-name conflict was one of meaning: main uses the entry title, this change translates the name. The resolution above is the part to review. Heat Pump Action now has no state, instead of "unknown", when the action names no mode: main's rule (#4363) over this change's `action_mode`. The climate's `optimizer_mode` attribute keeps "unknown", as on both sides.
+
+## Mutation proof
+
+`python3 tools/audit/seat/mutant_run.py --probe --diff origin/main...HEAD --mutant 'custom_components/heatpump_optimizer/climate.py:218 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_actuation.py'`, at the merge `0c22ea1fb51382a31e1a25019fb0d8d34cb329c5`, whose tree differs from this head only in `dev/audit/config/scopes.json`:
+
+`PROOF custom_components/heatpump_optimizer/climate.py:218 LINE_REVERT: killed by tests/features_actuation.py, which the diff changed; green on the head and on an inert edit`
+
+At the authored head, every mutant `mutant_run.py --list` draws on the production lines was run. The survivors were a default that no check read, a `None` action and an equivalent line; the first two got checks and the third is gone. The device-name revert is killed by `tests/entities.py` (two of the shown-name checks).
+
+At `99608e52`, the three sites of `entity.device_naming` were pinned to `tests/doc_claims.py`: `python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 2 --scripts tests/plan_view.py,tests/features_actuation.py,tests/doc_claims.py`. At the authored head, all 12 sites the diff added were pinned in `tests/mutation_ledger/killed_by/`: `python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 1 --scripts tests/plan_view.py,tests/features_actuation.py`. Three pins whose lines moved were deleted and pinned afresh.
+
+## Null control
+
+The new checks on the unmodified production tree: 8 of the section's 11 go red (run there without the one clause that calls `action_mode`, which the base does not have), and the supply-command control is green at both ends. Without a block every row keeps the plan's action and mode. At `258951c6edf596c67d4b2c4e68601bda605b4446` `python3 tests/env_drift.py --all 9e8d9ab5f87b0ee0675a2e0323313b6158453bba` exited 0: no drift against that merge base. At the stacked head the same command against origin/main `9f4fa043ef2479bdf117be9265ed451635d18163` exits 0: 57 scenarios, no unclaimed drift and no stale fixture.
+
+## Figures
+
+Base, then head; the checks were run again at the stacked merge and all pass, the base numbers are the authored ones. Each line is a check of `tests/features_actuation.py`, section "The climate entity shows the running state", over 3 actuators x 2 zone layouts x 3 steps x 4 blocks = 72 rows unless stated: `PYTHONPATH=tests/hastub python3 tests/features_actuation.py`.
+
+- D8-s1-02, rows heating at 0.0 kW: 12, 0. Rows off the rule: 18, 0. Space-blocked rows with a stale mode: 12 of 18, 0.
+- D8-s1-02 null control, rows where the supply command or `heat_pump_on` differs from "off under a full block only": 0, 0.
+- D8-s1-03, boost rows with a wrong flag, 16 rows (plan or none, hot water or none, four boosts): 2, 0.
+- D8-s1-05, rows where an entity differs from the displacement in force, 20 rows (four outputs and none, four values): 4, 0.
+- D8-s1-06, configurations without hot water that show a set-point: 8 of 8, 0 of 8.
+- D8-s2-01, languages where the `heat` family splits by shown name: 5 (da, de, fi, nb, sv), 0: `PYTHONPATH=tests/hastub python3 tests/entities.py`.
+- Structure at the stacked merge, #4845 included: `module_excess_loc` 21437, budget 21437 (main 21452): `python3 tests/structure.py`.
+- Architecture score dS +0.0017, #4845 included (`coord_footprint` 2512 to 2509); this change alone was +0.0000: `python3 tools/audit/archscore/score.py --diff origin/main`.
+- At the stacked merge against origin/main `9f4fa043ef2479bdf117be9265ed451635d18163`, 2026-12-24, each rc=0: `tests/features_actuation.py` (221 of 221), `tests/features_inputs.py` (196 of 196), `tests/features_model.py` (358 of 358), `tests/features_dhw.py` (34 of 34), `tests/structure.py`, `tests/class_ratchet.py`, `tests/env_drift.py --claims-only origin/main` and `tools/pr/ci_predict.py --base origin/main` (no red predicted). At this head: `tools/audit/check_scopes.py --repo .` rc=0, `tests/entities.py` rc=0 (3297 of 3297), `tests/doc_claims.py` rc=0 (485 of 485). The rest of the scoped gate was not run and is left to CI.
+
+Sibling sweep, `grep -nE '\.get\("(mode|displace_value|heat_pump_on|dhw_heating_active)"' custom_components/heatpump_optimizer/*.py` and `grep -nE '"dhw_setpoint"|_attr_name' custom_components/heatpump_optimizer/*.py`:
+
+- Shown mode: `climate.py`, `sensor.py: HeatPumpActionSensor`. Both closed here.
+- Shown displacement: the same two. Closed here. `ECL110DisplaceSensor` already read the payload.
+- Shown `heat_pump_on` (both entities): the command as sent, left as it is.
+- `boost.py`, `pump_arbiter.py`, `early_cutoff.py`, `heat_curve.py` and the coordinator's own reads: commands or learner routing, which must see the command. Not displays.
+- `debugger.py: cycle_row` `action_mode`: a log of the command. Left.
+- `dhw_setpoint` in `sensor.py: DHWTemperatureSensor`: already guarded, unavailable without hot water, so Home Assistant publishes none of its attributes. The heating plan sensors: already guarded, key absent without hot water. The D8-s1-06 row set checks the tank sensor and `SpaceHeatingPlanSensor`.
+- `_attr_name`: one site, the climate entity.
+
+## Red checks
+
+- `code-scanning alert 85 (py/jinja2/autoescape-false)`: not raised by this change. It came from `main` (`tests/entities.py`), where it reads fixed since 2026-12-23T20:22Z; this branch's earlier heads carry it. No cheaper detector exists here: the alert is CodeQL's own.
+none
+
+## Forward-carry
+
+none
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: `none`
+
+
