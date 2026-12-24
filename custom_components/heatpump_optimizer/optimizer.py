@@ -278,15 +278,12 @@ def _descend(
 
 
 def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
-    """What the candidate stage commits of a multi-start's result.
+    """What the candidate stage commits of a multi-start: its winner, or every end where a start costs.
 
-    Where a start costs, a row per descent's end, best first: the descents
-    ran without that cost, so their order is not the plans' order. The start
-    term is worth more than the ends differ by, and the CPU's rounding picks
-    which of them comes first. Else the plan that won, as solved.
+    The ends are a row each, best first. The descents ran without the start cost, which is worth
+    more than they differ by, so their order, down to the CPU's rounding, is not the plans' order.
     """
-    ends: np.ndarray = res.ends if opt.config.start_price > 0 else np.asarray(res.x, dtype=float)
-    return ends
+    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)
 
 
 def _relaxed_plans(
@@ -1846,9 +1843,7 @@ def _multi_start_minimize(
     scored.sort(key=lambda item: item[0])
 
     descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
-    best = None
-    best_score = np.inf
-    ends: list[tuple[float, np.ndarray]] = []
+    ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
     for solve_index, (_, guess) in enumerate(scored):
         if solve_index:
@@ -1864,31 +1859,22 @@ def _multi_start_minimize(
         except Exception as err:  # pragma: no cover - solver blow-up
             last_error = err
             continue
-        # Polish EVERY solved candidate, here inside the loop (#1208, round
-        # 5 D0-02; owner override 2026-09-20, comment eb3540c1: the
-        # unbounded form). The restart used to run once, on the raw-best
-        # result after the loop, so a candidate whose own polish would have
-        # dropped below that result never got one: measured on the round-5
-        # grid, production shipped up to 1.40% above the best its own code
-        # reaches from the same candidates. The cross-candidate minimum below
-        # is what ships.
-        #
-        # The restart stops on its own convergence, not on the budget handed
-        # in here. Round 7 D9-02 (#1463) measured the polish at 0.4-0.6 of a
-        # main run and ~35% of the solve, refuting the "one short L-BFGS-B
-        # run per candidate" this comment used to claim, and priced every cut
-        # of it -- a maxiter cap, a cap at the main run's own nit, polishing
-        # only the best-scoring candidates, a looser polish ftol -- each of
-        # which moves the shipped plan. The cost is what the 1.40% is bought
-        # with; the stress gate's per-scenario CPU budgets police it.
+        # Polish EVERY solved candidate, unbounded (#1208, round 5 D0-02; owner
+        # override 2026-09-20, comment eb3540c1): polishing the raw-best end alone
+        # shipped up to 1.40% above the best its own code reaches from the same
+        # candidates. The restart stops on its own convergence and is ~35% of the
+        # solve. Round 7 D9-02 (#1463) priced every cut of it -- a maxiter cap, a cap
+        # at the main run's own nit, polishing only the best-scoring candidates, a
+        # looser polish ftol -- and each moves the shipped plan. The stress gate's
+        # per-scenario CPU budgets police the cost.
         score = float(memoized(res.x, *args))
         if np.isfinite(score):
-            ends.append((score, np.asarray(res.x, dtype=float)))
-            if score < best_score:
-                best, best_score = res, score
-    if best is None:
+            ended.append((score, res))
+    if not ended:
         raise last_error or ValueError("all starting points failed")
-    best.ends = np.array(_unique_starts([x for _, x in sorted(ends, key=lambda end: end[0])]))
+    ended.sort(key=lambda end: end[0])
+    best = ended[0][1]
+    best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
     return best
 
 
