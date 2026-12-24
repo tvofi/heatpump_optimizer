@@ -1,0 +1,30 @@
+RESULT gain --record rc 0 row 140 recorded_at is S1 tip
+RESULT gain rerecord=True: stacked PR head | rc 0 ['ok   module_excess_loc 140 <= 150 [PR-local row: main at merge base 0800393f5453; the table says 140]']
+RESULT gain rerecord=True: main after landing | rc 2 ['gain module_excess_loc 140 (budget 150, -10; not yet recorded -- see below) [landed at 999b170e7eb5, not re-recorded since; the table says 140]']
+RESULT   repair --record rc 0 row 140
+RESULT gain rerecord=True: after repair | rc 0 ['ok   module_excess_loc 140 <= 140']
+RESULT gain rerecord=False: stacked PR head | rc 0 ['ok   module_excess_loc 140 <= 150 [PR-local row: main at merge base de00136a635a; the table says 150]']
+RESULT gain rerecord=False: main after landing | rc 2 ['gain module_excess_loc 140 (budget 150, -10; not yet recorded -- see below) [landed at 563a32e0ac6e, not re-recorded since; the table says 150]']
+RESULT   repair --record rc 0 row 140
+RESULT gain rerecord=False: after repair | rc 0 ['ok   module_excess_loc 140 <= 140']
+RESULT flat --record rc 0 row 150 recorded_at is S1 tip
+RESULT flat rerecord=True: stacked PR head | rc 0 ['ok   module_excess_loc 150 <= 150 [PR-local row: main at merge base 57f5baa4acc8; the table says 150]']
+RESULT flat rerecord=True: main after landing | rc 0 ['ok   module_excess_loc 150 <= 150 [landed at 46593f7cb62a, not re-recorded since; the table says 150]']
+RESULT   repair --record rc 0 row 150
+RESULT flat rerecord=True: after repair | rc 0 ['ok   module_excess_loc 150 <= 150']
+RESULT flat rerecord=False: stacked PR head | rc 0 ['ok   module_excess_loc 150 <= 150 [PR-local row: main at merge base 53bc08f4f02e; the table says 150]']
+RESULT flat rerecord=False: main after landing | rc 0 ['ok   module_excess_loc 150 <= 150 [landed at 907098e9cdc8, not re-recorded since; the table says 150]']
+RESULT   repair --record rc 0 row 150
+RESULT flat rerecord=False: after repair | rc 0 ['ok   module_excess_loc 150 <= 150']
+RESULT growth --record rc 1 row 150 recorded_at is None
+RESULT growth rerecord=True: stacked PR head | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [PR-local row: main at merge base 5c2a98f64c74; the table says 150]']
+RESULT growth rerecord=True: main after landing | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 9485a73527b6, not re-recorded since; the table says 150]']
+RESULT   repair --record rc 1 row 150
+RESULT growth rerecord=True: after repair | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 9485a73527b6, not re-recorded since; the table says 150]']
+RESULT growth rerecord=False: stacked PR head | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [PR-local row: main at merge base b36d753c1859; the table says 150]']
+RESULT growth rerecord=False: main after landing | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 3322e85d43ec, not re-recorded since; the table says 150]']
+RESULT   repair --record rc 1 row 150
+RESULT growth rerecord=False: after repair | rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 3322e85d43ec, not re-recorded since; the table says 150]']
+RESULT recorded_at = merged side commit that contains the landing, number 190 | rc 1 ['FAIL structure_budgets.json: recorded_at 9767a2dfc28c would settle module_excess_loc at 190 without re-recording module_excess_loc', 'ok   module_excess_loc 150 <= 150 [landed at 08731b745aaf, not re-recorded since; the table says 190]']
+RESULT the same, number lowered to 180 | rc 1 ['FAIL structure_budgets.json: recorded_at 9767a2dfc28c would settle module_excess_loc at 180 without re-recording module_excess_loc', 'ok   module_excess_loc 150 <= 150 [landed at 08731b745aaf, not re-recorded since; the table says 180]']
+RESULT self-check 94 checks, failed: []

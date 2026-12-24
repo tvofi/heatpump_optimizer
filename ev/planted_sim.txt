@@ -1,0 +1,6 @@
+RESULT planted X | r0 rc 1 PR1 rc 1 | PR2 rc 0 ['ok   module_excess_loc 150 <= 150 [PR-local row: main at merge base 1961868dd11b; the table says 190]']
+RESULT planted X | PR3 (+40) rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 63037e76422f, not re-recorded since; the table says 190]']
+RESULT control r0 | r0 rc 1 PR1 rc 1 | PR2 rc 0 ['ok   module_excess_loc 150 <= 150 [PR-local row: main at merge base 26fc5ca52dd5; the table says 190]']
+RESULT control r0 | PR3 (+40) rc 1 ['FAIL module_excess_loc 190 > 150 (+40) [landed at 90f64aa458c0, not re-recorded since; the table says 190]']
+RESULT control own-branch X | r0 rc 1 PR1 rc 1 | PR2 rc 1 ['FAIL recorded_at 5e6d13c9f3ad is not an ancestor of origin/main;', 'ok   module_excess_loc 150 <= 150 [PR-local row: main at merge base 55d644b06c0c; the table says 190]']
+RESULT self-check 94 checks, failed: []
