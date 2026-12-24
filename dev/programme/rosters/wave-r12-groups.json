@@ -6812,7 +6812,8 @@
     "From #4851 (R12-SEAM-entity-metadata, merged; it says Refs #4740, not Closes): class roll-up #4740 (R12-N-entity-metadata) is wired here. Its six members, #4363, #4366, #4471, #4472, #4473 and #4474, are closed by #4851. The class has no enumerator; #4851's body cites an executable sweep with a planted null control in tests/entities.py. Close #4740 on the member fixes and that sweep, re-run at your base (ADR-R12-029).",
     "Design review of design/m1-input-boundary at 04128174 (verdict 544e81a3), ruled by the orchestrator: two clock step-back sites are closed here: read in pump_signals.py (last good mode age) and the hours_since interval of legionella.py as dhw_planner.py compares it.",
     "Measured by the local reviewer, 2026-12-24, on main 744e9a77 and 1a9285d3 alike: combi store of 500 L, 200 L potable water, house 0.15 kW/K, 5 kW pump. At 0 C the cycle completes on the first try (100 min, 7.3 kWh; null control). At -15 C the tank never rises above its 52 C start in 10 h: the house takes 5.4 kW, the pump makes 5.7 kW at 60 C. From the code, not simulated: the attempt closes after 12 h with the 'cannot reach temperature' warning and is due again 24 h later, so it repeats daily through a cold spell at about 4 kW. Wanted: re-measure; after a failed try choose the next try's time by when the forecast makes the temperature reachable (warmest hours first, or with the house's heating briefly held back if the comfort limits allow), never drop the cycle or the warning, and set a longest wait after which it tries anyway and says so: this is a hygiene function. Pin: small pump at -15 C, large pump at -15 C (must still finish first try), a cold spell of 7 days, an electric heater that can finish it. Size S/M; no design unless the wait rule needs the solver.",
-    "From the approved M1 design (verdict 14f996af, ba2e8070): five of the age-through-results comparisons are this group's (named in the note), and item m1-counts-at-new-main: at b3809bfe the two commands list 59 and 20; read both again at the build base."
+    "From the approved M1 design (verdict 14f996af, ba2e8070): five of the age-through-results comparisons are this group's (named in the note), and item m1-counts-at-new-main: at b3809bfe the two commands list 59 and 20; read both again at the build base.",
+    "Unjudged leads of late-c 118d903a (from R12-SEAM-plant-shape-F) are with opus job judge-late-c-plant-leads (probe/judge-late-c-plant-leads): its confirmed findings are this group's, or nzone-physics / learners-sysid-F where the seam is theirs and not handed off."
    ],
    "wave": 12,
    "resume": {
@@ -8930,7 +8931,8 @@
     "R12-NZONE-SCHEMA",
     "R12-SEAM-learners-sysid",
     "R12-SEAM-learners-admission",
-    "R12-SEAM-learners-admission-F"
+    "R12-SEAM-learners-admission-F",
+    "R12-SEAM-learners-sysid-F"
    ],
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py",
@@ -8944,16 +8946,17 @@
    "gates_finders": false,
    "carry": [
     "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  fabric_learning.py:<module> CONST 62bcfcce -- the joint fit answers at a dT variance between 4 and 8 K^2 and stays silent under 4 (JOINT_GAINS_MIN_DT_VAR). fabric_learning.py:fold_joint_heat_loss_and_gains CLAMP_DROP 7007a09e -- with no stored profile, a fitted gain below 0 or above the ceiling fills the new profile clamped to 0..ceiling. sysid.py:_slab_drift_bias_halfwidth CLAMP_DROP dd37b134 -- a four-parameter fit whose cost is exactly 0 gives a finite half-width, not a division by zero. By reading, not driven. sysid.py:_slab_drift_bias_halfwidth GUARD_OFF ad24faa5 -- a non-finite cost with finite parameters answers 0.0. The other half of the guard (cost not improved) is equivalent: f_eff is then <= 0 and the last line answers 0.0. By reading, not driven. EQUIVALENT, to be recorded under survivor_triage with this reason:  fabric_learning.py:fold_joint_heat_loss_and_gains CMP_BOUND 90acd163 -- the arms differ only at a count of exactly 192.0; the decayed count starts at 0 in memory, is never stored, and does not hit 192.0 in 20000 folds (driven).",
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-05, D5-s4-06, D5-s4-09, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-20, D5-s5-03, D5-s5-13, D5-s5-14, D5-s9-01, D5-s9-02, D6-s4-01, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4372, #4526, #4522, #4387, #4388, #4389, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-05, D5-s4-06, D5-s4-09, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-20, D5-s5-03, D5-s5-13, D5-s5-14, D5-s9-01, D5-s9-02, D6-s4-01, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4372, #4526, #4522, #4387, #4388, #4389, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
+    "Moved from R12-NZONE-CYCLE-SURFACE: reading each group's thermometer."
    ],
    "wave": 12,
    "resume": {
-    "stage": "design",
-    "branch": null,
-    "commit": null,
+    "stage": "in-progress",
+    "branch": "design/r12-nzone-learner",
+    "commit": "e09e0db33575edad859f809da2e56e979bb66c1c",
     "last_step": null,
     "next_step": "designer.md first (pipelined behind predecessors), then design review and fixer when after edges have merged (revision 7)",
-    "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
+    "note": "Two parts. Part 1: aa6518b50e56b0732 builds now (third coordinator slot, above the cap), after learners-sysid-F. Part 2 after part 1 and R12-NZONE-PHYSICS. Design e09e0db3 in review."
    }
   },
   {
@@ -10205,12 +10208,12 @@
    "brief": "R12-SEAM-money-scenario-hybrid-F (plan/r12 revision 13). Follow-on to R12-SEAM-money-scenario-hybrid, whose built diff opens unchanged. Findings: D17-s2-01, D1-s3-75, D12-s1-03, D7-s3-06 (round-12 register, cited by id). The unit-scale, unguarded-value and structure findings on the scenario and hybrid modules, read from the owners the parent routes to. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-006) is this group's. Finding text: the round-12 finding texts are at design-input/r12-finding-texts f6b271e8, findings/D<n>.md (claim, seam, metric with reading, perturbation per id). Read yours before you hand off and build them. An id without a section there stays an open carry: name it as unbuilt, nothing more.",
    "source": "audit",
    "carry": [
-    "Behaviour D6-s4-01/cheap-hours-mean (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): Cheap and dear hours are split on a running mean, not the day mean. Where: driving_grade.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-10, D6-s4-01, #4523, #4388, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Behaviour D6-s4-01/cheap-hours-mean (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): Cheap and dear hours are split on a running mean, not the day mean. Where: driving_grade.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request. [implemented: 3f8fb1b9a3]",
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-10, D6-s4-01, #4523, #4388, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5. [moved: R12-TEXT-verify-strings]"
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r12-fix-money-hybrid-f",
     "commit": "5d92b1e54c87464e1f6ac99a71db15af14b6568a",
     "last_step": null,
@@ -10278,12 +10281,12 @@
    "brief": "R12-SEAM-plant-shape-F (plan/r12 revision 13). Follow-on to R12-SEAM-plant-shape, whose built diff opens unchanged. Findings: D2-s1-02, D2-s2-03, D2-s2-04, D2-s1-03, D17-s1-03, D2-s1-04 (round-12 register, cited by id). The topology-conditional plant findings and the law finding, each with a tests/plant_cells.py cell per setup that differs. Re-measure every finding at your merge base: one the parent's merge already cured closes with the reading. The parent's approved shape (ADR-R12-004) is this group's. Finding text: the round-12 finding texts are at design-input/r12-finding-texts f6b271e8, findings/D<n>.md (claim, seam, metric with reading, perturbation per id). Read yours before you hand off and build them. An id without a section there stays an open carry: name it as unbuilt, nothing more.",
    "source": "audit",
    "carry": [
-    "Unjudged leads of handoff/audit-r12-judge-d5d6-late-c 118d903a (JUDGE.json `leads`, numbered by position): (8) topology.py:795 / card LayoutEditor.evaluate: The editor steers the user to a layout it cannot store. Reproduce each first; one that does not reproduce is closed with the number, and none is a defect until then.",
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-01, D5-s4-04, D5-s4-11, D5-s4-12, D5-s4-14, D5-s4-15, D5-s4-16, D5-s4-17, D5-s4-20, D5-s7-01, D5-s9-01, D5-s9-03, D5-s10-05, D6-s5-14, D6-s6-04, D6-s7-12, D6-s7-14, D6-s10-01, D6-s11-11, D6-s11-13, #4532, #4544, #4371, #4387, #4388, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Unjudged leads of handoff/audit-r12-judge-d5d6-late-c 118d903a (JUDGE.json `leads`, numbered by position): (8) topology.py:795 / card LayoutEditor.evaluate: The editor steers the user to a layout it cannot store. Reproduce each first; one that does not reproduce is closed with the number, and none is a defect until then. [moved: R12-CLASS-CLOSE-PRODUCT]",
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-01, D5-s4-04, D5-s4-11, D5-s4-12, D5-s4-14, D5-s4-15, D5-s4-16, D5-s4-17, D5-s4-20, D5-s7-01, D5-s9-01, D5-s9-03, D5-s10-05, D6-s5-14, D6-s6-04, D6-s7-12, D6-s7-14, D6-s10-01, D6-s11-11, D6-s11-13, #4532, #4544, #4371, #4387, #4388, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5. [moved: R12-TEXT-verify-strings]"
    ],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r12-fix-plant-shape-f-p2",
     "commit": "2b1b3b2912b093d75a15c836cec819531dc6226d",
     "last_step": null,
@@ -11574,7 +11577,9 @@
    ],
    "brief": "R12-TEXT-verify-strings (plan/r12, plan move of 2026-12-24, ADR-R12-050): the final text verification for one surface, UI strings, translations and action texts. Re-run at main the harness of every finding and issue of R12-TEXT-product-strings, R12-TEXT-act-wrong-first, by their rows in dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5, and read each sentence whose behaviour a later group changed. All eleven facts of R12-TEXT-act-wrong-first are read again here, in every language. Output: one line per finding (true, cured by #n, or corrected here), and one pull request with the corrections in this surface's files. The texts written as carries by the behaviour groups are checked too: a carry that was not written is corrected here. From this group's dispatch no feature or fix merges without its own text in the same pull request, and one that does sends this group back to the files it touched, also after this group has merged. A false sentence found in another surface goes to that surface's part, by name in the body. The other parts are R12-TEXT-verify-docs, R12-TEXT-verify-card, R12-TEXT-verify-comments, R12-TEXT-verify-dev; they hold other files and run at the same time. The part that merges last also checks that the five lists together hold every row of the table and names any row that no list holds. The round's last stamp waits for all five merges. The two class-closure groups do not wait for them and they do not wait for those: they change no text a user reads (ADR-R12-049).",
    "source": "programme",
-   "carry": [],
+   "carry": [
+    "Standing text rule, two merged groups (R12-SEAM-money-scenario-hybrid-F, #4911; R12-SEAM-plant-shape-F, #4908): verify the sentences their diffs changed and what is left of their listed findings, per dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
