@@ -10444,9 +10444,10 @@ def _zk_landed(now, ratio=1.0, zone=0.0, phi=0.0):
 
 
 _zk_edges = [_zk_landed(now, ratio=0.0) for now in (0.5, 2.0, 0.25)]
-R.check("... a level on its bound is kept, one past it is reset and says so, and a zone without a loss keeps its ratio whatever it is",
+R.check("... a level and a ratio on their bounds are kept, a level past its own is reset and says so, and a zone without a loss keeps its ratio whatever it is",
         [(got[0], got[2]) for got in _zk_edges] == [(2.0, False), (0.5, False), (1.0, True)]
-        and _zk_landed(2.0, ratio=5.0, phi=1.0)[1:] == ((5.0,), False, frozenset()), f"{_zk_edges} {_zk_landed(2.0, ratio=5.0, phi=1.0)}")
+        and [_zk_landed(*zone, phi=1.0)[1:] for zone in ((2.0, 5.0), (1.0, 1.0, 2.0), (1.0, 1.0, 0.5))]
+        == [((ratio,), False, frozenset()) for ratio in (5.0, 0.5, 2.0)], f"{_zk_edges} {_zk_landed(1.0, 1.0, 2.0, 1.0)}")
 _zk_told = _zk_fl.reanchor_zones((1.0, 400), {"g1": (1.2, 400), "g2": (1.2, 400)}, (0.34, (0.1, 0.1)), (0.232, (0.1, 0.01)), False)
 R.check("... and a ratio that is reset loses its count, its neighbour does not",
         _zk_told is not None and _zk_told[1]["g2"] == (1.0, 0) and _zk_told[1]["g1"][1] == 400, f"{_zk_told}")
@@ -10626,6 +10627,10 @@ R.check("the groups' report asks each group's rooms what the room report asks on
         and _zk_rows["g6"]["source"] == "sensor_only" and _zk_rows["g0"]["t"] >= _zk_rh.MIN_T and _zk_rows["g4"]["call_share"] is None
         and {k: _zk_report[k] for k in ("rows", "rooms", "house")} == _zk_rh.identifiability_report(_zk_ring)
         and _zk_zl.group_identifiability_report(_zk_ring, ()) == _zk_rh.identifiability_report(_zk_ring) and "Label" not in str(_zk_report), f"{_zk_report}")
+with mock.patch.object(_zk_rh, "correlations", lambda calls: np.where(np.eye(len(calls)) > 0, 1.0, _zk_zl._PAIR_R)):
+    _zk_tied = _zk_zl.group_identifiability_report(_zk_ring, _zk_mapped)["collinear_pairs"]
+R.check("... two groups whose calling correlates by exactly the least figure are listed as a pair",
+        _zk_tied != [] and {pair["r"] for pair in _zk_tied} == {_zk_zl._PAIR_R}, f"{_zk_tied}")
 _zk_mean = _zk_zl.group_identifiability_report(_zk_history({"climate.a": (0.03, 1.2, _zk_coin), "climate.b": (0.03, 1.2, lambda i, rng: None if i % 2 else 0.0)}),
                          _zk_groups(1, rooms=[("climate.a", "climate.b")]))["groups"]["g0"]
 R.check("... a group's figures are the mean of its rooms that report, half hour by half hour",
