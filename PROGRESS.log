@@ -11,3 +11,4 @@
 1798109113 HB alive
 1798109119 INBOX acked through 1
 1798109251 CKPT STOP received: killed driver PIDs 2834 2850 2857 by SIGKILL; no RESULT published, no ref pushed snapshot 31a4209e4b9a
+1798109255 DONE STOPPED by orchestrator: whole test of 72a1ee4c not completed, no record published
