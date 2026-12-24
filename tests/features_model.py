@@ -276,7 +276,7 @@ R.check("... and a nameplate install's by the Carnot lift factor, into the lift 
 _cm_wmap._cop_baseline[(4, "maplift")] = (3.1, 12)
 _cm_wmap._cop_baseline[(4, "lift")] = (2.9, 7)
 asyncio.run(_cm_wmap._async_save_thermal_learning())
-_cm_back = _cm_coord(True, "cm5")
+_cm_back = _cm_coord(True, "cm5", heat_pump_supply_temp_entity="sensor.supply")
 asyncio.run(_cm_back._async_load_thermal_learning())
 R.check("a map's COP baseline survives a store round-trip under its own tag",
         {k: tuple(v) for k, v in _cm_back._cop_baseline.items()} == {(4, "maplift"): (3.1, 12), (4, "lift"): (2.9, 7)},
@@ -543,7 +543,7 @@ def _nl_outputs(c):
     out = {"health": c._inputs_unhealthy()}
     # Curve comfort: a day's margin recorded or not (before the close, as the cycle runs it).
     _nl_at(c, lambda: c._track_curve_comfort(_NL_T1))
-    out["curve"] = c._curve_day_worst is not None
+    out["curve"] = c._curve_learner.open_worst is not None
     # One-step sample and lead score: a promise 0.6 K warm settles now.
     c._accuracy.note_lead_prediction(_NL_T1, 3.0, ctx._current_state.room_temperature + 0.6)
     c._pending_prediction = {"when": _NL_T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
@@ -2124,7 +2124,7 @@ def _cls_cell(surface, learning, rooms, stored):
     c._track_curve_comfort(_tr_dt.now().replace(hour=12))
     offered = any(row.key == "curve_learning_enabled"
                   for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
-    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+    return {"tracked": c._curve_learner.open_day != "", "bias": c._curve_learner.bias, "offered": offered}
 
 
 _cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)
@@ -3080,8 +3080,8 @@ _HY_ALL = tuple(_HY_K)
 
 _HY_SPACE = {_HY_K.ROOM_AIR, _HY_K.OCCUPANCY, _HY_K.COMFORT, _HY_K.SPACE_HEAT, _HY_K.METERED_SPACE_HEAT}
 _HY_ADD = [
-    (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE),
-    (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT}),
+    (_hy_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE | {_HY_K.STORE}),
+    (_hy_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_HY_K.PLANT, _HY_K.STORE}),
     (_hy_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_HY_K.TANK_DRAW, _HY_K.PLANT}),
 ]
 _hy_add_bad = [
@@ -5002,7 +5002,7 @@ for _deliv, _cc in _p3c_wl_c.items():
     _cc._current_action = {"power": 2.5, "dhw_heating": False}
     _cc._commanded_power = lambda: 2.5
     _hy.observe(_cc, interval=(2.0, 0.0) if _deliv else (0.0, 0.0))
-    _p3c_fold(_cc, _HB_NEW, _cc._commanded_split())
+    _p3c_fold(_cc, _cc._commanded_split())
 _p3c_wl0, _p3c_wl1 = _p3c_wl(_p3c_wl_c[False], False), _p3c_wl(_p3c_wl_c[True], False)
 R.check(
     "dr3-loop: _watch_lift divisor is unchanged by source delivery and _fold_flow_lift stays frozen while delivering",
@@ -5017,7 +5017,7 @@ _sx_c._flow_bias.last_supply_c, _sx_c._flow_bias.heat_output_kw = 38.0, 6.0
 _sx_c._current_action = {"power": 0.0, "dhw_power": 3.0, "dhw_heating": True}
 _sx_seen, _sx_real = [], _hy_cm.pump_heat_now_kw
 with mock.patch.object(_hy_cm, "pump_heat_now_kw", lambda m, kw, *a: _sx_seen.append(kw) or _sx_real(m, kw, *a)):
-    _p3c_fold(_sx_c, _HB_NEW, (3.0, 0.0))
+    _p3c_fold(_sx_c, (3.0, 0.0))
 _sx_meter = _hy_cm.heat_energy.meter_of(_sx_c)
 R.check(
     "_fold_flow_lift: the coupling fold reads the closing interval's measured heat on its split, not the current step's",
@@ -5032,7 +5032,7 @@ for _sx_d in (_hy_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE, _hy_cm.HeatP
     _sx_k = _hy_coord_of(heat_pump_supply_temp_entity="sensor.sup")
     _sx_k._flow_bias.last_supply_c = 38.0
     _sx_sp = (3.0 * (1.0 - _sx_d), 3.0 * _sx_d)
-    _p3c_fold(_sx_k, _HB_NEW, _sx_sp)
+    _p3c_fold(_sx_k, _sx_sp)
     _sx_at[_sx_d] = (_hy_cm.heat_energy.dhw_share(_hy_cm.heat_energy.meter_of(_sx_k).attribution(_sx_sp)), _sx_k._flow_bias.samples)
 R.check(
     "_fold_flow_lift: a curve sample at exactly the reference hot-water share folds, one above it does not",
@@ -8071,5 +8071,597 @@ R.check(
     sorted(_a3_ret.promises) == ["2026-03-16", "2026-03-17"],
     f"kept={sorted(_a3_ret.promises)!r}",
 )
+
+# --- R12-SEAM-learners-admission-F: one admission predicate, and learned state that names its sensor -------
+R.section("R12-SEAM-learners-admission-F: confounded and partial-window evidence at the admission seam")
+import asyncio as _la_aio  # noqa: E402
+import json as _la_json  # noqa: E402
+from datetime import datetime as _la_datetime, timedelta as _la_td, timezone as _la_tz  # noqa: E402
+from pathlib import Path as _la_Path  # noqa: E402
+from itertools import product as _la_product  # noqa: E402
+from types import SimpleNamespace as _la_ns  # noqa: E402
+from unittest import mock as _la_mock  # noqa: E402
+
+from homeassistant.util import dt as _la_dt  # noqa: E402
+from harness import FakeEntry as _la_Entry, FakeHass as _la_Hass  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    accuracy as _la_acc, boost as _la_boost, const as _la_c, coordinator as _la_cm, curve_learning as _la_cl, duty_switch as _la_ds,
+    flow_lift as _la_fl, heat_energy as _la_he, learning_freeze as _la_lf, ledger as _la_led, pump_signals as _la_ps,
+    room_source as _la_rs, thermal_model as _la_tm)
+
+_LA_T0 = _la_datetime(2026, 1, 15, 2, 0, tzinfo=_la_tz.utc)
+_LA_CFG = {"tibber_token": "x", "weather_entity": "weather.home", _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in",
+           _la_c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out", _la_c.CONF_POWER_ENTITY: "sensor.kw",
+           _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf", _la_c.CONF_DHW_TEMP_ENTITY: "sensor.tank",
+           _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup"}
+
+
+def _la_coord(entry_id="la", **cfg):
+    return _la_cm.HeatPumpOptimizerCoordinator(_la_Hass({}), _la_Entry(data={**_LA_CFG, **cfg}, entry_id=entry_id))
+
+
+def _la_facts(**facts):
+    """The cycle's facts as given, whatever the coordinator would read."""
+    return _la_mock.patch.object(_la_cm, "_freeze_facts", lambda _coord: _la_lf.Facts(**facts))
+
+
+def _la_unplanned(on):
+    return _la_mock.patch.object(_la_he.HeatEnergyMeter, "unplanned_charge", lambda self, split: on)
+
+
+def _la_stale(key):
+    return {"unusable": {key: "stale"}}
+
+
+# D7-s2-03. Each contaminated signal, against the learners of a charged store.
+_LA_SIGNALS = {
+    "external heat": {"external_heat": True}, "pump fault": {"signals": "pump_fault"}, "defrost": {"defrosting": True},
+    "boost": {"boost": "boost"}, "early cut": {"tail": "early_cut"}, "second source": {"hybrid_source": True},
+    "source charging the store": {"hybrid_store_charge": True}, "unplanned charge": {},
+}
+
+
+def _la_lift(facts, split, unplanned=False):
+    """What one interval books: (space offset, hot-water offset, coupling share) samples."""
+    c = _la_coord()
+    c._flow_bias.last_supply_c, c._measured_power = 48.0, 3.0
+    st = c._ctx._current_state
+    st.buffer_tank_temperature, st.dhw_temperature, st.wood_tank_temperature = 35.0, 40.0, 38.0
+    c._flow_bias.coupling.rate = (0.25, 1.0)
+    with _la_facts(**facts), _la_unplanned(unplanned), _la_mock.patch.object(_la_fl, "coupling_sample", lambda *a: 0.5):
+        _la_cm._fold_flow_lift(c, split)
+    b = c._flow_bias
+    return len(b.charge_space.samples), len(b.charge_dhw.samples), len(b.coupling.samples)
+
+
+_la_booked = {n: (_la_lift(f, (3.0, 0.0), n == "unplanned charge"), _la_lift(f, (0.0, 3.0), n == "unplanned charge"))
+              for n, f in _LA_SIGNALS.items()}
+_la_pairs = sum(sum(a) + sum(b) for a, b in _la_booked.values())
+_la_open = {"clean": {}, "open window": {"ventilation": True}, "away": {"away": True},
+            "room source": {"room_source_releasing": True}, "source owns the tank": {"hybrid_owns_dhw": True}}
+_la_taught = {n: (_la_lift(f, (3.0, 0.0)), _la_lift(f, (0.0, 3.0))) for n, f in _la_open.items()}
+R.check("D7-s2-03: no contaminated signal teaches a charging offset or the coupling share; null control, a clean "
+        "interval and four reasons that touch no store teach all three",
+        _la_pairs == 0 and set(_la_taught.values()) == {((1, 0, 1), (0, 1, 0))}, f"booked={_la_pairs} {_la_booked} taught={_la_taught}")
+_la_dead = {k: (_la_lift(_la_stale(k), (3.0, 0.0)), _la_lift(_la_stale(k), (0.0, 3.0)))
+            for k in (_la_c.CONF_BUFFER_TANK_TEMP_ENTITY, _la_c.CONF_DHW_TEMP_ENTITY, _la_c.CONF_POWER_ENTITY)}
+R.check("... a stale store reading stops the learner of that store alone, and a stale meter the coupling share",
+        list(_la_dead.values()) == [((0, 0, 0), (0, 1, 0)), ((1, 0, 1), (0, 0, 0)), ((1, 0, 0), (0, 1, 0))], f"{_la_dead}")
+
+
+_la_limit = _la_cm.HeatPumpOptimizerCoordinator._COP_CURVE_SHARE
+_la_at = (3.0 * (1.0 - _la_limit), 3.0 * _la_limit)
+R.check("... an interval at exactly the space share limit is judged on the buffer, not on the tank",
+        [_la_lift(_la_stale(k), _la_at)[0] for k in (_la_c.CONF_BUFFER_TANK_TEMP_ENTITY, _la_c.CONF_DHW_TEMP_ENTITY)] == [0, 1])
+
+
+# D14-s3-04. The wood tank's anchor moves on every closing interval, a cycle with no prediction to settle included.
+def _la_anchor(gaps):
+    """Hours each cycle's wood-tank rate spans, ``gaps`` being the half-hourly cycles with no pending prediction."""
+    c, spans = _la_coord(entry_id="la_wood"), []
+    try:
+        for i in range(8):
+            now = _LA_T0 + _la_td(minutes=30 * i)
+            _la_dt.freeze(now)
+            c._ctx._current_state.wood_tank_temperature = 50.0 + i
+            c._pending_prediction = None if i in gaps else {"when": now - _la_td(minutes=30), "split": (3.0, 0.0), "power": 3.0}
+            c._record_accuracy()
+            spans.append(None if c._flow_bias.coupling.rate is None else round(c._flow_bias.coupling.rate[0], 6))
+    finally:
+        _la_dt.freeze(None)
+    return spans
+
+
+_la_spans = [_la_anchor(g) for g in ((), (3,), (2, 3, 5))]
+R.check("D14-s3-04: every wood-tank rate spans one interval, after one cycle or three with no pending prediction; null control, "
+        "no gap at all", _la_spans == [[None] + [0.5] * 7] * 3, f"{_la_spans}")
+
+
+# D7-s2-02. The buffer's standby loss is a store reading.
+def _la_buffer(**facts):
+    c = _la_coord(entry_id="la_buf")
+    c._current_action = {"power": 0.0}
+    c._last_buffer_temp_sample, c._last_buffer_sample_time, c._buffer_heating_since_sample = 45.0, _LA_T0 - _la_td(hours=1), False
+    _la_dt.freeze(_LA_T0)
+    try:
+        with _la_facts(**facts):
+            _la_aio.run(c._async_learn_buffer_cooling(44.0))
+    finally:
+        _la_dt.freeze(None)
+    return c._buffer_cooling_samples
+
+
+_la_buf = [_la_buffer(**f) for f in ({"hybrid_store_charge": True}, {"hybrid_source": True}, _la_stale(_la_c.CONF_BUFFER_TANK_TEMP_ENTITY),
+                                     {}, {"ventilation": True}, {"hybrid_owns_dhw": True})]
+R.check("D7-s2-02: the buffer's cooling learns nothing while a second source charges it; null control, it learns on a clean "
+        "interval, with a window open, and beside a source that owns hot water alone", _la_buf == [0, 0, 0, 1, 1, 1], f"{_la_buf}")
+
+
+# D7-s2-05. Every reason stops the kW-per-Hz map.
+def _la_freq(unplanned=False, **facts):
+    with _la_facts(**facts), _la_unplanned(unplanned):
+        return _la_cm._freq_fold_blocked(_la_coord(entry_id="la_hz"), (3.0, 0.0))
+
+
+_la_hz = [_la_freq(external_heat=True), _la_freq(boost="boost"), _la_freq(hybrid_source=True), _la_freq(unplanned=True)]
+_la_hz_clean = [_la_freq(), _la_freq(ventilation=True), _la_freq(room_source_releasing=True)]
+R.check("D7-s2-05: external heat, a boost, a second source and an unplanned charge each stop the frequency map; null control, "
+        "a clean interval, an open window and a room source do not", all(_la_hz) and not any(_la_hz_clean), f"{_la_hz} {_la_hz_clean}")
+
+
+def _la_settled(split):
+    """The splits ``_record_accuracy`` judges the frequency sample and the lift on, the plan in force being hot water."""
+    c, seen = _la_coord(entry_id="la_split"), []
+    c._current_action, c._measured_power = {"power": 0.0, "dhw_power": 3.0, "dhw_heating": True}, 3.0
+    c._pending_prediction = None if split is None else {"when": _LA_T0 - _la_td(minutes=30), "split": split, "power": 3.0}
+    _la_dt.freeze(_LA_T0)
+    try:
+        with _la_mock.patch.object(_la_cm, "_freq_fold_blocked", lambda _c, s: seen.append(tuple(s)) or True), \
+                _la_mock.patch.object(_la_cm, "_fold_flow_lift", lambda _c, s: seen.append(tuple(s))), \
+                _la_mock.patch.object(type(c), "_freq_entity_reading", lambda self: (50.0, 20.0, 90.0, "x")):
+            c._record_accuracy()
+        return seen, c._commanded_split()
+    finally:
+        _la_dt.freeze(None)
+
+
+_la_judged = [_la_settled((3.0, 0.0)), _la_settled(None)]
+R.check("... both are judged on the closing interval's split, and the frequency sample on the plan in force where nothing was pending",
+        _la_judged[0][0] == [(3.0, 0.0)] * 2 and _la_judged[1][0] == [tuple(_la_judged[1][1])] != [(3.0, 0.0)], f"{_la_judged}")
+
+
+# D7-s2-04. The aperture is a ratio to its own sensor's sun.
+def _la_sun(irradiance=500.0, **facts):
+    c = _la_coord(entry_id="la_sun", solar_aperture_learning_enabled=True, **{_la_c.CONF_SOLAR_RADIATION_ENTITY: "sensor.sun"})
+    with _la_facts(**facts):
+        c._fold_solar_aperture(_la_ns(solar_radiation=irradiance), 0.3, 0.25)
+    return c._solar_aperture["n"]
+
+
+_la_sunny = [_la_sun(**_la_stale(_la_c.CONF_SOLAR_RADIATION_ENTITY)), _la_sun(), _la_sun(room_source_releasing=True), _la_sun(_la_cm.SOLAR_APERTURE_MIN_IRRADIANCE)]
+R.check("D7-s2-04: an unusable solar sensor teaches no aperture; null control, a fresh one does, room heat accounted",
+        _la_sunny == [0.0, 1.0, 1.0, 1.0], f"{_la_sunny}")
+
+
+# D2-s3-03, D2-s2-02. The capacity envelope: measured heat, a space interval, read at the lift it was taken at.
+def _la_envelope(measured, dhw_curve, split):
+    cfg = {_la_c.CONF_THERMAL_POWER_ENTITY: "sensor.heat"} if measured else {}
+    c = _la_coord(entry_id="la_env", capacity_curve_enabled=True, **cfg)
+    c._measured_power, c._current_action = 3.0, {"power": split[0], "dhw_power": split[1], "dhw_heating": split[1] > 0.0}
+    with _la_mock.patch.object(type(c), "_commanded_power", lambda self: 1e3):
+        refused = c._fold_cop_evidence(3.0, 3.0, 9.0 if measured else None, (3.0, dhw_curve, 48.0 if dhw_curve else None))
+    return refused, sum(n for _kw, n in c._capacity_envelope.values())
+
+
+_la_env = [_la_envelope(False, False, (3.0, 0.0)), _la_envelope(True, True, (0.0, 3.0)), _la_envelope(True, False, (0.0, 3.0)),
+           _la_envelope(True, False, (3.0, 0.0)), _la_envelope(True, False, _la_at)]
+R.check("D2-s3-03, D2-s2-02: an estimated heat and a hot-water interval, its mode observed or not, book no capacity sample; "
+        "null control, a measured space interval books one", [n for _r, n in _la_env] == [0, 0, 0, 1, 1], f"{_la_env}")
+
+
+def _la_shortfall(outdoor, load, **cfg):
+    """Per cent the cap sits under the rating after five healthy full-power intervals charging the buffer at 50 °C."""
+    c = _la_coord(entry_id="la_cap", capacity_curve_enabled=True, **cfg)
+    p, st = c._ctx._thermal_params, c._ctx._current_state
+    st.outdoor_temperature, st.buffer_tank_temperature, p_max = outdoor, 50.0, float(p.max_electrical_power)
+    outlet = _la_cm.charging_outlet_c(50.0, p.charge_offset_space_k, p.pump_max_outlet_c) if hasattr(_la_cm, "charging_outlet_c") else 55.0
+    c._measured_power = p_max * load
+    with _la_mock.patch.object(type(c), "_commanded_power", lambda self: p_max):
+        for _ in range(_la_c.CAPACITY_MIN_SAMPLES + 5):
+            c._fold_capacity_envelope(c._thermal_model.compute_cop(outdoor, flow_temp=outlet))
+    caps = c._capacity_caps(np.array([outdoor]))
+    return 0.0 if caps is None else 100.0 * (1.0 - float(caps[0]) / p_max)
+
+
+_LA_OUT = (-12.0, -6.0, 0.0, 6.0, 12.0)
+_la_valve = [_la_shortfall(t, 1.0, mixing_valve_mode=m) for t in _LA_OUT for m in ("manual", "smart_read", "smart_write")]
+_la_direct = [_la_shortfall(t, 1.0) for t in _LA_OUT]
+_la_weak = [_la_shortfall(t, 0.6, mixing_valve_mode="manual") for t in _LA_OUT]
+R.check("D2-s2-02: behind a valve a healthy pump is capped at its rating, its evidence read at the outlet it was taken at; null "
+        "control, a direct plant likewise, and a pump delivering 60 % is still capped 40 % down",
+        max(_la_valve) < 1e-6 and max(_la_direct) < 1e-6 and all(abs(v - 40.0) < 0.5 for v in _la_weak),
+        f"valve {max(_la_valve):.4f} % direct {max(_la_direct):.4f} % weak {_la_weak}")
+
+# D2-s3-04 and the hot-water lead. A changed sensor voids what was fitted on it, over a real save and load.
+_LA_ON = {"curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set"}
+
+
+def _la_teach(c):
+    c._apply_house_heat_loss_scale(1.3), c._apply_cop_scale(1.2), c._apply_buffer_cooling_rate(c._buffer_cooling_rate * 1.5)
+    c._house_heat_loss_samples = c._cop_samples = c._buffer_cooling_samples = 60
+    c._solar_aperture["scale"], c._curve_learner.bias = 1.4, -1.0
+    c._internal_gains_profile, c._capacity_envelope = [0.4] * 24, {1: [6.0, 40], 2: [5.0, 0]}
+    c._cop_baseline[(2, False)] = [3.0, 30]
+    c._flow_bias.bias_k, c._flow_bias.samples = 4.0, 60
+    c._flow_bias.charge_space.samples, c._flow_bias.charge_dhw.samples = [6.0] * 40, [9.0] * 40
+    c._defrost.factors[0][0] = 0.8
+    d = c._dhw_learner
+    d.hourly_profile, d.draw_stats.reservoirs["06:00-09:00"] = d.normalize_profile([1.0] * 12 + [3.0] * 12), [2.5]
+    d.standby.apply(d.standby.rate * 1.4)
+
+
+def _la_known(c):
+    d, b = c._dhw_learner, c._flow_bias
+    return {"house loss": c._house_heat_loss_scale, "aperture": c._solar_aperture["scale"], "gains": c._internal_gains_profile,
+            "curve": c._curve_learner.bias, "cop": c._cop_scale, "envelope": c._capacity_envelope, "baseline": c._cop_baseline,
+            "defrost": c._defrost.factors[0][0], "flow bias": b.bias_k, "space offset": b.charge_space.samples,
+            "tank offset": b.charge_dhw.samples, "buffer": round(c._buffer_cooling_rate, 9), "profile": [round(x, 9) for x in d.hourly_profile],
+            "standby": round(d.standby.rate, 9), "draws": d.draw_stats.reservoirs}
+
+
+async def _la_store(c, verb):
+    if verb == "load":
+        d = c._dhw_learner
+        for load in (d.async_load_profile, d.async_load_draws, c._async_load_thermal_learning, c._async_load_accuracy):
+            await load()
+    else:
+        await _la_cm._async_save_restored(c)
+
+
+def _la_swap(key, snapshot=False):
+    """The learned names that survive ``key``'s entity changing: over a reload, or restored from the old sensor's snapshot."""
+    old = _la_coord(entry_id=f"la_{key}_{snapshot}", **_LA_ON)
+    _la_teach(old)
+    taught = _la_known(old)
+    new = _la_coord(entry_id=f"la_{key}_{snapshot}", **_LA_ON, **({key: "sensor.other"} if key else {}))
+    fresh = _la_known(new)
+    if snapshot:
+        new._apply_learner_payloads(_la_json.loads(_la_json.dumps(old._learner_snapshot_payloads())))
+    else:
+        _la_aio.run(_la_store(old, "save"))
+        _la_aio.run(_la_store(new, "load"))
+    got = _la_known(new)
+    assert not [n for n in got if got[n] not in (taught[n], fresh[n])], got
+    return {n for n in got if got[n] == taught[n]}
+
+
+_la_all = set(_la_known(_la_coord()))
+_LA_VOIDS = {
+    _la_c.CONF_INDOOR_TEMP_ENTITY: {"house loss", "aperture", "gains", "curve"},
+    _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house loss", "aperture", "gains", "cop", "envelope", "baseline", "defrost", "flow bias",
+                                     "space offset", "tank offset"},
+    _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"cop", "envelope", "baseline", "flow bias", "space offset", "tank offset"},
+    _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer", "space offset"},
+    _la_c.CONF_DHW_TEMP_ENTITY: {"profile", "standby", "draws", "tank offset"},
+}
+_la_kept = {k: _la_swap(k) for k in _LA_VOIDS}
+_la_snap = {k: _la_swap(k, True) for k in _LA_VOIDS}
+R.check("D2-s3-04: a changed indoor, outdoor, supply, buffer or tank sensor voids every learner fitted on it, over a reload and "
+        "out of a snapshot, and no other; null control, an unchanged install keeps all fifteen",
+        all(_la_kept[k] == _la_snap[k] == _la_all - void for k, void in _LA_VOIDS.items())
+        and _la_swap(None) == _la_swap(None, True) == _la_all and len(_la_all) == 15,
+        f"kept wrongly {({k[:12]: sorted((_la_kept[k] | _la_snap[k]) & v) for k, v in _LA_VOIDS.items()})}")
+
+
+def _la_adopts(drop):
+    """Whether a load writes the store back at once, its record lacking the sensors ``drop``."""
+    old = _la_coord(entry_id="la_adopt")
+    _la_aio.run(old._async_save_thermal_learning())
+    doc = _la_aio.run(old._thermal_learning_store.async_load())
+    doc["heat_loss_zone_entities"] = {k: v for k, v in doc["heat_loss_zone_entities"].items() if k not in drop}
+    _la_aio.run(old._thermal_learning_store.async_save(doc))
+    new, saves = _la_coord(entry_id="la_adopt"), []
+
+    async def save():
+        saves.append(1)
+
+    new._async_save_thermal_learning = save
+    _la_aio.run(new._async_load_thermal_learning())
+    return len(saves)
+
+
+R.check("... an earlier release's record, two sensors long, is completed at its first load; null control, a whole one is not rewritten",
+        [_la_adopts(set(_LA_VOIDS) - {_la_c.CONF_INDOOR_TEMP_ENTITY}), _la_adopts(())] == [1, 0])
+_la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
+_la_proof = [len(_la_cm.swapped_learners(w, _la_ids)) for w in (
+    None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
+    {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
+R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [5, 5], f"{_la_proof}")
+_la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
+_la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
+R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(
+    _la_doc, _la_was, dict(_la_cm.learner_entities({}), **{_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.new"})) == {"house_heat_loss_scale": 1.3, "cop_scale": 1.2})
+_la_pre = _la_coord(entry_id="la_pre")
+_la_pre_doc = {k: v for k, v in _la_pre._dhw_learner.payload().items() if k != "tank_entity"} | {"cooling_rate": 0.4}
+_la_pre._dhw_learner.apply_payload(_la_pre_doc)
+with _la_mock.patch("heatpump_optimizer.dhw_learning._LOGGER.warning") as _la_said:
+    _la_pre._dhw_learner.apply_payload({**_la_pre_doc, "tank_entity": "sensor.tank"})
+    _la_quiet = _la_said.call_count
+    _la_pre._dhw_learner.apply_payload({"cooling_rate": 0.9, "tank_entity": "sensor.old"})
+R.check("... a hot-water record from before the id is this sensor's, and another sensor's is refused aloud",
+        _la_pre._dhw_learner.standby.rate == 0.4 and (_la_quiet, _la_said.call_count) == (0, 1),
+        f"{_la_pre._dhw_learner.standby.rate}")
+
+
+# D17-s1-02. The pump's own heaters and the house learner, on a metered pump.
+def _la_house(drawn, latched=False, asked=2.0, **flags):
+    """(house samples over five dark intervals, the power each replays) with the plan asking ``asked`` kW of space heat."""
+    c = _la_coord(entry_id="la_house")
+    st = c._ctx._current_state
+    st.outdoor_temperature, st.room_temperature, st.solar_radiation = -5.0, 21.0, 0.0
+    c._current_action, c._measured_power, c._immersion_active = {"power": asked, "heat_pump_on": asked > 0.0}, drawn, latched
+    c._pump_signals = _la_ps.PumpSignals(electric_heat=_la_ps.PumpElectricHeat(**flags))
+    power = c._interval_space_power()
+    try:
+        with _la_facts():
+            for i in range(6):
+                _la_dt.freeze(_LA_T0 + _la_td(minutes=30 * i))
+                _la_aio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+    finally:
+        _la_dt.freeze(None)
+    return c._house_heat_loss_samples, power
+
+
+_la_cop = _la_coord()._thermal_model.compute_cop(-5.0)
+_la_el = {"backup": _la_house(5.0, backup_heater=True), "backup latched": _la_house(5.0, True, backup_heater=True),
+          "booster": _la_house(5.0, dhw_booster=True), "both": _la_house(5.0, backup_heater=True, dhw_booster=True),
+          "latch alone": _la_house(2.1, True), "backup alone": _la_house(3.0, asked=0.0, backup_heater=True), "off": _la_house(2.1, backup_heater=False, dhw_booster=False),
+          "backup, pump under the plan": _la_house(0.5, backup_heater=True)}
+R.check("D17-s1-02: the house learner keeps running beside the backup heater, whose draw over the plan replays at a COP of 1, and "
+        "beside the booster, whose draw is no space heat; null control, no element replays the meter, an element nobody "
+        "names, both at once and a pump off its plan teach nothing",
+        {k: v[0] for k, v in _la_el.items()} == {"backup": 5, "backup latched": 5, "booster": 5, "both": 0, "latch alone": 0, "backup alone": 5, "off": 5,
+                                                 "backup, pump under the plan": 0}
+        and abs(_la_el["backup"][1] - (2.0 + 3.0 / _la_cop)) < 1e-9 and abs(_la_el["backup alone"][1] - 3.0 / _la_cop) < 1e-9 and _la_el["booster"][1] == 2.0 and _la_el["off"][1] == 2.1, f"{_la_el}")
+
+
+with _la_mock.patch.object(_la_cm, "COP_TRACKING_ERROR_GATE", 0.25):
+    _la_gate = [_la_house(2.5)[1], _la_house(2.51)[1]]
+R.check("... and a draw exactly at the tracking gate is still the plan's", _la_gate == [2.5, None], f"{_la_gate}")
+
+
+_la_short = _la_coord(entry_id="la_short")
+_la_short._current_action, _la_short._measured_power = {"power": 0.2, "dhw_power": 2.8, "heat_pump_on": True}, 2.4
+R.check("... and a draw short of the plan's hot water leaves the rooms nothing, never less", _la_short._interval_space_power() == 0.0,
+        f"{_la_short._interval_space_power()}")
+
+
+def _la_dusk(sun, irradiance_learning=True, **facts):
+    """Aperture samples the house learner books over one interval of ``sun`` W/m2, its heat metered."""
+    c = _la_coord(entry_id="la_dusk", solar_aperture_learning_enabled=irradiance_learning, **{
+        _la_c.CONF_SOLAR_RADIATION_ENTITY: "sensor.sun", _la_c.CONF_THERMAL_POWER_ENTITY: "sensor.heat"})
+    st = c._ctx._current_state
+    st.outdoor_temperature, st.room_temperature, st.solar_radiation = -5.0, 21.0, sun
+    c._current_action, c._measured_power, c._flow_bias.heat_output_kw = {"power": 2.0, "heat_pump_on": True}, 2.0, 6.0
+    try:
+        with _la_facts(**facts):
+            for i in range(2):
+                _la_dt.freeze(_LA_T0 + _la_td(minutes=30 * i))
+                _la_aio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+    finally:
+        _la_dt.freeze(None)
+    return c._solar_aperture["n"]
+
+
+_la_dusks = [_la_dusk(400.0), _la_dusk(400.0, tail=_la_cm.UNMETERED_POWER_FREEZE if hasattr(_la_cm, "UNMETERED_POWER_FREEZE") else _la_tm.UNMETERED_POWER_FREEZE),
+             _la_dusk(0.0), _la_dusk(400.0, **_la_stale(_la_c.CONF_SOLAR_RADIATION_ENTITY))]
+R.check("D7-s2-04: the house learner's sunlit interval teaches the aperture, a metered heat lifting the unmetered-power freeze; "
+        "null control, a dark one and a stale solar sensor do not", _la_dusks == [1.0, 1.0, 0.0, 0.0], f"{_la_dusks}")
+
+
+# D14-s3-11. The COP notice prices a month only once the ledger has one.
+def _la_notice(hours, kwh=30.0):
+    c = _la_coord(entry_id="la_cop")
+    now = _la_datetime(2026, 1, 1, 0, 30, tzinfo=_la_tz.utc) + _la_td(hours=hours)
+    c._prices, c._measured_cop.cop = [{"total": 2.0}], 2.4
+    c._ledger._month(_la_led.month_key(now)).update(
+        lines={"spot": {"kwh": kwh, "sek": 0.0}}, meta={_la_led.SETTLED_HOURS_META: {"sum": hours, "count": 4}})
+    _la_dt.freeze(now)
+    try:
+        with _la_mock.patch.object(_la_cm._LOGGER, "warning") as said:
+            c._raise_cop_issue(3.0)
+    finally:
+        _la_dt.freeze(None)
+    assert round(said.call_args.args[1], 6) == 20.0, said.call_args  # the log's per cent, as the notice's
+    issue = [i[2] for i in c.hass.issues if i[1] == "cop_degradation"][0]
+    return issue["translation_key"], issue["translation_placeholders"].get("cost_month")
+
+
+_la_cost = [_la_notice(0.5), _la_notice(23.75), _la_notice(24.0, 0.0), _la_notice(24.0), _la_notice(372.0), _la_notice(24.0, 0.5)]
+R.check("D14-s3-11: the COP notice states no monthly cost under a day of settled hours or with no draw booked; null control, from "
+        "a day on the month is scaled by its own hours (30 kWh x 744/24 h x 2.0 x 20 %)",
+        _la_cost == [("cop_degradation_no_cost", None)] * 3 + [("cop_degradation", "372"), ("cop_degradation", "24"), ("cop_degradation", "6")], f"{_la_cost}")
+_la_pkg = _la_Path(_la_cm.__file__).parent
+_la_texts = [_la_json.loads(f.read_text(encoding="utf-8"))["issues"].get("cop_degradation_no_cost", {}).get("description", "{cost_month}")
+             for f in (_la_pkg / "strings.json", *sorted((_la_pkg / "translations").glob("*.json")))]
+R.check("... and its text names the shortfall and no cost in every language", len(_la_texts) == 7 and all(
+    "{shortfall_percent}" in t and "{cost_month}" not in t and "{currency}" not in t for t in _la_texts), f"{_la_texts}")
+
+
+# D14-s2-82. A restart keeps the curve learner's open day.
+def _la_day(margin, restart_h):
+    """(streak, bias, resets) after one day read at 06, 12 and 18 h and closed at midnight, a restart before ``restart_h``."""
+    lr = _la_cl.CurveLearner(comfortable_days=_la_cl.DAYS_PER_STEP - 1, _last_day="2026-01-14")
+    c = _la_coord(entry_id="la_day", **_LA_ON)
+    c._curve_learner = lr
+    floor = lambda t: float(c._ctx._opt_config.get_temp_bounds(t.hour, when=t)[0])  # noqa: E731
+    saved = _la_json.dumps(c._thermal_learning_payload())
+    for day, hour, m in ((15, 6, margin), (15, 12, 1.0), (15, 18, 1.0), (16, 0, 1.0)):
+        when = _la_datetime(2026, 1, day, hour, tzinfo=_la_tz.utc)
+        if restart_h == (day, hour):
+            c = _la_coord(entry_id="la_day", **_LA_ON)
+            c._load_t4b_learners(_la_json.loads(saved))
+        st = c._ctx._current_state
+        st.room_temperature = st.upper_floor_temperature = st.lower_floor_temperature = floor(when) + m
+        with _la_facts():
+            if c._track_curve_comfort(when):  # the cycle saves exactly when told to
+                saved = _la_json.dumps(c._thermal_learning_payload())
+    return c._curve_learner.comfortable_days, round(c._curve_learner.bias, 6), c._curve_learner.resets
+
+
+_LA_MORNINGS, _LA_CUTS = (-0.5, -0.1, 0.1, 0.25, 0.31), ((15, 12), (15, 18), (16, 0), None)
+_la_days = {(m, h): _la_day(m, h) for m in _LA_MORNINGS for h in _LA_CUTS}
+_la_cut = [k for k in _la_days if _la_days[k] != _la_days[(k[0], None)]]
+R.check("D14-s2-82: a day cut by a restart closes as an uncut one over 20 cells of morning margin and restart hour; null control, "
+        "a comfortable morning steps the bias down and a near miss does not",
+        not _la_cut and _la_days[(0.31, None)][1] == -_la_cl.STEP_K and _la_days[(0.1, None)][1] == 0.0, f"{len(_la_cut)} differ: {_la_cut}")
+_la_live = _la_coord(entry_id="la_live", **_LA_ON)
+_la_live._curve_learner.observe(_LA_T0, 0.4)
+_la_week_old = {"thermal_learning": {**_la_live._thermal_learning_payload(), "curve_learner": {
+    "bias": -0.4, "open_day": "2026-01-08", "open_worst": -2.0}}}
+_la_live._apply_learner_payloads(_la_week_old)
+R.check("... and a snapshot restores the bias, never the open day it was taken on",
+        (_la_live._curve_learner.bias, _la_live._curve_learner.open_day, _la_live._curve_learner.open_worst) == (-0.4, "2026-01-15", 0.4),
+        f"{_la_live._curve_learner}")
+_la_l = _la_cl.CurveLearner()
+_la_saves = [_la_l.observe(_LA_T0 + _la_td(hours=h), m) for h, m in ((0, 1.0), (1, 0.9), (2, 0.3), (3, 0.29), (4, 0.2), (5, 0.0), (6, -1.0), (24, 1.0))]
+R.check("... a save is owed when the day opens or its verdict moves, not on every lower reading",
+        _la_saves == [True, False, False, True, False, True, False, True], f"{_la_saves}")
+
+
+_la_missed = _la_cl.CurveLearner(bias=-1.0, open_day="2026-01-15", open_worst=-0.2)
+_la_touch = (_la_missed.observe(_LA_T0, 0.0), _la_missed.bias, _la_missed.resets)
+R.check("... a touch of the floor under a bias resets it at once and owes a save, the open day already a miss",
+        _la_touch == (True, 0.0, 1), f"{_la_touch}")
+
+
+def _la_books(**how):
+    """What the tracker answers and books for one comfortable reading."""
+    c = _la_coord(entry_id="la_books", **{**_LA_ON, **how.get("cfg", {})})
+    st = c._ctx._current_state
+    st.room_temperature = st.upper_floor_temperature = st.lower_floor_temperature = how.get("room", 23.0)
+    if how.get("no_floor"):
+        c._ctx._opt_config.get_temp_bounds = None
+    with _la_facts(**how.get("facts", {})):
+        return c._track_curve_comfort(_LA_T0), c._curve_learner.open_day
+
+
+_la_booked_days = [_la_books(), _la_books(cfg={"curve_learning_enabled": False}), _la_books(facts={"away": True}), _la_books(no_floor=True), _la_books(room=float("nan"))]
+R.check("... and nothing is booked or saved with the learner off, frozen, or without a floor or a zone to read; null control, a reading books",
+        _la_booked_days == [(True, "2026-01-15")] + [(False, "")] * 4, f"{_la_booked_days}")
+
+
+def _la_cycle_saves(moved):
+    """Thermal-store saves of one cycle's state update, the tracker answering ``moved``."""
+    c, saves = _la_coord(entry_id="la_saves", **_LA_ON), []
+
+    async def save():
+        saves.append(1)
+
+    c._async_save_thermal_learning = save
+    with _la_mock.patch.object(type(c), "_track_curve_comfort", lambda self, now: moved):
+        _la_aio.run(c._update_current_state())
+    return len(saves)
+
+
+R.check("... and the cycle saves the store when the tracker owes it, not otherwise", (_la_cycle_saves(True), _la_cycle_saves(False)) == (1, 0))
+
+
+# D6-s1-83 and duty-learner-not-restored. A snapshot brings back every learner.
+def _la_put(c, v):
+    rec = _la_ds.record_for(c)
+    rec.loaded = True
+    rec.learner.directions["dhw_space"].k = 3.0 * v
+    slots = _la_rs.states_for(c)
+    if v == 2:
+        slots["b"] = _la_rs.SlotState(coeff_kw_per_k=0.9, coeff_samples=9, coeff_moments=(1.0,) * 5, tau_h=9.0, tau_samples=9)
+        rec.learner.episode, rec.approach_ep = _la_ds.Episode(_LA_T0, "dhw_space"), object()
+    slots["a"] = _la_rs.SlotState(coeff_kw_per_k=0.1 * v, coeff_samples=10 * v, tau_h=2.0 * v, tau_samples=5 * v, stored_kwh=1.0 * v)
+    c._cop_baseline = {(5, False): [3.0 + v / 10, 7 * v]} | ({(6, False): [3.0, 9]} if v == 2 else {})
+
+
+def _la_got(c):
+    st = _la_rs.states_for(c)["a"]
+    return (_la_ds.record_for(c).learner.directions["dhw_space"].k, st.coeff_kw_per_k, st.coeff_samples, st.tau_h, st.tau_samples,
+            dict(c._cop_baseline))
+
+
+def _la_roll(strip=()):
+    c = _la_coord(entry_id="la_roll", room_source_a_kind="stove")
+    _la_put(c, 1)
+    before, snap = _la_got(c), {k: v for k, v in _la_json.loads(_la_json.dumps(c._learner_snapshot_payloads())).items() if k not in strip}
+    _la_put(c, 2)
+    drifted = _la_got(c)
+    c._apply_learner_payloads(snap)
+    _la_aio.run(_la_cm._async_save_restored(c))
+    disk = _la_aio.run(_la_ds.record_for(c).store.async_load()) or {}
+    if not strip:
+        assert _la_rs.states_for(c)["b"] == _la_rs.SlotState() and (
+            _la_ds.record_for(c).learner.episode, _la_ds.record_for(c).approach_ep) == (None, None), _la_rs.states_for(c)
+    return before, drifted, _la_got(c), _la_rs.states_for(c)["a"].stored_kwh, disk.get("directions", {}).get("dhw_space", {}).get("k")
+
+
+_la_b, _la_d, _la_r, _la_heat, _la_disk = _la_roll()
+_la_old = _la_roll(("duty_switch", "room_source"))
+R.check("D6-s1-83, D6-s11-14 (duty-learner-not-restored): a snapshot brings back the duty switch, the room source's coefficient and "
+        "decay time and the COP baseline, and stores the duty switch; the room's stored heat stays this hour's; null control, "
+        "a snapshot from before the two stores leaves both as they are",
+        _la_r == _la_b != _la_d and _la_heat == 2.0 and _la_disk == 3.0 and _la_old[2] == (*_la_d[:5], _la_b[5]),
+        f"survivors={sum(a != b for a, b in zip(_la_r, _la_b))} {_la_r} heat={_la_heat} disk={_la_disk} old={_la_old[2]}")
+_la_unread = _la_coord(entry_id="la_unread")
+_la_aio.run(_la_ds.record_for(_la_unread).store.async_save({"directions": {"kept": 1}}))
+_la_unread_payload = _la_unread._learner_snapshot_payloads()
+_la_aio.run(_la_cm._async_save_restored(_la_unread))
+R.check("... a duty-switch record not read yet is left out of the snapshot and never written over",
+        "duty_switch" not in _la_unread_payload and _la_aio.run(_la_ds.record_for(_la_unread).store.async_load()) == {"directions": {"kept": 1}},
+        f"{sorted(_la_unread_payload)}")
+
+_la_again = _la_coord(entry_id="la_unread")
+_la_aio.run(_la_ds.record_for(_la_unread).store.async_save({"directions": {
+    n: _la_ds.Direction(k=2.0, kept_w=1.0).stored_row() for n in _la_ds.DIRECTIONS}}))
+_la_aio.run(_la_ds.async_load(_la_ds.record_for(_la_again)))
+R.check("... and setup reads it, so the first snapshot holds it",
+        _la_again._learner_snapshot_payloads()["duty_switch"]["directions"]["dhw_space"]["k"] == 2.0)
+
+# The D12 matrix over the axes this group reaches: every supported setup keeps its evidence, and voids it alike.
+_LA_AXES = {
+    "zones": ({}, {"two_zone_mode": "on", _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.low"}),
+    "valve": ({}, {"mixing_valve_mode": "manual"}, {"mixing_valve_mode": "smart_write"}),
+    "tank": ({}, {_la_c.CONF_DHW_TEMP_ENTITY: None}),
+    "meter": ({}, {_la_c.CONF_POWER_ENTITY: None}, {_la_c.CONF_THERMAL_POWER_ENTITY: "sensor.heat"}),
+    "room source": ({}, {"room_source_a_kind": "stove"}),
+}
+
+
+def _la_setup(n, picks, key):
+    """The learned names one setup keeps over a save and a load, ``key``'s entity changing between them."""
+    cfg = {**_LA_ON, "capacity_curve_enabled": True, "solar_aperture_learning_enabled": True}
+    for pick in picks:
+        cfg |= pick
+    old = _la_coord(entry_id=f"la_m{n}", **cfg)
+    _la_teach(old)
+    taught = _la_known(old)
+    _la_aio.run(_la_store(old, "save"))
+    new = _la_coord(entry_id=f"la_m{n}", **cfg, **({key: "sensor.other"} if key else {}))
+    _la_aio.run(_la_store(new, "load"))
+    got = _la_known(new)
+    return {k for k in got if got[k] == taught[k]}
+
+
+_la_grid = list(_la_product(*_LA_AXES.values()))
+_la_whole = [n for n, p in enumerate(_la_grid) if _la_setup(n, p, None) != _la_all]
+_la_moved = [n for n, p in enumerate(_la_grid)
+             if _la_setup(n, p, _la_c.CONF_OUTDOOR_TEMP_ENTITY) != _la_all - _LA_VOIDS[_la_c.CONF_OUTDOOR_TEMP_ENTITY]]
+R.check("D12: in 72 setups over zones, valve, tank, meter and room source a changed outdoor sensor voids its ten learners alone; "
+        "null control, an unchanged setup keeps all fifteen",
+        len(_la_grid) == 72 and not _la_whole and not _la_moved, f"{len(_la_grid)} setups, lost {_la_whole}, wrong {_la_moved}")
+
+# The mutation survivor 39de6bac: cost_accuracy with nothing paired.
+_la_tr = _la_acc.AccuracyTracker()
+_la_none = _la_tr.cost_accuracy()
+_la_tr.record(_la_acc.AccuracySample(when=_LA_T0.isoformat(), predicted_cost=12.0, actual_cost=10.0))
+R.check("cost accuracy is None with no paired cost, and the signed percentage with one (39de6bac)",
+        _la_none is None and _la_tr.cost_accuracy() == 20.0, f"{_la_none} {_la_tr.cost_accuracy()}")
+
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

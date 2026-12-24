@@ -513,7 +513,7 @@ _nh_curve = {}
 for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
                                ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
     _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
-    _nh_curve[_nh_k] = _nh_c._curve_day_worst
+    _nh_curve[_nh_k] = _nh_c._curve_learner.open_worst
 R.check(
     "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
     "list with no indoor sensor (17.25 less the 19.0 floor), from the indoor reading with one, "
@@ -2774,7 +2774,7 @@ def _rs_live(**extra):
 
 
 _rs_f = _rs_live()
-_rs_co._fold_flow_lift(_rs_f, _rs_t0, _rs_f._commanded_split())
+_rs_co._fold_flow_lift(_rs_f, _rs_f._commanded_split())
 _rs_b = _rs_live()
 _rs_b._last_buffer_temp_sample, _rs_b._last_buffer_sample_time, _rs_b._buffer_heating_since_sample = 50.0, _rs_t0, False
 _wp_dt.freeze(_rs_t0 + timedelta(hours=1))

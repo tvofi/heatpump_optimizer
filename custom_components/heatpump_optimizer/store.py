@@ -496,6 +496,13 @@ _ARMED = "an entity without its baseline value, or a value without its entity, r
 #: for the next run to be added (``timedelta.max`` is ~270 times as long).
 _SPAN_MAX_H = (datetime.max - datetime.min) // timedelta(hours=1)
 
+#: ``fabric_learning.SENSOR_LEARNERS``' keys: the sensors learned evidence is fitted on.
+_LEARNER_SENSORS = (c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY, c.CONF_OUTDOOR_TEMP_ENTITY,
+                    c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_DHW_TEMP_ENTITY)
+
+#: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
+_SENSOR_ID = Domain("text", null=True)
+
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
         "buffer_cooling_rate": Domain("real", _POS),  # tank-dependent clamp inside this
@@ -509,11 +516,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "house_heat_loss_basis": Domain("choice", choices=c.HEAT_LOSS_BASES, unread=(
             "earned at the first measured-heat fold, else re-derived from the configured "
             "meters on save; the load reads it to void evidence on an earlier basis")),
-        # R10-HOTFIX-LEARNER-INPUTS: the zone sensors each heat-loss learner was fitted on.
-        "heat_loss_zone_entities/~": Domain("choice", choices=(c.CONF_INDOOR_TEMP_ENTITY, c.CONF_LOWER_FLOOR_TEMP_ENTITY)),
-        "heat_loss_zone_entities/*": Domain("text", null=True, unread=(
-            "re-derived from the configured zone sensors on save; the load reads it to void "
-            "a learner whose sensor changed")),
+        # R10-HOTFIX-LEARNER-INPUTS, D2-s3-04: the sensors the evidence here was fitted on.
+        "heat_loss_zone_entities/~": Domain("choice", choices=_LEARNER_SENSORS),
+        "heat_loss_zone_entities/*": _SENSOR_ID,
         c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX),
         **{f"{k}_samples": _COUNT for k in ("buffer_cooling", "house_heat_loss", "lower_floor_loss", "cop")},
         # MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 before rounding.
@@ -552,6 +557,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "curve_learner/bias": Domain("real", BIAS_MIN, BIAS_MAX),
         "curve_learner/comfortable_days": _COUNT, "curve_learner/resets": _COUNT,
         "curve_learner/last_day": _DAY0, "curve_learner/last_step_at": _AT0,
+        "curve_learner/open_day": _DAY0, "curve_learner/open_worst": Domain("real", null=True),
         "freq_map/~": Domain("int", 0, FREQ_DECILES - 1),
         "freq_map/*/0": Domain("real", _POS, FREQ_MAX_KW_PER_HZ, whole=_BUCKET),
         "freq_map/*/1": _COUNT._replace(whole=_BUCKET),
@@ -580,6 +586,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "accuracy": {
         **{f"accuracy/{k}": d for k, d in _ACCURACY.items()},
         "dhw_accuracy": "accuracy/accuracy",
+        "learner_entities/~": Domain("choice", choices=_LEARNER_SENSORS), "learner_entities/*": _SENSOR_ID,
         "defrost/version": Domain("int", STORE_VERSION, STORE_VERSION),
         "defrost/factors/#/#": Domain("real", DERATE_MIN, DERATE_MAX, whole=_BUCKET_CELLS),
         "defrost/duty/#/#": Domain("real", 0.0, 1.0, whole=_BUCKET_CELLS),
@@ -679,12 +686,13 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"{k}/#": _DHW_INTENSITY for k in ("hourly_profile", "profile_weekday", "profile_weekend")},
         **{f"{k}_samples": _COUNT for k in ("profile_weekday", "profile_weekend", "cooling")},
         "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
+        "tank_entity": _SENSOR_ID,
         "updated_at": _AT,
     },
     "dhw_draws": {
         "reservoirs/~": _TEXT, "open_label": Domain("text", null=True),
         "reservoirs/*/#": _Z._replace(order_free="DrawStats.quantile reads a window's events as a multiset"),
-        "open_date": _DAY0, "open_kwh": _Z,
+        "open_date": _DAY0, "open_kwh": _Z, "tank_entity": _SENSOR_ID,
     },
     "dhw_legionella": {
         # The attempt and its peak are one record: the peak is read only
@@ -828,7 +836,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "snapshots/#/accuracy/lead_sigma/~": Domain(
             "choice", choices=tuple(f"{h:g}h" for h in LEAD_BUCKETS)),
         "snapshots/#/accuracy/lead_sigma/*": _Z,
-        **{f"snapshots/#/learners/{k}": k for k in ("thermal_learning", "dhw_profile", "dhw_draws")},
+        **{f"snapshots/#/learners/{k}": k for k in (
+            "thermal_learning", "dhw_profile", "dhw_draws", "duty_switch", "room_source")},
         "snapshots/#/learners/price_model": "price_model/model",
         **{f"snapshots/#/learners/{k}": f"accuracy/{k}" for k in ("accuracy", "comfort", "defrost")},
         "bias_days": _COUNT, "last_day": _DAY0, "streak_started": _DAY0,
