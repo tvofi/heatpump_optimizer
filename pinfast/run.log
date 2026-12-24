@@ -68,3 +68,6 @@
 17:40:13 crash only custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP under tests/config_flow_steps.py: TypeError: unsupported format string passed to NoneType.__format__
 17:40:34 KILLED custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF by tests/features_inputs.py (44s): null control: an entry with no groups, or with good ones, logs nothing
 17:41:13 KILLED custom_components/heatpump_optimizer/zone_groups.py:30 CONST by tests/features_inputs.py (45s): the reader refuses each payload one step outside a rule, naming the rule; the most groups is the most room thermometers
+17:42:54 harmless comment under tests/features_surface.py: LIVES 80s
+17:42:54 KILLED custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF by tests/features_surface.py (83s): an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798); D6-s11-06: with no hot-water wind
+17:42:54 KILLED custom_components/heatpump_optimizer/services.py:983 GUARD_OFF by tests/features_surface.py (82s): assign_entity lead: a sensor the options page calls shared with a room heat source is refused, naming the slot that holds it; its own sensor, no source, a clear

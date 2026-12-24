@@ -29,6 +29,16 @@
     "old": "        return False",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/quiet_windows.py:_hot_water_week GUARD_OFF 26427e9a": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if not dhw_enabled_from_config(config):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/services.py:_refuse_shared_entity GUARD_OFF 42a09f00": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if shared({**stored, key: entity_id}) - shared(stored):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:<module> CONST eb16c38c": {
     "killed_by": "tests/features_inputs.py",
     "old": "ZONE_GROUPS_MAX = 32",
