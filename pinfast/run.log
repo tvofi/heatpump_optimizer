@@ -25,3 +25,28 @@
 17:14:36 SELF-TEST PASS
 17:14:45 nothing to borrow: ciproxy/pinfast-bases-dbf2bd90 does not exist
 17:14:46 borrowed from ciproxy/pinfast-b-dbf2bd90-t2: 0 drivers timed or traced, 0 unchanged runs, 0 harmless runs
+17:15:10 16 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/assistant.py:43
+17:16:02 unchanged tests/config_flow_steps.py: rc=0 failed=0 52s traced
+17:16:45 unchanged tests/backtest.py: rc=0 failed=0 94s traced
+17:16:54 unchanged tests/edge.py: rc=0 failed=0 51s traced
+17:17:16 unchanged tests/features_model.py: rc=0 failed=0 125s traced
+17:17:38 unchanged tests/features_inputs.py: rc=0 failed=0 44s traced
+17:17:55 unchanged tests/guard_pins.py: rc=0 failed=0 17s traced
+17:17:56 unchanged tests/validate.py: rc=0 failed=0 40s traced
+17:17:57 unchanged tests/finite_boundary.py: rc=0 failed=0 167s traced
+17:18:03 unchanged tests/features_actuation.py: rc=0 failed=0 7s traced
+17:18:06 unchanged tests/features_surface.py: rc=0 failed=0 81s traced
+17:18:06 unchanged tests/manual_plan.py: rc=0 failed=0 9s traced
+17:18:08 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+17:18:09 unchanged tests/features_dhw.py: rc=0 failed=0 1s traced
+17:18:09 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+17:18:09 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+17:18:10 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+17:18:10 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
+17:18:10 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+17:18:11 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+17:18:11 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+17:18:13 unchanged tests/block_duty.py: rc=0 failed=0 17s traced
+17:18:35 unchanged tests/typing_ruler.py: rc=0 failed=0 25s traced
+17:18:42 harmless comment under tests/assistant.py: LIVES 3s
+17:18:42 crash only custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF under tests/assistant.py: OverflowError: cannot convert float infinity to integer

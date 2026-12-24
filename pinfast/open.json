@@ -5,14 +5,15 @@
    "anchor": "custom_components/heatpump_optimizer/assistant.py:_is_on_step_grid GUARD_OFF 8593ecf5",
    "new": "if False:",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/assistant.py": "OverflowError: cannot convert float infinity to integer"
+   },
    "timed_out": [],
    "cannot_judge": [],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/assistant.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -157,7 +158,9 @@
    "site": "custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:stands_down_on_off BOOLOP 42e1c5d0",
    "new": "return chosen == FREQ_MODE_CONTROL or declared_modulation(config) is False",
-   "passed": [],
+   "passed": [
+    "tests/assistant.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -165,7 +168,6 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
@@ -205,7 +207,9 @@
    "site": "custom_components/heatpump_optimizer/issues.py:48 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/issues.py:create_issue GUARD_OFF deba3bb5",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/guard_pins.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -234,7 +238,6 @@
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
