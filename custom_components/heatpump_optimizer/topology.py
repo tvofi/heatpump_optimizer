@@ -60,6 +60,7 @@ from .const import (
 )
 from .setup_slots import SLOTS as _SLOTS, slot_driven
 from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
+from .zone_groups import ZoneGroupSpec, zone_place
 
 
 #: Swedish text for everything ``describe_setup`` and ``render_text_summary``
@@ -916,11 +917,30 @@ def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) 
     by that role, as the card titles the box (R11 D12 G6).
     """
     labels = {key: label for key, _place, label, _domains, _class in _SLOTS}
-    if zone_emitters["lower_zone"] == "radiators":
+    if zone_emitters.get("lower_zone") == "radiators":
         labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
     if not p.buffer_is_store:
         labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
     return labels
+
+
+def _zone_places(
+    two_zone: bool, zone_groups: Sequence[ZoneGroupSpec],
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """The zones' places: the ones this house has, every one a layout draws,
+    those behind its valve, and those a layout with a way around the valve feeds
+    there. The groups by their own answer, else the upper and the lower floor."""
+    if zone_groups:
+        places = [zone_place(group.group_id) for group in zone_groups]
+        around = [zone_place(group.group_id) for group in zone_groups if group.bypasses_valve]
+        return places, places, [place for place in places if place not in around], around
+    floors = ["upper_zone", "lower_zone"]
+    return floors if two_zone else floors[:1], floors, floors[:1], floors[1:]
+
+
+def _feeding(source: str, places: Sequence[str]) -> list[tuple[str, str]]:
+    """One edge from ``source`` to each of ``places``."""
+    return [(source, place) for place in places]
 
 
 def layout_edges(
@@ -931,6 +951,7 @@ def layout_edges(
     dhw_coil: bool = False,
     dhw: bool = False,
     combi: bool = False,
+    zone_groups: Sequence[ZoneGroupSpec] = (),
 ) -> list[tuple[str, str]]:
     """The drawn edge set of a layout under this configuration's flags.
 
@@ -939,7 +960,12 @@ def layout_edges(
     lower-floor edge, a house without a furnace has no wood chain — and
     both the drawing and the editor's matching must agree on the composed
     set, so it is composed here, once.
+
+    ``zone_groups`` are drawn in place of the floors where a house has them,
+    each at its own ``zone_place``. A layout that feeds one floor around the
+    valve feeds the groups that bypass it that way.
     """
+    drawn, every, valved, around = _zone_places(two_zone, zone_groups)
     edges: list[tuple[str, str]] = [("heat_pump", "buffer_tank")]
     # The single-tank wood chain: the furnace tank's heat folded into the HP
     # tank. Drawn tank-to-tank since v4.0.0 — the wood-side blending valve
@@ -948,17 +974,12 @@ def layout_edges(
     # two_tank_4way replaces this chain.
     wood_chain = [("wood_tank", "buffer_tank")]
     if key == TOPOLOGY_NO_VALVE:
-        edges.append(("buffer_tank", "upper_zone"))
-        if two_zone:
-            edges.append(("buffer_tank", "lower_zone"))
+        edges.extend(_feeding("buffer_tank", drawn))
         if wood:
             edges.extend(wood_chain)
     elif key == TOPOLOGY_SINGLE_TANK_VALVE:
-        edges.extend(
-            [("buffer_tank", "mixing_valve"), ("mixing_valve", "upper_zone")]
-        )
-        if two_zone:
-            edges.append(("mixing_valve", "lower_zone"))
+        edges.append(("buffer_tank", "mixing_valve"))
+        edges.extend(_feeding("mixing_valve", drawn))
         if wood:
             edges.extend(wood_chain)
     elif key == TOPOLOGY_TWO_TANK_4WAY:
@@ -966,8 +987,7 @@ def layout_edges(
             [
                 ("buffer_tank", "mixing_valve"),
                 ("wood_tank", "mixing_valve"),
-                ("mixing_valve", "upper_zone"),
-                ("mixing_valve", "lower_zone"),
+                *_feeding("mixing_valve", every),
             ]
         )
         if dhw_coil:
@@ -976,8 +996,8 @@ def layout_edges(
         edges.extend(
             [
                 ("buffer_tank", "mixing_valve"),
-                ("mixing_valve", "upper_zone"),
-                ("buffer_tank", "lower_zone"),
+                *_feeding("mixing_valve", valved),
+                *_feeding("buffer_tank", around),
             ]
         )
         if wood:
@@ -986,9 +1006,9 @@ def layout_edges(
         edges.extend(
             [
                 ("buffer_tank", "mixing_valve"),
-                ("mixing_valve", "upper_zone"),
+                *_feeding("mixing_valve", valved),
                 ("buffer_tank", "slab_shunt"),
-                ("slab_shunt", "lower_zone"),
+                *_feeding("slab_shunt", around),
             ]
         )
     else:
@@ -1008,15 +1028,21 @@ def layout_edges(
 
 
 def _zone_emitters(
-    config: Mapping[str, Any], *, two_zone: bool
+    config: Mapping[str, Any], *, two_zone: bool, zone_groups: Sequence[ZoneGroupSpec] = (),
 ) -> dict[str, str | None]:
     """Each drawn zone's emitter answer, by place (R11 D12 P2-G4).
 
     The model puts the emitter loop on the lower answer whether or not there
     are two zones (``presets.derive``), so the single-zone house, drawn at
     ``upper_zone``, is the lower answer. An answer not given, or not one of
-    ``EMITTERS``, is None, and the card draws the box's positional type.
+    ``EMITTERS``, is None, and the card draws the box's positional type. A
+    zone group states its own.
     """
+    if zone_groups:
+        return {
+            zone_place(group.group_id): EMITTER_FLOOR if group.emitter_kind == "slab" else EMITTER_RADIATORS
+            for group in zone_groups
+        }
 
     def answer(key: str) -> str | None:
         value = config.get(key)
@@ -1044,7 +1070,7 @@ def describe_setup(
     """
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
-    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
+    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled, zone_groups=p.zone_groups)
     labels = _slot_labels(p, zone_emitters)
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
@@ -1095,6 +1121,7 @@ def describe_setup(
         dhw_coil=p.dhw_coil_active,
         dhw=p.dhw_enabled,
         combi=p.combi_tank_active,
+        zone_groups=p.zone_groups,
     )
     catalog = [
         {
@@ -1122,6 +1149,7 @@ def describe_setup(
                 dhw_coil=p.dhw_coil_active,
                 dhw=p.dhw_enabled,
                 combi=p.combi_tank_active,
+                zone_groups=p.zone_groups,
             )],
         }
         for layout in _layouts_for(config)
