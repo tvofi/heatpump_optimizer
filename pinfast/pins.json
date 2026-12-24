@@ -4,6 +4,16 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused RETURN_DEL 983a308c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self._prefill_form(self._prefill_phase_one({**current, **posted}), notes, {\"base\": error})",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error GUARD_OFF 9d89b8ee": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    if not token:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off GUARD_OFF f30308ff": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
