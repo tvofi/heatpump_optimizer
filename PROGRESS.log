@@ -30,3 +30,4 @@
 1798130082 HB stress running
 1798130534 HB stress running
 1798130969 HB DONE ef96c477829cbb93eaccacfc363367b79ff21369 on handoff/r12-fix-card-visual-f. BODY NOT on handoff-body: body_push refused it (REVIEW-PACKET, structure) and kept it at handoff-wip/r12-fix-card-visual-f-body a602f52618. Cause is batch C f1745e2e itself, same four rows there: class_excess_loc +2, functions_cc_over_15 +1, max_class_loc +1, module_excess_loc +2; this group moves none. NEEDED from batch C before the body can land: pay those rows; _LEARNER_TRUST_REGION still read by tests/features.py and tests/features_surface.py; zone_learning.py missing in docs/architecture.md; _apply_split disposition; _load_scalar_learners unlisted. D5 s2 scope 4558/4500 (4552 at f1745e2e): 69b4891c's move is already in the tree, scopes.json not edited, needs another move. handoff-body still holds the OLD body for b9de86c4.
+1798130974 DONE finished
