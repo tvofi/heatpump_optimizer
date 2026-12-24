@@ -1,0 +1,1 @@
+ack 1 1798078111 NOTE Run the step 'Show the verdict bus refusing its own fixtures' FIRST and publish that result at once to your result ref with the FAIL line (if any) in full, before the other steps. It failed 1 of 271 in #4870's test (0 failed at 47d1ccda).
