@@ -53,3 +53,5 @@
 23:48:46 unchanged tests/plan_view.py: rc=0 failed=0 5s traced
 23:49:10 unchanged tests/typing_ruler.py: rc=0 failed=0 26s traced
 23:50:12 unchanged tests/features_actuation.py: rc=0 failed=0 124s traced
+23:52:41 harmless comment under tests/typing_ruler.py: LIVES 39s
+23:52:41 KILLED custom_components/heatpump_optimizer/inputs.py:1510 RETURN_DEL by tests/typing_ruler.py (35s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
