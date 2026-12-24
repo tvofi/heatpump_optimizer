@@ -5,6 +5,18 @@
   "seconds": 104.8,
   "harmless": "not needed"
  },
+ "tests/features_actuation.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 5.3,
+  "harmless": "LIVES"
+ },
+ "tests/features_inputs.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 30.4,
+  "harmless": "LIVES"
+ },
  "tests/features_model.py": {
   "rc": 0,
   "failed": 0,
