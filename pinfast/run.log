@@ -54,3 +54,11 @@
 19:23:06 KILLED custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF by tests/assistant.py (4s): each of 228 hostile key and value pairs is one answer, its refusal a value the service can send; a container is shown by its type whichever reason refuses it; a
 19:23:06 KILLED custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF by tests/assistant.py (5s): brief scalar/enum/source/size-cap guards raise ValueError
 19:23:06 KILLED custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF by tests/assistant.py (1s): null control 4: dropping DHW, wood, PV, or zone shrinks catalog; buffer registry-copy controls kill unmark and shape guard separately; zone key refused by gate 
+19:23:21 harmless comment under tests/manual_plan.py: LIVES 11s
+19:23:21 KILLED custom_components/heatpump_optimizer/quiet_windows.py:761 BOOLOP by tests/manual_plan.py (11s): a service call whose off window overlaps hot water is refused
+19:23:25 harmless comment under tests/features_actuation.py: LIVES 8s
+19:23:25 KILLED custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP by tests/features_actuation.py (13s): frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, undeclared and modulating are written; the first cycle on 
+19:23:25 KILLED custom_components/heatpump_optimizer/freq_control.py:95 GUARD_OFF by tests/features_actuation.py (12s): the frequency rules answer with a stage and with an empty refusal: nothing to observe, a sensor alone observes under control, a stood-down controller observes, 
+19:23:25 KILLED custom_components/heatpump_optimizer/number_restore.py:76 GUARD_OFF by tests/features_actuation.py (11s): the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, a modulating one's cycle restores nothing; a latched fa
+19:23:49 harmless comment under tests/guard_pins.py: LIVES 15s
+19:23:49 KILLED custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP by tests/guard_pins.py (17s): R12-MUTATION scenario_offer an entity scenario with no entity asks for no state; R12-MUTATION scenario_offer a flat scenario does not read the entity stored bes

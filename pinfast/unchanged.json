@@ -51,7 +51,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 11.6,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_cycle.py": {
   "rc": 0,
@@ -93,13 +93,13 @@
   "rc": 0,
   "failed": 0,
   "seconds": 15.5,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/manual_plan.py": {
   "rc": 0,
   "failed": 0,
   "seconds": 10.7,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/plan_view.py": {
   "rc": 0,

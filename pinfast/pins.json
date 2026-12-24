@@ -9,6 +9,31 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_in_force GUARD_OFF 78f48d02": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if not cfg.compressor_freq_entity and not cfg.compressor_freq_sensor:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:stands_down_on_off BOOLOP 42e1c5d0": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return chosen == FREQ_MODE_CONTROL or declared_modulation(config) is False`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off GUARD_OFF f30308ff": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:save_overlap BOOLOP 1f3ac8b0": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    if not quiet and _hot_water_week(after) == _hot_water_week(stored):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not quiet or _hot_water_week(after) == _hot_water_week(stored):`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    st = hass.states.get(ent_id) if ent_id and _reads_entity(cfg) else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/settings_index.py:_fields GUARD_OFF ff4c937a": {
     "killed_by": "tests/assistant.py",
     "old": "        elif str(marker) != CONF_AFTER_SAVE:",
