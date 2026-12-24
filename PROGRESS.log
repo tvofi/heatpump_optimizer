@@ -6,3 +6,4 @@
 1798129719 CKPT QUESTION: base 7d56e142 crashes every optimize() with zone groups, before any line of mine: _build_result (optimizer.py) hands WeatherOutlook the [K,n] comfort_targets and slot_drivers.harsher_ahead (batch C) reads one series -> ValueError at features_plan.py _nz_both. Outside my two functions. Who repairs it: the join's seat, or may I take that one argument in _build_result? Going on with the rest meanwhile, tested in a scratch tree with a trial repair. snapshot f9dc612d3037
 1798129878 INBOX acked through 1
 1798129995 HB alive
+1798130001 INBOX acked through 2
