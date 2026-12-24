@@ -25,6 +25,7 @@ from .const import (
     TWO_ZONE_MODE_OFF,
     TWO_ZONE_MODE_ON,
 )
+from .settings_index import TEXT_FIELD
 from .thermal_model import ThermalParameters
 from .zone_answers import (
     AREA_M2,
@@ -213,9 +214,7 @@ class ZoneEditor:
 
         label = values.get(FIELD_LABEL)
         fields: dict[Any, Any] = {
-            vol.Required(FIELD_LABEL, description={"suggested_value": label} if label else None): selector.TextSelector(
-                selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)
-            ),
+            vol.Required(FIELD_LABEL, description={"suggested_value": label} if label else None): TEXT_FIELD,
         }
         if free:
             fields[suggested(FIELD_ROOMS)] = selector.EntitySelector(
@@ -307,10 +306,10 @@ class _OptionsEditor(ZoneEditor):
 
 def _editor(flow: Any) -> ZoneEditor:
     """``flow``'s one editor, made on first use."""
-    editor: ZoneEditor | None = vars(flow).get("_zone_editor")
+    editor: ZoneEditor | None = getattr(flow, "_zone_editor", None)
     if editor is None:
         kind = _OptionsEditor if isinstance(flow, OptionsFlow) else _SetupEditor
-        editor = vars(flow)["_zone_editor"] = kind(flow)
+        editor = flow._zone_editor = kind(flow)
     return editor
 
 

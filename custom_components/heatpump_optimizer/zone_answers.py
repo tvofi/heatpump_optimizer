@@ -270,7 +270,8 @@ def suggestion_of(config: Mapping[str, Any]) -> list[dict[str, Any]] | None:
 _SUGGESTED_KEYS: Final = frozenset(
     {"zone", "label", "rooms", "emitter", "area_m2", "loss_factor", "day_c", "night_c"}
 )
-_SUGGESTED_RANGES: Final = {
+#: The range of each number a suggested zone may carry.
+SUGGESTED_RANGES: Final = {
     "area_m2": AREA_M2, "loss_factor": LOSS_FACTOR, "day_c": TARGET_C, "night_c": TARGET_C,
 }
 
@@ -283,7 +284,7 @@ def _whole(value: Any, highest: int, name: str) -> int:
 
 def _suggested_figures(item: Mapping[str, Any]) -> dict[str, float]:
     figures: dict[str, float] = {}
-    for key, (low, high) in _SUGGESTED_RANGES.items():
+    for key, (low, high) in SUGGESTED_RANGES.items():
         if key not in item:
             continue
         value = item[key]

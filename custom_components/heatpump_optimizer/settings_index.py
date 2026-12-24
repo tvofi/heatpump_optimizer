@@ -55,6 +55,8 @@ _NO_MATCH: Final = "no_setting_found"
 INIT_STEP: Final = "init"
 BACK_STEP: Final = "back"
 BACK_LABEL: Final = "Back"
+#: A one-line free-text field, on any page of either flow.
+TEXT_FIELD: Final = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))
 
 
 class Menu(NamedTuple):
