@@ -446,6 +446,8 @@
       "stored_value_out_of_range": "Det här värdet ligger utanför det intervall fältet normalt godtar. Intervallet har vidgats så att sidan ändå går att spara – kontrollera värdet och ändra det om det ser fel ut.",
       "tibber_token_required": "En Tibber-token krävs när priskällan är Tibber.",
       "price_entity_required": "En prissensor krävs när priskällan är en entitet.",
+      "price_entity_empty": "Den prissensorn saknas eller är inte tillgänglig just nu. Välj en prissensor som har ett värde, eller kontrollera dess integration.",
+      "price_entity_no_series": "Den sensorn publicerar ingen prisserie. Välj en prissensor från en prisintegration som Nord Pool, med dagens och morgondagens priser.",
       "flow_target_needs_two_zone": "\"Framledningstemperatur\" beräknas från tvåzonsmodellens egen flödeskurva, som denna anläggning inte har konfigurerad. Konfigurera tvåzonsmodellen först, eller lämna detta på \"Inomhustemperatur\".",
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
       "heat_curve_entity_in_use": "Entiteten för värmekurvans förskjutning skrivs redan av optimeraren för ett annat syfte (ett börvärde, ventilen, kompressorn eller driftläget). Välj en annan entitet för en av dem.",
@@ -488,6 +490,9 @@
     },
     "assign_entity_missing": {
       "message": "Enheten {entity_id} finns inte"
+    },
+    "assign_entity_duplicate": {
+      "message": "Med det här värdet för {key} skulle två poster beskriva samma värmepump. Inget ändrades"
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} är en {domain}-enhet; {key} accepterar {domains}"
@@ -2184,6 +2189,8 @@
       "flow_curve_needs_direct_plant": "Att prissätta framledningens lyft är till för en anläggning utan shuntventil. Med ventil prissätter ackumulatortankens temperatur redan lyftet, så detta skulle räkna det två gånger. Ställ ventilen på \"Ingen shuntventil\" eller stäng av detta.",
       "tibber_token_required": "En Tibber-token krävs när priskällan är Tibber.",
       "price_entity_required": "En prissensor krävs när priskällan är en entitet.",
+      "price_entity_empty": "Den prissensorn saknas eller är inte tillgänglig just nu. Välj en prissensor som har ett värde, eller kontrollera dess integration.",
+      "price_entity_no_series": "Den sensorn publicerar ingen prisserie. Välj en prissensor från en prisintegration som Nord Pool, med dagens och morgondagens priser.",
       "prefill_device_unreadable": "Enheten kunde inte läsas. Dess integration har ingen mappning här ännu, eller så har ingen av dess entiteter något värde. Lämna enheten tom för att hoppa över förifyllningen och fortsätta installationen; vägen via Modbus-paketets prefix finns på sidan Inställningar, under Förifyll från en värmepumpsenhet.",
       "dhw_windows_day_selector": "Fältet namnger redan sin dag — skriv bara tider, t.ex. 06:00-08:30. Dagväljare som 'weekdays' hör hemma i fältet för de vanliga fönstren ovan.",
       "combi_needs_store": "En kombitank är själva ackumulatortanken: den kräver en strypande shuntventil, en ackumulatortank på minst 100 L, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det eller stäng av kombitanken.",
@@ -2217,6 +2224,7 @@
       "assistant_no_source": "Klistra in assistentens svar eller välj en AI Task-entitet och skicka sedan."
     },
     "abort": {
+      "already_configured": "En annan post använder redan den här priskällan med de här enheterna, så inget sparades. Ändra den posten eller välj andra enheter här.",
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",
       "factory_reset_not_loaded": "Integrationen körs inte, så det finns inget att återställa. Åtgärda det som stoppade den och försök igen.",
       "factory_reset_not_applied": "Inte utförd: Home Assistant vägrade avlasta integrationen, eller så gick det inte att läsa sparad inlärning (loggen anger filen), så inget ändrades. Försök igen, eller starta om Home Assistant först."

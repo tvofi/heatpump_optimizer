@@ -4630,6 +4630,9 @@ def _p2_registry(sources):
 #: Facts no AST shape holds, each held by a census in another script that
 #: asserts its own reach. A registry entry here is the census's check text.
 _P2_CENSUSES = {
+    # R12-SEAM-config-validation (#4465): one plant, one entry, at every write.
+    "plant_identity_held": (
+        "tests/config_flow_steps.py", "entry-writer census: every writer of a config entry judges the plant's identity"),
     # R10-COMBI-TANK-STORE (#3225): the hot-water store is one view, its two
     # sides exchange their flux, and only tap-stated limits pass through eps.
     "combi_store_view": (
@@ -18435,9 +18438,20 @@ async def _r11ul_cycle(hass):
     entry = FakeEntry(data={
         **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
         const.CONF_SCENARIO_SAVINGS_ENABLED: True}, entry_id="r11ul_entry")
-    await ha_setup_entry(integration, hass, entry)
+    # The fake hass runs no spawned task; the ledger's load, which the backfill follows, is run.
+    loads, create = [], hass.async_create_task
+    hass.async_create_task = lambda coro, *a, **k: (
+        loads.append(coro) if coro.__name__ == "_async_load_ledger" else create(coro, *a, **k))
+    try:
+        await ha_setup_entry(integration, hass, entry)
+    finally:
+        del hass.async_create_task
+    for load in loads:
+        await load
     out["loaded"] = entry.state == _r11ul_State.LOADED
-    out["registered"] = entry.entry_id in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    out["scheduled"] = any("scenario_backfill" in str(name) for name in entry.background_tasks)
+    # #4469: per-entry state belongs to the entry's runtime data, not hass.data.
+    out["held"] = [key for key, held in hass.data.items() if isinstance(held, dict) and entry.entry_id in held]
     try:
         out["ok"] = await ha_unload_entry(integration, hass, entry)
         out["err"] = ""
@@ -18445,7 +18459,7 @@ async def _r11ul_cycle(hass):
         out["ok"] = False
         out["err"] = f"{type(err).__name__}: {err}"
     out["state"] = entry.state
-    out["dropped"] = entry.entry_id not in hass.data.get(_r11ul_so._RUNTIME_KEY, {})
+    out["dropped"] = (task := _r11ul_so._BACKFILL_TASKS.get(entry)) is None or task.done()
     return out
 
 
@@ -18454,14 +18468,18 @@ _seed_prices(_r11ul_hass)
 for _r11ul_label in ("first load", "reload"):
     _r11ul_res = asyncio.run(_r11ul_cycle(_r11ul_hass))
     R.check(
-        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: setup registers the "
-        "backfill runtime (precondition)",
-        _r11ul_res["loaded"] and _r11ul_res["registered"],
+        f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: setup schedules the "
+        "backfill (precondition)",
+        _r11ul_res["loaded"] and _r11ul_res["scheduled"],
         str(_r11ul_res),
     )
     R.check(
+        f"#4469: scenario-savings entry {_r11ul_label}: nothing is held under the entry id in hass.data",
+        _r11ul_res["held"] == [], str(_r11ul_res),
+    )
+    R.check(
         f"R11-HOTFIX-10416: scenario-savings entry {_r11ul_label}: unload returns True, "
-        "ends NOT_LOADED (not FAILED_UNLOAD) and drops the runtime",
+        "ends NOT_LOADED (not FAILED_UNLOAD) and leaves no backfill running",
         _r11ul_res["ok"] is True and _r11ul_res["state"] == _r11ul_State.NOT_LOADED
         and _r11ul_res["dropped"] and not _r11ul_res["err"],
         str(_r11ul_res),
@@ -18648,50 +18666,6 @@ R.check(
     _r11ul_violations(
         "synthetic", "def f(entry):\n    def _d() -> None:\n        return\n    entry.async_on_unload(_d)\n")
     == [],
-)
-
-
-# Part 4: the registered callback itself, driven directly (kills line-deletion mutants).
-async def _r11ul_direct(enabled):
-    from types import SimpleNamespace
-
-    hass, entry = FakeHass(), FakeEntry(entry_id="r11ul_direct")
-    _r11ul_so.register_backfill_runtime(
-        hass, entry, SimpleNamespace(scenario_savings_enabled=enabled),
-        object(), object(), lambda c: None, lambda: None)
-    key = (id(hass), "r11ul_direct")
-    _r11ul_so._BACKFILL_TASKS[key] = object()
-    pre = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-           key in _r11ul_so._BACKFILL_TASKS, len(entry._on_unload))
-    await ha_unload_entry(_r11ul_Integration(), hass, entry)
-    post = ("r11ul_direct" in hass.data.get(_r11ul_so._RUNTIME_KEY, {}),
-            key in _r11ul_so._BACKFILL_TASKS)
-    _r11ul_so._BACKFILL_TASKS.pop(key, None)
-    return pre, post, entry.state
-
-
-_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(True))
-R.check(
-    "R11-HOTFIX-10416 direct: registering puts the entry in the runtime bucket and "
-    "queues one on_unload callback (precondition)",
-    _r11ul_pre == (True, True, 1), str(_r11ul_pre),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload ends NOT_LOADED",
-    _r11ul_st == _r11ul_State.NOT_LOADED, str(_r11ul_st),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload drops the entry from the runtime bucket",
-    _r11ul_post[0] is False, str(_r11ul_post),
-)
-R.check(
-    "R11-HOTFIX-10416 direct: the unload drops the entry's backfill task key",
-    _r11ul_post[1] is False, str(_r11ul_post),
-)
-_r11ul_pre, _r11ul_post, _r11ul_st = asyncio.run(_r11ul_direct(False))
-R.check(
-    "R11-HOTFIX-10416 direct control: with scenario savings off nothing is registered",
-    _r11ul_pre == (False, True, 0), str(_r11ul_pre),
 )
 
 
@@ -19011,11 +18985,12 @@ R.check(
     f"unique_id {_uid_before!r} -> {_svc_entry.unique_id!r}",
 )
 
-# #1799 review B1: an id another entry already holds is left alone, as the
-# reconfigure step aborts on it; two entries indexed under one id is what
+# #1799 review B1, #4465: an id another entry already holds aborts the save, as
+# the reconfigure step does; two entries indexed under one id is what
 # real Home Assistant logs as an integration error.
 from heatpump_optimizer.config_flow import identity_update as _svc_idupd  # noqa: E402
 import types as _svc_types  # noqa: E402
+from homeassistant.data_entry_flow import AbortFlow as _svc_AbortFlow  # noqa: E402
 
 _svc_next = {**_svc_entry.options, const.CONF_DHW_TEMP_ENTITY: "sensor.dhw_probe2"}
 _svc_free = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
@@ -19024,12 +18999,15 @@ _svc_holder = _svc_types.SimpleNamespace(
     unique_id=_svc_identity({**_svc_entry.data, **_svc_next}),
 )
 _svc_hass.config_entries.entries.append(_svc_holder)
-_svc_held = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
+try:
+    _svc_held = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
+except _svc_AbortFlow as _svc_err:
+    _svc_held = _svc_err.reason
 _svc_hass.config_entries.entries.remove(_svc_holder)
 R.check(
-    "an identity edit whose id another entry holds leaves the id alone; a "
-    "free id is still written (#1799 B1)",
-    _svc_held == {} and _svc_free == {"unique_id": _svc_holder.unique_id},
+    "an identity edit whose id another entry holds is refused, never written "
+    "(#4465); a free id is still written (#1799 B1)",
+    _svc_held == "already_configured" and _svc_free == {"unique_id": _svc_holder.unique_id},
     f"held={_svc_held!r} free={_svc_free!r}",
 )
 

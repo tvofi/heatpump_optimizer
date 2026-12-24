@@ -432,6 +432,8 @@
       "invalid_tibber_token": "Tibber-tokenet ble ikke godtatt. Sjekk det på developer.tibber.com og prøv igjen.",
       "tibber_token_required": "Et Tibber-token kreves når priskilden er Tibber.",
       "price_entity_required": "En prissensor kreves når priskilden er en entitet.",
+      "price_entity_empty": "Den prissensoren mangler eller er utilgjengelig akkurat nå. Velg en prissensor som har en verdi, eller sjekk integrasjonen dens.",
+      "price_entity_no_series": "Den sensoren publiserer ingen prisserie. Velg en prissensor fra en prisintegrasjon som Nord Pool, med dagens og morgendagens priser.",
       "cannot_connect": "Fikk ikke kontakt med Tibber for å sjekke tokenet. Sjekk internettforbindelsen og prøv igjen.",
       "invalid_dhw_windows": "Tidsrommene kunne ikke leses. Bruk 24-timers klokkeslett atskilt med komma, for eksempel \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "Et varmtvannstidsrom er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom ville gjelde et helt trinn, lenger enn angitt. For varmtvann til et bestemt tidspunkt, start tidsrommet på kvarteret ved eller før det.",
@@ -488,6 +490,9 @@
     },
     "assign_entity_missing": {
       "message": "Entiteten {entity_id} finnes ikke"
+    },
+    "assign_entity_duplicate": {
+      "message": "Med denne verdien for {key} ville to oppføringer beskrive den samme varmepumpen. Ingenting ble endret"
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} er en {domain}-entitet; {key} godtar {domains}"
@@ -2148,6 +2153,8 @@
       "invalid_tibber_token": "Tibber-tokenet ble ikke godtatt. Sjekk det på developer.tibber.com og prøv igjen.",
       "tibber_token_required": "Et Tibber-token kreves når priskilden er Tibber.",
       "price_entity_required": "En prissensor kreves når priskilden er en entitet.",
+      "price_entity_empty": "Den prissensoren mangler eller er utilgjengelig akkurat nå. Velg en prissensor som har en verdi, eller sjekk integrasjonen dens.",
+      "price_entity_no_series": "Den sensoren publiserer ingen prisserie. Velg en prissensor fra en prisintegrasjon som Nord Pool, med dagens og morgendagens priser.",
       "cannot_connect": "Fikk ikke kontakt med Tibber for å sjekke tokenet. Sjekk internettforbindelsen og prøv igjen.",
       "invalid_dhw_windows": "Tidsrommene kunne ikke leses. Bruk 24-timers klokkeslett atskilt med komma, for eksempel \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "Et varmtvannstidsrom er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom ville gjelde et helt trinn, lenger enn angitt. For varmtvann til et bestemt tidspunkt, start tidsrommet på kvarteret ved eller før det.",
@@ -2217,6 +2224,7 @@
       "assistant_no_source": "Lim inn assistentens svar eller velg en AI Task-entitet, og send deretter."
     },
     "abort": {
+      "already_configured": "En annen oppføring bruker allerede denne priskilden med disse entitetene, så ingenting ble lagret. Endre den oppføringen, eller velg andre entiteter her.",
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",
       "factory_reset_not_loaded": "Integrasjonen kjører ikke, så det er ingenting å tilbakestille. Rett det som stoppet den, og prøv igjen.",
       "factory_reset_not_applied": "Ikke utført: Home Assistant nektet å laste ut integrasjonen, eller lagret læring kunne ikke leses (loggen navngir filen), så ingenting ble endret. Prøv igjen, eller start Home Assistant på nytt først."

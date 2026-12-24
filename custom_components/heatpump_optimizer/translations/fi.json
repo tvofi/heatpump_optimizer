@@ -432,6 +432,8 @@
       "invalid_tibber_token": "Tibber-tunnusta ei hyväksytty. Tarkista se osoitteessa developer.tibber.com ja yritä uudelleen.",
       "tibber_token_required": "Tibber-tunnus vaaditaan, kun hintalähteenä on Tibber.",
       "price_entity_required": "Hinta-anturi vaaditaan, kun hintalähteenä on entiteetti.",
+      "price_entity_empty": "Hinta-anturi puuttuu tai ei ole juuri nyt käytettävissä. Valitse hinta-anturi, jolla on arvo, tai tarkista sen integraatio.",
+      "price_entity_no_series": "Anturi ei julkaise hintasarjaa. Valitse hinta-anturi hintaintegraatiosta, kuten Nord Pool, jossa on tämän ja huomisen päivän hinnat.",
       "cannot_connect": "Tibberiin ei saatu yhteyttä tunnuksen tarkistamiseksi. Tarkista internetyhteys ja yritä uudelleen.",
       "invalid_dhw_windows": "Noita aikajaksoja ei voitu lukea. Käytä 24 tunnin kellonaikoja pilkuilla erotettuna, esimerkiksi \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "Lämpimän veden aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso olisi voimassa koko askeleen, pidempään kuin annettu. Jos lämmintä vettä tarvitaan tiettyyn aikaan, aloita jakso sitä edeltävältä tai samalta varttitunnilta.",
@@ -488,6 +490,9 @@
     },
     "assign_entity_missing": {
       "message": "Entiteettiä {entity_id} ei ole olemassa"
+    },
+    "assign_entity_duplicate": {
+      "message": "Tällä arvolla {key} kaksi merkintää kuvaisi samaa lämpöpumppua. Mitään ei muutettu"
     },
     "assign_entity_wrong_domain": {
       "message": "{entity_id} on {domain}-entiteetti; {key} hyväksyy: {domains}"
@@ -2148,6 +2153,8 @@
       "invalid_tibber_token": "Tibber-tunnusta ei hyväksytty. Tarkista se osoitteessa developer.tibber.com ja yritä uudelleen.",
       "tibber_token_required": "Tibber-tunnus vaaditaan, kun hintalähteenä on Tibber.",
       "price_entity_required": "Hinta-anturi vaaditaan, kun hintalähteenä on entiteetti.",
+      "price_entity_empty": "Hinta-anturi puuttuu tai ei ole juuri nyt käytettävissä. Valitse hinta-anturi, jolla on arvo, tai tarkista sen integraatio.",
+      "price_entity_no_series": "Anturi ei julkaise hintasarjaa. Valitse hinta-anturi hintaintegraatiosta, kuten Nord Pool, jossa on tämän ja huomisen päivän hinnat.",
       "cannot_connect": "Tibberiin ei saatu yhteyttä tunnuksen tarkistamiseksi. Tarkista internetyhteys ja yritä uudelleen.",
       "invalid_dhw_windows": "Noita aikajaksoja ei voitu lukea. Käytä 24 tunnin kellonaikoja pilkuilla erotettuna, esimerkiksi \"06:00-08:30, 17:00-22:00\".",
       "dhw_window_too_short": "Lämpimän veden aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso olisi voimassa koko askeleen, pidempään kuin annettu. Jos lämmintä vettä tarvitaan tiettyyn aikaan, aloita jakso sitä edeltävältä tai samalta varttitunnilta.",
@@ -2217,6 +2224,7 @@
       "assistant_no_source": "Liitä avustajan vastaus tai valitse AI Task -entiteetti ja lähetä sitten."
     },
     "abort": {
+      "already_configured": "Toinen merkintä käyttää jo tätä hintalähdettä näiden entiteettien kanssa, joten mitään ei tallennettu. Muuta sitä merkintää tai valitse tässä muut entiteetit.",
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",
       "factory_reset_not_loaded": "Integraatio ei ole käynnissä, joten ei ole mitään palautettavaa. Korjaa se, mikä sen pysäytti, ja yritä uudelleen.",
       "factory_reset_not_applied": "Ei otettu käyttöön: Home Assistant kieltäytyi poistamasta integraatiota käytöstä, tai tallennettua opittua tilaa ei voitu lukea (loki nimeää tiedoston), joten mitään ei muutettu. Yritä uudelleen tai käynnistä Home Assistant ensin uudelleen."

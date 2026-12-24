@@ -32913,9 +32913,9 @@ async def _st_failures():
     coord = await _st_coord()
     entry_id = coord.entry.entry_id
     with _StSeams(worker_error=_st_cmod.ProcessWorkerUnavailable("probe: no worker")) as seams:
-        before = _st_cmod._worker_fallback_streak(coord.hass, entry_id)
+        before = _st_cmod.solve_gate.gate_for(coord).worker_fallbacks
         answer = await _st_ask(coord, {"min_temp": 18.5}, steady=True)
-        out["streak"] = _st_cmod._worker_fallback_streak(coord.hass, entry_id) - before
+        out["streak"] = _st_cmod.solve_gate.gate_for(coord).worker_fallbacks - before
         out["unavailable_answer"] = (seams.counts(), _ST_KEY in answer, answer.get("error"))
     _st_cmod._clear_worker_fallback(coord.hass, entry_id)
     # The pair times out: the answer stands without the figure, nothing kept.
@@ -42575,7 +42575,7 @@ _ET_KEYS = {
     "set_thermal_params_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "set_thermal_params_house_field_two_zone": {"field"},
     "set_thermal_params_zone_field_one_zone": {"field"},
-    "assign_entity_missing": {"entity_id"},
+    "assign_entity_missing": {"entity_id"}, "assign_entity_duplicate": {"key"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
@@ -46819,14 +46819,23 @@ R.section("#783 — in-process fallback is capped, not permanent")
 # #511 still returns a plan on the first fault (a slow plan beats none).
 # Nothing then bound how many cycles an install stayed on that GIL path.
 # After N consecutive fallbacks on the same hass, skip the in-process solve
-# and raise UpdateFailed so the last plan stays published. The streak lives
-# on hass.data: a process global would accumulate across this file, and
-# _g511_solve builds a new hass per call so those one-shots stay green.
-from homeassistant.helpers.update_coordinator import (  # noqa: E402
-    UpdateFailed as _G783Failed,
-)
+# and raise UpdateFailed so the last plan stays published. The streak lives on
+# the solving coordinator's solve gate (#4469); a record per (hass, entry)
+# here stands for one, and an untagged one-shot (_g511_solve) counts none.
+import contextvars as _g783_contextvars  # noqa: E402
+from homeassistant.helpers.update_coordinator import UpdateFailed as _G783Failed  # noqa: E402
 
 _g783_cap = getattr(_g511_coord, "WORKER_FALLBACK_CAP", 3)
+
+
+_g783_records = {}
+
+
+def _g783_tagged(coord, optimizer, hass, entry_id=None):
+    record = _g783_records.setdefault((hass, entry_id), coord.solve_gate.SolveGate(entry_id=entry_id))
+    context = _g783_contextvars.copy_context()
+    context.run(coord.solve_gate.CURRENT.set, record)
+    return context.run(_asyncio.run, coord._await_optimize(hass, optimizer, "STATE"))
 
 
 def _g783_once(coord, optimizer, hass):
@@ -46835,8 +46844,7 @@ def _g783_once(coord, optimizer, hass):
     logger.addHandler(sink)
     try:
         try:
-            out = _asyncio.run(coord._await_optimize(hass, optimizer, "STATE"))
-            return None, out
+            return None, _g783_tagged(coord, optimizer, hass)
         except Exception as err:  # noqa: BLE001
             return err, None
     finally:
@@ -46908,7 +46916,7 @@ R.check(
 R.section("#1755 — the worker-fallback streak and cause are per entry, not per hass")
 
 # The #783 cap counted consecutive in-process fallbacks in
-# hass.data[_WORKER_FALLBACK_STREAK] and latched the repair-issue cause in the
+# one hass.data slot and latched the repair-issue cause in the
 # module global _WORKER_FALLBACK_CAUSE -- BOTH one per hass. A successful
 # process solve in entry B ran _clear_worker_fallback, which reset entry A's
 # streak and deleted A's issue. With two entries on one hass and a failure
@@ -46918,31 +46926,18 @@ R.section("#1755 — the worker-fallback streak and cause are per entry, not per
 #
 # Drives the REAL _await_optimize: A's job cannot pickle (_G511LocalOptimizer
 # -> in-process fallback), B's can (_G511Probe -> the child carries it),
-# interleaved on ONE shared hass, each solve tagged with its entry id the way
-# production tags it (the _CURRENT_ENTRY_ID contextvar). At the merge base that
-# contextvar does not exist, so nothing tags the solve and the streak stays per
-# hass: A solves in-process every interval and never caps. The null control
+# interleaved on ONE shared hass, each solve tagged with its entry's gate the
+# way production tags it (solve_gate.CURRENT). The null control
 # (A alone) caps at both ends, so the per-entry key is shown not to weaken
 # #783's single-entry cap.
 
 
 def _g1755_once(coord, optimizer, hass, entry_id):
-    # The production solve sets _CURRENT_ENTRY_ID before _await_optimize so the
-    # fallback streak/cause key per entry; set it the same way here. getattr with
-    # a None default keeps this importable at the merge base, where the contextvar
-    # does not exist: nothing is set, _await_optimize keys per hass, and entry B's
-    # success resets entry A's streak -- the defect, read as a FAILED check below
-    # rather than a crash. The task _asyncio.run creates copies this context, and
-    # the reset keeps the None default the #783 checks above rely on.
-    var = getattr(coord, "_CURRENT_ENTRY_ID", None)
-    token = var.set(entry_id) if var is not None else None
+    """One solve tagged with its entry's gate, as production tags it."""
     try:
-        return None, _asyncio.run(coord._await_optimize(hass, optimizer, "STATE"))
+        return None, _g783_tagged(coord, optimizer, hass, entry_id)
     except Exception as err:  # noqa: BLE001 - UpdateFailed at the cap
         return err, None
-    finally:
-        if token is not None:
-            var.reset(token)
 
 
 def _g1755_run(coord, hass, order):
@@ -46978,6 +46973,8 @@ R.check(
     "the cause latch was per hass, so B's _clear_worker_fallback deleted A's "
     "issue every interval; keyed by entry, B's clear leaves A's latched",
 )
+R.check("#4469: neither entry's streak is held in hass.data", not {"A", "B"} & {
+    k for held in getattr(_g1755_hass, "data", {}).values() if isinstance(held, dict) for k in held})
 _g1755_solo = _G511Hass()
 _g1755_solo_inproc, _g1755_solo_capped, _ = _g1755_run(
     _g511_coord, _g1755_solo, ["A"] * (_g783_cap + 2)
