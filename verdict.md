@@ -1,71 +1,68 @@
-Design review: revise bbd54dbc63a3a5e73cfd73091604e0239f040eea class-open: two wall-clock gates with the same step-back fault are in no list, and the move to `finite_float` admits numeric text at three sites without saying so
+Design review: revise 04128174f12d430e83c3b5cdc00711d1633b1b4d class-open: the step-back enumerator does not see an age that arrives through a helper or a method, so at least three sites, the plan's own staleness among them, are neither covered nor carried by name
 
-- **Reviewed:** revision 1, `design.md`, `proto/probe.py` and `proto/shape.patch`, against `origin/main` `8627b00d1a`. Main moved to `9737753e8f` during the review; no file under `custom_components/` changed.
-- **Finding texts:** `f6b271e88e`, and the newer tip `270ae5a772` of the same ref.
+- **Reviewed:** revision 2 against revision 1 (`bbd54dbc63`) and the verdict at `d59c631100`. Measured on `origin/main` `29be5a7849` (`module_excess_loc` budget 21365), where the spike applies without conflict. Paths without a directory are under `custom_components/heatpump_optimizer/`.
 - **Token count:** not reported by the harness.
 
-The shape is sound and all four findings are fixed by it. Both revise points are about what the note leaves unsaid. The first may add a line of code per site, the second needs a sentence or a guard. Paths without a directory are under `custom_components/heatpump_optimizer/`.
+The code shape is right and nothing in it has to change for point 1, which is a repair of the enumerator and of the carried list. All five findings with a text are fixed by the spike.
 
-## Revise points
+## The question: must this group change `coordinator.py`?
 
-1. **`class-open`, "Sibling sites".** The note says the fade shape is the only site and adds `open_meteo._should_refresh` as "the same step-back fault in the same file". That fault is an elapsed time on a wall clock that is not bounded at zero. The grep `1(\.0)? - .*elapsed` cannot find it in another form. Two more sites have it, measured at main:
+**No. The boundary can be cut without it, and I recommend that.** The only hunk there is `_fold_away`, one of the four checks of D7-s3-05. No other finding or sibling this group covers needs the file.
 
-   | site | clock set back | today |
+- **No boolean reaches it.** `min_temperature` is `opt.min_temp`, and the away target is `parsed.away_temperature`; both come through `EntryConfig`, whose parser is `finite_float`. Measured: a stored `True`, `False` or NaN gives 19.0 and 16.0, the defaults. During recovery, when the target is a comfort temperature, `_fold_away` returns before it compares them.
+- **Cost for the finding.** Its Metric reads 1 instead of 0 of 4. The other three sites, the P1 count (72 instead of 71) and all null controls hold.
+- **Cost for the budget.** The hunk also pays for the others: without it `module_excess_loc` is 21368 against 21365. Three lines pay for it, tried here: in `_same_setting`, `if (mixed := isinstance(stored, bool) != isinstance(posted, bool)) or stored == posted: return not mixed` (2 lines), and the cache test of `dhw_inlet_reference` as one walrus condition (1 line). Then it is 21365, no budget is breached, and `proto/probe.py` is unchanged at the three sites.
+
+`decision: orchestrator`: leave `_fold_away` out and free the slot, or keep it and hold one. If it is left out, D7-s3-05 is not closed by this group: the row says 3 of 4, and `_fold_away` goes by name to a group that edits the file anyway. R12-SEAM-entry-config-F lists `coordinator.py` in the roster draft at `4591a77583`.
+Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-coordinator-slot)
+
+## Revise point
+
+1. **`class-open`, "Sibling sites", and `proto/elapsed_window.py:20` `HELPERS`.** The note says the command lists each comparison of an elapsed time with a window, and counts 57 open. Every one of the 57 is named in the note, and 5 + 7 + 45 adds up. But the command knows five helper names and otherwise follows a name only inside one function. An age made by `_utc_age_seconds`, `_age_s` or `hours_since`, or handed over as an argument, is invisible to it. Found this way:
+
+   | site | set back 0 / 60 min / a day | how |
    |---|---|---|
-   | `early_cutoff.py:209` `allow_on`, `now - held.cut_at >= MIN_OFF` | 60 min, and one day | a plain plan step stays refused; it is refused until the clock passes the cut plus 10 min, so a step back of an hour holds the pump off for about 70 min |
-   | `sysid.py:1388` `_probe_waits`, `(now_s - since) / 86400.0 >= wait` | one day | refused, and the reason shown reads "ran -1.0 days ago" |
+   | `coordinator.py` `_plan_is_stale`, through `_plan_age_minutes` (clamped at 0) | stale after 91 / 151 / 1531 min | run |
+   | `pump_signals.py` `read`, `last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES`, from `coordinator.py` `_utc_age_seconds` | last good mode dropped after 181 / 241 / 1621 min | age against the limit run; the branch in `read` read, not run |
+   | `dhw_planner.py`, `hours_since` against the elastic minimum interval, from `legionella.py` `hours_since` (clamped at 0) | the same shape | read, not run |
+   | `heat_curve.py` `_age_s`, against `HELD_GRACE_S` and against the dwell | negative until the clock catches up | age run; its docstring states this as intended |
 
-   Null control: `allow_on` refuses at 0 min and allows at 10 min; `_probe_waits` refuses at 1 day and allows at 7.
-   A search also lists candidates that this review did not run: `duty_ledger.py:124`, `sysid.py:1444`, `supply_hold.py:310`, `pump_arbiter.py:1538` and `notifier.py:242`.
-   Fix wanted: a command that finds the class (elapsed time on a wall clock compared with a window), then for each site it finds either cover it, or say why it is out of scope and name the group that carries it. No text of this group names these sites, so a carry to R12-CLASS-CLOSE-PRODUCT is acceptable. Silence is not.
-   Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-step-back-siblings)
+   The first matters most: while the plan does not read as stale, the pump keeps following it. It is one of the coordinator's sites, so covering it here is not wanted.
+   Fix wanted: teach the command these helpers and ages passed between functions, or state in the note what it cannot see and add a second search (`git grep -nE '_utc_age_seconds|_age_s\(|hours_since|age_minutes'`). Then add each site found to the carried list by name, or to "No fault" with the reason, and correct the counts. No code of this group changes.
+   Carry: R12-CLASS-CLOSE-PRODUCT (item m1-step-back-helpers)
 
-2. **`product-tradeoff-regression`, "Shape", D7-s3-05.** The finding asks for one change: refuse booleans. `finite_float` also accepts numeric text and numpy scalars, which `_fold_away`, `dhw_inlet_reference` and the step in `_on_grid` refuse today. Measured with the value `"20"`:
+## The rulings
 
-   | site | main | spike |
-   |---|---|---|
-   | `_fold_away`, `min_temperature` | not folded | folded to the away target |
-   | `dhw_inlet_reference` | 10.0, the mean | 20.0 |
-   | `_on_grid`, step | value unsnapped | snapped to 20.0 |
-
-   `np.float32(20)` and `np.int64(20)` change the same way. The note's invariants mention numeric text only for the weather parser, and the null-control line for `features_inputs.py` says only "real numbers unchanged". No writer in the tree was found that delivers text or such a scalar: `min_temperature` is parsed by `entry_config.py:258`, and the inlet is a float or None. So this is a contract change and not a fault seen today.
-   Fix wanted: name the change and why it moves with the finding, state its reachability as is done for D1-s2-79, and pin the chosen answer for `"20"` at the three sites. Or keep text refused there.
-   Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-numeric-text)
-
-## Decisions, not revise points
-
-- `decision: orchestrator`, the roster row's `files`. The designer's request is right. D7-s3-05 names `coordinator.py`, `thermal_model.py` and `config_flow.py` as its seams and cannot be built without them. The row should gain these, `tests/features.py`, the four test files and `dev/audit/config/class_ratchet.json`. `payload.py`, `replay_doc.py`, `assistant.py` and `tests/finite_boundary.py` are needed only for the unbuilt findings. If point 1 is covered in place, `early_cutoff.py` and `sysid.py` join.
+- **(a) step-back siblings.** `allow_on` and `_probe_waits` are one line per site, as ruled, and `_fit_waits` is the same. Minutes to act, set back 0 / 60 / 1440: `allow_on` 10 / 10 / 10 (main 10 / 70 / 1450); both experiment clocks 10080 / 0 / 0 (main 10080 / 10140 / 11520); a second probe an hour after the first is refused. Open only in the list, point 1.
+- **(b) text and numpy scalars.** `"20"`, `np.float32(20)` and `np.int64(20)` are refused at all three sites on main and on the spike, and the plan pins them with a mutant. Held. Revise point 2 of the first verdict is closed.
+- **(c) files.** The note follows the ruling. The roster draft at `4591a77583` still lacks `const.py`, `valve_store.py` and `tests/features_actuation.py`, which the shape needs. `decision: orchestrator`.
   Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-roster-files)
-- `decision: orchestrator`, the four unbuilt findings. D1-s3-05, D1-s3-08, D1-s3-77 and D1-s3-83 have no section at `f6b271e88e` and none at `270ae5a772`, so leaving them unbuilt follows the roster brief. Rule whether the group goes ahead with four of eight or waits for the texts.
+- **(d) four without a text.** Named as unbuilt open carries. Held.
   Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-unbuilt-four)
+
+## D14-s3-93
+
+Handled in this group. The judge's harness, arm `s3_03` at `da482b32d7`:
+
+| | main | spike |
+|---|---|---|
+| pump-origin energy at the gap | 0.00 kWh | 8.99 kWh |
+| excess free heat over 6 h | 6.53 kWh | 0.00 kWh |
+| no gap, and separate tanks | 0.00 kWh | 0.00 kWh |
+
+`proto/provenance_gap.py` gives 8.99 kWh for each of the four missing readings, and after a 2 h gap. The owner is right: `valve_store.py` keeps the question whether a plant couples. The roster draft's row does not list the finding yet.
+Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-d14-s3-93-row)
 
 ## Checked and held
 
-- **The findings.** `proto/probe.py` gives the note's figures at main, on main with the patch, and at `ff96729efb` with and without it:
-
-  | finding | before | after | null |
-  |---|---|---|---|
-  | D1-s2-10, confidence after -60 min | 1.6667 | 1.0 | 1.0 at 0 min, 0.6667 at 30 min |
-  | D1-s2-79, summed error | 120 min | 0 | 60 min in January |
-  | D1-s3-84, booleans kept | 2 | 0 | `["1.5", "2"]` keeps 2 |
-  | D7-s3-05, checks that accept a boolean | 4 | 0 | `("5", 5)`, `(5, 5.0)`, `(True, True)` stay true |
-
-- **Class counts.** `p1_nonfinite_input.py` flags 38, then 34, at main; 75, then 71, on the stack.
-- **Owner.** `const.finite_float` and `drift.utc_instant` own the two rules and no second owner appears. `last_active` is read and written only in `external_heat.py` and is not stored, so the restart adds no foreign write path.
-- **Setup matrix.** The null control holds: `golden.py` on the patched tree against main finds no drift in 57 scenarios. The live inlet is a float or None, so its two rows hold, apart from the text case in point 2.
-- **Suites on the patched tree.** `open_meteo.py`, `config_flow_steps.py`, `features_inputs.py`, `finite_boundary.py` and `dst_checks.py` pass, as they do at main. `structure.py` exits 2 only for `class_excess_loc` 16306 to 16305, so no budget is raised.
-- **Not finished here.** `features.py` and `entities.py` hit this review's limit of 15 min per script. Until then `features.py` showed one failure, the `R9-F2.2 D9-s1-71` counter the note names, with `isfinite` at 0. Of `entities.py` this review has no result.
-- **Stack.** The patch applies to `ff96729efb`, `b7adcdb326`, `ca6960e5ec` and to the present heads in the notes below.
-- **Sibling designs.** No other `design/*` note proposes to change one of the changed functions. The inputs-freshness design changes `_dhw_inlet_c`, which calls `age_of` and not these.
-- **Cost.** Six production files with small hunks fit size L.
+- **Findings.** `proto/probe.py`, main then spike: D1-s2-10 1.6667 and 1.0; D1-s2-79 120 min and 0; D1-s3-84 2 and 0; D7-s3-05 4 and 0. The null pairs do not move.
+- **Counts.** Step back 57 and 54 open; P1 75 and 71 at this main.
+- **Suites on the spike:** `features_inputs`, `features_actuation`, `config_flow_steps`, `open_meteo`, `dst_checks`, `block_duty` and `physics_metamorphic` pass. `features_model` and `finite_boundary` fail one check each, the same check with the same text on main, so neither is the spike's. `structure.py` reports no breach. `features.py`, `entities.py` and `golden.py` were not run in this review.
+- **First verdict's notes:** the assistant tail, the forms row, the stack heads and the NaN step are all in the note.
 
 ## Notes for the fixer
 
-- `_same_setting` has two more users than the five calls traced. `config_flow.py:4035` hands it to the assistant flow, which uses it in `_revalidate_items` and `_kept_review_changes`. With a stored `1` and a posted `True`, the review drops the answer today and keeps it on the spike; `(5, "5")` is dropped on both. That is the effect the note describes for the other calls. Add it to the trace and pin one pair.
-  Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-assistant-tail)
-- The matrix has no row for the options and assistant forms, which `_same_setting` and `_on_grid` reach. Add one with the unchanged pairs as its null control.
-  Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-forms-row)
-- The stack has moved: `handoff/r12-merge3-4809` is at `b78926586b`, and `handoff/r12-fix-4855-m1` and `handoff/r12-fix-4854-rebuild3` are both at `b1ba6677b1`. Read the class counts again there.
-  Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-stack-heads)
-- `_on_grid` with a NaN step raises ValueError at main and returns the value unsnapped on the spike. Pin it beside the boolean.
-  Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-grid-nan)
+- `design/learners-sysid-f` is approved at `c057a1ae2d` and changes the one-hour limit inside `account_provenance` to the detector's `max_sample_hours`; it also edits `sysid.py`. The two concerns differ, but the hunks meet, and the note does not name it. Whichever merges second passes the limit through `_split_wood_energy` and runs both harnesses again. The serial order is `decision: orchestrator`.
+  Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-sysid-f-overlap)
+- The two checks that fail on main, `R11-D12-no-indoor-learners row 11` in `tests/features_model.py` and the saved-back instant (#4481) in `tests/finite_boundary.py`, were seen in this review's container only. Read them again before blaming the branch.
+  Carry: R12-MOVE-M1-INPUT-BOUNDARY (item m1-red-at-main)
