@@ -262,6 +262,10 @@ Carried in from #4909's commits (`c93e0369`), which this head contains; the site
 - `custom_components/heatpump_optimizer/open_meteo.py:547 GUARD_OFF`: killed by `tests/debug_collect.py`; pinned by mutation-autofix
 - `custom_components/heatpump_optimizer/open_meteo.py:548 CLAMP_DROP`: killed by `tests/debug_collect.py`; pinned by mutation-autofix
 
+## Architecture score
+
+- coord_footprint: 2509 at main 29be5a78 and 2515 at `dba91e16` (job 159334700160). The rise is the stack's that the head contains: #4907 adds ten (a failed cycle hands its writes back, a failed or refused write reaches the step tick, a release to an absent entity stays owed) and #4845 takes three off, which is 2516; this change takes one off that.
+
 ## Red checks
 
 Carried in from #4879's commits, which this head contains; the answers are #4879's own:
