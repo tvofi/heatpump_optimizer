@@ -24,6 +24,16 @@
     "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if forwarded.get(\"errors\") or data_schema is not None:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form GUARD_OFF a19377ba": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=8."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form GUARD_OFF c90a3257": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if named := settings_index.refused_fields(cast(Any, self), step_id, data_schema, forwarded[\"errors\"]):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_device_source RETURN_DEL 01356e38": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return resolution, device_prefill.disclaimer(resolution, _display_names(hass, records))",
@@ -34,15 +44,30 @@
     "old": "    return {CONF_DHW_WINDOWS: \"dhw_windows_overlap_off\"} if quiet_windows.save_overlap(current, after) else {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:_price_entity_in_force RETURN_DEL 16ac5b33": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    return current.get(CONF_PRICE_ENTITY) if current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_suggestions RETURN_DEL 632c22f0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {key: value for key, value in inferred.items() if _prefill_fits(key, value)}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:price_entity_error GUARD_OFF d42163cf": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not entity_id:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:price_entity_error RETURN_DEL 176912dd": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return None if entity_id == kept else series_error(hass.states.get(entity_id), hass)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error GUARD_OFF 9d89b8ee": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not token:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
   },
   "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error RETURN_DEL 6e822a46": {
     "killed_by": "tests/typing_ruler.py",
