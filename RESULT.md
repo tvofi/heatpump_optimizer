@@ -25,7 +25,7 @@ features_model rc=0 (184 s, inside tests/run.sh, logs/016.log)
 features_plan rc=0 (1413 s, inside tests/run.sh, logs/017.log)
 features_surface rc=0 (128 s, inside tests/run.sh, logs/018.log)
 entities rc=1 (2409 s, logs/019.log)
-guard_pins: NOT RUN
+guard_pins rc=0 (19 s, inside tests/run.sh, logs/020.log)
 wave-script rc=1 (5 of 5 steps)
 
     the last lines:
