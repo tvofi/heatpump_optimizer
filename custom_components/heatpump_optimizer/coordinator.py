@@ -2809,8 +2809,8 @@ def _longest_h(coord: Any, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:
 
 
 def _interval_in_force(coord: Any) -> float:
-    """Minutes until the next cycle: the configured interval, or a running experiment's shorter one."""
-    return float(coord._sysid.interval_in_force(_ctx_of(coord)._config.optimization_interval))
+    """Minutes until the next cycle: the configured interval, or the shorter one of an experiment whose command stands."""
+    return float(coord._sysid.interval_in_force(_ctx_of(coord)._config.optimization_interval, dt_util.now()))
 
 
 def _schedule_next_cycle(coord: Any) -> None:
