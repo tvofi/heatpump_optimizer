@@ -4623,6 +4623,72 @@ def _p2_registry(sources):
                  "wood_fuel.py::_wood_override_fuel":
                      "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
              }),
+        # #4709: one savings percentage. The plan and the settled rows each
+        # divided by their own baseline, clipped and guarded differently.
+        dict(fact="savings_percentage", finding="#4709",
+             match=_p2_match_node(
+                 (ast.BinOp,), r"baseline",
+                 lambda n: isinstance(n.op, (ast.Mult, ast.Div))
+                 and any(getattr(x, "value", None) == 100 for x in ast.walk(n))
+                 and any(isinstance(getattr(x, "op", None), ast.Div) for x in ast.walk(n))),
+             owners=["ledger.py::savings_pct"], dispositions={}),
+        # #4664: PV surplus covers min(draw, surplus) of a draw, at the export
+        # price. pv.covered_share owns the share and pv.paid_price the price.
+        dict(fact="pv_covered_price", finding="#4664",
+             match=_p2_match_node(
+                 (ast.Call,), r"surplus",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None)) in ("min", "minimum")),
+             owners=["pv.py::covered_share", "pv.py::paid_price"],
+             dispositions={
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.energy_cost":
+                     "the solve's vectorised objective: the same piecewise cost "
+                     "inline, row sums bit for bit on every backend",
+                 "optimizer.py::HeatPumpOptimizer._pv_self_consumed":
+                     "the surplus energy a plan draws, kWh: no price",
+                 "pv.py::blended_block_prices":
+                     "the hot-water planner's rank price for a block of fixed "
+                     "power, per step before any plan draws",
+             }),
+        # #4707: what a schedule costs, power times price times step.
+        dict(fact="plan_spend", finding="#4707",
+             match=_p2_match_node(
+                 (ast.Call,), r"price.*\*|\*.*price",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None))
+                 in ("sum", "fsum", "dot", "row_sums")),
+             owners=["plan_slots.py::spend"],
+             dispositions={
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.grid_only_cost":
+                     "the solve's vectorised objective, not a published figure",
+                 "optimizer.py::HeatPumpOptimizer._energy_cost_fn.energy_cost":
+                     "the solve's vectorised objective, not a published figure",
+                 "dhw_charges.py::commit_charges.cost":
+                     "ranks candidate charges at the planning prices; publishes nothing",
+             }),
+        # #4559 (P8): a money figure's currency keeps the adopted code while
+        # the feed is down, so figure_currency is called with it.
+        dict(fact="adopted_currency_passed", finding="#4559",
+             match=_p2_match_node(
+                 (ast.Call,), r"^figure_currency\(",
+                 lambda n: getattr(n.func, "id", None) == "figure_currency"
+                 and len(n.args) < 3 and not any(k.arg == "adopted" for k in n.keywords)),
+             owners=["currency.py::figure_currency"],
+             dispositions={
+                 "coordinator.py::HeatPumpOptimizerCoordinator.__init__":
+                     "construction: no code adopted yet",
+                 "scenario_offer.py::run_config_scenario_step":
+                     "the initial config flow: no entry, so nothing adopted",
+             }),
+        # #4571: the meter floor judges the lines its row publishes. Every
+        # caller is listed; the line names themselves have no shape of their own.
+        dict(fact="meter_floor_rows", finding="#4571",
+             match=_p2_match_node(
+                 (ast.Call,), r"^below_meter_floor\(",
+                 lambda n: getattr(n.func, "id", None) == "below_meter_floor"),
+             owners=["ledger.py::below_meter_floor"],
+             dispositions={
+                 "ledger.py::build_savings_row":
+                     "reads the row's own baseline_name and actual_name",
+             }),
     ]
 
 
@@ -4874,6 +4940,22 @@ _P2_PLANTS["slot_floor_rule"] = (
     "\n\ndef _p2_plant(now):\n"
     "    return now.replace(minute=now.minute - now.minute % 15,"
     " second=0, microsecond=0)\n"
+)
+_P2_PLANTS["savings_percentage"] = (
+    "\n\ndef _p2_plant(saved, baseline):\n    return saved / baseline * 100.0\n"
+)
+_P2_PLANTS["pv_covered_price"] = (
+    "\n\ndef _p2_plant(draw, surplus):\n    return min(draw, surplus) / draw\n"
+)
+_P2_PLANTS["plan_spend"] = (
+    "\n\ndef _p2_plant(powers, prices, dt):\n"
+    "    return sum(p * price for p, price in zip(powers, prices)) * dt\n"
+)
+_P2_PLANTS["adopted_currency_passed"] = (
+    "\n\ndef _p2_plant(hass, feed):\n    return figure_currency(hass, feed)\n"
+)
+_P2_PLANTS["meter_floor_rows"] = (
+    "\n\ndef _p2_plant(booked, metered):\n    return below_meter_floor(booked, metered)\n"
 )
 _P2_PLANTS["supply_switch_reading"] = (
     "\n\ndef _p2_plant(inp):\n    return supply_switch(inp).state == \"on\"\n"
@@ -14844,6 +14926,8 @@ def _sav_store(*, wood=True, wood_basis=True, priced=True, hybrid_unpriced=False
                 unpriced = start.month == 12 and hour == 5
                 snap.update(hybrid_basis=True, fuel={"hybrid": [None if unpriced else 0.0, 1.0]})
             led.observe_spot_and_settle_savings(start + timedelta(hours=hour), 1.0, snap, 1.2, 1.0)
+    if wood and not wood_basis:  # nor did that release stamp the fuel account
+        del led.months["2026-12"]["meta"][_sav_ledger_mod.FUEL_ACCOUNT_META]
     for key, basis in (("2026-11", closed_basis), ("2026-12", open_basis)):
         if basis is not None:
             led.months[key]["meta"][_sav_ledger_mod.REFERENCE_BASIS_META] = {"sum": float(basis), "count": 1}

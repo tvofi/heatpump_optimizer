@@ -4140,7 +4140,7 @@ def _svb_hold(prices):
     return ["hold" if v == 19.0 else "default" if v == top else "other" for v in out]
 
 
-def _svb_reason(room1=22.0, surplus0=None, later_loss=1.0):
+def _svb_reason(room1=22.0, surplus0=None, later_outdoor=None):
     """classify_space_steps' reason for a running, cheapest step 0 of twenty."""
     from heatpump_optimizer.optimizer import classify_space_steps
     power = np.zeros(20)
@@ -4148,15 +4148,17 @@ def _svb_reason(room1=22.0, surplus0=None, later_loss=1.0):
     prices = np.full(20, 2.0)
     prices[0] = 1.0
     rooms = np.full(21, 22.0)
-    rooms[1] = room1
+    rooms[0], rooms[1] = 21.0, room1  # step 0 warms the room
     surplus = None
     if surplus0 is not None:
         surplus = np.zeros(20)
         surplus[0] = surplus0
-    loss = np.ones(20)
-    loss[5] = later_loss
-    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), loss, surplus, 20,
-                                outdoor=np.zeros(20), targets=np.full(20, 20.0))[0]
+    outdoor = np.zeros(20)
+    if later_outdoor is not None:  # step 0 needs 20 K, the rest 10 K (mean under 20), step 5 more
+        outdoor[1:] = 10.0
+        outdoor[5] = later_outdoor
+    return classify_space_steps(power, prices, rooms, np.full(20, 20.0), np.ones(20), surplus, 20,
+                                outdoor=outdoor, targets=np.full(20, 20.0))[0]
 
 
 def _pin_00298af0():
@@ -4253,9 +4255,9 @@ def _pin_2aff1f5c():
 
 
 def _pin_000221f3():
-    """classify_space_steps: a later step needing exactly 1.1x this step's heat is not preheat_weather (000221f3)."""
-    return (_svb_reason(later_loss=1.1) == "cheap_price"
-            and _svb_reason(later_loss=1.1000001) == "preheat_weather")
+    """classify_space_steps: a later step needing exactly 10 % more heat is not preheat_weather (000221f3)."""
+    return (_svb_reason(later_outdoor=-2.0) == "cheap_price"
+            and _svb_reason(later_outdoor=-2.000001) == "preheat_weather")
 
 
 def _solver_pins_B() -> dict[str, bool]:

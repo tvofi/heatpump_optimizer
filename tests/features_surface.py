@@ -7026,7 +7026,7 @@ def _r12_scen_seam_and_pins():
     _led_bf.add(_m_oct, "dhw", kwh=-1.0, sek=0.0)
     _cov_rows = [(2.0, -5.0, 1.0), (2.0, 5.0, 1.0)]
     _w_dhw = _ss._thermostat_dhw_weights(_led_bf, "2026-10", _cov_rows)
-    _ss._apply_backfilled_totals(_led_bf, _m_oct, "2026-10", _cov_rows, 2.0, (0.0, 4.0, 0.0))
+    _ss._apply_backfilled_totals(_led_bf, _m_oct, "2026-10", _cov_rows, 2.0, (0.0, 4.0, 0.0), [{"kwh": 0.0, "sek": 0.0}] * 3)
     _bf_akwh = _led_bf.line("2026-10", _ss.SCENARIO_ACTUAL_LINE)["kwh"]
     _bf_bkwh = _led_bf.line("2026-10", _ss.SCENARIO_BASELINE_LINE)["kwh"]
     _bf_nocomf = _ss.SCENARIO_COMFORT_LINE not in _led_bf.months["2026-10"]["lines"]
@@ -8571,7 +8571,7 @@ def _m47_scenario_savings() -> None:
     def spread(e_kwh, cov_hours, pre):
         led, stamp = month(11)
         out = _m47_try(lambda: ss._apply_backfilled_totals(
-            led, stamp, "2026-11", [(1.0, e_kwh, 1.0), (1.0, e_kwh, 1.0)], cov_hours, pre))
+            led, stamp, "2026-11", [(1.0, e_kwh, 1.0), (1.0, e_kwh, 1.0)], cov_hours, pre, [{"kwh": 0.0, "sek": 0.0}] * 3))
         return out, [led.line("2026-11", name)["kwh"]
                      for name in (ss.SCENARIO_BASELINE_LINE, ss.SCENARIO_ACTUAL_LINE, ss.SCENARIO_COMFORT_LINE)]
 
