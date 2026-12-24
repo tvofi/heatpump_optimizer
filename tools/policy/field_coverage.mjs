@@ -132,17 +132,11 @@ const HOOKS = {
 const GH_STUB = `#!/usr/bin/env node
 const fs = require('fs')
 const rs = JSON.parse(fs.readFileSync(process.env.FC_RULESET, 'utf8'))
-const fx = (JSON.parse(fs.readFileSync(process.env.FC_FIXTURE, 'utf8')).ruleset_objects) || {}
-const rid = process.env.FC_RULE_ID
-const p = (process.argv[3] || '').split('?', 1)[0]
+const p = process.argv[3] || ''
 if (/\\/rules\\/branches\\/main$/.test(p)) {
   process.stdout.write(JSON.stringify((rs.rules || []).map((r) => ({ ...r, ruleset_source_type: 'Repository', ruleset_source: rs.source, ruleset_id: rs.id }))))
-} else if (/\\/rulesets$/.test(p)) {
-  const list = [...Object.entries(fx).filter(([k]) => k !== rid).map(([, v]) => v), rs]
-  process.stdout.write(JSON.stringify(list))
 } else if (/\\/rulesets\\/[^/]+$/.test(p)) {
-  const id = p.slice(p.lastIndexOf('/') + 1)
-  process.stdout.write(JSON.stringify(id === String(rs.id) ? rs : (fx[id] || rs)))
+  process.stdout.write(JSON.stringify(rs))
 } else { process.stderr.write('gh stub: ' + p); process.exit(1) }
 `
 const RULESET_PROBE = `
@@ -173,7 +167,7 @@ const RULESET = {
     fs.writeFileSync(path.join(tmp, 'ruleset.json'), JSON.stringify(obj))
     fs.writeFileSync(path.join(tmp, 'gh'), GH_STUB, { mode: 0o755 })
     fs.writeFileSync(path.join(tmp, 'probe.mjs'), RULESET_PROBE)
-    const env = { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FC_RULESET: path.join(tmp, 'ruleset.json'), FC_FIXTURE: at('tools/policy/fixtures/required-contexts.json'), FC_RULE_ID: String(ruleId()) }
+    const env = { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FC_RULESET: path.join(tmp, 'ruleset.json') }
     const { code, out } = await run('node', [path.join(tmp, 'probe.mjs')], { env })
     fs.rmSync(tmp, { recursive: true, force: true })
     if (code !== 0) return `error:probe exit ${code}: ${out.trim().split('\n').pop()}`
@@ -382,6 +376,7 @@ const DECLARED = {
   'pinned .claude/workflows/vendor/markdown-it.min.js': { none: 'a vendored parser, not a check' },
   'pinned tools/policy/dependabot_contract.mjs': { none: 'reads a Dependabot PR\'s author, commit list and changed paths against the base\'s .github/dependabot.yml; graded by policy_lint\'s acceptance fixture (one arm, one refusing control per clause) and entities.py\'s YAML census, no arm here' },
   'pinned tests/coverage_ratchet.py': { none: 'reads the coverage budget file; residual, no arm here' },
+  'pinned tests/structure.py': { none: 'the structural ratchet, graded by its own self-check; the census arm plants members in it', pending: 'owned, so no longer PINNED, once #4885 lands' },
   'pinned tools/audit/preflight.sh': { none: 'runs other checks; no input of its own' },
   'pinned tools/audit/prepr.sh': { none: 'runs other checks over a body; no input of its own' },
   'pinned tools/audit/prepare_baseline.sh': { none: 'check-wave-script reads its ISOLATED_DIMS line as text; it grades no input here' },

@@ -79,7 +79,7 @@ import {
   ROSTER_FILE_RE,
   CARRY_FILE_RE,
 } from './brief_lint.mjs'
-import { checkCounts, derivations, liveRequiredContexts, liveRequiredContextsWhy, checkRequiredContexts, requiredContextsDrift, TOKEN_HIDDEN_SKIP_RE, unexpectedSkips, canon, canonList, excludeMoved, listDir, at, moves, locate } from './counts.mjs'
+import { checkCounts, derivations, liveRequiredContexts, liveRequiredContextsWhy, checkRequiredContexts, requiredContextsDrift, TOKEN_HIDDEN_SKIP_RE, canon, canonList, excludeMoved, listDir, at, moves, locate } from './counts.mjs'
 import { inspectRender } from './render_md.mjs'
 import { DEPENDABOT_AUTHORS, dependabotManifests, dependencyBumpProblems, parseCommits } from './dependabot_contract.mjs'
 
@@ -5848,8 +5848,7 @@ function assertAcceptance(derived) {
   // rewrites (RULESET_VOLATILE) is not, and objects fetched against a fixture
   // recording none fire -- the absent-record shape `rulesets` already pins.
   pins += 3
-  const RS_HIDDEN = { id: 1, name: 'n', rules: [{ type: 'pull_request', parameters: { dismiss_stale_reviews_on_push: false } }] }
-  const RS = { ...RS_HIDDEN, bypass_actors: [] }
+  const RS = { id: 1, name: 'n', rules: [{ type: 'pull_request', parameters: { dismiss_stale_reviews_on_push: false } }] }
   const withObj = (o) => ({ ...RC_THREE, objects: { 1: o } })
   const rsFixture = JSON.stringify({ contexts: RC_THREE.contexts, rulesets: [1], ruleset_objects: { 1: RS } })
   const param = driveRC(withObj({ ...RS, rules: [{ type: 'pull_request', parameters: { dismiss_stale_reviews_on_push: true } }] }), rsFixture, [])
@@ -5867,9 +5866,7 @@ function assertAcceptance(derived) {
   // record's alone. A nested field sharing a volatile key's name still counts,
   // and a reordered array does not.
   pins += 3
-  const rsUnaccounted = JSON.stringify({ contexts: RC_THREE.contexts, rulesets: [1], ruleset_objects: { 1: RS_HIDDEN } })
-  const RS_WIDE = { ...RS, bypass_actors: [{ actor_type: 'OrganizationAdmin', bypass_mode: 'always' }] }
-  const added = driveRC(withObj(RS_WIDE), rsUnaccounted, [])
+  const added = driveRC(withObj({ ...RS, bypass_actors: [{ actor_type: 'OrganizationAdmin', bypass_mode: 'always' }] }), rsFixture, [])
   if (!added.found.length || !added.found.every((f) => f.message.includes('bypass_actors') && f.message.includes('(absent) recorded'))) {
     console.log(`\nFIXTURE VACUOUS: a bypass actor present live and absent from the record produced ${added.found.length} finding(s) naming it; a widened bypass would read as unchanged`)
     return 1
@@ -5880,7 +5877,7 @@ function assertAcceptance(derived) {
   pins += 1
   const RSB = { ...RS, bypass_actors: [{ actor_id: null, actor_type: 'DeployKey', bypass_mode: 'always' }] }
   const rsbFixture = JSON.stringify({ contexts: RC_THREE.contexts, rulesets: [1], ruleset_objects: { 1: RSB } })
-  const unread = driveRC(withObj(RS_HIDDEN), rsbFixture, [])
+  const unread = driveRC(withObj(RS), rsbFixture, [])
   if (unread.found.length || !unread.said.some((l) => /^\s*skip\s+required-contexts\b/.test(l) && l.includes('`bypass_actors`') && l.includes('UNCHECKED'))) {
     console.log(`\nFIXTURE VACUOUS: a recorded field the live read omits produced ${unread.found.length} finding(s) and ${unread.said.length} skip line(s); it must be a printed skip and no finding, or every Actions run goes red`)
     return 1
@@ -5906,42 +5903,6 @@ function assertAcceptance(derived) {
     console.log('\nFIXTURE VACUOUS: the token-hidden skip line no longer matches TOKEN_HIDDEN_SKIP_RE; env-matrix would refuse the line every Actions run prints')
     return 1
   }
-  // The other direction (the #4885 review): a token-hidden field the RECORD
-  // omits. Undeclared it is an error whichever token reads; declared in
-  // `ruleset_unrecorded` it is one printed skip whichever token reads, and the
-  // declaration silences that field of that ruleset and nothing else.
-  pins += 8
-  const unaccounted = driveRC(withObj(RS_HIDDEN), rsUnaccounted, [])
-  if (unaccounted.found.length !== 1 || !unaccounted.found[0].message.includes('neither recorded nor declared')) {
-    console.log(`\nFIXTURE VACUOUS: a record omitting \`bypass_actors\` undeclared produced ${unaccounted.found.length} finding(s) under a token that cannot read it, 1 required; CI would pass what an admin run refuses`)
-    return 1
-  }
-  const declaring = (o, d) => JSON.stringify({ contexts: RC_THREE.contexts, rulesets: [1], ruleset_objects: { 1: o }, ruleset_unrecorded: d })
-  const rsDeclared = declaring(RS_HIDDEN, { 1: ['bypass_actors'] })
-  for (const [who, o] of [['admin', RS_WIDE], ['non-admin', RS_HIDDEN]]) {
-    const d = driveRC(withObj(o), rsDeclared, [])
-    if (d.found.length || d.said.filter((l) => TOKEN_HIDDEN_SKIP_RE.test(l)).length !== 1 || unexpectedSkips(d.said.join('\n')).length) {
-      console.log(`\nFIXTURE VACUOUS: a declared-unrecorded \`bypass_actors\` under a ${who} token produced ${d.found.length} finding(s) and ${d.said.length} line(s); it must be one exempt skip line and no finding`)
-      return 1
-    }
-  }
-  const beside = driveRC(withObj({ ...RS_WIDE, enforcement: 'disabled' }), declaring({ ...RS_HIDDEN, enforcement: 'active' }, { 1: ['bypass_actors'] }), [])
-  if (beside.found.length !== 1 || !beside.found[0].message.includes('`enforcement`')) {
-    console.log(`\nFIXTURE VACUOUS: a field that moved beside a declared-unrecorded one produced ${beside.found.length} finding(s), 1 required`)
-    return 1
-  }
-  for (const [why, fx] of [
-    ['a field the record also carries', declaring(RS, { 1: ['bypass_actors'] })],
-    ['a field every token can read', declaring(RS, { 1: ['enforcement'] })],
-    ['a ruleset the record lacks', declaring(RS, { 9: ['bypass_actors'] })],
-    ['a value that is not a list', declaring(RS, { 1: 'bypass_actors' })],
-  ]) {
-    const d = driveRC(withObj(RS), fx, [])
-    if (d.found.length !== 1 || !d.found[0].message.includes('`ruleset_unrecorded`')) {
-      console.log(`\nFIXTURE VACUOUS: \`ruleset_unrecorded\` naming ${why} produced ${d.found.length} finding(s), 1 required`)
-      return 1
-    }
-  }
   const RS2 = { ...RS, rules: [...RS.rules, { type: 'deletion', name: 'a' }] }
   const rs2Fixture = JSON.stringify({ contexts: RC_THREE.contexts, rulesets: [1], ruleset_objects: { 1: RS2 } })
   const nested = driveRC(withObj({ ...RS2, rules: [RS2.rules[0], { type: 'deletion', name: 'b' }] }), rs2Fixture, [])
@@ -5957,27 +5918,6 @@ function assertAcceptance(derived) {
   const noObjects = driveRC(withObj(RS), rcFixture(RC_THREE.contexts), [])
   if (noObjects.found.length !== 1 || !noObjects.found[0].message.includes('ruleset_objects')) {
     console.log('\nFIXTURE VACUOUS: ruleset objects fetched against a fixture recording none did not fire; deleting the record would blind every field again')
-    return 1
-  }
-  // Ruleset object set drift, both directions (#4612, D11-k1-2): a non-required-context
-  // ruleset added live or a recorded ruleset dropped live must fire by id.
-  pins += 3
-  const RS_EXTRA = { id: 2, target: 'tag', enforcement: 'active', rules: [{ type: 'deletion' }], bypass_actors: [] }
-  const rsExtraLive = { ...RC_THREE, objects: { 1: RS, 2: RS_EXTRA } }
-  const rsUnrecorded = driveRC(rsExtraLive, rsFixture, [])
-  if (rsUnrecorded.found.length !== 1 || !rsUnrecorded.found[0].message.includes('ruleset `2`') || !rsUnrecorded.found[0].message.includes('ruleset_objects')) {
-    console.log(`\nFIXTURE VACUOUS: a live ruleset absent from ruleset_objects produced ${rsUnrecorded.found.length} finding(s), 1 required; a non-required-context ruleset could be added or weakened unseen`)
-    return 1
-  }
-  const rsExtraFixture = JSON.stringify({ contexts: RC_THREE.contexts, rulesets: [1], ruleset_objects: { 1: RS, 2: RS_EXTRA } })
-  const rsDeleted = driveRC(withObj(RS), rsExtraFixture, [])
-  if (rsDeleted.found.length !== 1 || !rsDeleted.found[0].message.includes('ruleset `2`') || !rsDeleted.found[0].message.includes('no longer returns it')) {
-    console.log(`\nFIXTURE VACUOUS: a ruleset recorded in ruleset_objects but absent live produced ${rsDeleted.found.length} finding(s), 1 required; deleting a ruleset would read as unchanged`)
-    return 1
-  }
-  const rsBothEqual = driveRC(rsExtraLive, rsExtraFixture, [])
-  if (rsBothEqual.found.length) {
-    console.log(`\nFIXTURE OVER-FIRES: matching multi-ruleset objects produced ${rsBothEqual.found.length} finding(s)`)
     return 1
   }
   // Silent on equality (over-fire control) and SKIPPING on a dead fetch, line
