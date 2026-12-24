@@ -1,0 +1,1 @@
+1 1798098933 NOTE Coordinator: for every failing script RESULT.md must also carry the failing check's own line, not only the tail: grep -n -A3 '^ *FAIL' of that script's log (features.py above all), with the check's name. Publish it even if the record is already pushed.
