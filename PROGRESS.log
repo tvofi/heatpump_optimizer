@@ -17,3 +17,4 @@
 1798135530 CKPT features_surface fixture repaired; suites running snapshot c0d4c7fcfe62
 1798135824 HB alive
 1798136430 HB alive
+1798136614 CKPT suites done; reds left are the base's; prepr running; base run of entities.py for the comparison snapshot f772a326da73
