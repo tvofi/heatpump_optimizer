@@ -156,7 +156,7 @@ instrument: Show the mutant router (tools/audit/seat/mutant_router.py) refusing 
 instrument: Show the CI probe instrument (tools/audit/seat/ci_probe.py) refusing its own fixtures rc=0
 instrument: Show the code-scanning wait (tools/ci/codescan_wait.py) driving alert_list over fakes rc=0
 instrument: Show the CI predictor (tools/pr/ci_predict.py) predicting pr-contract's carry refusal rc=0
-instrument: Show the local alert lister (tools/pr/local_alerts.py) refusing its own fixtures <nr>
+instrument: Show the local alert lister (tools/pr/local_alerts.py) refusing its own fixtures rc=0
 instrument: Show the alert lister's mutants each refused by its self-test <nr>
 instrument: Show the pre-PR self-check refusing its own fixtures <nr>
 instrument: Show the PR opener (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures <nr>
