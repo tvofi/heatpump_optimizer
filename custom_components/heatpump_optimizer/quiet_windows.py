@@ -69,6 +69,7 @@ from .const import (
     CONF_SILENT_MODE_FRACTION,
     DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
     DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
+    DEFAULT_DHW_WINDOWS,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -85,6 +86,7 @@ from .inputs import state_power_kw
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .drift import utc_step_starts
 from .plan_step import PLAN_STEP_HOURS, PLAN_STEP_MINUTES, plan_step_start
+from .thermal_model import dhw_enabled_from_config
 
 #: The per-step action codes, as one int8 array element per step.
 ACTION_NONE: Final = 0
@@ -744,14 +746,20 @@ def save_overlap(stored: Mapping[str, Any], saved: Mapping[str, Any]) -> Overlap
     return overlap_problem(
         str(after.get(CONF_QUIET_SILENT_WINDOWS) or "") if quiet else "",
         str(after.get(CONF_QUIET_OFF_WINDOWS) or ""),
-        str(after.get(CONF_DHW_WINDOWS) or ""),
+        _hot_water_spec(after),
         parse_day_overrides(after),
     )
 
 
+def _hot_water_spec(config: Mapping[str, Any]) -> str:
+    """The hot-water spec ``config`` plans by: unset, it is the default schedule, or none without hot water."""
+    unset = DEFAULT_DHW_WINDOWS if dhw_enabled_from_config(config) else ""
+    return str(config.get(CONF_DHW_WINDOWS, unset) or "")
+
+
 def _hot_water_week(config: Mapping[str, Any]) -> list[list[Window]]:
     """The hot-water windows ``config`` sets per weekday, so two spellings of one schedule compare equal."""
-    spec = str(config.get(CONF_DHW_WINDOWS) or "")
+    spec = _hot_water_spec(config)
     try:
         flat, weekly = parse_windows(spec), parse_weekly_windows(spec)
     except DHWWindowError:

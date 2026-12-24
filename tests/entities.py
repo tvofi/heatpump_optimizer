@@ -4087,8 +4087,8 @@ def _p2_registry(sources):
                  # #1910: the quiet-overlap refusal reads the stored
                  # hot-water SPEC to judge an off window against it; it
                  # never answers whether hot water is enabled.
-                 "quiet_windows.py::save_overlap": "overlap validation",
-                 "quiet_windows.py::_hot_water_week": "overlap validation",
+                 "quiet_windows.py::_hot_water_spec":
+                     "overlap validation: the answer is the owner's, asked for an unset spec",
                  "coordinator.py::_thermal_param_changes": "windows update",
                  "quick_setup.py::stored_answers": answer,
                  # F1.2's two reads (its carry-in to this registry):
