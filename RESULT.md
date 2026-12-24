@@ -5,14 +5,14 @@ VERDICT: INCOMPLETE
 head=858965462243bf857608ee04154ce03711103231
 base=72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1 (72bbd506, worktree of the one commit below head)
 tree=9a10e87d00b1881e967f894a51e32b789e322830
-stage=after features_model
+stage=after guard_pins
 env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 
 ## Planned commands
 - tests/features_plan.py: rc=1 ok=0 FAIL-lines=0
 - tests/features.py: rc=1 ok=0 FAIL-lines=0
 - tests/features_model.py: rc=1 ok=0 FAIL-lines=0
-- tests/guard_pins.py: NOT RUN
+- tests/guard_pins.py: rc=1 ok=0 FAIL-lines=0
 - tests/optimality.py: NOT RUN
 - tests/manual_plan.py: NOT RUN
 - tests/entities.py: NOT RUN
@@ -22,6 +22,7 @@ env: PYTHONPATH=tests/hastub, python3 Python 3.14.7, homeassistant not installed
 - base tests/features_plan.py: rc=0 ok=0 FAIL-lines=0
 - base tests/features.py: rc=0 ok=0 FAIL-lines=0
 - base tests/features_model.py: rc=0 ok=0 FAIL-lines=0
+- base tests/guard_pins.py: rc=0 ok=0 FAIL-lines=0
 
 ## Reds on head: FAIL lines with the 3 lines after, and the last 40 lines of the log
 
@@ -161,6 +162,52 @@ last 40 lines:
     |     levels.builds = planner.builds
     |                     ^^^^^^^^^^^^^^
     | AttributeError: 'types.SimpleNamespace' object has no attribute 'builds'
+```
+
+### tests/guard_pins.py (rc=1)
+```
+
+last 40 lines:
+    |   ok   R12-SEAM-money-tariff coverage across DST changes
+    |   ok   R12-SEAM-money-tariff interval fee by mode
+    |   ok   R12-SEAM-money-tariff price plausibility bound
+    |   ok   R12-SEAM-money-tariff refused price rows and their warning
+    |   ok   R12-SEAM-money-tariff peak threshold and today's peak
+    |   ok   R12-SEAM-money-tariff logistic, row and tie-blend kernels
+    |   ok   R12-SEAM-money-tariff window thresholds on today
+    |   ok   R12-SEAM-money-tariff plateau-aware top-k
+    |   ok   R12-SEAM-money-tariff a descent's peak slopes under the highest window
+    |   ok   R12-SEAM-money-tariff capacity envelope guard
+    | Disinfection switch switch.d has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+    | binary_sensor.f has reported a fault since 2026-10-25T02:50:00+02:00: the optimizer stops actuating the pump until it clears
+    |   ok   R12-SEAM-kernel-time accuracy replay/from_dict/_stored_promise
+    |   ok   R12-SEAM-kernel-time coordinator _stored_isoformat/_outage_reading/_immersion_dhw_margin
+    |   ok   R12-SEAM-kernel-time dhw_approach source_stamp/passed_minutes
+    |   ok   R12-SEAM-kernel-time disinfection release boundary
+    |   ok   R12-SEAM-kernel-time draw_range take_pass SEGMENT_MAX_MIN
+    |   ok   R12-SEAM-kernel-time duty_switch served_leg boundary
+    |   ok   R12-SEAM-kernel-time fault_hold holding boundary
+    |   ok   R12-SEAM-kernel-time heat_curve _age_s
+    |   ok   R12-SEAM-kernel-time plan_step covering_index DST/bounds
+    |   ok   R12-SEAM-kernel-time price_tiles take bounds
+    |   ok   R12-SEAM-kernel-time pump_arbiter _leased boundary
+    |   ok   R12-SEAM-kernel-time snapshots due boundary
+    |   ok   R12-SEAM-kernel-time supply_hold _ends_soon boundary
+    |   ok   R12-SEAM-kernel-time an entry holds until the next begins
+    |   ok   R12-SEAM-kernel-time an inner gap wider than its predecessor's span is still covered
+    |   ok   R12-SEAM-kernel-time the last entry's end is excluded, one predecessor's span on
+    |   ok   R12-SEAM-kernel-time a lone entry holds for the lone span
+    |   ok   R12-SEAM-kernel-time epoch seconds read the same
+    |   ok   R12-SEAM-kernel-time both ends of the UTC range are stored instants
+    |   ok   R12-SEAM-kernel-time past either end is none
+    |   ok   R12-SEAM-kernel-time a naive stamp kept naive is no range question
+    |   ok   R12-MUTATION scenario_offer switching the scenario on over a stored entity that is gone is refused
+    |   ok   R12-MUTATION scenario_offer control: a scenario already on keeps its stored entity
+    |   ok   R12-MUTATION scenario_offer an entity scenario with no entity asks for no state
+    |   ok   R12-MUTATION scenario_offer a flat scenario does not read the entity stored beside it
+    |   ok   R12-MUTATION scenario_offer control: an entity scenario reads its entity
+    | 
+    | 1 of 656 GUARD PIN CHECKS FAILED
 ```
 
 ## Reds on base: the same, so that only new reds count
