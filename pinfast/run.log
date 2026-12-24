@@ -45,3 +45,4 @@
 17:14:37 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 17:14:37 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 17:14:38 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+17:15:06 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
