@@ -6,3 +6,4 @@
 1798081055 HB alive
 1798081166 CKPT merged-head stress rc=1 (1 of 136 FAILED, light_new/winter 56.1x vs 55.0x budget); origin/main rerun with rc capture started snapshot 178dbb704e73
 1798081660 HB alive
+1798081873 CKPT DONE: RESULT.md pushed to ciproxy/4859-e540d13d-stress at 280b1df4; VERDICT INCOMPLETE (rc=1 both runs) snapshot c731d61b65c6
