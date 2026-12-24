@@ -1797,7 +1797,7 @@ def _crp_pin_fafb0d2c():
     coord = _crp_coord()
     raised_at = []
     with mock.patch.object(
-            co, "_create_issue",
+            co.ir, "async_create_issue",
             lambda *a, **k: raised_at.append(coord._solve_failures)):
         for _ in range(8):
             co._note_solve_failure(coord, RuntimeError("pin"))
@@ -3342,7 +3342,7 @@ def _lrn_drift(ticks, ring=None, rollback_done=False):
     c._accuracy = SimpleNamespace(summary=lambda: {}, temperature_bias=lambda: state["bias"])
     c._async_save_snapshots = save
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue", lambda *a, **k: calls.append("delete")), \
-         mock.patch.object(coordinator_mod, "_create_issue", lambda *a, **k: calls.append("create")):
+         mock.patch.object(coordinator_mod.ir, "async_create_issue", lambda *a, **k: calls.append("create")):
         for iso, reason, bias in ticks:
             state["reason"], state["bias"] = reason, bias
             with mock.patch.object(coordinator_mod.dt_util, "now", lambda iso=iso: datetime.fromisoformat(iso)):
@@ -5638,7 +5638,7 @@ def _act_pin_e880fd35():
     touched = []
     with mock.patch.object(coordinator_mod.ir, "async_delete_issue",
                            lambda *a, **k: touched.append("delete")), \
-            mock.patch.object(coordinator_mod, "_create_issue",
+            mock.patch.object(coordinator_mod.ir, "async_create_issue",
                               lambda *a, **k: touched.append("create")):
         coord._pump_signals = SimpleNamespace(mode_source="sensor")
         for _ in range(3):

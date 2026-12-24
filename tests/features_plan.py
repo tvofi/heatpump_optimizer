@@ -4884,10 +4884,10 @@ class _ClGateCoord:
 _cl_gated = {k: _asyncio.run(_cl_gate.async_optimize_now(_ClGateCoord(k))) for k in (
     "tibber_fetch_failed", "tibber_fetch_failed_no_homes", "tibber_fetch_failed_network", "update_failed", None)}
 R.check(
-    "every price failure class reads as no prices to Optimize now, any other failure as a failed solve (#3798)",
+    "every price failure class reads as no prices to Optimize now, any other failed refresh as one that names no cause (#3798, D6-s8-01)",
     _cl_gated == {"tibber_fetch_failed": "no_prices", "tibber_fetch_failed_no_homes": "no_prices",
-                  "tibber_fetch_failed_network": "no_prices", "update_failed": "solve_failed",
-                  None: "solve_failed"},
+                  "tibber_fetch_failed_network": "no_prices", "update_failed": "refresh_failed",
+                  None: "refresh_failed"},
     f"{_cl_gated}",
 )
 
@@ -4937,7 +4937,7 @@ try:
         hass = _cl_hass
 
         def arbiter_inputs(self):
-            return SimpleNamespace(config={})
+            return SimpleNamespace(config={}, hass=_cl_hass, entry_id="cl")
 
     _cl_pc = _ClPumpCoord()
     _cl_held = _cl_pump.state_for(_cl_pc)

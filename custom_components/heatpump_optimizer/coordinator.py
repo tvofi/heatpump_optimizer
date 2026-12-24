@@ -42,7 +42,7 @@ from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfSpeed
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
@@ -680,15 +680,13 @@ def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -
         # timestamp and bury when the failures started. Persistent: the
         # stale plan survives a restart (it is simply re-solved — or not),
         # so the notice must too.
-        _create_issue(
+        issues.set_issue(
             coord.hass,
-            DOMAIN,
             "solve_failures",
-            is_fixable=False,
-            is_persistent=True,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="solve_failures",
-            translation_placeholders={
+            True,
+            persistent=True,
+            entry_id=coord.entry.entry_id,
+            placeholders={
                 "count": str(coord._solve_failures),
                 "last_success": (
                     coord._last_optimization.isoformat(
@@ -1621,7 +1619,8 @@ async def async_factory_reset(coord: Any, scope: str) -> bool:
 
 async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
     """A reset's undo point back: its stores' documents and the settings it dropped,
-    over the wiring in force; spent, an ordinary snapshot. False where the unload is refused."""
+    over the wiring in force; spent, an ordinary snapshot. Raises where the unload is refused:
+    the point did qualify, which False would deny (D6-s11-09)."""
     undo = snap["before_reset"]
 
     async def spent() -> Mapping[str, Any]:
@@ -1629,7 +1628,13 @@ async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
         await coord._async_save_snapshots()
         return undo.get("stores") or {}
 
-    return await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo))
+    if not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo)):
+        raise HomeAssistantError(
+            f"The factory reset of {coord.entry.entry_id} was not undone: Home Assistant refused to unload "
+            "the entry; settings and learned state are unchanged",
+            translation_domain=DOMAIN, translation_key="restore_learned_snapshot_undo_refused",
+            translation_placeholders={"entry_id": coord.entry.entry_id})
+    return True
 
 #: Which configured entity backs each published temperature -- the table
 #: `_thermal_view` builds its ``reading_ok`` map from. ``ThermalState`` has
@@ -2959,7 +2964,7 @@ def _entity_price(reading: InputReading) -> float | None:
     return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
 
 
-def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any]) -> None:
+def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id: str | None = None) -> None:
     """Name a price unit the reader cannot parse, once per slot (#1513).
 
     The reader keeps that entity's raw number, as every install did before
@@ -2976,12 +2981,13 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any]) -> None:
         state = hass.states.get(entity_id) if entity_id else None
         unit = state_unit(state)
         if state is None or normalize_price_per_kwh(1.0, unit) is not None:
-            ir.async_delete_issue(hass, DOMAIN, f"price_unit_{slot}")
+            issues.clear_issue(hass, f"price_unit_{slot}", entry_id)
             continue
         _create_issue(
             hass,
             DOMAIN,
             f"price_unit_{slot}",
+            entry_id,
             is_fixable=False,
             severity=ir.IssueSeverity.WARNING,
             translation_key="price_unit_unrecognised",
@@ -2993,12 +2999,13 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any]) -> None:
     # Name the disagreement.
     declared = feed_currency(hass, price_feed(cfg))
     if declared is None or declared == resolve_currency(hass):
-        ir.async_delete_issue(hass, DOMAIN, "price_currency")
+        issues.clear_issue(hass, "price_currency", entry_id)
         return
     _create_issue(
         hass,
         DOMAIN,
         "price_currency",
+        entry_id,
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key="price_currency_mismatch",
@@ -3748,6 +3755,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #1755 r1: a released entry drops its worker-fallback latch, so a removed
         # entry cannot hold the shared repair issue or leak a key after it is gone.
         _clear_worker_fallback(self.hass, self.entry.entry_id)
+        issues.release(self.hass, self.entry.entry_id)
         self._input_returns.release()
         for name in ("_unsub_ecl110_state", "_unsub_peak_guard", "_unsub_defrost"):
             unsub = getattr(self, name, None)
@@ -4013,7 +4021,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The standing configuration warnings (fee magnitude and sign, the
         # modelled lower zone, a contradictory band): raised once per
         # offending value, cleared unconditionally (setpoint_check.ConfigNotices).
-        self._config_notices = setpoint_check.ConfigNotices()
+        self._config_notices = setpoint_check.ConfigNotices(entry.entry_id)
         self._ledger = MonthlyLedger()
         self._ledger_store: LedgerStore[dict[str, Any]] = LedgerStore(
             hass,
@@ -5950,11 +5958,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if expired == self._pump_mode_expired_notice:
             return
         if not expired:
-            try:
-                ir.async_delete_issue(self.hass, DOMAIN, "pump_mode_unreadable")
-                self._pump_mode_expired_notice = False
-            except Exception as err:  # noqa: BLE001 - clearing is best-effort: still open, so the next cycle retries
-                _LOGGER.debug("Could not clear the mode notice: %s", err)
+            # Still open after a clear that failed, so the next cycle retries it.
+            self._pump_mode_expired_notice = not issues.clear_issue(self.hass, "pump_mode_unreadable", self.entry.entry_id)
             return
         self._pump_mode_expired_notice = True
         _LOGGER.warning(
@@ -5962,21 +5967,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "over %.0f min; the mode it last reported (%s) has stopped "
             "acting and the plan is back to assuming full capability",
             MODE_LAST_GOOD_MAX_AGE_MINUTES,
-            self._pump_mode_last_good.label
-            if self._pump_mode_last_good is not None
-            else "unknown",
+            getattr(self._pump_mode_last_good, "label", "unknown"),
         )
-        _create_issue(
+        issues.set_issue(
             self.hass,
-            DOMAIN,
             "pump_mode_unreadable",
-            is_fixable=False,
-            # Derived from the live reading, so it is re-raised for as long
-            # as the entity stays unreadable and clears the moment it returns.
-            severity=ir.IssueSeverity.WARNING,
+            True,
+            entry_id=self.entry.entry_id,
             # One text per mode: the label is English (``ModeCapability.text_key``).
             translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}",
-            translation_placeholders={"hours": f"{MODE_LAST_GOOD_MAX_AGE_MINUTES / 60.0:.0f}"},
+            placeholders={"hours": f"{MODE_LAST_GOOD_MAX_AGE_MINUTES / 60.0:.0f}"},
         )
 
     def _dhw_effective_windows(self, days: int = 0) -> list[Any]:
@@ -6382,7 +6382,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._optimization_result = replace(result, solve_band=record.band.as_dict())
             self._record_issued_forecast(solve_now, horizon, weather_meta)
             self._last_optimization = dt_util.now()
-            ir.async_delete_issue(self.hass, DOMAIN, "solve_failures")  # a restored one too
+            issues.clear_issue(self.hass, "solve_failures", self.entry.entry_id)  # a restored one too
             self._solve_failures = 0
             log_held(self, "solve_failure", False)  # a later failure spell warns again
             # T5 #16: file this plan's promises at each lead bucket, to be
@@ -6780,7 +6780,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         cfg = getattr(self, "_ctx", self)._config
         hass = self.hass
-        _audit_price_units(hass, cfg)
+        _audit_price_units(hass, cfg, self.entry.entry_id)
         try:
             session = (
                 None
@@ -6811,7 +6811,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._tibber_outage_cycles += 1
         if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
                                         not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
-                                        (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders())):
+                                        (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders()),
+                                        self.entry.entry_id):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
                 self._tibber_start_reauth()
             _raise_price_failed(reason, auth)
@@ -6820,7 +6821,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Clear the outage latch after a successful fetch; return the failed cycle count."""
         cycles = self._tibber_outage_cycles
         if cycles:
-            issues.clear_issue(self.hass, "price_feed_stale")
+            issues.clear_issue(self.hass, "price_feed_stale", self.entry.entry_id)
         self._tibber_outage_cycles = 0
         self._tibber_reauth_started = False
         return cycles
@@ -9162,7 +9163,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 if self._cop_health_cusum.tripped:
                     self._raise_cop_issue(baseline * lift)
                 else:
-                    ir.async_delete_issue(self.hass, DOMAIN, "cop_degradation")
+                    issues.clear_issue(self.hass, "cop_degradation", self.entry.entry_id)
         # While the watch is tripped the baseline stops absorbing samples:
         # otherwise the EWMA re-anchors to the degraded level within weeks
         # and a permanent fault "recovers" on its own, clearing the issue
@@ -9212,17 +9213,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cost_month,
             self.currency,
         )
-        _create_issue(
+        issues.set_issue(
             self.hass,
-            DOMAIN,
             "cop_degradation",
-            is_fixable=False,
-            # Persistent: the tripped watch survives a restart in the
-            # store, so the notice must too.
-            is_persistent=True,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="cop_degradation",
-            translation_placeholders={
+            True,
+            entry_id=self.entry.entry_id,
+            # The tripped watch survives a restart in the store, so the notice must too.
+            persistent=True,
+            placeholders={
                 "shortfall_percent": f"{shortfall * 100.0:.0f}",
                 "cost_month": f"{cost_month:.0f}",
                 "currency": self.currency,
@@ -9371,7 +9369,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 await self._async_save_snapshots()
             return
         if not self._snapshot_ring.alarmed:
-            ir.async_delete_issue(self.hass, DOMAIN, "accuracy_drift")
+            issues.clear_issue(self.hass, "accuracy_drift", self.entry.entry_id)
             self._rollback_done_for_alarm = False
         else:
             rolled_back = False
@@ -9392,17 +9390,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                         snap.get("taken_at"),
                     )
                     await _async_save_restored(self)
-            _create_issue(
+            issues.set_issue(
                 self.hass,
-                DOMAIN,
                 "accuracy_drift",
-                is_fixable=False,
-                # Persistent: the alarm state survives a restart in the
-                # store, so its notice must too — a repair issue that
-                # silently vanishes on reboot while the fault stays is worse
-                # than none.
-                is_persistent=True,
-                severity=ir.IssueSeverity.WARNING,
+                True,
+                entry_id=self.entry.entry_id,
+                # The alarm state survives a restart in the store, so its
+                # notice must too: one that silently vanishes on reboot
+                # while the fault stays is worse than none.
+                persistent=True,
                 translation_key=(
                     "accuracy_drift_rolled_back" if rolled_back else "accuracy_drift"
                 ),
@@ -9410,7 +9406,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._async_save_snapshots()
 
     async def async_restore_learned_snapshot(self) -> bool:
-        """The one-click rollback service. True when a snapshot applied."""
+        """The one-click rollback service. True when a snapshot applied, False when none qualifies."""
         # ls-r1: every store the restore rewrites is read first, or a startup
         # read still in flight lands on top of the restored learner; and the
         # ring it restores from, or a restore right after setup finds it
@@ -10442,7 +10438,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # forever behind a mode selector nothing renders any more.
             self._freq_fallback = False
             self._freq_watchdog.reset()
-            ir.async_delete_issue(self.hass, DOMAIN, "freq_watchdog")
+            issues.clear_issue(self.hass, "freq_watchdog", self.entry.entry_id)
             self._spawn(self._async_save_thermal_learning())
         reported, hz_min, hz_max, _source = self._freq_entity_reading()
         if reported is None:
@@ -10476,16 +10472,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     self._freq_watchdog.commanded or 0.0,
                     self._freq_watchdog.strikes,
                 )
-                _create_issue(
-                    self.hass,
-                    DOMAIN,
-                    "freq_watchdog",
-                    is_fixable=False,
-                    is_persistent=True,
-                    severity=ir.IssueSeverity.WARNING,
-                    translation_key="freq_watchdog",
-                    translation_placeholders={"entity": entity_id},
-                )
+                issues.set_issue(
+                    self.hass, "freq_watchdog", True, persistent=True, placeholders={"entity": entity_id},
+                    entry_id=self.entry.entry_id)
         if self._measured_power is None or _freq_fold_blocked(self):
             return
         self._freq_map.observe(
