@@ -1,0 +1,1 @@
+Shard 4/5 survivors: NOT DETERMINED. The run reported MUTATION TABLE INCONCLUSIVE: the baseline is red in tests/entities.py (1 of 84 roster entities registered), so no mutant verdict stands. Sites still unpinned: 51 of 256 in this shard, none pinned or classed as survivors.
