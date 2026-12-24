@@ -6,11 +6,12 @@ tree=b129f8237f2bd0cee219221c50339edc27540611 (tested merge c2bbcb4b24a7098cb8c9
 gate: GATE_SCOPE=auto, python3 tests/closure.py select --diff origin/main -> MODE: SCOPED, 34 run, 10 skipped; all 8 tests/features*.py RUN
 this seat ran the second half (sorted by name): tests/features_inputs.py tests/features_model.py tests/features_plan.py tests/features_surface.py
 first half, not this seat's: tests/features.py tests/features_actuation.py tests/features_cycle.py tests/features_dhw.py
-finished: tests/features_inputs.py tests/features_model.py
-not run: tests/features_plan.py tests/features_surface.py
+finished: tests/features_inputs.py tests/features_model.py tests/features_plan.py
+not run: tests/features_surface.py
 commands (rc):
   python3 tests/features_inputs.py rc=0
   python3 tests/features_model.py rc=0
+  python3 tests/features_plan.py rc=0
 FAIL lines:
   none
-VERDICT: RUNNING tests/features_model.py
+VERDICT: RUNNING tests/features_plan.py
