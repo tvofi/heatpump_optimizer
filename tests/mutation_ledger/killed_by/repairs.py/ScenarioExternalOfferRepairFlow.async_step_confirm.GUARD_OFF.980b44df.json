@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/repairs.py:ScenarioExternalOfferRepairFlow.async_step_confirm GUARD_OFF 980b44df",
-  "killed_by": "tests/features_surface.py",
-  "old": "            if not errors:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:<module> GUARD_OFF e1433e05",
-  "old": "if TYPE_CHECKING:",
-  "reason": "Equivalent (GUARD_OFF, `if TYPE_CHECKING:` -> `if False:`): TYPE_CHECKING is False at run time, so the mutant and the head execute the same statements; the block binds `_OptionsFlowBase`/`_ConfigFlowBase` to the Home Assistant flow classes and imports `ConfigFlowResult` and `HeatPumpOptimizerConfigEntry` for the type checker; at run time the `else:` arm binds both bases to `object`, which is also what `if False:` runs. Reported surviving by `mutant_run.py --report-only --diff 8265899a67...HEAD --cmd 'python3 tests/assistant.py'` and `mutation_table.py --pin-killed` (R11-AI-SETUP-ASSISTANT-P2 red repair); its checker is tests/typing_ruler.py, which reads the block's removal as attr-defined errors.",
-  "verdict": "equivalent"
-}

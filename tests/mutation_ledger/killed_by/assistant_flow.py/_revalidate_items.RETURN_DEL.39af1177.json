@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/assistant_flow.py:_revalidate_items RETURN_DEL 39af1177",
-  "killed_by": "tests/assistant.py",
-  "old": "    return kept, tuple(refused) + parsed.refused",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}
