@@ -10338,7 +10338,7 @@ declared = {
 }
 # Fields that are deliberately not user-configurable.
 runtime_only = {
-    "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
+    "zone_loss_ratios", "dhw_hourly_draw_pattern", "coupling_phi",  # learned from observed draws; from the wood tank's rise
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
@@ -10366,7 +10366,7 @@ runtime_only = {
 # Fields that *are* configurable but cannot be probed by substituting a
 # sentinel, because the mapping validates them. They get an explicit check
 # below instead of being quietly exempted.
-validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet"}  # cop_map: tests/features_model.py
+validated_enums = {"mixing_valve_mode", "topology_layout_override", "cop_map", "tank_coupling", "pump_inlet", "zone_groups"}  # cop_map, zone_groups: tests/features_model.py
 
 def reachable(name: str) -> str | None:
     """Find a config key that actually changes ``name``, or None.
@@ -16442,7 +16442,7 @@ R.section("Two-tank topology (issue #40)")
 # optimizer then planned around.
 
 from heatpump_optimizer import mixing_valve as _w2t_mv  # noqa: E402
-from heatpump_optimizer.thermal_model import (  # noqa: E402
+from heatpump_optimizer.valve_store import (  # noqa: E402
     wood_share as _w2t_share,
     _wood_share_vec as _w2t_share_vec,
 )
@@ -26770,7 +26770,7 @@ class _DiagFakeState:
 
 
 class _DiagFakeParams:
-    two_zone_enabled = False
+    two_zone_enabled = nzone_active = False
 
 
 class _DiagFakeModel:
@@ -38819,7 +38819,7 @@ from heatpump_optimizer.dhw_schedule import (  # noqa: E402
 )
 
 _wf_params = ThermalParameters.from_config(_mb_profiles.house())
-_wf_params.dhw_enabled = True
+_wf_params.dhw_enabled, _wf_params.wood_tank_volume = True, 500.0  # the tank _wf_wood reads
 _wf_opt = _MbOpt(ThermalModel(_wf_params), _MbCfg(horizon_hours=1))
 _wf_windows, _ = _dhw_planner(_wf_opt)._effective_dhw_windows()
 _wf_hours = np.array([0.0, 1.0, 2.0, 6.0, 7.0, 17.0, 22.0])
@@ -38892,7 +38892,7 @@ R.check(
 
 _wf_wood = np.full(_wf_n, 70.0)
 _wf_c2, _, _, _wf_raw2, _wf_dr2, _, _ = _wf_run(wood=_wf_wood)
-_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood)
+_wf_coil = _dhw_planner(_wf_opt)._dhw_planner_draws(_wf_raw2, _wf_wood, _wf_dt)
 R.check(
     "wood_temps goes through the production planner-draw helper",
     np.array_equal(_wf_dr2, _wf_coil) and not np.array_equal(_wf_dr2, _wf_raw2),
@@ -74715,7 +74715,7 @@ _R9P5_AXES = {
     "house_gains": ("true_gains", (-_r9p5_band, _r9p5_band, 0.4, 0.8)),
     "house_slab_mass": ("true_slab_mass", (0.5, 2.0)), "house_slab_transfer": ("true_slab_transfer", (0.5, 2.0)),
     "cop": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)), float(np.exp(_r9p5_cop_band)))),
-    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)),
+    "outdoor_temp": ("outdoor_bias", (-_r9p5_out_band, _r9p5_out_band)), "house_pump": ("cop_ratio", (float(np.exp(-_r9p5_cop_band)),)),
 }
 _R9P5_MEASURED = {"drift": (0.1,)}  # a reading bias, not a declared quantity
 # Non-told step params (room_temp is in _R9P5_MEASURED; house expands to house_*).
@@ -74724,7 +74724,7 @@ _R9P5_STEP_NON_TOLD = {"self", "now", "room_temp", "price", "price_horizon", "le
 _R9P5_ROLES = {
     "house_ua": None, "house_capacity": None, "house_gains": "SLAB_INTERCEPT_PRIOR_SD_KW",
     "house_slab_mass": "SLAB_PAIR_PRIOR_LOG_SD", "house_slab_transfer": "SLAB_PAIR_PRIOR_LOG_SD",
-    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K",
+    "cop": "COP_PRIOR_LOG_SD", "outdoor_temp": "OUTDOOR_BIAS_PRIOR_SD_K", "house_pump": "COP_PRIOR_LOG_SD",  # a derate scales heat as a COP does
 }
 _r9p5_told = {f"house_{k}" for k in _r9p5_inspect.signature(_SysIdModule.HousePlant).parameters} | (
     set(_r9p5_inspect.signature(_SysIdModule.SystemIdentification.step).parameters) - _R9P5_STEP_NON_TOLD)
