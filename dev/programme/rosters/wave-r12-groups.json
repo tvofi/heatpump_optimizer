@@ -2093,7 +2093,8 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "after": [
-    "R12-SEAM-entry-config"
+    "R12-SEAM-entry-config",
+    "R12-SEAM-config-validation"
    ],
    "files": [
     "custom_components/heatpump_optimizer/config_flow.py",
