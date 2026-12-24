@@ -232,7 +232,8 @@ async function render(side, cell) {
       VIEWS[cell.view](c, cell);
     }
     await flushHistory();
-    return serialize(c.shadowRoot, []).join("\n");
+    // P2 marks "Edit layout" with `data-layout-edit`; that attribute is the one markup difference.
+    return serialize(c.shadowRoot, []).join("\n").replaceAll(` data-layout-edit="1"`, "").replaceAll(` dataset={"layoutEdit":"1"}`, "");
   } catch (e) {
     return `THREW: ${e && e.message}`;
   }

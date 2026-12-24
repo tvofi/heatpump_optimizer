@@ -1,0 +1,138 @@
+view control gesture | used | editor open: base, part | with a service call | ruled | different
+advisor .clickable click | 3 | 0, 0 | 0 | 0 | 0
+advisor .close click | 3 | 0, 0 | 0 | 0 | 0
+advisor .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+advisor .expand click | 3 | 0, 0 | 0 | 0 | 0
+advisor .expanded click | 3 | 0, 0 | 0 | 0 | 0
+advisor .fact-act click | 3 | 0, 0 | 0 | 0 | 0
+advisor .fact-row click | 3 | 0, 0 | 0 | 0 | 0
+advisor .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+advisor .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+advisor .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+dialog .chip click | 3 | 0, 0 | 0 | 0 | 0
+dialog .clickable click | 3 | 0, 0 | 0 | 0 | 0
+dialog .close click | 3 | 0, 0 | 0 | 0 | 0
+dialog .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+dialog .expand click | 3 | 0, 0 | 0 | 0 | 0
+dialog .expanded click | 3 | 0, 0 | 0 | 0 | 0
+dialog .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+dialog .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+dialog .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-add click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-add-quiet click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-add-wood click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-apply click | 3 | 0, 0 | 3 | 0 | 0
+dialog .wi-auto click | 3 | 0, 0 | 3 | 0 | 0
+dialog .wi-dhw-min click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-pin click | 3 | 0, 0 | 3 | 0 | 0
+dialog .wi-quiet-frac change | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-frac click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-quiet-remove click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-reset click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-revert click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-save click | 3 | 0, 0 | 0 | 0 | 0
+dialog .wi-temp click | 3 | 0, 0 | 0 | 0 | 0
+health .clickable click | 3 | 0, 0 | 0 | 0 | 0
+health .close click | 3 | 0, 0 | 0 | 0 | 0
+health .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+health .expand click | 3 | 0, 0 | 0 | 0 | 0
+health .expanded click | 3 | 0, 0 | 0 | 0 | 0
+health .fact-act click | 3 | 0, 0 | 0 | 0 | 0
+health .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+health .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+health .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+layout .asst-btn click | 3 | 3, 3 | 3 | 0 | 0
+layout .clickable click | 3 | 3, 3 | 0 | 0 | 0
+layout .close click | 3 | 3, 3 | 0 | 0 | 0
+layout .dlg-tab click | 3 | 3, 3 | 0 | 0 | 0
+layout .expand click | 3 | 3, 3 | 0 | 0 | 0
+layout .expanded click | 3 | 3, 3 | 0 | 0 | 0
+layout .layout-edit-toggle click | 3 | 0, 0 | 0 | 0 | 0
+layout .layout-save click | 3 | 3, 3 | 0 | 0 | 0
+layout .layout-tidy click | 3 | 3, 3 | 0 | 0 | 0
+layout .layout-undo click | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-canvas click | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-canvas keydown ' ' | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-canvas keydown 'Enter' | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-chip-hit click | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-chip-hit keydown ' ' | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-chip-hit keydown 'Enter' | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-hit click | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-hit keydown ' ' | 3 | 3, 3 | 0 | 0 | 0
+layout .setup-hit keydown 'Enter' | 3 | 3, 3 | 0 | 0 | 0
+layout .vc-in click | 3 | 3, 3 | 0 | 0 | 0
+layout .vc-out click | 3 | 3, 3 | 0 | 0 | 0
+layout .vc-reset click | 3 | 3, 3 | 0 | 0 | 0
+layout data-tank click | 6 | 6, 6 | 6 | 0 | 0
+picker .asst-btn click | 3 | 0, 0 | 3 | 0 | 0
+picker .clickable click | 3 | 0, 0 | 0 | 0 | 0
+picker .close click | 3 | 0, 0 | 0 | 0 | 0
+picker .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+picker .expand click | 3 | 0, 0 | 0 | 0 | 0
+picker .expanded click | 3 | 0, 0 | 0 | 0 | 0
+picker .expanded keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+picker .expanded keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+picker .layout-edit-toggle click | 3 | 3, 3 | 0 | 0 | 0
+picker .setup-canvas click | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-canvas keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-canvas keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-chip-hit click | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-chip-hit keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-chip-hit keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-hit click | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-hit keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-hit keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-picker click | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-picker keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+picker .setup-picker keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+picker .sp-cancel click | 3 | 0, 0 | 0 | 0 | 0
+picker .sp-save click | 3 | 0, 0 | 3 | 0 | 0
+picker .sp-select change | 3 | 0, 0 | 0 | 0 | 0
+picker .sp-select keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+picker .sp-select keydown 'Enter' | 3 | 0, 0 | 3 | 0 | 0
+picker .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+picker .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+picker .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+picker data-tank click | 6 | 0, 0 | 6 | 0 | 0
+process .clickable click | 3 | 0, 0 | 0 | 0 | 0
+process .close click | 3 | 0, 0 | 0 | 0 | 0
+process .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+process .expand click | 3 | 0, 0 | 0 | 0 | 0
+process .expanded click | 3 | 0, 0 | 0 | 0 | 0
+process .plumbing-save click | 2 | 0, 0 | 2 | 0 | 0
+process .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+process .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+process .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+process data-plumbing click | 108 | 45, 0 | 0 | 45 | 0
+savings .clickable click | 3 | 0, 0 | 0 | 0 | 0
+savings .close click | 3 | 0, 0 | 0 | 0 | 0
+savings .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+savings .expand click | 3 | 0, 0 | 0 | 0 | 0
+savings .expanded click | 3 | 0, 0 | 0 | 0 | 0
+setup .asst-btn click | 3 | 0, 0 | 3 | 0 | 0
+setup .clickable click | 3 | 0, 0 | 0 | 0 | 0
+setup .close click | 3 | 0, 0 | 0 | 0 | 0
+setup .dlg-tab click | 3 | 0, 0 | 0 | 0 | 0
+setup .expand click | 3 | 0, 0 | 0 | 0 | 0
+setup .expanded click | 3 | 0, 0 | 0 | 0 | 0
+setup .layout-edit-toggle click | 72 | 72, 72 | 0 | 0 | 0
+setup .setup-canvas click | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-canvas keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-canvas keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-chip-hit click | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-chip-hit keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-chip-hit keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-hit click | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-hit keydown ' ' | 3 | 0, 0 | 0 | 0 | 0
+setup .setup-hit keydown 'Enter' | 3 | 0, 0 | 0 | 0 | 0
+setup .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+setup .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+setup .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+setup data-tank click | 150 | 3, 0 | 150 | 3 | 0
+tile .clickable click | 3 | 0, 0 | 0 | 0 | 0
+tile .expand click | 3 | 0, 0 | 0 | 0 | 0
+tile .vc-in click | 3 | 0, 0 | 0 | 0 | 0
+tile .vc-out click | 3 | 0, 0 | 0 | 0 | 0
+tile .vc-reset click | 3 | 0, 0 | 0 | 0 | 0
+most elements a selector found under its root: .asst-ask 0; .asst-export 1; .asst-validate 1; .boost-act 0; .boost-pill 0; .boost-strip 0; .chip 10; .dlg-tab 7; .fact-act 4; .fact-row 1; .layout-save 1; .layout-tidy 1; .layout-undo 1; .plumbing-save 1; .sp-cancel 1; .sp-save 1; .vc-in 2; .vc-out 2; .vc-reset 2; .wi-add 1; .wi-add-quiet 1; .wi-add-wood 1; .wi-apply 1; .wi-auto 1; .wi-dhw-min 1; .wi-pin 1; .wi-quiet-days, .wi-quiet-action 0; .wi-quiet-frac 1; .wi-quiet-remove 2; .wi-remove 1; .wi-remove-wood 1; .wi-reset 1; .wi-revert 1; .wi-save 1; .wi-temp 1; .wi-viewreset 1; .wi-wood-start, .wi-wood-end, .wi-wood-liters 0; [data-layout-edit] 1; [data-plumbing] 6; [data-scenario-toggle] 0; [data-setup-view] 2; [data-tank] 2; input[type=time] 0
+RESULT gestures=731 ruled=48 different=0 threw=0 vacuous=0

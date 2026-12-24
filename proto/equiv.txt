@@ -12,6 +12,8 @@ smoothLine                   inputs 240 distinct 240 different 0
 layoutPolylineLength         inputs 240 distinct 201 different 0
 layoutPolylinesCross         inputs 240 distinct 2 different 0
 layoutPolylineHitsRect       inputs 240 distinct 2 different 0
+processChevron               inputs 240 distinct 194 different 0
+processBridgePaths           inputs 240 distinct 197 different 0
 _coarsePointer/none          inputs 1 distinct 1 different 0
 _reducedMotion/none          inputs 1 distinct 1 different 0
 _coarsePointer/coarse        inputs 1 distinct 1 different 0
@@ -22,4 +24,4 @@ _coarsePointer/boom          inputs 1 distinct 1 different 0
 _reducedMotion/boom          inputs 1 distinct 1 different 0
 currentDhwWindows            inputs 16 distinct 4 different 0
 currentQuietWindows          inputs 16 distinct 16 different 0
-RESULT compared=1515 different=0
+RESULT compared=1995 different=0

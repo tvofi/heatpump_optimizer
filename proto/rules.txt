@@ -1,0 +1,114 @@
+
+isUnset: 0 functions beside the owner
+
+readNumber: 5 functions beside the owner
+  quietServiceFields 7382: null reads 0 there today; readNumber would change it
+  buildSeries 10405: its own test: an empty text and Infinity count as usable there
+  idleWhyHtml 13413: null reads 0 there today; readNumber would change it
+  narrativeParts 14449: null reads 0 there today; readNumber would change it
+  priceTiles 14644: null reads 0 there today; readNumber would change it
+
+hasNoState, stateNumber: 10 functions beside the owner
+  top 57,908: words of the page texts
+  PlanSource.awayStripHtml 10796,10796: a bare text, not a state object, with more empty spellings
+  BoostStrip.resolve 13969,13976: unavailable alone; unknown is a live answer there
+  advisorRow 14626,14628: gives the two states different answers
+  feedbackGaps 14811: unavailable alone; unknown is a live answer there
+  healthWaiting 15102,15102: unknown counts only with a waiting_for
+  processReader 19255,19255: a bare text, not a state object, with more empty spellings
+  HeatpumpOptimizerCard._savingsPageHtml 23132: unavailable alone; unknown is a live answer there
+  HeatpumpOptimizerProcessCard._bodyHtml 23661,23661: a bare text, not a state object, with more empty spellings
+  defineCard 23933: a version, not a state
+
+planState: 13 functions beside the owner
+  PlanSource.forecastOf 10934: needs the entity id itself, for a forecast, a twin's name or a device
+  PlanSource.estimatedPricesFrom 11052,11053: needs the entity id itself, for a forecast, a twin's name or a device
+  PlanSource.statEntity 11151: needs the entity id itself, for a forecast, a twin's name or a device
+  HistorySource.entityIds 11303,11328: needs the entity id itself, for a forecast, a twin's name or a device
+  priceNow 13704: needs the entity id itself, for a forecast, a twin's name or a device
+  planTwin 13817: needs the entity id itself, for a forecast, a twin's name or a device
+  deviceTwin 13837: needs the entity id itself, for a forecast, a twin's name or a device
+  configEntryId 14929: needs the entity id itself, for a forecast, a twin's name or a device
+  healthPlanHtml 15084,15084: needs the entity id itself, for a forecast, a twin's name or a device
+  HeatpumpOptimizerCard._signature 22716,22717,22718: needs the entity id itself, for a forecast, a twin's name or a device
+  HeatpumpOptimizerCard._chartBlock 23050: needs the entity id itself, for a forecast, a twin's name or a device
+  HeatpumpOptimizerCard._buildSeries 23444,23445,23449: needs the entity id itself, for a forecast, a twin's name or a device
+  HeatpumpOptimizerProcessCard._signature 23645: needs the entity id itself, for a forecast, a twin's name or a device
+
+setupTopology: 0 functions beside the owner
+
+inputProblemAttrs: 2 functions beside the owner
+  healthSignature 14972: signs the whole state
+  inputAssigned 15037: reads the ages of a sensor without a state too
+
+stop, consume: 1 functions beside the owner
+  ViewWindow.onPanDown 12116: a pan prevents the default and lets the press travel on
+
+isPressKey: 1 functions beside the owner
+  SetupPage.attach 21418: Enter alone assigns; Space opens the native list
+
+listen, onButton, onPress, onField: 12 functions beside the owner
+  PlanSource.bindAwayStrip 10814,10815,10830,10831: one element from one of two selectors, already in hand
+  ViewWindow.onPanDown 12144,12145,12146: the window, for the length of one drag
+  ViewWindow.attach 12174,12175: the drawings: wheel and pointer, not a click
+  attachSetupAssistant 15796: one element in hand, or another event than an owner's
+  ExpandedDialog.sync 16143,16144,16145,16147: the dialog itself: its click must not be stopped
+  LaneEditor.openMenu 17109,17148,17173: one element in hand, or another event than an owner's
+  LaneEditor.attach 17306,17307,17308,17530,17531,17532,17533,17534,17535: the drawings' and the drag's pointer events
+  SetupPage.attach 21213,21261,21276,21277,21289,21305,21417: the page and the picker already in hand: Escape, a press beside a row, typing, a changed choice, Enter
+  LayoutEditor.attach 21793,21794,21795,21796,21797,21802: the canvas in hand: pointer events, a click and keys
+  HeatpumpOptimizerCard._render 22953,22977,22988: the card's own click, and folds that need their index
+  HeatpumpOptimizerCard._attachChartEvents 23296,23297,23298,23299: drawings, passive touch
+  HeatpumpOptimizerCardEditor._upgrade 23807: one element in hand, or another event than an owner's
+
+canCall: 0 functions beside the owner
+
+failedCall: 1 functions beside the owner
+  BoostStrip.press 14121: shows the bare reason, no line around it
+
+mediaMatches: 0 functions beside the owner
+
+sameDay: 0 functions beside the owner
+
+expiryText, untilSuffix: 1 functions beside the owner
+  BoostStrip._leftText 14085: a number already checked
+
+inCard: 1 functions beside the owner
+  HeatpumpOptimizerCard._render 22952,22987: the card asks its own root, just written
+
+openEdit: 0 functions beside the owner
+
+isSensorNamed: 3 functions beside the owner
+  planEntityIds 10702: the domain alone, no suffix
+  isPlanEntityForKind 10710: the domain alone, no suffix
+  PlanSource.sensorCount 11192: the domain alone, no suffix
+
+dayWord: 0 functions beside the owner
+
+quietSpecs: 3 functions beside the owner
+  renderChart 12580: one row's action, not the split of a draft
+  WhatIfPanel.quietGroupHtml 17937: one row's action, not the split of a draft
+  HeatpumpOptimizerCard._buildSeries 23542: one row's action, not the split of a draft
+
+windowRows, windowProblemText: 1 functions beside the owner
+  top 967,2073,3042,3948,4847,5746: the texts themselves
+
+removeRow: 2 functions beside the owner
+  slotHitGroups 6549: merges two hits
+  buildSeries 10495: drops an empty line
+
+straightLine: 1 functions beside the owner
+  smoothLine 13011,13042: curves
+
+layoutSegments: 6 functions beside the owner
+  HistorySource.actionRuns 11577: needs the neighbour's index or values, not a pair of points
+  steppedLine 13006: needs the neighbour's index or values, not a pair of points
+  smoothLine 13013,13015: needs the neighbour's index or values, not a pair of points
+  sharedSpanBands 13073: needs the neighbour's index or values, not a pair of points
+  dhwCostPerDay 14682: needs the neighbour's index or values, not a pair of points
+  processRoundedPath 19941,19941: needs the neighbour's index or values, not a pair of points
+
+tankCoupling: 1 functions beside the owner
+  plumbingDrawn 20677,20678,20679: writes the copy it draws
+
+RESULT rules=24 sites_left=124 unexplained=0

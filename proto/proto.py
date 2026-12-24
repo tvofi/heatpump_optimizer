@@ -13,6 +13,11 @@ def rx(pat,new,n=None):
     return c
 def before(anchor,text): sub(anchor,text+anchor)
 H="    "
+def block(head,foot,newhead,newfoot):  # a wiring loop: its body, one level out, between a new head and foot
+    global s
+    if s.count(head)!=1: bad.append((s.count(head),1,head[:110])); return
+    i=s.index(head); j=s.index(foot,i); body=s[i+len(head):j]
+    s=s[:i]+newhead+re.sub(r"(?m)^  ","",body)+newfoot+s[j+len(foot):]
 if "1" in parts:  # a published value and a sensor's state
     before('/** The line a failed service call shows', '''/** A value nobody published: null or undefined. */
 const isUnset = (v) => v === null || v === undefined;
@@ -101,7 +106,7 @@ function indoorValue(st) {
     const v = Number(raw);
     if (raw === null || raw === undefined || raw === "" || !Number.isFinite(v)) continue;''','''    const v = readNumber(st.attributes && st.attributes[attr]);
     if (v === null) continue;''')
-    sub('(v === null || v === undefined || v === "" ? NaN : Number(v))','(isUnset(v) || v === "" ? NaN : Number(v))')
+    sub('const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));','const num = (v) => readNumber(v) ?? NaN;')
     sub('const usable = (st) => st && st.state !== "unavailable" && st.state !== "unknown" ? st : null;','const usable = (st) => hasNoState(st) ? null : st;')
     sub('return !st || st.state === "unavailable" || st.state === "unknown" ? null','return hasNoState(st) ? null')
     rx(r'if \(!st \|\| st\.state === "unavailable" \|\| st\.state === "unknown"\)','if (hasNoState(st))')
@@ -155,9 +160,12 @@ function listen(root, sel, type, handler) {
   root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, handler));
 }
 
-/** A native button: its click stays inside the panel and runs `run`. */
-const onButton = (root, sel, run) =>
-  listen(root, sel, "click", (ev) => { stop(ev); return run(); });
+/** Every native button `sel` finds: its click stays inside the panel and runs
+ * `run(button, ev)`, whose promise the click returns. */
+function onButton(root, sel, run) {
+  root.querySelectorAll(sel).forEach((el) =>
+    el.addEventListener("click", (ev) => { stop(ev); return run(el, ev); }));
+}
 
 /** A drawn element that acts as a button: a click, Enter and Space run
  * `run(ev, viaKeyboard)`, and none of them reaches the card. */
@@ -234,7 +242,7 @@ function onField(root, sel, onEdit) {
           ev.key''')
     sub('''if (ev.key === "Enter" || ev.key === " ") {''','if (isPressKey(ev)) {')
     # buttons
-    for v,sel,body in (("pin","wi-pin","this.apply()"),("auto","wi-auto","this.clear()"),("toggle","layout-edit-toggle","this.toggle()"),("tidy","layout-tidy","this.tidy()")):
+    for v,sel,body in (("pin","wi-pin","this.apply()"),("auto","wi-auto","this.clear()"),("tidy","layout-tidy","this.tidy()")):
         sub(f'''    const {v} = root.querySelector(".{sel}");
     if ({v}) {{
       {v}.addEventListener("click", (ev) => {{
@@ -243,6 +251,20 @@ function onField(root, sel, onEdit) {
       }});
     }}
 ''',f'''    onButton(root, ".{sel}", () => {body});
+''')
+    # the lit tank and plumbing buttons carry the same class, so the button gets a mark of its own (the ruling on decision A)
+    sub('''<button type="button" class="layout-edit-toggle${active ? " on" : ""}"
+''','''<button type="button" class="layout-edit-toggle${active ? " on" : ""}" data-layout-edit="1"
+''')
+    sub('''    const toggle = root.querySelector(".layout-edit-toggle");
+    if (toggle) {
+      toggle.addEventListener("click", (ev) => {
+        stop(ev);
+        this.toggle();
+      });
+    }
+''','''    // Its own mark: a lit tank or plumbing button wears the same class.
+    onButton(root, "[data-layout-edit]", () => this.toggle());
 ''')
     sub('''    const revert = root.querySelector(".wi-revert");
     if (revert) {
@@ -321,6 +343,113 @@ function onField(root, sel, onEdit) {
       .forEach((el) => el.addEventListener("click", this.{h}));
 ''',f'''    listen(root, ".{sel}", "click", this.{h});
 ''')
+    # the sites the rule search found (proto/rules.py)
+    s=s.replace('(ev) => ev.stopPropagation()','stop').replace('ev.stopPropagation();\n','stop(ev);\n')
+    sub('function stop(ev) {\n  if (ev && typeof ev.stopPropagation === "function") stop(ev);\n','function stop(ev) {\n  if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();\n')
+    sub('''    const wire = (sel, fn) =>
+      root.querySelectorAll(sel).forEach((el) =>
+        el.addEventListener("click", (ev) => {
+          stop(ev);
+          fn();
+        })
+      );
+    wire(".vc-in", () => this.zoom(1 / VIEW_ZOOM_STEP, null));
+    wire(".vc-out", () => this.zoom(VIEW_ZOOM_STEP, null));
+    wire(".vc-reset", () => this.reset());
+''','''    onButton(root, ".vc-in", () => this.zoom(1 / VIEW_ZOOM_STEP, null));
+    onButton(root, ".vc-out", () => this.zoom(VIEW_ZOOM_STEP, null));
+    onButton(root, ".vc-reset", () => this.reset());
+''')
+    sub('''    root
+      .querySelectorAll(".chip")
+      .forEach((el) => {
+        el.addEventListener("click", this.onChipClick);
+        el.addEventListener("focus", this.onChipFocus);
+      });
+''','''    listen(root, ".chip", "click", this.onChipClick);
+    listen(root, ".chip", "focus", this.onChipFocus);
+''')
+    sub('''      root.querySelectorAll(sel).forEach((slider) => {
+        slider.addEventListener("input", this.onInput);
+        slider.addEventListener("click", stop);
+      });
+''','''      listen(root, sel, "input", this.onInput);
+      listen(root, sel, "click", stop);
+''')
+    sub('''    for (const strip of root.querySelectorAll(".boost-strip")) {
+      strip.addEventListener("click", stop);
+    }
+    for (const btn of [...root.querySelectorAll(".boost-pill"), ...root.querySelectorAll(".boost-act")]) {
+      btn.addEventListener("click", (ev) => {
+        stop(ev);
+        const start''','''    listen(root, ".boost-strip", "click", stop);
+    const pressed = (btn) => {
+@@BOOST
+        const start''')
+    block("@@BOOST\n","\n      });\n    }\n","",'''
+    };
+    onButton(root, ".boost-pill", pressed);
+    onButton(root, ".boost-act", pressed);
+''')
+    block('''  for (const row of root.querySelectorAll(".fact-row")) {
+    row.addEventListener("click", (ev) => {
+      stop(ev);
+''',"\n    });\n  }\n",'''  onButton(root, ".fact-row", (row, ev) => {
+''',"\n  });\n")
+    block('''  for (const btn of root.querySelectorAll(".fact-act")) {
+    btn.addEventListener("click", async (ev) => {
+      stop(ev);
+''',"\n    });\n  }\n",'''  onButton(root, ".fact-act", async (btn, ev) => {
+''',"\n  });\n")
+    block('''    for (const tab of dlg.querySelectorAll(".dlg-tab")) {
+      tab.addEventListener("click", (ev) => {
+        stop(ev);
+        const page = ev.currentTarget.dataset.page;
+''',"\n      });\n    }\n",'''    onButton(dlg, ".dlg-tab", (tab) => {
+      const { page } = tab.dataset;
+''',"\n    });\n")
+    block('''  dlg.querySelectorAll("[data-setup-view]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      stop(ev);
+''',"\n    });\n  });\n",'''  onButton(dlg, "[data-setup-view]", (btn) => {
+''',"\n  });\n")
+    block('''    root.querySelectorAll("[data-tank]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        stop(ev);
+''',"\n      });\n    });\n",'''    onButton(root, "[data-tank]", (btn) => {
+''',"\n    });\n")
+    block('''    for (const answer of root.querySelectorAll("[data-plumbing]")) {
+      answer.addEventListener("click", (ev) => {
+        stop(ev);
+''',"\n      });\n    }\n",'''    onButton(root, "[data-plumbing]", (answer) => {
+''',"\n    });\n")
+    sub('''    for (const save of root.querySelectorAll(".plumbing-save")) save.addEventListener("click", (ev) => { stop(ev); return this.persistPlumbing(); });
+''','''    onButton(root, ".plumbing-save", () => this.persistPlumbing());
+''')
+    block('''    const cancel = picker.querySelector(".sp-cancel");
+    if (cancel) {
+      cancel.addEventListener("click", (ev) => {
+        stop(ev);
+''',"\n      });\n    }\n",'''    onButton(picker, ".sp-cancel", () => {
+''',"\n    });\n")
+    sub("      const assign = async (ev) => {\n        stop(ev);\n","      const assign = async () => {\n")
+    sub('      save.addEventListener("click", assign);\n','      onButton(picker, ".sp-save", assign);\n')
+    sub('''          if (ev.key !== "Enter") return;
+          if (ev.preventDefault) ev.preventDefault();
+          assign(ev);
+''','''          if (ev.key === "Enter") { consume(ev); assign(); }
+''')
+    sub("  const runAction = async (ev, cls, handler, busyText) => {\n    stop(ev);\n","  const runAction = async (cls, handler, busyText) => {\n")
+    sub('    box.querySelector(`.${cls}`)?.addEventListener("click", (ev) => runAction(ev, cls, handler, busyText));','    onButton(box, `.${cls}`, () => runAction(cls, handler, busyText));')
+    sub('    box.querySelector(".asst-apply")?.addEventListener("click", (ev) => runAction(ev, "asst-apply", async () => {','    onButton(box, ".asst-apply", () => runAction("asst-apply", async () => {')
+    block('''  const btn = root && root.querySelector("[data-scenario-toggle]");
+  if (!btn) return;
+  btn.addEventListener("click", (ev) => {
+    stop(ev);
+''',"\n  });\n",'''  if (!root) return;
+  onButton(root, "[data-scenario-toggle]", () => {
+''',"\n  });\n")
+    s=s.replace("onButton(root, \"[data-scenario-toggle]\", () => {\n  const","onButton(root, \"[data-scenario-toggle]\", () => {\n    const")
 if "3" in parts:  # a schedule draft and the service call that writes it
     before('/** \'06:00-08:30, 17:00-22:00\' -> [{days','''/** A day selector's lower-case form, with the spellings of "daily" and
  * "weekend" folded; `daySelector` and `daysNamed` read the rest of it. */
@@ -389,8 +518,12 @@ const windowRows = (spec) =>
 /** True when Home Assistant can take a service call. */
 const canCall = (hass) => !!hass && typeof hass.callService === "function";
 
-/** The line `key` with a failed service call's reason in its `{err}`. */
-const failedCall = (hass, key, err) => L(key, { err: serviceFailureText(hass, err) });
+/** The line `key` with a failed service call's reason in it; the older lines
+ * name that place `{err}`, the advisor's `{error}`. */
+function failedCall(hass, key, err) {
+  const reason = serviceFailureText(hass, err);
+  return L(key, { err: reason, error: reason });
+}
 
 '''+s[j:]
     sub('''    const invalid = draft.dhwWindows.find(
@@ -462,6 +595,12 @@ const failedCall = (hass, key, err) => L(key, { err: serviceFailureText(hass, er
     sub('if (!this.host.hass || !this.host.hass.callService) return;','if (!canCall(this.host.hass)) return;',2)
     sub('if (!out || !this.host.hass || typeof this.host.hass.callService !== "function") {','if (!out || !canCall(this.host.hass)) {')
     rx(r'\bL\(("errors\.[a-z_]+"), \{\s*err: serviceFailureText\(((?:this\.host\.)?hass), err\),?\s*\}\)',r'failedCall(\2, \1, err)')
+    sub('L("setup.assistant_err", { err: serviceFailureText(host.hass, err) })','failedCall(host.hass, "setup.assistant_err", err)')
+    sub('L("advisor.apply_failed", { error: serviceFailureText(host.hass, err) })','failedCall(host.hass, "advisor.apply_failed", err)',3)
+    sub('''    const call =
+      hass && typeof hass.callService === "function"
+        ? hass.callService.bind(hass)
+        : null;''','''    const call = canCall(hass) ? hass.callService.bind(hass) : null;''')
 if "4" in parts:  # the document, a date, a line, an edit in hand
     before('const _coarsePointer = () => {','''/** Whether a media query holds; false where there is no browser to ask. */
 function mediaMatches(query) {
@@ -504,12 +643,16 @@ const sameDay = (a, b) => a.toDateString() === b.toDateString();
     when.getDate() === tomorrow.getDate();
   if (isTomorrow) return''','''  if (sameDay(when, tomorrow)) return''')
     k=s.index('/** A temperature for prose: no trailing')
-    s=s[:k]+'''/** The "until ..." a pinned plan's messages end with, or "" with no expiry. */
-function untilSuffix(stamp) {
+    s=s[:k]+'''/** When a pinned plan ends, in words, or "" with no readable expiry. */
+function expiryText(stamp) {
   const until = stamp ? new Date(stamp) : null;
-  return until && !Number.isNaN(until.getTime())
-    ? L("slots.until_suffix", { expiry: fmtExpiry(until) })
-    : "";
+  return until && !Number.isNaN(until.getTime()) ? fmtExpiry(until) : "";
+}
+
+/** The "until ..." a pinned plan's messages end with, or "" with no expiry. */
+function untilSuffix(stamp) {
+  const expiry = expiryText(stamp);
+  return expiry ? L("slots.until_suffix", { expiry }) : "";
 }
 
 '''+s[k:]
@@ -630,6 +773,26 @@ const isSensorNamed = (id, suffix) =>
   id.startsWith("sensor.") && id.endsWith(suffix);
 
 ''')
+    # the sites the rule search found (proto/rules.py)
+    sub('''    const until = manual.expires_at ? new Date(manual.expires_at) : null;
+    const known = !!until && !Number.isNaN(until.getTime());
+''','''    const time = expiryText(manual.expires_at);
+''')
+    sub('text: known ? L("status.manual", { time: fmtExpiry(until) }) : L("status.manual_open")','text: time ? L("status.manual", { time }) : L("status.manual_open")')
+    sub('    const until = p.frozen_until ? new Date(p.frozen_until) : null;','    const until = expiryText(p.frozen_until);')
+    sub('until && !isNaN(until) ? L("health.learner_frozen", { time: fmtExpiry(until) })','until ? L("health.learner_frozen", { time: until })')
+    sub('return !!(this.edit && this.edit.active);','return !!this.openEdit();')
+    rx(r'this\.host\.shadowRoot\.querySelector\(',r'inCard(this.host, ')
+    sub('const segs = pts.slice(1).map((p, i) => [pts[i], p]);','const segs = layoutSegments(pts);')
+    sub('(paths[id] || []).slice(1).map((p, i) => [paths[id][i], p])','layoutSegments(paths[id] || [])')
+    sub('const runs = pts.slice(1).map((b, i) => ({ a: pts[i], b, len: ptDist(pts[i], b) }));','const runs = layoutSegments(pts).map(([a, b]) => ({ a, b, len: ptDist(a, b) }));')
+    rx(r'\(plant\.templates \|\| \{\}\)\.coupling\b','tankCoupling(plant)',6)
+    before('function processCouple(','@@')
+    i=s.index('@@function processCouple'); j=s.rfind('/**',0,i)
+    s=s[:j]+'''/** The published answers of a two-tank plant's coupling; undefined with one tank. */
+const tankCoupling = (plant) => (plant.templates || {}).coupling;
+
+'''+s[j:].replace('@@function','function',1)
 open(p,"w").write(s)
 for b in bad: print("MISS got/want",b)
 print("parts",parts,"misses",len(bad),"lines",s.count("\n"))

@@ -37,6 +37,10 @@ const lines = [1, 2, 3, 4, 7, 30].flatMap((k) => Array.from({ length: 40 }, () =
 for (const f of ["steppedLine", "smoothLine", "layoutPolylineLength"]) cmp(f, f, f, lines);
 cmp("layoutPolylinesCross", "layoutPolylinesCross", "layoutPolylinesCross", lines.map(([p], i) => [p, lines[(i * 7 + 3) % lines.length][0]]));
 cmp("layoutPolylineHitsRect", "layoutPolylineHitsRect", "layoutPolylineHitsRect", lines.map(([p]) => [p, { x: rnd() * 80, y: rnd() * 80, w: 8, h: 8 }]));
+const flat = (p) => p.map((q) => [Math.round(q.x), Math.round(q.y)]);
+cmp("processChevron", "processChevron", "processChevron", lines.map(([p]) => [flat(p), 10]));
+const steps = (p) => flat(p).flatMap(([x, y], i, all) => (i ? [[x, all[i - 1][1]], [x, y]] : [[x, y]]));
+cmp("processBridgePaths", "processBridgePaths", "processBridgePaths", lines.map(([p]) => { const q = steps(p), b = q[1] || q[0]; return ["s", q, [{ over: "s", x: Math.round((q[0][0] + b[0]) / 2), y: q[0][1] }, { over: "t", x: 0, y: 0 }], 3]; }));
 for (const m of ["none", "coarse", "reduce", "boom"]) for (const f of ["_coarsePointer", "_reducedMotion"]) { for (const c of [A, B]) { c.g.media = m; c.g.boom = m === "boom"; } cmp(`${f}/${m}`, f, f, [[]], 1); }
 const spec = ["", "06:00-08:30", "weekdays 06:00-08:30, weekend 08:00-24:00", "Mo 05:30-07:00, Sa,Su 08:00-23:59"];
 const proto = (C, name, plan) => C.fn(`(plan) => enc(WhatIfPanel.prototype.${name}.call({ host: { plan } }))`);

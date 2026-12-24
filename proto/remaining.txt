@@ -1,85 +1,85 @@
 CLONES
 
-#0 n=2: <arrow>@16602-16607 <arrow>@16621-16626
-   [7w] <arrow>@16602,<arrow>@16621: ( v0 ) => { this . slotResult ( failedCall ( this . host . hass , S , v0 ) , S ) ; }
+#0 n=2: <arrow>@16583-16588 <arrow>@16602-16607
+   [7w] <arrow>@16583,<arrow>@16602: ( v0 ) => { this . slotResult ( failedCall ( this . host . hass , S , v0 ) , S ) ; }
 
-#1 n=3: <arrow>@17265-17331 <arrow>@17459-17468 <arrow>@17477-17546
-   [17w] <arrow>@17459,<arrow>@17477: ( v0 , v1 ) => { const v2 = ( v1 . target || { } ) . dataset || { } ; if ( ! v2 . channel ) return ; const v3 =
-   [2w] <arrow>@17265,<arrow>@17459: = timeAtClientX ( v0 , v1 . clientX , geomOfChart ( this . host , v0 ) ) ; if (
-   [1w] <arrow>@17265,<arrow>@17477: const [ lo , hi ] = this . host . manual . bounds ( ) ; const v11 =
+#1 n=3: <arrow>@17246-17312 <arrow>@17440-17449 <arrow>@17458-17527
+   [17w] <arrow>@17440,<arrow>@17458: ( v0 , v1 ) => { const v2 = ( v1 . target || { } ) . dataset || { } ; if ( ! v2 . channel ) return ; const v3 =
+   [2w] <arrow>@17246,<arrow>@17440: = timeAtClientX ( v0 , v1 . clientX , geomOfChart ( this . host , v0 ) ) ; if (
+   [1w] <arrow>@17246,<arrow>@17458: const [ lo , hi ] = this . host . manual . bounds ( ) ; const v11 =
 
-#2 n=2: _render@22842-23049 _signature@22747-22797
-   [1w] _render@22842,_signature@22747: ( this . plan , this . _config , indoorState ( this ) , Date . now ( ) )
+#2 n=2: _render@22809-23016 _signature@22714-22764
+   [1w] _render@22809,_signature@22714: ( this . plan , this . _config , indoorState ( this ) , Date . now ( ) )
 
-#3 n=2: apply@16556-16608 clear@16610-16627
-   [7w] apply@16556,clear@16610: this . slotResult ( L ( S ) ) ; Promise . resolve ( this . host . hass . callService ( S , S ,
+#3 n=2: apply@16537-16589 clear@16591-16608
+   [7w] apply@16537,clear@16591: this . slotResult ( L ( S ) ) ; Promise . resolve ( this . host . hass . callService ( S , S ,
 
-#4 n=7: barHtml@21753-21808 controlsHtml@12148-12162 feedbackRowHtml@14823-14830 healthPageHtml@15409-15424 pickerHtml@20839-20863 receiptHtml@15477-15529 setpointHtml@20867-20879
-   [6w] barHtml@21753,controlsHtml@12148,feedbackRowHtml@14823,healthPageHtml@15409,receiptHtml@15477: S esc ( L ( S ) ) S esc ( L ( S ) ) S esc ( L ( S ) ) S
-   [4w] barHtml@21753,controlsHtml@12148: ? S : S S esc ( L ( S ) ) S esc ( L ( S ) ) S esc (
-   [1w] controlsHtml@12148,feedbackRowHtml@14823,healthPageHtml@15409,pickerHtml@20839: ) S esc ( L ( S ) ) S esc ( L ( S ) ) S esc (
+#4 n=2: attach@16612-16620 attach@21200-21422
+   [3w] attach@16612,attach@21200: ) ; onButton ( v0 , S , F ) ; onButton ( v0 , S , ( ) => this .
 
-#5 n=2: ceilingParts@16406-16417 editFloor@16372-16375
-   [3w] ceilingParts@16406,editFloor@16372: ( ) { const v0 = this . host . geomAt ( ) ? this . host . geomAt ( ) .
+#5 n=7: barHtml@21719-21774 controlsHtml@12156-12170 feedbackRowHtml@14816-14823 healthPageHtml@15402-15417 pickerHtml@20818-20842 receiptHtml@15470-15522 setpointHtml@20846-20858
+   [6w] barHtml@21719,controlsHtml@12156,feedbackRowHtml@14816,healthPageHtml@15402,receiptHtml@15470: S esc ( L ( S ) ) S esc ( L ( S ) ) S esc ( L ( S ) ) S
+   [4w] barHtml@21719,controlsHtml@12156: ? S : S S esc ( L ( S ) ) S esc ( L ( S ) ) S esc (
+   [1w] controlsHtml@12156,feedbackRowHtml@14816,healthPageHtml@15402,pickerHtml@20818: ) S esc ( L ( S ) ) S esc ( L ( S ) ) S esc (
 
-#6 n=2: entityIds@11292-11345 pickerModel@20901-21001
-   [2w] entityIds@11292,pickerModel@20901: = ( this . host . hass && this . host . hass . states ) || { } ; const
+#6 n=2: ceilingParts@16387-16398 editFloor@16353-16356
+   [3w] ceilingParts@16387,editFloor@16353: ( ) { const v0 = this . host . geomAt ( ) ? this . host . geomAt ( ) .
 
-#7 n=2: headlineSignature@13675-13681 tilesHtml@13742-13776
-   [1w] headlineSignature@13675,tilesHtml@13742: ( v0 , v1 , v2 , v3 ) { if ( ! v1 . show_stats ) return S ;
+#7 n=2: entityIds@11300-11353 pickerModel@20880-20980
+   [2w] entityIds@11300,pickerModel@20880: = ( this . host . hass && this . host . hass . states ) || { } ; const
 
-#8 n=2: healthInputsHtml@15053-15080 healthPillHtml@15000-15011
-   [4w] healthInputsHtml@15053,healthPillHtml@15000: ( v0 ) { const v1 = inputProblemAttrs ( v0 ) ; if ( ! v1 ) return S ; const v2 =
+#8 n=2: headlineSignature@13672-13678 tilesHtml@13739-13773
+   [1w] headlineSignature@13672,tilesHtml@13739: ( v0 , v1 , v2 , v3 ) { if ( ! v1 . show_stats ) return S ;
 
-#9 n=2: healthWaitingWhy@15122-15137 optInProgress@14835-14851
-   [1w] healthWaitingWhy@15122,optInProgress@14835: ; } if ( v1 === S ) { const v4 = v0 . statEntity ( S ) ; return
+#9 n=2: healthInputsHtml@15046-15073 healthPillHtml@14993-15004
+   [4w] healthInputsHtml@15046,healthPillHtml@14993: ( v0 ) { const v1 = inputProblemAttrs ( v0 ) ; if ( ! v1 ) return S ; const v2 =
 
-#10 n=2: laneGroupInner@16797-16984 laneLabelGroupInner@16998-17029
-   [1w] laneGroupInner@16797,laneLabelGroupInner@16998: . forEach ( F ) ; if ( this . host . plan . showWoodLane ( ) ) { const
+#10 n=2: healthWaitingWhy@15115-15130 optInProgress@14828-14844
+   [1w] healthWaitingWhy@15115,optInProgress@14828: ; } if ( v1 === S ) { const v4 = v0 . statEntity ( S ) ; return
 
-#11 n=2: layoutSegCross@21559-21569 layoutSegHitsRect@21580-21596
-   [2w] layoutSegCross@21559,layoutSegHitsRect@21580: ( v0 , v1 , v2 , v3 , v4 , v5 , v6 , v7 ) { const v8 =
+#11 n=2: laneGroupInner@16778-16965 laneLabelGroupInner@16979-17010
+   [1w] laneGroupInner@16778,laneLabelGroupInner@16979: . forEach ( F ) ; if ( this . host . plan . showWoodLane ( ) ) { const
 
-#12 n=2: onAddQuietWindow@18162-18174 onSaveSchedule@18203-18268
-   [2w] onAddQuietWindow@18162,onSaveSchedule@18203: ( v0 ) { stop ( v0 ) ; this . onSlotEdit ( v0 ) ; const v1 = this .
+#12 n=2: layoutSegCross@21525-21535 layoutSegHitsRect@21546-21562
+   [2w] layoutSegCross@21525,layoutSegHitsRect@21546: ( v0 , v1 , v2 , v3 , v4 , v5 , v6 , v7 ) { const v8 =
 
-#13 n=5: onClick@22144-22157 onDown@22064-22099 onKeyDown@22170-22228 onMove@22101-22120 onUp@22122-22142
-   [9w] onMove@22101,onUp@22122: ( v0 ) { const v1 = this . openEdit ( ) ; if ( ! v1 || ! v1 . drag ) return ; const v2 =
-   [3w] onDown@22064,onKeyDown@22170: v0 ) { const v1 = this . openEdit ( ) ; if ( ! v1 ) return ; const v2 =
-   [3w] onDown@22064,onMove@22101: ) return ; const v2 = this . point ( v0 ) ; if ( ! v2 ) return ; v1 .
+#13 n=2: onAddQuietWindow@18141-18153 onSaveSchedule@18182-18247
+   [2w] onAddQuietWindow@18141,onSaveSchedule@18182: ( v0 ) { stop ( v0 ) ; this . onSlotEdit ( v0 ) ; const v1 = this .
 
-#14 n=2: onDialogClick@16195-16207 point@22039-22052
-   [1w] onDialogClick@16195,point@22039: ( v0 ) { const v1 = inCard ( this . host , S ) ; if ( ! v1
+#14 n=5: onClick@22111-22124 onDown@22031-22066 onKeyDown@22137-22195 onMove@22068-22087 onUp@22089-22109
+   [9w] onMove@22068,onUp@22089: ( v0 ) { const v1 = this . openEdit ( ) ; if ( ! v1 || ! v1 . drag ) return ; const v2 =
+   [3w] onDown@22031,onKeyDown@22137: v0 ) { const v1 = this . openEdit ( ) ; if ( ! v1 ) return ; const v2 =
+   [3w] onDown@22031,onMove@22068: ) return ; const v2 = this . point ( v0 ) ; if ( ! v2 ) return ; v1 .
 
-#15 n=2: onRemoveQuietWindow@18176-18178 onRemoveWindow@18158-18160
-   [6w] onRemoveQuietWindow@18176,onRemoveWindow@18158: ( v0 ) { this . removeRow ( v0 , ( e ) => this . onSlotEdit ( e ) , S ) ; }
+#15 n=2: onDialogClick@16176-16188 point@22006-22019
+   [1w] onDialogClick@16176,point@22006: ( v0 ) { const v1 = inCard ( this . host , S ) ; if ( ! v1
 
-#16 n=2: onePrecision@6951-6968 parseWindows@7283-7313
-   [1w] onePrecision@6951,parseWindows@7283: . replace ( R , S ) ; const v8 = R . exec ( v7 ) ; if (
+#16 n=2: onRemoveQuietWindow@18155-18157 onRemoveWindow@18137-18139
+   [6w] onRemoveQuietWindow@18155,onRemoveWindow@18137: ( v0 ) { this . removeRow ( v0 , ( e ) => this . onSlotEdit ( e ) , S ) ; }
 
-#17 n=2: saveable@21723-21726 undoable@21731-21734
-   [1w] saveable@21723,undoable@21731: ( ) { const v0 = this . openEdit ( ) ; return ! ! ( v0 && v0 .
+#17 n=2: onePrecision@6951-6968 parseWindows@7286-7316
+   [1w] onePrecision@6951,parseWindows@7286: . replace ( R , S ) ; const v8 = R . exec ( v7 ) ; if (
 
-#18 n=2: setupSvgHtml@8004-8754 toggle@21839-21891
-   [1w] setupSvgHtml@8004,toggle@21839: = v0 . positions && typeof v0 . positions === S ? v0 . positions : { } ; const
+#18 n=2: saveable@21689-21692 undoable@21697-21700
+   [1w] saveable@21689,undoable@21697: ( ) { const v0 = this . openEdit ( ) ; return ! ! ( v0 && v0 .
+
+#19 n=2: setupSvgHtml@8015-8765 toggle@21806-21858
+   [1w] setupSvgHtml@8015,toggle@21806: = v0 . positions && typeof v0 . positions === S ? v0 . positions : { } ; const
 
 RULES
 
-R0 n=3: <arrow>@17033:1 forecastStepMs@7551:1 typicalPower@7935:1
+R0 n=3: <arrow>@17014:1 forecastStepMs@7558:1 typicalPower@7946:1
    x2: Number . isFinite ( v0 ) &| Number . isFinite ( v1 ) &| v1 > v0
    x3: Number . isFinite ( v0 ) &| v0 > v1
 
-R1 n=2: healthModelHtml@15262:0 readNumber@5932:0
-   x2: v0 ( v1 ) &| v1 === ""
-
-R2 n=3: idleWhyHtml@13334:2 pickerModel@20901:2 pickerModel@20901:9
+R1 n=3: idleWhyHtml@13335:2 pickerModel@20880:2 pickerModel@20880:9
    x3: v0 &| ! v1 . has ( v0 )
 
-R3 n=2: learnerPhase@15190:0 receiptHtml@15477:0
+R2 n=2: learnerPhase@15183:0 receiptHtml@15470:0
    x2: ! v0 &| typeof v0 !== "object"
 
-R4 n=2: receiptHtml@15477:2 receiptHtml@15477:4
+R3 n=2: receiptHtml@15470:2 receiptHtml@15470:4
    x2: v0 ( v1 ) &| v1 > 0
 
-R5 n=2: scaleFont@16255:3 sharedSpanBands@13053:4
+R4 n=2: scaleFont@16236:3 sharedSpanBands@13054:4
    x2: ! Number . isFinite ( v0 ) &| v0 <= 0

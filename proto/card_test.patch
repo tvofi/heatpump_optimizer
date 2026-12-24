@@ -1,0 +1,50 @@
+diff --git a/tests/card.mjs b/tests/card.mjs
+index ad880f78..f8d6460b 100644
+--- a/tests/card.mjs
++++ b/tests/card.mjs
+@@ -7672,8 +7672,7 @@ const slotHit = (card, key) => {
+     c._hass = { ...c._hass, user: { is_admin: admin } };
+     c._render();
+     if (editing) {
+-      const t = c.shadowRoot.querySelector(".layout-edit-toggle");
+-      t._listeners.click.forEach((h) => h({ currentTarget: t, stopPropagation() {}, preventDefault() {} }));
++      c.layoutEditor.toggle();
+     }
+     return collect(c.shadowRoot).join("\n");
+   };
+@@ -14932,7 +14931,15 @@ check("without an indoor reading the corner now label is absent",
+   // that registered nothing. Every element the document's factories make is
+   // recorded too: the document-level read covers it, attached or not. Both
+   // report through the live graph's registration method and factories.
+-  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: callerLine(4) }); };
++  // A listener bound by one of the card's owners belongs to the line that called the owner.
++  const ownerSpans = ["function listen(", "function onButton(", "function onPress(", "function onField("].map((head) => {
++    const lines = cardSrc.split("\n"), at = lines.findIndex((l) => l.startsWith(head));
++    return [at + 1, lines.findIndex((l, i) => i > at && l === "}") + 1];
++  }).filter(([at]) => at > 0);
++  const inOwner = (n) => ownerSpans.some(([a, b]) => n >= a && n <= b);
++  const siteLine = () => (new Error().stack || "").split("\n").slice(3)
++    .map((l) => Number((/evalmachine[^:]*:(\d+):\d+/.exec(l) || [])[1])).find((n) => n && !inOwner(n)) || -1;
++  navHook.reg = (on, type, f) => { regs.push({ on, type, f, line: siteLine() }); };
+   navHook.made = (n) => { made.push(n); };
+   // The stub's selector engine (tests/dom_stub.mjs) answers one compound
+   // selector with a quoted attribute value. The card also writes a selector
+@@ -15237,7 +15244,7 @@ check("without an indoor reading the corner now label is absent",
+       c._debugAt = Date.now(); c._render(); } },
+     { name: "health+debug_off", page: "health", prep: (c) => { c._debug = null; c._debugAt = Date.now(); c._render(); } },
+     { name: "setup+picker", page: "setup", prep: (c) => press(c, ".setup-hit") },
+-    { name: "setup+layout", page: "setup", prep: (c) => press(c, ".layout-edit-toggle") },
++    { name: "setup+layout", page: "setup", prep: (c) => c.layoutEditor.toggle() },
+     { name: "savings+scenario", page: "savings",
+       patch: (s) => {
+         s["sensor.heat_pump_optimizer_monthly_savings"] = {
+@@ -15330,7 +15337,8 @@ check("without an indoor reading the corner now label is absent",
+   // no fixture renders is a handler nothing drives, and is refused by line
+   // rather than passing both arms unseen.
+   const listenSites = srcLines.map((l, i) => [l, i])
+-    .filter(([l]) => /\baddEventListener\s*\(/.test(l)).map(([, i]) => i + 1);
++    .filter(([l, i]) => /\b(?:addEventListener|listen|onButton|onPress|onField)\s*\(/.test(l) && !inOwner(i + 1))
++    .map(([, i]) => i + 1);
+   const undriven = listenSites.filter((i) => !driven.has(i));
+   check("the census drove a listener from every addEventListener site in the card",
+     listenSites.length > 0 && undriven.length === 0,
