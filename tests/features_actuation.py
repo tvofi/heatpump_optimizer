@@ -6410,25 +6410,6 @@ R.check("a ledger read that lands after the unload starts no backfill; control: 
         _lc_got[1] == [] and _lc_got[2][2:] == ["backfill"], str(_lc_got))
 
 
-async def _lc_steady():
-    """The steady what-if's answer to a timeout and to a failure in its reference days."""
-    _hass, _entry, coord, _landed = await _lc_setup()
-    coord._optimization_result, out = _r11ar_plan("ssssssss"), []
-
-    async def _optimize(*_a):
-        return SimpleNamespace()
-    for err in (_lc_cm.ProcessWorkerTimeout("late"), RuntimeError("broken")):
-        async def _off_loop(_h, fn, *_a, err=err):
-            raise err
-        with _lc_mock.patch.object(_lc_cm, "_await_optimize", _optimize), \
-                _lc_mock.patch.object(_lc_cm, "_await_off_loop", _off_loop):
-            out.append((await coord.async_simulate({"max_power_kw": 3.0}, limited=False, steady=True)).get("error"))
-    return out
-
-
-R.check("a steady what-if whose reference days time out or fail answers with the error",
-        _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
-
 from collections import Counter  # noqa: E402
 import json as _json  # noqa: E402
 # D16-s2-01: the write half itself crosses a quarter. Step 0, 1 and 2 differ in displace, valve and frequency.
@@ -6690,5 +6671,25 @@ R.check("run_writers: a writer's owed write is answered whichever writer owes it
         "the next writer; the writers run twice at most, and a second pass that outlasts its step is owed to the tick",
         _sw_loops == [(False, 2, []), (True, 2, []), (True, 2, []), (False, 4, [1]), (False, 4, [2]),
                       (True, 4, [1, 3]), (True, 4, [1, 2, 3])], str(_sw_loops))
+
+
+async def _lc_steady():
+    """The steady what-if's answer to a timeout and to a failure in its reference days."""
+    _hass, _entry, coord, _landed = await _lc_setup()
+    coord._optimization_result, out = _r11ar_plan("ssssssss"), []
+
+    async def _optimize(*_a):
+        return SimpleNamespace()
+    for err in (_lc_cm.ProcessWorkerTimeout("late"), RuntimeError("broken")):
+        async def _off_loop(_h, fn, *_a, err=err):
+            raise err
+        with _lc_mock.patch.object(_lc_cm, "_await_optimize", _optimize), \
+                _lc_mock.patch.object(_lc_cm, "_await_off_loop", _off_loop):
+            out.append((await coord.async_simulate({"max_power_kw": 3.0}, limited=False, steady=True)).get("error"))
+    return out
+
+
+R.check("a steady what-if whose reference days time out or fail answers with the error",
+        _lc_run(_lc_steady()) == ["late", "broken"], str(_lc_run(_lc_steady())))
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
