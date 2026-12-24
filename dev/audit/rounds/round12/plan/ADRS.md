@@ -753,10 +753,13 @@ withdrawn at the re-cut.
     entry reload (`entity_registry_enabled_default=True` for Stage A up to 4 groups,
     `False` when `K > 4` / Stage B; owner ruling 2026-12-21); attach every entity to the entry's **single static Home Assistant service
     device** (never creating per-zone or per-room HA devices).
-  - Keep `pump_arbiter.py`, `off_restore.py`, and `early_cutoff.py` target descriptors
-    parameterized by actuation target id (with the heat pump as the sole active writer in
-    Stage A) so Round 13 Stage B plugs multi-`climate` write, read-back, hold, and restore
-    targets into the existing lifecycle without re-cutting the cycle surface.
+  - Stage A writes to the heat pump alone, and a test holds that: a house whose groups store
+    climates and valves (`ZoneActuationSlot`) sends no call to any of them through a cycle, an
+    early cut-off, an unload and the end of the unload's grace. `off_restore.py` restores by
+    consumer key; whoever adds a second target in Round 13 adds its parameter with its caller.
+    (Amended 2026-12-24: the decision asked for target descriptors parameterized by actuation
+    target id. With one value and one caller that is a dead parameter, as was ruled the
+    same day for the solver hooks of ADR-R12-033. Design: `design/r12-nzone-cycle-surface` at `75477dff66`, approved.)
 - Alternatives:
   - (a) Create one Home Assistant device per zone group. Refused: violates the integration's
     single static service device contract (`README.md`) and breaks dynamic reload semantics.
@@ -799,7 +802,7 @@ withdrawn at the re-cut.
        using `ADR-R12-033`'s `(A_step, B_step)` analytic adjoint / convex QP-LP subproblem,
        gated by `ADR-R12-034`'s live Round 12 identifiability evidence.
     2. `R13-PER-ROOM-ACTUATION-CLIMATE`: activates `ADR-R12-032`'s `ZoneActuationSlot` and
-       `ADR-R12-035`'s parameterized arbiter/restore target descriptors to drive per-room
+       `ADR-R12-035`'s restore by consumer key, with the target parameter added here, to drive per-room
        `climate` / valve setpoints with verified read-back and unload restore (`ADR-R12-008`).
     3. `R13-PER-ROOM-FLOW-CARD`: exposes `ZoneActuationSlot` binding pickers in
        `config_flow.py` and per-room valve/setpoint state on `ZoneView` in the dashboard card.
