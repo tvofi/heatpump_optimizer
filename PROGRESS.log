@@ -58,3 +58,4 @@
 1798107497 HB alive
 1798108102 HB alive
 1798108869 INBOX acked through 6
+1798108879 HB p3 is up at c7e42735 (published before CMD 6 was read); merging 740a5e5f now, p3 will fast-forward
