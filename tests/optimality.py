@@ -802,8 +802,8 @@ def _cert_capture(o, pr, ot, wi, ra, so, st):
         cap["args"] = tuple(kw.get("args", a[0] if a else ()))
         cap["maxiter"] = kw.get("maxiter")
         cap["batch_objective"] = kw.get("batch_objective")
-        # The count is of the starts the multi-start SOLVES: a two-zone
-        # continuation adds its refined start beside the plain one (#3881).
+        # The count is of the starts the multi-start SOLVES, after the
+        # continuation has moved them.
         cap["n_solved"] = len(cap["candidates"])
         move = kw.get("move_starts")
         if move is not None:
@@ -956,13 +956,11 @@ R.check("the warm start adds one candidate and refines it (refined == candidates
         f"candidate")
 
 R.section("the two-zone continuation ships no worse plan than the plain multi-start (#3881)")
-# The half-price continuation of `_optimize_space_only` refines the first
-# plain start. From a low buffer tank the half-price basin is the worse one,
-# and a refined start that replaced the plain one shipped a plan scoring above
-# the multi-start without it. That read 0.043 to 0.057 on the 750 L house from
-# a 35 C tank, on each of four OpenBLAS kernel classes. Kept beside the plain
-# start, the refined start can only add to the candidates, so the bound is 0
-# on every kernel. The sweep over seven tank starts per kernel class is
+# The continuation of `_optimize_space_only` refines every start with the
+# comfort bounds' corners rounded. An earlier one, at half the floor's price,
+# shipped a plan 0.043 to 0.057 above the plain multi-start's on the 750 L
+# house from a 35 C tank. No ordering holds by construction, so the bound of 0
+# is a measured one. The sweep over seven tank starts per kernel class is
 # `dev/audit/harnesses/r11_carry_d0_continuation_sweep.py`.
 _cont_real_ms = _kb_mod._multi_start_minimize
 
@@ -1005,7 +1003,7 @@ R.check("from a 35 C tank the two-zone continuation ships no plan worse than "
         "the same solve without it",
         _cont_on <= _cont_off,
         f"shipped {_cont_on:.6f} against {_cont_off:.6f} with the continuation "
-        f"removed: the refined start replaced the plain one")
+        f"removed")
 
 R.section("the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)")
 # The two-zone DHW solve's first space multi-start (`_solve_space` through
