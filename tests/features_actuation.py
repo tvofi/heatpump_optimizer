@@ -6785,13 +6785,18 @@ def _zr_pin(coord):
     return bool(held.released_space)
 
 
-def _zr_cut(coord, room, plan=21.0):
-    """What one reading of the indoor thermometer does: ``cut``, or the reason the pump is held on."""
+def _zr_planned(coord, plan=21.0):
+    """``coord`` on a plan that heats and expects ``plan``: the first group's figure where there are groups."""
     t0, steps = _ZR_NOW - timedelta(minutes=5), range(8)
     coord._optimization_result = SimpleNamespace(
-        timestamps=[t0 + timedelta(minutes=15 * i) for i in steps], power_schedule=[1.5 for _ in steps],
-        dhw_power_schedule=[0.0 for _ in steps],
+        timestamps=[t0 + timedelta(minutes=15 * i) for i in steps], power_schedule=[1.5 for _ in steps], dhw_power_schedule=[0.0 for _ in steps],
         room_temp_trajectory=[25.0 if coord._ctx._thermal_params.zone_groups else plan] * 9, sensor_trajectory=lambda _two: [plan] * 9)
+    return coord
+
+
+def _zr_cut(coord, room, plan=21.0):
+    """What one reading of the indoor thermometer does: ``cut``, or the reason the pump is held on."""
+    _zr_planned(coord, plan)
     held = _zr_ec.CutoffState(cycle_end=_ZR_NOW + timedelta(minutes=25))
     with _zr_mock.patch.object(_zr_ec, "_exempt", lambda *_a: None):
         _zr_ec.on_room_event(held, _zr_ec.CutoffInputs(
@@ -6801,7 +6806,21 @@ def _zr_cut(coord, room, plan=21.0):
 
 
 from heatpump_optimizer.manual_plan import ManualOverride as _ZrPlan  # noqa: E402
+def _zr_named(call):
+    """What ``call`` returns, or the name of what it raises."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001 - the name is the result
+        return type(err).__name__
+
+
 _ca_dt.freeze(_ZR_NOW)
+_zr_figures = [[_zr_named(call) for call in (
+    lambda: [floor for _air, floor in c._floor_rails(_ZR_NOW)], lambda: round(c._space_demand_kw(), 6),
+    lambda: _zr_ec.threshold(c.arbiter_inputs(), _ZR_NOW))] for c in (_zr_planned(_zr_coord(())), _zr_planned(_zr_coord(_ZR_THREE, _ZR_WARM)))]
+_zr_figures.append(_zr_named(lambda: _zr_ec._planned_room(None, _ZR_NOW, True)))
+R.check("a house without groups and one with three each have a floor for every heated zone, a standing loss and a cut-off threshold",
+        _zr_figures == [[[19.0], 3.3, 21.5], [[19.0, 17.0], 3.3, 21.5], []], str(_zr_figures))
 _zr_rails = {name: (coord._guard_floor_hold(), _zr_pump(coord), _zr_pin(coord)) for name, coord in (
     (name, _zr_coord(groups, zones)) for name, groups, zones in (
         ("all warm", _ZR_THREE, _ZR_WARM), ("the second under its own floor", _ZR_THREE, (21.5, 16.5, 14.5)),
