@@ -13,7 +13,7 @@ tests/guard_pins.py rc=0 (10 s, logs/004.log)
 tests/doc_claims.py rc=0 (279 s, logs/005.log)
 typing_ruler rc=1 (0 s, logs/006.log)
 optimality rc=0 (214 s, logs/007.log)
-tests/finite_boundary.py: NOT RUN
+tests/finite_boundary.py rc=0 (117 s, logs/008.log)
 
     the last lines:
     |   ok   and the nulls have something to detect: with the contributor's pair the plan moves on every install class
