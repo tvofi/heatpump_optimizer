@@ -1,0 +1,1054 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index e47fc5fd8c..48d9827f1c 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -551,14 +551,15 @@ def identity_update(
+     return {"unique_id": unique_id}
+ 
+ 
+-def _money(
+-    maximum: float, step: float, hass: HomeAssistant, current: Mapping[str, Any], per: str = ""
+-) -> selector.NumberSelector:
+-    """A money field in the currency the figures are in (``figure_currency``:
+-    the feed's, else the instance's), its SEK-sized maximum scaled to that
+-    currency (#1657): 5 SEK/kWh left a 20 HUF/kWh fee unenterable."""
+-    currency = figure_currency(hass, price_feed(current), current.get(ADOPTED_KEY))
+-    return _number(0, maximum * money_scale(currency), step, f"{currency}{per}")
++def _money(maximum: float, step: float, per: str = "", *, signed: bool = False) -> _ByHass:
++    """A money row's widget: its SEK-sized maximum in the currency the figures
++    are in (``figure_currency``: the feed's, else the instance's), scaled to it
++    (#1657): 5 SEK/kWh left a 20 HUF/kWh fee unenterable."""
++    def of(hass: HomeAssistant, current: Mapping[str, Any]) -> selector.NumberSelector:
++        currency = figure_currency(hass, price_feed(current), current.get(ADOPTED_KEY))
++        top = maximum * money_scale(currency)
++        return _number(-top if signed else 0, top, step, f"{currency}{per}")
++    return _ByHass(of)
+ 
+ 
+ def _room_source_preset_fill(cleaned: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
+@@ -1420,6 +1421,11 @@ class _Suggested(NamedTuple):
+     fallback: Any
+ 
+ 
++class _Text(_Suggested):
++    """A text the user can empty: suggested like ``_Suggested``, and stored as
++    ``""`` when the submit leaves it out (``_blank_cleared_text``)."""
++
++
+ class _ByHass(NamedTuple):
+     """A widget that cannot be built until hass and the entry are known (the
+     currency: the price feed's, read from the instance's states)."""
+@@ -1622,7 +1628,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # -- entities
+     _F("entities", CONF_PRICE_ENTITY, _STORED, _entity_of('sensor'), group="credentials"),
+     _F("entities", CONF_PRICE_VAT, DEFAULT_PRICE_VAT, _number(0.0, 2.0, 0.01), group="credentials"),
+-    _F("entities", CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _number(0.0, 2.0, 0.01), group="credentials"),
++    _F("entities", CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _money(2, 0.01, "/kWh"), group="credentials"),
+     _F("entities", CONF_INDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_INDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
+     _F("entities", CONF_OUTDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_OUTDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
+     _F("entities", CONF_HEAT_PUMP_SWITCH_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SWITCH_ENTITY])), group="plant"),
+@@ -1641,8 +1647,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # The ceiling's minimum sits above pump_arbiter.FLOW_GATE_C (25 °C): a
+     # ceiling at the gate would write "off" on every heating step.
+     _F("entities", CONF_FLOW_HEAT_C, DEFAULT_FLOW_HEAT_C, _WATER_LIMIT_C, when=_water_space_setpoint, group="indoor"),
+-    _F("entities", CONF_FROST_HOLD, DEFAULT_FROST_HOLD, selector.BooleanSelector(), when=_power_switch, group="indoor"),
+-    _F("entities", CONF_FROST_HOLD_BELOW_C, DEFAULT_FROST_HOLD_BELOW_C, _number(-15, 10, 0.5, '°C'), when=_power_switch, group="indoor"),
++    _F("entities", CONF_FROST_HOLD, DEFAULT_FROST_HOLD, selector.BooleanSelector(), when=_power_switch, group="frost"),
++    _F("entities", CONF_FROST_HOLD_BELOW_C, DEFAULT_FROST_HOLD_BELOW_C, _number(-15, 10, 0.5, '°C'), when=_power_switch, group="frost"),
+     # Closing that flow on the measured draw (R10-WATER-SETPOINT-FEEDBACK):
+     # on by default, and it acts only where a power meter is configured too.
+     _F("entities", CONF_SPACE_SETPOINT_POWER_FEEDBACK, DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK, selector.BooleanSelector(), when=_water_space_setpoint, group="indoor"),
+@@ -1670,11 +1676,11 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_POWER_ENTITY]), 'power'), group="meters"),
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
+-    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="compressor"),
++    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="flow"),
+     # The house circuit's meter, on the emitters' water; its probes pre-fill from that water's (flow_meter).
+-    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="compressor"),
+-    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_SUPPLY_TEMP_ENTITY]), 'temperature'), group="compressor"),
+-    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_RETURN_TEMP_ENTITY]), 'temperature'), group="compressor"),
++    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="flow"),
++    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_SUPPLY_TEMP_ENTITY]), 'temperature'), group="flow"),
++    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_RETURN_TEMP_ENTITY]), 'temperature'), group="flow"),
+     # Two words, not a toggle: "control" is the moment actuation begins (T7 #61).
+     _F("entities_metering", CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], "freq_control_mode"), group="compressor"),
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
+@@ -1732,8 +1738,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("comfort", CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN, _number(0.0, 5.0, 0.1, '°C'), group="mold"),
+     # -- hot_water
+     _F("hot_water", CONF_DHW_SCHEDULE_ENABLED, DEFAULT_DHW_SCHEDULE_ENABLED, selector.BooleanSelector(), group="schedule"),
+-    _F("hot_water", CONF_DHW_WINDOWS, DEFAULT_DHW_WINDOWS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
+-    _F("hot_water", CONF_HOLIDAY_DHW_WINDOWS, '', selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
++    _F("hot_water", CONF_DHW_WINDOWS, _Text(DEFAULT_DHW_WINDOWS), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
++    _F("hot_water", CONF_HOLIDAY_DHW_WINDOWS, _Text(''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
+     # #1260: the toggle reveals the seven per-day rows below (the wood
+     # block's ``when`` mechanism), and its default is computed from those
+     # rows -- on iff any holds a spec -- which is the same rule
+@@ -1741,7 +1747,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # and the optimizer cannot disagree about what "on" is.
+     _F("hot_water", CONF_DHW_WINDOWS_BY_DAY, _Computed(lambda cur, _hass: day_overrides_enabled(cur)), selector.BooleanSelector(), group="schedule"),
+     *(
+-        _F("hot_water", key, '', selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, group="by_day")
++        _F("hot_water", key, _Text(''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, group="by_day")
+         for key in CONF_DHW_WINDOWS_DAY
+     ),
+     _F("hot_water", CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP, _number(35, 55, 1, '°C', slider=True), group="temperatures"),
+@@ -1759,7 +1765,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("hot_water_tank", CONF_DHW_INLET_SEASONAL_AMPLITUDE, DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE, _number(0, 8, 0.5, '°C'), group="inlet", suggest=True),
+     _F("hot_water_tank", CONF_DHW_INLET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="inlet"),
+     _F("hot_water_tank", CONF_GREYWATER_RECOVERY, DEFAULT_GREYWATER_RECOVERY, _number(0, 0.9, 0.05, None, slider=True), group="recovery", suggest=True),
+-    _F("hot_water_tank", CONF_DHW_QUANTILE_TARGETS_ENABLED, DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, selector.BooleanSelector(), group="disinfection"),
++    _F("hot_water_tank", CONF_DHW_QUANTILE_TARGETS_ENABLED, DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, selector.BooleanSelector(), group="heavy_days"),
+     _F("hot_water_tank", CONF_DHW_FREE_DISINFECTION_ENABLED, DEFAULT_DHW_FREE_DISINFECTION_ENABLED, selector.BooleanSelector(), group="disinfection"),
+     _F("hot_water_tank", CONF_DHW_ELASTIC_LEGIONELLA_ENABLED, DEFAULT_DHW_ELASTIC_LEGIONELLA_ENABLED, selector.BooleanSelector(), group="disinfection"),
+     _F("hot_water_tank", CONF_DHW_LEGIONELLA_MIN_INTERVAL_DAYS, DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS, _number(1, 14, 1, 'days', slider=True), group="disinfection"),
+@@ -1797,11 +1803,11 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("building", CONF_EXTERNAL_HEAT_DECAY_MINUTES, DEFAULT_EXTERNAL_HEAT_DECAY_MINUTES, _number(15, 360, 15, 'min', slider=True), when=wood_furnace_on, group="wood", suggest=True),
+     _F("building", CONF_WOOD_TYPE, DEFAULT_WOOD_TYPE, _select(list(WOOD_TYPES), 'wood_type'), when=wood_furnace_on, group="wood"),
+     _F("building", CONF_WOOD_PACKING, DEFAULT_WOOD_PACKING, _select(list(WOOD_PACKINGS), 'wood_packing'), when=wood_furnace_on, group="wood"),
+-    _F("building", CONF_WOOD_PRICE_SEK_M3, _SUGGESTED, _ByHass(lambda hass, cur: _money(10000, 10, hass, cur, "/m³")), when=wood_furnace_on, group="wood"),
++    _F("building", CONF_WOOD_PRICE_SEK_M3, _SUGGESTED, _money(10000, 10, "/m³"), when=wood_furnace_on, group="wood"),
+     _F("building", CONF_WOOD_FURNACE_EFFICIENCY, DEFAULT_WOOD_FURNACE_EFFICIENCY, _number(10, 95, 1, '%', slider=True), when=wood_furnace_on, group="wood", suggest=True),
+     _F("building", CONF_WOOD_LIGHTING_LEAD_MINUTES, DEFAULT_WOOD_LIGHTING_LEAD_MINUTES, _number(0, 240, 15, 'min', slider=True), when=wood_furnace_on, group="wood", suggest=True),
+     _F("building", CONF_HYBRID_SOURCE_ENABLED, False, bool, group="hybrid"),
+-    _F("building", CONF_HYBRID_SOURCE_COST, _SUGGESTED, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh")), when=hy.configured, group="hybrid"),
++    _F("building", CONF_HYBRID_SOURCE_COST, _SUGGESTED, _money(10, 0.01, "/kWh"), when=hy.configured, group="hybrid"),
+     _F("building", CONF_HYBRID_SOURCE_COST_ENTITY, _STORED, _entity_of(['sensor', 'input_number']), when=hy.configured, group="hybrid"),
+     _F("building", CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY, _STORED, _entity_of(['binary_sensor', 'switch', 'input_boolean']), when=hy.configured, group="hybrid"),
+     _F("building", CONF_HYBRID_SOURCE_CAPACITY_KW, 0.0, _number(0, 100, 0.5, 'kW'), when=hy.configured, group="hybrid"),
+@@ -1821,7 +1827,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("thermal_model", CONF_HEAT_PUMP_MAX_OUTLET_TEMP, _SUGGESTED, _number(40, 85, 1, '°C')),
+     _F("thermal_model", CONF_COMPRESSOR_MODULATION, _Suggested(COMPRESSOR_MODULATION_AUTO), _select(list(COMPRESSOR_MODULATIONS), 'compressor_modulation')),
+     _F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED, _number(0, MAX_HEAT_PUMP_COP_PARTLOAD_DERATE, 0.01)),
+-    _F("thermal_model", CONF_COP_MAP, _Suggested(DEFAULT_COP_MAP), _multiline_text()),
++    _F("thermal_model", CONF_COP_MAP, _Text(DEFAULT_COP_MAP), _multiline_text()),
+     _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
+     _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
+     # -- thermal_model_zones
+@@ -1838,10 +1844,10 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("tuning", CONF_PRICE_WEIGHT, DEFAULT_PRICE_WEIGHT, _number(0.1, 10, 0.1), required=True, group="weights", suggest=True),
+     _F("tuning", CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT, _number(0.1, 20, 0.1), required=True, group="weights", suggest=True),
+     _F("tuning", CONF_OPTIMIZATION_INTERVAL, DEFAULT_OPTIMIZATION_INTERVAL, _number(10, 120, 5, 'min', slider=True), required=True, group="weights", suggest=True),
+-    _F("tuning", CONF_CYCLING_COST, DEFAULT_CYCLING_COST, _number(0, 10, 0.05), group="wear"),
++    _F("tuning", CONF_CYCLING_COST, DEFAULT_CYCLING_COST, _money(10, 0.05), group="wear"),
+     _F("tuning", CONF_PRICE_RISK_LAMBDA, DEFAULT_PRICE_RISK_LAMBDA, _number(0.0, 2.0, 0.05), group="risk", suggest=True),
+     _F("tuning", CONF_CONFIDENCE_MARGINS_ENABLED, DEFAULT_CONFIDENCE_MARGINS_ENABLED, bool, group="risk", suggest=True),
+-    _F("tuning", CONF_COMPRESSOR_REPLACEMENT_COST, DEFAULT_COMPRESSOR_REPLACEMENT_COST, _ByHass(lambda hass, cur: _money(100000, 100, hass, cur)), group="wear"),
++    _F("tuning", CONF_COMPRESSOR_REPLACEMENT_COST, DEFAULT_COMPRESSOR_REPLACEMENT_COST, _money(100000, 100), group="wear"),
+     _F("tuning", CONF_COMPRESSOR_RATED_STARTS, DEFAULT_COMPRESSOR_RATED_STARTS, _number(1000, 1000000, 1000), group="wear"),
+     _F("tuning", CONF_WEAR_AUTOTUNE_ENABLED, DEFAULT_WEAR_AUTOTUNE_ENABLED, bool, group="wear", suggest=True),
+     _F("tuning", CONF_PRICE_TILES_ENABLED, DEFAULT_PRICE_TILES_ENABLED, bool, group="risk", suggest=True),
+@@ -1852,9 +1858,9 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # untouched heat_curve save stays the no-op #100 promised. A user with
+     # an ECL110 types their topics; DEFAULT_*_TOPIC still fills a key left
+     # alone only when the surface exists (coordinator._ecl110_topic).
+-    _F("heat_curve", CONF_ECL110_DISPLACE_SET_TOPIC, "", str),
+-    _F("heat_curve", CONF_ECL110_COMMAND_TOPIC, "", str),
+-    _F("heat_curve", CONF_ECL110_STATE_TOPIC, "", str),
++    _F("heat_curve", CONF_ECL110_DISPLACE_SET_TOPIC, _Text(""), str),
++    _F("heat_curve", CONF_ECL110_COMMAND_TOPIC, _Text(""), str),
++    _F("heat_curve", CONF_ECL110_STATE_TOPIC, _Text(""), str),
+     _F("heat_curve", CONF_ECL110_QOS, DEFAULT_ECL110_QOS, _number(0, 2, 1, slider=True)),
+     _F("heat_curve", CONF_ECL110_RETAIN, DEFAULT_ECL110_RETAIN, bool),
+     _F("heat_curve", CONF_ECL110_DISPLACE_MIN, DEFAULT_ECL110_DISPLACE_MIN, _number(-30, 0, 0.5, '°C')),
+@@ -1877,11 +1883,11 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("building_preset", CONF_RAIN_HEAT_LOSS_MULTIPLIER, DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, _number(1.0, 1.5, 0.01), group="climate", suggest=True),
+     # -- grid
+     _F("grid", CONF_PEAK_TARIFF_ENABLED, DEFAULT_PEAK_TARIFF_ENABLED, bool),
+-    _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _number(0, 500, 1)),
++    _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _money(500, 1, "/kW")),
+     _F("grid", CONF_PEAK_TARIFF_COUNT, DEFAULT_PEAK_TARIFF_COUNT, _number(1, 10, 1, slider=True)),
+     _F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),
+-    _F("grid", CONF_PEAK_TARIFF_MONTHS, DEFAULT_PEAK_TARIFF_MONTHS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
+-    _F("grid", CONF_PEAK_TARIFF_HOURS, DEFAULT_PEAK_TARIFF_HOURS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("grid", CONF_PEAK_TARIFF_MONTHS, _Text(DEFAULT_PEAK_TARIFF_MONTHS), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("grid", CONF_PEAK_TARIFF_HOURS, _Text(DEFAULT_PEAK_TARIFF_HOURS), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
+     _F("grid", CONF_PEAK_TARIFF_WEEKDAYS_ONLY, DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY, bool),
+     _F("grid", CONF_PEAK_TARIFF_OFFPEAK_FACTOR, DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR, _number(0.0, 1.0, 0.05, slider=True)),
+     _F("grid", CONF_PEAK_TARIFF_DISTINCT_DAYS, DEFAULT_PEAK_TARIFF_DISTINCT_DAYS, bool),
+@@ -1891,29 +1897,29 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
+     _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
+     _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
+-    _F("grid_connection", CONF_SILENT_MODE_WINDOWS, DEFAULT_SILENT_MODE_WINDOWS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("grid_connection", CONF_SILENT_MODE_WINDOWS, _Text(DEFAULT_SILENT_MODE_WINDOWS), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
+     _F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
+     # -- grid_fees
+     _F("grid_fees", CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, _select(grid_fee.catalog_choices(), 'dso_product')),
+     _F("grid_fees", CONF_GRID_FEE_MODE, DEFAULT_GRID_FEE_MODE, _select(list(grid_fee.MODES), 'grid_fee_mode')),
+-    _F("grid_fees", CONF_GRID_FEE_FIXED, DEFAULT_GRID_FEE_FIXED, _ByHass(lambda hass, cur: _money(5, 0.01, hass, cur, "/kWh"))),
+-    _F("grid_fees", CONF_GRID_FEE_RULES, DEFAULT_GRID_FEE_RULES, _multiline_text()),
++    _F("grid_fees", CONF_GRID_FEE_FIXED, DEFAULT_GRID_FEE_FIXED, _money(5, 0.01, "/kWh")),
++    _F("grid_fees", CONF_GRID_FEE_RULES, _Text(DEFAULT_GRID_FEE_RULES), _multiline_text()),
+     _F("grid_fees", CONF_GRID_FEE_ENTITY, _STORED, _entity_of('sensor')),
+-    _F("grid_fees", CONF_CONTRACT_FIXED_PRICE, DEFAULT_CONTRACT_FIXED_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
++    _F("grid_fees", CONF_CONTRACT_FIXED_PRICE, DEFAULT_CONTRACT_FIXED_PRICE, _money(10, 0.01, "/kWh")),
+     # -- scenario_savings
+     _F("scenario_savings", CONF_SCENARIO_SAVINGS_ENABLED, DEFAULT_SCENARIO_SAVINGS_ENABLED, bool),
+     _F("scenario_savings", CONF_SCENARIO_SOURCE, DEFAULT_SCENARIO_SOURCE, _select(list(SCENARIO_SOURCES), "scenario_source")),
+     _F("scenario_savings", CONF_SCENARIO_TEMPLATE, DEFAULT_SCENARIO_TEMPLATE, _select(list(SCENARIO_TEMPLATES), "scenario_template")),
+-    _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
++    _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _money(10, 0.01, "/kWh")),
+     _F("scenario_savings", CONF_SCENARIO_SCALE, DEFAULT_SCENARIO_SCALE, _number(0, 10, 0.05)),
+-    _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur), cur.get(ADOPTED_KEY))), 10 * money_scale(figure_currency(hass, price_feed(cur), cur.get(ADOPTED_KEY))), 0.01, f"{figure_currency(hass, price_feed(cur), cur.get(ADOPTED_KEY))}/kWh"))),
++    _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _money(10, 0.01, "/kWh", signed=True)),
+     _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _EntityByHass(lambda hass, cur: scenario_offer.entity_selector(hass, cur))),
+     _F("scenario_savings", CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR, _number(0.001, 1000, 0.01)),
+     # -- solar_pv
+     _F("solar_pv", CONF_PV_ENABLED, DEFAULT_PV_ENABLED, bool),
+     _F("solar_pv", CONF_PV_PEAK_KW, DEFAULT_PV_PEAK_KW, _number(0, 100, 0.1, 'kWp')),
+     _F("solar_pv", CONF_PV_EFFICIENCY, DEFAULT_PV_EFFICIENCY, _number(0.3, 1.0, 0.01, slider=True), suggest=True),
+-    _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _number(0, 10, 0.01)),
++    _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _money(10, 0.01, "/kWh")),
+     _F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY, _STORED, _entity_of('sensor')),
+     _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_PV_PRODUCTION_ENTITY]), 'power')),
+     _F("solar_pv", CONF_PV_FORECAST_ENTITIES, _STORED, _entity_of('sensor', multiple=True)),
+@@ -1976,25 +1982,14 @@ def _field_marker(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:
+     """The voluptuous marker one registry row renders for this configuration."""
+     default = row.default
+     if default is _STORED:
+-        existing = current.get(row.key)
+-        if existing:
+-            return vol.Optional(
+-                row.key, description={"suggested_value": existing}
+-            )
+-        suggestion = (topology.suggest_house_power_entity(None, _house_power_candidates(hass))
+-                      if row.key == CONF_HOUSE_POWER_ENTITY else house_probe_suggestions(current).get(row.key))
+-        if suggestion:
+-            return vol.Optional(row.key, description={"suggested_value": suggestion})
+-        return vol.Optional(row.key)
++        suggestion = current.get(row.key) or (
++            topology.suggest_house_power_entity(None, _house_power_candidates(hass))
++            if row.key == CONF_HOUSE_POWER_ENTITY else house_probe_suggestions(current).get(row.key))
++        return vol.Optional(row.key, description={"suggested_value": suggestion} if suggestion else None)
+     if default is _SUGGESTED:
+         return _suggested_optional(current, row.key)
+     if isinstance(default, _Suggested):
+-        return vol.Optional(
+-            row.key,
+-            description={
+-                "suggested_value": current.get(row.key, default.fallback)
+-            },
+-        )
++        return _suggested_optional({row.key: default.fallback, **current}, row.key)
+     value = (
+         default.of(current, hass)
+         if isinstance(default, _Computed)
+@@ -2572,8 +2567,8 @@ _ABSENT_FALLBACKS: Final[dict[str, Any]] = {
+ #: of these defaults over an entry with no hot water at all is dropped below
+ #: rather than stored as presence.
+ _DHW_PRESENCE_PAIR_DEFAULTS: Final = {
+-    CONF_DHW_WINDOWS: DEFAULT_DHW_WINDOWS,
+-    CONF_DHW_TANK_VOLUME: DEFAULT_DHW_TANK_VOLUME,
++    CONF_DHW_WINDOWS: (DEFAULT_DHW_WINDOWS, ""),
++    CONF_DHW_TANK_VOLUME: (DEFAULT_DHW_TANK_VOLUME,),
+ }
+ 
+ 
+@@ -2603,7 +2598,7 @@ def _omit_unstored_defaults(
+         key: value
+         for key, value in user_input.items()
+         if not (no_dhw_entry and key not in current and key in _DHW_PRESENCE_PAIR_DEFAULTS
+-                and _same_setting(_DHW_PRESENCE_PAIR_DEFAULTS[key], value))
++                and any(_same_setting(idle, value) for idle in _DHW_PRESENCE_PAIR_DEFAULTS[key]))
+         and (current.get(key) is not None or key not in _ABSENT_FALLBACKS
+              or not _same_setting(_ABSENT_FALLBACKS[key], value))
+     }
+@@ -2645,6 +2640,17 @@ def _clear_absent(
+     return cleaned
+ 
+ 
++def _blank_cleared_text(flat: dict[str, Any], step: str, stored: dict[str, Any]) -> dict[str, Any]:
++    """``flat`` with each text the form showed and the submit left out as ``""``.
++
++    Only a row shown both before and after the submit counts: one it reveals was
++    never on the form, and one it hides keeps its text for a later re-enable.
++    """
++    after = _page_rows(step, {**stored, **flat})
++    shown = (row.key for row in _page_rows(step, stored) if isinstance(row.default, _Text) and row in after)
++    return {**dict.fromkeys((key for key in shown if key not in flat), ""), **flat}
++
++
+ async def _fault_text_errors(_flow: Any, submit: dict[str, Any], _current: dict[str, Any]) -> dict[str, str]:
+     """A fault-text list is at most ``FAULT_TEXT_ENTITIES_MAX`` entities: the selector caps nothing."""
+     too_many = len(submit.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES) or ()) > FAULT_TEXT_ENTITIES_MAX
+@@ -3488,7 +3494,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+         errors: dict[str, str] = {}
+         current = self._current
+         if user_input is not None:
+-            errors, saved = await _SAVES[step_id](self, step_id, _flatten_section_input(user_input), current)
++            flat = _blank_cleared_text(_flatten_section_input(user_input), step_id, current)
++            errors, saved = await _SAVES[step_id](self, step_id, flat, current)
+             if not errors:
+                 return await self._save_or_menu(saved, step_id)
+             current = {**current, **saved}
+@@ -3816,17 +3823,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+             errors[CONF_PEAK_TARIFF_HOURS] = "invalid_peak_hours"
+         return errors
+ 
+-    async def async_step_grid_connection(
+-        self, user_input: dict[str, Any] | None = None
+-    ) -> ConfigFlowResult:
+-        """Main fuse, peak guards and the pump's silent-mode window."""
+-        return await self._page(
+-            "grid_connection",
+-            # A cleared text field is absent, and options merge over setup
+-            # data, so an absent window would silently keep the old one.
+-            None if user_input is None else {CONF_SILENT_MODE_WINDOWS: "", **user_input},
+-            placeholders=_WINDOW_PLACEHOLDERS,
+-        )
++    # Main fuse, peak guards and the pump's silent-mode window.
++    async_step_grid_connection = _registry_step("grid_connection", lambda _hass, _current: _WINDOW_PLACEHOLDERS)
+ 
+     async def _silent_window_errors(
+         self, submit: dict[str, Any], _current: dict[str, Any]
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index b20867a9bb..5ff049eb8b 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -888,8 +888,6 @@
+               "space_setpoint_unit": "What that set-point entity expects",
+               "flow_min_lift_k": "Minimum lift above the inlet water (K)",
+               "flow_heat_c": "Heating flow ceiling (°C)",
+-              "frost_hold": "Frost hold: keep the pump on when cold or without an outdoor reading",
+-              "frost_hold_below_c": "Frost hold below (°C)",
+               "space_setpoint_power_feedback": "Follow the planned power on the measured draw",
+               "space_setpoint_low_limit_entity": "Controller's minimum set-point sensor (optional)",
+               "space_setpoint_high_limit_entity": "Controller's maximum set-point sensor (optional)",
+@@ -902,8 +900,6 @@
+               "space_setpoint_unit": "Indoor temperature is correct for a room or thermostat set-point. Flow temperature is for a controller whose set-point is a water temperature it holds its supply at. Return temperature is for a controller that takes the set-point as its return-water target (a Luxtronik through its Smart Home Interface, for example, is assumed to be one); it is written like a flow set-point, with the rated hold, the weather curve and the 25 °C gate moved 5 K down to return terms. A version before this option reads Return temperature as Indoor temperature: switch it back to Flow temperature before downgrading. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C and badly underheat the house. The unit is a declaration: the optimizer never infers it from the entity, and only the heat-pump pre-fill suggests one. With Pump duty control at Control the optimizer writes the plan's room temperature (Indoor temperature) or water temperature (Flow temperature, Return temperature) to this entity.",
+               "flow_min_lift_k": "With Pump duty control at Control, the water set-point written at the plan's lowest power is the measured inlet water plus this: heat-pump return, buffer tank, floor return or valve outlet, and for a Return temperature entity the first three only. 5 K suits a controller that holds its supply at the set-point. A controller that takes the number as its return-water target is assumed to run its compressor harder the further the target sits above the return, so it likely wants less; 1–2 K is a starting point to check against the compressor's measured frequency and power, not a measured value.",
+               "flow_heat_c": "The water set-point written at full planned power, and the highest one written while the plan is in charge. 55 °C suits a supply target. For a Return temperature entity choose it above the highest return you see in normal heating plus the lift, and no higher than the controller accepts; on a low-temperature floor heating 35–40 °C may be a starting point to check against measurements. Below 30 °C is not offered: the gate that means off is 25 °C for a flow target and 20 °C for a return target. A space boost or Boost mode writes the set-point entity's own maximum (up to 70 °C) on every step instead; a value other than 55 °C set here caps that too, so set one on a low-temperature floor heating.",
+-              "frost_hold": "On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze.",
+-              "frost_hold_below_c": "The outdoor temperature below which an idle step keeps the pump on. +2 °C by default.",
+               "space_setpoint_power_feedback": "On by default. Acts only with Pump duty control at Control, a Flow or Return temperature unit and a heat-pump power sensor; otherwise nothing changes. After a 5-minute start hold, the water set-point is nudged down while the measured draw is above the planned level and up while it is below, and held while it is within 10 %, instead of following the rising inlet water. Off, the set-point follows the planned power alone: the inlet plus the lift at the lowest power, rising to the heating flow ceiling at full power. Requirements on the controller: its heating hysteresis at most the lift (0.5 K on a Luxtronik, for example), or a stopped compressor is not started; its minimum return target below the heating-season return; its integration polling it at least every 10 minutes, and restoring its heating mode after a controller restart, since a controller can drop what was set when it goes unread (a Luxtronik Smart Home Interface, for one, drops every set value after 600 s without access); and no second tool writing the same registers (a Luxtronik, for one, then silently discards writes).",
+               "space_setpoint_low_limit_entity": "Optional. A temperature sensor that reports the lowest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). With it, Follow the planned power never sends a value below it, instead of finding the limit when the controller cuts a write. Used by that option alone; left empty, nothing changes.",
+               "space_setpoint_high_limit_entity": "Optional. A temperature sensor that reports the highest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return limit\", input 10103). No space water set-point above it is written: Follow the planned power, a boost and every heating step stay under it, instead of finding the limit when the controller cuts a write. With a maximum set-point typed below as well, the lower of the two applies; left empty, nothing changes.",
+@@ -926,6 +922,17 @@
+               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours.",
+               "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
+             }
++          },
++          "frost": {
++            "name": "Frost hold",
++            "data": {
++              "frost_hold": "Frost hold: keep the pump on when cold or without an outdoor reading",
++              "frost_hold_below_c": "Frost hold below (°C)"
++            },
++            "data_description": {
++              "frost_hold": "On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze.",
++              "frost_hold_below_c": "The outdoor temperature below which an idle step keeps the pump on. +2 °C by default."
++            }
+           }
+         }
+       },
+@@ -1647,10 +1654,6 @@
+             "data": {
+               "compressor_freq_entity": "Compressor frequency entity",
+               "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
+-              "flow_meter_entity": "Water flow sensor (optional)",
+-              "house_flow_meter_entity": "House circuit flow sensor (optional)",
+-              "house_supply_temp_entity": "House circuit supply temperature (optional)",
+-              "house_return_temp_entity": "House circuit return temperature (optional)",
+               "freq_control_mode": "Frequency mode",
+               "compressor_freq_min_hz": "Lowest compressor frequency",
+               "compressor_freq_max_hz": "Highest compressor frequency"
+@@ -1658,14 +1661,25 @@
+             "data_description": {
+               "compressor_freq_entity": "A number entity exposing the compressor frequency, typically from a Modbus or ESPHome integration. With it configured the optimizer learns a kW-per-Hz map and recommends a frequency — observation only, until you explicitly switch the mode below to control.",
+               "compressor_freq_sensor": "A sensor carrying the compressor's ACTUAL frequency, if your integration exposes one separately. Many number entities are setpoint registers that simply echo the last written value — read from an echo, the watchdog can never see divergence and the learned map follows the setpoint instead of the machine. Leave empty only if the number entity's state genuinely tracks the real frequency. Without a number entity this sensor alone is enough to observe; control needs the number.",
+-              "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
+-              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
+-              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
+-              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
+               "freq_control_mode": "Observe learns and recommends but never writes. Switch to control only after you have validated the entity against your real hardware: writes go via number.set_value, at most one per five minutes, clamped to the entity's own range, and a reported frequency diverging from the commanded one for three ticks stands the controller back down to observe. Control needs the number entity.",
+               "compressor_freq_min_hz": "The compressor's frequency range, used when only the sensor is configured, or when the number entity does not publish its own minimum and maximum. The learned map is divided across this range.",
+               "compressor_freq_max_hz": "The top of that range. A number entity's own maximum always wins over this."
+             }
++          },
++          "flow": {
++            "name": "Water flow meters",
++            "data": {
++              "flow_meter_entity": "Water flow sensor (optional)",
++              "house_flow_meter_entity": "House circuit flow sensor (optional)",
++              "house_supply_temp_entity": "House circuit supply temperature (optional)",
++              "house_return_temp_entity": "House circuit return temperature (optional)"
++            },
++            "data_description": {
++              "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
++              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
++              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
++              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set."
++            }
+           }
+         }
+       },
+@@ -1783,15 +1797,22 @@
+               "dhw_disinfection_switch_entity": "Pump's disinfection switch (optional)",
+               "dhw_elastic_legionella_enabled": "Let the anti-legionella cycle pick a cheap day",
+               "dhw_free_disinfection_enabled": "Credit disinfection from any heat source",
+-              "dhw_legionella_min_interval_days": "Earliest anti-legionella re-run",
+-              "dhw_quantile_targets_enabled": "Learn heavy-day hot water targets"
++              "dhw_legionella_min_interval_days": "Earliest anti-legionella re-run"
+             },
+             "data_description": {
+               "dhw_disinfection_mode": "Observe reads the switch and never writes it. Control turns it on when an anti-legionella cycle starts and off when that cycle ends, but never turns it on while the pump's mode makes no hot water. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. One limit: if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. Control needs the switch above.",
+               "dhw_disinfection_switch_entity": "A switch or helper that starts the heat pump's own anti-legionella program. In observe mode its state is only read; in control mode the integration turns it on when a disinfection cycle starts and off when that cycle ends.",
+               "dhw_elastic_legionella_enabled": "Allow the anti-legionella cycle to run early when electricity is unusually cheap, on any day once \"Earliest anti-legionella re-run\" has passed, instead of always waiting for its deadline. With a 14-day interval and the default 5 days, that is up to 9 days early. The deadline is still always honoured.",
+               "dhw_free_disinfection_enabled": "A wood boiler, solar coil or immersion heater that gets the tank to the anti-legionella temperature is counted as a completed cycle either way. Off, it counts at once; on, only after the tank has held that temperature for 20 minutes, so a short peak credits nothing.",
+-              "dhw_legionella_min_interval_days": "With Let the anti-legionella cycle pick a cheap day on, a cycle may run early on a cheap day only after this many days since the last one. It never delays a cycle that is due at the regular interval, and does nothing while that option is off.",
++              "dhw_legionella_min_interval_days": "With Let the anti-legionella cycle pick a cheap day on, a cycle may run early on a cheap day only after this many days since the last one. It never delays a cycle that is due at the regular interval, and does nothing while that option is off."
++            }
++          },
++          "heavy_days": {
++            "name": "Heavy hot water days",
++            "data": {
++              "dhw_quantile_targets_enabled": "Learn heavy-day hot water targets"
++            },
++            "data_description": {
+               "dhw_quantile_targets_enabled": "Learn how much hot water each time frame actually uses on a heavy day, and make the tank ready for that instead of for the average day. Needs a tank temperature sensor, configured hot water time frames, and a couple of weeks of evidence."
+             }
+           }
+diff --git a/custom_components/heatpump_optimizer/translations/da.json b/custom_components/heatpump_optimizer/translations/da.json
+index c144efde63..8fa028e7c3 100644
+--- a/custom_components/heatpump_optimizer/translations/da.json
++++ b/custom_components/heatpump_optimizer/translations/da.json
+@@ -888,8 +888,6 @@
+               "space_setpoint_unit": "Hvad setpunktentiteten forventer",
+               "flow_min_lift_k": "Mindste løft over indløbsvandet (K)",
+               "flow_heat_c": "Maks. fremløb ved opvarmning (°C)",
+-              "frost_hold": "Frostbeskyttelse: hold pumpen tændt ved kulde eller uden udendørsmåling",
+-              "frost_hold_below_c": "Frostbeskyttelse under (°C)",
+               "space_setpoint_power_feedback": "Følg den planlagte effekt efter det målte forbrug",
+               "space_setpoint_low_limit_entity": "Styringens sensor for mindste setpunkt (valgfri)",
+               "space_setpoint_high_limit_entity": "Styringens sensor for maksimalt setpunkt (valgfri)",
+@@ -902,8 +900,6 @@
+               "space_setpoint_unit": "Indetemperatur er korrekt for et setpunkt for rum eller termostat. Fremløbstemperatur er til en styring, hvis setpunkt er en vandtemperatur, den holder sin fremløb på. Returtemperatur er til en styring, der tager setpunktet som sit mål for returvandet (en Luxtronik gennem sit Smart Home Interface antages for eksempel at være en); det skrives som et fremløbssetpunkt, med den nominelle fastholdelse, vejrkurven og grænsen på 25 °C flyttet 5 K ned til returvilkår. En version før denne indstilling læser Returtemperatur som Indetemperatur: skift den tilbage til Fremløbstemperatur, før du nedgraderer. Hvis et indendørsmål peger på en fremløbsentitet, ville det kommandere cirka 21 °C til noget, der forventer 35–45 °C, og underopvarme huset kraftigt. Enheden er en erklæring: optimeringen udleder den aldrig fra entiteten, og kun forudfyldningen fra varmepumpen foreslår en. Med Pumpens driftsstyring sat til Styr skriver optimeringen planens rumtemperatur (Indetemperatur) eller vandtemperatur (Fremløbstemperatur, Returtemperatur) til denne entitet.",
+               "flow_min_lift_k": "Med Pumpens driftsstyring sat til Styr er det vandsetpunkt, der skrives ved planens laveste effekt, det målte indløbsvand plus dette: varmepumpens retur, buffertank, gulvretur eller ventilens udløb, og for en Returtemperatur-entitet kun de første tre. 5 K passer til en styring, der holder sit fremløb på setpunktet. En styring, der tager tallet som sit mål for returvandet, antages at køre sin kompressor hårdere, jo længere målet ligger over returen, så den vil sandsynligvis have mindre; 1–2 K er et udgangspunkt, der skal kontrolleres mod kompressorens målte frekvens og effekt, ikke en målt værdi.",
+               "flow_heat_c": "Det vandsetpunkt, der skrives ved fuld planlagt effekt, og det højeste, der skrives, mens planen har styringen. 55 °C passer til et fremløbsmål. For en Returtemperatur-entitet vælges det over den højeste retur, du ser ved normal opvarmning, plus løftet, og ikke højere end styringen accepterer; ved lavtemperatur-gulvvarme kan 35–40 °C være et udgangspunkt, der skal kontrolleres mod målinger. Under 30 °C tilbydes ikke: den grænse, der betyder slukket, er 25 °C for et fremløbsmål og 20 °C for et returmål. Et rumboost eller Boost-tilstand skriver i stedet setpunktentitetens eget maksimum (op til 70 °C) ved hvert trin; en anden værdi end 55 °C sat her begrænser også det, så sæt en på lavtemperatur-gulvvarme.",
+-              "frost_hold": "Til som standard; virker kun, hvor en effektkontakt til varmepumpen er konfigureret. Ved et hviletrin under tærsklen nedenfor eller mens udendørsmålingen er forældet eller mangler (uden udendørssensor: vejrprognosen) lades effektkontakten stå tændt og tændes igen, hvis den viser slukket, så pumpen kan afrime og beskytte sig selv; den slukkes igen, når målingen er 1 K over tærsklen. Med Pumpens driftsstyring sat til Styr holdes rumsetpunktet på pumpens eget minimum; ellers kører pumpen efter sin egen kurve, mens frostbeskyttelsen er aktiv, hvilket kan bruge energi, som planen ikke prissætter, og indlæringen sættes på pause for de kørsler (for hele frostbeskyttelsen uden en effektsensor). Slå det fra for at fortsætte med at slukke pumpen ved hviletrin. Advarsel: med det slået fra kan pumpen stå slukket i timevis i frostvejr, og varmepumpen og de vandfyldte rør kan fryse.",
+-              "frost_hold_below_c": "Den udendørstemperatur, under hvilken et hviletrin holder pumpen tændt. +2 °C som standard.",
+               "space_setpoint_power_feedback": "Til som standard. Virker kun med Pumpens driftsstyring sat til Styr, en enhed for Fremløb eller Returtemperatur og en effektsensor til varmepumpen; ellers ændres intet. Efter et 5 minutters starthold justeres vandsetpunktet ned, mens det målte forbrug er over det planlagte niveau, og op, mens det er under, og holdes, mens det er inden for 10 %, i stedet for at følge det stigende indløbsvand. Når den er slået fra, følger setpunktet alene den planlagte effekt: indløbet plus løftet ved laveste effekt, stigende til loftet for varmefremløbet ved fuld effekt. Krav til styringen: dens opvarmningshysterese højst løftet (for eksempel 0,5 K på en Luxtronik), ellers startes en stoppet kompressor ikke; dens mindste returmål under returen i fyringssæsonen; dens integration skal polle den mindst hvert 10. minut og genoprette dens opvarmningstilstand efter en genstart af styringen, da en styring kan tabe det, der er indstillet, når den ikke læses (en Luxtronik Smart Home Interface taber for eksempel alle indstillede værdier efter 600 s uden adgang); og intet andet værktøj, der skriver de samme registre (en Luxtronik kasserer så lydløst skrivninger).",
+               "space_setpoint_low_limit_entity": "Valgfrit. En temperatursensor, der rapporterer den laveste værdi, styringen accepterer for setpunktentiteten ovenfor (for eksempel en Luxtronik gennem ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). Med den sender Følg den planlagte effekt aldrig en værdi under den, i stedet for at finde grænsen, når styringen afviser en skrivning. Bruges kun af den indstilling; hvis feltet er tomt, ændres intet.",
+               "space_setpoint_high_limit_entity": "Valgfrit. En temperatursensor, der rapporterer den højeste værdi, styringen accepterer for setpunktentiteten ovenfor (for eksempel en Luxtronik gennem ha-luxtronik-shi: \"Temperature: return limit\", input 10103). Intet vandsetpunkt til rumopvarmning over den skrives: Følg den planlagte effekt, et boost og alle opvarmningstrin holder sig under den, i stedet for at finde grænsen, når styringen afviser en skrivning. Hvis et maksimalt setpunkt også er indtastet nedenfor, gælder den laveste af de to; hvis feltet er tomt, ændres intet.",
+@@ -926,6 +922,17 @@
+               "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer.",
+               "lower_floor_temp_entity": "Valgfrit, kun til to zoner. Et rigtigt termometer i den nederste zone. Uden et planlægges og vises den nederste etage ved det, hovedrummets sensor viser, så en nederste etage, der er varmere eller koldere end øverste etage, er usynlig."
+             }
++          },
++          "frost": {
++            "name": "Frost hold",
++            "data": {
++              "frost_hold": "Frostbeskyttelse: hold pumpen tændt ved kulde eller uden udendørsmåling",
++              "frost_hold_below_c": "Frostbeskyttelse under (°C)"
++            },
++            "data_description": {
++              "frost_hold": "Til som standard; virker kun, hvor en effektkontakt til varmepumpen er konfigureret. Ved et hviletrin under tærsklen nedenfor eller mens udendørsmålingen er forældet eller mangler (uden udendørssensor: vejrprognosen) lades effektkontakten stå tændt og tændes igen, hvis den viser slukket, så pumpen kan afrime og beskytte sig selv; den slukkes igen, når målingen er 1 K over tærsklen. Med Pumpens driftsstyring sat til Styr holdes rumsetpunktet på pumpens eget minimum; ellers kører pumpen efter sin egen kurve, mens frostbeskyttelsen er aktiv, hvilket kan bruge energi, som planen ikke prissætter, og indlæringen sættes på pause for de kørsler (for hele frostbeskyttelsen uden en effektsensor). Slå det fra for at fortsætte med at slukke pumpen ved hviletrin. Advarsel: med det slået fra kan pumpen stå slukket i timevis i frostvejr, og varmepumpen og de vandfyldte rør kan fryse.",
++              "frost_hold_below_c": "Den udendørstemperatur, under hvilken et hviletrin holder pumpen tændt. +2 °C som standard."
++            }
+           }
+         }
+       },
+@@ -1647,10 +1654,6 @@
+             "data": {
+               "compressor_freq_entity": "Entitet for kompressorfrekvens",
+               "compressor_freq_sensor": "Sensor for faktisk frekvens (anbefalet til styring)",
+-              "flow_meter_entity": "Vandflowsensor (valgfri)",
+-              "house_flow_meter_entity": "Flowsensor for huskredsen (valgfri)",
+-              "house_supply_temp_entity": "Fremløbstemperatur for huskredsen (valgfri)",
+-              "house_return_temp_entity": "Returtemperatur for huskredsen (valgfri)",
+               "freq_control_mode": "Frekvenstilstand",
+               "compressor_freq_min_hz": "Laveste kompressorfrekvens",
+               "compressor_freq_max_hz": "Højeste kompressorfrekvens"
+@@ -1658,14 +1661,25 @@
+             "data_description": {
+               "compressor_freq_entity": "En number-entitet, der udstiller kompressorfrekvensen, typisk fra en Modbus- eller ESPHome-integration. Når den er konfigureret, lærer optimeringen et kW-pr.-Hz-kort og anbefaler en frekvens — kun observation, indtil du eksplicit skifter tilstanden nedenfor til styring.",
+               "compressor_freq_sensor": "En sensor med kompressorens FAKTISKE frekvens, hvis din integration udstiller en separat. Mange number-entiteter er setpunktregistre, der blot gentager den sidst skrevne værdi — læst fra et ekko kan vagthunden aldrig se afvigelse, og det indlærte kort følger setpunktet i stedet for maskinen. Lad den kun stå tom, hvis number-entitetens tilstand reelt følger den virkelige frekvens. Uden en number-entitet er denne sensor alene nok til at observere; styring kræver number-entiteten.",
+-              "flow_meter_entity": "En sensor med vandflowet i varmepumpens egen kreds, i L/min, L/s, m³/h eller kg/s: det samme vand som varmepumpens sensorer for fremløbs- og returtemperatur, som den har brug for, opstrøms for enhver blandeventil eller brændetank. Med en omskifterventil placeres den efter ventilen på rumopvarmningssiden (anbefalet: den ser aldrig varmt vand), eller før den, og slå \"omfatter varmt vand\" til. Den giver den målte varme, pumpen leverer, ved siden af et eventuelt effekt- eller frekvenssignal; en varmeenergimåler eller en termisk effektmåler vejer tungere end den.",
+-              "house_flow_meter_entity": "En sensor med vandflowet i huskredsen, efter en eventuel blandeventil eller buffertank, på varmeafgivernes eget vand. Med begge huskredsens temperatursensorer giver den den varme, radiatorerne eller gulvet faktisk modtog, som husets læring af varmetab læser i stedet for den modellerede levering. Den kræver begge huskredsens temperatursensorer.",
+-              "house_supply_temp_entity": "Temperaturen på vandet ud til radiatorerne eller gulvet, efter en eventuel ventil. Udfyldt på forhånd fra en sensor, der allerede sidder på det vand, hvis der er en; gemmes kun, når en flowsensor for huskredsen er sat.",
+-              "house_return_temp_entity": "Temperaturen på vandet tilbage fra radiatorerne eller gulvet. Udfyldt på forhånd fra en sensor, der allerede sidder på det vand, hvis der er en; gemmes kun, når en flowsensor for huskredsen er sat.",
+               "freq_control_mode": "Observer lærer og anbefaler, men skriver aldrig. Skift kun til styring, når du har valideret entiteten mod din rigtige hardware: skrivninger går via number.set_value, højst én pr. fem minutter, begrænset til entitetens eget område, og en rapporteret frekvens, der afviger fra den kommanderede i tre ticks, sætter styringen tilbage til observer. Styring kræver number-entiteten.",
+               "compressor_freq_min_hz": "Kompressorens frekvensområde, bruges, når kun sensoren er konfigureret, eller når number-entiteten ikke udgiver sit eget minimum og maksimum. Det indlærte kort fordeles over dette område.",
+               "compressor_freq_max_hz": "Toppen af dette område. En number-entitets eget maksimum vinder altid over dette."
+             }
++          },
++          "flow": {
++            "name": "Water flow meters",
++            "data": {
++              "flow_meter_entity": "Vandflowsensor (valgfri)",
++              "house_flow_meter_entity": "Flowsensor for huskredsen (valgfri)",
++              "house_supply_temp_entity": "Fremløbstemperatur for huskredsen (valgfri)",
++              "house_return_temp_entity": "Returtemperatur for huskredsen (valgfri)"
++            },
++            "data_description": {
++              "flow_meter_entity": "En sensor med vandflowet i varmepumpens egen kreds, i L/min, L/s, m³/h eller kg/s: det samme vand som varmepumpens sensorer for fremløbs- og returtemperatur, som den har brug for, opstrøms for enhver blandeventil eller brændetank. Med en omskifterventil placeres den efter ventilen på rumopvarmningssiden (anbefalet: den ser aldrig varmt vand), eller før den, og slå \"omfatter varmt vand\" til. Den giver den målte varme, pumpen leverer, ved siden af et eventuelt effekt- eller frekvenssignal; en varmeenergimåler eller en termisk effektmåler vejer tungere end den.",
++              "house_flow_meter_entity": "En sensor med vandflowet i huskredsen, efter en eventuel blandeventil eller buffertank, på varmeafgivernes eget vand. Med begge huskredsens temperatursensorer giver den den varme, radiatorerne eller gulvet faktisk modtog, som husets læring af varmetab læser i stedet for den modellerede levering. Den kræver begge huskredsens temperatursensorer.",
++              "house_supply_temp_entity": "Temperaturen på vandet ud til radiatorerne eller gulvet, efter en eventuel ventil. Udfyldt på forhånd fra en sensor, der allerede sidder på det vand, hvis der er en; gemmes kun, når en flowsensor for huskredsen er sat.",
++              "house_return_temp_entity": "Temperaturen på vandet tilbage fra radiatorerne eller gulvet. Udfyldt på forhånd fra en sensor, der allerede sidder på det vand, hvis der er en; gemmes kun, når en flowsensor for huskredsen er sat."
++            }
+           }
+         }
+       },
+@@ -1783,15 +1797,22 @@
+               "dhw_disinfection_switch_entity": "Pumpens desinfektionskontakt (valgfri)",
+               "dhw_elastic_legionella_enabled": "Lad anti-legionella-cyklussen vælge en billig dag",
+               "dhw_free_disinfection_enabled": "Krediter desinfektion fra enhver varmekilde",
+-              "dhw_legionella_min_interval_days": "Tidligste ny kørsel af anti-legionella",
+-              "dhw_quantile_targets_enabled": "Lær mål for varmt vand på dage med stort forbrug"
++              "dhw_legionella_min_interval_days": "Tidligste ny kørsel af anti-legionella"
+             },
+             "data_description": {
+               "dhw_disinfection_mode": "Observer læser kontakten og skriver den aldrig. Styr tænder den, når en anti-legionella-cyklus starter, og slukker den, når cyklussen slutter, men tænder den aldrig, mens pumpens tilstand ikke laver varmt vand. Den slukker kun en kontakt, den selv har tændt: en kontakt, der allerede var tændt, da cyklussen begyndte, lades være. Én begrænsning: hvis du tænder kontakten manuelt, mens en cyklus, optimeringen har startet, kører, slukkes den, når cyklussen slutter, fordi de to ikke kan skelnes fra hinanden. Styr kræver kontakten ovenfor.",
+               "dhw_disinfection_switch_entity": "En kontakt eller hjælper, der starter varmepumpens eget anti-legionella-program. I observer-tilstand læses dens tilstand kun; i styringstilstand tænder integrationen den, når en desinfektionscyklus starter, og slukker den, når cyklussen slutter.",
+               "dhw_elastic_legionella_enabled": "Lad anti-legionella-cyklussen køre tidligere, når el er usædvanligt billig, på en hvilken som helst dag efter \"Tidligste ny kørsel af anti-legionella\", i stedet for altid at vente på sin frist. Med et interval på 14 dage og standardværdien 5 dage er det op til 9 dage for tidligt. Fristen overholdes stadig altid.",
+               "dhw_free_disinfection_enabled": "En brændekedel, solspiral eller elpatron, der får tanken op på anti-legionella-temperaturen, tælles som en gennemført cyklus i begge tilfælde. Fra tæller den med det samme; til først efter at tanken har holdt den temperatur i 20 minutter, så en kort spids ikke krediterer noget.",
+-              "dhw_legionella_min_interval_days": "Når Lad anti-legionella-cyklussen vælge en billig dag er slået til, må en cyklus kun køre tidligt på en billig dag, når der er gået så mange dage siden den sidste. Den forsinker aldrig en cyklus, der forfalder ved det almindelige interval, og gør intet, mens den indstilling er slået fra.",
++              "dhw_legionella_min_interval_days": "Når Lad anti-legionella-cyklussen vælge en billig dag er slået til, må en cyklus kun køre tidligt på en billig dag, når der er gået så mange dage siden den sidste. Den forsinker aldrig en cyklus, der forfalder ved det almindelige interval, og gør intet, mens den indstilling er slået fra."
++            }
++          },
++          "heavy_days": {
++            "name": "Heavy hot water days",
++            "data": {
++              "dhw_quantile_targets_enabled": "Lær mål for varmt vand på dage med stort forbrug"
++            },
++            "data_description": {
+               "dhw_quantile_targets_enabled": "Lær, hvor meget varmt vand hvert tidsrum faktisk bruger på en dag med stort forbrug, og gør tanken klar til det i stedet for til den gennemsnitlige dag. Kræver en temperatursensor på tanken, konfigurerede tidsrum for varmt vand og et par ugers data."
+             }
+           }
+diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+index b9370af916..1c8b9c6448 100644
+--- a/custom_components/heatpump_optimizer/translations/de.json
++++ b/custom_components/heatpump_optimizer/translations/de.json
+@@ -888,8 +888,6 @@
+               "space_setpoint_unit": "Was diese Sollwert-Entität erwartet",
+               "flow_min_lift_k": "Mindesthub über dem Eingangswasser (K)",
+               "flow_heat_c": "Obergrenze der Heizungsvorlauftemperatur (°C)",
+-              "frost_hold": "Frostschutz: Pumpe bei Kälte oder ohne Außenwert eingeschaltet lassen",
+-              "frost_hold_below_c": "Frostschutz unter (°C)",
+               "space_setpoint_power_feedback": "Geplanter Leistung über die gemessene Aufnahme folgen",
+               "space_setpoint_low_limit_entity": "Sensor für den minimalen Sollwert des Reglers (optional)",
+               "space_setpoint_high_limit_entity": "Sensor für den maximalen Sollwert des Reglers (optional)",
+@@ -902,8 +900,6 @@
+               "space_setpoint_unit": "Innentemperatur ist richtig für einen Raum- oder Thermostat-Sollwert. Vorlauftemperatur gilt für einen Regler, dessen Sollwert eine Wassertemperatur ist, auf der er seinen Vorlauf hält. Rücklauftemperatur gilt für einen Regler, der den Sollwert als Ziel für das Rücklaufwasser nimmt (angenommen zum Beispiel für eine Luxtronik über ihre Smart-Home-Schnittstelle); er wird wie ein Vorlauf-Sollwert geschrieben, wobei der Nennhaltewert, die Wetterkurve und die 25-°C-Schwelle um 5 K nach unten in Rücklaufwerte verschoben werden. Eine Version vor dieser Option liest Rücklauftemperatur als Innentemperatur: Stelle vor einem Downgrade wieder auf Vorlauftemperatur um. Würde ein Innentemperaturziel auf eine Vorlauf-Entität zeigen, würden etwa 21 °C an ein Gerät gesendet, das 35–45 °C erwartet, und das Haus würde stark unterheizt. Die Einheit ist eine Angabe: Der Optimizer leitet sie nie aus der Entität ab, nur das Vorausfüllen aus einem Wärmepumpengerät schlägt eine vor. Bei „Steuerung der Pumpenfunktion“ auf „Steuern“ schreibt der Optimizer die Raumtemperatur (Innentemperatur) bzw. die Wassertemperatur (Vorlauftemperatur, Rücklauftemperatur) des Plans in diese Entität.",
+               "flow_min_lift_k": "Mit Steuerung der Pumpenfunktion auf Steuern ist der bei der niedrigsten Planleistung geschriebene Wasser-Sollwert das gemessene Eingangswasser plus dieser Wert: Wärmepumpen-Rücklauf, Pufferspeicher, Fußbodenrücklauf oder Ventilauslass, und bei einer Entität mit Rücklauftemperatur nur die ersten drei. 5 K passt zu einem Regler, der seinen Vorlauf auf dem Sollwert hält. Von einem Regler, der die Zahl als Ziel für das Rücklaufwasser nimmt, wird angenommen, dass er seinen Verdichter umso stärker laufen lässt, je weiter das Ziel über dem Rücklauf liegt, er will also wahrscheinlich weniger; 1–2 K ist ein Ausgangspunkt, der an der gemessenen Frequenz und Leistung des Verdichters zu prüfen ist, kein gemessener Wert.",
+               "flow_heat_c": "Der bei voller Planleistung geschriebene Wasser-Sollwert und der höchste, der geschrieben wird, solange der Plan die Führung hat. 55 °C passt zu einem Vorlaufziel. Wähle ihn bei einer Entität mit Rücklauftemperatur über dem höchsten Rücklauf, den du im normalen Heizbetrieb siehst, plus dem Hub, und nicht höher, als der Regler annimmt; bei einer Niedertemperatur-Fußbodenheizung können 35–40 °C ein Ausgangspunkt sein, der an Messungen zu prüfen ist. Unter 30 °C wird nicht angeboten: Die Schwelle, die aus bedeutet, liegt bei 25 °C für ein Vorlaufziel und bei 20 °C für ein Rücklaufziel. Ein Raumheizungs-Boost oder der Boost-Modus schreibt stattdessen in jedem Schritt das eigene Maximum der Sollwert-Entität (höchstens 70 °C); ein anderer Wert als 55 °C begrenzt auch das, also stelle bei einer Niedertemperatur-Fußbodenheizung einen ein.",
+-              "frost_hold": "Standardmäßig an; wirkt nur, wenn ein Netzschalter der Wärmepumpe konfiguriert ist. Bei einem Leerlaufschritt unter der Schwelle unten, oder solange der Außenwert veraltet ist oder fehlt (ohne Außenfühler: die Wettervorhersage), bleibt der Netzschalter an und wird wieder eingeschaltet, wenn er aus zeigt, damit die Pumpe abtauen und sich selbst schützen kann; er wird wieder ausgeschaltet, sobald der Wert 1 K über der Schwelle liegt. Mit der Wärmepumpen-Betriebssteuerung auf Steuern wird der Heizungs-Sollwert auf dem eigenen Minimum der Pumpe gehalten; sonst läuft die Pumpe währenddessen auf ihrer eigenen Kurve, was Energie verbrauchen kann, die der Plan nicht bepreist, und das Lernen pausiert für diese Läufe (ohne Leistungssensor für die ganze Haltezeit). Ausschalten, um die Pumpe bei Leerlaufschritten weiter auszuschalten. Warnung: Ausgeschaltet kann die Pumpe bei Frost stundenlang aus bleiben, und Wärmepumpe und wassergefüllte Leitungen können einfrieren.",
+-              "frost_hold_below_c": "Die Außentemperatur, unter der ein Leerlaufschritt die Pumpe eingeschaltet lässt. Standardmäßig +2 °C.",
+               "space_setpoint_power_feedback": "Standardmäßig an. Wirkt nur mit Wärmepumpen-Betriebssteuerung auf Steuern, einer Einheit Vorlauf- oder Rücklauftemperatur und einem Leistungssensor der Wärmepumpe; sonst ändert sich nichts. Nach 5 Minuten Starthaltezeit wird der Wasser-Sollwert gesenkt, solange die gemessene Aufnahme über der geplanten Leistung liegt, angehoben, solange sie darunter liegt, und innerhalb von 10 % gehalten, statt dem steigenden Eingangswasser zu folgen. Ausgeschaltet folgt der Sollwert allein der geplanten Leistung: Eingangswasser plus Hub bei kleinster Leistung, ansteigend bis zur Obergrenze des Heizungsvorlaufs bei voller Leistung. Anforderungen an den Regler: seine Heizungshysterese höchstens der Hub (bei einer Luxtronik zum Beispiel 0,5 K), sonst startet ein stehender Verdichter nicht; sein minimales Rücklaufziel unter dem Rücklauf der Heizperiode; seine Integration fragt ihn mindestens alle 10 Minuten ab und stellt nach einem Reglerneustart die Heizbetriebsart wieder her, denn ein Regler kann Gesetztes verwerfen, wenn er nicht abgefragt wird (eine Luxtronik Smart Home Interface etwa verwirft nach 600 s ohne Zugriff alle gesetzten Werte); und kein zweites Werkzeug schreibt dieselben Register (eine Luxtronik etwa verwirft Schreibvorgänge dann stillschweigend).",
+               "space_setpoint_low_limit_entity": "Optional. Ein Temperatursensor, der den niedrigsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return target minimum“, Eingang 10104). Damit sendet Geplanter Leistung über die gemessene Aufnahme folgen nie einen Wert darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Nur von dieser Option verwendet; leer ändert sich nichts.",
+               "space_setpoint_high_limit_entity": "Optional. Ein Temperatursensor, der den höchsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return limit“, Eingang 10103). Kein Wassersollwert darüber wird geschrieben: Geplanter Leistung über die gemessene Aufnahme folgen, ein Boost und jeder Heizschritt bleiben darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Mit einem unten eingetragenen maximalen Sollwert gilt der niedrigere der beiden; leer ändert sich nichts.",
+@@ -926,6 +922,17 @@
+               "heat_pump_switch_entity": "Optional. Ein Schalter, mit dem die Wärmepumpe in teuren Stunden ausgeschaltet wird.",
+               "lower_floor_temp_entity": "Optional, nur bei zwei Zonen. Ein echtes Thermometer in der unteren Zone. Ohne eines wird das untere Geschoss mit dem Wert des Haupt-Raumsensors geplant und dargestellt, sodass ein Erdgeschoss, das wärmer oder kühler als das Obergeschoss ist, unsichtbar bleibt."
+             }
++          },
++          "frost": {
++            "name": "Frost hold",
++            "data": {
++              "frost_hold": "Frostschutz: Pumpe bei Kälte oder ohne Außenwert eingeschaltet lassen",
++              "frost_hold_below_c": "Frostschutz unter (°C)"
++            },
++            "data_description": {
++              "frost_hold": "Standardmäßig an; wirkt nur, wenn ein Netzschalter der Wärmepumpe konfiguriert ist. Bei einem Leerlaufschritt unter der Schwelle unten, oder solange der Außenwert veraltet ist oder fehlt (ohne Außenfühler: die Wettervorhersage), bleibt der Netzschalter an und wird wieder eingeschaltet, wenn er aus zeigt, damit die Pumpe abtauen und sich selbst schützen kann; er wird wieder ausgeschaltet, sobald der Wert 1 K über der Schwelle liegt. Mit der Wärmepumpen-Betriebssteuerung auf Steuern wird der Heizungs-Sollwert auf dem eigenen Minimum der Pumpe gehalten; sonst läuft die Pumpe währenddessen auf ihrer eigenen Kurve, was Energie verbrauchen kann, die der Plan nicht bepreist, und das Lernen pausiert für diese Läufe (ohne Leistungssensor für die ganze Haltezeit). Ausschalten, um die Pumpe bei Leerlaufschritten weiter auszuschalten. Warnung: Ausgeschaltet kann die Pumpe bei Frost stundenlang aus bleiben, und Wärmepumpe und wassergefüllte Leitungen können einfrieren.",
++              "frost_hold_below_c": "Die Außentemperatur, unter der ein Leerlaufschritt die Pumpe eingeschaltet lässt. Standardmäßig +2 °C."
++            }
+           }
+         }
+       },
+@@ -1647,10 +1654,6 @@
+             "data": {
+               "compressor_freq_entity": "Entität der Verdichterfrequenz",
+               "compressor_freq_sensor": "Sensor der Ist-Frequenz (für die Steuerung empfohlen)",
+-              "flow_meter_entity": "Wasserdurchflusssensor (optional)",
+-              "house_flow_meter_entity": "Durchflusssensor des Hauskreises (optional)",
+-              "house_supply_temp_entity": "Vorlauftemperatur des Hauskreises (optional)",
+-              "house_return_temp_entity": "Rücklauftemperatur des Hauskreises (optional)",
+               "freq_control_mode": "Frequenzmodus",
+               "compressor_freq_min_hz": "Niedrigste Verdichterfrequenz",
+               "compressor_freq_max_hz": "Höchste Verdichterfrequenz"
+@@ -1658,14 +1661,25 @@
+             "data_description": {
+               "compressor_freq_entity": "Eine Number-Entität, die die Verdichterfrequenz bereitstellt, typischerweise aus einer Modbus- oder ESPHome-Integration. Ist sie konfiguriert, lernt der Optimierer eine kW-pro-Hz-Kennlinie und empfiehlt eine Frequenz – nur beobachtend, bis du den Modus unten ausdrücklich auf Steuerung umstellst.",
+               "compressor_freq_sensor": "Ein Sensor mit der TATSÄCHLICHEN Frequenz des Verdichters, falls deine Integration eine solche separat bereitstellt. Viele Number-Entitäten sind Sollwertregister, die lediglich den zuletzt geschriebenen Wert zurückgeben – liest man aus einem solchen Echo, kann die Überwachung nie eine Abweichung erkennen, und die gelernte Kennlinie folgt dem Sollwert statt der Maschine. Lass ihn nur leer, wenn der Zustand der Number-Entität tatsächlich der echten Frequenz folgt. Ohne Number-Entität genügt dieser Sensor allein zum Beobachten; für die Steuerung wird die Number-Entität benötigt.",
+-              "flow_meter_entity": "Ein Sensor mit dem Wasserdurchfluss im Kreis der Wärmepumpe selbst, in L/min, L/s, m³/h oder kg/s: dasselbe Wasser wie die Vor- und Rücklauffühler der Wärmepumpe, die er braucht, vor jedem Mischventil und Holzspeicher. Mit Umschaltventil: nach dem Ventil auf der Heizungsseite einbauen (empfohlen: er sieht nie Warmwasser) oder davor, dann „schließt Warmwasser ein“ einschalten. Er liefert die gemessene Wärme der Pumpe, neben jedem Leistungs- oder Frequenzsignal; ein Wärmemengenzähler oder ein thermischer Leistungsmesser hat Vorrang.",
+-              "house_flow_meter_entity": "Ein Sensor für den Wasserdurchfluss im Hauskreis, nach einem Mischventil oder Pufferspeicher, am Wasser der Heizflächen. Mit beiden Temperaturfühlern des Hauskreises ergibt er die Wärme, die Heizkörper oder Fußboden tatsächlich erhalten haben; die Lernverfahren für den Wärmeverlust des Hauses lesen sie statt der modellierten Abgabe. Er braucht beide Temperaturfühler des Hauskreises.",
+-              "house_supply_temp_entity": "Die Temperatur des Wassers zu den Heizkörpern oder zum Fußboden, nach einem Ventil. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
+-              "house_return_temp_entity": "Die Temperatur des Wassers, das von den Heizkörpern oder vom Fußboden zurückkommt. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
+               "freq_control_mode": "Beobachten lernt und empfiehlt, schreibt aber nie. Wechsle erst auf Steuerung, nachdem du die Entität an deiner echten Hardware validiert hast: Geschrieben wird über number.set_value, höchstens einmal pro fünf Minuten, begrenzt auf den eigenen Bereich der Entität, und weicht eine gemeldete Frequenz drei Zyklen lang von der angeforderten ab, fällt der Regler zurück auf Beobachten. Die Steuerung benötigt die Number-Entität.",
+               "compressor_freq_min_hz": "Der Frequenzbereich des Verdichters, verwendet, wenn nur der Sensor konfiguriert ist oder die Number-Entität kein eigenes Minimum und Maximum veröffentlicht. Die gelernte Kennlinie wird über diesen Bereich aufgeteilt.",
+               "compressor_freq_max_hz": "Das obere Ende dieses Bereichs. Das eigene Maximum einer Number-Entität hat stets Vorrang."
+             }
++          },
++          "flow": {
++            "name": "Water flow meters",
++            "data": {
++              "flow_meter_entity": "Wasserdurchflusssensor (optional)",
++              "house_flow_meter_entity": "Durchflusssensor des Hauskreises (optional)",
++              "house_supply_temp_entity": "Vorlauftemperatur des Hauskreises (optional)",
++              "house_return_temp_entity": "Rücklauftemperatur des Hauskreises (optional)"
++            },
++            "data_description": {
++              "flow_meter_entity": "Ein Sensor mit dem Wasserdurchfluss im Kreis der Wärmepumpe selbst, in L/min, L/s, m³/h oder kg/s: dasselbe Wasser wie die Vor- und Rücklauffühler der Wärmepumpe, die er braucht, vor jedem Mischventil und Holzspeicher. Mit Umschaltventil: nach dem Ventil auf der Heizungsseite einbauen (empfohlen: er sieht nie Warmwasser) oder davor, dann „schließt Warmwasser ein“ einschalten. Er liefert die gemessene Wärme der Pumpe, neben jedem Leistungs- oder Frequenzsignal; ein Wärmemengenzähler oder ein thermischer Leistungsmesser hat Vorrang.",
++              "house_flow_meter_entity": "Ein Sensor für den Wasserdurchfluss im Hauskreis, nach einem Mischventil oder Pufferspeicher, am Wasser der Heizflächen. Mit beiden Temperaturfühlern des Hauskreises ergibt er die Wärme, die Heizkörper oder Fußboden tatsächlich erhalten haben; die Lernverfahren für den Wärmeverlust des Hauses lesen sie statt der modellierten Abgabe. Er braucht beide Temperaturfühler des Hauskreises.",
++              "house_supply_temp_entity": "Die Temperatur des Wassers zu den Heizkörpern oder zum Fußboden, nach einem Ventil. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
++              "house_return_temp_entity": "Die Temperatur des Wassers, das von den Heizkörpern oder vom Fußboden zurückkommt. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises."
++            }
+           }
+         }
+       },
+@@ -1783,15 +1797,22 @@
+               "dhw_disinfection_switch_entity": "Desinfektionsschalter der Pumpe (optional)",
+               "dhw_elastic_legionella_enabled": "Legionellenschaltung einen günstigen Tag wählen lassen",
+               "dhw_free_disinfection_enabled": "Desinfektion aus jeder Wärmequelle anrechnen",
+-              "dhw_legionella_min_interval_days": "Frühester erneuter Lauf der Legionellenschaltung",
+-              "dhw_quantile_targets_enabled": "Warmwasser-Zielwerte für Tage mit hohem Verbrauch lernen"
++              "dhw_legionella_min_interval_days": "Frühester erneuter Lauf der Legionellenschaltung"
+             },
+             "data_description": {
+               "dhw_disinfection_mode": "Beobachten liest den Schalter und schreibt ihn nie. Steuern schaltet ihn ein, wenn eine Legionellenschaltung startet, und aus, wenn sie endet, schaltet ihn aber nie ein, solange der Modus der Pumpe kein Warmwasser erzeugt. Es wird nur ein Schalter ausgeschaltet, den die Integration selbst eingeschaltet hat: Ein Schalter, der bei Beginn des Zyklus schon eingeschaltet war, bleibt unberührt. Eine Einschränkung: Wenn du den Schalter von Hand einschaltest, während ein vom Optimierer gestarteter Zyklus läuft, wird er am Ende dieses Zyklus ausgeschaltet, weil sich beides nicht unterscheiden lässt. Steuern benötigt den obigen Schalter.",
+               "dhw_disinfection_switch_entity": "Ein Schalter oder Helfer, der das eigene Legionellenprogramm der Wärmepumpe startet. Im Beobachtungsmodus wird sein Zustand nur gelesen; im Steuerungsmodus schaltet die Integration ihn ein, wenn ein Desinfektionszyklus startet, und aus, wenn er endet.",
+               "dhw_elastic_legionella_enabled": "Erlaubt der Legionellenschaltung, früher zu laufen, wenn Strom ungewöhnlich günstig ist, an jedem Tag nach Ablauf von „Frühester erneuter Lauf der Legionellenschaltung“, statt immer bis zur Frist zu warten. Bei einem Intervall von 14 Tagen und dem Standardwert von 5 Tagen sind das bis zu 9 Tage früher. Die Frist wird weiterhin immer eingehalten.",
+               "dhw_free_disinfection_enabled": "Bringt ein Holzkessel, eine Solarspirale oder ein Heizstab den Speicher auf die Legionellentemperatur, wird das in jedem Fall als abgeschlossener Zyklus gezählt. Aus: sofort; ein: erst nachdem der Speicher diese Temperatur 20 Minuten gehalten hat, sodass eine kurze Spitze nichts anrechnet.",
+-              "dhw_legionella_min_interval_days": "Ist „Legionellenschaltung einen günstigen Tag wählen lassen“ eingeschaltet, darf ein Zyklus an einem günstigen Tag erst dann früher laufen, wenn seit dem letzten so viele Tage vergangen sind. Er verzögert nie einen Zyklus, der im regulären Intervall fällig ist, und bewirkt nichts, solange diese Option aus ist.",
++              "dhw_legionella_min_interval_days": "Ist „Legionellenschaltung einen günstigen Tag wählen lassen“ eingeschaltet, darf ein Zyklus an einem günstigen Tag erst dann früher laufen, wenn seit dem letzten so viele Tage vergangen sind. Er verzögert nie einen Zyklus, der im regulären Intervall fällig ist, und bewirkt nichts, solange diese Option aus ist."
++            }
++          },
++          "heavy_days": {
++            "name": "Heavy hot water days",
++            "data": {
++              "dhw_quantile_targets_enabled": "Warmwasser-Zielwerte für Tage mit hohem Verbrauch lernen"
++            },
++            "data_description": {
+               "dhw_quantile_targets_enabled": "Lernt, wie viel Warmwasser jeder Zeitraum an einem Tag mit hohem Verbrauch tatsächlich nutzt, und bereitet den Speicher darauf vor statt auf den Durchschnittstag. Benötigt einen Speichertemperatursensor, konfigurierte Warmwasser-Zeitfenster und einige Wochen an Daten."
+             }
+           }
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index b20867a9bb..5ff049eb8b 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -888,8 +888,6 @@
+               "space_setpoint_unit": "What that set-point entity expects",
+               "flow_min_lift_k": "Minimum lift above the inlet water (K)",
+               "flow_heat_c": "Heating flow ceiling (°C)",
+-              "frost_hold": "Frost hold: keep the pump on when cold or without an outdoor reading",
+-              "frost_hold_below_c": "Frost hold below (°C)",
+               "space_setpoint_power_feedback": "Follow the planned power on the measured draw",
+               "space_setpoint_low_limit_entity": "Controller's minimum set-point sensor (optional)",
+               "space_setpoint_high_limit_entity": "Controller's maximum set-point sensor (optional)",
+@@ -902,8 +900,6 @@
+               "space_setpoint_unit": "Indoor temperature is correct for a room or thermostat set-point. Flow temperature is for a controller whose set-point is a water temperature it holds its supply at. Return temperature is for a controller that takes the set-point as its return-water target (a Luxtronik through its Smart Home Interface, for example, is assumed to be one); it is written like a flow set-point, with the rated hold, the weather curve and the 25 °C gate moved 5 K down to return terms. A version before this option reads Return temperature as Indoor temperature: switch it back to Flow temperature before downgrading. Pointing an indoor target at a flow entity would command roughly 21 °C to something expecting 35–45 °C and badly underheat the house. The unit is a declaration: the optimizer never infers it from the entity, and only the heat-pump pre-fill suggests one. With Pump duty control at Control the optimizer writes the plan's room temperature (Indoor temperature) or water temperature (Flow temperature, Return temperature) to this entity.",
+               "flow_min_lift_k": "With Pump duty control at Control, the water set-point written at the plan's lowest power is the measured inlet water plus this: heat-pump return, buffer tank, floor return or valve outlet, and for a Return temperature entity the first three only. 5 K suits a controller that holds its supply at the set-point. A controller that takes the number as its return-water target is assumed to run its compressor harder the further the target sits above the return, so it likely wants less; 1–2 K is a starting point to check against the compressor's measured frequency and power, not a measured value.",
+               "flow_heat_c": "The water set-point written at full planned power, and the highest one written while the plan is in charge. 55 °C suits a supply target. For a Return temperature entity choose it above the highest return you see in normal heating plus the lift, and no higher than the controller accepts; on a low-temperature floor heating 35–40 °C may be a starting point to check against measurements. Below 30 °C is not offered: the gate that means off is 25 °C for a flow target and 20 °C for a return target. A space boost or Boost mode writes the set-point entity's own maximum (up to 70 °C) on every step instead; a value other than 55 °C set here caps that too, so set one on a low-temperature floor heating.",
+-              "frost_hold": "On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze.",
+-              "frost_hold_below_c": "The outdoor temperature below which an idle step keeps the pump on. +2 °C by default.",
+               "space_setpoint_power_feedback": "On by default. Acts only with Pump duty control at Control, a Flow or Return temperature unit and a heat-pump power sensor; otherwise nothing changes. After a 5-minute start hold, the water set-point is nudged down while the measured draw is above the planned level and up while it is below, and held while it is within 10 %, instead of following the rising inlet water. Off, the set-point follows the planned power alone: the inlet plus the lift at the lowest power, rising to the heating flow ceiling at full power. Requirements on the controller: its heating hysteresis at most the lift (0.5 K on a Luxtronik, for example), or a stopped compressor is not started; its minimum return target below the heating-season return; its integration polling it at least every 10 minutes, and restoring its heating mode after a controller restart, since a controller can drop what was set when it goes unread (a Luxtronik Smart Home Interface, for one, drops every set value after 600 s without access); and no second tool writing the same registers (a Luxtronik, for one, then silently discards writes).",
+               "space_setpoint_low_limit_entity": "Optional. A temperature sensor that reports the lowest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). With it, Follow the planned power never sends a value below it, instead of finding the limit when the controller cuts a write. Used by that option alone; left empty, nothing changes.",
+               "space_setpoint_high_limit_entity": "Optional. A temperature sensor that reports the highest value the controller accepts for the set-point entity above (for example a Luxtronik through ha-luxtronik-shi: \"Temperature: return limit\", input 10103). No space water set-point above it is written: Follow the planned power, a boost and every heating step stay under it, instead of finding the limit when the controller cuts a write. With a maximum set-point typed below as well, the lower of the two applies; left empty, nothing changes.",
+@@ -926,6 +922,17 @@
+               "heat_pump_switch_entity": "Optional. A switch used to turn the heat pump off during expensive hours.",
+               "lower_floor_temp_entity": "Optional, two-zone only. A real thermometer in the lower zone. Without one the lower floor is planned and plotted at whatever the main room sensor reads, so a downstairs that runs warmer or cooler than upstairs is invisible."
+             }
++          },
++          "frost": {
++            "name": "Frost hold",
++            "data": {
++              "frost_hold": "Frost hold: keep the pump on when cold or without an outdoor reading",
++              "frost_hold_below_c": "Frost hold below (°C)"
++            },
++            "data_description": {
++              "frost_hold": "On by default; acts only where a heat-pump power switch is configured. On an idle step below the threshold below, or while the outdoor reading is stale or missing (with no outdoor sensor: the weather forecast), the power switch is left on, and switched back on if it reads off, so the pump can defrost and protect itself; it is switched off again once the reading is 1 K above the threshold. With Pump duty control at Control the space set-point is held at the pump's own minimum; otherwise the pump runs on its own curve while held, which can use energy the plan does not price, and learning pauses for those runs (for the whole hold without a power sensor). Turn it off to keep switching the pump off on idle steps. Warning: with it off, the pump can stay off for hours in freezing weather, and the heat pump and water-filled pipework can freeze.",
++              "frost_hold_below_c": "The outdoor temperature below which an idle step keeps the pump on. +2 °C by default."
++            }
+           }
+         }
+       },
+@@ -1647,10 +1654,6 @@
+             "data": {
+               "compressor_freq_entity": "Compressor frequency entity",
+               "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
+-              "flow_meter_entity": "Water flow sensor (optional)",
+-              "house_flow_meter_entity": "House circuit flow sensor (optional)",
+-              "house_supply_temp_entity": "House circuit supply temperature (optional)",
+-              "house_return_temp_entity": "House circuit return temperature (optional)",
+               "freq_control_mode": "Frequency mode",
+               "compressor_freq_min_hz": "Lowest compressor frequency",
+               "compressor_freq_max_hz": "Highest compressor frequency"
+@@ -1658,14 +1661,25 @@
+             "data_description": {
+               "compressor_freq_entity": "A number entity exposing the compressor frequency, typically from a Modbus or ESPHome integration. With it configured the optimizer learns a kW-per-Hz map and recommends a frequency — observation only, until you explicitly switch the mode below to control.",
+               "compressor_freq_sensor": "A sensor carrying the compressor's ACTUAL frequency, if your integration exposes one separately. Many number entities are setpoint registers that simply echo the last written value — read from an echo, the watchdog can never see divergence and the learned map follows the setpoint instead of the machine. Leave empty only if the number entity's state genuinely tracks the real frequency. Without a number entity this sensor alone is enough to observe; control needs the number.",
+-              "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
+-              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
+-              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
+-              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
+               "freq_control_mode": "Observe learns and recommends but never writes. Switch to control only after you have validated the entity against your real hardware: writes go via number.set_value, at most one per five minutes, clamped to the entity's own range, and a reported frequency diverging from the commanded one for three ticks stands the controller back down to observe. Control needs the number entity.",
+               "compressor_freq_min_hz": "The compressor's frequency range, used when only the sensor is configured, or when the number entity does not publish its own minimum and maximum. The learned map is divided across this range.",
+               "compressor_freq_max_hz": "The top of that range. A number entity's own maximum always wins over this."
+             }
++          },
++          "flow": {
++            "name": "Water flow meters",
++            "data": {
++              "flow_meter_entity": "Water flow sensor (optional)",
++              "house_flow_meter_entity": "House circuit flow sensor (optional)",
++              "house_supply_temp_entity": "House circuit supply temperature (optional)",
++              "house_return_temp_entity": "House circuit return temperature (optional)"
++            },
++            "data_description": {
++              "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
++              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
++              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
++              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set."
++            }
+           }
+         }
+       },
+@@ -1783,15 +1797,22 @@
+               "dhw_disinfection_switch_entity": "Pump's disinfection switch (optional)",
+               "dhw_elastic_legionella_enabled": "Let the anti-legionella cycle pick a cheap day",
+               "dhw_free_disinfection_enabled": "Credit disinfection from any heat source",
+-              "dhw_legionella_min_interval_days": "Earliest anti-legionella re-run",
+-              "dhw_quantile_targets_enabled": "Learn heavy-day hot water targets"
++              "dhw_legionella_min_interval_days": "Earliest anti-legionella re-run"
+             },
+             "data_description": {
+               "dhw_disinfection_mode": "Observe reads the switch and never writes it. Control turns it on when an anti-legionella cycle starts and off when that cycle ends, but never turns it on while the pump's mode makes no hot water. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. One limit: if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. Control needs the switch above.",
+               "dhw_disinfection_switch_entity": "A switch or helper that starts the heat pump's own anti-legionella program. In observe mode its state is only read; in control mode the integration turns it on when a disinfection cycle starts and off when that cycle ends.",
+               "dhw_elastic_legionella_enabled": "Allow the anti-legionella cycle to run early when electricity is unusually cheap, on any day once \"Earliest anti-legionella re-run\" has passed, instead of always waiting for its deadline. With a 14-day interval and the default 5 days, that is up to 9 days early. The deadline is still always honoured.",
+               "dhw_free_disinfection_enabled": "A wood boiler, solar coil or immersion heater that gets the tank to the anti-legionella temperature is counted as a completed cycle either way. Off, it counts at once; on, only after the tank has held that temperature for 20 minutes, so a short peak credits nothing.",
+-              "dhw_legionella_min_interval_days": "With Let the anti-legionella cycle pick a cheap day on, a cycle may run early on a cheap day only after this many days since the last one. It never delays a cycle that is due at the regular interval, and does nothing while that option is off.",
++              "dhw_legionella_min_interval_days": "With Let the anti-legionella cycle pick a cheap day on, a cycle may run early on a cheap day only after this many days since the last one. It never delays a cycle that is due at the regular interval, and does nothing while that option is off."
++            }
++          },
++          "heavy_days": {
++            "name": "Heavy hot water days",
++            "data": {
++              "dhw_quantile_targets_enabled": "Learn heavy-day hot water targets"
++            },
++            "data_description": {
+               "dhw_quantile_targets_enabled": "Learn how much hot water each time frame actually uses on a heavy day, and make the tank ready for that instead of for the average day. Needs a tank temperature sensor, configured hot water time frames, and a couple of weeks of evidence."
+             }
+           }
+diff --git a/custom_components/heatpump_optimizer/translations/fi.json b/custom_components/heatpump_optimizer/translations/fi.json
+index 7de57f1a91..ee5c3912de 100644
+--- a/custom_components/heatpump_optimizer/translations/fi.json
++++ b/custom_components/heatpump_optimizer/translations/fi.json
+@@ -888,8 +888,6 @@
+               "space_setpoint_unit": "Mitä tuo asetusarvoentiteetti odottaa",
+               "flow_min_lift_k": "Vähimmäisnosto tulevan veden yläpuolelle (K)",
+               "flow_heat_c": "Lämmityksen menoveden katto (°C)",
+-              "frost_hold": "Pakkassuoja: pidä pumppu päällä kylmällä tai ilman ulkolukemaa",
+-              "frost_hold_below_c": "Pakkassuoja alle (°C)",
+               "space_setpoint_power_feedback": "Seuraa suunniteltua tehoa mitatun ottotehon mukaan",
+               "space_setpoint_low_limit_entity": "Ohjaimen vähimmäisasetusarvon anturi (valinnainen)",
+               "space_setpoint_high_limit_entity": "Ohjaimen enimmäisasetusarvon anturi (valinnainen)",
+@@ -902,8 +900,6 @@
+               "space_setpoint_unit": "Sisälämpötila sopii huoneen tai termostaatin asetusarvolle. Menoveden lämpötila on ohjaimelle, jonka asetusarvo on vesilämpötila, jossa se pitää menovetensä. Paluuveden lämpötila on ohjaimelle, joka ottaa asetusarvon paluuveden tavoitteena (esimerkiksi Luxtronik Smart Home Interfacen kautta oletetaan olevan sellainen); se kirjoitetaan kuten menoveden asetusarvo, mutta mitoitettu pito, säännöllinen käyrä ja 25 °C:n raja siirretään 5 K alemmas paluuveden termeihin. Tätä vaihtoehtoa edeltävä versio lukee Paluuveden lämpötilan Sisälämpötilana: vaihda se takaisin arvoon Menoveden lämpötila ennen vanhempaan versioon siirtymistä. Sisälämpötilatavoitteen osoittaminen menoveden entiteettiin käskisi noin 21 °C:ta jollekin, joka odottaa 35–45 °C:ta, ja alilämmittäisi talon pahasti. Yksikkö on ilmoitus: optimoija ei koskaan päättele sitä entiteetistä, ja vain lämpöpumpun esitäyttö ehdottaa sellaista. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, optimoija kirjoittaa tähän entiteettiin suunnitelman huonelämpötilan (Sisälämpötila) tai vesilämpötilan (Menoveden lämpötila, Paluuveden lämpötila).",
+               "flow_min_lift_k": "Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, suunnitelman pienimmällä teholla kirjoitettava vesiasetusarvo on mitattu tuleva vesi plus tämä: lämpöpumpun paluu, puskurivaraaja, lattian paluu tai venttiilin ulostulo, ja Paluuveden lämpötila -entiteetille vain kolme ensimmäistä. 5 K sopii ohjaimelle, joka pitää menovetensä asetusarvossa. Ohjaimen, joka ottaa luvun paluuveden tavoitteena, oletetaan ajavan kompressoriaan sitä kovemmin, mitä korkeammalla tavoite on paluuveteen nähden, joten se todennäköisesti haluaa vähemmän; 1–2 K on lähtökohta, joka tulee tarkistaa kompressorin mitattua taajuutta ja tehoa vasten, ei mitattu arvo.",
+               "flow_heat_c": "Vesiasetusarvo, joka kirjoitetaan täydellä suunnitellulla teholla, ja korkein, joka kirjoitetaan suunnitelman ollessa ohjauksessa. 55 °C sopii menoveden tavoitteeksi. Paluuveden lämpötila -entiteetille valitse se normaalissa lämmityksessä näkemäsi korkeimman paluun plus noston yläpuolelta ja korkeintaan sen, mitä ohjain hyväksyy; matalalämpöisessä lattialämmityksessä 35–40 °C voi olla lähtökohta, joka tulee tarkistaa mittauksia vasten. Alle 30 °C:ta ei tarjota: pois tarkoittava raja on 25 °C menoveden tavoitteelle ja 20 °C paluuveden tavoitteelle. Tilatehostus tai Tehostustila kirjoittaa sen sijaan asetusarvoentiteetin oman enimmäisarvon (enintään 70 °C) joka askeleella; tähän asetettu muu arvo kuin 55 °C rajoittaa myös sitä, joten aseta sellainen matalalämpöisessä lattialämmityksessä.",
+-              "frost_hold": "Oletuksena päällä; toimii vain, kun lämpöpumpun virtakytkin on määritetty. Joutoaskeleella alla olevan kynnyksen alapuolella tai kun ulkolukema on vanhentunut tai puuttuu (ilman ulkoanturia: sääennuste), virtakytkin jätetään päälle ja kytketään takaisin päälle, jos se lukee pois, jotta pumppu voi sulattaa ja suojata itseään; se kytketään taas pois, kun lukema on 1 K kynnyksen yläpuolella. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, tilan asetusarvo pidetään pumpun omassa minimissä; muuten pumppu toimii omalla käyrällään pidon aikana, mikä voi kuluttaa energiaa, jota suunnitelma ei hinnoittele, ja oppiminen pysähtyy näiden ajojen ajaksi (koko pidon ajaksi ilman tehoanturia). Kytke pois päältä, jos haluat jatkaa pumpun sammuttamista joutoaskelilla. Varoitus: kun tämä on pois päältä, pumppu voi pysyä sammuksissa tuntikausia pakkasella, ja lämpöpumppu ja vesiputkisto voivat jäätyä.",
+-              "frost_hold_below_c": "Ulkolämpötila, jonka alapuolella joutoaskel pitää pumpun päällä. Oletuksena +2 °C.",
+               "space_setpoint_power_feedback": "Oletuksena päällä. Toimii vain, kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, yksikkönä on Menoveden tai Paluuveden lämpötila ja käytössä on lämpöpumpun tehoanturi; muuten mikään ei muutu. 5 minuutin aloituspidon jälkeen vesiasetusarvoa lasketaan, kun mitattu ottoteho on suunniteltua tasoa suurempi, ja nostetaan, kun se on pienempi, ja pidetään, kun se on 10 %:n sisällä, sen sijaan että seurattaisiin nousevaa tulevaa vettä. Pois päältä asetusarvo seuraa pelkkää suunniteltua tehoa: tuleva vesi plus nosto pienimmällä teholla, nousten lämmityksen menoveden ylärajaan täydellä teholla. Vaatimukset ohjaimelle: sen lämmityshystereesi enintään noston suuruinen (esimerkiksi 0,5 K Luxtronikissa), tai pysähtynyttä kompressoria ei käynnistetä; sen vähimmäispaluutavoite alle lämmityskauden paluun; sen integraatio kysyy sitä vähintään 10 minuutin välein ja palauttaa sen lämmitystilan ohjaimen uudelleenkäynnistyksen jälkeen, koska ohjain voi pudottaa asetetun, kun sitä ei lueta (esimerkiksi Luxtronik Smart Home Interface pudottaa kaikki asetetut arvot 600 s:n käyttämättömyyden jälkeen); eikä toista työkalua, joka kirjoittaa samoihin rekistereihin (esimerkiksi Luxtronik hylkää silloin kirjoitukset hiljaa).",
+               "space_setpoint_low_limit_entity": "Valinnainen. Lämpötila-anturi, joka ilmoittaa alimman arvon, jonka ohjain hyväksyy yllä olevalle asetusarvoentiteetille (esimerkiksi Luxtronik ha-luxtronik-shi:n kautta: \"Temperature: return target minimum\", input 10104). Sen kanssa Seuraa suunniteltua tehoa mitatun ottotehon mukaan ei koskaan lähetä sen alle jäävää arvoa sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen. Käytetään vain kyseisessä asetuksessa; tyhjänä mikään ei muutu.",
+               "space_setpoint_high_limit_entity": "Valinnainen. Lämpötila-anturi, joka ilmoittaa korkeimman arvon, jonka ohjain hyväksyy yllä olevalle asetusarvoentiteetille (esimerkiksi Luxtronik ha-luxtronik-shi:n kautta: \"Temperature: return limit\", input 10103). Sen yli ei kirjoiteta tilan vesiasetusarvoa: Seuraa suunniteltua tehoa mitatun ottotehon mukaan, tehostus ja jokainen lämmitysaskel pysyvät sen alla sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen. Kun alle on kirjoitettu myös enimmäisasetusarvo, pienempi näistä kahdesta pätee; tyhjänä mikään ei muutu.",
+@@ -926,6 +922,17 @@
+               "heat_pump_switch_entity": "Valinnainen. Kytkin, jolla lämpöpumppu sammutetaan kalliiksi tunneiksi.",
+               "lower_floor_temp_entity": "Valinnainen, vain kaksivyöhykkeisille. Todellinen lämpömittari alavyöhykkeellä. Ilman sitä alakerta suunnitellaan ja piirretään päähuoneanturin lukeman mukaan, joten alakerta, joka on yläkertaa lämpimämpi tai viileämpi, jää näkymättömiin."
+             }
++          },
++          "frost": {
++            "name": "Frost hold",
++            "data": {
++              "frost_hold": "Pakkassuoja: pidä pumppu päällä kylmällä tai ilman ulkolukemaa",
++              "frost_hold_below_c": "Pakkassuoja alle (°C)"
++            },
++            "data_description": {
++              "frost_hold": "Oletuksena päällä; toimii vain, kun lämpöpumpun virtakytkin on määritetty. Joutoaskeleella alla olevan kynnyksen alapuolella tai kun ulkolukema on vanhentunut tai puuttuu (ilman ulkoanturia: sääennuste), virtakytkin jätetään päälle ja kytketään takaisin päälle, jos se lukee pois, jotta pumppu voi sulattaa ja suojata itseään; se kytketään taas pois, kun lukema on 1 K kynnyksen yläpuolella. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, tilan asetusarvo pidetään pumpun omassa minimissä; muuten pumppu toimii omalla käyrällään pidon aikana, mikä voi kuluttaa energiaa, jota suunnitelma ei hinnoittele, ja oppiminen pysähtyy näiden ajojen ajaksi (koko pidon ajaksi ilman tehoanturia). Kytke pois päältä, jos haluat jatkaa pumpun sammuttamista joutoaskelilla. Varoitus: kun tämä on pois päältä, pumppu voi pysyä sammuksissa tuntikausia pakkasella, ja lämpöpumppu ja vesiputkisto voivat jäätyä.",
++              "frost_hold_below_c": "Ulkolämpötila, jonka alapuolella joutoaskel pitää pumpun päällä. Oletuksena +2 °C."
++            }
+           }
+         }
+       },
+@@ -1647,10 +1654,6 @@
+             "data": {
+               "compressor_freq_entity": "Kompressorin taajuusentiteetti",
+               "compressor_freq_sensor": "Todellisen taajuuden anturi (suositus ohjaukseen)",
+-              "flow_meter_entity": "Vesivirtausanturi (valinnainen)",
+-              "house_flow_meter_entity": "Talon lämmityspiirin virtausanturi (valinnainen)",
+-              "house_supply_temp_entity": "Talon lämmityspiirin menoveden lämpötila (valinnainen)",
+-              "house_return_temp_entity": "Talon lämmityspiirin paluuveden lämpötila (valinnainen)",
+               "freq_control_mode": "Taajuustila",
+               "compressor_freq_min_hz": "Kompressorin alin taajuus",
+               "compressor_freq_max_hz": "Kompressorin ylin taajuus"
+@@ -1658,14 +1661,25 @@
+             "data_description": {
+               "compressor_freq_entity": "Numeroentiteetti, joka tarjoaa kompressorin taajuuden, tyypillisesti Modbus- tai ESPHome-integraatiosta. Kun se on määritetty, optimoija oppii kW/Hz-kartan ja suosittelee taajuutta — vain havainnointia, kunnes erikseen kytket alla olevan tilan ohjaukseen.",
+               "compressor_freq_sensor": "Anturi, joka kantaa kompressorin TODELLISTA taajuutta, jos integraatiosi tarjoaa sellaisen erikseen. Monet numeroentiteetit ovat asetusarvorekistereitä, jotka vain toistavat viimeksi kirjoitetun arvon — kaiusta luettuna valvonta ei koskaan näe poikkeamaa ja opittu kartta seuraa asetusarvoa koneen sijaan. Jätä tyhjäksi vain, jos numeroentiteetin tila todella seuraa todellista taajuutta. Ilman numeroentiteettiä tämä anturi yksin riittää havainnointiin; ohjaus tarvitsee numeron.",
+-              "flow_meter_entity": "Anturi, joka kantaa vesivirtaa lämpöpumpun omassa piirissä, yksikössä l/min, l/s, m³/h tai kg/s: sama vesi kuin lämpöpumpun meno- ja paluuveden lämpötila-antureilla, joita se tarvitsee, ennen mitään sekoitusventtiiliä tai puuvaraajaa. Kääntöventtiilin kanssa sijoita se venttiilin jälkeen tilalämmityspuolelle (suositus: se ei koskaan näe lämmintä vettä) tai ennen sitä ja ota käyttöön \"kattaa lämpimän veden\". Se antaa mitatun lämmön, jonka pumppu tuottaa, tehon tai taajuussignaalin rinnalla; lämpöenergiamittari tai lämpötehomittari menee sen edelle.",
+-              "house_flow_meter_entity": "Anturi, joka kantaa vesivirtaa talon lämmityspiirissä, mahdollisen sekoitusventtiilin tai puskurivaraajan jälkeen, lämmönluovuttimien omassa vedessä. Kummankin talon lämmityspiirin lämpötila-anturin kanssa se antaa lämmön, jonka patterit tai lattia todella saivat, ja talon lämpöhäviön oppijat lukevat sen mallinnetun toimituksen sijaan. Se tarvitsee kummankin talon lämmityspiirin lämpötila-anturin.",
+-              "house_supply_temp_entity": "Pattereille tai lattiaan menevän veden lämpötila, mahdollisen venttiilin jälkeen. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
+-              "house_return_temp_entity": "Pattereilta tai lattiasta palaavan veden lämpötila. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
+               "freq_control_mode": "Tarkkaile oppii ja suosittelee mutta ei koskaan kirjoita. Kytke ohjaukseen vasta, kun olet validoinut entiteetin todellista laitteistoasi vasten: kirjoitukset kulkevat number.set_value-palvelun kautta, enintään yksi viidessä minuutissa, rajattuna entiteetin omalle alueelle, ja ilmoitettu taajuus, joka poikkeaa komennetusta kolmen tahdin ajan, palauttaa ohjaimen takaisin tilaan Tarkkaile. Ohjaus vaatii numeroentiteetin.",
+               "compressor_freq_min_hz": "Kompressorin taajuusalue, jota käytetään, kun vain anturi on määritetty tai kun numeroentiteetti ei julkaise omaa minimiään ja maksimiaan. Opittu kartta jaetaan tälle alueelle.",
+               "compressor_freq_max_hz": "Alueen yläraja. Numeroentiteetin oma maksimi voittaa tämän aina."
+             }
++          },
++          "flow": {
++            "name": "Water flow meters",
++            "data": {
++              "flow_meter_entity": "Vesivirtausanturi (valinnainen)",
++              "house_flow_meter_entity": "Talon lämmityspiirin virtausanturi (valinnainen)",
++              "house_supply_temp_entity": "Talon lämmityspiirin menoveden lämpötila (valinnainen)",
++              "house_return_temp_entity": "Talon lämmityspiirin paluuveden lämpötila (valinnainen)"
++            },
++            "data_description": {
++              "flow_meter_entity": "Anturi, joka kantaa vesivirtaa lämpöpumpun omassa piirissä, yksikössä l/min, l/s, m³/h tai kg/s: sama vesi kuin lämpöpumpun meno- ja paluuveden lämpötila-antureilla, joita se tarvitsee, ennen mitään sekoitusventtiiliä tai puuvaraajaa. Kääntöventtiilin kanssa sijoita se venttiilin jälkeen tilalämmityspuolelle (suositus: se ei koskaan näe lämmintä vettä) tai ennen sitä ja ota käyttöön \"kattaa lämpimän veden\". Se antaa mitatun lämmön, jonka pumppu tuottaa, tehon tai taajuussignaalin rinnalla; lämpöenergiamittari tai lämpötehomittari menee sen edelle.",
++              "house_flow_meter_entity": "Anturi, joka kantaa vesivirtaa talon lämmityspiirissä, mahdollisen sekoitusventtiilin tai puskurivaraajan jälkeen, lämmönluovuttimien omassa vedessä. Kummankin talon lämmityspiirin lämpötila-anturin kanssa se antaa lämmön, jonka patterit tai lattia todella saivat, ja talon lämpöhäviön oppijat lukevat sen mallinnetun toimituksen sijaan. Se tarvitsee kummankin talon lämmityspiirin lämpötila-anturin.",
++              "house_supply_temp_entity": "Pattereille tai lattiaan menevän veden lämpötila, mahdollisen venttiilin jälkeen. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
++              "house_return_temp_entity": "Pattereilta tai lattiasta palaavan veden lämpötila. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu."
++            }
+           }
+         }
+       },
+@@ -1783,15 +1797,22 @@
+               "dhw_disinfection_switch_entity": "Pumpun desinfiointikytkin (valinnainen)",
+               "dhw_elastic_legionella_enabled": "Anna legionellakierron valita edullinen päivä",
+               "dhw_free_disinfection_enabled": "Hyvitä desinfiointi mistä tahansa lämmönlähteestä",
+-              "dhw_legionella_min_interval_days": "Legionellakierron aikaisin uusinta-ajo",
+-              "dhw_quantile_targets_enabled": "Opi raskaiden päivien lämpimän veden tavoitteet"
++              "dhw_legionella_min_interval_days": "Legionellakierron aikaisin uusinta-ajo"
+             },
+             "data_description": {
+               "dhw_disinfection_mode": "Tarkkaile lukee kytkintä eikä koskaan kirjoita siihen. Ohjaus kytkee sen päälle, kun legionellakierto alkaa, ja pois, kun kierto päättyy, mutta ei koskaan kytke sitä päälle, kun pumpun tila ei tee lämmintä vettä. Se sammuttaa vain kytkimen, jonka se itse kytki päälle: kytkin, joka oli jo päällä kierron alkaessa, jätetään rauhaan. Yksi rajoitus: jos kytket kytkimen käsin päälle optimoijan käynnistämän kierron ollessa käynnissä, se sammutetaan kierron päättyessä, koska näitä kahta ei voi erottaa toisistaan. Ohjaus vaatii yllä olevan kytkimen.",
+               "dhw_disinfection_switch_entity": "Kytkin tai apu, joka käynnistää lämpöpumpun oman legionellaohjelman. Tarkkaile-tilassa sen tila vain luetaan; ohjaustilassa integraatio kytkee sen päälle desinfiointikierron alkaessa ja pois kierron päättyessä.",
+               "dhw_elastic_legionella_enabled": "Salli legionellakierron ajaa etuajassa, kun sähkö on poikkeuksellisen halpaa, minä tahansa päivänä sen jälkeen, kun \"Legionellakierron aikaisin uusinta-ajo\" on kulunut, sen sijaan että aina odotettaisiin määräaikaa. Kun väli on 14 päivää ja oletus 5 päivää, se on enintään 9 päivää etuajassa. Määräaikaa noudatetaan silti aina.",
+               "dhw_free_disinfection_enabled": "Puukattila, aurinkokierukka tai upotusvastus, joka nostaa varaajan legionellalämpötilaan, lasketaan suoritetuksi kierroksi kummin tahansa. Pois päältä se lasketaan heti; päällä vasta kun varaaja on pitänyt kyseisen lämpötilan 20 minuuttia, joten lyhyt huippu ei hyvitä mitään.",
+-              "dhw_legionella_min_interval_days": "Kun Anna legionellakierron valita edullinen päivä on päällä, kierto voi ajaa etuajassa edullisena päivänä vasta, kun edellisestä on kulunut näin monta päivää. Se ei koskaan viivästytä kiertoa, joka erääntyy tavallisella välillä, eikä tee mitään, kun kyseinen asetus on pois.",
++              "dhw_legionella_min_interval_days": "Kun Anna legionellakierron valita edullinen päivä on päällä, kierto voi ajaa etuajassa edullisena päivänä vasta, kun edellisestä on kulunut näin monta päivää. Se ei koskaan viivästytä kiertoa, joka erääntyy tavallisella välillä, eikä tee mitään, kun kyseinen asetus on pois."
++            }
++          },
++          "heavy_days": {
++            "name": "Heavy hot water days",
++            "data": {
++              "dhw_quantile_targets_enabled": "Opi raskaiden päivien lämpimän veden tavoitteet"
++            },
++            "data_description": {
+               "dhw_quantile_targets_enabled": "Opi, kuinka paljon lämmintä vettä kukin aikajakso todella käyttää raskaana päivänä, ja valmista varaaja siihen keskimääräisen päivän sijaan. Vaatii varaajan lämpötila-anturin, määritetyt lämpimän veden aikajaksot ja pari viikkoa todistusaineistoa."
+             }
+           }
+diff --git a/custom_components/heatpump_optimizer/translations/nb.json b/custom_components/heatpump_optimizer/translations/nb.json
+index e6a1db67cf..90b2eb99ed 100644
+--- a/custom_components/heatpump_optimizer/translations/nb.json
++++ b/custom_components/heatpump_optimizer/translations/nb.json
+@@ -888,8 +888,6 @@
+               "space_setpoint_unit": "Hva den settpunkt-entiteten forventer",
+               "flow_min_lift_k": "Minste løft over tilløpsvannet (K)",
+               "flow_heat_c": "Tak for turvann ved oppvarming (°C)",
+-              "frost_hold": "Frostvern: hold pumpen på når det er kaldt eller uten utemåling",
+-              "frost_hold_below_c": "Frostvern under (°C)",
+               "space_setpoint_power_feedback": "Følg planlagt effekt etter målt forbruk",
+               "space_setpoint_low_limit_entity": "Regulatorens sensor for minste settpunkt (valgfritt)",
+               "space_setpoint_high_limit_entity": "Regulatorens sensor for høyeste settpunkt (valgfritt)",
+@@ -902,8 +900,6 @@
+               "space_setpoint_unit": "Innetemperatur er riktig for et romsettpunkt eller et termostatsettpunkt. Turtemperatur er for en regulator der settpunktet er en vanntemperatur den holder tilførselen på. Returtemperatur er for en regulator som tar settpunktet som sitt mål for returvann (en Luxtronik gjennom Smart Home Interface, for eksempel, antas å være en slik); den skrives som et turvannssettpunkt, med den vurderte holdingen, værkurven og 25 °C-grensen flyttet 5 K ned til returverdier. En versjon før dette alternativet leser Returtemperatur som Innetemperatur: sett den tilbake til Turtemperatur før du går ned i versjon. Å peke et innemål mot en turentitet ville gi omtrent 21 °C som kommando til noe som forventer 35–45 °C og gi huset kraftig underoppvarming. Enheten er en erklæring: optimalisereren utleder den aldri fra entiteten, og bare forhåndsutfyllingen fra varmepumpen foreslår en. Med Styring av pumpedrift satt til Styr skriver optimalisereren planens romtemperatur (Innetemperatur) eller vanntemperatur (Turtemperatur, Returtemperatur) til denne entiteten.",
+               "flow_min_lift_k": "Med Styring av pumpedrift satt til Styr er vannsettpunktet som skrives ved planens laveste effekt det målte tilløpsvannet pluss dette: varmepumpens retur, buffertank, gulvretur eller ventilutløp, og for en Returtemperatur-entitet bare de tre første. 5 K passer for en regulator som holder tilførselen på settpunktet. En regulator som tar tallet som mål for returvann antas å kjøre kompressoren hardere jo lenger målet ligger over returen, så den vil trolig ha mindre; 1–2 K er et utgangspunkt å sjekke mot kompressorens målte frekvens og effekt, ikke en målt verdi.",
+               "flow_heat_c": "Vannsettpunktet som skrives ved full planlagt effekt, og det høyeste som skrives mens planen styrer. 55 °C passer for et tilførselsmål. For en Returtemperatur-entitet velg det over den høyeste returen du ser i normal oppvarming pluss løftet, og ikke høyere enn regulatoren godtar; ved lavtemperatur gulvvarme kan 35–40 °C være et utgangspunkt å sjekke mot målinger. Under 30 °C tilbys ikke: grensen som betyr av er 25 °C for et turmål og 20 °C for et returmål. En romboost eller Boost-modus skriver i stedet settpunkt-entitetens eget maksimum (opptil 70 °C) i hvert trinn; en annen verdi enn 55 °C satt her begrenser også det, så sett en ved lavtemperatur gulvvarme.",
+-              "frost_hold": "På som standard; virker bare der en strømbryter for varmepumpen er konfigurert. I et ledig trinn under terskelen nedenfor, eller mens utemålingen er foreldet eller mangler (uten utesensor: værprognosen), blir strømbryteren stående på, og slås på igjen hvis den viser av, slik at pumpen kan avrime og beskytte seg selv; den slås av igjen når målingen er 1 K over terskelen. Med Styring av pumpedrift satt til Styr holdes romsettpunktet på pumpens eget minimum; ellers går pumpen på sin egen kurve mens den holdes, noe som kan bruke energi planen ikke priser, og læringen settes på pause for disse kjøringene (for hele holdingen uten effektsensor). Slå den av for å fortsette å slå pumpen av i ledige trinn. Advarsel: med den av kan pumpen stå av i timevis i frostvær, og varmepumpen og vannfylte rør kan fryse.",
+-              "frost_hold_below_c": "Utetemperaturen under hvilken et ledig trinn holder pumpen på. +2 °C som standard.",
+               "space_setpoint_power_feedback": "På som standard. Virker bare med Styring av pumpedrift satt til Styr, en enhet for Turtemperatur eller Returtemperatur og en effektsensor for varmepumpen; ellers endres ingenting. Etter en startholding på 5 minutter justeres vannsettpunktet ned mens det målte forbruket er over det planlagte nivået og opp mens det er under, og holdes mens det er innenfor 10 %, i stedet for å følge det stigende tilløpsvannet. Når det er av, følger settpunktet bare den planlagte effekten: tilløpet pluss løftet ved laveste effekt, stigende til taket for varmeturledningen ved full effekt. Krav til regulatoren: dens oppvarmingshysterese høyst løftet (for eksempel 0,5 K på en Luxtronik), ellers startes ikke en stoppet kompressor; dens minste returmål under returen i fyringssesongen; at integrasjonen leser den minst hvert 10. minutt, og gjenoppretter oppvarmingsmodusen etter en omstart av regulatoren, siden en regulator kan miste det som ble satt når den ikke leses (en Luxtronik Smart Home Interface, for eksempel, mister alle satte verdier etter 600 s uten tilgang); og ingen annen tjeneste som skriver de samme registrene (en Luxtronik, for eksempel, forkaster da skrivingene uten varsel).",
+               "space_setpoint_low_limit_entity": "Valgfritt. En temperatursensor som melder den laveste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return target minimum\", input 10104). Med den sender Følg planlagt effekt etter målt forbruk aldri en verdi under den, i stedet for å finne grensen når regulatoren avviser en skriving. Brukes bare av det alternativet; står den tom, endres ingenting.",
+               "space_setpoint_high_limit_entity": "Valgfritt. En temperatursensor som melder den høyeste verdien regulatoren godtar for settpunkt-entiteten ovenfor (for eksempel en Luxtronik gjennom ha-luxtronik-shi: \"Temperature: return limit\", input 10103). Ingen vannsettpunkt for romoppvarming over den skrives: Følg planlagt effekt etter målt forbruk, en boost og hvert oppvarmingstrinn holder seg under den, i stedet for å finne grensen når regulatoren avviser en skriving. Er et høyeste settpunkt også skrevet inn nedenfor, gjelder den laveste av de to; står den tom, endres ingenting.",
+@@ -926,6 +922,17 @@
+               "heat_pump_switch_entity": "Valgfritt. En bryter som brukes til å slå av varmepumpen i dyre timer.",
+               "lower_floor_temp_entity": "Valgfritt, bare for to soner. Et ekte termometer i nedre sone. Uten ett planlegges og tegnes nedre etasje med det hovedromssensoren viser, så en underetasje som er varmere eller kaldere enn oppe blir usynlig."
+             }
++          },
++          "frost": {
++            "name": "Frost hold",
++            "data": {
++              "frost_hold": "Frostvern: hold pumpen på når det er kaldt eller uten utemåling",
++              "frost_hold_below_c": "Frostvern under (°C)"
++            },
++            "data_description": {
++              "frost_hold": "På som standard; virker bare der en strømbryter for varmepumpen er konfigurert. I et ledig trinn under terskelen nedenfor, eller mens utemålingen er foreldet eller mangler (uten utesensor: værprognosen), blir strømbryteren stående på, og slås på igjen hvis den viser av, slik at pumpen kan avrime og beskytte seg selv; den slås av igjen når målingen er 1 K over terskelen. Med Styring av pumpedrift satt til Styr holdes romsettpunktet på pumpens eget minimum; ellers går pumpen på sin egen kurve mens den holdes, noe som kan bruke energi planen ikke priser, og læringen settes på pause for disse kjøringene (for hele holdingen uten effektsensor). Slå den av for å fortsette å slå pumpen av i ledige trinn. Advarsel: med den av kan pumpen stå av i timevis i frostvær, og varmepumpen og vannfylte rør kan fryse.",
++              "frost_hold_below_c": "Utetemperaturen under hvilken et ledig trinn holder pumpen på. +2 °C som standard."
++            }
+           }
+         }
+       },
+@@ -1647,10 +1654,6 @@
+             "data": {
+               "compressor_freq_entity": "Entitet for kompressorfrekvens",
+               "compressor_freq_sensor": "Sensor for faktisk frekvens (anbefalt for styring)",
+-              "flow_meter_entity": "Vannstrømsensor (valgfritt)",
+-              "house_flow_meter_entity": "Vannstrømsensor for huskretsen (valgfri)",
+-              "house_supply_temp_entity": "Turtemperatur for huskretsen (valgfri)",
+-              "house_return_temp_entity": "Returtemperatur for huskretsen (valgfri)",
+               "freq_control_mode": "Frekvensmodus",
+               "compressor_freq_min_hz": "Laveste kompressorfrekvens",
+               "compressor_freq_max_hz": "Høyeste kompressorfrekvens"
+@@ -1658,14 +1661,25 @@
+             "data_description": {
+               "compressor_freq_entity": "En number-entitet som viser kompressorfrekvensen, vanligvis fra en Modbus- eller ESPHome-integrasjon. Når den er konfigurert lærer optimalisereren et kW-per-Hz-kart og anbefaler en frekvens — bare observasjon, til du eksplisitt bytter modusen nedenfor til styring.",
+               "compressor_freq_sensor": "En sensor som viser kompressorens FAKTISKE frekvens, hvis integrasjonen din eksponerer en separat. Mange number-entiteter er settpunktregistre som bare gjentar siste skrevne verdi — leses fra et ekko kan vakten aldri se avvik, og det lærte kartet følger settpunktet i stedet for maskinen. La stå tomt bare hvis number-entitetens tilstand faktisk følger den reelle frekvensen. Uten en number-entitet er denne sensoren alene nok til å observere; styring trenger number-entiteten.",
+-              "flow_meter_entity": "En sensor som viser vannstrømmen i varmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samme vann som varmepumpens sensorer for tur- og returtemperatur, som den trenger, oppstrøms for en eventuell shuntventil eller vedtank. Med en omkoblingsventil, plasser den etter ventilen på romoppvarmingssiden (anbefalt: den ser da aldri varmtvann), eller før den og slå på \"dekker varmtvann\". Den gir den målte varmen pumpen leverer, ved siden av et effekt- eller frekvenssignal; en varmeenergimåler eller en termisk effektmåler går foran den.",
+-              "house_flow_meter_entity": "En sensor som viser vannstrømmen i huskretsen, etter en eventuell shuntventil eller buffertank, på varmeavgivernes eget vann. Med begge huskretsens temperatursensorer gir den varmen radiatorene eller gulvet faktisk fikk, som husets læring av varmetap leser i stedet for den modellerte leveransen. Den trenger begge huskretsens temperatursensorer.",
+-              "house_supply_temp_entity": "Temperaturen på vannet ut til radiatorene eller gulvet, etter en eventuell ventil. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
+-              "house_return_temp_entity": "Temperaturen på vannet tilbake fra radiatorene eller gulvet. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
+               "freq_control_mode": "Observer lærer og anbefaler, men skriver aldri. Bytt til styr først etter at du har validert entiteten mot din reelle maskinvare: skrivinger går via number.set_value, høyst én per fem minutter, begrenset til entitetens eget område, og en meldt frekvens som avviker fra den kommanderte i tre tikk setter regulatoren tilbake til observer. Styring trenger number-entiteten.",
+               "compressor_freq_min_hz": "Kompressorens frekvensområde, brukt når bare sensoren er konfigurert, eller når number-entiteten ikke publiserer sitt eget minimum og maksimum. Det lærte kartet deles over dette området.",
+               "compressor_freq_max_hz": "Toppen av det området. En number-entitets eget maksimum vinner alltid over denne."
+             }
++          },
++          "flow": {
++            "name": "Water flow meters",
++            "data": {
++              "flow_meter_entity": "Vannstrømsensor (valgfritt)",
++              "house_flow_meter_entity": "Vannstrømsensor for huskretsen (valgfri)",
++              "house_supply_temp_entity": "Turtemperatur for huskretsen (valgfri)",
++              "house_return_temp_entity": "Returtemperatur for huskretsen (valgfri)"
++            },
++            "data_description": {
++              "flow_meter_entity": "En sensor som viser vannstrømmen i varmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samme vann som varmepumpens sensorer for tur- og returtemperatur, som den trenger, oppstrøms for en eventuell shuntventil eller vedtank. Med en omkoblingsventil, plasser den etter ventilen på romoppvarmingssiden (anbefalt: den ser da aldri varmtvann), eller før den og slå på \"dekker varmtvann\". Den gir den målte varmen pumpen leverer, ved siden av et effekt- eller frekvenssignal; en varmeenergimåler eller en termisk effektmåler går foran den.",
++              "house_flow_meter_entity": "En sensor som viser vannstrømmen i huskretsen, etter en eventuell shuntventil eller buffertank, på varmeavgivernes eget vann. Med begge huskretsens temperatursensorer gir den varmen radiatorene eller gulvet faktisk fikk, som husets læring av varmetap leser i stedet for den modellerte leveransen. Den trenger begge huskretsens temperatursensorer.",
++              "house_supply_temp_entity": "Temperaturen på vannet ut til radiatorene eller gulvet, etter en eventuell ventil. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
++              "house_return_temp_entity": "Temperaturen på vannet tilbake fra radiatorene eller gulvet. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt."
++            }
+           }
+         }
+       },
+@@ -1783,15 +1797,22 @@
+               "dhw_disinfection_switch_entity": "Pumpens desinfeksjonsbryter (valgfritt)",
+               "dhw_elastic_legionella_enabled": "La antilegionella-syklusen velge en billig dag",
+               "dhw_free_disinfection_enabled": "Godskriv desinfeksjon fra enhver varmekilde",
+-              "dhw_legionella_min_interval_days": "Tidligste ny kjøring av antilegionella",
+-              "dhw_quantile_targets_enabled": "Lær varmtvannsmål for travle dager"
++              "dhw_legionella_min_interval_days": "Tidligste ny kjøring av antilegionella"
+             },
+             "data_description": {
+               "dhw_disinfection_mode": "Observer leser bryteren og skriver den aldri. Styr slår den på når en antilegionella-syklus starter og av når syklusen slutter, men slår den aldri på mens pumpens modus ikke lager varmtvann. Den slår bare av en bryter den selv slo på: en bryter som allerede var på da syklusen begynte, blir latt være. En begrensning: hvis du slår bryteren på for hånd mens en syklus optimalisereren startet pågår, slås den av når syklusen slutter, fordi de to ikke kan skilles. Styr trenger bryteren ovenfor.",
+               "dhw_disinfection_switch_entity": "En bryter eller hjelper som starter varmepumpens eget antilegionella-program. I observer-modus leses bare tilstanden; i styr-modus slår integrasjonen den på når en desinfeksjonssyklus starter og av når syklusen slutter.",
+               "dhw_elastic_legionella_enabled": "La antilegionella-syklusen kjøre tidlig når strømmen er uvanlig billig, på en hvilken som helst dag etter at \"Tidligste ny kjøring av antilegionella\" er passert, i stedet for alltid å vente på fristen. Med et intervall på 14 dager og standardverdien 5 dager er det opptil 9 dager tidlig. Fristen overholdes fortsatt alltid.",
+               "dhw_free_disinfection_enabled": "En vedkjel, solspiral eller elkolbe som får tanken til antilegionella-temperaturen telles som en fullført syklus uansett. Av teller den med en gang; på, først etter at tanken har holdt den temperaturen i 20 minutter, så en kort topp godskriver ingenting.",
+-              "dhw_legionella_min_interval_days": "Med La antilegionella-syklusen velge en billig dag på kan en syklus kjøre tidlig på en billig dag bare etter så mange dager siden forrige. Den utsetter aldri en syklus som er forfalt ved det vanlige intervallet, og gjør ingenting mens det alternativet er av.",
++              "dhw_legionella_min_interval_days": "Med La antilegionella-syklusen velge en billig dag på kan en syklus kjøre tidlig på en billig dag bare etter så mange dager siden forrige. Den utsetter aldri en syklus som er forfalt ved det vanlige intervallet, og gjør ingenting mens det alternativet er av."
++            }
++          },
++          "heavy_days": {
++            "name": "Heavy hot water days",
++            "data": {
++              "dhw_quantile_targets_enabled": "Lær varmtvannsmål for travle dager"
++            },
++            "data_description": {
+               "dhw_quantile_targets_enabled": "Lær hvor mye varmtvann hvert tidsrom faktisk bruker på en travel dag, og gjør tanken klar for det i stedet for for en gjennomsnittsdag. Trenger en tanktemperatursensor, konfigurerte tidsrom for varmtvann og et par uker med data."
+             }
+           }
+diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+index a7ac6c3f38..3811a22a62 100644
+--- a/custom_components/heatpump_optimizer/translations/sv.json
++++ b/custom_components/heatpump_optimizer/translations/sv.json
+@@ -888,8 +888,6 @@
+               "space_setpoint_unit": "Vad den börvärdesentiteten förväntar sig",
+               "flow_min_lift_k": "Minsta höjning över inkommande vatten (K)",
+               "flow_heat_c": "Högsta framledning vid värme (°C)",
+-              "frost_hold": "Frostskydd: håll pumpen på när det är kallt eller utan utomhusvärde",
+-              "frost_hold_below_c": "Frostskydd under (°C)",
+               "space_setpoint_power_feedback": "Följ planerad effekt efter uppmätt förbrukning",
+               "space_setpoint_low_limit_entity": "Givare för styrenhetens lägsta börvärde (valfri)",
+               "space_setpoint_high_limit_entity": "Givare för styrenhetens högsta börvärde (valfri)",
+@@ -902,8 +900,6 @@
+               "space_setpoint_unit": "Inomhustemperatur är rätt för ett rums- eller termostatbörvärde. Framledningstemperatur är för en styrenhet vars börvärde är en vattentemperatur som den håller framledningen på. Returtemperatur är för en styrenhet som tar börvärdet som mål för returvattnet (antaget till exempel för en Luxtronik via dess Smart Home Interface); den skrivs som ett framledningsbörvärde, med det nominella hållvärdet, värmekurvan och grinden på 25 °C flyttade 5 K ned till returnivå. En version från före det här valet läser Returtemperatur som Inomhustemperatur: byt tillbaka till Framledningstemperatur innan du nedgraderar. Att peka ett inomhusmål mot en framledningsentitet skulle kommendera ungefär 21 °C till något som förväntar sig 35–45 °C och undervärma huset kraftigt. Enheten är en deklaration: optimeraren härleder den aldrig från entiteten, och bara förifyllningen från en värmepumpsenhet föreslår en. Med Styrning av pumpens uppgift på Styrning skriver optimeraren planens rumstemperatur (Inomhustemperatur) eller vattentemperatur (Framledningstemperatur, Returtemperatur) till den här entiteten.",
+               "flow_min_lift_k": "Med Styrning av pumpens uppgift på Styrning skrivs vattenbörvärdet vid planens lägsta effekt som det uppmätta inkommande vattnet plus detta: värmepumpens retur, bufferttank, golvretur eller ventilens utlopp, och för en entitet med Returtemperatur bara de tre första. 5 K passar en styrenhet som håller sin framledning på börvärdet. En styrenhet som tar börvärdet som mål för returvattnet antas köra kompressorn hårdare ju högre målet ligger över returen och vill troligen ha mindre; 1–2 K är en startpunkt att kontrollera mot kompressorns uppmätta frekvens och effekt, inte ett uppmätt värde.",
+               "flow_heat_c": "Vattenbörvärdet som skrivs vid full planerad effekt, och det högsta som skrivs medan planen styr. 55 °C passar ett framledningsmål. För en entitet med Returtemperatur väljs det över den högsta retur du ser vid normal uppvärmning plus höjningen, och inte högre än styrenheten accepterar; för en lågtemperatur-golvvärme kan 35–40 °C vara en startpunkt att kontrollera mot mätningar. Under 30 °C erbjuds inte: grinden som betyder av är 25 °C för ett framledningsmål och 20 °C för ett returmål. En rumsvärmeboost eller Boost-läget skriver i stället börvärdesentitetens eget maximum (högst 70 °C) vid varje steg; ett annat värde än 55 °C här begränsar även det, så ange ett för en lågtemperatur-golvvärme.",
+-              "frost_hold": "På som standard; verkar bara när en strömbrytare för värmepumpen är konfigurerad. Vid ett vilosteg under tröskeln nedan, eller medan utomhusvärdet är inaktuellt eller saknas (utan utomhusgivare: väderprognosen), lämnas strömbrytaren på, och slås på igen om den visar av, så att pumpen kan avfrosta och skydda sig själv; den slås av igen när värdet är 1 K över tröskeln. Med Styrning av pumpens uppgift på Styrning hålls rumsvärmens börvärde på pumpens eget minimum; annars går pumpen på sin egen kurva medan den hålls, vilket kan använda energi som planen inte prissätter, och inlärningen pausar för de körningarna (för hela hållningen utan effektgivare). Stäng av för att fortsätta slå av pumpen vid vilosteg. Varning: avstängt kan pumpen vara av i timmar när det fryser ute, och värmepumpen och vattenfyllda rör kan frysa sönder.",
+-              "frost_hold_below_c": "Utomhustemperaturen under vilken ett vilosteg håller pumpen på. +2 °C som standard.",
+               "space_setpoint_power_feedback": "På som standard. Verkar bara med Styrning av pumpens uppgift på Styrning, enheten Framlednings- eller Returtemperatur och en effektgivare för värmepumpen; annars ändras ingenting. Efter 5 minuters starthållning sänks vattenbörvärdet medan den uppmätta förbrukningen ligger över planerad nivå, höjs medan den ligger under och hålls inom 10 %, i stället för att följa det stigande inkommande vattnet. Av låter börvärdet följa enbart den planerade effekten: inkommande vatten plus höjningen vid lägsta effekt, stigande till taket för värmeframledningen vid full effekt. Krav på styrenheten: dess värmehysteres högst höjningen (0,5 K på till exempel en Luxtronik), annars startas inte en stoppad kompressor; dess lägsta returmål under returen under eldningssäsongen; dess integration läser den minst var 10:e minut och återställer värmeläget efter en omstart av styrenheten, eftersom en styrenhet kan släppa det som satts när den inte läses (ett Luxtronik Smart Home Interface till exempel släpper alla satta värden efter 600 s utan åtkomst); och inget annat verktyg skriver samma register (en Luxtronik till exempel kastar då skrivningar tyst).",
+               "space_setpoint_low_limit_entity": "Valfri. En temperaturgivare som rapporterar det lägsta värde styrenheten tar emot för börvärdesentiteten ovan (till exempel en Luxtronik via ha-luxtronik-shi: \"Temperature: return target minimum\", ingång 10104). Med den skickar Följ planerad effekt efter uppmätt förbrukning aldrig ett värde under det, i stället för att hitta gränsen först när styrenheten kapar en skrivning. Används bara av det alternativet; lämnas den tom ändras ingenting.",
+               "space_setpoint_high_limit_entity": "Valfri. En temperaturgivare som rapporterar det högsta värde styrenheten tar emot för börvärdesentiteten ovan (till exempel en Luxtronik via ha-luxtronik-shi: \"Temperature: return limit\", ingång 10103). Inget framledningsbörvärde över det skrivs: Följ planerad effekt efter uppmätt förbrukning, en boost och varje uppvärmningssteg håller sig under det, i stället för att hitta gränsen först när styrenheten kapar en skrivning. Med ett högsta börvärde inskrivet nedan också gäller det lägre av de två; lämnas den tom ändras ingenting.",
+@@ -926,6 +922,17 @@
+               "heat_pump_switch_entity": "Valfritt. En strömbrytare som används för att stänga av värmepumpen under dyra timmar.",
+               "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte."
+             }
++          },
++          "frost": {
++            "name": "Frost hold",
++            "data": {
++              "frost_hold": "Frostskydd: håll pumpen på när det är kallt eller utan utomhusvärde",
++              "frost_hold_below_c": "Frostskydd under (°C)"
++            },
++            "data_description": {
++              "frost_hold": "På som standard; verkar bara när en strömbrytare för värmepumpen är konfigurerad. Vid ett vilosteg under tröskeln nedan, eller medan utomhusvärdet är inaktuellt eller saknas (utan utomhusgivare: väderprognosen), lämnas strömbrytaren på, och slås på igen om den visar av, så att pumpen kan avfrosta och skydda sig själv; den slås av igen när värdet är 1 K över tröskeln. Med Styrning av pumpens uppgift på Styrning hålls rumsvärmens börvärde på pumpens eget minimum; annars går pumpen på sin egen kurva medan den hålls, vilket kan använda energi som planen inte prissätter, och inlärningen pausar för de körningarna (för hela hållningen utan effektgivare). Stäng av för att fortsätta slå av pumpen vid vilosteg. Varning: avstängt kan pumpen vara av i timmar när det fryser ute, och värmepumpen och vattenfyllda rör kan frysa sönder.",
++              "frost_hold_below_c": "Utomhustemperaturen under vilken ett vilosteg håller pumpen på. +2 °C som standard."
++            }
+           }
+         }
+       },
+@@ -1647,10 +1654,6 @@
+             "data": {
+               "compressor_freq_entity": "Entitet för kompressorfrekvens",
+               "compressor_freq_sensor": "Sensor för faktisk frekvens (rekommenderas för styrning)",
+-              "flow_meter_entity": "Givare för vattenflöde (valfri)",
+-              "house_flow_meter_entity": "Flödesgivare för huskretsen (valfri)",
+-              "house_supply_temp_entity": "Framledningstemperatur för huskretsen (valfri)",
+-              "house_return_temp_entity": "Returtemperatur för huskretsen (valfri)",
+               "freq_control_mode": "Frekvensläge",
+               "compressor_freq_min_hz": "Lägsta kompressorfrekvens",
+               "compressor_freq_max_hz": "Högsta kompressorfrekvens"
+@@ -1658,14 +1661,25 @@
+             "data_description": {
+               "compressor_freq_entity": "En number-entitet som exponerar kompressorfrekvensen, oftast från en Modbus- eller ESPHome-integration. Med den konfigurerad lär sig optimeraren en kW-per-Hz-karta och rekommenderar en frekvens — enbart observation tills du uttryckligen byter läget nedan till styrning.",
+               "compressor_freq_sensor": "En sensor som bär kompressorns FAKTISKA frekvens, om din integration exponerar en separat. Många number-entiteter är börvärdesregister som bara ekar det senast skrivna värdet — läst från ett eko kan väktaren aldrig se någon avvikelse och den inlärda kartan följer börvärdet i stället för maskinen. Lämna tomt bara om number-entitetens tillstånd verkligen följer den riktiga frekvensen. Utan en number-entitet räcker den här sensorn ensam för att observera; styrning kräver number-entiteten.",
+-              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
+-              "house_flow_meter_entity": "En givare för vattenflödet i huskretsen, efter en shuntventil eller ackumulatortank, på värmekretsens eget vatten. Med båda huskretsens temperaturgivare ger den värmen som radiatorerna eller golvet faktiskt fick, och husets värmeförlustinlärning läser den i stället för den modellerade leveransen. Den behöver båda huskretsens temperaturgivare.",
+-              "house_supply_temp_entity": "Temperaturen på vattnet ut till radiatorerna eller golvet, efter en ventil. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
+-              "house_return_temp_entity": "Temperaturen på vattnet tillbaka från radiatorerna eller golvet. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
+               "freq_control_mode": "Observera lär sig och rekommenderar men skriver aldrig. Byt till styrning först när du har validerat entiteten mot din verkliga hårdvara: skrivningar går via number.set_value, högst en per fem minuter, begränsade till entitetens eget intervall, och en rapporterad frekvens som avviker från den kommenderade i tre cykler ställer ner styrningen till observation igen. Styrning kräver number-entiteten.",
+               "compressor_freq_min_hz": "Kompressorns frekvensintervall, som används när bara sensorn är konfigurerad eller när number-entiteten inte publicerar sitt eget minimum och maximum. Den inlärda kartan delas upp över det här intervallet.",
+               "compressor_freq_max_hz": "Intervallets övre gräns. En number-entitets eget maximum går alltid före det här."
+             }
++          },
++          "flow": {
++            "name": "Water flow meters",
++            "data": {
++              "flow_meter_entity": "Givare för vattenflöde (valfri)",
++              "house_flow_meter_entity": "Flödesgivare för huskretsen (valfri)",
++              "house_supply_temp_entity": "Framledningstemperatur för huskretsen (valfri)",
++              "house_return_temp_entity": "Returtemperatur för huskretsen (valfri)"
++            },
++            "data_description": {
++              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
++              "house_flow_meter_entity": "En givare för vattenflödet i huskretsen, efter en shuntventil eller ackumulatortank, på värmekretsens eget vatten. Med båda huskretsens temperaturgivare ger den värmen som radiatorerna eller golvet faktiskt fick, och husets värmeförlustinlärning läser den i stället för den modellerade leveransen. Den behöver båda huskretsens temperaturgivare.",
++              "house_supply_temp_entity": "Temperaturen på vattnet ut till radiatorerna eller golvet, efter en ventil. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen.",
++              "house_return_temp_entity": "Temperaturen på vattnet tillbaka från radiatorerna eller golvet. Förifylld från en givare som redan sitter på det vattnet; sparas bara med en flödesgivare för huskretsen."
++            }
+           }
+         }
+       },
+@@ -1783,15 +1797,22 @@
+               "dhw_disinfection_switch_entity": "Pumpens desinfektionsbrytare (valfri)",
+               "dhw_elastic_legionella_enabled": "Låt legionellacykeln välja en billig dag",
+               "dhw_free_disinfection_enabled": "Tillgodoräkna desinfektion från andra värmekällor",
+-              "dhw_legionella_min_interval_days": "Tidigaste omkörning av legionellacykel",
+-              "dhw_quantile_targets_enabled": "Lär in varmvattenbehov för tunga dagar"
++              "dhw_legionella_min_interval_days": "Tidigaste omkörning av legionellacykel"
+             },
+             "data_description": {
+               "dhw_disinfection_mode": "Observera läser brytaren och skriver aldrig till den. Styra slår på den när en legionellacykel börjar och av den när cykeln är slut, men slår aldrig på den medan pumpens driftläge inte gör varmvatten. Den slår bara av en brytare som den själv slog på: en brytare som redan var på när cykeln började lämnas i fred. En begränsning: om du slår på brytaren för hand medan en cykel som optimeraren startade pågår, slås den av när cykeln är slut, eftersom de två inte går att skilja åt. Styra kräver brytaren ovan.",
+               "dhw_disinfection_switch_entity": "En brytare eller hjälpare som startar värmepumpens eget legionellaprogram. I läget observera läses bara dess tillstånd; i läget styra slår integrationen på den när en desinfektionscykel börjar och av den när cykeln är slut.",
+               "dhw_elastic_legionella_enabled": "Låt legionellacykeln köras tidigare när elen är ovanligt billig, vilken dag som helst efter att \"Tidigaste omkörning av legionellacykel\" har passerat, i stället för att alltid vänta till sista dagen. Med 14 dagars intervall och standardvärdet 5 dagar är det upp till 9 dagar tidigare. Sista dagen hålls alltid.",
+               "dhw_free_disinfection_enabled": "En vedpanna, solslinga eller elpatron som får tanken till legionellatemperatur räknas som en genomförd cykel i båda lägena. Av: direkt; på: först när tanken har hållit den temperaturen i 20 minuter, så en kort topp räknas inte.",
+-              "dhw_legionella_min_interval_days": "Med Låt legionellacykeln välja en billig dag på får en cykel köras tidigt en billig dag först efter så här många dagar sedan den förra. Den fördröjer aldrig en cykel som är förfallen enligt det vanliga intervallet och gör ingenting medan det valet är av.",
++              "dhw_legionella_min_interval_days": "Med Låt legionellacykeln välja en billig dag på får en cykel köras tidigt en billig dag först efter så här många dagar sedan den förra. Den fördröjer aldrig en cykel som är förfallen enligt det vanliga intervallet och gör ingenting medan det valet är av."
++            }
++          },
++          "heavy_days": {
++            "name": "Heavy hot water days",
++            "data": {
++              "dhw_quantile_targets_enabled": "Lär in varmvattenbehov för tunga dagar"
++            },
++            "data_description": {
+               "dhw_quantile_targets_enabled": "Lär in hur mycket varmvatten varje tidsfönster faktiskt använder en tung dag, och gör tanken redo för det i stället för för genomsnittsdagen. Kräver tanktemperaturgivare, konfigurerade varmvattenfönster och ett par veckors underlag."
+             }
+           }
