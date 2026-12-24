@@ -49,3 +49,9 @@
 21:13:24 unchanged tests/plan_view.py: rc=0 failed=0 4s traced
 21:13:25 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
 21:13:28 unchanged tests/manual_plan.py: rc=0 failed=0 21s traced
+21:13:55 unchanged tests/typing_ruler.py: rc=0 failed=0 31s traced
+21:14:36 unchanged tests/features_actuation.py: rc=0 failed=0 105s traced
+21:16:15 harmless comment under tests/typing_ruler.py: LIVES 31s
+21:16:15 KILLED custom_components/heatpump_optimizer/config_flow.py:3876 RETURN_DEL by tests/typing_ruler.py (22s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:16:15 KILLED custom_components/heatpump_optimizer/plan_slots.py:86 RETURN_DEL by tests/typing_ruler.py (25s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+21:16:15 KILLED custom_components/heatpump_optimizer/pv.py:180 RETURN_DEL by tests/typing_ruler.py (26s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
