@@ -210,6 +210,12 @@ def _fields(schema: vol.Schema) -> list[tuple[str | None, Any, Any]]:
     return out
 
 
+def field_label(translations: Mapping[str, str], step: str, section: str | None, key: str) -> str:
+    """An options field's label in ``translations``, else its key."""
+    path = f"component.{DOMAIN}.options.step.{step}." + (f"sections.{section}." if section else "")
+    return translations.get(f"{path}data.{key}") or key
+
+
 def _raw(marker: Any, current: Mapping[str, Any]) -> Any:
     """The stored value, else the default the page pre-fills, else ``None``.
 
@@ -260,7 +266,7 @@ def index(
             key = str(marker)
             path = f"{step}sections.{section}." if section else step
             found.append(Setting(page.step, title, section and (translations.get(f"{path}name") or section), key,
-                                 translations.get(f"{path}data.{key}") or key,
+                                 field_label(translations, page.step, section, key),
                                  translations.get(f"{path}data_description.{key}") or "", ""))
             printed.append({key: _raw(marker, current)})
     # One single-key map per line, so the key pass redacts a ``TO_REDACT``

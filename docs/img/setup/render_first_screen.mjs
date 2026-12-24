@@ -33,8 +33,6 @@ const MENU = ["quick_setup", "assistant_setup", "assistant_setup_ai_task", "temp
 const FIELDS = [
   ["name", "text", "Heat Pump Optimizer"],
   ["price_source", "select", "Tibber"],
-  ["tibber_token", "text", ""],
-  ["price_entity", "select", ""],
   ["weather_entity", "select", ""],
 ];
 
