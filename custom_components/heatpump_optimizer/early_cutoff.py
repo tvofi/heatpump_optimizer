@@ -138,6 +138,8 @@ class CutoffInputs:
     entry: Any
     #: Whether a frost hold keeps the pump on instead (``frost_hold.take_off``).
     frost_off: Callable[[], bool] = lambda: False
+    #: The entry's :meth:`~.entry_tasks.EntryTasks.spawn`.
+    spawn: Callable[..., Any] | None = None
 
 
 #: Weak-keyed, so a value must not reach its key: ``wiring.inputs`` is the
@@ -160,6 +162,7 @@ async def arm(
     *,
     entry: Any,
     frost_off: Callable[[], bool] = lambda: False,
+    spawn: Callable[..., Any] | None = None,
 ) -> None:
     """Start a plan cycle: the cycle's own write resumes the pump.
 
@@ -172,7 +175,7 @@ async def arm(
         # Once per record, listener or not: the wiring below reaches the
         # coordinator and has to be dropped with the entry.
         on_unload(lambda: detach(held))
-    held.wiring = CutoffInputs(inputs, boosts, entry, frost_off)
+    held.wiring = CutoffInputs(inputs, boosts, entry, frost_off, spawn)
     inp = inputs()
     cfg = EntryConfig.from_mapping(inp.config)
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
@@ -344,7 +347,8 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
         "switching %s off until the next plan cycle",
         room, limit, MARGIN_K, switch,
     )
-    inp.hass.async_create_task(switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff"))
+    off = switch_supply(inp.hass, inp.entry, inp.config, switch, False, "early_cutoff")
+    wiring.spawn(off, stop=True) if wiring.spawn is not None else inp.hass.async_create_task(off)
 
 
 def diagnostics_view(held: CutoffState) -> dict[str, Any]:

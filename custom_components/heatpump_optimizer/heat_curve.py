@@ -328,16 +328,19 @@ async def publish(
         return False
     if fault_hold.holding(entry, hass, config, off=mode_off, released=released):
         return False
-    await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER)  # no topic: no restorer, a no-op
-    sent = await publish_ecl110_topics(
-        hass,
-        config.ecl110_displace_set_topic,
-        config.ecl110_command_topic,
-        config.ecl110_mqtt_qos,
-        config.ecl110_mqtt_retain,
-        displace_int,
-        legacy_payload,
-    )
+    async with off_restore.writing(hass, entry, MQTT_CONSUMER):  # armed and sent before any restore of it
+        if not await off_restore.may_write(hass, entry):
+            return False
+        await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER)  # no topic: no restorer, a no-op
+        sent = await publish_ecl110_topics(
+            hass,
+            config.ecl110_displace_set_topic,
+            config.ecl110_command_topic,
+            config.ecl110_mqtt_qos,
+            config.ecl110_mqtt_retain,
+            displace_int,
+            legacy_payload,
+        )
     if config.heat_curve_displace_entity and not mode_off:
         persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
         await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int)
@@ -437,11 +440,12 @@ async def write_displace(hass: Any, entry: Any, config: Any, displace_int: int) 
     if log_held(entry, "heat_curve_write_cap", len(held.writes) >= cap,
                 "Heat-curve entity %s: %d writes in 24 h reached the guard, refused", entity_id, cap):
         return False
-    if not await off_restore.async_arm(hass, entry, config, CONSUMER):
-        held.send_failed = True
-        return False
-    if not await _send(hass, entry, entity_id, target):
-        return False
+    async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
+        if not await off_restore.async_arm(hass, entry, config, CONSUMER):
+            held.send_failed = True
+            return False
+        if not await _send(hass, entry, entity_id, target):
+            return False
     held.written, held.written_at = target, now
     held.writes.append(now)
     return True
@@ -628,19 +632,20 @@ async def _write_persistent_target(
             _LOGGER.info("Heat-curve entity %s: %d writes a day reached, refused until tomorrow",
                          entity_id, budget)
         return False
-    if not await off_restore.async_arm(hass, entry, config, CONSUMER) \
-            or (still := number_reading(hass, entity_id)) is None or still.value is None:
-        state_for(entry).send_failed = True
-        return False  # refused, or gone while the arm saved: nothing recorded, no dwell or day's write spent
-    misses = int(state.get("misses") or 0)
-    _record_write(state, target, now, reading)
-    state["misses"] = int(retry)
-    await off_restore.async_save_state(hass, entry)
-    if await _send(hass, entry, entity_id, target):
-        return True
-    state["misses"] = misses  # raised call never reached entity: no miss, dwell/count kept
-    await off_restore.async_save_state(hass, entry)
-    return False
+    async with off_restore.writing(hass, entry, CONSUMER):  # armed and sent before any restore of it
+        if not await off_restore.async_arm(hass, entry, config, CONSUMER) \
+                or (still := number_reading(hass, entity_id)) is None or still.value is None:
+            state_for(entry).send_failed = True
+            return False  # refused, or gone while the arm saved: nothing recorded, no dwell or day's write spent
+        misses = int(state.get("misses") or 0)
+        _record_write(state, target, now, reading)
+        state["misses"] = int(retry)
+        await off_restore.async_save_state(hass, entry)
+        if await _send(hass, entry, entity_id, target):
+            return True
+        state["misses"] = misses  # raised call never reached entity: no miss, dwell/count kept
+        await off_restore.async_save_state(hass, entry)
+        return False
 
 
 def diagnostics(entry: Any, config: Any) -> dict[str, Any]:

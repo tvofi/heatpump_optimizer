@@ -27,6 +27,12 @@ tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
 """
 from __future__ import annotations
 
+
+
+async def _run_supply(coro):  # EntryTasks.run for a wiring built by hand
+    await coro
+
+
 import asyncio as _asyncio
 import json
 import sys
@@ -1268,7 +1274,7 @@ async def _rb_transition(cut):
     async def _write(_on):
         return None
 
-    held.wiring = _rb_pa.SupplyWiring(lambda: inp, _sh_none, _write, tail=_tail)
+    held.wiring = _rb_pa.SupplyWiring(lambda: inp, _sh_none, _write, _run_supply, tail=_tail)
     if cut:
         held.step_cut = _rb_pa.plan_step_start(_rb_t0)
     await _rb_pa.step_transition(held, _publish, "peak_guard", _rb_t0)

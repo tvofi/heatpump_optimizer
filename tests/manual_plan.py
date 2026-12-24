@@ -1624,7 +1624,7 @@ def test_reload_handover_expiry(R: Results) -> None:
             # The unload flushes the kept slab estimate (#4239); nothing noted, nothing written.
             self.slab_keep = SlabKeep(hass, "ho_expire")
 
-        async def async_shutdown(self) -> None:
+        async def async_shutdown(self, restore=None) -> None:
             return None
 
     hass = FakeHass()

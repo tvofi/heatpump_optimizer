@@ -295,6 +295,7 @@ async def async_setup_entry(
     handover = _take_fresh_handover(
         hass, entry.entry_id, _handover_interval_minutes(config)
     )
+    await (await _async_lazy(hass, "entry_tasks")).settled(entry)
     coordinator_module = await _async_lazy(hass, "coordinator")
     coordinator = coordinator_module.HeatPumpOptimizerCoordinator(
         hass,
@@ -336,7 +337,8 @@ async def async_setup_entry(
     )
 
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
-    await (await _async_lazy(hass, "fault_log")).async_setup(hass, entry, EntryConfig.from_mapping(config))
+    await (await _async_lazy(hass, "fault_log")).async_setup(
+        hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)
 
     # Serve and register the Lovelace dashboard card (idempotent; runs once).
     await (await _async_lazy(hass, "frontend")).async_register_frontend(
@@ -358,7 +360,7 @@ async def async_setup_entry(
         coordinator.async_request_refresh(),
         name="heatpump_optimizer_first_solve",
     )
-    (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry)
+    (await _async_lazy(hass, "scenario_offer")).schedule_offer_discovery(hass, entry, coordinator.tasks.spawn)
 
     return True
 
@@ -431,17 +433,13 @@ async def async_unload_entry(
         # ruling "B", #3529); a disable is final and hands it back now.
         final = entry.disabled_by is not None
         restore = (await _async_lazy(hass, "off_restore")).async_unload
-        await restore(hass, entry, coordinator.effective_config, final=final)
+        await coordinator.async_shutdown(lambda: restore(hass, entry, coordinator.effective_config, final=final))
         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
         await (await _async_lazy(hass, "boost")).persist_room_source(
             coordinator, coordinator.effective_config, throttle=False,
         )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
-        await coordinator.async_shutdown()
-        # Once more behind the released latch: a write that raced the first
-        # pass armed again, and nothing can arm after it.
-        await restore(hass, entry, coordinator.effective_config, final=final)
     (await _async_lazy(hass, "assistant_flow")).clear_staged_proposal(hass, entry.entry_id)
 
     return unload_ok

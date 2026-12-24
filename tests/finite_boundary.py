@@ -589,7 +589,7 @@ async def _load_fault_log(coord):
     """The fault record's one loader: setup, which loads before it reads or subscribes."""
     from heatpump_optimizer import fault_log
     from heatpump_optimizer.entry_config import EntryConfig
-    await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG))
+    await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG), coord.tasks.spawn)
 
 
 async def _load_slab_state(coord):

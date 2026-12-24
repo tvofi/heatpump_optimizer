@@ -79,7 +79,7 @@ from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
+from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ROW, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
                            step_supply, supply_on, supply_switch)
 from .runs import MIN_PAUSE, MIN_RUN
 
@@ -309,10 +309,13 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
             or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now):
         return False
-    held.cooling_returned = now
-    _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
-                    live.label, key)
-    return await pump_mode.write_mode(inp.hass, entity, key)
+
+    async def write() -> bool:
+        held.cooling_returned = now
+        _LOGGER.warning("Pump duty: the pump's mode reads %s on an install with no cooling circuit; writing %s",
+                        live.label, key)
+        return await pump_mode.write_mode(inp.hass, entity, key)
+    return await off_restore.guarded(inp.hass, entry, ROW, write)  # the row's own mode slot
 
 
 def _end_return(held: ArbiterState, inp: ArbiterInputs) -> None:
