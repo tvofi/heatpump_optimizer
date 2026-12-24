@@ -1306,7 +1306,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "da424242e6c0f398eb4fe7ede48437b7be27a809",
+    "commit": "a1a4c839f4973e08d2d76f3a9fd27e2b52d7080f",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
