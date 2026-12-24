@@ -1,3 +1,4 @@
 1798129493 INIT r12-fix-solver-tank-credit-r4
 1798129512 HB alive
 1798129522 INBOX acked through 1
+1798129968 CKPT root of the machine difference found: np.argsort ties in _price_ranked_start; reproduced here with NPY_DISABLE_CPU_FEATURES snapshot 24623f64a535
