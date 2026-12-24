@@ -6,7 +6,7 @@ main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=2d1474d144275d38e5e004a97302be55955624cb
 
 doc_claims rc=0 (505 s, logs/000.log)
-features_plan: NOT RUN to its end yet: running for 15 min, last line: ok   a descended arm on a coil ships its own last self-priced round within both P1 caps (clamped, priced stops)
+features_plan: NOT RUN to its end yet: running for 18 min, last line: Process-solve worker unusable (ProcessWorkerUnavailable: r12sc); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #5
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
 self-test fragment-check: NOT RUN
