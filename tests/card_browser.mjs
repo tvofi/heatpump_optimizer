@@ -1504,10 +1504,147 @@ async function processMatrix({ browser, check, plan, out }) {
     fontBad.length === 0, fontBad.slice(0, 5).join(" | "));
 }
 
+/** The documented example plant with its sensors, for the process card: two tanks, a wood boiler, two floors.
+ * `hot` charges hot water, `still` stops both pumps. */
+function processCardStates(plan, { hot = false, still = false } = {}) {
+  const topo = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys;sys.path[:0]=['tests','tests/hastub','custom_components'];"
+    + "from heatpump_optimizer.topology import describe_setup;print(json.dumps(describe_setup(json.loads(sys.argv[1]))))",
+    JSON.stringify({ topology_layout: "two_tank_4way", two_zone_mode: "on", mixing_valve_mode: "manual", wood_furnace_enabled: true,
+      wood_tank_top_entity: "sensor.w", buffer_tank_volume: 300.0, dhw_enabled: true, tank_coupling: "joined", pump_inlet: "joining_pipe",
+      dhw_wood_coil_enabled: true })], { cwd: repo, encoding: "utf8" }));
+  const run = still ? "off" : "on";
+  const values = { heat_pump_switch_entity: [run], space_circulation_pump_entity: [run], external_heat_entity: ["off"],
+    heat_pump_power_entity: [still ? "0" : "2.1", "kW"], heat_pump_thermal_power_entity: [still ? "0" : "7.4", "kW"],
+    house_flow_meter_entity: [still ? "0" : "11.2", "L/min"], outdoor_temp_entity: ["-2.4", "°C"], indoor_temp_entity: ["21.2", "°C"],
+    lower_floor_temp_entity: ["20.6", "°C"], heat_pump_supply_temp_entity: [hot ? "56" : "42.5", "°C"], heat_pump_return_temp_entity: ["35", "°C"],
+    house_supply_temp_entity: ["36", "°C"], house_return_temp_entity: ["30.5", "°C"], valve_outlet_temp_entity: ["36", "°C"],
+    buffer_tank_temp_entity: ["48", "°C"], wood_tank_top_entity: ["58", "°C"], wood_tank_bottom_entity: ["35", "°C"], dhw_temp_entity: ["48", "°C"] };
+  const st = planStates(plan);
+  for (const [key, [state, unit]] of Object.entries(values)) st[`sensor.example_${key}`] = { state, attributes: unit ? { unit_of_measurement: unit } : {} };
+  Object.assign(st[DEFAULT_SPACE].attributes, { dhw_heating_active: hot, dhw_setpoint: 55,
+    setup_topology: { ...topo, slots: topo.slots.map((x) => ({ ...x, entity: x.key in values ? `sensor.example_${x.key}` : null })) } });
+  return st;
+}
+
+/** The process card on a page: narrow, a section and a whole panel wide, in both themes, on and off screen. */
+async function processCard({ browser, check, plan }) {
+  const states = processCardStates(plan);
+  const [fonts, hints, spills, fills] = [[], [], [], []];
+  let unstyled = null;
+  const mount = async (theme, vw, w, motion = "reduce") => {
+    const page = await browser.newPage({ viewport: { width: vw, height: 900 }, colorScheme: theme, reducedMotion: motion });
+    await page.addScriptTag({ path: CARD_SRC });
+    await page.evaluate(([css, st, dark, width]) => {
+      const style = document.createElement("style");
+      style.textContent = `html{${css}}body{margin:0;font-family:"Liberation Sans",Arial,sans-serif}ha-card{display:block;background:var(--card-background-color)}`;
+      document.head.appendChild(style);
+      const box = document.body.appendChild(document.createElement("div"));
+      box.style.width = `${width}px`;
+      const card = document.createElement("heatpump-optimizer-process-card");
+      card.setConfig({});
+      card.hass = { states: st, language: "en", themes: { darkMode: dark } };
+      window.__card = box.appendChild(card);
+    }, [THEMES[theme], states, theme === "dark", w]);
+    await page.waitForTimeout(60);
+    return page;
+  };
+  const measure = (page) => page.evaluate(() => {
+    const root = window.__card.shadowRoot;
+    const svg = root.querySelector(".pv-svg");
+    const canvas = root.querySelector(".pv-canvas");
+    const card = root.querySelector("ha-card");
+    const hint = root.querySelector(".pv-scroll-hint");
+    const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+      .reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const fill = (sel) => lum(getComputedStyle(root.querySelector(sel)).fill);
+    const [on, off] = [fill(".pv-valve.flowing"), fill(".pv-valve:not(.flowing)")];
+    const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+    return { font: Math.min(...[...svg.querySelectorAll("text")].map((t) => parseFloat(getComputedStyle(t).fontSize))) * scale,
+      scrolls: canvas.scrollWidth > canvas.clientWidth + 1, hint: !hint.hidden, spill: card.scrollWidth - card.clientWidth,
+      contrast: (Math.max(on, off) + 0.05) / (Math.min(on, off) + 0.05) };
+  });
+  for (const theme of ["light", "dark"]) {
+    for (const [vw, w] of [[375, 359], [1280, 480], [1280, 1240]]) {
+      const page = await mount(theme, vw, w);
+      const m = await measure(page);
+      const tag = `${theme} ${w} px in ${vw}: ${JSON.stringify(m)}`;
+      if (m.font < 8) fonts.push(tag);
+      if (m.hint !== m.scrolls || m.scrolls !== (w < 840)) hints.push(tag);
+      if (m.spill > 0) spills.push(tag);
+      if (m.contrast < 4.5) fills.push(tag);
+      if (w === 480 && !unstyled) {
+        await page.evaluate(() => { window.__card.shadowRoot.querySelectorAll("style")[1].remove(); });
+        unstyled = await measure(page);
+      }
+      await page.close();
+    }
+  }
+  check("process card browser: the drawing stays readable (text 8 px or more) at phone, section and panel width", !fonts.length, fonts.join(" | "));
+  check("process card browser null control: with the shared stylesheet alone a section-wide card shrinks its text under that", unstyled.font < 8, JSON.stringify(unstyled));
+  check("process card browser: it scrolls sideways, with the hint, exactly where it is narrower than the drawing", !hints.length, hints.join(" | "));
+  check("process card browser: nothing but the drawing scrolls sideways", !spills.length, spills.join(" | "));
+  check("process card browser: an open way stands out from a closed one by lightness alone (4.5:1), in both themes", !fills.length, fills.join(" | "));
+
+  // Off screen and with reduced motion the dashes stand still.
+  const page = await mount("light", 1280, 1240, "no-preference");
+  const motion = async (p) => p.evaluate(() => getComputedStyle(window.__card.shadowRoot.querySelector(".pv-dots")).animationName);
+  const seen = await motion(page);
+  await page.evaluate(() => { document.body.appendChild(document.createElement("div")).style.height = "4000px"; window.scrollTo(0, 3500); });
+  await page.waitForTimeout(200);
+  const away = await motion(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  const back = await motion(page);
+  const still = await mount("light", 1280, 1240, "reduce");
+  const reduced = await motion(still);
+  await still.close();
+  check("process card browser: the dashes move on screen, stop off screen, move again on return, and never with reduced motion",
+    [seen, away, back, reduced].join() === "pv-flow,none,pv-flow,none", [seen, away, back, reduced].join());
+
+  // One refresh, against the main card's; and a page left alone when nothing shown moved.
+  const cost = await page.evaluate(async (st) => {
+    const main = document.createElement("heatpump-optimizer-card");
+    document.body.appendChild(main);
+    main.setConfig({});
+    main.hass = { states: st, language: "en" };
+    const id = "sensor.example_buffer_tank_temp_entity";
+    const time = (card, moved) => {
+      const runs = [];
+      for (let i = 0; i < 40; i++) {
+        const now = { ...st, [id]: { ...st[id], state: String(moved ? 40 + (i % 9) : 48) },
+          [moved ? "sensor.heat_pump_optimizer_plan_space_heating" : "sensor.other"]: moved
+            ? { ...st["sensor.heat_pump_optimizer_plan_space_heating"], last_updated: String(i) } : { state: String(i), attributes: {} } };
+        const t = performance.now();
+        card.hass = { states: now, language: "en" };
+        card.getBoundingClientRect();
+        runs.push(performance.now() - t);
+      }
+      return Number(runs.sort((a, b) => a - b)[20].toFixed(2));
+    };
+    const card = window.__card;
+    card.hass = { states: st, language: "en" };
+    let writes = 0;
+    const watch = new MutationObserver((list) => { writes += list.length; });
+    watch.observe(card.shadowRoot, { subtree: true, childList: true, attributes: true });
+    const idle = time(card, false);
+    await new Promise((r) => setTimeout(r));
+    const idleWrites = writes;
+    const moved = time(card, true);
+    await new Promise((r) => setTimeout(r));
+    return { idleWrites, movedWrites: writes, card_idle_ms: idle, card_moved_ms: moved, main_idle_ms: time(main, false), main_moved_ms: time(main, true) };
+  }, states);
+  console.log(`  process card refresh, median of 40: ${JSON.stringify(cost)}`);
+  check("process card browser: an update that moves nothing it shows leaves the page alone, one that does redraws it",
+    cost.idleWrites === 0 && cost.movedWrites > 0, JSON.stringify(cost));
+  await page.close();
+}
+
 async function cardPages({ browser, check, plan, out }) {
   const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
   const states = pageStates(plan);
   const healthStates = healthPageStates(states, FROZEN);
+  const processStates = [{}, { hot: true }, { still: true }].map((o) => processCardStates(plan, o));
   const shots = [];
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 860 }, deviceScaleFactor: 1,
@@ -1518,7 +1655,8 @@ async function cardPages({ browser, check, plan, out }) {
       // "plan-why" is the Plan page with the pointer on the dearest idle
       // space-heating step, so the "likely because" hover (R9-UX-1) is
       // documented from the code rather than from a hand capture.
-      for (const view of ["tile", "plan", "plan-why", "setup", "savings", "advisor", "health"]) {
+      for (const view of ["tile", "plan", "plan-why", "setup", "savings", "advisor", "health", "process-card", "process-valves"]) {
+        const ownCard = view.startsWith("process-");
         // The dialog is sized to the viewport and scrolls inside; at 860 px the
         // Health page clipped its first-plan checklist after one item
         // (R10-USER-DOCS-VERIFY), so that page is taken tall enough to show all
@@ -1526,20 +1664,43 @@ async function cardPages({ browser, check, plan, out }) {
         await page.setViewportSize({ width: 1100, height: view === "health" ? HEALTH_VIEWPORT_H : 860 });
         await page.goto("about:blank");
         await page.addScriptTag({ path: CARD_SRC });
-        await page.evaluate(([themeCss, st, dark, view]) => {
+        await page.evaluate(([themeCss, st, dark, view, process]) => {
           const style = document.createElement("style");
           style.textContent = `html{${themeCss};background:var(--primary-background-color)}` +
             `body{margin:0;padding:16px;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color)}` +
             `ha-card{display:block;background:var(--card-background-color);border-radius:12px;` +
             `border:1px solid var(--divider-color)}heatpump-optimizer-card{display:block;width:900px}`;
           document.head.appendChild(style);
-          const card = document.createElement("heatpump-optimizer-card");
+          const card = document.createElement(process ? "heatpump-optimizer-process-card" : "heatpump-optimizer-card");
           document.body.appendChild(card);
           card.setConfig({ type: "custom:heatpump-optimizer-card" });
           card.hass = { states: st, language: "en", themes: { darkMode: dark } };
-          if (view !== "tile") { card._onCardClick({}); card.dialog.page = view === "plan-why" ? "plan" : view; card._render(); }
+          if (process) {
+            // Home Assistant's own ha-card paints the surface, and this page, unlike its, is in quirks mode.
+            card.style.cssText = "width:auto;height:auto";
+            card.shadowRoot.querySelector("ha-card").style.cssText = "height:auto;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px";
+          }
+          if (view === "process-valves") {
+            // Each close-up is the drawing itself, its viewBox set on one valve.
+            const root = card.shadowRoot;
+            const shelf = document.createElement("div");
+            shelf.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:4px 0 12px";
+            for (const [i, id, words] of [[0, "diverter", "Diverter, heating"], [1, "diverter", "Diverter, charging hot water"],
+              [0, "mixing_valve", "4-way valve, part-way open"], [2, "mixing_valve", "4-way valve, pumps stopped"]]) {
+              card.hass = { states: process[i], language: "en", themes: { darkMode: dark } };
+              const b = root.querySelector(`[data-part="${id}"] .pv-valve`).parentNode.getBBox();
+              const svg = root.querySelector(".pv-svg").cloneNode(true);
+              svg.setAttribute("viewBox", `${b.x + b.width / 2 - 56} ${b.y + b.height / 2 - 40} 112 84`);
+              for (const k of ["width", "height"]) svg.removeAttribute(k);
+              svg.style.cssText = "width:100%;min-width:0;height:auto";
+              const fig = shelf.appendChild(document.createElement("div"));
+              fig.append(svg, words);
+              fig.style.cssText = "text-align:center;font-size:13px;color:var(--hpo-text)";
+            }
+            root.querySelector(".pv-body").replaceChildren(shelf);
+          } else if (!process && view !== "tile") { card._onCardClick({}); card.dialog.page = view === "plan-why" ? "plan" : view; card._render(); }
           window.__card = card;
-        }, [THEMES[theme], view === "health" ? healthStates : states, theme === "dark", view]);
+        }, [THEMES[theme], ownCard ? processStates[0] : view === "health" ? healthStates : states, theme === "dark", view, ownCard ? processStates : null]);
         await page.waitForTimeout(250);
         // Opening a page focuses its tab; a picture of the page should not
         // show a focus ring on a tab the reader did not press.
@@ -1572,7 +1733,7 @@ async function cardPages({ browser, check, plan, out }) {
           check(`R9-UX-1 the idle-step hover explains the step and stays inside the chart (${theme})`,
             box && box.why && box.inside, JSON.stringify(box));
         }
-        const target = view === "tile" ? page.locator("heatpump-optimizer-card")
+        const target = ownCard ? page.locator("heatpump-optimizer-process-card") : view === "tile" ? page.locator("heatpump-optimizer-card")
           : page.locator("heatpump-optimizer-card dialog[open]");
         const shot = await target.screenshot({ type: "png" });
         const name = `${view}-${theme}.png`;
@@ -1588,8 +1749,8 @@ async function cardPages({ browser, check, plan, out }) {
     }
   }
   const pics = shots.filter((s) => !s.probe);
-  check("U5 page-screenshot mode takes the tile, all five pages and the idle-step hover in both themes",
-    pics.length === 14 && shots.every((s) => s.ok),
+  check("U5 page-screenshot mode takes the tile, all five pages, the idle-step hover, the process card and its valves in both themes",
+    pics.length === 18 && shots.every((s) => s.ok),
     shots.filter((s) => !s.ok).map((s) => `${s.name} ${s.bytes} bytes`).join(", "));
   const taken = Object.fromEntries(pics.map((s) => [s.name, s.figure]));
   if (out) {
@@ -1634,7 +1795,7 @@ async function pageStructure(page, view) {
     };
     walk(tile ? root : root.querySelector("dialog[open]"));
     return out.join(" ");
-  }, view === "tile");
+  }, view === "tile" || view.startsWith("process-"));
   return createHash("sha256").update(shape).digest("hex").slice(0, 16);
 }
 
@@ -3978,6 +4139,7 @@ try {
   await tileRows({ browser, check, plan, cardSrc: readFileSync(CARD_SRC, "utf8") });
   await cardCollapse({ browser, check, plan, out: process.env.HPO_NL_OUT });
   await processMatrix({ browser, check, plan, out: process.env.HPO_PROCESS_MATRIX_OUT });
+  await processCard({ browser, check, plan });
 } finally {
   await browser.close();
 }

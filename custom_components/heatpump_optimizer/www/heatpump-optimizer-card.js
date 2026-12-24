@@ -11,6 +11,8 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
+const PROCESS_CARD_TAG = "heatpump-optimizer-process-card";
+const PROCESS_EDITOR_TAG = "heatpump-optimizer-process-card-editor";
 const CARD_VERSION = "11.0.7";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
@@ -100,6 +102,9 @@ const STRINGS = {
     "process.electric_n": "electric {n} kW",
     "process.set_n": "set {n}",
     "process.legend": "color: temperature · tee dot: junction · bridge: crossing · arrows & dashes move with flow",
+    "process.legend_valves": "valves: a filled way lets water through, an outlined way is closed or has no flow",
+    "process.valve_ways": "{name}: Open {ways}",
+    "process.valve_still": "no flow",
     "process.vessel_scale": "tanks drawn to scale from {lo} to {hi} L",
     "process.typical": "typical plumbing (not configured)",
     "process.scroll_hint": "Scroll sideways to inspect the full diagram.",
@@ -1234,6 +1239,9 @@ const STRINGS = {
     "process.electric_n": "el {n} kW",
     "process.set_n": "bör {n}",
     "process.legend": "färg: temperatur · punkt: T-koppling · bro: korsning · pilar och streck följer flödet",
+    "process.legend_valves": "ventiler: fylld väg är öppen, väg med bara kontur är stängd eller utan flöde",
+    "process.valve_ways": "{name}: {ways} öppen",
+    "process.valve_still": "inget flöde",
     "process.vessel_scale": "tankar ritade i skala från {lo} till {hi} L",
     "process.typical": "typisk rördragning (ej konfigurerad)",
     "process.scroll_hint": "Skrolla i sidled för att se hela schemat.",
@@ -2313,6 +2321,9 @@ const STRINGS = {
     "process.electric_n": "Strom {n} kW",
     "process.set_n": "Soll {n}",
     "process.legend": "Farbe: Temperatur · Punkt: T-Stück · Brücke: Kreuzung · Pfeile und Striche folgen dem Fluss",
+    "process.legend_valves": "Ventile: gefüllter Weg ist offen, nur umrandeter Weg ist zu oder ohne Durchfluss",
+    "process.valve_ways": "{name}: {ways} offen",
+    "process.valve_still": "kein Durchfluss",
     "process.vessel_scale": "Speicher maßstäblich von {lo} bis {hi} L",
     "process.typical": "typische Verrohrung (nicht konfiguriert)",
     "process.scroll_hint": "Seitlich scrollen, um das gesamte Schema zu sehen.",
@@ -3206,6 +3217,9 @@ const STRINGS = {
     "process.electric_n": "sähkö {n} kW",
     "process.set_n": "asetus {n}",
     "process.legend": "väri: lämpötila · piste: haara · silta: risteys · nuolet ja viivat seuraavat virtausta",
+    "process.legend_valves": "venttiilit: täytetty haara on auki, pelkkä ääriviiva on kiinni tai ilman virtausta",
+    "process.valve_ways": "{name}: {ways} auki",
+    "process.valve_still": "ei virtausta",
     "process.vessel_scale": "säiliöt piirretty mittakaavaan välillä {lo}–{hi} L",
     "process.typical": "tyypillinen putkitus (ei määritetty)",
     "process.scroll_hint": "Vieritä sivusuunnassa nähdäksesi koko kaavion.",
@@ -4090,6 +4104,9 @@ const STRINGS = {
     "process.electric_n": "strøm {n} kW",
     "process.set_n": "settpunkt {n}",
     "process.legend": "farge: temperatur · prikk: T-ledd · bro: kryss · piler og streker følger strømmen",
+    "process.legend_valves": "ventiler: fylt vei er åpen, vei med bare omriss er stengt eller uten strømning",
+    "process.valve_ways": "{name}: {ways} åpen",
+    "process.valve_still": "ingen strømning",
     "process.vessel_scale": "tanker tegnet i skala fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigurert)",
     "process.scroll_hint": "Bla sidelengs for å se hele skjemaet.",
@@ -4974,6 +4991,9 @@ const STRINGS = {
     "process.electric_n": "strøm {n} kW",
     "process.set_n": "setpunkt {n}",
     "process.legend": "farve: temperatur · prik: T-stykke · bro: krydsning · pile og streger følger flowet",
+    "process.legend_valves": "ventiler: fyldt vej er åben, vej med kun omrids er lukket eller uden flow",
+    "process.valve_ways": "{name}: {ways} åben",
+    "process.valve_still": "intet flow",
     "process.vessel_scale": "tanke tegnet i målestok fra {lo} til {hi} L",
     "process.typical": "typisk rørføring (ikke konfigureret)",
     "process.scroll_hint": "Rul sidelæns for at se hele diagrammet.",
@@ -9364,8 +9384,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
       .pv-shell { fill: none; stroke: var(--hpo-ink-2); stroke-width: 3; }
       .pv-coil { fill: none; stroke: var(--hpo-accent); stroke-width: 1.5; stroke-linejoin: round; }
       .pv-valve { fill: var(--hpo-surface-2); stroke: var(--hpo-ink-2); stroke-width: 1.5; stroke-linejoin: round; }
-      .pv-valve.active-a { fill: var(--hpo-ok); stroke: var(--hpo-ok); }
-      .pv-valve.active-b { fill: var(--hpo-warn-bg); stroke: var(--hpo-warn); }
+      .pv-valve.flowing { fill: var(--hpo-ink); stroke: var(--hpo-ink); }
       .pv-actuator { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump { fill: var(--hpo-plot); stroke: var(--hpo-ink-2); stroke-width: 1.5; }
       .pv-pump.on { fill: var(--hpo-ok); }
@@ -19186,14 +19205,19 @@ function processFlows(plant, net, read, opts = {}) {
   const meter = read.num("flow_meter_entity");
   const meterM = meter === null ? null
     : Math.max(0, meter) * (PROCESS_FLOW_UNITS[read.unit("flow_meter_entity")] || 1 / 60) * est.water_kg_per_l;
-  // An unread heat pump is drawn at rest: the house pump then draws on the store.
-  if (run.hp !== true) known(hpOut, 0, run.hp === false ? "set" : "assumed");
-  else {
-    const aLeg = legSeg("a");
-    const bLeg = legSeg("b");
+  const aLeg = legSeg("a");
+  const bLeg = legSeg("b");
+  // Only a diverter on hot water sends flow through the tank's coil: the house
+  // pump draws on the store, never backwards through that leg.
+  const coilLeg = bLeg || first((s) => s.to === "dhw_tank.coil_in");
+  // An unread heat pump is drawn at rest.
+  if (run.hp !== true) {
+    known(hpOut, 0, run.hp === false ? "set" : "assumed");
+    known(coilLeg, 0, "calculated");
+  } else {
     if (processWholeMeter(plant) && meterM !== null) known(hpOut, meterM, "measured");
     else if (plant.meter_leg === "a" && aLeg && meterM !== null) known(aLeg, meterM, "measured");
-    if (bLeg) known(run.dhw ? aLeg : bLeg, 0, "calculated");
+    known(run.dhw ? aLeg : coilLeg, 0, "calculated");
     known(run.dhw && bLeg ? bLeg : hpOut, hpM, hpLabel);
   }
   const feed = first((s) => s.from.endsWith(".out") && net.parts.get(s.from.split(".")[0])
@@ -19221,6 +19245,14 @@ function processFlows(plant, net, read, opts = {}) {
   let sol = processSolve(net, knowns);
   const extra = processValveShare(plant, net, read, sol);
   if (extra.length) sol = processSolve(net, [...knowns, ...extra]);
+  else {
+    // No probe places the mixing valve: the split between its inlets is assumed, and no inlet runs backwards.
+    const valve = processPart(plant, "mixing_valve");
+    const inlets = segs.filter((s) => valve && s.to.startsWith(`${valve.id}.`));
+    const back = inlets.filter((s) => sol.flows[s.id] < 0).map((s) => ({ seg: s.id, value: 0, label: "assumed" }));
+    if (back.length) sol = processSolve(net, [...knowns, ...back]);
+    for (const s of inlets) if (sol.flows[s.id] && !knowns.some((k) => k.seg === s.id)) sol.labels[s.id] = "assumed";
+  }
   const sums = {};
   for (const s of segs) {
     for (const [ref, sign] of [[s.from, -1], [s.to, 1]]) {
@@ -19230,6 +19262,38 @@ function processFlows(plant, net, read, opts = {}) {
   }
   const residualMax = Object.values(sums).reduce((mx, v) => Math.max(mx, Math.abs(v)), 0);
   return { ...sol, run, residualMax };
+}
+
+/** Whether a flow is drawn as moving: the one bound that pipes, pumps and valves share. */
+function processMoves(m) { return Math.abs(m) >= PROCESS_GRID.minFlowVis; }
+
+/**
+ * Each port of a valve, as `{ port, face, flowing, label }`. A way is open when
+ * the pipe on it is drawn moving, so a valve cannot disagree with its pipes:
+ * a mixing valve has both inlets open until one carries less than
+ * `minFlowVis`, which is its end position.
+ */
+function processValveWays(part, net, flows) {
+  return Object.entries((processPlace(part) || {}).ports || {}).map(([port, [face]]) => {
+    const ref = `${part.id}.${port}`;
+    const seg = net.segments.find((s) => s.from === ref || s.to === ref);
+    return { port, face, flowing: !!seg && processMoves(flows.flows[seg.id]), label: seg ? flows.labels[seg.id] : "" };
+  });
+}
+
+/** One line per valve naming its open ways, for the legend and the drawing's spoken label. */
+function processValveTexts(plant, net, flows) {
+  return plant.parts.filter((p) => (processPlace(p) || {}).valve).map((p) => {
+    const name = processTitle(p, 0, plant);
+    const ways = processValveWays(p, net, flows).filter((w) => w.flowing);
+    if (ways.length) {
+      const assumed = ways.some((w) => w.label === "assumed") ? ` (${L("process.label_assumed")})` : "";
+      return L("process.valve_ways", { name, ways: ways.map((w) => w.port.toUpperCase()).join(" + ") }) + assumed;
+    }
+    const still = (p.kind === "diverter" ? flows.run.hp : flows.run.house) !== null ? "process.valve_still"
+      : p.kind === "diverter" && !flows.run.hpWatched ? "setup.not_configured" : "process.no_reading";
+    return `${name}: ${L(still)}`;
+  });
 }
 
 /** Run state for heat pump, house loop, DHW charging, wood boiler, and VVC pump. */
@@ -19246,6 +19310,7 @@ function processRunState(plant, read, opts) {
   else if (meter !== null && (whole || meter > 0)) hp = meter > 0;
   else if (power !== null || heat !== null) hp = (power || 0) > 0 || (heat || 0) > 0 || (coolingMode && (heat || 0) < 0);
   if (sw === false) hp = false;
+  const hpWatched = ["heat_pump_switch_entity", "heat_pump_duty_entity", "flow_meter_entity", "heat_pump_power_entity", "heat_pump_thermal_power_entity"].some(read.present);
   const pump = read.on("space_circulation_pump_entity");
   const hm = read.num("house_flow_meter_entity");
   const sup = read.temp("house_supply_temp_entity");
@@ -19261,7 +19326,7 @@ function processRunState(plant, read, opts) {
   const supply = read.temp("heat_pump_supply_temp_entity");
   const dhw = hp === true && !!opts.dhwActive && plant.parts.some((p) => p.kind === "diverter")
     && (supply === null || dhwTemp === null || supply > dhwTemp);
-  return { hp, house, dhw, coolingMode, cooling: coolingMode && hp === true && !dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
+  return { hp, hpWatched, house, dhw, coolingMode, cooling: coolingMode && hp === true && !dhw, burning: read.on("external_heat_entity"), vvc: read.on("vvc_pump_entity") };
 }
 
 /** Valve inlet flows from outlet flow and temperature probes (wood first on 4-way). */
@@ -19956,9 +20021,9 @@ const PROCESS_SYMBOLS = {
   buffer: (b, p, st) => (p.presence === "absent" ? processHeaderSvg(b) : processTankSvg(b, p, st)),
   wood_tank: (b, p, st) => processTankSvg(b, p, st),
   dhw_tank: (b, p, st) => processTankSvg(b, p, st),
-  mixing_valve: (b, p, st) => processValveSvg(b, p, true, st),
-  slab_shunt: (b, p, st) => processValveSvg(b, p, true, st),
-  diverter: (b, p, st) => processValveSvg(b, p, false, st),
+  mixing_valve: (b, p, st) => processValveSvg(b, p, true, st.ways),
+  slab_shunt: (b, p, st) => processValveSvg(b, p, true, st.ways),
+  diverter: (b, p, st) => processValveSvg(b, p, false, st.ways),
   pump: (b, p, st) => processPumpSvg(b, p, st.running),
   wood_boiler: (b, p, st) => processBoilerSvg(b, st.burning),
   hybrid_source: (b) => processBoilerSvg(b, false),
@@ -20005,36 +20070,28 @@ function processTankSvg(b, p, st) {
     + `<path class="pv-eq pv-hollow" d="${processDomePath(b)}" />${sight}${probes}${jacket}${coil}${nested}${feet}`;
 }
 
-/** Valve bowtie derived directly from the part's actual port map (`processPlace`). */
-function processValveSvg(b, p, actuator, st) {
-  const row = processPlace(p);
-  const portMap = (row && row.ports) || {};
-  const entries = Object.entries(portMap);
-  const ways = entries.length || (p.ways === 4 ? 4 : 3);
+/** Valve symbol: one triangle per way of the part's own port map, filled where the way is open. */
+function processValveSvg(b, p, actuator, ways) {
   const { cx, cy, r: s } = processBoxGeom(b, 0.24, 16);
   const reach = { x: b.w * 0.5, y: b.h * 0.5 };
   const vec = { left: [-1, 0], right: [1, 0], bottom: [0, 1], top: [0, -1] };
-  const tris = entries.map(([pname, [face]]) => {
-    const [dx, dy] = vec[face] || [1, 0];
-    let cls = "pv-valve";
-    if (!actuator && st.hpRunning) {
-      if (pname === "b" && st.dhwActive) cls = "pv-valve active-b";
-      else if (pname === "a" && !st.dhwActive) cls = "pv-valve active-a";
-    }
-    return `<path class="${cls}" data-ways="${ways}" data-port="${pname}" `
+  const tris = ways.map(({ port, face, flowing, label }) => {
+    const [dx, dy] = vec[face];
+    return `<path class="pv-valve${flowing ? " flowing" : ""}" data-ways="${ways.length}" data-port="${port}" data-label="${label}" `
       + `d="M${cx} ${cy} L${cx + reach.x * dx - s * dy} ${cy + reach.y * dy - s * dx} L${cx + reach.x * dx + s * dy} ${cy + reach.y * dy + s * dx} Z" />`;
   }).join("");
   const act = actuator
     ? `<rect class="pv-actuator" x="${cx - PROCESS_GRID.valveTagW * 0.5}" y="${cy - PROCESS_GRID.valveTagH * 0.5}" width="${PROCESS_GRID.valveTagW}" height="${PROCESS_GRID.valveTagH}" rx="3" />`
       + `<text class="pv-cap" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">${esc(L("process.actuator"))}</text>` : "";
-  const is3Mix = actuator && ways === 3 && p.kind === "mixing_valve";
-  const tags = entries.map(([pname, [face]]) => {
-    const lbl = pname.toUpperCase();
+  const is3Mix = actuator && ways.length === 3 && p.kind === "mixing_valve";
+  const tags = ways.map(({ port, face }) => {
+    const lbl = port.toUpperCase();
     if (face === "left") return `<text class="pv-cap" x="${b.x - 6}" y="${cy - 8}" text-anchor="end">${lbl}</text>`;
     if (face === "right") return `<text class="pv-cap" x="${b.x + b.w + 6}" y="${cy - 8}" text-anchor="start">${lbl}</text>`;
     if (face === "bottom") return `<text class="pv-cap" x="${cx - 8}" y="${b.y + b.h + 12}" text-anchor="end">${lbl}</text>`;
     if (face === "top") {
-      if (actuator && ways === 4) return "";
+      // The valve's outlet temperature stands on the left of a 4-way valve's pipe.
+      if (actuator && ways.length === 4) return `<text class="pv-cap" x="${cx + 10}" y="${b.y - 7}" text-anchor="start">${lbl}</text>`;
       return `<text class="pv-cap" x="${cx - 10}" y="${is3Mix ? b.y - 23 : b.y - 7}" text-anchor="end">${lbl}</text>`;
     }
     return "";
@@ -20124,7 +20181,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const label = flows.labels[s.id];
     const t = processSegTemp(net, read, s);
     const paint = t === null ? "" : ` style="stroke:${ramp(t)}" data-ramp="${t}"`;
-    const still = Math.abs(m) < G.minFlowVis ? " still" : "";
+    const still = processMoves(m) ? "" : " still";
     const cls = `pv-pipe pv-side-${s.side}${s.from === "cold" ? " pv-mains" : ""}${still}`;
     const pipeW = S[s.side] || S.return;
     // A standing pipe is faint, so it gets a thin outline: equipment ink around an opaque core.
@@ -20132,7 +20189,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const bridgeD = processBridgePaths(s.id, pts, geom.crossings, S.halo);
     const bridge = bridgeD ? `<path class="pv-bridge" d="${bridgeD}" />` : "";
     const speed = Math.min(G.flowSpeedMax, Math.max(G.flowSpeedMin, G.flowSpeedScale * Math.abs(m)));
-    const dots = Math.abs(m) >= G.minFlowVis
+    const dots = !still
       ? `<path class="pv-dots" d="${d}" style="animation-duration:${(G.dashCycle / speed).toFixed(3)}s${m < 0 ? ";animation-direction:reverse" : ""}${motion ? "" : ";animation:none"}" />` : "";
     const chev = processChevron(pts, m);
     return `<g class="pv-seg" data-seg="${s.id}" data-side="${s.side}" data-label="${label}" data-m="${m.toFixed(3)}">`
@@ -20154,7 +20211,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     const indoor = zoneIdx >= 0 ? read.temp(zoneIdx ? "lower_floor_temp_entity" : "indoor_temp_entity") : null;
     const st = {
       top: p.kind === "zone" ? indoor : top, bottom, ramp, tMax,
-      cooling: flows.run.cooling, hpRunning: flows.run.hp === true, dhwActive: !!flows.run.dhw,
+      cooling: flows.run.cooling, ways: processValveWays(p, net, flows),
       running: p.kind === "pump" ? processPumpRunning(p, flows, net) : p.kind === "heat_pump" ? flows.run.hp === true : false,
       burning: read.on("external_heat_entity") === true,
     };
@@ -20205,7 +20262,7 @@ function processSvgHtml(plant, net, geom, flows, read, opts = {}) {
     ? `<text class="pv-cap" x="${geom.paths[mains.id][0][0] - G.slot}" y="${geom.bands.W.y + geom.bands.W.h - G.inset}">${esc(L("process.cold_in"))}</text>` : "";
   const compactCls = geom.width <= G.compactMaxW ? " pv-compact" : "";
   return `<svg class="pv-svg${compactCls}" xmlns="http://www.w3.org/2000/svg" width="${geom.width}" height="${geom.height}" `
-    + `viewBox="0 0 ${geom.width} ${geom.height}" role="img" aria-label="${esc(L("process.aria"))}">`
+    + `viewBox="0 0 ${geom.width} ${geom.height}" role="img" aria-label="${esc([L("process.aria"), ...processValveTexts(plant, net, flows)].join(". "))}">`
     + `<defs>${defs.join("")}</defs><rect class="pv-bg" x="0" y="0" width="${geom.width}" height="${geom.height}" />`
     + `${processHouseSvg(geom)}${hostLink}${pipes}${tees}${parts}${service}${taps}${cold}</svg>`;
 }
@@ -20263,7 +20320,7 @@ function processHouseSvg(geom) {
 /** Pump runs when its outlet segment moves >= 0.01 kg/s. */
 function processPumpRunning(part, flows, net) {
   const seg = net.segments.find((s) => s.from === `${part.id}.out`);
-  return !!seg && Math.abs(flows.flows[seg.id] || 0) >= PROCESS_GRID.minFlowVis;
+  return !!seg && processMoves(flows.flows[seg.id]);
 }
 
 /** Human label for a part. */
@@ -20401,18 +20458,31 @@ function processViewHtml(topo, states, opts = {}) {
   const tMax = processMaxTemp(topo);
   const svg = processSvgHtml(plant, net, geom, flows, read, { ...opts, topo, tMax });
   const typical = ((plant.templates || {}).coupling || {}).typical || plant.parts.some((p) => p.typical);
-  return `${processTilesHtml(plant, flows, read, opts)}`
+  const valves = processValveTexts(plant, net, flows);
+  return `${opts.stats === false ? "" : processTilesHtml(plant, flows, read, opts)}`
     + `<p class="pv-scroll-hint" hidden>${esc(L("process.scroll_hint"))}</p>`
     + `<div class="pv-canvas" aria-label="${esc(L("process.aria"))}">${svg}</div>`
     + `${processRampBarHtml(tMax, !!opts.darkMode)}${processBalanceStripHtml(plant, net, flows)}`
-    + `<p class="pv-legend">${[L("process.legend"), plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi }), typical && L("process.typical"), processBufferNote(plant)].filter(Boolean).map(esc).join(" · ")}</p>`;
+    + `<p class="pv-legend">${[L("process.legend"), valves.length && L("process.legend_valves"), ...valves, plant.parts.some((p) => p.volume_l > 0) && L("process.vessel_scale", { lo: PROCESS_VESSEL.lo, hi: PROCESS_VESSEL.hi }), typical && L("process.typical"), processBufferNote(plant)].filter(Boolean).map(esc).join(" · ")}</p>`;
 }
+
+/** The process view as `plan`'s sensors publish it: the one drawing of the Setup tab and of the process card. */
+function processPlanHtml(plan, topo, opts = {}) {
+  const hass = plan.hass || {};
+  return processViewHtml(topo, hass.states, {
+    darkMode: isDarkMode(hass), reducedMotion: _reducedMotion(),
+    dhwActive: plan.attr("dhw_heating_active", false), dhwSetpoint: plan.attr("dhw_setpoint", null), ...opts,
+  });
+}
+
+/** The mark both places of the process view carry. */
+function processBetaHtml() { return ` <span class="pv-beta">${esc(L("process.beta"))}</span>`; }
 
 /** The Setup | Process switch on the setup tab (BETA badge preserved for PR 3). */
 function processSwitchHtml(mode) {
   return `<div class="dlg-tabs pv-switch" role="tablist">${["setup", "process"].map((m) =>
     `<button class="dlg-tab${mode === m ? " active" : ""}" role="tab" aria-selected="${mode === m}" data-setup-view="${m}">`
-    + `${esc(L(`process.mode_${m}`))}${m === "process" ? ` <span class="pv-beta">${esc(L("process.beta"))}</span>` : ""}</button>`).join("")}</div>`;
+    + `${esc(L(`process.mode_${m}`))}${m === "process" ? processBetaHtml() : ""}</button>`).join("")}</div>`;
 }
 
 /** Show the scroll hint above the drawing only while the drawing is wider than its canvas. */
@@ -22233,6 +22303,57 @@ function parseConfig(config) {
   return cfg;
 }
 
+/** Keep `hass` on `el`, and the dictionary in step with the language that rides on it before anything renders. */
+function adoptHass(el, hass) {
+  el._hass = hass;
+  setLanguage(hass && hass.language);
+}
+
+/** What both cards are to Lovelace: a shadow root, a config, `hass`, the plan
+ * source, and a render only when `_signature` moved. A card brings
+ * `_signature` and `_render`, and overrides the two empty hooks at need. */
+class PlanCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this.plan = new PlanSource(this);
+    this._config = null;
+    this._hass = null;
+    this._sig = null;
+  }
+
+  set hass(hass) {
+    // `_signature` includes the language, so a switch re-renders even when
+    // the data has not changed.
+    adoptHass(this, hass);
+    this._onHass(hass);
+    armStartupTimer(this);
+    this._maybeRender(false);
+  }
+
+  get hass() {
+    return this._hass;
+  }
+
+  /** The validated config, read-only: what `setConfig` accepted. */
+  get config() {
+    return this._config;
+  }
+
+  _maybeRender(force) {
+    if (!this._config || !this._hass) return;
+    const sig = this._signature();
+    if (!force && sig === this._sig) return;
+    this._onNewSignature();
+    this._sig = sig;
+    this._render();
+  }
+
+  _onHass() {}
+
+  _onNewSignature() {}
+}
+
 // ===========================================================================
 // The card element, and the contract its collaborators get.
 //
@@ -22274,13 +22395,11 @@ function parseConfig(config) {
 // the render cycle and its composition; the test suite drives the
 // collaborators directly, and a ratchet in tests/card.mjs keeps it so.
 // ===========================================================================
-class HeatpumpOptimizerCard extends HTMLElement {
+class HeatpumpOptimizerCard extends PlanCard {
   constructor() {
     super();
-    this.attachShadow({ mode: "open" });
     // The collaborators (dev/archive/plans/plan-card-decomposition.md), in dependency
-    // order. Each is handed this element and uses only the host contract.
-    this.plan = new PlanSource(this);
+    // order after `plan`. Each is handed this element and uses only the host contract.
     this.view = new ViewWindow(this);
     this.legend = new Legend(this);
     this.dialog = new ExpandedDialog(this);
@@ -22296,9 +22415,6 @@ class HeatpumpOptimizerCard extends HTMLElement {
     this.histSource = new HistorySource(this);
     // The boost row (R11-OWNER-BOOST-DURATION): reads the plan source only.
     this.boostStrip = new BoostStrip(this);
-    this._config = null;
-    this._hass = null;
-    this._sig = null;
     // Whether the score breakdown panel is open (#2). Instance state, not
     // DOM state, so it survives the shadow-root rebuild every refresh does.
     this._scoreOpen = false;
@@ -22350,32 +22466,16 @@ class HeatpumpOptimizerCard extends HTMLElement {
     if (this._hass) this._maybeRender(true);
   }
 
-  set hass(hass) {
-    this._hass = hass;
-    // The frontend's language rides on the hass object; keep the dictionary
-    // in step before anything renders. `_signature` includes the language,
-    // so a switch re-renders even when the data has not changed.
-    setLanguage(hass && hass.language);
-    // The frontend loads an integration's `exceptions` translations only
-    // when asked, and `serviceFailureText` reads them through
-    // `hass.localize`: ask once per language, before any service can fail.
+  /** The frontend loads an integration's `exceptions` translations only
+   * when asked, and `serviceFailureText` reads them through
+   * `hass.localize`: ask once per language, before any service can fail. */
+  _onHass(hass) {
     if (hass && typeof hass.loadBackendTranslation === "function" &&
         this._exceptionsLang !== hass.language) {
       this._exceptionsLang = hass.language;
       Promise.resolve(hass.loadBackendTranslation("exceptions", "heatpump_optimizer"))
         .catch(() => {});
     }
-    armStartupTimer(this);
-    this._maybeRender(false);
-  }
-
-  get hass() {
-    return this._hass;
-  }
-
-  /** The validated config, read-only: what `setConfig` accepted. */
-  get config() {
-    return this._config;
   }
 
   /** The lane geometry of the chart copy at `index` (inline 0, expanded 1),
@@ -22585,15 +22685,10 @@ class HeatpumpOptimizerCard extends HTMLElement {
     ].join("|");
   }
 
-  _maybeRender(force) {
-    if (!this._config || !this._hass) return;
-    const sig = this._signature();
-    if (!force && sig === this._sig) return;
-    // A newly published plan replaces the slot draft unless the user is part
-    // way through rearranging it (see ManualPlan.onPlanRefresh).
+  /** A newly published plan replaces the slot draft unless the user is part
+   * way through rearranging it (see ManualPlan.onPlanRefresh). */
+  _onNewSignature() {
     this.manual.onPlanRefresh();
-    this._sig = sig;
-    this._render();
   }
 
   // ---- render idioms -----------------------------------------------------
@@ -23085,12 +23180,8 @@ class HeatpumpOptimizerCard extends HTMLElement {
     const mode = topo.plant && this.setupView === "process" ? "process" : "setup";
     const modeSwitch = topo.plant ? processSwitchHtml(mode) : "";
     if (mode === "process") {
-      const hass = this.hass || {};
       const drawn = { ...topo, plant: plumbingDrawn(topo.plant, this.setup.plumbingDraft) };
-      return `<div class="setup-page process">${modeSwitch}${this.setup.plumbingHtml(topo)}${processViewHtml(drawn, hass.states, {
-        darkMode: isDarkMode(hass), reducedMotion: _reducedMotion(),
-        dhwActive: this.plan.attr("dhw_heating_active", false), dhwSetpoint: this.plan.attr("dhw_setpoint", null),
-      })}<div class="setup-result" role="status"></div></div>`;
+      return `<div class="setup-page process">${modeSwitch}${this.setup.plumbingHtml(topo)}${processPlanHtml(this.plan, drawn)}<div class="setup-result" role="status"></div></div>`;
     }
     const editing = this.layoutEditor.editing();
     const drawn = this.setup.svg(topo, { editing, edit: this.layoutEditor.edit });
@@ -23389,6 +23480,136 @@ class HeatpumpOptimizerCard extends HTMLElement {
 // Exposed so the editing model can be exercised without a browser.
 HeatpumpOptimizerCard.slots = SlotModel;
 
+// ---- The process view as its own card -------------------------------------
+//
+// `custom:heatpump-optimizer-process-card`: the Setup tab's Process view on a
+// dashboard, drawn by the same `processPlanHtml`. It only reads. The Setup tab
+// keeps its own switch, and nobody has this card without adding it.
+
+// The keys this card takes, each validated by the main card's `parseConfig`.
+const PROCESS_CARD_OPTIONS = ["title", "space_entity", "show_stats"];
+
+// Placed over the shared stylesheet: a dashboard column is narrower than the
+// window, so the drawing keeps its readable minimum at every window width.
+const PROCESS_CARD_STYLE = `<style>
+      :host { display: block; height: 100%; }
+      ha-card { display: block; box-sizing: border-box; height: 100%; overflow: auto; }
+      .pv-canvas { overflow-x: auto; }
+      .pv-svg { min-width: 840px; }
+      .pv-svg.pv-compact { min-width: 570px; }
+      :host([data-offscreen]) .pv-dots { animation: none; }
+    </style>`;
+
+class HeatpumpOptimizerProcessCard extends PlanCard {
+  constructor() {
+    super();
+    // What the shadow root holds, so an equal redraw leaves the page alone.
+    this._shell = null;
+    this._body = null;
+    // The published topology's text, kept while its object is the same.
+    this._topo = { value: undefined, text: "" };
+    this._observers = [];
+  }
+
+  setConfig(config) {
+    this._config = parseConfig(config && typeof config === "object"
+      ? Object.fromEntries(PROCESS_CARD_OPTIONS.filter((k) => k in config).map((k) => [k, config[k]])) : config);
+    this._maybeRender(true);
+  }
+
+  getCardSize() {
+    return 12;
+  }
+
+  /** Sections view: a full section wide by default, half of one at least, as tall as the drawing. */
+  getGridOptions() {
+    return { columns: 12, min_columns: 6, rows: "auto", min_rows: 6 };
+  }
+
+  static getStubConfig() {
+    return { type: `custom:${PROCESS_CARD_TAG}`, space_entity: DEFAULTS.space_entity };
+  }
+
+  static getConfigElement() {
+    return document.createElement(PROCESS_EDITOR_TAG);
+  }
+
+  connectedCallback() {
+    if (this._observers.length) return;
+    if (typeof ResizeObserver !== "undefined") {
+      this._observers.push(new ResizeObserver(() => fitProcessHint(this.shadowRoot)));
+    }
+    if (typeof IntersectionObserver !== "undefined") {
+      this._observers.push(new IntersectionObserver((entries) => {
+        if (entries[entries.length - 1].isIntersecting) this.removeAttribute("data-offscreen");
+        else this.setAttribute("data-offscreen", "");
+      }));
+    }
+    for (const o of this._observers) o.observe(this);
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this._startupTimer);
+    this._startupTimer = null;
+    for (const o of this._observers) o.disconnect();
+    this._observers = [];
+  }
+
+  /** Everything the card shows, as text: an update that moves none of it draws nothing. */
+  _signature() {
+    const topo = this.plan.attrRaw("setup_topology", null);
+    if (topo !== this._topo.value) this._topo = { value: topo, text: JSON.stringify(topo) };
+    const states = this._hass.states || {};
+    const readings = ((topo && topo.slots) || []).map(({ entity }) => {
+      const st = entity && states[entity];
+      return st ? [st.state, (st.attributes || {}).unit_of_measurement] : null;
+    });
+    // The sensor's own state shows only while it publishes no plant.
+    const missing = topo ? null : [this.plan.resolveEntity("space"), this._sensorState(), startupPhase(this.plan)];
+    return JSON.stringify([
+      this._topo.text, readings, this.plan.attr("dhw_heating_active", false), this.plan.attr("dhw_setpoint", null),
+      missing, ACTIVE_LANG, isDarkMode(this._hass), _reducedMotion(), _coarsePointer(),
+    ]);
+  }
+
+  /** The plan sensor's own state, undefined where there is no such sensor. */
+  _sensorState() {
+    return (this.plan.stateOf(this.plan.resolveEntity("space")) || {}).state;
+  }
+
+  _bodyHtml() {
+    const topo = this._topo.value;
+    if (topo && Array.isArray(topo.slots)) return processPlanHtml(this.plan, topo, { stats: this._config.show_stats });
+    const phase = startupPhase(this.plan);
+    const why = [undefined, "unavailable", "unknown"].includes(this._sensorState()) ? `<br>${this.plan.diagnose("space")}` : "";
+    return `<div class="empty">${phase ? L(`startup.${phase}`) : `${L("setup.not_published")}${why}`}</div>`;
+  }
+
+  _render() {
+    const root = this.shadowRoot;
+    const dark = isDarkMode(this._hass);
+    const title = this._config.title ?? L("process.mode_process");
+    const shell = JSON.stringify([dark, _coarsePointer(), title, L("process.beta")]);
+    if (shell !== this._shell) {
+      root.innerHTML = `
+      <ha-card>
+        ${cardStyleBlock(dark)}${PROCESS_CARD_STYLE}
+        <div class="header"><div class="head-main">${DUSK_MARK}<span class="title">${esc(title)}</span>${processBetaHtml()}</div></div>
+        <div class="pv-body"></div>
+      </ha-card>`;
+      this._shell = shell;
+      this._body = null;
+    }
+    const body = this._bodyHtml();
+    if (body === this._body) return;
+    this._body = body;
+    const scrolled = (root.querySelector(".pv-canvas") || {}).scrollLeft;
+    root.querySelector(".pv-body").innerHTML = body;
+    if (scrolled) root.querySelector(".pv-canvas").scrollLeft = scrolled;
+    fitProcessHint(root);
+  }
+}
+
 // ---- The visual config editor ---------------------------------------------
 //
 // Returned by `getConfigElement`. Built on Home Assistant's own `ha-form`,
@@ -23404,16 +23625,20 @@ const EDITOR_CURRENCIES = [
 ];
 
 class HeatpumpOptimizerCardEditor extends HTMLElement {
+  /** The card whose config this form writes. */
+  get cardTag() {
+    return CARD_TAG;
+  }
+
   setConfig(config) {
     this._config = { ...(config || {}) };
     this._upgrade();
   }
 
   set hass(hass) {
-    this._hass = hass;
     // The editor can receive hass before setConfig (Lovelace sets both in
     // either order), so it must render from whichever arrives last.
-    setLanguage(hass && hass.language);
+    adoptHass(this, hass);
     this._upgrade();
   }
 
@@ -23532,7 +23757,7 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     const v = (ev.detail && ev.detail.value) || {};
     const prior = this._config || {};
     const config = { ...prior };
-    config.type = config.type || `custom:${CARD_TAG}`;
+    config.type = config.type || `custom:${this.cardTag}`;
     for (const key of [
       "title", "space_entity", "dhw_entity", "solar_entity",
       "hours", "what_if", "show_stats", "show_boost", "show_scenario_savings", "currency",
@@ -23586,27 +23811,44 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
   }
 }
 
-const previous = customElements.get(CARD_TAG);
-if (previous) {
-  if (previous.cardVersion !== CARD_VERSION) {
+/** The process card's editor: the main card's form, with that card's own keys. */
+class HeatpumpOptimizerProcessCardEditor extends HeatpumpOptimizerCardEditor {
+  get cardTag() {
+    return PROCESS_CARD_TAG;
+  }
+
+  _schema() {
+    return super._schema().filter((f) => PROCESS_CARD_OPTIONS.includes(f.name));
+  }
+}
+
+/** Register `cls` under `tag`, or say which copy of this file won. */
+function defineCard(tag, cls) {
+  const previous = customElements.get(tag);
+  if (!previous) {
+    cls.cardVersion = CARD_VERSION;
+    customElements.define(tag, cls);
+  } else if (previous.cardVersion !== CARD_VERSION) {
     // eslint-disable-next-line no-console
     console.error(
-      `[${CARD_TAG}] v${CARD_VERSION} was loaded but v${
+      `[${tag}] v${CARD_VERSION} was loaded but v${
         previous.cardVersion || "unknown"
       } is already registered and stays in use. A duplicate copy of this card ` +
         "is installed. Remove the extra resource under Settings > Dashboards > " +
         "Resources (keep only the /heatpump_optimizer_static/ one), then reload."
     );
   }
-} else {
-  HeatpumpOptimizerCard.cardVersion = CARD_VERSION;
-  customElements.define(CARD_TAG, HeatpumpOptimizerCard);
 }
+defineCard(CARD_TAG, HeatpumpOptimizerCard);
+defineCard(PROCESS_CARD_TAG, HeatpumpOptimizerProcessCard);
 // The editor rides the same guard logic but its own registration: a stale
 // duplicate card may predate the editor entirely, and defining ours anyway
 // gives that card's getConfigElement something to create.
 if (!customElements.get(EDITOR_TAG)) {
   customElements.define(EDITOR_TAG, HeatpumpOptimizerCardEditor);
+}
+if (!customElements.get(PROCESS_EDITOR_TAG)) {
+  customElements.define(PROCESS_EDITOR_TAG, HeatpumpOptimizerProcessCardEditor);
 }
 
 window.customCards = window.customCards || [];
@@ -23618,6 +23860,12 @@ window.customCards.push({
   // The preview renders from getStubConfig; with no plan sensors in the
   // dashboard picker's context it shows the card's own diagnostic empty
   // state, which is honest and harmless.
+  preview: true,
+}, {
+  type: PROCESS_CARD_TAG,
+  name: "Heat Pump Optimizer Process Card",
+  description:
+    "Draws your heating system as a live process view (BETA): tanks, valves, pumps, flows and temperatures. It only reads.",
   preview: true,
 });
 
