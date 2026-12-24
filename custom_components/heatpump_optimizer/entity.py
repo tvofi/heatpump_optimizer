@@ -440,13 +440,6 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
         """The coordinator's published payload, empty before the first refresh."""
         return self.coordinator.data or Payload()
 
-    @property
-    def _live_mode(self) -> str:
-        """The operating mode now. The payload's copy catches up only once the
-        refresh a mode change asks for has run its solve (D8-s2-03)."""
-        mode: str = self.coordinator.mode
-        return mode
-
 
 class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
     """A device entity whose identity is its key, for the platform bases."""
@@ -498,6 +491,11 @@ def off_the_action(entity: Any, work: Coroutine[Any, Any, Any]) -> None:
     entity._entry.async_create_background_task(
         entity.hass, work, name="heatpump_optimizer_action_refresh"
     )
+
+
+def live_mode(coordinator: HeatPumpOptimizerCoordinator) -> str:
+    """The operating mode now: the payload's copy catches up only once a refresh has solved (D8-s2-03)."""
+    return coordinator.mode
 
 
 def has_hot_water(coordinator: Any) -> bool:

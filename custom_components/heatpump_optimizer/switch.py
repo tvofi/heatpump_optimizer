@@ -40,7 +40,7 @@ from . import boost, hybrid_source, pump_arbiter
 from .const import MODE_AUTO, MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import DHWEntityMixin
-from .entity import HeatPumpOptimizerEntity, off_the_action, publish_then_refresh
+from .entity import HeatPumpOptimizerEntity, live_mode, off_the_action, publish_then_refresh
 
 # Turning the optimizer on or off lands on the coordinator, which commands
 # one heat pump; two toggles racing is two commands to one machine, so
@@ -87,14 +87,14 @@ class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
     @property
     def is_on(self) -> bool:
         """Return true if the optimizer is active."""
-        return self._live_mode != MODE_OFF
+        return live_mode(self.coordinator) != MODE_OFF
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return extra state attributes."""
         if self.coordinator.data:
             return {
-                "mode": self._live_mode,
+                "mode": live_mode(self.coordinator),
                 "optimization_status": self.coordinator.data.get("optimization_status"),
             }
         return {}
