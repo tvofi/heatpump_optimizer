@@ -14307,7 +14307,7 @@
     "R12-SEAM-config-validation",
     "R12-SEAM-plant-laws"
    ],
-   "architect_note": "Backbone M3, two parts with separate credit. (1) The seven measured prototypes P1 to P7 of the pre-round D7 record (r12pre/find/D7-k1 at 288181b434, harnesses/a6/m7_*.patch): one owner each for the live-reader build, the grid draw, the recorded input begin, the tariff kernels, the twin thermal laws, the services validators and the wood no-advice result. They carry all of this move's predicted dS. (2) The option-range table read by services and the flows (D7-s3-03) and the combi predicate read by thermal_model and the coordinator (D7-s3-02): correctness fixes that are in none of the counted clone groups and claim no dS. Waits on R12-SEAM-plant-laws, whose design owns the two laws P5 extracts (the floor-weighted room and the buffer loss, #4693): a copy that group already removed is credited there, not here. ADR-R12-042 is the approved shape. Revision 14, from the plan review's run of the patches: with all seven applied, two EG-B3 checks of tests/entities.py fail, because the producer census does not resolve P1's `reader_of=lambda: _live_reader(self)`; give P1 a spelling the census resolves, do not relax the check. P5 applies with `patch` but not with `git apply`, and one hunk of P1 no longer applies over the built R12-SEAM-cycle: re-cut both at your base.",
+   "architect_note": "Plan revision 4: build only P4 (plan/prototypes/rev4_p4_tariff_rule.patch), D7-s3-02 and D7-s3-03; P1, P3, P5, P6 and P7 are in batch C and #4871 removes P2's pair. This replaces every order below to land the other prototypes. Backbone M3, two parts with separate credit. (1) The seven measured prototypes P1 to P7 of the pre-round D7 record (r12pre/find/D7-k1 at 288181b434, harnesses/a6/m7_*.patch): one owner each for the live-reader build, the grid draw, the recorded input begin, the tariff kernels, the twin thermal laws, the services validators and the wood no-advice result. They carry all of this move's predicted dS. (2) The option-range table read by services and the flows (D7-s3-03) and the combi predicate read by thermal_model and the coordinator (D7-s3-02): correctness fixes that are in none of the counted clone groups and claim no dS. Waits on R12-SEAM-plant-laws, whose design owns the two laws P5 extracts (the floor-weighted room and the buffer loss, #4693): a copy that group already removed is credited there, not here. ADR-R12-042 is the approved shape. Revision 14, from the plan review's run of the patches: with all seven applied, two EG-B3 checks of tests/entities.py fail, because the producer census does not resolve P1's `reader_of=lambda: _live_reader(self)`; give P1 a spelling the census resolves, do not relax the check. P5 applies with `patch` but not with `git apply`, and one hunk of P1 no longer applies over the built R12-SEAM-cycle: re-cut both at your base.",
    "adr": "ADR-R12-042",
    "design_owed": false,
    "prework": {}
@@ -15408,7 +15408,7 @@
    "merged": {},
    "severity": "medium",
    "seam": "solver",
-   "architect_note": "The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. If R12-NZONE-SOLVER has not merged by 2026-12-29T00:00Z, the group goes to round 13 and nothing waits for it.",
+   "architect_note": "The two solve paths share one frame for the steps before and after the solve; each path supplies only its solve. Shape, stop conditions and fitness functions: ADR-R12-053. Design first (designer.md, then design-review.md); the design prototypes the frame and measures the solve. No coordinator.py slot. Stop dates: R12-NZONE-SOLVER merged by 2026-12-29T00:00Z, design approved by 2026-12-29T12:00Z, handoff by 2026-12-30T18:00Z, merged by 2026-12-31T18:00Z. If one is missed, the group goes to round 13 and the `after` edges of the five groups that wait for it are dropped, without a new plan.",
    "adr": "ADR-R12-053",
    "design_owed": true,
    "prework": {
@@ -15987,7 +15987,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-   "roster_blob": "a9e1aef621418345af6127458283c752bb238641",
+   "roster_blob": "93a86dd936153378a9f3ed3b4ef8cc4f8cfd1c0e",
    "start": "2026-12-24T15:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
