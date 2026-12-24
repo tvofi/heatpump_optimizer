@@ -33,7 +33,7 @@ from typing import Any
 
 import numpy as np
 
-from .drift import stored_instant
+from .drift import stored_instant, utc_elapsed_seconds
 from .payload import HeatCurve
 
 _LOGGER = logging.getLogger(__name__)
@@ -124,7 +124,7 @@ class CurveLearner:
         # step in the future makes the cap negative, and `step <= 0` holds.
         last = stored_instant(self._last_step_at)
         if last is not None:
-            days = (now - last).total_seconds() / 86400.0
+            days = utc_elapsed_seconds(now, last) / 86400.0
             max_now = MAX_DOWN_PER_WEEK * days / 7.0
         else:
             max_now = STEP_K

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:stored_instant CMP_BOUND c6921b7f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if result.tzinfo is not None and not _UTC_MIN <= result <= _UTC_MAX:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if result.tzinfo is not None and not _UTC_MIN < result <= _UTC_MAX:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

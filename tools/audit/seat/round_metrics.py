@@ -65,9 +65,12 @@ input is absent, and a partial ledger is a NO-READ, never a partial value):
                   ledger), and so does a round with none (no finder pass, no "after
                   the baseline").
 
-INPUTS under D, written by `produce` (one REST batch: the CI run listing since the
-open round's start, and each completed run's job listing not yet cached, at most
-JOB_FETCH_MAX per pass):
+INPUTS under D, written by `produce` (the completed CI run listing since the open
+round's start -- split by `created` range when a query hits GitHub's 1000-run cap --
+and every run's job listing not yet cached at its latest attempt, concluded main push
+runs first; per-run fetch failures skip the run so the rest cache, retry once, and
+leave the failed run uncached so readers stay unread rather than partial; a rate limit
+stops fetching after saving progress so the next pass resumes):
   runs.json       [{id, t, c, attempt}] main `CI` push runs (scorecard.py's A lines)
   ci_runs.json    [{id, t, c, attempt, head_sha, event, head_branch, pr, title}] every
                   completed `CI` run; pr is the first pull request the run lists, else
@@ -101,9 +104,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CLASSES = ("production", "machinery", "record")
+CONCLUDED = ("success", "failure")
 SEAT_CLASSES = ("orchestrator", "local", "cloud")
 WEEK_S = 7 * 86400
-JOB_FETCH_MAX = 400
+RUN_LIST_CAP = 1000  # GitHub Actions list-workflow-runs caps one filtered query at 1000 results
+JOB_RETRY_PASSES = 1
 MERGES_MIN = 200  # merges.tsv keeps at least the newest 200, so scorecard's last-50 windows read
 ROSTER_PATHS = ("dev/programme/rosters/", ".claude/workflows/")
 ADDED = re.compile(r'^\+\s*"group":\s*"([^"]+)"')
@@ -119,6 +124,8 @@ REGISTER = "dev/audit/rounds/round{n}/JUDGE.json"
 # plan_page.py's slots note: "... merge batches, closure <plan.json summary.closure>."
 CLOSURE = re.compile(r"merge batches, closure (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z)")
 BASELINE = re.compile(r'"baseline_sha":\s*"([0-9a-f]{7,40})"')
+# git grep -E uses POSIX ERE on BSD/Apple git, where \s matches literal 's'; derive from BASELINE.
+BASELINE_ERE = BASELINE.pattern.replace(r"\s", "[[:space:]]")
 
 
 def epoch(s: str) -> float:
@@ -223,7 +230,7 @@ def lead_lines(rows: list[dict] | None, a: float, b: float) -> list[str]:
 def green_lines(runs: list | None, gate: dict, a: float, b: float, checks: str) -> list[str]:
     if runs is None:
         return ["product_green unread (runs.json)", "restore unread (runs.json)"]
-    seq = sorted((r for r in runs if r["c"] in ("success", "failure")), key=lambda r: r["t"])
+    seq = sorted((r for r in runs if r["c"] in CONCLUDED), key=lambda r: r["t"])
     w = [r for r in seq if a <= epoch(r["t"]) < b]
     cancelled = sum(r["c"] == "cancelled" and a <= epoch(r["t"]) < b for r in runs)
     if not w:
@@ -320,7 +327,7 @@ def slip_line(d: Path, rnd: dict | None, a: float, b: float) -> str:
 
 def round_baselines(repo: Path, n: int) -> tuple[list[str], list[str]]:
     """Round n's recorded finder baselines on origin/main: (resolved commits, prefixes that resolve to none)."""
-    p = subprocess.run(["git", "grep", "-h", "-E", BASELINE.pattern, "origin/main", "--", f"dev/audit/rounds/round{n}/"],
+    p = subprocess.run(["git", "grep", "-h", "-E", BASELINE_ERE, "origin/main", "--", f"dev/audit/rounds/round{n}/"],
                        cwd=repo, capture_output=True, text=True)
     shas, bad = set(), []
     for s in sorted(set(BASELINE.findall(p.stdout))):
@@ -535,10 +542,89 @@ def produce(d: Path, repo: Path, gh_repo: str, roster_ref: str | None, paginate=
     return fetch_runs(d, gh_repo, since, paginate)
 
 
+def _ghapi():
+    ci_dir = HERE.parent.parent / "ci"
+    if ci_dir.is_dir() and str(ci_dir) not in sys.path:
+        sys.path.insert(0, str(ci_dir))
+    import ghapi
+    return ghapi
+
+
+def _iso_s(t: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+
+
+def _list_runs(gh_repo: str, since: float, paginate) -> tuple[list[dict], list[str]]:
+    """Every completed CI run created at or after `since`, splitting `created` ranges if a query hits RUN_LIST_CAP."""
+    path = f"repos/{gh_repo}/actions/workflows/ci.yml/runs"
+    first = paginate(path, {"created": f">={_iso_s(since)}", "status": "completed"})
+    if len(first) < RUN_LIST_CAP:
+        return first, []
+    by_id = {r["id"]: r for r in first}
+    lo = math.floor(since)
+    hi = max(math.ceil(epoch(r["created_at"])) for r in first)
+    if lo >= hi:
+        return first, [f"round_metrics: run listing hit {RUN_LIST_CAP} runs in {_iso_s(lo)}; listing may be capped"]
+    mid0 = (lo + hi) // 2
+    stack = [(mid0 + 1, hi), (lo, mid0)]
+    notes: list[str] = []
+    while stack:
+        a, b = stack.pop()
+        chunk = paginate(path, {"created": f"{_iso_s(a)}..{_iso_s(b)}", "status": "completed"})
+        for r in chunk:
+            by_id[r["id"]] = r
+        if len(chunk) >= RUN_LIST_CAP:
+            if any(not (a <= epoch(r["created_at"]) <= b) for r in chunk):
+                notes.append(f"round_metrics: run listing ignored created filter at {len(chunk)} runs; listing may be capped")
+                break
+            if a >= b:
+                notes.append(f"round_metrics: run listing hit {RUN_LIST_CAP} runs in {_iso_s(a)}; listing may be capped")
+                continue
+            mid = (a + b) // 2
+            stack.append((mid + 1, b))
+            stack.append((a, mid))
+    return sorted(by_id.values(), key=lambda r: (r["created_at"], r["id"]), reverse=True), notes
+
+
+def _fetch_jobs(d: Path, gh_repo: str, ci: list[dict], main: list[dict], paginate) -> list[str]:
+    """Fetch every uncached job listing (concluded main push runs first), retrying per-run errors and stopping on RateLimited."""
+    ghapi = _ghapi()
+    main_ids = {r["id"] for r in main}
+    concluded_main = {r["id"] for r in main if r["c"] in CONCLUDED}
+    todo = [r for r in ci if (read_json(d / "jobs" / f"jobs_{r['id']}.json") or {}).get("attempt") != r["attempt"]]
+    todo.sort(key=lambda r: (0 if r["id"] in concluded_main else 1 if r["id"] in main_ids else 2))
+    keep = ("name", "conclusion", "started_at", "completed_at", "run_attempt")
+    notes: list[str] = []
+    pending = todo
+    for attempt in range(JOB_RETRY_PASSES + 1):
+        failed: list[dict] = []
+        last_err: dict[int, str] = {}
+        for i, r in enumerate(pending):
+            try:
+                jobs = paginate(f"repos/{gh_repo}/actions/runs/{r['id']}/jobs", {"filter": "all"})
+            except ghapi.RateLimited as exc:
+                left = len(pending) - i + len(failed)
+                notes.append(f"round_metrics: rate limited until {exc.reset_epoch}; {left} job listing(s) left for the next pass")
+                return notes
+            except (ghapi.ApiError, *ghapi.TRANSPORT) as exc:
+                failed.append(r)
+                last_err[r["id"]] = str(exc)
+                continue
+            write(d / "jobs" / f"jobs_{r['id']}.json",
+                  json.dumps({"attempt": r["attempt"], "jobs": [{k: j.get(k) for k in keep} for j in jobs]}))
+        pending = failed
+        if not pending:
+            return notes
+        if attempt == JOB_RETRY_PASSES:
+            sample = ", ".join(str(r["id"]) for r in pending[:10])
+            more = f" (+{len(pending) - 10} more)" if len(pending) > 10 else ""
+            notes.append(f"round_metrics: {len(pending)} job listing(s) failed ({sample}{more}; last: {last_err[pending[-1]['id']]}); ledger stays partial")
+    return notes
+
+
 def fetch_runs(d: Path, gh_repo: str, since: float, paginate) -> list[str]:
-    """runs.json, ci_runs.json and the job listings not yet cached at a run's latest attempt."""
-    listed = paginate(f"repos/{gh_repo}/actions/workflows/ci.yml/runs",
-                      {"created": f">={time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(since))}", "status": "completed"})
+    """runs.json, ci_runs.json and every job listing not yet cached at a run's latest attempt."""
+    listed, notes = _list_runs(gh_repo, since, paginate)
     narrow = [{"id": r["id"], "t": r["created_at"], "c": r["conclusion"], "attempt": r["run_attempt"]} for r in listed]
     # ci_runs.json alone is widened (loop_ledger.py --runs reads the five fields); runs.json keeps scorecard.py's row
     ci = [{**x, "head_sha": r.get("head_sha"), "event": r.get("event"), "head_branch": r.get("head_branch"),
@@ -546,14 +632,7 @@ def fetch_runs(d: Path, gh_repo: str, since: float, paginate) -> list[str]:
     main = [x for x, r in zip(narrow, listed) if r["event"] == "push" and r["head_branch"] == "main"]
     write(d / "ci_runs.json", json.dumps(ci))
     write(d / "runs.json", json.dumps(main))
-    todo = [r for r in ci if (read_json(d / "jobs" / f"jobs_{r['id']}.json") or {}).get("attempt") != r["attempt"]]
-    keep = ("name", "conclusion", "started_at", "completed_at", "run_attempt")
-    for r in todo[:JOB_FETCH_MAX]:
-        jobs = paginate(f"repos/{gh_repo}/actions/runs/{r['id']}/jobs", {"filter": "all"})
-        write(d / "jobs" / f"jobs_{r['id']}.json",
-              json.dumps({"attempt": r["attempt"], "jobs": [{k: j.get(k) for k in keep} for j in jobs]}))
-    left = len(todo) - JOB_FETCH_MAX
-    return [f"round_metrics: {left} job listings left for the next pass"] if left > 0 else []
+    return notes + _fetch_jobs(d, gh_repo, ci, main, paginate)
 
 
 def main(argv: list[str]) -> int:
@@ -575,7 +654,10 @@ def main(argv: list[str]) -> int:
     if a.cmd == "produce":
         if not a.gh_repo:
             ap.error("produce needs --gh-repo")
-        print("\n".join(produce(a.dir, a.repo, a.gh_repo, a.roster_ref)))
+        notes = produce(a.dir, a.repo, a.gh_repo, a.roster_ref)
+        if notes:
+            print("\n".join(notes), file=sys.stderr)
+            return 1
         return 0
     now = time.time()
     if a.round is not None:

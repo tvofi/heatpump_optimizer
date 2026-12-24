@@ -70,6 +70,7 @@ from typing import Any, TypedDict, cast
 from weakref import WeakKeyDictionary
 
 from .const import finite_float
+from .drift import stored_instant, utc_elapsed_seconds
 from .payload import PriceTile
 
 #: The owner's horizon (#2257 item 6): "a 30-day rolling average".
@@ -145,7 +146,7 @@ def take(
     if "power_cap_kw" in overrides:
         if turn.steady_taken is None:
             turn.steady_taken = now
-        if 0.0 <= (now - turn.steady_taken).total_seconds() < STEADY_REFRESH_HOURS * 3600.0:
+        if 0.0 <= utc_elapsed_seconds(now, turn.steady_taken) < STEADY_REFRESH_HOURS * 3600.0:
             return None
         turn.steady_taken = now
     return name, overrides
@@ -302,10 +303,7 @@ def published(tiles: Mapping[str, Mapping[str, Any]], today: date) -> dict[str, 
 
 
 def _aware(stamp: Any) -> bool:
-    try:
-        return datetime.fromisoformat(stamp).tzinfo is not None
-    except (TypeError, ValueError):
-        return False
+    return isinstance(stamp, str) and (when := stored_instant(stamp, naive_zone=None)) is not None and when.tzinfo is not None
 
 
 def _overrides(name: str, raw: Any, admit: Callable[[str, Any], bool]) -> dict[str, Any]:

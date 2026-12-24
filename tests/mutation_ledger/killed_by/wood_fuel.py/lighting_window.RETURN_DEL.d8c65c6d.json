@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:lighting_window RETURN_DEL d8c65c6d",
+  "killed_by": "tests/wood_advisor.py",
+  "old": "    return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/wood_advisor.py from rc=0 failed=0 to rc=1 failed=1."
+}

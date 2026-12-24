@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:fit_download CLAMP_DROP 1081882f",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        max(start, utc_shift(end, -span), key=utc_instant) for span in REPLAY_SPANS)]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(start) for span in REPLAY_SPANS)]`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=2."
+}

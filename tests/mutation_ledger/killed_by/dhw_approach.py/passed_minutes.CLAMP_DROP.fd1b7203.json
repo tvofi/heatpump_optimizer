@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:passed_minutes CLAMP_DROP fd1b7203",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    minutes = utc_elapsed_seconds(max(supply_at, tank_at, key=utc_instant), ep.at) / 60.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`minutes = utc_elapsed_seconds((supply_at), ep.at) / 60.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

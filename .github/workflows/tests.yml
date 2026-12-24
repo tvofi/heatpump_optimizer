@@ -1672,7 +1672,7 @@ jobs:
     # cannot redden this job on a missing artifact.
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       HPO_JOB_GRADES: nothing
     steps:
@@ -2160,7 +2160,10 @@ jobs:
     # re-derived case says, and its derivation fails closed to `full`.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    # A full re-record finishes in up to 99.0 min (job 157209464706), and six
+    # were cut at 100 on 2026-12-22/23, 5 to 11 min short by their unrecorded
+    # scripts: 111 min projected, and 39 min over it for a slower runner.
+    timeout-minutes: 150
     # actions: read for the C2 consume step's artifact lookup below (the
     # batch proof's recordings are found BY NAME through the API); contents
     # stays at the workflow floor.
@@ -2360,11 +2363,20 @@ jobs:
           HPO_CI_METRICS: ${{ runner.temp }}/ci-metrics-closures.tsv
           HPO_CI_SCOPE: ${{ needs.closure-scope.outputs.case == 'scoped' && 'scoped' || 'full' }}
         run: |
+          # Never replace Linux recordings with partial non-Linux (e.g. Darwin) traces.
+          if [ "$(uname -s)" != "Linux" ]; then
+            echo "::error::closures recording requires Linux strace; refusing $(uname -s)"
+            exit 1
+          fi
           REF=$(git rev-parse --verify --quiet 'HEAD^1^{commit}') || REF=HEAD
           # --record-only, on both paths: merging here would overwrite the
           # committed tests/closures.json with what this run just measured, and
           # the check below would then compare the file against itself.
           if [ "$SCOPE_CASE" = "scoped" ]; then
+            if [ -z "${SCOPE_SCRIPTS//[[:space:]]/}" ]; then
+              echo "::error::closure-scope reported 'scoped' with no scripts; refusing vacuous derivation"
+              exit 1
+            fi
             printf '%s\n' "$SCOPE_SCRIPTS" > "$RUNNER_TEMP/rederive.txt"
             echo "Scoped re-derive; every other closure is left as committed:"
             cat "$RUNNER_TEMP/rederive.txt"

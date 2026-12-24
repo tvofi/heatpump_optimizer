@@ -28,7 +28,7 @@ be imported from anywhere in the integration without dragging the config flow
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field as _field
 from typing import Any
 
@@ -132,77 +132,92 @@ def _band(value: float, minimum: float, maximum: float) -> dict[str, str]:
 
 
 def _pair_violations(
-    found: list[BandViolation],
-    eff: Callable[[str, Any], float],
-    candidate: dict[str, Any],
-    current: dict[str, Any],
     minimum: float,
     maximum: float,
     day_key: str,
     night_key: str,
-    start_key: str,
     end_key: str,
-    day_default: float,
-    night_default: float,
-    start_default: float,
-    end_default: float,
+    day: float,
+    night: float,
+    start: int,
+    end: int,
     *,
     floored: bool = True,
-) -> None:
-    if not any(
-        key in candidate or key in current
-        for key in (day_key, night_key, start_key, end_key)
-    ):
-        return
-    pair_day = eff(day_key, day_default)
-    pair_night = eff(night_key, night_default)
-    pair_start = int(eff(start_key, start_default))
-    pair_end = int(eff(end_key, end_default))
-    if pair_night > pair_day:
+) -> list[BandViolation]:
+    """One comfort pair's contradictions: everyday, weekend or holiday.
+
+    Each is addressed to the pair's own keys; ``floored`` false (a setback
+    pair) bounds it by the band's top edge alone, and the message still
+    quotes the everyday band.
+    """
+    found: list[BandViolation] = []
+    if night > day:
         found.append(
             BandViolation(
                 night_key,
                 "night_above_day",
-                f"A night-time comfort temperature of {pair_night:g} °C "
-                f"is above the {pair_day:g} °C daytime one",
-                {"night": f"{pair_night:g}", "day": f"{pair_day:g}"},
+                f"A night-time comfort temperature of {night:g} °C "
+                f"is above the {day:g} °C daytime one",
+                {"night": f"{night:g}", "day": f"{day:g}"},
             )
         )
-    if pair_start >= pair_end:
+    # get_comfort_temp only returns the day value for start <= hour < end, so
+    # start >= end leaves the house on the night temperature around the clock.
+    if start >= end:
         found.append(
             BandViolation(
                 end_key,
                 "day_window_empty",
-                f"The heating day would start at {pair_start}:00 and end "
-                f"at {pair_end}:00, leaving no daytime period at all",
-                {"start": str(pair_start), "end": str(pair_end)},
+                f"The heating day would start at {start}:00 and end "
+                f"at {end}:00, leaving no daytime period at all",
+                {"start": str(start), "end": str(end)},
             )
         )
-    # A setback pair (``floored`` false) is bounded by the band's top edge
-    # alone; the message still quotes the everyday band.
-    if (floored and pair_day < minimum) or pair_day > maximum:
+    # Day and night comfort must sit inside the band itself: the reported
+    # savings are computed against the comfort reference in force, so an
+    # out-of-band day or night leaves the plan essentially unchanged while
+    # the savings figure is measured against a comfort the user cannot
+    # actually experience (issue #92). The night lower edge is demanded
+    # only while the night selector can express it: `minimum` reaches 25
+    # on its own slider while night stops at 24, and demanding the
+    # impossible would dead-end every form that pair reaches -- the trap
+    # the first attempt at this rule fell into. The joint satisfiability
+    # sweep in tests/entities.py pins the whole rule set against exactly
+    # that, at every slider extreme.
+    if (floored and day < minimum) or day > maximum:
         found.append(
             BandViolation(
                 day_key,
                 "comfort_outside_band",
-                f"A daytime comfort temperature of {pair_day:g} °C is "
+                f"A daytime comfort temperature of {day:g} °C is "
                 f"outside the {minimum:g}-{maximum:g} °C comfort band",
-                _band(pair_day, minimum, maximum),
+                _band(day, minimum, maximum),
             )
         )
-    pair_night_low = (
-        floored and pair_night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
-    )
-    if pair_night_low or pair_night > maximum:
+    night_low = floored and night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
+    if night_low or night > maximum:
         found.append(
             BandViolation(
                 night_key,
                 "comfort_outside_band",
-                f"A night-time comfort temperature of {pair_night:g} °C "
+                f"A night-time comfort temperature of {night:g} °C "
                 f"is outside the {minimum:g}-{maximum:g} °C comfort band",
-                _band(pair_night, minimum, maximum),
+                _band(night, minimum, maximum),
             )
         )
+    return found
+
+
+#: The schedule pairs judged against the everyday one, each ``(day, night,
+#: start, end)`` key quartet with whether the band's floor bounds it. A
+#: holiday is a deliberate setback: the everyday minimum, the floor of a
+#: lived-in house, does not bound it from below.
+_SCHEDULE_PAIRS = (
+    ((CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_COMFORT_TEMP_NIGHT_WEEKEND,
+      CONF_DAY_START_HOUR_WEEKEND, CONF_DAY_END_HOUR_WEEKEND), True),
+    ((CONF_HOLIDAY_COMFORT_DAY, CONF_HOLIDAY_COMFORT_NIGHT,
+      CONF_HOLIDAY_DAY_START_HOUR, CONF_HOLIDAY_DAY_END_HOUR), False),
+)
 
 
 def violations(
@@ -242,96 +257,20 @@ def violations(
                 {"maximum": f"{maximum:g}", "target": f"{target:g}"},
             )
         )
-    if night > day:
-        found.append(
-            BandViolation(
-                CONF_COMFORT_TEMP_NIGHT,
-                "night_above_day",
-                f"A night-time comfort temperature of {night:g} °C is above "
-                f"the {day:g} °C daytime one",
-                {"night": f"{night:g}", "day": f"{day:g}"},
-            )
-        )
-    # get_comfort_temp only returns the day value for start <= hour < end, so
-    # start >= end leaves the house on the night temperature around the clock.
-    if start >= end:
-        found.append(
-            BandViolation(
-                CONF_DAY_END_HOUR,
-                "day_window_empty",
-                f"The heating day would start at {start}:00 and end at "
-                f"{end}:00, leaving no daytime period at all",
-                {"start": str(start), "end": str(end)},
-            )
-        )
-    # Day and night comfort must sit inside the band itself: the reported
-    # savings are computed against the comfort reference in force, so an
-    # out-of-band day or night leaves the plan essentially unchanged while
-    # the savings figure is measured against a comfort the user cannot
-    # actually experience (issue #92). The night lower edge is demanded
-    # only while the night selector can express it: `minimum` reaches 25
-    # on its own slider while night stops at 24, and demanding the
-    # impossible would dead-end every form that pair reaches -- the trap
-    # the first attempt at this rule fell into. The joint satisfiability
-    # sweep in tests/entities.py pins the whole rule set against exactly
-    # that, at every slider extreme.
-    if day < minimum or day > maximum:
-        found.append(
-            BandViolation(
-                CONF_COMFORT_TEMP_DAY,
-                "comfort_outside_band",
-                f"A daytime comfort temperature of {day:g} °C is outside "
-                f"the {minimum:g}-{maximum:g} °C comfort band",
-                _band(day, minimum, maximum),
-            )
-        )
-    night_below_band = night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX
-    if night_below_band or night > maximum:
-        found.append(
-            BandViolation(
-                CONF_COMFORT_TEMP_NIGHT,
-                "comfort_outside_band",
-                f"A night-time comfort temperature of {night:g} °C is "
-                f"outside the {minimum:g}-{maximum:g} °C comfort band",
-                _band(night, minimum, maximum),
-            )
-        )
-
-    _pair_violations(
-        found,
-        eff,
-        candidate,
-        current,
-        minimum,
-        maximum,
-        CONF_COMFORT_TEMP_DAY_WEEKEND,
-        CONF_COMFORT_TEMP_NIGHT_WEEKEND,
-        CONF_DAY_START_HOUR_WEEKEND,
-        CONF_DAY_END_HOUR_WEEKEND,
-        day,
-        night,
-        start,
-        end,
+    found += _pair_violations(
+        minimum, maximum, CONF_COMFORT_TEMP_DAY, CONF_COMFORT_TEMP_NIGHT,
+        CONF_DAY_END_HOUR, day, night, start, end,
     )
-    _pair_violations(
-        found,
-        eff,
-        candidate,
-        current,
-        minimum,
-        maximum,
-        CONF_HOLIDAY_COMFORT_DAY,
-        CONF_HOLIDAY_COMFORT_NIGHT,
-        CONF_HOLIDAY_DAY_START_HOUR,
-        CONF_HOLIDAY_DAY_END_HOUR,
-        day,
-        night,
-        start,
-        end,
-        # A holiday is a deliberate setback: the everyday minimum, the floor
-        # of a lived-in house, does not bound it from below.
-        floored=False,
-    )
+    # A schedule pair is judged once any of its keys is set; its unset
+    # members fall back to the everyday pair's values.
+    for (day_key, night_key, start_key, end_key), floored in _SCHEDULE_PAIRS:
+        if any(key in candidate or key in current for key in (day_key, night_key, start_key, end_key)):
+            found += _pair_violations(
+                minimum, maximum, day_key, night_key, end_key,
+                eff(day_key, day), eff(night_key, night),
+                int(eff(start_key, start)), int(eff(end_key, end)),
+                floored=floored,
+            )
     return found
 
 
