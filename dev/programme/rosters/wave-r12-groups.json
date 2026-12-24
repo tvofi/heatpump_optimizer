@@ -5171,7 +5171,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "753dab77fcfb75f32709cc70974715ce3a98ce45",
+    "commit": "5c977e21b367d329938e1f0bdc8108fb65a5c280",
     "last_step": null,
     "next_step": "build at round 12's start",
     "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
