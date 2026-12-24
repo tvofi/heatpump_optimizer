@@ -18,7 +18,7 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.core import HomeAssistant
 
-from . import mixing_valve, off_restore
+from . import fault_hold, mixing_valve, off_restore
 from .entry_config import EntryConfig
 from .freq_control import FrequencyWatchdog, stands_down_on_off
 from .inputs import number_reading, read_setpoint, write_setpoint, write_setpoint_c
@@ -71,6 +71,7 @@ _register_number_restore(VALVE_RESTORE, lambda c: c.mixing_valve_write_entity, _
 
 
 async def async_release_on_off(hass: HomeAssistant, entry: Any, config: Any) -> None:
-    """Hand back a frequency an earlier release wrote on a compressor declared on/off (D12-s3-05)."""
-    if stands_down_on_off(config):
+    """Hand back a frequency an earlier release wrote on a compressor declared on/off (D12-s3-05),
+    held as every write is while a fault is latched."""
+    if stands_down_on_off(config) and not fault_hold.held(entry):
         await off_restore.async_restore(hass, entry, config, "on_off", only={FREQUENCY_RESTORE: True})

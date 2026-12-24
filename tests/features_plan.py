@@ -1118,7 +1118,7 @@ R.check(
 # D12-s3-05: a compressor declared on/off has no frequency to command, so a
 # stored control mode only observes, and what an earlier release wrote is
 # handed back in the next cycle with nobody asked.
-from heatpump_optimizer import number_restore as _rb_nr, off_restore as _rb_or  # noqa: E402
+from heatpump_optimizer import fault_hold as _rb_fh, number_restore as _rb_nr, off_restore as _rb_or  # noqa: E402
 
 
 def _rb_onoff(**declared):
@@ -1162,19 +1162,24 @@ R.check(
 
 
 
-def _rb_cycle_hand_back(**declared):
-    """A record an earlier release armed, then one cycle: what was written, what is still armed."""
+def _rb_cycle_hand_back(fault=False, **declared):
+    """A record an earlier release armed, then one cycle: what was written, why it was restored."""
     c = _rb_freq(**declared)
     _rb_asyncio.run(_rb_or.async_arm(c.hass, c.entry, c._config, _rb_nr.FREQUENCY_RESTORE))
-    _rb_asyncio.run(c._apply_action())
+    real, _rb_fh.held = _rb_fh.held, lambda _entry: fault
+    try:
+        _rb_asyncio.run(c._apply_action())
+    finally:
+        _rb_fh.held = real
     return _rb_sent(c)[:1], _rb_or.diagnostics(c.entry)["last_restore"]
 
 
 _rb_hb = [_rb_cycle_hand_back(compressor_modulation=m) for m in ("on_off", "modulating")]
+_rb_hb.append(_rb_cycle_hand_back(fault=True, compressor_modulation="on_off"))
 R.check(
     "the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, "
-    "a modulating one's cycle restores nothing",
-    _rb_hb[0] == ([45.0], "on_off") and _rb_hb[1][1] is None,
+    "a modulating one's cycle restores nothing; a latched fault holds it as it holds every write",
+    _rb_hb[0] == ([45.0], "on_off") and _rb_hb[1][1] is None and _rb_hb[2] == ([], None),
     repr(_rb_hb),
 )
 from heatpump_optimizer import freq_control as _rb_fc  # noqa: E402
