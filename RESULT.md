@@ -127,7 +127,7 @@ instrument: Show the gh call-log shim refusing its own fixtures rc=0
 instrument: Show the cloud setup profile refusing its own fixtures rc=0
 instrument: Show the state-doc writer refusing its own fixtures rc=0
 instrument: Show the outside-contributor contract (tools/pr/outside.py) refusing its own fixtures rc=0
-instrument: Show the tick loop refusing its own fixtures <nr>
+instrument: Show the tick loop refusing its own fixtures rc=0
 instrument: Show the heartbeat andon refusing its own fixtures <nr>
 instrument: Show the beat's job rows refusing their own fixtures <nr>
 instrument: Show the selftest-absorb beat row absorbing main's red runs at the tip and refusing its fixtures <nr>
