@@ -386,21 +386,21 @@
         "data_description": {
           "prefill_device": "Pumpun oma laite. Sen entiteetit yhdistetään asetuksiin kyseisen integraation julkaistujen määrittelyjen mukaan tai niiden nimien perusteella, kun mitään ei ole julkaistu - ei laitteesi lukemasta - joten tarkista ehdotukset ennen niiden säilyttämistä. Jätä tyhjäksi jatkaaksesi asennusta ilman esitäyttöä.",
           "dhw_setpoint": "Ehdotus laitteen käyttöveden asetusarvon entiteetistä, joka tunnistettiin julkaistusta määrittelystä tai nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo ensin.",
-          "dhw_min_temperature": "Ehdotus laitteen käyttöveden säästöasetusarvon entiteetistä, joka tunnistettiin julkaistusta määrittelystä tai nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo.",
+          "dhw_min_temperature": "Ehdotus laitteen käyttöveden säästöasetusarvon entiteetistä, joka tunnistettiin nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo.",
           "dhw_windows": "Luettu pumpun käyttöveden aikataulun alku- ja loppurekistereistä (02C8H, 02C9H), kukin tunti kerrottuna 256:lla plus minuutit, vain kun kyseiselle aikataululle on asetettu päivä. Lämpimän veden aikajakson tallentaminen tähän ottaa lämpimän veden suunnittelun käyttöön, kuten Lämmin vesi -sivullakin.",
-          "dhw_legionella_temperature": "Ehdotus laitteen legionellan asetusarvon entiteetistä, joka tunnistettiin julkaistusta määrittelystä tai nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo ensin.",
+          "dhw_legionella_temperature": "Ehdotus laitteen legionellan asetusarvon entiteetistä, joka tunnistettiin nimestä; arvo otetaan sellaisena kuin entiteetti sen näyttää. Tarkista arvo ensin.",
           "dhw_legionella_interval_days": "Seitsemän päivää jaettuna pumpun legionella-aikataulussa (02CAH) asetettujen päivien määrällä, pyöristettynä alaspäin.",
           "silent_mode_windows": "Luettu pumpun yötilan alku- ja loppurekistereistä (0206H, 0207H), kukin tunti kerrottuna 256:lla plus minuutit.",
           "silent_mode_power_fraction": "Osuus lämpöpumpun enimmäissähkötehosta, jolla se vielä toimii äänettömän tilan aikataulun aikana. 1,0 ei rajoita mitään. Liukusäädin pysähtyy samaan alarajaan kuin mitattu kapasiteettiraja, joten tämä voi karsia suunnitelmaa mutta ei koskaan jättää taloa ilman lämpöä.",
-          "heat_pump_max_power": "Ehdotus laitteen nimelliskapasiteetin entiteetistä, joka tunnistettiin julkaistusta määrittelystä tai nimestä ja luetaan lämmön kW:na, jaettuna voimassa olevalla nimellis-COP:lla. Tarkista arvo.",
+          "heat_pump_max_power": "Ehdotus laitteen nimelliskapasiteetin entiteetistä, joka tunnistettiin nimestä ja luetaan lämmön kW:na, jaettuna voimassa olevalla nimellis-COP:lla. Tarkista arvo.",
           "space_setpoint_unit": "Ehdotetaan menoveden lämpötilaksi, kun pumpun ohjaustilan rekisteri (100DH) on vesilämpötilan ohjaus.",
           "mixing_valve_write_target_kind": "Ehdotetaan menoveden lämpötilaksi vesilämpötilan ohjauksessa, vain jos rakennussivun sitä varten vaatima kaksivyöhykemalli on määritetty.",
-          "compressor_freq_sensor": "Laitteen kompressorin taajuuden anturi, joka tunnistettiin julkaistusta määrittelystä tai nimestä; ehdotetaan vain, kun tämä paikka on tyhjä. Tarkista, että se näyttää todellisen taajuuden.",
+          "compressor_freq_sensor": "Laitteen kompressorin taajuuden anturi, joka tunnistettiin nimestä; ehdotetaan vain, kun tämä paikka on tyhjä. Tarkista, että se näyttää todellisen taajuuden.",
           "outdoor_temp_entity": "Lämpöpumpun ulkoilman lämpötila-anturi, ehdotetaan vain, kun tämä paikka on tyhjä.",
           "dhw_temp_entity": "Lämpöpumpun käyttövesivaraajan lämpötila-anturi, ehdotetaan vain, kun tämä paikka on tyhjä.",
           "heat_pump_supply_temp_entity": "Lämpöpumpun lähtevän veden lämpötilan (T1) anturi, ehdotetaan vain, kun tämä paikka on tyhjä.",
           "heat_pump_return_temp_entity": "Lämpöpumpun tulevan veden lämpötilan (Tw-in) anturi, ehdotetaan vain, kun tämä paikka on tyhjä.",
-          "heat_pump_capacity_limited_entity": "Laitteen yötilan (taajuuden alennus) entiteetti, joka tunnistettiin julkaistusta määrittelystä tai nimestä; ehdotetaan vain, kun tämä paikka on tyhjä. Se voi olla yötilan päälle kytkevä kytkin eikä anturi, joka kertoo tilan olevan aktiivinen, joten tarkista se.",
+          "heat_pump_capacity_limited_entity": "Laitteen yötilan (taajuuden alennus) kytkin, joka tunnistettiin julkaistusta määrittelystä; ehdotetaan vain, kun tämä paikka on tyhjä. Se on yötilan päälle kytkevä kytkin eikä anturi, joka kertoo tilan olevan aktiivinen, joten tarkista se.",
           "heat_pump_fault_entity": "Pumpun vikahälytys (Tuya-integraation Fault Alarm, GCHV-paketin HP Alarm), ehdotetaan vain, kun tämä paikka on tyhjä. Sen säilyttäminen keskeyttää optimoijan oppimisen pumpun ilmoittaessa viasta ja hylkää virheellisen käyttökytkinmittauksen. Kun Vikalukitus on päällä (oletus), 10 minuuttia päällä ollut vika keskeyttää myös ohjauksen, kunnes se poistuu. GCHV-hälytysrekisterit ilmoittavat myös ei-estäviä varoituksia, jotka luetaan tässä myös vikana.",
           "heat_pump_fault_text_entities": "Pumpun vikakuvausanturi (Tuya-integraation Fault Description), ehdotetaan vain, kun tämä paikka on tyhjä. Kunkin vian koodit, alku ja loppu tallennetaan sitten kohtaan Lataa diagnostiikkatiedot."
         }
@@ -2619,7 +2619,7 @@
     },
     "pump_fault_hold": {
       "title": "Lämpöpumppu ilmoittaa viasta; suunnitelma on keskeytetty",
-      "description": "{entity} on ilmoittanut viasta ajasta {since} lähtien. Kunnes se poistuu, optimoija lakkaa muuttamasta pumpun tilaa ja asetusarvoja eikä sammuta sitä; tämä ilmoitus poistuu sitten itsestään. Lue vikakoodi pumpun omalta näytöltä tai sovelluksesta. Jos haluat kytkeä pumpun käsin, kytke ensin Optimoija aktiivinen pois, tai optimoija kytkee sen takaisin päälle vähimmäistauon jälkeen, seuraavalla suunnitelma-askeleella tai suunnittelukierroksella, joka tarvitsee pumppua."
+      "description": "{entity} on ilmoittanut viasta ajasta {since} lähtien. Kunnes se poistuu, optimoija lakkaa muuttamasta pumpun tilaa ja asetusarvoja eikä sammuta sitä; tämä ilmoitus poistuu sitten itsestään. Lue vikakoodi pumpun omalta näytöltä tai sovelluksesta. Jos haluat kytkeä pumpun käsin, kytke ensin Optimoija aktiivinen pois, tai optimoija kytkee sen takaisin päälle vähimmäistauon jälkeen, seuraavalla suunnittelukierroksella, joka tarvitsee pumppua, tai aiemmin, kun suunnitelma vaihtaa sen pois-tilasta päälle."
     },
     "pump_mode_cooling_cool": {
       "title": "Lämpöpumpun tila on jäähdytys, vaikka suunnitelma pyytää lämpöä",
@@ -3589,7 +3589,7 @@
     },
     "factory_reset": {
       "name": "Palauta tehdasasetukset",
-      "description": "Palauta yhden lämpöpumpun asetukset, opitut arvot tai molemmat tuoreen asennuksen tilaan. Anturit ja muut määritetyt entiteetit, vyöhykkeen, lämmönluovuttimien, varaajan, venttiilin ja kattilan asettelu, hintalähde, aurinkoennusteen lähde, lämmityskäyrän MQTT-asetukset, pääsulake, säästökirjanpito ja laskutetut huiput säilytetään. Ensin otetaan tilannekuva, ja Palauta opittu tilannekuva kumoaa palautuksen seuraavaan viikkotilannekuvaan asti. Integraatio lataa itsensä uudelleen ja suunnittelee heti uudelleen. Vain ylläpitäjä voi ajaa tämän toiminnon.",
+      "description": "Palauta yhden lämpöpumpun asetukset, opitut arvot tai molemmat tuoreen asennuksen tilaan. Anturit ja muut määritetyt entiteetit, vyöhykkeen, lämmönluovuttimien, varaajan, venttiilin ja kattilan asettelu, hintalähde, aurinkoennusteen lähde, lämmityskäyrän MQTT-asetukset, pääsulake, säästökirjanpito, laskutetut huiput, toimintatila ja huonelämmönlähteestä opittu säilytetään. Ensin otetaan tilannekuva, ja Palauta opittu tilannekuva kumoaa palautuksen seuraavaan viikkotilannekuvaan asti. Integraatio lataa itsensä uudelleen ja suunnittelee heti uudelleen. Vain ylläpitäjä voi ajaa tämän toiminnon.",
       "fields": {
         "entry_id": {
           "name": "Määrityskohde",

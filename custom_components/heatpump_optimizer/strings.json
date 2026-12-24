@@ -386,21 +386,21 @@
         "data_description": {
           "prefill_device": "The pump's own device. Its entities are mapped to settings by that integration's published definitions, or by their names where nothing is published - not from a reading of your unit - so check the suggestions before keeping them. Leave it empty to continue setup without the pre-fill.",
           "dhw_setpoint": "Suggested from the device's hot water set-point entity, matched by a published definition or by its name, with the value taken as that entity shows it. Check the value first.",
-          "dhw_min_temperature": "Suggested from the device's economy hot water set-point entity, matched by a published definition or by its name, with the value taken as that entity shows it. Check the value.",
+          "dhw_min_temperature": "Suggested from the device's economy hot water set-point entity, matched by its name, with the value taken as that entity shows it. Check the value.",
           "dhw_windows": "Read from the pump's DHW schedule start and stop registers (02C8H, 02C9H), each hour times 256 plus minute, only while that schedule has a day set. Saving a hot water time frame here turns hot water planning on, as it does on the Hot water page.",
-          "dhw_legionella_temperature": "Suggested from the device's anti-legionella set-point entity, matched by a published definition or by its name, with the value taken as that entity shows it. Check the value first.",
+          "dhw_legionella_temperature": "Suggested from the device's anti-legionella set-point entity, matched by its name, with the value taken as that entity shows it. Check the value first.",
           "dhw_legionella_interval_days": "Seven days divided by the number of days set in the pump's anti-legionella schedule (02CAH), rounded down.",
           "silent_mode_windows": "Read from the pump's night mode start and end registers (0206H, 0207H), each hour times 256 plus minute.",
           "silent_mode_power_fraction": "The share of the heat pump's maximum electrical power it still runs at inside the silent mode schedule. 1.0 caps nothing. The slider stops at the same floor as the measured capacity limit, so this can trim the plan but never leave the house without heat.",
-          "heat_pump_max_power": "Suggested from the device's rated capacity entity, matched by a published definition or by its name and read as kW of heat, divided by the nominal COP in force. Check the value.",
+          "heat_pump_max_power": "Suggested from the device's rated capacity entity, matched by its name and read as kW of heat, divided by the nominal COP in force. Check the value.",
           "space_setpoint_unit": "Suggested as flow when the pump's control mode register (100DH) is water temperature control.",
           "mixing_valve_write_target_kind": "Suggested as flow on water temperature control, only where the two-zone model the building page requires for it is configured.",
-          "compressor_freq_sensor": "The device's compressor frequency sensor, matched by a published definition or by its name, suggested only while this slot is empty. Check that it reads the actual frequency.",
+          "compressor_freq_sensor": "The device's compressor frequency sensor, matched by its name, suggested only while this slot is empty. Check that it reads the actual frequency.",
           "outdoor_temp_entity": "The heat pump's outdoor air temperature sensor, suggested only while this slot is empty.",
           "dhw_temp_entity": "The heat pump's hot water tank temperature sensor, suggested only while this slot is empty.",
           "heat_pump_supply_temp_entity": "The heat pump's leaving water temperature (T1) sensor, suggested only while this slot is empty.",
           "heat_pump_return_temp_entity": "The heat pump's entering water temperature (Tw-in) sensor, suggested only while this slot is empty.",
-          "heat_pump_capacity_limited_entity": "The device's night mode (frequency reduction) entity, matched by a published definition or by its name, suggested only while this slot is empty. It can be the switch that turns night mode on rather than a sensor that says it is active, so check it.",
+          "heat_pump_capacity_limited_entity": "The device's night mode (frequency reduction) switch, matched by a published definition, suggested only while this slot is empty. It is the switch that turns night mode on, not a sensor that says it is active, so check it.",
           "heat_pump_fault_entity": "The pump's fault alarm (the Tuya integration's Fault Alarm, the GCHV package's HP Alarm), suggested only while this slot is empty. Keeping it pauses the optimizer's learning while the pump reports a fault, and discards a duty-switch measurement with a fault in it. With Fault hold on (the default), a fault on for 10 minutes also suspends actuation until it clears. The GCHV alarm registers also report non-blocking warnings, which read as a fault here too.",
           "heat_pump_fault_text_entities": "The pump's fault description sensor (the Tuya integration's Fault Description), suggested only while this slot is empty. Each fault's codes, start and end are then kept for Download diagnostics."
         }
@@ -2619,7 +2619,7 @@
     },
     "pump_fault_hold": {
       "title": "The heat pump reports a fault; the plan is suspended",
-      "description": "{entity} has reported a fault since {since}. Until it clears, the optimizer stops changing the pump's mode and set-points and does not switch it off; this notice then clears itself. Read the fault code on the pump's own display or app. To switch the pump by hand, turn Optimizer active off first, or the optimizer switches it on again after its minimum pause, at the next plan step or planning cycle that asks for the pump."
+      "description": "{entity} has reported a fault since {since}. Until it clears, the optimizer stops changing the pump's mode and set-points and does not switch it off; this notice then clears itself. Read the fault code on the pump's own display or app. To switch the pump by hand, turn Optimizer active off first, or the optimizer switches it on again after its minimum pause, at the next planning cycle that asks for the pump, or earlier where the plan switches it from off to on."
     },
     "pump_mode_cooling_cool": {
       "title": "The heat pump's mode reads cooling while the plan asks for heat",
@@ -3589,7 +3589,7 @@
     },
     "factory_reset": {
       "name": "Reset to Factory Defaults",
-      "description": "Return one heat pump's settings, its learned values, or both to the state of a fresh installation. Sensors and other assigned entities, the zone, emitter, tank, valve and furnace layout, the price source, the solar forecast source, the heat-curve MQTT settings, the main fuse, the savings ledger and the billed peaks are kept. A snapshot is taken first, and Restore learned snapshot undoes the reset until the next weekly snapshot. The integration reloads and plans again straight away. Only an administrator can run this action.",
+      "description": "Return one heat pump's settings, its learned values, or both to the state of a fresh installation. Sensors and other assigned entities, the zone, emitter, tank, valve and furnace layout, the price source, the solar forecast source, the heat-curve MQTT settings, the main fuse, the savings ledger, the billed peaks, the operating mode and what was learned about a room heat source are kept. A snapshot is taken first, and Restore learned snapshot undoes the reset until the next weekly snapshot. The integration reloads and plans again straight away. Only an administrator can run this action.",
       "fields": {
         "entry_id": {
           "name": "Config entry",

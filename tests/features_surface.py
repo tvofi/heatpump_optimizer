@@ -8155,4 +8155,34 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
          _FlConfig.from_mapping({_FL_C.CONF_WOOD_TANK_VOLUME: 50}).wood_tank_volume)
         == (_FL_C.DEFAULT_WOOD_TANK_VOLUME, _FL_C.DEFAULT_HEAT_PUMP_COP_NOMINAL, 50.0))
 
+
+R.section("R12-TEXT-act-wrong-first: each device pre-fill text names the route its suggestion really has")
+# The routes are read from the two tables the resolver reads, and the field a
+# role fills from ``modbus_prefill.infer`` itself. A text that names a route
+# names every real one and no other.
+_PR_WORDS = {  # catalogue -> (a published definition, the entity's name)
+    "strings": ("published definition", "its name"),
+    "en": ("published definition", "its name"),
+    "da": ("offentliggjort definition", "navnet"),
+    "de": ("veröffentlichte Definition", "den Namen"),
+    "fi": ("julkaistusta määrittelystä", "nimestä"),
+    "nb": ("publisert definisjon", "navnet"),
+    "sv": ("publicerad definition", "namnet"),
+}
+_PR_TABLED = {role for table, _sig, _sep in _fl_dp._SOURCES.values() for role, _scale in table.values()}
+_PR_REAL = {
+    field: (role in _PR_TABLED, role in _nmp.ROLE_FILTERS)
+    for role in _PR_TABLED | set(_nmp.ROLE_FILTERS)
+    for field in _fl_mp.infer({role: ("sensor.x", "5", 1.0)}, {})
+}
+_PR_FILES = [_SP_PKG / "strings.json", *sorted((_SP_PKG / "translations").glob("*.json"))]
+R.check("every shipped catalogue has its two route phrases here", {p.stem for p in _PR_FILES} == set(_PR_WORDS))
+for _pr_p in _PR_FILES:
+    _pr_texts = _fl_json.loads(_pr_p.read_text(encoding="utf-8"))["config"]["step"]["device_prefill"]["data_description"]
+    _pr_named = {field: tuple(word in _pr_texts[field] for word in _PR_WORDS[_pr_p.stem]) for field in _PR_REAL}
+    _pr_wrong = {f: (named, _PR_REAL[f]) for f, named in _pr_named.items() if any(named) and named != _PR_REAL[f]}
+    R.check(f"{_pr_p.stem}: six device pre-fill texts name a route, each the real one",
+            not _pr_wrong and sum(any(named) for named in _pr_named.values()) == 6,
+            f"(definition, name) told vs real: {_pr_wrong}")
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
