@@ -70,3 +70,4 @@
 22:11:39 KILLED custom_components/heatpump_optimizer/slot_drivers.py:88 GUARD_OFF by tests/guard_pins.py (15s): R11-MUTPIN-optimizer 43242c56 space step at the threshold is idle; R11-MUTPIN-optimizer ac6d90d7 short room series read at its end
 22:13:22 harmless comment under tests/features_model.py: LIVES 174s
 22:13:22 KILLED custom_components/heatpump_optimizer/optimizer.py:6533 CLAMP_DROP by tests/features_model.py (39s): flat-price 2z unvalved: a warmer start still held at the end is not debited
+22:13:56 KILLED custom_components/heatpump_optimizer/plan_slots.py:54 GUARD_OFF by tests/features_model.py (138s): #4707 the space plan carries the solve's export price only under surplus (None)
