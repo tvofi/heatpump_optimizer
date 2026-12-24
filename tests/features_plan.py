@@ -8997,6 +8997,14 @@ R.check("past the end of a short list a price, a space power and a hot-water pow
 _pub_empty = solved_slice(_pub_with(_pub_res, timestamps=[]), **_pub_args)
 R.check("a plan with no step publishes two empty plans and an empty schedule",
         (_pub_empty["space_plan"], _pub_empty["dhw_plan"], _pub_empty["schedule"]) == ({}, {}, []), "")
+_pub_coord = _t2_coord(two_zone_mode="on")
+_pub_coord._opt_config.time_step_minutes, _pub_coord._dhw_accuracy = 18, _pub_acc
+_pub_live, _pub_cool = (plan_views_of(_pub_coord, _pub_res, {"power": 1.0, "heat_pump_on": True}, cooling=c) for c in (False, True))
+_pub_bare = solved_slice(_pub_res, **{**_pub_args, "source_field": {}})
+R.check("the coordinator hands over its own step, plant, tank record, running action and cooling mode",
+        _pub_live == {k: _pub_bare[k] for k in _pub_live}
+        and [r["heat_price"] for v in _pub_cool.values() for r in v["forecast"]] == [None] * 6,
+        str({k: v for k, v in _pub_live.items() if v != _pub_bare[k]}))
 _pub_none = _pub.unsolved_payload()
 R.check("a payload with no solve carries a solved one's keys, why_now aside, each inert",
         set(_pub_none) == set(_pub_want) - {"why_now"} and _pub_none == {
