@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Optionale Szenario-Einsparung konfigurieren"
         },
         "data_description": {
-          "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsanzeigenamen verwenden den Titel dieses Eintrags (Standard Heat Pump Optimizer); verwenden Sie für mehrere Einträge unterschiedliche Titel (Home Assistant hängt _2 an die Entitäts-IDs eines zweiten Eintrags an).",
+          "name": "Der Titel dieses Eintrags unter Geräte & Dienste. Entitätsanzeigenamen verwenden den Titel dieses Eintrags (Standard Heat Pump Optimizer, angezeigt als Wärmepumpen-Optimierer); verwenden Sie für mehrere Einträge unterschiedliche Titel (Home Assistant hängt _2 an die Entitäts-IDs eines zweiten Eintrags an).",
           "price_source": "Tibber verwendet dein API-Token. Entität liest einen Preissensor aus Home Assistant, z. B. Nord Pool.",
           "tibber_token": "Wird verwendet, um deine stündlichen Strompreise abzufragen. Erstelle eines unter developer.tibber.com. Unverändert lassen, solange es sich nicht geändert hat. Nicht erforderlich, wenn die Preisquelle eine Entität ist.",
           "price_entity": "Erforderlich, wenn die Preisquelle eine Entität ist. Typische Attribute sind raw_today und raw_tomorrow.",
@@ -2658,6 +2658,54 @@
       "title": "Die Wärmepumpe kann das Warmwasser-Minimum nicht halten",
       "description": "Das Warmwasser-Minimum beträgt {floor} °C, aber bei einer Starthysterese von {hysteresis} K startet die Wärmepumpe eine Ladung erst, wenn der Speicher unter {start} °C liegt (ihr Ziel von {target} °C abzüglich der Hysterese). Der Plan setzt keine Ladung an, die die Pumpe nicht starten würde, und zeigt daher den Speicher vor jeder Ladung unter das Minimum fallen. Senke das Warmwasser-Minimum auf {start} °C oder weniger, erhöhe den Warmwasser-Sollwert oder verringere die Hysterese an der Wärmepumpe."
     },
+    "plan_below_comfort_floor": {
+      "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Mehr als eine Begrenzung hält die Wärmepumpe zurück, oder der Plan kann nicht erkennen, welche. Die ihm bekannten Begrenzungen stehen im Attribut floor_breach_causes des Plansensors. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_comfort_floor_idle_fuse": {
+      "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Der Sicherungswächter hält die Wärmepumpe zurück: Das restliche Haus lässt zu wenig von der Hauptsicherung übrig. Verschiebe andere Lasten in andere Stunden oder prüfe die Größe der Hauptsicherung in den Optionen. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_comfort_floor_idle_silent_mode": {
+      "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Eine Ruhezeit oder der eigene Nachtmodus-Zeitplan der Pumpe hält die Wärmepumpe zurück. Verkürze die Zeit oder erhöhe die im Flüstermodus verbleibende Leistung. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_comfort_floor_idle_capacity": {
+      "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Die gemessene Wärmepumpenleistung hält den Plan zurück: Mehr hat die Wärmepumpe bei diesem Wetter bisher nicht geliefert. In den kältesten Stunden kann eine andere Wärmequelle nötig sein. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_comfort_floor_quiet_off": {
+      "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Eine Auszeit hält die Wärmepumpe zurück. Verkürze oder verschiebe sie. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_comfort_floor_pump_mode": {
+      "title": "Der Plan lässt das Haus unter die Komfortuntergrenze fallen",
+      "description": "Im Plan für {name} liegt das Haus innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Komfortuntergrenze. Die Betriebsart der Wärmepumpe blockiert dieses Heizen. Ändere die Betriebsart an der Wärmepumpe. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_hot_water_floor": {
+      "title": "Der Plan lässt das Warmwasser unter sein Minimum fallen",
+      "description": "Im Plan für {name} liegt das Warmwasser innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Temperatur, die es halten muss. Mehr als eine Begrenzung hält die Wärmepumpe zurück, oder der Plan kann nicht erkennen, welche. Die ihm bekannten Begrenzungen stehen im Attribut floor_breach_causes des Plansensors. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_hot_water_floor_idle_fuse": {
+      "title": "Der Plan lässt das Warmwasser unter sein Minimum fallen",
+      "description": "Im Plan für {name} liegt das Warmwasser innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Temperatur, die es halten muss. Der Sicherungswächter hält die Wärmepumpe zurück: Das restliche Haus lässt zu wenig von der Hauptsicherung übrig. Verschiebe andere Lasten in andere Stunden oder prüfe die Größe der Hauptsicherung in den Optionen. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_hot_water_floor_idle_silent_mode": {
+      "title": "Der Plan lässt das Warmwasser unter sein Minimum fallen",
+      "description": "Im Plan für {name} liegt das Warmwasser innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Temperatur, die es halten muss. Eine Ruhezeit oder der eigene Nachtmodus-Zeitplan der Pumpe hält die Wärmepumpe zurück. Verkürze die Zeit oder erhöhe die im Flüstermodus verbleibende Leistung. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_hot_water_floor_idle_capacity": {
+      "title": "Der Plan lässt das Warmwasser unter sein Minimum fallen",
+      "description": "Im Plan für {name} liegt das Warmwasser innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Temperatur, die es halten muss. Die gemessene Wärmepumpenleistung hält den Plan zurück: Mehr hat die Wärmepumpe bei diesem Wetter bisher nicht geliefert. In den kältesten Stunden kann eine andere Wärmequelle nötig sein. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_hot_water_floor_quiet_off": {
+      "title": "Der Plan lässt das Warmwasser unter sein Minimum fallen",
+      "description": "Im Plan für {name} liegt das Warmwasser innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Temperatur, die es halten muss. Eine Auszeit hält die Wärmepumpe zurück. Verkürze oder verschiebe sie. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
+    "plan_below_hot_water_floor_pump_mode": {
+      "title": "Der Plan lässt das Warmwasser unter sein Minimum fallen",
+      "description": "Im Plan für {name} liegt das Warmwasser innerhalb der geplanten Stunden bis zu {shortfall} °C unter der Temperatur, die es halten muss. Die Betriebsart der Wärmepumpe blockiert dieses Heizen. Ändere die Betriebsart an der Wärmepumpe. Dieser Hinweis verschwindet, wenn sich der Plan erholt."
+    },
     "scenario_external_offer": {
       "title": "Optionale Szenario-Quelle erkannt: ha-nuclear-whatif",
       "fix_flow": {
@@ -2685,6 +2733,11 @@
           "scenario_invalid_number": "Gib einen Währungsumrechnungsfaktor zwischen 0.001 und 1000 ein."
         }
       }
+    }
+  },
+  "device": {
+    "heat_pump_optimizer": {
+      "name": "Wärmepumpen-Optimierer"
     }
   },
   "entity": {
@@ -2976,6 +3029,7 @@
               "plan_writes_power": "Konfiguriert: Der Plan schreibt die Leistung selbst, der Zähler gibt sie nur wieder",
               "awaiting_probe": "Konfiguriert: Die Obergrenzen-Messung hat noch zu wenige Messwerte",
               "lapsed": "Konfiguriert: Die Messung der Obergrenzen-Messung ist zu alt",
+              "contradicted": "Konfiguriert: Die Messwerte der Obergrenzen-Messung widersprechen sich; die Hauslast hat einige begrenzt",
               "not_below_configured": "Konfiguriert: Das gemessene Maximum stimmt damit überein",
               "measured_below_configured": "Gemessen: Die Pumpe zieht deutlich weniger als ihr konfiguriertes Maximum"
             }
