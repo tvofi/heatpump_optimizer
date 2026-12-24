@@ -100,3 +100,4 @@
 1798116378 HB merged batch-b tip 4623d0ed clean; predictor clean against main 4230235a. For you: batch-b itself reddens tests/entities.py 'R12 N-log-flood barrier owners' (price_model.series_error calls prices_from_entity_state with no owner), and is 780 unpinned vs cap 779
 1798116390 HB alive
 1798116995 HB alive
+1798117599 HB alive
