@@ -8,3 +8,4 @@
 1798152068 CKPT stable arm: a4 all ok, log:no_integration_traceback FAIL (6 tracebacks, reading). floor arm: scipy/threadpoolctl were missing in venv (env); installed manifest reqs, rerunning floor snapshot 66e00c14434b
 1798152854 INBOX acked through 1
 1798152861 CKPT NOTE received: venv recipe goes in RESULT.md; floor rerun still running snapshot e3ff2c3dfbf2
+1798155268 CKPT floor rerun relaunched (earlier rerun never started); waiting snapshot de5991a260a0
