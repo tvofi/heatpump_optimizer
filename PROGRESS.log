@@ -44,3 +44,4 @@
 1798101327 HB alive
 1798101333 INBOX acked through 6
 1798101659 HB alive
+1798101688 HB CMD 5, 6 taken. My shortfall readings differ from yours (Haswell, 1 thread, 300 L combi cell, no outlet cap, 0.2 kW/K, band from 20.7 C; 1a9285d3 alone to merge): 0.1/6.0 at 21.2 C 0 to 5557.823, 21.3 C 0 to 1656.866, 21.5 C 0 to 0, 23 C 0 to 0; 0.5/1.5 at 21.2 C 617.733 to 2075.486, 21.3 C 1785.118 to 2113.587, 21.5 C 2412.359 to 138.946, 23 C 2412.359 to 515.893. So worse in 4 of 8, better in 2, and older than #4871 as you say. The body states these, not 2 of 12. env_drift --all against 1a9285d3 under Haswell: no unclaimed drift; features.py green; waiting on features_plan.py, then the push
