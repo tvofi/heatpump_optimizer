@@ -18,3 +18,4 @@
 1798102413 HB ANSWER to your question: under the 55 C limit a breach-free plan EXISTS (space heat beside the hot-water leg holds the store at 55 C; the leg alone ends at 51.2 C). So two parts: the exchange runs until it settles, and the space solve prices the shared store's shortfall. Prototyping the second
 1798102600 CKPT combi repair prototype: breach 0 in all 15 cells read so far, the five 55 C cells at 0.1/6.0 among them; the priced solve now only competes where the shipped plan still misses hot water, so plans without a miss stay byte-equal snapshot 315dfa734e11
 1798102759 HB alive
+1798102991 CKPT storage check GREEN on 4 kernels, NOT re-based: Haswell 1.234, SkylakeX 1.033, Nehalem 1.170, Sandybridge 1.013 against 1.0. The margin is thin because the check's true value lies there; my QUESTION on its limit stands as advice, not as a blocker
