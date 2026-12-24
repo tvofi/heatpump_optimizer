@@ -7,3 +7,4 @@
 1798145102 CKPT heartbeat: entities.py still running at 20:43 snapshot c54e2b3c14ed
 1798145161 HB alive
 1798145806 HB alive
+1798145825 CKPT DONE: tests/entities.py at 37ae88a3 rc=1 (2 of 3332 checks failed per log); logs and RESULT.md pushed to ciproxy/batchb-37ae88a3-entities snapshot 0b5ced956d36
