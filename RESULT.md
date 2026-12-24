@@ -12,10 +12,10 @@ commands and rc:
   guard_pins rc=rc=0 :: python3 tests/guard_pins.py
   debug_collect rc=rc=0 :: python3 tests/debug_collect.py
   finite_boundary rc=rc=0 :: python3 tests/finite_boundary.py
-  class_ratchet rc=NOT RUN :: python3 tests/class_ratchet.py
+  class_ratchet rc=rc=0 :: python3 tests/class_ratchet.py
   layout rc=NOT RUN :: python3 tests/layout.py
   deployment_shape rc=NOT RUN :: python3 tests/deployment_shape.py
   env_drift_all rc=NOT RUN :: python3 tests/env_drift.py --all origin/main
   arch_score rc=NOT RUN :: python3 tests/arch_score.py
 FAIL lines:
-VERDICT: RUNNING class_ratchet
+VERDICT: RUNNING layout
