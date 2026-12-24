@@ -9,3 +9,4 @@
 1798148619 CKPT running tests/dst_checks.py at head snapshot aa0f524167b3
 1798148716 CKPT published: r12: derive_closures at head rc= snapshot 60a74054f745
 1798148720 CKPT running tests/layout.py at head snapshot 0fd22ce72a44
+1798148748 CKPT published: r12: derive_closures at head rc= snapshot 9dd1d9ff5f6f
