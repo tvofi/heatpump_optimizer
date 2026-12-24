@@ -115,7 +115,7 @@ instrument: Show the resume renderer refusing its own fixtures rc=0
 instrument: Show the review packet refusing its own fixtures rc=0
 instrument: Show the review carry deciding its own fixtures rc=0
 instrument: Show the roster editor refusing its own fixtures rc=0
-instrument: Show the roster-ops mutation harness pinning its own plants <nr>
+instrument: Show the roster-ops mutation harness pinning its own plants rc=0
 instrument: Show the stamp round-close mutation harness pinning its own plants <nr>
 instrument: Show the ledger mutation harness pinning its own plants <nr>
 instrument: Show the mandate-guard mutation harness pinning its own plants <nr>
