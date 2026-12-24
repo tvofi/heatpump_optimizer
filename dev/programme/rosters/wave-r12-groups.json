@@ -5278,7 +5278,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": "145018f7004e16daae0ccbbf437614e32c9e4591",
+    "commit": "ed38a597b5ef52e09d081ccb682a052ace4159f8",
     "last_step": null,
     "next_step": "fixer at round 12's start",
     "note": "ACCEPT, round-11 round-end triage (PR 4344); owner ruling 2026-12-19: gates_finders false",
