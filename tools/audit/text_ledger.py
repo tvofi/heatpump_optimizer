@@ -21,8 +21,9 @@ The ledger is TSV with the header `unit line kind command result verdict truth`:
 unverifiable), `truth` filled when the verdict is not true; a no-claim row carries verdict `-`.
 `check` prints RESULT lines (units, rows, claims, each verdict, unrowed, orphan, malformed) and
 exits 1 on any unrowed unit, orphan row or malformed row, naming each. `--plant` re-enumerates
-with one sentence planted in a copy of the first file and exits 1 unless that unit is refused as
-unrowed: the per-seat null control that an omission is visible.
+with one sentence planted in a copy of the first file whose plant yields a unit
+under the dimension and exits 1 unless that unit is refused as unrowed: the
+per-seat null control that an omission is visible.
 
 `outline` prints the structure D5.md steps 1 and 2 judge, one row per item: a `document` row for each
 Markdown or HTML file, a `heading` row (`h<n> <text>`) for each heading and a `link` row for each link or
@@ -203,9 +204,12 @@ def scan_c_like(text, hash_comments):
             j, start = i + 1, line
             while j < n and text[j] != c:
                 if text[j] == "\\":
+                    if j + 1 < n and text[j + 1] == "\n":
+                        line += 1
                     j += 1
                 elif text[j] == "\n":
                     if c != "`" and not hash_comments:
+                        line += 1
                         break
                     line += 1
                 j += 1
@@ -356,8 +360,13 @@ def run_check(root, files, dim, ledger_text, do_plant, out=print):
         out(f"   malformed {u}: {why}")
     rc = 1 if (unrowed or orphan or malformed) else 0
     if do_plant and files:
-        f0 = files[0]
-        planted = [u for u in units_of(f0, plant(f0, read(root, f0)), dim) if u[0] not in {x[0] for x in units}]
+        existing = {x[0] for x in units}
+        f0, planted = files[0], []
+        for cand in files:
+            got = [u for u in units_of(cand, plant(cand, read(root, cand)), dim) if u[0] not in existing]
+            if got:
+                f0, planted = cand, got
+                break
         refused = bool(planted) and not set(u[0] for u in planted) & {r[0] for r in rows}
         out(f"RESULT plant_refused={int(refused)} planted_units={len(planted)} in {f0}")
         rc |= 0 if refused else 1
@@ -404,6 +413,18 @@ def self_test():
             ("c/card.js", "comment", "// card comment\n// continued") in k5 and any(t.startswith("/* block") for _, _, t in k5))
         sh = sorted(t for f, _, t in k5 if f == "t/run.sh")
         arm("D5 shell: shebang, quoted # and ${#} are not comments", sh == ["# does a thing", "# trailing"])
+        # #4551: every reported line holds the reported text, over each way a string meets a newline.
+        lost = []
+        cases = [(q + body + end, False) for q in "'\"`" for body in ("x", "x\\\ny", "x\\\\", "\\\n", "x\\\r\n", "")
+                 for end in (q, "") if q != "`" or end] + [("'a\nb'", True), ('"a\\\nb"', True), ("`a\nb`", False)]
+        for lit, sh_like in cases:
+            mark = "# c" if sh_like else "// c"
+            src = f"a={lit}\n{mark}\nb={lit}\n{mark}2\n"
+            want = [(n, t) for n, t in enumerate(src.split("\n"), 1) if t.startswith(mark)]
+            if [(ln, t) for ln, _, t in scan_c_like(src, sh_like)[0]] != want:
+                lost.append(src)
+        lost += [t for t in ('// c\na = "x\\', "// c\na = 'x") if scan_c_like(t, False)[0] != [(1, "comment", "// c")]]
+        arm(f"a comment after an unterminated string or an escaped newline keeps its line ({len(cases)} spellings)", not lost)
         files6 = ["docs/a.md", "c/strings.json", "c/mod.py", "c/card.js", "img/x.png"]
         good = "\n".join(["\t".join(HEADER)] + [
             "\t".join([u[0], str(u[1]), "claim", "grep -n x const.py", "x = 1", "true", ""]) if i % 2 else
@@ -443,6 +464,24 @@ def self_test():
             and outline("c/mod.py", files["c/mod.py"]) == [])
         same = [u[0] for u in units_of("docs/a.md", "\n\n" + files["docs/a.md"], "D6") if u[2] != "code"]
         arm("ids survive a line move", same == [u[0] for u in u6 if u[0].startswith("docs/a.md") and u[2] != "code"])
+        # D5-s8-07 (#3770): escaped newline and unterminated non-template string keep line numbers exact.
+        c_esc, _ = scan_c_like('a = "x\\\ny";\n// after esc\n', False)
+        c_brk, _ = scan_c_like('a = "x\ny";\n// after brk\n', False)
+        arm("scan_c_like preserves line numbers across escaped and line-broken strings",
+            c_esc == [(3, "comment", "// after esc")] and c_brk == [(3, "comment", "// after brk")])
+        # D5-s2-07 (#3761): --plant skips a leading file whose plant yields no D5 unit (README.md).
+        u5_md = enumerate_units(root, ["docs/a.md", "c/card.js"], "D5")
+        l5_md = "\n".join(["\t".join(HEADER)] + [f"{u[0]}\t{u[1]}\tno-claim\t-\t-\t-\t-" for u in u5_md])
+        sink = []
+        rc_skip = run_check(root, ["docs/a.md", "c/card.js"], "D5", l5_md, True, sink.append)
+        arm("D5 --plant skips a non-yielding leading file and plants into the next yielding file",
+            rc_skip == 0 and any("RESULT plant_refused=1" in s and "in c/card.js" in s for s in sink))
+        u5_only_md = enumerate_units(root, ["docs/a.md"], "D5")
+        l5_only_md = "\n".join(["\t".join(HEADER)] + [f"{u[0]}\t{u[1]}\tno-claim\t-\t-\t-\t-" for u in u5_only_md])
+        sink = []
+        rc_none = run_check(root, ["docs/a.md"], "D5", l5_only_md, True, sink.append)
+        arm("D5 --plant still refuses when no file yields a planted unit",
+            rc_none == 1 and any("RESULT plant_refused=0 planted_units=0 in docs/a.md" in s for s in sink))
     print("\n".join(results))
     print(f"text_ledger self-test: {len(results)} checks, {sum(r.startswith('   FAIL') for r in results)} failed")
     return 0 if ok else 1

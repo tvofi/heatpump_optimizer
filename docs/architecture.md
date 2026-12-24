@@ -148,6 +148,7 @@ custom_components/heatpump_optimizer/
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
+├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
@@ -220,6 +221,8 @@ custom_components/heatpump_optimizer/
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
+├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
+│                         #   length; and the older step of two floors
 ├── room_source.py        # Room-side heat sources outside the hydronic loop (#4244)
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
 ├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload

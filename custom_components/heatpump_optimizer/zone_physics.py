@@ -1,0 +1,511 @@
+"""The zone physics: how the air and the slab of any number of zone groups move in a step.
+
+The groups' air is coupled group to group, and each slab to its own air. The
+step solves all of them together, implicitly (backward Euler), so it is
+monotone at any step length and any mass: no group leaves the envelope of its
+neighbours, its slab, the outdoor air and its own heat. ``StepOperators`` holds
+the solve, factored once per horizon step and shared by every row of a batch.
+
+The plant stays outside it. ``simulate_nzone`` is handed the pump's heat, and
+``valve_store`` splits it over the circuits. Only that split is explicit, so it
+alone subdivides a step (``nzone_substeps``).
+
+A house without zone groups runs the older explicit step;
+``step_legacy_two_zone`` is that step for two floors, to the last bit.
+
+Pure: no Home Assistant import, and nothing here reads ``thermal_model`` at run
+time, which imports this module.
+"""
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any, NamedTuple
+
+import numpy as np
+
+from . import mixing_valve
+from .const import WOOD_TANK_MAX_TEMP
+from .valve_store import (
+    SourceStep, buffer_capacity, buffer_loss_kw, combi_net_floored_kw, coupling_phi, coupling_spread_k,
+    direct_excess_kw, floor_weighted_room, lift_delivery, nzone_flow_set, nzone_valve_delivery, source_lifts,
+    step_two_zone_excess, tank_charge_rate, tanks_coupled, two_tank_active, two_tank_coupling_kw, two_tank_rates, two_zone_flow_set,
+    valve_two_zone_delivery, valve_ua,
+)
+from .zone_groups import (
+    ZoneArrays, house_temperatures, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
+)
+
+if TYPE_CHECKING:
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState, WeatherSeries
+
+# Explicit Euler on the coupled stores is monotone -- every entry of the step
+# matrix non-negative, each row summing to at most 1 -- while every store's
+# total conductance (loss plus every coupling) times dt over its mass stays
+# at or under this. That is the matrix's Gershgorin bound: it keeps the
+# spectral radius at or under 1 and every store inside the envelope of its
+# neighbours, which a per-store ratio of 1.5 did not (R9 D2-s1-01: a coupled
+# pair at 1.5 each reaches 3 and diverges). Defaults sit near 0.05, so above
+# it ``simulate_step`` subdivides only an extreme configuration.
+EULER_MONOTONE_MAX_RATIO: float = 1.0
+
+#: The pump's heat, kW per row, at a step and the tank temperatures it charges.
+PumpHeat = Callable[[int, np.ndarray], np.ndarray]
+
+
+@dataclass(frozen=True, slots=True)
+class StepOperators:
+    """The implicit step's coefficients over ``n`` horizon steps of one length."""
+
+    s_inv: np.ndarray  # [n, K, K], K/kWh: the inverse of the air balance, no entry negative
+    alpha: np.ndarray  # [K]: the part of a slab's heat its air has by the end of the step; 0 without a slab
+    k_slab_eff: np.ndarray  # [K], kW/K: slab to air over the step; 0 without a slab
+    beta: np.ndarray  # [K], K/kW: what a slab gains of its emitter's heat; 0 without a slab
+    c_air: np.ndarray  # [K], kWh/K
+    u_eff: np.ndarray  # [n, K], kW/K, weather-adjusted
+    is_slab: np.ndarray  # [K]
+    dt_hours: float
+
+
+def build_step_operators(zones: ZoneArrays, u_eff: np.ndarray, dt_hours: float) -> StepOperators:
+    """The implicit step of ``dt_hours`` at each of ``u_eff``'s ``[n, K]`` losses.
+
+    Eliminating each slab from its own balance leaves one ``K`` by ``K`` system
+    in the air. Its matrix is symmetric, no entry off its diagonal is positive,
+    and each row sums to the group's mass, its loss and its
+    slab's transfer, above 0. So its inverse
+    has no negative entry, which is what makes the step monotone.
+    """
+    held = np.where(zones.is_slab, zones.c_slab + dt_hours * zones.k_slab, 1.0)
+    k_slab_eff = zones.k_slab * zones.c_slab / held
+    diagonal = zones.c_air + dt_hours * (u_eff + zones.conductance.sum(axis=1) + k_slab_eff)
+    matrix = diagonal[..., None] * np.eye(len(zones.c_air)) - dt_hours * zones.conductance
+    return StepOperators(
+        s_inv=np.linalg.inv(matrix), alpha=dt_hours * zones.k_slab / held, k_slab_eff=k_slab_eff,
+        beta=np.where(zones.is_slab, dt_hours / held, 0.0), c_air=zones.c_air, u_eff=u_eff,
+        is_slab=zones.is_slab, dt_hours=dt_hours,
+    )
+
+
+def step_air_slab(
+    ops: StepOperators, i: int, air: np.ndarray, slab: np.ndarray, emitter_kw: np.ndarray, free_kw: np.ndarray,
+    outdoor: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """The groups' air and slab, ``[B, K]``, after step ``i``.
+
+    ``emitter_kw`` heats each group's slab, or its air without one; ``free_kw``
+    (sun, occupancy, a room's own source) its air. ``einsum`` adds the
+    groups in order for every row alike. A matrix product does not: a schedule
+    alone would end on another float than as a row of a batch.
+    """
+    gained = np.where(ops.is_slab, ops.alpha, 1.0) * emitter_kw
+    held = ops.c_air * air + ops.dt_hours * (ops.u_eff[i] * outdoor + ops.k_slab_eff * slab + gained + free_kw)
+    new_air = np.einsum("bk,kj->bj", held, ops.s_inv[i])
+    return new_air, (1.0 - ops.alpha) * slab + ops.alpha * new_air + ops.beta * emitter_kw
+
+
+def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
+    """Sub-steps that keep the explicit draw through a valve monotone, 1 without one.
+
+    Each circuit's conductance over the mass it heats, and all of them over each
+    tank they draw from, times the sub-step stay within ``EULER_MONOTONE_MAX_RATIO``. Joined
+    tanks add the rate at which the pump's flow evens them out, at its nominal
+    heat. The air and the slabs add nothing: their step is implicit.
+    """
+    if not mixing_valve.is_throttling(p.mixing_valve_mode):
+        return 1
+    ua, c_buf = valve_ua(p), buffer_capacity(p)
+    tanks = ua / c_buf
+    if two_tank:
+        c_w = p.wood_tank_thermal_mass
+        tanks = max(tanks, ua / c_w)
+        if tanks_coupled(p):
+            flow_kw_k = (coupling_phi(p, c_buf, c_w) * p.max_electrical_power * p.cop_nominal_floored
+                         / coupling_spread_k(p.charge_offset_space_k))
+            tanks += flow_kw_k * (1.0 / c_buf + 1.0 / c_w)
+    worst = max(tanks, float((ua * zones.emitter_share / zones.c_node).max()))
+    return max(1, math.ceil(worst * dt_hours / EULER_MONOTONE_MAX_RATIO))
+
+
+class NZoneRun(NamedTuple):
+    """One batch's trajectories: the groups' air and slab ``[B, K, n + 1]``, the
+    tanks ``[B, n + 1]``, and per step ``[B, n]`` the mean kW of each flow."""
+
+    air: np.ndarray
+    slab: np.ndarray
+    buffer: np.ndarray
+    wood: np.ndarray | None
+    refused: np.ndarray
+    wood_refused: np.ndarray
+    source: np.ndarray
+    emitted: np.ndarray
+    wood_draw: np.ndarray
+    wood_loss: np.ndarray
+
+
+class _Horizon(NamedTuple):
+    """A trajectory's weather as the zone groups take it, ``n`` steps."""
+
+    outdoor: list[float]
+    ext: list[float]  # kW, never negative
+    exo: list[float]  # kW, signed
+    free: np.ndarray  # [n, K], kW
+    room: np.ndarray | None  # [n, K], kW: the part of ``free`` from rooms' own sources
+    loss: np.ndarray  # [n, K], kW/K
+
+
+def _horizon(
+    model: ThermalModel, zones: ZoneArrays, weather: WeatherSeries, n: int, hours: Sequence[float] | np.ndarray | None,
+) -> _Horizon:
+    """``weather`` over ``n`` steps, a series not given at its neutral 0."""
+
+    def series(values: Any) -> list[float]:
+        return [0.0] * n if values is None else np.asarray(values, dtype=np.float64)[:n].tolist()
+
+    free, room = _free_heat(model, zones, series(weather.solar_radiation), hours, weather.room_heat_kw)
+    return _Horizon(
+        series(weather.outdoor_temps), [max(0.0, kw) for kw in series(weather.external_heat_kw)],
+        series(weather.buffer_exo_kw), free, room,
+        zone_loss(model, series(weather.wind_speeds), series(weather.precipitation)))
+
+
+class _Step(NamedTuple):
+    """What one horizon step holds for all of its sub-steps."""
+
+    ext: float  # free hydronic heat, kW
+    exo: float  # a combi store's net hot-water flux, kW
+    flow_set: float  # the valve's curve, degC
+    source: SourceStep | None
+
+
+class _Flows(NamedTuple):
+    """One sub-step's plant: each circuit's kW, the tanks after it, and what it books, kW."""
+
+    emitter_kw: np.ndarray
+    buffer: np.ndarray
+    wood: np.ndarray | None
+    refused: Any
+    wood_refused: Any = 0.0
+    source: Any = 0.0
+    emitted: Any = 0.0
+    wood_draw: Any = 0.0
+    wood_loss: Any = 0.0
+
+
+def _unvalved_flows(
+    p: ThermalParameters, zones: ZoneArrays, limits: tuple[float, float, float] | None, node: np.ndarray,
+    buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
+) -> _Flows:
+    """The plant without a valve: the pump's heat and the free hydronic heat
+    reach the circuits by their shares, less what a circuit cannot pass at the hottest flow, and the tank
+    only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
+    q = zones.emitter_share * (pump_kw + step.ext)[:, None]
+    stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
+    refused: Any = 0.0
+    if limits is None:
+        return _Flows(q, stood, wood, refused)
+    ua, ceiling, _ = limits
+    # Heat at or under this, per kelvin the hottest circuit is under the ceiling, passes whole.
+    sure = min(ua, float((zones.c_node / np.maximum(zones.emitter_share * dt, 1e-6)).min())) * (1.0 - 1e-9)
+    if pump_kw.max() > sure * (ceiling - node.max()):
+        over = np.stack([
+            direct_excess_kw(share * pump_kw, node[:, k], share * ua, ceiling, mass, dt)
+            for k, (share, mass) in enumerate(zip(zones.emitter_share.tolist(), zones.c_node.tolist()))
+        ], axis=1)
+        q, refused = q - over, sum_groups(over)
+    return _Flows(q, stood, wood, refused)
+
+
+def _valved_flows(
+    p: ThermalParameters, node: np.ndarray, buffer: np.ndarray, wood: np.ndarray | None, two_tank: bool,
+    pump_kw: np.ndarray, step: _Step, dt: float, emitter_factor: float,
+) -> _Flows:
+    """The plant behind a valve: the pump charges the tank, the circuits draw from
+    it at the curve, and heat a full tank cannot take is refused. A wood tank that
+    is its own store takes the free heat, and the coupling flux where the two are joined."""
+    c_buf, c_w = buffer_capacity(p), p.wood_tank_thermal_mass
+    modelled = wood if two_tank else None
+    exo = step.exo if step.exo >= 0.0 else combi_net_floored_kw(p.dhw_store, buffer, step.exo, dt)
+    charge = pump_kw + (0.0 if two_tank else step.ext) + exo
+    got = nzone_valve_delivery(
+        p, node, (buffer, modelled), step.flow_set, charge, step.ext, dt, step.source, emitter_factor=emitter_factor)
+    drawn, loss = sum_groups(got.stores), buffer_loss_kw(p, buffer)
+    wood_refused: Any = 0.0
+    warming_kw = pump_kw  # the pump's heat that stays in the tank it charges
+    if modelled is None:
+        rate = (charge - drawn - loss) / c_buf
+    else:
+        joined = two_tank_coupling_kw(p, pump_kw, buffer, modelled, (c_buf, c_w), dt)
+        rate, wood_rate = two_tank_rates(
+            charge, drawn, 0.0, loss, got.wood_draw, step.ext, got.wood_loss, c_buf, c_w, joined)
+        if joined is not None:
+            warming_kw = pump_kw - joined
+        held = np.minimum(wood_rate, np.maximum(0.0, WOOD_TANK_MAX_TEMP - modelled) / dt)
+        wood, wood_refused = modelled + held * dt, (wood_rate - held) * c_w
+    rate, refused = tank_charge_rate(p, rate, warming_kw, buffer, c_buf, dt)
+    source: Any = 0.0 if step.source is None else sum_groups(got.source)
+    return _Flows(got.stores + got.source, buffer + rate * dt, wood, refused, wood_refused, source, drawn + source,
+                  got.wood_draw, got.wood_loss)
+
+
+def _free_heat(
+    model: ThermalModel, zones: ZoneArrays, sun: Sequence[float], hours: Sequence[float] | np.ndarray | None,
+    room_heat_kw: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray | None]:
+    """The heat each group's air gets without the emitters, kW ``[n, K]``, and the
+    part of it from rooms' own sources, ``None`` without one.
+
+    Sun splits by the groups' solar shares and occupancy by area. A room source
+    given per group is that group's; one with another number of columns, the two
+    floors', is their sum, by area."""
+    gains = [model.internal_gains_at(None if hours is None else hours[i]) for i in range(len(sun))]
+    free = (np.array([model.compute_solar_gain(s) for s in sun])[:, None] * zones.solar_share
+            + np.array(gains)[:, None] * zones.area_share)
+    if room_heat_kw is None:
+        return free, None
+    room = np.asarray(room_heat_kw, dtype=np.float64)[:len(sun)]
+    if room.shape[1] != len(zones.area_share):
+        room = sum_groups(room)[:, None] * zones.area_share
+    return free + room, room
+
+
+def simulate_nzone(
+    model: ThermalModel, start: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries,
+    shape: tuple[int, int], dt_hours: float, *,
+    valve_targets: Sequence[float | None] | np.ndarray | None = None, hours: Sequence[float] | np.ndarray | None = None,
+    limits: tuple[float, float, float] | None = None, emitter_factor: float = 1.0,
+) -> NZoneRun:
+    """``shape``'s ``(B, n)`` trajectories of the zone groups from ``start``.
+
+    ``pump_heat`` is the heat the compressor's power makes, which this never
+    reads as power. ``valve_targets`` replaces the valve's configured target
+    where a step names one. ``limits`` is ``valve_store.direct_limits``, ``None``
+    for a metered step. ``emitter_factor`` scales the circuits' draw behind a
+    valve (``valve_store.metered_step``)."""
+    p = model.params
+    zones = zone_arrays(p.zone_groups)
+    rows, n = shape
+    sky = _horizon(model, zones, weather, n, hours)
+
+    throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
+    two_tank = two_tank_active(p, start)  # of a throttled layout only
+    lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
+    curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
+    n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
+    dt = dt_hours / n_sub
+    ops = build_step_operators(zones, sky.loss, dt)
+
+    air, slab = (np.tile(temps, (rows, 1)) for temps in zone_temperatures(p, start))
+    buffer = np.full(rows, float(start.buffer_tank_temperature))
+    wood = None if start.wood_tank_temperature is None else np.full(rows, float(start.wood_tank_temperature))
+    airs, slabs, buffers, woods = [air], [slab], [buffer], [wood]
+    booked = np.zeros((6, rows, n))
+    for i in range(n):
+        step = _Step(sky.ext[i], sky.exo[i], curve[i], None if lift is None else lift.at(i))
+        for _ in range(n_sub):
+            node, pump_kw = zones.node(air, slab), pump_heat(i, buffer)
+            flows = _valved_flows(
+                p, node, buffer, wood, two_tank, pump_kw, step, dt, emitter_factor,
+            ) if throttled else _unvalved_flows(p, zones, limits, node, buffer, wood, pump_kw, step, dt)
+            air, slab = step_air_slab(ops, i, air, slab, flows.emitter_kw, sky.free[i], sky.outdoor[i])
+            buffer, wood = flows.buffer, flows.wood
+            for row, kw in enumerate(flows[3:]):
+                booked[row, :, i] += kw
+        airs.append(air)
+        slabs.append(slab)
+        buffers.append(buffer)
+        woods.append(wood)
+    return NZoneRun(
+        np.stack(airs, axis=2), np.stack(slabs, axis=2), np.stack(buffers, axis=1),
+        None if wood is None else np.stack([w for w in woods if w is not None], axis=1), *(booked / n_sub))
+
+
+def step_implicit_nzone(
+    model: ThermalModel, state: ThermalState, pump_heat: PumpHeat, weather: WeatherSeries, dt_hours: float,
+    valve_target: float | None, hour_of_day: float | None, limits: tuple[float, float, float] | None,
+) -> ThermalState:
+    """One step of the zone groups: :func:`simulate_nzone`'s own first step, so a
+    schedule stepped one step at a time is the batch's row. ``weather`` holds the
+    one step. It books the step's refusals and flows on ``model``, as the other steps do."""
+    run = simulate_nzone(
+        model, state, pump_heat, weather, (1, 1), dt_hours, valve_targets=[valve_target],
+        hours=None if hour_of_day is None else [hour_of_day], limits=limits, emitter_factor=model._emitter_factor)
+    (model._step_buffer_refused, model._step_wood_refused, model._step_source_kw, emitted_kw,
+     model._step_wood_draw_kw, model._step_wood_loss_kw) = (float(kw[0, 0]) for kw in run[4:])
+    model._step_emitter_kwh += emitted_kw * dt_hours
+    return with_zone_temperatures(
+        model.params, state, run.air[0, :, 1], run.slab[0, :, 1],
+        outdoor_temperature=float(weather.outdoor_temps[0]), buffer_tank_temperature=float(run.buffer[0, 1]),
+        wood_tank_temperature=None if run.wood is None else float(run.wood[0, 1]),
+        solar_radiation=0.0 if weather.solar_radiation is None else float(weather.solar_radiation[0]))
+
+
+def house_tracks(p: ThermalParameters, start: ThermalState, run: NZoneRun, sourced: bool) -> dict[str, Any]:
+    """``run`` as ``simulate_trajectory_batch`` returns one: the house's own
+    tracks, which open at ``start``'s, beside the groups' ``zone_air`` and
+    ``zone_slab``. ``source`` is ``None`` where the plant has no second source."""
+    room, upper, lower, slab = house_temperatures(
+        zone_arrays(p.zone_groups), np.moveaxis(run.air, 1, 2), np.moveaxis(run.slab, 1, 2))
+    tracks = {
+        "room": (room, start.room_temperature), "upper": (upper, start.upper_floor_temperature),
+        "lower": (lower, start.lower_floor_temperature),
+        "slab": (np.full_like(room, start.slab_temperature) if slab is None else slab, start.slab_temperature),
+    }
+    opened = {name: np.array(track) for name, (track, _) in tracks.items()}
+    for name, (_, first) in tracks.items():
+        opened[name][:, 0] = first
+    return {**opened, "buffer": run.buffer, "wood": run.wood, "refused": run.refused,
+            "source": run.source if sourced else None, "zone_air": run.air, "zone_slab": run.slab}
+
+
+def first_row(tracks: Mapping[str, Any]) -> tuple[Any, ...]:
+    """A batch's first schedule, in ``simulate_trajectory``'s order; a track the plant has not is ``None``."""
+    names = ("room", "slab", "upper", "lower", "buffer", "refused", "wood", "source")
+    return tuple(None if tracks[name] is None else tracks[name][0] for name in names)
+
+
+def step_legacy_two_zone(
+    model: ThermalModel, state: ThermalState, heat_kw: tuple[float, float, float],
+    air: tuple[float, float, float | None, tuple[float, float] | None], dt_hours: float, zone_loss_kw_k: tuple[float, float], valve_target: float | None = None,
+    source: SourceStep | None = None, limits: tuple[float, float, float] | None = None, metered: bool = False,
+) -> ThermalState:
+    """One explicit step of the two floors and their tanks, for a house that stores no zone groups.
+
+    ``heat_kw`` is the pump's, the free hydronic and a combi store's net
+    hot-water heat; ``air`` the outdoor temperature, the sun in W/m2, the hour of
+    the internal gains and each floor's own room heat; ``zone_loss_kw_k`` the floors' weather-adjusted
+    losses. ``metered`` says a meter read the pump's heat. It books the step's
+    refusals and flows on ``model`` as ``simulate_step`` reads them. Every
+    expression keeps its order: its floats are the two-zone goldens'.
+    """
+    pump_heat_kw, ext, buffer_exo_kw = heat_kw
+    outdoor_temp, solar_radiation, hour_of_day, room_heat_kw = air
+    u_upper, u_lower = zone_loss_kw_k
+    p = model.params
+    throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES  # inlined as in the single-zone step
+    # Two-tank topology (issue #40): active only when the parameters gate
+    # it on AND a real wood temperature is in the state. With either
+    # missing, everything below reduces byte-for-byte to the single-tank
+    # abstraction, wood heat and all — which is also the stale-probe
+    # fallback: free heat is routed into the HP tank rather than dropped.
+    wood_temp = state.wood_tank_temperature
+    two_tank = throttled and two_tank_active(p, state)
+    # When the wood tank is modelled the free heat charges that tank instead (below), never this sum.
+    thermal_power = pump_heat_kw + (0.0 if two_tank else ext)
+    if throttled and buffer_exo_kw:
+        thermal_power += buffer_exo_kw
+
+    area_ratio = p.upper_floor_area_ratio
+
+    T_upper = state.upper_floor_temperature
+    T_lower = state.lower_floor_temperature
+    T_slab = state.slab_temperature
+    T_buf = state.buffer_tank_temperature
+
+    # --- Buffer tank dynamics ---
+    C_buf = buffer_capacity(p)
+
+    rad_fraction = p.radiator_power_fraction
+
+    # Buffer tank loss to the room it stands in
+    q_buf_loss = buffer_loss_kw(p, T_buf)
+
+    # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
+    src_rad = src_floor = refused = 0.0
+    if throttled:
+        flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw)
+        (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
+         C_w) = valve_two_zone_delivery(
+            p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
+            emitter_factor=model._emitter_factor,
+        )
+        if source is not None:
+            q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
+                p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
+                flow_set, dt_hours, source, emitter_factor=model._emitter_factor)
+        model._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
+    else:
+        # No valve: whatever the pump makes reaches the emitters, up to its
+        # heating-flow ceiling. These two sum to `thermal_power`
+        # identically, so the tank is a pass-through with a standing loss
+        # -- which is a fair model of this topology and remains the default.
+        q_rad_from_buf = rad_fraction * thermal_power
+        q_floor_from_buf = (1.0 - rad_fraction) * thermal_power
+        over_rad, over_floor = step_two_zone_excess(
+            p, limits, metered, pump_heat_kw, T_upper, T_slab, dt_hours)
+        q_rad_from_buf -= over_rad
+        q_floor_from_buf -= over_floor
+        refused = over_rad + over_floor
+        thermal_power -= refused
+
+    new_wood = state.wood_tank_temperature
+    warming_kw = pump_heat_kw  # the pump's heat that stays in the tank it charges
+    # Reset before the wood block rather than beside the buffer's below:
+    # the booking at the block's end must not be wiped by it, and a step
+    # without a wood reading must still clear a stale figure.
+    model._step_wood_refused = model._step_wood_draw_kw = model._step_wood_loss_kw = 0.0
+    if two_tank and wood_temp is not None:
+        model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss  # read by the coupling estimator
+        # The HP tank supplies what the emitters received minus the wood
+        # side's contribution — written as the single-tank expression
+        # plus `wood_draw` so that at w == 0 the bits are identical, and
+        # so that per-step conservation is exact by construction. Wood
+        # heat charges the wood tank, whose ceiling is a sanity clamp:
+        # nothing the optimizer commands charges that tank, so there is
+        # nothing for the cap loop to act on — but the external-heat
+        # forecast (a real burn) does charge it, and heat the ceiling
+        # refuses is booked on _step_wood_refused rather than deleted,
+        # the buffer and DHW caps' rule (R5-D2-01: a 6 h 12 kW burn into
+        # 200 L deleted 18.35 kWh from every balance that could not see
+        # it).
+        # One capacity per store, read once per step (D2-01): the raw
+        # `C_buf`/`C_w` -- never a floor -- is what the rate, the
+        # availability bounds above and `_substeps_and_loss` all use.
+        q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
+        if q_x is not None:
+            warming_kw = pump_heat_kw - q_x
+        dT_buf, dT_wood = two_tank_rates(
+            thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,
+            wood_draw, ext, q_wood_loss, C_buf, C_w, q_x,
+        )
+        dT_wood_cap = max(0.0, WOOD_TANK_MAX_TEMP - wood_temp) / max(dt_hours, 1e-6)
+        if dT_wood > dT_wood_cap:
+            model._step_wood_refused = (dT_wood - dT_wood_cap) * C_w
+            dT_wood = dT_wood_cap
+        new_wood = wood_temp + dT_wood * dt_hours
+    else:
+        dT_buf = (thermal_power - q_rad_from_buf - q_floor_from_buf - q_buf_loss) / C_buf
+    model._step_buffer_refused = refused
+    if throttled:
+        dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(p, dT_buf, warming_kw, T_buf, C_buf, dt_hours))
+    # The tank paid its share above; the zones get the source's too.
+    model._step_source_kw = src_rad + src_floor
+
+    dT_upper, dT_lower, dT_slab = model._two_zone_rates(
+        T_upper, T_lower, T_slab, outdoor_temp, q_rad_from_buf + src_rad,
+        q_floor_from_buf + src_floor, (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw,
+    )
+
+    # Euler integration
+    new_upper = T_upper + dT_upper * dt_hours
+    new_lower = T_lower + dT_lower * dt_hours
+    new_slab = T_slab + dT_slab * dt_hours
+    new_buf = T_buf + dT_buf * dt_hours
+
+    # Weighted average for legacy room_temperature field
+    avg_room = floor_weighted_room(new_upper, new_lower, area_ratio)
+
+    # Same ``replace`` discipline as the single-zone step: fields not
+    # overridden are carried, not reset.
+    return replace(
+        state,
+        room_temperature=avg_room,
+        slab_temperature=new_slab,
+        outdoor_temperature=outdoor_temp,
+        upper_floor_temperature=new_upper,
+        lower_floor_temperature=new_lower,
+        buffer_tank_temperature=new_buf,
+        wood_tank_temperature=new_wood,
+        solar_radiation=solar_radiation,
+    )

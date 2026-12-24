@@ -26,6 +26,7 @@ for _path in (ROOT / "tests" / "hastub", ROOT / "custom_components"):
 from heatpump_optimizer import const as c  # noqa: E402
 from heatpump_optimizer import mixing_valve  # noqa: E402
 from heatpump_optimizer import process_plant  # noqa: E402
+from heatpump_optimizer import thermal_model  # noqa: E402
 from heatpump_optimizer import topology  # noqa: E402
 
 BUFFER = {
@@ -59,6 +60,26 @@ TOGGLES = {
     "dhw jacket": {c.CONF_DHW_ENABLED: True, process_plant.CONF_DHW_EXCHANGER: "jacket"},
     "valve smart_read": {c.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_SMART_READ},
     "valve smart_write": {c.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_SMART_WRITE},
+    **{
+        f"tanks {name}": {c.CONF_BUFFER_TANK_VOLUME: buffer, c.CONF_WOOD_TANK_VOLUME: wood, c.CONF_DHW_TANK_VOLUME: dhw}
+        for name, buffer, wood, dhw in (
+            ("750/750/300 L", 750.0, 750.0, 300.0), ("120/120/60 L", 120.0, 120.0, 60.0), ("3000/3000/1500 L", 3000.0, 3000.0, 1500.0))
+    },
+    "every part at 3000 L": {
+        c.CONF_BUFFER_TANK_VOLUME: 3000.0, c.CONF_WOOD_TANK_VOLUME: 3000.0, c.CONF_DHW_TANK_VOLUME: 1500.0, c.CONF_VVC_PUMP_ENTITY: "switch.vvc",
+        c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_PV_ENABLED: True, c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", c.CONF_NO_COOLING_CIRCUIT: False,
+        c.CONF_ROOM_SOURCE_A_KIND: "masonry", c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m"},
+    # R12-SEAM-plant-shape-F: each set-up its findings differ on.
+    "pump outlet 55 C": {c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0},
+    "pump outlet 55 C, combi": {
+        c.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 55.0, c.CONF_MIXING_VALVE_MODE: "manual", c.CONF_BUFFER_TANK_VOLUME: 100.0,
+        c.CONF_DHW_ENABLED: True, c.CONF_DHW_COMBI_TANK_ENABLED: True},
+    "wood coil, 100 L wood tank": {c.CONF_DHW_WOOD_COIL_ENABLED: True, c.CONF_WOOD_TANK_VOLUME: 100.0},
+    "joined tanks, supply probe": {
+        c.CONF_TANK_COUPLING: c.TANK_COUPLING_JOINED, c.CONF_PUMP_INLET: c.PUMP_INLET_JOINING_PIPE,
+        c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.supply"},
+    "floor area share": {c.CONF_UPPER_FLOOR_AREA_RATIO: 0.5},
+    "solar orientation": {c.CONF_SOLAR_ORIENTATION_FACTOR: 0.7},
     "vvc pump": {c.CONF_VVC_PUMP_ENTITY: "switch.vvc"},
     "cop sensor": {c.CONF_COP_ENTITY: "sensor.cop"},
     **{
@@ -111,6 +132,22 @@ def cells():
         yield base_label, dict(base)
         for toggle, keys in TOGGLES.items():
             yield f"{base_label} + {toggle}", {**base, **keys}
+
+
+def cell_plant(cell, base=None, **over):
+    """The parameters of a ``TOGGLES`` cell on ``base``, with fields set over them."""
+    p = thermal_model.ThermalParameters.from_config({**(base or {}), **TOGGLES[cell]})
+    for key, value in over.items():
+        assert hasattr(p, key), key
+        setattr(p, key, value)
+    return p
+
+
+def cell_state(buffer_c, wood_c=None):
+    """A 21 degC house at 0 degC outdoors with its tanks at the given temperatures."""
+    return thermal_model.ThermalState(
+        room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+        buffer_tank_temperature=buffer_c, dhw_temperature=buffer_c, wood_tank_temperature=wood_c, outdoor_temperature=0.0)
 
 
 def main() -> int:

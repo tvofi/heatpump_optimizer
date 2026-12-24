@@ -18,7 +18,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from . import hybrid_source, room_source
+from . import hybrid_source, pump_mode, room_source
 from .const import (
     TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
@@ -42,6 +42,7 @@ from .const import (
 )
 from .entry_config import EntryConfig
 from .thermal_model import ThermalParameters
+from .zone_groups import is_zone_place, zone_place
 
 #: The four buffer presences, by the predicates of ``buffer_presence``.
 BUFFER_ABSENT = "absent"
@@ -49,7 +50,6 @@ BUFFER_SMALL = "small"
 BUFFER_PASS_THROUGH = "pass_through"
 BUFFER_STORE = "store"
 
-_ZONES = ("upper_zone", "lower_zone")
 _VALVES = ("mixing_valve", "slab_shunt")
 
 
@@ -135,7 +135,7 @@ def _source_ports(b: _Builder, src: str) -> tuple[str, str]:
 
 def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
     """(supply in, return out) of the part an edge enters."""
-    if dst in _ZONES:
+    if is_zone_place(dst):
         return f"{dst}.in", f"{dst}.out"
     if dst == "dhw_tank":
         return "dhw_tank.coil_in", "dhw_tank.coil_out"
@@ -147,14 +147,19 @@ def _sink_ports(b: _Builder, src: str, dst: str) -> tuple[str, str]:
 
 def _add_sources(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, places: set[str]) -> None:
     """The heat pump, its series source, the buffer and the wood tank with its boiler."""
-    b.part("heat_pump", "heat_pump", ("out", "in"))
+    # The mode words that mean cooling, so the card reads the entity by the mode table's own vocabulary.
+    words = {"cooling_modes": pump_mode.cooling_spellings()} if config.get(CONF_HEAT_PUMP_MODE_ENTITY) else {}
+    b.part("heat_pump", "heat_pump", ("out", "in"), **words)
     if hybrid_source.configured(config):
         b.part("hybrid_source", "hybrid_source", ("in", "out"))
     presence = buffer_presence(config, p)
-    b.part("buffer_tank", "buffer", ("supply", "return") if presence == BUFFER_ABSENT else ("top", "mid", "bottom"), presence=presence)
+    if presence == BUFFER_ABSENT:
+        b.part("buffer_tank", "buffer", ("supply", "return"), presence=presence)
+    else:
+        b.part("buffer_tank", "buffer", ("top", "mid", "bottom"), presence=presence, volume_l=p.buffer_tank_volume)
     if "wood_tank" in places:
         coil = ("coil_in", "coil_out") if ("wood_tank", "dhw_tank") in b.edges else ()
-        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil))
+        b.part("wood_tank", "wood_tank", ("top", "mid", "bottom", "back_top", "back_bottom", *coil), volume_l=EntryConfig.from_mapping(config).wood_tank_volume)
         b.part("wood_boiler", "wood_boiler", ("out", "in"), host="wood_tank")
         b.part("pump_boiler", "pump", ("in", "out"), role="boiler_charging", host="wood_boiler")
 
@@ -198,17 +203,32 @@ def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> No
         exchanger=(config[CONF_DHW_EXCHANGER] if answered else DHW_EXCHANGERS[0]) if separate else None,
         typical=separate and not answered,
         wood_coil=p.dhw_coil_active,
+        volume_l=p.dhw_tank_volume if separate else p.combi_potable_volume_l,
     )
     if has_vvc:
         b.part("pump_dhw", "pump", ("in", "out"), role="dhw_circulation", host="dhw_tank")
+
+
+def _drawn_zones(b: _Builder) -> list[str]:
+    """The zones ``b``'s edges feed, each once, in the model's order."""
+    return list(dict.fromkeys(dst for _, dst in b.edges if is_zone_place(dst)))
+
+
+def _room_host(b: _Builder, zone: str) -> str:
+    """The zone a room's own heat source is drawn in: the one every source
+    names, by its group or as the lower floor, which is the second zone; else the first."""
+    zones = _drawn_zones(b)
+    if zone_place(zone) in zones:
+        return zone_place(zone)
+    return zones[1] if zone == "lower" and len(zones) > 1 else (zones or ["upper_zone"])[0]
 
 
 def _add_hosted(b: _Builder, config: Mapping[str, Any], places: set[str]) -> None:
     """Parts drawn at a host, with no pipe of their own."""
     rooms = room_source.specs(config)
     if rooms or (config.get(CONF_EXTERNAL_HEAT_ENABLED) and "wood_tank" not in places):
-        lower = bool(rooms) and "lower_zone" in places and all(spec.zone == "lower" for spec in rooms)
-        b.part("room_heat_source", "room_heat_source", (), host="lower_zone" if lower else "upper_zone")
+        named = {spec.zone for spec in rooms}
+        b.part("room_heat_source", "room_heat_source", (), host=_room_host(b, named.pop() if len(named) == 1 else ""))
     if config.get(CONF_PV_ENABLED):
         b.part("pv", "pv", (), host="heat_pump")
     if config.get(CONF_HEAT_PUMP_MODE_ENTITY) and not config.get(CONF_NO_COOLING_CIRCUIT):
@@ -221,9 +241,8 @@ def _add_parts(b: _Builder, config: Mapping[str, Any], p: ThermalParameters, zon
     _add_valves(b, places)
     if "dhw_tank" in places:
         _add_dhw(b, config, p)
-    for zone in _ZONES:
-        if zone in places:
-            b.part(zone, "zone", ("in", "out"), emitter=zone_emitters.get(zone))
+    for zone in _drawn_zones(b):
+        b.part(zone, "zone", ("in", "out"), emitter=zone_emitters.get(zone))
     b.part("pump_space", "pump", ("in", "out"), role="space_circulation")
     _add_hosted(b, config, places)
 
@@ -318,8 +337,8 @@ def _add_two_tank_edge(b: _Builder, edge: tuple[str, str], hp_via: list[str]) ->
 
 
 def _add_pipes(b: _Builder) -> None:
-    fed = Counter(src for src, dst in b.edges if dst in _ZONES)
-    first_zone_edge = next((edge for edge in b.edges if edge[1] in _ZONES), None)
+    fed = Counter(src for src, dst in b.edges if is_zone_place(dst))
+    first_zone_edge = next((edge for edge in b.edges if is_zone_place(edge[1])), None)
     for edge in b.edges:
         src, dst = edge
         if edge == ("wood_tank", "dhw_tank"):
@@ -335,7 +354,7 @@ def _add_pipes(b: _Builder) -> None:
         leg = _diverter_leg(dst, via)
         # (supply out, return in) of the source, (supply in, return out) of the sink.
         ports = (*_source_ports(b, src), *_sink_ports(b, src, dst))
-        if dst in _ZONES and fed[src] > 1:
+        if is_zone_place(dst) and fed[src] > 1:
             _add_parallel_zone(b, edge, ports, via)
             continue
         b.pipe(edge, "supply", ports[0], ports[2], via, **leg)
