@@ -34,7 +34,9 @@ import numpy as np
 # The two stages live in const (entry_config parses them, and this module now
 # reads thermal_model, which reads entry_config); re-exported here, explicitly,
 # for the modules that import them from the frequency map's own module.
-from .const import CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_MODULATION, CONF_FREQ_CONTROL_MODE
+from .const import (
+    CONF_COMPRESSOR_FREQ_ENTITY, CONF_COMPRESSOR_FREQ_SENSOR, CONF_COMPRESSOR_MODULATION, CONF_FREQ_CONTROL_MODE,
+)
 from .const import FREQ_MODE_CONTROL as FREQ_MODE_CONTROL
 from .const import FREQ_MODE_OBSERVE as FREQ_MODE_OBSERVE
 from .const import finite_float
@@ -74,6 +76,24 @@ def stands_down_on_off(config: Any) -> bool:
     mapping or the coordinator's ``EntryConfig``.
     """
     return bool(config.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL and declared_modulation(config) is False)
+
+
+def mode_in_force(config: Any, stood_down: bool) -> str:
+    """The stage a configuration runs, whatever it asks for.
+
+    Control requires ALL of: the number entity, the explicit opt-in, a
+    compressor not declared on/off, and a watchdog that has not stood the
+    controller down. Everything else is observe -- a frequency sensor alone
+    is enough to observe (#1067) -- and with neither there is nothing to
+    observe.
+    """
+    number = config.get(CONF_COMPRESSOR_FREQ_ENTITY)
+    if not number and not config.get(CONF_COMPRESSOR_FREQ_SENSOR):
+        return "unconfigured"
+    if (number and config.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL
+            and not stood_down and not stands_down_on_off(config)):
+        return FREQ_MODE_CONTROL
+    return FREQ_MODE_OBSERVE
 
 
 def mode_errors(submit: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:

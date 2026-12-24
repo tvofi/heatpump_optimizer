@@ -338,13 +338,12 @@ from . import narrative
 from . import diagnosis
 from .freq_control import (
     FREQ_MODE_CONTROL,
-    FREQ_MODE_OBSERVE,
     FREQ_WRITE_MIN_INTERVAL_S,
     FrequencyMap,
     FrequencyWatchdog,
     defrost_interval,
+    mode_in_force,
     resolve_reading,
-    stands_down_on_off,
 )
 from .flow_lift import FlowCurveBias, charge_offset_priors, curve_supply_temp
 from .flow_meter import cop_evidence, cop_scale_step, learns_cop, observe_water, replay_freeze, space_reference_cop, dhw_reference_temp
@@ -10388,21 +10387,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cfg.compressor_freq_max_hz,
         )
     def _freq_mode(self) -> str:
-        """The stage actually in force, not the one merely configured.
-
-        Control requires ALL of: the number entity, the explicit opt-in, a
-        compressor not declared on/off, and a watchdog that has not stood
-        the controller down. Else observe -- a sensor alone is enough
-        (#1067) -- and with neither entity there is nothing to observe.
-        """
-        ctx = getattr(self, "_ctx", self)
-        number = ctx._config.compressor_freq_entity
-        if not number and not ctx._config.compressor_freq_sensor:
-            return "unconfigured"
-        if number and ctx._config.freq_control_mode == FREQ_MODE_CONTROL and not (
-                self._freq_fallback or stands_down_on_off(ctx._config)):
-            return FREQ_MODE_CONTROL
-        return FREQ_MODE_OBSERVE
+        """The stage in force, not the one merely configured (``freq_control.mode_in_force``)."""
+        return mode_in_force(getattr(self, "_ctx", self)._config, self._freq_fallback)
     def _observe_frequency(self) -> None:
         """One cycle of #61: watchdog first, then the kW-per-Hz fold.
 
