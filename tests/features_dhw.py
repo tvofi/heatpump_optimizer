@@ -653,4 +653,267 @@ R.check(
     str(_aw_at_home),
 )
 
+R.section("D2-s2-05: the hot-water program's contention row compares draws, not derated heat per COP")
+
+from dataclasses import replace as _pl_replace  # noqa: E402
+
+from plants import _dhw_ctx as _pl_ctx  # noqa: E402
+
+from heatpump_optimizer import dhw_planner as _pl_dp  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _PlModel, ThermalParameters as _PlParams  # noqa: E402
+
+# Twelve one-hour steps. Step 1 is cheap and space heating wants the whole 4 kW there, so every kW the
+# program buys in it is displaced space heating; step 6 needs a hot tank. The displaced heat is re-bought
+# at step 7's 0.3, after the tank needed it, so the contended step is still the cheapest way to the water.
+_PL_N, _PL_STEP = 12, 1
+_PL_PRICES = np.select([np.arange(_PL_N) == _PL_STEP, np.arange(_PL_N) == 7], [0.1, 0.3], 1.0)
+_PL_DEMAND = np.where(np.arange(_PL_N) == _PL_STEP, 4.0, 0.0)
+_PL_REQ = np.where(np.arange(_PL_N) == 6, 58.0, 40.0)
+
+
+def _pl_program(derate):
+    """The program's plan, its planner and context, and the last ``linprog`` call with its answer."""
+    params = _PlParams(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=4.0,
+                       cop_partload_derate=derate)
+    planner = _pl_dp.DhwPlanner(_PlModel(params), SimpleNamespace(pv_export_price=0.0))
+    ctx = _pl_ctx(prices=_PL_PRICES, outdoor=np.full(_PL_N, -5.0), n=_PL_N, dt=1.0, params=params,
+                  c_dhw=params.dhw_store.capacity_kwh_per_c, p_dhw_max=2.5)
+    ctx = _pl_replace(ctx, beside_kw=_PL_DEMAND if derate else None)
+    real, seen = _pl_dp.linprog, []
+
+    def spy(c, **kw):
+        out = real(c, **kw)
+        seen.append(SimpleNamespace(c=np.array(c), a=np.array(kw["A_ub"]), b=np.array(kw["b_ub"]), x=out.x))
+        return out
+
+    _pl_dp.linprog = spy
+    try:
+        plan = planner._plan_dhw_min_cost(ctx, 41.0, _PL_REQ, np.zeros(_PL_N), np.full(_PL_N, 60.0),
+                                          space_demand=_PL_DEMAND, p_total_max=4.0)
+    finally:
+        _pl_dp.linprog = real
+    return plan, planner, ctx, seen
+
+
+for _pl_d in (0.05, 0.15, 0.30):
+    _pl_plan, _, _, _pl_seen = _pl_program(_pl_d)
+    _pl_disp = float(_pl_seen[-1].x[2 * _PL_N + _PL_STEP])
+    _pl_over = float(_pl_plan[_PL_STEP]) - max(0.0, 4.0 - float(_PL_DEMAND[_PL_STEP]))
+    R.check(
+        f"D2-s2-05 derate {_pl_d}: the draw booked over the headroom on the contended step is no more than "
+        "the displacement the program bought",
+        float(_pl_plan[_PL_STEP]) > 0.5 and _pl_over - _pl_disp <= 1e-6,
+        f"draw over headroom {_pl_over:.4f} kW, displacement priced {_pl_disp:.4f} kW",
+    )
+
+_, _pl_planner, _pl_context, _pl_seen = _pl_program(0.0)
+_pl_first = _pl_seen[0]
+_pl_cop = _pl_planner._dhw_cop_profile(
+    _pl_context.outdoor_temps, np.maximum(_PL_REQ, _pl_context.store.store_temp_for_tap(
+        _pl_planner.model.params.dhw_min_temp)), None)
+R.check(
+    "D2-s2-05 null: at derate 0 the program's objective, contention rows and bounds are bit-equal to "
+    "price/COP, E/(COP dt) - disp <= headroom",
+    np.array_equal(_pl_first.c[:_PL_N], _PL_PRICES / _pl_cop)
+    and np.array_equal(_pl_first.b[2 * _PL_N:], np.clip(4.0 - _PL_DEMAND, 0.0, None))
+    and np.array_equal(_pl_first.a[2 * _PL_N:, :_PL_N], np.diag(1.0 / (_pl_cop * 1.0)))
+    and np.array_equal(_pl_first.a[2 * _PL_N:, 2 * _PL_N:], -np.eye(_PL_N)),
+)
+
+R.section("both legs' level: the planner's hot water is sized beside the space draw of its step")
+
+import inspect as _bl_inspect  # noqa: E402
+from datetime import datetime as _bl_dt  # noqa: E402
+
+from profiles import house as _bl_house, prices as _bl_prices, solve_inputs as _bl_inputs  # noqa: E402
+
+from heatpump_optimizer import dhw_charges as _bl_dc  # noqa: E402
+from heatpump_optimizer import optimizer as _bl_om  # noqa: E402
+from heatpump_optimizer import thermal_model as _bl_tm  # noqa: E402
+
+_BL_N = 96
+_BL_START = _bl_dt(2026, 1, 15, tzinfo=UTC)
+_BL_STATE = _bl_tm.ThermalState(room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
+                                slab_temperature=21.0, buffer_tank_temperature=35.0, dhw_temperature=50.0)
+
+
+def _bl_params(derate=0.2, **over):
+    return _bl_tm.ThermalParameters(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=5.0,
+                                    cop_partload_derate=derate, **over)
+
+
+def _bl_planner(params, **over):
+    return _pl_dp.DhwPlanner(_bl_tm.ThermalModel(params), SimpleNamespace(pv_export_price=0.0, clamp_planned_levels=False), **over)
+
+
+# The planner's tank walk and the published one, over one schedule of both legs.
+_bl_p = _bl_params()
+_bl_pl = _bl_planner(_bl_p)
+_bl_space, _bl_plan = np.full(_BL_N, 2.0), np.where(np.arange(_BL_N) % 8 < 3, 2.5, 0.0)
+_bl_hours = np.arange(_BL_N) / 4.0
+_bl_draws = np.asarray(_bl_pl.model.dhw_draw_rates(_bl_hours % 24.0), dtype=float)
+_bl_walk = _bl_pl._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25, beside_kw=_bl_space)
+_bl_published = _bl_pl.model.simulate_trajectory_with_dhw(
+    _BL_STATE, _bl_space, _bl_plan, _bl_tm.WeatherSeries(outdoor_temps=np.full(_BL_N, -5.0)),
+    step_hours=_bl_hours, dhw_draw_rates=_bl_draws)[4]
+R.check(
+    "the planner's tank walk beside 2 kW of space heat is the published hot-water track",
+    float(np.max(np.abs(_bl_walk - _bl_published))) <= 1e-6,
+    f"worst {float(np.max(np.abs(_bl_walk - _bl_published))):.6f} K",
+)
+
+
+def _bl_build(planner, space, legionella_hours=None, p_max=5.0, **inputs):
+    """One hot-water build on a 24 h horizon beside ``space``, with the context the program was handed."""
+    state = _pl_replace(_BL_STATE, dhw_hours_since_legionella=legionella_hours)
+    horizon = SimpleNamespace(
+        initial_state=state, prices=np.asarray(_bl_prices("winter_typical", _BL_START), dtype=float)[:_BL_N],
+        n_steps=_BL_N, dt=0.25, step_hours=_bl_hours, start_time=_BL_START, power_caps_extra=None, outdoor_temps=np.full(_BL_N, -5.0),
+        wind_speeds=np.zeros(_BL_N), precipitation=np.zeros(_BL_N), solar_radiation=np.zeros(_BL_N),
+        external_heat_kw=None, valve_targets=None, humidity=None, dhw_pins=None, step_weekdays=None,
+        holiday_flags=None, **inputs)
+    real, seen = planner._plan_dhw_min_cost, []
+    planner._plan_dhw_min_cost = lambda ctx, *a, **k: seen.append(ctx) or real(ctx, *a, **k)
+    plan = planner._build_dhw_requirements(horizon, p_max=p_max, space_demand=space)[0]
+    return plan.schedule, seen[0]
+
+
+# Null: at derate 0 the context carries no space draw and every conversion is the one without it.
+_bl_zero = _bl_params(0.0)
+_bl_zero_ctx = _bl_build(_bl_planner(_bl_zero), _bl_space)[1]
+_bl_zero_walk = _bl_planner(_bl_zero)
+R.check(
+    "null: at derate 0 the planner's context carries no space draw, and the walk and the inverse beside one "
+    "are bit-equal to those without",
+    _bl_zero_ctx.beside_kw is None
+    and np.array_equal(
+        _bl_zero_walk._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25, beside_kw=_bl_space),
+        _bl_zero_walk._dhw_plan_temps(_bl_plan, 50.0, np.full(_BL_N, -5.0), _bl_draws, 0.25))
+    and _bl_tm.dhw_power_kw(_bl_zero, 50.0, 2.0, 3.0, 2.0) == _bl_tm.dhw_power_kw(_bl_zero, 50.0, 2.0, 3.0),
+)
+_bl_neg_ctx = _bl_build(_bl_planner(_bl_p), np.r_[-1.0, np.full(_BL_N - 1, 2.0)])[1]
+R.check(
+    "the context's space draw is the step's demand clipped at 0, set only at a derate",
+    np.array_equal(_bl_neg_ctx.beside_kw, np.r_[0.0, np.full(_BL_N - 1, 2.0)]),
+)
+
+# Every power<->heat conversion the planner runs, over one build with a disinfection cycle and committed
+# charges, plus the greedy pass and the repair: each at the draw beside it.
+_bl_seen: dict[str, set] = {}
+
+
+def _bl_watch(name, real, level):
+    signature = _bl_inspect.signature(real)
+
+    def watched(*a, **k):
+        got = signature.bind(*a, **k)
+        got.apply_defaults()
+        args = got.arguments
+        beside = np.subtract(args["level_kw"], args["power_kw"]) if level and args["level_kw"] is not None \
+            else 0.0 if level else args["beside_kw"]
+        frame = sys._getframe(1)
+        if frame.f_code.co_name != "dhw_power_kw":
+            _bl_seen.setdefault(frame.f_code.co_name, set()).update(np.round(np.atleast_1d(beside), 9).tolist())
+        return real(*a, **k)
+
+    return watched
+
+
+_bl_names = [(_pl_dp, n) for n in ("dhw_heat_kw", "dhw_power_kw", "dhw_added_power_kw")]
+_bl_names += [(_bl_dc, n) for n in ("dhw_heat_kw", "dhw_power_kw", "dhw_heat_per_cop_kw")]
+_bl_names += [(_bl_tm, "dhw_heat_kw")]
+_bl_real = [(mod, n, getattr(mod, n)) for mod, n in _bl_names]
+for _bl_mod, _bl_name, _bl_fn in _bl_real:
+    setattr(_bl_mod, _bl_name, _bl_watch(_bl_name, _bl_fn, _bl_name == "dhw_heat_kw"))
+try:
+    _bl_runs = _bl_planner(_bl_p, charge_runs=_bl_dc.ChargeRuns(0.5, False, False))
+    _bl_schedule, _bl_context = _bl_build(_bl_runs, _bl_space, legionella_hours=24.0 * 30)
+    _bl_need = np.where(np.arange(_BL_N) == 40, 55.0, 40.0)
+    _bl_runs._plan_dhw_cheapest_first(_bl_context, 42.0, _bl_need, _bl_draws, np.full(_BL_N, 60.0))
+    _bl_runs._repair_dhw_floor(_bl_context, plan=np.zeros(_BL_N), initial_temp=42.0, draw_rates=_bl_draws,
+                               requirement=_bl_need, max_temp=np.full(_BL_N, 60.0))
+finally:
+    for _bl_mod, _bl_name, _bl_fn in _bl_real:
+        setattr(_bl_mod, _bl_name, _bl_fn)
+_bl_sites = {"_plan_dhw_min_cost", "_dhw_legionella_ceilings", "_repair_dhw_floor", "_plan_dhw_cheapest_first",
+             "<genexpr>", "_clamp_dhw_to_capacity", "extend_dhw_temps", "_rise", "_to_ceiling"}
+_bl_off = {site: sorted(v) for site, v in _bl_seen.items() if v != {2.0}}
+R.check(
+    "every planner conversion, run-up, top-up, clamp, walk and committed charge is priced at both legs' level",
+    _bl_sites <= set(_bl_seen) and not _bl_off,
+    f"not reached {sorted(_bl_sites - set(_bl_seen))}; at another level {_bl_off}",
+)
+
+_bl_add = _bl_tm.dhw_added_power_kw(_bl_p, 50.0, 2.0, 1.0, 3.0, 2.0)
+R.check(
+    "a top-up beside space heat adds the heat asked for at both legs' level",
+    abs(_bl_tm.heat_per_cop_kw(_bl_p, 2.0 + _bl_add, 3.0, 2.0)
+        - _bl_tm.heat_per_cop_kw(_bl_p, 2.0, 3.0, 2.0) - 1.0) <= 1e-9,
+    f"added {_bl_add:.4f} kW",
+)
+
+
+def _bl_replans(derate, space_kw):
+    """How often ``_co_optimize`` builds hot water again beside a space plan well under the headroom."""
+    opt = _bl_om.HeatPumpOptimizer(_bl_tm.ThermalModel(_bl_params(derate)), _bl_om.OptimizationConfig())
+    opt._space_avail = None
+    calls = []
+    planner = SimpleNamespace(
+        _dhw_coil_wood_forecast=lambda *a: None,
+        _build_dhw_requirements=lambda h, **k: calls.append(k) or (SimpleNamespace(schedule=_bl_plan), None))
+    opt._co_optimize(
+        SimpleNamespace(power_caps_extra=None, dhw_blocked=False, off_steps=None),
+        space_power=np.full(_BL_N, space_kw), dhw_power=_bl_plan, status="optimal", best_score=0.0,
+        solve_space=None, p_max=5.0, planner=planner)
+    return len(calls)
+
+
+_bl_counts = (_bl_replans(0.2, 1.0), _bl_replans(0.0, 1.0), _bl_replans(0.2, 0.0))
+R.check(
+    "at a derate a shared step re-plans hot water with no step pinned; not at derate 0 or with no shared step",
+    _bl_counts == (1, 0, 0),
+    f"builds {_bl_counts}",
+)
+
+# End to end: one modulating 2-3 kW pump at -8 C.
+_bl_model = _bl_tm.ThermalModel(_bl_tm.ThermalParameters.from_config(_bl_house(
+    heat_pump_min_power=2.0, heat_pump_max_power=3.0, heat_pump_cop_partload_derate=0.2, dhw_enabled=True)))
+_bl_opt = _bl_om.HeatPumpOptimizer(_bl_model, _bl_om.OptimizationConfig())
+_bl_result = _bl_opt.optimize(inputs=_bl_inputs(
+    initial_state=_BL_STATE, prices=np.asarray(_bl_prices("winter_typical", _BL_START), dtype=float)[:_BL_N],
+    outdoor_temps=np.full(_BL_N, -8.0), start_time=_BL_START))
+_bl_short = _bl_om._dhw_shortfall_k(_bl_opt._dhw_requirement, _bl_result.dhw_temp_trajectory)
+R.check(
+    "a solve at a derate publishes hot water within 1.5 K of its requirement and keeps its space heat",
+    _bl_short < 1.5 and float(np.sum(_bl_result.power_schedule)) / 4.0 > 30.0,
+    f"short {_bl_short:.2f} K, space {float(np.sum(_bl_result.power_schedule)) / 4.0:.2f} kWh",
+)
+
+R.section("D12-s3-04: a pump whose minimum is above 0.8 of nameplate runs hot water at that minimum")
+
+_RL_MINS = (1.0, 2.0, 3.5, 4.0)
+_rl_runs = [_bl_dc.run_levels(4.0, low, False, None, None)[0] for low in _RL_MINS]
+R.check(
+    "a 4 kW pump's hot-water run is at or over its floor at every minimum, so the commit never gives up on it",
+    sum(run < low for run, low in zip(_rl_runs, _RL_MINS)) == 0,
+    f"runs {_rl_runs}",
+)
+R.check(
+    "the run is 0.8 of nameplate or the minimum, whichever is higher",
+    _rl_runs == [3.2, 3.2, 3.5, 4.0],
+    f"runs {_rl_runs}",
+)
+_rl_capped = _bl_dc.run_levels(4.0, 3.5, False, [3.3], None)[0]
+R.check("a 3.3 kW cap still bounds a 3.5 kW-minimum pump's run", _rl_capped == 3.3, f"run {_rl_capped}")
+
+_rl_planner = _bl_planner(_pl_replace(_bl_params(0.0), min_electrical_power=3.5, max_electrical_power=4.0),
+                          charge_runs=_bl_dc.ChargeRuns(0.5, False, True))
+_rl_plan = _bl_build(_rl_planner, np.zeros(_BL_N), p_max=4.0)[0]
+_rl_on = _rl_plan[_rl_plan > 1e-6]
+R.check(
+    "at a 3.5 kW minimum every planned charging step runs at 3.5 kW or more",
+    _rl_on.size > 0 and float(_rl_on.min()) >= 3.5 - 1e-9,
+    f"{_rl_on.size} charging steps, lowest {float(_rl_on.min()) if _rl_on.size else 0.0:.3f} kW",
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

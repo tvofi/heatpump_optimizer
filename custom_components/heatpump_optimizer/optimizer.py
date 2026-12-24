@@ -2027,7 +2027,8 @@ def _combi_flux_exchange(
         """How far the store falls under the requirement at worst, K."""
         gaps = planner._dhw_shortfall(
             None, schedule, float(h.initial_state.dhw_temperature), h.outdoor_temps, draw_rates,
-            h.dt, h.humidity, np.asarray(opt._dhw_requirement), set(), net)[1]
+            h.dt, h.humidity, np.asarray(opt._dhw_requirement), set(), net,
+            space_power if model.params.cop_partload_derate else None)[1]
         return float(np.max(gaps))
 
     kept = short(committed, net_under(committed, space_net)) <= short(dhw_power, space_net) + _COMBI_COMMIT_SLACK_K
@@ -2089,8 +2090,9 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
 
 
 def _hot_water_better(opt: HeatPumpOptimizer, h: _Horizon, draw_rates: Any, incumbent: tuple[Any, ...], candidate: tuple[Any, ...]) -> bool:
-    """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``, on
-    ``_better_objective``'s sum: the score plus the priced shortfall of its realized plan's tank walk."""
+    """Whether ``candidate`` ranks below ``incumbent``, each ``(score, space, hot water, requirement)``: the score plus
+    the priced shortfall of its published tank walk, at both legs' level, the tank the planner sizes for. At a derate
+    ``_better_objective`` prices the hot water at its own draw, so a shared step's loss never outbids comfort."""
     def total(score: float, space: Any, dhw: Any, requirement: Any) -> float:
         p = opt.model.params
         space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, p.min_electrical_power, p.max_electrical_power)
@@ -4331,7 +4333,9 @@ class HeatPumpOptimizer:
                 # A feasibility repair, not a scored candidate (its docstring).
                 return space_power, _combi_flux_exchange(
                     self, h, planner, space_power, dhw_power, draw_rates, p_max), status
-            if not bool(np.any(pinned)) and not coil_replan:
+            # At a part-load derate a charge beside space heat is resized too.
+            shared = self.model.params.cop_partload_derate and np.any((dhw_power > 1e-6) & (space_power > 1e-6))
+            if not bool(np.any(pinned)) and not coil_replan and not shared:
                 return space_power, dhw_power, status
 
             kept_avail, kept_requirement = self._space_avail, self._dhw_requirement

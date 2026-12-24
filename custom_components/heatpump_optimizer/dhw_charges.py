@@ -89,6 +89,55 @@ def whole_charges(charge_runs: ChargeRuns | None, plan: np.ndarray, mask: np.nda
     return kept
 
 
+def beside_series(derate: float, space_demand: np.ndarray | None, n_steps: int) -> np.ndarray | None:
+    """The space draw planned in each step's hot water, kW: ``space_demand``
+    clipped at 0, cut or padded to ``n_steps``, at a part-load derate; else
+    ``None``, and every charge is sized at its own draw."""
+    if not derate or space_demand is None:
+        return None
+    drawn = np.clip(np.asarray(space_demand, dtype=float)[:n_steps], 0.0, None)
+    return np.pad(drawn, (0, n_steps - drawn.size))
+
+
+def walk_beside(beside_kw: np.ndarray | None) -> dict[str, np.ndarray]:
+    """The tank walk's space draw beside the charge, passed only where there is one."""
+    return {} if beside_kw is None else {"beside_kw": beside_kw}
+
+
+#: How far either side of a contended step space heating may look for spare
+#: compressor capacity when hot water displaces it, hours. Beyond a few hours
+#: the building has lost the heat, so a cheap slot that far off is no substitute.
+_DHW_REFILL_WINDOW_HOURS = 6.0
+
+
+def refill_premium(
+    prices: np.ndarray, demand: np.ndarray, p_total_max: float, dt: float
+) -> tuple[np.ndarray | None, np.ndarray | None]:
+    """The compressor's headroom beside ``demand``, kW per step, and what a kWh
+    of displaced space heating costs on top of the step's own price; both
+    ``None`` where no step would pay a premium.
+
+    Displaced heat is re-bought in the cheapest nearby step with spare capacity.
+    The search is local, so the building can still carry the heat to where it
+    was needed.
+    """
+    n_steps = len(prices)
+    headroom = np.clip(p_total_max - demand, 0.0, None)
+    spare = demand < p_total_max - 1e-6
+    window = max(1, int(round(_DHW_REFILL_WINDOW_HOURS / max(dt, 1e-6))))
+    premium = np.zeros(n_steps)
+    for j in range(n_steps):
+        lo = max(0, j - window)
+        hi = min(n_steps, j + window + 1)
+        local = spare[lo:hi]
+        if local.any():
+            refill = float(np.min(prices[lo:hi][local]))
+        else:
+            refill = float(np.max(prices[lo:hi]))
+        premium[j] = max(0.0, refill - float(prices[j]))
+    return (headroom, premium) if np.any(premium > 1e-9) else (None, None)
+
+
 def run_levels(
     p_max: float, p_min: float, clamped: bool, caps: Any, off_steps: Any
 ) -> tuple[float, float, Any]:
@@ -96,7 +145,8 @@ def run_levels(
     ``off_steps`` widened by every step whose cap ``caps`` (kW per step) leaves
     a block no room.
 
-    The block runs at 0.8 of nameplate and is planned down to 0.6 of the floor
+    The block runs at 0.8 of nameplate, or at the pump's minimum where that is
+    higher (never over nameplate), and is planned down to 0.6 of the floor
     (at least 0.15 kW); the commit stage lifts a clamped install's charges onto
     its floor (:func:`commit_charges`). A step capped under the floor (clamped)
     or under that lowest level is off for hot water, its energy bought
@@ -105,7 +155,7 @@ def run_levels(
     """
     lowest = max(0.15, p_min * 0.6)
     off = runs.off_under_floor(off_steps, caps, p_min if clamped else lowest)
-    run = max(0.1, p_max * 0.8)
+    run = max(0.1, p_max * 0.8, min(p_min, p_max))
     usable = np.asarray([] if caps is None else caps, dtype=float)
     if off is not None:
         fitted = np.asarray(off, dtype=bool)[: usable.size]
@@ -174,7 +224,8 @@ class _StoreProgram:
 
     def _rise(self, k: int, temp: Any, level: float) -> Any:
         """K a whole step ``k`` at ``level`` kW adds to a tank at ``temp``."""
-        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), temp, level)
+        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
+        heat = dhw_heat_kw(self.params, np.interp(temp, self.knots, self.cop[:, k]), temp, level, level + beside)
         return heat * self.ctx.dt / self.ctx.c_dhw
 
     def _to_ceiling(self, k: int, temp: Any) -> tuple[Any, Any]:
@@ -185,8 +236,9 @@ class _StoreProgram:
         share = room / self._rise(k, temp, self.levels[-1])
         fills = (share > 0.0) & (share < 1.0)
         cop = np.interp(temp, self.knots, self.cop[:, k])
-        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1], cop)
-        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop), fills
+        beside = 0.0 if self.ctx.beside_kw is None else self.ctx.beside_kw[k]
+        full = dhw_heat_per_cop_kw(self.params, temp, self.levels[-1], cop, beside)
+        return dhw_power_kw(self.params, temp, np.where(fills, share, 0.0) * full, cop, beside), fills
 
     def _actions(self, k: int) -> tuple[list[runs.Action], list[runs.Action]]:
         """What step ``k`` may do in a run and in a pause. In a run: each
