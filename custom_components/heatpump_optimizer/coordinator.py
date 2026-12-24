@@ -1147,7 +1147,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
         since = interval or _space_interval(coord, opening, opened_at, planned=True)
         end = since and await _replay_fabric(coord, since, _interval_measured_heat_kw(coord), "Zone groups")
         coord._last_house_sample = zone_learning.carried(params, ctx._current_state, end, zone_learning.watch_of(coord, params).read)
-        return interval and interval._replace(replayed=end)
+        return cast("FabricInterval | None", interval and interval._replace(replayed=end))
     if opening is not None and params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
         interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
         end = interval and await _replay_interval(coord, interval, "Lower zone carry", _interval_measured_heat_kw(coord))

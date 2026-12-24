@@ -56,24 +56,24 @@ class SplitZone(NamedTuple):
     """A zone whose ratio can be measured: its loss, its mass and its temperature's place in a state.
 
     ``sensor_keys`` are the entry's inputs whose loss freezes it; a group's
-    thermometer is none of them, and ``index`` is that group's.
+    thermometer is none of them, and ``place`` is that group's.
     """
 
     zone_id: str
     base_u: float
     capacity: float
     sensor_keys: tuple[str, ...] = ()
-    index: int = 0
+    place: int = 0
 
     def air_c(self, state: ThermalState) -> float:
-        return state.zone_temperatures[self.index] if self.index and state.zone_temperatures else state.lower_floor_temperature
+        return state.zone_temperatures[self.place] if self.place and state.zone_temperatures else state.lower_floor_temperature
 
 
 def split_zones(params: ThermalParameters, config: Any) -> tuple[SplitZone, ...]:
     """The zones after the first that have their own thermometer: groups, or the lower floor, or none."""
     if params.nzone_active:
         return tuple(
-            SplitZone(group.group_id, base, group.thermal_mass_kwh_per_k, index=i)
+            SplitZone(group.group_id, base, group.thermal_mass_kwh_per_k, place=i)
             for i, (group, base) in enumerate(zip(params.zone_groups, params.zone_loss_bases)) if i and group.sensor_entity)
     if not params.two_zone_enabled or not config.lower_floor_temp_entity:
         return ()
@@ -267,7 +267,7 @@ def held_back(
     held = {}
     for i, group in enumerate(groups[1:], 1):
         own = group.group_id
-        unread = next((groups[j].group_id for j in np.flatnonzero(joined[i]) if not read[j]), None)
+        unread = next((groups[j].group_id for j in np.flatnonzero(joined[i]).tolist() if not read[j]), None)
         verdict = verdicts.get(own, {})
         code = verdict.get("verdict", "short_history") if group.emitter_share else "separable"
         why = ("no_sensor", own) if not group.sensor_entity else ("unread", own) if not read[i] else (
@@ -282,7 +282,8 @@ def _mean_of(columns: Sequence[np.ndarray]) -> np.ndarray:
     """The mean of the values that are there, row by row; NaN where none is."""
     there = ~np.isnan(columns)
     n = there.sum(axis=0)
-    return np.divide(np.where(there, columns, 0.0).sum(axis=0), n, out=np.full(n.shape, np.nan), where=n > 0)
+    mean: np.ndarray = np.divide(np.where(there, columns, 0.0).sum(axis=0), n, out=np.full(n.shape, np.nan), where=n > 0)
+    return mean
 
 
 #: Two groups whose calling moves together this closely are named in the report.

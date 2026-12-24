@@ -272,7 +272,7 @@ def _group_rows(
     state: ThermalState, params: ThermalParameters, groups: Mapping[str, tuple[int, str | None]], rates: Mapping[str, Any],
 ) -> dict[str, tuple[LearnerInputs, Freeze | None]]:
     """The row of every zone group in ``groups``, and what holds its ratio back."""
-    rows = {}
+    rows: dict[str, tuple[LearnerInputs, Freeze | None]] = {}
     for group, air in zip(params.zone_groups, zone_temperatures(params, state)[0].tolist()):
         if group.group_id in groups:
             (count, why), name = groups[group.group_id], zone_place(group.group_id)

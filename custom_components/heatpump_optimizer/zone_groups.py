@@ -519,7 +519,8 @@ def reanchor_zone_losses(
     a, phi = confidence[0], list(confidence[1])
     held = [scale * loss * r for loss, r in zip(zones_then, ratios)]
     total = scale * (first_then + _in_order(loss * r for loss, r in zip(zones_then, ratios)))
-    scale_reset, voided = False, set()
+    scale_reset = False
+    voided: set[int] = set()
     while True:
         level = _reanchored_level(first_now, zones_now, held, total, a, phi)
         if a and not scale_bounds[0] <= level <= scale_bounds[1]:
