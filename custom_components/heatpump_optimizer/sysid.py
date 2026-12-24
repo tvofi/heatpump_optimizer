@@ -119,11 +119,24 @@ SWEEP_MIN_LEVELS = 2
 #: The ceiling less the floor set-point a sweep needs, K: on a narrower band
 #: the levels' set-points round onto each other.
 SWEEP_MIN_BAND_K = 8.0
-SWEEP_WARM_REASON = "the water is too warm for a sweep"
+SWEEP_WARM_REASON = "the band between the water and the heating ceiling is too narrow for a sweep"
+#: Why a probe or a sweep waits, or ends, at the close of the cheap night hours.
+TOO_FEW_HOURS_REASONS = {
+    KIND_PROBE: "too few cheap night hours are left for a probe",
+    KIND_SWEEP: "too few cheap night hours are left for a sweep",
+}
 #: How an armed kind is named in the published result.
 KIND_LABELS = {KIND_FIT: "fit", KIND_PROBE: "ceiling probe", KIND_SWEEP: "power-response sweep"}
 #: One cycle, the length of a sweep level, hours.
 CYCLE_HOURS = DEFAULT_OPTIMIZATION_INTERVAL / 60.0
+
+
+def experiment_interval(configured_min: float, phase: str) -> float:
+    """Minutes between updates in ``phase``: the configured ones, or while an experiment runs the longest divisor
+    of its 30-minute cycle that is no longer than them, so it never exceeds the configured interval."""
+    if phase not in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX):
+        return configured_min
+    return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)
 
 
 def _predict_step_excursion(
@@ -552,6 +565,9 @@ class SysIdResult:
     ua_told_halfwidth: float | None = None
     #: :func:`_reading_noise_attenuation` (D2-s3-10); ``None`` one-state. Not serialized.
     ua_noise_halfwidth: float | None = None
+    #: Every heating sample the fit read was the pump's measured heat, not a
+    #: draw times the model's COP. Not serialized.
+    heat_metered: bool = False
     reason: str = ""
 
     def as_dict(self) -> SysIdResultView:
@@ -1286,6 +1302,10 @@ class AdoptionDecision:
     reason: str
 
 
+#: The largest blend weight of a night whose heat came from the model's COP.
+UNMETERED_WEIGHT_CAP = 0.5
+
+
 def adoption_decision(
     result: SysIdResult, params: ThermalParameters
 ) -> AdoptionDecision:
@@ -1327,10 +1347,13 @@ def adoption_decision(
     if not base_u > 1e-6:
         return refuse("no configured heat-loss coefficient to scale")
     # The blend weight comes from the same interval as the gate: a fit at
-    # the bar adopts mildly, a pinned one at full weight.
+    # the bar adopts mildly, a pinned one at full weight. A COP told wrong
+    # enters UA one to one and no term of one night's interval shows it, so a
+    # night whose heat was not metered moves the scale at most half way (D7-s2-01).
+    weight = 1.0 - hw / UA_ADOPTION_HALFWIDTH_BAR
     return AdoptionDecision(
         True,
-        1.0 - hw / UA_ADOPTION_HALFWIDTH_BAR,
+        weight if result.heat_metered else min(weight, UNMETERED_WEIGHT_CAP),
         result.heat_loss_kw_per_c / base_u,
         "adopted",
     )
@@ -1612,17 +1635,17 @@ def sweep_hold_reason(
     return SWEEP_WARM_REASON if band < SWEEP_MIN_BAND_K else None
 
 
-def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any) -> str | None:
-    """Why an armed sweep whose hour and price pass still waits, or ``None``.
+def _sweep_start_refusal(cfg: SysIdConfig, now: datetime, price_horizon: Any, kind: str = KIND_SWEEP) -> str | None:
+    """Why an armed probe or sweep whose hour and price pass still waits, or ``None``.
 
-    The fewest levels must fit the cheap night hours left once the settle is
-    over; the settle itself runs on the plan, and the first level is
+    The fewest levels, or probe cycles, must fit the cheap night hours left once the settle is
+    over; the settle itself runs on the plan, and the first step is
     commanded a cycle after it ends (``step``). The chosen count is checked
     again there (``_begin_bounded``).
     """
     settle = math.ceil(cfg.settle_hours / CYCLE_HOURS) + 1
-    few = cheap_night_cycles(cfg, now, price_horizon, settle) < SWEEP_MIN_LEVELS
-    return "too few cheap night hours are left for a sweep" if few else None
+    few = cheap_night_cycles(cfg, now, price_horizon, settle) < (PROBE_MIN_CYCLES if kind == KIND_PROBE else SWEEP_MIN_LEVELS)
+    return TOO_FEW_HOURS_REASONS[kind] if few else None
 
 
 def _may_start(
@@ -1644,8 +1667,8 @@ def _may_start(
         # [CE] 2's precondition: a probe that cannot learn the top yields to the fit.
         experiment.abort(f"{PROBE_FLAT_REASON}; the next press arms the fit")
         experiment.probe_missed = True
-    sweep_gated = ok and experiment.kind == KIND_SWEEP
-    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon) if sweep_gated else None
+    gated = ok and experiment.kind != KIND_FIT
+    experiment.held = _sweep_start_refusal(experiment.config, now, price_horizon, experiment.kind) if gated else None
     return ok and experiment.held is None, experiment.held or reason
 
 
@@ -1656,7 +1679,8 @@ def _begin_bounded(
     """Start a probe's or a sweep's step, or abort where none fits.
 
     Neither sizes a power. A probe steps the configured maximum for the
-    longest whole-cycle duration that fits (:func:`probe_step_hours`). A
+    longest whole-cycle duration that fits (:func:`probe_step_hours`) and
+    ends inside the cheap night hours. A
     sweep runs the most levels the comfort bound and the cheap night hours
     left from the next cycle, its first level's, admit
     (:func:`sweep_level_count`): those with the fewest map rows at the arm,
@@ -1664,8 +1688,13 @@ def _begin_bounded(
     """
     baseline, top_heat_kw = experiment._baseline_temp, house.delivered_heat(cop, max_power_kw)
     if experiment.kind == KIND_PROBE:
+        left = cheap_night_cycles(experiment.config, now, price_horizon, 1)
+        if left < PROBE_MIN_CYCLES:
+            experiment.abort(TOO_FEW_HOURS_REASONS[KIND_PROBE])
+            return
         hours = None if baseline is None else probe_step_hours(
-            house, experiment._two_zone_plant, baseline, outdoor_temp, top_heat_kw, experiment.config,
+            house, experiment._two_zone_plant, baseline, outdoor_temp, top_heat_kw,
+            replace(experiment.config, step_hours=min(experiment.config.step_hours, left * CYCLE_HOURS)),
         )
         if hours is None:
             experiment.abort("no probe step of two cycles fits within the comfort bound")
@@ -1681,7 +1710,7 @@ def _begin_bounded(
     if count is None:
         experiment.abort(
             "no sweep fits within the comfort bound" if most >= SWEEP_MIN_LEVELS
-            else "too few cheap night hours are left for a sweep"
+            else TOO_FEW_HOURS_REASONS[KIND_SWEEP]
         )
         return
     keep = sorted(sorted(range(len(levels)), key=lambda i: levels[i][0])[:count])
@@ -1703,21 +1732,26 @@ def _sweep_level(
     levels = experiment._sweep
     if experiment.kind != KIND_SWEEP:
         return True
-    index = min(max(round(elapsed / CYCLE_HOURS) - 1, 0), len(levels) - 1)
+    # A level stands CYCLE_HOURS from the first command, however many updates that is.
+    if experiment._first_command is None:
+        experiment._first_command = elapsed
+    index = min(int((elapsed - experiment._first_command) / CYCLE_HOURS + 0.25), len(levels) - 1)
     if index and (price is None or _hour_price_refusal(experiment.config, now, price, price_horizon, False)):
         experiment._sweep = levels[:index]
         experiment._finish(now)
         return False
     experiment._step_power = levels[index][1]
+    experiment._levels_held |= {index}
     return True
 
 
-def _run_reason(experiment: "SystemIdentification") -> str:
+def _run_reason(experiment: "SystemIdentification", now: datetime) -> str:
     """What a finished probe or sweep publishes: neither fits anything."""
     if experiment.kind == KIND_PROBE:
-        return f"ceiling probe ran {experiment._step_hours:.1f} h at {experiment._step_power:.2f} kW"
+        ran_h = utc_elapsed_seconds(now, experiment.phase_started) / 3600.0  # the last command stands one more interval
+        return f"ceiling probe ran {ran_h:.1f} h at {experiment._step_power:.2f} kW"
     return (
-        f"power-response sweep held {len(experiment._sweep)} of "
+        f"power-response sweep held {len(experiment._levels_held)} of "
         f"{round(experiment._step_hours / CYCLE_HOURS)} levels; per-level yield in the draw diagnostics"
     )
 
@@ -1824,6 +1858,9 @@ class SystemIdentification:
         #: A sweep's levels as (map rows held at the arm, kW) in run order:
         #: the candidates until the step begins, then the levels it runs.
         self._sweep: tuple[tuple[int, float], ...] = ()
+        #: Hours into the step at a sweep's first command, and the levels commanded since.
+        self._first_command: float | None = None
+        self._levels_held: frozenset[int] = frozenset()
         self.probe_run: datetime | None = None
         self.probe_missed: bool = False
         self.last_attempt: datetime | None = None
@@ -2041,7 +2078,7 @@ class SystemIdentification:
         The fit sizes its power; a probe and a sweep are :func:`_begin_bounded`'s.
         """
         self.phase = PHASE_STEP
-        self.phase_started = now
+        self.phase_started, self._first_command, self._levels_held = now, None, frozenset()
         if self.kind != KIND_FIT:
             _begin_bounded(self, now, outdoor_temp, max_power_kw, max(cop, 0.1), house, price_horizon)
             return
@@ -2211,7 +2248,7 @@ class SystemIdentification:
         self.phase = PHASE_DONE
         if self.kind != KIND_FIT:
             # Nothing is fitted: the meter's draws went to the draw store.
-            self.result = SysIdResult(completed=False, reason=_run_reason(self))
+            self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
             return
         self.last_run = now
         # #942's wave: an experiment the arm-time gate admitted on a declared
@@ -2619,7 +2656,7 @@ class SystemIdentification:
                     if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:
                         return SysIdResult(
                             completed=False,
-                            reason="sensor drift collapsed into heat-loss",
+                            reason="the settle's own heat loss disagrees with the fit",
                         )
 
         return SysIdResult(
@@ -2713,8 +2750,9 @@ class SystemIdentification:
                 best_x, best_cost = x, cost
         if best_x is None or not bool(np.all(np.isfinite(best_x))):
             return SysIdResult(completed=False, reason="fit failed")
-        return self._slab_outcome(
-            best_x, rooms, dts, error, slab_mass, slab_transfer, told_error
+        return replace(
+            self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error),
+            heat_metered=all(s.measured or not s.power_kw > 0.0 for s in usable),
         )
 
     def _slab_outcome(
@@ -2776,6 +2814,10 @@ class SystemIdentification:
             "last_attempt": self.last_attempt.isoformat() if self.last_attempt else None,
             "result": self.result.as_dict(),
         }
+
+    def interval_in_force(self, configured_min: float) -> float:
+        """Minutes until the next scheduled update, by the phase now; never longer than the configured ones."""
+        return experiment_interval(configured_min, self.phase)
 
     def state_dict(self) -> dict[str, Any]:
         """Arm-gating fields persisted across restarts (active runs restore armed)."""

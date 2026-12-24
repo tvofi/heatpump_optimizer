@@ -42,6 +42,7 @@ from .const import (
     HOUSE_HEAT_LOSS_SCALE_MIN,
     finite_float,
 )
+from .fabric_learning import longest_sample_hours
 from .thermal_model import is_sunlit_interval
 from .draw_range import (
     ASK_FOLLOWS,
@@ -797,10 +798,10 @@ def heat_loss_refit(
     }
 
 
-def pairs_interval(elapsed_h: float) -> bool:
+def pairs_interval(elapsed_h: float, interval_min: float = 30.0) -> bool:
     """A pending prediction this many hours old still describes the interval
-    that just closed: not a re-run minutes later, not across a restart or gap."""
-    return 0.05 <= elapsed_h <= 2.0
+    of ``interval_min`` that just closed: not a re-run minutes later, not across a restart or gap."""
+    return 0.05 <= elapsed_h <= longest_sample_hours(interval_min, 2.0)
 
 
 # -- the COP learner's last word -------------------------------------------
