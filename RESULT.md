@@ -16,7 +16,7 @@ policy_lint rc=0 (70 s, logs/007.log)
 structure rc=0 (50 s, logs/008.log)
 class_ratchet rc=0 (84 s, logs/009.log)
 run.sh rc=1 (5947 s, logs/010.log)
-features: NOT RUN to its end yet: running for 15 min, last line: ok   with no vector a space solve gets the two objectives it handed in, the same objects, and today's bound; with one it gets them bound to the vector
+features: NOT RUN to its end yet: running for 18 min, last line: 1 of 6488 FEATURE CHECKS FAILED
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
