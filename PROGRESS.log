@@ -12,3 +12,4 @@
 1798089605 HB alive
 1798089889 CKPT closures derive (record-only, Linux, ci.yml closures job) rc=0 snapshot f415bda73dcf
 1798089896 CKPT closures check (under-approximation) rc=0 snapshot 5cf9d91376b4
+1798089902 CKPT coverage measure (coverage job, fast arm, all scripts) rc=1 snapshot 30fa85b481e2
