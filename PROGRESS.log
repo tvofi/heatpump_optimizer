@@ -45,3 +45,4 @@
 1798090551 CKPT instrument self-test 27: if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs  rc=0 snapshot fe09855603e2
 1798090557 CKPT instrument self-test 28: if test -f .claude/workflows/figure_census.mjs; then node .claude/workflows/figure_census. rc=0 snapshot f51bcae93d27
 1798090563 CKPT instrument self-test 29: if test -f tools/audit/round6/D11/fix/codeowners_gap.py; then python3 -I tools/audit/round rc=0 snapshot 665ef76ca547
+1798090569 CKPT fold_ledger check (merged tree as it is, before wave-script restore) rc=0 snapshot d312f46c5ccd
