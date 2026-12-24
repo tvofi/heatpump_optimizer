@@ -10432,7 +10432,7 @@ def _zk_pair(then, now, ratios=(1.0,), step=1.0):
 
 _zk_tiny = 1e-9
 _zk_arms = {
-    "the first zone gone": _zk_pair((1.0, (0.5,)), (0.4, (0.4,)), step=0.5), "the first zone at the smallest loss": _zk_pair((2.7500000000000002e-09, (1.7500000000000002e-09,)), (4.0, (1.0,))),
+    "the first zone gone": _zk_pair((1.0, (0.5,)), (0.4, (0.4,)), step=0.5), "the first zone at the smallest loss": _zk_pair((2.7500000000000002e-09, (1.7500000000000002e-09,)), (4.0, (1.0,)), step=0.5),
     "a zone at the smallest loss": _zk_pair((1.0, (_zk_tiny,)), (3.0, (1.0,))), "a zone moved by the step itself": _zk_pair((2.0, (1.0,)), (3.0, (2.0,)))}
 R.check("the ratios are re-anchored only where the first zone and a known one have a loss on both sides and moved past the step; else the total alone",
         _zk_arms == {"the first zone gone": ((1.0, (0.0,)), (0.4, (0.0,))), "the first zone at the smallest loss": ((2.7500000000000002e-09, (0.0,)), (4.0, (0.0,))),
