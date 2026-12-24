@@ -2176,6 +2176,7 @@
       "dhw_windows_overlap_off": "Et tidsrum for varmt vand overlapper et af dine stille slukketidsrum. Varmepumpen holdes slukket dér, så vandet ville ikke blive varmet. Ret tidsrummet, eller ret slukketidsrummet først.",
       "freq_control_needs_number": "Styr skriver frekvensen gennem en number-entitet. Vælg en, eller behold tilstanden på observer: en frekvenssensor alene kan kun observeres.",
       "freq_control_needs_modulating": "Kompressoren er angivet som tænd/sluk, eller dens planlagte niveauer er begrænset til det, en tænd/sluk-kompressor kan køre, så der er ingen frekvens at styre. Behold frekvenstilstanden på observer, eller angiv kompressoren som modulerende blandt husets og varmesystemets indstillinger.",
+      "freq_min_not_below_max": "Laveste kompressorfrekvens skal være lavere end højeste. Angiv den laveste værdi som laveste: med et tomt eller omvendt interval lærer frekvenskortet intet.",
       "flow_meter_needs_probes": "En vandflowsensor kræver både varmepumpens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem på varmepumpesiden, eller ryd flowsensoren.",
       "cop_entity_needs_power": "En COP-sensor kræver varmepumpens effektmåler eller en varmeenergimåler for at vægte sine aflæsninger. Sæt en, eller ryd COP-sensoren.",
       "house_flow_meter_needs_probes": "En flowsensor for huskredsen kræver både huskredsens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem, eller ryd flowsensoren for huskredsen.",

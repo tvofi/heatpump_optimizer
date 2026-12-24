@@ -2176,6 +2176,7 @@
       "dhw_windows_overlap_off": "Et varmtvannstidsrom overlapper et av de stille av-tidsrommene dine. Varmepumpen holdes av da, så vannet ville ikke bli varmet. Endre tidsrommet, eller endre av-tidsrommet først.",
       "freq_control_needs_number": "Styr skriver frekvensen gjennom en number-entitet. Velg en, eller la modusen stå på observer: en frekvenssensor alene kan bare observeres.",
       "freq_control_needs_modulating": "Kompressoren er angitt som av/på, eller de planlagte nivåene er begrenset til det en av/på-kompressor kan kjøre, så det finnes ingen frekvens å styre. La frekvensmodusen stå på observer, eller angi kompressoren som modulerende blant innstillingene for hus og varmesystem.",
+      "freq_min_not_below_max": "Laveste kompressorfrekvens må være lavere enn høyeste. Angi den laveste verdien som laveste: med et tomt eller omvendt intervall lærer frekvenskartet ingenting.",
       "flow_meter_needs_probes": "En vannstrømsensor trenger begge varmepumpens sensorer for tur- og returtemperatur, på samme vann. Sett dem på varmepumpesiden, eller fjern vannstrømsensoren.",
       "cop_entity_needs_power": "En COP-sensor trenger varmepumpens effektmåler eller en varmeenergimåler for å vekte avlesningene sine. Sett en, eller tøm COP-sensoren.",
       "house_flow_meter_needs_probes": "En vannstrømsensor for huskretsen trenger både huskretsens sensor for tur- og returtemperatur, på samme vann. Sett dem, eller fjern vannstrømsensoren for huskretsen.",

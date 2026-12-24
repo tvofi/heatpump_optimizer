@@ -2176,6 +2176,7 @@
       "dhw_windows_overlap_off": "Lämpimän veden aikajakso menee päällekkäin hiljaisen poiskytkentäjakson kanssa. Lämpöpumppu pidetään silloin pois päältä, joten vesi ei lämpenisi. Muuta aikajaksoa tai muuta ensin poiskytkentäjaksoa.",
       "freq_control_needs_number": "Ohjaus kirjoittaa taajuuden numeroentiteetin kautta. Valitse sellainen tai pidä tila arvossa Tarkkaile: pelkkää taajuusanturia voi vain tarkkailla.",
       "freq_control_needs_modulating": "Kompressori on ilmoitettu päälle/pois-tyyppiseksi, tai sen suunnitellut tasot on rajattu siihen, mitä päälle/pois-kompressori pystyy ajamaan, joten ohjattavaa taajuutta ei ole. Pidä taajuustila arvossa Tarkkaile tai ilmoita kompressori moduloivaksi talon ja lämmitysjärjestelmän asetuksissa.",
+      "freq_min_not_below_max": "Pienimmän kompressoritaajuuden on oltava suurinta pienempi. Anna pienempi arvo pienimmäksi: tyhjällä tai käänteisellä alueella taajuuskartta ei opi mitään.",
       "flow_meter_needs_probes": "Vesivirtausanturi tarvitsee sekä lämpöpumpun menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne lämpöpumppusivulla tai tyhjennä virtausanturi.",
       "cop_entity_needs_power": "COP-anturi tarvitsee lämpöpumpun tehomittarin tai lämpöenergiamittarin lukemiensa painottamiseen. Aseta jompikumpi tai tyhjennä COP-anturi.",
       "house_flow_meter_needs_probes": "Talon lämmityspiirin virtausanturi tarvitsee sekä talon lämmityspiirin menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne tai tyhjennä talon lämmityspiirin virtausanturi.",
