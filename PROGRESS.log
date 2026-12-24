@@ -2,3 +2,4 @@
 1798146058 CKPT probe started detached at 80d0624, head 8589654622 snapshot 06ce936cfc1b
 1798146180 HB alive
 1798146481 CKPT probe still running, waiting on done marker snapshot 911a1e4878f4
+1798146522 DONE finished
