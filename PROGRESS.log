@@ -1,3 +1,4 @@
 1798142687 INIT r12-fix-m2-p3
 1798142692 HB alive
 1798142798 CKPT merge made, P3 patch ported onto batch C snapshot 01fb4897a418
+1798143108 CKPT behaviour probes equal: life 9, advisor 14, payload 6; seam_cut_total +1 to pay snapshot 7eff036e821d
