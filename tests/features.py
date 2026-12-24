@@ -21100,7 +21100,7 @@ def _stale_plan_coord(stale: bool):
     if coord._plan_is_stale() is not stale:
         raise AssertionError("probe: the staleness precondition did not hold")
     for _e in ("switch.vvc", "switch.space_pump"):
-        coord.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+        coord.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     _asyncio.run(coord._async_drive_pumps())
     return coord
 
