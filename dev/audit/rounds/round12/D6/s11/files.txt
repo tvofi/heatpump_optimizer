@@ -1,0 +1,12 @@
+custom_components/heatpump_optimizer/quiet_windows.py
+custom_components/heatpump_optimizer/room_history.py
+custom_components/heatpump_optimizer/room_record.py
+custom_components/heatpump_optimizer/scenario_offer.py
+custom_components/heatpump_optimizer/services.py
+custom_components/heatpump_optimizer/setup_slots.py
+custom_components/heatpump_optimizer/store.py
+custom_components/heatpump_optimizer/sysid.py
+custom_components/heatpump_optimizer/thermal_model.py
+custom_components/heatpump_optimizer/topology.py
+custom_components/heatpump_optimizer/valve_store.py
+custom_components/heatpump_optimizer/translations/nb.json

@@ -1,0 +1,185 @@
+1bbcf9b62f	no-claim	-	-	-
+0a1c99ea24	no-claim	-	-	-
+59562e8fe6	claim	wider_gap_saves	true	-
+0384a3032b	claim	target_is_thermostat	true	-
+80b4caa15d	claim	plan_aims_day_night	true	-
+d813b327a3	claim	target_inside_band	true	-
+2d2ac1a797	claim	night_floor_half_k	true	-
+c40327b224	claim	economy_never_below_15	false	widening floors the day minimum at 15 (away.py solve_bands) and get_temp_bounds then subtracts 0.5 at night (optimizer.py:3083): min 16 gives 14.5 at night; min 14 is raised to 15
+3f540c6104	claim	floor_priced_not_hard	true	-
+8d78bbaf01	claim	wider_gap_saves	true	-
+bc0055cdc1	claim	max_is_preheat_limit	true	-
+7be5dd0092	claim	max_priced_like_min	false	above max only 5*over^2, below min 10*under^2 + 2*under linear (optimizer.py _comfort_terms_batch ~3855-3885): 0.1 K costs 1.5 vs 0.25
+f2cabcb5e4	claim	max_is_preheat_limit	true	-
+b2a79e9d7c	claim	free_heat_exceeds_max	true	-
+861be2c214	claim	day_night_hours	true	-
+559031c4ab	claim	day_night_hours	true	-
+ee152ecf4c	claim	night_lower_saves	unverifiable	lower night temperature lowers planned cost (night_lower_saves); the sleep effect is not decidable
+1b5aac6e2a	claim	day_night_hours	true	-
+dd64fb9a1b	claim	day_night_hours	true	-
+60534971eb	no-claim	-	-	-
+89c18235b7	no-claim	-	-	-
+ad72ca5ee2	claim	dhw_cheapest_before	true	-
+eebc404a34	claim	dhw_cools_outside	true	-
+34067369b3	claim	dhw_cools_outside	true	-
+daec7af273	claim	dhw_off_all_day	true	-
+ac8a292846	claim	by_day_each_field	true	-
+766b49a3c5	claim	dhw_day_selectors	true	-
+b949ba86b9	claim	dhw_day_selectors	true	-
+8542c44e5b	claim	dhw_min_is_window_floor	true	-
+a897e81811	claim	-	unverifiable	whether 45 C suffices for a normal shower is not decided by code
+2ef349c215	claim	dhw_idle_floor	true	-
+d1f21242b7	claim	dhw_idle_floor	true	-
+854a1e7b36	claim	dhw_idle_default_room	true	-
+490623bc73	claim	dhw_setpoint_limit	true	-
+007ec52b40	claim	daily_use_drives_storage	true	-
+c1d9adfe11	claim	legionella_above_limit	true	-
+6cb694628f	claim	bigger_tank_more_store	true	-
+7f508fe168	claim	daily_use_drives_storage	true	-
+8e58c3cffa	claim	daily_use_drives_storage	true	-
+78caa5ef6e	claim	cooling_reference_and_learn	true	-
+9c644dc0de	claim	cooling_reference_and_learn	true	-
+d017447e89	claim	low_loss_charges_ahead	true	-
+dc23c1069c	claim	legionella_periodic	true	-
+b1c7da7e5e	claim	-	unverifiable	refers to local guidance outside the code
+5da0fed9b7	claim	legionella_periodic	true	-
+4f67106826	no-claim	-	-	-
+2d15bc3d2a	claim	legionella_periodic	true	-
+cf76ebba41	claim	legionella_cheapest_before_deadline	true	-
+473ace84ed	claim	dhw_enabled_gate	true	-
+8d4f77b28b	claim	dhw_enabled_gate	true	-
+9acdd6e8e9	no-claim	-	-	-
+071d98cc1f	no-claim	-	-	-
+4a85901415	no-claim	-	-	-
+a69450d607	claim	weekend_profile	true	-
+e4838cc23e	claim	weekend_profile	true	-
+03c5ee7c24	claim	weekend_profile	true	-
+bc136ffcf1	claim	weekend_profile	true	-
+5b4251e028	claim	weekend_profile	true	-
+16bb6f3c1c	claim	weekend_profile	true	-
+fb83cd1f8f	no-claim	-	-	-
+3acc0c9de2	claim	holiday_profile	true	-
+1e09039d77	claim	away_beats_holiday	true	-
+83aaca0b4a	claim	holiday_profile	true	-
+e8834bdc0a	claim	holiday_profile	true	-
+049a1b0bc1	claim	holiday_profile	true	-
+a1e381ee56	no-claim	-	-	-
+f829b37f18	claim	mold_needs_humidity	true	-
+87c520aab6	claim	mold_needs_humidity	true	-
+e8bb98a781	claim	mold_80_percent	true	-
+ece083d5e8	claim	mold_floor_used_and_capped	true	-
+17f5f1a1c6	claim	mold_floor_used_and_capped	true	-
+7d82839977	claim	mold_breach_sensor	true	-
+2ec97df834	claim	mold_breach_sensor	true	-
+ef4c880a35	claim	mold_frsi_formula	true	-
+621923ab8e	claim	mold_frsi_formula	unverifiable	default 0.75 and 'lower is more cautious' are in code; that it is Swedish building-code guidance is external
+f634631751	no-claim	-	-	-
+e017cfb565	claim	holiday_grammar_same	false	holiday field accepts day selectors but parse_windows ignores them (thermal_model.py:166 _holiday_dhw_windows): 'Mo 06:00-07:00' applies on a holiday Saturday
+25e906a64e	claim	holiday_dhw_and_empty	true	-
+876aa1c9e8	claim	holiday_dhw_and_empty	true	-
+0ee6125f14	claim	by_day_precedence	true	-
+77cb6f6842	claim	by_day_precedence	true	-
+86ae2e821e	claim	by_day_precedence	true	-
+82fc607724	no-claim	-	-	-
+38fac4bb07	claim	by_day_each_field	true	-
+a07f17f260	claim	by_day_precedence	true	-
+9d6b64fbfc	claim	by_day_each_field	true	-
+7675456a30	claim	by_day_each_field	true	-
+ca3ed33faf	claim	by_day_each_field	true	-
+a701086919	claim	by_day_each_field	true	-
+e4160b8e36	claim	by_day_each_field	true	-
+0670aba292	claim	by_day_each_field	true	-
+a0f9ff7392	no-claim	-	-	-
+ab34ab35c5	claim	setpoint_entity_domains	true	-
+f67cbf18d0	claim	setpoint_repair	true	-
+ff1225865e	no-claim	-	-	-
+92f411bc73	claim	-	unverifiable	marketing comparison of heating-system savings; nothing in the code ranks savings features
+24ef868c46	claim	recovery_bought_cheapest	false	the solve never sees the return time; from estimate+1 h before return the full comfort floor applies from step 0 (away.py _apply_return/_setback_target), so heat is bought at once even at 10x price
+fa95d6daa1	claim	person_not_home_away	true	-
+df4cc94339	claim	toggle_until_turned_off	false	the override also switches itself off when the set return time is reached (away.py expire_override; coordinator.py:9579)
+f126adb2ea	claim	person_not_home_away	true	-
+73e5f98489	claim	holiday_profile	true	-
+790c70e8ce	claim	away_legionella_interval	true	-
+fcf5f139fa	claim	away_hold_temp	true	-
+d64902d1e5	claim	away_hold_temp	unverifiable	whether the setback both saves and protects plumbing depends on the house; selector is 5-21 C, default 16
+22695a2684	claim	tank_page_contents	true	-
+0ba4d1aee6	no-claim	-	-	-
+5fba6ef51a	claim	shower_flow_only_minutes	true	-
+da677a3315	claim	shower_flow_only_minutes	true	-
+a50c3d4b0f	no-claim	-	-	-
+a9641ce054	claim	inlet_probe_overrides	true	-
+5d3a71a82f	claim	inlet_probe_overrides	true	-
+43f0aedd56	claim	shower_and_inlet	true	-
+3a6a546832	claim	shower_and_inlet	true	-
+8a29b06272	claim	shower_and_inlet	true	-
+e38216234d	claim	shower_and_inlet	unverifiable	default 10 C is in code, but 'right for most homes' is an external fact
+801d4be0e5	no-claim	-	-	-
+c127c8bd41	claim	greywater_zero_none	true	-
+db75131bde	claim	greywater_zero_none	true	-
+60e7d458dd	no-claim	-	-	-
+70e7b770ba	claim	disinfect_switch_rules	true	-
+669cc41866	claim	disinfect_switch_rules	true	-
+5299569bba	claim	disinfect_switch_rules	true	-
+e37b099e45	claim	disinfect_switch_rules	true	-
+404f3c5ad8	claim	disinfect_needs_switch	true	-
+166ed404bf	claim	disinfect_needs_switch	true	-
+87ad073d57	claim	observe_state_on_sensor_attributes	false	dhw_disinfection_switch is only a payload key (disinfection.py view, coordinator.py:7738); no sensor publishes it as an attribute (sensor.py DHWTemperatureSensor 1276-1302)
+e9a1dfa53d	claim	elastic_day_or_two	false	early run allowed any time after min_interval_days (dhw_planner.py ~614-619): interval 14 gives up to 9 days early, 30 gives 25; 'a day or two' holds only at default 7/5
+fd6d673f37	claim	elastic_deadline_and_min	true	-
+dd44cd2237	claim	free_disinfection_credit	true	-
+c6b65689d4	claim	free_disinfection_credit	true	-
+b61f642faa	claim	elastic_deadline_and_min	true	-
+aeb9abc8d6	claim	elastic_deadline_and_min	true	-
+44e803e270	claim	quantile_targets	true	-
+dec1ea8527	claim	quantile_targets	true	-
+7fe00eeac6	no-claim	-	-	-
+ab4a183308	claim	vvc_switch_slot	true	-
+44932bfa0c	claim	vvc_behaviour	true	-
+5cb6a15eaf	claim	vvc_on_without_schedule	true	-
+dacc8abf19	claim	vvc_behaviour	true	-
+3a87b8fd89	no-claim	-	-	-
+c02c286c54	claim	set_away_rules	true	-
+23b734b30f	claim	set_away_rules	true	-
+7c3a9b8deb	claim	set_away_rules	true	-
+1b8be6a8db	claim	set_away_rules	true	-
+493aeb0811	no-claim	-	-	-
+823b3e6373	claim	set_away_rules	true	-
+cd22a8ed2c	claim	set_away_rules	true	-
+3208d7c272	no-claim	-	-	-
+d484c17ced	claim	boost_lengths	true	-
+ffcae0e186	claim	boost_lengths	true	-
+e76237fb9a	claim	boost_lengths	true	-
+5ccfb11288	no-claim	-	-	-
+b7abb4296f	claim	boost_channels	true	-
+ccd9349528	claim	boost_channels	true	-
+c23ad29232	no-claim	-	-	-
+77c3b9653b	claim	boost_entry_all	true	-
+e82d910b7a	claim	boost_entry_all	true	-
+a321f54e4e	claim	boost_lengths	true	-
+fd889fdef4	claim	boost_lengths	true	-
+a0cec1017f	no-claim	-	-	-
+e3f3c37e34	claim	boost_lengths	true	-
+401a94d629	claim	boost_lengths	true	-
+c69a5e6a34	claim	boost_lengths	true	-
+ed99092af6	no-claim	-	-	-
+77042dd1f8	claim	block_holds_zero_and_clears	true	-
+78e9c9b034	claim	block_all_with_length	false	channel all with extend only extends live blocks and blocks nothing when none is live (boost.py _block_targets ~991-999)
+49a5e80109	claim	block_holds_zero_and_clears	true	-
+cad67c04a9	no-claim	-	-	-
+8d1e458341	claim	boost_lengths	true	-
+cc1a89ebfb	claim	boost_lengths	true	-
+ced778c025	no-claim	-	-	-
+6dfb10ede9	claim	apply_schedule_saves	true	-
+f1f6b8092c	claim	apply_schedule_saves	true	-
+61e7ecbc3f	claim	apply_empty_windows	true	-
+c74612c4b0	claim	apply_empty_windows	true	-
+e198b5098c	claim	apply_comfort_day	true	-
+2412e98715	claim	apply_dhw_min	true	-
+329c9d2539	claim	apply_dhw_min	true	-
+96c0d33c17	claim	apply_schedule_one_entry	true	-
+bd68f0d491	claim	apply_schedule_one_entry	true	-
+269e01a465	claim	apply_silent_fraction	true	-
+71732bac25	claim	setpoint_is_heating_target	false	dhw_setpoint is the charge ceiling; the tank is brought to the needed temperature between min and setpoint (dhw_planner.py _dhw_window_floors clip): setpoint 65 at 50 L/day plans 61
+4cca861484	claim	apply_schedule_saves	true	-
+853db90dc8	no-claim	-	-	-
+36f32c442d	claim	target_is_held	false	the plan follows comfort_temp_day/night, not target_temperature (optimizer.py get_comfort_temp 3068): target 19 vs 23 moves mean room only 20.44 to 20.72

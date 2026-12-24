@@ -1,0 +1,117 @@
+37987cc946	no-claim	-	-	-
+51b87139a0	claim	questionnaire_units	true	-
+72be6960f9	claim	presets_start_values_and_learner	true	-
+0665be9e3f	claim	heavy_structure_more_mass	true	-
+d1699a70d6	claim	era_sets_loss	true	-
+407e3d5e88	claim	foundation_loss_and_mass	true	-
+ba4a10b4b8	claim	area_scales_everything	true	-
+7dff8929a1	claim	emitter_response_times	true	-
+9a77891f2b	claim	upper_emitter_two_zone_only	true	-
+27922349d6	claim	single_zone_lower_emitter	true	-
+206cc364c7	claim	heated_slab_bigger_store	true	-
+5f64f9c0f7	no-claim	-	-	-
+fb238cd278	claim	extras_three_nameplate_fields	true	-
+8ec59e35f0	claim	derived_reviewable_in_options	true	-
+0c9d6497f3	claim	cop_is_heat_per_electricity	true	-
+60c012b5cf	claim	-	unverifiable	typical COP ranges are a fact about hardware; no code decides them (default COP const.py:1472 is 3.5)
+a05f86c86b	claim	max_power_is_electric_cap	true	-
+183435920e	claim	max_power_is_electric_cap	true	-
+9e522caacd	claim	max_power_is_electric_cap	true	-
+3c66add99b	no-claim	-	-	-
+9114646865	claim	quick_setup_derives_and_prefill_next	true	-
+8951c60c70	claim	quick_setup_derives_and_prefill_next	true	-
+eb92583d40	claim	quick_setup_unset_keep_defaults	true	-
+3d99412812	claim	two_zone_toggle	true	-
+5ad93c462f	claim	two_zone_toggle	true	-
+e1d4d7f5e8	claim	buffer_store_volumes	true	-
+5b84c2e25a	claim	buffer_store_volumes	true	-
+52c64c7f61	claim	buffer_store_needs_valve	true	-
+0f0b58a047	claim	dhw_default_on	true	-
+937a514e85	claim	dhw_default_on	true	-
+edf7a43484	claim	wood_yes_enables	true	-
+a99cf8ab3e	claim	wood_yes_records_settings	false	'yes' records only wood_furnace_enabled; no wood type/packing/efficiency (the wood settings) is written: custom_components/heatpump_optimizer/quick_setup.py:205
+c09b5058ef	claim	fire_planning_needs_valve	false	the free-heat forecast and hot-water hold-back apply with mixing_valve_mode none; neither detector nor solve input is gated on a throttling valve (the pump-stand-down/detection half holds): custom_components/heatpump_optimizer/coordinator.py:5271, thermal_model.py:3782, dhw_planner.py:1241
+de77144243	claim	wood_yes_enables	true	-
+fe26578b61	claim	wood_probes_below_toggle	true	-
+473aecdabe	claim	two_tank_needs_only_probe_and_valve	false	two-tank model also needs a two-zone house; single-zone with probe + throttling valve resolves to single_tank_valve: custom_components/heatpump_optimizer/thermal_model.py:415, const.py:486
+eddc97a84a	claim	wood_energy_formula	true	-
+7a0ecd9c3d	claim	wood_top_only	true	-
+7895859cc9	no-claim	-	-	-
+eb583b4909	claim	wood_top_only	true	-
+6c6f36aa85	no-claim	-	-	-
+afb528590f	claim	quick_path_prefill_without_device	false	on the quick-setup path the page is shown unconditionally, also with no heat pump device in the install: custom_components/heatpump_optimizer/config_flow.py:3015
+c3208a7a06	claim	prefill_preview_then_write	true	-
+a510af1328	claim	prefill_empty_skips	true	-
+c4aa520d44	claim	found_counts_entities	true	-
+8c0f2da680	claim	heater_register_seven	unverifiable	page name and heater slot hold, but no code interprets register 601 = 7 (external pump register semantics): custom_components/heatpump_optimizer/modbus_prefill.py:282
+79acea31d0	claim	name_and_source_placeholders	true	-
+1aa84c5664	claim	name_and_source_placeholders	true	-
+b553603eb6	no-claim	-	-	-
+752e7e71db	claim	mapping_by_table_or_name	true	-
+133362b0be	claim	prefill_empty_skips	true	-
+28a48e4b32	claim	wizard_dhw_setpoint_register	false	setup wizard (device pick only) takes the device's own DHW number at scale 1.0, not register 0194H x0.1 (holds only for the options Modbus-package route): custom_components/heatpump_optimizer/device_prefill.py:134
+5f746da667	claim	wizard_dhw_min_register	false	setup wizard can only fill this from a NAME-matched number at scale 1.0, never register 0196H x0.1: custom_components/heatpump_optimizer/name_match.py:143, device_prefill.py:327
+709586d971	claim	storing_window_turns_on_dhw	false	an explicit dhw_enabled=False wins over a stored window, so saving it does not turn hot water planning on (the register half holds for the package route): custom_components/heatpump_optimizer/thermal_model.py:1219
+be6d4aab6a	claim	wizard_legionella_register	false	setup wizard can only fill this from a NAME-matched number at scale 1.0, never register 0195H x0.1: custom_components/heatpump_optimizer/name_match.py:142, device_prefill.py:327
+74a4691766	claim	legionella_interval	true	-
+fb30bd58dc	claim	night_window_registers	true	-
+2703442fc2	claim	silent_share_and_one	true	-
+ddaf84c571	claim	silent_share_and_one	true	-
+0caeed26dc	claim	silent_slider_floor	true	-
+d48e62aaa6	claim	wizard_capacity_register	false	setup wizard takes a NAME-matched power sensor, not the pump's unit capacity register (division by COP holds): custom_components/heatpump_optimizer/name_match.py:144, device_prefill.py:327
+c9f7082a68	claim	flow_suggestions	true	-
+d68a23da62	claim	flow_suggestions	true	-
+4438f3fff7	claim	package_compressor_sensor	false	in the setup wizard there is no package route; the suggestion is a name-matched sensor of the picked device (true only on the options package route): custom_components/heatpump_optimizer/config_flow.py:2859
+71841165ad	claim	sensor_slots_only_while_empty	true	-
+3c68fbee30	claim	sensor_slots_only_while_empty	true	-
+cdd5d039b8	claim	sensor_slots_only_while_empty	true	-
+08e7dd7136	claim	sensor_slots_only_while_empty	true	-
+9b7851e5b9	claim	wizard_night_mode_active_sensor	false	the setup wizard's only source for this slot is the Tuya night_mode SWITCH (the control), not a night-mode active sensor: custom_components/heatpump_optimizer/device_prefill.py:131
+848bb463ce	claim	fault_freezes_learning	true	-
+b06180d547	claim	-	unverifiable	what the external GCHV package's alarm registers include is not in this tree; the code reads any on state of HP Alarm as a fault (modbus_prefill.py:106)
+bb5a068ee4	claim	sensor_slots_only_while_empty	true	-
+0742d5e6ce	claim	fault_record_codes	true	-
+95ffdb9805	claim	assistant_suggestions_unchecked_truth	true	-
+12882b1db0	claim	assistant_setup_paste	true	-
+9e062823e6	claim	setup_brief_static_no_temps	true	-
+5492113d00	claim	assistant_setup_paste	true	-
+a1dc308bf6	claim	assistant_setup_paste	true	-
+3efbc8e097	no-claim	-	-	-
+69b6386293	claim	assistant_suggestions_unchecked_truth	true	-
+2a593bef13	claim	ai_task_setup	true	-
+a6fd97736b	claim	ai_task_setup	true	-
+b1cb4a9a67	claim	tuning_never_temps	true	-
+c3fd3c22c2	claim	ai_task_setup	true	-
+1efbf914dc	claim	ai_task_setup	true	-
+5aae33b104	claim	preset_page	true	-
+70755fd1b2	claim	presets_start_values_and_learner	true	-
+adc2b8aca2	claim	preset_page	true	-
+d96ed3bf99	no-claim	-	-	-
+df5c7e3652	no-claim	-	-	-
+2274dd3cd0	claim	preset_page	true	-
+f2c7c74257	no-claim	-	-	-
+877d7d5397	claim	options_quick_setup	true	-
+40862ff8ce	claim	options_quick_setup	true	-
+81a5832558	claim	options_quick_no_prefill	true	-
+c8a470a307	claim	mapping_by_table_or_name	true	-
+fb4adc5eba	claim	options_prefill_keep_or_clear	true	-
+c76ddb56b0	claim	options_prefill_keep_or_clear	true	-
+f9599b3922	claim	nothing_about_house	true	-
+53399ecdc5	claim	device_wins_prefix_default	true	-
+376ca648cd	claim	device_wins_prefix_default	true	-
+530fe33277	claim	mapping_by_table_or_name	true	-
+3820c7cc20	claim	prefix_saved_only_if_found	true	-
+1cb47bbbd5	claim	prefix_saved_only_if_found	true	-
+791e27f5a1	claim	sensor_slots_only_while_empty	true	-
+ffdc0608bd	claim	sensor_slots_only_while_empty	true	-
+08fe12038d	claim	sensor_slots_only_while_empty	true	-
+d83ce49c3a	claim	sensor_slots_only_while_empty	true	-
+f34328a99d	claim	sensor_slots_only_while_empty	true	-
+9e4da33f59	claim	offer_switch	true	-
+d4f4eb4b4b	claim	offer_switch	true	-
+1fe9d68186	claim	options_assistant	true	-
+f83c7f0897	claim	options_assistant	true	-
+c4ea7eab86	claim	options_assistant	true	-
+1b9e638665	claim	options_assistant	true	-
+5bfc22a2fe	claim	ai_task_sends_prompt	true	-
+7b7e978507	claim	options_assistant	true	-
