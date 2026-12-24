@@ -16,7 +16,7 @@ policy_lint rc=0 (78 s, logs/007.log)
 structure rc=0 (66 s, logs/008.log)
 class_ratchet rc=0 (102 s, logs/009.log)
 run.sh rc=1 (8825 s, logs/010.log)
-features: NOT RUN
+features: NOT RUN to its end yet: running for 3 min, last line: ok   and it holds dhw_min_temp to the repair's 0.05 K in-window at cop_scale 0.8
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
