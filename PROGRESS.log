@@ -60,3 +60,4 @@
 1798108807 CKPT last suite at 7e5bcd0e: 2 scripts still running. FYI for solver-tank-credit r2: dev/audit/harnesses/duty_switch_seeded_descent.py (tank-credit's file) fails main's new harness contract from #4888 (unexempted: pin), red in tests/harness_headers.py once main is merged; not edited here snapshot 425c679f3a42
 1798108822 HB alive
 1798108826 INBOX acked through 5
+1798108927 CKPT ack CMD 5: merging r12-stack-next 740a5e5f, then re-verify and hand off snapshot 0da516d29d48
