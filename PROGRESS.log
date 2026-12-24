@@ -19,3 +19,4 @@
 1798112356 HB alive
 1798112960 HB alive
 1798113565 HB alive
+1798113987 DONE r4 whole test of 7ed69ac4 finished: VERDICT FAIL (mutation_table rc=1, ci_predict self-test rc=1)
