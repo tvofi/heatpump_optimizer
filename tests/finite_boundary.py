@@ -1474,6 +1474,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
         "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
         "space_setpoint": (21.0, t0), "silent": (True, t0),
         **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
+    arbiter.state_for(coord).night_before["silent"] = False  # stored beside the switch's first write
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
