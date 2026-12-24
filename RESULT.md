@@ -96,8 +96,8 @@ self-test update-pr rc=0 (0 s, logs/087.log)
 self-test selftest-scope rc=0 (15 s, logs/088.log)
 self-test selftest-scope-mutants rc=0 (44 s, logs/089.log)
 self-test unread rc=0 (0 s, logs/090.log)
-finite_boundary: NOT RUN to its end yet: running for 3 min, last line: ALL 160 FINITE BOUNDARY CHECKS PASSED
+finite_boundary rc=0 (192 s, logs/091.log)
 instrument self-tests rc=0 (89 of 89 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS batchc-f1745e2e-r-fast, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave
