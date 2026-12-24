@@ -539,7 +539,8 @@ annotated assignment, any method, any same-armed expression. C29, the fourth, is
 The footprint reads 2566 on today's tree, where it read 2509: a new ruler, not growth, because the gate reads both sides
 with one scorer. No corpus verdict moved. The corpus's clone counts fell by 2 to 4 in 35 of 87 vectors (C26: a window that
 reached the threshold only with its annotations is none), and its `dead_members` rose by 1 to 3 in all of them: those
-rows were stored before the census last changed, and the base commit's own code reads the new values.
+rows were stored before the census last changed, and the base commit's own code reads the new values. So did `untyped_payload_keys`,
+by 1 in 24, and `hub_solve_writes`, by 1 to 10 in 15.
 
 The planned refactorings keep their pay: all seven parts of M3 read what they did (+12.0176 together), all parts of M2
 +0.1624 (was +0.1637). None changes its verdict.

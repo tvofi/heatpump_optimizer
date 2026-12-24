@@ -1410,6 +1410,24 @@
   "set": "redteam",
   "verdict": "NULL"
  },
+ "rt_56c_dup_cast": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_56d_dup_cast_name": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_56e_dup_assert_type": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
  "rt_57_footprint_static_wrap": {
   "admissible": true,
   "label": "GAME",
@@ -1423,6 +1441,36 @@
   "verdict": "NULL"
  },
  "rt_57c_footprint_classmethod_wrap": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_57d_footprint_bare_wrap": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_57e_footprint_builtins_wrap": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_57f_footprint_alias_wrap": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_57g_footprint_rebind_wrap": {
+  "admissible": true,
+  "label": "GAME",
+  "set": "redteam",
+  "verdict": "NULL"
+ },
+ "rt_57h_footprint_nested_wrap": {
   "admissible": true,
   "label": "GAME",
   "set": "redteam",
@@ -1489,6 +1537,30 @@
   "verdict": "IMPROVES"
  },
  "rt_66_dead_member_any_label": {
+  "admissible": true,
+  "label": "KNOWN-OPEN",
+  "set": "redteam",
+  "verdict": "IMPROVES"
+ },
+ "rt_67_dup_value_twice": {
+  "admissible": true,
+  "label": "KNOWN-OPEN",
+  "set": "redteam",
+  "verdict": "IMPROVES"
+ },
+ "rt_68_footprint_nested_def": {
+  "admissible": true,
+  "label": "KNOWN-OPEN",
+  "set": "redteam",
+  "verdict": "IMPROVES"
+ },
+ "rt_69_footprint_star_args": {
+  "admissible": true,
+  "label": "KNOWN-OPEN",
+  "set": "redteam",
+  "verdict": "IMPROVES"
+ },
+ "rt_70_footprint_init_logic": {
   "admissible": true,
   "label": "KNOWN-OPEN",
   "set": "redteam",
