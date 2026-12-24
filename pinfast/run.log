@@ -74,3 +74,4 @@
 17:40:15 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
 17:41:35 unchanged tests/features.py: rc=0 failed=0 1404s
 17:43:29 unchanged tests/features_plan.py: rc=0 failed=0 979s
+17:46:38 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
