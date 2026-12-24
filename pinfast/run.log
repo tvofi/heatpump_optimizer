@@ -47,3 +47,6 @@
 18:00:08 unchanged tests/config_flow_steps.py: rc=0 failed=0 54s
 18:00:08 KILLED custom_components/heatpump_optimizer/config_flow.py:3658 GUARD_OFF by tests/config_flow_steps.py (53s): an entities save does not probe Tibber and cleared slots stick as None; an identity slot edited here re-derives the unique id (D10-s1-01); and so does the same 
 18:00:08 KILLED custom_components/heatpump_optimizer/quick_setup.py:188 GUARD_OFF by tests/config_flow_steps.py (54s): the answers are written as the model's own keys; an entry the quick path configured is suggested its own answers back; buffer no, close: stored, and read back a
+18:01:35 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF
+18:03:16 unchanged tests/features_surface.py: rc=0 failed=0 101s
+18:03:16 KILLED custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF by tests/features_surface.py (97s): D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's values, and goes with the last hold or a clear naming n

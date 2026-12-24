@@ -19,6 +19,11 @@
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off({**current, **submit}) or not stands_down_on_off(current):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/issues.py:clear_issue GUARD_OFF ecff02c4": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if entry_id is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/quick_setup.py:tank_answers GUARD_OFF e8ce9117": {
     "killed_by": "tests/config_flow_steps.py",
     "old": "    if FIELD_BUFFER_TANK in changed:",
