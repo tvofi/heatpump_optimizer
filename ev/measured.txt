@@ -1,0 +1,16 @@
+21 budgets; 21 measured equal to the record
+class_excess_loc 16169, max_class_loc 7316, module_excess_loc 21315
+N-finally-return recorded 0 measured 0
+RESULT seams=14 seams (of 14 planted)
+ok D5 mode=cells seats=10 universe=1145 [s1:17f/0loc/0u, s2:569f/0loc/4168u, s3:122f/47224loc/4136u, s4:66f/71440loc/4386u, s5:103f/0loc/3937u, s6:116f/0loc/4058u, s7:1f/0loc/4461u, s8:34f/0loc/4013u, s9:69f/0loc/3898u, s10:65f/0loc/4019u]
+
+Checks of tests/entities.py run alone at this head:
+  ok   P2 owners: fenced_cycle_step is decided only by its owner or a dispositioned site, its owner exists, no disposition is stale, the rule is live
+  ok   R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held
+  ok   R10 N-no-expiry barrier: every 'entry covering now' lookup goes through plan_step.covering_index or is on the reasoned list with its exact count
+  ok   R11 N-confounded-learner barrier controls: a new caller of each producer, and a new function under each tripwire name, is an unlisted seam
+  ok   R11 N-confounded-learner barrier controls: deleting the branch tests of each guarded seam refuses it and nothing else; a meter consumer folding a learner unguarded, a store write outside the sink arm, a route through no gua
+  ok   R11 N-confounded-learner barrier: the census returns 319 seams (consumer arm 139, mutator arm 117, tripwire 133), its preconditions hold, and every seam is dispositioned with its guard deciding a branch
+  ok   R11 N-confounded-learner guard binding (#4568): gutting heat_loss_refit's settle filter alone refuses it, and a token matching two branch tests refuses guard-ambiguous
+  ok   and each P2 fact fails on a new sibling outside its owner, and each refusal fires on its planted skip (null controls)
+  ok   the cited-program arm: a cited harness that runs passes, a planted opened stale path and a planted unloadable citation are refused, a stale path a program only holds is not (null controls, perturbation)
