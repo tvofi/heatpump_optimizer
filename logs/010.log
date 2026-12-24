@@ -139,3 +139,9 @@ lane count: nproc=4 as the environment answers it, nproc=4 with OMP_NUM_THREADS 
   [20:01:49] start  python3 tests/arch_score.py
   [20:05:03] ok     python3 tests/boost_drift_replay.py (374s)
   [20:05:03] start  python3 tests/optimality.py
+  [20:10:53] ok     python3 tests/optimality.py (350s)
+  [20:10:53] start  python3 tests/plan_view.py
+  [20:10:58] ok     python3 tests/plan_view.py (5s)
+  [20:10:58] start  python3 tests/frontend.py
+  [20:10:59] ok     python3 tests/frontend.py (1s)
+  [20:10:59] start  node tests/card.mjs
