@@ -1115,7 +1115,7 @@ for the valve outlet and the wood tank; with a configurable slack multiplier). T
 Problem** binary sensor names which inputs are stale, how old they are, and why
 the learners paused. It is on by default, because it protects everything else
 and costs nothing. Learning also freezes while an external heat source is active
-and while the open-window detector is tripped.
+and, for every learner that reads room air, while the open-window detector is tripped.
 
 **The heat pump's own signals.** Four optional slots read the pump
 itself: operating mode, defrosting, online status and fault alarm. Three of
@@ -1204,9 +1204,9 @@ Prefer a real meter, and reset the learners after changing the slot.
 **Starting again.** The **Learning Reset Heat Loss** button and the
 `reset_heat_loss_learners` service return the learned scale and the lower
 floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
-and learning starts again from there. Changing the indoor or the lower floor
-temperature sensor resets the learner fitted on it the same way, because
-evidence fitted against one sensor says nothing about another.
+and learning starts again from there. Changing a temperature sensor (indoor,
+lower floor, outdoor, supply, buffer or hot water) resets every learner fitted
+on it, because evidence fitted against one sensor says nothing about another.
 
 ### COP, and the tracking-error gate
 
@@ -1305,6 +1305,8 @@ times the observed correction — not the correction alone, since using the rati
 by itself makes 1.0 the only fixed point and drags a perfectly-confirmed model
 back toward "trust the nameplate". The same vetted sample feeds the compressor
 health watch and the capacity envelope, so both inherit every filter for free.
+Both take it only where the heat was measured, and the envelope only from space
+heating: hot water is made at a higher lift and would understate the pump.
 
 ### Active system identification
 
@@ -1454,7 +1456,7 @@ so once that ratio rises above 1 the identification figure reads below it.
 Four mechanisms sit alongside them:
 
 - **An open-window detector** watches for the house losing heat faster than the
-  learned model can explain and pauses all learning while it lasts, so an
+  learned model can explain and pauses every learner that reads room air, so an
   afternoon of airing out cannot teach a heat loss the house does not have. It
   surfaces as the **Open Window Detected** binary sensor, and can optionally
   (off by default) ease the heating target by 1 °C while the window is open.
@@ -1499,8 +1501,8 @@ against that:
 A **COP health watch** rides the same evidence: it compares each measured COP
 against a learned per-bucket baseline and raises a repair issue when efficiency
 has genuinely degraded — a clogged filter, low refrigerant — with an estimated
-monthly cost so you can judge whether the service call is worth it, clearing
-itself on recovery.
+monthly cost, once the month holds a day of data, so you can judge whether the
+service call is worth it. It clears itself on recovery.
 
 All three detectors — open window, compressor health, snapshot bias — share one
 CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the
