@@ -22,7 +22,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-actuation-release (stage in-progress, branch `fix/r12-fix-4854-rebuild3-a`): `git fetch origin fix/r12-fix-4854-rebuild3-a && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-feedback (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-actuation-step (stage handoff, branch `handoff/r12-fix-actuation-step`): `git fetch origin handoff/r12-fix-actuation-step && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-config-validation (stage in-progress, branch `handoff/r12-fix-config-validation`): `git fetch origin handoff/r12-fix-config-validation && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-config-validation (stage handoff, branch `handoff/r12-fix-config-validation-p2`): `git fetch origin handoff/r12-fix-config-validation-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-barriers (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-structure-counters (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-GOV-merge-integrity (stage in-progress): no branch pushed yet, so nothing to fetch
