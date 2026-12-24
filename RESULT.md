@@ -20,6 +20,7 @@ node tools/policy/policy_lint.mjs rc=0
 python tests/closure.py no-copies rc=0
 derive_closures.sh (full, record-only) rc=0
 closure.py check (full) rc=0
+GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh rc=1
 
 FAIL python3 tests/features.py rc=1
 --- last 40 lines of python3 tests/features.py log ---
@@ -63,5 +64,47 @@ heatpump_optimizer_f32_lead: stored instant 2027-07-06T12:00:00 is ahead of the 
 <repo>/tests/features.py:94884: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   _ap_unload()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+FAIL GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh rc=1
+--- last 40 lines of GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh log ---
+      91s  python3 tests/arch_score_head.py
+       1s  python3 tests/plan_view.py
+     235s  node tests/card.mjs
+     270s  python3 tests/harness_headers.py
+    5228s  TOTAL (3 lane(s))
 
-stage=B-closures
+########## NOT RUN: scoped out of this gate ##########
+  tests/arch_score.py      did NOT run -- no changed file is in its measured closure (closure: 166 files)
+  tests/backtest.py        did NOT run -- no changed file is in its measured closure (closure: 53 files)
+  tests/block_duty.py      did NOT run -- no changed file is in its measured closure (closure: 164 files)
+  tests/boost_drift_replay.py did NOT run -- no changed file is in its measured closure (closure: 138 files)
+  tests/card_drift.mjs     did NOT run -- no changed file is in its measured closure (closure: 154 files)
+  tests/cycle_lane.py      did NOT run -- no changed file is in its measured closure (closure: 137 files)
+  tests/debug_collect.py   did NOT run -- no changed file is in its measured closure (closure: 148 files)
+  tests/edge.py            did NOT run -- no changed file is in its measured closure (closure: 51 files)
+  tests/features_cycle.py  did NOT run -- no changed file is in its measured closure (closure: 135 files)
+  tests/features_dhw.py    did NOT run -- no changed file is in its measured closure (closure: 132 files)
+  tests/features_inputs.py did NOT run -- no changed file is in its measured closure (closure: 153 files)
+  tests/finite_boundary.py did NOT run -- no changed file is in its measured closure (closure: 166 files)
+  tests/frontend.py        did NOT run -- no changed file is in its measured closure (closure: 6 files)
+  tests/guard_pins.py      did NOT run -- no changed file is in its measured closure (closure: 140 files)
+  tests/ha_contract.py     did NOT run -- no changed file is in its measured closure (closure: 40 files)
+  tests/open_meteo.py      did NOT run -- no changed file is in its measured closure (closure: 5 files)
+  tests/optimality.py      did NOT run -- no changed file is in its measured closure (closure: 55 files)
+  tests/solar_alignment.py did NOT run -- no changed file is in its measured closure (closure: 136 files)
+  tests/stress.py          did NOT run -- no changed file is in its measured closure (closure: 63 files)
+  tests/structure.py       did NOT run -- no changed file is in its measured closure (closure: 133 files)
+  tests/typing_ruler.py    did NOT run -- no changed file is in its measured closure (closure: 133 files)
+  tests/validate.py        did NOT run -- no changed file is in its measured closure (closure: 51 files)
+  tests/wood_advisor.py    did NOT run -- no changed file is in its measured closure (closure: 142 files)
+  tests/layout.py          ran anyway -- run_always, so no scope skips it
+
+  Each line above is a claim that no file changed by this branch is in
+  that script's MEASURED closure (tests/closures.json, recorded by
+  tests/derive_closures.sh from real instrumented runs). The claim is
+  re-checked in full: every push to main touching production runs this
+  suite unscoped, so a closure that is wrong turns main red at that push.
+  Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
+
+1 TEST SCRIPT(S) FAILED
+
+stage=C-suite
