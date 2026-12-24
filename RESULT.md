@@ -135,7 +135,7 @@ instrument: Show the hook installer refusing its own fixtures rc=0
 instrument: Show the offline spy refusing its own fixtures rc=0
 instrument: Show the Antigravity local ports refusing unset env, host paths, and invalid states rc=0
 instrument: Refuse a throwaway git repository built without the shared helper rc=0
-instrument: Show the merge train refusing its own fixtures <nr>
+instrument: Show the merge train refusing its own fixtures rc=0
 instrument: Show the head-readiness table answering its own fixtures <nr>
 instrument: Show the carry check and the queue pre-flight refusing their own fixtures <nr>
 instrument: Show the train launcher refusing its own fixtures <nr>
