@@ -1,6 +1,6 @@
 # RESULT: tests/structure.py on round-12 batch C and batch D heads
 
-VERDICT: PASS
+VERDICT: PART-PASS structure.py head C (rc 0); head D rc 2, module_excess_loc improved by 2 and not yet recorded (not a rule failure)
 
 Planned commands (all run, all with PYTHONPATH=tests/hastub, python 3.14.7, numpy 2.5.5):
 - git fetch --unshallow --tags origin: rc 0 (history full; main base 6f2a57ea021bb4e11cbdec687351f96efcf7078d present)
