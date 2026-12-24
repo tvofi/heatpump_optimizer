@@ -15128,13 +15128,13 @@ _FR_OPTS = {"comfort_weight": 3.0, "target_temperature": 22.5, "price_weight": 2
             "heat_pump_cop_nominal": 3.9, "dhw_setpoint": 58.0, "freq_control_mode": "observe"}
 #: The wiring the body lists, key by key: the reset keeps exactly these.
 _FR_LISTED = {
-    # The two _entities lists end in no _entity (#3616); room-source kinds and the combi tank are plant (#4443).
+    # Room-source kinds and the combi tank are plant (#4443).
     "name", "compressor_freq_sensor", "price_source", "tibber_token", "solar_forecast_source", "two_zone_mode",
     "upper_floor_emitter", "lower_floor_emitter", "dhw_enabled", "wood_furnace_enabled", "dhw_wood_coil_enabled",
     "mixing_valve_mode", "mixing_valve_write_target_kind", "space_setpoint_unit", "topology_layout",
     "topology_positions", "ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic",
     "ecl110_mqtt_qos", "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes",
-    "main_fuse_phases", "room_temperature_entities", "pv_forecast_entities", "room_source_a_kind",
+    "main_fuse_phases", "room_source_a_kind",
     "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "dhw_combi_tank_enabled",
     "dhw_combi_tank_type", "buffer_tank_volume",
 }
@@ -15142,7 +15142,7 @@ _FR_LISTED = {
 #: hot-water windows), and Home Assistant's own ``name``.
 _FR_OPTION_KEYS = {key for name, v in vars(_fr_const).items() if name.startswith("CONF_")
                    for key in ((v,) if isinstance(v, str) else v if isinstance(v, tuple) else ())} | {"name"}
-_FR_ENTITY_KEYS = {k for k in _FR_OPTION_KEYS if k.endswith("_entity")}
+_FR_ENTITY_KEYS = {k for k in _FR_OPTION_KEYS if k.endswith(("_entity", "_entities"))}
 
 
 async def _fr_boot(hass, entry):
@@ -15514,7 +15514,7 @@ R.check(
 )
 
 async def _fr_failed_unload(scope="both"):
-    """An unload Home Assistant refuses: the reset changes nothing but the undo point."""
+    """An unload Home Assistant refuses: the reset changes nothing, the undo point of an earlier one included."""
     hass = FakeHass({})
     entry = _fr_entry_cls(data=dict(_FR_DATA), options=dict(_FR_OPTS), entry_id="fr_no_unload")
     hass.config_entries.entries.append(entry)
@@ -15523,6 +15523,8 @@ async def _fr_failed_unload(scope="both"):
     c._apply_lower_floor_loss_ratio(1.3)
     c._house_heat_loss_samples, c._lower_floor_loss_samples = 60, 40
     await c._async_save_thermal_learning()
+    c._snapshot_ring.take(_fr_dt.now(), {}, {"temperature_bias": 0.1}, True, {"scope": "learners", "stores": {}})
+    await c._async_save_snapshots()
     disk = _fr_disk("fr_no_unload")
 
     async def _refuse(eid):
@@ -15541,27 +15543,27 @@ async def _fr_failed_unload(scope="both"):
         done = await _fr_reset(c, scope)
     finally:
         _fr_coord_mod._LOGGER.removeHandler(handler)
-    after = {k: v for k, v in _fr_disk("fr_no_unload").items() if k != "snapshots"}
+    after = _fr_disk("fr_no_unload")
     return entry, hass.config_entries, (disk, after), c, (done, said)
 
 
 _fr_nu_entry, _fr_nu_mgr, _fr_nu_disk, _fr_nu_c, (_fr_nu_done, _fr_nu_said) = _aio.run(_fr_failed_unload())
 R.check(
-    "a refused unload changes nothing but the undo point: settings, every store and the heat-loss pair as before",
+    "a refused unload changes nothing: settings, every store, the snapshot ring and the heat-loss pair as before",
     _fr_nu_done is False
     and {**_fr_nu_entry.data, **_fr_nu_entry.options} == {**_FR_DATA, **_FR_OPTS}
     and _fr_nu_mgr.set_up == []
-    and all(_fr_unstamped(_fr_nu_disk[1].get(k)) == _fr_unstamped(v) for k, v in _fr_nu_disk[0].items() if k != "snapshots")
+    and all(_fr_unstamped(_fr_nu_disk[1].get(k)) == _fr_unstamped(v) for k, v in _fr_nu_disk[0].items())
     and _li_state_of(_fr_nu_c) == (1.4, 1.3, 60, 40)
-    and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
+    and "snapshots" in _fr_nu_disk[0] and len(_fr_nu_c._snapshot_ring.snapshots) == 1
     and any("not applied" in m for m in _fr_nu_said) and not any(" applied;" in m for m in _fr_nu_said),
     f"done {_fr_nu_done}, said {_fr_nu_said}, set up {_fr_nu_mgr.set_up}, heat loss {_li_state_of(_fr_nu_c)}, "
-    f"stores moved {sorted(k for k, v in _fr_nu_disk[0].items() if k != 'snapshots' and _fr_unstamped(_fr_nu_disk[1].get(k)) != _fr_unstamped(v))}",
+    f"stores moved {sorted(k for k, v in _fr_nu_disk[0].items() if _fr_unstamped(_fr_nu_disk[1].get(k)) != _fr_unstamped(v))}",
 )
 _fr_nu_c.hass.config_entries.async_unload = _fr_nu_mgr.async_unload
 _fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
 R.check(
-    "a refused unload refuses the undo too, and the undo point stays the undo point",
+    "a refused unload refuses the undo too, and the earlier reset's undo point stays the undo point",
     _fr_nu_undo is False and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
     and _fr_nu_mgr.set_up == [],
     f"undo {_fr_nu_undo}",
@@ -104268,7 +104270,7 @@ R.check(
 class _RhOwner:
     def __init__(self, entry_id):
         self.hass = FakeHass({})
-        self.entry = type("E", (), {"entry_id": entry_id})()
+        self.entry = type("E", (), {"entry_id": entry_id, "async_on_unload": lambda self, func: None})()
 async def _rh_off_loop(history): return _rr.identifiability_report(history)
 async def _rh_cycles(owner, n, readings, first=0):
     for k in range(first, first + n):
