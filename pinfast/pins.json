@@ -4,6 +4,16 @@
     "old": "                if item.kind != \"number\" or isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)) or not math.isfinite(float(raw_val)):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors GUARD_OFF cd0c3e41": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if problem is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_price_entity_in_force RETURN_DEL 16ac5b33": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    return current.get(CONF_PRICE_ENTITY) if current.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:modulation_errors RETURN_DEL 5e4fa825": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {}",

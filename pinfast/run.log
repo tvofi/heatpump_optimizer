@@ -61,3 +61,7 @@
 17:38:26 KILLED custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF by tests/features_inputs.py (46s): the reader refuses each payload one step outside a rule, naming the rule
 17:38:57 KILLED custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule
 17:39:03 unchanged tests/features.py: rc=0 failed=0 1465s
+17:39:27 harmless comment under tests/features.py: LIVES 1461s
+17:39:46 harmless comment under tests/config_flow_steps.py: LIVES 39s
+17:39:46 KILLED custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL by tests/config_flow_steps.py (41s): an untouched stored price sensor satisfies the entity source and is kept; price_entity: one already in force that is down does not block its page; an unchanged 
+17:39:46 KILLED custom_components/heatpump_optimizer/config_flow.py:3690 GUARD_OFF by tests/config_flow_steps.py (44s): an unparseable window spec is invalid_dhw_windows on this page too; an unparseable HOLIDAY window spec is invalid_dhw_windows on its own field; a rejected hot_w
