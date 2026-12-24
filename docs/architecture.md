@@ -153,7 +153,7 @@ custom_components/heatpump_optimizer/
 ├── open_meteo.py         # Irradiance forecast and satellite observation client
 ├── inputs.py             # Guarded state reads with a staleness watchdog
 ├── room_history.py       # Room history: the half-hour ring, its store document and the per-room identifiability report
-├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h and at unload
+├── room_record.py        # One room-history ring per coordinator, its store, saved every 6 h, at unload and when Home Assistant stops
 ├── fault_log.py          # The pump's fault record: each fault's code, start and end, its store, the diagnostics view
 ├── rooms.py              # The room thermometer list: its reading record, mean and spread
 │                         #   and the lift a cold room gives the planned comfort floor

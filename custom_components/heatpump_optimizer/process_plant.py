@@ -20,6 +20,7 @@ from typing import Any
 
 from . import hybrid_source, pump_mode, room_source
 from .const import (
+    CONF_DHW_EXCHANGER,
     TANK_COUPLING_SEPARATE,
     BUFFER_STORE_MIN_VOLUME,
     COMBI_TANK_CUSTOM,
@@ -174,7 +175,6 @@ def _add_valves(b: _Builder, places: set[str]) -> None:
 
 #: The separate hot-water tank's heat exchanger, a setup-tab plumbing answer apply_topology stores
 #: on any layout while hot water is a separate tank; unanswered, the first value, the typical coil.
-CONF_DHW_EXCHANGER = "dhw_exchanger"
 DHW_EXCHANGERS = ("coil", "jacket")
 DHW_ANSWERS: dict[str, tuple[str, ...]] = {CONF_DHW_EXCHANGER: DHW_EXCHANGERS}
 
