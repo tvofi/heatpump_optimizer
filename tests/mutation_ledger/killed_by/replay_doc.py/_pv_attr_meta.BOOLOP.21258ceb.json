@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_pv_attr_meta BOOLOP 21258ceb",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "    unit = raw_u.strip() if isinstance(raw_u, str) and raw_u.strip() else None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`unit = raw_u.strip() if isinstance(raw_u, str) or raw_u.strip() else None`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

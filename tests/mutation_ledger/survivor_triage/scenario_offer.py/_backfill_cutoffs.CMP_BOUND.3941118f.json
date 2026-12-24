@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:_backfill_cutoffs CMP_BOUND 3941118f",
-  "old": "        if earliest is None or m_start < earliest:",
-  "reason": "Equivalent: `<` and `<=` differ only when m_start == earliest, where assigning m_start replaces earliest with an equal instant. Both come from month_bounds_utc, which returns astimezone(timezone.utc), so the two objects also carry the same tzinfo and no reader can tell them apart.",
-  "verdict": "equivalent"
-}
