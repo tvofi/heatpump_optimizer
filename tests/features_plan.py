@@ -11739,7 +11739,7 @@ def _nz_priced(rows, *args, held=True):
 
 
 _nz_kept = _dsp_om._multi_start_minimize(
-    lambda x, *a: float(_nz_priced(x)[0]), [np.full(3, 1.5), np.full(3, 0.5)], [(0.0, 4.0)] * 3, batch_objective=_nz_priced,
+    lambda x, *a: float(_nz_priced(x)[0]), [np.full(3, 1.5), np.full(3, 0.5), np.full(3, 3.0)], [(0.0, 4.0)] * 3, batch_objective=_nz_priced,
     move_starts=_dsp_om.partial(_dsp_om._with_group_continuation, _nz_o3, 0, (lambda x, *a: float(_nz_priced(x)[0]), _nz_priced), [(0.0, 4.0)] * 3),
     free_batch=_dsp_om.partial(_nz_priced, held=False))
 R.check(
