@@ -2975,6 +2975,7 @@
               "plan_writes_power": "Configured: the plan writes the power itself, so the meter only echoes it",
               "awaiting_probe": "Configured: the ceiling probe has too few samples yet",
               "lapsed": "Configured: the ceiling probe's measurement is too old",
+              "contradicted": "Configured: the ceiling probe's samples disagree, so the house's load bounded some",
               "not_below_configured": "Configured: the measured maximum agrees with it",
               "measured_below_configured": "Measured: the pump draws clearly less than its configured maximum"
             }

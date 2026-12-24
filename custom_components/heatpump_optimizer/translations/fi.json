@@ -2975,6 +2975,7 @@
               "plan_writes_power": "Määritetty: suunnitelma kirjoittaa tehon itse, joten mittari vain toistaa sen",
               "awaiting_probe": "Määritetty: kattokoettimella on vielä liian vähän näytteitä",
               "lapsed": "Määritetty: kattokoettimen mittaus on liian vanha",
+              "contradicted": "Määritetty: kattokoettimen näytteet ovat ristiriidassa, joten talon kuorma rajoitti osaa",
               "not_below_configured": "Määritetty: mitattu enimmäisteho on sen kanssa samaa mieltä",
               "measured_below_configured": "Mitattu: pumppu ottaa selvästi vähemmän kuin sen määritetty enimmäisteho"
             }

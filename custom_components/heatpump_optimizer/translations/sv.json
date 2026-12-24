@@ -2975,6 +2975,7 @@
               "plan_writes_power": "Inställd: planen skriver effekten själv, så mätaren visar bara den",
               "awaiting_probe": "Inställd: takprovet har ännu för få mätpunkter",
               "lapsed": "Inställd: takprovets mätning är för gammal",
+              "contradicted": "Inställd: takprovets mätpunkter går isär, så husets last begränsade några",
               "not_below_configured": "Inställd: den uppmätta maxeffekten stämmer med den",
               "measured_below_configured": "Uppmätt: pumpen drar tydligt mindre än sin inställda maxeffekt"
             }
