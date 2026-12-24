@@ -56960,6 +56960,7 @@ class _T5Plan:
 def _t5_pumps(*, plan=None, action=None, fail=False, **config):
     """Run one pump tick at a fixed instant."""
     c = _t5_coord(**config)
+    c.entry.entry_id = "t5_pumps_" + "_".join(config)  # its own off-restore record
     for _e in (config.get("vvc_pump_entity"), config.get("space_circulation_pump_entity")):
         if _e:
             c.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
