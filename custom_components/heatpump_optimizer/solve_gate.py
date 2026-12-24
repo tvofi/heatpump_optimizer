@@ -227,7 +227,12 @@ async def async_optimize_now(coord: Any) -> str | None:
     await coord.async_refresh()
     if coord.last_update_success:
         return gate.reason
-    key = str(getattr(coord.last_exception, "translation_key", None))
+    return _refresh_failure(coord.last_exception)
+
+
+def _refresh_failure(error: Any) -> str:
+    """Why a refresh that raised ``error`` ended before its solve (D6-s8-01)."""
+    key = str(getattr(error, "translation_key", None))
     if key == "tibber_auth_failed":
         return "sign_in_refused"
     # Every price-failure class keys under tibber_fetch_failed (#3798).

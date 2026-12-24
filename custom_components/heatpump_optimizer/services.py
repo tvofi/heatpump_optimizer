@@ -508,17 +508,20 @@ def _refused(key: str, entry_ids: str) -> HomeAssistantError:
         _english(key, named), translation_domain=DOMAIN, translation_key=key, translation_placeholders=named)
 
 
-def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, str]:
+def _refuse_quiet(data: dict[str, Any], stored: Mapping[str, Any], windows: str | None = None) -> dict[str, str]:
     """Canonical quiet updates, refusing an unparseable or overlapping spec.
 
     The overlap is judged on the EFFECTIVE specs, the call over the stored
     ones (``quiet_windows.save_overlap``): a call may update either half of a
-    conflicting pair. The comfort band check has the same rule.
+    conflicting pair. The comfort band check has the same rule. ``windows`` is
+    the hot-water spec in force where that is not ``stored``'s own (#1739).
     """
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
         raise _windows_refused(err.reason, err.token) from err
+    if windows is not None:
+        stored = {**stored, CONF_DHW_WINDOWS: windows}
     overlap = quiet_windows.save_overlap(stored, {**data, **updates})
     if overlap is not None:
         raise ServiceValidationError(
@@ -828,11 +831,6 @@ def _refuse_house_fields_on_two_zones(
             )
 
 
-def _stored_windows(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
-    """A coordinator's quiet and hot-water specs in force, from its published view (#1739)."""
-    return {**coord.effective_config, CONF_DHW_WINDOWS: coord.configured_dhw_windows()}
-
-
 def _refuse_presence_without_tank(
     params: Mapping[str, Any], targets: list[tuple[str, Any]]
 ) -> None:
@@ -885,7 +883,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
     # hot-water spec. The stored quiet rows come from the published
     # config view (#1739), the same interface the deadband pair below uses.
     for _entry_id, coord in targets:
-        _refuse_quiet(params, _stored_windows(coord))
+        _refuse_quiet(params, coord.effective_config, coord.configured_dhw_windows())
     params = {**params, **_canonical_quiet_updates(params)}
 
     # Same deadband rule apply_schedule enforces, checked against the
@@ -959,7 +957,8 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         # the save path refuses it, before the solve runs -- judged against
         # the coordinator's published config view (#1739) with the call's
         # rows folded in.
-        overrides = {**overrides, **_refuse_quiet(overrides, _stored_windows(coord))}
+        overrides = {**overrides, **_refuse_quiet(
+            overrides, coord.effective_config, coord.configured_dhw_windows())}
         results[entry_id] = await coord.async_simulate(overrides, steady=True)
     errors = {
         entry_id: answer

@@ -1613,13 +1613,12 @@ async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
         await coord._async_save_snapshots()
         return undo.get("stores") or {}
 
-    entry = coord.entry
-    if not await _async_rewrite_entry(coord, spent, undone_settings(entry.data, entry.options, undo)):
+    if not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo)):
         raise HomeAssistantError(
-            f"The factory reset of {entry.entry_id} was not undone: Home Assistant refused to unload "
+            f"The factory reset of {coord.entry.entry_id} was not undone: Home Assistant refused to unload "
             "the entry; settings and learned state are unchanged",
             translation_domain=DOMAIN, translation_key="restore_learned_snapshot_undo_refused",
-            translation_placeholders={"entry_id": entry.entry_id})
+            translation_placeholders={"entry_id": coord.entry.entry_id})
     return True
 
 #: Which configured entity backs each published temperature -- the table
@@ -5937,20 +5936,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if expired == self._pump_mode_expired_notice:
             return
         self._pump_mode_expired_notice = expired
-        if not expired:
-            issues.clear_issue(self.hass, "pump_mode_unreadable")
-            return
-        _LOGGER.warning(
-            "The heat pump's operating mode entity has been unreadable for "
-            "over %.0f min; the mode it last reported (%s) has stopped "
-            "acting and the plan is back to assuming full capability",
-            MODE_LAST_GOOD_MAX_AGE_MINUTES,
-            getattr(self._pump_mode_last_good, "label", "unknown"),
-        )
+        if expired:
+            _LOGGER.warning(
+                "The heat pump's operating mode entity has been unreadable for "
+                "over %.0f min; the mode it last reported (%s) has stopped "
+                "acting and the plan is back to assuming full capability",
+                MODE_LAST_GOOD_MAX_AGE_MINUTES,
+                getattr(self._pump_mode_last_good, "label", "unknown"),
+            )
         issues.set_issue(
             self.hass,
             "pump_mode_unreadable",
-            True,
+            expired,
             # One text per mode: the label is English (``ModeCapability.text_key``).
             translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}",
             placeholders={"hours": f"{MODE_LAST_GOOD_MAX_AGE_MINUTES / 60.0:.0f}"},
