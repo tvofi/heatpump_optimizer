@@ -43791,7 +43791,7 @@ R.check(
 # calls (the shard's slice and the whole night's, whose null control it is). The
 # push job rewrites it from the merged `survived.json` against the inventory
 # it pushes on, with its run id, and stages it beside the rows.
-_sv_main_src = __inspect.getsource(_mut.main)
+_sv_main_src = _inspect.getsource(_mut.main)
 R.check(
     "the nightly drain reads the survivor record and the ledger push writes it",
     _sv_main_src.count("survived=survived") == 2 and "load_survivors()" in _sv_main_src
@@ -43867,8 +43867,8 @@ try:
     # A non-dict triage row is triage_problems' refusal; routing skips it, never raises.
     _RT_GOT.append(_mut.routing_problems({_RT_CLIMATE: "junk"}, {}))
     _RT_GOT.append(_mut.routing_problems(_mut.load_budgets().get("survivor_triage", {}), _mut.load_survivors()))
-    _RT_GOT.append("+ routing_problems(triage,\n" in __inspect.getsource(_mut.main)
-                   and "load_survivors())\n    if problems:" in __inspect.getsource(_mut.main))
+    _RT_GOT.append("+ routing_problems(triage,\n" in _inspect.getsource(_mut.main)
+                   and "load_survivors())\n    if problems:" in _inspect.getsource(_mut.main))
 except Exception as _rt_exc:  # noqa: BLE001 -- one red check, never a partial run
     _RT_GOT = [f"{type(_rt_exc).__name__}: {_rt_exc}"]
 R.check(
@@ -44124,6 +44124,19 @@ R.check(
     f"HEAD -> {_MUT_SKIP('HEAD', _mut.ROOT)!r} -- env_drift refuses a ref that "
     "resolves to HEAD (a gate that cannot fail), so tests/run.sh skips it out "
     "loud; a driver dropped here is the same decision, not a silent pass",
+)
+_MUT_TYPING = "tests/typing_ruler.py"
+_MUT_TY_NET = ["tests/entities.py", _MUT_TYPING]
+_MUT_TY_DRIVE = getattr(_mut, "drivable", lambda a, _r, _e: a)
+_MUT_TY_GOT = [_MUT_TY_DRIVE(list(_MUT_TY_NET), None, env) for env in (
+    {}, {"HPO_TYPING_PYTHON": ""}, {"HPO_TYPING_PYTHON": "python"})]
+R.check(
+    "the typing ruler drives no mutant without the interpreter its census "
+    "needs, and drives them with it (D3-s2-01)",
+    _MUT_TY_GOT == [["tests/entities.py"], ["tests/entities.py"], _MUT_TY_NET]
+    and _typing_ruler_mod.PINNED_ENV == _mut.ENV_DRIVEN.get(_MUT_TYPING)
+    and "allow = drivable(allow, ref, os.environ)" in _inspect.getsource(_mut.main),
+    f"(unset, empty, set) -> {_MUT_TY_GOT}",
 )
 # The ref the drivers are handed is resolved exactly as run.sh reads it:
 # GOLDEN_REF when the environment sets it, HEAD^1 for the nightly otherwise.
