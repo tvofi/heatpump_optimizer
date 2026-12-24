@@ -1,0 +1,7 @@
+null: 400 houses without groups, 2c932b0c6a0b63ea {'cut None': 228, 'cut cut': 105, 'cut zone_cold': 67, 'guard False': 356, 'guard True': 44, 'pin False': 356, 'pin True': 44, 'pump False': 222, 'pump True': 178}
+null: 400 houses without groups, 2c932b0c6a0b63ea {'cut None': 228, 'cut cut': 105, 'cut zone_cold': 67, 'guard False': 356, 'guard True': 44, 'pin False': 356, 'pin True': 44, 'pump False': 222, 'pump True': 178}
+same
+groups: wrong of 600: {'design': 0, 'solve': 0, 'guard': 0, 'pin': 0, 'pump': 0} {'away False': 290, 'away True': 310, 'cold False': 360, 'cold True': 240, 'near False': 301, 'near True': 299}
+cut: living room first, on the indoor thermometer, 21.2; cellar 16.5: limit 21.7, listens to ['sensor.indoor'], a reading of 21.2 there gives None
+cut: cellar first, on its own thermometer, 16.0; living room 21.2: limit 16.5, listens to ['sensor.indoor'], a reading of 21.2 there gives cut
+cut: cellar first, at 13.0, under its target 16; living room 21.2: limit 16.5, listens to ['sensor.indoor'], a reading of 21.2 there gives cut
