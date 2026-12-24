@@ -24,10 +24,20 @@
     "old": "        return {CONF_PRICE_ENTITY: error} if error else {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors GUARD_OFF cd0c3e41": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if problem is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors RETURN_DEL 95caef9c": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return errors or _off_window_errors(submit, current)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused BOOLOP 82bf8985": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if changed == {CONF_PREFILL_OFFER} and not user_input.get(_PREFILL_DEVICE):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if changed == {CONF_PREFILL_OFFER} or not user_input.get(_PREFILL_DEVICE):`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=7."
   },
   "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused RETURN_DEL 983a308c": {
     "killed_by": "tests/typing_ruler.py",
