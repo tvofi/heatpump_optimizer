@@ -1,3 +1,4 @@
 1798146182 INIT r12-ciproxy-job-solver-tank-credit-r7-suites
 1798146186 CKPT INIT ciproxy-job-solver-tank-credit-r7-suites: claimed, starting checkout of head 10f56f57 snapshot b9612a091447
 1798146216 HB alive
+1798146393 CKPT INIT-STEP: baseline worktree ready at 72bbd506fb82a6de13ddf0c3c8f19e3e35a40bc1 snapshot b528d0c73a24
