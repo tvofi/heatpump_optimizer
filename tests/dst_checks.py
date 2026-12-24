@@ -23,6 +23,7 @@ import numpy as np
 from homeassistant.util import dt as dt_util
 
 from heatpump_optimizer import const
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import (
     _handover_stamps,
     _plan_handovers,

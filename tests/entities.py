@@ -110,6 +110,7 @@ def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
 import heatpump_optimizer as integration
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from homeassistant import const as ha_const
 from heatpump_optimizer import (
     binary_sensor,
