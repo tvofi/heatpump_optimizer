@@ -32,3 +32,4 @@
 1798140957 INBOX acked through 1
 1798141561 HB alive
 1798142634 INBOX acked through 2
+1798142638 HB DONE 589064072a7e0db13f71e562dcefd6b81f6b549a handoff/r12-fix-m2-p4, body fe4a0a63; stacked on 18316ac139aae34ba22847e37cf577de8c60dd02; prepr scoped: check scopes D5 s2 refused, 4607 here and 4596 at the base, 69b4891c's lines read worse (4957); red history not read in this box (UNCHECKED); features, entities, harness_headers red as on the base
