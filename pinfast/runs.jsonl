@@ -1,0 +1,8 @@
+{"site": "custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF", "driver": "tests/debug_collect.py", "seconds": 5.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF", "driver": "tests/solar_alignment.py", "seconds": 0.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP", "driver": "tests/assistant.py", "seconds": 7.1, "verdict": "killed", "detail": "survivor: two-page review save equals hand saves in page order", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF", "driver": "tests/guard_pins.py", "seconds": 14.0, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 7.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF", "driver": "tests/manual_plan.py", "seconds": 10.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF", "driver": "tests/features_dhw.py", "seconds": 0.9, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF", "driver": "tests/features_cycle.py", "seconds": 1.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

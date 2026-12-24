@@ -1,4 +1,10 @@
 {
+ "tests/assistant.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 5.5,
+  "harmless": "LIVES"
+ },
  "tests/backtest.py": {
   "rc": 0,
   "failed": 0,

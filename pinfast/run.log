@@ -28,3 +28,6 @@
 17:55:56 SELF-TEST PASS
 17:56:06 nothing to borrow: ciproxy/pinfast-bases-dbf2bd90 does not exist
 17:56:08 borrowed from ciproxy/pinfast-b-dbf2bd90-t2: 24 drivers timed or traced, 6 unchanged runs, 8 harmless runs
+17:56:32 15 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/assistant.py:43
+17:56:44 unchanged tests/assistant.py: rc=0 failed=0 5s
+17:56:44 KILLED custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP by tests/assistant.py (7s): survivor: two-page review save equals hand saves in page order
