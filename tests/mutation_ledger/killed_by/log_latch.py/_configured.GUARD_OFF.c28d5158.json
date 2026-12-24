@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/log_latch.py:_configured GUARD_OFF c28d5158",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        elif isinstance(value, (list, tuple)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
