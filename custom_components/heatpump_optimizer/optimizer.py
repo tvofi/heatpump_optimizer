@@ -2770,6 +2770,8 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
+    # Whether an arm that prices the shortfall in the space solve made this plan (``_served_arm``).
+    hot_water_priced: bool = False
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
@@ -3258,6 +3260,9 @@ class _Horizon:
     compressor_running: bool = False
     #: :func:`_first_solve_branches` on a cycle's first solve, else False.
     branch_descents: bool = False
+    #: The space plan a cap repair's round serves the hot water from, in place of the arms that do not price
+    #: its shortfall; ``None`` runs them.
+    serve_from: np.ndarray | None = None
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -4765,6 +4770,7 @@ class HeatPumpOptimizer:
         # re-solving with the offending pin freed does.
         def _solve(
             extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
+            serve_from: np.ndarray | None = None,
         ) -> OptimizationResult:
             horizon = _Horizon(
                 initial_state=initial_state,
@@ -4809,6 +4815,7 @@ class HeatPumpOptimizer:
                 raw_prices=raw_prices,
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
+                serve_from=serve_from,
             )
             if dhw_enabled:
                 return self._optimize_with_dhw(horizon, planner)
@@ -5373,7 +5380,8 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat."""
+        """Re-solve after lowering ceilings where the tank clamp refused heat, once a round: a plan that
+        priced its hot water from that plan and in that arm alone, which the others would lose to again."""
         p_max = self.model.params.max_electrical_power
         for _ in range(_SAFETY_REPAIR_ROUNDS):
             if not self._tighten_buffer_caps(
@@ -5389,10 +5397,7 @@ class HeatPumpOptimizer:
                 dt,
                 p_max,
             )
-            # Extra seeds can only add basins now that every candidate is
-            # refined (no refinement cut to displace them). Run both arms
-            # anyway; seeds may only win.
-            result = _better_objective(solve(), solve(extras))
+            result = solve(serve_from=extras[0]) if result.hot_water_priced else solve(extras)
         return result
 
     def _safety_release_steps(
@@ -5959,7 +5964,7 @@ class HeatPumpOptimizer:
             tank = walk_of(weather=replace(weather, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self),
+                kept=_arm_state(self), priced=serve is not None,
                 objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt,
@@ -5968,7 +5973,9 @@ class HeatPumpOptimizer:
                     self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
 
-        shipped = _served_arm(self, arm_through, _arm_state(self), _lowest_arm(self, arm_through, h.branch_descents))
+        shipped = _served_arm(
+            self, arm_through, _arm_state(self), _lowest_arm(self, arm_through, h.branch_descents)
+            if h.serve_from is None else arm_through(_BOTH, serve=h.serve_from))
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
@@ -6072,7 +6079,7 @@ class HeatPumpOptimizer:
             },
         )
         result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
-        result.dhw_breach_cost = shipped.dhw_breach_cost
+        result.dhw_breach_cost, result.hot_water_priced = shipped.dhw_breach_cost, shipped.priced
         return result
 
     def _settlement_caps(
