@@ -1,2 +1,3 @@
 1798075766 INIT r12-pre-4862-m-3d323ccd
 1798075780 HB alive
+1798075872 CKPT probe: 9 programs regress 1->0 on the fixture; confirming on the real package snapshot 90ce569c4777
