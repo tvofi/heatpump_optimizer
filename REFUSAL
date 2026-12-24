@@ -1,0 +1,19 @@
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into b3809bfe1ab7, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:3632 RETURN_DEL: return self.tasks.spawn(coro)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6307 GUARD_OFF: if rerun and not solve_gate.mode_superseded(solve_gate.gate_
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/disinfection.py:187 GUARD_OFF: if claimed:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/disinfection.py:192 RETURN_DEL: return True
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_tasks.py:88 BOOLOP: while left := {t for t in stop | self._kept if t is not me a
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:446 RETURN_DEL: return False
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:639 RETURN_DEL: return False  # refused, or gone while the arm saved: nothin
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/heat_curve.py:648 RETURN_DEL: return False
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/off_restore.py:291 GUARD_OFF: if not marks and held.writing.get(key) is marks:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:1649 RETURN_DEL: return False
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/pump_arbiter.py:2009 GUARD_OFF: if (coord := getattr(entry, "runtime_data", None)) is not No
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/worker_pipe.py:79 GUARD_OFF: if left_s <= 0 or not selector.select(left_s):
+CI PREDICT: 12 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against b1ba6677b180 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
