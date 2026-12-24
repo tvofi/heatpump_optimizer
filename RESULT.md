@@ -7,8 +7,8 @@ state=partial
 written=0
 survivors=0
 
-0 site(s): 0 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 33 min on 4 workers.
+0 site(s): 0 killed, 0 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 37 min on 4 workers.
 
 
-still running: base tests/finite_boundary.py for 1 min; null tests/finite_boundary.py for 1 min; base tests/features_model.py for 0 min; null tests/features_model.py for 0 min
+still running: base tests/features_surface.py for 1 min; null tests/features_surface.py for 1 min; base tests/features_inputs.py for 0 min; null tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
