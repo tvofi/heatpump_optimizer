@@ -3,3 +3,4 @@
 1798144928 CKPT base 72bbd506 checked out; mapping meter readers snapshot bb7605188aa0
 1798145385 CKPT fault verified on the real tick at the base snapshot 90a6f9bddebc
 1798145501 HB alive
+1798145661 CKPT owner module wired, both fault arms fixed. QUESTION: a kWh heat-counter house shows the same slab fault on the base (slab takes the power meter, not the counter), so its plan moves with a varying meter; I fix it and keep bit-for-bit for: constant meter in every house, a measured heat-power house, a return-sensor house's slab. NOTE me if you want it otherwise snapshot f9239e7b3762
