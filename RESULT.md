@@ -63,4 +63,4 @@ entities rc=0 (2131 s, logs/001.log)
     | message: main's history keeps it and never a pull-request body.
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: structure rc=1: FAIL dead_class_constants: the cap in force could not be measured (PR-local row: main at merge base 451b4804ef09: could not measure 451b4804ef09: seam map disagrees with HeatPumpOptimizerCoordinator: unmapped ['coordinator._store_admitted', 'coordinator.predicted_next_room_temp'], st
-VERDICT: INCOMPLETE
+VERDICT: FAIL
