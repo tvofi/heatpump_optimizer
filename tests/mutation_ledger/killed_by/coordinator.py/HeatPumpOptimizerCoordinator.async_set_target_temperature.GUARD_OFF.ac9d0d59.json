@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_set_target_temperature GUARD_OFF ac9d0d59",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if override:  # the learner's own gate refuses it with learning off",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the learner's own gate refuses it with learning off`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

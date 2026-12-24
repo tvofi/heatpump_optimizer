@@ -18,19 +18,33 @@
     line reads):
 
         python3 -I tools/audit/seat/token_ledger.py collect [--projects <claude project dir> ...] \
-          [--agy-brain <antigravity brain dir> ...] --out <state>/scorecard/tokens.tsv
+          [--agy-brain <antigravity brain dir> ...] \
+          [--cloud-repo <checkout> [--cloud-ref cloud-telemetry] [--cloud-yield-out <state>/scorecard/cloud-yield.json]] \
+          --out <state>/scorecard/tokens.tsv
 
-    Reads both Claude `--projects` sessions and Antigravity `--agy-brain`
-    conversation logs (`transcript_full.jsonl` preferred over
-    `transcript.jsonl`), attributing keys from either `Seat key:` or
-    `HPO_SEAT_KEY` in the first user turn and extracting Anthropic `usage` or
-    Gemini `usageMetadata`. Unrecorded cache fields stay numeric `0` with
-    `telemetry=partial:absent=<fields>` (surfacing in `summary`), zero-usage
-    sessions emit no fake `0` row, and an absent `--agy-brain` directory is left
-    unread (`--projects` still refuses when missing). `--seat-class cloud`, run
-    inside a cloud seat on its own project dir, reads that session: the cloud
-    class has no row on the host, so the `tokens` line prints unread, never a
-    partial.
+    Reads Claude `--projects` sessions, Antigravity `--agy-brain` conversation
+    logs (`transcript_full.jsonl` preferred over `transcript.jsonl`), and
+    optional `--cloud-repo` `refs/heads/cloud-telemetry` entries (via a scratch
+    repo, leaving `<checkout>` refs untouched), attributing keys from either
+    `Seat key:` or `HPO_SEAT_KEY` in the first user turn and extracting
+    Anthropic `usage` or Gemini `usageMetadata`. Unrecorded cache fields stay
+    numeric `0` with `telemetry=partial:absent=<fields>` (surfacing in
+    `summary`), zero-usage sessions emit no fake `0` row, and an absent
+    `--agy-brain` directory or absent/unreadable `cloud-telemetry` ref is left
+    unread (`--projects` still refuses when missing). Invalid remote entries are
+    skipped without corrupting valid rows; until a cloud row lands in the
+    window, `round_metrics`' `tokens` line prints unread, never a partial.
+  - **Cloud seat exit publish** (no transcript content beyond usage counts and
+    `session_yield.py`'s count-only `yield.json`, pushed through
+    `cloud_dispatch.publish_tree_updates` under `ref_privacy.refusal`). The
+    session is named by a hashed key (`h-` and 16 hex digits) in the path, the
+    rows and the commit message; a publish that would carry the raw id anywhere,
+    or a mail-shaped label, is refused:
+
+        python3 -I tools/audit/seat/token_ledger.py publish-cloud [--projects <dir> ...] \
+          [--agy-brain <dir> ...] [--session-id "$CLAUDE_CODE_SESSION_ID"] [--repo <checkout>] \
+          [--ref cloud-telemetry]
+
   - **Each field apart, per seat class and role:**
 
         python3 -I tools/audit/seat/token_ledger.py summary --ledger <state>/scorecard/tokens.tsv \
@@ -38,4 +52,6 @@
 
   - **Importable:** `sessions(dir)` yields each session's id, its own
     transcript and its subagent transcripts for Claude or Antigravity trees;
-    `--self-test` verifies synthetic fixtures and mutants (`--no-mutants`).
+    `fetch_cloud_telemetry(repo_dir, ref)` reads `refs/heads/<ref>` from a
+    scratch repo; `--self-test` verifies synthetic fixtures, cloud publish/collect
+    privacy controls, and mutants (`--no-mutants`).
