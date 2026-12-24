@@ -43,5 +43,7 @@ CMD selftest-30: rc=0
 CMD coverage-tree: rc=1
 FAIL coverage-tree rc=1: tools/coverage/coverage_tree.sh: line 96: W5P_WORK: set W5P_WORK to a private mktemp -d 
 coverage-ratchet: not run (no coverage.json produced at the expected path)
+CMD gate-fast: rc=124
+FAIL gate-fast rc=124:   [01:53:54] start  python3 tests/case_select.py run tests/entities.py --sample   [01:56:57] ok     node tests/card.mjs (187s)   [02:17:00] ok     python3 tests/case_select.py run tests/entities.py --sample (1386s)   [02:17:00] start  python3 tests/doc_claims.py 
 NOT RUN: gate structure policy brief closure-no-copies
 VERDICT: FAIL
