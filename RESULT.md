@@ -9,7 +9,7 @@ planned commands (rc or NOT RUN):
   structure.py: rc=0
   class_ratchet.py: rc=0
   features_model.py: rc=0
-  features_cycle.py: NOT RUN
+  features_cycle.py: rc=0
   features_inputs.py: NOT RUN
   features_plan.py: NOT RUN
   features.py: NOT RUN
@@ -39,3 +39,4 @@ git merge origin/main rc=0
 structure.py rc=0
 class_ratchet.py rc=0
 features_model.py rc=0
+features_cycle.py rc=0
