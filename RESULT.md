@@ -1,0 +1,146 @@
+VERDICT: INCOMPLETE
+
+head=dc840245bf838748d902e18f18e64ca5f3b29892
+target=dc840245bf838748d902e18f18e64ca5f3b29892
+main=d46b45d398089621ed95b75472d37d67034498f9
+tree=2d2aeaa5f899eb6739e37b2618559fb7b89be509
+job: governance.yml instrument-self-tests, steps 1 to 132 of 145 step items (the brief says 148)
+PYTHONPATH=tests/hastub:custom_components:tests; GATE_SCOPE not used; PR-event env (SELFTEST_TRACE empty)
+Steps with uses: checkout, setup-node and setup-python are emulated, not run.
+
+PLANNED COMMANDS (rc or status):
+  1 EMULATED rc=0 actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  [emulated: repository already at the head by the seat setup]
+  2 EMULATED rc=0 actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  [emulated: node v22.24.0 present; workflow pins 22]
+  3 PASS rc=0 Choose the self-tests this diff reaches
+  4 SKIP-IF Install strace for the read-set measurement  [if false: env.SELFTEST_TRACE != '']
+  5 PASS rc=0 Start the five slowest self-tests beside the rest of the job
+  6 NOT RUN
+  7 NOT RUN
+  8 NOT RUN
+  9 NOT RUN
+ 10 NOT RUN
+ 11 NOT RUN
+ 12 NOT RUN
+ 13 NOT RUN
+ 14 NOT RUN
+ 15 NOT RUN
+ 16 NOT RUN
+ 17 NOT RUN
+ 18 NOT RUN
+ 19 NOT RUN
+ 20 NOT RUN
+ 21 NOT RUN
+ 22 NOT RUN
+ 23 NOT RUN
+ 24 NOT RUN
+ 25 NOT RUN
+ 26 NOT RUN
+ 27 NOT RUN
+ 28 NOT RUN
+ 29 NOT RUN
+ 30 NOT RUN
+ 31 NOT RUN
+ 32 NOT RUN
+ 33 NOT RUN
+ 34 NOT RUN
+ 35 NOT RUN
+ 36 NOT RUN
+ 37 NOT RUN
+ 38 NOT RUN
+ 39 NOT RUN
+ 40 NOT RUN
+ 41 NOT RUN
+ 42 NOT RUN
+ 43 NOT RUN
+ 44 NOT RUN
+ 45 NOT RUN
+ 46 NOT RUN
+ 47 NOT RUN
+ 48 NOT RUN
+ 49 NOT RUN
+ 50 NOT RUN
+ 51 NOT RUN
+ 52 NOT RUN
+ 53 NOT RUN
+ 54 NOT RUN
+ 55 NOT RUN
+ 56 NOT RUN
+ 57 NOT RUN
+ 58 NOT RUN
+ 59 NOT RUN
+ 60 NOT RUN
+ 61 NOT RUN
+ 62 NOT RUN
+ 63 NOT RUN
+ 64 NOT RUN
+ 65 NOT RUN
+ 66 NOT RUN
+ 67 NOT RUN
+ 68 NOT RUN
+ 69 NOT RUN
+ 70 NOT RUN
+ 71 NOT RUN
+ 72 NOT RUN
+ 73 NOT RUN
+ 74 NOT RUN
+ 75 NOT RUN
+ 76 NOT RUN
+ 77 NOT RUN
+ 78 NOT RUN
+ 79 NOT RUN
+ 80 NOT RUN
+ 81 NOT RUN
+ 82 NOT RUN
+ 83 NOT RUN
+ 84 NOT RUN
+ 85 NOT RUN
+ 86 NOT RUN
+ 87 NOT RUN
+ 88 NOT RUN
+ 89 NOT RUN
+ 90 NOT RUN
+ 91 NOT RUN
+ 92 NOT RUN
+ 93 NOT RUN
+ 94 NOT RUN
+ 95 NOT RUN
+ 96 NOT RUN
+ 97 NOT RUN
+ 98 NOT RUN
+ 99 NOT RUN
+100 NOT RUN
+101 NOT RUN
+102 NOT RUN
+103 NOT RUN
+104 NOT RUN
+105 NOT RUN
+106 NOT RUN
+107 NOT RUN
+108 NOT RUN
+109 NOT RUN
+110 NOT RUN
+111 NOT RUN
+112 NOT RUN
+113 NOT RUN
+114 NOT RUN
+115 NOT RUN
+116 NOT RUN
+117 NOT RUN
+118 NOT RUN
+119 NOT RUN
+120 NOT RUN
+121 NOT RUN
+122 NOT RUN
+123 NOT RUN
+124 NOT RUN
+125 NOT RUN
+126 NOT RUN
+127 NOT RUN
+128 NOT RUN
+129 NOT RUN
+130 NOT RUN
+131 NOT RUN
+132 NOT RUN
+
+FAIL lines: 0
+STEPS RUN: 5 of 132 (through step 5)
