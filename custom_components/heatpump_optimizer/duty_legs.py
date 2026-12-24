@@ -376,6 +376,40 @@ def _space_minutes(first: np.ndarray, two: np.ndarray, first_min: np.ndarray, st
                     np.where(first == SPACE, step_minutes, 0.0))
 
 
+def _unserved(
+    space: np.ndarray, dhw: np.ndarray, floor: float | None, step_minutes: float,
+    was_split: np.ndarray, first: np.ndarray, two: np.ndarray,
+) -> np.ndarray:
+    """The both steps whose heating is asked and never served (#4655): the heating leg is under
+    :data:`SPLIT_MIN_MINUTES`, or a minimum leg took it. A leg merged by the off time is served one step later."""
+    both = _runs(space, floor) & _runs(dhw, floor)
+    heat_min = step_minutes * space / np.where(both, space + dhw, 1.0)
+    unserved: np.ndarray = both & (first == DHW) & ~two & (was_split | under(heat_min, SPLIT_MIN_MINUTES))
+    return unserved
+
+
+def unserved_heating(
+    space_kw: Any, dhw_kw: Any, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
+    step_minutes: float = PLAN_STEP_MINUTES,
+) -> np.ndarray:
+    """The steps of one plan that book a heating draw the arbiter serves as hot water for the whole step."""
+    space, dhw, rule = np.asarray(space_kw, dtype=float), np.asarray(dhw_kw, dtype=float), LegRule(*rule)
+    split = _split(space, dhw, floor, step_minutes, rule)
+    first, _, two, _ = _with_minimums(*split, rule, step_minutes)
+    return _unserved(space, dhw, floor, step_minutes, split[2], first, two)
+
+
+def served_heating(
+    space_kw: np.ndarray, dhw_kw: np.ndarray, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
+) -> np.ndarray:
+    """``space_kw`` without the draw no leg serves, to a fixed point: a step cleared may leave its
+    neighbour's heating between two hot-water legs. The array itself where every draw is served."""
+    space = space_kw
+    while (unserved := unserved_heating(space, dhw_kw, floor, rule)).any():
+        space = np.where(unserved, 0.0, space)
+    return space
+
+
 def availability(
     space_start_kw: np.ndarray,
     dhw_kw: np.ndarray,
@@ -391,7 +425,11 @@ def availability(
     under ``rule``, the profile the solve starts from, because which step that
     is is the solve's own variable. The minimum legs move a step's heating
     minutes to hot water at its fixed draw (R11-OWNER-MODE-LEGS), so the
-    house gets fewer: those minutes over the step come off it too. ``None``
+    house gets fewer: those minutes over the step come off it too. A both step
+    served whole hot water, because its heating leg is under
+    :data:`SPLIT_MIN_MINUTES` or a minimum leg took it, runs no heating at all:
+    its share is 0 (#4655). A share the rule's off time merges onto the first
+    leg is served in the next step and keeps its own. ``None``
     when nothing is charged, so the caller makes today's calls on today's
     arrays instead of multiplying by ones.
     """
@@ -401,12 +439,13 @@ def availability(
     first, last, two, first_min = _with_minimums(*split, rule, step_minutes)
     moved = (_space_minutes(split[0], split[2], split[3], step_minutes)
              - _space_minutes(first, two, first_min, step_minutes)) / step_minutes
+    unserved = _unserved(space, dhw, floor, step_minutes, split[2], first, two)
     charged = two & (first == DHW)
     charged[1:] |= (last[:-1] == DHW) & (first[1:] == SPACE)
     charged &= lost > 0
-    if not (charged.any() or (moved > 0).any()):
+    if not (charged.any() or (moved > 0).any() or unserved.any()):
         return None
-    avail: np.ndarray = np.clip(1.0 - moved - np.where(charged, lost, 0.0), 0.0, 1.0)
+    avail: np.ndarray = np.where(unserved, 0.0, np.clip(1.0 - moved - np.where(charged, lost, 0.0), 0.0, 1.0))
     return avail
 
 

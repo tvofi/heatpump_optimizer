@@ -833,9 +833,9 @@ _dsp_ml_opt.config.mode_leg_heat_min_minutes = 10.0
 _dsp_ml = (_dsp_om._stop_availability(_dsp_ml_opt, np.array([0.0, 2.0, 0.0]), np.array([1.0, 2.0, 1.0]), 5.5),
            _dsp_om._stop_availability(_dsp_opt(), np.array([0.0, 2.0, 0.0]), np.array([1.0, 2.0, 1.0]), 5.5))
 R.check(
-    "a solve with no stop priced reads the minimum legs' availability (half of a merged both step's heating "
-    "minutes gone); null control, the same solve with the options at 0 reads None, today's arrays",
-    _dsp_ml[0] is not None and _dsp_ml[0].tolist() == [1.0, 0.5, 1.0] and _dsp_ml[1] is None,
+    "a solve with no stop priced reads the minimum legs' availability (a both step merged onto hot water "
+    "leaves heating nothing); null control, the same solve with the options at 0 reads None, today's arrays",
+    _dsp_ml[0] is not None and _dsp_ml[0].tolist() == [1.0, 0.0, 1.0] and _dsp_ml[1] is None,
     str(_dsp_ml),
 )
 
