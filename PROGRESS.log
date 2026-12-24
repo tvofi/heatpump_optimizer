@@ -7,3 +7,4 @@
 1798069957 HB alive
 1798070203 CKPT entities, doc_claims, structure, prepr green; last scoped scripts running snapshot 30448f4a5736
 1798070561 HB alive
+1798070905 DONE DONE 99608e5265daada0d3bc259d998cc4e961e2acd1 on handoff/r12-merge-4880, body on handoff-body/r12-merge-4880; device-name conflict was semantic: chosen entry title as typed, default title translated (entity.device_naming)
