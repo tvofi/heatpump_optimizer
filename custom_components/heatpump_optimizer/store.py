@@ -90,8 +90,14 @@ _NEWER_ON_DISK: set[str] = set()
 #: file, which Home Assistant re-raises as ``HomeAssistantError`` (only corrupt
 #: JSON is moved aside and reads as none). The loader starts from its defaults
 #: in memory, and a save of those would replace the intact document, so none
-#: lands until the owner's read does (#4496). Keyed, as ``_NEWER_ON_DISK`` is.
-_UNREAD: set[str] = set()
+#: lands until the owner's read does (#4496). Keyed, as ``_NEWER_ON_DISK`` is;
+#: the value is the WARNING that says so, held until a read lands.
+_UNREAD: dict[str, str] = {}
+
+
+def _unread_text(key: str, why: str) -> str:
+    return (f"{key}: {why}; its loader starts afresh, and nothing is saved over the stored file until a "
+            "restart reads it (delete the file to start over)")
 
 
 #: No writer stores a number this large (an epoch in ms is 1.8e12), so one that
@@ -156,7 +162,7 @@ def _bound_instants(
     value: Any,
     bound: datetime,
     where: str,
-    naive_zone: tzinfo | None = timezone.utc,
+    naive_zone: tzinfo | None = None,
     hits: list[str] | None = None,
     path: tuple[str | int, ...] = (),
     node: Mapping[str, Any] = MappingProxyType({}),
@@ -172,8 +178,8 @@ def _bound_instants(
     A leaf is an instant when it is a date *and* a time; a date-only day key
     is not one. A number is one where ``node`` declares its unit
     (``_bound_epoch``). A naive leaf is read in ``naive_zone``, the zone its loader
-    reads it in, and bounded as a naive wall time there (``None``: the naive
-    clock's own wall time). Only a leaf beyond the bound is rewritten, so a
+    reads it in, and bounded as a naive wall time there (``None``: a store whose
+    fields are read in UTC or in Home Assistant's zone, so held to both). Only a leaf beyond the bound is rewritten, so a
     healthy payload comes back unchanged. ``hits`` collects the ``/``-joined
     path of every leaf it rewrote: a loader whose rule differs for a stamp
     ahead of the clock (the outage heartbeat, card C13) reads it there, since
@@ -205,18 +211,22 @@ def _bound_leaf(value: Any, domain: Domain, bound: datetime, naive_zone: tzinfo 
     """One stored leaf held to ``bound``, as ``_bound_instants`` states; ``value`` itself when inside it."""
     if domain.epoch_s:
         return _bound_epoch(value, domain, bound)
-    if not (isinstance(value, str) and len(value) >= 16 and value[10:11] in ("T", " ")):
+    # A declared instant is parsed as its loader parses it, whatever its spelling (D1-s2-72).
+    if not isinstance(value, str) or (
+            domain.kind != "instant" and not (len(value) >= 16 and value[10:11] in ("T", " "))):
         return value
     when = stored_instant(value, None)
     if when is None:
         return value
-    naive = when.tzinfo is None
-    when = when.replace(tzinfo=naive_zone or bound.tzinfo) if naive else when
     limit = bound + timedelta(hours=domain.ahead_h)  # undeclared: 0
+    if when.tzinfo is not None:
+        limit = limit.astimezone(when.tzinfo)
+    else:
+        limit = min(limit.astimezone(z).replace(tzinfo=None) for z in (
+            (timezone.utc, dt_util.DEFAULT_TIME_ZONE) if naive_zone is None else (naive_zone,)))
     if when <= limit:
         return value
-    clamped = limit.astimezone(when.tzinfo)
-    return (clamped.replace(tzinfo=None) if naive else clamped).isoformat()
+    return limit.isoformat()
 
 
 def _bound_epoch(value: Any, domain: Domain, bound: datetime) -> Any:
@@ -694,6 +704,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "block_dhw/until": _AT, "block_space/until": _AT,
         # boost.supply_link's mark: the block wrote OFF over cooling.
         "block_cool_off": _FLAG,
+        # The heat-source veto's owner override, written only while on.
+        "ignore_extheat_block": _FLAG,
         # The boost's length, written only when not the switch's two hours.
         **{f"{ch}/hours": Domain("real", 0.25, c.BOOST_MAX_HOURS)
            for ch in ("dhw", "space", "block_dhw", "block_space")},
@@ -907,25 +919,29 @@ def _child(node: Mapping[str, Any], key: str, wildcard: str) -> dict[str, Any]:
     return child if isinstance(child, dict) else {}
 
 
-def _unflag_numbers(value: Any, node: Mapping[str, Any]) -> Any:
+def _flags_apart(value: Any, node: Mapping[str, Any]) -> Any:
     """``value``, a store's document walked against its ``DOMAINS`` trie ``node``,
-    with each ``bool`` where a number is declared read as absent (``None``).
+    with each ``bool`` where a number is declared, and anything but a ``bool``
+    where a flag is, read as absent (``None``).
 
     Python counts a flag as an ``int``, so a loader's ``isinstance(x, (int,
     float))`` admits a stored ``true`` as 1.0 (round-11 sweep P1). No writer
     stores a flag where ``_declares_number`` holds (a real, an int or a choice
-    of numbers), and ``in_domain`` refuses one there. Read
+    of numbers), and ``in_domain`` refuses one there. A loader's ``bool(x)``
+    likewise admits the text ``"false"`` as true (D1-s2-73). Read
     here, at the one load boundary, as the absent value each loader already
     defaults, so no loader repeats the exclusion. A field the trie does not
     declare passes untouched: the load never rewrites what it cannot name.
     """
     if isinstance(value, dict):
-        return {k: _unflag_numbers(v, _child(node, k, "*")) for k, v in value.items()}
+        return {k: _flags_apart(v, _child(node, k, "*")) for k, v in value.items()}
     if isinstance(value, list):
-        return [_unflag_numbers(v, _child(node, str(i), "#")) for i, v in enumerate(value)]
+        return [_flags_apart(v, _child(node, str(i), "#")) for i, v in enumerate(value)]
     domain = node.get("")
-    numeric = isinstance(domain, Domain) and _declares_number(domain)
-    return None if numeric and isinstance(value, bool) else value
+    if not isinstance(domain, Domain):
+        return value
+    mistyped = _declares_number(domain) if isinstance(value, bool) else domain.kind == "flag"
+    return None if mistyped else value
 
 
 def _scalar_domain(node: dict[str, Any]) -> Domain | None:
@@ -1077,6 +1093,21 @@ async def save_held(owner: Any, what: str, save: Callable[[], Awaitable[object]]
     log_held(owner, key, False)
     return True
 
+class _Reads:
+    """The reads of one store key in flight, whichever store object runs them (D1-s2-74).
+
+    Keyed, as ``_UNREAD`` is: several modules build a store per call, so a
+    save from one object must wait for the load another still runs.
+    """
+
+    #: The latest read, kept until the next one, and the tasks reading.
+    latest: asyncio.Future[None] | None = None
+    tasks: frozenset[asyncio.Task[Any] | None] = frozenset()
+
+
+_READS: dict[str, _Reads] = {}
+
+
 class QuarantiningStore(Store[_StorePayload]):
     """A ``Store`` whose ``async_load`` scrubs poisoned numeric leaves.
 
@@ -1087,9 +1118,6 @@ class QuarantiningStore(Store[_StorePayload]):
     the live model — whatever store, field or class the poison arrived in.
     """
 
-    #: The read in flight, kept until the next one, and the tasks reading.
-    _reading: asyncio.Future[None] | None = None
-    _readers: frozenset[asyncio.Task[Any] | None] = frozenset()
     #: Digest of the payload the last ``async_save_if_changed`` saw accepted;
     #: ``None`` once anything else wrote the store, or before any write.
     _digest: str | None = None
@@ -1101,7 +1129,7 @@ class QuarantiningStore(Store[_StorePayload]):
         key: str,
         *args: Any,
         lead: timedelta | None = timedelta(0),
-        naive_zone: tzinfo | None = timezone.utc,
+        naive_zone: tzinfo | None = None,
         **kwargs: Any,
     ) -> None:
         """``lead``: how far ahead of the clock a stored instant may lie.
@@ -1109,15 +1137,16 @@ class QuarantiningStore(Store[_StorePayload]):
         Zero for a store of things that happened; the longest legitimate lead
         for one holding expiries (a boost's maximum); ``None`` only for a
         store of user-set instants no system bound governs. ``naive_zone``:
-        the zone the store's loader reads a naive instant in, the one it
-        passes ``drift.stored_instant`` -- Home Assistant's where the loader
-        reads it so, or the bound is off by the zone's offset either way.
+        the one zone the store's loader reads every naive instant in,
+        the one it passes ``drift.stored_instant``; unstated, a naive instant
+        is held to both that rule's zones, UTC and Home Assistant's.
         """
         super().__init__(hass, version, key, *args, **kwargs)
         #: Where a version mismatch is surfaced (``_surface_version``).
         self._issue_hass = hass
         self._major = version
         self._store_key = key
+        self._reads = _READS.setdefault(key, _Reads())
         self._lead = lead
         self._naive_zone = naive_zone
         #: Paths of the instants the last load rewrote to the bound.
@@ -1126,13 +1155,13 @@ class QuarantiningStore(Store[_StorePayload]):
     @contextmanager
     def _in_flight(self) -> Iterator[None]:
         """Mark this task's read as the one a save waits for, until the block ends."""
-        self._reading = reading = asyncio.get_running_loop().create_future()
+        self._reads.latest = reading = asyncio.get_running_loop().create_future()
         task = asyncio.current_task()
-        self._readers = self._readers | {task}
+        self._reads.tasks = self._reads.tasks | {task}
         try:
             yield
         finally:
-            self._readers = self._readers - {task}
+            self._reads.tasks = self._reads.tasks - {task}
             reading.set_result(None)
 
     async def _async_read(self) -> tuple[_StorePayload | None, list[str]]:
@@ -1152,7 +1181,7 @@ class QuarantiningStore(Store[_StorePayload]):
             try:
                 _NEWER_ON_DISK.discard(self._store_key)
                 data, self.bounded = await self._async_read()
-                _UNREAD.discard(self._store_key)
+                _UNREAD.pop(self._store_key, None)
                 if self.bounded and _saved_back(_where(self), data, self.bounded):
                     # Saved as bounded, so no later boot bounds it afresh and re-opens
                     # its window (#4481). A reader's save does not wait on its own load.
@@ -1165,19 +1194,15 @@ class QuarantiningStore(Store[_StorePayload]):
                 self._surface_version("store_version_newer", "it was saved by a newer release than this one")
                 raise
             except NotImplementedError:  # read, at a version no migration reads: a reset, saved
-                _UNREAD.discard(self._store_key)
+                _UNREAD.pop(self._store_key, None)
                 raise
-            except asyncio.CancelledError:  # nothing was installed, so nothing may be saved
-                _UNREAD.add(self._store_key)
+            except asyncio.CancelledError:  # nothing installed: a save is refused, and says so (a shutdown makes none)
+                _UNREAD.setdefault(self._store_key, _unread_text(self._store_key, "its read was cancelled"))
                 raise
             except Exception as err:
-                _UNREAD.add(self._store_key)
+                _UNREAD[self._store_key] = _unread_text(self._store_key, f"could not be read ({err})")
                 # Latched on hass: a loader that reads again each cycle warns once.
-                log_held(
-                    self._issue_hass, f"store_unread_{self._store_key}", True,
-                    "%s: could not be read (%s); its loader starts afresh, and nothing is saved over the "
-                    "stored file until a restart reads it (delete the file to start over)", self._store_key, err,
-                )
+                log_held(self._issue_hass, f"store_unread_{self._store_key}", True, _UNREAD[self._store_key])
                 raise
 
     async def async_peek(self) -> _StorePayload | None:
@@ -1188,7 +1213,7 @@ class QuarantiningStore(Store[_StorePayload]):
         in flight is over: Home Assistant parks a second load on the first, so
         a cancelled peek would otherwise break the owner's read, or the reverse.
         """
-        while self._reading is not None and not self._reading.done():
+        while self._reads.latest is not None and not self._reads.latest.done():
             await self.async_wait_for_read()
         with self._in_flight():
             return (await self._async_read())[0]
@@ -1201,7 +1226,7 @@ class QuarantiningStore(Store[_StorePayload]):
         if node and raw is not None and not isinstance(raw, dict):
             _LOGGER.warning("%s: the stored document is a %s, not a mapping; read as none", where, type(raw).__name__)
             return None
-        data = _unflag_numbers(_sanitize(raw), node)
+        data = _flags_apart(_sanitize(raw), node)
         lost = _rewritten(raw, data)
         if lost:
             _LOGGER.warning("%s: %d stored field(s) unreadable, read as absent: %s", where, len(lost), lost[:5])
@@ -1260,9 +1285,11 @@ class QuarantiningStore(Store[_StorePayload]):
         all: the loader's defaults are not the state on disk (#4496).
         """
         self._digest = None
-        if asyncio.current_task() not in self._readers:
+        if asyncio.current_task() not in self._reads.tasks:
             await self.async_wait_for_read()
         if self._kept():
+            if self._store_key in _UNREAD:  # said already after a failed read; first here after a cancelled one
+                log_held(self._issue_hass, f"store_unread_{self._store_key}", True, _UNREAD[self._store_key])
             _LOGGER.debug("%s: a newer release's or an unread document is kept; not saved", self._store_key)
             return
         await super().async_save(data)
@@ -1285,7 +1312,7 @@ class QuarantiningStore(Store[_StorePayload]):
 
     async def async_replace(self, data: Any) -> None:
         """Save ``data`` over a document no read landed on: a user's undo, whole and deliberate."""
-        _UNREAD.discard(self._store_key)
+        _UNREAD.pop(self._store_key, None)
         await self.async_save(data)
 
     async def async_save_if_changed(self, data: Any) -> None:
@@ -1312,8 +1339,8 @@ class QuarantiningStore(Store[_StorePayload]):
         during startup zeroed the comfort learner). Shielded, so a cancelled
         writer does not cancel the future another writer awaits.
         """
-        if self._reading is not None:
-            await asyncio.shield(self._reading)
+        if self._reads.latest is not None:
+            await asyncio.shield(self._reads.latest)
 
 
 class LedgerStore(QuarantiningStore[_StorePayload]):
