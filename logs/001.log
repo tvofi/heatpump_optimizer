@@ -1,24 +1,3 @@
-  ok   _forecast_arrays and _price_series agree on the spring grid
-  ok   _Horizon.timestamps invents no spring phantom
-  ok   one horizon clock: the coordinator's import IS the optimizer's
-  ok   coordinator and optimizer stamp the same spring grid
-  ok   and on a step that is not a whole number of minutes (spring)
-  ok   coordinator and optimizer stamp the same autumn grid
-  ok   and on a step that is not a whole number of minutes (autumn)
-  ok   spring and autumn UTC gaps are 15 minutes, plain day too
-  ok   spring plan books no energy on a phantom step
-  ok   autumn plan max gap is one 15-minute step
-
--- window_factors across a transition INSIDE the horizon (#777)
-  ok   the transition really is inside the autumn and spring horizons
-  ok   autumn fold: every window bills under the hour the meter keys it at
-  ok   spring gap: every window bills under the hour the meter keys it at
-  ok   NULL CONTROL: the ordinary Saturday a week earlier never disagreed
-  ok   and the comparison is not vacuous — both rates occur in every cell
-
--- age seams across the DST transitions (#1299)
-  ok   a 2 h fold-night outage reads its true age, not the wall clock's
-  ok   and crosses the 90-minute stale floor a 2 h outage must cross
   ok   weather staleness across the fold is the true 2 h
   ok   spring gap: the plan age is the true 2 h, not 3 h of wall clock
   ok   spring gap: weather staleness is the true 2 h
@@ -398,3 +377,24 @@ What-if simulation failed: probe: the shadow solve failed
   ok   #2257: a held-start solve books no start gap, at every start, on the weekday schedule and under a weekend override
   ok   and it plans from every zone at its own step-0 target, the solve's comfort_targets and never target_temp
   ok   the null control: without the flag the solve plans from the house as measured and books the start gap it always did
+  ok   #2257: a steady what-if that moves no comfort target is three solves against a plan it has not priced before (one measured, two held) and two after, the live side kept
+  ok   each held solve runs on an optimizer of its own that has solved nothing: not the measured what-if's, not a record's, not a warm-seeded one
+  ok   the steady pair never becomes the plan: _optimization_result is the same object with the same schedule after it
+  ok   the kept live side is reused only against the same plan object from an equal measured start: a moved tank or a re-solve solves it again
+  ok   the user's slot is spent once: five steady calls start one what-if's solves and the rest are answered from the cache, figure included (#1448)
+  ok   a caller that does not ask for the steady figure pays one solve and gets no key
+Process-solve worker unusable (ProcessWorkerUnavailable: probe: no worker); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+  ok   #783: with the process worker unavailable one steady what-if bumps the fallback streak by exactly one, the measured solve's; the pair falls to the executor outside the streak and still answers
+  ok   #2257: a steady pair that times out leaves the answer standing without the figure: no key, no error, no cap-tile figure, nothing kept
+  ok   and the fuse advisor then publishes its verdict with no money, never the settled figure
+  ok   the fuse advisor asks for the steady figure on the background path and publishes it as its money
+  ok   a tile rotation: each degree tile is one solve and no held one, the cap tile one and the held pair
+  ok   #2257: the cap tile's steady pair is off the per-solve path: a coordinator's first rotation solves the two degree tiles and starts the cap tile's clock, and so does a rotation inside the clock, the cap tile standing; at the clock the slot solves its three again; a clock read behind the last turn is no age, so that turn is taken, and the next one a second later is not
+  ok   the fuse advisor after the cap tile on the same record shares its live side: one measured solve and one held
+  ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
+  ok   #2257: each schedule ask (two tile degrees, six panel asks) reads strictly on its own side of 0, with the plan 0, 1 and 2 steps old and tomorrow 4 K milder
+  ok   and costs one solve: no held pair is solved for a schedule ask
+  ok   the zero ask reads exactly 0.0 at every age, on the pair (its targets are the live ones): identical inputs, not a cancellation
+  ok   a cap and a hot-water ask move no target and read the pair, the live side kept from the zero ask (one held solve each); the cap never reads a saving
+  ok   each schedule ask's figure is one figure across the plan's age: the three ages of an hour sit within 1.0 a month of one another
+  ok   a hundredth of a kelvin on the day comfort is a schedule ask: one solve, a figure above 0; an ask that moves no target (the weight) takes the pair
