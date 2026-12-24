@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""whole.py: the one script of a cloud test. It checks out, merges, checks the box, runs the plan in a fixed order and publishes the record.
+
+    python3 whole.py run --ref ciproxy/<name> --head <sha40> --from <branch of the head> --plan plan.txt [--no-merge]
+    python3 whole.py order plan.txt          the order the lines would run in
+    python3 whole.py --self-test
+
+plan.txt: one command a line, in any order; `<name> :: <command>` gives the line its own name in the record. Two words stand for CI's own steps:
+@wave (every run step of governance.yml's wave-script job, in a second checkout, because its first step puts files of main over the tree, and
+the fold_ledger check of the tested tree before it) and @coverage (the measuring step of tests.yml's coverage job). Every line runs in the
+checkout with PYTHONPATH=tests/hastub:custom_components:tests, RUNNER_TEMP (an empty folder) and PINNED (main's commit).
+
+THE BOX comes first. Every distribution of tests/requirements-ci.txt must be there at its pinned version, for a coverage line those of
+tests/requirements-coverage.txt too, for a closures line strace, for a node line node. What lacks is installed as CI installs it (pip with the
+hashes; strace by apt-get). What still lacks is written as `BOX: missing <name>`; its lines do not run, and the record ends INCOMPLETE.
+A command that dies of a pinned module or a program the box lacks is a BOX line too, never a FAIL of the pull request.
+THE ORDER: the short required steps (fold_ledger, wave, lints, no-copies, claims, structure, class_ratchet), then the suite, closures, coverage,
+stress, mutation, self-tests, finite_boundary.
+THE VERDICT is one line, the last: INCOMPLETE until every line has run; FAIL as soon as all have run or the script is ended and one failed, with the
+reason in the line above; PASS only when every line ran with rc 0. The trap on a kill publishes and never writes PASS.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ORDER = [("ledger", r"fold_ledger"), ("wave", r"@wave|^wave-script"), ("lint", r"policy_lint\.mjs(?!.*--self-test)|brief_lint\.mjs(?!.*--self-test)|no-copies"),
+         ("claims", r"--claims-only"), ("selftest", r"self-?test"), ("structure", r"tests/structure\.py|class_ratchet\.py"), ("closures", r"derive_closures|closure\.py check"),
+         ("coverage", r"@coverage|coverage_tree|coverage_ratchet"), ("stress", r"tests/stress\.py"), ("mutation", r"mutation_table"), ("last", r"finite_boundary")]
+RANK = {k: i for i, k in enumerate(["ledger", "wave", "lint", "claims", "structure", "suite", "closures", "coverage", "stress", "mutation", "selftest", "last"])}
+ALIAS = {"yaml": "pyyaml"}  # import name -> distribution, where they differ
+COVERAGE = ('export W5P_WORK=$(mktemp -d); if test -f tools/audit/w5-partition/coverage_tree.sh; then tools/audit/w5-partition/coverage_tree.sh fast; '
+            'else tools/coverage/coverage_tree.sh fast; fi || true; test -s "$W5P_WORK/out/coverage.json" || { echo "the instrument produced no coverage.json"; '
+            'tail -n 5 "$W5P_WORK"/out/logs/*.log 2>/dev/null | tail -n 60; exit 1; }')
+
+
+def kind(cmd: str) -> str:
+    return next((k for k, rx in ORDER if re.search(rx, cmd)), "suite")
+
+
+def parse(text: str) -> list:
+    """[(name, command, kind)] in the order they run; equal kinds keep the order of the file."""
+    out = []
+    for l in text.splitlines():
+        l = l.strip()
+        if not l or l.startswith("#"):
+            continue
+        name, sep, cmd = l.partition(" :: ")
+        name, cmd = (name.strip(), cmd.strip()) if sep else (l, l)
+        out.append((name, cmd, kind(cmd)))
+    if any(c == "@wave" for _, c, _ in out) and not any(k == "ledger" for _, _, k in out):
+        out.insert(0, ("fold_ledger check", "python3 -I tools/audit/fold_ledger.py check", "ledger"))
+    return sorted(out, key=lambda x: RANK[x[2]])
+
+
+def pins(f: Path) -> dict:
+    return {m[1].lower(): m[2] for m in re.finditer(r"(?m)^([A-Za-z0-9._-]+)==([^\s\\;]+)", f.read_text())} if f.exists() else {}
+
+
+class Test:
+    def __init__(self, repo: Path, ref: str, head: str, plan: str, pip: list | None = None, remote: str = "origin", every: float = 60):
+        self.repo, self.ref, self.head, self.remote, self.every = repo, ref, head, remote, every
+        self.pip = pip or [shutil.which("python3") or "python3", "-m", "pip"]
+        self.tmp = Path(tempfile.mkdtemp(prefix="whole-"))
+        self.plan, self.rc, self.logs, self.box, self.why = parse(plan), {}, {}, {}, []
+        self.main = self.tree = self.stop = ""
+        self.pushed = 0.0
+        self.child = None
+        self.env = {**os.environ, "PYTHONPATH": "tests/hastub:custom_components:tests", "RUNNER_TEMP": str(self.tmp / "rt"), "GIT_TERMINAL_PROMPT": "0"}
+        (self.tmp / "rt").mkdir()
+
+    def sh(self, *a, **k):
+        return subprocess.run(a, cwd=k.pop("cwd", self.repo), env=k.pop("env", self.env), capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL, **k)
+
+    def git(self, *a) -> str:
+        r = self.sh("git", *a)
+        if r.returncode:
+            raise RuntimeError(f"git {a[0]}: {r.stderr.strip()[-300:]}")
+        return r.stdout.strip()
+
+    # ---- checkout ---------------------------------------------------------------------------------
+    def checkout(self, source: str, merge: bool) -> bool:
+        if self.git("rev-parse", "--is-shallow-repository") == "true":
+            self.git("fetch", "-q", "--unshallow", "--tags", self.remote)
+        self.git("fetch", "-q", "--tags", self.remote, "+refs/heads/main:refs/remotes/origin/main")
+        self.git("fetch", "-q", self.remote, source)
+        self.git("checkout", "-q", "--detach", self.head)
+        self.main = self.git("rev-parse", "origin/main")
+        if (self.repo / "tests/env_drift.py").exists():
+            self.sh("python3", "tests/env_drift.py", "--install-merge-driver")
+        if merge and self.sh("git", "merge-base", "--is-ancestor", self.main, "HEAD").returncode:
+            r = self.sh("git", "-c", "user.name=hpo-fixer", "-c", "user.email=70032254+tvofi@users.noreply.github.com", "merge", "--no-edit", self.main)
+            if r.returncode:
+                self.stop = "CONFLICT with main in: " + ", ".join(self.git("diff", "--name-only", "--diff-filter=U").split() or [r.stderr.strip()[-200:]])
+                return False
+        self.tree = self.git("rev-parse", "HEAD^{tree}")
+        self.env["PINNED"] = self.main
+        return True
+
+    # ---- the box ----------------------------------------------------------------------------------
+    def lacks(self, f: str) -> list:
+        want = pins(self.repo / f)
+        code = ("import json,sys\nfrom importlib.metadata import version, PackageNotFoundError\nout={}\nfor n in json.loads(sys.argv[1]):\n"
+                "    try: out[n]=version(n)\n    except PackageNotFoundError: out[n]=''\nprint(json.dumps(out))")
+        r = self.sh("python3", "-c", code, json.dumps(list(want)))
+        have = json.loads(r.stdout) if r.returncode == 0 else {}
+        return sorted(n for n, v in want.items() if have.get(n) != v)
+
+    def ensure(self) -> None:
+        """Install what a planned kind needs and the box lacks; what still lacks goes to self.box: {kind or '*': [names]}."""
+        need = [("*", "tests/requirements-ci.txt")] + ([("coverage", "tests/requirements-coverage.txt")] if any(k == "coverage" for *_, k in self.plan) else [])
+        for who, f in need:
+            if self.lacks(f):
+                r = self.sh(*self.pip, "install", "-q", "--require-hashes", "--build-constraint", "tests/requirements-build.txt", "-r", f)
+                self.logs[f"install {Path(f).name}"] = r.stdout + r.stderr
+                left = self.lacks(f)
+                if left:
+                    self.box[who] = left
+        progs = {k: "node" for _, c, k in self.plan if k == "wave" or re.search(r"\bnode ", c)}
+        for k, p in {**progs, **({"closures": "strace"} if any(k == "closures" for *_, k in self.plan) else {})}.items():
+            if shutil.which(p, path=self.env.get("PATH")) is None:
+                if p == "strace" and shutil.which("apt-get"):
+                    pre = [] if os.geteuid() == 0 else ["sudo", "-n"]
+                    self.sh(*pre, "apt-get", "update", "-q")
+                    self.sh(*pre, "apt-get", "install", "-y", "-q", p)
+                if shutil.which(p, path=self.env.get("PATH")) is None:
+                    self.box.setdefault(k, []).append(p)
+
+    def blamed(self, log: str, rc: int) -> str:
+        """The name the box lacks when that is what ended the command, else ''."""
+        if re.search(r"(?m)^\s*(FAIL|::error::)", log):
+            return ""  # it judged something: that is the pull request's
+        tail = "\n".join(log.splitlines()[-40:])
+        known = {**pins(self.repo / "tests/requirements-ci.txt"), **pins(self.repo / "tests/requirements-coverage.txt")}
+        for m in re.finditer(r"No module named '([A-Za-z0-9_]+)", tail):
+            if ALIAS.get(m[1], m[1]).lower().replace("_", "-") in known or m[1] == "homeassistant":
+                return m[1]
+        if "coverage not importable" in tail:
+            return "coverage"
+        m = re.search(r"(?m)(?:^|: )(node|strace|git|bash|python3|gh|jq): (?:command )?not found", tail)
+        return m[1] if m and rc else ""
+
+    # ---- the parts --------------------------------------------------------------------------------
+    def wave(self) -> list:
+        import yaml
+        f = self.repo / ".github/workflows/governance.yml"
+        steps = [s for s in yaml.safe_load(f.read_text())["jobs"]["wave-script"]["steps"] if "run" in s]
+        for s in steps:
+            if "${{" in s["run"] or set(s.get("env") or {}) - {"PINNED"}:
+                raise RuntimeError(f"wave-script step {s.get('name')!r} needs a value whole.py does not know")
+        return [(f"wave-script: {s.get('name')}", s["run"], "wave") for s in steps]
+
+    def expand(self) -> None:
+        out = []
+        for name, cmd, k in self.plan:
+            if cmd == "@wave":
+                out += self.wave() if not self.box.get("*") else [(name, cmd, k)]
+            elif cmd == "@coverage":
+                out.append(("coverage (the coverage job's measuring step)", COVERAGE, k))
+            else:
+                out.append((name, cmd, k))
+        self.plan = out
+
+    def part(self, i: int) -> None:
+        name, cmd, k = self.plan[i]
+        cwd = self.repo
+        if k == "wave":
+            cwd = self.tmp / "wave"
+            if not cwd.exists():
+                self.git("worktree", "add", "-q", "--detach", str(cwd), "HEAD")
+        t = time.time()
+        with open(self.tmp / "log", "w+", errors="replace") as f:
+            self.child = subprocess.Popen(["bash", "-c", cmd], cwd=cwd, env=self.env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+            rc = self.child.wait()
+            self.child = None
+            f.seek(0)
+            log = f.read()
+        self.logs[f"{i:03d}"] = log
+        self.rc[i] = (rc, int(time.time() - t))
+        if rc:
+            lacks = self.blamed(log, rc)
+            if lacks:
+                del self.rc[i]
+                self.box.setdefault(f"line {i}", []).append(lacks)
+            else:
+                lines = [l.strip() for l in log.splitlines() if l.strip()] or ["no output"]
+                hit = [l for l in lines if re.match(r"(FAIL|UNDER-SCOPED|::error::)", l)] or [l for l in lines if re.match(r"[A-Za-z.]*(Error|Exception)\b", l)][-1:]
+                self.why.append(f"{name} rc={rc}: {(hit or lines[-1:])[0]}"[:300])
+
+    # ---- the record -------------------------------------------------------------------------------
+    def verdict(self, ended: bool) -> str:
+        if ended and self.why:
+            return "FAIL"
+        return "PASS" if ended and self.plan and len(self.rc) == len(self.plan) and not self.box and not self.stop else "INCOMPLETE"
+
+    def clean(self, s: str) -> str:
+        for a, b in ((str(self.tmp), "$TMP"), (str(self.repo), "."), (str(Path.home()), "~")):
+            s = s.replace(a, b)
+        return re.sub(r"/(?:home|Users)/[A-Za-z0-9._-]+|/root(?=/)", "~", s)
+
+    def record(self, ended: bool) -> str:
+        L = [f"# RESULT: {self.ref.split('/', 1)[-1]}", "", f"head={self.head}", f"target={self.head}", f"main={self.main}", f"tree={self.tree}", ""]
+        for i, (name, _, k) in enumerate(self.plan):
+            L.append(f"{name} rc={self.rc[i][0]} ({self.rc[i][1]} s, logs/{i:03d}.log)" if i in self.rc else f"{name}: NOT RUN")
+        L.append("")
+        for i in self.rc:
+            if self.rc[i][0]:
+                L += [f"    {l.strip()[:300]}" for l in self.logs[f"{i:03d}"].splitlines() if re.match(r"\s*(FAIL|UNDER-SCOPED|::error::)", l)][:40]
+        if self.stop:
+            L.append(self.stop)
+        L += [f"BOX: missing {n}" for n in sorted({n for v in self.box.values() for n in v})]
+        v = self.verdict(ended)
+        L += [f"REASON: {w}" for w in self.why]
+        return self.clean("\n".join(L)) + f"\nVERDICT: {v}\n"
+
+    def publish(self, ended: bool = False, force: bool = True) -> None:
+        if not force and time.time() - self.pushed < self.every:
+            return
+        d = Path(tempfile.mkdtemp(dir=self.tmp))
+        (d / "logs").mkdir()
+        (d / "RESULT.md").write_text(self.record(ended))
+        for n, l in self.logs.items():
+            (d / "logs" / (re.sub(r"[^A-Za-z0-9.]+", "-", n) + ".log")).write_text(self.clean("\n".join(l.splitlines()[-400:])) + "\n")
+        env = {**self.env, "GIT_INDEX_FILE": str(d / ".idx"), "GIT_WORK_TREE": str(d), "GIT_DIR": self.git("rev-parse", "--absolute-git-dir"),
+               **{f"GIT_{w}_{x}": v for w in ("AUTHOR", "COMMITTER") for x, v in (("NAME", "hpo-fixer"), ("EMAIL", "70032254+tvofi@users.noreply.github.com"))}}
+        for n in range(4):
+            tip = self.git("ls-remote", self.remote, f"refs/heads/{self.ref}").split("\t")[0]
+            if tip:
+                self.git("fetch", "-q", self.remote, tip)
+            self.sh("git", "add", "-f", "RESULT.md", "logs", cwd=d, env=env)
+            tree = self.sh("git", "write-tree", cwd=d, env=env).stdout.strip()
+            c = self.sh("git", "commit-tree", tree, *(["-p", tip] if tip else []), "-m", f"cloud test {self.head[:8]}: {self.verdict(ended)}", cwd=d, env=env).stdout.strip()
+            if c and self.sh("git", "push", "-q", self.remote, f"{c}:refs/heads/{self.ref}").returncode == 0:
+                self.pushed = time.time()
+                break
+            time.sleep(2 ** n)
+        else:
+            print("whole.py: the record could not be pushed", file=sys.stderr)
+        shutil.rmtree(d, ignore_errors=True)
+
+    def killed(self, *_) -> None:
+        if self.child:
+            try:
+                os.killpg(self.child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        self.stop = self.stop or "The script was ended from outside; what is marked NOT RUN did not run."
+        self.publish(ended=bool(self.why))
+        os._exit(3)
+
+    def run(self, source: str, merge: bool = True) -> int:
+        for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            signal.signal(s, self.killed)
+        try:
+            if self.checkout(source, merge):
+                self.ensure()
+                self.expand()
+                self.publish()
+                for i, (_, _, k) in enumerate(self.plan):
+                    if self.box.get("*") or self.box.get(k):
+                        continue
+                    self.part(i)
+                    print(f"{self.plan[i][0][:100]} rc={self.rc.get(i, ('BOX',))[0]}", flush=True)
+                    self.publish(force=bool(self.why), ended=False)
+        except Exception as e:  # noqa: BLE001  a fault of this script is not the pull request's
+            self.stop = f"SCRIPT: {type(e).__name__}: {str(e)[:300]}"
+        self.publish(ended=True)
+        v = self.verdict(True)
+        print(f"VERDICT: {v}")
+        return {"PASS": 0, "FAIL": 1}.get(v, 3)
+
+
+# ---- self-test ------------------------------------------------------------------------------------
+def self_test() -> int:
+    bad = 0
+
+    def check(name, ok, more=""):
+        nonlocal bad
+        bad += not ok
+        print("PASS" if ok else "FAIL", name, "" if ok else more)
+    got = [k for *_, k in parse("python3 tests/finite_boundary.py\npython3 -I x.py --self-test\npython3 tests/mutation_table.py --max 0\n@coverage\n"
+                                "derive_closures :: ./tests/derive_closures.sh\nGATE_SCOPE=auto ./tests/run.sh\nnode tools/policy/brief_lint.mjs\n"
+                                "node tools/policy/policy_lint.mjs --self-test\npython3 tests/closure.py no-copies\n@wave\n# a remark\n")]
+    check("the short required steps come first, self-tests and finite_boundary last",
+          got == ["ledger", "wave", "lint", "lint", "suite", "closures", "coverage", "mutation", "selftest", "selftest", "last"], str(got))
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d).resolve()
+        g = lambda *a, c=d / "work": subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=c, check=True, capture_output=True, text=True).stdout.strip()  # noqa: E731
+        (d / "work/tests").mkdir(parents=True)
+        (d / "work/.github/workflows").mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", "--bare", str(d / "origin.git")], check=True)
+        g("init", "-q", "-b", "main")
+        (d / "work/tests/requirements-ci.txt").write_text("")
+        (d / "work/tests/requirements-build.txt").write_text("")
+        (d / "work/tests/requirements-coverage.txt").write_text("hpoplanted==1.0 \\\n    --hash=sha256:00\n")
+        (d / "work/kept").write_text("tested tree\n")
+        (d / "work/.github/workflows/governance.yml").write_text(
+            "jobs:\n  wave-script:\n    steps:\n      - uses: x\n      - name: Restore\n        env: {PINNED: '${{ x }}'}\n        run: 'test -n \"$PINNED\" && echo main > kept'\n"
+            "      - name: Drive\n        run: grep -q main kept\n")
+        g("add", "-A")
+        g("commit", "-qm", "one")
+        g("remote", "add", "origin", str(d / "origin.git"))
+        g("push", "-q", "origin", "main", "main:refs/heads/handoff/x")
+        head = g("rev-parse", "HEAD")
+        site = d / "site"
+        # an installer that cannot reach anything, and one that installs
+        (d / "none.sh").write_text("echo 'no matching distribution' >&2; exit 1\n")
+        (d / "pip.sh").write_text(f"mkdir -p {site}/hpoplanted-1.0.dist-info && echo > {site}/hpoplanted.py && printf 'Metadata-Version: 2.1\\nName: hpoplanted\\nVersion: 1.0\\n' "
+                                  f"> {site}/hpoplanted-1.0.dist-info/METADATA && echo \"$@\" > {d}/pip.args\n")
+        global COVERAGE
+        real, COVERAGE = COVERAGE, "python3 -c 'import hpoplanted'"
+        n = 0
+
+        def go(plan, pip="none.sh", kill=None):
+            nonlocal n
+            n += 1
+            t = Test(d / "work", f"ciproxy/t{n}", head, plan, ["bash", str(d / pip)], every=0)
+            t.env["PYTHONPATH"] = f"{site}:tests"
+            rc = t.run("refs/heads/handoff/x")
+            g("worktree", "prune")
+            return rc, g("show", f"ciproxy/t{n}:RESULT.md", c=d / "origin.git")
+        rc, r = go("@coverage\nsuite :: grep -q tested kept")
+        check("PLANTED a box without coverage: INCOMPLETE, named, never FAIL",
+              rc == 3 and "BOX: missing hpoplanted" in r and r.endswith("VERDICT: INCOMPLETE") and "FAIL" not in r and "step): NOT RUN" in r, r)
+        check("the other lines still run", "suite rc=0" in r, r)
+        rc, r = go("@coverage\nsuite :: true\nbad :: echo FAIL something; exit 1")
+        check("a real failure beside it stays FAIL, with its reason above the verdict",
+              rc == 1 and re.search(r"REASON: bad rc=1: FAIL something\nVERDICT: FAIL$", r) and "BOX: missing hpoplanted" in r, r)
+        rc, r = go("@coverage\nsuite :: true", "pip.sh")
+        check("the same box where the install works: installed with hashes from the pins, PASS",
+              rc == 0 and r.endswith("VERDICT: PASS") and "--require-hashes" in (d / "pip.args").read_text() and "tests/requirements-coverage.txt" in (d / "pip.args").read_text(), r)
+        rc, r = go("late :: python3 -I -c 'import hpoplanted'\nsuite :: true", "pip.sh")
+        check("a pinned module missing only while the command runs is the box's too", rc == 3 and "BOX: missing hpoplanted" in r and "VERDICT: FAIL" not in r, r)
+        rc, r = go("new :: python3 -c 'import notpinnedanywhere'", "pip.sh")
+        check("a module nobody pinned is the pull request's FAIL", rc == 1 and "notpinnedanywhere" in r and "BOX" not in r, r)
+        rc, r = go("@wave\nsuite :: grep -q tested kept", "pip.sh")
+        body = "\n".join(l for l in r.splitlines())
+        ledger = "fold_ledger check rc="
+        check("the wave steps run first, in a checkout of their own: the tested tree keeps its files",
+              "wave-script: Restore rc=0" in r and "wave-script: Drive rc=0" in r and "suite rc=0" in r and body.index(ledger) < body.index("wave-script: Restore") < body.index("suite rc"), r)
+        rc, r = go("suite :: echo $PWD $HOME; false", "pip.sh")
+        check("no path of the box in the record", str(d) not in r and str(Path.home()) not in r and "VERDICT: FAIL" in r, r)
+        # killed half way
+        t = d / "k.py"
+        t.write_text(f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parent)!r}); import whole; from pathlib import Path\n"
+                     f"w = whole.Test(Path({str(d / 'work')!r}), 'ciproxy/kill', {head!r}, 'a :: true\\nb :: sleep 60', ['true'], every=0)\nw.run('refs/heads/handoff/x')\n")
+        p = subprocess.Popen([sys.executable, str(t)], stdout=subprocess.PIPE, text=True)
+        p.stdout.readline()
+        time.sleep(1)
+        p.terminate()
+        p.wait(timeout=60)
+        r = g("show", "ciproxy/kill:RESULT.md", c=d / "origin.git")
+        check("ended from outside: what ran is published, INCOMPLETE", "a rc=0" in r and "b: NOT RUN" in r and r.endswith("VERDICT: INCOMPLETE"), r)
+        # a conflict
+        (d / "work/kept").write_text("theirs\n")
+        g("checkout", "-q", "-B", "side", head)
+        (d / "work/kept").write_text("theirs\n")
+        g("commit", "-qam", "side")
+        side = g("rev-parse", "HEAD")
+        g("push", "-q", "origin", "side:refs/heads/handoff/y")
+        g("checkout", "-q", "-B", "main", head)
+        (d / "work/kept").write_text("ours\n")
+        g("commit", "-qam", "main moves")
+        g("push", "-q", "origin", "main")
+        t = Test(d / "work", "ciproxy/c", side, "suite :: true", ["true"], every=0)
+        rc = t.run("refs/heads/handoff/y")
+        r = g("show", "ciproxy/c:RESULT.md", c=d / "origin.git")
+        check("a conflict with main names the files, INCOMPLETE", rc == 3 and "CONFLICT with main in: kept" in r and r.endswith("VERDICT: INCOMPLETE"), r)
+        COVERAGE = real
+    print("SELF-TEST", "FAIL" if bad else "PASS")
+    return 1 if bad else 0
+
+
+def main() -> int:
+    if sys.argv[1:2] == ["--self-test"]:
+        return self_test()
+    if sys.argv[1:2] == ["order"]:
+        print("\n".join(f"{k:9} {n}" for n, _, k in parse(Path(sys.argv[2]).read_text())))
+        return 0
+    p = argparse.ArgumentParser()
+    p.add_argument("verb", choices=["run"])
+    for a in ("--ref", "--head", "--from", "--plan"):
+        p.add_argument(a, required=True, dest=a.strip("-") if a != "--from" else "source")
+    p.add_argument("--repo", default=".")
+    p.add_argument("--no-merge", action="store_true")
+    a = p.parse_args()
+    if not re.fullmatch(r"[0-9a-f]{40}", a.head):
+        sys.exit("--head takes the full 40 characters")
+    text = Path(a.plan).read_text()
+    if not parse(text):
+        sys.exit("the plan is empty")
+    source = a.source if a.source.startswith("refs/") else f"refs/heads/{a.source}"
+    return Test(Path(a.repo).resolve(), a.ref.removeprefix("refs/heads/"), a.head, text).run(source, not a.no_merge)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
