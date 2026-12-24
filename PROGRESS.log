@@ -1,3 +1,4 @@
 1798068863 INIT r12-main-47d1ccda-e
 1798069899 CKPT closures job waiting on re-record snapshot c203892dd8a4
 1798071631 CKPT closures full re-record still running snapshot 9ba9ddb7396b
+1798072867 CKPT closures full re-record still running at 00:39 snapshot 1554cd327457
