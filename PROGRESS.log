@@ -51,3 +51,4 @@
 1798090275 CKPT ran selftest:roster-queue-runner rc=1 snapshot c3f10a4c7785
 1798090278 CKPT ran selftest:delivery-row-writer rc=1 snapshot 0e9cdc912ce1
 1798090284 CKPT ran selftest:handoff-push rc=1 snapshot dd06f51b941e
+1798090288 CKPT ran selftest:plan-page rc=1 snapshot 38b2cfbb3488
