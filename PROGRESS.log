@@ -5,3 +5,4 @@
 1798124128 CKPT driver still running at 14:55; waiting snapshot ef78ad557c67
 1798124316 HB alive
 1798124323 INBOX acked through 1
+1798126265 CKPT driver alive at 15:31, self-tests progressing (41 log lines) snapshot 06f2fc33c54b
