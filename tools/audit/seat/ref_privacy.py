@@ -5,7 +5,7 @@
     python3 -I tools/audit/seat/ref_privacy.py path <path>      (~/-relative for a posted text)
     python3 -I tools/audit/seat/ref_privacy.py body-lines <file> (rc 1: the lines a post would refuse)
     python3 -I tools/audit/seat/ref_privacy.py guard --ref <ref> [--message <text>]...
-                                                     [--commits <rev> [--over <base>] [-C <dir>]]
+                                                     [--commits <rev> [--over <base>] [--strict] [-C <dir>]]
     python3 -I tools/audit/seat/ref_privacy.py scrub [--write] <file>...  (this host's spans, in place)
     python3 -I tools/audit/seat/ref_privacy.py --check [--ref <commit>]
     python3 -I tools/audit/seat/ref_privacy.py --self-test
@@ -105,12 +105,19 @@ code. Each such file must have an entry in PUSHERS below: `guarded` (the file
 must call this module) or a stated reason it composes nothing a host could leak
 into. A file with a site and no entry, a `guarded` entry that does not call this
 module, and an entry whose file has no site are each refused, so the registry
-cannot rot into an exemption.
+cannot rot into an exemption. A `guarded` file must also read what it publishes
+-- `--commits` on every guard call, or content_guard.py asked directly -- or
+stand in UNREAD with the reason its push holds nothing to read.
+
+CONTENT AT THE PUSH. `guard --commits` also has content_guard.py read every blob the commits hold and the base
+(`--over`, else origin/main) does not; `--strict` adds the classes that only a pull request's checks would otherwise see.
 
 CONTENT. `--check` also judges every line a diff adds to a tracked file since
 the merge base with origin/main, with the classes above (round 4: the records
 under dev/ and the ledger had published the home path in 128 files). A line the same diff
 removes elsewhere is a move and is not charged; main's stock is not charged.
+Every commit between that base and <ref> is read too (content_guard.py), so a line a
+later commit of the same branch takes out is refused as well (R12-OWNER-HOME-PATH).
 `scrub --write <file>...` is the remedy: this host's spans, rewritten in place.
 
 WHAT IT DOES NOT CATCH. A push built across lines whose `push` line opens
@@ -120,9 +127,7 @@ Contents API (`gh api .../contents/<path>` with a `message` field), whose
 message the guard never sees; a push through another wrapper
 name or a git variable not named GIT; a guarded
 file that gains a second, unguarded push (the registry is keyed on the file:
-review owns the site); file content a push publishes outside a tracked diff --
-a bus ref's evidence tree, a handoff body -- (the guard reads ref names,
-messages and commit identities; CONTENT reads tracked diffs); on a runner, an
+review owns the site); on a runner, an
 account name standing alone, since a runner knows only its own; compressed
 content other than gzip (a .zip blob is judged as its compressed bytes, which
 spell no path; a gzip blob is judged decompressed, `blob_text`); text in an encoding neither ASCII-compatible nor UTF-16; base64 (a path
@@ -651,8 +656,12 @@ def published(rev: str, cwd: str | None = None, over: str | None = None) -> tupl
 
 GUARDED = "guarded"
 PUSHERS = {
-    "tools/audit/seat/wt_sync.sh": (GUARDED, "the #2310 instrument: a slug from slug(), both pushes guarded"),
+    "tools/audit/seat/wt_sync.sh": (GUARDED, "the #2310 instrument: a slug from slug(), its one push guarded, content included"),
     "tools/audit/seat/body_push.sh": (GUARDED, "ref from the topic argument; the commit it publishes, read back"),
+    "tools/audit/seat/content_guard.py": ("fixture", "its one push is the self-test's, into a bare repository it makes, with no "
+                                          "network transport allowed; it is the content arm of the guard itself"),
+    "tools/audit/seat/origin_scan.py": ("fixture", "its pushes are the self-test's, into a bare repository it makes, with no "
+                                        "network transport allowed; the scan only fetches"),
     "tools/audit/seat/heartbeat.sh": (GUARDED, "the constant ref heartbeat/orchestrator, message from --message; "
                                       "its self-test pushes go to a temp bare repository"),
     "tools/audit/seat/bus.sh": (GUARDED, "_post's ref from family and number, message from the caller; "
@@ -729,6 +738,16 @@ PUSHERS = {
                                          "guard first"),
 }
 
+# A guarded file reads what its push holds (content_guard.py), or says here why the push holds nothing to read.
+UNREAD = {
+    "tools/audit/seat/heartbeat.sh": "its one commit is on the empty tree",
+    "tools/pr/prepr_receipt.py": "the receipt it adds is a commit on the empty tree; the branch in the same push is its "
+                                 "caller's, app_push.sh or body_push.sh, which reads it",
+    "tools/audit/seat/prune_refs.py": "it tags commits the remote already holds; it makes none",
+    "tools/audit/seat/token_ledger.py": "it publishes through cloud_dispatch.publish_tree_updates, which reads it; its own push "
+                                        "lines are the self-test's, to a local origin",
+}
+
 _GH_WRITE = (r"(?:(?<![\w-])-[fF](?![\w-])|--(?:raw-)?field\b|--input\b"
              r"|(?:-X|--method)[\"',\s=]*(?:POST|PATCH|PUT)\b)")
 _SITE = re.compile(
@@ -752,6 +771,15 @@ def calls_guard(text: str) -> bool:
     return all(r.search(text) for r in _GUARD_CALL) or bool(_GUARD_PY.search(text))
 
 
+_READ_PY = re.compile(r"\bcontent_guard(?:\"\))?\.(?:refusal|pushed)\(")
+
+
+def reads_content(text: str) -> bool:
+    """Every shell `guard --ref` call names --commits, or a Python caller asks content_guard."""
+    calls = [ln for ln in text.replace("\\\n", " ").splitlines() if _GUARD_CALL[1].search(ln) and not _COMMENT.match(ln)]
+    return bool(_READ_PY.search(text)) or bool(calls) and all("--commits" in ln for ln in calls)
+
+
 def scope(path: str) -> bool:
     """tmp_paths.py's instrument scope (its one owner), narrowed to the pushing trees."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -769,7 +797,7 @@ def sites(lines) -> dict[str, list[int]]:
     return found
 
 
-def registry_refusals(found: dict[str, list[int]], text_of, registry=PUSHERS) -> list[str]:
+def registry_refusals(found: dict[str, list[int]], text_of, registry=PUSHERS, unread=UNREAD) -> list[str]:
     out = []
     for path, ns in sorted(found.items()):
         if path not in registry:
@@ -777,6 +805,9 @@ def registry_refusals(found: dict[str, list[int]], text_of, registry=PUSHERS) ->
                        f"(ref_privacy.py guard / ref_privacy.refusal) and register it, or register why not")
         elif registry[path][0] == GUARDED and not calls_guard(text_of(path)):
             out.append(f"{path}: registered {GUARDED} but calls no ref_privacy guard")
+        elif registry[path][0] == GUARDED and reads_content(text_of(path)) == (path in unread):
+            out.append(f"{path}: " + ("reads its content; drop its UNREAD entry" if path in unread else
+                                      f"registered {GUARDED} but its push goes out unread: pass --commits or ask content_guard, or say why in UNREAD"))
     for path in sorted(set(registry) - set(found)):
         out.append(f"{path}: registered in PUSHERS but holds no push site; drop the entry")
     return out
@@ -843,7 +874,12 @@ def content_check(ref: str, root: Path = ROOT, ident: Identity | None = None):
         print(f"ref_privacy: content SKIP -- no merge base with origin/main and no parent of {ref}")
         return None, [], []
     added = added_lines(base, ref, root)
-    return base, added, name_refusals(added_names(base, ref, root), ident) + content_refusals(added, ident)
+    refused = name_refusals(added_names(base, ref, root), ident) + content_refusals(added, ident)
+    if not refused:  # a line one commit adds and a later one takes out is published by the branch, and no diff shows it
+        import content_guard
+        refused = [f"a commit of this branch: {ln}; rebuild the branch without that commit"
+                   for ln in content_guard.refusal(str(root), ref, over=base, ident=ident)]
+    return base, added, refused
 
 
 def added_names(base: str, ref: str, cwd: Path = ROOT) -> list[str]:
@@ -1429,8 +1465,30 @@ def self_test() -> int:
         g("worktree", "add", "-q", "-b", "fix-10", wt2)
         planted_msg = "notes from " + wt2
         g("commit", "-q", "--allow-empty", "-m", planted_msg, cwd=wt2)
-        r = subprocess.run(["bash", str(ROOT / "tools/audit/seat/wt_sync.sh")], cwd=main, env=env,
-                           capture_output=True, text=True)
+        # The content arms: a file naming the planted home; a commit that took the path out again.
+        plants = {"path": "cd " + home + "/x\n", "past": "clean now\n"}
+        for name, text in plants.items():
+            w = os.path.join(td, "c", name)
+            g("worktree", "add", "-q", "-b", name, w)
+            if name == "past":
+                Path(w, "n.txt").write_text(plants["path"])
+                g("add", "n.txt", cwd=w)
+                g("commit", "-q", "-m", "one", cwd=w)
+            Path(w, "n.txt").write_text(text)
+        scratch_dir, saves, state = (os.path.join(td, x) for x in ("scr", "saves", "st"))
+        os.makedirs(scratch_dir)
+        Path(scratch_dir, "notes").write_text(home + "\n")
+        wt_cmd = ["bash", str(ROOT / "tools/audit/seat/wt_sync.sh"), "--state", state, "--scratch", scratch_dir, "--saves", saves]
+        r = subprocess.run(wt_cmd, cwd=main, env=env, capture_output=True, text=True)
+        kept = Path(state, "refused.txt").read_text()
+        ok("wt_sync refuses each content plant, keeps it in a bundle and names its class", all(
+            re.search(rf"^WT-REFUSED ext-{n}-\w+ guard rc=3 .*{c}", kept, re.M) for n, c in
+            (("path", "home-directory"), ("past", "home-directory")))
+            and len(list(Path(state, "bundles").glob("*.bundle"))) == 3, kept)
+        everything = subprocess.run(["git", "--git-dir", bare, "log", "--all", "-p", "--format=%B"], env=env, capture_output=True, text=True).stdout
+        ok("and nothing on the remote holds the planted home", home not in everything)
+        ok("the scratch directory is archived here and never pushed",
+           len(list(Path(saves).glob("scratch-*.tgz"))) == 1 and "notes" not in everything, r.stdout)
         refs = subprocess.run(["git", "--git-dir", bare, "for-each-ref", "refs/heads/wip-sync",
                                "--format=%(refname)%1f%(contents)%1e"], env=env, capture_output=True,
                               text=True).stdout
@@ -1559,14 +1617,27 @@ def self_test() -> int:
              "tools/x/py.py": "import ref_privacy\nref_privacy.refusal(ref)\n",
              "tools/x/new.sh": ""}
     reg = {"tools/x/guarded.sh": (GUARDED, "t"), "tools/x/py.py": (GUARDED, "t"), "tools/x/gone.sh": ("fixture", "t")}
-    bad = registry_refusals(found, texts.__getitem__, reg)
+    unread = {"tools/x/guarded.sh": "t", "tools/x/py.py": "t"}
+    bad = registry_refusals(found, texts.__getitem__, reg, unread)
     ok("an unregistered pusher is refused", any(b.startswith("tools/x/new.sh:3:") for b in bad), str(bad))
     ok("a stale entry is refused", any(b.startswith("tools/x/gone.sh:") for b in bad), str(bad))
     ok("guarded files that call the guard pass (the null control)",
        not any("guarded.sh" in b or "py.py" in b for b in bad), str(bad))
+    reads = {"tools/x/guarded.sh": 'RP=ref_privacy.py; "$RP" guard --ref "$ref" \\\n  --commits "$c" && git push',
+             "tools/x/py.py": "import ref_privacy\nref_privacy.refusal(ref)\ncontent_guard.refusal(repo, sha)\n"}
+    both = {k: found[k] for k in reads}
+    regs = {k: reg[k] for k in reads}
+    ok("a guarded file that reads no content and states no reason is refused",
+       [b.split(":")[0] for b in registry_refusals(both, texts.__getitem__, regs, {})] == sorted(reads))
+    ok("... one stated reason clears its own file alone",
+       [b.split(":")[0] for b in registry_refusals(both, texts.__getitem__, regs, {"tools/x/py.py": "t"})] == ["tools/x/guarded.sh"])
+    ok("files that read what they publish pass (the null control)", registry_refusals(both, reads.__getitem__, regs, {}) == [])
+    ok("one guard call of two without --commits is refused",
+       len(registry_refusals(both, {**reads, "tools/x/guarded.sh": reads["tools/x/guarded.sh"] + "\nref_privacy.py guard --ref b\n"}.__getitem__, regs, {})) == 1)
+    ok("a reason for a file that does read is stale, and refused", len(registry_refusals(both, reads.__getitem__, regs, {"tools/x/py.py": "t"})) == 1)
     texts["tools/x/guarded.sh"] = "# ref_privacy.py is named in a comment only\ngit push"
     ok("a guarded entry that calls no guard is refused",
-       any("guarded.sh: registered guarded" in b for b in registry_refusals(found, texts.__getitem__, reg)))
+       any("guarded.sh: registered guarded" in b for b in registry_refusals(found, texts.__getitem__, reg, unread)))
 
     # The prefilter is portable (#2554): the regcomp `git grep -E` uses is the
     # platform's, so a GNU-only escape gives a macOS seat another verdict.
@@ -1637,6 +1708,16 @@ def self_test() -> int:
            and not any(s.endswith((":moved.log", ":fresh/ok.log")) and s.startswith(base) for s, _ in shows)
            and not any(s.endswith(":gone.log") and not s.startswith(base) for s, _ in shows), str(shows))
         ok("--check's content arm judges the diff from the merge base with origin/main", got_base == base)
+        planted = g("rev-parse", "HEAD")
+        g("rm", "-rq", "."); g("checkout", base, "--", "."); Path(td, "fine.log").write_text("ok\n")
+        g("add", "-A"); g("commit", "-q", "-m", "takes it all out again")
+        _, _, hidden = content_check("HEAD", Path(td), fid)
+        ok("a branch whose later commit takes the lines out is refused all the same, naming the commit's file",
+           bool(hidden) and all(b.startswith("a commit of this branch: CONTENT ") for b in hidden) and any("rec.log" in b for b in hidden), str(hidden))
+        ok("... and neither the path nor the account is echoed", not any(fake_name in b for b in hidden), str(hidden))
+        g("checkout", "-q", "--orphan", "alone"); g("commit", "-q", "-m", "x"); alone = g("commit-tree", "HEAD^{tree}", "-p", base, "-m", "one clean commit")
+        ok("null: the same tree built without those commits passes", content_check(alone, Path(td), fid)[2] == [], str(content_check(alone, Path(td), fid)[2]))
+        g("checkout", "-q", "-f", planted)
         ok("and check() runs it (a pin by text: check() itself needs the real tree's pushers)",
            "content_check(ref)" in inspect.getsource(check))
         ok("a diff adding a line naming the host's scratch path is refused, by line and class",
@@ -1864,6 +1945,8 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["guard"]:
         ref, messages, emails, rev, over, cwd, rest = None, [], [], None, None, None, argv[1:]
         adopted: list[str] = []
+        strict = "--strict" in rest
+        rest = [x for x in rest if x != "--strict"]
         while rest:
             flag = rest[0]
             if flag not in ("--ref", "--message", "--commits", "--over", "--adopt-email", "-C") or len(rest) < 2:
@@ -1900,6 +1983,16 @@ def main(argv: list[str]) -> int:
             if "unnumbered-email" in why:
                 print(PIN_HINT, file=sys.stderr)
             return 3
+        if rev is not None:  # names, messages and identities passed: now what the commits hold
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import content_guard
+            held = content_guard.refusal(cwd or ".", rev, over=over, strict=strict)
+            if held:
+                print("\n".join(held), file=sys.stderr)
+                print("ref_privacy: REFUSE: the content above would publish this host or a credential; nothing "
+                      "pushed. Rewrite the lines (`ref_privacy.py scrub --write <file>` for this host's spans) and take them "
+                      "out of every unmerged commit, not only the last", file=sys.stderr)
+                return 2 if held[0].startswith("CONTENT unreadable") else 3
         return 0
     print(__doc__.split("\n\n")[1], file=sys.stderr)
     return 2
