@@ -3,3 +3,4 @@
 1798138927 CKPT whole-test run in progress at head 4ef3fe42 snapshot b909c8e5035b
 1798139307 HB alive
 1798139314 INBOX acked through 2
+1798139549 DONE DONE ciproxy/batchb-4ef3fe42-b2 record at 57c125ac: VERDICT FAIL (features_plan rc=1); 7 NOT RUN; ended by STOP after head moved to c40a9ce5
