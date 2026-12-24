@@ -7,3 +7,4 @@
 1798133925 INBOX acked through 1
 1798134050 CKPT STOP received; DONE ciproxy/pinfast-b-dbf2bd90-t8 (12acffa7, state=partial written=15 survivors=0, VERDICT: INCOMPLETE) snapshot 6bf0ac86e04d
 1798134074 HB alive
+1798134253 DONE pinfast shard 8/12 published at ciproxy/pinfast-b-dbf2bd90-t8 (12acffa7), 15 killed, 0 survived, VERDICT: INCOMPLETE; stopped per orchestrator STOP
