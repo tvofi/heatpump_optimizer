@@ -308,6 +308,7 @@ from .price_model import (
     PriceShapeModel,
     entity_priced,
     extend_price_series,
+    covers_now, known_prices_for,
     price_feed,
     PriceFailure,
     fetch_error,
@@ -2501,7 +2502,9 @@ class SolveRecord:
         return HeatPumpOptimizer(ThermalModel(self.params), self.config)
 
 
-def _tariff_fields(tariff: CapacityTariff, threshold_kw: float) -> dict[str, Any]:
+def _tariff_fields(
+    tariff: CapacityTariff, threshold_kw: float, today_peak: tuple[int, float] | None = None
+) -> dict[str, Any]:
     """The capacity tariff as the configuration fields a solve prices it by."""
     return {
         "peak_price_per_kw": tariff.marginal_price_per_kw,
@@ -2509,6 +2512,7 @@ def _tariff_fields(tariff: CapacityTariff, threshold_kw: float) -> dict[str, Any
         "peak_window_minutes": tariff.window_minutes,
         "peak_count": tariff.peaks_averaged,
         "peak_distinct_days": tariff.distinct_days,
+        "peak_today": today_peak,
         "peak_months": tariff.months,
         "peak_hours": tariff.peak_hours,
         "peak_weekdays_only": tariff.weekdays_only,
@@ -6172,7 +6176,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
         config = replace(
             copy.deepcopy(ctx._opt_config),
-            **_tariff_fields(tariff, threshold),
+            **_tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
             price_risk_lambda=ctx._config.price_risk_lambda,
             baseline_load_kw=self._baseline_house_load(n_steps),
             cycling_cost=self._effective_cycling_cost(),
@@ -6782,10 +6786,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 else async_get_clientsession(hass)
             )
             verdict, payload = await pull_prices(
-                session, cfg, _price_entity_state(hass, cfg)
+                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg)), owner=self.entry
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
+            elif not covers_now(payload, dt_util.now(), dt_util.as_local):
+                self._tibber_fetch_failed(PriceFailure("Price feed covers no step at now"))
             else:
                 self._prices = payload
                 _LOGGER.debug("Fetched %d price entries", len(payload))
@@ -7079,27 +7085,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return (prices + grid_fee if schedule.active else prices), price_known, price_sigma, grid_fee
 
     def _known_prices_for(self, step_starts: list[datetime]) -> list[float]:
-        """Published prices covering a leading run of the step grid.
-
-        Only rows with a timestamp and a finite price count: ingress drops
-        any other (#2236), so no positional placement is left to guess. Each
-        row is ingress's own record under ``total`` (#4687).
-        """
-        entries = sorted((
-            (ts, value)
-            for entry in self._prices
-            if step_starts
-            and (ts := _comparable_ts(entry.get("starts_at"), step_starts[0])) is not None
-            and (value := finite_float(entry.get("total"))) is not None
-        ), key=lambda item: item[0])
-        starts = [ts for ts, _ in entries]
-        known: list[float] = []
-        for step_start in step_starts:
-            idx = covering_index(starts, step_start, timedelta(hours=1))
-            if idx is None:
-                break
-            known.append(entries[idx][1])
-        return known
+        """Published prices covering a leading run of ``step_starts`` (``price_model.known_prices_for``)."""
+        return known_prices_for(self._prices, step_starts, dt_util.as_local)
 
     def _weather_series(
         self, n_steps: int, midnight: datetime, step_offset: int
@@ -7881,11 +7868,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "peak_tariff_enabled": tariff.enabled,
             "peak_tariff": tariff.billing_summary() if tariff.enabled else {},
             "billed_peak_kw": round(self._peak_tracker.billed_peak_kw(tariff), 2),
-            "peak_threshold_kw": round(self._peak_tracker.threshold_kw(tariff), 2),
+            "peak_threshold_kw": round(self._peak_tracker.threshold_kw(tariff, dt_util.now()), 2),
             "peak_month": self._peak_tracker.month,
             "pv_enabled": _ctx_of(self)._config.pv_enabled,
             "pv": self._pv_summary,
-            **scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now()),
+            **scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, self._current_spot_price(), dt_util.now(), owner=self.entry),
             "receipts": [self._month_reports[k] for k in sorted(self._month_reports)],
             "plan_replay": self._accuracy.replay(dt_util.now()),
         }
@@ -8538,7 +8525,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         candidates: list[tuple[float, float]] = []
         if tariff.enabled and factor > 0.0:
             candidates.append(
-                (projection * factor, self._peak_tracker.threshold_kw(tariff))
+                (projection * factor, self._peak_tracker.threshold_kw(tariff, now))
             )
         if fuse is not None:
             candidates.append((projection, fuse))
@@ -8606,7 +8593,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         fuse = self._fuse_kw()
         tariff = self._capacity_tariff()
         threshold = (
-            self._peak_tracker.threshold_kw(tariff)
+            self._peak_tracker.threshold_kw(tariff, dt_util.now())
             if tariff.enabled
             else float("inf")
         )
@@ -8961,26 +8948,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # -- T4b learners (#17 #36 #53), each fully behind its flag ------------
 
     def _fold_capacity_envelope(self, observed_cop: float, heat_kw: float | None = None) -> None:
-        """#17: remember the most heat the unit has delivered per bucket.
+        """#17: remember the most heat delivered per bucket (upper bound with slow forgetting).
 
-        Fed only from ``_fold_cop_evidence``'s measured space samples, so frost,
-        immersion, freezes and low duty are already filtered. The envelope
-        is an upper bound with slow forgetting — a one-off spike decays
-        instead of pinning the bucket forever.
-
-        Only near-nameplate commands count as evidence: a partial-load
-        interval says nothing about what the machine COULD deliver, and
-        folding it would make the envelope self-censoring — the caps limit
-        the plan, the plan limits the samples, and every bucket would
-        ratchet down to the floor within weeks. A measured ``heat_kw``
-        (#1955 fold e) is sampled at every load all the same, as a floor:
-        delivered heat is a lower bound on capacity, so it may raise a
-        bucket, and never decays or counts towards capping one.
+        Fed only from ``_fold_cop_evidence``'s measured space samples. Only near-nameplate commands count, else
+        the cap censors itself. A measured ``heat_kw`` (#1955 fold e) floors every load, never
+        decays and never counts. Each sample is held at its bucket's floor temperature under the
+        COP it was delivered at (behind a throttling valve, at the outlet the pump charges the buffer
+        at: D2-s2-02), so the cap round-trips to that heat at the plan's law (#4653).
         """
         ctx = getattr(self, "_ctx", self)
-        if not ctx._config.capacity_curve_enabled:
-            return
-        if self._measured_power is None:
+        if not ctx._config.capacity_curve_enabled or self._measured_power is None:
             return
         p_max = float(ctx._thermal_params.max_electrical_power)
         nameplate = self._commanded_power() >= 0.95 * p_max
@@ -8989,25 +8966,27 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         thermal_kw = float(observed_cop) * float(self._measured_power) if heat_kw is None else heat_kw
         if not np.isfinite(thermal_kw) or thermal_kw <= 0.0:
             return
-        bucket = int(
-            np.floor(float(ctx._current_state.outdoor_temperature) / 3.0)
-        )
+        state = ctx._current_state
+        model = self._thermal_model
+        hum = model.params.ambient_humidity
+        bucket = int(np.floor(float(state.outdoor_temperature) / 3.0))
+        thermal_kw *= model.compute_cop(bucket * 3.0, humidity=hum) / model.compute_cop(  # both floored at 1.0
+            float(state.outdoor_temperature), humidity=hum,
+            flow_temp=charging_outlet_c(state.buffer_tank_temperature, model.params.charge_offset_space_k, model.params.pump_max_outlet_c))
         entry = self._capacity_envelope.setdefault(bucket, [thermal_kw, 0])
         entry[0] = max(thermal_kw, float(entry[0]) * (CAPACITY_FORGET if nameplate else 1.0))
         entry[1] = int(entry[1]) + int(nameplate)
     def _capacity_caps(
         self, outdoor_temps: np.ndarray, humidity: Any = None, model: Any = None, run_floor_kw: float | None = None
     ) -> np.ndarray | None:
-        """#17's per-step electrical ceiling from the learned envelope.
+        """#17's per-step electrical ceiling from the learned envelope, through T2's ``power_caps_extra``.
 
-        Each step's COP is priced at its forecast ``humidity`` (R8-P3) and, behind a throttling
-        valve, at the outlet the pump charges the buffer at, where the evidence was taken (D2-s2-02).
-        Composes through T2's ``power_caps_extra`` channel — never a new
-        one. Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped
-        pump's ``run_floor_kw``, since a cap under it is off. A starved house at −15 °C
-        is this program's worst failure mode, so the cap may trim optimism but can never take the pump away. Buckets still
-        under ``CAPACITY_MIN_SAMPLES`` cap nothing. Returns None when no
-        bucket caps anything.
+        A bucket's heat, held at its floor temperature, is divided by the plan's COP there at the
+        step's forecast ``humidity`` (R8-P3), so the plan's step law delivers the evidence's heat in
+        its conditions (#4653). Floored at ``CAPACITY_FLOOR_FRACTION`` of nameplate and at a clamped
+        pump's ``run_floor_kw`` (a cap under it is off): a starved house at −15 °C is the worst failure
+        mode, so the cap trims optimism, never the pump. Buckets under ``CAPACITY_MIN_SAMPLES`` cap
+        nothing; None when no bucket caps anything.
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.capacity_curve_enabled:
@@ -9017,14 +8996,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return None
         floor = max(CAPACITY_FLOOR_FRACTION * p_max, run_floor_kw or 0.0)  # np.clip reads a floor over p_max as p_max
         caps = np.full(len(outdoor_temps), p_max, dtype=float)
-        model, p = model or self._thermal_model, ctx._thermal_params
-        outlet_c = charging_outlet_c(ctx._current_state.buffer_tank_temperature, p.charge_offset_space_k, p.pump_max_outlet_c)
+        model = model or self._thermal_model
         for i, outdoor in enumerate(outdoor_temps):
             entry = self._capacity_envelope.get(int(np.floor(outdoor / 3.0)))
             if entry is None or int(entry[1]) < CAPACITY_MIN_SAMPLES:
                 continue
             hum = float(humidity[i]) if humidity is not None and i < len(humidity) else None
-            cop_i = max(model.compute_cop(float(outdoor), humidity=hum, flow_temp=outlet_c), 1e-6)
+            cop_i = model.compute_cop(float(np.floor(outdoor / 3.0)) * 3.0, humidity=hum)  # >= 1.0: no guard
             cap_i = float(np.clip(power_for_heat_kw(model.params, cop_i, float(entry[0])), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i
@@ -9795,7 +9773,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
-            **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now),
+            **scenario_offer.pending_scenario_field(self.hass, ctx._config, self._current_spot_price(), now, owner=self.entry),
             **hybrid_source.pending_settlement(ctx._config, hybrid_source.flags_of(self), _live_reader(self), cooling=bool(self._pump_signals.mode.cooling)),
         }
     def _dhw_probe_temperature(self) -> float | None:
