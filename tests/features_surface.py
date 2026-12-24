@@ -8386,6 +8386,22 @@ _nz_above = _nz_zp.simulate_nzone(
 R.check("a tank read above its ceiling cools at its own rate, never down to the ceiling at once",
         _nz_p2.buffer_max_temp + 5.0 < _nz_above.buffer[0, 1] < _nz_p2.buffer_max_temp + 10.0 and not _nz_above.refused.any())
 
+# A tank above the pump's own outlet takes none of its heat but the part that crosses to the joined
+# wood tank: that part is not the buffer's to refuse, and is counted out of it once.
+_nz_over_m = _NzM(_nz_replace(_nz_p2, pump_max_outlet_c=45.0, zone_groups=_nz_p2.zone_groups))
+_nz_over_s = _nz_replace(_nz_s2, buffer_tank_temperature=50.0, wood_tank_temperature=44.0)
+_nz_over_r = _nz_zp.simulate_nzone(_nz_over_m, _nz_over_s, lambda _i, tank: 6.0 + 0.0 * tank, _nz_w2, (1, 1), _nz_h)
+_nz_cross = _nz_vs.two_tank_coupling_kw(_nz_over_m.params, 6.0, 50.0, 44.0, _nz_caps, _nz_h)
+_nz_gone = float(_nz_over_r.emitted[0, 0] - _nz_over_r.wood_draw[0, 0]) + _nz_vs.buffer_loss_kw(_nz_over_m.params, 50.0)
+R.check("a buffer above the pump's outlet refuses the pump's heat less the coupling flux, and cools by its draw and loss alone",
+        _nz_cross > 0.1 and abs(_nz_over_r.refused[0, 0] - (6.0 - _nz_cross)) < 1e-9
+        and abs(_nz_caps[0] * float(50.0 - _nz_over_r.buffer[0, 1]) / _nz_h - _nz_gone) < 1e-8,
+        f"{_nz_over_r.refused} {_nz_cross} {_nz_gone}")
+_nz_burn = _nz_zp.simulate_nzone(_nz_two, _nz_s2, lambda _i, tank: 0.0 * tank, _NzW(
+    outdoor_temps=np.array([15.0]), external_heat_kw=np.array([20.0])), (1, 1), _nz_h)
+R.check("a wood fire under the tank's ceiling warms it by all the heat it does not give away",
+        _nz_burn.wood[0, 1] > 31.5 and not _nz_burn.wood_refused.any(), f"{_nz_burn.wood}")
+
 # What sub-steps count: the explicit draw and the joined tanks' flow, never the air or the slabs.
 _nz_ua = _nz_vs.valve_ua(_nz_p2)
 _nz_g = (_nz_vs.coupling_phi(_nz_p2, *_nz_caps) * _nz_p2.max_electrical_power * _nz_p2.cop_nominal_floored
