@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_unvalved_flows CMP_BOUND 3bed7d64",
+  "old": "    if pump_kw.max() > sure * (ceiling - node.max()):",
+  "reason": "Equivalent (`>=`). At equality the pump's heat is exactly what every circuit is certified to pass, `sure` being held 1e-9 under each circuit's own bound, so `direct_excess_kw` gives 0 for every row and the step subtracts 0. Measured: the zone-group section of tests/features_model.py, 384 setups compared bit for bit among it, is green under the mutant.",
+  "verdict": "equivalent"
+}

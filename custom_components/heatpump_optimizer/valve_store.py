@@ -670,8 +670,7 @@ def series_lift(
 def two_zone_uas(p: ThermalParameters) -> tuple[float, float]:
     """The radiator and floor circuits' conductances behind a two-zone valve,
     kW/K, backed out of the nameplate output at the design flow-to-zone
-    difference: the expressions ``_valve_two_zone_delivery`` and the batch
-    twin write out."""
+    difference, for the scalar step and its batch twin."""
     design_power = p.max_electrical_power * p.cop_nominal_floored
     design_dt = p.emitter_design_delta_t_floored
     return (

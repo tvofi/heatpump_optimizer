@@ -2661,13 +2661,6 @@
     "run": "49686986745",
     "since": "2026-12-16"
   },
-  "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._simulate_step_two_zone CMP_BOUND 30a9fd3e": {
-    "head": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
-    "old": "            if dT_buf > dT_cap:",
-    "owner": "debt:D3-s1",
-    "run": "50417214843",
-    "since": "2026-12-19"
-  },
   "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.compute_solar_gain CMP_BOUND eae534b7": {
     "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
     "old": "        if solar_radiation <= 0:",
@@ -2760,44 +2753,6 @@
     "run": "48909542871",
     "since": "2026-12-12"
   },
-  "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 01f70545": {
-    "head": "11757d90eaa38d18827f3e1f5600f07c8e7fa150",
-    "old": "        if drawn > delivered > 0.0:",
-    "owner": "debt:D3-s1",
-    "run": "49686986745",
-    "since": "2026-12-16"
-  },
-  "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 549bb130": {
-    "head": "86974a4c673bfc89c69f19b8ea3255309448ddfa",
-    "old": "        elif available <= 0.0:",
-    "owner": "debt:D3-s1",
-    "run": "47957158879"
-  },
-  "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 63e4e0a8": {
-    "head": "bd8cfa6d12f76b68a77977f7e846d4b2bd8834d5",
-    "old": "        if drawn > available > 0.0:",
-    "owner": "debt:D3-s1",
-    "run": "47803733511"
-  },
-  "custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP 351c0e21": {
-    "head": "2d1d24a48c9c99978c9cfd8a8a82f57d9ad1fabe",
-    "old": "    span = np.maximum(flow_set - floor_temp, 1e-6)",
-    "owner": "debt:D3-s1",
-    "run": "48199695425"
-  },
-  "custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP f37ca9ce": {
-    "head": "39bab0c3f9a25772f310891ca7981566f1a5bd2c",
-    "old": "    m = max(margin, 1e-6)",
-    "owner": "debt:D3-s1",
-    "run": "49433820994",
-    "since": "2026-12-15"
-  },
-  "custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CMP_BOUND 5ab630c7": {
-    "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
-    "old": "    r2 = (~r1) & (hp_temp > flow_set)",
-    "owner": "debt:D3-s1",
-    "run": "47725304194"
-  },
   "custom_components/heatpump_optimizer/thermal_model.py:dew_point_for_pressure CLAMP_DROP 1aaf97b9": {
     "head": "884ac91c80b41cb9b7d40d73830bf97e43f94684",
     "old": "    ln = math.log(max(vapor_pressure_hpa, 1e-9) / 6.112)",
@@ -2876,13 +2831,51 @@
     "owner": "debt:D3-s1",
     "run": "47725304194"
   },
-  "custom_components/heatpump_optimizer/thermal_model.py:wood_share CLAMP_DROP cbb7802c": {
+  "custom_components/heatpump_optimizer/valve_store.py:_valve_two_zone_delivery CMP_BOUND 01f70545": {
+    "head": "11757d90eaa38d18827f3e1f5600f07c8e7fa150",
+    "old": "        if drawn > delivered > 0.0:",
+    "owner": "debt:D3-s1",
+    "run": "49686986745",
+    "since": "2026-12-16"
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_valve_two_zone_delivery CMP_BOUND 549bb130": {
+    "head": "86974a4c673bfc89c69f19b8ea3255309448ddfa",
+    "old": "        elif available <= 0.0:",
+    "owner": "debt:D3-s1",
+    "run": "47957158879"
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_valve_two_zone_delivery CMP_BOUND 63e4e0a8": {
+    "head": "bd8cfa6d12f76b68a77977f7e846d4b2bd8834d5",
+    "old": "        if drawn > available > 0.0:",
+    "owner": "debt:D3-s1",
+    "run": "47803733511"
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP 351c0e21": {
+    "head": "2d1d24a48c9c99978c9cfd8a8a82f57d9ad1fabe",
+    "old": "    span = np.maximum(flow_set - floor_temp, 1e-6)",
+    "owner": "debt:D3-s1",
+    "run": "48199695425"
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CLAMP_DROP f37ca9ce": {
+    "head": "39bab0c3f9a25772f310891ca7981566f1a5bd2c",
+    "old": "    m = max(margin, 1e-6)",
+    "owner": "debt:D3-s1",
+    "run": "49433820994",
+    "since": "2026-12-15"
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:_wood_share_vec CMP_BOUND 5ab630c7": {
+    "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
+    "old": "    r2 = (~r1) & (hp_temp > flow_set)",
+    "owner": "debt:D3-s1",
+    "run": "47725304194"
+  },
+  "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP cbb7802c": {
     "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
     "old": "        span = max(flow_set - floor_temp, 1e-6)",
     "owner": "debt:D3-s1",
     "run": "47725304194"
   },
-  "custom_components/heatpump_optimizer/thermal_model.py:wood_share CMP_BOUND 5dfd3ad3": {
+  "custom_components/heatpump_optimizer/valve_store.py:wood_share CMP_BOUND 5dfd3ad3": {
     "head": "c98544d0236123eb73d1920b19c518d5f5190dc8",
     "old": "    if hp_temp > flow_set:",
     "owner": "debt:D3-s1",
@@ -3050,5 +3043,12 @@
     "owner": "debt:D3-s3",
     "run": "48909542871",
     "since": "2026-12-12"
+  },
+  "custom_components/heatpump_optimizer/zone_physics.py:step_legacy_two_zone CMP_BOUND 5755dc8d": {
+    "head": "734967f4b4c46e93318711bd9c53f6f3cd439a50",
+    "old": "        if dT_buf > dT_cap:",
+    "owner": "debt:D3-s1",
+    "run": "50417214843",
+    "since": "2026-12-19"
   }
 }

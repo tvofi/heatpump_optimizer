@@ -7983,6 +7983,85 @@ R.check("the house's own readings follow its groups: the room by area, the floor
         and (_nz_step.upper_floor_temperature, _nz_step.lower_floor_temperature) == _nz_step.zone_temperatures[:2]
         and _nz_step.slab_temperature == _nz_step.zone_slab_temperatures[1])
 
+# What the setups above only compare with themselves, against the laws.
+_nz_m3 = _nz_plant(3, "manual", None, buffer_tank_volume=500.0)
+_nz_z3, _nz_ua3 = _tr_zg.zone_arrays(_nz_m3.params.zone_groups), _tr_vs.valve_ua(_nz_m3.params)
+_nz_s3 = ThermalState(buffer_tank_temperature=30.0, zone_temperatures=(19.0, 20.0, 21.0), zone_slab_temperatures=(0.0, 24.0, 0.0))
+_nz_c3 = _tr_vs.nzone_flow_set(_nz_m3.params, _tr_zg.zone_loss(_nz_m3, [2.0], [0.0]), [-5.0], None)[0]
+_nz_top3 = float((_nz_ua3 * _nz_z3.emitter_share * (_nz_c3 - np.array([19.0, 24.0, 21.0]))).sum())
+R.check("three groups draw at most each circuit's own conductance over its own zone at the curve",
+        abs(_tr_vs.valve_top_draw(_nz_m3, _nz_s3, -5.0, 2.0, 0.0) - _nz_top3) < 1e-9)
+_nz_calm = _tr_zg.zone_loss(_nz_m3, [0.0], [0.0])
+R.check("three groups' flow target is their curve in calm air, and the plain house's where a circuit goes around the valve",
+        _nz_m3.flow_target_for_indoor(21.0, -5.0) == _tr_vs.nzone_flow_set(_nz_m3.params, _nz_calm, [-5.0], [21.0])[0]
+        != _nz_plant(3, "manual", None, True, buffer_tank_volume=500.0).flow_target_for_indoor(21.0, -5.0))
+_nz_low_cap = _CmTM(replace(_nz_m3.params, buffer_max_temp=26.0))
+_nz_capped = _tr_vs.valve_top_equilibrium(_nz_low_cap, _nz_s3, -5.0, 0.0, 0.0, 0.0)
+R.check("a tank capped under the curve settles the groups under its cap, colder than the curve would",
+        max(_nz_capped.zone_temperatures) < 26.0
+        and _nz_capped.room_temperature < _tr_vs.valve_top_equilibrium(_nz_m3, _nz_s3, -5.0, 0.0, 0.0, 0.0).room_temperature)
+_nz_still = _CmTM(_CmTP(mixing_valve_mode="manual", buffer_max_temp=32.0, internal_gains=0.0, zone_groups=_nz_groups(1)))
+_nz_level = [_tr_vs.valve_top_equilibrium(_nz_still, ThermalState(), out, 0.0, 0.0, 0.0) for out in (32.0, 31.0)]
+R.check("a circuit whose zone settles at the water's own temperature draws nothing: no equilibrium at the valve's top",
+        _nz_level[0] is None and _nz_level[1] is not None and 31.0 < _nz_level[1].room_temperature < 32.0, f"{_nz_level}")
+# The unfed third group takes all the sun and ends hotter than any flow: the others still draw.
+_nz_unfed = tuple(replace(g, emitter_share=e, solar_share=s, adjacency=()) for g, e, s in zip(_nz_groups(3), (1.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+_nz_sunny = _tr_vs.valve_top_equilibrium(_CmTM(replace(_nz_m3.params, zone_groups=_nz_unfed)), _nz_s3, 0.0, 0.0, 0.0, 900.0)
+R.check("a group with no emitter may stand hotter than the flow: only a fed one stops the valve's equilibrium",
+        _nz_sunny is not None and _nz_sunny.zone_temperatures[2] > 45.0, f"{_nz_sunny and _nz_sunny.zone_temperatures}")
+_nz_src = _tr_vs.SourceStep(50.0, None, 5.0)
+_nz_node3 = np.array([[19.0, 24.0, 21.0]])
+_nz_split = _tr_vs.nzone_valve_delivery(_nz_m3.params, _nz_node3, (np.array([26.0]), None), 34.0, np.array([3.0]), 0.0, 0.25, _nz_src)
+_nz_run3 = _tr_zp.simulate_nzone(
+    _nz_m3, replace(_nz_s3, buffer_tank_temperature=22.0), lambda _i, tank: 0.0 * tank, _tr_tm.WeatherSeries(
+        outdoor_temps=np.array([-15.0]), second_source=_tr_vs.SecondSource(capacity_kw=np.array([50.0]), design_spread_k=5.0)),
+    (1, 1), 0.25)
+R.check("a second source tops every group's circuit up to its heat at the curve, store and source together",
+        np.allclose(_nz_split.stores + _nz_split.source, _nz_ua3 * _nz_z3.emitter_share * (34.0 - _nz_node3), atol=1e-9)
+        and _nz_split.source.min() > 0.0 and _nz_run3.source[0, 0] > 0.0, f"{_nz_split} {_nz_run3.source}")
+R.check("the groups' losses with the learned ratios are the house's",
+        abs(_nz_ratio.house_heat_loss_base - sum(_nz_ratio.zone_heat_losses)) < 1e-12
+        and _nz_ratio.house_heat_loss_base > _nz_even.house_heat_loss_base)
+_nz_supply = _tr_vs.nzone_valve_delivery(
+    _nz_p2, np.full((1, 4), 20.0), (np.array([34.0]), np.array([31.0])), 60.0, np.array([99.0]), 9.0, 0.01, None)
+R.check("two tanks under the curve supply the hotter one's water",
+        abs(float(_nz_supply.stores.sum()) - 14.0 * _nz_ua) < 1e-9, f"{_nz_supply.stores.sum()} {14.0 * _nz_ua}")
+_nz_tiny_wood = _nz_plant(4, "manual", "separate", buffer_tank_volume=3000.0, wood_tank_volume=100.0).params
+R.check("the lighter of the two tanks sets the draw's sub-steps, the wood tank too",
+        _tr_zp.nzone_substeps(_nz_tiny_wood, _nz_z2, 4.0, True) == math.ceil(_nz_ua / _nz_tiny_wood.wood_tank_thermal_mass * 4.0))
+R.check("a learned charging offset is the coupling's spread from half a kelvin up, the prior under it",
+        [_tr_vs.coupling_spread_k(k) for k in (0.49, 0.5, 3.0)] == [_tr_vs.COUPLING_SPREAD_PRIOR_K, 0.5, 3.0])
+_nz_fed = _nz_never[4][1], _nz_plant(4, "manual", None).simulate_trajectory(
+    ThermalState(), np.full(8, 1.0), _tr_tm.WeatherSeries(outdoor_temps=np.zeros(8)))[4][1]
+R.check("free heat reaches the one tank a house without a wood tank of its own has", _nz_fed[0] > _nz_fed[1] + 1.0, f"{_nz_fed}")
+# A light room passes less in a step than its emitter could: its excess is what its mass cannot take, and
+# a group without an emitter divides nothing by nothing.
+_nz_light = _CmTM(_CmTP(max_electrical_power=12.0, zone_groups=(
+    replace(_nz_groups(1)[0], thermal_mass_kwh_per_k=0.1), replace(_nz_groups(3)[2], emitter_share=0.0, adjacency=()))))
+_nz_ll = _tr_vs.direct_limits(_nz_light.params, 1.0)
+with np.errstate(all="raise"):
+    _nz_lr = _tr_zp.simulate_nzone(
+        _nz_light, ThermalState(room_temperature=_nz_ll[1] - 20.0), lambda _i, tank: 5.0 + 0.0 * tank,
+        _tr_tm.WeatherSeries(outdoor_temps=np.array([0.0])), (1, 1), 1.0, limits=_nz_ll)
+R.check("a room of 0.1 kWh/K twenty kelvin under the hottest flow takes 2 kW over an hour and refuses the rest",
+        _nz_ll[0] * 20.0 > 5.0 and abs(_nz_lr.refused[0, 0] - 3.0) < 1e-9, f"{_nz_ll} {_nz_lr.refused}")
+with mock.patch.object(_tr_zp, "build_step_operators", side_effect=_tr_zp.build_step_operators) as _nz_built:
+    _nz_m3.simulate_trajectory(ThermalState(), np.ones(6), _tr_tm.WeatherSeries(outdoor_temps=np.zeros(6)))
+R.check("a schedule run alone factors its steps once, as a batch does", _nz_built.call_count == 1)
+_nz_bare = _CmTM(_CmTP(zone_groups=_nz_groups(1)))
+with np.errstate(all="raise"):
+    _nz_bare_run = _nz_bare.simulate_trajectory(ThermalState(slab_temperature=23.5), np.ones(3), _tr_tm.WeatherSeries(outdoor_temps=np.zeros(3)))
+R.check("a house whose groups have no slab keeps the slab reading it opened with", _nz_bare_run[1].tolist() == [23.5] * 4)
+from heatpump_optimizer import process_plant as _nz_pp  # noqa: E402
+
+_nz_b3 = _nz_pp._Builder("no_valve", [("buffer_tank", f"zone_g{k}") for k in range(3)])
+_nz_b2 = _nz_pp._Builder("no_valve", [("buffer_tank", "upper_zone"), ("buffer_tank", "lower_zone")])
+_nz_b1 = _nz_pp._Builder("no_valve", [("buffer_tank", "zone_g0")])
+R.check("a room's own source is drawn in the group it names, in the second zone where it names the lower floor, else in the first",
+        [_nz_pp._room_host(b, z) for b, z in ((_nz_b3, "g2"), (_nz_b3, "lower"), (_nz_b3, "both"), (_nz_b3, ""), (_nz_b2, "lower"),
+                                              (_nz_b2, "upper"), (_nz_b1, "lower"))]
+        == ["zone_g2", "zone_g1", "zone_g0", "zone_g0", "lower_zone", "upper_zone", "zone_g0"])
+
 R.section("the zone groups in the diagram, the slab estimate, the diagnosis and the presets (R12-NZONE-PHYSICS)")
 
 
@@ -8001,6 +8080,9 @@ R.check("three groups are drawn as three zones on the feeder's one supply and on
         == [("zone_g0", "radiators"), ("zone_g1", "floor"), ("zone_g2", "radiators")]
         and [j["id"] for j in _nz_none["plant"]["junctions"]] == ["j_supply_buffer_tank", "j_return_buffer_tank"]
         and _nz_none["zone_emitters"] == dict(zip(_nz_zones3, ("radiators", "floor", "radiators"))))
+_nz_solo = _nz_topo.describe_setup(_nz_stored(1))["plant"]
+R.check("one group hangs straight on the tank, with no tee",
+        _nz_solo["junctions"] == [] and [q["id"] for q in _nz_solo["parts"] if q["kind"] == "zone"] == ["zone_g0"])
 _nz_floors4 = _nz_topo.describe_setup({"two_zone_mode": "on", **_nz_valved, "external_heat_enabled": True,
                                        "wood_tank_top_entity": "sensor.w"})
 _nz_rest_of = [[q for q in d["plant"]["pipes"] if "zone" not in q["edge"][1]] for d in (_nz_tank4, _nz_floors4)]

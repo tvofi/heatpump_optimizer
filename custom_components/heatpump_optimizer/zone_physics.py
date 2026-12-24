@@ -293,7 +293,7 @@ def simulate_nzone(
     sky = _horizon(model, zones, weather, n, hours)
 
     throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
-    two_tank = throttled and two_tank_active(p, start)
+    two_tank = two_tank_active(p, start)  # of a throttled layout only
     lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
     curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)

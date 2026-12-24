@@ -2119,7 +2119,7 @@ def _nzone_pump_heat(model: ThermalModel, power: np.ndarray, level: Any, weather
     return heat
 
 
-def _one_step(
+def _step_horizon(
     model: ThermalModel, electrical_power: float, air: tuple[float, float, float, float], humidity: float | None,
     external_heat_kw: float, buffer_exo_kw: float, source: SourceStep | None,
     room_heat_kw: tuple[float, ...] | None, level_kw: float | None, measured_kw: float | None,
@@ -3705,7 +3705,7 @@ class ThermalModel:
         self._step_emitter_kwh = 0.0
         if self.params.nzone_active:
             return step_implicit_nzone(
-                self, state, *_one_step(
+                self, state, *_step_horizon(
                     self, electrical_power, (outdoor_temp, wind_speed, precipitation, solar_radiation), humidity,
                     external_heat_kw, buffer_exo_kw, source, room_heat_kw, level_kw, measured_heat_kw),
                 dt_hours, valve_target, hour_of_day,
