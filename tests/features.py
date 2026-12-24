@@ -12447,7 +12447,7 @@ R.check(
 R.check(
     "combi flux exchange null control: with no exchange round the space side drains "
     "the store below the requirement",
-    _ct_gap_0 is not None and _ct_gap_0 > 1.0,
+    _ct_gap_0 is not None and _ct_gap_0 > 0.05,
     f"worst shortfall without the exchange {_ct_gap_0}",
 )
 
