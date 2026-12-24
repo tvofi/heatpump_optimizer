@@ -24,6 +24,16 @@
     "old": "    return {key: \"price_entity_empty\"} if reading_price(read) is None else {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/scenario_offer.py:async_backfill_entry GUARD_OFF 316f8d8f": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if cur is not None and _BACKFILL_TASKS.get(entry) is cur:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/services.py:handle_restore_snapshot GUARD_OFF ac4cbbba": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if undo_refused is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_check_group GUARD_OFF bf1e19cc": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if band != sorted(band) or day != sorted(day):",

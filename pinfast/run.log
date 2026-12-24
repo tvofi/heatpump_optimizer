@@ -43,3 +43,7 @@
 17:30:43 unchanged tests/config_flow_steps.py: rc=0 failed=0 47s
 17:31:31 harmless comment under tests/config_flow_steps.py: LIVES 48s
 17:31:31 KILLED custom_components/heatpump_optimizer/config_flow.py:3640 RETURN_DEL by tests/config_flow_steps.py (40s): submitting writes quick_setup.derive's keys onto the entry's options and returns to the menu; the Configure path derives what the initial path derives from the 
+17:32:17 harmless comment under tests/features_surface.py: LIVES 90s
+17:32:17 tests/features_surface.py: this box's own unchanged run is needed for custom_components/heatpump_optimizer/pump_arbiter.py:374 RETURN_DEL
+17:32:17 KILLED custom_components/heatpump_optimizer/scenario_offer.py:643 GUARD_OFF by tests/features_surface.py (90s): R11-SCEN-COV-3: backfill hourly maps, basis abort guard, task scheduling, and flow acceptance
+17:32:17 KILLED custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF by tests/features_surface.py (89s): D6-s11-09: a reset's undo refused by the unload is not reported as no snapshot; no snapshot still is
