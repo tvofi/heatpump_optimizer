@@ -73,9 +73,10 @@ that variable is the defect to look for in review.
 on #4899 for three review rounds before a round named them. Cause: a new module
 that `ref_privacy.py` imports travels with it, and three readers of that fact
 were not told: the harness that copies the guard into a scratch tree, the
-wave-script job's restore list, and `tests/entities.py`'s closure. Its
-self-tests also built repositories with a raw `git init`, and the changed step's
-recording was stale. Process state **(b)**: each has a check that runs on a seat
+wave-script job's restore list, and `tests/closure.py`'s `INERT_EXCEPT`, without
+which no re-record of the scripts that read it is accepted. Its self-tests
+also built repositories with a raw `git init`, and the changed step's recording
+was stale. Process state **(b)**: each has a check that runs on a seat
 (`throwaway_git.py --check`, `agreement_py.py --restore`, `selftest_scope.py
 static`, `owner_only_channel.py`), and the rounds ran the changed files' own
 self-tests alone. No new detector: those checks name every one of these sites in
