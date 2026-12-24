@@ -4,3 +4,4 @@
 1798071680 HB alive
 1798072270 CKPT prepr scoped rc 0; waiting on entities and prepr self-test snapshot 59bf1540d311
 1798072284 HB alive
+1798072651 DONE DONE a9eca8bb69fcea22e4d3f1f6fced4df83a1069cc on handoff/r12-merge-4887, body e76451a0 on handoff-body/r12-merge-4887. bc300ffa merged origin/main 0bd38e01a5 with no conflict (agreement.mjs resolution was already in bc300ffa). inline_walk_line on origin/main alone: NOT red (rc 0); it is prepr.sh step 3f9, not tests/structure.py, and structure.py also passes on main alone. Scoped prepr rc 0, entities 3292 ok, no budget raised, no PR opened or edited; full gate left to CI.
