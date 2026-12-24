@@ -4,6 +4,11 @@
     "old": "            if not error:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form GUARD_OFF a19377ba": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=8."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_export_price RETURN_DEL 2554b1c0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return self.effective_config.pv_export_price if live is None else live",
@@ -18,6 +23,11 @@
     "killed_by": "tests/guard_pins.py",
     "old": "        if not held:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/quick_setup.py:tank_answers GUARD_OFF 2ff190e9": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if changed.get(FIELD_WOOD_BUFFER_TANK):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=6."
   },
   "custom_components/heatpump_optimizer/scenario_offer.py:validate_entity_selection RETURN_DEL 5cd1a4ed": {
     "killed_by": "tests/typing_ruler.py",

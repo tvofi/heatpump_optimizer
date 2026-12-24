@@ -46,3 +46,7 @@
 17:35:36 KILLED custom_components/heatpump_optimizer/zone_groups.py:158 GUARD_OFF by tests/features_inputs.py (31s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
 17:35:59 KILLED custom_components/heatpump_optimizer/zone_groups.py:251 CMP_BOUND by tests/features_inputs.py (30s): null control: the same payloads on the rules' own edges are admitted
 17:36:01 KILLED custom_components/heatpump_optimizer/zone_groups.py:302 GUARD_OFF by tests/features_inputs.py (30s): a save refuses a room that is no configured thermometer, naming it
+17:36:33 unchanged tests/config_flow_steps.py: rc=0 failed=0 29s
+17:36:57 harmless comment under tests/config_flow_steps.py: LIVES 29s
+17:36:57 KILLED custom_components/heatpump_optimizer/config_flow.py:906 GUARD_OFF by tests/config_flow_steps.py (28s): a holiday above the ceiling is refused, and its section renders expanded with the code on it; a holiday night above day is refused, and its section renders expa
+17:36:57 KILLED custom_components/heatpump_optimizer/quick_setup.py:192 GUARD_OFF by tests/config_flow_steps.py (29s): the answers are written as the model's own keys; wood tank yes, no probe, close: stored, and read back as answered; wood tank yes, no probe, menu: stored, and r

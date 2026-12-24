@@ -5,6 +5,12 @@
   "seconds": 104.8,
   "harmless": "not needed"
  },
+ "tests/config_flow_steps.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 29.1,
+  "harmless": "LIVES"
+ },
  "tests/features_actuation.py": {
   "rc": 0,
   "failed": 0,
