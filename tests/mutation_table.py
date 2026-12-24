@@ -219,6 +219,22 @@ def _indent(s: str) -> str:
 RATCHETED = frozenset(("CLAMP_DROP", "GUARD_OFF", "RAISE_DEL", "RETURN_DEL",
                        "BOOLOP", "CONST", "CMP_BOUND"))
 LISTED = RATCHETED | frozenset(("EXCEPT_OFF", "WHILE_OFF"))
+
+
+def _cut(line: str, start: int | None = None, end: int | None = None) -> str:
+    """`line` between two AST column offsets, which count UTF-8 bytes.
+
+    Every operator that cuts a line by a column offset cuts through here: a
+    character slice is wrong after any non-ASCII character."""
+    return line.encode()[start:end].decode()
+
+
+def _splice(line: str, node: ast.expr, new: str) -> str:
+    """`line` with the one-line `node` replaced by `new`."""
+    return (_cut(line, end=node.col_offset) + new
+            + _cut(line, start=node.end_col_offset))
+
+
 _BOUND_FLIP = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"),
                ast.Gt: (">", ">="), ast.GtE: (">=", ">")}
 
@@ -226,34 +242,29 @@ _BOUND_FLIP = {ast.Lt: ("<", "<="), ast.LtE: ("<=", "<"),
 def _bound_mutants(node: ast.Compare, line: str):
     """Each ordering operator of a one-line comparison, its bound moved by one.
 
-    The operator's text is the gap between its two operands (offsets are UTF-8
-    bytes), so a chain's second `<=` is rewritten in place and never its first.
+    The operator's text is the gap between its two operands, so a chain's
+    second `<=` is rewritten in place and never its first.
     """
-    raw = line.encode()
     left = node.left
     for op, right in zip(node.ops, node.comparators):
         flip = _BOUND_FLIP.get(type(op))
-        gap = raw[left.end_col_offset:right.col_offset].decode()
+        gap = _cut(line, left.end_col_offset, right.col_offset)
         if flip and gap.strip(" \t()") == flip[0]:
-            yield (raw[:left.end_col_offset].decode()
+            yield (_cut(line, end=left.end_col_offset)
                    + gap.replace(flip[0], flip[1], 1)
-                   + raw[right.col_offset:].decode())
+                   + _cut(line, start=right.col_offset))
         left = right
 
 
 def _except_off_line(node: ast.ExceptHandler, line: str, ln: int,
                      lines: list[str]) -> str | None:
     """Replace a single-line except header's type with `()`, keeping `as err`."""
-    raw = line.encode()
     if node.type is None:
-        m = re.match(rb"^(\s*except)(\s*:)", raw)
-        if not m:
-            return None
-        return (m.group(1) + b" ()" + raw[m.end(1):]).decode()
+        m = re.match(r"^(\s*except)(\s*:)", line)
+        return m and m.group(1) + " ()" + line[m.end(1):]
     if not _one_line(node.type, lines) or node.type.lineno != ln:
         return None
-    return (raw[:node.type.col_offset] + b"()"
-            + raw[node.type.end_col_offset:]).decode()
+    return _splice(line, node.type, "()")
 
 
 def candidates(path: Path, kinds: frozenset = RATCHETED, src: str | None = None):
@@ -308,13 +319,12 @@ def _generate(path: Path, bounds: bool, src: str | None = None,
             continue
         if (isinstance(node, ast.Call) and _one_line(node, lines)
                 and len(node.args) >= 2 and _clamp_call(node.func)):
-            # The node is on one line, so its segment is a slice of that line
-            # (offsets are UTF-8 bytes). ast.get_source_segment re-splits the
-            # whole file per call: 94 of 98 profiled inventory seconds.
-            raw = line.encode()
-            seg = raw[node.col_offset:node.end_col_offset].decode()
+            # The node is on one line, so its segment is a slice of that line.
+            # ast.get_source_segment re-splits the whole file per call: 94 of
+            # 98 profiled inventory seconds.
+            seg = _cut(line, node.col_offset, node.end_col_offset)
             a0 = node.args[0]
-            arg0 = (raw[a0.col_offset:a0.end_col_offset].decode()
+            arg0 = (_cut(line, a0.col_offset, a0.end_col_offset)
                     if a0.lineno == ln and a0.end_lineno == ln else None)
             if seg and arg0 and seg in line and line.count(seg) == 1:
                 yield dict(kind="CLAMP_DROP", file=rel, line=ln, old=line,
@@ -328,7 +338,7 @@ def _generate(path: Path, bounds: bool, src: str | None = None,
                 and node.test.lineno == ln and kw in ("if", "elif")):
             yield dict(kind="GUARD_OFF", file=rel, line=ln, old=line,
                        new=_indent(line) + kw + " False"
-                       + line[node.test.end_col_offset:])
+                       + _cut(line, start=node.test.end_col_offset))
         if (except_off and isinstance(node, ast.ExceptHandler)
                 and id(node) not in trailing_reraise):
             new = _except_off_line(node, line, ln, lines)
@@ -338,10 +348,8 @@ def _generate(path: Path, bounds: bool, src: str | None = None,
         if (while_off and isinstance(node, ast.While)
                 and _one_line(node.test, lines) and node.test.lineno == ln
                 and kw == "while"):
-            raw = line.encode()
             yield dict(kind="WHILE_OFF", file=rel, line=ln, old=line,
-                       new=(raw[:node.test.col_offset] + b"False"
-                            + raw[node.test.end_col_offset:]).decode())
+                       new=_splice(line, node.test, "False"))
         if isinstance(node, (ast.Raise, ast.Return)) and _one_line(node, lines):
             if ln in sole:
                 continue
@@ -381,8 +389,14 @@ def _generate(path: Path, bounds: bool, src: str | None = None,
         new_val = "1.0" if v == 0 else repr(
             round(v * 2, 6) if isinstance(v, float) else v * 2
         )
-        yield dict(kind="CONST", file=rel, line=ln, old=line,
-                   new=head + "=" + tail[: m.start()] + new_val + tail[m.end():])
+        new = head + "=" + tail[: m.start()] + new_val + tail[m.end():]
+        try:
+            ast.parse(new)
+        except SyntaxError:
+            # `_NUM` stops inside `0xFF` and `2e-5`: replace the whole literal.
+            if node.value.lineno == ln and _one_line(node.value, lines):
+                new = _splice(line, node.value, new_val)
+        yield dict(kind="CONST", file=rel, line=ln, old=line, new=new)
 
 
 # -------------------------------------------------------------------- scope
@@ -4906,6 +4920,8 @@ def main(argv: list[str] | None = None) -> int:
             except SyntaxError:
                 # A mutant that cannot run reports as a survivor, and a survivor
                 # reads as a finding about production. W5-G7 t5 measured two.
+                print(f"  GENERATOR FAULT {triage_key(mut)}: the mutant does "
+                      f"not parse and is not driven: {mut['new'].strip()}")
                 results.append((mut, "SKIP-UNPARSEABLE"))
                 continue
             mutated[id(mut)] = "".join(lines)
