@@ -6840,8 +6840,8 @@
     "From the M1 fix review (merge at f07477bf, probe/pre-m1-input-boundary-f07477bf-local), notes m1-1 and m1-3: ten windows still outlast a clock set back; heat_energy._close first, since it books 9.7 kWh to 1.42 h where the null books 5.7 and gives a learner a wrong number. M1's body also dismisses five carries only because the check reads the round 11 list: beside this one and _fold_away (R12-SEAM-inputs-freshness-F), the four findings without a text and the shared one-hour limit in account_provenance are this group's to triage.",
     "Beside the #4908 disinfection carry: a due disinfection either reaches its target or the user is told that it did not, combi store and away included (a643: combi store away with no return or a return in 60 h plans 48.7 C where a separate tank reaches 60.0). A test that fails today belongs to it.",
     "Carried from round 11: #3768 (D1-s1-03, medium, verified; harness: set up on rl.RealHass, wait for the first solve), #3789 (D7-s1-06, low; dev/audit/rounds/round11/D7/s1/m7_layer_edges.py: 13 CARRIER lines, TARGET accuracy carries 5 edges, inputs 4, tariff 2), #3790 (D16-s1-02, low, weakened; dev/audit/rounds/round11/D16/s1/cells.py --no-gates, grep min-cold-tank).",
-    "A what-if made while away (no return in the plan) caps the mold floor at the lowered away target; the live plan caps at the configured one. 21 C in, -5 C out, 70 % humidity: floor 21.0 against 16.0, cost 26.77 against 1.05; at home, or with a planned return, equal. _whatif_solve in coordinator.py, same line on main. Harness: branch probe/r12-whatif-mold-away at 55bc44a8, script whatif_mold_away in its whatif_mold_probe folder. Repair idea: cap at the asked or configured target as it stood before away. Price tiles and the fuse advisor use the same function.",
-    "stress.py's check 'cheaper than holding the setpoint' leaves out stored heat: on the shoulder day 2.5 kWh, worth about 0.68 SEK; the 3.96 it shows is the thermostat's cost. Found by the fix review of tank-credit at d41af7ab (probe/pre-solver-tank-credit-d41af7ab-local)."
+    "stress.py's check 'cheaper than holding the setpoint' leaves out stored heat: on the shoulder day 2.5 kWh, worth about 0.68 SEK; the 3.96 it shows is the thermostat's cost. Found by the fix review of tank-credit at d41af7ab (probe/pre-solver-tank-credit-d41af7ab-local).",
+    "SEVERITY HIGH, build first when this group starts. A what-if made while away (no planned return) caps the mold floor at the lowered away target; the live plan caps at the configured one (_whatif_solve in coordinator.py, same line on main; 21 C in, -5 C out, 70 % humidity). All readers measured (house away, no planned return, 70 % humidity): card what-if (coldest room 20.76 against 16.0; cost 26.77 against 1.05); price tiles one degree lower and higher (16.0 and 17.0); fuse advisor 20 A to 16 A (its margin of 8.93 kW comes from a plan without the mold floor; near the limit it could call a fuse enough that is not: from reading, not measured). At home, or with a planned return, equal. Harness: tip of branch probe/r12-whatif-mold-away with READERS=1 (not 55bc44a8). The fixer must also check the price tiles monthly money (-35.74 and +35.74), which is worked out another way and was not verified. Repair idea: cap at the asked or configured target as it stood before away."
    ],
    "wave": 12,
    "resume": {
@@ -10671,11 +10671,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-inputs-freshness-f",
+    "commit": "e586a2f4d44a44230c9330d79f0d7f6b22e9503f",
     "last_step": null,
-    "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
+    "next_step": "review (a1aa9b687ce30f357) and cloud test at e586a2f4; new mutation sites proven after batch C, before its PR; lands in batch D or its own batch after C",
     "pr": null,
     "note": "plan source: plan/r12 revision 14; overlap admitted (R12-SEAM-money-settlement, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-TEXT-comments-production, R12-NZONE-LEARNER, R12-NZONE-CYCLE-SURFACE, R12-MOVE-M3-DUPLICATION, R12-SEAM-learners-sysid-F, R12-SEAM-learners-admission-F, R12-SEAM-actuation-release-F, R12-SEAM-entry-config-F): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
