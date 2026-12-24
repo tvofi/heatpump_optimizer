@@ -12455,12 +12455,14 @@
    "git": []
   },
   "push-names-the-host": {
-   "run_sha": "a492e10b008367971423622e5d3d5f84f6c9302f39c7a7504905ba3080bae85d",
+   "run_sha": "1b942ab222f3297557c7177fb9a75d3280c217d38b36f0e5b6ff2e09a8491d71",
    "files": [
     ".gitattributes",
     "dev/audit/config/scopes.json",
     "tests/throwaway_git.py",
     "tools/audit/seat/body_push.sh",
+    "tools/audit/seat/content_guard.py",
+    "tools/audit/seat/origin_scan.py",
     "tools/audit/seat/pr_args.sh",
     "tools/audit/seat/ref_privacy.py",
     "tools/audit/seat/tmp_paths.py",
@@ -12478,6 +12480,7 @@
     "HEAD",
     "config",
     "objects",
+    "packed-refs",
     "refs",
     "tests",
     "tools",
@@ -12531,8 +12534,10 @@
    "objects": true,
    "git": [
     "?",
+    "cat-file",
     "diff",
     "merge-base",
+    "rev-list",
     "show"
    ]
   },

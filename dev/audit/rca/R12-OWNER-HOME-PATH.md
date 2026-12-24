@@ -69,6 +69,19 @@ network: the planted line refused, the same push without it sent, and the
 planted line sent once the hook is gone. A test that pushes and does not set
 that variable is the defect to look for in review.
 
+**The pull request's own reds.** `instrument-self-tests` and `closures` were red
+on #4899 for three review rounds before a round named them. Cause: a new module
+that `ref_privacy.py` imports travels with it, and three readers of that fact
+were not told: the harness that copies the guard into a scratch tree, the
+wave-script job's restore list, and `tests/entities.py`'s closure. Its
+self-tests also built repositories with a raw `git init`, and the changed step's
+recording was stale. Process state **(b)**: each has a check that runs on a seat
+(`throwaway_git.py --check`, `agreement_py.py --restore`, `selftest_scope.py
+static`, `owner_only_channel.py`), and the rounds ran the changed files' own
+self-tests alone. No new detector: those checks name every one of these sites in
+seconds. `selftest_scope.py select --base origin/main` names the steps a diff
+reaches, and a diff that adds a file under `tools/` reaches all of them.
+
 **What stays possible.** `git push --no-verify`, a commit made through the
 GitHub API, a fork's pull request and a push from a clone where neither the
 checkout nor `origin/main` has the guard are found by the scan, within one row
