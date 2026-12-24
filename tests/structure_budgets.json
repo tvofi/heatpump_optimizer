@@ -1,5 +1,5 @@
 {
- "class_excess_loc": 16131,
+ "class_excess_loc": 16129,
  "const_modules_over_50": 4,
  "coordinator_attrs": 130,
  "coordinator_multiassigned_attrs": 98,
