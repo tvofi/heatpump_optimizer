@@ -46,8 +46,10 @@ disinfection hold, a running defrost and a tank below its minimum are all
 exempt, because the power switch stops the tank as well as the house. A
 non-plan mode (comfort, boost, off), a stale plan and a pump mode reading
 cooling (the user's season, which no writer touches) are exempt too, as are
-an install with no switch and a two-zone house whose lower floor is below
-its target. It writes only the power switch, through ``pump_arbiter.switch_supply``,
+an install with no switch, a two-zone house whose lower floor is below
+its target, and a house of zone groups where one an emitter heats, other than
+the first, is below its own target. The first group is the one the thermometer
+and the threshold are read for. It writes only the power switch, through ``pump_arbiter.switch_supply``,
 the switch's one writer. The ECL110 displacement, the arbiter's slots and
 the peak guard keep their own writers. The arbiter
 writes nothing while the switch reads off, so it cannot switch the pump
@@ -66,6 +68,7 @@ receives the coordinator itself, except :func:`state_for`, which keys on it.
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -76,7 +79,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold
+from . import fault_hold, pump_schedule
 from .boost import CHANNEL_DHW, CHANNEL_SPACE, BoostState
 from .const import CONF_HEAT_PUMP_DEFROST_ENTITY, MODE_AUTO, MODE_ECONOMY, ROOM_AIR_RANGE_C
 from .entry_config import EntryConfig
@@ -85,6 +88,7 @@ from .plan_step import plan_step_index
 from .pump_arbiter import ArbiterInputs, cooling_mode, step_duty, supply_switch, switch_supply
 from .runs import MIN_PAUSE, MIN_RUN, switch_age
 from .supply_hold import tank_reason
+from .zone_solver import zone_configs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -257,6 +261,13 @@ def _plant_exempt(inp: ArbiterInputs) -> str | None:
     return tank_reason(inp)
 
 
+def _targets(inp: ArbiterInputs, now: datetime) -> list[float]:
+    """Each zone group's comfort target now, degC, the first group's first; without groups the house's one."""
+    local = dt_util.as_local(now)
+    return [float(own.get_comfort_temp(local.hour + local.minute / 60.0, when=local))
+            for own in zone_configs(inp.opt_config) or (inp.opt_config,)]
+
+
 def threshold(inp: ArbiterInputs, now: datetime) -> float:
     """The room temperature above which the pump is cut, in degC.
 
@@ -264,20 +275,18 @@ def threshold(inp: ArbiterInputs, now: datetime) -> float:
     reading: never one held since the arm, which a target or comfort-weight
     change has since replaced (ADR-003).
     """
-    local = dt_util.as_local(now)
-    base = float(inp.opt_config.get_comfort_temp(local.hour + local.minute / 60.0, when=local))
-    return max(base, *_planned_room(inp.plan, now)) + MARGIN_K
+    return max(_targets(inp, now)[0], *_planned_room(inp.plan, now, bool(inp.opt_config.zones))) + MARGIN_K
 
 
-def _planned_room(plan: Any, now: datetime) -> list[float]:
-    """The plan's predicted room temperature at the end of the step covering ``now``.
+def _planned_room(plan: Any, now: datetime, groups: bool = False) -> list[float]:
+    """The room temperature, with ``groups`` the first group's, the plan predicts at the end of the step covering ``now``.
 
     The end, never the start: the trajectory's first point is the room the
     solve measured, so a room already warm at the solve would raise its own
     threshold and the cut-off could never act on it.
     """
     i = plan_step_index(plan, now)
-    trajectory = list(getattr(plan, "room_temp_trajectory", None) or [])
+    trajectory = plan.sensor_trajectory(False) if groups and plan is not None else list(getattr(plan, "room_temp_trajectory", None) or [])
     return [float(trajectory[i + 1])] if i is not None and i < len(trajectory) - 1 else []
 
 
@@ -299,8 +308,11 @@ def _cycle_guard(inp: ArbiterInputs, held: CutoffState, now: datetime) -> str | 
     return None
 
 
-def _second_zone_cold(inp: ArbiterInputs, limit: float) -> bool:
-    """Two zones: the cut must not starve a lower floor below its target."""
+def _other_zone_cold(inp: ArbiterInputs, limit: float, now: datetime) -> bool:
+    """The cut must not starve another heated zone below its own target: a lower floor, or a zone group."""
+    if inp.opt_config.zones:  # the first group's place stays, so that one without an emitter hides no other
+        targets = [-math.inf, *_targets(inp, now)[1:]]
+        return any(air < target for air, target in pump_schedule.floor_rails(inp.params, inp.state, targets))
     if not getattr(inp.params, "two_zone_enabled", False):
         return False
     return float(inp.state.lower_floor_temperature) < limit - MARGIN_K
@@ -333,7 +345,7 @@ def on_room_event(held: CutoffState, wiring: CutoffInputs, event: Any) -> None:
     if room <= limit:
         return
     reason = _cycle_guard(inp, held, now)
-    if reason is None and _second_zone_cold(inp, limit):
+    if reason is None and _other_zone_cold(inp, limit, now):
         reason = "zone_cold"
     if reason is None and wiring.frost_off():
         reason = "frost_hold"  # held on below the frost threshold, not cut
