@@ -1,0 +1,71 @@
+diff --git a/tools/audit/classes/n_objective_as_money.py b/tools/audit/classes/n_objective_as_money.py
+index 8a6adc8327..41da299839 100644
+--- a/tools/audit/classes/n_objective_as_money.py
++++ b/tools/audit/classes/n_objective_as_money.py
+@@ -12,6 +12,7 @@ series ``h.prices`` / ``prices``:
+     ``money_prices`` or of ``_solve_objectives``' fourth
+   - the cost closure handed to ``_baseline_dhw_economics``
+   - ``OptimizationResult(..., prices=...)``
++  - the bill the solve frame hands a path (``paid_cost_of=...``); ``<x>.paid_cost_of`` is that bill
+   - the price arguments of ``_deferred_energy_cost`` and ``_start_gap_cost``
+ A site it cannot find is refused (exit 1): a renamed function is not a clean read.
+ 
+@@ -58,7 +59,8 @@ def _is_money_series(node: ast.AST | None) -> bool:
+ class _Function:
+     """What each local name of one function is bound to."""
+ 
+-    def __init__(self, fn: ast.FunctionDef):
++    def __init__(self, fn: ast.FunctionDef, handed: bool = False):
++        self.handed = handed  # whether a frame hands a bill at all
+         self.bound: dict[str, list[tuple[ast.AST, int | None]]] = {}  # name -> (value, its index in an unpacking)
+         for n in ast.walk(fn):
+             for target in n.targets if isinstance(n, ast.Assign) else ():
+@@ -66,7 +68,10 @@ class _Function:
+                     self.bound.setdefault(ast.unparse(e), []).append((n.value, i))
+ 
+     def money_closure(self, node: ast.AST | None) -> bool:
+-        """`_energy_cost_fn` on the money series, `_solve_objectives`' fourth, or a name only ever bound to one."""
++        """`_energy_cost_fn` on the money series, `_solve_objectives`' fourth, a name only ever bound to one, or
++        ``<x>.paid_cost_of``, judged where the frame binds it (``scan_source``)."""
++        if isinstance(node, ast.Attribute) and node.attr == "paid_cost_of":
++            return self.handed
+         if isinstance(node, ast.Name):
+             return bool(self.bound.get(node.id)) and all(
+                 self.money_closure(v) if i is None else
+@@ -94,6 +99,7 @@ def _money_prices_holds(fn: ast.FunctionDef) -> bool:
+ 
+ def scan_source(src: str, name: str) -> list[str]:
+     functions = [n for n in ast.walk(ast.parse(src, name)) if isinstance(n, ast.FunctionDef)]
++    handed = any(_keyword(n, "paid_cost_of") for fn in functions for n in ast.walk(fn) if isinstance(n, ast.Call))
+     seams: list[str] = []
+     met: set[str] = set()
+ 
+@@ -103,7 +109,7 @@ def scan_source(src: str, name: str) -> list[str]:
+             seams.append(f"{name}:{node.lineno} {what}")
+ 
+     for fn in functions:
+-        scope = _Function(fn)
++        scope = _Function(fn, handed)
+         if fn.name == "money_prices":
+             site("money_prices", fn, _money_prices_holds(fn), "money_prices does not return the raw series")
+         for n in ast.walk(fn):
+@@ -118,6 +124,8 @@ def scan_source(src: str, name: str) -> list[str]:
+             if not isinstance(n, ast.Call):
+                 continue
+             callee = _name(n.func)
++            if (bill := _keyword(n, "paid_cost_of")) is not None:
++                site("paid_cost_of", n, scope.money_closure(bill), f"{callee} paid_cost_of={ast.unparse(bill)}")
+             if callee == "OptimizationResult":
+                 series = _keyword(n, "prices")
+                 site(callee, n, _is_money_series(series), f"OptimizationResult.prices={ast.unparse(series) if series else None}")
+@@ -129,7 +137,9 @@ def scan_source(src: str, name: str) -> list[str]:
+                 site(callee, n, scope.money_closure(paid), f"{callee} cost_fn={ast.unparse(paid) if paid else None}")
+             elif callee == "_settle_horizon":
+                 cost = _arg(n, SETTLE_ARG, "space_baseline_cost")
+-                if not (isinstance(cost, ast.Name) and cost.id in BOOKED):  # a booked name is judged where it is booked
++                if isinstance(cost, ast.Name) and cost.id in BOOKED:  # judged where it is booked
++                    met.add(callee)
++                else:
+                     site(callee, n, scope.money_value(cost), f"{callee} baseline={ast.unparse(cost) if cost else None}")
+     absent = sorted(SITES - met)
+     if absent:
