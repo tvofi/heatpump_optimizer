@@ -9021,7 +9021,7 @@ def _ro_counted(remember):
 
     def forget_run(minimize, batch, *a, **k):
         if batch is not None and not remember:
-            getattr(batch, "func", batch).__dict__.clear()
+            once.__globals__["_DESCENTS_RUN"].clear()
         return once(minimize, batch, *a, **k)
 
     def forget_column(*a):
