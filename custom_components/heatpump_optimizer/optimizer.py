@@ -4167,7 +4167,7 @@ class HeatPumpOptimizer:
                         self._pv_surplus,
                         h.n_steps,
                         idle=IdleContext(other=dhw_power, caps=idle_caps),
-                        outlook=slot_drivers.WeatherOutlook(h.outdoor_temps, h.comfort_targets, h.dt),
+                        outlook=slot_drivers.WeatherOutlook(h.outdoor_temps, judged.comfort_targets, h.dt),
                     ), h.power_caps_reasons), room, judged.temp_min_bounds, judged.room_lifts),
                     h.space_pins,
                 ),

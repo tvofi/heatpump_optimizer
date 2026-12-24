@@ -11077,6 +11077,12 @@ R.check(
     and _nz_flagged.status == _nz_both[False].status == "optimal",
     f"{_nz_flagged.status} {list(_nz_flagged.zone_temps)}",
 )
+_nz_ahead = [_nz_solve(_nz_opt([_NzSpec(f"w{i}", f"w{i}") for i in range(k)]), n=24) for k in (1, 3)]
+R.check(
+    "the reasons' weather outlook reads the binding group's one target per step: a solve at one and at three groups gives a plan",
+    [(plan.status, len(plan.zone_temps), len(plan.space_reasons)) for plan in _nz_ahead] == [("optimal", 1, 24), ("optimal", 3, 24)],
+    repr([plan.status for plan in _nz_ahead]),
+)
 _nz_step = _nz_both[False].settlement_schedule[5]
 _nz_mid = [0.5 * (track[5] + track[6]) for track in _nz_both[False].zone_temps.values()]
 _nz_so = _nz_opt(_nz_pair(True))
