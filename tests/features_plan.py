@@ -9432,7 +9432,7 @@ _NZ_VALVED = {"mixing_valve_mode": "smart_read", "buffer_tank_volume": 500.0}
 
 
 def _nz_held(opt, out=-5.0):
-    return _dsp_om._thermostat_held_state(opt.model, _NZ_START, _nz_calm(4, out), opt.target)
+    return _dsp_om._level_held_state(opt.model, _NZ_START, _nz_calm(4, out), opt.target)
 
 
 def _nz_steady_kw(opt, targets, out=-5.0):
@@ -9450,11 +9450,34 @@ for _nz_slab, _nz_plant_kw, (_nz_w, _nz_c) in _nz_it.product((False, True), ({},
     _nz_refs[_nz_slab, bool(_nz_plant_kw), _nz_c] = (
         _nz_h.zone_temperatures, round(_nz_kw - _nz_steady_kw(_nz_o, (_nz_w, _nz_c)), 9))
 R.check(
-    "the reference holds each group at its own target and draws the steady need there: direct and slab, "
+    "the level reference holds each group at its own target and draws the steady need there: direct and slab, "
     "valved and not; the house of equal targets is the null",
     all(temps == (21.0, cool) and off == 0.0 for (_, _, cool), (temps, off) in _nz_refs.items()),
     repr(_nz_refs),
 )
+# The booked reference opens settled (ruling 2026-12-24): the stock two floors and the same house stored as two
+# groups book the same day, at the same temperatures. One group, and a house with a group no emitter heats, open level.
+from heatpump_optimizer.zone_groups import legacy_zone_groups as _nz_floors_of  # noqa: E402
+_nz_same = {}
+for _nz_name, _nz_plant_kw in (("none", {}), ("valve", _NZ_VALVED), ("direct slab", {**_NZ_VALVED, "topology_layout": "valve_upper_direct_slab"})):
+    _nz_stock = _DspTP.from_config(_nz_plant(dhw=False, two_zone=True, **_nz_plant_kw))
+    _nz_ends = []
+    for _nz_o in (_DspOpt(_DspTM(_nz_stock), _DspCfg()), _nz_opt(_nz_floors_of(_nz_stock), config=_DspCfg(), two_zone=True, **_nz_plant_kw)):
+        _nz_h = _dsp_om._thermostat_held_state(_nz_o.model, _NZ_START, _nz_calm(4, -5.0), _nz_o.target)
+        _nz_kw, _nz_e = _nz_o._compute_baseline_power(_nz_calm(96, -5.0), _NZ_START, 0.25)
+        _nz_ends.append([_nz_h.upper_floor_temperature, _nz_h.lower_floor_temperature, _nz_h.slab_temperature,
+                         float(_nz_kw.sum()) * 0.25, _nz_e.upper_floor_temperature, _nz_e.lower_floor_temperature])
+    _nz_same[_nz_name] = _nz_ends
+_nz_solo, _nz_dry = _nz_opt([_NzSpec("a", "a", **_nz_emitter(True))]), _nz_opt(
+    [_nz_pair(True)[0], _nz_replace(_nz_pair(True)[1], emitter_share=0.0)])
+R.check(
+    "two floors and the same house as two groups open the reference alike and book the same day, without a valve, "
+    "behind one and around one; one group, and a house with a group that has no emitter, open level",
+    all(np.allclose(stock, groups, atol=1e-3) and abs(stock[0] - stock[1]) > 0.1 for stock, groups in _nz_same.values())
+    and all(_dsp_om._thermostat_held_state(o.model, _NZ_START, _nz_calm(4, -5.0), o.target) == _nz_held(o) for o in (_nz_solo, _nz_dry)),
+    repr(_nz_same),
+)
+
 # One pump feeds both groups in a fixed split, so the reference can keep both only where the split is their needs'.
 _nz_drift = {}
 for _nz_slab in (False, True):

@@ -1104,10 +1104,11 @@ def _thermostat_held_state(
 
     One pump cannot hold both floors at ``target``: started level they drift
     apart, and the saving booked the drift. A two-zone house that needs heat
-    starts where its own step, ``dt`` hours long, would leave it. Zone groups
-    start each at its own target."""
+    starts where its own step, ``dt`` hours long, would leave it, and so does
+    one of zone groups, unless a group has no emitter to settle by."""
     held = _level_held_state(model, state, weather, target)
-    if isinstance(target, tuple) or not (model.params.two_zone_enabled and len(weather.outdoor_temps)):
+    if not (model.params.several_zones and len(weather.outdoor_temps)) or any(
+            group.emitter_share == 0.0 for group in model.params.zone_groups):
         return held
     weather0, k_slab = _first_step_weather(weather), model.params.slab_heat_transfer_floored
     humidity = None if weather.humidity is None else float(weather.humidity[0])
@@ -6350,7 +6351,7 @@ class HeatPumpOptimizer:
         """The reference schedule the solver's starts anchor on. On a two-zone
         house it opens with the floors level (``_level_held_state``), so where
         the booked reference opens moves the saving and no plan (ADR-R12-052)."""
-        if self.model.params.nzone_active or not self.model.params.two_zone_enabled:
+        if not self.model.params.several_zones:
             return baseline_power
         return self._compute_baseline_power(weather, initial_state, dt, comfort_targets, start=_level_held_state(
             self.model, initial_state, weather, _baseline_target(comfort_targets, 0, self.target)))[0]
