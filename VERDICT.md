@@ -1,40 +1,51 @@
-Fix review: blocked 80d94119ea65f630997a2ce6c6a209600090c0c2 architecture-unsound: a pull request that edits only recorded_at turns settled rows back into unsettled ones and passes its own growth; the new self-check builds its repository with a raw git init, which instrument-self-tests refuses; mutant "SEAM_MAP not switched" survives
+Fix review: merge ed38a597b5ef52e09d081ccb682a052ace4159f8
 
-bus-nonce: aced0ca68d38887d3e1333246b5c116b
+bus-nonce: 9936e1bc479e14241d22c700a2a85966
 
-Round 2 of this review. Round 1's three items are resolved at this head; the block below is new.
+pending-ci: gate
 
-## Block
+This is the verdict of `probe/pre-4849-ed38a597` (f73f1ba511), signed after my own reading of its delta: the merge of main has no hand resolution, and the one commit moves the call and its closure rows and changes no rule. I did not repeat its runs or the earlier rounds on the rest of the change. Two checks are red when I sign: `gate`, while CI on this head is unfinished, and `tests / nightly-status`, which reports the last scheduled run.
 
-1. **Rolling `recorded_at` back loosens a settled row, and nothing else reports it.** `unsettled_caps()` decides whether a row is settled from the table at the branch's own `recorded_at`. If a pull request points that field at an older main commit whose table lacks the row, the row reads as landed and not re-recorded, so its cap becomes the measure at its landing, however long ago that was. Driven on this head with this PR taken as main (`ev/rollback_sim.sh`): the pull request adds 260 lines to `optimizer.py` and changes `recorded_at` to `40e513eea4ca`, the parent of the row's landing. No budget number changes.
-   - This head: rc 0, `ok module_excess_loc 21779 <= 21779 [landed at 59b17e97ae1b, not re-recorded since; the table says 21519]` (`ev/rollback_sim_260.log`).
-   - Null control, the merge base's `structure.py` on the same edit: rc 1, `FAIL module_excess_loc 21779 > 21519 (+260)`.
-   - Null control, this head with `recorded_at` untouched (+100 lines): rc 1. With the rollback, the same +100 reads as a gain, rc 2 (`ev/rollback_sim.log`).
-   - `budget_raise_gate.py` on the rollback: rc 0, `the diff raises no cap`. On a control that raises the number itself: rc 1 (`ev/raise_gate.log`). Its schema marks `recorded_at` FREE.
-   - Other rows whose landing measure is looser than today's number: `class_excess_loc` by 2093, `unloaded_package_imports` by 14, `name_kept_members` by 4, `in_function_copies` by 1 (`ev/rollback.log`). I computed these caps and drove only `module_excess_loc` end to end.
-   - To clear it: a row that main's own table already settles must stay settled whatever the branch writes in `recorded_at`. One way is to count a row as settled when either the merge-base table's `recorded_at` or the branch's has it. Add the rollback as a check in `unsettled_row_self_check()`.
+Round 7 of #4849, a delta review from 7da062700f7823dfc4240cdeb405b184e7cea888. The delta is one merge of main (9e8d9ab5f87b0ee0675a2e0323313b6158453bba) and one commit, which moves the run of `unsettled_row_self_check()` from `tests/structure.py`'s counting run to one check in `tests/entities.py`.
 
-2. **The diff turns `instrument-self-tests` red.** `python3 -I tests/throwaway_git.py --check` is rc 0 at the merge base, and rc 1 at this head and on the merge with main: `REFUSE tests/structure.py:4846: subprocess.run(["git", "init", "-q", "-b", "trunk", str(root)],` (`ev/throwaway_git.log`). `selftest_scope.py select` picks `throwaway-git-helper` for this diff (`ev/selftest_scope.log`), so CI will run it.
-   - The refusal has a real effect here. The self-check's git calls inherit the caller's environment, and its scenarios run `update-ref`, `checkout` and `config`. With `GIT_DIR` set, `tests/structure.py` in a disposable clone moved that clone's `HEAD` and `refs/remotes/origin/main` and wrote `merge.ledgermerge.driver` into its config. The merge base's `structure.py` under the same `GIT_DIR` changed none of the three (`ev/gitdir_leak.log`). I found no git hook that runs the script today, so this is latent.
-   - To clear it: build the repository with `throwaway_git_init` and pass the environment it returns to every git call in the scenarios, including those made through `_git_out` and `measure_at_rev`, and re-derive the closure.
+Main merges cleanly: `git merge-tree --write-tree` of this head against main 9f4fa043ef2479bdf117be9265ed451635d18163 is rc 0, tree 4e7430ca4f8850a88c7679dc11849e6a637c382f. The runs below used the merge with the main before it, 7e94959af0a127d22db05755fe12af788637afbf; between the two, only `tests/closures.json` (4 added lines) changed under `tests/`, `tools/policy/`, `tools/merge/`, `.github/` and `custom_components/`.
 
-3. **One surviving mutant that is not equivalent.** Deleting `SEAM_MAP_FILE = tmp_path / "tests" / "seam_map.json"` from `measure_at_rev()` leaves all 47 checks green (`ev/reviewer_mutants.log`, `ev/reviewer_mutants_2.log`). At `2b6c5b876e` the head measures `seam_cut_total` 405; the mutant cannot measure that commit, because it reads the live tree's seam map (`ev/seam_mutant.log`). The body's mutant list does not include this line. Every scenario uses the same empty seam map. To clear it: add a scenario whose base has a different seam map.
+## The delta
 
-## Findings
+- The merge of main is the automatic one: its tree equals what `git merge-tree` writes, with `tests/closures.json` resolved by the ledger driver.
+- No ratchet rule changed. Merged with the same main, `tests/structure.py` at the two heads differs only in the docstring of `unsettled_row_self_check()` and the removed call.
+- The move fixes the red it names. `field_coverage.mjs`, main's own copy, over each head merged with main:
 
-None beyond the block: each item above is for this pull request to settle.
+| | 7da062700f | this head |
+|---|---|---|
+| rc | 1 | 0 |
+| `structure.py` censuses refused | 4 | 0 |
+| summary | read=58 refused=4 | read=62 refused=0 |
+
+- The moved check is not vacuous. With `line = main_line_commit(base, upstream)` changed to `line = base`, a full `tests/entities.py` run fails it (94 rules driven, 8 broken); unmutated it passes. It also refuses an empty result.
+- The check still runs when it should: the `tests/entities.py` closure lists `tests/structure.py`, `tests/structure_budgets.json`, `tests/throwaway_git.py` and `tools/merge/ledger_merge.py`. `tests/closures.json` is main's again.
+- The self-check restores the module paths it changes, so later uses of the module in `tests/entities.py` read the real tree.
+
+## Prior items
+
+The recorded_at swaps that blocked 53fb9802fced404dbf612545f7614d020213d5b3 stay killed. `mutants.py`, unchanged, at this head: the control passes 94 checks and 16 of 16 mutants are killed.
+Carry: dismissed: resolved and re-run at this head
+
+Note: unpinned-neighbours: still open, as the last verdict left it. This delta touches none of those lines, so four commit or table readings in `unsettled_caps()` can still be swapped with every check green. The head is right in each scenario; only the pin is missing. The scenarios are in `ev/swap_sim.py` of `probe/pre-4849-7da06270`, and each must be red with its swap and green without it. No file under `dev/` on main names the destination group, so whoever records this verdict must add the item to its brief.
+Carry: dismissed: the check reads the round 11 roster until main holds round 12, so it refuses R12-LEDGERED-SURVIVORS; sent to dispatch for that brief
+
+Note: root-cause-detectable: the body gives the cause of the red `governance / policy-docs` and its fix, but not the cheaper detector. That is `node tools/policy/field_coverage.mjs`, which reproduces the red locally at 7da062700f. The body should say whether the pre-handoff run is to include it when `tests/structure.py` changes, or refuse that with a reason.
+Carry: dismissed: text of this pull request own body, sent to its opener; nothing in the code depends on it
 
 ## Evidence
 
-- RESULT round 1 item 1, round 1's simulation at this head: `hidden-growth` rc 1, `21599 > 21559 (+40) [PR-local row`; `false-red` rc 0, `21599 <= 21599` (`ev/hidden.log`, `ev/falsered.log`).
-- RESULT round 1 item 2, on #3735's commits: PR head, main after landing and an unrelated pull request are each rc 0 at 21779 (`ev/landing.log`).
-- RESULT round 1 item 3: the `breached=` and ref-order mutants are now killed.
-- RESULT mutants: 15 of my own and an unmutated control that passes 47 checks. 13 are killed and 2 survive: the one in block item 3, and the `_flow_static.cache_clear()` removal, which round 1 judged equivalent. The first log's `breached const` kill was a syntax error in my mutant; the second log has the corrected one, killed by two checks.
-- RESULT head: `python3 tests/structure.py` rc 0, with every row settled (`ev/structure_head.log`).
-- `git merge-tree --write-tree origin/main` at main 6502411cdb is clean.
-- CI: `classify` prints RED on `gate` alone (`ev/classify.log`). That run was cancelled in the queue drain, and it is not a reason for this block. The stand-in `ciproxy/4849-80d94119` reads `VERDICT: FAIL`: its `run.sh` did not finish, and it reports the same `throwaway-git-helper` refusal. It attributes its other five nonzero steps to a replay fault; I did not check those.
-- The diff touches `tests/structure.py`, `tests/closures.json` and one delivery row: no claim file, `VERSION`, manifest, release notes or budget value.
-- The body says `ci_predict.py` predicted no red. I did not re-run it.
-- Not re-derived: the census of the other ten budget tables, the archscore line, the `policy_lint` and `field_coverage` lines, runs A, B, E and F, and the gate run at 5f83b4b901.
-- The simulations and mutants are the reviewer's own instruments. The group names no finder harness.
-- Comms: the inbox held `CMD 1 STOP`, sent 11:04:17Z, saying the result is on origin. This seat claimed its job at 11:41Z and had returned nothing, and the topic is shared with round 1's seat, so I read the command as meant for that seat and finished the review. I sent single heartbeats, not the 10-minute loop.
+- RESULT `tests/entities.py`, this head merged with main: rc 1, 2 of 3294 checks failed. Both are the #1471 window-reader checks, and both print `no github remote on origin`: my clone's origin was a local path. The same two fail in the mutated run. I did not re-run with a GitHub origin, so CI's run settles them.
+- RESULT `tests/entities.py`, same tree, mutated: rc 1, 3 of 3294 failed, the third being the moved check.
+- RESULT `tests/structure.py`: rc 0, STRUCTURE RATCHET PASSED, at this head and merged with main. It drives 84 counting rules, against 178 at the last head; the 94 that left are the 94 `tests/entities.py` drives.
+- RESULT `tests/structure.py` wall time, merged trees run side by side: 83 s at the last head, 55 s at this one.
+- RESULT `throwaway_git.py --check`: rc 0, 0 sites refused.
+- The pull request's diff is `tests/structure.py`, `tests/entities.py` and one delivery row: no claim file, `VERSION`, manifest, notes, budget or closure change. The body names this head and carries nothing forward.
+- The body's rule, `git grep -n -E 'settled_rows|recorded_at' -- tests/structure.py`, still gives three `settled_rows()` callers, all passing main's line.
+- `mutants.py` is an earlier reviewer's. The group names no finder harness.
+- Not run: the scoped gate, archscore, `ci_predict.py`, `census.py`, the earlier simulation scripts (the rules they drive are unchanged) and the body's 63 mutants it says it did not re-run.
+- The body says this merges only on the owner's approving review (P808). This verdict does not replace that.
