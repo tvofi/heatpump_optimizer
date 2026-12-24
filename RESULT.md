@@ -86,7 +86,7 @@ self-test ci-shards rc=0 (0 s, logs/077.log)
 self-test gantt-and-verdict-audit rc=0 (29 s, logs/078.log)
 self-test survivor-list rc=0 (0 s, logs/079.log)
 self-test mutant-router rc=0 (0 s, logs/080.log)
-self-test ci-probe-instrument: NOT RUN
+self-test ci-probe-instrument rc=0 (2 s, logs/081.log)
 self-test ci-predictor: NOT RUN
 self-test prepr: NOT RUN
 self-test open-pr: NOT RUN
