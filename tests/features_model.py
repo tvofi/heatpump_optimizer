@@ -10631,6 +10631,7 @@ with mock.patch.object(_zk_rh, "correlations", lambda calls: np.where(np.eye(len
     _zk_tied = _zk_zl.group_identifiability_report(_zk_ring, _zk_mapped)["collinear_pairs"]
 R.check("... two groups whose calling correlates by exactly the least figure are listed as a pair",
         _zk_tied != [] and {pair["r"] for pair in _zk_tied} == {_zk_zl._PAIR_R}, f"{_zk_tied}")
+R.check("... and a house of no rooms correlates nothing", _zk_rh.correlations({}).shape == (0, 0), f"{_zk_rh.correlations({}).shape}")
 _zk_mean = _zk_zl.group_identifiability_report(_zk_history({"climate.a": (0.03, 1.2, _zk_coin), "climate.b": (0.03, 1.2, lambda i, rng: None if i % 2 else 0.0)}),
                          _zk_groups(1, rooms=[("climate.a", "climate.b")]))["groups"]["g0"]
 R.check("... a group's figures are the mean of its rooms that report, half hour by half hour",

@@ -1328,9 +1328,9 @@ R.check(
     "clip",
 )
 # `ThermalParameters` floors a thermal mass, so the mass gate is driven with a
-# stand-in carrying the three fields the fold reads.
+# stand-in carrying the fields the fold reads.
 _FAB_MASSLESS = _fab_ns(
-    two_zone_enabled=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
+    two_zone_enabled=False, nzone_active=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
 )
 R.check(
     "fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded",

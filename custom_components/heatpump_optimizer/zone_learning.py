@@ -112,9 +112,9 @@ def fold_splits(
 
 
 class _Cycle(NamedTuple):
-    """What one cycle saw: when, and per group the part of its rooms calling, None where unknown."""
+    """What one cycle saw: when, as seconds since 1970, and per group the part of its rooms calling, None where unknown."""
 
-    at: datetime
+    at: float
     calls: tuple[float | None, ...]
     read: tuple[bool, ...]
 
@@ -142,7 +142,7 @@ class GroupWatch:
 
     def close(self, at: datetime) -> None:
         """Keep this cycle's readings as the opening of the interval that starts ``at``."""
-        self.cycles.append(_Cycle(at.astimezone(UTC), self.calls, self.read))
+        self.cycles.append(_Cycle(at.timestamp(), self.calls, self.read))
 
     def hold(self, params: ThermalParameters, start: datetime, end: datetime, report: Mapping[str, Any] | None) -> dict[str, str]:
         """What holds each group's ratio back over an interval (``held_back``), kept for the card's rows."""
@@ -154,20 +154,19 @@ class GroupWatch:
 
         A cycle's calling holds until the next cycle. Unknown in any part is unknown.
         """
-        rows, weights = self._rows(start.astimezone(UTC), end.astimezone(UTC))
+        rows, weights = self._rows(start.timestamp(), end.timestamp())
         if not rows:
             return (None,) * len(self.read), (False,) * len(self.read)
         calls = tuple(None if None in column else float(np.dot(weights, column)) for column in zip(*(c.calls for c in rows)))
         return calls, tuple(a and b for a, b in zip(rows[0].read, self.read))
 
-    def _rows(self, start: datetime, end: datetime) -> tuple[list[_Cycle], np.ndarray]:
+    def _rows(self, start: float, end: float) -> tuple[list[_Cycle], np.ndarray]:
         """The cycles in force from ``start`` to ``end`` and the part of it each holds; none from before the record."""
         opened = max((i for i, c in enumerate(self.cycles) if c.at <= start), default=None)
         if opened is None:
             return [], np.zeros(0)
         rows = [c for i, c in enumerate(self.cycles) if i >= opened and (i <= opened or c.at < end)]
-        edges = [start, *(c.at for c in rows[1:]), end]
-        spans = np.array([(b - a).total_seconds() for a, b in zip(edges, edges[1:])])
+        spans = np.diff([start, *(c.at for c in rows[1:]), end])
         return rows, spans / spans.sum() if spans.sum() > 0.0 else np.eye(len(rows))[-1]
 
 

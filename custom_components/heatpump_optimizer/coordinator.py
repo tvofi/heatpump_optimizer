@@ -3649,7 +3649,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._last_house_sample: ThermalState | None = None
         self._last_house_sample_time: datetime | None = None
         #: Each zone's learned share of the loss, by zone id (``zone_learning``).
-        self._splits: dict[str, zone_learning.Split] = {LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, self._thermal_params.zone_groups)}
+        self._splits: dict[str, zone_learning.Split] = {LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, ctx._thermal_params.zone_groups)}
 
         self._thermal_learning_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass,

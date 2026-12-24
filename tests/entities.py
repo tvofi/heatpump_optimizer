@@ -5605,6 +5605,8 @@ _EC_RESIDUAL = {
                         "rebuilt only by set_thermal_params",
     "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
     "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
+    "zone_learning.py": "swapped compares the outdoor sensor the thermal store recorded with the "
+                        "one in force, both as learner_entities keeps them, not the entry's mapping",
     "wood_fuel.py": "the wood readers also judge the options form's answers, and layer "
                     "the service's overrides on the mapping",
 }
