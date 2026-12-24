@@ -33,3 +33,4 @@
 1798120328 INBOX acked through 4
 1798120371 CKPT STOP obeyed. handoff f07477bfd77220a2243e3d0b3e582499d7c6aa5b, body 3841bb2ed8be5f9e8cf29477117844156693b9d9; unreviewed delta with batch-b f452357c at handoff-wip/r12-fix-m1-input-boundary-work 5c4d6087e840e8b9e43a31a501f7f064c512bd8a (a merge only, scope not finished) snapshot 9af7b513a2a9
 1798120374 HB FINDING for batch C c8956bdb: 1126 unpinned mutation sites against max_unpinned_sites 779 (batch B alone 780), so tests/entities.py 'the unpinned total may only fall' stays red until mutation-autofix pins. SECOND: entities.py 'R12 N-log-flood barrier owners' is red with batch B, on price_model.py series_error calling prices_from_entity_state without an owner; that file is not in this group's diff. Batch C keeps open_meteo's math import
+1798120378 DONE DONE f07477bfd77220a2243e3d0b3e582499d7c6aa5b
