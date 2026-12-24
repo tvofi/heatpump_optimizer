@@ -9,7 +9,8 @@
     "tests/typing_ruler.py"
    ],
    "crash": {
-    "tests/features_model.py": "ZeroDivisionError: division by zero"
+    "tests/features_model.py": "ZeroDivisionError: division by zero",
+    "tests/features_inputs.py": "ZeroDivisionError: division by zero"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -33,7 +34,6 @@
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",

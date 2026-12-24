@@ -1,3 +1,4 @@
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP", "driver": "tests/guard_pins.py", "seconds": 11.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP", "driver": "tests/typing_ruler.py", "seconds": 23.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP", "driver": "tests/features_model.py", "seconds": 18.0, "verdict": "crash", "detail": "ZeroDivisionError: division by zero", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/coordinator.py:5130 CLAMP_DROP", "driver": "tests/features_inputs.py", "seconds": 31.1, "verdict": "crash", "detail": "ZeroDivisionError: division by zero", "rc": 1, "failed": 1, "ended_early": false}
