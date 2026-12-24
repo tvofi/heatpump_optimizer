@@ -1207,6 +1207,8 @@ floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
 and learning starts again from there. Changing a temperature sensor (indoor,
 lower floor, outdoor, supply, buffer or hot water) resets every learner fitted
 on it, because evidence fitted against one sensor says nothing about another.
+One exception: a room heat source keeps its learned surface coefficient and decay
+time when the indoor sensor changes.
 
 ### COP, and the tracking-error gate
 

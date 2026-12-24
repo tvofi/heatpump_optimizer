@@ -2980,6 +2980,7 @@
               "plan_writes_power": "Konfigurert: planen skriver effekten selv, så måleren bare gjentar den",
               "awaiting_probe": "Konfigurert: taksonden har for få prøver ennå",
               "lapsed": "Konfigurert: taksondens måling er for gammel",
+              "contradicted": "Konfigurert: taksondens prøver spriker, så husets last begrenset noen",
               "not_below_configured": "Konfigurert: det målte maksimumet stemmer med den",
               "measured_below_configured": "Målt: pumpen trekker tydelig mindre enn sitt konfigurerte maksimum"
             }

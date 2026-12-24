@@ -24,9 +24,11 @@ divergence"). Re-read on change after every compaction
 
 ## Authority and the mandate
 
-- **Current mandate:** comment 6893738184 on #3394, scope all, until
-  2026-12-15T12:00Z. 2026-11-15: "I hereby extend your mandate until 2026-12-15
-  12:00Z, post a new mandate in canonical form on the tracking issue for me."
+- **Current mandate:** comment 7995383668 on #3394, scope all, until
+  2027-01-15T06:14Z: "MANDATE: agents may approve as tvofi, scope all, from
+  2026-12-23T13:25Z until 2027-01-15T06:14Z". 2026-12-23: "I can not post a
+  comment manually. You have admin rights as tvofi. Post it now verbatim"; the
+  orchestrator posted the agreed text on that order.
   Cite it in every approval posted as tvofi; ask him for an extension at the
   time, never assume one (2026-11-14: "I will extend the mandate when needed").
 - 2026-11-08: "it can still be done by you under the mandate. The mandate means
@@ -158,6 +160,12 @@ orchestrator's.
   cost/benefit that is carried to the start of next round". (The freeze's
   exceptions, local in-round fix and round-end triage are `orchestrator.md`
   section 5's and `proposal-triage.md`'s.)
+- 2026-12-23: "from now on, round 12 has an instrument freeze. All non production
+  code changes that is already in the plan stays, but any new ones not in the
+  plan is fixed with a local overlay and a round end proposal is filed." Reading:
+  in round 12, instrument changes already in the plan proceed; a new instrument
+  change not in the plan is made as a local overlay, and a round-end proposal is
+  filed for it.
 - 2026-11-01: "On any deadlock, you fix it by hand while waiting on the
   permanent fix." 2026-11-13: "For the relay, this repos shape is fix it
   locally, file permanent fix as a proposal".
@@ -221,7 +229,19 @@ orchestrator's.
   parts").
 - 2026-11-13: "All production groups now goes above the cap" (orchestrator's
   context: the soft cap of 20 open pull requests before starting new groups,
-  2026-11-11).
+  2026-11-11). Narrowed by the next two entries.
+- 2026-12-23 (from a verbatim copy noted at 09:21Z): "You have 42 open PRs,
+  way above the soft cap of 20, that means you cannot start work on new
+  unblocked groups except critical path, outside and owner groups. Have an
+  opus seat design a merge drain strategy, including merge order, batching
+  with the merge train, stacking and admin merges with ruleset disable for
+  instrument only errors. Target should be to drain the open PRs within 4
+  hours".
+- 2026-12-23: "Critical path, outside and owner groups are never on hold, they
+  go above the cap".
+- 2026-12-23 (as recorded, from 09:21Z): the drain order: 42 open pull requests
+  against the soft cap of 20, a drain strategy with merge order, batching,
+  stacking and admin merges with ruleset disable for instrument-only errors.
 - 2026-11-11: "Do it, it is already decided and should be built in, no critical
   path, outside or hotfix PR should wait in CI queue"; "Dont do A" (no merging
   on a combined proof with the required-check rule narrowed).
@@ -277,9 +297,20 @@ orchestrator's.
   run is not repeated at the opening (scoped prepr is `fixer.md` step 5's).
 - 2026-11-11: "4. Go with what you recommend" (a finished merge verdict may post
   before CI is green; the train still gates CI).
+- 2026-12-23, about #4780 alone: "If 4780 genuinely was verifiable green, you
+  may admin merge it with ruleset disable".
+- 2026-12-23 (as recorded): cloud tests stand in for GitHub at every step,
+  review start, mint, posting the signed verdict, approval and merge, when
+  GitHub's own run is missing or was cancelled; a GitHub check that concluded
+  failure still needs a named cause.
+- 2026-12-23 (as recorded): wave 1's product group may land before its
+  calculation-count results, and a minor speed regression is fixed in a
+  follow-up pull request.
 
 ## Reviews
 
+- 2026-12-23 (as recorded): he approved the #4838 exemption: a
+  `class-ratchet-red` block does not count toward the three-round rule.
 - 2026-10-04: "in general, blocked review verdicts go back to the original
   fixer."
 - 2026-11-11: "the reviewer has to be fable under the reviewer >= fixer model
@@ -309,6 +340,11 @@ orchestrator's.
 
 ## Seats and models
 
+- 2026-12-23: "to keep your context from compacting to often, you might offload
+  handling the merges to a standing merge seat and dispatches to a dispatch seat
+  (only if needed and helpful)." Reading: the owner suggests, optionally, a
+  standing merge seat for merges and a dispatch seat for dispatches, to limit
+  context compaction; it is not a requirement.
 - 2026-09-17: "the orchestrator should route to sonnet and haiku models where
   reasonable"; 2026-09-24: "only start your opus 5.5 fixers with medium effort".
 - 2026-11-15: "From now on, reserve fable for the most complex, architectural
@@ -461,6 +497,8 @@ tvofi at `2026-12-22T01:26Z` for `R12-DESIGN-REVIEW-READINESS` (design r3
   watch" (2026-11-09): superseded by `orchestrator.md` section 5's dispatch at
   the fixer's push, with `bus.sh dispatch` refusing a red head (2026-11-15).
 - Mandate 6715477401: superseded by 6893738184 (2026-11-15).
+- Mandate 6893738184: expired 2026-12-15T12:00Z; succeeded by 7761231887.
+- Mandate 7761231887: superseded by 7995383668 (2026-12-23).
 - R3's reading of this file in full (2026-11-13) and the card answer "Count it,
   raise the cap (Recommended)" (2026-11-15): superseded by "excluded by the
   corpus but still needs to be re-read on changes" (2026-11-15).
