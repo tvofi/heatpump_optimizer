@@ -89,6 +89,12 @@
   "seconds": 169.8,
   "harmless": "not needed"
  },
+ "tests/features_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 885.4,
+  "harmless": "LIVES"
+ },
  "tests/features_surface.py": {
   "rc": 0,
   "failed": 0,
@@ -112,6 +118,12 @@
   "failed": 0,
   "seconds": 19.7,
   "harmless": "not needed"
+ },
+ "tests/optimality.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 253.0,
+  "harmless": "LIVES"
  },
  "tests/plan_view.py": {
   "rc": 0,

@@ -84,3 +84,7 @@
 22:11:36 harmless comment under tests/optimality.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:16:13 unchanged tests/features.py: rc=0 failed=0 1359s
 22:16:13 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features.py: UnboundLocalError: cannot access local variable 'known' where it is not associated with a value
+22:19:57 unchanged tests/features_plan.py: rc=0 failed=0 885s
+22:19:57 crash only custom_components/heatpump_optimizer/ledger.py:301 BOOLOP under tests/features_plan.py: UnboundLocalError: cannot access local variable 'known' where it is not associated with a value
+22:20:16 unchanged tests/optimality.py: rc=0 failed=0 253s
+22:20:16 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
