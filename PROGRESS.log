@@ -40,3 +40,4 @@
 1798094899 HB alive
 1798095400 CKPT stress green alone; harness_headers running; handoff next snapshot cfaad038cdef
 1798095504 HB alive
+1798095821 CKPT scope lines applied per NOTE 1; prepr scoped running; entities.py on head and on merge with main snapshot 3f8a728cbb3c
