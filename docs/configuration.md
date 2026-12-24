@@ -1414,8 +1414,9 @@ three supply temperatures:
 ```
 
 Both axes must increase, outdoor between -40 and 40 °C, supply between 20 and
-80 °C, and every COP between 1.0 and 10.0. The page refuses a map that breaks
-any of these and names the problem. Between the points the COP is
+80 °C, and every COP between 1.0 and 10.0 and no higher than physics allows
+between its supply and outdoor temperature (the Carnot limit). The page refuses
+a map that breaks any of these and names the problem. Between the points the COP is
 interpolated in both directions (bilinear).
 
 Outside the map:
@@ -1759,7 +1760,7 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 
 | Layout | What it is | Requires | Selectable |
 |---|---|---|---|
-| No mixing valve | Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss | no throttling mixing valve | yes |
+| No mixing valve | Everything the pump makes reaches the emitters, up to what its heating flow ceiling can push into them; the tank is a pass-through with a standing loss | no throttling mixing valve | yes |
 | One tank behind a valve | The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank | a throttling mixing valve | yes |
 | Two tanks, one 4-way valve | A wood tank beside the heat-pump tank; the valve draws wood-first while usable and feeds both floors in parallel. With the DHW coil option, the hot water tank is drawn off the wood tank too | a throttling valve, two zones and a wood-tank probe, top or bottom | yes |
 | Valve on the radiators, slab fed direct | Only the radiator circuit sits behind the valve; the slab drinks raw tank water | a throttling valve, two zones, and no wood-tank probe | yes |
