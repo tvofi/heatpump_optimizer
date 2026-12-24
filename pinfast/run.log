@@ -46,3 +46,6 @@
 18:47:07 unchanged tests/features_model.py: rc=0 failed=0 166s traced
 18:47:21 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
 18:47:44 unchanged tests/finite_boundary.py: rc=0 failed=0 203s traced
+18:48:07 harmless comment under tests/features_actuation.py: LIVES 10s
+18:48:07 KILLED custom_components/heatpump_optimizer/issues.py:100 GUARD_OFF by tests/features_actuation.py (10s): cooling return, lagged: null control: the select still Cooling, the tick writes nothing and raises the kept-cooling repair; Heating then clears it and the ON la
+18:48:19 harmless comment under tests/guard_pins.py: LIVES 16s
