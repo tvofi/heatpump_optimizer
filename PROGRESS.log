@@ -4,3 +4,4 @@
 1798108169 CKPT stage 1 is on the study branch now (the previous line was early: that push had been stopped by a false leak alarm) snapshot 23bb5f4ed4d7
 1798108298 HB alive
 1798108303 INBOX acked through 1
+1798108522 HB stage 2 extractor under test, stage 3 collection running
