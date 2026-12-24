@@ -15,3 +15,4 @@
 1798074150 CKPT r12 4809 run: gate still in entities.py, waiting snapshot 69e55c065e3f
 1798074274 HB alive
 1798074879 HB alive
+1798075232 CKPT r12 4809 run: gate in stress.py, waiting snapshot fa5dcfc17052
