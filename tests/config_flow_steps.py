@@ -9621,16 +9621,17 @@ def stored_options_of_the_wrong_type() -> None:
 
     # The measured quiet-window ceiling, off a compressor-frequency reading.
     def states(entity_id):
-        return FakeState("60") if entity_id == "sensor.hz" else None
+        return {"sensor.hz": FakeState("60"), "switch.silent": FakeState("on")}.get(entity_id)
+    silent = {const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent", const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}
     for key in (const.CONF_COMPRESSOR_FREQ_MIN_HZ, const.CONF_COMPRESSOR_FREQ_MAX_HZ):
         def ceiling(v, key=key):
             return quiet_windows.measured_ceiling_kw(
-                {key: v, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0)
+                {key: v, **silent}, states, 9.0)
         same(ceiling, quiet_windows.measured_ceiling_kw(
-            {const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, states, 9.0),
+            silent, states, 9.0),
              f"quiet_windows.measured_ceiling_kw on stored {key}")
     hz = quiet_windows.measured_ceiling_kw(
-        {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0, const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"},
+        {const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0, **silent},
         states, 9.0)
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored max Hz scales the ceiling",
             hz is not None and abs(hz - 4.5) < 1e-9, f"{hz!r}")

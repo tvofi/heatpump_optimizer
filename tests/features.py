@@ -36670,14 +36670,15 @@ R.check(
     f"{0 if _qw_one.actions is None else int(np.sum(_qw_one.actions == _QW_S))}",
 )
 # Measured power preferred (ask 3): a power entity in W, a frequency
-# reading scaled by its range -- each INSTEAD of the configured fraction.
+# reading scaled by its range -- each INSTEAD of the configured fraction
+# while the pump's silent switch reads on.
 # Figures sit above the floor (0.6 of the 5 kW nameplate here), because
 # the floor holds for a measured figure exactly as for a configured one.
 _qw_meas_w = _qw.compose(
     None,
     {_QW_LIMITED: "switch.n", _QW_SILENT: "22:00-06:00", _QW_FRAC: 0.3,
      _QW_POWER: "sensor.hp_power"},
-    _qw_states({"sensor.hp_power": FakeState("3500", unit="W")}),
+    _qw_states({"sensor.hp_power": FakeState("3500", unit="W"), "switch.n": FakeState("on")}),
     _g4_eve, 96, 0.25, 5.0,
 )
 _qw_meas_hz = _qw.compose(
@@ -36685,7 +36686,7 @@ _qw_meas_hz = _qw.compose(
     {_QW_LIMITED: "switch.n", _QW_SILENT: "22:00-06:00", _QW_FRAC: 0.3,
      _g4_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hp_hz",
      _g4_const.CONF_COMPRESSOR_FREQ_MAX_HZ: 120.0},
-    _qw_states({"sensor.hp_hz": FakeState("90")}),
+    _qw_states({"sensor.hp_hz": FakeState("90"), "switch.n": FakeState("on")}),
     _g4_eve, 96, 0.25, 5.0,
 )
 R.check(
@@ -69448,35 +69449,28 @@ R.check(
 
 from heatpump_optimizer import quiet_windows as _pa_qw  # noqa: E402
 
-_pa_qw_seen: list[str] = []
-
-
-def _pa_qw_get(entity_id):
-    _pa_qw_seen.append(entity_id)
-    return None
-
-
 _pa_qw_cfg = {
     "quiet_silent_windows": "06:00-08:00",
     "heat_pump_capacity_limited_entity": "switch.pump_night_mode",
     "silent_mode_power_fraction": 0.7,
+    "heat_pump_power_entity": "sensor.pump_power",
 }
-_pa_qw_caps = _pa_qw.compose(
-    None, _pa_qw_cfg, _pa_qw_get, _PA_T0, 8, 0.25, 3.0,
-)
-_pa_qw_power_seen: list[str] = []
-_pa_qw.compose(
-    None,
-    {**_pa_qw_cfg, "heat_pump_power_entity": "sensor.pump_power"},
-    lambda entity_id: _pa_qw_power_seen.append(entity_id) or None,
-    _PA_T0, 8, 0.25, 3.0,
-)
+
+
+def _pa_qw_cap(switch, power=None):
+    """The window's cap on a 3 kW pump whose silent switch reads ``switch`` and whose meter reads ``power`` kW."""
+    states = {"switch.pump_night_mode": None if switch is None else FakeState(switch),
+              "sensor.pump_power": None if power is None else FakeState(power, unit="kW")}
+    caps = _pa_qw.compose(None, _pa_qw_cfg, states.get, _PA_T0, 8, 0.25, 3.0).caps
+    return None if caps is None else round(float(caps[0]), 6)
+
+
+_pa_qw_unmet = [_pa_qw_cap(s) for s in ("on", "off", "unknown", None)]
+_pa_qw_metered = [_pa_qw_cap(s, "2.5") for s in ("on", "off", "unknown", None)]
 R.check(
-    "the live silent-switch reading is not an input to the plan's ceiling",
-    _pa_qw_caps.caps is not None
-    and "switch.pump_night_mode" not in _pa_qw_seen
-    and "sensor.pump_power" in _pa_qw_power_seen,
-    f"seen {_pa_qw_seen} power {_pa_qw_power_seen} caps {_pa_qw_caps.caps}",
+    "the silent switch's reading never drops the window's cap; it only says whether the meter measures silent mode",
+    _pa_qw_unmet == [2.1] * 4 and _pa_qw_metered == [2.5, 2.1, 2.1, 2.1],
+    f"unmetered {_pa_qw_unmet} metered {_pa_qw_metered}",
 )
 
 # ---------------------------------------------------------------------------
