@@ -655,7 +655,7 @@ def schedule_backfill(
 
 def on_ledger_loaded(
     hass: HomeAssistant,
-    entry: Any,
+    entry: HeatPumpOptimizerConfigEntry,
     ledger: MonthlyLedger,
     fee_schedule_fn: Callable[[], GridFeeSchedule],
     on_save: Callable[[], Any],
