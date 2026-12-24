@@ -8878,9 +8878,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "fix/r12-fix-nzone-schema",
-    "commit": "2d9479b74e15db7a5bca0523d4694e53dc01b3b5",
+    "commit": "dba91e161cc472ff6facc03a0b9c72c77ed44413",
     "last_step": null,
     "next_step": "dispatch when its after edges have merged (revision 7)",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)",
@@ -10203,9 +10203,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "fix/r12-fix-money-hybrid-f",
-    "commit": null,
+    "commit": "e5f718e3c0f487e395a31d08f01776f5b3a6401c",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4911,
@@ -10278,7 +10278,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-fix-plant-shape-f-p2",
-    "commit": "1a9285d3d9af805f185e58afab0afbb2e6dfa2af",
+    "commit": "da253ec1f38a6422eb29eceaa6590088eb7403ce",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4908,
