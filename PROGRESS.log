@@ -1,3 +1,4 @@
 1798083148 INIT r12-designreview-nzone-solver
 1798083151 HB alive
 1798083364 CKPT spike, kernel table and ratchet claims reproduced snapshot 8ddd5e63ccdd
+1798083459 CKPT offset-after-clamp fault measured; missed reference sites found snapshot 5be45c062056
