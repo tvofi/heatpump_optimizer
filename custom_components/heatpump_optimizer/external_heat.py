@@ -7,7 +7,9 @@ mistake the optimizer can make, and nothing else in the integration stops it.
 Everything here is inferred from sensors that already exist; no new hardware is
 required. Three signals are used:
 
-* the DHW or buffer tank warming while the compressor is not running,
+* the DHW or buffer tank warming while a power meter or a compressor-frequency
+  sensor shows the compressor off (with neither, a rise the pump could have
+  made itself is evidence of nothing),
 * the tank warming faster than the compressor could possibly manage, which
   catches the case where the heat pump happens to be running too,
 * an explicit user-provided entity (a flue thermostat, a stove switch), which
@@ -142,6 +144,8 @@ class ExternalHeatObservation:
     commanded_power_kw: float = 0.0
     #: What the pump actually drew, kW electrical, when a meter exists.
     measured_power_kw: float | None = None
+    #: The compressor-frequency sensor's running class, ``None`` without a reading.
+    compressor_on: bool | None = None
     #: Fastest rise the heat pump itself could produce in each tank, °C/h.
     dhw_max_rise_c_per_h: float | None = None
     buffer_max_rise_c_per_h: float | None = None
@@ -168,6 +172,20 @@ class ExternalHeatObservation:
     #: ``None``: no plant given or no heat known, so no pump-origin heat.
     plant: ThermalParameters | None = None
     pump_heat_kw: float | None = None
+
+    def pump_idle(self, idle_kw: float) -> bool | None:
+        """Whether the compressor is off, or ``None`` when nothing measured says.
+
+        Only a measurement answers "off": the meter, else the compressor
+        frequency. A plan that commands nothing does not, because a heat pump
+        running on its own internal logic heats the tank all the same. A plan
+        that commands a draw still reads as running.
+        """
+        if self.measured_power_kw is not None:
+            return self.measured_power_kw <= idle_kw
+        if self.compressor_on is not None:
+            return not self.compressor_on
+        return False if self.commanded_power_kw > idle_kw else None
 
 
 def pump_origin_after(prev_kwh: float, prev_e: float | None, e: float, coupling_kw: float, dt_h: float) -> float:
@@ -344,18 +362,6 @@ class ExternalHeatDetector:
             return None, sample
         return (float(value) - previous[1]) / dt_h, sample
 
-    def _pump_idle(self, obs: ExternalHeatObservation) -> bool:
-        """Whether the compressor is off.
-
-        The measured draw is used when available precisely because the
-        commanded value is the assumption that breaks here: a heat pump running
-        on its own internal logic, or a plan that has already been overridden,
-        makes "commanded" say nothing about reality.
-        """
-        if obs.measured_power_kw is not None:
-            return obs.measured_power_kw <= self.config.idle_power_kw
-        return obs.commanded_power_kw <= self.config.idle_power_kw
-
     # -- main entry point ---------------------------------------------------
 
     def update(self, obs: ExternalHeatObservation) -> ExternalHeatState:
@@ -393,7 +399,7 @@ class ExternalHeatDetector:
                 self._deactivate(obs.now, source="entity")
             return self.state
 
-        evidence = self._collect_evidence(obs, dhw_rate, buffer_rate)
+        evidence, undecided = self._collect_evidence(obs, dhw_rate, buffer_rate)
 
         if evidence:
             self._confirmations += 1
@@ -407,8 +413,10 @@ class ExternalHeatDetector:
             state.source = "pending"
             return self.state
 
-        self._releases += 1
-        self._confirmations = 0
+        # A rise nobody can attribute is neither a confirmation nor a release.
+        if not undecided:
+            self._releases += 1
+            self._confirmations = 0
         if state.active and self._releases >= cfg.release_samples:
             self._deactivate(obs.now, source="inferred")
         elif not state.active:
@@ -420,10 +428,16 @@ class ExternalHeatDetector:
         obs: ExternalHeatObservation,
         dhw_rate: float | None,
         buffer_rate: float | None,
-    ) -> list[str]:
+    ) -> tuple[list[str], bool]:
+        """The evidence of outside heat, and whether a rise could not be attributed.
+
+        A rise past what the pump can deliver is evidence whether it runs or not;
+        a slower one is evidence only with the compressor known to be off.
+        """
         cfg = self.config
+        undecided = False
         evidence: list[str] = []
-        idle = self._pump_idle(obs)
+        idle = obs.pump_idle(cfg.idle_power_kw)
 
         for name, rate, ceiling, refused in (
             ("DHW tank", dhw_rate, obs.dhw_max_rise_c_per_h, obs.dhw_rise_refused),
@@ -442,7 +456,8 @@ class ExternalHeatDetector:
                         f"{name} rising {rate:.1f} °C/h, beyond the "
                         f"{ceiling:.1f} °C/h the heat pump can deliver"
                     )
-        return evidence
+            undecided = undecided or idle is None
+        return evidence, undecided
 
     # -- displacement (item 28) --------------------------------------------
 

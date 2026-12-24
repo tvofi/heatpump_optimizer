@@ -206,11 +206,11 @@ from .inputs import (
     reading_price,
     setpoint_grid,
     stale_summary,
-    state_power_kw,
     state_unit,
     step_bounds,
     temperature_c,
     write_setpoint_c,
+    record_secondary,
 )
 from .external_heat import (
     ExternalHeatConfig,
@@ -332,7 +332,7 @@ from .legionella import LegionellaGuard
 from .disinfection import DisinfectionSwitch
 from .curve_learning import CurveLearner, worst_zone_margin_k
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
-from .drift import utc_shift
+from .drift import not_ahead, utc_shift
 from .drift import Cusum, EvidenceLog, comparable_ts, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
@@ -4822,6 +4822,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         observation = ExternalHeatObservation(
             now=now, dhw_temp=dhw.ok_value, buffer_temp=buffer.ok_value,
             commanded_power_kw=self._commanded_power(), measured_power_kw=self._measured_power,
+            compressor_on=running_signal.compressor_on(ctx._config.compressor_freq_sensor, self.hass.states.get, reader),
             dhw_max_rise_c_per_h=self._max_pump_rise("dhw"), buffer_max_rise_c_per_h=self._max_pump_rise("buffer"),
             override=self._external_heat_override(reader),
             outlet_temp=reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY).ok_value,
@@ -5981,6 +5982,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         that are then persisted.
         """
         ctx = getattr(self, "_ctx", self)
+        self._last_optimization = not_ahead(self._last_optimization, dt_util.now())
         reader = _live_reader(self)
         self.currency = figure_currency(self.hass, price_feed(ctx._config), self.currency)
         # Read onto a copy, published whole before the first reader below;
@@ -6007,9 +6009,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
         loop_stopped = slab_seed.loop_stopped(reader)
-        if floor_return.ok:
-            self._floor_return_temp = floor_return.value
-            slab_seed.seed(self._thermal_model, state, floor_return.value, self._pump_signals, loop_stopped)
+        self._floor_return_temp = floor_return.ok_value  # a lost probe clears (D1-s2-04), and seeds nothing
+        slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, loop_stopped)
 
         # The lower zone: only a thermometer carries information about it (the floor return is
         # WATER, 3-9 K above the air, and seeds the slab above). Without one the room temperature
@@ -6095,7 +6096,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # ``_learning_frozen``, which consults these.
         _mode_now = dt_util.now()
         _last_good_age = (
-            # #1299: UTC instants — a shared ZoneInfo subtracts as wall clocks.
             _utc_age_seconds(_mode_now, self._pump_mode_last_good_at) / 60.0
             if self._pump_mode_last_good_at is not None
             else None
@@ -6128,8 +6128,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
 
-        if GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY:
-            reader.read(CONF_GRID_FEE_ENTITY)
+        record_secondary(reader, ctx._config, hybrid=hybrid_source.configured(ctx._config),
+                         live_fee=GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY)
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
@@ -6708,7 +6708,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Humidity keeps the entity's value where Open-Meteo has none;
         # snowfall has no entity fallback — no data reads as no snow.
         snowfall = [0.0] * n_steps
-        overlay_humidity_snow(self._open_meteo, humidity, snowfall, utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset), timedelta(minutes=PLAN_STEP_MINUTES))
+        overlay_humidity_snow(self._open_meteo, humidity, snowfall, midnight, FORECAST_STEP, step_offset)
 
         raw_precip = precip_array = np.array(precipitation[:n_steps], dtype=float)
         snow_array = np.array(snowfall[:n_steps], dtype=float)
@@ -6995,10 +6995,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Minutes since the last successful solve; None before the first."""
         if self._last_optimization is None:
             return None
-        # #1299: UTC instants — a shared ZoneInfo subtracts as wall clocks.
-        return max(
-            0.0, _utc_age_seconds(dt_util.now(), self._last_optimization) / 60.0
-        )
+        return max(0.0, _utc_age_seconds(dt_util.now(), self._last_optimization) / 60.0)
 
     def _plan_is_stale(self) -> bool:
         """True when the plan is older than three solve cycles (min 90 min)."""
@@ -7925,7 +7922,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         fuse = self._fuse_kw()
         if not tariff.enabled and fuse is None:
             return
-        kw = state_power_kw(new_state)
+        house, pump = ctx._config.house_power_entity, ctx._config.heat_pump_power_entity
+        # The event's own state, under the rules every other meter read has (#4490).
+        kw = entry_reader(StateLookupHass(lambda _id: new_state), ctx._config, now=dt_util.utcnow).read_state_power_kw(
+            CONF_HOUSE_POWER_ENTITY if house else CONF_POWER_ENTITY, entity_id=str(house or pump), sign="signed")
         if kw is None:
             return
 

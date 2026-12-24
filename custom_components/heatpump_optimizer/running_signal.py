@@ -45,7 +45,7 @@ from .const import CONF_POWER_ENTITY
 from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .freq_control import resolve_reading
-from .inputs import entry_reader
+from .inputs import InputReader, entry_reader
 
 #: ``() -> (frequency Hz, power kW, threshold kW, by frequency)``, the
 #: arguments of ``wear.compressor_running``.
@@ -98,6 +98,11 @@ def source(
         return None, kw, threshold_kw(), False
 
     return sensor or meter, reader
+
+
+def compressor_on(sensor: str | None, get_state: Callable[[str], Any], reader: InputReader) -> bool | None:
+    """Whether the compressor-frequency ``sensor`` reads running now; ``None`` without a usable reading."""
+    return wear.compressor_running(resolve_reading(None, sensor, get_state, 0.0, 0.0, reader=reader)[0], None, None, True)
 
 
 def attach(sig: Signal, entity: str | None, reader: Reader) -> None:

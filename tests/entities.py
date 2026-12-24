@@ -6367,10 +6367,8 @@ R.check(
 )
 
 # The floor return is the case availability exists for: a sensor that WAS
-# configured and has stopped reporting. The coordinator holds the last good
-# number -- 27.5 all spring -- so only the reading flag can tell the two
-# apart, and the climate attribute has to read the flag rather than test the
-# value for None.
+# configured and has stopped reporting. The coordinator clears the number with
+# the reading (D1-s2-04), so no consumer meets 27.5 all spring.
 _d801_stale_hass, _d801_stale_entry, _d801_stale_coord = _d801_coordinator(
     {**_FLOW_CONFIG, const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.ret"}
 )
@@ -6390,12 +6388,12 @@ try:
 finally:
     dt_util.freeze(None)
 R.check(
-    "a stale floor return still publishes its last number in the payload",
-    _d801_stale_data.get("floor_return_temperature") == 27.5,
+    "a stale floor return publishes no number in the payload",
+    _d801_stale_data.get("floor_return_temperature") is None,
     f'{_d801_stale_data.get("floor_return_temperature")!r}',
 )
 R.check(
-    "but the climate attribute reports it as unknown, not as current",
+    "and the climate attribute reports it as unknown, not as current",
     _climate_platform.HeatPumpOptimizerClimate(
         FakeCoordinator(_d801_stale_data), ENTRY
     ).extra_state_attributes.get("floor_return_temperature")

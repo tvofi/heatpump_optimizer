@@ -3580,7 +3580,7 @@ R.check(
 
 def _ifc_overlay(client):
     hum, snow = [33.0, 33.0], [7.0, 7.0]
-    _ifc_om.overlay_humidity_snow(client, hum, snow, [T0, T0 + timedelta(minutes=15)], timedelta(minutes=15))
+    _ifc_om.overlay_humidity_snow(client, hum, snow, T0, timedelta(minutes=15), 0)
     return hum, snow
 
 
