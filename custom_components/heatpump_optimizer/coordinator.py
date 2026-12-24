@@ -2512,17 +2512,9 @@ def _store_diagnosis(coord: "HeatPumpOptimizerCoordinator", report: DiagnosisRep
 
 
 def _sim_coldest(plan: OptimizationResult, params: ThermalParameters) -> float | None:
-    """Lowest temperature the plan actually reaches, in any zone an emitter heats."""
-    series = [
-        s
-        for s in (
-            *(plan.zone_temps.get(group.group_id) for group in params.zone_groups if group.emitter_share > 0.0),
-            plan.upper_temp_trajectory,
-            plan.lower_temp_trajectory,
-            plan.room_temp_trajectory,
-        )
-        if s
-    ]
+    """Lowest temperature the plan actually reaches: in either floor and the room, or in any zone group an emitter heats."""
+    heated = [plan.zone_temps.get(group.group_id) for group in params.zone_groups if group.emitter_share > 0.0]
+    series = [s for s in heated or (plan.upper_temp_trajectory, plan.lower_temp_trajectory, plan.room_temp_trajectory) if s]
     return round(min(min(s) for s in series), 2) if series else None
 
 

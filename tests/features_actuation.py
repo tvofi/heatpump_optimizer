@@ -6849,13 +6849,13 @@ R.check("the cut listens to the first group's target; any other heated group und
                      "the first on its own target": None}
         and _zr_cut(_zr_coord((_zr_replace(_ZR_THREE[1], group_id="a"),), (19.5,)), 19.6, plan=19.0) == "cut"
         and _zr_ec._planned_room(None, _ZR_NOW, True) == [], str(_zr_cuts))
-_zr_far = {"room_temp_trajectory": [20.0], "upper_temp_trajectory": [], "lower_temp_trajectory": []}
+_zr_far = {"room_temp_trajectory": [20.0], "upper_temp_trajectory": [20.5], "lower_temp_trajectory": [19.5]}  # with groups, the first two
 _zr_low = []
-for _zr_groups, _zr_temps in ((_ZR_THREE, {"a": [20.5], "b": [18.2, 18.4], "c": [3.0]}), (_ZR_THREE, {"a": [20.5], "b": [20.2], "c": [3.0]}), ((), {})):
+for _zr_groups, _zr_temps in ((_ZR_THREE, {"a": [20.5], "b": [18.2, 18.4], "c": [3.0]}), (_ZR_THREE, {"a": [20.5], "b": [20.2], "c": [3.0]}), (_ZR_THREE[::2], {"a": [20.5], "c": [19.5]}), ((), {})):
     _zr_far["zone_temps"], _zr_params = _zr_temps, _zr_coord(_zr_groups)._ctx._thermal_params
     _zr_low.append(_zr_cm._sim_coldest(SimpleNamespace(**_zr_far), *[_zr_params][:_zr_cm._sim_coldest.__code__.co_argcount - 1]))
-R.check("a what-if's coldest figure is the coldest of the heated groups and the house, never the unheated store",
-        _zr_low == [18.2, 20.0, 20.0], str(_zr_low))
+R.check("a what-if's coldest figure is the coldest of the heated groups, never the unheated store, and without groups of both floors and the room",
+        _zr_low == [18.2, 20.2, 20.5, 19.5], str(_zr_low))
 _zr_floor_cfg = {"two_zone_mode": "on", "upper_floor_heat_loss": 0.12, "lower_floor_heat_loss": 0.18}
 _zr_house = [_zr_coord(groups, zones, **more) for groups, zones, more in (
     ((), None, {}), ((_zr_one,), (21.5,), {}), ((), None, _zr_floor_cfg), (_ZR_THREE, _ZR_WARM, _zr_floor_cfg))]
@@ -6908,10 +6908,16 @@ R.check("a factory reset of a house of groups keeps its two floors, from which t
 _ca_dt.freeze(None)
 
 
+async def _zr_solved(_hass, _optimizer, inputs):
+    """A plan that heats from its first step, in place of the solve."""
+    return _r11ar_plan("ssssssss", inputs.start_time)
+
+
 async def _zr_calls(groups):
-    """Every entity a call reached through a cycle, a cut, a reload's unload and the end of its grace."""
-    hass, entry, coord, _landed = await _lc_setup(zone_groups=_zr_zg.serialize_zone_groups(groups))
-    await coord._async_update_data()
+    """Every entity a call reached through a cycle, a cut, a reload's unload and the end of its grace; the groups that ran."""
+    with _zr_mock.patch.object(_zr_cm, "_await_optimize", _zr_solved):
+        hass, entry, coord, _landed = await _lc_setup(zone_groups=_zr_zg.serialize_zone_groups(groups))
+        await coord._async_update_data()
     await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
     await _lc_cut(hass, entry, coord)
     await _lc_unload(hass, entry, final=False)
