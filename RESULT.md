@@ -67,4 +67,4 @@ stress rc=1 (945 s, logs/001.log)
     | 4 of 136 STRESS CHECKS FAILED
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 REASON: stress rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [winter/tariff+cycle at 296.1x its reference vs its own budget 207.3x (recorded 69.1x x 3); confirmed at median 254.9x over 3 re-solves (min 250.0x, max 266.1x); winter/tariff+pv+cycle at 280.9x its reference vs its ow
-VERDICT: INCOMPLETE
+VERDICT: FAIL
