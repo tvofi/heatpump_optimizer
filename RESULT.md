@@ -11,7 +11,7 @@ physics_metamorphic rc=0 (8 s, logs/002.log)
 guard_pins rc=0 (14 s, logs/003.log)
 doc_claims rc=0 (405 s, logs/004.log)
 typing_ruler_mypy rc=1 (0 s, logs/005.log)
-optimality: NOT RUN
+optimality: NOT RUN to its end yet: running for 3 min, last line: ok   DHW no-batch control (two_zone=False): every DHW step inside the model's own power bounds
 finite_boundary: NOT RUN
 
     FAIL mypy is pinned at 2.4.1  [found nothing]

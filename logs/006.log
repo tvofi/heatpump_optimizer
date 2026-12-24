@@ -1,0 +1,50 @@
+
+=== Optimality floor ===
+
+-- two_zone=False
+ optimizer : cost   23.28  room 17.06-20.91  viol 0.000
+  ok   optimizer plan meets the comfort floor
+  ok   space base (two_zone=False): one finite schedule entry per horizon step
+  ok   space base (two_zone=False): every step inside the model's own power bounds
+  ok   space base (two_zone=False): the plan holds the comfort floor
+ greedy    : cost   23.28  room 17.06-20.91  viol 0.000
+  ok   greedy same-energy challenger does not rout the optimizer
+ random    : 0/300 comfort-safe perturbations cheaper; best   23.28
+  ok   no perturbation finds a materially cheaper comfort-safe plan
+  ok   the batched-FD jac reproduces scipy's own gradient path exactly
+  ok   space no-batch control (two_zone=False): one finite schedule entry per horizon step
+  ok   space no-batch control (two_zone=False): every step inside the model's own power bounds
+  ok   space no-batch control (two_zone=False): the plan holds the comfort floor
+
+-- two_zone=True
+ optimizer : cost   59.10  room 17.65-21.48  viol 0.000
+  ok   optimizer plan meets the comfort floor
+  ok   space base (two_zone=True): one finite schedule entry per horizon step
+  ok   space base (two_zone=True): every step inside the model's own power bounds
+  ok   space base (two_zone=True): the plan holds the comfort floor
+ greedy    : cost   57.85  room 17.30-21.57  viol 0.000
+  ok   greedy same-energy challenger does not rout the optimizer
+ random    : 2/300 comfort-safe perturbations cheaper; best   58.14
+  ok   no perturbation finds a materially cheaper comfort-safe plan
+ starved  : cost   64.92  viol 0.000
+  ok   the production iteration budget buys a materially better plan
+  ok   space starved-budget arm (two_zone=True): one finite schedule entry per horizon step
+  ok   space starved-budget arm (two_zone=True): every step inside the model's own power bounds
+  ok   space starved-budget arm (two_zone=True): the plan holds the comfort floor
+  ok   the batched-FD jac reproduces scipy's own gradient path exactly
+  ok   space no-batch control (two_zone=True): one finite schedule entry per horizon step
+  ok   space no-batch control (two_zone=True): every step inside the model's own power bounds
+  ok   space no-batch control (two_zone=True): the plan holds the comfort floor
+
+-- batched-FD jac on DHW-enabled solves (D9-01)
+  ok   DHW-enabled batched-FD jac matches scipy's gradient path (two_zone=False)
+  ok   DHW base (two_zone=False): one finite schedule entry per horizon step
+  ok   DHW base (two_zone=False): every step inside the model's own power bounds
+  ok   DHW base (two_zone=False): the plan holds the comfort floor
+  ok   DHW base (two_zone=False): one finite DHW entry per horizon step
+  ok   DHW base (two_zone=False): every DHW step inside the model's own power bounds
+  ok   DHW no-batch control (two_zone=False): one finite schedule entry per horizon step
+  ok   DHW no-batch control (two_zone=False): every step inside the model's own power bounds
+  ok   DHW no-batch control (two_zone=False): the plan holds the comfort floor
+  ok   DHW no-batch control (two_zone=False): one finite DHW entry per horizon step
+  ok   DHW no-batch control (two_zone=False): every DHW step inside the model's own power bounds
