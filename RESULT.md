@@ -1,4 +1,3 @@
-VERDICT: INCOMPLETE
 head=0437a8e4b41f43930f3579ec0a1f9dbbdd0ef058
 main=d38f3c78617cb8970231010a68a910e42bffddb5
 Run: ten steps of governance.yml job instrument-self-tests (PART test, selftail); event treated as pull_request.
@@ -16,3 +15,4 @@ Show the supervised beat refusing its own fixtures rc=0 (0 s)
 Show the PR updater (delivery_row.sh's and pr_args.sh's self-tests) refusing its own fixtures rc=0 (145 s)
 Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures rc=0 (16 s)
 Show the self-test scope refusing each mutant of its trace rules rc=0 (41 s)
+VERDICT: PART-PASS selftail
