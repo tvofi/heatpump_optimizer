@@ -1,0 +1,14 @@
+[
+ "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._apply_learner_payloads GUARD_OFF 9b5aed8b",
+ "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND b88c3911",
+ "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._interval_space_power CLAMP_DROP 188d58a2",
+ "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._raise_cop_issue CMP_BOUND 511903e0",
+ "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._track_curve_comfort BOOLOP 3000b211",
+ "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state GUARD_OFF 9c898f3b",
+ "custom_components/heatpump_optimizer/coordinator.py:_fold_flow_lift CMP_BOUND 534cc99e",
+ "custom_components/heatpump_optimizer/coordinator.py:_learned_pairs RETURN_DEL 19f290f2",
+ "custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.apply_draws GUARD_OFF 30d1e943",
+ "custom_components/heatpump_optimizer/pump_signals.py:PumpElectricHeat.split_draw GUARD_OFF b883fdde",
+ "custom_components/heatpump_optimizer/room_record.py:_flush GUARD_OFF 333fb566",
+ "custom_components/heatpump_optimizer/store.py:QuarantiningStore.async_save GUARD_OFF 3ee40925"
+]
