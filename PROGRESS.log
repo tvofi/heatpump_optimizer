@@ -2,3 +2,4 @@
 1798144531 HB alive
 1798144648 CKPT checked out head 2566b9b8 detached, full history fetched snapshot 99b260d39481
 1798145135 HB alive
+1798145669 CKPT entities.py running; still waiting on the detached run snapshot 897ff26823f7
