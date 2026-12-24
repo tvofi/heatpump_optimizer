@@ -552,14 +552,27 @@ def _fb_draw_kw(hz):
     return 0.0 if hz <= 0 else 0.5 + (hz - 26.0) * 0.0269
 
 
+def _fb_meter(coord, minute, meter, drawn, held):
+    """What a meter ``(kind, every, phase)`` reads in ``minute`` and its state object: it reports every ``every``
+    minutes, at ``phase``, and in between keeps its value (``hold``) or is unavailable (``gone``). ``held``: its last report."""
+    kind, every, phase = meter
+    if minute % every == phase:
+        held[:] = [drawn, _FB_T0 + timedelta(minutes=minute)]
+    value = held[0] if kind == "hold" or minute % every == phase else None
+    coord.hass.states.set("sensor.fb_power", FakeState("unavailable" if value is None else str(value), unit="kW",
+                                                       last_updated=held[1] - timedelta(seconds=1), last_reported=held[1]))
+    return value
+
+
 def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert_at=None,
-            defrost=(), seed=7, **coord_kw):
+            defrost=(), seed=7, meter=None, **coord_kw):
     """Run the controller and the arbiter for ``minutes``; a dict of traces.
 
     One pass at each minute, plus a listener pass at a random second in about
     a third of the minutes; the physics steps every 10 s. ``revert_at`` (min)
     drops the register to 35.0 degC with the compressor still running (the
-    SHI's 600 s volatility); ``defrost`` is a set of minutes the flag reads on.
+    SHI's 600 s volatility); ``defrost`` is a set of minutes the flag reads on;
+    ``meter`` a slow power meter (:func:`_fb_meter`), by default read at every pass.
     """
     rng = _fb_random.Random(seed)
     coord = _FbCoord(**coord_kw)
@@ -568,7 +581,7 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
     stop_hyst = hyst if stop_hyst is None else stop_hyst
     ret, reg, hz, prog = 25.9, 26.0, 0.0, 0.0
     starts, writes, trace, issues_seen = 0, [], [], []
-    seen = 0
+    seen, reported = 0, [None, _FB_T0]
     for minute in range(minutes):
         passes = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else [])
         for second in range(0, 60, 10):
@@ -576,6 +589,8 @@ def _fb_sim(*, minutes=180, hyst=0.5, stop_hyst=None, clamp=(10.0, 50.0), revert
             for at in passes:
                 if second <= at < second + 10:
                     coord.power = round(_fb_draw_kw(hz), 3)
+                    if meter is not None:
+                        coord.power = _fb_meter(coord, minute, meter, coord.power, reported)
                     coord.defrosting = minute in defrost
                     coord.hass.states.get(_FB_RETURN).state = f"{ret:.2f}"
                     _fb_aio.run(_fb_pa._arbitrate(

@@ -162,9 +162,10 @@ SLOTS = ("mode", "dhw_setpoint", "space_setpoint", "silent")
 #: either where the meter goes unread between its reports. The loop corrects on the last draw read, and
 #: ``dev/audit/harnesses/m4_rate.py`` counts what an old one costs in compressor starts. On a return target a
 #: three-minute meter costs up to five in one planned run, where the open-loop target takes one. On a flow
-#: target the loop starts the pump less often than the plain target step does up to six minutes. An unread gap
-#: past ``pump_arbiter.FEEDBACK_WINDOW`` loses the run each time, up to 19 starts.
-METER_GAP_RETURN_S, METER_GAP_FLOW_S, METER_GAP_UNREAD_S = 120.0, 360.0, 180.0
+#: target a five-minute meter costs no more starts than a one-minute one or the plain target step; a six-minute
+#: one costs one more on the small pump of ``tests/plants.py``. An unread gap past
+#: ``pump_arbiter.FEEDBACK_WINDOW`` loses the run each time, up to 19 starts.
+METER_GAP_RETURN_S, METER_GAP_FLOW_S, METER_GAP_UNREAD_S = 120.0, 300.0, 180.0
 #: Too slow above this much of the limit, and fast enough again only at the second, so a poll that runs a few
 #: seconds late or sits at the limit does not turn the loop on and off.
 METER_TOO_SLOW, METER_FAST_AGAIN = 1.15, 1.05

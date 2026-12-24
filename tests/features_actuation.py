@@ -4123,10 +4123,10 @@ _al_slow = {
     "flow, unread between": [_al_rate(*[m] * 4, flow=True, unread=True).slow for m in (1, 3, 4, 5, 10)],
 }
 R.check(
-    "the loop runs on a meter that usually reports within 2 minutes on a return target and 6 on a flow one, and "
+    "the loop runs on a meter that usually reports within 2 minutes on a return target and 5 on a flow one, and "
     "within 3 on either where it goes unread in between",
     _al_slow == {"return": [False, False, True, True, True], "return, unread between": [False, False, True, True, True],
-                 "flow": [False, False, False, False, True, True],
+                 "flow": [False, False, False, True, True, True],
                  "flow, unread between": [False, False, True, True, True]},
     f"{_al_slow}",
 )
@@ -4179,6 +4179,15 @@ R.check(
     all(starts <= limit for starts, limit in _al_runs.values()),
     f"{ {k: v for k, v in _al_runs.items() if v[0] > v[1]} }",
 )
+# The same on the small pump of plants.py: (starts, starts allowed), the most of main's one and a one-minute meter's.
+_al_small = {
+    (unit, meter, kw): (_fb_sim(unit=unit, plan_kw=kw, meter=meter)["starts"], limit)
+    for unit, meter, kw, limit in (("flow", ("hold", 5, 0), 0.53, 2), ("flow", ("hold", 5, 2), 0.53, 2),
+                                   ("flow", ("hold", 5, 4), 1.0, 1), ("flow", ("hold", 6, 0), 0.53, 2),
+                                   ("return", ("hold", 2, 1), 0.53, 2), ("return", ("hold", 3, 1), 0.53, 2),
+                                   ("return", ("hold", 5, 2), 1.0, 1))}
+R.check("on a small pump a slow meter costs no start more than a one-minute one",
+        all(starts <= limit for starts, limit in _al_small.values()), f"{_al_small}")
 _al_cvless = _al_reads(1.6, 1.6, cv_lost=(1,))
 R.check("one pass with the controlled temperature unread writes the open-loop target and ends the run, with no stop gap",
         _al_cvless[0] == [30.7, 32.0, 30.7] and _al_cvless[1].stop_gap_k is None, f"{_al_cvless[0]}")
