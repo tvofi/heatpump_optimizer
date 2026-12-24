@@ -1,3 +1,4 @@
 1798155319 INIT r12-ciproxy-pinfast-cs1-5f298b3f-s1
 1798155342 CKPT pinfast driver started detached for shard 1/2 of cs1 snapshot a3eb7d6a883d
 1798155899 CKPT waiting on pinfast driver snapshot 525faf957a30
+1798156578 CKPT pinfast still running, waiting snapshot 19c52e95896f
