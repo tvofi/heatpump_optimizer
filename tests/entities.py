@@ -1725,7 +1725,7 @@ _walked_suffixes |= {
     _away_mod._away_store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._store(_removal_coord)._key.removeprefix(_store_prefix),
     _boost_mod._hybrid_store(_removal_coord)._key.removeprefix(_store_prefix),
-    _boost_mod._room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
+    _boost_mod.room_source_store(_removal_coord)._key.removeprefix(_store_prefix),
 }
 # R11-DOCS-TRUTH-AUDIT: the census is store.DOMAINS, the registry each store's
 # load is checked against, not the walk above, which reaches only the stores the
@@ -13020,7 +13020,7 @@ R.check(
 _reject = FakeCoordinator()
 
 
-async def _refuse(temp):
+async def _refuse(temp, override=False):
     raise ServiceValidationError("out of band")
 
 
@@ -35349,6 +35349,42 @@ R.check(
     "re-baring the gate call must kill the step with exit 4 -- or the check "
     "ran a shell that is not the runner's",
 )
+# The hold, run the same way: `--automerge-check --hold` exits 3 while a
+# deferred gate is still being judged, and that pull request is left alone as
+# on 0; a refusal (1) is rebuilt.
+def _raf_hold_outcomes(job: str) -> dict[int, str]:
+    lines = job.split("\n")
+    at = next((i for i, l in enumerate(lines) if "OPEN_PR=$(" in l), -1)
+    end = next((i for i in range(max(at, 0), len(lines))
+                if "for try in 1 2 3" in lines[i]), -1)
+    if at < 0 or end < 0:
+        return {}
+    script = ('set -uo pipefail\n'
+              'python3() { case "$*" in *--find-open*) echo 7 ;; '
+              '*) return "$STUB_RC" ;; esac; }\n'
+              'status=none\n' + "\n".join(lines[at:end])
+              + '\necho "RECORD AUTOFIX: $status"\n')
+    out = {}
+    for rc in (0, 3, 1, 2):
+        run = subprocess.run(
+            ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script],
+            capture_output=True, text=True, timeout=30,
+            env={"PATH": os.environ.get("PATH", ""), "STUB_RC": str(rc),
+                 "TOKEN": "t", "REPO": "o/r", "OWNER": "o",
+                 "GITHUB_OUTPUT": os.devnull})
+        m = re.search(r"RECORD AUTOFIX: (\S+)", run.stdout)
+        out[rc] = (m.group(1) if run.returncode == 0 and m
+                   else f"died:{run.returncode}")
+    return out
+
+
+_RAF_HOLD_GOT = _raf_hold_outcomes(_RAF_JOB_RAW)
+R.check(
+    "nightly.yml's hold, run under `bash -e`: exit 0 and 3 hold the open "
+    "record pull request, a refusal does not",
+    _RAF_HOLD_GOT == {0: "held", 3: "held", 1: "none", 2: "none"},
+    f"got {_RAF_HOLD_GOT}",
+)
 # The open-or-update lookup keys GET /pulls on `head=<owner>:<branch>`; the
 # API answers [] for `<owner>/<repo>:<branch>`, so the lookup missed the open
 # record pull request and the create POST was refused 422 "A pull request
@@ -51280,6 +51316,7 @@ _R11_CL_REGISTRY = {
     ('button.py', 'ForceOptimizationButton.async_press'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('comfort_learning.py', 'ComfortLearner._decay'): ('learner', _R11_CL_WHY["learn"]),
     ('comfort_learning.py', 'ComfortLearner._maybe_adjust'): ('learner', _R11_CL_WHY["learn"]),
+    ('comfort_learning.py', 'ComfortLearner.observe_quiet_period'): ('guarded', ('mean_price <= 1e-06', 'heating_kwh < 1.0'), 'guard_pins.py', '_record_quiet_comfort_period'),
     ('comfort_learning.py', 'ComfortLearner.record_override'): ('guarded', ('contribution == 0.0',), 'features.py', 'record_override'),
     ('comfort_learning.py', 'ComfortLearner.record_quiet_period'): ('guarded', ('FLAT_PROFILE_BAND_FRACTION',), 'features.py', 'record_quiet_period'),
     ('comfort_learning.py', 'ComfortLearner.reset'): ('no_fold', _R11_CL_WHY["restore"]),
