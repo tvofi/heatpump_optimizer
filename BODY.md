@@ -46,11 +46,13 @@ The inlet value is computed on every setup; only one with hot water consumes it.
 
 ## Head
 
+`b1ba6677b1800414aff5631b3a290cc61d698e2b` merges the reviewed head `b4f2483208e70209e6564016ebae99207e4493c4` into `handoff/r12-fix-4854-rebuild3-a` (`96442c21724227d5c84905636690d5a3038d10d1`, the pull request that replaces #4854). Merge this one after it; until then the diff against main shows both. One conflict, `tests/features_cycle.py`: both sides' sections stay whole, #4854's first. `git diff 96442c2172 b1ba6677b1` is this pull request's own change, and its production lines are those of `b4f2483208`.
+
 `b4f2483208e70209e6564016ebae99207e4493c4` is one commit on `885689e75a98964d30262a9d4e383296c0c513af`: `whatif.steady_pair`'s callback parameter `build` becomes `make_job`, four places in `whatif.py`, no behaviour; `## Red checks` says why. The reviewer and the orchestrator approved that edit outside this diff.
 
 `885689e75a98964d30262a9d4e383296c0c513af` merges origin/main `7fb57fa32cdc2803d5f64a077bd7abc2009dc0dd` (#4872) into this pull request's previous head `e9454efe08a7dd5f559b1d32ce46a829dd8a244a`.
 
-Stacked on main. The merge order is this one, `handoff/r12-fix-4854-rebuild3` (#4854's rebuild, built on this head), `handoff/r12-merge3-4809` (#4809).
+The merge order is #4854's replacement, this one, `handoff/r12-merge3-4809` (#4809).
 
 `coordinator.py` conflicted in two hunks of `_whatif_solve`. #4872 solves a what-if from a snapshot captured on the loop, so main's side stays and the solve reads no live state. This diff's gated reader stays too: it reads the snapshot's states, under the configured staleness options and Home Assistant's clock. The hybrid source is read through `_live_reader` when the snapshot is captured. With the reader left out, the fallback takes the system clock and the check `a 180 min stale meter caps neither solve and a 2 min one caps both` reads `fresh: [3.0, None]`.
 
@@ -60,7 +62,7 @@ Stacked on main. The merge order is this one, `handoff/r12-fix-4854-rebuild3` (#
 
 The production patch id moves from `bed27a0a9558cd3a` to `4539bdb3fdedfcf4` at `885689e75a`, and to `8985773d0cc964f9` with the rename (`git diff <base> <head> -- custom_components | git patch-id --stable`, base `9e8d9ab5f8` before, `7fb57fa32c` after). The changed lines differ only in that what-if hunk, the import of `StateLookupHass` and the rename; every other added or removed line is identical.
 
-Structure rows on the merged tree, each below both parents: `class_excess_loc` 16295 (16314, 16306), `max_class_loc` 7370 (7399, 7381), `module_excess_loc` 21438 (21454, 21452).
+Structure rows on this head, each below both parents: `class_excess_loc` 16283 (`96442c2172` 16294, `b4f2483208` 16295), `max_class_loc` 7353 (7364, 7370), `module_excess_loc` 21419 (21433, 21438).
 
 What follows describes the head before this merge, `e9454efe08`.
 
@@ -109,14 +111,17 @@ The finders' harnesses, unmodified (sha1 beside each name; from `r12pre/find/D1-
 
 ## Figures
 
-At this head (`b4f2483208`), 39 scripts:
+At this head (`b1ba6677b1`), 39 scripts:
 
-- `python3 tests/class_ratchet.py`: exit 0, `RESULT classes=23 controls_run=20 void=2 failed=0`
+- `python3 tests/boost_drift_replay.py`: exit 0, `ALL 46 BOOST DRIFT CHECKS PASSED`
+- `python3 tests/class_ratchet.py`: exit 0, `RESULT classes=24 controls_run=21 void=2 failed=0`
+- `GOLDEN_MODE=drift python3 tests/env_drift.py --all b4f2483208`: exit 0
+- `python3 tests/features_inputs.py`: exit 0, `ALL 206 FEATURE CHECKS (inputs) PASSED`
+- `python3 tests/finite_boundary.py`: exit 0, `ALL 153 FINITE BOUNDARY CHECKS PASSED`
 - `python3 tests/arch_score_head.py` (at `885689e75a`): exit 0, `ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED`
 - `python3 tests/assistant.py` (at `885689e75a`): exit 0, `ALL 174 assistant checks PASSED`
 - `python3 tests/backtest.py` (at `885689e75a`): exit 0, `ALL 25 BACKTEST CHECKS PASSED`
 - `python3 tests/block_duty.py` (at `885689e75a`): exit 0, `ALL 285 BLOCK DUTY CHECKS PASSED`
-- `python3 tests/boost_drift_replay.py` (at `885689e75a`): exit 0, `ALL 46 BOOST DRIFT CHECKS PASSED`
 - `python3 tests/boost_duration.py` (at `885689e75a`): exit 0, `ALL 72 BOOST DURATION CHECKS PASSED`
 - `node tests/card.mjs` (at `885689e75a`): exit 0, `ALL CARD CHECKS PASSED`
 - `node tests/card_drift.mjs` (at `885689e75a`): exit 0
@@ -127,16 +132,13 @@ At this head (`b4f2483208`), 39 scripts:
 - `python3 tests/doc_claims.py` (at `885689e75a`): exit 0, `ALL 478 checks PASSED`
 - `python3 tests/edge.py` (at `885689e75a`): exit 0
 - `python3 tests/entities.py` (at `885689e75a`): exit 0, `ALL 3293 ENTITY CHECKS PASSED`
-- `GOLDEN_MODE=drift python3 tests/env_drift.py --all 7fb57fa32c` (at `885689e75a`): exit 0
 - `python3 tests/features.py` (at `885689e75a`): exit 0, `ALL 6487 FEATURE CHECKS PASSED`
 - `python3 tests/features_actuation.py` (at `885689e75a`): exit 0, `ALL 210 FEATURE CHECKS (ACTUATION SEAM) PASSED`
 - `python3 tests/features_cycle.py` (at `885689e75a`): exit 0, `ALL 7 FEATURE CHECKS (CYCLE SEAM) PASSED`
 - `python3 tests/features_dhw.py` (at `885689e75a`): exit 0, `ALL 29 FEATURE CHECKS (DHW SEAM) PASSED`
-- `python3 tests/features_inputs.py` (at `885689e75a`): exit 0, `ALL 206 FEATURE CHECKS (inputs) PASSED`
 - `python3 tests/features_model.py` (at `885689e75a`): exit 0, `ALL 353 FEATURE CHECKS (MODEL SEAM) PASSED`
 - `python3 tests/features_plan.py` (at `885689e75a`): exit 0, `ALL 377 FEATURE CHECKS (PLAN SEAM) PASSED`
 - `python3 tests/features_surface.py` (at `885689e75a`): exit 0, `ALL 868 FEATURE CHECKS (surface) PASSED`
-- `python3 tests/finite_boundary.py` (at `885689e75a`): exit 0, `ALL 153 FINITE BOUNDARY CHECKS PASSED`
 - `python3 tests/frontend.py` (at `885689e75a`): exit 0, `ALL FRONTEND CHECKS PASSED`
 - `python3 tests/golden.py` (at `885689e75a`): exit 0
 - `python3 tests/guard_pins.py` (at `885689e75a`): exit 0, `ALL 636 GUARD PIN CHECKS PASSED`
@@ -151,7 +153,7 @@ At this head (`b4f2483208`), 39 scripts:
 - `python3 tests/validate.py` (at `885689e75a`): exit 0
 - `python3 tests/wood_advisor.py` (at `885689e75a`): exit 0, `ALL 37 wood-advisor checks PASSED`
 - `tests/stress.py` and `tests/harness_headers.py` are not run here: both bound CPU cost and need the machine to themselves. They are left to CI.
-- The rows marked `885689e75a` ran on the tree before the rename, which touches four places in `whatif.py` and no other file.
+- The rows marked `885689e75a` ran on this pull request's tree before the rename and before it took #4854's replacement.
 
 At the earlier heads named under `## Head`:
 
