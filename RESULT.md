@@ -83,7 +83,7 @@ instrument: Show the self-tests outside tools/audit/seat/ refusing their own fix
 instrument: Show the CI watcher refusing its own fixtures rc=0
 instrument: Show the cloud dispatcher refusing its own fixtures rc=0
 instrument: Show the cloud relay refusing its own fixtures rc=0
-instrument: Show the obligations ledger refusing its own fixtures <nr>
+instrument: Show the obligations ledger refusing its own fixtures rc=0
 instrument: Show the post-merge record line refusing its own fixtures <nr>
 instrument: Show the post-merge bookkeeping refusing its own fixtures <nr>
 instrument: Show the roster queue runner refusing its own fixtures <nr>
