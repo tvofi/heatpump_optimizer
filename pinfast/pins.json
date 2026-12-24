@@ -1,4 +1,9 @@
 {
+  "custom_components/heatpump_optimizer/config_flow.py:price_entity_error GUARD_OFF d42163cf": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not entity_id:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:stands_down_on_off RETURN_DEL 42e1c5d0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False",
