@@ -25,6 +25,11 @@ Planned commands (rc, or NOT RUN):
 NOT RUN:
 - (7) | GATE_SCOPE=auto ./tests/run.sh (orchestrator STOP)
 - X1 | python3 -I tools/audit/fold_ledger.py check (merged tree as is) (orchestrator STOP)
+- X2 | Restore the check source from the base commit (orchestrator STOP)
+- X2 | Drive the wave script's branching (orchestrator STOP)
+- X2 | Refuse two readers of one concept that disagree (orchestrator STOP)
+- X2 | Show the agreement lane refusing each shape it exists to refuse (orchestrator STOP)
+- X2 | Check the bug-class register against the rounds in the tree (orchestrator STOP)
 
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
