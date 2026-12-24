@@ -61,7 +61,15 @@ real_obj, real_pick, real_ms, real_cr = om.HeatPumpOptimizer._solve_objectives, 
 def spy(self, h):
     r = real_obj(self, h)
     got.append((self, r[1], h))
-    return r
+
+    def one(*a, **k):
+        sims["one"] += 1
+        return r[1](*a, **k)
+
+    def batch(m, *a, **k):
+        sims["rows"] += len(m)
+        return r[2](m, *a, **k)
+    return r[0], one, batch, r[3]
 
 
 real_run = om._Descents.run
@@ -104,6 +112,8 @@ def commit(opt, h, scope, relaxed, dhw, maxiter, rescope=None):
 
 
 work, arms = [], []
+# plans priced one by one, and rows of a batch
+sims = {"one": 0, "rows": 0}
 real_enter, real_better = stress.SolverWork.__enter__, om._better_objective
 
 
@@ -137,25 +147,30 @@ for v in variants:
     stress.prices = lambda *a, f=float(kw.get("price", 1.0)): np.asarray(real_prices(*a), dtype=float) * f
 
     class Cfg(real_cfg):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            if "clamp" in kw:  # an install that cannot duty-cycle
+                self.clamp_planned_levels = True
+
         def __setattr__(self, k, val):
             if k == "peak_price_per_kw" and "peak" in kw and val == 20.0:
                 val = float(kw["peak"])
             if k == "peak_threshold_kw" and "thr" in kw and val == 3.0:
                 val = float(kw["thr"])
             super().__setattr__(k, val)
-    stress.OptimizationConfig = Cfg if {"peak", "thr"} & set(kw) else real_cfg
+    stress.OptimizationConfig = Cfg if {"peak", "thr", "clamp"} & set(kw) else real_cfg
     extra.clear()
     extra["each"] = kw.get("each")
     if "seed" in kw:  # file@variant is its published space plan, file@variant@relaxed its last solve's relaxed one
         f, n, *part = kw["seed"].split("@")
         o = (rows if f == "here" else json.load(open(f)))[n]
         extra.update(seed=np.array(o["log"][-1]["relaxed_x"] if part else o["s"]), only=kw.get("only"))
-    got.clear(), log.clear(), arms.clear()
+    got.clear(), log.clear(), arms.clear(), sims.update(one=0, rows=0)
     try:
         run = stress.build_case(**combo, state=state or None)
     finally:
         stress.prices, stress.OptimizationConfig = real_prices, real_cfg
-    r, (opt, objective, h) = run["result"], got[-1]
+    r, (opt, objective, h), counted = run["result"], got[-1], dict(sims)
     s, d = np.array(r.power_schedule, float), np.array(r.dhw_power_schedule or [0.0] * len(r.power_schedule), float)
     price = {}
     for n in ("hard", "blend"):
@@ -169,7 +184,7 @@ for v in variants:
         use("blend")
         others[n] = round(float(objective(np.array(o["s"]), np.array(o["d"]), None, getattr(opt, "_space_avail", None))), 5)
     use("own")
-    rows[name] = {"evals": int(run["solver_evals"]) - sum(e[2] for x in log for e in x.get("each", ())), "arms": [[round(q, 4) for q in w] for w in arms], "published": round(float(r.objective_value), 5), **price, "vs": others,
+    rows[name] = {"evals": int(run["solver_evals"]) - sum(e[2] for x in log for e in x.get("each", ())), "sims": counted, "arms": [[round(q, 4) for q in w] for w in arms], "published": round(float(r.objective_value), 5), **price, "vs": others,
                   "starts": int(runs.start_count(s + d, opt.model.params.min_electrical_power, h.compressor_running)),
                   "log": list(log), "s": s.tolist(), "d": d.tolist()}
     print(name, {k: x for k, x in rows[name].items() if k not in "sd" and k != "log"}, flush=True)
