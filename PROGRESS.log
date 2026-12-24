@@ -1,3 +1,4 @@
 1798125751 INIT r12-ciproxy-pinfast-b-ae0c5f19-s1
 1798125768 HB alive
 1798125769 CKPT pinfast shard 1/6 started in background snapshot 7a5a1d7a1202
+1798126119 CKPT pinfast shard 1/6 running, waiting snapshot bd62c46a04e6
