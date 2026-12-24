@@ -91,7 +91,7 @@ instrument: Show the owed-line reader refusing a stale board and a lapsed acknow
 instrument: Show the topic grammar refusing a bare number and a prefix as family members rc=0
 instrument: Show the detached launcher refusing its own fixtures rc=0
 instrument: Show the delivery-row writer refusing its own fixtures rc=0
-instrument: Show the failure-log reader refusing its own fixtures <nr>
+instrument: Show the failure-log reader refusing its own fixtures rc=0
 instrument: Show the features block refusing its own fixtures <nr>
 instrument: Show the mutant driver killing, sparing and restoring its own fixtures <nr>
 instrument: Show the handoff push refusing its own fixtures <nr>
