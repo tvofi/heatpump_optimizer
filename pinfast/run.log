@@ -43,3 +43,5 @@
 15:50:17 harmless comment under tests/features.py: LIVES 1226s
 15:54:26 unchanged tests/boost_drift_replay.py: rc=0 failed=0 255s
 15:54:31 harmless comment under tests/boost_drift_replay.py: LIVES 255s
+16:08:25 unchanged tests/features_plan.py: rc=0 failed=0 839s
+16:08:25 harmless comment under tests/features_plan.py: LIVES 824s
