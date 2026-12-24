@@ -7,3 +7,4 @@
 1798117481 HB alive
 1798118087 HB alive
 1798118693 HB alive
+1798124695 DONE DONE ciproxy/batchb-4623d0ed-r-gate: VERDICT FAIL. run.sh rc=1 (tests/entities.py FAILED inside run.sh; a3 roster, a9 growth, hb changed_save). Killed by background time limit: features_plan, features_surface, entities, guard_pins, config_flow_steps NOT RUN. Record on ciproxy/batchb-4623d0ed-r-gate; short steps, @wave and features* rc=0.
