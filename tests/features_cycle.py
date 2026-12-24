@@ -892,10 +892,14 @@ R.check("the first reading after a cycle with none stands for its cycle, as befo
 _cd_clock = _cd.CycleDraw()
 _cd_clock.note(_R9F13_NOW, 1.0)
 _cd_clock.note(_R9F13_NOW - timedelta(minutes=10), 5.0)
-_cd_clock.close(_R9F13_NOW - timedelta(minutes=5), 3.0)
-R.check("a reading stamped before the last credits no time to it", _cd_clock.closed == (3.0, 5.0), f"{_cd_clock.closed}")
+_cd_clock.close(_R9F13_NOW - timedelta(minutes=5), 5.0)
+_cd_clock.note(_R9F13_NOW - timedelta(minutes=4), 1.0)
+_cd_clock.note(_R9F13_NOW - timedelta(minutes=9), 3.0)
+_cd_clock.close(_R9F13_NOW - timedelta(minutes=8), 3.0)
+R.check("a reading stamped before the last credits no time to it",
+        _cd_near(_cd_clock.closed, [3.0, 4.0]), f"{_cd_clock.closed}")
 _cd_brief = _cd.CycleDraw()
-for _cd_at, _cd_kw in ((0.0, 1.0), (0.5, 3.0)):
+for _cd_at, _cd_kw in ((0.0, 1.0), (0.5, 3.0), (1.0, 9.0)):
     _cd_brief.note(_R9F13_NOW + timedelta(seconds=_cd_at), _cd_kw)
 _cd_brief.close(_R9F13_NOW + timedelta(seconds=1), 9.0)
 _cd_first = _cd.CycleDraw()
@@ -905,17 +909,18 @@ R.check("one reading held all cycle is its own mean bit for bit, on a cycle just
         _cd_first.closed == (0.05, 0.05), f"{_cd_first.closed}")
 R.check("readings half a second apart are weighted by their half seconds", _cd_brief.closed == (9.0, 2.0),
         f"{_cd_brief.closed}")
+_cd_Unread = type("_cd_Unread", (), {})  # a coordinator before its first cycle
 R.check("a reading no cycle closed on is its own mean, and none stays none",
-        _cd.mean_kw(_cd_gapped.coord, 7.5) == 7.5 and _cd.mean_kw(_cd_gapped.coord, None) is None
+        _cd.mean_kw(_cd_gapped.coord, 7.5) == 7.5 and _cd.mean_kw(_cd_Unread(), 7.5) == 7.5 and _cd.mean_kw(_cd_gapped.coord, None) is None
         and _cd.mean_kw(_cd_gapped.coord, _cd_gapped.coord._measured_power) == _cd_gapped.drawn[-1],
         f"{_cd.mean_kw(_cd_gapped.coord, 7.5)}")
 _cd_idle = _cd_run(_cd_rests, asked=0.0)
 R.check("a cycle the plan asked nothing of has a predicted cost of nothing",
         [x.predicted_cost for x in _cd_idle.coord._accuracy.samples] == [0.0, 0.0],
         f"{[x.predicted_cost for x in _cd_idle.coord._accuracy.samples]}")
-_cd_quiet = _cd_run(_cd_rests, asked=1.3, events=False)
-R.check("null control: with the meter's changes unheard the cycle falls back on what its reads saw",
-        _cd_near(_cd_quiet.drawn, [0.05, 0.05]), f"{_cd_quiet.drawn}")
+_cd_quiet = _cd_run(lambda m: 1.0 + m // 30, asked=1.3, events=False)
+R.check("a change the owner did not hear leaves the closing reading for its cycle, as before",
+        _cd_quiet.drawn == [2.0, 3.0], f"{_cd_quiet.drawn}")
 
 # The null controls on the real solve: what a constant meter says is what it said before.
 _cd_reading = _cd_coordinator.cycle_draw

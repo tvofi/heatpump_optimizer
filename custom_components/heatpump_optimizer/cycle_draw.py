@@ -13,8 +13,9 @@ mean, so a cycle with a gap reads the mean of what was metered.
 
 **A cycle** runs from one read of the inputs to the next
 (:meth:`CycleDraw.close`), the window the interval learners replay. A cycle
-whose closing read fails has no mean, and one with nothing metered before its
-closing read has that reading.
+whose closing read fails has no mean. The closing reading stands for the cycle
+where nothing was metered before it, and where it is not the reading in force:
+a change went unheard, so when the draw moved is not known.
 
 **Its readers** (:func:`mean_kw`) are the slab estimate, the interval power the
 fabric learners replay and the settled interval's energy and cost. What asks
@@ -64,8 +65,9 @@ class CycleDraw:
 
     def close(self, at: datetime, kw: float | None) -> None:
         """End the cycle at its closing read ``kw`` and open the next."""
+        heard = kw is not None and kw == self._kw
         self.note(at, kw)
-        self.closed = kw, self._mean_kw if kw is not None and self._metered_s > 0.0 else kw
+        self.closed = kw, self._mean_kw if heard and self._metered_s > 0.0 else kw
         self._mean_kw = self._metered_s = 0.0
 
 
