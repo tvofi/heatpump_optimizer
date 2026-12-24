@@ -4,3 +4,4 @@
 1798135785 CKPT multirun replay launched detached (2 commits x 144 cells) snapshot 6e6c4c295b54
 1798136127 CKPT replay 1/2 done (ae0c5f19, 258 s); waiting on cec965c5 snapshot cad8f96164b8
 1798136152 HB alive
+1798136373 CKPT published RESULT rc=0 snapshot b236dfdb6b05
