@@ -254,12 +254,18 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `tests/entities.py` at `34c7dc7bb5f9291bd224e744c585fd4763686c79`, on macOS: 3 of 3330 checks failed, each from that machine. The bytecode check: the shell sets `PYTHONDONTWRITEBYTECODE=1`; its sequence of baseline, mutant and baseline, written bare, reads 0, 1, 0 with the variable and 0, 0, 0 without it, which is what the check's control wants. The two checks of the coverage lanes' wait for a late worker: `wait_descendants` in `tools/coverage/coverage_tree.sh` reads `/proc` and returns at once where there is none. This change touches neither program. A Linux run is pending.
 - `tests/features_inputs.py`, the zone groups' id check, at `dbf2bd90`: passes, and fails by name with `zone_groups.py`'s guard on the id off.
 - `tests/stress.py` at `ae0c5f19`, on a cloud box: 135 of 136. `winter/tariff+cycle` is over its row; the reason stands under `## Red checks`.
-- The solver's work, counted, not timed, at `ae0c5f19` against main:
+- The solver's work, counted, not timed, at `ae0c5f19` against main. The two machines take different paths, so both stand here:
 
-| scenario | evaluations before | after | objective before | after |
-|---|---|---|---|---|
-| `winter/tariff+cycle` | 1828 | 2046 | 156.4275 | 156.1825 |
-| `shoulder/tariff+pv+cycle` | 2758 | 3432 | 16.4032 | 16.4032 |
+| scenario | machine | evaluations before | after | objective before | after |
+|---|---|---|---|---|---|
+| `winter/tariff+cycle` | cloud box, Linux | 1800 | 2056 | 155.2059 | 155.2198 |
+| `winter/tariff+cycle` | macOS | 1828 | 2046 | 156.4275 | 156.1825 |
+| `winter/tariff` | cloud box, Linux | 1772 | 2142 | 154.8503 | 154.3549 |
+| `shoulder/tariff` | cloud box, Linux | 2212 | 1870 | 15.3362 | 15.3572 |
+| `shoulder/tariff+cycle` | cloud box, Linux | 2070 | 2122 | 18.7975 | 18.7807 |
+| `shoulder/tariff+pv+cycle` | macOS | 2758 | 3432 | 16.4032 | 16.4032 |
+
+The Linux rows are `tests/stress.py`'s own, which names every scenario whose plan moved.
 
 ## Unpinned sites
 
@@ -290,7 +296,7 @@ Every check that failed on a commit between main and this head, answered by name
 - `tests / nightly-status`, at `0437a8e4`, `8fefed0c`, `f57c2603`, `b1ba6677` and `08e01e51`: it reports a failed nightly lane of main, not these changes, and is not a required check. No cheaper detector exists in a pull request.
 - `tests / replay`: at `a12036a4` `install-away.json: cycle_cost`, 0.2724 over 0.2503, where the loop was not slower but the ruler on that runner faster, 0.23 % more Python calls by count; at #4809's round 3 `synthetic-dhw-only.json: cycle_cost`, 2.3292 over 2.2742, on a runner that measures 2.2607 without that change. The cheaper detector exists for the first: the call count in `dev/audit/harnesses/r11_replay_loop_span.py`. None exists for the runner's own spread.
 - `tests / typing`: at `24dbb3def6` one `no-any-return`, fixed at `8b2ac2127f`; at `d78ba59519` one mypy error of #4842, gone since. The cheaper detector exists: `tests/typing_ruler.py --mypy`, about 14 s.
-- `tests / stress`, expected red here, and red at `ae0c5f19` on a cloud box: `winter/tariff+cycle` took 241.1 times its reference solve against its own budget of 207.3 (recorded 69.1, times 3). Three solves again read 195.9 to 242.7, median 209.4. The solver does more work: 12 % more evaluations in this scenario and 24 % more in `shoulder/tariff+pv+cycle`, counted under `## Figures`. The counts first rise at #4809's head `f51da01d` and are main's before it. The winter plan is 0.245 cheaper by the solver's own objective, the shoulder plan the same. No budget is raised; the cost is carried to R12-CLASS-CLOSE-PRODUCT. The cheaper detector exists: the evaluation counts of one scenario, before and after, which `tests/stress.py` prints as its solver work.
+- `tests / stress`, expected red here, and red at `ae0c5f19` on a cloud box: `winter/tariff+cycle` took 241.1 times its reference solve against its own budget of 207.3 (recorded 69.1, times 3). Three solves again read 195.9 to 242.7, median 209.4. The solver does more work: 14 % more evaluations in this scenario on that box and 12 % on macOS, where `shoulder/tariff+pv+cycle` takes 24 % more; all counted under `## Figures`. The counts first rise at #4809's head `f51da01d` and are main's before it. The plan is not better for it everywhere: by the solver's own objective this scenario ends 0.01 % dearer on that box and 0.16 % cheaper on macOS. No budget is raised; the cost is carried to R12-CLASS-CLOSE-PRODUCT. The cheaper detector exists: the evaluation counts of one scenario, before and after, which `tests/stress.py` prints as its solver work.
 
 ## Forward-carry
 
