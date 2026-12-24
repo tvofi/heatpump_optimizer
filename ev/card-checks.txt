@@ -1,0 +1,35 @@
+  ok    process view valves: each port's body reaches the pipe it meets
+  ok    process view valves: a diverter on hot water fills its B way and one on heating its A way, each with the common AB
+  ok    process view valves: over every plant and state (27610 valves) a way is filled exactly when the pipe on it is drawn moving
+  ok    process view valves: a diverter never shows both legs open while its readings agree
+  ok    process view: no plant and state draws water backwards through the hot-water coil or a mixing valve's inlet
+  ok    process view valves precondition: the walk met every valve kind, at rest and open, a mixing valve on one inlet and on both
+  ok    process view valves: a mixing valve part-way has both inlets open, and one only within 0.01 kg/s of either end
+  ok    process view valves: a valve whose pumps give no reading is outlined and says no reading
+  ok    process view valves: a diverter whose heat pump has no sensor says not configured
+  ok    process view valves: a valve at rest says no flow
+  ok    process view valves: without a probe that places the mixing valve its open ways are marked assumed
+  ok    process view valves null control: with the probes read the same valve is not marked assumed
+  ok    process view valves: the legend and the drawing's spoken label name the open ways in six languages
+  ok    process view valves null control: a plant without a valve explains none
+  ok    process card: registered, and listed once in the card picker with a name, a description and a preview of its own
+  ok    process card: over 234 plants, readings, languages and themes it draws what the Setup tab's Process view draws
+  ok    process card null control: another state's drawing is not the Setup tab's
+  ok    process card: no buffer, two tanks, an external hot-water station, one and two zones, and cooling are each drawn
+  ok    process card: it holds the figures, the drawing, the temperature ramp, the balance strip, the legend and the BETA mark
+  ok    process card: no Setup | Process switch, no assistant, no plumbing answer and no control of any kind
+  ok    process card: show_stats false leaves out the figures and nothing else
+  ok    process card: the title is the configured one, none where it is empty, and Process where it is left out
+  ok    process card: the main card's Setup tab offers Setup | Process without the new card and with it on the same dashboard
+  ok    process card: Setup stays the tab's first page
+  ok    process card: each of its options is refused with the main card's words when malformed
+  ok    process card: the picker's config is accepted
+  ok    process card editor: title, the plan sensor and the strip of figures, labelled in six languages
+  ok    process card editor: it writes only what was chosen, under its own card type
+  ok    process card: the sections view gets a default within its own minimum and the 12 columns there are
+  ok    process card: it draws once, not again for a value it does not show or a plan published unchanged, and once for one that moved
+  ok    process card: without the integration it says the description is not published and which sensor it looked for
+  ok    process card: while Home Assistant starts it says so
+  ok    process card: an unavailable plan sensor is named
+  ok    process card: it draws the plant once the plan sensor arrives
+  ok    process card: one unavailable sensor leaves its own figure without a reading and the rest drawn
