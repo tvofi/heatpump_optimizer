@@ -99,8 +99,6 @@ class ArbiterState:
     #: The wiring is the coordinator's bound methods and :data:`STATES` is weak-keyed
     #: by it: until ``pump_arbiter.release`` drops it the record pins its key (#4462).
     supply_unsub: Callable[[], None] | None = None
-    #: The power switch's listener while the optimizer holds it off, or ``None``.
-    hold_unsub: Callable[[], None] | None = None
     wiring: "SupplyWiring | None" = None
     #: The space set-point's reading when the arbiter last armed a write to
     #: it; ``None`` unknown (a restart, or the power switch read off since).

@@ -89,13 +89,13 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, TypeVar
 from weakref import WeakKeyDictionary
 
-from homeassistant.core import HassJob, HomeAssistant
+from homeassistant.core import HassJob, HomeAssistant, callback
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
 from . import entry_tasks
 from .const import DOMAIN, MODE_OFF, finite_float
-from .inputs import delivers_to
+from .inputs import delivers_to, reads_on, switch_reads
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -136,8 +136,9 @@ class Restorer:
     too, never replaced by a reading. None restores nothing there. ``is_entity``: True when
     the target is an HA entity (services skip it while unavailable per
     :func:`inputs.delivers_to`, so it stays armed); False for MQTT topics.
-    ``theirs(hass, entity_id)``: a person set the state the entity is in, so
-    nothing is owed and the restore disarms it unwritten.
+    ``switch``: an on/off target whose ``neutral`` is on. Only an off the optimizer
+    wrote is restored: one found off is not armed, a hold ends when it comes on
+    (:func:`_watch_holds`), and an off a signed-in person set stays (:func:`_a_persons`).
     """
 
     entity_id: str
@@ -148,7 +149,7 @@ class Restorer:
     write_unread: bool = False
     unread_value: float | None = None
     is_entity: bool = True
-    theirs: Callable[[HomeAssistant, str], bool] | None = None
+    switch: bool = False
 
 
 Factory = Callable[[Any], "Restorer | None"]
@@ -286,7 +287,7 @@ def armed(entry: HeatPumpOptimizerConfigEntry, key: str) -> bool:
 
 
 async def async_disarm(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str) -> None:
-    """The consumer itself wrote its ``neutral``, and the entity took it: nothing is owed any more."""
+    """The entity is back at its ``neutral`` by another write than a restore's: nothing is owed any more."""
     if armed(entry, key):
         held = await _armed_record(hass, entry)
         held.armed.pop(key)
@@ -435,6 +436,8 @@ async def async_arm(
     held = await _armed_record(hass, entry)
     if held.closing or key in held.busy or entry_tasks.abandoned():
         return False
+    if restorer is not None and key not in held.armed and _reads_off(hass, restorer):
+        return True  # already off, and not by the optimizer: written, never claimed
     if restorer is not None:
         return await _arm_restorer(hass, entry, held, key, restorer, baseline_c)
     if key not in held.armed:  # a release consumer: a neutral entry, armed once
@@ -570,6 +573,35 @@ async def async_restore(
     return sent
 
 
+def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
+    """Whether the restorer's ``switch`` reads off; False for any other target."""
+    return restorer.switch and switch_reads(hass, restorer.entity_id) is False
+
+
+def _a_persons(hass: HomeAssistant, restorer: Restorer | None) -> bool:
+    """Whether the switch is off by a signed-in person's call: the optimizer's own calls name no user."""
+    if restorer is None or not _reads_off(hass, restorer):
+        return False
+    context = getattr(hass.states.get(restorer.entity_id), "context", None)
+    return context is not None and context.user_id is not None
+
+
+def _watch_holds(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
+    """End a ``stop=True`` switch's hold when it comes on, whoever turned it on: a later off is not that one."""
+    for key in (k for k, stop in _STOP_RESTORES.items() if stop):
+        restorer = _CONSUMERS[key](config)
+        if restorer is None or not restorer.switch:
+            continue
+
+        @callback
+        def _changed(event: Any, key: str = key, entity_id: str = restorer.entity_id) -> None:
+            old, new = (reads_on(getattr(event.data.get(k), "state", None), entity_id) for k in ("old_state", "new_state"))
+            if old is False and new:  # from off only: just after the off write a slow device still reads on
+                entry.runtime_data.tasks.spawn(async_disarm(hass, entry, key))
+
+        entry.async_on_unload(async_track_state_change_event(hass, [restorer.entity_id], _changed))
+
+
 async def _restore_key(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, held: _Held, key: str, reason: str,
     let_go: Any = None,
@@ -582,9 +614,9 @@ async def _restore_key(
         return await _restore_baseline(hass, entry, held, key, restorer, reason)
     value = None if restorer is None else next(
         (v for v in (restorer.neutral, baseline, restorer.unread_value) if v is not None), None)
-    if restorer is not None and restorer.theirs is not None and restorer.theirs(hass, restorer.entity_id):
+    if _a_persons(hass, restorer):
         held.armed.pop(key)
-        _LOGGER.info("Not restoring %s on %s: it is as a person set it", restorer.entity_id, reason)
+        _LOGGER.info("Not restoring %s on %s: it is as a person set it", key, reason)
         return False
     if restorer is not None and value is not None:
         return await _land(hass, entry, held, key, restorer, restorer.entity_id, value, reason, restorer.write, False)
@@ -658,6 +690,8 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     for key in (k for k in held.armed if _STOP_RESTORES.get(k)):
         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now",
                         _PLAIN_NAMES.get(key, key))
+
+    _watch_holds(hass, entry, config)
 
     async def _stop(_event: Any = None) -> None:
         await async_let_go(hass, entry, config, "stop")
