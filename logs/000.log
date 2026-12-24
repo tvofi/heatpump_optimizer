@@ -3,3 +3,10 @@ ran tests/features_inputs.py exit=0 wall=53s
 ran tests/features_actuation.py exit=0 wall=120s
 ran tests/features_cycle.py exit=0 wall=1s
 ran tests/features_model.py exit=0 wall=171s
+ran tests/features_dhw.py exit=0 wall=10s
+ran tests/block_duty.py exit=0 wall=20s
+ran tests/boost_duration.py exit=0 wall=1s
+ran tests/features.py exit=1 wall=237s
+ran tests/wood_advisor.py exit=0 wall=1s
+ran tests/config_flow_steps.py exit=0 wall=48s
+ran tests/assistant.py exit=0 wall=5s
