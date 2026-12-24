@@ -1,0 +1,16 @@
+head b9de86c4
+slots: indoor_temp_entity=sensor.livingroom lower_floor_temp_entity= buffer_tank_temp_entity=sensor.tank wood_tank_top_entity= outdoor_temp_entity=sensor.outside heat_pump_switch_entity=
+supply switch configured slot_edits=1 mode=auto     pill="Fallback: pump's own curve"
+supply switch configured slot_edits=1 mode=comfort  pill="Comfort: running without a plan"
+supply switch configured slot_edits=1 mode=boost    pill="Boost: running without a plan"
+supply switch none       slot_edits=1 mode=auto     pill="Fallback: pump's own curve"
+supply switch none       slot_edits=1 mode=comfort  pill="Comfort: running without a plan"
+supply switch none       slot_edits=1 mode=boost    pill="Boost: running without a plan"
+base 4623d0ed
+slots: indoor_temp_entity=sensor.livingroom lower_floor_temp_entity= buffer_tank_temp_entity=sensor.tank wood_tank_top_entity= outdoor_temp_entity=sensor.outside heat_pump_switch_entity=
+supply switch configured slot_edits=1 mode=auto     pill="Fallback: pump's own curve"
+supply switch configured slot_edits=1 mode=comfort  pill="Fallback: pump's own curve"
+supply switch configured slot_edits=1 mode=boost    pill="Fallback: pump's own curve"
+supply switch none       slot_edits=1 mode=auto     pill="Fallback: pump's own curve"
+supply switch none       slot_edits=1 mode=comfort  pill="Fallback: pump's own curve"
+supply switch none       slot_edits=1 mode=boost    pill="Fallback: pump's own curve"

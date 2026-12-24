@@ -1,0 +1,134 @@
+wrote plandata-f717e9c382b2.json
+### node dev/audit/rounds/round12/D6/catchup-m2/findings_card.mjs
+RESULT escape_closes_view=0 count (tap=open right=open enter=open)
+RESULT null_escape_no_menu_closes_view=1 count
+RESULT null_outside_tap_closes_view=0 count (menu_still_shown=1)
+RESULT legend_rows_375px=1 rows (chips=10 flex_wrap=nowrap scrolls_sideways=1 dialog_in_ha_card=0 dialog_sibling_of_ha_card=1 modal=1)
+RESULT legend_rows_1100px=2 rows (chips=10 flex_wrap=wrap scrolls_sideways=0 dialog_in_ha_card=0 dialog_sibling_of_ha_card=1 modal=1)
+### env PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only nonadmin_assign_hint
+NOTE (hint shown, picker opens) null admin [True, True]; non-admin [False, False]
+RESULT nonadmin_assign_hint=0 hints_that_do_nothing
+RESULT thread_factor=1.000
+RESULT load1=2.90
+RESULT swapins=0
+### env PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings2.py --only dhw_setpoint_covers
+NOTE 12 (tank L, L/day) cells; recommended but not covering: [(100, 100, 60), (100, 300, 60), (100, 500, 60), (200, 300, 60), (200, 500, 60), (300, 300, 60), (300, 500, 60), (500, 300, 60), (500, 500, 60)]; null cells (covering): 3
+RESULT dhw_setpoint_covers=9 uncovering_recommendations
+RESULT thread_factor=1.000
+RESULT load1=2.91
+RESULT swapins=0
+### env PYTHONPATH=tests/hastub python3 dev/audit/rounds/round12/D6/catchup-m2/findings.py --only supply_on_without_plan
+NOTE docs/dashboard-card.md: sentence gone: 'Neither plan sensor has a plan, so the optimizer actuates no'
+GONE supply_on_without_plan
+RESULT supply_on_without_plan=0 actuator_writes
+RESULT thread_factor=0.998
+RESULT load1=2.91
+RESULT swapins=0
+### node harness/e141f933/whatif_sign.mjs
+ heatpump-optimizer-card  v11.0.7 
+RESULT case=both_dearer/delta=lo ends=3,18 text="3–18 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=both_dearer/delta=hi ends=18,3 text="3–18 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=both_cheaper/delta=lo ends=-18,-3 text="3–18 less per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=both_cheaper/delta=hi ends=-3,-18 text="3–18 less per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=mixed_-18_+3/delta=lo ends=-18,3 text="between 18 less and 3 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=mixed_-18_+3/delta=hi ends=3,-18 text="between 18 less and 3 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=mixed_-3_+18/delta=lo ends=-3,18 text="between 3 less and 18 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=mixed_-3_+18/delta=hi ends=18,-3 text="between 3 less and 18 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=mixed_sym/delta=lo ends=-10,10 text="between 10 less and 10 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=mixed_sym/delta=hi ends=10,-10 text="between 10 less and 10 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=perturb_-18_-3 ends=-18,-3 text="3–18 less per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+RESULT case=perturb_+18_+3 ends=18,3 text="3–18 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting."
+### node harness/adcd13e8/h_card.mjs
+learner_frozen | block freeze -> Paused after a boost until 02:00 AM.
+learner_frozen_other | ventilation -> Paused until its inputs are usable again.
+learner_eta | Learning: 30 % of the samples it needs. About 4 days until learned. | at gate: Settling on its value: 0 %.
+cop:not_measurable | COP cannot be measured on this install: it has no heat reading, and without one the efficiency shown is the model's own. A heat energy meter or a thermal power meter covering the heating circuit, hot water included, would measure it.
+cop:sensor_estimate_off | COP cannot be measured on this install: the COP sensor is marked as the pump's own estimate. It still trains the efficiency correction. A COP computed from a real heat meter and power meter would measure it.
+cop:no_electric | Needs a power or energy meter on the heat pump.
+cop:map_learns | No sign of degradation. Measured by the heat meter. A performance map is in force: what is learned is one correction factor on it, the COP scale.
+cop:map_fixed | Learning is turned off: the plan reads the COP from your performance map at the configured COP scale, and nothing is learned.
+cop:duty_floor | The heat pump ran too little in the interval to judge.
+cop:off_ask | The power draw departed from what the plan asked for.
+cop:rollover | The heat meter's counter rolled over.
+advisor.empty | sensor_advisor attribute missing -> true inbox_empty also: true
+inbox_empty | no advisor entities -> false
+optin | wood already configured -> wood row under heading: true More advice, once turned on
+dhw_detail | covers_heaviest_window=false -> ["No setpoint in the range covers your heaviest draw; this is the closest."]
+refit | ["Predictions are drifting. A refit needs 3 settled days of evidence; 8.3 so far."]
+feedback | Add a heat pump power, energy, frequency or flow sensor Without one the planner cannot see what the pump really draws, and no reliable estimate exists without it. Any one is enough: power (heat_pump_power_entity), energy (heat_pump_energy_entity). Configure → Sensors & heat pump → Power and solar sensors Open settings Dismiss
+assistant | No usable suggestion: all 1 were refused (listed below).
+savings_notes | The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing. || The saving includes heat from the second heat source. Its cost is not counted: the price or the interval's modelled heat is missing.
+replay | 2 samples of 24: undefined
+replay | cost null: true
+band_note | Dashed: the model's expected error, which widens further ahead. Absent until there is enough history.
+band_note | Dashed: the model's expected error, which widens further ahead. Inside a demand window the lower edge is floored at the window minimum. Absent until there is enough history.
+space_blocked_text | No space heating in the pump's current mode: the house trace is the plan's promise, not what the pump is executing.
+shared | Shared step: the pump alternates circuits — hot water first. Combined 3 kW stays under the pump's maximum.
+why_other | the other channel has the capacity
+whatif_hint | no dhw setpoint/plan -> hint shown: false dhw slider shown: false cap_no_setpoint shown: no
+clamped | dhwMin() seeds min(saved, ceiling): 45
+clamped_src | ["clamped = null;","clamped = draft.dhwMin;"]
+same | delta 0, shifted +48 -> 0–48 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+cheaper | delta -24, shifted +24 -> between 24 less and 24 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+dearer | delta +3.04, shifted -18.24 -> between 18 less and 3 more per month than the current plan, an estimate at the day's average weather and price that leaves out the optimizer's load shifting.
+min_dhw | min_dhw_temperature null -> Coldest the house gets: 20.0 °C
+rate | rate_limited only -> (too soon after the last simulation, try again in a few seconds)
+no_plan | published plan with 0 planned & edited -> No plan data to compare against yet.
+setup_click | HARNESS-ERR this.closePicker is not a function
+fold_hide | one of 2 keys open: label Hide the 2 unset inputs | click opens(true)/closes(false): true toggle uses every(): false
+score_title | How well the whole installation is set up and running, 0–100.
+typical | dear_hours -0, cheap 0 -> bought at the day's mean price or above
+narr | line
+pill | HARNESS-ERR plan.manualOverride is not a function
+lane | slot covers middle: indexAt(mid)= 0 -> menu offers remove only; aria: Heating lane. Press Enter to add a slot.
+actions | band from recorded action mode: [{"start":0,"end":3600000,"mode":"heating"}]
+history | catch -> unavailable: false note: No recorded history for these sensors — the recorder may be off, or the past was never recorded.
+history | HARNESS-ERR this.host.renderForced is not a function
+### node harness/adcd13e8/h_card2.mjs
+ heatpump-optimizer-card  v11.0.7 
+whatif_hint | topology dhw=false: hint mentions tank: true 'Both are priced': true dhw slider: false
+cap_no_setpoint | space sensor unavailable, dhw setpoint 45 on the hot-water sensor: ceiling= 45 text: Capped at 45 °C, far enough below the hot water setpoint to leave the tank a band to work in.
+clamped | saved 42, dragged 48 unsaved, ceiling drops 50->45: none
+click | non-admin openPicker returns false | hint text: Click any sensor to assign it, or to clear it.
+click | HARNESS-ERR Card is not defined
+history | recorder call rejects (HTTP 500): unavailable= false note: No recorded history for these sensors — the recorder may be off, or the past was never recorded.
+fallback | both plan sensors 'no plan', marker absent/expired: Fallback: pump's own curve | The integration has no plan yet, so the pump runs on its own curve.
+replay | 2 samples: It cost 2.00 SEK against 3.00 SEK promised.
+narr | summary: 2.0 kWh · 2.00 SEK in total
+tiles_src | cost tile reads attribute total_cost: false What the current plan's electricity costs over its horizon.
+fold_toggle | every(): false
+fold_click | HARNESS-ERR ev.currentTarget.getAttribute is not a function
+replay | 10 h gap in samples: It cost 2.00 SEK against 13.00 SEK promised.
+inbox_empty | no advisor entities (disabled/missing) -> true
+### env PYTHONPATH=tests/hastub:tests:custom_components python3 harness/adcd13e8/h_health.py
+pill_ok | external_heat_entity unavailable -> problems [[('age_minutes', None), ('entity_id', 'binary_sensor.stove')]]
+pill_ok | valve_outlet_temp_entity unavailable -> problems [[('age_minutes', None), ('entity_id', 'sensor.valve')]]
+pill_ok | wood_tank_top_entity unavailable -> problems [[('age_minutes', None), ('entity_id', 'sensor.wood')]]
+pill_ok control: indoor unavailable -> | [[('age_minutes', None), ('entity_id', 'sensor.indoor')]]
+below_floor | settled with planned kWh as actual (no meter): reason= below_meter_floor actual_line_kwh= 60.0 est= True
+fuel_unpriced | wood configured from month start reason= None unpriced_meta= [] wood_cost= estimated
+fuel_unpriced | wood enabled after first settlement reason= fuel_unpriced unpriced_meta= [] wood_cost= not_counted
+model_lower | scale=0.8 ratio=1.2 effective/configured=0.960 card compares ratio 1.2
+model_lower | scale=1.2 ratio=0.9 effective/configured=1.080 card compares ratio 0.9
+model_lower | scale=0.8 ratio=1.0 effective/configured=0.800 card compares ratio 1.0
+model_lower | scale=1.0 ratio=1.2 effective/configured=1.200 card compares ratio 1.2
+learner_frozen | space block only, no boost: space_learning_frozen= True freeze_end= 2026-01-10 14:00:00+00:00 boost until= {}
+learner_frozen | freeze reason constant boost_space set from space_learning_frozen: True
+frozen_other | ventilation -> frozen ventilation
+eta | counting counting 4.0
+eta | at the gate settling progress 0.0
+cop_obs | power -> not_measurable
+cop_obs | power+heat_energy -> no_electric_meter
+cop_obs | power+thermal -> heat_metered
+cop_obs | heat_energy+elec_energy -> heat_metered
+cop_obs | energy only -> no_electric_meter
+cop_obs | energy+thermal -> no_electric_meter
+cop_obs | power+cop_sensor(measured) -> sensor
+sensor_estimate | learning off: refusal= cop_learning_off fold calls= 0
+sensor_estimate | obs still = sensor
+cop_map | map 3.0, scale 1, includes_defrost False, derate 0.8 -> priced 2.4000000000000004
+cop_map | cop_learning_enabled=False: defrost factor before 1.0 after 40 settles 0.737
+duty_floor | asked 0 drawn 2.0 -> duty_floor | asked 2 drawn 2 -> None
+draw_off_ask | experiment asked=drawn=2 -> draw_off_ask | approach -> draw_off_ask
+rollover | step +1000 kWh in 1 h -> counter_rollover | step -1000 (wrap) -> counter_reset
+model_lower | executed effective_heat_loss_coefficient / configured = 0.96

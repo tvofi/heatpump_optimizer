@@ -1,0 +1,8 @@
+MUT null: rc=0 233s SURVIVED :: 
+MUT signsort: rc=1 276s killed ::   FAIL  a cheaper answer is reported as a monthly saving;  FAIL  #2257: a schedule estimate's money is the range between its two pricings and says what it is: at the day's average weather and price, without the optimizer's load;
+MUT covers: rc=1 246s killed ::   FAIL  a set-point that covers nothing is called the closest, and Apply stays;
+MUT retry: rc=124 400s killed ::   FAIL  history api refused snaps the view back to the live edge;
+MUT pilleco: rc=1 274s killed ::   FAIL  R12-S4 pill: economy, dhw_boost on, no plan reads 'Boost: running without a plan';  FAIL  R12-S4 pill: economy, boost_space on, no plan reads 'Boost: running without a plan';
+MUT promised: rc=1 142s killed ::   FAIL replay: 2 of 96 samples publish their lengths, 0.5 h measured and 0.5 of the promise  [{'t': [0.25, 0.5], 'room': [20.5, 20.5], 'cost': [0.4, 0.8], 'h': [0.25, 0.2;  FAIL replay: across a 10 h gap the promise is summed over the two intervals, not to the last hour  [{'t': [1.0, 12.0], 'room': [20.5, 20.5], 'cost': [1.0, 2.0], 'h': [1;
+MUT unpriced: rc=1 209s killed ::   FAIL replay: an unpriced sample is None in the cost, and outside hours and promise  [{'t': [0.5, 1.0, 1.5], 'room': [20.5, 20.5, 20.5], 'cost': [1.0, 1.0, 3.0], 'h': [0;
+MUT nolength: rc=1 244s killed ::   FAIL replay: a priced sample without a length leaves no hours and no promise  [{'t': [0.5, 1.0], 'room': [20.5, 20.5], 'cost': [1.0, 2.0], 'h': [None, 0.5], 'hours': na;
