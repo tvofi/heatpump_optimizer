@@ -91,6 +91,7 @@ from .payload import (
     SpacePlan,
     ThermalView,
 )
+from .fuse_advisor import FuseAdvisor, FuseQuestion
 from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
 from .store import LedgerStore, QuarantiningStore, admitted, load_mapping, save_held
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
@@ -3611,8 +3612,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     _solve_failures = _view("_pipeline.hub.failures")
     _next_optimization = _view("_pipeline.hub.next_at")
     _current_action = _view("_pipeline.hub.action")
-    _fuse_advisor = _view("_pipeline.hub.fuse_verdict")
-    _fuse_advisor_at = _view("_pipeline.hub.fuse_at")
+    _fuse_advisor = _view("_fuse.verdict")
+    _fuse_advisor_at = _view("_fuse.at")
 
     def __init__(
         self,
@@ -3958,6 +3959,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _init_grid(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
         """Price modelling, the capacity tariff and PV surplus."""
+        self._fuse = FuseAdvisor()
         # --- Unknown price horizon (item 7) --------------------------------
         self._price_learner = PriceShapeLearner()
         self._price_known_steps: int = 0
@@ -4199,7 +4201,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         and the boost overlay publishes its rebuilt copy here, so no foreign
         module assigns the slot (#1739).
         """
-        self._pipeline.hub.adopt(action)
+        self._pipeline.hub.run_action(action)
 
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
@@ -8545,78 +8547,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return out
 
     async def _maybe_run_fuse_advisor(self, record: SolveRecord) -> None:
-        """The monthly what-if: would this house run under the next fuse (#3).
-
-        At most weekly, through the existing simulate harness and executor,
-        against the inputs ``record``'s plan was solved with. The answer is
-        published on the Monthly Peak sensor; nothing here actuates.
-        """
-        ctx = getattr(self, "_ctx", self)
-        fuse = self._fuse_kw()
-        if fuse is None:
+        """Ask :class:`FuseAdvisor` about the next fuse down, against the inputs ``record`` was solved with (#3)."""
+        amps = _ctx_of(self)._config.main_fuse_amperes
+        smaller = max((a for a in FUSE_LADDER_A if a < amps), default=None)
+        if self._fuse_kw() is None or smaller is None:
             return
-        amps = ctx._config.main_fuse_amperes
-        smaller = max(
-            (a for a in FUSE_LADDER_A if a < amps), default=None
-        )
-        if smaller is None:
-            return
-        if self._fuse_advisor_at is None:
-            if (loaded := await _stored_fuse_advisor(self._ledger_store)) is not None:
-                self._pipeline.hub.note_fuse(*loaded)
-        # A blocked channel is not evidence about the house's real demand.
-        if self._pump_signals.space_blocked or self._pump_signals.dhw_blocked:
-            _LOGGER.debug(
-                "Skipping the fuse advisor: the heat pump's mode (%s) is "
-                "suppressing a channel, so this horizon is not evidence "
-                "about the house's demand",
-                self._pump_signals.mode.label,
-            )
-            return
-        now = dt_util.now()
-        if (
-            self._fuse_advisor_at is not None
-            and (dt_util.as_utc(now) - dt_util.as_utc(self._fuse_advisor_at)
-            ).total_seconds() < 7 * 24 * 3600.0
-            and self._fuse_advisor.get("month") == month_key(now)
-        ) or not solve_gate.admit_background(solve_gate.gate_for(self)):  # D9-s1-02
-            return
-
-        candidate_kw = self.effective_config.fuse_kw_at(smaller)
-        baseline_now = float(self._baseline_house_load(1)[0])
-        cap_kw = max(0.0, candidate_kw - baseline_now)
-        simulated = await self.async_simulate(  # the background path (#1753)
-            {"power_cap_kw": cap_kw}, limited=False, base=record, steady=True
-        )
-        echoed = (simulated.get("overrides") or {}).get("power_cap_kw")
-        if "error" in simulated or echoed != cap_kw:
-            # Failed what-if: retry tomorrow, keep last verdict. (A
-            # rate-limited answer can no longer reach here: the advisor
-            # solves user-limit-free, #1753.)
-            verdict = self._fuse_advisor if "candidate_kw" in self._fuse_advisor else {
-                "month": month_key(now),
-                "candidate_fuse_a": int(smaller),
-                "error": simulated.get("error", "rate_limited"),
-            }
-            self._pipeline.hub.note_fuse(verdict, now - timedelta(days=6))
-            return
-        breach = float(simulated.get("power_cap_breach_c") or 0.0)
-        # Blame the cap only for extra cold vs the uncapped baseline.
-        base_cold = simulated.get("baseline_min_room_temperature")
-        sim_cold = simulated.get("min_room_temperature")
-        if breach > 0.0 and base_cold is not None and sim_cold is not None:
-            breach = max(0.0, min(breach, float(base_cold) - float(sim_cold)))
-        peak = float(simulated.get("projected_peak_kw") or 0.0)
-        self._pipeline.hub.note_fuse({
-            "month": month_key(now),
-            "current_fuse_a": int(amps),
-            "candidate_fuse_a": int(smaller),
-            "candidate_kw": round(candidate_kw, 2),
-            "feasible": breach <= 0.05,
-            "comfort_shortfall_c": round(breach, 2),
-            "worst_margin_kw": round(candidate_kw - peak, 2),
-            "cost_delta_sek_month": simulated.get(whatif.STEADY_KEY),
-        }, now)
+        await self._fuse.run(FuseQuestion(
+            now=dt_util.now(), amps=amps, smaller=smaller, candidate_kw=self.effective_config.fuse_kw_at(smaller),
+            load=lambda: _stored_fuse_advisor(self._ledger_store),
+            admit=lambda: solve_gate.admit_background(solve_gate.gate_for(self)),
+            baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
+            simulate=lambda cap: self.async_simulate(  # the background path (#1753)
+                {"power_cap_kw": cap}, limited=False, base=record, steady=True),
+            steady_key=whatif.STEADY_KEY,
+        ), blocked=self._pump_signals.space_blocked or self._pump_signals.dhw_blocked)
     def _outage_recovery_active(self, now: datetime) -> bool:
         return (
             self._outage_recovery_until is not None

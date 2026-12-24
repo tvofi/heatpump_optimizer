@@ -1,14 +1,14 @@
 """One solve, from its horizon to the action it leaves, and the state it leaves behind.
 
 :class:`HubWriteBuffer` is the only writer of what a solve changes on the hub: the plan, its
-instant, the failure count, the running action and the fuse verdict. :class:`SolvePipeline`
+instant, the failure count, and the running action. :class:`SolvePipeline`
 is the only caller that commits a plan and the only one that cuts an action from it. It is
 handed what it reads and what it causes as callables and never holds the coordinator.
 """
 from __future__ import annotations
 
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -20,6 +20,8 @@ from .payload import CurrentAction
 from .plan_step import plan_step_start
 
 if TYPE_CHECKING:
+    from .coordinator import SolveRecord
+    from .draw_range import SolveBand
     from .optimizer import HeatPumpOptimizer, OptimizationResult
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,12 +36,10 @@ class HubWriteBuffer:
     failures: int = 0
     next_at: datetime | None = None
     action: CurrentAction = field(default_factory=lambda: CurrentAction())
-    fuse_verdict: dict[str, Any] = field(default_factory=dict)
-    fuse_at: datetime | None = None
 
-    def commit(self, result: OptimizationResult, band: Mapping[str, Any], at: datetime) -> None:
+    def commit(self, result: OptimizationResult, band: SolveBand, at: datetime) -> None:
         """A solve landed: its plan, stamped with the band it was solved in, replaces the last."""
-        self.result, self.solved_at, self.failures = replace(result, solve_band=dict(band)), at, 0
+        self.result, self.solved_at, self.failures = replace(result, solve_band=band.as_dict()), at, 0
 
     def fail(self) -> int:
         """A solve failed: the plan stays, the count says so."""
@@ -50,14 +50,11 @@ class HubWriteBuffer:
         """A reload republishes the old entry's plan: only its age carries."""
         self.solved_at = solved_at
 
-    def adopt(self, action: CurrentAction) -> None:
+    def run_action(self, action: CurrentAction) -> None:
         self.action = action
 
     def schedule_next(self, at: datetime) -> None:
         self.next_at = at
-
-    def note_fuse(self, verdict: dict[str, Any], at: datetime | None) -> None:
-        self.fuse_verdict, self.fuse_at = verdict, at
 
 
 @dataclass(frozen=True)
@@ -71,7 +68,7 @@ class SolveReads:
     stopping: Callable[[], bool]
     horizon: Callable[[datetime], Any]
     pinned: Callable[[], Any]
-    record: Callable[[datetime, Any], Any]
+    record: Callable[[datetime, Any], SolveRecord]
     cutter: Callable[[], HeatPumpOptimizer]
 
 
@@ -107,9 +104,9 @@ class SolvePipeline:
         if by is None:
             self.effects.overlay()
 
-    def _optimizer(self, record: Any) -> HeatPumpOptimizer:
+    def _optimizer(self, record: SolveRecord) -> HeatPumpOptimizer:
         """The record's optimizer, warm-started from the plan in hand (#1295)."""
-        optimizer: HeatPumpOptimizer = record.optimizer()
+        optimizer = record.optimizer()
         if self.hub.result is not None:
             optimizer._prev_shipped_plan = np.asarray(self.hub.result.power_schedule, dtype=float).copy()
         return optimizer
@@ -162,7 +159,7 @@ class SolvePipeline:
             return None
         if str(result.status).startswith("failed"):  # #1644: a blown solve comes back as a plan
             raise RuntimeError(f"solver returned a failed plan: {result.status}")
-        self.hub.commit(result, record.band.as_dict(), reads.clock())
+        self.hub.commit(result, record.band, reads.clock())
         effects.landed(result, pinned, solve_now)
         self.cut(optimizer)
         await effects.tail(record, horizon.prices)
