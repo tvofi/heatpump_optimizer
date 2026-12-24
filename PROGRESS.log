@@ -3,3 +3,4 @@
 1798100390 CKPT trial merge built locally (7c4039cb + 1a9285d3 -> c877f7eddc), merged into eacf4814 aac6b46b45; measuring the backtest next snapshot 373e7b1068a7
 1798100908 HB bench of 36 valved houses: any one extra energy fraction wins on 1-4 of 18 two-floor houses, mean 0.02-0.05 SEK; so no fraction is added. Testing general rules (coarse-grid pre-descent, restarts from the plan's own energy)
 1798100938 HB alive
+1798100943 INBOX acked through 1
