@@ -397,6 +397,7 @@ const STRINGS = {
     "advisor.optin_fuse": "Fuse size",
     "advisor.optin_frequency": "Compressor frequency",
     "advisor.optin_sensor_off": "then turn on its sensor in the entity settings: it is off by default",
+    "advisor.optin_sensor_only": "Turn on its sensor in the entity settings: it is off by default",
     // The options-flow step each opt-in is turned on in (ADVISOR_OPT_IN_STEP).
     "advisor.step_tuning": "Configure → Savings, grid & solar → Savings vs comfort",
     "advisor.step_building": "Configure → Heating system & building → Heating system and heat storage",
@@ -1531,6 +1532,7 @@ const STRINGS = {
     "advisor.optin_fuse": "Huvudsäkring",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå sedan på dess sensor i entitetsinställningarna: den är avstängd från början",
+    "advisor.optin_sensor_only": "Slå på dess sensor i entitetsinställningarna: den är avstängd från början",
     "advisor.step_tuning": "Konfigurera → Besparing, elnät och sol → Besparing kontra komfort",
     "advisor.step_building": "Konfigurera → Värmesystem och byggnad → Värmesystem och värmelagring",
     "advisor.step_grid": "Konfigurera → Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Effekttariff, sedan Besparing, elnät och sol → Elnätstariffer och säkringsskydd → Säkring och effekttak",
@@ -2603,6 +2605,7 @@ const STRINGS = {
     "advisor.optin_fuse": "Sicherungsgröße",
     "advisor.optin_frequency": "Verdichterfrequenz",
     "advisor.optin_sensor_off": "dann seinen Sensor in den Entitätseinstellungen aktivieren: er ist standardmäßig deaktiviert",
+    "advisor.optin_sensor_only": "Aktiviere seinen Sensor in den Entitätseinstellungen: er ist standardmäßig deaktiviert",
     "advisor.step_tuning": "Konfigurieren → Einsparung, Netz & Solar → Einsparung oder Komfort",
     "advisor.step_building": "Konfigurieren → Heizsystem & Gebäude → Heizsystem und Wärmespeicher",
     "advisor.step_grid": "Konfigurieren → Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Lastspitzentarif des Netzes, dann Einsparung, Netz & Solar → Netztarife & Sicherungsschutz → Sicherung und Spitzenwächter",
@@ -3504,6 +3507,7 @@ const STRINGS = {
     "advisor.optin_fuse": "Sulakekoko",
     "advisor.optin_frequency": "Kompressorin taajuus",
     "advisor.optin_sensor_off": "ota sitten sen anturi käyttöön entiteettiasetuksissa: se on oletuksena pois päältä",
+    "advisor.optin_sensor_only": "Ota sen anturi käyttöön entiteettiasetuksissa: se on oletuksena pois päältä",
     "advisor.step_tuning": "Määritä → Säästö, sähköverkko ja aurinko → Säästö vs. mukavuus",
     "advisor.step_building": "Määritä → Lämmitysjärjestelmä ja rakennus → Lämmitysjärjestelmä ja lämmönvarastointi",
     "advisor.step_grid": "Määritä → Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Verkon huipputariffi, sitten Säästö, sähköverkko ja aurinko → Sähköverkkotariffit ja sulakesuojaus → Sulake ja huippusuojat",
@@ -4396,6 +4400,7 @@ const STRINGS = {
     "advisor.optin_fuse": "Hovedsikring",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå deretter på sensoren i entitetsinnstillingene: den er av som standard",
+    "advisor.optin_sensor_only": "Slå på sensoren i entitetsinnstillingene: den er av som standard",
     "advisor.step_tuning": "Konfigurer → Besparelse, strømnett og sol → Besparelse mot komfort",
     "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
     "advisor.step_grid": "Konfigurer → Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Effekttopp i nettleien, deretter Besparelse, strømnett og sol → Nettleietariffer og sikringsvern → Sikring og effektvakter",
@@ -5288,6 +5293,7 @@ const STRINGS = {
     "advisor.optin_fuse": "Sikringsstørrelse",
     "advisor.optin_frequency": "Kompressorfrekvens",
     "advisor.optin_sensor_off": "slå derefter dens sensor til i entitetsindstillingerne: den er slået fra som standard",
+    "advisor.optin_sensor_only": "Slå dens sensor til i entitetsindstillingerne: den er slået fra som standard",
     "advisor.step_tuning": "Konfigurer → Besparelse, elnet og sol → Besparelse eller komfort",
     "advisor.step_building": "Konfigurer → Varmesystem og bygning → Varmesystem og varmelager",
     "advisor.step_grid": "Konfigurer → Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Spidstarif på nettet, derefter Besparelse, elnet og sol → Nettariffer og sikringsbeskyttelse → Sikring og spidsbeskyttelse",
@@ -14733,8 +14739,8 @@ function advisorInboxHtml(host) {
   const optIn = (priceTiles(host.plan) ? ADVISOR_OPT_IN : ["degree", ...ADVISOR_OPT_IN]).map((id) => {
     const progress = optInProgress(host.plan, id);
     if (progress === "on") return "";
-    const steps = [
-      progress === "configured" ? "" : L(`advisor.step_${ADVISOR_OPT_IN_STEP[id]}`),
+    const steps = progress === "configured" ? L("advisor.optin_sensor_only") : [
+      L(`advisor.step_${ADVISOR_OPT_IN_STEP[id]}`),
       ADVISOR_OPT_IN.includes(id) ? L("advisor.optin_sensor_off") : "",
     ].filter(Boolean).join("; ");
     return `<div class="fact-inbox-row">
@@ -18343,9 +18349,9 @@ class WhatIfPanel {
       const basis = L(
         "monthly_steady_cost_delta_shifted" in result ? "whatif.basis_schedule" : "whatif.basis_plans"
       );
-      // Rounded first, then ordered with their signs; + 0 drops toFixed's "-0".
+      // Rounded first, then ordered with their signs.
       const [low, high] = [delta, Number.isFinite(shifted) ? shifted : delta]
-        .map((v) => Number(v.toFixed(0)) + 0)
+        .map((v) => Number(v.toFixed(0)))
         .sort((a, b) => a - b);
       const span = (a, b) => (a === b ? `${a}` : `${a}–${b}`);
       money =
