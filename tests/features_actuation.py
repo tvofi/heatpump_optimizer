@@ -2178,9 +2178,14 @@ class _SwPress:
 
     def __init__(self):
         self.armed = []
+        self._accuracy_store = SimpleNamespace(async_wait_for_read=self.async_request_refresh)
+        self._thermal_learning_store = self._accuracy_store
 
     def arm_system_identification(self, sweep=False):
         self.armed.append(sweep)
+
+    async def _async_save_accuracy(self):
+        pass
 
     async def async_request_refresh(self):
         pass
@@ -3443,6 +3448,385 @@ R.check(
     and all(_rsp_got[(d, s)][1] == [] for d in ("observe", "off") for s in (False, True))
     and _rsp_got[("control", False)][1] == _rsp_got[("control", True)][1] == [("select", "select_option", "Heating")],
     str(_rsp_got),
+)
+
+
+# ---------------------------------------------------------------------------
+# R12-SEAM-climate-state (ADR-R12-011): the climate entity shows what the pump
+# delivers now. Every row adopts a step, lays the real overlay on it and
+# publishes through ``_build_data_dict``; the entities read that payload.
+# ---------------------------------------------------------------------------
+R.section("The climate entity shows the running state (R12-SEAM-climate-state)")
+import itertools as _cs_itertools  # noqa: E402
+
+from homeassistant.util import dt as _cs_dt  # noqa: E402
+from heatpump_optimizer import boost as _cs_boost, climate as _cs_climate, entity as _cs_entity  # noqa: E402
+from heatpump_optimizer import sensor as _cs_sensor  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _CsResult  # noqa: E402
+
+_CS_BASE = {"tibber_token": "x", "weather_entity": "weather.home",
+            "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}
+_CS_DHW = {"dhw_tank_volume": 180.0}
+_CS_NO_DHW = {"dhw_enabled": False}
+_CS_ACTUATORS = {
+    "supply switch": {"heat_pump_switch_entity": "switch.hp"},
+    "heat curve": {"ecl110_command_topic": "ecl/cmd"},
+    "frequency": {"compressor_frequency_entity": "number.freq"},
+}
+_CS_ZONES = {"one zone": {}, "two zones": {"two_zone_enabled": True}}
+# (space kW, hot-water kW, power fraction, the plan's mode)
+_CS_STEPS = {"space": (3.0, 0.0, 0.5, "normal"), "hot water": (0.0, 1.6, 0.0, "hot_water"),
+             "both": (3.0, 1.6, 0.5, "normal")}
+
+
+def _cs_step(space, dhw, fraction, mode, **extra):
+    return {"mode": mode, "power": space, "power_normalized": fraction, "heat_pump_on": True,
+            "dhw_power": dhw, "dhw_heating_active": dhw > 0.1, "displace_value": 1.0,
+            "space_reason": "cheap_price", "dhw_reason": "dhw_window", **extra}
+
+
+def _cs_coord(config):
+    return Coord(FakeHass({"switch.hp": FakeState("on")}), FakeEntry(data={**_CS_BASE, **config}))
+
+
+def _cs_plan(action, n=8):
+    """A plan holding ``action``'s draws on every step, so the step tick and the action agree."""
+    start = _cs_dt.now()
+    return _CsResult(
+        power_schedule=[action["power"]] * n, dhw_power_schedule=[action["dhw_power"]] * n,
+        room_temp_trajectory=[21.0] * (n + 1), slab_temp_trajectory=[22.0] * (n + 1),
+        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[1.0] * n,
+        predicted_cost=1.0, baseline_cost=1.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=[21.0] * n, status="optimal")
+
+
+def _cs_show(coord, action, *, block=(), boost=(), solved=False):
+    """Adopt ``action``, overlay and publish for real; what the entities then show."""
+    held = _cs_boost.held_for(coord)
+    now = _cs_dt.now()
+    for channel in block:
+        held.set(channel, True, now, block=True)
+    for channel in boost:
+        held.set(channel, True, now)
+    _cs_boost.adopt_plan(coord, dict(action))
+    coord._overlay_boost()
+    coord._optimization_result = _cs_plan(action) if solved else None
+    coord.data = coord._build_data_dict()
+    climate = _cs_climate.HeatPumpOptimizerClimate(coord, coord.entry)
+    attrs = climate.extra_state_attributes
+    return {"action": climate.hvac_action, "mode": attrs["optimizer_mode"], "attrs": attrs, "data": coord.data,
+            "sensor": _cs_sensor.HeatPumpActionSensor(coord, coord.entry), "on": coord._cycle_on()}
+
+
+_CS_BLOCKS = {"none": (), "space": ("space",), "hot water": ("dhw",), "both": ("space", "dhw")}
+
+
+def _cs_expected(step, block):
+    """(heats, mode): the shown state is what still draws, else the plan's own."""
+    space, dhw, _fraction, mode = _CS_STEPS[step]
+    space_left, dhw_left = space and "space" not in block, dhw and "dhw" not in block
+    if not block:
+        return True, mode
+    return bool(space_left or dhw_left), mode if space_left else "hot_water" if dhw_left else "idle"
+
+
+_cs_bad, _cs_views, _cs_switch, _cs_sensor_bad, _cs_rows, _cs_stale = [], [], [], [], 0, 0
+for (_cs_a, _cs_ac), (_cs_z, _cs_zc), _cs_s, (_cs_b, _cs_bc) in _cs_itertools.product(
+        _CS_ACTUATORS.items(), _CS_ZONES.items(), _CS_STEPS, _CS_BLOCKS.items()):
+    _cs_rows += 1
+    _cs_got = _cs_show(_cs_coord({**_CS_DHW, **_cs_ac, **_cs_zc}), _cs_step(*_CS_STEPS[_cs_s]), block=_cs_bc, solved=True)
+    _cs_row = f"{_cs_a}/{_cs_z}/{_cs_s}/block {_cs_b}"
+    _cs_heats, _cs_mode = _cs_expected(_cs_s, _cs_bc)
+    if (_cs_got["action"] == "heating", _cs_got["mode"]) != (_cs_heats, _cs_mode):
+        _cs_bad.append(f"{_cs_row}: {_cs_got['action']} {_cs_got['mode']}")
+    _cs_stale += _cs_got["action"] == "heating" and _cs_got["attrs"]["recommended_power_kw"] == 0.0
+    if _cs_got["sensor"].native_value != _cs_got["mode"]:
+        _cs_sensor_bad.append(_cs_row)
+    if (_cs_got["data"]["space_plan"]["active_now"] or _cs_got["data"]["dhw_plan"]["active_now"]) != (_cs_got["action"] == "heating"):
+        _cs_views.append(_cs_row)
+    # The command: off exactly under a full block, whatever is shown.
+    if _cs_got["on"] is not (_cs_b != "both") or _cs_got["attrs"]["heat_pump_on"] is not (_cs_b != "both"):
+        _cs_switch.append(_cs_row)
+R.check(
+    "a block shows what still draws: idle at zero, hot_water with space blocked; no block keeps the plan's (D8-s1-02)",
+    _cs_rows == 72 and not _cs_bad, f"{len(_cs_bad)} of {_cs_rows}: {_cs_bad[:4]}")
+R.check("no row shows heating at 0.0 kW (D8-s1-02)", _cs_stale == 0, f"{_cs_stale} of {_cs_rows}")
+R.check("Heat Pump Action states the mode the climate shows (D8-s1-02)", not _cs_sensor_bad, f"{_cs_sensor_bad[:4]}")
+R.check("the plan views' active_now agrees with hvac_action on every row", not _cs_views, f"{_cs_views[:4]}")
+R.check("null control: the supply command and heat_pump_on go off under a full block only", not _cs_switch, f"{_cs_switch[:4]}")
+
+_cs_thin = _cs_step(0.07, 1.6, 0.02, "hot_water")
+_cs_thin_got = _cs_show(_cs_coord(_CS_DHW), _cs_thin, block=("dhw",))
+R.check(
+    "a thin space draw left by a hot-water block is not shown as hot water; null control: unblocked it is",
+    (_cs_thin_got["action"], _cs_thin_got["mode"]) == ("heating", "eco")
+    and _cs_show(_cs_coord(_CS_DHW), _cs_thin)["mode"] == "hot_water",
+    f"{_cs_thin_got['action']} {_cs_thin_got['mode']}")
+_cs_swap = _cs_show(_cs_coord(_CS_DHW), _cs_step(*_CS_STEPS["space"]), block=("space",), boost=("dhw",))
+R.check(
+    "space blocked under a hot-water boost shows hot_water",
+    (_cs_swap["action"], _cs_swap["mode"]) == ("heating", "hot_water"), f"{_cs_swap['action']} {_cs_swap['mode']}")
+_cs_partial = _cs_show(_cs_coord(_CS_DHW), {})
+R.check(
+    "an action naming no mode leaves the sensor empty and the climate unknown, and is idle with no hot water running",
+    (_cs_partial["action"], _cs_partial["mode"], _cs_partial["sensor"].native_value) == ("idle", "unknown", None)
+    and _cs_partial["attrs"]["dhw_heating_active"] is False
+    and (_cs_entity.action_heating(None), _cs_entity.action_mode(None)) == (False, None),
+    f"{_cs_partial['action']} {_cs_partial['mode']} {_cs_partial['sensor'].native_value}")
+
+# D8-s1-03: the unsolved half takes hot water's flag from the running action.
+_cs_idle = _cs_step(0.0, 0.0, 0.0, "idle", heat_pump_on=False)
+_cs_flag_bad = []
+for _cs_solved, _cs_tank, (_cs_b, _cs_bc) in _cs_itertools.product(
+        (False, True), (_CS_DHW, _CS_NO_DHW), _CS_BLOCKS.items()):
+    _cs_got = _cs_show(_cs_coord(_cs_tank), _cs_idle, boost=_cs_bc, solved=_cs_solved)
+    _cs_want = "dhw" in _cs_bc and _cs_tank is _CS_DHW
+    if _cs_got["attrs"]["dhw_heating_active"] is not _cs_want:
+        _cs_flag_bad.append(f"solved={_cs_solved} tank={_cs_tank is _CS_DHW} boost {_cs_b}")
+R.check(
+    "a hot-water boost reads active with and without a plan, on installs with hot water only (D8-s1-03)",
+    not _cs_flag_bad, f"{_cs_flag_bad}")
+
+# D8-s1-05: both entities show the payload's displacement, its fallback included.
+# Changed with #4589: the rows without a command output (the state topic alone,
+# which only reads, and no output) show nothing, whatever the action names,
+# since nothing leaves the integration there.
+_cs_disp_bad, _cs_last_known = [], 0
+for _cs_wired, _cs_value in _cs_itertools.product(
+        ("ecl110_command_topic", "ecl110_displace_set_topic", "ecl110_state_topic", "heat_curve_displace_entity", None),
+        (None, 0.0, 2.5, -4.0)):
+    _cs_c = _cs_coord({_cs_wired: "number.curve"} if _cs_wired else {})
+    _cs_c._ecl110_current_displace = 3.5 if _cs_wired else 0.0
+    _cs_act = {k: v for k, v in _cs_idle.items() if k != "displace_value"}
+    if _cs_value is not None:
+        _cs_act["displace_value"] = _cs_value
+    _cs_got = _cs_show(_cs_c, _cs_act)
+    _cs_commands = _cs_wired not in ("ecl110_state_topic", None)
+    _cs_want = None if not _cs_commands else 3.5 if _cs_value is None else _cs_value
+    _cs_seen = (_cs_got["attrs"]["ecl110_displace"], _cs_got["sensor"].extra_state_attributes["ecl110_displace"])
+    if _cs_seen != (_cs_want, _cs_want):
+        _cs_disp_bad.append(f"wired={_cs_wired} action={_cs_value}: {_cs_seen}")
+    _cs_last_known += _cs_commands and _cs_value is None and _cs_seen == (3.5, 3.5)
+R.check(
+    "with a command output the action's displacement shows, without one nothing (D8-s1-05, #4589)",
+    not _cs_disp_bad, f"{len(_cs_disp_bad)} of 20: {_cs_disp_bad}")
+R.check(
+    "a commanded curve whose action names no displacement shows the last known one (D8-s1-05)",
+    _cs_last_known == 3, f"{_cs_last_known} of 3")
+
+# D8-s1-06: a set-point only where there is hot water; the key stays. The
+# tank sensor carries the key too, and is unavailable without hot water, so
+# Home Assistant publishes none of its attributes there.
+_cs_set_bad = []
+for _cs_tank, _cs_zc, _cs_valve, _cs_probe in _cs_itertools.product(
+        ({**_CS_DHW, "dhw_setpoint": 52.0}, _CS_NO_DHW), _CS_ZONES.values(),
+        ({}, {"mixing_valve_entity": "number.valve"}), ({}, {"dhw_temp_entity": "sensor.tank"})):
+    _cs_c = _cs_coord({**_cs_tank, **_cs_zc, **_cs_valve, **_cs_probe})
+    _cs_got = _cs_show(_cs_c, _cs_idle, solved=True)
+    _cs_want = 52.0 if "dhw_setpoint" in _cs_tank else None
+    _cs_c.last_update_success = True
+    _cs_tank_sensor = _cs_sensor.DHWTemperatureSensor(_cs_c, _cs_c.entry)
+    _cs_plan_attrs = _cs_sensor.SpaceHeatingPlanSensor(_cs_c, _cs_c.entry).extra_state_attributes
+    _cs_seen = (_cs_got["attrs"].get("dhw_setpoint", "absent"), _cs_plan_attrs.get("dhw_setpoint"),
+                _cs_tank_sensor.extra_state_attributes["dhw_setpoint"] if _cs_want or _cs_tank_sensor.available else None)
+    if _cs_seen != (_cs_want,) * 3:
+        _cs_set_bad.append(f"{_cs_tank} {_cs_seen}")
+R.check(
+    "the hot-water set-point is empty without hot water and the configured one with it (D8-s1-06)",
+    not _cs_set_bad, f"{len(_cs_set_bad)} of 16: {_cs_set_bad[:3]}")
+
+
+R.section("#4457: a thermostat override reaches the comfort learner's store before the reload")
+
+# D17-k3-7: the thermostat's target write updates the entry options, and Home
+# Assistant's update listener answers that with a reload that tears this
+# coordinator down without saving its learners. An override recorded after
+# the write, or recorded but left in memory, is gone with it, so the opt-in
+# learner never counted one. The property: by the time the options write
+# fires, the override is on disk. The store below keeps what was saved; the
+# entry write reads it at the moment it happens. Null control: with comfort
+# learning off no override is saved at that moment.
+from heatpump_optimizer import climate as _ov_climate  # noqa: E402
+from plants import _t2_coord as _ov_coord  # noqa: E402
+
+
+class _OvSavingStore:
+    def __init__(self):
+        self.saved = None
+
+    async def async_wait_for_read(self):
+        return None
+
+    async def async_save_if_changed(self, payload):
+        self.saved = payload
+
+
+def _ov_saved_at_write(learning, temperature=23.0):
+    c = _ov_coord(comfort_learning_enabled=learning)
+    c._current_action = {"setpoint": 21.0}
+    c._prices = [{"total": 0.0}, {"total": 0.0}]
+    c._accuracy_store = _OvSavingStore()
+    at_write = []
+    _orig_update = c.hass.config_entries.async_update_entry
+
+    def _update(entry, options=None, **kwargs):
+        saved = c._accuracy_store.saved
+        at_write.append(None if saved is None else saved["comfort"]["overrides"])
+        return _orig_update(entry, options=options, **kwargs)
+
+    c.hass.config_entries.async_update_entry = _update
+    ent = _ov_climate.HeatPumpOptimizerClimate(c, c.entry)
+    _asyncio.run(ent.async_set_temperature(temperature=temperature))
+    return at_write, c._comfort_learner.overrides
+
+
+_ov_on = _ov_saved_at_write(True)
+_ov_off = _ov_saved_at_write(False)
+# A target written by anything but the thermostat is no user override.
+_ov_plain = _ov_coord(comfort_learning_enabled=True)
+_ov_plain._current_action = {"setpoint": 21.0}
+_ov_plain._prices = [{"total": 0.0}, {"total": 0.0}]
+_ov_plain._accuracy_store = _OvSavingStore()
+_asyncio.run(_ov_plain.async_set_target_temperature(23.0))
+R.check(
+    "a target set without override=True records no override and saves nothing (#4457)",
+    _ov_plain._comfort_learner.overrides == 0 and _ov_plain._accuracy_store.saved is None,
+    f"overrides={_ov_plain._comfort_learner.overrides!r} saved={_ov_plain._accuracy_store.saved!r}",
+)
+R.check(
+    "a thermostat override is on disk before the options write that reloads the entry (#4457)",
+    _ov_on == ([1], 1) and _ov_off[0] in ([None], [0]) and _ov_off[1] == 0,
+    f"learning on: saved overrides at the write / live = {_ov_on!r}; "
+    f"learning off (null): {_ov_off!r} -- the reload the write fires "
+    "discards an override that only reached memory",
+)
+
+
+R.section("#4698: setpoint override obeys the comfort freeze gate")
+
+# D7-k2-3: record_setpoint_override must consult the same freeze predicate
+# (Sample.COMFORT on indoor temp) as the curve learner and quiet-period sibling,
+# so overrides made under ventilation, external heat, defrost or away are not
+# folded into comfort_weight. Null control: the clean arm still records one.
+from dataclasses import replace as _frz_replace  # noqa: E402
+from heatpump_optimizer import away as _frz_away  # noqa: E402
+from heatpump_optimizer import const as _frz_const  # noqa: E402
+from heatpump_optimizer import coordinator as _frz_cm  # noqa: E402
+
+
+def _ov_freeze_arm(arm):
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-3.0"))
+    entry = FakeEntry(data={
+        _frz_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _frz_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _frz_const.CONF_COMFORT_LEARNING_ENABLED: True,
+    })
+    c = _frz_cm.HeatPumpOptimizerCoordinator(hass, entry)
+    _asyncio.run(c._update_current_state())
+    c._current_action["setpoint"] = 19.0
+    if arm == "ventilation":
+        c._vent_cusum.tripped = True
+    elif arm == "external_heat":
+        c._external_heat_active = True
+    elif arm == "defrost":
+        c._pump_signals = _frz_replace(c._pump_signals, defrosting=True)
+    elif arm == "away":
+        c._away_state = _frz_away.AwayState(active=True, source="test")
+    before, w0 = c._comfort_learner.overrides, c._comfort_learner.learned_weight
+    c.record_setpoint_override(21.0)
+    return c._comfort_learner.overrides - before, round(c._comfort_learner.learned_weight - w0, 6)
+
+
+_ov_frz = {arm: _ov_freeze_arm(arm) for arm in ("clean", "ventilation", "external_heat", "defrost", "away")}
+R.check(
+    "a setpoint override is ignored under ventilation, external heat, defrost or away, and recorded when clean (#4698)",
+    _ov_frz["clean"][0] == 1 and _ov_frz["clean"][1] > 0.0
+    and all(_ov_frz[a] == (0, 0.0) for a in ("ventilation", "external_heat", "defrost", "away")),
+    str(_ov_frz),
+)
+
+
+R.section("#4444: learned-values factory reset voids the room-source store and undo restores it")
+
+# D17-k1-E3: room_source persists learned surface_coeff and decay_hours in its
+# own store; a Learned-values factory reset must drop it (and keep it in the
+# undo snapshot), while a Settings-only reset leaves it intact.
+from homeassistant.config_entries import ConfigEntryState as _rs_EntryState  # noqa: E402
+from homeassistant.helpers import storage as _rs_storage  # noqa: E402
+from heatpump_optimizer import boost as _rs_boost  # noqa: E402
+from heatpump_optimizer import const as _rs_const  # noqa: E402
+from heatpump_optimizer import coordinator as _rs_cm  # noqa: E402
+from heatpump_optimizer import room_source as _rs_mod  # noqa: E402
+
+
+async def _rs_reset_case(scope, entry_id, undo=False, flush_first=True):
+    _rs_storage._DISK.clear()
+    _rs_storage._VERSIONS.clear()
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-3.0"))
+    hass.states.set("sensor.stove_surface", FakeState("45.0"))
+    entry = FakeEntry(entry_id=entry_id, data={
+        _rs_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+        _rs_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+        _rs_const.CONF_ROOM_SOURCE_A_KIND: "stove",
+        _rs_const.CONF_ROOM_SOURCE_A_ZONE: "both",
+        _rs_const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.stove_surface",
+    })
+
+    async def _boot():
+        c = _rs_cm.HeatPumpOptimizerCoordinator(hass, entry)
+        for load in (c._dhw_learner.async_load_profile, c._dhw_learner.async_load_draws,
+                     c._async_load_thermal_learning, c._async_load_price_model,
+                     c._async_load_accuracy, c._async_load_snapshots):
+            await load()
+        await _rs_boost.restore_room_source(c, c.effective_config)
+        entry.runtime_data, entry.state = c, _rs_EntryState.LOADED
+        return c
+
+    booted = []
+
+    async def _unload(_eid):
+        return True
+
+    async def _setup(_eid):
+        booted.append(await _boot())
+        return True
+
+    hass.config_entries.async_unload = _unload
+    hass.config_entries.async_setup = _setup
+    c0 = await _boot()
+    _rs_mod.states_for(c0)["a"] = _rs_mod.SlotState(
+        coeff_kw_per_k=0.9, coeff_samples=40, tau_h=3.0, tau_samples=12, stored_kwh=2.0, last_at=_ca_dt.now()
+    )
+    if flush_first:
+        await _rs_boost.persist_room_source(c0, c0.effective_config, throttle=False)
+    done = await _rs_cm.async_factory_reset(c0, scope)
+    after = booted[-1]
+    if undo:
+        await after.async_restore_learned_snapshot()
+        after = booted[-1]
+    disk_raw = _rs_storage._DISK.get(f"heatpump_optimizer_{entry_id}_room_source")
+    if scope == "settings":
+        import json as _rs_json
+        doc = _rs_json.loads(disk_raw) if disk_raw else {}
+        return done, doc.get("a", {}).get("surface_coeff"), doc.get("a", {}).get("coeff_samples"), None
+    spec = {s.slot: s for s in _rs_mod.specs(after.effective_config)}["a"]
+    st = _rs_mod.states_for(after).get("a", _rs_mod.SlotState())
+    return done, _rs_mod.learned_spec(spec, st).surface_coeff, st.coeff_samples, spec.surface_coeff
+
+
+_rs_learners = _asyncio.run(_rs_reset_case("learners", "rs_fr_l"))
+_rs_unflushed = _asyncio.run(_rs_reset_case("learners", "rs_fr_u", undo=True, flush_first=False))
+_rs_settings = _asyncio.run(_rs_reset_case("settings", "rs_fr_s"))
+R.check(
+    "learners factory reset clears room_source learned coeff/samples, undo restores an unflushed one, and settings reset keeps the store (#4444)",
+    _rs_learners[0] is True and _rs_learners[1] == _rs_learners[3] and _rs_learners[2] == 0
+    and _rs_unflushed[0] is True and _rs_unflushed[1] == 0.9 and _rs_unflushed[2] == 40
+    and _rs_settings[0] is True and _rs_settings[1] == 0.9 and _rs_settings[2] == 40,
+    f"learners={_rs_learners!r} undo_unflushed={_rs_unflushed!r} settings={_rs_settings!r}",
 )
 
 R.section("#4481: a boost or block a clock ahead stamped is not re-armed at every restart")

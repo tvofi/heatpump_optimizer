@@ -247,6 +247,18 @@ ROLE_READ = {
 }
 
 
+#: Where cloud seats publish exit-only usage rows and yield count lines (R12-EVAL-CLOUD-TRANSCRIPTS).
+CLOUD_TELEMETRY_REF = token_ledger.CLOUD_TELEMETRY_REF
+#: Named in every sentence that limits a seat's pushes: an absolute limit after TELEMETRY_LINE forbids it.
+TELEMETRY_ALLOWED = f"refs/heads/{CLOUD_TELEMETRY_REF}"
+TELEMETRY_LINE = (
+    f"At exit, after your return push, publish your own session's usage and yield counts only (no transcript "
+    f"content) to {TELEMETRY_ALLOWED} (permitted beside your return push): "
+    f"`python3 -I tools/audit/seat/token_ledger.py publish-cloud --session-id \"$CLAUDE_CODE_SESSION_ID\" "
+    f"--repo .`; if it fails, note the failure without blocking your return."
+)
+
+
 def _role_block(role: str) -> str:
     """The text every seat of `role` opens with, byte for byte, ending in SEAT_MARKER: it
     reads no seat input (no repo, PR, head, nonce, topic or brief), so two seats of one
@@ -268,7 +280,7 @@ def _role_block(role: str) -> str:
         lines += [KERNELS_LINE, FOREGROUND_LINE]
     if role in OWED_REDS_ROLES:
         lines.append(OWED_REDS_LINE)
-    lines += [f"Never work around a hook or a refusal; {STOP_CHANNEL}.", FRUGAL_LINE, SEAT_MARKER]
+    lines += [f"Never work around a hook or a refusal; {STOP_CHANNEL}.", TELEMETRY_LINE, FRUGAL_LINE, SEAT_MARKER]
     return "\n".join(lines) + "\n"
 
 
@@ -364,7 +376,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"`{head}` (e.g. `ev/HEAD.txt` holding the head you reviewed, beside your command output): "
             f"bus.sh refuses a verdict whose `ev/` names no head. Do NOT run "
             f"bus.sh: its dispatch record lives on the orchestrator's machine, which publishes the verdict "
-            f"there (cloud_relay.sh). Return the verdict on a probe ref, and push nothing else; this builds one "
+            f"there (cloud_relay.sh). Return the verdict on a probe ref, and push nothing else but {TELEMETRY_ALLOWED}; this builds one "
             f"parentless commit with a private index and touches no branch of your checkout: "
             f"`R=$(git rev-parse --show-toplevel); G=$(git rev-parse --absolute-git-dir); mkdir -p $W/pr && "
             f"cp -r $W/verdict.md $W/ev $W/pr/ && cd $W/pr && T=$(GIT_DIR=$G GIT_INDEX_FILE=$W/idx GIT_WORK_TREE=$W/pr "
@@ -405,8 +417,8 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`), the carry lands on the roster "
             f"you may not write: push a BLOCKED.md holding that output to refs/heads/{WIP_NS}/{topic} and stop; "
             "the relay folds the carries and re-runs body_push.sh. A refusal you cannot repair from the body "
-            "stops the same way. Push nothing "
-            "else, open no pull request and write no delivery row. A return push carries only your own "
+            f"stops the same way. Push nothing else but {TELEMETRY_ALLOWED}, "
+            "open no pull request and write no delivery row. A return push carries only your own "
             "result: no system-file dumps, no environment output.")
     elif role == "designer":
         body = (
@@ -414,7 +426,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"Output: write the note as design.md in a directory of your own and run `bash "
             f"tools/audit/seat/bus.sh push-design {topic} <design.md>`, which pushes "
             f"refs/heads/design/{topic}; that push is the return signal, and the design/{topic} tip "
-            "is the SHA you hand off. You may push only to that ref. Open no pull request, push no "
+            f"is the SHA you hand off. You may push only to that ref and {TELEMETRY_ALLOWED}. Open no pull request, push no "
             "handoff ref and write no delivery row. Your stop channel: a stop (a refusal, a hook, a setup "
             f"REFUSE, an environment failure, a question) pushes, by the same push-design command, a design.md "
             "whose first line is `Design blocked: <the refusing line>`, then the refusing command and its last "
@@ -431,7 +443,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"`Design review: revise {design} <class>` (the class is lower-case letters and dashes), "
             f"and run `bash tools/audit/seat/bus.sh push-design-verdict {topic} <verdict.md>`, which "
             f"pushes refs/heads/design-verdict/{topic} and refuses a design that has moved; that push "
-            "is the return signal. You may push only to that ref. Write no design, open no pull "
+            f"is the return signal. You may push only to that ref and {TELEMETRY_ALLOWED}. Write no design, open no pull "
             "request and push no code. Your stop channel: a stop (a refusal, a hook, a setup REFUSE, an "
             f"environment failure, a question) pushes, by the same push-design-verdict command, a verdict.md "
             f"whose first line is `Design review: revise {design} seat-refused`, then the refusing line, the "
@@ -446,7 +458,8 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             "return signal. A return push carries only your own result tokens. Your stop channel: a stop (a "
             "refusal, a hook, a setup REFUSE, an environment failure, a question) writes that body holding the "
             "refusing command and its last lines, and pushes it the same way.")
-    refs = f"your return refs and refs/heads/{WIP_NS}/{topic} and refs/heads/{WIP_NS}/{topic}-body" if role == "fixer" else "your return refs"
+    steps = f" and refs/heads/{WIP_NS}/{topic} and refs/heads/{WIP_NS}/{topic}-body" if role == "fixer" else ""
+    refs = f"your return refs{steps} and {TELEMETRY_ALLOWED}"
     text = _role_block(role) + "\n".join([first, body, f"Never write to any branch except {refs}."]) + "\n"
     if brief:
         text += "\nBrief (snapshotted when this payload was rendered):\n" + brief.rstrip("\n") + "\n"
@@ -2213,6 +2226,30 @@ def self_test() -> int:
           "model, the dispatch name",
           all(token_ledger.parse_header(seat_text(t).splitlines()[0]) == {"group": "-", "role": r, "dimension": "-", "model": "m-1",
                                                                  "seat": f"{r}-t-1"} for r, t in prompts.items()))
+    def whole_prompt(role: str, **kw) -> str:
+        return render(role, head, **base, nonce="abc123", **kw)["job_config"]["ccr"]["events"][0]["data"]["message"]["content"]
+    check("every role's constant block instructs publishing usage and yield counts only at exit to cloud-telemetry (R12-EVAL-CLOUD-TRANSCRIPTS)",
+          CLOUD_TELEMETRY_REF == token_ledger.CLOUD_TELEMETRY_REF == "cloud-telemetry"
+          and all(sum(line == TELEMETRY_LINE for line in _role_block(r).splitlines()) == 1
+                  and "token_ledger.py publish-cloud" in TELEMETRY_LINE
+                  and '--session-id "$CLAUDE_CODE_SESSION_ID"' in TELEMETRY_LINE
+                  and f"refs/heads/{CLOUD_TELEMETRY_REF}" in TELEMETRY_LINE
+                  and "no transcript content" in TELEMETRY_LINE
+                  for r in ROLES))
+    # The whole rendered prompt, not the role block: a later "push nothing else" forbids the line above it.
+    limit = re.compile(r"(?i)push(?:es)? nothing|\bonly to that ref\b|\bpush only\b|write to any branch")
+    def limits(t: str) -> list[str]:
+        return [c for c in re.split(r"[.;]\s+", t) if limit.search(c)]
+    variants = {**prompts,
+                "reviewer at the handoff": whole_prompt("reviewer", topic="t-1"),
+                "reviewer of a delta": whole_prompt("reviewer", pr="7", topic="t-1", reviewed_head="b" * 40),
+                "designer after a revise": whole_prompt("designer", topic="t-1", verdict=("c" * 40, "Design review: revise")),
+                }
+    wanted = {"probe": 1}
+    check("in every role's full rendered prompt, each sentence that limits pushes names the telemetry ref "
+          "(R12-EVAL-CLOUD-TRANSCRIPTS)",
+          all(len(limits(t)) == wanted.get(r, 2) and all(f"refs/heads/{CLOUD_TELEMETRY_REF}" in c for c in limits(t))
+              for r, t in variants.items()))
     # R11-PROMPT-CACHE: two seats of one role share the event's bytes up to and including the
     # marker line and differ only after it, whatever the seat inputs; a role-constant edit
     # moves that prefix for every seat of its role and for no other role (the null control).
@@ -2322,7 +2359,7 @@ def self_test() -> int:
     check("the fixer step-pushes fast-forward to handoff-wip/<topic>, never to handoff/, and the tail allows it",
           f"push each verified step, fast-forward only, to {wip} before any wait" in fx
           and "never step-push to\nhandoff/t-1" not in fx and "never step-push to handoff/t-1" in fx
-          and f"except your return refs and {wip} and {wip}-body." in fx)
+          and f"except your return refs and {wip} and {wip}-body and refs/heads/{CLOUD_TELEMETRY_REF}." in fx)
     check("the fixer deletes the step ref only after body_push.sh succeeds",
           0 <= fx.find("body_push.sh t-1") < fx.find(f"`git push origin :{wip}`"))
     check("the fixer hands off at its first clean prepr.sh head and re-merges main only on a merge-tree conflict or a DIRTY head (fixer.md step 6)",
