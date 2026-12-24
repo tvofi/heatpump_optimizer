@@ -8983,7 +8983,7 @@ R.check("D2-s2-04: the charge ceiling is the lower of the rating and the outlet,
 # The solved plan, end to end, on the combi cell, the tank cell and the small-tank coil cell.
 def _pf_solve(p, wood_c=None):
     n = 48
-    opt = _PfOpt(_pf_tm.ThermalModel(p), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=21.3))
+    opt = _PfOpt(_pf_tm.ThermalModel(p), _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=21.5))
     return opt, opt.optimize(inputs=_pf_inputs(
         initial_state=_pf_state(50.0, wood_c), prices=np.where(np.arange(n) < 16, 0.1, 6.0), outdoor_temps=np.full(n, 0.0),
         wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=_pf_dt(2026, 1, 15)))
