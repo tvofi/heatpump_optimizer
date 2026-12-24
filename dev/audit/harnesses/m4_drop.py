@@ -8,14 +8,17 @@
 #   served   a run also opens on the charge-under-way reading the solve uses
 #            (pump_signals.with_dhw_under_way); the copy read by _arbitrate and _lead_mode
 #   served+off   the same, and step_supply reads the copy too
-# On the spike tree `today` is the spike itself, and the frequency target's rows print too.
 # Set-point 48, hysteresis 5: the pump starts a charge below 43. One process per case.
 # The running class: `unsettled` as with no power meter and no frequency sensor; `follows` reads the
 # pump's compressor each minute. OPEN are round 3's cells: what a mode left standing, a finished
 # charge, a restart or a missing tank probe reads as when the run opens. `mode=` is the mode then.
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
 import asyncio
 import multiprocessing as mp
-import os
 import sys
 from dataclasses import dataclass, replace
 from datetime import timedelta
