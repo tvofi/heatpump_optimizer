@@ -8,11 +8,11 @@
    1 codeql / Analyze (python)	completed	success
    1 gate	completed	failure
    1 governance	completed	skipped
-   1 governance / env-matrix	in_progress	
+   1 governance / env-matrix	completed	success
    1 governance / instrument-self-tests	in_progress	
-   1 governance / policy-docs	in_progress	
+   1 governance / policy-docs	completed	success
    1 governance / record	completed	skipped
-   1 governance / wave-script	completed	failure
+   1 governance / wave-script	completed	success
    1 hassfest	completed	skipped
    1 hassfest / hassfest	completed	success
    2 kernel-points	completed	skipped
@@ -22,7 +22,7 @@
    1 tests	completed	skipped
    1 tests / arch-instrument	completed	success
    1 tests / briefs	completed	success
-   1 tests / browser	in_progress	
+   1 tests / browser	completed	success
    1 tests / closure-scope	completed	success
    1 tests / closures	in_progress	
    1 tests / coverage	in_progress	
