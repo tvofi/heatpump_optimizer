@@ -42,3 +42,5 @@
 1798144484 INBOX acked through 11
 1798144785 HB alive
 1798144786 CKPT peak cut: both debts paid, the missing row added (lower end unread now fails), body claims the whole solve only, pushed on handoff/r12-fix-solver-eval-cost. Its body is on the -body wip ref: the tool refuses it against main for batch B's own open ledger rows snapshot 352105218b80
+1798144790 INBOX acked through 12
+1798144793 CKPT STRESS ROWS, this box, ratio to the reference, median of 3, tariff+cycle / tariff+pv+cycle: main 159 / 144, batch B 287 / 237, peak cut 259 / 271, peak cut plus starts side by side 184 / 186. Both inside 207 and 212. Plans, prices, evaluations identical to the bit, no end dropped, no budget touched. On handoff-wip/r12-fix-solver-lockstep, suites running. QUESTION before it goes to a handoff ref: it adds lockstep.py, which runs each start's scipy minimiser in its own thread, one at a time as coroutines, batches in the caller's thread. That is a new mechanism in the solver, so tvofi or you decide whether threads are acceptable there snapshot 42dbe4848ae2
