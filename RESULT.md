@@ -3,7 +3,7 @@ head=3d236d71863ce5a99326412b4a3040e0ece2f746
 branch=ciproxy/rec-3d236d71-1
 setup: pip check rc=0; strace present; node v22.24.0
 planned commands (rc or NOT RUN):
-  tests/harness_headers.py NOT RUN
+  tests/harness_headers.py rc=0
   tests/boost_drift_replay.py NOT RUN
   tests/arch_score.py NOT RUN
   tests/optimality.py NOT RUN
