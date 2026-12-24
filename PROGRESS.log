@@ -1,3 +1,4 @@
 1798155062 INIT r12-ciproxy-job-cycle-surface-p1-final-features
 1798155068 CKPT INIT: brief claimed, fetching history and probe ref snapshot 3cbc2aaa8acf
 1798155097 HB alive
+1798155120 CKPT probe started at 7a086746: features then golden, detached snapshot a928a6aa19f4
