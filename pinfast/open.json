@@ -5,6 +5,7 @@
    "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:StandbyCooling.async_learn CMP_BOUND e116537e",
    "new": "if observed <= self.rate",
    "passed": [
+    "tests/boost_drift_replay.py",
     "tests/features.py",
     "tests/features_model.py",
     "tests/features_plan.py",
@@ -20,7 +21,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
@@ -49,6 +49,7 @@
    "new": "if self.decayed_at is None or utc_elapsed_seconds(when, self.decayed_at) >= 0.0:",
    "passed": [
     "tests/block_duty.py",
+    "tests/boost_drift_replay.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_surface.py",
@@ -64,7 +65,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
