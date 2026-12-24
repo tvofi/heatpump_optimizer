@@ -3,3 +3,4 @@
 1798077316 HB alive
 1798077921 HB alive
 1798078038 CKPT suspect: control stops at scipy default maxfun 15000 (97 evals per gradient) snapshot 33d6aae7b1bc
+1798078186 CKPT cause proven: control's descent 7 stops at maxfun; lifted, schedules identical snapshot f8979446375c
