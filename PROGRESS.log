@@ -4,3 +4,4 @@
 1798121275 CKPT recorded tests/boost_drift_replay.py rc=0 snapshot 9390fb9a50e3
 1798121306 HB alive
 1798121541 CKPT recorded tests/arch_score.py rc=0 snapshot 1cf7662ca708
+1798121830 CKPT recorded tests/optimality.py rc=0 snapshot 18443712917b
