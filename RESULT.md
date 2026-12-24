@@ -3,9 +3,9 @@ head=3333c94416fe86355faf3857b1c0f17bd2a96e34
 target=3333c94416fe86355faf3857b1c0f17bd2a96e34
 main=0ad00ad3c490ca5b405179bdf6f703acc335f069
 tree=5c677fb8838a0052b882430050eabe94292157f5
-stage=setup
+stage=structure
 planned commands and rc:
-structure NOT RUN
+structure rc=0
 class_ratchet NOT RUN
 features_inputs NOT RUN
 features_actuation NOT RUN
