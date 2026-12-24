@@ -2,3 +2,4 @@
 1798128785 HB alive
 1798129079 CKPT production edits written, before tests snapshot 9b4ccf152b50
 1798129390 HB alive
+1798129699 CKPT tests written; base solve with groups crashes in slot_drivers.harsher_ahead (K,n targets) snapshot 3fec06d283de
