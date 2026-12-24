@@ -1020,7 +1020,7 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 29 pages — 27 with fields to fill in plus two read-only pages, an
+menu of 30 pages — 28 with fields to fill in plus two read-only pages, an
 overview of your system and every setting as text — in a three-level menu: seven
 entries on the first level, six groups of pages and **Find a setting**, and each
 settings page saves independently. **Find a setting** opens the page a setting

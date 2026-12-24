@@ -221,7 +221,10 @@
           "zone_emitter": "Valitse ei lämmönluovutinta huoneelle, joka saa lämpöä vain ympäröivistä huoneista.",
           "zone_loss_factor": "Neliömetriä kohti: 1 on kuin muu talo, 1,5 sopii kulmahuoneelle, jossa on suuret ikkunat.",
           "zone_day_c": "Jätä tyhjäksi, niin seurataan taloa. Tarvitaan vyöhykkeelle, jolla ei ole lämmönluovutinta: muuten suunnitelma ylilämmittää muut huoneet nostaakseen tämän talon tavoitteeseen.",
-          "zone_night_c": "Jätä tyhjäksi, niin päivän tavoite pätee ympäri vuorokauden."
+          "zone_night_c": "Jätä tyhjäksi, niin päivän tavoite pätee ympäri vuorokauden.",
+          "zone_label": "Oma nimesi vyöhykkeelle.",
+          "zone_area_m2": "Vain vyöhykkeiden väliset suhteet merkitsevät.",
+          "zone_remove": "Vyöhyke jää pois, kun tallennat vyöhykkeet."
         }
       },
       "dhw": {
@@ -2048,7 +2051,8 @@
           "after_save": "Tallennuksen jälkeen"
         },
         "data_description": {
-          "zone_pick": "Valitse vyöhyke muuttaaksesi sitä. Mitään ei tallenneta ennen kuin valitset vyöhykkeiden tallentamisen."
+          "zone_pick": "Valitse vyöhyke muuttaaksesi sitä. Mitään ei tallenneta ennen kuin valitset vyöhykkeiden tallentamisen.",
+          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
         }
       },
       "zone_group": {
@@ -2069,7 +2073,10 @@
           "zone_emitter": "Valitse ei lämmönluovutinta huoneelle, joka saa lämpöä vain ympäröivistä huoneista.",
           "zone_loss_factor": "Neliömetriä kohti: 1 on kuin muu talo, 1,5 sopii kulmahuoneelle, jossa on suuret ikkunat.",
           "zone_day_c": "Jätä tyhjäksi, niin seurataan taloa. Tarvitaan vyöhykkeelle, jolla ei ole lämmönluovutinta: muuten suunnitelma ylilämmittää muut huoneet nostaakseen tämän talon tavoitteeseen.",
-          "zone_night_c": "Jätä tyhjäksi, niin päivän tavoite pätee ympäri vuorokauden."
+          "zone_night_c": "Jätä tyhjäksi, niin päivän tavoite pätee ympäri vuorokauden.",
+          "zone_label": "Oma nimesi vyöhykkeelle.",
+          "zone_area_m2": "Vain vyöhykkeiden väliset suhteet merkitsevät.",
+          "zone_remove": "Vyöhyke jää pois, kun tallennat vyöhykkeet."
         }
       },
       "modbus_prefill": {
@@ -2248,7 +2255,8 @@
           "capacity_curve_enabled": "Tyyppikilven enimmäisarvo on laboratorioluku. Tämä oppii, kuinka paljon lämpöä pumppu on todella tuottanut kullakin ulkolämpötilalla, ja suunnittelee sen sisällä, joten pakkasjakson suunnitelma lakkaa lupaamasta tehoa, jota kone ei ole koskaan tuottanut. Se voi vain karsia optimismia — vähintään 60 % tyyppikilven arvosta on aina käytettävissä.",
           "solar_aperture_learning_enabled": "Ikkunapinta-ala ja varjostus ovat määritettyjä arvauksia. Tämä vertaa aurinkoisten tuntien ennusteita siihen, mitä todella tapahtui, ja skaalaa auringon lämpökuorman sen mukaan, kolmanneksen ja kaksinkertaisen välillä määritettyyn arvoon nähden.",
           "internal_gains_learning_enabled": "Ihmiset, ruoanlaitto ja laitteet lämmittävät taloa päivittäisellä rytmillä, jota tasainen vakio ei näe. Tämä oppii tuntikohtaisen profiilin pimeiden tuntien ennustevirheistä, kevyesti sidottuna määritettyyn arvoon, jotta se pysyy tarkennuksena eikä uudelleenkirjoituksena.",
-          "curve_learning_enabled": "Useimmat lämmityskäyrät asetettiin kerran, varovaisesti, asentajan toimesta, joka ei koskaan palannut. Tämä oppii pysyvän korjauksen päiviltä, jotka pitivät mukavuuden reilulla varalla — hiipien viileämmäksi enintään kuusi kymmenesosaa astetta viikossa ja palaten asentajan käyrään välittömästi mukavuuden pettäessä. Se voi vain jäähdyttää liian kuuman käyrän, ei koskaan lämmittää."
+          "curve_learning_enabled": "Useimmat lämmityskäyrät asetettiin kerran, varovaisesti, asentajan toimesta, joka ei koskaan palannut. Tämä oppii pysyvän korjauksen päiviltä, jotka pitivät mukavuuden reilulla varalla — hiipien viileämmäksi enintään kuusi kymmenesosaa astetta viikossa ja palaten asentajan käyrään välittömästi mukavuuden pettäessä. Se voi vain jäähdyttää liian kuuman käyrän, ei koskaan lämmittää.",
+          "zone_groups": "Tallentaa koko ehdotetun vyöhykeluettelon; poista valinta, jos haluat pitää vyöhykkeesi ennallaan."
         }
       }
     },

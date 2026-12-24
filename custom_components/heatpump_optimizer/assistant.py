@@ -957,7 +957,7 @@ def suggest_structure(keys: Iterable[str]) -> dict[str, Any]:
 def _zones_structure() -> dict[str, Any]:
     """``value_zones``: a list of zones; no selector yields bare numbers, so a
     room is ``{"room": n}``."""
-    number = {"selector": {"number": {}}}
+    number: dict[str, Any] = {"selector": {"number": {}}}
     room = {"object": {"multiple": True, "fields": {"room": {"required": True, **number}}}}
     fields = {
         "zone": number,
