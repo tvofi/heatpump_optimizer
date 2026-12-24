@@ -1,0 +1,5 @@
+24 budgets; 24 measured equal to the record
+class_excess_loc 16147, max_class_loc 7290, module_excess_loc 21285
+new rule: small [0, 0] sizes [7, 7, 3, 8, 8] package clone groups 2 (optimizer.py; tariff.py)
+old size: small [0, 1] sizes [7, 17, 5, 14, 8] package clone groups 4 (issued_forecasts.py with price_model.py; issued_forecasts.py with settings_index.py; optimizer.py; tariff.py)
+sizes are of: x = f(1); x: dict[str, int] = f(1); x: int; the annotated and the plain empty start inside an if
