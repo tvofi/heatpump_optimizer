@@ -148,7 +148,6 @@
    "severity": "high",
    "size": "L",
    "issues": [
-    3774,
     4446,
     4487,
     4488,
@@ -767,8 +766,7 @@
     4457,
     4697,
     4698,
-    4722,
-    4760
+    4722
    ],
    "fixes": [],
    "findings": [
@@ -1144,7 +1142,8 @@
     "Behaviour D6-s4-01/fuel-added-midmonth (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): A heat source added in mid-month withholds that month's saving. Where: ledger.py fuel basis. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-10, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-20, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s8-06, D5-s9-01, D5-s9-02, D5-s9-03, D5-s10-05, D5-s10-08, D6-s4-01, D6-s5-14, D6-s6-11, D6-s6-12, D6-s6-13, D6-s6-14, D6-s7-14, D6-s7-16, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4531, #4532, #4376, #4519, #4523, #4371, #4372, #4526, #4522, #4387, #4388, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Mutation survivor of run 51476353030, scenario_offer.py:_backfill_cutoffs CMP_BOUND 3941118f: kill it with a test in this group: earliest is the smallest month start over the pending months in any order; `<` against `<=` only differs on equal starts, which give the same value, so record the equivalence proof if no test can separate them.",
-    "Re-routed from R12-SEAM-money-scenario-hybrid-F (merged as #4911): Behaviour D6-s4-01/cheap-hours-mean (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): Cheap and dear hours are split on a running mean, not the day mean. Where: driving_grade.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request."
+    "Re-routed from R12-SEAM-money-scenario-hybrid-F (merged as #4911): Behaviour D6-s4-01/cheap-hours-mean (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): Cheap and dear hours are split on a running mean, not the day mean. Where: driving_grade.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s6-05."
    ],
    "wave": 12,
    "resume": {
@@ -1766,7 +1765,8 @@
    "carry": [
     "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3796 N-uncleared-issue: _audit_grid_fee and dhw_disinfection_switch_lost_{} are raised and never cleared; fix, then close #3796.",
     "Residue of #4870 (round-11 class group R12-CLASS-R11-RESIDUE), routed here 2026-12-24 by finding-propagation. #3794 N-solve-recompute: both round-11 instances are fixed at base; the enumerator still counts 29 AST trigger call sites (#4870 body). Classify them at your base and close #3794 with the count and controls.",
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-05, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s4-20, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4389, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-05, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s4-20, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4389, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
+    "Plan revision 4 placement (85eb16f2). Held by another group, not this one: D1-k1-1, D10-k1-4 by R12-SEAM-cycle-lifecycle."
    ],
    "wave": 12,
    "resume": {
@@ -1963,7 +1963,8 @@
     "round12 register D1-s3-80",
     "round12 register D16-s1-03",
     "round12 register D16-s1-04",
-    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s9-02, D6-s10-01, D6-s11-14, #4532, #4432, #4455, #4376, #4375, #4519, #4576, #4521, #4367, #4368, #4373, #4475, #4369, #4370, #4522, #4377, #4378, #4379, #4387, #4388, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5."
+    "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-18, D5-s5-03, D5-s5-13, D5-s5-14, D5-s7-01, D5-s9-01, D5-s9-02, D5-s9-03, D6-s4-01, D6-s5-14, D6-s6-08, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s9-02, D6-s10-01, D6-s11-14, #4532, #4432, #4455, #4376, #4375, #4519, #4576, #4521, #4367, #4368, #4373, #4475, #4369, #4370, #4522, #4377, #4378, #4379, #4387, #4388, #4393, #4394, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s1-82."
    ],
    "wave": 12,
    "resume": {
@@ -2054,7 +2055,7 @@
     "commit": "7fb57fa32cdc2803d5f64a077bd7abc2009dc0dd",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D1-s1-02, D1-s1-01, D7-s2-07.",
     "pr": 4872
    },
    "gates_finders": false
@@ -3126,7 +3127,8 @@
     "#3761 (R11 class I2: a measured closure or scope diverges from the real dependency) stays open: its counter is 0, but a root-cause record for its five round-11 instances is still owed (dev/governance/roles/root-cause.md). Write it in this group, then close #3761. Routed 2026-12-24 from #4870.",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s6-04, D6-s5-02, D6-s5-05, D6-s5-12, D6-s7-19, D6-s7-21, #4391, #4392, #4382, #4383, #4386, #4397, #4539, #4542, #4394. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Judged finding (handoff/audit-r12-judge-unregistered cfbb240b): ## D14-s2-06: bugclasses.json says the work-drift check runs on every pull request that reaches the solve; it is skipped there - Place: dev/audit/config/bugclasses.json N-solve-recompute barrier text against tests/run.sh:lane_stress - Number: 1 sentence; the guard answers SKIPPED for a pull request that changes optimizer.py - Perturbation: the same diff on a push: RUN - Null control: a pull request touching tests/stress.py: RUN - Judgement: The finder's own harness no longer runs at main, because the guard was rewritten; mine drives the current one. Class: I5, not the class whose text it is. - For the fix: Correct the sentence: main and full gates, or a pull request that touches the stress files. Carry: R12-GOV-scan-coverage",
-    "Judged small carry (handoff/audit-r12-judge-unregistered cfbb240b): i2_scope_divergence.py:54, n_silent_zero.py:212 and p2_fact_twice.py:72 skip an unparsable file with no message. Each read 0 files, raised nothing and wrote 0 bytes; the same file made parsable: 1. The count then falls, and the ratchet reads a fall as a pass. Fail on it, with a refusal control for each. The group's `files` need the three scripts. Carry: R12-GOV-scan-coverage"
+    "Judged small carry (handoff/audit-r12-judge-unregistered cfbb240b): i2_scope_divergence.py:54, n_silent_zero.py:212 and p2_fact_twice.py:72 skip an unparsable file with no message. Each read 0 files, raised nothing and wrote 0 bytes; the same file made parsable: 1. The count then falls, and the ratchet reads a fall as a pass. Fail on it, with a refusal control for each. The group's `files` need the three scripts. Carry: R12-GOV-scan-coverage",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D14-s2-81."
    ],
    "wave": 12,
    "resume": {
@@ -3254,7 +3256,8 @@
    "carry": [
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s5-02, D5-s5-15, D5-s6-07, D6-s5-12, D6-s5-16, D6-s5-19, D6-s5-20, D6-s5-21, D6-s5-24, D6-s5-37, #4390, #4391, #4392, #4382, #4383, #4386, #4397, #4607. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Judged finding (handoff/audit-r12-judge-unregistered cfbb240b): ## D14-s2-05: The controls of three ratcheted classes run nowhere - Place: dev/audit/config/class_ratchet.json gate_self_test=false for N-finally-return, N-leaf-imports-solver and P2 - Number: 3 classes whose null control and perturbation the gate skips; 0 callers pass --self-test in .github, tests/*.sh, tools/ci, tools/pr or .githooks - Perturbation: gate_self_test true for all: 0 - Null control: class_ratchet.py run with --self-test: 0 - Judgement: Weakened from medium: the counts themselves are still held on every gate run; what is lost is the proof that a detector still sees its class. Run by hand at 39655b09, side by side: N-finally-return rc 0 in 57 s, N-leaf-imports-solver rc 0 in 31 s, P2 rc 0 in 685 s. - For the fix: Run `class_ratchet.py --self-test` for the three on a lane that can pay for it (nightly). Carry: R12-GOV-selftest-seat",
-    "Judged small carry (handoff/audit-r12-judge-unregistered cfbb240b): The controls of N-finally-return, N-leaf-imports-solver and P2 (gate_self_test false at class_ratchet.json 75, 128 and 1569 at 39655b09; 75, 128 and 1811 at b669484a) are run by nothing. The group's `files` need dev/audit/config/class_ratchet.json and the workflow that runs them. Carry: R12-GOV-selftest-seat"
+    "Judged small carry (handoff/audit-r12-judge-unregistered cfbb240b): The controls of N-finally-return, N-leaf-imports-solver and P2 (gate_self_test false at class_ratchet.json 75, 128 and 1569 at 39655b09; 75, 128 and 1811 at b669484a) are run by nothing. The group's `files` need dev/audit/config/class_ratchet.json and the workflow that runs them. Carry: R12-GOV-selftest-seat",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D11-s3-01, D11-s3-03, D5-s5-01, D6-s5-28."
    ],
    "wave": 12,
    "resume": {
@@ -3451,7 +3454,7 @@
     "commit": "9737753e8f9473e53ee740f7aaa7e6ef498736cc",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
+    "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D10-s1-05, D10-s3-01.",
     "pr": 4887
    },
    "gates_finders": false
@@ -3485,7 +3488,9 @@
     4516,
     4517,
     4605,
-    4762
+    4762,
+    4792,
+    4793
    ],
    "fixes": [],
    "findings": [
@@ -3567,7 +3572,8 @@
     "#3656, recurring friction `ci-red`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome.",
     "#3706, recurring friction `tools/audit/briefs/fixer.md`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome.",
     "#3922, recurring friction `tests-red`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome.",
-    "#3961, recurring friction `head-moved (rework)`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome."
+    "#3961, recurring friction `head-moved (rework)`, from R12-TRIAGE-FRICTION (#4884, merged): measure the key against the repair of #4081 and close the issue with the figure, or build its countermeasure here (root-cause.md). Routing it out of round 12 is not an outcome.",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D13-s1-01, D13-s2-04, D13-s3-01, D13-s3-05, D14-s1-82, D14-s1-83, D14-s1-84."
    ],
    "wave": 12,
    "resume": {
@@ -3951,7 +3957,8 @@
     "Duplicate D6-s2-85 of D6-s6-13, D6-s9-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the English source of the sentence.",
     "Duplicate D6-s2-86 of D6-s10-01, D6-s11-14, D6-s8-01, D6-s9-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the English source of both sentences.",
     "Duplicate D6-s2-87 of #4531 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the driven figure: 100 entered adds 100 to a EUR total.",
-    "Pump duty control's help says Control leaves the mode unchanged on idle steps. Since #4914 (actuation-step, 3fc2b8a5) an idle step while space heating is blocked writes the hot-water mode when there is a tank. Correct the help in every language, checked against main after #4914."
+    "Pump duty control's help says Control leaves the mode unchanged on idle steps. Since #4914 (actuation-step, 3fc2b8a5) an idle step while space heating is blocked writes the hot-water mode when there is a tank. Correct the help in every language, checked against main after #4914.",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s6-10, D6-s6-11, D6-s6-14, D6-s11-11, D6-s11-12, D6-s11-13, D6-s6-83. Held by another group, not this one: D6-k2-7 by R12-TEXT-act-wrong-first; D6-k1-16, D6-k1-17 by R12-TEXT-card."
    ],
    "wave": 12,
    "resume": {
@@ -4112,7 +4119,8 @@
     "round12 register D5-s1-04",
     "round12 register D5-s1-07",
     "Duplicate D6-s1-89 of #4521 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): one sentence: configuration.md:789 says the bare 35 degC hold is written above a lower ceiling; 30 is written under a 30 degC ceiling. Add it to the fix of #4521.",
-    "From R12-TEXT-act-wrong-first (handoff 40f28ce0, fact 6): README.md's 'writes again every 5 minutes' states the fact that group corrected elsewhere and had no named group; correct it here."
+    "From R12-TEXT-act-wrong-first (handoff 40f28ce0, fact 6): README.md's 'writes again every 5 minutes' states the fact that group corrected elsewhere and had no named group; correct it here.",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s7-25, D6-s1-91."
    ],
    "wave": 12,
    "resume": {
@@ -4260,7 +4268,8 @@
     "round12 register D5-s1-02",
     "round12 register D5-s1-05",
     "round12 register D5-s1-06",
-    "round12 register D5-s1-08"
+    "round12 register D5-s1-08",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s9-02, D6-s1-85, D6-s1-87, D6-s1-96."
    ],
    "wave": 12,
    "resume": {
@@ -4461,7 +4470,8 @@
     "round12 register D5-s3-07",
     "round12 register D5-s3-10",
     "round12 register D5-s3-04, comment half only: the const.py comments beside FLOW_UNIT_TO_KG_S that still read wrong on main; the value itself is already right there.",
-    "From the void finding D5-s4-19 (handoff/audit-r12-judge-d5d6-late-c 118d903a): the comment on DhwLegionella.async_load in store.py is false and in no issue. The rest of that finding is in #4387 and D5-s4-05."
+    "From the void finding D5-s4-19 (handoff/audit-r12-judge-d5d6-late-c 118d903a): the comment on DhwLegionella.async_load in store.py is false and in no issue. The rest of that finding is in #4387 and D5-s4-05.",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D5-s4-01, D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-09, D5-s4-10, D5-s4-11, D5-s4-12, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-16, D5-s4-17, D5-s4-20."
    ],
    "wave": 12,
    "resume": {
@@ -4778,7 +4788,9 @@
    ],
    "brief": "Comments in tools/, dev/audit/harnesses, tests/hastub and the test suite that contradict code or name dead references, and sentences over 40 words (4392 into 4391, 4394 into 4393). Hot-file order, not edges: after R12-GOV-selftest-seat, R12-GOV-ci-hazards and R12-SEAM-test-barriers on the files they share (tests/entities.py, tests/finite_boundary.py, tools/audit/seat/*). 9 issues, 134 finding ids, size L; class tags I5, N-comment-style. Plan: ADR-R12-018 is this group's approved shape. Every finding is conditional on its re-verification at the R12 baseline (REVERIFY.tsv seat): NOT-REPRODUCED closes it with the number. The plan of record is dev/audit/rounds/round12/plan/PLAN.md at 7f2d990df5 (pre-finder draft) with its ADRs; each finding's harness is in INTAKE.json and REVERIFY.tsv on handoff/r12-finder-cut. Late findings, by finder ref: D5-s5-02, D5-s5-06, D5-s5-09, D5-s5-12, D5-s5-15 (REPORT.json at f0ddad709e); D5-s6-03, D5-s6-04, D5-s6-07, D5-s6-08 (REPORT.json at 5cac13be1a); D5-s10-01, D5-s10-08 (REPORT.json at 72a2825e42). The upheld statements are in the judge refs handoff/audit-r12-judge-d5d6-late-c 118d903a and the verifier refs adcd13e8 (D6) and a510ecf2 (D5); a statement they reject is not corrected. Text rule (owner, 2026-12-23): write each text to the behaviour at your merge base, never to the behaviour the finding was measured on; re-run the finding's harness there first, and a sentence that is true by then is reported as cured by the pull request that cured it.",
    "source": "audit",
-   "carry": [],
+   "carry": [
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D5-s5-02, D5-s5-06, D5-s5-09, D5-s5-12, D5-s5-15, D5-s6-03, D5-s6-04, D5-s6-07, D5-s6-08, D5-s10-01, D5-s10-08. Held by another group, not this one: D5-k3-137, D5-k3-138, D5-k3-139, D5-k3-140, D5-k3-141, D5-k3-142, D5-k3-143, D5-k3-144, D5-k3-145, D5-k3-146, D5-k1-34, D5-k1-35, D5-k1-36, D5-k1-37, D5-k2-3, D5-k2-4, D5-k2-5, D5-k2-6, D5-k2-7, D5-k2-8, D5-k2-9, D5-k2-10, D5-k2-11, D5-k2-12, D5-k2-13, D5-k2-14, D5-k2-15, D5-k2-16, D5-k2-17, D5-k2-18, D5-k2-19, D5-k2-20, D5-k3-123, D5-k3-147, D5-k3-148, D5-k3-149, D5-k3-150, D5-k3-151, D5-k3-152, D5-k3-153, D5-k3-154, D5-k3-155, D5-k3-156, D5-k3-157, D5-k3-161, D5-k3-162, D5-k3-163, D5-k3-164, D5-k3-165, D5-k3-166, D5-k3-167, D5-k3-168, D5-k3-169, D5-k3-178, D5-k3-128, D5-k3-158, D5-k3-159, D5-k3-160, D5-k3-170, D5-k3-171, D5-k3-172, D5-k3-173, D5-k3-174, D5-k3-175, D5-k3-176 by R12-TEXT-comments-tests."
+   ],
    "wave": 12,
    "resume": {
     "stage": "not-started",
@@ -4939,7 +4951,8 @@
     "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 16 (0-based): From #3942 (r11-closeout-cleanup), body item 3e628f26: Round-1 reviewer follow-up: `dev/programme/HANDOVER.md`'s closeout dry-run enumerator omits `--orch-root`, which this head requires; outside this repair's three-site brief.",
     "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (5) only (0-based). Re-measure at your own base; drop what main already answers. (5) PR 3608, item 595a0eab: dev/programme/HANDOVER.md carries running-session state that writing-for-agents.md keeps on the record issue, and a quoted ruling to confirm.",
     "Moved from round-11 group R11-CLOSEOUT-CLEANUP (roster wave-r11-groups.json), carry 20, item (6) only (0-based). Re-measure at your own base; drop what main already answers. (6) PR 3690, items 48e005c9 and abc1a7ec: the evaluation's D16 escape-row count and the round-start card record owe a correction in the next evaluation revision. Re-measure each at your own base; drop what main already answers.",
-    "#4893 verdict note, policy-row-stale (refs/heads/probe/pre-4893-fb195609-local, verdict.md): the rule row in decision 0018 still says the register records no instance date. It is policy outside #4893's group files and the body leaves it for the owner; correct the row to what the register records."
+    "#4893 verdict note, policy-row-stale (refs/heads/probe/pre-4893-fb195609-local, verdict.md): the rule row in decision 0018 still says the register records no instance date. It is policy outside #4893's group files and the body leaves it for the owner; correct the row to what the register records.",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D6-s5-01, D6-s5-02, D6-s5-03, D6-s5-04, D6-s5-05, D6-s5-06, D6-s5-07, D6-s5-08, D6-s5-09, D6-s5-10, D6-s5-12, D6-s5-13, D6-s5-15, D6-s5-16, D6-s5-17, D6-s5-18, D6-s5-19, D6-s5-20, D6-s5-21, D6-s5-22, D6-s5-24, D6-s5-27, D6-s5-37, D6-s5-39, D6-s7-01, D6-s7-02, D6-s7-05, D6-s7-07, D6-s7-10, D6-s7-11, D6-s7-12, D6-s7-14, D6-s7-16, D6-s7-18, D6-s7-19, D6-s7-20, D6-s7-21, D6-s7-22, D6-s7-23, D6-s7-24, D6-s8-02, D6-s5-82. Held by another group, not this one: D6-k2-3 by R12-TEXT-tests-readme."
    ],
    "wave": 12,
    "resume": {
@@ -6693,7 +6706,10 @@
     3757,
     3762,
     3764,
+    3768,
     3784,
+    3789,
+    3790,
     4732,
     4736,
     4740,
@@ -6847,6 +6863,7 @@
     3777,
     3778,
     3787,
+    4611,
     4730,
     4731,
     4733,
@@ -6965,16 +6982,11 @@
    "severity": "medium",
    "size": "M",
    "issues": [
-    3761,
     3766,
     3770,
     3771,
-    3783,
     3788,
-    3792,
-    3794,
-    3796,
-    3800
+    3792
    ],
    "fixes": [],
    "findings": [],
@@ -10148,7 +10160,8 @@
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s4-20, D5-s5-03, D5-s5-11, D5-s5-13, D5-s5-14, D5-s9-01, D5-s9-02, D6-s4-01, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-12, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4389, #4393, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Unjudged lead: (handoff/audit-r12-catchup-d2-m5 79c95552) dhw_learning.py `DhwProfileLearner.payload`: the hot-water profile, standby rate and draw store are saved without the tank sensor's id, so a changed sensor would keep them. Reproduce it first; one that does not reproduce is closed with the number, and it is no defect until then.",
     "Mutation survivor of run 51476353030, accuracy.py:AccuracyTracker.cost_accuracy GUARD_OFF 39de6bac: kill it with a test in this group: with no paired predicted/realised cost, cost_accuracy() returns None (null: with one pair it returns the signed percentage).",
-    "Judged finding (handoff/audit-r12-judge-unregistered cfbb240b): ## D14-s3-04: A cycle without a pending prediction makes the next coupling sample span two intervals - Place: coordinator.py:_record_accuracy -> _fold_flow_lift -> FlowCurveBias.advance_coupling - Number: one gap in 24 cycles: 1 of 22 samples wrong, learned share 0.152 against 0.166; four gaps: 4 of 19 wrong, 0.164 against 0.193 - Perturbation: advance the anchor on every cycle: 0 wrong - Null control: a steady wood-tank rise: worst error 0.003 - Judgement: `advance_coupling` says \"every closing interval, whatever the gates\", but its call sits inside the pending-split gate. Weakened from medium: the 4.0x figure is one sample of a hand-built sawtooth, and the learner takes a median, so the share moves 9 to 15 % there. D7-s2-03 (same function, same group) is another defect: which intervals may teach. - For the fix: Advance the anchor before the pending gate in `_record_accuracy`, as `_defrost_window.close(now)` does. Carry: R12-SEAM-learners-admission-F"
+    "Judged finding (handoff/audit-r12-judge-unregistered cfbb240b): ## D14-s3-04: A cycle without a pending prediction makes the next coupling sample span two intervals - Place: coordinator.py:_record_accuracy -> _fold_flow_lift -> FlowCurveBias.advance_coupling - Number: one gap in 24 cycles: 1 of 22 samples wrong, learned share 0.152 against 0.166; four gaps: 4 of 19 wrong, 0.164 against 0.193 - Perturbation: advance the anchor on every cycle: 0 wrong - Null control: a steady wood-tank rise: worst error 0.003 - Judgement: `advance_coupling` says \"every closing interval, whatever the gates\", but its call sits inside the pending-split gate. Weakened from medium: the 4.0x figure is one sample of a hand-built sawtooth, and the learner takes a median, so the share moves 9 to 15 % there. D7-s2-03 (same function, same group) is another defect: which intervals may teach. - For the fix: Advance the anchor before the pending gate in `_record_accuracy`, as `_defrost_window.close(now)` does. Carry: R12-SEAM-learners-admission-F",
+    "Plan revision 4 placement (85eb16f2). Finding ids this group holds, not in its findings list: D14-s2-82."
    ],
    "wave": 12,
    "resume": {
