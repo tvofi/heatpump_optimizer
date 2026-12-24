@@ -325,20 +325,25 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   the engine cannot tell (`self.hass.bumper.apply(hub)`).
 - **Code outside the package calls** what it is given. `common.Engine._handed` does not ask how: outside code can
   hand a callable only what this call gave it, what a callable it was given returned, or what it got elsewhere. So
-  each parameter of each package callable the call is given holds every
-  hub the call is given, whatever the caller's name, the parameter's name, the order or the depth. "Given" is every operand of the receiver and the arguments; an
-  attribute and a package call are their value, and `common._COPIES` returns a new object. `functools.partial` alone
-  is bound in order, as Python states it. This over-counts, by design: `map(f, [hub], [other])` reads a write through
-  either parameter. Residue: the third source, all of it, which is a callable or a hub outside code got in another
-  call (a dispatcher signal, a registry, `HassJob`, an iterator built on an earlier line) and a callable it built
-  itself (`methodcaller`, `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package
-  object it is given (`json.dump(hub, writer)` calls `writer.write`), because following each method of each such
-  object read 28 writes on the tree that are to copies.
+  each parameter of each package callable the call is given, or that one of those returns, holds every value of the
+  first two sources the engine keeps, whatever the caller's name, the parameter's name, the order or the depth: a
+  hub, a callable, an object of the package, and a container of any (`sorted([f], key=lambda g: g(hub))` calls `f`).
+  "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
+  `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
+  over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. Residue: the third source,
+  all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
+  `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
+  `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package object it is given
+  (`json.dump(hub, writer)` calls `writer.write`), because following each method of each such object read 28 writes
+  on the tree that are to copies.
 - **Python calls** a special method, a descriptor or a property for a piece of syntax. All residue but
   `__init__` for a construction and `__call__` for a call.
 
-A value sent into a generator is no parameter, and is not followed either. The table names one program per way;
-a way in none of its rows falls under one of the parts above. `reads` is what one hub write behind the way adds to
+An object is followed two objects deep (`common.MAX_NEST`): one held below that is read as what it holds, so its own
+attributes and methods are residue. Without a bound an object built on itself is a new value each time round a loop,
+and at three deep the reading of the tree did not end in 60 s. A value sent into a generator is no parameter, and is not followed either.
+
+The table names one program per way; a way in none of its rows falls under one of the parts above. `reads` is what one hub write behind the way adds to
 `hub_solve_writes`: 1 is followed, 0 is residue. The programs are `tests/arch_score.py`'s `_REACHES`, whose
 `hub_reaches` refuses a table here that differs. A parameter or field annotated a number still holds the hub it is
 handed, because the coordinator's hub attributes are typed `Any` and no type checker refuses the call. Such a
@@ -365,6 +370,7 @@ and took over nine times as long.
 | call: through a callable whose parameter is annotated a number | 0 |
 | call: field annotated a number | 1 |
 | call: dataclass field annotated a number | 1 |
+| call: hub held three objects deep | 0 |
 | call: coroutine | 1 |
 | call: method | 1 |
 | call: unbound method | 1 |
@@ -400,6 +406,10 @@ and took over nine times as long.
 | caller: callable in a `**` splat | 1 |
 | caller: callable inside an argument | 1 |
 | caller: hub before the callable | 1 |
+| caller: callable before the callback | 1 |
+| caller: object before the callback | 1 |
+| caller: callable a callable beside it returns | 1 |
+| caller: callable the calling function was handed | 1 |
 | caller: method of an object beside the hub | 0 |
 | caller: hub in a container before the callable | 1 |
 | caller: hub under a keyword of the caller's own | 1 |
