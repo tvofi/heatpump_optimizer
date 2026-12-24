@@ -5,3 +5,4 @@
 1798075078 HB alive
 1798075683 HB alive
 1798076389 CKPT checks green, pushing snapshot 337814b67f6a
+1798076558 HB DONE 404749e2ca0d70acabccba9cf092b76d96aae6a4 on handoff/r12-merge2-4879, body on handoff-body/r12-merge2-4879; merges 9e8d9ab5; checks green; no budget over either parent; merges clean with main d46b45d39808
