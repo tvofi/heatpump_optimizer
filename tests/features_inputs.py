@@ -4454,6 +4454,7 @@ _ZG_REFUSED = {
     "a flow share above 1": (_zg_with(actuation_slot={"min_flow_share": 1.01}), "min_flow_share is outside"),
     "a flow share below 0": (_zg_with(actuation_slot={"min_flow_share": -0.01}), "min_flow_share is outside"),
     "a key this version does not know": (_zg_with(1, floor=2), "zone group attic: unknown floor"),
+    "an unknown key that holds a mapping": (_zg_with(1, floor={"n": 2}), "zone group attic: unknown floor"),
     "a slot key it does not know": (_zg_with(actuation_slot={"gain": 2}), "unknown actuation_slot.gain"),
 }
 _zg_wrong = {name: got for name, (payload, words) in _ZG_REFUSED.items() if words not in (got := _zg_error(payload))}
