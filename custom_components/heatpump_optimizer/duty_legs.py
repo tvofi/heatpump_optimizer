@@ -80,7 +80,7 @@ DEFAULT_RULE = LegRule("dhw", None)
 _NAMES = {IDLE: "idle", SPACE: "space", DHW: "dhw"}
 
 
-def under(minutes: Any, bound: Any) -> Any:
+def short_of(minutes: Any, bound: Any) -> Any:
     """Whether ``minutes`` falls short of ``bound`` by more than :data:`LEG_TOLERANCE_MINUTES`; elementwise."""
     return minutes < bound - LEG_TOLERANCE_MINUTES
 
@@ -144,8 +144,8 @@ def _split(
     s_on, d_on = _runs(space, floor), _runs(dhw, floor)
     both = s_on & d_on
     dhw_min = step_minutes * dhw / np.where(both, space + dhw, 1.0)
-    to_space = both & under(dhw_min, SPLIT_MIN_MINUTES)
-    to_dhw = both & ~to_space & under(step_minutes - dhw_min, SPLIT_MIN_MINUTES)
+    to_space = both & short_of(dhw_min, SPLIT_MIN_MINUTES)
+    to_dhw = both & ~to_space & short_of(step_minutes - dhw_min, SPLIT_MIN_MINUTES)
     split = both & ~to_space & ~to_dhw
     lead, trail = (DHW, SPACE) if rule.first == "dhw" else (SPACE, DHW)
     whole = np.zeros(split.shape, dtype=bool)
@@ -153,7 +153,7 @@ def _split(
         second_on, second_min = (s_on, step_minutes - dhw_min) if rule.first == "dhw" else (d_on, dhw_min)
         next_second = np.zeros(np.shape(second_on), dtype=bool)
         next_second[..., :-1] = second_on[..., 1:]
-        whole = split & next_second & under(second_min, SPLIT_MIN_MINUTES + rule.extra)
+        whole = split & next_second & short_of(second_min, SPLIT_MIN_MINUTES + rule.extra)
     two = split & ~whole
     single = np.where(
         (s_on & ~d_on) | to_space | (whole & (lead == SPACE)), SPACE,
@@ -238,7 +238,7 @@ def _with_minimums(
         short = two & (dhw_run < dhw_min)
         longer = dhw_leg + (dhw_min - dhw_run)
         sandwich = two & (space_run < heat_min) & (left[..., s_slot] == DHW) & (right[..., s_slot] == DHW)
-        whole = (short & under(step_minutes - longer, SPLIT_MIN_MINUTES)) | sandwich
+        whole = (short & short_of(step_minutes - longer, SPLIT_MIN_MINUTES)) | sandwich
         lengthen = short & ~whole
         if not (whole.any() or lengthen.any()):
             break
@@ -396,7 +396,7 @@ def unserved_heating(
     booked = _runs(space, None) & _runs(dhw, floor)
     heat_min = step_minutes * space / np.where(booked, space + dhw, 1.0)
     unserved: np.ndarray = booked & (first == DHW) & ~two & (
-        split[2] | ~_runs(space, floor) | under(heat_min, SPLIT_MIN_MINUTES))
+        split[2] | ~_runs(space, floor) | short_of(heat_min, SPLIT_MIN_MINUTES))
     return unserved
 
 

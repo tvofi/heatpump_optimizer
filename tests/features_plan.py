@@ -876,8 +876,8 @@ _ml_tie = (
     [[d for d, _ in st] for st in _ds_legs.plan_legs([1.1, 2.2], [0.4, 0.0])][0],
     [[d for d, _ in st] for st in _ds_legs.plan_legs([0.4, 2.2], [1.1, 0.0])][0],
     [[d for d, _ in st] for st in _ds_legs.plan_legs([0.6, 1.0], [0.9, 0.0], rule=_ds_legs.LegRule("dhw", 2.5))][0],
-    (bool(_ds_legs.under(5.0 - 5e-7, 5.0)), bool(_ds_legs.under(5.0 - 2e-6, 5.0)),
-     bool(_ds_legs.under(4.0 - _ds_legs.LEG_TOLERANCE_MINUTES, 4.0))),
+    (bool(_ds_legs.short_of(5.0 - 5e-7, 5.0)), bool(_ds_legs.short_of(5.0 - 2e-6, 5.0)),
+     bool(_ds_legs.short_of(4.0 - _ds_legs.LEG_TOLERANCE_MINUTES, 4.0))),
 )
 R.check(
     "#4401: a 5-min share computing 4.999999999999999, a 5-min heating remainder computing 4.999999999999998 and "
