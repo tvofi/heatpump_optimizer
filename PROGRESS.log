@@ -2,3 +2,4 @@
 1798152090 HB alive
 1798152231 CKPT entities closure record started detached at d7753c6b snapshot 45483736c4e0
 1798152238 INBOX acked through 1
+1798152380 CKPT result pushed: INCOMPLETE on ciproxy/4918-d7753c6b-p-fe (stopped by STOP) snapshot 74903954021e
