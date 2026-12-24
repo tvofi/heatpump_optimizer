@@ -43,3 +43,4 @@
 1798095833 HB alive
 1798095949 CKPT final gate running at eef71b88; budgets recorded, archscore +1.99 snapshot e74a86c5e238
 1798096438 HB alive
+1798096742 HB final gate at eef71b88 in progress; trial head d6e319f6; waiting on schema r3 handoff
