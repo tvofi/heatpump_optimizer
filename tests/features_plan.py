@@ -9856,7 +9856,8 @@ R.check(
     repr(_nz_refs),
 )
 # The booked reference opens settled (ruling 2026-12-24): the stock two floors and the same house stored as two
-# groups book the same day, at the same temperatures. One group, and a house with a group no emitter heats, open level.
+# groups book the same day, at the same temperatures. One group opens level. A store room no emitter heats settles too:
+# opened level, the reference buys the heat that room loses all day and books it as drift.
 from heatpump_optimizer.zone_groups import legacy_zone_groups as _nz_floors_of  # noqa: E402
 _nz_same = {}
 for _nz_name, _nz_plant_kw in (("none", {}), ("valve", _NZ_VALVED), ("direct slab", {**_NZ_VALVED, "topology_layout": "valve_upper_direct_slab"})):
@@ -9868,14 +9869,26 @@ for _nz_name, _nz_plant_kw in (("none", {}), ("valve", _NZ_VALVED), ("direct sla
         _nz_ends.append([_nz_h.upper_floor_temperature, _nz_h.lower_floor_temperature, _nz_h.slab_temperature,
                          float(_nz_kw.sum()) * 0.25, _nz_e.upper_floor_temperature, _nz_e.lower_floor_temperature])
     _nz_same[_nz_name] = _nz_ends
-_nz_solo, _nz_dry = _nz_opt([_NzSpec("a", "a", **_nz_emitter(True))]), _nz_opt(
-    [_nz_pair(True)[0], _nz_replace(_nz_pair(True)[1], emitter_share=0.0)])
+_nz_solo = _nz_opt([_NzSpec("a", "a", **_nz_emitter(True))])
 R.check(
     "two floors and the same house as two groups open the reference alike and book the same day, without a valve, "
-    "behind one and around one; one group, and a house with a group that has no emitter, open level",
+    "behind one and around one; one group opens level",
     all(np.allclose(stock, groups, atol=1e-3) and abs(stock[0] - stock[1]) > 0.1 for stock, groups in _nz_same.values())
-    and all(_dsp_om._thermostat_held_state(o.model, _NZ_START, _nz_calm(4, -5.0), o.target) == _nz_held(o) for o in (_nz_solo, _nz_dry)),
+    and _dsp_om._thermostat_held_state(_nz_solo.model, _NZ_START, _nz_calm(4, -5.0), _nz_solo.target) == _nz_held(_nz_solo),
     repr(_nz_same),
+)
+_nz_moved = {}
+for _nz_name, _nz_plant_kw in (("none", {}), ("valve", _NZ_VALVED)):
+    _nz_o = _nz_opt([_nz_pair(True)[0], _nz_replace(_nz_pair(True)[1], emitter_share=0.0)], **_nz_plant_kw)
+    for _nz_way, _nz_h in (("settled", _dsp_om._thermostat_held_state(_nz_o.model, _NZ_START, _nz_calm(4, -5.0), _nz_o.target)),
+                           ("level", _nz_held(_nz_o))):
+        _, _nz_e = _nz_o._compute_baseline_power(_nz_calm(96, -5.0), _NZ_START, 0.25, start=_nz_h)
+        _nz_moved[_nz_name, _nz_way] = float(np.abs(np.subtract(_nz_e.zone_temperatures, _nz_h.zone_temperatures)).max())
+R.check(
+    "a house with a store room no emitter heats opens the reference settled: a day later no group has moved, and "
+    "opened level one has",
+    all(k < 0.1 if way == "settled" else k > 0.5 for (_, way), k in _nz_moved.items()),
+    repr(_nz_moved),
 )
 
 _nz_o = _nz_opt(_nz_pair(True))

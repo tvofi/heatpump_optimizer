@@ -1104,10 +1104,9 @@ def _thermostat_held_state(
     One pump cannot hold both floors at ``target``: started level they drift
     apart, and the saving booked the drift. A two-zone house that needs heat
     starts where its own step, ``dt`` hours long, would leave it, and so does
-    one of zone groups, unless a group has no emitter to settle by."""
+    one of zone groups, a group no emitter heats among them."""
     held = _level_held_state(model, state, weather, target)
-    if not (model.params.several_zones and len(weather.outdoor_temps)) or any(
-            group.emitter_share == 0.0 for group in model.params.zone_groups):
+    if not (model.params.several_zones and len(weather.outdoor_temps)):
         return held
     weather0, k_slab = _first_step_weather(weather), model.params.slab_heat_transfer_floored
     humidity = None if weather.humidity is None else float(weather.humidity[0])
