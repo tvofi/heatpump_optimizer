@@ -1,2 +1,3 @@
 1798143541 INIT r12-ciproxy-actuation-feedback-p1-multirun-d3cb0804
 1798143548 CKPT INIT: claimed ciproxy-actuation-feedback-p1-multirun-d3cb0804, starting checkout snapshot fe720f85ef3b
+1798143843 CKPT checked out 86e4b3b at head; reading multirun_probe/run.sh snapshot 2006756dfead
