@@ -131,7 +131,7 @@ instrument: Show the tick loop refusing its own fixtures rc=0
 instrument: Show the heartbeat andon refusing its own fixtures rc=0
 instrument: Show the beat's job rows refusing their own fixtures rc=0
 instrument: Show the selftest-absorb beat row absorbing main's red runs at the tip and refusing its fixtures rc=0
-instrument: Show the hook installer refusing its own fixtures <nr>
+instrument: Show the hook installer refusing its own fixtures rc=0
 instrument: Show the offline spy refusing its own fixtures <nr>
 instrument: Show the Antigravity local ports refusing unset env, host paths, and invalid states <nr>
 instrument: Refuse a throwaway git repository built without the shared helper <nr>
