@@ -1,3 +1,4 @@
 1798091638 INIT r12-fix-learners-admission-f
 1798091756 HB alive
 1798091838 CKPT read the seams, planning fixes snapshot ae21941cba1a
+1798092114 CKPT seams read; finder harnesses for 9 ids not on any reachable ref, own probes snapshot e63395fb9ce7
