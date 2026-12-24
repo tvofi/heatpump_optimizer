@@ -4637,6 +4637,13 @@ def _p2_registry(sources):
                  "wood_fuel.py::_wood_override_fuel":
                      "a simulation's override is the caller's; the stored fallback beside it is EntryConfig's",
              }),
+        # D17-s1-01: a DSO product's fields are written when the chosen product
+        # changes; a second writer would put them back over the user's edits.
+        dict(fact="dso_product_write", finding="D17-s1-01",
+             match=_p2_match_node(
+                 (ast.Call,), r"apply_catalog\(",
+                 lambda n: getattr(n.func, "attr", getattr(n.func, "id", None)) == "apply_catalog"),
+             owners=["config_flow.py::_apply_dso_catalog"], dispositions={}),
         # #4709: one savings percentage. The plan and the settled rows each
         # divided by their own baseline, clipped and guarded differently.
         dict(fact="savings_percentage", finding="#4709",
