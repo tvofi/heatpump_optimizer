@@ -12541,7 +12541,7 @@
    "issues": [],
    "fixes": [],
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": null,
     "commit": "2396ff814826cb22fe12169d346436bae00ce485",
     "pr": 4916
