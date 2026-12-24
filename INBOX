@@ -1,1 +1,2 @@
 1 1798124700 STOP Stop: head 112aa719 is superseded (a known test stop). End the session; publish nothing further.
+2 1798155596 STOP This head is replaced by batch C 5ea352d5. End now; nothing more is needed from you.
