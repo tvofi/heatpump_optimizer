@@ -9572,7 +9572,8 @@ _nz_leads = [np.zeros(3)]
 R.check(
     "null: one zone without groups sags to one temperature under a small pump, and its solve descends its own starts alone",
     _nz_one.room_temperature < 20.0 and _nz_one.zone_temperatures is None
-    and _dsp_om._with_continuation(_nz_stock1, 0, (None, None), [], _nz_leads, 1) is _nz_leads,
+    and _dsp_om._with_continuation(_nz_stock1, 0, (None, None), [], _nz_leads, 1) is _nz_leads
+    and _nz_stock1._start_anchor(_nz_leads[0], _nz_calm(3, -5.0), _NZ_START, 0.25, None) is _nz_leads[0],
     f"{_nz_one.room_temperature}",
 )
 
@@ -9646,6 +9647,20 @@ R.check(
     and abs(_nz_mean - 0.5 * (_nz_alike["slab:a"] + _nz_alike["slab:b"])) < 1e-9
     and _dsp_om.slab_settlement_cap(_nz_opt(_nz_pair(False)).model.params, 21.0, -5.0) == 21.0,
     f"{_nz_wc} {_nz_mean} {_nz_alike}",
+)
+_nz_tanked = _nz_opt(_nz_pair(True), dhw=True, **_NZ_VALVED)
+_nz_full = _nz_replace(_NZ_START, buffer_tank_temperature=50.0, dhw_temperature=55.0)
+_nz_owed = {name: _nz_tanked._deferred_energy_cost(
+    _nz_full, _nz_replace(_nz_full, **left), np.ones(24), np.full(24, 0.0), include_dhw=True)
+    for name, left in (("none", {}), ("buffer", {"buffer_tank_temperature": 40.0}), ("hot water", {"dhw_temperature": 45.0}))}
+_nz_tp, _nz_tm = _nz_tanked.model.params, _nz_tanked.model
+_nz_priced = {
+    "buffer": _nz_tp.buffer_tank_thermal_mass * _dsp_om.heat_price.tank_span_per_cop(_dsp_om._tank_cop(_nz_tm, "buffer", 0.0, None), 40.0, 50.0),
+    "hot water": _nz_tp.dhw_store.capacity_kwh_per_c * _dsp_om.heat_price.tank_span_per_cop(_dsp_om._tank_cop(_nz_tm, "dhw", 0.0, None), 45.0, 55.0)}
+R.check(
+    "beside zone groups the tank and the hot water a plan leaves cold are bought back, each at its own span's COP",
+    _nz_owed["none"] == 0.0 and all(abs(_nz_owed[name] - kwh) < 1e-6 for name, kwh in _nz_priced.items()),
+    f"{_nz_owed} {_nz_priced}",
 )
 _nz_stock_caps = [(_dsp_om.slab_settlement_cap(_nz_two_p, 21.0, out), _nz_zs.zone_caps(_nz_two_p, 21.0, out)["slab"])
                   for _nz_two_p in (_DspTP.from_config(_nz_plant(two_zone=flag)) for flag in (False, True)) for out in np.linspace(-20.0, 5.0, 60)]
@@ -9816,6 +9831,13 @@ R.check(
         _nz_replace(_nz_lift, groups=tuple(_nz_replace(h, lift_c=3.0, anchor_c=5.0) for h in _nz_lift.groups)),
         None, _nz_k4, _nz_late, 4)["zone_lifts"][:, 0].tolist() == [1.0, 1.0, 1.5, 1.5],
     f"{_nz_night}",
+)
+_nz_under = _nz_rooms.floor_limits(
+    _nz_replace(_nz_lift, groups=tuple(_nz_replace(h, lift_c=1.0, anchor_c=-1.0) for h in _nz_lift.groups)), None, _nz_k4, _nz_late, 4)
+R.check(
+    "a group under its floor ramps from the floor, not from where it stands",
+    np.allclose(_nz_under["zone_lifts"], 0.0625 * np.arange(4)),
+    repr(_nz_under["zone_lifts"]),
 )
 from heatpump_optimizer import slot_drivers as _nz_sd  # noqa: E402
 _nz_rows = _nz_sd.away_floor_drops(_nz_gone_cfg, _nz_hours, _nz_when, 3.0)
