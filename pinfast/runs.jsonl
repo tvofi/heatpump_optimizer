@@ -66,3 +66,10 @@
 {"site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP", "driver": "tests/features_inputs.py", "seconds": 44.3, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF", "driver": "tests/features_inputs.py", "seconds": 43.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF", "driver": "tests/features_surface.py", "seconds": 84.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP", "driver": "tests/features_model.py", "seconds": 132.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP", "driver": "tests/features_model.py", "seconds": 131.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP", "driver": "tests/features_model.py", "seconds": 129.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 121.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF", "driver": "tests/features_model.py", "seconds": 119.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP", "driver": "tests/cycle_lane.py", "seconds": 176.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP", "driver": "tests/finite_boundary.py", "seconds": 155.4, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
