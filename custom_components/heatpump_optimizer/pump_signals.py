@@ -74,7 +74,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from . import pump_mode
@@ -99,6 +99,9 @@ from .payload import (
     HeatPumpSignals,
 )
 from .pump_mode import FULL_CAPABILITY, ModeCapability
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -660,7 +663,7 @@ def booster_rising_edge(old_raw: Any, new_raw: Any) -> bool:
 
 
 def watch_booster(
-    entry: Any, hass: Any, entity_id: str | None, track: Any, now: Any, record: Any,
+    entry: HeatPumpOptimizerConfigEntry, hass: Any, entity_id: str | None, track: Any, now: Any, record: Any,
 ) -> None:
     """Subscribe to booster state changes via ``track`` so short runs book rescues (#4434)."""
     if not entity_id or entry in _BOOSTER_UNSUBS:
@@ -681,14 +684,14 @@ def watch_booster(
     _BOOSTER_UNSUBS[entry] = slot
 
 
-def detach_booster(entry: Any) -> None:
+def detach_booster(entry: HeatPumpOptimizerConfigEntry) -> None:
     """Drop the booster state-change listener for ``entry``; idempotent (#4434)."""
     slot = _BOOSTER_UNSUBS.pop(entry, None)
     if slot is not None and slot[0] is not None:
         slot[0]()
 
 
-def claim_cycle_booster_edge(entry: Any, dhw_booster: bool | None, started: bool) -> bool:
+def claim_cycle_booster_edge(entry: HeatPumpOptimizerConfigEntry, dhw_booster: bool | None, started: bool) -> bool:
     """Whether the cycle's rising edge still needs booking (not already booked by listener) (#4434)."""
     slot = _BOOSTER_UNSUBS.get(entry)
     if slot is None:
