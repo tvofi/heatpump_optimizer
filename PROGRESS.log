@@ -16,3 +16,4 @@
 1798108807 CKPT stress green; final prepr snapshot 09905598e723
 1798108838 HB alive
 1798108843 INBOX acked through 3
+1798109018 CKPT merged stack-next 740a5e5f, no conflicts snapshot bab9673f9974
