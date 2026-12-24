@@ -42,6 +42,7 @@ import numpy as np
 
 from .const import (
     CAPACITY_FLOOR_FRACTION,
+    finite_float,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -121,7 +122,7 @@ def compose(
     one can only arrive from an older or hand-edited entry.
     """
     cfg = EntryConfig.from_mapping(config)
-    spec, fraction = cfg.silent_mode_windows, cfg.silent_mode_power_fraction
+    spec, fraction = cfg.silent_mode_windows, finite_float(cfg.silent_mode_power_fraction)
     if fraction is None:
         return caps_extra
     try:

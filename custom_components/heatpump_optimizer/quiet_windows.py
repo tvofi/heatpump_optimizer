@@ -68,6 +68,7 @@ from .const import (
     CONF_SILENT_MODE_FRACTION,
     DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
     DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
+    finite_float,
 )
 from .dhw_schedule import (
     DHWWindowError,
@@ -453,7 +454,7 @@ def silent_cap_kw(
     measured = measured_ceiling_kw(config, get_state, p_max, reader=reader)
     if measured is not None:
         return max(measured, CAPACITY_FLOOR_FRACTION * float(p_max))
-    fraction = EntryConfig.from_mapping(config).silent_mode_power_fraction
+    fraction = finite_float(EntryConfig.from_mapping(config).silent_mode_power_fraction)
     if fraction is None or fraction >= 1.0:
         return None
     return max(fraction, CAPACITY_FLOOR_FRACTION) * float(p_max)
@@ -492,6 +493,7 @@ def compose(
     optimizer_active: bool = True,
     reader: InputReader | None = None,
     cap_reasons: np.ndarray | None = None,
+    floor_kw: float | None = None,
 ) -> QuietCompose:
     """The caller's ceiling tightened by the configured quiet windows.
 
@@ -502,6 +504,10 @@ def compose(
     forced-off door. Unset, unreadable, unreachable or unenforceable caps
     nothing: the caller's array comes back as the same object, which is
     the null control an install that sets nothing depends on.
+
+    ``floor_kw`` is the level an on/off pump cannot run under, ``None`` on a
+    modulating one. A silent cap below it is dropped: it would plan the
+    whole window off, which is what an Off row asks for.
     """
     from .payload import REASON_IDLE_SILENT_MODE
 
@@ -527,7 +533,7 @@ def compose(
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
         cap = silent_cap_kw(config, get_state, p_max, reader=reader)
-        if cap is not None and cap < float(p_max):
+        if cap is not None and cap < float(p_max) and (floor_kw is None or cap >= floor_kw - 1e-9):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
             caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)
@@ -552,6 +558,7 @@ def compose_with_silent(
     optimizer_active: bool = True,
     reader: InputReader | None = None,
     cap_reasons: np.ndarray | None = None,
+    floor_kw: float | None = None,
 ) -> QuietCompose:
     """The pump's silent-mode schedule, then the user's quiet windows.
 
@@ -571,7 +578,7 @@ def compose_with_silent(
     )
     return compose(
         caps, config, get_state, start_time, n_steps, dt_hours, p_max,
-        optimizer_active=optimizer_active, cap_reasons=reasons, reader=reader,
+        optimizer_active=optimizer_active, cap_reasons=reasons, reader=reader, floor_kw=floor_kw,
     )
 
 

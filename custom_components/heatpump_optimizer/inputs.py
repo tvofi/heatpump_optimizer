@@ -701,22 +701,23 @@ def delivers_to(state: Any) -> bool:
     return state is not None and str(getattr(state, "state", "")) != "unavailable"
 
 
-def on_entity_grid(hass: Any, entity_id: str, value: float) -> float:
+def on_entity_grid(hass: Any, entity_id: str, value: float, bounds: tuple[float, float] | None = None) -> float:
     """``value``, in the entity's own unit, on its step inside its own range.
 
     The nearest multiple of the entity's step (``setpoint_step``), its stated
     minimum rounded up onto the step and its maximum down, so the result is
     a value the entity accepts; crossed ends give the maximum. No unit
     conversion: the caller's value and the entity's attributes
-    (:func:`_own_range`) are both in the entity's own unit.
+    (:func:`_own_range`) are both in the entity's own unit. ``bounds`` is a
+    range the caller configures, held to the same way.
     """
     step = setpoint_step(hass, entity_id)
     out = _on_step(float(value), step, "nearest")
-    low, high = _own_range(entity_id, hass.states.get(entity_id))
-    if low is not None:
-        out = max(out, _on_step(low, step, "up"))
-    if high is not None:
-        out = min(out, _on_step(high, step, "down"))
+    for low, high in (bounds or (None, None), _own_range(entity_id, hass.states.get(entity_id))):
+        if low is not None:
+            out = max(out, _on_step(low, step, "up"))
+        if high is not None:
+            out = min(out, _on_step(high, step, "down"))
     return out
 
 
