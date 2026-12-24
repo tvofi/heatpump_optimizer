@@ -1854,9 +1854,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-actuation-feedback",
+    "commit": "c2802d6e95b3ef6c262a66f0a999fa8f8a8fbcee",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then designer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
@@ -5968,7 +5968,8 @@
     "commit": "c93e03691396e0f000bc952dcc8e27bdf169931a",
     "last_step": null,
     "next_step": "build at round 12's start",
-    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)"
+    "note": "revision 2 of the round-12 plan; owner rulings of 2026-12-20 ~09:15Z (relayed by the round-12 coordinator)",
+    "pr": 4909
    }
   },
   {
@@ -9807,7 +9808,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "design",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -10545,9 +10546,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-entry-config-f",
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-entry-config-f-r2",
+    "commit": "12d93629de2db8c5a1e348295ec056c450e83476",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
@@ -10769,9 +10770,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-services-repairs-f",
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-services-repairs-f-r2",
+    "commit": "72a1ee4c1ed813531e0ba4149e63b6d049edf9f2",
     "last_step": null,
     "next_step": "waits on its parent's merge and on readable finding texts, then fixer.md",
     "pr": null,
