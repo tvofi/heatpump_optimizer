@@ -3,7 +3,7 @@
 The glue around ``room_history.py``'s pure ring and report: one record per
 coordinator in a ``WeakKeyDictionary`` with its own ``QuarantiningStore``
 (``duty_switch.py``'s pattern), loaded on first use, saved every
-:data:`SAVE_EVERY_ROWS` closed rows and at unload. An install with no room list
+:data:`SAVE_EVERY_ROWS` closed rows, at unload and at Home Assistant's stop. An install with no room list
 makes no record, no store file and no row.
 """
 from __future__ import annotations
@@ -15,6 +15,7 @@ from datetime import datetime
 from typing import Any
 from weakref import WeakKeyDictionary
 
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
@@ -56,6 +57,11 @@ def _record_for(coord: Any) -> _Record:
     if rec is None:
         rec = _RECORDS[coord] = _Record(coord.hass, QuarantiningStore(
             coord.hass, ROOM_HISTORY_STORE_VERSION, f"{DOMAIN}_{coord.entry.entry_id}_room_history"))
+
+        async def _stop(_event: Any) -> None:  # a stop unloads no entry
+            await async_flush(coord)
+
+        coord.entry.async_on_unload(coord.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
     return rec
 
 
@@ -120,7 +126,7 @@ async def async_note_and_refresh(
 
 
 async def async_flush(coord: Any) -> None:
-    """Save what the last save missed (unload, a Home Assistant stop included)."""
+    """Save what the last save missed (an unload, or a Home Assistant stop)."""
     rec = _RECORDS.get(coord)
     if rec is not None and rec.loaded and rec.unsaved:
         await _persist(rec)

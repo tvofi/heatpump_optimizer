@@ -513,8 +513,6 @@ def _restore(raw: dict[str, Any], parsed: dict[str, Any]) -> EntryConfig:
 _WIRING: dict[str, str] = {
     "name": "the entry's name (Home Assistant's CONF_NAME), not a setting",
     const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
-    const.CONF_ROOM_TEMPERATURE_ENTITIES: "entity assignments: the room thermometers",
-    const.CONF_PV_FORECAST_ENTITIES: "entity assignments: PV production forecast sensors",
     const.CONF_PRICE_SOURCE: "the price source",
     const.CONF_TIBBER_TOKEN: "the price source's credential",
     const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
@@ -554,7 +552,7 @@ FACTORY_KEPT: Mapping[str, str] = MappingProxyType({
     **{
         key: "an entity assignment"
         for name, key in vars(const).items()
-        if name.startswith("CONF_") and isinstance(key, str) and key.endswith("_entity")
+        if name.startswith("CONF_") and isinstance(key, str) and key.endswith(("_entity", "_entities"))
     },
     **_WIRING,
 })
