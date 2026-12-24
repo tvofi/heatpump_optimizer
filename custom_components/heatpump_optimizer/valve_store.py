@@ -569,7 +569,7 @@ def valve_charge_demand(
     reaches no emitter, so a thermostat never buys it.
     """
     if need_kw <= 0.0:
-        return 0.0  # no demand: the pump idles and the tank coasts
+        return 0.0
     p = model.params
     circuits = _valve_draw_circuits(
         model, state, outdoor_temp, wind_speed, precipitation)
