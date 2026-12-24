@@ -1,2 +1,3 @@
 1798076288 INIT r12-fix-4849-census
 1798076433 HB alive
+1798076634 CKPT check moved to entities.py; runs in progress snapshot ea70f8f42f78
