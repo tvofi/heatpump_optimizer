@@ -2736,7 +2736,7 @@
     "commit": "390acbc438a1912766a7eae13207b20f78cb5515",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
-    "note": "Merge verdict at 7ed69ac4 (r4): in no batch and without a pull request; the coordinator decides where it goes. pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
+    "note": "Merge verdict at 7ed69ac4: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
    },
    "gates_finders": false
   },
@@ -10087,7 +10087,7 @@
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
-    "note": "Merge verdict at 41b7402c: in no batch and without a pull request; the coordinator decides where it goes. plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Merge verdict at 41b7402c: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-money-settlement, R12-SEAM-solver-dhw-legs, R12-SEAM-actuation-lifecycle, R12-SEAM-actuation-step, R12-SEAM-config-flow-input, R12-TEXT-comments-tooling, R12-TEXT-dev-docs, R12-LEDGERED-SURVIVORS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
    "prework": {
     "4480": "no STATUS line",
@@ -10374,7 +10374,7 @@
     "last_step": null,
     "next_step": "fixer queued as q12 job fix-eval-regret-installs-f, stacked on batch C",
     "pr": null,
-    "note": "plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
+    "note": "Merge verdict at 0eccfb37: joins ONE tests-and-tools batch on batch C, beside the card batch, with the other two such groups (and #4896 if clean), no longer behind D; acc0 builds it (coordinator, 25 December). plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
    "prework": {},
    "gates_finders": false
