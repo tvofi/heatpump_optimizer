@@ -13,3 +13,4 @@
 1798142003 HB alive
 1798142415 CKPT recording still running snapshot a0e7f19cc47e
 1798142609 HB alive
+1798143157 DONE RESULT pushed to ciproxy/rec-c40a9ce5-entities: entities rc=1, structure rc=1, VERDICT: FAIL
