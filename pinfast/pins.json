@@ -1,1 +1,12 @@
-{}
+{
+  "custom_components/heatpump_optimizer/assistant_flow.py:brief_failure RETURN_DEL c2587716": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {settings_index.REFUSED_PLACEHOLDER: named}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:validate_tibber_token RETURN_DEL 3abce4a5": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return \"cannot_connect\"",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
