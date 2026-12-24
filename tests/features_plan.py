@@ -8106,7 +8106,7 @@ _rmt_base = np.full(48, 1.0)
 _rmt_thr = _rmt_tr.threshold_kw(_rmt_ct)
 _rmt_tp = _rmt_tr.today_peak(_rmt_ct, _rmt_start)
 _rmt_fields = _rmt_cm._tariff_fields(_rmt_ct, _rmt_thr, _rmt_tp)
-_rmt_opt = _DspOpt(_DspTP(), _DspCfg(**_rmt_fields, baseline_load_kw=_rmt_base.tolist()))
+_rmt_opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(**_rmt_fields, baseline_load_kw=_rmt_base.tolist()))
 _rmt_bill = _rmt_opt._peak_billing(48, 0.25, _rmt_start)
 _rmt_cost_today = _rmt_tf.peak_cost(_rmt_pw_today, _rmt_base, _rmt_bill)
 # Tomorrow's 6 kW peak is NOT shielded by today's 6 kW peak.
