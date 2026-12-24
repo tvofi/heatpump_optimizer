@@ -4,3 +4,4 @@
 1798089437 CKPT test for 5615 CLAMP_DROP written: green at head, red under the mutant; drift and pins running snapshot f9556e0fa00c
 1798089442 INBOX acked through 1
 1798089450 HB 5615 CLAMP_DROP: pin verdict still pending; a killing check is READY in tests/features_plan.py (head: green; mutant: red, 0.4 K band 19.875 against 18.961 at 1 K), so no edge.py check is needed
+1798089507 HB drift answer part 1: SkylakeX exactly capacity_tariff (594 leaves) and valve_storage_small_tank (819 leaves) unclaimed; Haswell none; cost comparison next
