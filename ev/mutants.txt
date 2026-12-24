@@ -1,0 +1,58 @@
+MUTANT null (unmutated)
+  314 passed, 0 failed
+  rc=0
+MUTANT examined-filter
+  FAIL a carried item of a step 2 seats own (D0.M4) leaves the ledger once the seat holding its cell (D0-s3) examined it {"error":"","missing":[],"nr":["unfinished: valve storage, wood, horizon 6/48 h and coordinator captures not run in the w
+  313 passed, 1 failed
+  rc=1
+MUTANT again
+  FAIL a carried item answered not_reached stays in the ledger under its original words, beside the seat's own not_reached {"m41":"M1","nr":["z"],"item":"the whole step: round 10 recorded it \"spot\" with no denominator","error":"","missing":
+  FAIL ...and stays, once, when no owner examined it (null control) {"error":"","missing":[],"nr":[]}
+  312 passed, 2 failed
+  rc=1
+MUTANT b16
+  FAIL every seat is on exactly one box, at most three compute-heavy per box, the Chromium seat alone D3-s4 is in 0 box(es), not exactly one
+  FAIL round 9 dispatches exactly the scopes.json seats, one agent each the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL ...after Prepare, which runs check_scopes.py at the baseline
+  FAIL Prepare refuses the round when check_scopes.py exits non-zero, before any finder {"error":"the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one","finders":0}
+  FAIL ...and when the exit status was not read at all (an absent rc is not a pass) {"error":"the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one","finders":0}
+  FAIL a scopes table that is not the committed file stops the round before any finder {"error":"the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one","finders":0}
+  FAIL a ledger that is not the committed file stops the round before any finder {"error":"the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one","finders":0}
+  FAIL box B7 runs exactly its seats, collects, and does not run intake []
+  FAIL ...and Prepare makes a worktree for each of that box's isolated seats only (D14-s1, D14-s2, D14-s3, D11-s2, D11-s3; not D0-s1)
+  FAIL from "intake" runs no finder, gathers every box, then intake []
+  FAIL from "intake" gathers once per box, each prompt naming its own box (15 boxes) []
+  FAIL a box whose reply is cut off leaves exactly its own seats missing, and intake is refused (B7: 5 seats) null
+  FAIL a box reply returned as JSON text is parsed: every seat reported, intake runs (null control for the cut-off arm) null
+  FAIL where two boxes report one seat, the box BOXES places it on wins (B7's seats keep their own reports)
+  FAIL ...and a seat only another box reports (re-run on another container) is taken from it (B7's seats reported) null
+  FAIL a finder report whose findings came back as JSON text is read as its findings, not as none the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL ...and one whose findings came back cut off is a seat not reported, refused with the field named, and intake does not run {"error":"the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one","intake":false,"logs":[]}
+  FAIL an unknown box is refused (B16) B16 accepted
+  FAIL a round no earlier override named dispatches every seat (round 11: 0 dimension(s) of 18; D5, D6, D11, D13 among them) the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL a round no earlier override named dispatches every seat (round 13: 0 dimension(s) of 18; D5, D6, D11, D13 among them) the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL an isolated seat works in its own worktree, and an export seat in the export (D0-s2 and D14-s3 vs D5-s1)  |
+  FAIL D14's finders may read the class ledger and its instances' history, and are not told the wall forbids it (undefined, undefined)
+  FAIL every other finder keeps the earlier-findings wall (null control)
+  FAIL once D15.md exists, its finders carry the named bundle and export, or are told to report every step unfinished () no D15 finder
+  FAIL ...and no other finder is handed the bundle (null control) the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL every bundle of a list reaches the D15 finders, under its label the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL the finder's return schema requires every field finding.schema.json requires (scope, class_guess and leads among them) dimension, baseline_sha, coverage, unfinished, findings, non_findings, harnesses, leads, id, scope, step, title, sev
+  FAIL the finder's return schema is finding.schema.json itself, $refs inlined, plus report_path (its enums and types reach the finder) {}
+  FAIL the scoped round driver threw: Cannot read properties of undefined (reading 'findings')
+  FAIL a public round dispatches no seat of an owner-only dimension, records nothing of it, and says only that it is owner-only the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL ...nor does a box run (B1) the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL null control: the same dimension with the flag removed is dispatched, and its finding reaches the intake prompt (so these arms can see a leak) the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL null control: the same canary under a D15 seat (D15-s1, box B8) reaches the collector's push prompt and the return value the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  FAIL null control: owner_only false is no declaration the boxes and args.scopes disagree: D3-s4 is in 0 box(es), not exactly one
+  240 passed, 34 failed
+  rc=1
+MUTANT pathtest
+  FAIL ...and one relative path in the list refuses the run accepted
+  FAIL a relative bundle path is refused before Prepare (D15 brief) accepted
+  312 passed, 2 failed
+  rc=1
+MUTANT firstbundle
+  FAIL every bundle of a list reaches the D15 finders, under its label a bundle is missing
+  313 passed, 1 failed
+  rc=1

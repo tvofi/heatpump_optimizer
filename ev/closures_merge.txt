@@ -1,0 +1,4 @@
+['inert_reads', 'tests/entities.py'] PR adds [] removes [] dups 0 sorted True OK
+['inert_reads', 'tests/class_ratchet.py'] PR adds ['dev/audit/harnesses/r12_seat_capacity.py'] removes [] dups 0 sorted True OK
+['inert_reads', 'tests/harness_headers.py'] PR adds ['dev/audit/harnesses/r12_seat_capacity.py'] removes [] dups 0 sorted True OK
+bad 0
