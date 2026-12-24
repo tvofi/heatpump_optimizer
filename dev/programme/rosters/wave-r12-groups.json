@@ -12232,9 +12232,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-m2-p5",
-    "commit": "9d94d8cf",
+    "stage": "review",
+    "branch": "handoff/r12-fix-m2-p3",
+    "commit": "2ff318e6d4d9f4a8f18f1231ae3175ef41db54b5",
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
