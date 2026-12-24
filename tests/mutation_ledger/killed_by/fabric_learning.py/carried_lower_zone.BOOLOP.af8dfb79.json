@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:carried_lower_zone BOOLOP af8dfb79",
-  "killed_by": "tests/features_model.py",
-  "old": "    if end is not None and model is not None:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if end is not None or model is not None:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
-}
