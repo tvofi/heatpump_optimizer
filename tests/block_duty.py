@@ -1881,7 +1881,7 @@ def hysteresis_checks() -> None:
         if through is None:
             setpoint_check._dhw_start(hass, config, params)
         else:
-            through(SimpleNamespace(hass=hass, effective_config=config, thermal_params=params))
+            through(SimpleNamespace(hass=hass, entry=SimpleNamespace(entry_id="own"), effective_config=config, thermal_params=params))
         return [i for i in getattr(hass, "issues", []) if i[1] == setpoint_check.ISSUE_DHW_START]
 
     check("a minimum above the start temperature raises dhw_minimum_above_start with its figures",

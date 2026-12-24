@@ -3873,6 +3873,95 @@ R.check(
     all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
 )
 
+R.section("R12-SEAM-config-validation: a compressor declared on/off has no frequency to command (D12-s3-05)")
+# A stored control mode only observes there, and what an earlier release wrote
+# is handed back in the next cycle with nobody asked. The null controls are
+# the compressor undeclared and declared modulating.
+from heatpump_optimizer import fault_hold as _oo_fh, freq_control as _oo_fc  # noqa: E402
+from heatpump_optimizer import number_restore as _oo_nr, off_restore as _oo_or  # noqa: E402
+
+_OO_NUMBER, _OO_CONTROL = {"compressor_freq_entity": "number.freq"}, {"freq_control_mode": "control"}
+_OO_OFF, _OO_MOD = {"compressor_modulation": "on_off"}, {"compressor_modulation": "modulating"}
+
+
+def _oo_coord(declared):
+    """A control-stage coordinator whose map has evidence for 45 Hz at 2 kW."""
+    hass = FakeHass({"number.freq": FakeState("45", attributes={"min": 20.0, "max": 120.0})})
+    c = Coord(hass, FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                                    **_OO_NUMBER, **_OO_CONTROL, **declared}))
+    c._measured_power, c._freq_last_write = 2.0, None
+    c._current_action = {"power": 1.5, "dhw_power": 0.5}
+    for _ in range(_oo_fc.FREQ_MIN_SAMPLES + 1):
+        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    return c
+
+
+def _oo_sent(c):
+    return [d["value"] for dom, svc, d in c.hass.services.calls if (dom, svc) == ("number", "set_value")]
+
+
+def _oo_commanded(declared):
+    c = _oo_coord(declared)
+    _asyncio.run(c._command_frequency())
+    return _oo_sent(c), c._freq_view()["mode"]
+
+
+def _oo_cycle(declared, fault=False):
+    """A record an earlier release armed, then one cycle: what was written first, why it was restored."""
+    c = _oo_coord(declared)
+    _asyncio.run(_oo_or.async_arm(c.hass, c.entry, c._config, _oo_nr.FREQUENCY_RESTORE))
+    real, _oo_fh.held = _oo_fh.held, lambda _entry: fault
+    try:
+        _asyncio.run(c._apply_action())
+    finally:
+        _oo_fh.held = real
+    return _oo_sent(c)[:1], _oo_or.diagnostics(c.entry)["last_restore"]
+
+
+def _oo_released(declared):
+    """The restores one release asks for."""
+    c, asked = _oo_coord(declared), []
+
+    async def restore(_hass, _entry, _config, reason, *, only=None, let_go=None):
+        asked.append((reason, only))
+        return 0
+
+    real, _oo_or.async_restore = _oo_or.async_restore, restore
+    try:
+        _asyncio.run(_oo_nr.async_release_on_off(c.hass, c.entry, c._config))
+    finally:
+        _oo_or.async_restore = real
+    return asked
+
+
+_oo_got = [_oo_commanded(d) for d in ({}, _OO_MOD, _OO_OFF, {"clamp_planned_levels": True})]
+R.check(
+    "frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, "
+    "undeclared and modulating are written",
+    _oo_got == [([45.0], "control"), ([45.0], "control"), ([], "observe"), ([], "observe")], repr(_oo_got),
+)
+_oo_back = [_oo_cycle(_OO_OFF), _oo_cycle(_OO_MOD), _oo_cycle(_OO_OFF, fault=True)]
+R.check(
+    "the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, "
+    "a modulating one's cycle restores nothing; a latched fault holds it as it holds every write",
+    _oo_back[0] == ([45.0], "on_off") and _oo_back[1][1] is None and _oo_back[2] == ([], None), repr(_oo_back),
+)
+_oo_asked = [_oo_released(_OO_OFF), _oo_released(_OO_MOD)]
+R.check(
+    "the release restores the frequency alone, and nothing on a modulating compressor",
+    _oo_asked == [[("on_off", {_oo_nr.FREQUENCY_RESTORE: True})], []], repr(_oo_asked),
+)
+_oo_modes = [_oo_fc.mode_in_force(cfg, down) for cfg, down in (
+    ({}, False), (_OO_CONTROL, False), ({"compressor_freq_sensor": "sensor.hz", **_OO_CONTROL}, False),
+    ({**_OO_NUMBER, **_OO_CONTROL}, True), ({**_OO_NUMBER, **_OO_CONTROL}, False),
+    ({**_OO_NUMBER, **_OO_CONTROL, **_OO_OFF}, False))]
+R.check(
+    "the frequency rules answer with a stage and with an empty refusal: nothing to observe, a sensor alone "
+    "observes under control, a stood-down controller observes, and an allowed save refuses nothing",
+    _oo_modes == ["unconfigured", "unconfigured", "observe", "observe", "control", "observe"]
+    and _oo_fc.mode_errors({**_OO_NUMBER, **_OO_CONTROL}, {}) == {} == _oo_fc.modulation_errors(_OO_OFF, _OO_NUMBER),
+    repr(_oo_modes),
+)
 
 # D16-k3-2 (#4400): Home Assistant's entity services skip an unavailable entity
 # (``inputs.delivers_to``), so a restore or a release sent while its target reads
@@ -5230,7 +5319,9 @@ import re as _rf_re  # noqa: E402
 
 from heatpump_optimizer import circulation as _rf_circ  # noqa: E402
 from heatpump_optimizer import off_restore as _rf_or  # noqa: E402
+from heatpump_optimizer import pump_arbiter as _rf_pa  # noqa: E402
 from heatpump_optimizer import rooms as _rf_rooms  # noqa: E402
+from heatpump_optimizer.arbiter_record import ArbiterState  # noqa: E402
 from homeassistant.helpers import storage as _rf_storage  # noqa: E402
 from plants import _R11AR_TUYA, _r11ar_n  # noqa: E402
 
@@ -5452,6 +5543,9 @@ async def _rf_silent(kind, prior="off", window=True, cooling=False, legacy=False
     _r11ar_settle(hass)
     after, extra = hass.states.get(_RF_SW).state, None
     if kind == "window-cleared":  # the user's switch again: a change made by hand stands
+        docs = [str(v) for k, v in _rb_storage._DISK.items() if entry.entry_id in k and "night_before" in str(v)]
+        if not docs or any('"silent"' in d for d in docs):
+            return held, after, "the spent own value is still stored"
         hass.states.get(_RF_SW).state = "on"
         await _rb_pass(entry.runtime_data, "ssssssss", "plan")
         extra = _r11ar_n(_r11ar_settle(hass), _RF_SW)
@@ -5483,6 +5577,53 @@ _rf_sil_null = {
 }
 R.check("D16-s3-05 controls: a reload keeps the hold, an install with no window is never written, and the rest hand back",
         all(_rf_sil_null.values()), f"{[k for k, v in _rf_sil_null.items() if not v]}")
+
+
+# The record behind it: what is kept, once, and what goes when the value is back.
+def _rf_try(call):
+    """``call()``, or its error as text: a check on a missing symbol fails by name."""
+    try:
+        return call()
+    except Exception as err:  # noqa: BLE001
+        return repr(err)
+
+
+def _rf_keeps(slot, readings, written=()):
+    held = ArbiterState(written={s: (True, None) for s in written})
+    for reading in readings:
+        held.keep_own(slot, reading)
+        held.written.pop(slot, None)  # a miss drops the write record between two writes
+    return held.night_before
+
+
+_rf_keep = _rf_try(lambda: [
+    _rf_keeps("silent", (False, True)), _rf_keeps("silent", (None, True)), _rf_keeps("night_start_hour", (None, 21, 22)),
+    _rf_keeps("silent", (True,), written=("silent",)), _rf_keeps("mode", ("Heating",))])
+R.check("D16-s3-05: the own value is the reading before the first write: kept through a miss, never read over the "
+        "optimizer's own standing write, and for no slot but the switch and the registers",
+        _rf_keep == [{"silent": False}, {"silent": False}, {"night_start_hour": 21}, {}, {}], f"{_rf_keep}")
+_rf_ret = ArbiterState(written={"silent": (True, None), "mode": ("heat", None)}, night_before={"silent": True})
+_rf_try(lambda: _rf_ret.returned("silent"))
+R.check("D16-s3-05: a slot whose own value is back is neither owed nor held; the others stay held",
+        (_rf_ret.night_before, set(_rf_ret.written)) == ({}, {"mode"}), f"{_rf_ret.night_before} {set(_rf_ret.written)}")
+
+
+def _rf_base_row():
+    """The hand-back row of a controlling arbiter inside a silent window: the live row's switch, and the baseline's."""
+    hass = _r11ar_hass()
+    hass.states.set(_RF_SW, FakeState("off"))
+    entry = FakeEntry(data={**_rb_cfg(), "heat_pump_capacity_limited_entity": _RF_SW,
+                            "quiet_silent_windows": "05:00-08:00"}, entry_id=f"rf_b_{next(_R11AR_IDS)}")
+    c = _r11ar_coord(hass, entry)
+    c._mode, c._optimization_result = "auto", _r11ar_plan("ssssssss")
+    c._current_action = {"heat_pump_on": True}
+    now = _R11AR_T0 + timedelta(minutes=1)
+    return _rf_pa.desired(c, c.arbiter_inputs(), "space", now).silent, _rf_pa.baseline_row(c, c.arbiter_inputs(), now).silent
+
+
+_rf_br = _rf_base_row()
+R.check("D16-s3-05: the baseline row writes no silent switch, so a let-go sends its own value and nothing before it",
+        _rf_br == (True, None), f"{_rf_br}")
 
 
 # D6-s1-84: a Home Assistant stop writes nothing; the first Off after the next start restores; the docs say both.
