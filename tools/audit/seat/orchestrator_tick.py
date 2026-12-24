@@ -153,10 +153,6 @@ CODEOWNERS = ".github/CODEOWNERS"
 OWNER = "@tvofi"
 #: Per-item API caps: a tick must stay cheap steady-state; when an item's
 #: candidates exceed the cap it says so and takes the oldest first.
-CAP_MERGES = 10
-#: unrecorded()'s first-parent window: four commits per merge checked, room for
-#: the direct pushes (stamps) that share main's line and owe no comment.
-UNRECORDED_SCAN = 4 * CAP_MERGES
 CAP_CLOSES = 10
 CAP_REVIEWS = 10
 #: The mandate-window warning fires inside this remaining time.
@@ -2326,38 +2322,54 @@ class Tick:
         return merges
 
     def unrecorded(self, S: str, since: str) -> None:
-        """Merges on main with no record-issue comment carrying the merge sha: the
-        record beat's other half. Every merge owes one, a record merge too
-        (the orchestrator writes one after each). The newest CAP_MERGES merges
-        among main's last UNRECORDED_SCAN first-parent commits, read through
-        `merges` -- so a single-parent `<title> (#N)` merge counts, which
-        `git log --merges` never listed. Cap 10 search calls, stated in the body."""
-        got = self.merges(S, "recent merge commits",
-                          [f"-{UNRECORDED_SCAN}", "origin/main"])
-        if got is None:
+        """Merges on main since the last `v*` stamp tag with no record-issue
+        comment matching `record_beat.thread_holds`: leading `Merged #<pr> `
+        and the full 40-character merge sha. Every merge owes one, a record
+        merge too. Reads the record issue's comment thread once rather than
+        calling `search/issues` per merge, so no CAP_MERGES ceiling drops
+        older misses."""
+        code, tag = self.git(["describe", "--tags", "--abbrev=0",
+                              "--match", "v*", "origin/main"])
+        tag = tag.strip()
+        if code or not tag:
+            self.unreadable(S, "last stamp tag for unrecorded merges",
+                            tag[-80:])
             return
-        unrec, capped = [], False
-        for sha in [m["merge_sha"] for m in got][:CAP_MERGES]:
-            if len(unrec) >= CAP_MERGES:
-                capped = True
-                break
-            # GitHub search is GET-only: the -f POST form 404s, so the
-            # method is stated and the self-test's gh stub asserts it.
-            code2, o2 = self.gh(["api", "--method", "GET", "search/issues",
-                                 "--jq", ".total_count",
-                                 "-f", f"q={sha} repo:{self.repo} is:issue in:comments"])
-            if code2:
-                self.unreadable(S, f"record search for {sha[:12]}",
-                                o2.strip()[-80:])
-                break
-            if o2.strip() == "0":
-                unrec.append(sha[:12])
+        got = self.merges(S, "merges since last stamp", [f"{tag}..origin/main"])
+        if got is None or not got:
+            return
+        g = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py")
+        if g is None:
+            self.unreadable(S, "record issue id",
+                            "budget_raise_gate.py not importable")
+            return
+        rec_id = g.RECORD_ISSUE
+        code2, o2 = self.gh(["api", "--paginate", "--slurp",
+                             f"repos/{self.repo}/issues/{rec_id}/comments"
+                             "?per_page=100"])
+        if code2:
+            self.unreadable(S, f"#{rec_id}'s comments for unrecorded merges",
+                            o2.strip()[-80:])
+            return
+        try:
+            comments = [c for page in json.loads(o2) for c in page
+                        if isinstance(c, dict)]
+        except (ValueError, TypeError) as e:
+            self.unreadable(S, f"#{rec_id}'s comments for unrecorded merges",
+                            str(e)[:80])
+            return
+        by_pr: dict[int, list[str]] = {}
+        for c in comments:
+            body = c.get("body") or ""
+            m_rec = re.match(r"^Merged #(\d+) ", body)
+            if m_rec:
+                by_pr.setdefault(int(m_rec.group(1)), []).append(body)
+        unrec = [m["merge_sha"][:12] for m in got
+                 if not any(m["merge_sha"] in b
+                            for b in by_pr.get(int(m["number"]), ()))]
         if unrec:
             self.line(S, "record beat owed: state_docs.py --push + record-issue "
                          "comment for " + ", ".join(unrec), flag=True)
-        if capped:
-            self.line(S, f"unrecorded-merge check capped at {CAP_MERGES}; "
-                         "older merges unchecked this tick")
 
     def closes(self, S: str, since: str) -> None:
         """Declared Closes vs actually closed, per PR merged in the last 24h
@@ -3093,7 +3105,8 @@ def self_test() -> int:
              graphql=None, procs=None, body_upd=None,
              head_commit_at=None, open_issues="", grep_rows=None,
              plan_text="", bus_refs=None, bus_rc=0, policy_now=None,
-             policy_state=None, codeowners_text=None, **kw) -> Tick:
+             policy_state=None, codeowners_text=None, stamp_tag="v10.0.0",
+             record_comments=None, record_rc=0, **kw) -> Tick:
         """A Tick over stubbed gh/git/proc; everything defaults to all-clear."""
         prs = prs if prs is not None else []
         runs_at, states, bodies = runs_at or {}, states or {}, bodies or {}
@@ -3115,6 +3128,10 @@ def self_test() -> int:
             gh.on((f"pulls/{pr} ", "--jq", ".head.sha"), out=head)
         for n, body in bodies.items():
             gh.on((f"view {n} ", "--jq", ".body"), out=body)
+        if record_comments is not None or record_rc:
+            rec_id = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").RECORD_ISSUE
+            gh.on(lambda argv, n=rec_id: any(f"issues/{n}/comments?per_page=100" in a and "since=" not in a for a in argv),
+                  rc=record_rc, out="API error" if record_rc else json.dumps(record_comments))
         if with_mandate and gate_ok:
             gh.on("issues/201/comments", out=json.dumps([[MAN]])).on("/comments?per_page", out="[[]]")
         gh.on("rate_limit", out=json.dumps({"remaining": rate[0],
@@ -3167,12 +3184,13 @@ def self_test() -> int:
                out=codeowners_text or "/CLAUDE.md @tvofi\n")
         git.on(f"origin/main:{HANDOVER}", out=f"updated-for: {handover}\n")
         git.on(("--first-parent", "--since=24 hours ago"), out=fp_log(merges24))
+        git.on(("describe", "--tags", "--abbrev=0", "--match", "v*", "origin/main"),
+               rc=0 if stamp_tag else 128, out=stamp_tag or "fatal: No names found")
+        if stamp_tag:
+            git.on(("--first-parent", f"{stamp_tag}..origin/main"), out=fp_log(merges))
         # `--merges` keeps two-parent commits only, as git does: the reading
         # unrecorded() replaced, in either log form, sees no squash merge
         two = "\n".join(l for l in merges.splitlines() if l[41:].startswith("Merge "))
-        git.on(lambda argv: "--merges" in argv and "--first-parent" in argv
-               and f"-{UNRECORDED_SCAN}" in argv, out=fp_log(two))
-        git.on(("--first-parent", f"-{UNRECORDED_SCAN}"), out=fp_log(merges))
         git.on(("--merges", "--format=%H %s"), out=two)
         git.on(("--first-parent",), out=fp_log(rows))
         git.on(("cat-file", "-e"), rc=1)  # rows missing unless a stub says otherwise
@@ -3910,7 +3928,7 @@ def self_test() -> int:
         t = tick(handover=old, behind_handover=3,
                  rows="Merge pull request #77 from tvofi/x",
                  merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
-                 search_counts={"d" * 40: 0},
+                 record_comments=[[]],
                  files="dev/programme/delivery/9.md")
         t.state()
         a, f = check("STATE stale", [
@@ -3965,43 +3983,78 @@ def self_test() -> int:
         ])
         total, failed = total + a, failed + f
 
-        # ---- unrecorded-merge all-clear (search finds every sha) ----
+        # ---- unrecorded-merge all-clear (record issue holds every merge line) ----
+        rec_id = g.RECORD_ISSUE if g is not None else 3394
+        d_sha = "d" * 40
         t = tick(handover=old, behind_handover=3,
-                 merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
-                 search_counts={"d" * 40: 1})
+                 merges=f"{d_sha} Merge pull request #78 from tvofi/y",
+                 record_comments=[[{"body": f"Merged #78 {d_sha} (G). Closed issues: none. Leaves #{rec_id} open."}]])
         t.state()
-        legacy = t._gh(["api", "--method", "GET", "search/issues", "--jq", ".total_count", "-f", "q=d type:comment"])
         a, f = check("unrecorded all-clear", [
             ("recorded merge not flagged", not any("record beat owed"
                                                    in x["text"]
                                                    for x in t.findings)),
-            ("the record search reads (is:issue in:comments): no UNREADABLE record search",
-             not any("record search" in x["text"] for x in t.findings)
-             and any(f"q={'d' * 40} repo:{t.repo} is:issue in:comments" in c for c in t._gh.calls)),
-            ("null control: the type:comment form is GitHub's 422 in the stub, which the tick prints UNREADABLE",
-             legacy[0] == 1 and "422" in legacy[1]),
+            ("reads the record issue's full comment thread once, never search/issues",
+             not any("record search" in x["text"] or "UNREADABLE" in x["text"] for x in t.findings)
+             and any(any(f"issues/{rec_id}/comments?per_page=100" in a and "since=" not in a for a in c)
+                     for c in t._gh.calls)
+             and not any("search/issues" in c for c in t._gh.calls)),
         ])
         total, failed = total + a, failed + f
 
-        # ---- unrecorded: a single-parent `<title> (#N)` merge owes a #201 comment ----
+        # ---- unrecorded: a single-parent `<title> (#N)` merge owes a record-issue comment ----
         sq, mc, dp = "e" * 40, "d" * 40, "c" * 40
         lines = (f"{sq} record: delivery rows for #2397 (autofix) (#2413)\n"
                  f"{mc} Merge pull request #78 from tvofi/y\n"
                  f"{dp} v7.0.1: stamp")
         t = tick(handover=old, behind_handover=3, merges=lines,
-                 search_counts={sq: 0, mc: 1, dp: 0})
+                 record_comments=[[{"body": f"Merged #78 {mc} (G)."},
+                                   {"body": f"Correction: Merged #2413 {sq} (no-group)."},
+                                   {"body": f"Merged #24130 {sq} (no-group)."}]])
         t.state()
         owed = [x["text"] for x in t.findings if "record beat owed" in x["text"]]
         t2 = tick(handover=old, behind_handover=3, merges=lines,
-                  search_counts={sq: 1, mc: 1, dp: 0})
+                  record_comments=[[{"body": f"Merged #2413 {sq} (no-group)."},
+                                    {"body": f"Merged #78 {mc} (G)."}]])
         t2.state()
         a, f = check("unrecorded single-parent", [
-            ("a single-parent `(#N)` merge with no #201 comment is named; a "
-             "recorded merge and a direct push are not",
+            ("a single-parent `(#N)` merge with no matching leading line is named; a "
+             "recorded merge, a direct push, a quoted line and #24130 are not",
              owed == ["record beat owed: state_docs.py --push + record-issue comment for "
                       + sq[:12]]),
             ("null control: every merge recorded names none",
              not any("record beat owed" in x["text"] for x in t2.findings)),
+        ])
+        total, failed = total + a, failed + f
+
+        # ---- unrecorded: whole window since last stamp (no 10-merge cap) ----
+        win_shas = [f"{i:02x}" + "a" * 38 for i in range(1, 16)]
+        win_merges = [f"{sha} Merge pull request #{100 + i} from tvofi/b{i}"
+                      for i, sha in enumerate(win_shas, 1)]
+        win_comments = [[{"body": f"Merged #{100 + i} {sha} (G)."}
+                         for i, sha in enumerate(win_shas[:14], 1)]]
+        t_win = tick(handover=old, behind_handover=15, merges="\n".join(win_merges),
+                     record_comments=win_comments)
+        t_win.state()
+        t_win_ok = tick(handover=old, behind_handover=15, merges="\n".join(win_merges),
+                        record_comments=[win_comments[0] + [{"body": f"Merged #115 {win_shas[14]} (G)."}]])
+        t_win_ok.state()
+        t_bad_c = tick(handover=old, behind_handover=1, merges=win_merges[0], record_rc=1)
+        t_bad_c.state()
+        t_bad_tag = tick(handover=old, behind_handover=1, merges=win_merges[0], stamp_tag="",
+                         record_comments=[[]])
+        t_bad_tag.state()
+        a, f = check("unrecorded full window", [
+            ("the 15th (oldest) unrecorded merge since the last stamp is still flagged",
+             any("record beat owed" in x["text"] and win_shas[14][:12] in x["text"]
+                 for x in t_win.findings)
+             and not any(win_shas[0][:12] in x["text"] for x in t_win.findings)),
+            ("null control: all 15 recorded flags none",
+             not any("record beat owed" in x["text"] for x in t_win_ok.findings)),
+            ("an unreadable record-issue thread is UNREADABLE, never clean",
+             any("UNREADABLE" in x["text"] and f"#{rec_id}" in x["text"] for x in t_bad_c.findings)),
+            ("an unreadable stamp tag is UNREADABLE, never clean",
+             any("UNREADABLE" in x["text"] and "stamp tag" in x["text"] for x in t_bad_tag.findings)),
         ])
         total, failed = total + a, failed + f
 
@@ -5196,16 +5249,16 @@ def self_test() -> int:
             ])
             total, failed = total + a, failed + f
 
-        # ---- search method: the GET stub answers; a POST-form call would
-        # have hit the 404 stub and reported UNREADABLE instead ----
+        # ---- record-issue thread read: paginated read finds an unrecorded merge ----
         t = tick(handover="e" * 40, behind_handover=3,
                  merges=f"{'d' * 40} Merge pull request #78 from tvofi/y",
-                 search_counts={"d" * 40: 0})
+                 record_comments=[[]])
         t.state()
-        a, f = check("search GET", [
-            ("record beat found via GET (no 404 unreadable)",
+        rec_id = _module("budget_raise_gate_tick", "tools/policy/budget_raise_gate.py").RECORD_ISSUE
+        a, f = check("record thread read", [
+            ("record beat found via record-issue comments (no unreadable)",
              any("record beat owed" in x["text"] for x in t.findings)
-             and not any("UNREADABLE" in x["text"] and "record search"
+             and not any("UNREADABLE" in x["text"] and f"#{rec_id}"
                          in x["text"] for x in t.findings)),
         ])
         total, failed = total + a, failed + f
