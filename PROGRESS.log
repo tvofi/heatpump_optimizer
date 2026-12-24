@@ -3,3 +3,4 @@
 1798127490 CKPT base merge committed snapshot a80ed6ff84dd
 1798127588 CKPT design record and code mapped; writing tests next snapshot c6f865fd93be
 1798127786 CKPT design fixed: zone_answers (pure) + zone_flow (editor mixin) snapshot 4f3985e9f750
+1798128063 HB strings in; two builders on flow and assistant
