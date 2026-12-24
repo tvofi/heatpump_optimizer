@@ -1,0 +1,42 @@
+{
+ "open": [
+  {
+   "site": "custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF",
+   "anchor": "custom_components/heatpump_optimizer/repairs.py:async_create_fix_flow GUARD_OFF 18acf7e6",
+   "new": "if False:",
+   "passed": [],
+   "crash": {},
+   "timed_out": [],
+   "cannot_judge": [],
+   "why": "",
+   "table_says": "undecided",
+   "not_run": [
+    "tests/arch_score_head.py",
+    "tests/block_duty.py",
+    "tests/boost_drift_replay.py",
+    "tests/class_ratchet.py",
+    "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
+    "tests/deployment_shape.py",
+    "tests/doc_claims.py",
+    "tests/env_drift.py",
+    "tests/features.py",
+    "tests/features_model.py",
+    "tests/features_surface.py",
+    "tests/finite_boundary.py",
+    "tests/guard_pins.py",
+    "tests/harness_headers.py",
+    "tests/manual_plan.py",
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/structure.py",
+    "tests/typing_ruler.py",
+    "tests/wood_advisor.py"
+   ]
+  }
+ ],
+ "survivors": [],
+ "crash_only": [],
+ "timed_out": [],
+ "skipped": []
+}

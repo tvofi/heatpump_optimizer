@@ -1,0 +1,19 @@
+15:46:29 PASS a failed check by name is a kill, by the cheap driver 
+15:46:29 PASS its record is the table's own sentence 
+15:46:29 PASS a run that only crashes is no kill 
+15:46:29 PASS a site no driver notices survives, after every driver ran 
+15:46:29 PASS a driver whose unchanged run is red kills nothing 
+15:46:29 PASS a driver that notices the harmless comment kills nothing 
+15:46:29 PASS only a driver outside the traced ones notices: still found 
+15:46:29 PASS the dear driver is ended at its first failed check, and the record says so 
+15:46:29 PASS a harmless edit driven as a site is not killed 
+15:46:29 PASS with sites open the verdict is no PASS 
+15:46:29 PASS the published commit holds one ledger row a pin, on the tested head 
+15:46:29 PASS a row is its entry plus its anchor 
+15:46:29 PASS a survivor is named and the verdict is FAIL 
+15:46:29 PASS a site that only crashes is listed so, with the table's own verdict beside it 
+15:46:29 PASS all killed: PASS 
+15:46:29 PASS a second start on the same ref keeps the first one's pin and adds the rest 
+15:46:29 PASS a run that hits its limit is no kill and no survivor 
+15:46:29 PASS no working copy is left behind 
+15:46:29 SELF-TEST PASS
