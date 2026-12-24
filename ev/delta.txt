@@ -1,0 +1,16 @@
+inline_walk_line, from tools/pr/prepr.sh, driven alone:
+small tree, head: rc 0 every inlined repo_root walk matches the canonical helper
+small tree, drifted copy: rc 1 FAIL python copies=2 differ=['dev/audit/harnesses/d907_kernel_band.py'];
+small tree, blocked head's file: rc 1 FAIL harness contract: dev/audit/harnesses/boost_freeze_fold_walk.py: stale exemption (file missing); dev/audit/harnesse
+whole tree: rc 0 every inlined repo_root walk matches the canonical helper
+
+contract_scan by kind of tree: a linked worktree (.git is a file) refuses a missing exempted file and an empty corpus; a git-archive export returns no finding and prints nothing
+
+mutants of the new lines, against the two new self-checks (order: partial copy passes, checkout refuses):
+clean -> ['ok', 'ok']
+whole always true -> ['FAIL', 'ok']
+whole only for given paths -> ['ok', 'FAIL']
+.git must be a directory (a worktree's is a file) -> ['ok', 'ok']
+empty corpus not refused -> ['ok', 'FAIL']
+missing file not refused -> ['ok', 'FAIL']
+corpus read at ROOT, not base -> ['RAISES']
