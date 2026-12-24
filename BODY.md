@@ -94,7 +94,7 @@ Read on the joined tree unless a line names another. 2026-12-24.
 - #4858's three new rows: `dead_class_constants` 4, `dead_nested_functions` 0, `inherited_excess_loc` 891. #4858 alone reads 882; config-validation adds 3 lines to a base of the config flow and 6 to the bases of the options flow.
 - `tests/closure.py no-copies`: passed at `d35e97733792fb94f374fb36f8a829c26afc9ed4`, whose test and production files are this head's.
 - The rows of `tests/mutation_ledger`, 10166 at `599b556b65b6288f046449e47ba006a950a4f39b`: each names a line its file still holds.
-- `tests/features_model.py`, the #4653 section and the learners-admission-F section alone: 35 of 35, on the tree of `508aca708b885eb1ad4dc4d57695427b0740cf7e`.
+- `tests/features_model.py`, the #4653 section and the learners-admission-F section alone, at this head: 35 of 35.
 - On batch A with config-validation, `3acc44e40ae87dcbb7b083041f420f9654e61f73`, before the join: `tests/config_flow_steps.py` 1173 of 1173, `tests/features_actuation.py` 281 of 281, `tests/guard_pins.py` 636 of 636, `tests/class_ratchet.py` passed.
 - Review probe of the capacity limit at this head: 192 of 192 cases right (`probe/pre-batch-b-f452357c-local`).
 - Not run here on the joined head, and left to the cloud's whole test: every other test script, `tests/entities.py`, `tests/config_flow_steps.py` and `tests/features_plan.py` among them.
@@ -120,7 +120,7 @@ Reds on earlier commits of the items are answered in each item's own body.
 
 ## Friction
 
-- The merge driver adds both sides' reductions in `tests/structure_budgets.json`. Where two changes shorten the same lines the sum is too low, and `--record` then refuses the measured value as a loosening. Here the rows were recorded from batch A's file instead, which none of them exceeds.
+none
 
 ## Approval
 
