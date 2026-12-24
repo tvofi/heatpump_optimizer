@@ -1,0 +1,6 @@
+RESULT dbg_bundle_gen_checks_failed=0 of=12
+RESULT debug_replay_checks_failed=0 of=17
+RESULT ingest_stages_ok=20/20
+RESULT restarts_logged=1
+RESULT issued_forecasts_rows=48
+RESULT lifecycle_rows=3
