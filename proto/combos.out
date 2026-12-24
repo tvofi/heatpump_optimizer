@@ -1,0 +1,4 @@
+radiators / floor            share 0.5: of the heat in the house, upper floor 0.49, lower floor and its slab 0.51
+floor / floor                share 0.0: of the heat in the house, upper floor 0.00, lower floor and its slab 1.00
+radiators / radiators        share 1.0: of the heat in the house, upper floor 1.00, lower floor and its slab 0.00
+floor / radiators, r = 0.3   share 0.7: of the heat in the house, upper floor 0.69, lower floor and its slab 0.31

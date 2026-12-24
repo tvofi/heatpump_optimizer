@@ -13,8 +13,8 @@ def circuit(load, flow, k_slab=None):
 def start(p, flow_rad=55.0, flow_floor=35.0):
     loss = p.upper_floor_heat_loss + p.lower_floor_heat_loss
     load = loss * (T_IN - T_OUT); r = p.radiator_power_fraction
-    old = vs.two_zone_uas(p)
-    return (min(old[0], circuit(r*load, flow_rad)), min(old[1], circuit((1-r)*load, flow_floor, p.slab_heat_transfer)))
+    return circuit(r*load, flow_rad), circuit((1-r)*load, flow_floor, p.slab_heat_transfer)
+
 if __name__ == "__main__":
     base = P(two_zone_enabled=True, mixing_valve_mode="manual")
     print("defaults", base.max_electrical_power, base.cop_nominal, base.radiator_power_fraction, base.upper_floor_heat_loss, base.lower_floor_heat_loss, base.slab_heat_transfer, base.buffer_tank_volume)

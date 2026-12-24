@@ -1,0 +1,20 @@
+defaults 5.0 3.5 0.4 0.08 0.07 0.8 35.0
+old uas (0.4666666666666667, 0.7) new (0.05413851930252121, 0.32562814070351764)
+loss 0.12 nameplate    7 kW  old rad/floor 0.233/0.233  new 0.054/0.191
+loss 0.12 nameplate   12 kW  old rad/floor 0.400/0.400  new 0.054/0.191
+loss 0.12 nameplate   20 kW  old rad/floor 0.667/0.667  new 0.054/0.191
+loss 0.18 nameplate    7 kW  old rad/floor 0.233/0.233  new 0.081/0.326
+loss 0.18 nameplate   12 kW  old rad/floor 0.400/0.400  new 0.081/0.326
+loss 0.18 nameplate   20 kW  old rad/floor 0.667/0.667  new 0.081/0.326
+loss 0.35 nameplate    7 kW  old rad/floor 0.233/0.233  new 0.158/1.029
+loss 0.35 nameplate   12 kW  old rad/floor 0.400/0.400  new 0.158/1.029
+loss 0.35 nameplate   20 kW  old rad/floor 0.667/0.667  new 0.158/1.029
+tank 28.0 vol 100: upper error K old +0.07 start -0.02; tank error old -1.8 start -0.5
+tank 28.0 vol 500: upper error K old +0.52 start -0.01; tank error old -3.8 start -0.9
+tank 32.0 vol 100: upper error K old +0.10 start -0.04; tank error old -2.0 start -0.7
+tank 32.0 vol 500: upper error K old +0.75 start -0.02; tank error old -5.8 start -1.7
+tank 38.0 vol 100: upper error K old +0.15 start -0.06; tank error old -2.3 start -1.0
+tank 38.0 vol 500: upper error K old +1.00 start -0.03; tank error old -7.8 start -2.7
+curve at 10.0 old 22.7 start 26.5 truth 29.2
+curve at 0.0 old 24.4 start 32.5 truth 37.9
+curve at -15.0 old 27.1 start 41.4 truth 51.1
