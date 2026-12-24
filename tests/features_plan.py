@@ -4897,7 +4897,7 @@ try:
         hass = _cl_hass
 
         def arbiter_inputs(self):
-            return SimpleNamespace(config={})
+            return SimpleNamespace(config={}, hass=_cl_hass, entry_id="cl")
 
     _cl_pc = _ClPumpCoord()
     _cl_held = _cl_pump.state_for(_cl_pc)
