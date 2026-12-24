@@ -1054,6 +1054,22 @@ def _plateau_aware_topk_sum(excess: np.ndarray, k: int) -> float:
     return exact
 
 
+def _descent_topk_sum(excess: np.ndarray, k: int) -> float:
+    """The top-k a descent prices: smooth at every spread of the windows.
+
+    Off a tie the plateau-aware sum has a slope in the highest ``k`` windows
+    only, so a descent lowers those until the next ones pass them and stops
+    on that edge, at a level the CPU's rounding picks. The plan is scored,
+    and its levels re-solved, on the plateau-aware sum.
+    """
+    return _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
+
+
+def _descent_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
+    """:func:`_descent_topk_sum` for each row."""
+    return _smooth_topk_sum_batch(x, k, _PEAK_SMOOTH_TAU)
+
+
 def _peak_charge(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
@@ -1163,12 +1179,12 @@ def peak_cost_smooth(
     and every billed or published figure goes through ``peak_cost``, which
     is exact everywhere.
 
-    ``hinge_kw`` softens the threshold hinge (``threshold_excess``); only a
-    descent passes one, never the objective a plan is scored by.
+    ``hinge_kw`` softens the threshold hinge (``threshold_excess``) and takes
+    the top-k smooth throughout (:func:`_descent_topk_sum`); only a descent
+    passes one, never the objective a plan is scored by.
     """
-    return _peak_charge(
-        total_power_kw, baseline_load_kw, bill, _plateau_aware_topk_sum, hinge_kw
-    )
+    top_sum_of = _plateau_aware_topk_sum if hinge_kw is None else _descent_topk_sum
+    return _peak_charge(total_power_kw, baseline_load_kw, bill, top_sum_of, hinge_kw)
 
 
 def _block_means_batch(block: np.ndarray) -> np.ndarray:
@@ -1231,13 +1247,12 @@ def _day_peaks_batch(
     excess: np.ndarray,
     window_days: np.ndarray | None,
     window_minutes: int,
+    top_sum_of: Callable[[np.ndarray, int], np.ndarray],
 ) -> np.ndarray:
-    """``_day_peaks`` under the solver's top-k rule, for a [B, W] batch.
+    """``_day_peaks`` for a [B, W] batch.
 
     A day's run is the same contiguous slice of windows for every row, so
-    each day is one pass of ``_plateau_aware_topk_sum_batch`` at k = 1: the
-    max and the tie count are exact (no rounding to differ by), and only the
-    rows whose windows tie at the day's peak take the smooth top-1.
+    each day is one pass of ``top_sum_of``, the charge's own rule, at k = 1.
     """
     size = excess.shape[1]
     if window_days is None:
@@ -1248,7 +1263,7 @@ def _day_peaks_batch(
     bounds = [0, *(edges.tolist()), size]
     out = np.empty((excess.shape[0], len(bounds) - 1))
     for d, (s, e) in enumerate(zip(bounds, bounds[1:])):
-        out[:, d] = _plateau_aware_topk_sum_batch(excess[:, s:e], 1)
+        out[:, d] = top_sum_of(excess[:, s:e], 1)
     return out
 
 
@@ -1299,12 +1314,13 @@ def peak_cost_batch(
     if above.size == 0:
         return out
     chargeable = excess[above]
+    top_sum_of = _plateau_aware_topk_sum_batch if hinge_kw is None else _descent_topk_sum_batch
     if bill.distinct_days:
         chargeable = _day_peaks_batch(
-            chargeable, bill.window_days, bill.window_minutes
+            chargeable, bill.window_days, bill.window_minutes, top_sum_of
         )
     k = max(1, min(int(bill.peaks_averaged), chargeable.shape[1]))
-    out[above] = bill.price_per_kw * _plateau_aware_topk_sum_batch(chargeable, k)
+    out[above] = bill.price_per_kw * top_sum_of(chargeable, k)
     return out
 
 

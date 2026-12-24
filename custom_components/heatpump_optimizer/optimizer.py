@@ -242,6 +242,15 @@ def _descent_pair(
     return partial(objective, descent=descent), partial(objective_batch, descent=descent)
 
 
+def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
+    """What the candidate stage commits of a multi-start: its winner, or every end where a start costs.
+
+    The ends are a row each, best first. The descents ran without the start cost, which is worth
+    more than they differ by, so their order, down to the CPU's rounding, is not the plans' order.
+    """
+    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)
+
+
 def _relaxed_plans(
     opt: HeatPumpOptimizer, rescope: Callable[[np.ndarray | None], tuple[np.ndarray, _Scope]],
     scope: _Scope, headroom: np.ndarray, starts: list[np.ndarray], dhw_plan: np.ndarray,
@@ -259,21 +268,21 @@ def _relaxed_plans(
     the candidates of both. ``arm`` drops one descent where a stop is priced
     (R11-SEAM-solver-coopt); the result is then that descent's own.
     """
+    def descend(held_to: _Scope, begins: list[np.ndarray], descent: str) -> Any:
+        pair = _descent_pair(opt, held_to[1], held_to[2], descent)
+        return _multi_start_minimize(
+            pair[0], begins, held_to[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+            free_batch=partial(pair[1], held=False))
+
     priced = opt.config.start_price > 0 and _priced_stops(opt) is not None
     res, plans = None, []
     if arm != _UNPRICED or not priced:
-        pair = _descent_pair(opt, scope[1], scope[2])
-        res = _multi_start_minimize(
-            pair[0], starts, scope[0], args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
-            free_batch=partial(pair[1], held=False))
-        plans.append(np.clip(res.x, 0.0, headroom))
+        res = descend(scope, starts, _RELAXED)
+        plans.append(np.clip(_committed_ends(opt, res), 0.0, headroom))
     if arm != _OPERAND and priced:
         free_room, free = rescope(None)
-        pair = _descent_pair(opt, free[1], free[2], _UNPRICED)
-        free_res = _multi_start_minimize(
-            pair[0], [np.minimum(x, free_room) for x in starts], free[0], args=(dhw_plan,),
-            maxiter=300, batch_objective=pair[1], free_batch=partial(pair[1], held=False))
-        plans.append(np.clip(free_res.x, 0.0, free_room))
+        free_res = descend(free, [np.minimum(x, free_room) for x in starts], _UNPRICED)
+        plans.append(np.clip(_committed_ends(opt, free_res), 0.0, free_room))
         res = free_res if res is None else res
     return res, plans
 
@@ -666,13 +675,14 @@ def _resolved_runs(
 
 def _best_runs(
     opt: HeatPumpOptimizer, h: _Horizon, scope: _Scope, space: np.ndarray, dhw: np.ndarray | None,
-    first: np.ndarray, maxiter: int, rescope: Callable[[np.ndarray], _Scope] | None,
+    maxiter: int, rescope: Callable[[np.ndarray], _Scope] | None,
 ) -> tuple[float, np.ndarray, _Scope]:
-    """The lowest-scoring committed form of one relaxed plan: its score, the
-    plan and the scope it was scored in.
+    """The lowest-scoring committed form of one relaxed plan, or of a
+    descent's ends, a row each: its score, the plan and the scope it was
+    scored in.
 
-    ``first``, the plan's projection, and :func:`_run_plans`' candidates are
-    scored on the true objective, start term included, and the best
+    Every end's projection and :func:`_run_plans`' candidates are scored
+    together on the true objective, start term included, and the best
     :data:`_RESOLVED_CANDIDATES` have their levels re-solved inside their
     own runs (:func:`_resolved_runs`). ``rescope`` gives each candidate the
     scope of a solve started from it, and holds it to that bound: a priced
@@ -681,7 +691,8 @@ def _best_runs(
     """
     args = () if dhw is None else (dhw,)
     lo, hi, other, cycled = _stage_box(opt, scope[0], dhw)
-    plans = [first, *_run_plans(opt, h, space, other, lo, hi, cycled)]
+    plans = [x for end in np.atleast_2d(space) for x in (
+        _projection(opt, end, dhw, hi, cycled), *_run_plans(opt, h, end, other, lo, hi, cycled))]
     plans = [x for i, x in enumerate(plans) if not any(np.array_equal(x, y) for y in plans[:i])]
     if rescope is None:
         scoped = [(x, scope) for x in plans]
@@ -717,14 +728,10 @@ def _commit_runs(
     if not _engaged(opt):
         return relaxed[0], scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
-    first = _projection(opt, relaxed[0], dhw, hi, cycled)
+    first = _projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
     try:
-        return min((
-            _best_runs(
-                opt, h, scope, space, dhw,
-                first if space is relaxed[0] else _projection(opt, space, dhw, hi, cycled), maxiter, rescope)
-            for space in relaxed
-        ), key=lambda c: c[0])[1:]
+        return min((_best_runs(opt, h, scope, space, dhw, maxiter, rescope) for space in relaxed),
+                   key=lambda c: c[0])[1:]
     except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships
         _LOGGER.debug("Committing runs failed, the projection ships: %s", err)
         return first, scope
@@ -1867,8 +1874,7 @@ def _multi_start_minimize(
     scored.sort(key=lambda item: item[0])
 
     descents = _Descents(memoized, batch_objective, free_batch, bounds, args, maxiter)
-    best = None
-    best_score = np.inf
+    ended: list[tuple[float, Any]] = []
     last_error: Exception | None = None
     for solve_index, (_, guess) in enumerate(scored):
         if solve_index:
@@ -1884,28 +1890,22 @@ def _multi_start_minimize(
         except Exception as err:  # pragma: no cover - solver blow-up
             last_error = err
             continue
-        # Polish EVERY solved candidate, here inside the loop (#1208, round
-        # 5 D0-02; owner override 2026-09-20, comment eb3540c1: the
-        # unbounded form). The restart used to run once, on the raw-best
-        # result after the loop, so a candidate whose own polish would have
-        # dropped below that result never got one: measured on the round-5
-        # grid, production shipped up to 1.40% above the best its own code
-        # reaches from the same candidates. The cross-candidate minimum below
-        # is what ships.
-        #
-        # The restart stops on its own convergence, not on the budget handed
-        # in here. Round 7 D9-02 (#1463) measured the polish at 0.4-0.6 of a
-        # main run and ~35% of the solve, refuting the "one short L-BFGS-B
-        # run per candidate" this comment used to claim, and priced every cut
-        # of it -- a maxiter cap, a cap at the main run's own nit, polishing
-        # only the best-scoring candidates, a looser polish ftol -- each of
-        # which moves the shipped plan. The cost is what the 1.40% is bought
-        # with; the stress gate's per-scenario CPU budgets police it.
+        # Polish EVERY solved candidate, unbounded (#1208, round 5 D0-02; owner
+        # override 2026-09-20, comment eb3540c1): polishing the raw-best end alone
+        # shipped up to 1.40% above the best its own code reaches from the same
+        # candidates. The restart stops on its own convergence and is ~35% of the
+        # solve. Round 7 D9-02 (#1463) priced every cut of it -- a maxiter cap, a cap
+        # at the main run's own nit, polishing only the best-scoring candidates, a
+        # looser polish ftol -- and each moves the shipped plan. The stress gate's
+        # per-scenario CPU budgets police the cost.
         score = float(memoized(res.x, *args))
-        if np.isfinite(score) and score < best_score:
-            best, best_score = res, score
-    if best is None:
+        if np.isfinite(score):
+            ended.append((score, res))
+    if not ended:
         raise last_error or ValueError("all starting points failed")
+    ended.sort(key=lambda end: end[0])
+    best = ended[0][1]
+    best.ends = np.array(_unique_starts([np.asarray(res.x, dtype=float) for _, res in ended]))
     return best
 
 
@@ -5770,7 +5770,7 @@ class HeatPumpOptimizer:
             # The start-blind descent can out-rank the off plan (D0-s3-02).
             optimal_power = _commit_runs(
                 self, h, (bounds, objective, objective_batch, None),
-                [np.asarray(result.x, dtype=float), _lower_bound_start(bounds)], None, 200,
+                [_committed_ends(self, result), _lower_bound_start(bounds)], None, 200,
             )[0]
             status = _solver_status(result, descent, initial_power)
         except Exception as e:
