@@ -1,17 +1,42 @@
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index b0b1f72179..67f3d0c715 100644
+index b0b1f72179..e5aa8436ac 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -7184,7 +7184,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7163,6 +7163,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         heat_pump_on: bool,
+         reason: str = "optimizer",
+         boundary: bool = False,
++        still: Callable[[], bool] = lambda: True,
+     ) -> None:
+         """Publish ECL110 displace command via direct `/set` topic and optional legacy JSON topic; at a step ``boundary`` only a change."""
+         # #2 (gated): the standing learned curve bias joins after every
+@@ -7184,20 +7185,22 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
  
          if await heat_curve.publish(
              self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
 -            mode_off=self._mode == MODE_OFF, released=self._entry_released,
-+            mode_off=self._mode == MODE_OFF, released=self._entry_released, still=self._in_step,
++            mode_off=self._mode == MODE_OFF, released=self._entry_released, still=still,
          ):
              # One held back or failed by an arm stays owed, and is not the displace in force.
              self._ecl110_last_payload = legacy_payload
-@@ -7217,13 +7217,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             self._ecl110_current_displace = float(displace_int)
+ 
+-    async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False) -> None:
++    async def async_publish_current_action(
++        self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True,
++    ) -> None:
+         """Publish the current action's MQTT command: the cycle's supply, the displace less
+         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
+         if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
+             return
+         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
+         await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+-                                                heat_pump_on=self._cycle_on(), reason=reason, boundary=boundary)
++                                                heat_pump_on=self._cycle_on(), reason=reason, boundary=boundary, still=still)
+ 
+     def _cycle_on(self) -> bool:
+         return pump_arbiter.cycle_supply(self.arbiter_inputs(), boost.held_for(self), bool((self._current_action or {}).get("heat_pump_on", False)))
+@@ -7217,13 +7220,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
  
      async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
          """Step-derived writers (best-effort); True if freq or valve still owes a write (#4409)."""
@@ -25,7 +50,7 @@ index b0b1f72179..67f3d0c715 100644
 +        return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [
 +            functools.partial(_best_effort_cycle_step, writer, message) for writer, message in (
 +                (self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
-+                (functools.partial(self.async_publish_current_action, reason, boundary=boundary), "ECL110 publish skipped: %s"),
++                (functools.partial(self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s"),
 +                (self._command_frequency, "Frequency command skipped: %s"),
 +                (self._command_valve_target, "Valve command skipped: %s"),
 +                (self._async_drive_pumps, "Pump scheduling skipped: %s"))])
@@ -39,7 +64,7 @@ index b0b1f72179..67f3d0c715 100644
  
      async def _command_valve_target(self) -> bool:
          """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
-@@ -7248,7 +7255,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7248,7 +7258,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)
          valve = self._valve_target
          if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
@@ -48,7 +73,7 @@ index b0b1f72179..67f3d0c715 100644
              lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id),
          ):
              return False
-@@ -7295,12 +7302,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7295,12 +7305,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                            self._plan_age_minutes() or 0.0, self._solve_failures)
              return
  
@@ -63,7 +88,7 @@ index b0b1f72179..67f3d0c715 100644
  
      async def _write_supply(self, on: bool) -> None:
          """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""
-@@ -10200,7 +10207,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -10200,7 +10210,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              return target != self._freq_watchdog.commanded  # True: refused and unheld, the step tick retries it
          try:
              if not await self._freq_watchdog.command(

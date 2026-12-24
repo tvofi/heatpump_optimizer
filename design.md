@@ -4,11 +4,11 @@ Read at fb6a588c058e (actuation-step on #4908's 1a9285d3d9af, on main 744e9a7735
 
 | part | finding | edits `coordinator.py` | lines leaving it, net | may start |
 |---|---|---|---|---|
-| P1 solved payload | none | yes | 321 | approved |
+| P1 solved payload | none | yes | 322 | approved |
 | P5 one horizon | D9-s2-01 | **no** | 0 | approved; at P1's handoff |
 | P2 fuse-guard pins | D3-s1-02 | **no**, tests only | 0 | approved |
-| P4 a write belongs to its step | D16-s2-01, and a lost supply "off" found in design | yes | adds 7 | after cycle-lifecycle part 1 |
-| P3 pipeline, write buffer, solve record | none | yes | 181 | after P1, and the groups named there |
+| P4 a write belongs to its step | D16-s2-01, and a lost supply "off" found in design | yes | adds 10 | after cycle-lifecycle part 1 |
+| P3 pipeline, write buffer, solve record, fuse advisor | none | yes | 236 | after P1, and the groups named there |
 
 P1, P4 and P3 edit `coordinator.py` and never run at once, so M2 holds one slot at a time. P2 and P5 hold none and run beside anything. If P1 is the only part that lands, the tree is whole; the same holds after each other part.
 
@@ -137,7 +137,7 @@ async def run_writers(held, inputs, recut, writers) -> bool   # True: one still 
 - run_writers re-cuts before each writer when a step has begun. If the cut changed after the first writer, all run once more, since the re-cut has stamped the step and the tick would pass over it.
 - Two passes at most. If the second did not end in the step it was cut for, run_writers answers **True, still owes**, and the next minute tick runs the tail again, where only changes are sent. Without that answer the tick would find the step stamped and pass over it.
 - A released entry ends it: run_writers asks `entry_released` before each writer, and in_step answers False once it is set, so neither a second topic nor a write whose restore was being saved goes out.
-- A writer whose restore must be saved first asks in_step once more between the save and the send: frequency and valve through one small coordinator method, the displace through a `still` argument of `heat_curve.publish`, asked before each of its sends. A refused send is not recorded.
+- A writer whose restore must be saved first asks in_step once more between the save and the send: frequency and valve through one small coordinator method, the displace through a `still` argument of `heat_curve.publish`, asked before each of its sends. The tail hands `still` down through the two publish methods; asked from inside them it would cost one crossing of the seam budget (410 against 409). A publish outside the tail (a mode change, the peak guard) is not asked, as today. A refused send is not recorded.
 - `_apply_action` hands `note_supply` the instant the command was read, not the instant the call returned.
 
 **When two steps begin inside one write half.** The design reviewer's probe (`proto/two_boundary_probe.py`, theirs), re-run here on the final patch: the first long call ends at 15:01, the second at 30:01, with the minute tick running beside them. Output-minutes in which a topic, the frequency or the valve stands on another step's value, over the 32 cells where the cycle spans both boundaries:
@@ -175,8 +175,8 @@ The three left on P4 alone are the set-points and the supply switch, which are n
 
 **Two owners, one new module**, solve_pipeline. It imports `solve_gate.py`, `payload.py` and `plan_step.py`, and never the coordinator.
 
-- **HubWriteBuffer** holds what a solve leaves: plan, its instant, failure count, next run, running action. One method per event writes it (commit, fail, hand_over, adopt, schedule_next). Nothing else can: on the coordinator the old names become read-only views, so a stray assignment raises.
-- **SolvePipeline** owns the order: begin, horizon, record, solve, commit, cut, tail, end. It is handed what it reads (9 callables) and what it causes (11), as two frozen dataclasses. It is the only caller of commit and the only one that cuts an action from a plan.
+- **HubWriteBuffer** holds what a solve leaves: plan, its instant, failure count, next run, running action. One method per event writes it (commit, fail, hand_over, run_action, schedule_next). Nothing else can: on the coordinator the old names become read-only views, so a stray assignment raises.
+- **SolvePipeline** owns the order: begin, horizon, record, solve, commit, cut, tail, end. It is handed what it reads (9 callables) and what it causes (12), as two frozen dataclasses. It is the only caller of commit and the only one that cuts an action from a plan.
 
 ```mermaid
 sequenceDiagram
@@ -222,9 +222,13 @@ The eighth row is odd (a good plan counted as a failure) and kept: no finding na
 
 **Tests:** `tests/solve_state.py` (new, from the independent prototype) gives the suites a setter for the read-only names, so their some 440 lines that set or read those names stay. Suites that patch `_warm_seeded` (`tests/dst_checks.py`, `tests/features.py`) or name `SolveRecord` on the coordinator module change the name. Killed-by records follow the functions. The debug line with the forecast ranges, which the prototype dropped, stays.
 
-**Taken from the other prototype of this group** (41699d513eb0): the pipeline module, the read-only names and the test setters, whole. Its later step, the fuse advisor's verdict in a module of its own (05baa2294c5e), is better than the two fields the patch here still keeps in the buffer, and the builder takes it. Its cut had the write buffer and the pipeline apart; here they are one part, since the buffer has no caller without the pipeline.
+**Fuse advisor.** The monthly what-if's verdict and its instant leave for a module of their own, fuse_advisor (new): `FuseWatch` holds them and is their only writer; the coordinator asks it one `FuseQuestion`. `proto/advisor_probe.py` drives 14 cases (feasible, too cold, failed, cap not echoed, fresh, a week old, month turned, blocked, not admitted, stored, no fuse, smallest fuse): verdict, instant and the caps asked for are identical to the base in all 14.
 
-**Conditions from the design review**, for the builder: structure and score are read first, at the base and on the part; the released pins are recorded **before** the plan is taken, as on the base (the patch here does it after); the check that an assignment to a read-only name raises runs where `tests/solve_state.py` is not imported; and nine more files name something P3 moves: `tools/audit/enumerate.py`, `tests/features_inputs.py`, `tests/features_surface.py`, `tests/features_model.py`, `tests/features_plan.py`, `tests/worker_deadlines.py`, `tests/manual_plan.py`, `tests/optimality.py`, `tests/doc_claims.py`. P2's pins move with the fuse ceiling.
+**Two budgets, corrected after the approval.** The first patch kept the advisor's two fields in the write buffer. A grid-seam method then reached the pipeline, and `seam_cut_total` read 423 against a budget of 409. An untyped record and a method named like another class's kept two members alive by name only: `name_kept_members` 37 against 35. With the module above, `SolveRecord` typed in the pipeline and the method named run_action, both read 409 and 35, as on the base.
+
+**Taken from the other prototype of this group** (41699d513eb0, 05baa2294c5e): the pipeline module, the read-only names, the test setters and the fuse advisor's module, whole; its class is renamed, since `FuseAdvisor` is already a payload type, and it keeps the log line for a blocked channel. Its first cut had the write buffer and the pipeline apart; here they are one part, since the buffer has no caller without the pipeline.
+
+**Conditions from the design review**, for the builder: structure and score are read first, at the base and on the part; the released pins are recorded **before** the plan is taken, as on the base (the patch now does so, as an effect of its own); the check that an assignment to a read-only name raises runs where `tests/solve_state.py` is not imported; and nine more files name something P3 moves: `tools/audit/enumerate.py`, `tests/features_inputs.py`, `tests/features_surface.py`, `tests/features_model.py`, `tests/features_plan.py`, `tests/worker_deadlines.py`, `tests/manual_plan.py`, `tests/optimality.py`, `tests/doc_claims.py`. P2's pins move with the fuse ceiling.
 
 **Starts after** P1, P4, and the three groups that change the same function: money-settlement, services-repairs-F and config-validation.
 
@@ -259,26 +263,26 @@ At three holders of `coordinator.py` at a time: P1 with cycle-lifecycle part 1 a
 
 ## Structure and score, against the plan's figures
 
-The plan's revision 12 projected `coord_footprint` 1900 and `coordinator_multiassigned_attrs` 70. Revision 13 withdrew both as aims without a prototype. Read with the two counters' own functions, one tree per row (`proto/counters.py`):
+The plan's revision 12 projected `coord_footprint` 1900 and `coordinator_multiassigned_attrs` 70. Revision 13 withdrew both as aims without a prototype. Read with `tests/structure.py` and the score's own `vector.py`, one tree per row (`proto/measure.sh`; `proto/counters.py` reads the three counters alone):
 
-| tree | `coord_footprint` | `coordinator_multiassigned_attrs` | `params_over_10` | dS of these three alone |
-|---|---|---|---|---|
-| base, fb6a588c058e | 2520 | 99 | 7 | |
-| P1 | 2482 | 99 | 7 | +0.022 |
-| P1 and P3 | 2437 | 92 | 7 | +0.153 |
-| all parts | 2438 | 92 | 7 | +0.152 |
-| projection, revision 12 | 1900 | 70 | one fewer | +0.90 without the parameter term |
-| the other prototype, its last step 05baa2294c5e | 2455, from 2516 at 1a9285d3 | 92 | 7 | not read |
+| tree | `coord_footprint` | `coordinator_multiassigned_attrs` | `params_over_10` | dS, full vector | budgets over |
+|---|---|---|---|---|---|
+| base, fb6a588c058e | 2520 | 99 | 7 | | none |
+| P1 | 2482 | 99 | 7 | being read | being read |
+| P1, P5 and P4 | 2483 | 99 | 7 | +0.021 | none |
+| P1 and P3 | 2418 | 92 | 7 | being read | being read |
+| all parts | **2419** | **92** | 7 | **+0.164** | none |
+| projection, revision 12 | 1900 | 70 | one fewer | +0.90 without the parameter term | |
 
-P5 changes neither counter and P4 adds one statement. The dS column holds every other metric at the base's value. **The full vector and `tests/structure.py` per tree are not read yet** (`probe/design-m2-measure`), so no dS of a part is claimed; a part that would raise a budget comes back here.
+P5 changes neither counter and P4 adds one statement. Over all parts no other scored metric or tripwire moves, the gate reads admissible, and five structure metrics fall besides the counted one: `class_excess_loc` 16168 to 15821, `module_excess_loc` 21314 to 20808, `max_class_loc` 7315 to 6990, `methods_over_150` 13 to 12, `functions_cc_over_15` 24 to 23. The seam map was completed for the reading with each new method as `core`; the builder records the same.
 
 **What the projection rested on that does not hold:**
 
-- *That the solve step is a third of the coordinator.* 1900 needs 620 statements to leave. The base's 2520 are 1931 in the class and 589 in functions that are handed the coordinator, chiefly `pump_arbiter.py` 153, `coordinator.py` 153 and `boost.py` 120. The solve path in the class (the run, the cut, the tail's fuse advisor, the record, the hubs, the capacity caps, the plan views, the payload assembly) is 168. If every one left, the reading would be about 2352.
+- *That the solve step is a third of the coordinator.* 1900 needs 620 statements to leave. The base's 2520 statements are 1931 in the class and 589 in functions that are handed the coordinator, chiefly `pump_arbiter.py` 153, `coordinator.py` 153 and `boost.py` 120. The solve path in the class (the run, the cut, the tail's fuse advisor, the record, the hubs, the capacity caps, the plan views, the payload assembly) is 168. If every one left, the reading would be about 2352.
 - *That many shared attributes are the solve's.* 70 needs 29 to leave; the solve owns 7. Of the 99, 68 are written by construction and by at most one other function: they are counted because construction is a function of its own, not because writers compete.
 - *That the function over ten parameters is on this path.* `_replay_step` is the interval replay's model step, for the learners. No part here touches it.
 
-**The one further move that is large enough** is the learners' step: their state and their order to an owner outside the coordinator. Counted by method name, not prototyped, it is 35 methods, 1,388 lines and 418 statements, and about 38 of the 99 attributes have only learner writers besides construction. As upper bounds that is about 2020 and 54, so even with it the footprint stays above 1900; every value a learner still reads from the coordinator takes something off. The cost is an XL design of its own and at least one slot on `coordinator.py`, after learners-admission-F and NZONE-LEARNER, which change the same methods. It is **not** added to this group; whether to plan it is for the architect-planner.
+**The one further move that is large enough** is the learners' step: their state and their order to an owner outside the coordinator. Counted by method name, not prototyped, it is 35 methods, 1,388 lines and 418 statements, and about 38 of the 99 attributes have only learner writers besides construction. As upper bounds that is about 2000 and 54, so even with it the footprint stays above 1900; every value a learner still reads from the coordinator takes something off. The cost is an XL design of its own and at least one slot on `coordinator.py`, after learners-admission-F and NZONE-LEARNER, which change the same methods. It is **not** added to this group; whether to plan it is for the architect-planner.
 
 ## Alternatives that lost
 
@@ -289,7 +293,7 @@ P5 changes neither counter and P4 adds one statement. The dS column holds every 
 
 ## Not run
 
-The suites on this prototype (the tests are not converted), `tests/structure.py`, the full score vector of the parts here. The other prototype's suites: `tests/features_actuation.py` 264 of 264, `tests/features_cycle.py` 14 of 14 on an earlier cut, `tests/features.py` not finished.
+The suites on this prototype (the tests are not converted), P4 on part 1 of cycle-lifecycle beyond the snapshot named there. The other prototype's suites: `tests/features_actuation.py` 264 of 264, `tests/features_cycle.py` 14 of 14 on an earlier cut, `tests/features.py` not finished.
 
 ## Open questions
 

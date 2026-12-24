@@ -11,6 +11,7 @@ tick runs from minute 16 on, and ``right_at`` is the minute each output first ca
 """
 import asyncio, json, os, sys
 from datetime import timedelta
+from types import SimpleNamespace
 root = os.path.abspath(sys.argv[1]); sys.path[:0] = [root + "/tests/hastub", root + "/tests", root + "/custom_components"]; os.chdir(root)
 import plants as P
 from dataclasses import replace
@@ -60,7 +61,7 @@ async def run(cross):
     try:
         dt.freeze(T0 + timedelta(minutes=14, seconds=50))
         if hasattr(c, '_pipeline'):
-            c._pipeline.hub.commit(plan, {}, dt.now())
+            c._pipeline.hub.commit(plan, SimpleNamespace(as_dict=dict), dt.now())
         else:
             c._optimization_result, c._last_optimization = plan, dt.now()
         c._cut_action(HeatPumpOptimizer(c._thermal_model, c._ctx._opt_config))
