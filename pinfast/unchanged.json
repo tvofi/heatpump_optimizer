@@ -21,7 +21,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 1227.8,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/features_inputs.py": {
   "rc": 0,
@@ -34,6 +34,12 @@
   "failed": 0,
   "seconds": 140.9,
   "harmless": "not needed"
+ },
+ "tests/features_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 863.0,
+  "harmless": "LIVES"
  },
  "tests/features_surface.py": {
   "rc": 0,
