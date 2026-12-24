@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pv.py:covered_share GUARD_OFF ad24cd32",
-  "old": "    if surplus_kw is None:",
-  "reason": "Equivalent: with surplus_kw None the body computes minimum(draw, nan) = nan, `covered > 0` is False everywhere and the share is 0.0 (or zeros of the draw's shape), what the guard returns.",
-  "verdict": "equivalent"
-}
