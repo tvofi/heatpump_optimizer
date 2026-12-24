@@ -7,14 +7,22 @@ same custom_components/heatpump_optimizer/off_restore.py
 same custom_components/heatpump_optimizer/pump_arbiter.py
 same custom_components/heatpump_optimizer/pump_mode.py
 same custom_components/heatpump_optimizer/sensor.py
-same dev/audit/config/scopes.json
-DIFF dev/programme/delivery/4907.md
-     0a1
-     > +- [#4907](https://github.com/tvofi/heatpump_optimizer/pull/4907) — **open**, R12-SEAM-actuation-release: count a write as landed only once its entity takes it, and hand back what was taken over (
+DIFF dev/audit/config/scopes.json
+     1,6d0
+     < -      "tools/audit/{archscore,round4}/**",
+     < -      "tools/release/**"
+     < +      "tools/audit/{archscore,round4}/**"
+     < -      "tools/pr/**"
+     < +      "tools/pr/**",
+     < +      "tools/release/**"
+same dev/programme/delivery/4907.md
 same docs/heat-curve.md
 same tests/closures.json
 same tests/closures_recorded/tests/features_cycle.py.json
-same tests/closures_recorded/tests/features_model.py.json
+DIFF tests/closures_recorded/tests/features_model.py.json
+     1,2d0
+     < - "seconds": 45.7
+     < + "seconds": 114.9
 same tests/entities.py
 same tests/features.py
 same tests/features_actuation.py
@@ -81,5 +89,17 @@ same tests/mutation_ledger/killed_by/pump_arbiter.py/_write.GUARD_OFF.13ff03c9.j
 same tests/mutation_ledger/killed_by/pump_arbiter.py/_write.GUARD_OFF.1c39d006.json
 same tests/plants.py
 same tests/seam_map.json
-same tests/structure_budgets.json
+DIFF tests/structure_budgets.json
+     1,9c1,9
+     < - "class_excess_loc": 16306,
+     < + "class_excess_loc": 16294,
+     < - "in_function_copies": 10,
+     < + "in_function_copies": 9,
+     < - "max_class_loc": 7381,
+     < + "max_class_loc": 7364,
+     < - "module_excess_loc": 21452,
+     < + "module_excess_loc": 21433,
+     < - "recorded_at": "b91f022aa3237cee4d007076ffbea6ff721c4474",
+     ---
+     > - "class_excess_loc": 16209,
 same tools/audit/product_reads.py

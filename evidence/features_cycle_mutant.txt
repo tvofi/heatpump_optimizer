@@ -1,2 +1,0 @@
-  FAIL #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing  [[('hand-back', False), ('follower', False), ('take_trailing', False), ('raised', False)]]
-1 of 10 FEATURE CHECKS (CYCLE SEAM) FAILED

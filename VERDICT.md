@@ -1,18 +1,25 @@
-Fix review: merge 8fefed0c03cce4bf74a8ddffb99bf6a4451ea410
+Fix review: merge f57c260316474246dc3d79bd803565bd04a9ed3b
 
-bus-nonce: 56db421ec5d8d83f363dbd017c1b40a1
+bus-nonce: 88cf46b7ddab9670fae7d00d9562cffc
 pending-ci: gate
 
-Carried from 96442c21 (`probe/pre-4854-96442c21-local`), the reviewed head of the #4854 rebuild, which this pull request replaces. This head adds one automatic merge of main 8627b00d (#4905 and the nightly mutation ledger) and this pull request's own delivery row.
+Carried from 8fefed0c, signed on `probe/rev-4907-56db421e`. This head adds two merges: #4843 at 197f4dc9, which this pull request is stacked on, and main b669484a. `review_carry.py` prints FRESH-REVIEW, because #4843's commits are not on main yet. So the comparison was made by hand, with #4843 and main as the base.
 
-- The pull request's own changed lines are the same as at 96442c21 in all 82 files, apart from the delivery row (`ev/own_diff.txt`). The merge had no conflict and no hand resolution, and main's new commits touch no file this change touches.
-- What the verdict at 96442c21 found stands. In the `finally` of `_async_update_data` the hand-back runs first, then the disinfection follower, then the handle is cleared once, then a trailing refresh is taken (`ev/resolution.txt`). `tests/features_cycle.py` passed 10 of 10 there, and its new check fails when the clear is put above the hand-back (`ev/features_cycle_mutant.txt`).
+- Neither merge has a line resolved by hand: both show only the ledger driver's output against git's automatic merge.
+- 80 of 83 files carry exactly the changed lines read at 8fefed0c (`ev/own_diff.txt`). The other three are:
+  - `dev/audit/config/scopes.json`: #4843 already makes the same move of `tools/release` to seat s10, so nothing is left of it here. The largest D5 seat holds 4466 units of 4500.
+  - `tests/structure_budgets.json`: all four changed entries are below main and below #4843.
+  - `tests/closures_recorded/tests/features_model.py.json`: a recorded time.
+- `tests/features_cycle.py` passes 10 of 10 at this head, including the order in the failing cycle's `finally` (`ev/features_cycle.txt`).
+- #4843's own change was reviewed separately, on `probe/pre-4843-197f4dc9-local`, and is not judged again here.
 
 ## Not run
 
-- `tests/structure.py`, `tests/class_ratchet.py` as a whole, `tests/features_actuation.py`, `tests/features.py`, `tests/features_plan.py`, `tests/features_model.py`, `tests/entities.py`, `tests/stress.py`, the mutation proofs, the golden drift run and the architecture score, at this head. pending-ci: gate
+- `tests/structure.py` was started and stopped by its time limit, so it gives no result.
+- `tests/class_ratchet.py`, `tests/features_actuation.py`, `tests/features.py`, `tests/features_plan.py`, `tests/features_model.py`, `tests/entities.py`, `tests/stress.py`, the mutation proofs, the golden drift run and the architecture score. pending-ci
 
 ## Findings
 
-- Note: merge-order: #4855 at b1ba6677 contains 96442c21 and merges after this one. Carry: #4855
+- Note: merge-order: this head contains #4843 at 197f4dc9 and merges after it. Carry: #4843
+- Note: merge-order: #4855 merges after this one. Carry: #4855
 - Note: merge-order: the branch `handoff/r12-seam-test-barriers-r2` plants its checks on lines of `_actuate_plan` and `_async_step_tail` that this change rewrites; whichever lands second re-anchors them. Carry: R12-SEAM-test-barriers
