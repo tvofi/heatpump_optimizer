@@ -4150,7 +4150,10 @@ class Train:
                 raise Stop("recarry", "main does not merge without a resolution; that is a fixer's, and a re-review")
             failed = next((ln.strip() for ln in o.splitlines() if ln.startswith("REMERGE FAILED")), None)
             if failed:  # carry f7d2bf7c: git failed before any conflict, so nothing is owed a fixer
-                raise Stop("recarry", f"{failed}; run the train again once git answers")
+                red = re.search(r"(?m)^app_push: REFUSE: --recarry: the merged tree failed (.+?) \(rc=", o)
+                then = (f"the merged tree is red at `{red[1]}`: the head goes back to its fixer, or main's red "
+                        "is fixed first") if red else "run the train again once git answers"
+                raise Stop("recarry", f"{failed}; {then}")
             if "PUSHED" not in o:
                 # R9-RC-RECARRY-READBACK: app_push.sh --recarry confirms a race
                 # inside its own bounded read-back, so no PUSHED here is a real
@@ -7545,6 +7548,18 @@ def _self_test() -> int:
           "conflict, never read as a push that landed",
           rc == 1 and "REMERGE FAILED 7 at fetch" in lines[-1] and "without a resolution" not in lines[-1]
           and not merged(calls))
+    cmd = "bash tools/pr/prepr.sh --self-test"
+    rc, lines, calls = go({"contains": [False], "heads": [H0, H1], "remerge":
+                           f"app_push: REFUSE: --recarry: the merged tree failed {cmd} (rc=1), so NOTHING was "
+                           "minted, pushed or posted\nREMERGE FAILED 7 at push"})
+    check("#4553: a refused merged-tree grade stops as a red tree, naming the command and who fixes it, "
+          "never as git's to answer",
+          rc == 1 and f"merged tree is red at `{cmd}`" in lines[-1] and "fixer" in lines[-1]
+          and "main's red is fixed first" in lines[-1] and "once git answers" not in lines[-1] and not merged(calls))
+    rc, lines, calls = go({"contains": [False], "heads": [H0, H1], "remerge":
+                           "app_push: REFUSE: the App's push was refused\nREMERGE FAILED 7 at push"})
+    check("#4553 null: an ordinary push failure keeps the git wording",
+          rc == 1 and lines[-1].endswith("REMERGE FAILED 7 at push; run the train again once git answers"))
     rc, lines, calls = go({"contains": [False], "heads": [H0], "remerge": "REFUSE: body"})
     check("a recarry that pushed nothing and left the head where it was stops it (the refusal is real)",
           rc == 1 and "pushed nothing" in lines[-1] and not merged(calls))
