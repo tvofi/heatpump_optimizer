@@ -56,9 +56,11 @@ The counter is red first too: with this head's `tests/ci_budgets.json`, the join
 
 `tools/pr/prepr.sh`, scoped, refuses one step, "merged tree": the `CARD_VERSION` conflict named above. The red history of the commits below this one was not read here; the pull request's own check reads it.
 
+`python3 tools/pr/ci_predict.py --base 3d8f8bb614fb` predicts no red for this part. Against `origin/main` it predicts 11 for the stack, none of this part: the merge conflict above, and ten stale mutation pins in `climate.py`, `entity.py`, `optimizer.py` and `switch.py`, whose lines batch D changed.
+
 ## Unpinned sites
 
-None: no Python line changes.
+None of this part: it changes no Python line. The sites the stack adds are batch D's to answer.
 
 ## Forward-carry
 
