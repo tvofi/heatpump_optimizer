@@ -5,3 +5,4 @@
 1798078038 CKPT suspect: control stops at scipy default maxfun 15000 (97 evals per gradient) snapshot 33d6aae7b1bc
 1798078186 CKPT cause proven: control's descent 7 stops at maxfun; lifted, schedules identical snapshot f8979446375c
 1798078216 CKPT repair committed 931981700f; full optimality.py running on 4 dispatches snapshot 80f28bc5c61b
+1798078524 HB alive
