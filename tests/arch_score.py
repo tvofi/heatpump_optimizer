@@ -1409,9 +1409,10 @@ def hub_reaches() -> None:
     ]
     got = [_sites(init="self._k = _Holder(self._opt_config)", cycle=c, extra=_REACHED) for c in (
         "threading.Thread(target=lambda h: h.apply(), args=(self._k,)).start()",
-        "threading.Timer(1, lambda h: h.apply(), (self._k,)).start()", "self.hass.kept = self._k.apply")]
+        "threading.Timer(1, lambda h: h.apply(), (self._k,)).start()",
+        "self.hass.run(lambda h: h.apply(), 1, (self._k,))", "self.hass.kept = self._k.apply")]
     R.check("hub_solve_writes a collaborator is handed on as an item of a tuple, and its method by name == 1",
-            got == [1, 1, 1], f"got {got}")
+            got == [1, 1, 1, 1], f"got {got}")
     for label, prog, want in cases:
         got = sites(prog, HUB)
         R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")
