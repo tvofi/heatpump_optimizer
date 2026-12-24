@@ -10198,11 +10198,7 @@ R.check(
 # to re-express against, the guard ``_reanchor_heat_loss`` used
 # to hold on both anchors (a zero live total divides the law by zero).
 from heatpump_optimizer.zone_groups import reanchor_zone_losses as _ra_zones, zone_anchor_pair as _ra_zpair  # noqa: E402
-
-
-def _ra_pair(stored, live, ratio, **gate):
-    return _ra_zpair((stored[0], stored[1:]), (live[0], live[1:]), (ratio,), **gate)
-
+_ra_pair = lambda s, l, ratio, **gate: _ra_zpair((s[0], s[1:]), (l[0], l[1:]), (ratio,), **gate)  # noqa: E731, E741
 _ra_refused = {
     label: _ra_v
     for label, _ra_v in (
@@ -10222,11 +10218,8 @@ R.check(
 # below the gate, on the total and on the split alike. The ``1e-9`` floors
 # are exclusive: an anchor on the floor is no lower zone. Each input is exact
 # in binary, so the boundary is hit, not approached.
-def _ra_law(then, now, scale, ratio, phi, **bounds):
-    level, ratios, *reset = _ra_zones((then[0], then[1:]), (now[0], now[1:]), scale, (ratio,), (phi[0], phi[1:]), **bounds)
-    return level, *ratios, *map(bool, reset)
-
-
+_ra_law = lambda then, now, scale, ratio, phi, **bounds: (lambda got: (got[0], *got[1], *map(bool, got[2:])))(  # noqa: E731
+    _ra_zones((then[0], then[1:]), (now[0], now[1:]), scale, (ratio,), (phi[0], phi[1:]), **bounds))
 _RA_BOUNDS = {"scale_bounds": (0.3, 3.0), "ratio_bounds": (0.3, 3.0)}
 _ra_edges = {
     "scale on its ceiling": _ra_law((3.0, 0.0), (1.0, 0.0), 1.0, 1.0, (1.0, 0.0), **_RA_BOUNDS)
@@ -24092,13 +24085,11 @@ R.check(
 # threshold has converged. No integer sample count lands on 0.9 itself, so
 # the threshold is moved onto one the learner does reach, and the count just
 # under it is the control that must still wait.
-import heatpump_optimizer.coordinator as _nf_cm  # noqa: E402
 import heatpump_optimizer.fabric_learning as _nf_fl  # noqa: E402
-from heatpump_optimizer.fabric_learning import house_loss_confidence as _nf_conf  # noqa: E402
 
 _nf_edge_n = 114
 _nf_edge_threshold = _nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE
-_nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_conf(_nf_edge_n)
+_nf_fl.INTERNAL_GAINS_MIN_UA_CONFIDENCE = _nf_fl.house_loss_confidence(_nf_edge_n)
 try:
     _nf_edge = _t2_coord(internal_gains_learning_enabled=True)
     _nf_edge._house_heat_loss_samples = _nf_edge_n
