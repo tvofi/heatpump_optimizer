@@ -125,6 +125,7 @@ def computed_attr_access(ts: dict[str, ast.Module]) -> int:
 
 # ---------------------------------------------------------------- C3
 _LOCAL = re.compile("\u27e6([^\u27e7]*)\u27e7")
+ANNOTATED_AS_PLAIN = True  # False: ``x: T = e`` is its own form, for ``vector.ablated`` (counter C26 off)
 
 
 def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
@@ -147,7 +148,20 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
             if isinstance(n.value, str):
                 n.value = "S"
             return n
+
+        def visit_AnnAssign(self, n):  # `x: T = e` runs as `x = e`
+            self.generic_visit(n)
+            if ANNOTATED_AS_PLAIN and n.value is not None:
+                return ast.Assign(targets=[n.target], value=n.value)
+            return n
     return ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0]))
+
+
+def _window_size(s: ast.stmt) -> int:
+    """The nodes a statement brings to a window. C26: an annotation runs nothing in a function body, so its nodes
+    are none, those of a statement nested in ``s`` included; else annotating would lift a pair over the threshold."""
+    typed = [a.annotation for a in ast.walk(s) if isinstance(a, ast.AnnAssign)] if ANNOTATED_AS_PLAIN else []
+    return sum(1 for _ in ast.walk(s)) - sum(1 for t in typed for _ in ast.walk(t))
 
 
 def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str, int]]]:
@@ -174,7 +188,7 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
                 for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
                     block = [s for s in block if not S._is_docstring(s)
                              and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
-                    size = [sum(1 for _ in ast.walk(s)) for s in block]
+                    size = [_window_size(s) for s in block]
                     form: dict[int, str] = {}
                     for i in range(len(block)):
                         for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
