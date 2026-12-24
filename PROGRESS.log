@@ -28,3 +28,4 @@
 1798140687 INBOX acked through 9
 1798141324 HB alive
 1798141930 HB alive
+1798142071 CKPT eval cost: the peak charge is the extra (2.6 of 12.6 s CPU against 0.9 of 7.0 on main); batched bisection cut from 26 to 14 weight readings per gradient batch, 24 of 24 probe cells bit-identical in plan, price, evaluations and rows snapshot f1139771a215
