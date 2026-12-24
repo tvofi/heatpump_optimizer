@@ -1,0 +1,6 @@
+2c2e174b0beb: 4e2da14c merged into the branch; same tree as 4e2da14c
+458342e47fa1: main 0bd38e01 merged in; tree 9143edc8fe5f = git's automatic merge, no conflict
+own patch, stable patch-id (first 16): 4e2da14c against its merge base 27de281a 6cf5d88f9954fb4e; this head against main 0bd38e01 6cf5d88f9954fb4e
+unpinned mutation sites: main 0bd38e01 558, this head 558, none added
+strict golden.py, coord_* (6), winter_single_dhw, flat_prices*: main 9 differ, 0 ok; this head 9 differ, 0 ok
+the two reports differ in one line, coord_all_features: on this head the setup_topology.plant leaves no longer differ from the fixture
