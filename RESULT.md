@@ -34,11 +34,11 @@ PLANNED COMMANDS (rc or status):
  23 PASS rc=0 Show the leak detectors firing on a planted twin and quiet once it is masked
  24 PASS rc=0 Show a planted owner-only canary reaching no public path of the audit pipeline
  25 PASS rc=0 Show the loop ledger reading unread on an empty or partial ledger and each read on a recorded one
- 26 NOT RUN
- 27 NOT RUN
- 28 NOT RUN
- 29 NOT RUN
- 30 NOT RUN
+ 26 PASS rc=0 Show field coverage refusing each shape it exists to refuse
+ 27 PASS rc=0 Show the product page's day generator holding its planner invariants
+ 28 PASS rc=0 Show the comment poster refusing every body it cannot vouch for
+ 29 PASS rc=0 Show the record-predicate sweep refusing its own perturbations
+ 30 PASS rc=0 Show the push script's decisions refusing their own fixtures
  31 NOT RUN
  32 NOT RUN
  33 NOT RUN
@@ -143,4 +143,4 @@ PLANNED COMMANDS (rc or status):
 132 NOT RUN
 
 FAIL lines: 0
-STEPS RUN: 25 of 132 (through step 25)
+STEPS RUN: 30 of 132 (through step 30)
