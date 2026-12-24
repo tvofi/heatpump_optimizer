@@ -28,3 +28,24 @@
 21:46:08 PASS no working copy is left behind 
 21:46:08 SELF-TEST PASS
 21:46:15 borrowed from ciproxy/pinfast-bases-ff89bc11: 0 drivers timed or traced, 0 unchanged runs, 0 harmless runs
+21:46:39 18 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/config_flow.py:186
+21:47:30 unchanged tests/config_flow_steps.py: rc=0 failed=0 51s traced
+21:48:26 unchanged tests/backtest.py: rc=0 failed=0 107s traced
+21:48:32 unchanged tests/edge.py: rc=0 failed=0 62s traced
+21:49:14 unchanged tests/features_inputs.py: rc=0 failed=0 42s traced
+21:49:18 unchanged tests/finite_boundary.py: rc=0 failed=0 159s traced
+21:49:31 unchanged tests/features_model.py: rc=0 failed=0 172s traced
+21:49:38 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
+21:49:53 unchanged tests/guard_pins.py: rc=0 failed=0 15s traced
+21:49:58 unchanged tests/validate.py: rc=0 failed=0 44s traced
+21:50:01 unchanged tests/features_surface.py: rc=0 failed=0 95s traced
+21:50:05 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+21:50:06 unchanged tests/features_dhw.py: rc=0 failed=0 8s traced
+21:50:08 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
+21:50:09 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+21:50:10 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+21:50:11 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+21:50:12 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+21:50:12 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
+21:50:13 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+21:50:13 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
