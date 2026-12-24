@@ -20,11 +20,12 @@ part d: 712ce1c213 (at 663c82dd, shard 4/6) 10 scripts rc=0, run.sh rc=0; its re
 part g: 203927bdbe (at 663c82dd, shard 5/6) PASS, 15 scripts rc=0. Carry: config_flow_steps, debug_collect, doc_claims and harness_headers read a changed file and are run again; the others read none.
 part h: 271b56490b (at f2d49502, shard 6/6) PASS, run.sh rc=0. Carry: class_ratchet reads a changed file and is run again; the others read none.
 
-tests/layout.py ran in no box: the gate scopes it out, no file of its three-file closure is changed by the batch.
+tests/layout.py was scoped out in the shard boxes (no file of its three-file closure is changed by the batch); it ran by itself at 459a8346 (9a4dd977eb, rc=0).
 
 ## Run at 459a8346 besides the parts
 
 - 6f04dd1da7: mutation table rc=0 (524 unpinned, 536 at the base; empty pool, no added-site count printed), wave-script steps rc=0, fold_ledger check rc=0.
+- 9a4dd977eb: harness_headers rc=0, layout rc=0, policy_lint rc=0.
 - dd662048e1: config_flow_steps rc=0, env_drift --all rc=0, comment_ratchet rc=0.
 - GitHub, concluded at 459a8346: nightly-ha floor and stable, typing, briefs, browser, wave-script, closure-scope, budget-raise-gate, CodeQL: success.
 
@@ -38,5 +39,5 @@ tests/layout.py ran in no box: the gate scopes it out, no file of its three-file
 - part b, tests/entities.py at 459a8346.
 - part e and part i, instrument self-tests.
 - part f, closures at 459a8346, with class_ratchet and doc_claims.
-- debug_collect and harness_headers at d7753c6b or later.
+- debug_collect at d7753c6b or later.
 - coverage (GitHub's job; the 139858e6 box record is not carried, it did not measure the merged tree).
