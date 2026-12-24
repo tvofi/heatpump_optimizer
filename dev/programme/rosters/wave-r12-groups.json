@@ -8953,10 +8953,10 @@
    "resume": {
     "stage": "in-progress",
     "branch": "design/r12-nzone-learner",
-    "commit": "e09e0db33575edad859f809da2e56e979bb66c1c",
+    "commit": "899771efee00dde8dbff380779ccf58b33030d0e",
     "last_step": null,
-    "next_step": "designer.md first (pipelined behind predecessors), then design review and fixer when after edges have merged (revision 7)",
-    "note": "Two parts. Part 1: aa6518b50e56b0732 builds now (third coordinator slot, above the cap), after learners-sysid-F. Part 2 after part 1 and R12-NZONE-PHYSICS. Design e09e0db3 in review."
+    "next_step": "fixer.md dispatched: part 1 building (aa6518)",
+    "note": "Fixer at work since 2026-12-24T12:20Z (aa6518, part 1 0d8b081d, merged with sysid-F 40dc2bb2 for its probe); design 899771efee approved (design-verdict dd60ff14). Part 1 hands off on the repaired sysid-F head; part 2 after R12-NZONE-PHYSICS."
    }
   },
   {
@@ -12519,6 +12519,28 @@
     "stage": "not-started",
     "branch": null,
     "note": "overlap admitted (R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-dev-docs, R12-NZONE-CARD-DOCS, R12-SEAM-actuation-release-F, R12-TEXT-comments-tests, R12-TEXT-card, R12-TEXT-verify-docs, R12-TEXT-verify-card): Plan deviation: added on the owner order 2026-12-24; it lands before the groups that share its files."
+   }
+  },
+  {
+   "group": "R12-OWNER-HOME-PATH",
+   "lane": "IN",
+   "size": "S",
+   "model": "opus",
+   "source": "user",
+   "after": [],
+   "class": "instrument",
+   "files": [
+    "tools/audit/seat/content_guard.py",
+    "tools/audit/seat/origin_scan.py",
+    "tools/audit/seat/instruments/content_guard.py.md",
+    "tools/audit/seat/instruments/origin_scan.py.md"
+   ],
+   "brief": "Owner item (tvofi): a push or post adding this machine's home path or account name is refused; follow-up to #4899, PR #4916. Plan deviation: added on the owner's order.",
+   "issues": [],
+   "fixes": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": null
    }
   }
  ]
