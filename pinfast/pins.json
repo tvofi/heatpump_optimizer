@@ -24,10 +24,20 @@
     "old": "    if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.several_zones:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/early_cutoff.py:_other_zone_cold CMP_BOUND 5b0354e0": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return any(air < target for air, target in pump_schedule.floor_rails(inp.params, inp.state, targets))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return any(air <= target for air, target in pump_schedule.floor_rails(inp.params, inp.state, targets))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/early_cutoff.py:_other_zone_cold GUARD_OFF 7de1bcf0": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if inp.opt_config.zones:  # the first group's place stays, so that one without an emitter hides no other",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the first group's place stays, so that one without an emitter hides no other`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/early_cutoff.py:_other_zone_cold RETURN_DEL 5b0354e0": {
+    "killed_by": "tests/features_actuation.py",
+    "old": "        return any(air < target for air, target in pump_schedule.floor_rails(inp.params, inp.state, targets))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/early_cutoff.py:_planned_room BOOLOP 7acb75e9": {
     "killed_by": "tests/features_actuation.py",
