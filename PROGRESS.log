@@ -3,3 +3,4 @@
 1798135748 CKPT base checked, self-test green, measuring finding snapshot a108e95e089b
 1798136026 CKPT fix written, self-test after snapshot 7fe4ce44b3fa
 1798136160 HB alive
+1798136303 CKPT committed; mutation proof and gate next snapshot 4e499f0adaee
