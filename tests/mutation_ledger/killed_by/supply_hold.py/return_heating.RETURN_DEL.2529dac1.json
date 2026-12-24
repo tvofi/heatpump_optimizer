@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:return_heating RETURN_DEL 2529dac1",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return await off_restore.guarded(inp.hass, entry, ROW, return_to_heat)  # the row's own mode slot",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=18."
+}
