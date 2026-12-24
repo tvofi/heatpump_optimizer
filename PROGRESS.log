@@ -1,3 +1,4 @@
 1798109853 INIT r12-ciproxy-4914-7174152c-r-gate
 1798110824 CKPT gate run in progress: tests/run.sh step still running, no step recorded yet snapshot 162cd3fc9ac7
 1798111725 CKPT gate run still in tests/run.sh step (~30 min) snapshot 213d0f1aa9cd
+1798112852 CKPT gate run still in tests/run.sh step (~80 min) snapshot 28bd3d816b31
