@@ -3,3 +3,4 @@
 1798073845 CKPT all harness runs done, writing the verdicts
 1798073969 HB alive
 1798073977 CKPT DONE judge-catchup-d6-m2 returned: handoff/audit-r12-judge-catchup-d6-m2 e0e04b4012b734754640d1bcfa1d1259444327c3; 14 survive (8 verified, 6 weakened), 19 duplicates; security/privacy matters: 0 snapshot c7fd938866ce
+1798073980 DONE finished
