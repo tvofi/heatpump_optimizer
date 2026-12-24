@@ -94,7 +94,7 @@ self-test pr-args rc=0 (0 s, logs/085.log)
 self-test beatd rc=0 (0 s, logs/086.log)
 self-test update-pr rc=0 (0 s, logs/087.log)
 self-test selftest-scope rc=0 (15 s, logs/088.log)
-self-test selftest-scope-mutants: NOT RUN
+self-test selftest-scope-mutants rc=0 (42 s, logs/089.log)
 self-test unread: NOT RUN
 finite_boundary: NOT RUN
 mutation rc=1 (1 of 1 steps)
