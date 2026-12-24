@@ -18438,10 +18438,17 @@ async def _r11ul_cycle(hass):
     entry = FakeEntry(data={
         **_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
         const.CONF_SCENARIO_SAVINGS_ENABLED: True}, entry_id="r11ul_entry")
-    await ha_setup_entry(integration, hass, entry)
+    # The fake hass runs no spawned task; the ledger's load, which the backfill follows, is run.
+    loads, create = [], hass.async_create_task
+    hass.async_create_task = lambda coro, *a, **k: (
+        loads.append(coro) if coro.__name__ == "_async_load_ledger" else create(coro, *a, **k))
+    try:
+        await ha_setup_entry(integration, hass, entry)
+    finally:
+        del hass.async_create_task
+    for load in loads:
+        await load
     out["loaded"] = entry.state == _r11ul_State.LOADED
-    for _ in range(50):  # the ledger's load is a task of its own
-        await asyncio.sleep(0)
     out["scheduled"] = any("scenario_backfill" in str(name) for name in entry.background_tasks)
     # #4469: per-entry state belongs to the entry's runtime data, not hass.data.
     out["held"] = [key for key, held in hass.data.items() if isinstance(held, dict) and entry.entry_id in held]

@@ -6130,6 +6130,7 @@ _r11_scen_surface_lifecycle()
 def _r11_scen_coverage_and_mutants() -> None:
     """Exercise remaining branches and mutant sites across repairs, scenario_offer, scenario_savings."""
     import asyncio as _aio
+    import gc as _gc
     from dataclasses import replace as _replace
     import json as _json
     import math as _math
@@ -6420,6 +6421,13 @@ def _r11_scen_coverage_and_mutants() -> None:
         return _e_sb not in _so._BACKFILL_TASKS and _unload_sb == [] and not _keyed_by(_h_sb, "e_sb") and _refs == [1], len(_saves)
 
     _task_cleaned, _save_count = _aio.run(_run_schedule())
+    # A backfill cancelled before it ran never clears itself; its row leaves with its entry.
+    _e_gone = FakeEntry(entry_id="e_gone")
+    _so._BACKFILL_TASKS[_e_gone] = _aio.Future(loop=_aio.new_event_loop())
+    del _e_gone
+    _gc.collect()
+    R.check("a backfill row does not outlive its entry (#4469)",
+            "e_gone" not in {e.entry_id for e in _so._BACKFILL_TASKS})
 
     # ConfigFlow + OptionsFlow scenario_savings + after_user_step + placeholder + pending
     _ha_storage._DISK.clear()
