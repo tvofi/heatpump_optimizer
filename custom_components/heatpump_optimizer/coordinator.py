@@ -21,7 +21,6 @@ import logging
 import math
 import os
 import pickle
-import selectors
 import subprocess
 import sys
 import threading
@@ -289,6 +288,9 @@ from .accuracy import (
 )
 from .comfort_learning import ComfortLearner, OverrideEvent
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
+from . import worker_pipe
+from .entry_tasks import EntryTasks
+from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as ProcessWorkerUnavailable
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
@@ -610,14 +612,16 @@ def _comparable_ts(raw: Any, reference: datetime) -> datetime | None:
 #: R10 N-log-flood (#2226): the transition latch lives in ``log_latch.py``, a
 #: leaf module, so the pump arbiter and the input reader can route a persisting
 #: condition through it without importing this module (which imports them all).
-from .log_latch import async_call_held, forget_held, log_held  # noqa: E402
+from .log_latch import async_call_held, forget_entry, log_held  # noqa: E402
 
 
 #: Each (fence message, cause) pair already surfaced once at WARNING.
 #: Module-level state on ``_WORKER_FALLBACK_CAUSES``'s precedent: the fence
 #: belongs to the process, not to one coordinator instance, and the set is
 #: bounded by the distinct causes an install actually sees (D1-s2-04).
-_FENCED_CAUSES: set[tuple[str, str]] = set()
+_FENCED_CAUSES: dict[tuple[str, str], None] = {}
+#: The newest causes kept; one dropped warns again if it returns.
+_FENCED_CAUSES_MAX = 64
 
 
 def _track_states(
@@ -653,7 +657,9 @@ async def _best_effort_cycle_step(step: Callable[[], Any], message: str) -> Any:
     except Exception as err:  # noqa: BLE001
         cause = f"{type(err).__name__}: {err}"
         if (message, cause) not in _FENCED_CAUSES:
-            _FENCED_CAUSES.add((message, cause))
+            _FENCED_CAUSES.setdefault((message, cause))
+            if len(_FENCED_CAUSES) > _FENCED_CAUSES_MAX:
+                del _FENCED_CAUSES[next(iter(_FENCED_CAUSES))]
             _LOGGER.warning(
                 message + " (first occurrence; repeats log at DEBUG)", err
             )
@@ -831,17 +837,7 @@ PROCESS_REPLY_TIMEOUT_S = 1800.0
 # is only bookkeeping, and neither a read the kill did not break nor a child
 # slow to die may hold a solve or Home Assistant's shutdown hostage.
 _SHUTDOWN_LOCK_TIMEOUT_S = 5.0
-# How long the reply frame may take to arrive once its first byte has. The
-# worker serialises its whole reply before writing it, so the frame then flows
-# at pipe speed (a 50 MB reply round-trips in about half a second); this only
-# bounds a writer stopped mid-frame (SIGSTOP, a stalled host). Module global,
-# read at call time, so a test can shorten it.
-_REPLY_FRAME_TIMEOUT_S = 60.0
-# The most the reply frame may carry, counted on what the unpickler asks for.
-# The bytes come from the worker, so a frame's declared lengths are bounded
-# before they are allocated. Module global, read at call time, so a test can
-# shorten it.
-_REPLY_FRAME_MAX_BYTES = 256 * 1024 * 1024
+
 
 
 async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
@@ -1887,25 +1883,6 @@ _PROCESS_ATEXIT = False
 # for a caller that does not name an entry (the pre-#1755 per-hass behaviour).
 _WORKER_FALLBACK_CAUSES: dict[Any, str] = {}
 
-class ProcessWorkerUnavailable(RuntimeError):
-    """The process route could not carry the job: spawn, transport or unpickle.
-
-    Distinct from an error the job itself raised, which comes back as
-    ``("err", ...)`` and belongs to the caller. Only this one may degrade to
-    an in-process solve (#511).
-    """
-
-
-class ProcessWorkerTimeout(ProcessWorkerUnavailable):
-    """The worker took the job and gave no reply within the deadline.
-
-    Not a transport fault that an in-process solve would route around: the
-    same job would occupy an executor thread just as long. The worker has
-    been reaped; the caller keeps the last plan and the next cycle spawns a
-    fresh worker.
-    """
-
-
 def _worker_env() -> dict[str, str]:
     """Make the package importable in the child under BOTH of its names.
 
@@ -2036,91 +2013,6 @@ def async_register_worker_shutdown(hass: HomeAssistant, entry: HeatPumpOptimizer
     )
 
 
-def _reply_ready(stream: Any, timeout_s: float) -> bool:
-    """Whether ``stream`` turns readable within ``timeout_s``.
-
-    A selector, never ``select.select``: that refuses any descriptor at or
-    above FD_SETSIZE (1024), and Home Assistant raises its own soft fd limit
-    past it, so a worker respawned into a full fd table read as a transport
-    fault and every solve fell back in process.
-    """
-    with selectors.DefaultSelector() as selector:
-        selector.register(stream, selectors.EVENT_READ)
-        return bool(selector.select(timeout_s))
-
-
-def _frame_reader(fd: int, timeout_s: float) -> SimpleNamespace:
-    """``pickle.load``'s file over the reply pipe, every read under one deadline.
-
-    Reads the raw descriptor, never the buffered stream, whose held bytes a
-    selector cannot see. It has no ``peek``, so the unpickler asks for
-    exactly the bytes it consumes and nothing past the frame is taken.
-    """
-    deadline = time.monotonic() + timeout_s
-    left_bytes = _REPLY_FRAME_MAX_BYTES
-
-    def read(size: int) -> bytes:
-        nonlocal left_bytes
-        # Refused on the size asked for, before ``os.read`` allocates it: a
-        # frame's declared lengths come from the worker and are not trusted.
-        # Not a timeout, so the transport route reaps the worker mid-frame.
-        if size > left_bytes:
-            raise ValueError(
-                f"reply frame exceeds {_REPLY_FRAME_MAX_BYTES} bytes"
-            )
-        left_bytes -= size
-        chunks: list[bytes] = []
-        while size > 0:
-            # Checked here, not left to the wait: a descriptor at end of
-            # stream always reads as ready, so the wait alone never expires.
-            left_s = deadline - time.monotonic()
-            if left_s <= 0 or not _reply_ready(fd, left_s):
-                raise ProcessWorkerTimeout(
-                    f"process worker stopped mid-reply: the frame did not "
-                    f"arrive within {timeout_s:g} s"
-                )
-            chunk = os.read(fd, size)
-            if not chunk:
-                break  # end of stream: the unpickler reports the short frame
-            chunks.append(chunk)
-            size -= len(chunk)
-        return b"".join(chunks)
-
-    def readline() -> bytes:
-        # Only text opcodes ask, and the worker's binary protocol sends none.
-        line = b""
-        while not line.endswith(b"\n") and (byte := read(1)):
-            line += byte
-        return line
-
-    return SimpleNamespace(read=read, readline=readline)
-
-
-def _read_reply(stdout: Any) -> Any:
-    """The worker's ``(status, payload)``, its wait and its frame each bounded.
-
-    The worker serialises its whole reply before writing it
-    (``process_worker._dump``), so a readable pipe means the job is done.
-    Waiting for that with a deadline instead of blocking in ``pickle.load``
-    matters because a worker alive but silent never raises, and holding
-    ``_PROCESS_LOCK`` in that read wedged every later solve, every reload and
-    the stop path until a restart. The frame then has its own deadline, so a
-    writer stopped mid-reply (SIGSTOP, a stalled host) cannot hold it either.
-    A stream with no descriptor (an in-memory one) has nothing to wait on
-    and is read directly; the worker's pipe always has one.
-    """
-    try:
-        fd = stdout.fileno()
-    except (AttributeError, OSError, ValueError):
-        return pickle.load(stdout)
-    timeout = PROCESS_REPLY_TIMEOUT_S
-    if not _reply_ready(stdout, timeout):
-        raise ProcessWorkerTimeout(
-            f"process worker gave no reply within {timeout:g} s"
-        )
-    return pickle.load(_frame_reader(fd, _REPLY_FRAME_TIMEOUT_S))
-
-
 def _reap_killed(worker: "subprocess.Popen[bytes]") -> None:
     """Kill a worker whose stream is in an unknown state, and reap it, bounded.
 
@@ -2171,9 +2063,8 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: th
                     raise ProcessWorkerUnavailable("job cancelled before it reached the worker")
                 _JOB_IN_WORKER = None if cancelled is None else (cancelled, worker)
             try:
-                stdin.write(job)
-                stdin.flush()
-                status, payload = _read_reply(stdout)
+                worker_pipe.send_job(stdin, job)
+                status, payload = worker_pipe.read_reply(stdout, PROCESS_REPLY_TIMEOUT_S)
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
                 _reap_killed(worker)
@@ -2250,6 +2141,8 @@ async def _await_off_loop(hass: HomeAssistant, fn: Callable[..., Any], *args: An
         log_held(hass, key, True, "%s; %s skipped this cycle", err, name)
         raise
     except ProcessWorkerUnavailable as err:
+        if solve_gate.worker_stopping(hass):
+            raise  # the stop killed the worker: no rerun on a thread
         _LOGGER.debug("Process worker unusable (%s); using the executor", err)
         return await hass.async_add_executor_job(fn, *args)
     log_held(hass, key, False)
@@ -3370,7 +3263,7 @@ def _price_entity_state(hass: Any, config: Mapping[str, Any]) -> Any:
     return hass.states.get(entity_id)
 
 
-def _disinfection_switch(hass: HomeAssistant, config: dict[str, Any]) -> DisinfectionSwitch:
+def _disinfection_switch(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: dict[str, Any]) -> DisinfectionSwitch:
     """The pump's disinfection switch, wired to this Home Assistant (#1067).
 
     Its writes are ``hass.services.async_call`` and each one is judged by the
@@ -3381,6 +3274,7 @@ def _disinfection_switch(hass: HomeAssistant, config: dict[str, Any]) -> Disinfe
         config,
         hass.services.async_call,
         lambda entity_id: getattr(hass.states.get(entity_id), "state", None),
+        functools.partial(off_restore.guarded, hass, entry, "disinfection"),
     )
 
 
@@ -3541,6 +3435,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         thermal_params, opt_config = self._init_model(config)
         current_state = ThermalState()
+        self.tasks = EntryTasks(hass, entry)
         self._init_runtime_state(skip_first_solve, reload_handover)
         self._ctx = CoordinatorContext(
             config, thermal_params, self.hass, current_state, opt_config)
@@ -3558,7 +3453,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the registrations above are already on ``hass``: 1 leak per retry.
         on_unload = getattr(entry, "async_on_unload", None)
         if on_unload is not None:
-            on_unload(self._release_registrations)
+            on_unload(self._release_failed_setup)
         # Part D: the running signal is heard from construction to release, in
         # every duty mode, by the start counter ``_init_grid`` subscribed.
         running_signal.attach(running_signal.signal_for(self), *running_signal.source(hass, config, lambda: draw_range.meter_on_kw(self._accuracy.draw, self._ctx._thermal_params), lambda kw: (
@@ -3567,9 +3462,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Deferred: MQTT may not be up yet, and the stores are on disk.
         # Tracked (D1-02): an untracked task still runs against whatever
         # hass becomes after unload; tracking costs one set entry.
-        self._spawn(self._async_setup_ecl110_state_subscription())
+        self.tasks.spawn(self._async_setup_ecl110_state_subscription(), stop=True)
         self.slab_keep = slab_keep.SlabKeep(hass, entry.entry_id)  # #4239; the unload flushes it
-        backfill = functools.partial(scenario_offer.on_ledger_loaded, hass, entry, opt_config=opt_config, thermal_model=self._thermal_model, refresh=self.async_request_refresh)
+        backfill = functools.partial(scenario_offer.on_ledger_loaded, hass, entry, opt_config=opt_config, thermal_model=self._thermal_model, refresh=self.async_request_refresh, spawn=self.tasks.spawn)
         for load in (
             self._dhw_learner.async_load_profile,
             self._dhw_learner.async_load_draws,
@@ -3595,6 +3490,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
 
     @callback
+    def _release_failed_setup(self) -> None:
+        """The entry's unload callback: after an unload it finds everything already ended."""
+        self._release_registrations()
+        self.tasks.end_soon(off_restore.async_close(self.hass, self.entry), self._refresh_task)
+
+    @callback
     def _release_registrations(self) -> None:
         """Drop every hass-level registration this coordinator holds (#236).
 
@@ -3612,6 +3513,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         _clear_worker_fallback(self.hass, self.entry.entry_id)
         issues.release(self.hass, self.entry.entry_id)
         self._input_returns.release()
+        forget_entry(self.hass, self.entry)  # its latches re-warn after a reload; another entry's stay
         for name in ("_unsub_ecl110_state", "_unsub_peak_guard", "_unsub_defrost"):
             unsub = getattr(self, name, None)
             setattr(self, name, None)
@@ -3619,18 +3521,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 unsub()
 
     def _spawn(self, coro: Any) -> Any:
-        """Fire-and-forget a coroutine, but keep the task until it lands.
-
-        Home Assistant tracks tasks itself; this set exists so ``async_shutdown``
-        can let in-flight store writes finish rather than orphan them against a
-        torn-down entry. The bare test stub closes the coroutine and returns None.
-        """
-        task = self.hass.async_create_task(coro)
-        if task is None:
-            return None
-        self._background_tasks.add(task)
-        task.add_done_callback(self._background_tasks.discard)
-        return task
+        """Start a store load or save, awaited at the unload (:mod:`entry_tasks`)."""
+        return self.tasks.spawn(coro)
 
     def _init_insurance(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
         """The learners' insurance and the drift detectors (v4.0.0 T4a).
@@ -3727,10 +3619,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._weather_stale_since: datetime | None = None
         self._weather_outage_cycles: int = 0
         self._current_action: CurrentAction = {}
-        # Fire-and-forget tasks (store saves, listener registrations), held
-        # so shutdown can let them finish instead of orphaning them against
-        # a torn-down entry; and the Tibber outage latch (D10-09).
-        self._background_tasks: set[Any] = set()
         # The lifecycle seam (#236, #237): one latch for "this entry is gone",
         # and the refresh handle shutdown cancels -- HA cancels an entry's
         # BACKGROUND tasks, and the scheduled refresh may not be one.
@@ -3790,7 +3678,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             lambda: _ctx_of(self)._thermal_params,
             ctx._config,
             action=lambda: {} if self._mode == MODE_OFF else planned(),  # off writes nothing
-            disinfect=_disinfection_switch(hass, ctx._config),
+            disinfect=_disinfection_switch(hass, entry, ctx._config),
             dhw_blocked=lambda: self._pump_signals.makes_no_dhw,
         )
 
@@ -5990,11 +5878,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return "solve_failed"
         finally:
             rerun = solve_gate.end_solve(solve_gate.gate_for(self))
-            self.async_update_listeners()
-            # #1754: a request during the solve re-runs it ONCE; skipped once the
-            # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
-            if rerun and not self._entry_released and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
-                await self.async_run_optimization()
+            if not self._entry_released:
+                self.async_update_listeners()
+                # #1754: a request during the solve re-runs it ONCE; skipped once the
+                # entry is released, dropped where a fixed mode superseded it (D1-s1-02).
+                if rerun and not solve_gate.mode_superseded(solve_gate.gate_for(self), self._mode):
+                    await self.async_run_optimization()
     async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
         """Set the operation mode, once a startup load has landed (R6)."""
         await self._accuracy_store.async_wait_for_read()
@@ -6061,42 +5950,26 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         _LOGGER.info("Thermal parameters updated, re-running optimization")
         await self.async_request_refresh()
-    async def async_shutdown(self) -> None:
+    async def async_shutdown(self, restore: Callable[[], Awaitable[None]] | None = None) -> None:
         """Shut down the coordinator.
 
         The latch is set before anything is awaited, so every point that
         would command the pump or write a store declines from here on (#237).
-        A refresh still IN FLIGHT is then cancelled -- the base class cancels
-        the SCHEDULED timer and the debouncer, never a running one (#237).
-
-        The base class's shutdown still runs (D10-06): an override that skips
-        it leaks the debouncer and the timer on every unload/reload. Then our
-        own listeners go, via the same ``_release_registrations`` the entry's
-        unload callbacks use so a failed setup cleans up too (#236), then any
-        still-pending fire-and-forget tasks are awaited (a capped wait, so a
-        wedged save cannot hang the unload).
+        The base class's shutdown cancels the timer and the debouncer
+        (D10-06), and our own listeners go. Then the entry's work ends
+        (:meth:`~.entry_tasks.EntryTasks.end`): armed writes land, the running
+        refresh and the rest are cancelled and awaited, saves are awaited.
+        Only then is ``restore``, the unload's hand-back, written.
         """
         refresh, self._refresh_task = self._refresh_task, None
         self._entry_released = True
-        if refresh is not None and refresh is not asyncio.current_task():
-            refresh.cancel()
         await super().async_shutdown()
         self._release_registrations()
+        await self.tasks.end(off_restore.async_close(self.hass, self.entry), refresh)
+        if restore is not None:
+            await restore()
         await self._legionella.async_release_switch()
         await pump_arbiter.release(self)
-        forget_held(self.hass)  # the reader's and arbiter's latches re-warn after a reload
-        pending = [t for t in self._background_tasks if not t.done()]
-        if pending:
-            _LOGGER.debug(
-                "Shutdown awaiting %d background task(s)", len(pending)
-            )
-            _, still_pending = await asyncio.wait(pending, timeout=5.0)
-            if still_pending:
-                _LOGGER.warning(
-                    "%d background task(s) did not finish within 5 s of "
-                    "shutdown; they run on regardless",
-                    len(still_pending),
-                )
 
     async def _update_current_state(self) -> None:
         """Update current thermal state from HA entities.
@@ -7108,11 +6981,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return False
         if kind == mixing_valve.WRITE_TARGET_FLOW:
             target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)
-        valve = self._valve_target
-        if not delivers_to(self.hass.states.get(entity_id)) or not await valve.command(
-            target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, number_restore.VALVE_RESTORE),
+        valve, key = self._valve_target, number_restore.VALVE_RESTORE
+        if not delivers_to(self.hass.states.get(entity_id)) or not await off_restore.in_flight(self.hass, self.entry, key, valve.command(
+            target, lambda: off_restore.async_arm(self.hass, self.entry, ctx._config, key),
             lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id),
-        ):
+        )):
             return False
         if log_held(self, "valve_write", valve.problem is not None, "Valve write entity %s %s", entity_id, valve.problem):
             return True
@@ -7140,7 +7013,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await _best_effort_cycle_step(
             lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
         )
-        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+        await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
         stale = await _async_hand_back(self)
         if not self._current_action or self._mode == MODE_OFF:
             return
@@ -7161,7 +7034,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._write_supply(on)
         # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
         pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
-            self.arbiter_inputs, boost.held_for(self), self._write_supply,
+            self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
             self._cut_action, functools.partial(self._async_step_tail, True)), on)
 
     async def _write_supply(self, on: bool) -> None:
@@ -7644,7 +7517,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "ledger", {"price_tiles": {name: part}}))
         finally:
             self._book_starts(self._start_counter.restore(stored.get("starts") if stored else None))
-            on_ledger_loaded(self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
+            if not self._entry_released:  # an ended run starts no backfill
+                on_ledger_loaded(self._ledger, self._grid_fee_schedule, self._schedule_ledger_save)
 
     def _schedule_ledger_save(self) -> None:
         """Persist the ledger without blocking the settlement path."""
@@ -8103,7 +7977,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if changed:
             ctx.publish(self, peak_guard_active=self._peak_guard.suppressing)
-            self._spawn(self._async_peak_guard_transition())
+            self.tasks.spawn(self._async_peak_guard_transition(), stop=True)
     def _guard_floor_hold(self) -> bool:
         """Whether a hard floor outranks suppression right now.
 
@@ -9964,11 +9838,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ):
             return target != self._freq_watchdog.commanded  # True: refused and unheld, the step tick retries it
         try:
-            if not await self._freq_watchdog.command(
+            if not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
                 target, lambda: off_restore.async_arm(self.hass, self.entry, _ctx_of(self)._config, number_restore.FREQUENCY_RESTORE),
                 lambda hz: self.hass.services.async_call(
                     "number", "set_value", {"entity_id": entity_id, "value": hz}, blocking=True),
-            ):
+            )):
                 return False
         except Exception as err:  # noqa: BLE001 - never break the cycle
             log_held(self.entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
@@ -10278,6 +10152,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 held.last_at = now
             try:
                 simulated = await _await_optimize(self.hass, scratch, inputs)
+                # A schedule change is priced by the thermostat's day energy on both
+                # sides, at this instant on these arrays; anything else by the pair.
+                days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _LOGGER.warning("What-if simulation failed: %s", err)
                 return {"error": str(err), "rate_limited": False}
@@ -10286,9 +10163,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 return await _await_off_loop(self.hass, optimize_in_process, *job)
 
             horizon_hours, dt_hours = snap.horizon_hours, snap.dt_hours
-            # A schedule change is priced by the thermostat's day energy on both
-            # sides, at this instant on these arrays; anything else by the pair.
-            days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
             pair = await whatif.steady_pair(
                 held, result if base is None else base, lambda asked: _scratch(asked, True)[:2], _held_solve, overrides,
             ) if steady and days is None else None

@@ -18647,6 +18647,7 @@ async def _r11ul_cycle(hass):
     out["scheduled"] = any("scenario_backfill" in str(name) for name in entry.background_tasks)
     # #4469: per-entry state belongs to the entry's runtime data, not hass.data.
     out["held"] = [key for key, held in hass.data.items() if isinstance(held, dict) and entry.entry_id in held]
+    tasks = entry.runtime_data.tasks
     try:
         out["ok"] = await ha_unload_entry(integration, hass, entry)
         out["err"] = ""
@@ -18654,7 +18655,7 @@ async def _r11ul_cycle(hass):
         out["ok"] = False
         out["err"] = f"{type(err).__name__}: {err}"
     out["state"] = entry.state
-    out["dropped"] = (task := _r11ul_so._BACKFILL_TASKS.get(entry)) is None or task.done()
+    out["dropped"] = all(task.done() for task in tasks._kept)
     return out
 
 
@@ -49479,7 +49480,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # R11-OWNER-COOLING-AUTORETURN: one line per return written, which
         # ``cooling_returned`` spaces RETRY_MINUTES apart within an episode;
         # the write primitive's failure line is that same write's.
-        ("supply_hold.py", "return_heating"): 1,
+        ("supply_hold.py", "return_to_heat"): 1,
+        # D9-s2-02: once per cause among the newest 64, in a dict the rule
+        # does not read as a latch; one dropped warns again if it returns.
+        ("coordinator.py", "_best_effort_cycle_step"): 1,
     },
     "not reached per cycle: load, restore, migration, setup, frontend "
     "registration, a service call or shutdown": {
@@ -49509,7 +49513,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         # or refused by Home Assistant's unload.
         ("coordinator.py", "async_factory_reset"): 1,
         ("coordinator.py", "_thermal_param_changes"): 1, ("coordinator.py", "async_simulate"): 1,
-        ("coordinator.py", "async_adopt_heat_loss_refit"): 1, ("coordinator.py", "async_shutdown"): 1,
+        ("coordinator.py", "async_adopt_heat_loss_refit"): 1,
+        # Once per unload, or per setup, that work outlives its bound.
+        ("entry_tasks.py", "end"): 1, ("entry_tasks.py", "settled"): 1,
+        ("off_restore.py", "_warn_waiting"): 1,
         # R10-GENERIC-HEAT-CURVE-PERSISTENT (C4): once per baseline still
         # owed when the entry is removed, and (ADR-004) once per neutral
         # restore still owed.

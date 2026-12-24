@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:<module> CONST aeb0b1ec",
+  "killed_by": "tests/features_actuation.py",
+  "old": "_FENCED_CAUSES_MAX = 64",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`_FENCED_CAUSES_MAX = 128`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

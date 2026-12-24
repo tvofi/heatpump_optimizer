@@ -1,12 +1,10 @@
 """HA boundary bridge for Scenario savings offers, external source filtering, and D1 backfill."""
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Callable, Coroutine, Mapping
 from datetime import datetime, timezone
 import math
 from typing import TYPE_CHECKING, Any, Final
-from weakref import WeakKeyDictionary
 
 from homeassistant.components import recorder
 from homeassistant.components.recorder import statistics as rec_stats
@@ -42,8 +40,6 @@ SCENARIO_OFFER_STORE_VERSION: Final = 1
 ISSUE_EXTERNAL_OFFER: Final = "scenario_external_offer"
 _OFFER_STORE_KEY = f"{c.DOMAIN}_scenario_offer"
 _CACHE_KEY = f"{c.DOMAIN}_scenario_offer_cache"
-# Each entry's running backfill; a finished one leaves with its entry.
-_BACKFILL_TASKS: WeakKeyDictionary[Any, asyncio.Task[Any]] = WeakKeyDictionary()
 
 SCENARIO_OPTION_KEYS: Final[tuple[str, ...]] = (
     c.CONF_SCENARIO_SAVINGS_ENABLED,
@@ -72,9 +68,11 @@ def _norm_offer(raw: Mapping[str, Any] | None) -> dict[str, bool]:
 
 async def load_offer_state(hass: HomeAssistant) -> dict[str, bool]:
     """Read persisted offer/decline state without creating a storage file."""
+    before = hass.data.get(_CACHE_KEY)
     state = _norm_offer(await load_mapping(offer_store(hass), "scenario_offer"))
-    hass.data[_CACHE_KEY] = dict(state)
-    return state
+    if hass.data.get(_CACHE_KEY) is before:  # else a save during the read is newer
+        hass.data[_CACHE_KEY] = state
+    return dict(hass.data[_CACHE_KEY])
 
 
 async def async_save_offer_state(hass: HomeAssistant, state: Mapping[str, bool]) -> None:
@@ -302,12 +300,10 @@ async def async_maybe_offer_external_integration(hass: HomeAssistant) -> None:
     )
 
 
-def schedule_offer_discovery(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+def schedule_offer_discovery(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, spawn: Callable[..., Any]) -> None:
     """Check for optional external scenario source once HA is running."""
     if getattr(hass, "is_running", True):
-        hass.async_create_task(
-            async_maybe_offer_external_integration(hass), name="heatpump_optimizer_scenario_offer"
-        )
+        spawn(async_maybe_offer_external_integration(hass), stop=True)
         return
 
     unsub: Callable[[], None] | None = None
@@ -316,9 +312,7 @@ def schedule_offer_discovery(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     def _on_started(_event: Any) -> None:
         nonlocal unsub
         unsub = None
-        hass.async_create_task(
-            async_maybe_offer_external_integration(hass), name="heatpump_optimizer_scenario_offer"
-        )
+        spawn(async_maybe_offer_external_integration(hass), stop=True)
 
     @callback
     def _cancel_started() -> None:
@@ -624,47 +618,42 @@ async def async_backfill_entry(
     on_refresh: Callable[[], Any],
 ) -> str:
     """Execute bounded single-flight D1 analytical + recorder LTS backfill."""
-    try:
-        if not ctx.cfg.scenario_savings_enabled:
-            return "ok"
-        basis_before, open_cutoff_ts = scenario_savings.prepare_open_month(ledger, ctx.cfg, utc_now)
-        pending = scenario_savings.backfill_analytical(ledger, ctx.cfg, ctx.schedule, utc_now)
-        if not pending:
-            on_save()
-            on_refresh()
-            return "ok"
+    if not ctx.cfg.scenario_savings_enabled:
+        return "ok"
+    basis_before, open_cutoff_ts = scenario_savings.prepare_open_month(ledger, ctx.cfg, utc_now)
+    pending = scenario_savings.backfill_analytical(ledger, ctx.cfg, ctx.schedule, utc_now)
+    if not pending:
+        on_save()
+        on_refresh()
+        return "ok"
 
-        cutoffs, earliest = _backfill_cutoffs(pending, open_cutoff_ts, utc_now)
-        if "recorder" not in _hass_components(hass) or earliest is None:
-            status = scenario_savings.backfill_from_hourly(ledger, ctx, {}, cutoffs, utc_now)
-            on_save()
-            on_refresh()
-            return status
-
-        targets = _collect_stat_targets(hass, entry, ctx.cfg)
-        max_cutoff = datetime.fromtimestamp(open_cutoff_ts, tz=timezone.utc)
-
-        def _fetch() -> tuple[dict[str, list[Any]], dict[str, tuple[int, Any]]]:
-            stats = rec_stats.statistics_during_period(
-                hass, earliest, max_cutoff, targets["stat_ids"], "hour", dict(_STAT_UNITS), {"mean", "change"}
-            )
-            meta = rec_stats.get_metadata(hass, statistic_ids=targets["stat_ids"])
-            return stats, meta
-
-        rec = recorder.get_instance(hass)
-        stats, meta = await rec.async_add_executor_job(_fetch)
-        if scenario_savings.scenario_basis(ctx.cfg) != basis_before:
-            return "ok"
-
-        hourly = _build_hourly_maps(stats, meta, targets, ctx, utc_now.tzinfo or timezone.utc)
-        status = scenario_savings.backfill_from_hourly(ledger, ctx, hourly, cutoffs, utc_now)
+    cutoffs, earliest = _backfill_cutoffs(pending, open_cutoff_ts, utc_now)
+    if "recorder" not in _hass_components(hass) or earliest is None:
+        status = scenario_savings.backfill_from_hourly(ledger, ctx, {}, cutoffs, utc_now)
         on_save()
         on_refresh()
         return status
-    finally:
-        cur = asyncio.current_task()
-        if cur is not None and _BACKFILL_TASKS.get(entry) is cur:
-            _BACKFILL_TASKS.pop(entry, None)
+
+    targets = _collect_stat_targets(hass, entry, ctx.cfg)
+    max_cutoff = datetime.fromtimestamp(open_cutoff_ts, tz=timezone.utc)
+
+    def _fetch() -> tuple[dict[str, list[Any]], dict[str, tuple[int, Any]]]:
+        stats = rec_stats.statistics_during_period(
+            hass, earliest, max_cutoff, targets["stat_ids"], "hour", dict(_STAT_UNITS), {"mean", "change"}
+        )
+        meta = rec_stats.get_metadata(hass, statistic_ids=targets["stat_ids"])
+        return stats, meta
+
+    rec = recorder.get_instance(hass)
+    stats, meta = await rec.async_add_executor_job(_fetch)
+    if scenario_savings.scenario_basis(ctx.cfg) != basis_before:
+        return "ok"
+
+    hourly = _build_hourly_maps(stats, meta, targets, ctx, utc_now.tzinfo or timezone.utc)
+    status = scenario_savings.backfill_from_hourly(ledger, ctx, hourly, cutoffs, utc_now)
+    on_save()
+    on_refresh()
+    return status
 
 
 def schedule_backfill(
@@ -676,20 +665,15 @@ def schedule_backfill(
     utc_now: datetime,
     on_save: Callable[[], Any],
     on_refresh: Callable[[], Any],
+    spawn: Callable[..., Any],
 ) -> None:
-    """Spawn single-flight background backfill task per entry."""
-    prev = _BACKFILL_TASKS.get(entry)
-    if prev is not None and not prev.done():
-        prev.cancel()
-    task = entry.async_create_background_task(
-        hass,
+    """Start the entry's one backfill: a ledger loads once per run, and the unload ends it."""
+    spawn(
         async_backfill_entry(
             hass=hass, entry=entry, ledger=ledger, ctx=ctx, utc_now=utc_now, on_save=on_save, on_refresh=on_refresh,
         ),
-        name=f"heatpump_optimizer_scenario_backfill_{entry.entry_id}",
+        stop=True, background=f"heatpump_optimizer_scenario_backfill_{getattr(entry, 'entry_id', 'default')}",
     )
-    if task is not None:
-        _BACKFILL_TASKS[entry] = task
 
 
 def on_ledger_loaded(
@@ -702,6 +686,7 @@ def on_ledger_loaded(
     opt_config: Any,
     thermal_model: ThermalModel,
     refresh: Callable[[], Coroutine[Any, Any, None]],
+    spawn: Callable[..., Any],
 ) -> None:
     """Trigger open-month setup and single-flight D1 backfill after ledger load."""
     cfg = EntryConfig.from_mapping({**(getattr(entry, "data", {}) or {}), **(getattr(entry, "options", {}) or {})})
@@ -724,7 +709,8 @@ def on_ledger_loaded(
         ),
         utc_now=utc_now,
         on_save=on_save,
-        on_refresh=lambda: entry.async_create_background_task(hass, refresh(), name=f"{c.DOMAIN}_refresh"),
+        on_refresh=lambda: spawn(refresh(), stop=True),
+        spawn=spawn,
     )
 
 
