@@ -451,4 +451,93 @@ R.check(
     _dh_gd._credited(_dh_t0) is True and _dh_gd._credited(_dh_t0 + timedelta(seconds=1)) is False,
 )
 
+# #4724: the hot-water planner's two shortcuts, driven on the production planner.
+from heatpump_optimizer import dhw_planner as _sc_dp
+from heatpump_optimizer.optimizer import OptimizationConfig as _ScCfg
+from heatpump_optimizer.thermal_model import ThermalModel as _ScModel, ThermalParameters as _ScParams
+from plants import _dhw_ctx as _sc_ctx
+
+_SC_N = 96
+
+
+def _sc_planner():
+    model = _ScModel(_ScParams(dhw_enabled=True))
+    return _sc_dp.DhwPlanner(model, _ScCfg(horizon_hours=24, time_step_minutes=15), None, None)
+
+
+def _sc_context(planner, prices):
+    params = planner.model.params
+    return _sc_ctx(prices=prices, outdoor=np.full(_SC_N, 5.0), n=_SC_N, dt=0.25,
+                   params=params, c_dhw=params.dhw_tank_thermal_mass, p_dhw_max=3.0)
+
+
+def _sc_lp_rows(prices, demand):
+    """Rows of the first A_ub the minimum-cost plan hands to ``linprog``."""
+    planner, seen, real = _sc_planner(), [], _sc_dp.linprog
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["A_ub"].shape[0])
+        return real(*args, **kwargs)
+
+    _sc_dp.linprog = spy
+    try:
+        planner._plan_dhw_min_cost(
+            _sc_context(planner, prices), 45.0, np.full(_SC_N, 40.0), np.zeros(_SC_N),
+            np.full(_SC_N, 60.0), space_demand=demand, p_total_max=5.0)
+    finally:
+        _sc_dp.linprog = real
+    return seen[0] if seen else None
+
+
+_sc_flat = _sc_lp_rows(np.ones(_SC_N), np.full(_SC_N, 1.0))
+R.check(
+    "#4724: with spare capacity at every step and a flat price the plan's program "
+    "carries no contention block (two rows per step)",
+    _sc_flat == 2 * _SC_N, f"rows={_sc_flat}",
+)
+_sc_full = np.arange(_SC_N) % 8 < 4
+_sc_busy = _sc_lp_rows(np.where(_sc_full, 0.5, 2.0), np.where(_sc_full, 5.0, 1.0))
+R.check(
+    "#4724 null control: cheap steps with the pump already full keep the block (three rows per step)",
+    _sc_busy == 3 * _SC_N, f"rows={_sc_busy}",
+)
+
+
+def _sc_min_run(initial_temp):
+    """``(extend calls, per-slot checks, raised slots)`` for twelve weak slots."""
+    planner = _sc_planner()
+    model = planner.model
+    plan = np.zeros(_SC_N)
+    plan[4::8] = 0.05
+    calls = {"extend": 0, "fits": 0}
+    extend, fits = model.extend_dhw_temps, planner._dhw_raise_fits
+
+    def extend_spy(*args, **kwargs):
+        calls["extend"] += 1
+        return extend(*args, **kwargs)
+
+    def fits_spy(*args, **kwargs):
+        calls["fits"] += 1
+        return fits(*args, **kwargs)
+
+    model.extend_dhw_temps, planner._dhw_raise_fits = extend_spy, fits_spy
+    out = planner._apply_dhw_min_run(
+        plan, initial_temp, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
+        np.full(_SC_N, 55.0))
+    return calls["extend"], calls["fits"], int(np.sum(out == 0.5))
+
+
+_sc_cold = _sc_min_run(20.0)
+R.check(
+    "#4724: when raising every weak slot at once fits, the repair simulates the plan "
+    "and the joint raise and checks no slot alone",
+    _sc_cold == (2, 0, 12), f"(extends, slot checks, raised)={_sc_cold}",
+)
+_sc_warm = _sc_min_run(55.0)
+R.check(
+    "#4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot",
+    _sc_warm[1] == 12 and _sc_warm[0] > 2 and _sc_warm[2] < 12,
+    f"(extends, slot checks, raised)={_sc_warm}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
