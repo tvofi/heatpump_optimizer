@@ -13,3 +13,4 @@
 1798129005 HB alive
 1798129613 HB alive
 1798130221 HB alive
+1798130817 DONE blocked: whole gate run for ae0c5f19 batch B killed at the 2h background limit after class_ratchet; run.sh suite and later steps NOT RUN; no result record published; VERDICT not written
