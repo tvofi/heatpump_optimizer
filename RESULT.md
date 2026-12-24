@@ -25,5 +25,7 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 OPEN custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP -- table's own verdict: killed by tests/config_flow_steps.py; crash: {'tests/config_flow_steps.py': 'TypeError: unsupported format string passed to NoneType.__format__'}; time limit: none; cannot judge: none; not run: 17 
 
-still running: custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP tests/features.py for 18 min
+still running: 
+
+ENDED: the script was ended from outside
 VERDICT: INCOMPLETE
