@@ -5,7 +5,7 @@ target=ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 tree=7c8f13faafe0b06dd1adf9fb332f4c786ac5ec32
 
-tests/class_ratchet.py: NOT RUN
+tests/class_ratchet.py rc=0 (64 s, logs/000.log)
 tests/features_plan.py: NOT RUN
 tests/features.py: NOT RUN
 tests/physics_metamorphic.py: NOT RUN
