@@ -20704,16 +20704,16 @@ R.check(
 # about SELECTION and reads the committed closures; this one is about the
 # WIDENING that produces them, which otherwise only the `closures` job on main
 # would catch -- one merge later, and only after a full re-derivation.
-_widened = {_ED: set(), "tests/golden.py": set()}
-_closure._widen(_widened)
+_cv_widened = {_ED: set(), "tests/golden.py": set()}
+_closure._widen(_cv_widened)
 R.check(
     "the widening rule itself leaves the card out",
-    _CARD_ASSET not in _widened[_ED],
+    _CARD_ASSET not in _cv_widened[_ED],
     "re-widening to the whole integration puts the card back in the closure",
 )
 R.check(
     "while still widening to the rest of the integration",
-    "custom_components/heatpump_optimizer/coordinator.py" in _widened[_ED],
+    "custom_components/heatpump_optimizer/coordinator.py" in _cv_widened[_ED],
     "the rule must narrow by one subtree, not collapse",
 )
 # A second exclusion, for a different reason (#357): quality_scale.yaml was
@@ -20728,7 +20728,7 @@ R.check(
 _QS = "custom_components/heatpump_optimizer/quality_scale.yaml"
 R.check(
     "the widening rule leaves the quality-scale register out too",
-    _QS not in _widened[_ED] and _QS not in _widened["tests/golden.py"],
+    _QS not in _cv_widened[_ED] and _QS not in _cv_widened["tests/golden.py"],
     "hassfest skips it for custom repositories and neither capture moves "
     "when it changes; measured byte-identical captures say so. (#951 moved "
     "the register into this script's RECORDED closure -- a direct read, "
