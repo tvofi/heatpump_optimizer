@@ -8000,7 +8000,7 @@ _nz_capped = _tr_vs.valve_top_equilibrium(_nz_low_cap, _nz_s3, -5.0, 0.0, 0.0, 0
 R.check("a tank capped under the curve settles the groups under its cap, colder than the curve would",
         max(_nz_capped.zone_temperatures) < 26.0
         and _nz_capped.room_temperature < _tr_vs.valve_top_equilibrium(_nz_m3, _nz_s3, -5.0, 0.0, 0.0, 0.0).room_temperature)
-_nz_still = _CmTM(_CmTP(mixing_valve_mode="manual", buffer_max_temp=32.0, internal_gains=0.0, zone_groups=_nz_groups(1)))
+_nz_still = _CmTM(_CmTP(mixing_valve_mode="manual", mixing_valve_target=40.0, buffer_max_temp=32.0, internal_gains=0.0, zone_groups=_nz_groups(1)))
 _nz_level = [_tr_vs.valve_top_equilibrium(_nz_still, ThermalState(), out, 0.0, 0.0, 0.0) for out in (32.0, 31.0)]
 R.check("a circuit whose zone settles at the water's own temperature draws nothing: no equilibrium at the valve's top",
         _nz_level[0] is None and _nz_level[1] is not None and 31.0 < _nz_level[1].room_temperature < 32.0, f"{_nz_level}")
