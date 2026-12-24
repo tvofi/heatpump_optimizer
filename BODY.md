@@ -1,4 +1,4 @@
-R12-SEAM-money-settlement, stacked on b7892658 (#4809's handoff). ADR-R12-006: the ledger books a settled interval; the coordinator hands it over.
+R12-SEAM-money-settlement, stacked on 740a5e5f (the trial stack handoff-wip/r12-stack-next: main b3809bfe, #4908 at da253ec1, actuation-step at 7174152c, #4909 at ab8f1d38). It was built on b7892658 (#4809's handoff), and merged that stack once. ADR-R12-006: the ledger books a settled interval; the coordinator hands it over.
 
 Closes #4664
 Closes #4662
@@ -35,15 +35,20 @@ The responsive-draw mean of #4662 rises, see Figures: the total over a price-res
 
 #4700 stays open: the unpinned sites of its three modules get killing checks or triage rows here, and `mutation-autofix` records the pins.
 
+Merge of 740a5e5f, conflict by conflict:
+- `coordinator.py` `_accumulate_energy`: both sides changed the hot-water share. The per-part booking stays, and the share takes the stack's tank capacity argument.
+- `tests/features_model.py`, `tests/features_plan.py`, `tests/features_surface.py`: each side appended sections at the end. Both are kept, this branch's first.
+- `tests/golden/card_claimed_drift.txt`: the stack's stamp emptied the stylesheet claims, so they stay deleted. This branch's `savings_page` line stays.
+
 Combination matrix (D12): `tests/features_*.py`, check `matrix: ... keep kWh, cost, bill, reason, month-share and savings laws`. Pairwise cells over price source, grid fee, PV surplus, house, hot water, second source, meter, scenario savings and baseline, each settled through `_record_accuracy`. Its null control books a flat, unshaded, one-month cell bit for bit as a one-row pending, and its planted fault breaks the bill law.
 
 ## Head
 
-35de7ae6a52ac79cf4faa6b6037e1ff094347100, base b78926586bb6afa28a597de5492095993d20be1a. origin/main at 78ae7f5d9af4ce753dfe5a2618377ce34695a81c, 2026-12-24 10:26Z.
+e64103d88f29936b6a38277cd098c95ca15f44a7, base 740a5e5f5e578543ec35194c3b8c7b0c1f1e7742. The code was measured at e5dce2d8e930b208ef1a1276caf1ed0764f78d0d; the commit after it only records closures. origin/main at 5d92b1e54c87464e1f6ac99a71db15af14b6568a, 2026-12-24 11:17Z.
 
 ## Mutation proof
 
-`python3 tools/audit/seat/mutant_run.py --probe --diff b7892658...HEAD --mutant ... --cmd 'python3 tests/features_surface.py'`:
+`python3 tools/audit/seat/mutant_run.py --probe --diff 740a5e5f5e...HEAD --mutant ... --cmd 'python3 tests/features_surface.py'`:
 
 PROOF custom_components/heatpump_optimizer/ledger.py:960 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
 PROOF custom_components/heatpump_optimizer/ledger.py:692 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit
@@ -55,7 +60,7 @@ PROOF custom_components/heatpump_optimizer/ledger.py:692 LINE_REVERT: killed by 
 
 ## Figures
 
-Finders' harnesses, run from the finders' refs (r12pre/find/D2-k3, D7-k3, D14-k1, D14-k2; handoff/audit-r12-find-d6-s6; handoff/audit-r12-judge-d5d6-late-b), not in this tree; base b7892658 -> head. "port" marks a copy driven through `_record_accuracy`, because the original hands the settlement a hand-made pending and so reads flat at both ends.
+Finders' harnesses, run from the finders' refs (r12pre/find/D2-k3, D7-k3, D14-k1, D14-k2; handoff/audit-r12-find-d6-s6; handoff/audit-r12-judge-d5d6-late-b), not in this tree; base 740a5e5f -> head. "port" marks a copy driven through `_record_accuracy`, because the original hands the settlement a hand-made pending and so reads flat at both ends.
 
 - #4664 pv_settle.py --surplus 3 (port): booked over planned cost [-0.30, 4.50], 8 of 8 cells off -> [1.0000, 1.0000], 0 of 8. Null --surplus 0: 1.0000 at both.
 - #4662 price_settle.py (port), constant draw: 8 of 16 cells off, worst -2.488 % -> 0 of 16. Responsive draw: 15 of 16 cells off at both ends, and the mean moves from +0.633 % to +1.710 %, range [-1.121 %, +3.122 %] to [0, +4.325 %]. The rest is draw that varies inside the interval, which one meter reading cannot show; the base's errors partly cancelled it. Against the exact cost of the interval's average draw the same cells read 15 of 16 -> 0 of 16. Null --interval 15 --phase 0: 0 at both.
@@ -63,13 +68,13 @@ Finders' harnesses, run from the finders' refs (r12pre/find/D2-k3, D7-k3, D14-k1
 - #4707, #4709 M8-C_physics_money_agreement.py --repo . (port: `_savings_percentage` is gone): `plan_cost_disagreements` 8 -> 0, `savings_pct_disagreements` 22 -> 0. Null `plan_cost_disagreements_null` 0 at both. Its `heat_power` row reads 12 at both; the harness omits the `house` argument production passes.
 - #4571 scenario_meter_floor.py: misjudged 2 -> 0. Nulls `both_ok` 1 and `both_low` 0 at both.
 - #4552 N-partial-window-extrapolation/detect.py --repo .: instances 1 -> 0. probe.py (port): cost on the 1st at 00:15, 12:00 and 23:45 is 1, 36, 71 -> none; on the 15th 67 -> 74, against 74.4 for March's 744 h.
-- #4559 P8/detect.py --repo .: instances 15 -> 2. probe.py (port): diverging surfaces 4 -> 0; null --feed-up 0 at both.
+- #4559 P8/detect.py --repo .: instances 14 -> 2. probe.py (port): diverging surfaces 4 -> 0; null --feed-up 0 at both.
 - D6-s4-01/pv-surplus-cost pv_plan_cost.py: tile 50.00 -> 5.00 against a planned 5.00; part cover 39.85 -> 18.25 against 18.26. Null, no surplus: 33.74 at both.
 - D6-s6-05 narrative_claims.py: solar overstated 17.10 -> 0.00 kWh, weather told falsely 6.00 -> 0.00 kWh.
 - Carry, one-zone valved, `cop_flow_carnot=True` (`tests/physics_metamorphic.py` `_flat_solve`): saving +1.6533 -> -0.2640. Null, `cop_flow_carnot=False`: +0.0064 at both.
 - Carry, two-zone unvalved: -2.3952 -> -0.1035. With the held state put at the reference's own equilibrium instead, -2.8903. Null, one-zone unvalved: 0.0000 at both.
 - The three settlement mutants, `python3 tests/physics_metamorphic.py`: sign flipped, 2 checks fail; start gap dropped, 1; tank COP correction removed, 1. At the base all three pass it.
-- `python3 tests/env_drift.py --all <ref>` with `GOLDEN_MODE=drift`: no unclaimed drift over 57 scenarios against b7892658 and against the merge base; 3 solver claims and 1 card claim added.
+- `python3 tests/env_drift.py --all <ref>` with `GOLDEN_MODE=drift`: no unclaimed drift over 57 scenarios against 740a5e5f; 3 solver claims and 1 card claim added.
 - `python3 tests/structure.py`: `class_excess_loc`, `max_class_loc`, `module_excess_loc` and `functions_cc_over_15` recorded lower, none raised.
 - `python3 tests/features_surface.py`, the matrix: 16 pairwise cells of a full product of 5184 (`generality_matrix.generate_covering_array`).
 - P2 facts registered in `tests/entities.py`: `savings_percentage`, `pv_covered_price`, `plan_spend`, `adopted_currency_passed`, `meter_floor_rows`.
@@ -78,7 +83,7 @@ Finders' harnesses, run from the finders' refs (r12pre/find/D2-k3, D7-k3, D14-k1
 
 ## Architecture score
 
-`python3 tools/audit/archscore/score.py --diff b7892658`: dS +0.0006 IMPROVES.
+`python3 tools/audit/archscore/score.py --diff 740a5e5f5e`: dS +1.9918 IMPROVES.
 
 ## Unpinned sites
 
@@ -86,15 +91,15 @@ Every site below is killed by a check in this diff's suites (`tests/features_sur
 
 - custom_components/heatpump_optimizer/config_flow.py:3370 BOOLOP: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/config_flow.py:3883 RETURN_DEL: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:2939 BOOLOP: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:2939 GUARD_OFF: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:2942 RETURN_DEL: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:9178 GUARD_OFF: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:9192 GUARD_OFF: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:9726 BOOLOP: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:9966 CMP_BOUND: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:9966 GUARD_OFF: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/coordinator.py:9998 GUARD_OFF: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:2965 BOOLOP: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:2965 GUARD_OFF: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:2968 RETURN_DEL: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:9185 GUARD_OFF: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:9199 GUARD_OFF: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:9733 BOOLOP: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:9971 CMP_BOUND: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:9971 GUARD_OFF: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/coordinator.py:10003 GUARD_OFF: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/grid_fee.py:414 RETURN_DEL: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF: killed, pinned by `mutation-autofix`
@@ -143,11 +148,11 @@ Every site below is killed by a check in this diff's suites (`tests/features_sur
 - custom_components/heatpump_optimizer/optimizer.py:2469 BOOLOP: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/optimizer.py:2469 CMP_BOUND*2: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/optimizer.py:2469 GUARD_OFF: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/optimizer.py:6522 CLAMP_DROP*2: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/optimizer.py:6523 CLAMP_DROP: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/optimizer.py:6524 CLAMP_DROP*3: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/optimizer.py:6525 CLAMP_DROP*2: killed, pinned by `mutation-autofix`
-- custom_components/heatpump_optimizer/optimizer.py:6525 RETURN_DEL: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/optimizer.py:6517 CLAMP_DROP*2: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/optimizer.py:6518 CLAMP_DROP: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/optimizer.py:6519 CLAMP_DROP*3: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/optimizer.py:6520 CLAMP_DROP*2: killed, pinned by `mutation-autofix`
+- custom_components/heatpump_optimizer/optimizer.py:6520 RETURN_DEL: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF: killed, pinned by `mutation-autofix`
 - custom_components/heatpump_optimizer/plan_slots.py:36 RETURN_DEL: killed, pinned by `mutation-autofix`
@@ -196,26 +201,30 @@ Every site below is killed by a check in this diff's suites (`tests/features_sur
 
 ## Red checks
 
-- `tests / closures`: UNDER-SCOPED on `ledger.py` and `plan_slots.py` (now imported by `optimizer.py`) and on `tests/generality_matrix.py` (the matrix reads its covering array). `closures-autofix` re-records them; the local recording of the six scripts takes about an hour, so no cheaper repair exists here. The cheaper detector is `ci_predict.py --only under-scoped`, which predicted it.
 - `tests / mutation`: the unpinned sites above. `mutation-autofix` records the pins; `ci_predict.py --only mutation` is the cheaper detector.
 
-Red in the history of the stacked base only, at commits of #4809 and the branches merged into it, before this branch's one commit. Their cause and detector are answered in those pull requests; this diff adds none of them:
-- `arch-score / arch-score` at b1ba6677
-- `gate` at 097cb2df, 0b5224e6, 0d9819c0
+Red in the history of the stacked base only, at commits of the stacked pull requests, not of this branch's own. Their cause and detector are answered in those pull requests; this diff adds none of them:
+- `arch-score / arch-score` at 1a9285d3
+- `gate` at 03d67b19, 097cb2df, 0b5224e6
 - `governance / instrument-self-tests` at b779d7ff
-- `governance / wave-script` at ffe2a716
-- `pr-contract / pr-contract` at ffe2a716
+- `governance / wave-script` at c70ca3d1, ffe2a716
+- `pr-contract / pr-contract` at 03d67b19, e3bcf5b8, ffe2a716
+- `tests / closures` at 03d67b19, e3bcf5b8
 - `tests / fast (3.14, 1/4)` at 24dbb3de, 5d68aa9b, 8b2ac212
 - `tests / fast (3.14, 2/4)` at 0b5224e6, 24dbb3de, 5d68aa9b
-- `tests / fast (3.14, 3/4)` at 24dbb3de, 5d68aa9b, 81019ef9
-- `tests / fast (3.14, 4/4)` at 24dbb3de
-- `tests / mutation` at 097cb2df, 0b5224e6, 0d9819c0
+- `tests / fast (3.14, 3/4)` at 211b9612, 24dbb3de, 5d68aa9b
+- `tests / fast (3.14, 4/4)` at 24dbb3de, ab8f1d38
+- `tests / mutation` at 03d67b19, 097cb2df, 0b5224e6
 - `tests / mutation-autofix` at 097cb2df, 8b2ac212
-- `tests / nightly-status` at 24dbb3de, 5d68aa9b, 8b2ac212
-- `tests / replay` at 8b2ac212
+- `tests / nightly-status` at 1a9285d3, 24dbb3de, 5d68aa9b
+- `tests / replay` at 8b2ac212, a12036a4
 - `tests / typing` at 24dbb3de
 
-For `arch-score / arch-score`, `score.py --diff` reads IMPROVES at this head against the merge base (dS +3.7518) and against b7892658 (dS +0.0006).
+For `arch-score / arch-score`, `score.py --diff` reads IMPROVES at this head against 740a5e5f (dS +1.9918).
+
+## Approval
+
+No approval is recorded here. This branch changes no policy file; `dev/governance/dimensions/D15.md` differs from main only through the stacked #4909, and tvofi's review of that pull request is where it is approved.
 
 ## Forward-carry
 

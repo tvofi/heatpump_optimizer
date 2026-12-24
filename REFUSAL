@@ -1,19 +1,15 @@
-PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/ledger.py: read by 5 script(s) whose closure omits it (tests/backtest.py, tests/edge.py, tests/optimality.py, ...), a new import from custom_components/heatpump_optimizer/optimizer.py
-PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/plan_slots.py: read by 5 script(s) whose closure omits it (tests/backtest.py, tests/edge.py, tests/optimality.py, ...), a new import from custom_components/heatpump_optimizer/optimizer.py
-PREDICT tests / closures UNDER-SCOPED tests/generality_matrix.py: read by 1 script(s) whose closure omits it (tests/features_plan.py), a new import from tests/features_plan.py
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.add_savings_settlement GUARD_OFF 6cc86672: disposition names no site the inventory generates (old pin '            if wood_free:')
-PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._start_gap_cost CLAMP_DROP 31b40b21: disposition names no site the inventory generates (old pin '        displaced = max(0.0, space_baseline_cost) + max(0.0, -end_cost)')
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 5d92b1e54c87, and CI runs nothing on a conflict; merge the base first
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3370 BOOLOP: return await flow._page(step_id, user_input, placeholders=pl
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/config_flow.py:3883 RETURN_DEL: return {**current, ADOPTED_KEY: adopted_currency(self._entry
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2939 BOOLOP: if schedule.mode == MODE_ENTITY and entity_value is None:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2939 GUARD_OFF: if schedule.mode == MODE_ENTITY and entity_value is None:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2942 RETURN_DEL: return point if until is None else schedule.settled_fee(when
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9178 GUARD_OFF: if factor is not None:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9192 GUARD_OFF: if monthly_kwh is not None:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9726 BOOLOP: if self._measured_power is not None and paid is not None
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9966 CMP_BOUND: if energy > 0:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9966 GUARD_OFF: if energy > 0:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9998 GUARD_OFF: if metered:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2965 BOOLOP: if schedule.mode == MODE_ENTITY and entity_value is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2965 GUARD_OFF: if schedule.mode == MODE_ENTITY and entity_value is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:2968 RETURN_DEL: return point if until is None else schedule.settled_fee(when
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9185 GUARD_OFF: if factor is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9199 GUARD_OFF: if monthly_kwh is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9733 BOOLOP: if self._measured_power is not None and paid is not None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9971 CMP_BOUND: if energy > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:9971 GUARD_OFF: if energy > 0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:10003 GUARD_OFF: if metered:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL: return getattr(getattr(entry, "runtime_data", None), "curren
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/grid_fee.py:414 RETURN_DEL: return point if math.isclose(mean, point, rel_tol=1e-9) else
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:230 GUARD_OFF: if price is None or added is None:
@@ -62,11 +58,11 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/opt
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2469 BOOLOP: if harsher[i] and not prices[i] <= cheap_cut < dearest:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2469 CMP_BOUND*2: if harsher[i] and not prices[i] <= cheap_cut < dearest:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2469 GUARD_OFF: if harsher[i] and not prices[i] <= cheap_cut < dearest:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6522 CLAMP_DROP*2: displaced = max(0.0, space_baseline_cost) + max(0.0, -end.co
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6523 CLAMP_DROP: start = min(capped, uncapped)
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6524 CLAMP_DROP*3: given_up = max(0.0, min(0.0, end.held_over) - start) + max(0
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6525 CLAMP_DROP*2: return max(start, -min(displaced, given_up))
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6525 RETURN_DEL: return max(start, -min(displaced, given_up))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6517 CLAMP_DROP*2: displaced = max(0.0, space_baseline_cost) + max(0.0, -end.co
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6518 CLAMP_DROP: start = min(capped, uncapped)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6519 CLAMP_DROP*3: given_up = max(0.0, min(0.0, end.held_over) - start) + max(0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6520 CLAMP_DROP*2: return max(start, -min(displaced, given_up))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6520 RETURN_DEL: return max(start, -min(displaced, given_up))
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:33 CLAMP_DROP: m = 0 if values is None else min(n, len(values))
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:34 GUARD_OFF: if m:
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/plan_slots.py:36 RETURN_DEL: return out
@@ -112,10 +108,9 @@ PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slo
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP: ahead[i] = need.max() - now > 0.1 * max(now, mean)
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:100 CMP_BOUND: ahead[i] = need.max() - now > 0.1 * max(now, mean)
 PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/slot_drivers.py:101 RETURN_DEL: return ahead
-CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
 CI PREDICT: 109 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
-CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/backtest.py; tests/derive_closures.sh --single tests/edge.py; tests/derive_closures.sh --single tests/features_plan.py; tests/derive_closures.sh --single tests/optimality.py; tests/derive_closures.sh --single tests/stress.py; tests/derive_closures.sh --single tests/validate.py (CI's last recordings of the 6 took 3434 s in all); that many is the orchestrator's to record on Linux, asked for before the handoff
-CI PREDICT: 5 predicted red(s) on ledger, tests / closures against 9f4fa043ef24 -- repair before the handoff; the lines above name each arm's repair
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against b3809bfe1ab7 -- repair before the handoff; the lines above name each arm's repair
 body_push: the predictor refuses this head (above); repair it, push the code, then the body
 body_push: REFUSED PREDICTOR
 exit 1
