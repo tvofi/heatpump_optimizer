@@ -49,3 +49,7 @@
 21:36:20 unchanged tests/plan_view.py: rc=0 failed=0 3s traced
 21:36:20 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
 21:36:22 unchanged tests/manual_plan.py: rc=0 failed=0 20s traced
+21:36:49 unchanged tests/typing_ruler.py: rc=0 failed=0 29s traced
+21:37:26 unchanged tests/features_actuation.py: rc=0 failed=0 98s traced
+21:38:18 harmless comment under tests/guard_pins.py: LIVES 13s
+21:38:18 KILLED custom_components/heatpump_optimizer/slot_drivers.py:61 GUARD_OFF by tests/guard_pins.py (16s): R11-D3-PINS-solver 2aff1f5c solar_surplus tie
