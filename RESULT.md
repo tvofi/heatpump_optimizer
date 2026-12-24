@@ -134,14 +134,14 @@ PLANNED COMMANDS (rc or status):
 123 PASS rc=0 Show the gate sweep (tools/ci/sweep.py) refusing its own fixtures
 124 PASS rc=0 Show the code-scanning alert lister (tools/ci/alert_list.py) refusing its own fixtures
 125 PASS rc=0 Show the ruleset cut-over instrument (tools/ci/ruleset_cutover.py) refusing its own fixtures
-126 NOT RUN
-127 NOT RUN
-128 NOT RUN
-129 NOT RUN
-130 NOT RUN
+126 PASS rc=0 Show the sweep driver (tools/audit/seat/sweep_driver.py) refusing its own fixtures
+127 PASS rc=0 Show the beat's Gantt, verdict-audit, owed-watch and churn-guard instruments (sweep_gantt.py, verdict_audit.py
+128 PASS rc=0 Show the survivor-list check (tools/audit/seat/survivor_list.py) refusing its own fixtures
+129 PASS rc=0 Show the mutant router (tools/audit/seat/mutant_router.py) refusing its own fixtures
+130 PASS rc=0 Show the CI probe instrument (tools/audit/seat/ci_probe.py) refusing its own fixtures
 131 NOT RUN
 132 NOT RUN
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 125 of 132 (through step 125)
+STEPS RUN: 130 of 132 (through step 130)
