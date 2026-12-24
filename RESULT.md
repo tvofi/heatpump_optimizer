@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-18 site(s): 15 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 37 min on 4 workers.
+18 site(s): 15 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 41 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:2830 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/ledger.py:271 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -28,5 +28,5 @@ OPEN custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP -- table's 
 OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 33 
 OPEN custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 33 
 
-still running: custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP tests/features_plan.py for 8 min; base tests/features_plan.py for 0 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features_plan.py for 0 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features_plan.py for 0 min
+still running: custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP tests/features_plan.py for 12 min; base tests/features_plan.py for 4 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features_plan.py for 4 min; custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND tests/features_plan.py for 4 min
 VERDICT: INCOMPLETE
