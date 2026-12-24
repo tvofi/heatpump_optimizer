@@ -427,13 +427,14 @@ class MonthlyLedger:
         settled, not by the calendar day (#2255 item 2). Both savings sides
         are priced at spot plus the interval's per-kWh grid fee. A thermostat
         that drew other kWh would have paid the fee on those, and the bill the
-        row is set against carries the fee line (#2255 item 5). A missing fee
-        prices at spot alone, as the bill does.
+        row is set against carries the fee line (#2255 item 5). An absent
+        ``"grid_fee"`` key prices at spot alone; an explicit ``None`` or
+        non-finite value refuses settlement (#4487).
         """
         if dt > 0:
             self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
-        fee_per_kwh = finite_float(pending.get("grid_fee"), 0.0)
+        fee_per_kwh = finite_float(pending["grid_fee"], float("nan")) if "grid_fee" in pending else 0.0
         first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
         settled = self.add_savings_settlement(
             when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,

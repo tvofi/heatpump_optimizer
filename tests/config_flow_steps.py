@@ -10389,6 +10389,39 @@ async def scenario_savings_flow_checks():
         f"setup={sorted(setup_keys)!r} options={sorted(options_keys)!r}",
     )
 
+    # D17-s2-01: the first setup judges a scenario entity against the price entity the first page
+    # chose, which the entry does not hold yet, never against the instance's own currency (SEK).
+    judged, recovered = {}, []
+    for feed, declared, factor in (("EUR", "EUR", 1.0), ("EUR", "SEK", 1.0), ("NOK", "NOK", 1.0), ("NOK", "SEK", 1.0),
+                                   ("SEK", "SEK", 1.0), ("SEK", "EUR", 1.0), ("EUR", "SEK", 0.09)):
+        hass_c = FakeHass()
+        hass_c.states.set("sensor.feed", FakeState("0.5", attributes={"unit_of_measurement": f"{feed}/kWh"}))
+        hass_c.states.set("sensor.scen", FakeState("0.4", attributes={"unit_of_measurement": f"{declared}/kWh"}))
+        flow_c = fresh_flow(hass_c)
+        r_c = await submit(flow_c, "user", {
+            "name": "Heat Pump Optimizer", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+            const.CONF_PRICE_ENTITY: "sensor.feed", const.CONF_WEATHER_ENTITY: "weather.home",
+            const.CONF_SCENARIO_SAVINGS_ENABLED: True})
+        shown = r_c.get("description_placeholders", {}).get("currency")
+        r_c = await submit(flow_c, "scenario_savings", {
+            const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
+            const.CONF_SCENARIO_ENTITY: "sensor.scen", const.CONF_SCENARIO_CURRENCY_FACTOR: factor})
+        judged[feed, declared, factor] = (shown, shows(r_c, "user_sensors"), (r_c.get("errors") or {}).get(
+            const.CONF_SCENARIO_CURRENCY_FACTOR))
+        if r_c.get("errors"):  # the entity stands once its factor is given
+            r_c = await recover(flow_c, "scenario_savings", {
+                const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
+                const.CONF_SCENARIO_ENTITY: "sensor.scen", const.CONF_SCENARIO_CURRENCY_FACTOR: 0.09}, USER_FINISH)
+            recovered.append(r_c.get("type") == "create_entry")
+    check(
+        "scenario_setup",
+        "happy",
+        "the setup step judges a scenario entity's currency against the first page's price entity (D17-s2-01)",
+        judged == {k: (k[0], *((True, None) if k[0] == k[1] or k[2] != 1.0 else (False, "scenario_currency_mismatch")))
+                   for k in judged} and recovered == [True] * 3,
+        f"{judged!r} recovered={recovered}",
+    )
+
     # 2. Ticked user step reaches scenario_savings; submitting False declines both and skips field validation (N15)
     ha_storage._DISK.clear()
     hass2 = FakeHass()
