@@ -6,3 +6,4 @@
 1798087676 CKPT suite: GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh vs origin/main rc=0 snapshot c6d578ea5562
 1798087701 HB alive
 1798087706 CKPT tests/structure.py rc=0 snapshot baf5b1dd583e
+1798087768 CKPT tests/class_ratchet.py rc=0 snapshot 8e850487e151
