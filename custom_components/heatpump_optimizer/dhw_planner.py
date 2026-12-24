@@ -570,7 +570,7 @@ class DhwPlanner:
             ramp = self._dhw_plan_temps(
                 _legionella_charge(n_steps, p_dhw_run, off),
                 float(initial_state.dhw_temperature), outdoor_temps, draw_rates, dt,
-                humidity, exo_kw, beside_kw,
+                humidity, exo_kw, beside_kw=beside_kw,
             )
             hot = np.where(ramp[1:] >= params.dhw_legionella_temp - 1e-6)[0]
             reach_step = int(hot[0]) if hot.size else n_steps
@@ -1233,7 +1233,7 @@ class DhwPlanner:
         ):
             free_temps = self._dhw_plan_temps(
                 np.zeros(n_steps), initial_state.dhw_temperature, outdoor_temps,
-                draw_rates, dt, humidity, tank_exo_kw, beside_kw,
+                draw_rates, dt, humidity, tank_exo_kw, beside_kw=beside_kw,
             )
             # Only suppress while coasting still meets the requirement. Running
             # out of hot water because a fire was assumed to keep burning is
@@ -1540,7 +1540,7 @@ class DhwPlanner:
         when there is none). The greedy planner and the floor repair share it."""
         if temps is None:
             temps = self._dhw_plan_temps(
-                plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw, beside_kw
+                plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw, beside_kw=beside_kw
             )
         gaps = requirement - temps[1 : plan.size + 1]
         for i in np.where(gaps > SHORTFALL_K)[0]:
@@ -1575,7 +1575,7 @@ class DhwPlanner:
     ) -> np.ndarray:
         """The tank trajectory under ``plan`` on the context's own weather, step and inflow."""
         return self._dhw_plan_temps(
-            plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw, ctx.beside_kw)
+            plan, initial_temp, ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity, ctx.tank_exo_kw, beside_kw=ctx.beside_kw)
 
     def _ctx_clamp(
         self, ctx: _DhwPlanContext, initial_temp: float, draw_rates: np.ndarray,
@@ -1928,11 +1928,11 @@ class DhwPlanner:
 
         run_power = min(min_run_power, p_dhw_max)
         base = self._dhw_plan_temps(
-            plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw, beside_kw)
+            plan, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw, beside_kw=beside_kw)
         joint = plan.copy()
         joint[weak] = run_power
         joint_temps = self._dhw_plan_temps(
-            joint, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw, beside_kw)
+            joint, initial_temp, outdoor_temps, draw_rates, dt, humidity, exo_kw, beside_kw=beside_kw)
         joint_limit = np.maximum(
             ceiling[: joint_temps.size], base[: joint_temps.size]
         )
