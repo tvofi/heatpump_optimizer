@@ -1,4 +1,3 @@
-  ok   the reporter is classified: NOT_A_TEST, and not on INERT
   ok   run.sh's two script-accounting exclusion lists name the same scripts
   ok   every script run.sh skips is one closure.py already refuses to select
   ok   and a script closure.py will not select is either skipped by run.sh or run by it
@@ -398,3 +397,4 @@ MUTATION LEDGER: measured -- a measured slice did not reach main
   ok   the CI ratchet's main() refuses a script-run count above its budget
   ok   and main() passes the committed table at its own recorded count (the null control)
   ok   a derived metric with no budget row is a growth, not a pass
+ci-ratchet: not counted: 3 row(s) carried by another lane's artifact (a child that inherited HPO_CI_METRICS)
