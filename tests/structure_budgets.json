@@ -13,7 +13,7 @@
  "functions_cc_over_25": 6,
  "import_cycle_modules": 0,
  "in_function_copies": 6,
- "inherited_excess_loc": 889,
+ "inherited_excess_loc": 882,
  "max_cc": 44,
  "max_class_loc": 7290,
  "max_method_loc": 361,
@@ -21,7 +21,7 @@
  "methods_over_200": 6,
  "module_excess_loc": 21298,
  "name_kept_members": 35,
- "recorded_at": "9f4fa043ef2479bdf117be9265ed451635d18163",
+ "recorded_at": "29be5a78490e575a46c17cc2798f3d868a6f12c8",
  "seam_cut_total": 409,
  "unloaded_package_imports": 0
 }
