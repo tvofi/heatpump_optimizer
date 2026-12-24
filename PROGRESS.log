@@ -23,3 +23,4 @@
 1798073334 CKPT mutation run still in progress snapshot 6d760886b53e
 1798073675 CKPT mutation run still in progress snapshot 6393fdaefd30
 1798073807 HB alive
+1798073905 DONE main-47d1ccda-h mutation table PASSED (8 mutants, 0 survivors); result on ciproxy/main-47d1ccda-h at 5d80295
