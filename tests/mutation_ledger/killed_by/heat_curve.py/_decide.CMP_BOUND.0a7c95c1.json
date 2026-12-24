@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_curve.py:_decide CMP_BOUND 0a7c95c1",
+  "killed_by": "tests/features_model.py",
+  "old": "        return now - held.written_at >= NOT_HELD_RETRY_S",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return now - held.written_at > NOT_HELD_RETRY_S`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=2."
+}

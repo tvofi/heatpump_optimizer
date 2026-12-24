@@ -1984,6 +1984,10 @@ CONF_ROOM_SOURCE_B_DECAY_HOURS: Final = "room_source_b_decay_hours"
 CONF_ROOM_SOURCE_B_FACTOR: Final = "room_source_b_factor"
 CONF_ROOM_SOURCE_B_RATED_KW: Final = "room_source_b_rated_kw"
 INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY), 60.0))
+INPUT_MAX_AGE_MINUTES.update({  # #4563 ground inlet, #4488 freq, #4495/#4487 daily prices
+    CONF_DHW_INLET_ENTITY: 1440.0, CONF_COMPRESSOR_FREQ_ENTITY: 30.0,
+    CONF_PV_EXPORT_PRICE_ENTITY: 26 * 60.0, CONF_GRID_FEE_ENTITY: 26 * 60.0,
+})
 
 # The limits above are for a source that polls: one seen re-reporting an
 # unchanged value, whose silence therefore means it stopped. A source that
@@ -1996,16 +2000,17 @@ INPUT_MAX_AGE_MINUTES.update(dict.fromkeys((CONF_ROOM_SOURCE_A_SURFACE_ENTITY, C
 # key keeps its polling limit, and tests/features.py names why for each.
 INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     **INPUT_MAX_AGE_MINUTES,
-    # Power, energy, daily fuel, house, mode, water, flow and COP hold steady while idle.
+    # Power, energy, daily fuel, house, mode, water, flow, COP, freq, inlet, prices and room-source power hold steady.
     **dict.fromkeys((
-        CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_HEAT_ENERGY_ENTITY,
-        CONF_HYBRID_SOURCE_COST_ENTITY, CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY,
-        CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY,
-        CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY,
-        CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
+        CONF_POWER_ENTITY, CONF_ENERGY_ENTITY, CONF_HEAT_ENERGY_ENTITY, CONF_HYBRID_SOURCE_COST_ENTITY,
+        CONF_HOUSE_POWER_ENTITY, CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
+        CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY,
+        CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY,
+        CONF_DHW_INLET_ENTITY, CONF_COMPRESSOR_FREQ_ENTITY, CONF_PV_EXPORT_PRICE_ENTITY,
+        CONF_GRID_FEE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY,
     ), math.inf),
-    # The room probe's own humidity channel: the room's quiet-store bound.
-    CONF_INDOOR_HUMIDITY_ENTITY: QUIET_STORE_MAX_AGE_MINUTES,
+    # Room humidity and room-source surfaces: the quiet-store bound.
+    **dict.fromkeys((CONF_INDOOR_HUMIDITY_ENTITY, CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_SURFACE_ENTITY), QUIET_STORE_MAX_AGE_MINUTES),
 }
 
 # Physical windows, degC, for every temperature key ``InputReader.read``
@@ -2021,6 +2026,7 @@ OUTDOOR_AIR_RANGE_C: Final = (-70.0, 70.0)
 # Water at the pressure a heating circuit or a store runs at: relief valves
 # open below 100, and a glycol circuit may run a little under zero.
 WATER_RANGE_C: Final = (-20.0, 100.0)
+DHW_INLET_RANGE_C: Final = (-5.0, 35.0)  # cold mains ground-temp bounds (#4563)
 # A floor circuit: screed limits its water to about 55 C, so the reset code
 # 85 is a fault there, where in a tank it is a hot tank.
 FLOOR_WATER_RANGE_C: Final = (-20.0, 60.0)
@@ -2032,7 +2038,7 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C, CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
     CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,
     CONF_BUFFER_ROOM_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,  # an outdoor buffer's air is outdoor air
-    CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C,
+    CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C, CONF_DHW_INLET_ENTITY: DHW_INLET_RANGE_C,
     **dict.fromkeys((
         CONF_DHW_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_MIXING_VALVE_TARGET_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY,
         CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,

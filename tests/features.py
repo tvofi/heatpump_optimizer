@@ -1032,14 +1032,13 @@ _np_fab_w = _np_fab(temperature=-5.0, wind_speed=1e6)
 _np_fab_ok = _np_fab(temperature=-5.0, wind_speed=3.0)
 R.check(
     "a fabricated forecast windows its source attributes too: an absurd "
-    "temperature falls to the 5.0 C fallback and an absurd wind to the "
-    "consumers' 0.0, while a healthy entity fabricates unchanged (D1-s2-02)",
-    len(_np_fab_t) == len(_np_fab_w) == len(_np_fab_ok) == 48
-    and {r["temperature"] for r in _np_fab_t} == {5.0}
+    "temperature fabricates nothing (no invented 5.0 C, #4492) and an absurd "
+    "wind falls to the consumers' 0.0; a healthy entity is unchanged (D1-s2-02)",
+    _np_fab_t == [] and len(_np_fab_w) == len(_np_fab_ok) == 48
     and {r["wind_speed"] for r in _np_fab_w} == {None}
     and {r["temperature"] for r in _np_fab_ok} == {-5.0}
     and {r["wind_speed"] for r in _np_fab_ok} == {3.0},
-    f"absurd T {_np_fab_t[0]!r}; absurd wind {_np_fab_w[0]!r}; "
+    f"absurd T {_np_fab_t[:1]!r}; absurd wind {_np_fab_w[0]!r}; "
     f"healthy {_np_fab_ok[0]!r}",
 )
 
@@ -24873,7 +24872,7 @@ _r10st_same = {
         "heat_pump_fault_entity", "heat_pump_defrost_entity", "heat_pump_online_entity",
         "heat_pump_backup_heater_entity", "heat_pump_dhw_booster_entity", "heat_pump_capacity_limited_entity",
         "heat_pump_duty_entity", "valve_outlet_temp_entity", "wood_tank_top_entity", "wood_tank_bottom_entity",
-        "external_heat_entity", "solar_radiation_entity", "room_source_a_surface_entity", "room_source_a_power_entity", "room_source_b_surface_entity", "room_source_b_power_entity"), "fails safe"),
+        "external_heat_entity", "solar_radiation_entity"), "fails safe"),
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     **dict.fromkeys(("pv_production_entity", "pv_forecast_entities"), "fails safe"),
     "buffer_room_temp_entity": "fails safe",  # stale: the configured tank-room number
@@ -29142,12 +29141,12 @@ R.check(
 )
 _g_istale = HeatPumpOptimizerCoordinator(
     FakeHass(
-        {"sensor.inlet": FakeState("12.0", last_updated=minutes_ago(60 * 48))}
+        {"sensor.inlet": FakeState("12.0", last_updated=minutes_ago(60 * 48 + 30), last_reported=minutes_ago(60 * 48))}
     ),
     FakeEntry(data={**_LC_DATA, "dhw_inlet_entity": "sensor.inlet"}),
 )
 R.check(
-    "a probe frozen for two days degrades to the seasonal model",
+    "a polled probe silent for two days degrades to the seasonal model (#4563)",
     _g_istale._model_corrections(_g_now43)["dhw_inlet_current"]
     == _g_istale._thermal_params.seasonal_inlet_temp(
         _g_now43.timetuple().tm_yday
@@ -44375,7 +44374,7 @@ def _ghc_coord(unit="K", lo=-20.0, hi=20.0, step=0.5, value="0", entity=_GHC_ENT
         attrs["min"] = lo
     if hi is not None:
         attrs["max"] = hi
-    hass = hass or _ghc_hass()
+    hass = hass or _ghc_hass({e: _ghc_state("0") for e in ("number.space_setpoint", "number.flaky")})  # stand-ins exist
     if value is not None:
         hass.states.set(_GHC_ENT, _ghc_state(value, unit=unit, attributes=attrs))
     cfg = {"tibber_token": "x", "weather_entity": "weather.home", **extra}
@@ -62700,8 +62699,8 @@ class _G5Capture(_g5_logging.Handler):
 
 
 def _g5_captured(run):
-    """Run ``run()`` and return the disinfection module's WARNING records."""
-    logger = _g5_logging.getLogger(_g5_dis.__name__)
+    """Run ``run()`` and return the integration's WARNING records (log_latch holds a failed write's)."""
+    logger = _g5_logging.getLogger(_g5_dis.__package__)
     capture = _G5Capture()
     logger.addHandler(capture)
     try:
@@ -62998,13 +62997,13 @@ _g5_rel(_g5_sw, {_G5_SWITCH: (None, "unavailable")})
 _g5_rel_unread = (list(_g5_svc.calls), list(_g5_sw.owned))
 _g5_rel(_g5_sw, {_G5_SWITCH: (True, None)})
 _g5_rel_on = (list(_g5_svc.calls), list(_g5_sw.owned))
+_g5_sw.owned = [_G5_SWITCH]  # owned again, and found off by someone else's hand
 _g5_rel(_g5_sw, {_G5_SWITCH: (False, None)})
 _g5_rel_off = (list(_g5_svc.calls), list(_g5_sw.owned))
 R.check(
-    "release of the configured owned switch: unavailable waits, on writes OFF, "
-    "off ends ownership without a write",
+    "release of the configured owned switch: unavailable waits, on writes OFF and ends it, off ends it unwritten",
     _g5_rel_unread == ([], [_G5_SWITCH])
-    and _g5_rel_on == ([("homeassistant", "turn_off", {"entity_id": _G5_SWITCH})], [_G5_SWITCH])
+    and _g5_rel_on == ([("homeassistant", "turn_off", {"entity_id": _G5_SWITCH})], [])
     and _g5_rel_off == (_g5_rel_on[0], []),
     f"unread={_g5_rel_unread} on={_g5_rel_on} off={_g5_rel_off}",
 )
@@ -64371,7 +64370,8 @@ R.check(
 )
 
 _p8_stale = _FakeHass(
-    {"sensor.inlet": FakeState("10", unit="°C", last_updated=datetime.now(UTC) - timedelta(days=2))}
+    {"sensor.inlet": FakeState("10", unit="°C", last_updated=datetime.now(UTC) - timedelta(days=3),
+                               last_reported=datetime.now(UTC) - timedelta(days=2))}
 )
 R.check(
     "and a stale, implausible or non-numeric inlet reading is refused",
@@ -67156,7 +67156,7 @@ def _r11ar_unit(stale_a=False, stale_b=False, entry_id=None):
     _r11ar_or.register_consumer("_r11ar_a", factory("number.a"), stale=stale_a)
     _r11ar_or.register_consumer("_r11ar_b", factory("number.b"), stale=stale_b)
     entry = _r11ar_Entry(data={}, entry_id=entry_id or f"r11ar_unit_{next(_R11AR_IDS)}")
-    return FakeHass(), entry, order
+    return FakeHass({"number.a": FakeState("0"), "number.b": FakeState("0")}), entry, order  # entities HA delivers to
 
 
 def _r11ar_unregister(*keys):
@@ -67528,7 +67528,7 @@ async def _r11ar_twice_scn(concurrent):
         writes.append(entity_id)
         await _r11ar_aio.sleep(0.01)
     _r11ar_or.register_consumer("_r11ar_slow", lambda _cfg: _r11ar_or.Restorer("number.slow", write, neutral=1.0))
-    hass, entry = FakeHass(), _r11ar_Entry(data={}, entry_id=f"r11ar_twice_{next(_R11AR_IDS)}")
+    hass, entry = FakeHass({"number.slow": FakeState("0")}), _r11ar_Entry(data={}, entry_id=f"r11ar_twice_{next(_R11AR_IDS)}")
     await _r11ar_or.async_arm(hass, entry, {}, "_r11ar_slow")
     if concurrent:
         sent = sum(await _r11ar_aio.gather(*(_r11ar_or.async_restore(hass, entry, {}, "mode_off") for _ in range(2))))
@@ -102177,9 +102177,9 @@ R.check(
 )
 
 
-def _rm_cycle(rooms=None, indoor_entity="sensor.indoor", tag=""):
+def _rm_cycle(rooms=None, indoor_entity="sensor.indoor", tag="", **extra):
     """One closed-loop cycle on the r9f12 rig: (payload, coordinator)."""
-    cfg = dict(_r9f12_seed_cfg, indoor_temp_entity=indoor_entity)
+    cfg = dict(_r9f12_seed_cfg, indoor_temp_entity=indoor_entity, **extra)
     hass = FakeHass()
     hass.bus.async_fire = lambda *_a, **_k: None
     hass.states.set("sensor.indoor", FakeState("19.6", unit="°C"))
@@ -102239,7 +102239,7 @@ R.check(
 def _rm_displace(cmd):
     """The coordinator's ECL110 displace read after one more state update, the
     action carrying ``cmd`` as its displace (None: no displace key at all)."""
-    _, coord = _rm_cycle(tag=f"displace_{cmd}")
+    _, coord = _rm_cycle(tag=f"displace_{cmd}", ecl110_displace_set_topic="ecl/set")  # commanded (#4589)
     coord._ecl110_current_displace = -1.25
     action = {k: v for k, v in coord._current_action.items() if k != "displace_value"}
     coord._current_action = action if cmd is None else {**action, "displace_value": cmd}

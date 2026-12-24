@@ -3687,4 +3687,600 @@ R.check(
     all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
 )
 
+
+# D16-k3-2 (#4400): Home Assistant's entity services skip an unavailable entity
+# (``inputs.delivers_to``), so a restore or a release sent while its target reads
+# unavailable changes nothing. Neither may count as landed: the key stays armed,
+# latched, and the next cycle sends it. A target that is no entity (the ECL110
+# MQTT topic) has no state to read and lands on its own answer, as before.
+from heatpump_optimizer import heat_curve as _ud_hc  # noqa: E402
+from heatpump_optimizer import off_restore as _ud_or  # noqa: E402
+
+_UD_SENT: list = []
+
+
+async def _ud_send(_hass, entity_id, value):
+    _UD_SENT.append((entity_id, value))
+
+
+_ud_or.register_consumer("t4400_base", lambda _c: _ud_or.Restorer(
+    "number.ud_base", _ud_send, baseline_of=lambda h, e: float(h.states.get(e).state)), _ud_send)
+_ud_or.register_consumer("t4400_neutral", lambda _c: _ud_or.Restorer("switch.ud_neutral", _ud_send, neutral=1.0))
+
+
+async def _ud_restore(dropout: bool, keys=("t4400_base", "t4400_neutral")):
+    """Arm each key, the targets unavailable for one restore where ``dropout``, then back for a second."""
+    _UD_SENT.clear()
+    hass = FakeHass({"number.ud_base": FakeState("70"), "switch.ud_neutral": FakeState("on")})
+    entry = FakeEntry(entry_id=f"ud_{dropout}_{len(keys)}")
+    for key in keys:
+        await _ud_or.async_arm(hass, entry, {}, key)
+    hass.states.set("number.ud_base", FakeState("unavailable" if dropout else "45"))
+    hass.states.set("switch.ud_neutral", FakeState("unavailable" if dropout else "off"))
+    first = await _ud_or.async_restore(hass, entry, {}, "off")
+    armed_between, sent_between = _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
+    hass.states.set("number.ud_base", FakeState("45"))
+    hass.states.set("switch.ud_neutral", FakeState("off"))
+    second = await _ud_or.async_restore(hass, entry, {}, "off")
+    return first, armed_between, sent_between, second, _ud_or.diagnostics(entry)["armed"], list(_UD_SENT)
+
+
+_ud_drop = _asyncio.run(_ud_restore(True))
+_ud_null = _asyncio.run(_ud_restore(False))
+R.check(
+    "a restore to an unavailable entity is not landed: both keys stay armed and the next cycle sends "
+    "the baseline and the neutral (D16-k3-2); null: available, both land at once",
+    _ud_drop[0] == 0 and _ud_drop[1] == ["t4400_base", "t4400_neutral"] and _ud_drop[2] == []
+    and _ud_drop[3] == 2 and _ud_drop[4] == [] and sorted(_ud_drop[5]) == [("number.ud_base", 70.0),
+                                                                           ("switch.ud_neutral", 1.0)]
+    and _ud_null[0] == 2 and _ud_null[1] == [],
+    f"dropout={_ud_drop} null={_ud_null}",
+)
+
+
+async def _ud_topic():
+    """The ECL110 topic consumer, no entity behind its id: its neutral lands on the publish's answer."""
+    hass = FakeHass({})
+    entry = FakeEntry(entry_id="ud_topic")
+    cfg = SimpleNamespace(ecl110_displace_set_topic="ecl110/displace/set", ecl110_command_topic=None,
+                          ecl110_mqtt_qos=0, ecl110_mqtt_retain=False)
+    await _ud_or.async_arm(hass, entry, cfg, _ud_hc.MQTT_CONSUMER)
+    landed = await _ud_or.async_restore(hass, entry, cfg, "off")
+    return landed, _ud_or.diagnostics(entry)["armed"], [d.get("topic") for _dm, _s, d in hass.services.calls]
+
+
+_ud_t = _asyncio.run(_ud_topic())
+R.check("the ECL110 topic restore, no entity to read, lands on its publish as before",
+        _ud_t == (1, [], ["ecl110/displace/set"]), str(_ud_t))
+
+
+async def _ud_release(state: str):
+    """The arbiter's release write of the DHW set-point to a target reading ``state``; the step's write alike."""
+    coord = _PaCoord(_PA_TUYA)
+    coord.hass.states.set("number.dhw_set", FakeState(state, attributes={"min": 40, "max": 63}))
+    inp, now = coord.arbiter_inputs(), _PA_T0
+    released = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now, release=True)
+    stepped = await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, now)
+    return released, stepped
+
+
+_ud_rel = {s: _asyncio.run(_ud_release(s)) for s in ("unavailable", "53")}
+R.check(
+    "a release write to an unavailable entity stays owed (False); the step's own write to it is skipped as "
+    "before (True); null: available, the release lands",
+    _ud_rel["unavailable"] == (False, True) and _ud_rel["53"][0] is True, str(_ud_rel),
+)
+
+# D16-k3-5 (#4412): a disinfection switch release whose turn_off read back off
+# updates _readings and removes the switch from owned immediately, so a second
+# release before observe() sends no duplicate turn_off.
+import logging as _da_logging  # noqa: E402
+from datetime import datetime as _da_dt, timedelta as _da_td  # noqa: E402
+from heatpump_optimizer import disinfection as _da_dis  # noqa: E402
+from heatpump_optimizer.const import DHW_DISINFECTION_LOST_MINUTES as _DA_LOST_M  # noqa: E402
+
+
+def _da_log_capture(fn):
+    """Run ``fn``; return (result, [(levelno, text), ...]) for heatpump_optimizer."""
+    recs = []
+
+    class _Cap(_da_logging.Handler):
+        def emit(self, record):
+            recs.append((record.levelno, record.getMessage()))
+
+    log = _da_logging.getLogger("heatpump_optimizer")
+    cap, prev = _Cap(_da_logging.INFO), log.level
+    log.addHandler(cap)
+    log.setLevel(_da_logging.INFO)
+    try:
+        out = fn()
+    finally:
+        log.removeHandler(cap)
+        log.setLevel(prev)
+    return out, recs
+
+
+class _DaFakeSvc:
+    def __init__(self, state="off"):
+        self.state, self.calls, self.fail, self.stick = state, [], None, False
+
+    def read_state(self, _entity_id):
+        return self.state
+
+    async def __call__(self, domain, service, data=None, **_kw):
+        self.calls.append((domain, service, data.get("entity_id")))
+        if self.fail is not None:
+            raise self.fail
+        if not self.stick:
+            self.state = "on" if service == "turn_on" else "off"
+
+
+_da_t0 = _da_dt(2026, 12, 1, 12, 0, tzinfo=UTC)
+_da_svc = _DaFakeSvc("off")
+_da_sw = _da_dis.DisinfectionSwitch(
+    {"dhw_disinfection_switch_entity": "switch.dis", "dhw_disinfection_mode": "control"},
+    _da_svc, _da_svc.read_state,
+)
+_asyncio.run(_da_sw.turn_on(dhw_blocked=False))
+_da_sw._readings["switch.dis"] = (True, None)
+_asyncio.run(_da_sw.release(_da_t0))
+_da_owned_after = list(_da_sw.owned)
+_da_readings_after = _da_sw._readings.get("switch.dis")
+_asyncio.run(_da_sw.release(_da_t0 + _da_td(minutes=1)))
+_da_offs = [c for c in _da_svc.calls if c[1] == "turn_off"]
+_da_null_svc = _DaFakeSvc("off")
+_da_null_sw = _da_dis.DisinfectionSwitch(
+    {"dhw_disinfection_switch_entity": "switch.dis", "dhw_disinfection_mode": "control"},
+    _da_null_svc, _da_null_svc.read_state,
+)
+_asyncio.run(_da_null_sw.release(_da_t0))
+R.check(
+    "disinfection release reading back off updates _readings and drops owned immediately (no double turn_off); "
+    "null: unowned switch sends 0 writes (#4412)",
+    len(_da_offs) == 1 and _da_owned_after == [] and _da_readings_after == (False, None)
+    and _da_null_svc.calls == [],
+    f"offs={_da_offs} owned={_da_owned_after} readings={_da_readings_after} null={_da_null_svc.calls}",
+)
+
+
+# D1-k3-5 (#4499): actuator write errors log once per transition via log_held
+# and clear on success (plus dr-4 ERROR severity and dr-5 lost drop clear).
+async def _lf_mode_seq():
+    hass = FakeHass({"select.hp_mode": FakeState("DHW", attributes={"options": ["DHW", "Heating"]})})
+    real, state = hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("mode timeout")
+        return await real(domain, service, data, **kw)
+
+    hass.services.async_call = call
+    for _ in range(6):
+        await _ca_pm.write_mode(hass, "select.hp_mode", "heat")
+    state["fail"] = False
+    ok = await _ca_pm.write_mode(hass, "select.hp_mode", "heat")
+    state["fail"] = True
+    await _ca_pm.write_mode(hass, "select.hp_mode", "heat")
+    return ok
+
+
+_, _lf_mode_recs = _da_log_capture(lambda: _asyncio.run(_lf_mode_seq()))
+_lf_mode_warns = [t for lvl, t in _lf_mode_recs if lvl >= _da_logging.WARNING and "Writing" in t]
+_, _lf_mode_null = _da_log_capture(lambda: _asyncio.run(_ca_pm.write_mode(
+    FakeHass({"select.hp_mode": FakeState("DHW", attributes={"options": ["DHW", "Heating"]})}),
+    "select.hp_mode", "heat",
+)))
+R.check(
+    "pump_mode.write_mode logs once across 6 failures, clears on success, and warns again on recurrence; "
+    "null: accepting write logs 0 (#4499)",
+    len(_lf_mode_warns) == 2 and not [t for lvl, t in _lf_mode_null if lvl >= _da_logging.WARNING],
+    f"warns={_lf_mode_warns} null={_lf_mode_null}",
+)
+
+
+async def _lf_supply_seq():
+    hass = FakeHass({"switch.hp": FakeState("on")})
+    entry = FakeEntry(entry_id="lf_supply")
+    real, state = hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("supply down")
+        return await real(domain, service, data, **kw)
+
+    hass.services.async_call = call
+    for _ in range(6):
+        await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
+    state["fail"] = False
+    await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
+    state["fail"] = True
+    await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
+
+
+_, _lf_sup_recs = _da_log_capture(lambda: _asyncio.run(_lf_supply_seq()))
+_lf_sup_errs = [t for lvl, t in _lf_sup_recs if lvl == _da_logging.ERROR and "toggling heat pump switch" in t]
+_, _lf_sup_null = _da_log_capture(lambda: _asyncio.run(
+    _ca_pa.switch_supply(FakeHass({"switch.hp": FakeState("on")}), FakeEntry(entry_id="lf_sup_ok"),
+                         {}, "switch.hp", True, "step")
+))
+R.check(
+    "pump_arbiter.switch_supply logs ERROR once across 6 failures, clears on success, re-logs on recurrence (dr-4); "
+    "null: accepting write logs 0 (#4499)",
+    len(_lf_sup_errs) == 2 and not [t for lvl, t in _lf_sup_null if lvl >= _da_logging.WARNING],
+    f"errs={_lf_sup_errs} recs={_lf_sup_recs} null={_lf_sup_null}",
+)
+
+
+async def _lf_write_seq():
+    coord = _PaCoord(_PA_TUYA)
+    coord.hass.states.set("number.dhw_set", FakeState("50", attributes={"min": 40, "max": 63}))
+    real, state = coord.hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("dhw refused")
+        return await real(domain, service, data, **kw)
+
+    coord.hass.services.async_call = call
+    inp = coord.arbiter_inputs()
+    for _ in range(6):
+        await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, _PA_T0)
+    state["fail"] = False
+    await _ca_pa._write(coord, inp, "dhw_setpoint", 48.0, _PA_T0)
+    state["fail"] = True
+    await _ca_pa._write(coord, inp, "dhw_setpoint", 49.0, _PA_T0)
+
+
+_, _lf_wr_recs = _da_log_capture(lambda: _asyncio.run(_lf_write_seq()))
+_lf_wr_warns = [t for lvl, t in _lf_wr_recs if lvl >= _da_logging.WARNING and "Pump duty: writing" in t]
+R.check(
+    "pump_arbiter._write logs once across 6 failures, clears on success, re-warns on recurrence (#4499)",
+    len(_lf_wr_warns) == 2,
+    f"warns={_lf_wr_warns}",
+)
+
+
+async def _lf_mqtt_seq():
+    hass = FakeHass({})
+    real, state = hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"]:
+            raise RuntimeError("broker down")
+        return await real(domain, service, data, **kw)
+
+    hass.services.async_call = call
+    for _ in range(6):
+        await _ud_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {})
+    state["fail"] = False
+    await _ud_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {})
+    state["fail"] = True
+    await _ud_hc.publish_ecl110_topics(hass, "ecl/set", "ecl/cmd", 0, False, 1, {})
+
+
+_, _lf_mq_recs = _da_log_capture(lambda: _asyncio.run(_lf_mqtt_seq()))
+_lf_mq_errs = [t for lvl, t in _lf_mq_recs if lvl == _da_logging.ERROR and "ECL110" in t]
+_, _lf_mq_null = _da_log_capture(lambda: _asyncio.run(
+    _ud_hc.publish_ecl110_topics(FakeHass({}), "ecl/set", "ecl/cmd", 0, False, 1, {})
+))
+R.check(
+    "heat_curve.publish_ecl110_topics logs ERROR once per topic across 6 failures, clears on success, re-logs "
+    "on recurrence; null: accepting publish logs 0 (#4499)",
+    len(_lf_mq_errs) == 4 and not [t for lvl, t in _lf_mq_null if lvl >= _da_logging.WARNING],
+    f"errs={_lf_mq_errs} null={_lf_mq_null}",
+)
+
+
+async def _lf_dis_seq():
+    svc = _DaFakeSvc("off")
+    sw = _da_dis.DisinfectionSwitch(
+        {"dhw_disinfection_switch_entity": "switch.dl", "dhw_disinfection_mode": "control"},
+        svc, svc.read_state,
+    )
+    svc.fail = RuntimeError("switch offline")
+    for _ in range(6):
+        await sw._write("switch.dl", "turn_on")
+    svc.fail, svc.stick = None, True
+    for _ in range(6):
+        await sw._write("switch.dl", "turn_on")
+    svc.stick = False
+    await sw._write("switch.dl", "turn_on")
+    svc.fail = RuntimeError("switch offline")
+    await sw._write("switch.dl", "turn_off")
+    # dr-5: moving owned switch to lost clears its latch so a returning switch warns again.
+    sw.owned = ["switch.dl"]
+    sw._readings["switch.dl"] = (None, "missing_entity")
+    await sw.release(_da_t0)
+    await sw.release(_da_t0 + _da_td(minutes=_DA_LOST_M))
+    lost_ok = sw.lost == ["switch.dl"]
+    svc.state = "on"
+    await sw._write("switch.dl", "turn_off")
+    return lost_ok
+
+
+_lf_dis_lost, _lf_dis_recs = _da_log_capture(lambda: _asyncio.run(_lf_dis_seq()))
+_lf_dis_warns = [t for lvl, t in _lf_dis_recs if lvl >= _da_logging.WARNING and ("Could not" in t or "did not read back" in t)]
+R.check(
+    "DisinfectionSwitch._write logs once per transition (raise -> read-back -> success -> raise -> lost -> raise, dr-5) "
+    "(#4499)",
+    _lf_dis_lost and len(_lf_dis_warns) == 4,
+    f"lost={_lf_dis_lost} warns={_lf_dis_warns}",
+)
+
+R.section("R12-SEAM-actuation-release: displace hand-back, step-tail retry, unconfigured displace (#4399, #4409, #4589)")
+import asyncio as _rb_asyncio  # noqa: E402
+from harness import FakeEntry as _rb_entry, FakeHass as _rb_hass  # noqa: E402
+from heatpump_optimizer import boost as boost_mod, pump_arbiter as _rb_pa, sensor as _sa_sensor  # noqa: E402
+from heatpump_optimizer.const import CONF_ECL110_DISPLACE_SET_TOPIC as _rb_set_key  # noqa: E402
+from plants import _rb_coord  # noqa: E402
+from heatpump_optimizer.freq_control import FREQ_MIN_SAMPLES as _r4409_samples  # noqa: E402
+
+# D16-k1-3 / D16-k3-4 (#4399): both heat-curve consumers hand back on stale plans.
+from heatpump_optimizer import climate as _hc_climate  # noqa: E402
+from heatpump_optimizer import heat_curve as _hc_mod  # noqa: E402
+from heatpump_optimizer import off_restore as _hc_or  # noqa: E402
+
+
+async def _r4399_run(stale: bool):
+    ent = "number.hc4399"
+    hass = _rb_hass({ent: FakeState("0", unit="K", attributes={"step": 0.5, "min": -20.0, "max": 20.0})})
+    entry = _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                            "heat_curve_displace_entity": ent, _rb_set_key: "ecl110/4399/set"},
+                      entry_id=f"r4399_{stale}")
+    c = Coord(hass, entry)
+    await c.async_publish_ecl110_command(2.0, True)
+    hass.services.calls.clear()
+    await _hc_or.async_cycle(hass, entry, c.effective_config, False, stale)
+    return (
+        [d["value"] for _dom, s, d in hass.services.calls if s == "set_value"],
+        [d["payload"] for dom, s, d in hass.services.calls if (dom, s) == ("mqtt", "publish")],
+    )
+
+
+_r4399_stale = _rb_asyncio.run(_r4399_run(True))
+_r4399_fresh = _rb_asyncio.run(_r4399_run(False))
+R.check(
+    "stale plan hands back both heat-curve entity and MQTT topic to 0; null: fresh plan writes nothing (#4399)",
+    _hc_mod.CONSUMER in _hc_or._STALE and _hc_mod.MQTT_CONSUMER in _hc_or._STALE
+    and _r4399_stale == ([0.0], ["0"]) and _r4399_fresh == ([], []),
+    f"stale={_r4399_stale} fresh={_r4399_fresh} set={sorted(_hc_or._STALE)}",
+)
+
+
+# D6-s6-02 (#4399): the stored kind goes back to the baseline it captured, not to 0.
+async def _r4399_stored(stale: bool):
+    ent = "number.hc4399_stored"
+    attrs = {"step": 0.5, "min": 5.0, "max": 35.0}
+    hass = _rb_hass({ent: FakeState("20.0", unit="°C", attributes=attrs)})
+    entry = _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                            "heat_curve_displace_entity": ent, "heat_curve_target_kind": "persistent"},
+                      entry_id=f"r4399_stored_{stale}")
+    c = Coord(hass, entry)
+    await c.async_publish_ecl110_command(3.0, True)
+    hass.states.set(ent, FakeState("23.0", unit="°C", attributes=attrs))
+    await _hc_or.async_cycle(hass, entry, c.effective_config, False, stale)
+    return [float(d["value"]) for _dom, s, d in hass.services.calls if s == "set_value"]
+
+
+_r4399_kept = {stale: _rb_asyncio.run(_r4399_stored(stale)) for stale in (True, False)}
+R.check(
+    "a stored heat-curve entity displaced from 20 to 23 is written back to 20 on a stale plan; null: a fresh "
+    "plan leaves it at 23 (#4399, D6-s6-02)",
+    _r4399_kept == {True: [23.0, 20.0], False: [23.0]},
+    f"{_r4399_kept!r}",
+)
+
+
+# D16-k2-5 / D16-k2-6 (#4409, plus #4499 dr-4 freq ERROR latch): step-tail retries
+# failed frequency and valve writes without leaving step_pending stuck on healthy steps.
+import logging as _r4409_log  # noqa: E402
+
+
+async def _r4409_freq():
+    c = _rb_coord({"number.freq": FakeState("45", attributes={"min": 20.0, "max": 120.0})},
+                  compressor_freq_entity="number.freq", freq_control_mode="control")
+    c._measured_power = 2.0
+    c._current_action = {"power": 1.5, "dhw_power": 0.5}
+    for _ in range(_r4409_samples + 1):
+        c._freq_map.observe(45.0, 2.0, 20.0, 120.0)
+    c._freq_last_write = None
+    boost_mod.adopt_plan(c, {"power": 1.5, "dhw_power": 0.5})
+    real, state = c.hass.services.async_call, {"fail": True}
+    recs = []
+
+    class _Cap(_r4409_log.Handler):
+        def emit(self, record):
+            recs.append((record.levelno, record.getMessage()))
+
+    log = _r4409_log.getLogger("heatpump_optimizer")
+    cap, prev = _Cap(_r4409_log.INFO), log.level
+    log.addHandler(cap)
+    log.setLevel(_r4409_log.INFO)
+    try:
+        async def call(domain, service, data=None, **kw):
+            if state["fail"] and service == "set_value":
+                raise RuntimeError("freq offline")
+            return await real(domain, service, data, **kw)
+
+        c.hass.services.async_call = call
+        r_fail = [await c._command_frequency() for _ in range(6)]
+        await c._actuate_plan()
+        pend_fail = _rb_pa.state_for(c).step_pending
+        state["fail"] = False
+        pend_ok = await c._async_step_tail()
+        state["fail"] = True
+        c._freq_last_write = None
+        c._freq_watchdog.commanded = None
+        r_again = await c._command_frequency()
+    finally:
+        log.removeHandler(cap)
+        log.setLevel(prev)
+    errs = [t for lvl, t in recs if lvl == _r4409_log.ERROR and "compressor frequency" in t]
+    return r_fail, pend_fail, pend_ok, r_again, len(errs)
+
+
+_r4409_f = _rb_asyncio.run(_r4409_freq())
+R.check(
+    "_command_frequency raise returns True, _actuate_plan keeps step_pending=True until landed, "
+    "and ERROR logs once per episode (#4409, #4499 dr-4)",
+    _r4409_f[0] == [True] * 6 and _r4409_f[1] is True and _r4409_f[2] is False
+    and _r4409_f[3] is True and _r4409_f[4] == 2,
+    repr(_r4409_f),
+)
+
+
+async def _r4409_valve():
+    c = _rb_coord(
+        {"number.v": FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0})},
+        mixing_valve_mode="smart_write", mixing_valve_write_entity="number.v", mixing_valve_target=24.0,
+    )
+    c._current_action = {"mode": "heat", "valve_target": 24.0}
+    real, state = c.hass.services.async_call, {"fail": True}
+
+    async def call(domain, service, data=None, **kw):
+        if state["fail"] and service == "set_value":
+            raise RuntimeError("valve offline")
+        return await real(domain, service, data, **kw)
+
+    c.hass.services.async_call = call
+    fail_tail = await c._async_step_tail()
+    state["fail"] = False
+    ok_tail = await c._async_step_tail()
+    return fail_tail, ok_tail
+
+
+_r4409_v = _rb_asyncio.run(_r4409_valve())
+R.check(
+    "_command_valve_target failure sets step_tail pending=True; null: healthy write returns False (#4409)",
+    _r4409_v == (True, False),
+    repr(_r4409_v),
+)
+
+
+async def _r4409_unavailable(start):
+    """(step_pending, valve writes) after a cycle's actuation, then after each of two tails with the valve back."""
+    c = _rb_coord(
+        {"number.v": FakeState(start, unit="°C", attributes={"min": 15.0, "max": 35.0})},
+        mixing_valve_mode="smart_write", mixing_valve_write_entity="number.v", mixing_valve_target=24.0,
+    )
+    held = _rb_pa.state_for(c)
+    held.step_pending = True
+    boost_mod.adopt_plan(c, {"mode": "heat", "valve_target": 24.0})
+    out = []
+    for run in (c._actuate_plan, c._async_step_tail, c._async_step_tail):
+        await run()
+        out.append((held.step_pending, sum(s == "set_value" for _, s, _d in c.hass.services.calls)))
+        c.hass.states.set("number.v", FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0}))
+    return out
+
+
+_r4409_u = {start: _rb_asyncio.run(_r4409_unavailable(start)) for start in ("unavailable", "22")}
+R.check(
+    "a cycle that meets an unavailable valve books no write: step_pending is the tail's own answer, and the next tail "
+    "sends the target once; null: an available valve is written by the cycle and not again (class P11, #3800)",
+    _r4409_u == {"unavailable": [(False, 0), (False, 1), (False, 1)], "22": [(False, 1), (False, 1), (False, 1)]},
+    f"{_r4409_u!r}",
+)
+
+
+async def _r4409_gate(**extra):
+    """(answer, valve writes) of one ``_command_valve_target`` on a valve that takes writes."""
+    c = _rb_coord(
+        {"number.v": FakeState("22", unit="°C", attributes={"min": 15.0, "max": 35.0})},
+        **{"mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.v",
+           "mixing_valve_target": 24.0, **extra},
+    )
+    c._current_action = {"mode": "heat", "valve_target": 24.0}
+    find = c.hass.states.get
+
+    def get(entity_id):
+        return find(entity_id.lower())  # Home Assistant's own first step, which refuses a missing id
+
+    c.hass.states.get = get
+    answer = await c._command_valve_target()
+    return answer, sum(s == "set_value" for _, s, _d in c.hass.services.calls)
+
+
+_r4409_gates = {name: _rb_asyncio.run(_r4409_gate(**extra)) for name, extra in {
+    "written by hand": {"mixing_valve_mode": "manual"},
+    "one zone, flow target": {"mixing_valve_write_target_kind": "flow"},
+    "no entity": {"mixing_valve_write_entity": None},
+    "smart_write": {},
+}.items()}
+R.check(
+    "a valve outside smart_write, a flow target in a one-zone home, or no valve entity, is neither written nor owed a retry; "
+    "null control: the same valve in smart_write is written once (#4409)",
+    _r4409_gates == {"written by hand": (False, 0), "one zone, flow target": (False, 0),
+                     "no entity": (False, 0), "smart_write": (False, 1)},
+    f"{_r4409_gates!r}",
+)
+
+
+# D12-k2-2 / D12-k3-3 (#4589): unconfigured or state-topic-only installs publish
+# no displace, keep ecl110_* attribute keys as None, and gate ECL110DisplaceSensor.
+async def _r4589_check(**extra):
+    c = Coord(
+        _rb_hass({}), _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home", **extra},
+                                entry_id=f"r4589_{'_'.join(sorted(extra)) or 'min'}")
+    )
+    c._current_action = {"mode": "heat", "displace_value": 2.0, "heat_pump_on": True}
+    c._optimization_result = None
+    c.data = c._build_data_dict()
+    pub = await _hc_mod.publish(c.hass, c.entry, c.effective_config, 2, {"command": {"displace": 2}})
+    armed = _hc_or.diagnostics(c.entry)["armed"]
+    clim = _hc_climate.HeatPumpOptimizerClimate(c, c.entry)
+    act = _sa_sensor.HeatPumpActionSensor(c, c.entry)
+    disp = _sa_sensor.ECL110DisplaceSensor(c, c.entry)
+    eff = _sa_sensor.ECL110EffectiveDisplaceSensor(c, c.entry)
+    return (
+        pub, armed,
+        clim.extra_state_attributes["ecl110_displace"],
+        clim.extra_state_attributes["ecl110_effective_displace"],
+        act.extra_state_attributes["ecl110_displace"],
+        disp.available, eff.available,
+        "ecl110_displace" in clim.extra_state_attributes,
+        "ecl110_effective_displace" in clim.extra_state_attributes,
+        "ecl110_displace" in act.extra_state_attributes,
+    )
+
+
+_r4589_min = _rb_asyncio.run(_r4589_check())
+_r4589_state_only = _rb_asyncio.run(_r4589_check(ecl110_state_topic="ecl/state"))
+_r4589_cfg = _rb_asyncio.run(_r4589_check(**{_rb_set_key: "ecl/set"}))
+_r4589_off_cfg = _rb_coord(heat_curve_displace_entity="number.hc").effective_config
+_r4589_off_ent = _rb_asyncio.run(_hc_mod.publish(
+    _rb_hass({}), _rb_entry(entry_id="r4589_off"), _r4589_off_cfg, 0, {}, mode_off=True,
+))
+R.check(
+    "unconfigured and state-topic-only installs return False from publish, keep ecl110_* keys as None, and "
+    "keep ECL110DisplaceSensor unavailable while retaining read-back sensor; null: configured returns values (#4589)",
+    _r4589_min == (False, [], None, None, None, False, False, True, True, True)
+    and _r4589_state_only == (False, [], None, None, None, False, True, True, True, True)
+    and _r4589_cfg[0] is True and _r4589_cfg[2] == 2.0 and _r4589_cfg[4] == 2.0 and _r4589_cfg[5] is True
+    and _r4589_off_ent is False,
+    f"min={_r4589_min} st={_r4589_state_only} cfg={_r4589_cfg} off_ent={_r4589_off_ent}",
+)
+
+# Also verify _update_current_state skips update_ecl110_displace_state when not commanded (#4589).
+async def _r4589_update_guard(**extra):
+    c = Coord(
+        _rb_hass({"sensor.in": FakeState("21"), "sensor.out": FakeState("5")}),
+        _rb_entry(data={"tibber_token": "x", "weather_entity": "weather.home",
+                        "indoor_temp_entity": "sensor.in", "outdoor_temp_entity": "sensor.out", **extra},
+                  entry_id=f"r4589u_{'_'.join(sorted(extra)) or 'none'}"),
+    )
+    c._current_action = {"mode": "heat", "displace_value": 3.0}
+    c._ecl110_current_displace = 0.0
+    await c._update_current_state()
+    return c._ecl110_current_displace
+
+
+_r4589_ug_off = _rb_asyncio.run(_r4589_update_guard(ecl110_state_topic="ecl/state"))
+_r4589_ug_on = _rb_asyncio.run(_r4589_update_guard(**{_rb_set_key: "ecl/set"}))
+R.check(
+    "_update_current_state skips update_ecl110_displace_state on state-topic-only; null: configured updates (#4589)",
+    _r4589_ug_off == 0.0 and _r4589_ug_on == 3.0,
+    f"off={_r4589_ug_off} on={_r4589_ug_on}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
