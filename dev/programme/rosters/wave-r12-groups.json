@@ -6989,7 +6989,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "commit": "c5f7feb5d66f9d74a1dc840311f0cd9e0764348d",
     "last_step": null,
