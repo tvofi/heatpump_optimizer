@@ -34,3 +34,4 @@
 1798084834 CKPT entities found one real red (log flood in the parse): fixed; 38 closures merged; last runs, then code+body push snapshot 65ad3419b9d8
 1798085308 HB alive
 1798085812 CKPT handoff/r12-fix-nzone-schema is ca6960e5ec2e94eb214b86d15866045b3ddac130 (561637d9 + the log-flood repair: parse silent, one WARNING at setup, test drives the real setup + all 38 closures). Its body is being published by body_push now. I pushed it before I saw that seat fix-nzone-schema-r2 repairs the same finding on 561637d9 at handoff/r12-fix-nzone-schema-r2: two divergent heads, pick ONE. I will not move mine again. snapshot a9fd5653580b
+1798085857 INBOX acked through 3
