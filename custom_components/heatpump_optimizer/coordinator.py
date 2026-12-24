@@ -1146,8 +1146,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
     if params.nzone_active:
         since = interval or _space_interval(coord, opening, opened_at, planned=True)
         end = since and await _replay_fabric(coord, since, _interval_measured_heat_kw(coord), "Zone groups")
-        ctx.publish(coord, state := zone_learning.carried(params, ctx._current_state, end, zone_learning.watch_of(coord, params).read))
-        coord._last_house_sample = replace(state)
+        coord._last_house_sample = zone_learning.carried(params, ctx._current_state, end, zone_learning.watch_of(coord, params).read)
         return interval and interval._replace(replayed=end)
     if opening is not None and params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
         interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
@@ -1181,7 +1180,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None, in
     loss (#2499). No usable reading, or past the learners' sample window:
     the plan's prediction. Zone groups' slabs are carried already.
     """
-    if (carried := zone_learning.house_slab_c((ctx := _ctx_of(coord))._thermal_params, ctx._current_state)) is not None:
+    if (carried := zone_learning.house_slab_c(_ctx_of(coord)._thermal_params, coord._last_house_sample)) is not None:
         return carried
     since = _space_interval(coord, prior_at and slab_prior(prior, interval), prior_at)
     if since is not None and (state := await _replay_interval(
@@ -5265,13 +5264,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._house_heat_loss_samples % 10 == 0:
             await self._async_save_thermal_learning()
         return clean
-    async def _async_learn_interval(self, prior: ThermalState, *, slab_unsensed: bool) -> float | None:
-        """The elapsed interval's learners; the slab seed.
+    async def _async_learn_interval(self, prior: ThermalState, *, slab_unsensed: bool) -> dict[str, Any]:
+        """The elapsed interval's learners; the state's fields the replays seed, by name.
 
         The interval is closed once, before either fabric learner (``FabricInterval``,
         #2249); closing it advances the baseline, so its time is read first.
-        ``slab_unsensed``: the slab advanced from ``prior`` (`_propagated_slab`), else
-        ``None``. A heat counter's span folds last, on every learner's gates (#2261).
+        ``slab_unsensed``: the slab advanced from ``prior`` (`_propagated_slab`); with
+        zone groups, what no thermometer gives of them. A heat counter's span folds last, on every learner's gates (#2261).
         """
         prior_at, opening = self._last_house_sample_time, self._last_house_sample
         interval = await _closed_carrying_lower_zone(self)
@@ -5288,7 +5287,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._cop_samples // 10 != cop_samples_before // 10:  # a release can fold several
             await self._async_save_thermal_learning()
         await boost.persist_room_source(self, self.effective_config, throttle=True)
-        return await _propagated_slab(self, prior, prior_at, interval) if slab_unsensed else None
+        slab = await _propagated_slab(self, prior, prior_at, interval) if slab_unsensed else None
+        return zone_learning.carry(_ctx_of(self)._thermal_params, self._last_house_sample, slab)
 
     def _check_pump_mode_expired(self) -> None:
         """Say so when the mode entity has gone quiet long enough to stop acting.
@@ -6070,16 +6070,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 dt_util.now(), _ctx_of(self)._current_state, _ctx_of(self)._thermal_params)
             _ctx_of(self).publish(self, slab_temperature=first_seed)
         # The fabric model refined by how the interval went: last, on the full state.
-        seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
+        seeds = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
-        state = replace(_ctx_of(self)._current_state)
+        state = replace(_ctx_of(self)._current_state, **seeds)
         # Update ECL110 effective displace state (PID/PI lag approximation), by the time since the last cycle
         lag_hours = heat_curve.lag_hours(self.entry, dt_util.now(), ctx._config.optimization_interval)
         if (displace_cmd := self._current_action.get("displace_value")) is not None and heat_curve.commanded(ctx._config):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), lag_hours)
 
-        if not slab_sensed and seed is not None:
-            state.slab_temperature = seed
         _ctx_of(self).publish(self, state)
         await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         self._refresh_model_corrections()

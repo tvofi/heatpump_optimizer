@@ -235,9 +235,17 @@ def carried(params: ThermalParameters, state: ThermalState, end: ThermalState | 
         zone_temperatures=tuple(float(own if ok else model) for own, model, ok in zip(air, end.zone_temperatures, read)))
 
 
-def house_slab_c(params: ThermalParameters, state: ThermalState) -> float | None:
+def carry(params: ThermalParameters, baseline: ThermalState | None, slab: float | None) -> dict[str, Any]:
+    """The state's fields the interval's replays give: the unsensed house ``slab``, and the zone groups' as carried in ``baseline``."""
+    fields: dict[str, Any] = {} if slab is None else {"slab_temperature": slab}
+    if params.nzone_active and baseline is not None:
+        fields |= {"zone_temperatures": baseline.zone_temperatures, "zone_slab_temperatures": baseline.zone_slab_temperatures}
+    return fields
+
+
+def house_slab_c(params: ThermalParameters, state: ThermalState | None) -> float | None:
     """The groups' slabs as the house's one, by mass; None with no slab, or none carried yet."""
-    if state.zone_slab_temperatures is None:
+    if state is None or not params.nzone_active or state.zone_slab_temperatures is None:
         return None
     slab = house_temperatures(zone_arrays(params.zone_groups), *zone_temperatures(params, state))[3]
     return None if slab is None else float(slab)
