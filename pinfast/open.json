@@ -1,41 +1,6 @@
 {
  "open": [
   {
-   "site": "custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF",
-   "anchor": "custom_components/heatpump_optimizer/assistant.py:_shown_value GUARD_OFF 450ac8a7",
-   "new": "if False:",
-   "passed": [],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error GUARD_OFF 9d89b8ee",
    "new": "if False:",
@@ -109,7 +74,9 @@
    "site": "custom_components/heatpump_optimizer/freq_control.py:113 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF bfa6abe6",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -132,7 +99,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -157,7 +123,9 @@
    "site": "custom_components/heatpump_optimizer/inputs.py:960 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/inputs.py:live_price_errors BOOLOP ec987dc4",
    "new": "new = entity_id != current.get(key) or (reads(merged) or not reads(current))",
-   "passed": [],
+   "passed": [
+    "tests/assistant.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -165,7 +133,6 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
@@ -601,7 +568,10 @@
    "site": "custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/zone_groups.py:legacy_zone_groups GUARD_OFF d85c286a",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/debug_collect.py",
+    "tests/plan_view.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -617,7 +587,6 @@
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/edge.py",
@@ -636,7 +605,6 @@
     "tests/harness_headers.py",
     "tests/manual_plan.py",
     "tests/optimality.py",
-    "tests/plan_view.py",
     "tests/solar_alignment.py",
     "tests/stress.py",
     "tests/structure.py",
