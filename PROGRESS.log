@@ -2,3 +2,4 @@
 1798087149 HB alive
 1798087277 CKPT three points rechecked by an independent rule; readers table under check snapshot 58ecd9a7926c
 1798087282 INBOX acked through 1
+1798087459 CKPT readers checked; one unlisted reader found; sibling designs next snapshot bdb1c8d83ed6
