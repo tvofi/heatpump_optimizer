@@ -16,3 +16,4 @@
 1798120948 HB alive
 1798121232 CKPT all suites green at the frozen head; prepr running snapshot 79179ce80006
 1798121554 HB alive
+1798121901 CKPT head frozen; harness headers and prepr rerun snapshot 16a1b50da888
