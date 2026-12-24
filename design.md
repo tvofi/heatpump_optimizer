@@ -1,75 +1,113 @@
 # R12-OWNER-EMITTER-CONDUCTANCE: what the emitters really take from the store
 
-Size L, hotfix class, severity high. No finder harness: owner report. Evidence: the measurements in the brief and the inbox (notes 1 to 9), and this note's probes (`proto/`).
-Read at `origin/main` `dc1c2124` (v11.0.8); for zone groups at batch D `c74c9d8a` the zone learner `f988e0f2` and the zone forms `f756df06`.
+Size XL, hotfix class, severity high. No finder harness: owner report. Evidence: the measurements in the brief and the inbox, and the probes in `proto/`.
+Read at `origin/main` `dc1c2124` (v11.0.8); for zone groups at batch D `c74c9d8a`, the zone learner `f988e0f2` and the zone forms `f756df06`.
+Revision 2, after the verdict `2f0eaa7e` on `7c813fbe` and the orders of 25 December. Paths are under `custom_components/heatpump_optimizer/`. Longer than two pages, because the orders ask for the reader census and the matrix here.
 
 **In short**
 
-- One function owns every emitter's heat output, per zone and per kind. Its first value comes from the kind and size of the emitter, or, without a size, from the heat the zone needs. Never from the pump.
-- Where today's figure is 0.667 kW/K, radiators get 0.05 to 0.08 and floors 0.19 to 0.33 in ordinary houses. Measured: 0.08 to 0.10 and 0.18 to 0.29.
-- **A second defect, found on the way**: the forms ask for the emitter of each floor, but the model does not follow. It always puts one circuit in the upper floor's air and one in the lower floor's slab. In three of the four combinations heat goes to the wrong floor (section 3).
-- **Part 1** (one day, on main): the right first values, for all four combinations. **Part 2**: each zone has its own emitters in the model, also mixed ones, and radiators their real curve. **Part 3**: a learner for each zone's total emitter strength. **Part 4**: the valve law reads its sensor.
-- Nobody has to know a radiator's rating. A size is optional, and the learner takes over.
-- It lands on today's one- and two-zone model first. Zone groups call the same functions; there is no second copy.
-- Houses without a mixing valve keep every number in Part 1.
+- Today's figure (pump nameplate over 15 K) makes emitters 3 to 10 times too strong in the measured house. In my closed-loop probe that house spends 102 kelvin-hours of 72 h under its 20 °C minimum.
+- **The lower first value must not be applied at once.** It helps most houses, but it leaves two of twelve probed setups worse off by the owner's measure of 25 December: a one-zone house with large radiators, and large emitters with a direct slab. Revision 1 would have done that.
+- So Part 1 starts every house at today's value and moves towards the first value only as the house's own tank shows it. In the probe the measured house moved after 6 hours, and the large-emitter house stayed near today's (position 0.2 of 1). No setup got worse.
+- Without the readings that show it, the house stays as today, bit for bit, and diagnostics say why.
+- **Part 1** can be built and merged alone. **Part 2**: every zone its own emitters, and a slab for each floor that has floor heating. **Part 3**: a learner per zone. **Part 4**: the valve law reads its sensor.
+- The three revise points are cured in sections 2, 3 and 4. Every further reader of the slab and of the emitter figure is listed in section 5.
 
 ## 1. Owner
 
-`valve_store.py`. New there: `emitter_circuits(p)`, returning each circuit's output law and design difference (K). `valve_ua` and `two_zone_uas` become reads of it.
+`valve_store.py`. New: `emitter_circuits(p)`, each circuit's conductance, kW/K. `valve_ua` and `two_zone_uas` become reads of it. Each circuit has two end points:
 
-| Site | Today | After |
-|---|---|---|
-| `valve_store.py` `valve_ua`, `two_zone_uas` | two formulas | reads of the owner |
-| `sysid.py` `_held_equilibrium`, valve branch | own copy | owner |
-| `thermal_model.py` `flow_target_for_indoor`, last branch; `valve_store.py` `direct_limits` | copy; `valve_ua` | the owner's no-valve figure: same number |
-| `valve_store.py`, callers of `series_lift` | the one 15 K | the circuit's own design difference, or the return temperature is wrong |
-| Batch D: `valve_store.py` (three uses of `valve_ua(p) * zones.emitter_share`), `zone_physics.py` `nzone_substeps` | total times share | the owner's value per group |
-| `process_plant.py` and the card | the pump's water flow from 15 K | unchanged: not an emitter figure |
+- `today`: the nameplate formula, kept as it is.
+- `first`: section 2.
 
-Found with `git grep -nE 'emitter_design_delta_t|valve_ua|two_zone_uas|cop_nominal_floored' -- custom_components`.
-
-**Without a valve** the emitters get what the pump makes, and the figure only bounds it at the hottest flow. The owner returns today's number there, never learned.
+`ThermalParameters.emitter_evidence` (0 to 1, default 0) says where between them the house is: `today^(1-e) * first^e`, per circuit. At 0 the owner returns today's expression itself, not a power, so the bits are the same.
+Without a throttling valve the owner always returns `today`: there the figure only bounds the hottest flow.
 
 ## 2. The first value
 
-Only behind a throttling valve. Per circuit: `design heat / design difference`.
+Per circuit: the output wanted is `design heat / design difference`, kW/K.
 
-- Design heat: the *configured* loss times 36 K (21 °C inside, -15 °C outside), times the circuit's share. The learned loss scale stays out: its replays use this figure, so following it would be a loop.
-- Design difference: 55 °C flow for radiators, 35 °C for floors, less 21 °C; for a floor also less what its slab needs above the room. Never under 5 K.
-- Radiators get their value at half the design heat (0.85 of the full one), since Part 1 still uses one constant.
-- The kind: in today's step the air circuit is always radiators and the slab circuit always floor heating, in all four combinations (the setup already gives a share of 0 or 1 where only one kind exists). So Part 1 needs no answer from the form. A one-zone house has everything on the slab and takes its stored answer, `lower_floor_emitter`; unanswered means floor. A zone group follows its `emitter_kind`.
-- Part 2 adds the size (section 4), which then replaces the design heat.
+- Design heat: the *configured* loss times 36 K (21 °C inside, -15 °C outside), times the circuit's share. The learned loss scale stays out, because its replays use this figure.
+- Design difference: 34 K for radiators (55 °C flow), 14 K for floors (35 °C flow). Radiators get 0.85 of it, their conductance at half load.
+- **In series.** A circuit that heats the room through a slab or a loop of transfer `k` gets the emitter value that gives the wanted output *together with* `k`: `ua = want * k / (k - want)`. This one line serves the floor circuit, a one-zone floor and one-zone radiators.
+- **A loop too weak.** Where `k` is under 4/3 of what is wanted, no sensible emitter value reaches it: `ua` stops at 4 times the wanted output. The model then gives less than intended, which is what the configured transfer says, and diagnostics report `loop_too_weak`. Part 2 removes the case: radiators then heat the room's air directly.
+- **The kind.** In two zones the air circuit is radiators and the slab circuit is floor heating, as the step has them today. **One zone needs its stored answer, so Part 1 adds `lower_floor_emitter` to `ThermalParameters`** (only the first value reads it). Unanswered means floor.
 
-`proto/start.py`, radiators and floor half each, kW/K:
+`proto/start.py`, one zone, 20 kW nameplate, loop from `presets.py`, curve at -15 °C:
 
-| Loss, kW/K | Pump, kW heat | Today, each | Radiators | Floor |
-|---|---|---|---|---|
-| 0.12 | 20 | 0.667 | 0.054 | 0.191 |
-| 0.18 | 20 | 0.667 | 0.081 | 0.326 |
-| 0.18 | 7 | 0.233 | 0.081 | 0.326 |
-| 0.35 | 20 | 0.667 | 0.158 | 1.029 |
+| House | Kind | Wanted, kW/K | In series | Curve today | Curve, first value | Loop left out (revision 1) |
+|---|---|---|---|---|---|---|
+| 120 m², 0.12 kW/K | radiators | 0.108 | 0.108 | 42.2 | 60.9 | 78.9 |
+| 150 m², 0.18 | radiators | 0.162 | 0.162 | 47.5 | 60.9 | 82.5 |
+| 200 m², 0.35 | radiators | 0.316 | 0.304, loop too weak | 62.0 | 62.5 | 92.4 |
+| 150 m², 0.18 | floor | 0.463 | 0.463 | 30.2 | 35.0 | 39.3 |
 
-The product's own step, pump off one hour, against a house with 0.08 and 0.15:
+60.9 °C is 55 °C divided by the 0.85; Part 2's exponent brings it to 55. Two zones, radiators and floor half each: loss 0.12 gives 0.054 and 0.191; 0.18 gives 0.081 and 0.326; 0.35 gives 0.158 and 1.029 kW/K, whatever the pump.
 
-| Tank | Upper room, today | Upper room, new | Tank, today | Tank, new |
-|---|---|---|---|---|
-| 28 °C, 500 L | +0.52 K | -0.01 K | -3.8 K | -0.9 K |
-| 38 °C, 500 L | +1.00 K | -0.03 K | -7.8 K | -2.7 K |
-| 38 °C, 100 L | +0.15 K | -0.06 K | -2.3 K | -1.0 K |
+## 3. Part 1: one pull request on main, buildable alone
 
-The measured radiators, about 6 kW at 50 K excess, are 3.1 kW at 30 K; the first value for a loss of 0.18 is 2.75 kW. What remains is the floor circuit, which Part 3 learns. Design weather of -5 or -25 °C instead of -15 moves the value by about a third.
+**3.1 The evidence.** A pure module, `emitter_evidence.py`, fed once per cycle with readings.
 
-**After the update** the value is there in the first cycle, from settings already stored: no relearning gap. Two stored values were learned against the old curve:
+- A window closes after at least 1 h, when the emitters have drawn 0.5 kWh and as much as 1 K of tank holds. It is dropped after 6 h.
+- Drawn = the tank's fall, plus the pump's heat into it, less the standing loss. No room slope is used, so 0.5 K room sensors do.
+- Eleven positions between `today` and `first` each predict the draw from the outlet, the room and the modelled slab. The slab is carried by the measured draw. Each window adds to each position's score; the error allowed is 30 % of the draw and 25 % of the pump's heat.
+- The house moves to the best position after 3 windows, when it beats the present one by 3 in log likelihood. That is about 20 to 1.
+- It can never leave the span between the two values. What lies outside is for Part 3.
 
-- `flow_bias` (one number, K). The curve rises: at 0 °C from 24.4 to 32.5 °C in the example. On the first load, shift it by old curve less new curve at the present outdoor temperature, clamp as today, and mark the store so it happens once. No outdoor reading: wait. It reaches the plan only with the flow-curve COP option on.
-- `house_heat_loss_scale` stays. It may be too high from lukewarm hours. That errs toward more heat, and its learner corrects it. The size is not measured: section 7's 40-day row does, and over 10 % is a stop.
+**Needs**: a throttling valve; a tank reading; an outlet reading (`valve_outlet_temp_entity`, else `house_supply_temp_entity`, which the form already shows on every install, so Part 1 changes no form); the pump's heat from a heat meter or from measured power times COP. Without either, only hours with the pump off count.
+**A window is void** on a missing reading and for 2 h after, on hot-water movement in a combi store, a second source or a fire running, defrost, cooling, a circulation entity that reads off, or one of two modelled tanks unread.
+**Stored** in the thermal learning payload: position, the eleven scores, count, and the two end points they were scored on. When an end point changes (loss, share, kind, nameplate) it starts again at today's value. Added key only.
+**Shown** in diagnostics: position, count, both values, and the reason it stands still: `no_valve`, `no_outlet`, `no_tank`, `combi`, `direct_slab`, `no_pump_heat`, `collecting`.
 
-## 3. Part 1, one pull request on main
+**3.2 Written and planned flow are one.** `flow_target_for_indoor` loses its test on `slab_fed_direct`. Every throttling layout asks `valve_flow_set`, which already has the direct-slab branch the plan uses; only a house without a valve reaches the last branch. `sysid.py` `_valve_regulates` gets the same answer. `proto/start.py`, target 21 °C:
 
-1. The owner, the first value, the copies gone, the `flow_bias` shift.
-2. **A ceiling on the written flow.** `_command_valve_target` sends `flow_target_for_indoor` to a real valve, bounded only by the entity's own range. The curve now rises, so hotter water would be ordered. Ceiling: 45 °C with a floor circuit behind the valve, else 55 °C (which kind sits where is read as in section 2), never above the pump's maximum outlet. In that mode the model's curve gets the same ceiling, or the plan counts on heat the valve does not pass.
+| Outdoor, direct slab | Written if left as it is | Written, cured | Planned |
+|---|---|---|---|
+| 10 °C | 22.48 | 25.87 | 25.87 |
+| 0 °C | 23.84 | 30.29 | 30.29 |
+| -15 °C | 25.86 | 36.93 | 36.93 |
 
-**For R12-OWNER-CIRCULATION-PLANNING, not here.** Confirmed in the code: `space_pump_should_run` stops the pump named in "Heating circulation pump switch" when no heat is planned, it is 0 °C or warmer, and no zone is within 0.3 K of its minimum. No simulation module knows that, so the plan heats the rooms from the store while the water stands still. Proposed there as the first cure: a rail that keeps the pump on while the model's own draw (`_circuit_draw`, present state) is over 0.05 kW. Reality then follows the plan and the solver is untouched.
+The single-tank valve is equal in all six cases too. At today's value the cure changes nothing (22.48, 23.84, 25.86).
+
+**3.3 A ceiling on the written flow.** 45 °C with a floor circuit behind the valve, else 55 °C, and never above the pump's maximum outlet. It is never lower than what today's value would write, so it can only limit the rise. In `smart_write` with a flow target the model's curve gets the same ceiling.
+
+**3.4 The pump's own set-point.** `pump_arbiter.py` `_flow_target` writes the curve plus the learned `flow_bias` when no duty is planned (35 °C or the curve, whichever is higher). At each move of the position `flow_bias` shifts by the old curve less the new one at the present outdoor temperature, clamped as today. So this written value does not jump. No outdoor reading: the move waits.
+
+**3.5 The direct slab stays at today's value in Part 1**, by name (`direct_slab`). The probe below shows why.
+
+### Before and after
+
+`proto/rows.py`: the product's solver (24 h horizon, re-solved every 6 h) against an own plant with one-minute steps, its own emitters with the exponent, its own valve curve, rooms read in 0.5 K steps and the pump's heat read 15 % too high. 72 h, -6 to +2 °C, minimum 20 °C, maximum 23 °C. "Noise" is today again with the tank 0.2 K warmer.
+
+**The one number** (`proto/score.py`, owner decision of 25 December): the bill, plus the comfort terms from the solver's own `_comfort_terms` on the plant's true floors, less the end heat at what it costs to make again. Worse means it rises by more than the noise row. Comfort is taken once an hour, as in these solves. The product has no factor for step length, so at its 15 minutes comfort weighs about four times more.
+
+Each cell: today / noise / first value at once / evidence.
+
+| Setup | The one number | Of it the bill | Under 20 °C, Kh | Over 23 °C, Kh | Starts | Position |
+|---|---|---|---|---|---|---|
+| Measured house, 500 L | 5422.2 / 5449.4 / 797.8 / 965.5 | 89.8 / 89.4 / 109.9 / 115.3 | 102.1 / 102.5 / 30.0 / 34.6 | 0.00 / 0.00 / 0.00 / 0.00 | 13 / 11 / 7 / 5 | 1.0 |
+| Large emitters, today's figure right | 159.1 / 163.4 / 142.7 / 107.6 | 96.9 / 96.9 / 139.3 / 97.1 | 3.9 / 4.3 / 0.0 / 0.6 | 0.00 / 0.00 / 0.00 / 0.00 | 11 / 13 / 5 / 13 | 0.2 |
+| One zone, floor | 96.6 / 96.0 / 95.9 / 96.6 | 92.2 / 92.2 / 92.2 / 92.2 | 0.0 / 0.0 / 0.0 / 0.0 | 0.00 / 0.00 / 0.00 / 0.00 | 9 / 8 / 9 / 9 | 0.0 |
+| One zone, radiators | 414.7 / 400.6 / 113.4 / 122.5 | 103.4 / 103.7 / 103.1 / 103.3 | 12.5 / 11.7 / 0.4 / 0.8 | 0.00 / 0.00 / 0.00 / 0.00 | 12 / 13 / 13 / 12 | 0.9 |
+| Measured, direct slab | 3732.7 / 3452.8 / 325.6 / 351.8 | 97.4 / 96.2 / 120.4 / 134.1 | 82.4 / 78.6 / 8.1 / 8.7 | 0.00 / 0.00 / 15.33 / 15.30 | 6 / 11 / 3 / 5 | 1.0 |
+| Measured, flow written | 56687.2 / 56693.5 / 4606.6 / 7486.4 | 111.7 / 118.1 / 112.3 / 114.0 | 303.7 / 303.7 / 92.5 / 125.9 | 0.00 / 0.00 / 0.00 / 0.00 | 5 / 5 / 5 / 7 | 1.0 |
+| Large emitters, direct slab | 121.2 / 127.1 / 166.4 / 107.1 | 91.9 / 92.0 / 139.6 / 96.7 | 1.9 / 2.2 / 0.0 / 0.5 | 0.00 / 0.00 / 4.55 / 0.00 | 10 / 11 / 6 / 9 | 0.3 |
+| Large emitters, flow written | 539.5 / 526.4 / 138.4 / 366.3 | 106.6 / 107.6 / 122.8 / 105.0 | 21.8 / 21.4 / 0.0 / 13.9 | 0.00 / 0.00 / 0.00 / 0.00 | 11 / 10 / 6 / 11 | 0.2 |
+| One zone, large radiators | 105.1 / 105.6 / 109.7 / 105.1 | 104.1 / 104.8 / 109.3 / 104.1 | 0.0 / 0.0 / 0.0 / 0.0 | 0.00 / 0.00 / 0.00 / 0.00 | 10 / 10 / 10 / 10 | 0.0 |
+| Small pump, today's floor value too low | 4040.7 / 3892.7 / 1673.7 / 2855.2 | 145.3 / 145.1 / 171.2 / 158.3 | 86.7 / 84.9 / 49.5 / 70.4 | 0.00 / 0.00 / 0.00 / 0.00 | 4 / 5 / 1 / 2 | 0.8 |
+| Measured, 100 L | 3802.6 / 3756.3 / 957.5 / 1157.6 | 113.3 / 113.2 / 137.5 / 137.9 | 83.8 / 83.2 / 33.7 / 39.1 | 0.00 / 0.00 / 0.00 / 0.00 | 5 / 8 / 1 / 1 | 1.0 |
+| Measured, hot water | 5254.3 / 5327.8 / 778.4 / 833.2 | 98.1 / 100.1 / 126.6 / 129.1 | 100.3 / 101.2 / 28.9 / 30.6 | 0.00 / 0.00 / 0.00 / 0.00 | 10 / 14 / 3 / 4 | 1.0 |
+
+The two direct-slab rows let the evidence in, against 3.5, to show what it would do.
+
+What it shows:
+
+- **With evidence no setup is worse.** Eight of the ten where Part 1 lets it in gain far more than the noise. One-zone floor and one-zone large radiators do not move.
+- **The first value at once** is worse for one-zone large radiators (+4.6, noise 0.6) and for large emitters on a direct slab (+45.2, noise 5.8). For large emitters with two zones it is better than today, but it costs 142.7 where evidence reaches 107.6, because the bill rises from 97 to 139.
+- **Evidence costs a little time.** In every measured house, and for the small pump, the first value at once ends better, most of all with the flow written (4607 against 7486). Evidence waits 6 to 12 hours, and later the plan starts from a colder house. That is the price of not knowing the house.
+- **The direct slab stays at today's value** although its number improves. In the measured house its hottest floor goes over the 23 °C maximum, 15.3 Kh against none today, and a limit broken is never bought with money. Its lower floor takes raw tank water, so a tank warmed for the upper floor probably overheats it. I did not trace which limit the solver applies there; Part 2 owes that before it lets the layout in.
+- The hot water's lowest temperature is the same in all runs. Starts fall or stay within the noise row's spread, except the measured house with the flow written: 7 against 5.
+- The measured houses still spend 31 to 126 Kh under the minimum. I did not split what is left by cause. One constant for radiators and the ceiling on the written flow are the likely ones; Parts 2 and 3 take up the first.
 
 ## 4. Part 2: every zone its own emitters
 
@@ -86,10 +124,10 @@ Run on the product's step (`proto/combos.py`): on floor / floor the upper floor 
 
 **Cure.**
 
-- The share means "the upper floor's part of the heat", in every combination. A stored share that equals the setup's 0, 1 or 1 - r for its combination is read as r in `from_config`; any other number is the user's and is kept. Nothing is rewritten in the store.
+- The share means "the upper floor's part of the heat", in every combination. A stored share that equals the setup's 0, 1 or 1 - r for its combination is read as r in `from_config`; any other number is the user's and is kept. A stored 0 or 1 is read as r in every combination, so one left behind by an older emitter answer does no harm; the form offers no floor without emitters. Nothing is rewritten in the store.
 - `ThermalParameters` carries the kind of each floor from the stored answers. No answer: radiators above, floor below, today's bits.
 - A radiator circuit heats its own floor's air. A floor circuit heats its own floor's slab. So an upper floor with floor heating gets a slab of its own: state `upper_slab_temperature`, mass 0.045 kWh/K and transfer 0.010 kW/K per m² of its area, as `presets.py` has them. The mass the setup put in that floor's air for it is taken out again where it is unchanged.
-- A lower floor with radiators has no slab node. The setup's small "radiator loop" is not used by the model any more.
+- A lower floor with radiators has no slab node. The setup's small "radiator loop" is not used by the model any more, and one-zone radiators heat the room's air the same way.
 - `emitter_circuits(p)` returns a list of circuits: zone, kind, output law, node, whether it bypasses the valve, and **`water_moves`** (yes by default). At no, the circuit gives nothing. That last input is what R12-OWNER-CIRCULATION-PLANNING sets, per zone and per step. The two-zone step and the group step of batch D both loop over it, and `legacy_zone_groups` reads the kinds from it.
 
 **Sites that equate a floor with a kind**, each to follow the choice:
@@ -104,6 +142,27 @@ Run on the product's step (`proto/combos.py`): on floor / floor the upper floor 
 | `sensor.py`, the texts in all six languages, the card | "Lower floor (slab)", "radiator-heated upper floor", the upper box's fixed label, the slab sensor |
 
 This part changes houses without a valve too, in the three wrong combinations only.
+
+**One list of slabs.** `thermal_model.py` gets `slabs(p, state)`: for each slab its name, mass, transfer, temperature, the floor it heats, that floor's loss, its part of the gains, and its cap key. No upper slab: one entry, today's. Every reader of stored heat below loops over it, so a new reader cannot forget one. A shape test fails on `slab_thermal_mass` or `slab_temperature` read outside a short list of allowed functions.
+
+**Each reader of stored heat, and its treatment** (verdict point 3). Every line number is at `dc1c2124`.
+
+| Reader | Today | Upper slab in Part 2 |
+|---|---|---|
+| `optimizer.py:3521-3545` `slab_settlement_cap` | Sized by the lower floor's loss and gains | One cap per slab, sized by its own floor's loss, its share of the gains and room heat, its own transfer. The lower one keeps its bits |
+| `optimizer.py:6113-6190` `_settlement_caps` | Key `slab` | Second key `upper_slab`. The tank's cap, where it is no store, takes the higher of the two |
+| `optimizer.py:3996-4006`, `:4033` end-of-horizon stores and their end temperatures | Upper, lower, slab | Fourth store, own cap, survival 1.0 |
+| `optimizer.py:6503-6540` `_stored_thermal_energy` | Same three | Fourth term, same cap |
+| `optimizer.py:924-980` `_settlement_schedule` | Unpacks (room, slab, upper, lower) | `trajectories` becomes a named tuple with `upper_slab`; it sets that state at every step |
+| `optimizer.py:4167`, `:5559-5578`, `:5618`, `:5763`, `:5803`, `:6009`, `:6053` | Pass that tuple on | Pass the named tuple |
+| `optimizer.py:1040-1054` `_held_zones` | One slab at its steady offset | Each slab at its own floor's steady offset |
+| `optimizer.py:1258-1312` `_thermostat_demand_two_zone` | Upper by air, lower by slab | Each floor by its kind: the air rule or the slab rule, both already there |
+| `battery.py:285-318` | Component `slab` | Component `upper_slab`, own cap |
+| `thermal_model.py:635-648` `envelope_thermal_mass` | Zones and slab | Adds the upper slab. The mass left the floor's air, so the sum is the same as today |
+| `valve_store.py:208-226` `direct_limits` | Radiator share bounded by the air, the rest by the slab | Each circuit bounded by the mass it heats |
+
+`proto/slabs.py`, today's product: 1 kWh in the lower slab counts 1.00 kWh at the horizon's end; in the upper floor's emitter mass it counts **0.00**, since air is capped at the target. With one cap per slab both count 1.00, with equal caps (23.24 °C) on equal floors.
+**Test**: two like floors with floor heating. Put 1 kWh in either slab: the end-of-horizon term, `_stored_thermal_energy`, the settlement row and the battery view each change alike to 1e-9. With unequal floors, each slab stops counting at its own floor's cap.
 
 **Several kinds in one zone.** A zone's emitters are a list. Each entry has a kind and an optional size:
 
@@ -130,7 +189,48 @@ This part changes houses without a valve too, in the three wrong combinations on
 
 **The size.** Always optional, one per entry: for radiators and fan convectors "Total output at 75/65/20 °C, kW" (50 K; times 0.515 at 30 K for radiators, 0.6 for fan convectors), for floors "Heated floor area, m²" (0.010 kW/K per m²). Without it, the design heat stands in. Changing a size or a kind clears what that zone learned.
 
-## 5. Part 3: the learner
+## 5. Every other reader, over the whole package
+
+Searched by shape in all Python files, the card, the services and the forms: names (`slab_*`, `emitter_*`, `valve_ua`, `two_zone_uas`), the product of nameplate power and COP, tuples and arrays that carry a slab, the key `"slab"`, sums of house mass, and text that ties a floor to a kind.
+
+**The slab** (those of section 4's table not repeated)
+
+| Reader | Treatment |
+|---|---|
+| `thermal_model.py` state (`:1982`), `_two_zone_rates`, `simulate_trajectory`, its batch twin, the hot-water twin, `_seeded_tracks` | New state and one more track. The batch dictionary gets a key, the returned tuples a last field |
+| `thermal_model.py` `_substeps_and_loss` (`:4225-4262`) | One more rate in the stability count: (transfer + emitter) / mass |
+| `thermal_model.py` `_direct_two_zone_excess`, `valve_store.py` `_valve_draw_circuits`, `two_zone_lift`, `lift_delivery` | Node read from the circuit |
+| `valve_store.py` `valve_flow_set`, `valve_top_equilibrium`; `sysid.py` `_held_equilibrium` | Upper circuit in series with its slab; one more unknown in each linear solve |
+| `thermal_model.py` `update_slab_from_return_temp`, `slab_seed.py`, the sensor map in `coordinator.py:1664` | The floor-return reading belongs to the lower slab where there is one, else to the upper. The other slab is modelled only |
+| `coordinator.py` `_propagated_slab`, `:6731-6750`; `slab_keep.py`; `store.py:795` | Both slabs carried and kept. Added key `upper_slab_c`, no migration |
+| `sysid.py` slab fit (`:626-697`, `:719-775`, `:904-920`, `:1017`, `:2664-2758`) | The fit stays one pair of factors, on mass and on transfer, put on both slabs alike. One sensor cannot tell two slabs apart |
+| `fabric_learning.py` `slab_prior`; `coordinator.py` `_async_learn_lower_floor_loss` | Replays start from both slabs |
+| `optimizer.py` `slab_temp_trajectory`; `coordinator.py:7675`; `payload.py:859`; `sensor.py:872-892`; `climate.py:230` | `slab_temperature` stays the lower floor's slab, or the upper's where only that exists. A second key only where there are two |
+| `presets.py:225-285` | Upper slab's mass and transfer from the upper floor's area; taken out of its air |
+| `coordinator.py:10748` battery view | Passes both caps |
+| `heat_energy.py` `slab_space_split`; `optimizer.py` `_house_ua_kw_per_c`, `hold_demand_kw`; `topology.py:1544` | None needed: hot water against heating, the whole house's loss, an entity-name list |
+| `accuracy.py`, `ledger.py`, `away.py`, `boost.py`, `early_cutoff.py`, `notifier.py`, `price_tiles.py`, `diagnosis.py`, `learner_progress.py`, `quick_setup.py` | Comments or text only |
+| Solver gradient | None by hand: finite differences over the batch twin |
+
+**The emitter figure**
+
+| Reader | Part 1 |
+|---|---|
+| `valve_store.py` `valve_ua`, `two_zone_uas`; through them `single_valve_rates`, `valve_flow_set`, `two_zone_flow_set`, `_valve_draw_circuits`, `valve_hold_temperature`, `valve_top_draw`, `valve_top_equilibrium`, `valve_charge_demand`, `two_zone_lift` | Reads of the owner |
+| `thermal_model.py:2285`, `:4230`, `:4254`, `:4472`: step, stability count, batch twin | Same |
+| `thermal_model.py:3476-3483` | No-valve houses only (section 3.2): today's number |
+| `valve_store.py` `direct_limits` | No-valve houses only: today's number |
+| `sysid.py:241` `_held_equilibrium`, own copy of the formula | The owner |
+| `sysid.py:289` `_valve_regulates`; `coordinator.py:7570`, the valve write | Through `flow_target_for_indoor` (3.2) |
+| `flow_lift.py` `curve_supply_temp`; then `thermal_model.py` `curve_flow_temp`, `pump_arbiter.py:849` (a write), `coordinator.py:1002-1014` (the `flow_bias` learner) | Curve moves; bias shifts (3.4). Behind a valve the plan prices the tank, not this curve |
+| `optimizer.py:1096`, `:1154-1160`, `:1195`, `:1341`: the reference thermostat | Moves with the plan, so the savings row compares like with like |
+| `valve_store.py:343`, `:701`: 15 K as the circuit's design spread under a second source | The circuit's own 34 or 14 K, by the same position as the conductance |
+| `process_plant.py:372`, the card's flows | Unchanged: that is the pump's water flow |
+| `optimizer.py:1037`, `heat_energy.py:568` | Nameplate only, no emitter: unchanged |
+
+**A floor tied to a kind** (Part 2): `topology.py:886-899` (other combinations counted as contradictions), the card's fixed "Lower floor (slab)" and slab glyph, the texts in all six languages, and section 4's list.
+
+## 6. Part 3: the learner
 
 `emitter_learning.py`, new and pure. **One number per zone: its total emitter strength**, a factor on the zone's first values, for any number of zones. The kinds give only the first value and the law; in a mixed zone the proportion between its entries stays as entered.
 
@@ -152,7 +252,7 @@ sequenceDiagram
 
 **Source 3, for free**: a thermostat that reports closing. A closed zone draws a tenth, so the store's balance then shows the others.
 
-**One law for all**: least squares starting from the first values (70 % uncertain), each bounded to 0.1 to 5 times its own. Its covariance is the published uncertainty. Weight fades so that a year-old window counts half.
+**One law for all**: least squares starting from the values Part 1's evidence has reached (70 % uncertain). It replaces that evidence, and reads its stored position once, each bounded to 0.1 to 5 times its own. Its covariance is the published uncertainty. Weight fades so that a year-old window counts half.
 
 **Never two learners on one unexplained difference.** The store balance contains no house loss, so the total competes with nothing. A zone's part and its loss ratio do compete. Hence: source 2 uses the configured loss times the house's level, never the learned ratio; and behind a valve with more than one circuit, a ratio learns only in windows where that zone's emitter gave under a quarter of its loss.
 
@@ -221,11 +321,11 @@ When it cannot, least squares moves the zones together: the total is right, and 
 | Fixed 32 °C, tank 12 K hotter | -0.57 | 0.06 | -0.03 |
 | Fixed 50 °C | +1.28 | 0.06 | -0.01 |
 
-Such a house keeps the first value, or the one from its size.
+Such a house keeps today's value, or the one from its size.
 
 **Stored**: `emitter_output` (per zone id: value, first value, count, hottest excess; and the covariance) in the thermal learning payload; snapshots carry it. Added key only, no migration. **Shown**: a learner row per zone; value, uncertainty, source (`first_value`, `size`, `learned`), per zone, and reason in diagnostics.
 
-## 6. Part 4: the valve law reads its sensor
+## 7. Part 4: the valve law reads its sensor
 
 The outlet reading corrects the curve, now that the output is right (before that it makes the prediction worse). Only where the plan does not command the valve (`manual`, `smart_read`):
 
@@ -235,75 +335,83 @@ The outlet reading corrects the curve, now that the output is right (before that
 
 The sensor's field (`valve_outlet_temp_entity`) shows only with a wood furnace today; it must also show with a throttling valve. Its present readers (`external_heat.py`, `wood_fuel.py`, `flow_anchor.py`) must not change on a house without wood: the fixer proves it.
 
-Part 3 already needs the field shown, so that form change goes there.
+Part 3 brings that form change, since its zones can need the outlet itself.
 
-## 7. Setups (D12) and tests
+## 8. Combination matrix and tests
 
-"Same" is the same bits as the base.
+From `topology.py`, `config_flow.py`, `const.py`, `mixing_valve.py` and `presets.py`; population `check_scopes.py --population`: 236 levels, 27 477 pairs. **Not offered at this commit**: zone groups (batch D brings them), a pump per zone, a selectable `slab_shunt` layout, fan convectors, planned cooling. "Same" is the base's bits. T1: `tests/features_model.py`. T2: `tests/features_plan.py`. T3: `tests/features_cycle.py`.
 
-| Setup | Behaviour | Null control |
-|---|---|---|
-| No store; one tank without valve; combi without valve | Same, all parts | Pin fails if the no-valve branch is swapped |
-| Valve, two zones, each of the four combinations | Each circuit heats its own floor; each zone learns | Radiators / floor: Part 2 with exponent 1 gives Part 1's bits. Floors alike and equal loads: both floors move alike |
-| No valve, each of the four combinations | Part 2 moves the three wrong ones | Radiators / floor, or unanswered: same |
-| Share changed by the user | Kept as entered | The setup's own number: read as r |
-| Radiators only; floor only, one zone or two | No other kind's term anywhere; floor only has no exponent | True values equal to the first: each within 0.1 |
-| One zone behind a valve: floor or unanswered; radiators | The floor's value; the radiators' value | Without a valve: same |
-| Lower floor fed past the valve, its kind either way | Value per circuit; ceiling by what is behind the valve | Without a valve: same |
-| Floor and radiators in one zone; radiators and fan convectors in one zone | Each entry heats its own node; one strength is learned | One kind listed twice at half size: that kind alone |
-| Fan convectors in one zone | Linear on air, 45 °C | With 55 °C flow and exponent 1.3: radiators |
-| `water_moves` no in one zone, in all | That zone gets nothing; the store only stands | Yes everywhere: same |
-| Combi with valve | Learns outside hot-water movement | A draw in the window: no fold |
-| Wood tank as its own store | Balance over both tanks if both are read | A fire, or one tank unread: no fold |
-| Second source on the flow | Return temperature per circuit; not learned while it runs | Source off: the store law's bits |
-| Zone groups: 1, 3 and 8, mixed kinds | One learned value per group, by the same module | Two floors stated as groups: the two-zone values |
-| Groups, some calling | Window weighed by the open part; unknown: no fold | All calling: the plain window |
-| No outlet; outlet lost | First value or size; shift 0 | Back: learns |
-| No heat meter | Pump-off windows only | Meter: the same values |
-| Circulation entity off; its reading lost | No fold | On: folds |
-| Every sensor in 0.5 K steps | Total within 0.07, each zone within 0.1 | Fine sensors: same bounds |
-| Old store, restart, snapshot restored | `flow_bias` shifted once, no jump at the second load | No valve: store unchanged |
-| 40 days over the update | Loss scale back within 10 %; minimum held at least as well as before | First value equal to today's: same |
+| Setup | Part 1 | Test | Parts 2 and 3 |
+|---|---|---|---|
+| No valve: one zone, two zones, no store, buffer, wood into it | Same | T1, every golden without a valve | Part 2 moves only the three wrong combinations |
+| Valve, two zones, radiators / floor, both readings | Evidence; plan follows | T2: `rows.py` rows `measured`, `large_emitters`, `small_pump`, `measured_100L` | Own learner per zone |
+| Valve, two zones, floor / floor or radiators / radiators | One circuit, all heat; evidence for it | T1 | Own slab or air per floor |
+| Valve, two zones, floor / radiators | Evidence on the total; floors still exchanged as today | T1 | Cured |
+| Valve, one zone, floor, radiators, or unanswered | Series value by the stored answer | T1: `start.py` table; T2: rows `one_*` | Radiators heat the air; loop gone |
+| Direct slab, any mode | Same, reason `direct_slab`; written equals planned at any position | T1: 3.2's table with the position forced to 0, 0.5 and 1 | Re-tested with own slabs before it is let in |
+| Valve set by hand, or read only | Nothing written; plan only | T3 | Part 4 |
+| Valve written, room target | Written value is the plan's room target, no curve | T3 | Same |
+| Valve written, flow target, two zones | Curve and ceiling | T3; T2: rows `*_flow_write` | Exponent |
+| The same, one zone | Refused as today | T3 | Same |
+| 4-way valve, wood tank, return into its bottom | Balance over both tanks if both are read and no fire burns; else same | T1: a fire gives no fold | Same rule |
+| Wood folded into the pump's tank | Void while burning and for 2 h after | T1 | Same |
+| Combi store, all types | Same, reason `combi` | T1 | Part 3 learns outside draws |
+| Hot water in its own tank, or off | Heat to hot water is not counted | T2: row `measured_hot_water` | Same |
+| Second source on the flow | Void while it runs; spread per circuit | T1: source off gives the store law's bits | Same |
+| Heat curve, supply set-point, frequency, on/off switch | Through the plan only; fallback set-point by 3.4 | T3: one case each | Same |
+| Cooling mode | Void; nothing written | T3 | Same |
+| Outlet, tank, meter, power, circulation entity: each present and absent | 3.1's needs; absent means same or pump-off hours only | T1: one case each, reason checked | Section 6's gates |
+| Lower-floor thermometer or floor return absent | Works: the total needs neither | T1 | `total_only` |
+| A thermostat closes circuits, nobody says so | Looks like weak emitters: never past the first value | T1: position capped at 1 | Section 6 |
+| Valve with flow target and a fallback hold | No jump at a move | T3 | Same |
+| Update, restart, snapshot restored, settings changed | Position kept; new end points start at today | T3 | Seeded from Part 1 |
+| Zone groups: 1, 3 and 8 groups, mixed kinds, one pump or several, some calling (batch D) | Same until the learner takes the owner | Batch D's valve rows re-run | One strength per group, same module |
+| Several kinds in one zone, fan convectors | Not offered | None | Section 4 |
 
-**Part 1's failing test**: section 2's product-step table in `tests/features_model.py`: over 0.5 K too warm before, under 0.1 K after. A solve in `tests/features_plan.py`: lukewarm 500 L store at 0 °C; replayed on the 0.08 house, the old plan falls below the minimum and the new one holds it. Ceiling and shift in `tests/features_cycle.py`, on a real coordinator.
-**Part 2's failing test**: the four combinations, equal floors, valve and no valve, one day at constant heat: each floor's emitter heat equals its share to 1e-9. Today it is 0 for the upper floor on floor / floor.
-**Goldens**: `valve_storage*.json`, `valve_upper_direct_slab.json` and `wood_two_tank*.json` may move, claimed with direction (tank hotter, radiators slower). One that moves without a valve is a defect. Parts 2 and 3 move `config_flow.json`.
-**The real house**: the local seat re-runs its 34 pump-off windows and the pump-on windows at each part's head. Part 1's claim: mean error at one hour under 0.3 K, from 1.7 K.
-**Mutation targets**: each design flow; the kind read per circuit; the share's re-reading per combination; the upper slab's node; the slab term; the configured, not learned, loss; the 5 K floor; the valve branch; the ceiling; the once-only mark; the exponent; each gate and window bound; the 2 h wait; the 2 K test and the `max` of the shift; the slab's measured draw; the quarter rule.
-The new module is classified for `tests/closure.py`. No budget raise is planned.
+**Null control**: evidence never fed gives byte-identical plans and writes in every row (T2 over the generality matrix's vectors, T3 for writes).
+**Before and after, every row**: `rows.py` becomes `dev/audit/harnesses/r12_emitter_rows.py`, extended to the rows it lacks. Each row is judged by section 3's one number, at the product's own step length, with hours under the minimum, overshoot, starts and hot water beside it. A row worse than its noise, or with hot water missed or the maximum broken where today keeps it, blocks the merge or stays at today's value by name.
 
-## 8. One value with the zone learner (batch D)
+**Part 1's failing test, first**: (a) 3.2: written equals planned on the direct slab, position 1. (b) one-zone radiators: emitter and loop in series give the wanted output to 1e-9, and the too-weak loop gives its stated part. (c) 24 h of synthetic windows of the measured house: position 1; of the large-emitter house: under 0.3; the plan replayed on each house holds the minimum at least as well as before.
+**Part 2's failing test**: four combinations, equal floors, valve and no valve, one day at constant heat: each floor's emitter heat equals its share to 1e-9; today it is 0 for the upper floor on floor / floor. Then section 4's equal-heat test. Then an emitter answer changed after setup: a share of 0 or 1 left from the old combination is read as r; the user's own number is kept.
+**Parts 2 and 3** change labels, the slab sensor and learner rows on the card. Previews in light and dark, desktop and mobile, for each setup, are due before approval.
+**Goldens**: in Part 1 none move, since no golden feeds evidence; one that moves is a defect. Part 2 moves houses without a valve in the three wrong combinations, claimed with direction. Parts 2 and 3 move `config_flow.json`.
+**The real house**: the local seat re-runs its windows at each part's head. Part 1's claim: position 1 within two days of readings, and a mean error at one hour under 0.3 K, from 1.7 K.
+**Mutation targets**, Part 1: the series term, the 4 times stop, the 0.85, the kind of one zone, position 0's exact bits, the 3 windows, the 3 in likelihood, the draw's three terms, each void rule, the 2 h wait, the ceiling's `max`, the sign of the bias shift, the direct-slab stay, the end-point check. Part 2: the share's re-reading, the upper slab's node, each row of section 4's table. Part 3: the slab term, the configured loss, each gate, the quarter rule. Part 4: the 2 K test and the `max` of the shift.
+The new modules are classified for `tests/closure.py`. No budget raise is planned.
 
-- The zone learner owns each group's *loss*, this group the *output*. Loss replays read the output; the total never reads a loss. Source 2 reads only the configured loss and the level.
-- `replay_params` in `zone_learning.py` divides `emitter_design_delta_t` by the open part. Behind a valve that field no longer sets the output. `ThermalParameters` gets `emitter_open_part` (1.0), the owner multiplies it in, and `replay_params` sets that.
+## 9. One value with the zone learner (batch D)
+
+- The zone learner owns each group's *loss*, this group the *output*. Loss replays read the output; the total never reads a loss.
+- `replay_params` in `zone_learning.py` divides `emitter_design_delta_t` by the open part. At position 0 that still works; past it, it does nothing, silently. `ThermalParameters` gets `emitter_open_part` (1.0), the owner multiplies it in, and `replay_params` sets that.
 - `emitter_share` keeps splitting the pump's heat without a valve. Behind one, output comes per group from the owner.
 
-## 9. Rejected
+## 10. Rejected
 
-- *Only a larger number than 15 K*: 0.08 needs 125 K, and it still follows the pump: 7 and 20 kW pumps in one house would differ 2.9 times.
-- *Only another share*: the total is 0.3 to 0.4 measured against 1.33, so a share cures nothing.
-- *Never above today's figure* (my first version): that is still the pump's nameplate, and 7 kW of pump would hold a floor below its size.
-- *Turn every two-floor house into zone groups*: the order is today's model first, and the group step has other bits.
-- *Fit it on the room's rise*: shares its evidence with loss, sun and slab, and an hour's change is below a 0.5 K step.
-- *Learn the exponent*: at one house's water temperatures it cannot be told from the rated output; 1.3 is the usual figure, and 1.2 or 1.4 costs at most 10 % at 55 °C.
-- *A pump-off value*: measured not to exist.
-- *A learned number per kind inside a zone*: nothing there can tell them apart.
+- *The first value at once* (revision 1): worse in two of twelve setups; section 3's table.
+- *Hold the house at today's value where the two values are close*: the small-pump house then loses all of its gain.
+- *Never lower than today, or a fixed half step*: leaves the measured house cold; nothing in the settings tells the two houses apart.
+- *Start from Home Assistant's history*: the package reads it only for the debug replay, and the live evidence needs hours, not weeks.
+- *Parts 1 and 3 in one release*: possible, but Part 3 needs Part 2's circuits. The evidence is the small piece that makes Part 1 safe alone.
+- *Only pump-off windows*: one window in three cold days in the probe.
+- *Only a larger number than 15 K, or another share*: still follows the pump; the total is 0.3 to 0.4 against 1.33.
+- *An upper slab kept in the floor's air mass*: its heat counts nothing at the end of the plan (section 4).
+- *Every two-floor house as zone groups*: the order is today's model first, and the group step has other bits.
+- *Fit on the room's rise; learn the exponent; a pump-off value; a number per kind inside a zone*: the evidence is shared, too weak, measured not to exist, or cannot be told apart.
 
-## 10. Order, hot files, carries
+## 11. Order, hot files, carries
 
-Part 1 on main before batch D merges. Then 2, 3, 4 in that order. Part 2 also on main if batch D is not merged by then; batch D then takes it by merge. Hot: `valve_store.py`, `thermal_model.py`, `coordinator.py`; one coordinator slot each.
-
-**Shared code with the groups in flight:**
+Part 1 on main before batch D merges, then 2, 3, 4. Part 2 also on main if batch D is not merged by then; batch D then takes it by merge. Hot: `valve_store.py`, `thermal_model.py`, `coordinator.py`; one coordinator slot each.
 
 | Group | With Part 1 | Later |
 |---|---|---|
-| R12-NZONE-LEARNER, open part (`f988e0f2`) | **Yes, an edge.** `sysid.py`: it adds an early return in `_held_equilibrium`, beside my changed line, and a new `_held_groups` that uses `valve_ua(p)` times share. `zone_learning.py` `replay_params`: divides `emitter_design_delta_t`, which after Part 1 does nothing behind a valve, silently. Whichever lands second adapts both | Part 3: the quarter rule, `coordinator.py` |
-| R12-NZONE-CONFIG-FLOW (`f756df06`) | **None.** It touches neither `valve_store.py`, `thermal_model.py` nor `sysid.py` | Part 2: `zone_answers.py` (`EMITTER_KINDS`, `_emitter`), `zone_flow.py`, `quick_setup.py`, `topology.py`, all texts: an edge there |
+| R12-NZONE-LEARNER, open part (`f988e0f2`) | **Yes, an edge.** `sysid.py`: its early return in `_held_equilibrium` sits beside my changed line, and `_held_groups` uses `valve_ua(p)` times share. `zone_learning.py` `replay_params` (section 9). Whichever lands second adapts both | Part 3: the quarter rule, `coordinator.py` |
+| R12-NZONE-CONFIG-FLOW (`f756df06`) | **None** | Part 2: `zone_answers.py`, `zone_flow.py`, `quick_setup.py`, `topology.py`, all texts: an edge there |
 
-- Carry: batch D (item oec-1): when it takes Part 1, move section 1's group sites to the owner and re-run its valve rows.
+- Carry: R12-NZONE-LEARNER (item oec-1): the group sites take their output from the owner (`valve_store.py`, three uses of `valve_ua(p) * zones.emitter_share`; `zone_physics.py` `nzone_substeps`) and its valve rows are re-run. The roster assigns another group if this one no longer owns those files.
 - Carry: R12-NZONE-LEARNER (item oec-2): `emitter_open_part` in `replay_params`; the quarter rule on every ratio behind a valve. The configured exchange 0.5 against the measured 0.2 to 0.3 biases its ratios as well: this group gives the exchange no owner, the roster must.
-- Carry: R12-OWNER-CIRCULATION-PLANNING (item oec-4): `water_moves` per zone and step is its input; the rail and the finding of section 3. A share between 0 and 1 is allowed, so a pump that runs with the heat pump stays continuous for the solver; `simulate_trajectory_batch` has no such factor today.
+- Carry: R12-OWNER-CIRCULATION-PLANNING (item oec-4): `water_moves` per zone and step is its input. Confirmed in the code: `space_pump_should_run` can stop the circulation pump while the plan lets the store heat the rooms. Proposed first cure: keep the pump on while the model's own draw is over 0.05 kW. `simulate_trajectory_batch` has no such factor today.
 - Carry: R12-NZONE-CONFIG-FLOW (item oec-5): its `emitter` answer keeps one kind; `zone_emitters` is the place for more.
 - Carry: R12-NZONE-CARD-DOCS (item oec-3): document the sizes, the sources and the reasons.
 
-**Not run**: any product test suite, the solver, the exponent and mixed zones in the product's step, fan convectors, more than two zones in the learner probe, the `total_only` report, the architecture score, wood tank and combi in the learner probe, the quarter rule, the states-disagree hold, the fading weight, the thermostat gate alone, the first value on the real house's settings. The probes read nothing from a real installation. My questions to the local seat (its settings, the outlet's level per state, the store balance) were open at handoff; an answer moves a number in section 2 or 5, not the shape.
+**Not run**: any product test suite; the evidence inside the coordinator, at the cycle's own length (the probe reads every 5 min), with an outlet that is not the emitters' real flow, with a reading lost, or beyond 72 h; `rows.py` for wood, combi, second source, floor / floor, radiators / radiators, floor / radiators, zone groups and each actuator; the upper slab in the product's step; the exponent, mixed zones and fan convectors in the product's step; the learner probe of section 6 on Part 1's position; the architecture score. The matrix rows without a `rows.py` run are read from the code. The probes read nothing from a real installation, and the local seat's answers on its settings were not in the inbox at handoff. Sections 6 and 7 are unchanged from revision 1 apart from where the learner starts and which part shows the outlet field.
+

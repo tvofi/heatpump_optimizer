@@ -1,45 +1,74 @@
-"""Start law probe, on the product's own step. usage: start.py <tree>"""
-import sys, dataclasses as dc
-import types
-_pkg = types.ModuleType("heatpump_optimizer"); _pkg.__path__ = [sys.argv[1] + "/custom_components/heatpump_optimizer"]
-sys.modules["heatpump_optimizer"] = _pkg  # the package without its Home Assistant entry point
-from heatpump_optimizer import thermal_model as tm, valve_store as vs
+"""First-value probe, on the product's own functions. usage: start.py <tree>
+first() is the one law of design.md section 2; flow_target(fixed=True) is the cure of flow_target_for_indoor."""
+import sys, dataclasses as dc, types
+if "heatpump_optimizer" not in sys.modules:
+    _pkg = types.ModuleType("heatpump_optimizer"); _pkg.__path__ = [sys.argv[1] + "/custom_components/heatpump_optimizer"]
+    sys.modules["heatpump_optimizer"] = _pkg  # the package without its Home Assistant entry point
+from heatpump_optimizer import thermal_model as tm, valve_store as vs, presets
 P = tm.ThermalParameters
 T_IN, T_OUT = 21.0, -15.0
 HALF = 0.5 ** (0.3 / 1.3)  # a radiator's conductance at half its design heat, exponent 1.3, as a part of that at full
-def circuit(load, flow, k_slab=None):
-    dt = max(flow - T_IN - (load / k_slab if k_slab else 0.0), 5.0)
-    return load / dt * (1.0 if k_slab else HALF)
-def start(p, flow_rad=55.0, flow_floor=35.0):
-    loss = p.upper_floor_heat_loss + p.lower_floor_heat_loss
-    load = loss * (T_IN - T_OUT); r = p.radiator_power_fraction
-    return circuit(r*load, flow_rad), circuit((1-r)*load, flow_floor, p.slab_heat_transfer)
+CAP = 4.0  # an emitter in series with its slab or loop is never put over this many times the output wanted
+
+
+def circuit(load, kind, k=None):
+    """One circuit's conductance and its output in series with its node, kW/K. k: the slab's or loop's transfer, None on air."""
+    want = load / 34.0 * HALF if kind == "radiators" else load / 14.0
+    if k is None:
+        return want, want
+    ua = min(want * k / (k - want) if k > want else float("inf"), CAP * want)
+    return ua, ua * k / (ua + k)
+
+
+def first(p, lower="floor"):
+    """(radiators, floor) kW/K of two zones; (emitter, its output in series) of one."""
+    k = p.slab_heat_transfer_floored
+    if not p.two_zone_enabled:
+        return circuit(p.heat_loss_coefficient * (T_IN - T_OUT), lower, k)
+    load, r = (p.upper_floor_heat_loss + p.lower_floor_heat_loss) * (T_IN - T_OUT), p.radiator_power_fraction
+    return circuit(r * load, "radiators")[0], circuit((1 - r) * load, "floor", k)[0]
+
+
+def with_ua(p, a, b=0.0):
+    n = p.max_electrical_power * p.cop_nominal_floored
+    if not p.two_zone_enabled:
+        return dc.replace(p, emitter_design_delta_t=n / a)
+    return dc.replace(p, emitter_design_delta_t=n / (a + b), radiator_power_fraction=a / (a + b))
+
+
+def flow_target(model, target, outdoor, fixed):
+    """The written flow as it is, and cured: every throttling layout asks the plan's own curve."""
+    p = model.params
+    if not fixed:
+        return model.flow_target_for_indoor(target, outdoor)
+    return vs.valve_flow_set(p, target, outdoor, *(lambda z: (z[0], vs.valve_ua(p), z[1]))(model._zone_loss(0.0, 0.0)))
+
 
 if __name__ == "__main__":
-    base = P(two_zone_enabled=True, mixing_valve_mode="manual")
-    print("defaults", base.max_electrical_power, base.cop_nominal, base.radiator_power_fraction, base.upper_floor_heat_loss, base.lower_floor_heat_loss, base.slab_heat_transfer, base.buffer_tank_volume)
-    print("old uas", vs.two_zone_uas(base), "new", start(base))
+    print("two zones, half each, slab transfer 0.8: today rad/floor, first rad/floor, kW/K")
     for loss in (0.12, 0.18, 0.35):
-        for pw, cop in ((2.0, 3.5), (3.0, 4.0), (5.0, 4.0)):
-            p = P(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_heat_loss=loss*.55, lower_floor_heat_loss=loss*.45, max_electrical_power=pw, cop_nominal=cop, radiator_power_fraction=.5)
-            o, n = vs.two_zone_uas(p), start(p)
-            print(f"loss {loss:.2f} nameplate {pw*cop:4.0f} kW  old rad/floor {o[0]:.3f}/{o[1]:.3f}  new {n[0]:.3f}/{n[1]:.3f}")
-    # Product step, pump off, tank lukewarm: the room one hour on, old law, start law and a truth of 0.08 / 0.15 kW/K
-    def with_ua(p, rad, floor):
-        n = p.max_electrical_power * p.cop_nominal_floored
-        return dc.replace(p, emitter_design_delta_t=n / (rad + floor), radiator_power_fraction=rad / (rad + floor))
-    def hour(p, tank, steps, kw):
-        m = tm.ThermalModel(p)
-        s = tm.ThermalState(room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0, upper_floor_temperature=21.0,
-                            lower_floor_temperature=21.0, buffer_tank_temperature=tank)
-        for _ in range(steps): s = m.simulate_step(s, electrical_power=kw, outdoor_temp=0.0, dt_hours=0.25)
-        return s
-    for tank in (28.0, 32.0, 38.0):
-        for vol in (100, 500):
-            b = P(two_zone_enabled=True, mixing_valve_mode="manual", max_electrical_power=5.0, cop_nominal=4.0, radiator_power_fraction=.5,
-                  upper_floor_heat_loss=.10, lower_floor_heat_loss=.08, upper_floor_thermal_mass=3.0, buffer_tank_volume=vol, mixing_valve_target=24.0)
-            t, o, n = hour(with_ua(b, .08, .15), tank, 4, 0.), hour(b, tank, 4, 0.), hour(with_ua(b, *start(b)), tank, 4, 0.)
-            print(f"tank {tank} vol {vol}: upper error K old {o.upper_floor_temperature-t.upper_floor_temperature:+.2f} start {n.upper_floor_temperature-t.upper_floor_temperature:+.2f}; tank error old {o.buffer_tank_temperature-t.buffer_tank_temperature:+.1f} start {n.buffer_tank_temperature-t.buffer_tank_temperature:+.1f}")
-    for out in (10., 0., -15.):
-        def flow(p): return vs.valve_flow_set(p, 21.0, out, .10, vs.valve_ua(p), .08)
-        print("curve at", out, "old", round(flow(b),1), "start", round(flow(with_ua(b, *start(b))),1), "truth", round(flow(with_ua(b,.08,.15)),1))
+        for pw, cop in ((2.0, 3.5), (5.0, 4.0)):
+            p = P(two_zone_enabled=True, mixing_valve_mode="manual", upper_floor_heat_loss=loss * .55, lower_floor_heat_loss=loss * .45,
+                  max_electrical_power=pw, cop_nominal=cop, radiator_power_fraction=.5)
+            o, n = vs.two_zone_uas(p), first(p)
+            print(f"loss {loss:.2f} nameplate {pw*cop:3.0f} kW  {o[0]:.3f}/{o[1]:.3f}  {n[0]:.3f}/{n[1]:.3f}")
+    print("one zone, 20 kW nameplate, slab or loop transfer from presets.py, no gains; curve = flow at -15 C for 21 C")
+    for area, loss in ((120, .12), (150, .18), (200, .35)):
+        for kind, per in (("radiators", presets._EMITTER_RADIATOR_TRANSFER_PER_M2), ("floor", presets._EMITTER_SLAB_TRANSFER_PER_M2)):
+            p = P(two_zone_enabled=False, mixing_valve_mode="manual", heat_loss_coefficient=loss, internal_gains=0.,
+                  max_electrical_power=5., cop_nominal=4., slab_heat_transfer=max(.05, per * area))
+            def curve(q): return vs.valve_flow_set(q, 21., -15., loss, vs.valve_ua(q))
+            want = circuit(loss * 36, kind)[0]; ua, series = first(p, kind)
+            print(f"{area} m2 loss {loss:.2f} {kind:9s} transfer {p.slab_heat_transfer:.2f}: emitter {ua:.3f}, in series {series:.3f} of {want:.3f} wanted = {series/want:.2f}; "
+                  f"curve today {curve(p):.1f}, first {curve(with_ua(p, ua)):.1f}, loop left out {curve(with_ua(p, want)):.1f}")
+    print("written against planned flow, target 21")
+    for layout in ("valve_upper_direct_slab", "single_tank_valve"):
+        b = P(two_zone_enabled=True, mixing_valve_mode="smart_write", max_electrical_power=5., cop_nominal=4., radiator_power_fraction=.5,
+              upper_floor_heat_loss=.10, lower_floor_heat_loss=.08, topology_layout_override=layout)
+        assert b.topology_layout == layout
+        for name, p in (("today's value", b), ("first value", with_ua(b, *first(b)))):
+            m = tm.ThermalModel(p)
+            left = tm.ThermalModel(b if layout == "valve_upper_direct_slab" else p)  # the last branch, left on the pump's figure
+            for o in (10., 0., -15.):
+                q = vs.two_zone_flow_set(p, 21., o, m._zone_loss(0., 0.)); a, f = flow_target(left, 21., o, False), flow_target(m, 21., o, True)
+                print(f"{layout:23s} {name:13s} {o:4.0f} C: written if left as it is {a:.2f}, cured {f:.2f}, planned {q:.2f} {'EQUAL' if f == q else 'DIFFER'}")

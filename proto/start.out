@@ -1,20 +1,27 @@
-defaults 5.0 3.5 0.4 0.08 0.07 0.8 35.0
-old uas (0.4666666666666667, 0.7) new (0.05413851930252121, 0.32562814070351764)
-loss 0.12 nameplate    7 kW  old rad/floor 0.233/0.233  new 0.054/0.191
-loss 0.12 nameplate   12 kW  old rad/floor 0.400/0.400  new 0.054/0.191
-loss 0.12 nameplate   20 kW  old rad/floor 0.667/0.667  new 0.054/0.191
-loss 0.18 nameplate    7 kW  old rad/floor 0.233/0.233  new 0.081/0.326
-loss 0.18 nameplate   12 kW  old rad/floor 0.400/0.400  new 0.081/0.326
-loss 0.18 nameplate   20 kW  old rad/floor 0.667/0.667  new 0.081/0.326
-loss 0.35 nameplate    7 kW  old rad/floor 0.233/0.233  new 0.158/1.029
-loss 0.35 nameplate   12 kW  old rad/floor 0.400/0.400  new 0.158/1.029
-loss 0.35 nameplate   20 kW  old rad/floor 0.667/0.667  new 0.158/1.029
-tank 28.0 vol 100: upper error K old +0.07 start -0.02; tank error old -1.8 start -0.5
-tank 28.0 vol 500: upper error K old +0.52 start -0.01; tank error old -3.8 start -0.9
-tank 32.0 vol 100: upper error K old +0.10 start -0.04; tank error old -2.0 start -0.7
-tank 32.0 vol 500: upper error K old +0.75 start -0.02; tank error old -5.8 start -1.7
-tank 38.0 vol 100: upper error K old +0.15 start -0.06; tank error old -2.3 start -1.0
-tank 38.0 vol 500: upper error K old +1.00 start -0.03; tank error old -7.8 start -2.7
-curve at 10.0 old 22.7 start 26.5 truth 29.2
-curve at 0.0 old 24.4 start 32.5 truth 37.9
-curve at -15.0 old 27.1 start 41.4 truth 51.1
+two zones, half each, slab transfer 0.8: today rad/floor, first rad/floor, kW/K
+loss 0.12 nameplate   7 kW  0.233/0.233  0.054/0.191
+loss 0.12 nameplate  20 kW  0.667/0.667  0.054/0.191
+loss 0.18 nameplate   7 kW  0.233/0.233  0.081/0.326
+loss 0.18 nameplate  20 kW  0.667/0.667  0.081/0.326
+loss 0.35 nameplate   7 kW  0.233/0.233  0.158/1.029
+loss 0.35 nameplate  20 kW  0.667/0.667  0.158/1.029
+one zone, 20 kW nameplate, slab or loop transfer from presets.py, no gains; curve = flow at -15 C for 21 C
+120 m2 loss 0.12 radiators transfer 0.24: emitter 0.197, in series 0.108 of 0.108 wanted = 1.00; curve today 42.2, first 60.9, loop left out 78.9
+120 m2 loss 0.12 floor     transfer 1.20: emitter 0.415, in series 0.309 of 0.309 wanted = 1.00; curve today 27.8, first 35.0, loop left out 38.6
+150 m2 loss 0.18 radiators transfer 0.30: emitter 0.354, in series 0.162 of 0.162 wanted = 1.00; curve today 47.5, first 60.9, loop left out 82.5
+150 m2 loss 0.18 floor     transfer 1.50: emitter 0.669, in series 0.463 of 0.463 wanted = 1.00; curve today 30.2, first 35.0, loop left out 39.3
+200 m2 loss 0.35 radiators transfer 0.40: emitter 1.263, in series 0.304 of 0.316 wanted = 0.96; curve today 62.0, first 62.5, loop left out 92.4
+200 m2 loss 0.35 floor     transfer 2.00: emitter 1.636, in series 0.900 of 0.900 wanted = 1.00; curve today 36.8, first 35.0, loop left out 41.3
+written against planned flow, target 21
+valve_upper_direct_slab today's value   10 C: written if left as it is 22.48, cured 22.48, planned 22.48 EQUAL
+valve_upper_direct_slab today's value    0 C: written if left as it is 23.84, cured 23.84, planned 23.84 EQUAL
+valve_upper_direct_slab today's value  -15 C: written if left as it is 25.86, cured 25.86, planned 25.86 EQUAL
+valve_upper_direct_slab first value     10 C: written if left as it is 22.48, cured 25.87, planned 25.87 EQUAL
+valve_upper_direct_slab first value      0 C: written if left as it is 23.84, cured 30.29, planned 30.29 EQUAL
+valve_upper_direct_slab first value    -15 C: written if left as it is 25.86, cured 36.93, planned 36.93 EQUAL
+single_tank_valve       today's value   10 C: written if left as it is 22.66, cured 22.66, planned 22.66 EQUAL
+single_tank_valve       today's value    0 C: written if left as it is 24.44, cured 24.44, planned 24.44 EQUAL
+single_tank_valve       today's value  -15 C: written if left as it is 27.11, cured 27.11, planned 27.11 EQUAL
+single_tank_valve       first value     10 C: written if left as it is 26.55, cured 26.55, planned 26.55 EQUAL
+single_tank_valve       first value      0 C: written if left as it is 32.49, cured 32.49, planned 32.49 EQUAL
+single_tank_valve       first value    -15 C: written if left as it is 41.40, cured 41.40, planned 41.40 EQUAL
