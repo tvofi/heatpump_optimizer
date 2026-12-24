@@ -1752,7 +1752,6 @@ LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
     "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
-    "room_source": "stored thermal-mass energy and burn clock from last firing; stale timestamps decay exponentially",
     "scenario_offer": "three offer/decline booleans and no instant: nothing to bound",
 }
 
@@ -3170,6 +3169,168 @@ def _version_names() -> list[tuple[str, str | None]]:
     return out
 
 
+def _load_admission_arm(by_name) -> None:
+    """What the one load boundary admits: a flag that is a flag, an instant in any spelling, and the wait of a save.
+
+    Round 12's D1-s2-71 to D1-s2-74, each over every store the table declares rather than the ones found.
+    """
+    now = _dt_util.as_utc(_dt_util.now())
+    ahead = now + _dt.timedelta(days=400)
+
+    async def _loaded(name, doc, **kw):
+        key = f"heatpump_optimizer_adm_{name}"
+        _storage._DISK[key] = json.dumps(doc)
+        store = _store.QuarantiningStore(FakeHass(), 1, key, **kw)
+        return await store.async_load()
+
+    def _nest(path, value):
+        for seg in reversed(path.split("/")):
+            value = [value] if seg == "#" else {("k" if seg == "*" else seg): value}
+        return value
+
+    def _leaf(doc, path):
+        for seg in path.split("/"):
+            doc = doc[0] if seg == "#" else doc["k" if seg == "*" else seg]
+        return doc
+
+    fields = [(name, path, domain) for name, table in _store.DOMAINS.items() for path, domain in table.items()
+              if isinstance(domain, _store.Domain) and "~" not in path and not any(s.isdigit() for s in path.split("/"))]
+    flags = [(n, p) for n, p, d in fields if d.kind == "flag"]
+    truthy = [(n, p, bad) for n, p in flags for bad in ("false", "true", "", 1, 0, [], {"a": 1})
+              if bad not in ({"a": 1}, []) and _leaf(asyncio.run(_loaded(n, _nest(p, bad))), p) is not None]
+    kept = [(n, p) for n, p in flags for good in (True, False) if _leaf(asyncio.run(_loaded(n, _nest(p, good))), p) is not good]
+    R.check("a stored flag that is not a boolean reads as absent in every store, and a boolean as itself (D1-s2-73)",
+            len(flags) > 20 and not truthy and not kept, f"{len(flags)} flags, admitted {truthy[:4]}, lost {kept[:4]}")
+
+    coord = _build_coord()
+    from heatpump_optimizer import away as _aw, boost as _bo, scenario_offer as _so, snapshots as _sn
+    entry_id = coord.entry.entry_id
+    prefix = f"heatpump_optimizer_{entry_id}_"
+    adopted: dict = {}
+
+    async def _text_flags(word):
+        _storage._DISK.clear()
+        _storage._DISK[prefix + "away"] = json.dumps({"active": word, "migrated_helpers": word})
+        _storage._DISK[prefix + "boost"] = json.dumps({"ignore_extheat_block": word})
+        _storage._DISK[prefix + "snapshots"] = json.dumps({"drift_inputs_healthy": word, "alarmed": word})
+        _storage._DISK[_so._OFFER_STORE_KEY] = json.dumps(dict.fromkeys(("install_declined", "connect_offered", "connect_declined"), word))
+        await _aw.restore_override(coord, lambda p: adopted.update(p) or _aw.apply_override_payload(_aw.AwayState(), p), {}, lambda _e: (None, {}))
+        await _bo.restore(coord)
+        await coord._async_load_snapshots()
+        offer = await _so.load_offer_state(coord.hass)
+        return [adopted["active"], _bo.held_for(coord).ignore_extheat_block, coord._snapshot_ring._drift_inputs_healthy,
+                coord._snapshot_ring.alarmed, *offer.values()]
+
+    got = {repr(word): asyncio.run(_text_flags(word)) for word in ("false", True)}
+    R.check("the four loaders read the text 'false' as no flag set, and true as set (D1-s2-73)",
+            got == {"'false'": [False] * 7, "True": [True] * 7} and _sn.SnapshotRing.from_dict({})._drift_inputs_healthy is True
+            and _sn.SnapshotRing.from_dict({"drift_inputs_healthy": "false"})._drift_inputs_healthy is False, str(got))
+
+    late = []
+    real_zone = _dt_util.DEFAULT_TIME_ZONE
+    instants = [(n, p, d) for n, p, d in fields if d.kind == "instant" and n not in LEAD_OPT_OUTS]
+    try:
+        for zone in (_dt.timezone(_dt.timedelta(hours=-8)), _dt.timezone.utc, _dt.timezone(_dt.timedelta(hours=9))):
+            _dt_util.DEFAULT_TIME_ZONE = zone
+            for wall, off in ((ahead.replace(tzinfo=None), ""), (ahead.replace(tzinfo=None), "+00:00"),
+                              (now.astimezone(zone).replace(tzinfo=None) + _dt.timedelta(minutes=30), ""),
+                              (now.replace(tzinfo=None) - _dt.timedelta(minutes=5), "")):
+                for text in (wall.isoformat() + off, "  " + wall.isoformat() + off + " ", wall.strftime("%Y%m%dT%H%M%S") + off,
+                             *([wall.strftime("%Y-%m-%dT%H"), wall.strftime("%Y-%m-%d"), wall.strftime("%G-W%V-%u")] if wall.year > now.year else [])):
+                    for n, p, d in instants:
+                        value = _leaf(asyncio.run(_loaded(n, _nest(p, text))), p)
+                        for reader in (_dt.timezone.utc, zone):
+                            when = None if value is None else _store.stored_instant(value, reader)
+                            if when is not None and when > _dt_util.as_utc(_dt_util.now()) + _dt.timedelta(hours=d.ahead_h):
+                                late.append((zone.utcoffset(None).total_seconds() / 3600, n, p, text, value))
+    finally:
+        _dt_util.DEFAULT_TIME_ZONE = real_zone
+    honest = (now - _dt.timedelta(days=2)).isoformat(" ")
+    moved = [(n, p) for n, p, _d in instants if _leaf(asyncio.run(_loaded(n, _nest(p, honest))), p) != honest]
+    R.check("no declared instant is ahead of the clock after a load, however it is spelled and whichever zone a naive one "
+            "is read in; one behind the clock comes back as written (D1-s2-72)",
+            len(instants) > 25 and not late and not moved, f"{len(instants)} fields, ahead {len(late)} {late[:3]}, moved {moved[:3]}")
+
+    east = _dt.timezone(_dt.timedelta(hours=9))
+    walls = [(_dt_util.as_utc(_dt_util.now()).astimezone(east) + _dt.timedelta(minutes=m)).replace(tzinfo=None).isoformat() for m in (-5, 30)]
+    stated = [asyncio.run(_loaded("energy", {"last_tick": wall}, naive_zone=east))["last_tick"] for wall in walls]
+    R.check("a store that states its loader's zone holds a naive instant to the clock in that zone alone (D1-s2-72)",
+            stated[0] == walls[0] and walls[0] < stated[1] < walls[1], str((walls, stated)))
+
+    huge = {"since_s": 10**14, "dropped": 0, "episodes": [[1, 10**14, "E1", False]], "open": [10**14, "E1"], "codes": {"E1": [1, 1, 10**14]}}
+    doc = asyncio.run(_loaded("fault_log", huge))
+    draw = asyncio.run(_loaded("accuracy", {"accuracy": {"draw": {"ceiling": [[1.0, ahead.timestamp()]]}}}))
+    from heatpump_optimizer import fault_log as _fl
+    log = _fl.loaded(doc, int(now.timestamp()))
+    epochs = [doc["since_s"], doc["episodes"][0][1], doc["open"][0], doc["codes"]["E1"][2]]
+    R.check("a fault time or a draw-ceiling time past the clock is held to it, and the fault view reads (D1-s2-71)",
+            max(epochs) <= _dt_util.now().timestamp() and draw["accuracy"]["draw"]["ceiling"][0][1] is None
+            and isinstance(_fl.stored(log), dict), str((epochs, draw)))
+
+    async def _raced(first, second):
+        """What a save by ``second`` did while a load by ``first`` was suspended: (before it landed, after)."""
+        real, gate = Store.async_load, asyncio.Event()
+
+        async def _slow(self):
+            await gate.wait()
+            return await real(self)
+
+        Store.async_load = _slow
+        try:
+            reading = asyncio.create_task(first.async_load())
+            await asyncio.sleep(0)
+            saving = asyncio.create_task(second.async_save({"x": 1}))
+            for _ in range(5):
+                await asyncio.sleep(0)
+            early = saving.done()
+            gate.set()
+            await asyncio.gather(reading, saving)
+        finally:
+            Store.async_load = real
+        return early, json.loads(_storage._DISK[second._store_key])
+
+    from homeassistant.helpers.storage import Store
+    make = lambda key: _store.QuarantiningStore(FakeHass(), 1, key)  # noqa: E731
+    one = make("heatpump_optimizer_race_a")
+    waits = {"the same object": asyncio.run(_raced(one, one)), "another of the key": asyncio.run(_raced(make("heatpump_optimizer_race_b"), make("heatpump_optimizer_race_b"))),
+             "another key": asyncio.run(_raced(make("heatpump_optimizer_race_c"), make("heatpump_optimizer_race_d")))}
+    R.check("a save waits for the load of its key whichever store object runs it, and for no other key's (D1-s2-74)",
+            waits == {"the same object": (False, {"x": 1}), "another of the key": (False, {"x": 1}), "another key": (True, {"x": 1})}, str(waits))
+    _storage._DISK.clear()
+
+
+def _migrating_peek_arm(by_name) -> None:
+    """A peek that migrates a document saves from inside its own read, with the owner's load parked on it (#1869, #4496)."""
+    from homeassistant.helpers.storage import Store as _BaseStore
+
+    key, healthy = by_name["ledger"]
+    real, parked = _BaseStore.async_load, []
+    _storage._DISK[key], _storage._VERSIONS[key] = json.dumps(healthy), 1
+
+    async def _shared(self):
+        if parked:
+            return await parked[0]
+        parked.append(asyncio.get_running_loop().create_future())
+        await asyncio.sleep(0)  # the owner's load starts here
+        parked[0].set_result(data := await real(self))
+        return data
+
+    async def _both():
+        store = _store.LedgerStore(FakeHass(), 2, key)
+        tasks = [asyncio.create_task(read()) for read in (store.async_peek, store.async_load)]
+        return len((await asyncio.wait(tasks, timeout=2))[0])
+
+    _BaseStore.async_load = _shared
+    try:
+        landed = asyncio.run(_both())
+    finally:
+        _BaseStore.async_load = real
+        _storage._DISK.clear()
+        _storage._VERSIONS.pop(key, None)
+    R.check("a peek that migrates its document lands with the owner's load parked on it (#1869, #4496)",
+            landed == 2, f"reads landed: {landed} of 2")
+
+
 def _kept_document_arm(by_name) -> None:
     """Who may lift the block a failed read sets on a store's document (#4496).
 
@@ -3205,6 +3366,46 @@ def _kept_document_arm(by_name) -> None:
         asyncio.run(LOADERS[name](coord))
         failing.clear()
         return coord, key, json.dumps(healthy)
+
+    def _blocked_warnings() -> dict[str, tuple[int, int]]:
+        """Per end of a fresh install's owner's read: WARNINGs once it is over, and after two saves behind it."""
+        from heatpump_optimizer import log_latch
+        out, told = {}, []
+        tap = logging.Handler(logging.WARNING)
+        tap.emit = lambda record: told.append(record.getMessage())
+
+        async def _drive(end):
+            _store._UNREAD.clear()
+            store = _store.QuarantiningStore(FakeHass(), 1, f"heatpump_optimizer_{end}_energy")
+            for read in end.split(", then "):
+                _BaseStore.async_load = _hang if read == "cancelled" else _faulty
+                task = asyncio.create_task(store.async_load())
+                await asyncio.sleep(0)
+                if read == "cancelled":
+                    task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+            over = len(told)
+            for value in (1.0, 2.0):
+                await store.async_save({"space_cost": value})
+            return over, len(told)
+
+        floor = logging.root.manager.disable
+        logging.disable(logging.NOTSET)
+        for log in (log_latch._LOGGER, _store._LOGGER):
+            log.addHandler(tap)
+        try:
+            for end in ("cancelled", "fails", "fails, then cancelled", "lands"):
+                told.clear()
+                failing.clear()
+                failing.update({f"heatpump_optimizer_{end}_energy"} if end.startswith("fails") else ())
+                out[end] = asyncio.run(_drive(end))
+        finally:
+            failing.clear()
+            _BaseStore.async_load = _faulty
+            for log in (log_latch._LOGGER, _store._LOGGER):
+                log.removeHandler(tap)
+            logging.disable(floor)
+        return out
 
     newer = [_storage.UnsupportedStorageVersionError] if _store._DOWNGRADE else []
 
@@ -3325,9 +3526,9 @@ def _kept_document_arm(by_name) -> None:
         try:
             landed = asyncio.run(coord._ledger_store.async_read_landed())
             quiet = not told
-            _store._UNREAD.add(key)
+            _store._UNREAD[key] = "unread"
             unread = asyncio.run(coord._ledger_store.async_read_landed())
-            _store._UNREAD.discard(key)
+            _store._UNREAD.pop(key)
         finally:
             _store._LOGGER.removeHandler(tap)
             logging.disable(floor)
@@ -3351,6 +3552,8 @@ def _kept_document_arm(by_name) -> None:
 
         asyncio.run(_cancelled())
         got["a cancelled retry leaves the document kept"] = _storage._DISK[key] == stored
+        got["a save an unread document blocks is said once, and a cancelled read alone is not"] = (
+            _blocked_warnings() == {"cancelled": (0, 1), "fails": (1, 1), "fails, then cancelled": (1, 1), "lands": (0, 0)})
         overlaps = list(itertools.product(
             (True, False), ("owner first", "advisor first", "owner over"),
             ("lands", "fails", "cancelled", *(["newer"] if newer else [])),
@@ -3373,7 +3576,7 @@ def _kept_document_arm(by_name) -> None:
         _store._NEWER_ON_DISK.clear()
     R.check("after a failed read only the owner's own landed read, or a user's undo, may replace the stored document, "
             "whatever other read of it is under way (#4496)",
-            all(got.values()) and len(got) == 9 + len(overlaps), str({k: v for k, v in got.items() if not v}))
+            all(got.values()) and len(got) == 10 + len(overlaps), str({k: v for k, v in got.items() if not v}))
 
     # A healthy undo point holds a promise due later: its document's own lead applies there too.
     key = by_name["snapshots"][0]
@@ -4356,6 +4559,8 @@ def _main() -> int:
     _unread_arm(by_name)
     _boundary_notes_arm(by_name)
     _kept_document_arm(by_name)
+    _migrating_peek_arm(by_name)
+    _load_admission_arm(by_name)
     _solve_prices_are_finite()
     return R.close("FINITE BOUNDARY CHECKS")
 
