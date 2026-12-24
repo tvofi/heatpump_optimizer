@@ -13,7 +13,8 @@ from __future__ import annotations
 import asyncio as _asyncio
 import logging as _dh_logging
 import sys
-from datetime import timedelta
+from dataclasses import replace as _dh_replace
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -21,6 +22,7 @@ from homeassistant.util import dt as _dh_dt
 
 from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 
+from heatpump_optimizer import away as _dh_away
 from heatpump_optimizer import disinfection as _dh_dis
 from heatpump_optimizer import legionella as _dh_leg_mod
 from heatpump_optimizer import pump_mode as _dh_pm
@@ -32,11 +34,16 @@ from heatpump_optimizer.const import (
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _DhCoord
 from heatpump_optimizer.freq_control import FREQ_MODE_CONTROL as _DH_CONTROL
 from heatpump_optimizer.optimizer import (
+    ForecastSeries,
+    HeatPumpOptimizer,
+    OptimizationConfig,
+    SolveInputs,
     REASON_LEGIONELLA as _DH_LEG,
     _legionella_block as _dh_block,
     classify_dhw_steps as _dh_classify,
 )
 from heatpump_optimizer.pump_signals import PumpSignals
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 R = Results("Feature modules: the dhw seam")
 
@@ -538,6 +545,112 @@ R.check(
     "#4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot",
     _sc_warm[1] == 12 and _sc_warm[0] > 2 and _sc_warm[2] < 12,
     f"(extends, slot checks, raised)={_sc_warm}",
+)
+
+# --- #4437: a set-back solve plans no hot-water draws -----------------------
+_aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, dhw_min_temperature=20.0)
+_aw_floors = {"dhw_min_temp", "dhw_idle_min_temp"}
+_aw_off = {"dhw_daily_consumption": 0.0, "dhw_window_ready_energy": None, "dhw_ready_margin_c": 0.0}
+_aw_p = ThermalParameters(dhw_min_temp=45.0, dhw_window_ready_energy={"x": (3.0, 9)}, dhw_ready_margin_c=2.0)
+_aw_bands = {
+    name: _dh_away.solve_bands(OptimizationConfig(), _aw_p, state)[1]
+    for name, state in (("away", _aw_away), ("home", None), ("recovering", _dh_replace(_aw_away, recovery_active=True)))
+}
+R.check(
+    "#4437: a set-back solve's hot-water fields are the floors and no draws, learned target or margin",
+    _aw_bands["away"] == {"dhw_min_temp": 20.0, "dhw_idle_min_temp": 20.0, **_aw_off},
+    str(_aw_bands["away"]),
+)
+R.check(
+    "#4437 null control: at home and recovering the fields are the two configured floors alone",
+    all(_aw_bands[n] == {k: getattr(_aw_p, k) for k in _aw_floors} for n in ("home", "recovering")),
+    str(_aw_bands),
+)
+
+_aw_base = dict(
+    dhw_enabled=True, dhw_tank_volume=200.0, dhw_min_temp=45.0, dhw_setpoint=55.0,
+    dhw_windows=[(6.0, 9.0), (17.0, 22.0)], dhw_daily_consumption=150.0, dhw_legionella_enabled=True,
+)
+_aw_valve = {"mixing_valve_mode": "smart_write"}
+_aw_setups = {
+    "separate tank, one zone": {},
+    "separate tank, two zones": {"two_zone_enabled": True},
+    "combi store": {**_aw_valve, "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0,
+                    "buffer_tank_volume": 500.0},
+    "wood tank with coil": {**_aw_valve, "two_zone_enabled": True, "wood_tank_configured": True,
+                            "dhw_wood_coil_enabled": True, "buffer_tank_volume": 200.0, "wood_tank_volume": 500.0},
+}
+
+
+def _aw_plan(setup, state, tank=40.0, hours_since=48.0):
+    """One production solve under ``state``'s bands; mild weather, so a combi
+    store's space side asks for nothing. Returns (params, kWh, hottest tank)."""
+    cfg = OptimizationConfig()
+    params = ThermalParameters(**_aw_base, **_aw_setups[setup])
+    cfg_bands, dhw_bands = _dh_away.solve_bands(cfg, params, state)
+    params, cfg = _dh_replace(params, **dhw_bands), _dh_replace(cfg, **cfg_bands)
+    wood = {"wood_tank_temperature": 20.0} if params.wood_tank_configured else {}
+    result = HeatPumpOptimizer(ThermalModel(params), cfg).optimize(inputs=SolveInputs(
+        state=ThermalState(
+            room_temperature=21.0, slab_temperature=23.0, dhw_temperature=tank,
+            buffer_tank_temperature=tank if params.combi_tank_active else 35.0,
+            outdoor_temperature=18.0, dhw_hours_since_legionella=hours_since, **wood),
+        forecast=ForecastSeries(
+            prices=np.full(96, 1.0), outdoor_temps=np.full(96, 18.0), wind_speeds=np.zeros(96),
+            precipitation=np.zeros(96), solar_radiation=np.zeros(96)),
+        start_time=datetime(2026, 1, 15, 6, 0)))
+    kwh = float(np.sum(result.dhw_power_schedule)) * cfg.dt_hours
+    return params, kwh, float(max(result.dhw_temp_trajectory))
+
+
+for _aw_name in _aw_setups:
+    _aw_hp, _aw_home, _ = _aw_plan(_aw_name, None)
+    _, _aw_kwh, _ = _aw_plan(_aw_name, _aw_away)
+    R.check(
+        f"#4437 ({_aw_name}): away, a 40 C tank over a 20 C away minimum plans no hot water",
+        _aw_kwh < 1e-6, f"away {_aw_kwh:.3f} kWh",
+    )
+    R.check(
+        f"#4437 null control ({_aw_name}): the same house at home plans hot water",
+        _aw_home > 0.5 and _aw_hp.combi_tank_active == (_aw_name == "combi store")
+        and _aw_hp.dhw_coil_active == (_aw_name == "wood tank with coil"),
+        f"home {_aw_home:.3f} kWh",
+    )
+    _, _aw_cold, _aw_top = _aw_plan(_aw_name, _aw_away, tank=15.0)
+    R.check(
+        f"#4437 ({_aw_name}): away, a tank under the away minimum is still charged to it",
+        _aw_cold > 0.0 and _aw_top >= 20.0, f"{_aw_cold:.3f} kWh to {_aw_top:.1f} C",
+    )
+    _, _aw_leg, _aw_top = _aw_plan(_aw_name, _aw_away, hours_since=1000.0)
+    R.check(
+        f"#4437 ({_aw_name}): away, a due legionella cycle still reaches the disinfection temperature",
+        _aw_leg > 0.0 and _aw_top >= _aw_hp.dhw_legionella_temp - 0.1, f"{_aw_leg:.3f} kWh to {_aw_top:.1f} C",
+    )
+
+_aw_coord = _dh_coord(dhw_windows="06:00-09:00", dhw_quantile_targets_enabled=True)
+_aw_coord._dhw_learner.draw_stats.reservoirs["06:00-09:00"] = [3.0] * 10
+_aw_coord._immersion_dhw_margin = lambda now: 3.0
+
+
+def _aw_hubs(state):
+    _aw_coord._away_state = state
+    try:
+        params = _aw_coord._solve_hubs(96, banded=True)[1]
+    except TypeError as err:
+        return repr(err)
+    return {k: getattr(params, k) for k in _aw_off}
+
+
+_aw_at_home, _aw_gone = _aw_hubs(_dh_away.AwayState()), _aw_hubs(_aw_away)
+R.check(
+    "#4437: the coordinator's solve copy takes the away values over its learned target and margin",
+    _aw_gone == _aw_off, str(_aw_gone),
+)
+R.check(
+    "#4437 null control: at home the same coordinator plans its learned target and margin",
+    isinstance(_aw_at_home, dict) and bool(_aw_at_home["dhw_window_ready_energy"])
+    and _aw_at_home["dhw_ready_margin_c"] == 3.0 and _aw_at_home["dhw_daily_consumption"] > 0.0,
+    str(_aw_at_home),
 )
 
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))

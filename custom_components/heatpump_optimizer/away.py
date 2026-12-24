@@ -399,10 +399,11 @@ def solve_bands(
     thermal_params: _SetbackThermal,
     state: AwayState | None = None,
     widen_by: tuple[float, ...] = (),
-) -> tuple[dict[str, float], dict[str, float]]:
+) -> tuple[dict[str, float], dict[str, float | None]]:
     """The comfort fields one solve plans with, as values (#1736).
 
-    The configured ones, set back while away (never during recovery).
+    The configured ones, set back while away (never during recovery). A
+    set-back solve also plans no hot-water draws, learned target or margin.
     Each of ``widen_by`` -- economy, an open window -- then lowers the
     floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
     already under it (#4430). The pre-widening floor rides along as
@@ -413,10 +414,11 @@ def solve_bands(
     while it runs survives (#1517).
     """
     config = _setback_fields(opt_config, state)
-    dhw = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
+    dhw: dict[str, float | None] = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
     if _setback_target(state) is not None and state is not None:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
-        dhw = {n: min(v, floor) for n, v in dhw.items()}
+        dhw = {n: min(getattr(thermal_params, n), floor) for n in _DHW_FIELDS}
+        dhw.update(dhw_daily_consumption=0.0, dhw_window_ready_energy=None, dhw_ready_margin_c=0.0)
     if widen_by:
         floor = config["unwidened_min_temp"] = config["min_temp"]
         config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))

@@ -1045,7 +1045,8 @@ that cannot save them anything should not be able to cost them anything.
 
 A week away is the largest single saving a heating system can offer: a deep
 setback plus hot water held only at its away minimum (20 °C unless you change
-it), while the legionella cycle keeps its usual interval.
+it), while the legionella cycle keeps its usual interval. The plan expects no
+hot-water draws while away; they count again once recovery starts.
 
 What makes this more than a manual setpoint is the **return time**. Knowing when
 the house must be comfortable again lets the recovery heat be bought in the
