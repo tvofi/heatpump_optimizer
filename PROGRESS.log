@@ -1,3 +1,4 @@
 1798113004 INIT r12-archscore-s2-convergence
 1798113008 HB alive
 1798113012 INBOX acked through 1
+1798113057 CKPT evidence a8b005fd read; most weighted arms read zero at PIN; method being written snapshot d4d169e2076e
