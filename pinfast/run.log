@@ -85,3 +85,7 @@
 19:27:50 KILLED custom_components/heatpump_optimizer/zone_groups.py:251 CMP_BOUND by tests/features_inputs.py (47s): null control: the same payloads on the rules' own edges are admitted
 19:28:16 KILLED custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF by tests/features_inputs.py (46s): the reader refuses each payload one step outside a rule, naming the rule
 19:28:20 KILLED custom_components/heatpump_optimizer/zone_groups.py:302 GUARD_OFF by tests/features_inputs.py (43s): a save refuses a room that is no configured thermometer, naming it
+19:29:16 harmless comment under tests/config_flow_steps.py: LIVES 46s
+19:29:16 KILLED custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF by tests/config_flow_steps.py (45s): an entity source without a price sensor is price_entity_required; an entity price source with no price sensor is price_entity_required; clearing the stored pric
+19:29:16 KILLED custom_components/heatpump_optimizer/config_flow.py:908 GUARD_OFF by tests/config_flow_steps.py (40s): a stored value out of range is named by label and by the range declared, not widened; options: a refused scenario number is named, its key where no label is loa
+19:29:17 KILLED custom_components/heatpump_optimizer/freq_control.py:109 GUARD_OFF by tests/config_flow_steps.py (42s): clearing compressor_freq_entity sticks once the manager validates the post; the same clear without the schema call clears compressor_freq_entity (the old path);

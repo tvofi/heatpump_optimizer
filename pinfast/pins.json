@@ -19,6 +19,16 @@
     "old": "        return self._prefill_form(self._prefill_phase_one({**current, **posted}), notes, {\"base\": error})",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form GUARD_OFF c90a3257": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "            if named := settings_index.refused_fields(cast(Any, self), step_id, data_schema, forwarded[\"errors\"]):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:price_entity_error GUARD_OFF d42163cf": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if not entity_id:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._freq_mode RETURN_DEL 7bb50d31": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return mode_in_force(getattr(self, \"_ctx\", self)._config, self._freq_fallback)",
@@ -28,6 +38,11 @@
     "killed_by": "tests/features_inputs.py",
     "old": "    if value in (None, [], ()):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF c9ed878f": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if cfg.freq_control_mode != FREQ_MODE_CONTROL:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=13."
   },
   "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040": {
     "killed_by": "tests/assistant.py",
