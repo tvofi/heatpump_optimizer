@@ -3803,8 +3803,8 @@ def _al_start(minutes, base=32.0, power=0.0, **kw):
 _al_starts = [_al_start(0), _al_start(4), _al_start(5), _al_start(0, base=26.0), _al_start(0, power=None)]
 R.check(
     "a stopped pump gets the modulation floor's target (the return plus the lift) for 5 minutes, then the "
-    "open-loop one, and never more than that; an unread meter is a stopped pump",
-    _al_starts == [26.4, 26.4, 32.0, 26.0, 26.4],
+    "open-loop one, and never more than that; a meter not read yet proves no stop, so it gets the open-loop one",
+    _al_starts == [26.4, 26.4, 32.0, 26.0, 32.0],
     f"{_al_starts}",
 )
 _al_low = [_al_start(m, base=b, limits=(27.0, None)) for m, b in ((0, 32.0), (0, 26.4), (5, 26.4), (5, 32.0))]
@@ -3871,6 +3871,53 @@ R.check(
     _al_gap is not None and _al_near(_al_gap, 31.0 - _al_sent) and _al_gap > 0.0,
     f"gap {_al_gap}, sent {_al_sent}",
 )
+
+
+def _al_reads(*powers, cv_lost=(), was=1.6, unit="flow"):
+    """A pass at ``was`` kW, then one a minute on ``powers``: each target, and the arbiter's state."""
+    coord = _FbCoord(unit=unit, plan_kw=1.2)
+    out = [_al_pass(power=was, cv=31.0, coord=coord)[0]]
+    for m, coord.power in enumerate(powers, 1):
+        coord.hass.states.get(_AL_CV).state = "unavailable" if m in cv_lost else "31.00"
+        out.append(_ca_pa._feedback(_ca_pa.state_for(coord), coord.arbiter_inputs(), _AL_NOW + timedelta(minutes=m), 32.0, True))
+    return out, _ca_pa.state_for(coord)
+
+
+_al_blank = {u: _al_reads(None, 1.6, unit=u) for u in ("flow", "return")}
+_al_zero = _al_reads(0.0)
+R.check(
+    "one pass with the meter unread keeps the run, its target and what it learned: no start target, no stop gap; "
+    "null control: a meter that reads 0 is a stop, with both",
+    all(o[1] == o[0] == 30.7 and h.feedback.running and h.stop_gap_k is None
+        and h.feedback.start == _AL_NOW - timedelta(hours=1) for o, h in _al_blank.values())
+    and _al_zero[0][1] == 31.5 and not _al_zero[1].feedback.running and _al_zero[1].stop_gap_k is not None,
+    f"unread {[(o, h.stop_gap_k) for o, h in _al_blank.values()]}, zero {_al_zero[0]}, {_al_zero[1].stop_gap_k}",
+)
+_al_trims = [_al_reads(None, was=1.0)[1].trim_k, _al_reads(1.0, was=1.0)[1].trim_k]
+R.check("an unread pass teaches the trim nothing; null control: a read one does",
+        _al_near(_al_trims[0], 0.02) and _al_near(_al_trims[1], 0.04), f"{_al_trims}")
+_al_out = _al_reads(None, None, None, None, None, 1.6)
+R.check(
+    "a meter unread for more than 3 minutes leaves no run known: the open-loop target, which stops no pump, and no "
+    "stop gap; read again, the run starts over on the law",
+    _al_out[0] == [30.7] * 4 + [32.0, 32.0, 30.7] and _al_out[1].stop_gap_k is None
+    and _al_out[1].feedback.start == _AL_NOW + timedelta(minutes=6),
+    f"{_al_out[0]}, {_al_out[1].stop_gap_k}, {_al_out[1].feedback}",
+)
+_al_home = {kw: _al_reads(None, None, None, None, None, kw) for kw in (1.6, 0.0)}
+R.check(
+    "after a long gap the first reading is no start and no stop the loop saw: running or at 0 it teaches no trim and "
+    "no stop gap; the pump gets the law's target, or the start target",
+    [(o[-1], h.stop_gap_k, round(h.trim_k, 6), h.feedback.running, h.feedback.start == _AL_NOW + timedelta(minutes=6))
+     for o, h in _al_home.values()] == [(30.7, None, -0.04, True, True), (31.5, None, -0.04, False, True)],
+    f"{[(o, h.stop_gap_k, h.trim_k, h.feedback) for o, h in _al_home.values()]}",
+)
+_al_still = _al_reads(0.0, None, 0.0)
+R.check("a pump read as stopped keeps its start target through an unread pass",
+        _al_still[0][1:] == [31.5] * 3 and not _al_still[1].feedback.running, f"{_al_still[0]}")
+_al_cvless = _al_reads(1.6, 1.6, cv_lost=(1,))
+R.check("one pass with the controlled temperature unread writes the open-loop target and ends the run, with no stop gap",
+        _al_cvless[0] == [30.7, 32.0, 30.7] and _al_cvless[1].stop_gap_k is None, f"{_al_cvless[0]}")
 
 # --- a planned hot-water run on a tank the pump would not start on (#4404) ---
 _AL_SEL, _AL_TANK, _AL_CLIMATE, _AL_DUTY = "select.al_mode", "sensor.al_tank", "climate.al_dhw", "sensor.al_duty"

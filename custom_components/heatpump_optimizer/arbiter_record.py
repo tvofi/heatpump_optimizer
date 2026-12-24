@@ -12,7 +12,7 @@ import asyncio
 from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
@@ -20,7 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from . import draw_range, duty_ledger, flow_anchor, issues, pump_mode
 from .const import DOMAIN
-from .drift import stored_instant
+from .drift import stored_instant, utc_elapsed_seconds
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
 
@@ -152,6 +152,32 @@ class ArbiterState:
 STATES: WeakKeyDictionary[Any, ArbiterState] = WeakKeyDictionary()
 OWN_MODES = frozenset((pump_mode.MODE_HEAT, pump_mode.MODE_DHW, pump_mode.MODE_HEAT_DHW))
 SLOTS = ("mode", "dhw_setpoint", "space_setpoint", "silent")
+
+
+def loop_run(held: ArbiterState, now: datetime, base: float, read: bool, window: timedelta) -> FeedbackRun | None:
+    """The loop's run on a pass whose power meter was ``read`` or not; ``None`` where none is known.
+
+    A run stands while its last reading is at most ``window`` old. An unread meter proves
+    neither a draw nor a stop, so it keeps that run and starts none: past the window,
+    and before the first reading, the caller writes today's target.
+    """
+    rec = held.feedback
+    if rec is None or not 0.0 <= utc_elapsed_seconds(now, rec.seen) <= window.total_seconds():
+        rec = held.feedback = FeedbackRun(now, base, now) if read else None
+    return rec
+
+
+def note_reading(held: ArbiterState, rec: FeedbackRun, now: datetime, running: bool | None, cv: float, base: float) -> float:
+    """Fold a pass's meter into the run, ``running`` ``None`` unread; the minutes since the last reading."""
+    minutes = utc_elapsed_seconds(now, rec.seen) / 60.0
+    if running is None:
+        return minutes
+    rec.seen = now
+    if running != rec.running:
+        if rec.running:
+            note_stop(held, rec, base)
+        rec.running, rec.start, rec.cv_c = running, now, cv
+    return minutes
 
 
 def note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: float | None) -> None:

@@ -939,25 +939,18 @@ def _feedback(held: ArbiterState, inp: ArbiterInputs, now: datetime, base: float
     :data:`FEEDBACK_START_HOLD`; the same on water a hot-water leg left hot
     (``flow_anchor.settling``). While it draws, the controlled temperature
     plus the gain on the draw error plus the trim, within :func:`_feedback_bounds`.
+    An unread meter keeps the last state read; with no run known, ``base`` (``arbiter_record.loop_run``).
     """
-    cv = _controlled_c(inp) if on else None
-    if base is None or cv is None:
+    cv, power = _controlled_c(inp) if on else None, finite_float(inp.measured_power_kw)
+    if base is None or cv is None or (rec := arbiter_record.loop_run(held, now, base, power is not None, FEEDBACK_WINDOW)) is None:
         held.feedback = None
         return base
-    power, rec = finite_float(inp.measured_power_kw), held.feedback
-    if rec is None or not 0.0 <= utc_elapsed_seconds(now, rec.seen) <= FEEDBACK_WINDOW.total_seconds():
-        rec = held.feedback = FeedbackRun(now, base, now)
-    minutes, rec.seen = utc_elapsed_seconds(now, rec.seen) / 60.0, now
-    running = power is not None and power >= ran_kw(inp)
-    if running != rec.running:
-        if rec.running:
-            arbiter_record.note_stop(held, rec, base)
-        rec.running, rec.start, rec.cv_c = running, now, cv
+    minutes = arbiter_record.note_reading(held, rec, now, None if power is None else power >= ran_kw(inp), cv, base)
     young = utc_elapsed_seconds(now, rec.start) < FEEDBACK_START_HOLD.total_seconds()
-    if power is None or not running or flow_anchor.settling(_settle(held, inp), now, FEEDBACK_START_HOLD):
+    if not rec.running or flow_anchor.settling(_settle(held, inp), now, FEEDBACK_START_HOLD):
         out = _start_target(held, inp, base, now, young)
     else:
-        error = (_step_kw(inp, now) or 0.0) - power
+        error = None if power is None else (_step_kw(inp, now) or 0.0) - power
         out = _running_target(held, rec, inp, cv, base, error, 0.0 if young else minutes) or base
     arbiter_record.note_sent(held, rec, out, base)
     return out
@@ -971,14 +964,16 @@ def _start_target(held: ArbiterState, inp: ArbiterInputs, base: float, now: date
 
 
 def _running_target(
-    held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, cv: float, base: float, error: float, minutes: float,
+    held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, cv: float, base: float, error: float | None, minutes: float,
 ) -> float | None:
-    """The law of a running pass; ``minutes`` teach the trim, none while the gate holds the target."""
-    if cv > _heating_floor_c(inp)[1]:
+    """The law of a running pass; ``minutes`` teach the trim, none while the gate holds the target.
+    With no ``error`` read the last target stands, within this pass's bounds, and nothing is learned."""
+    if error is not None and cv > _heating_floor_c(inp)[1]:
         trim = held.trim_k + FEEDBACK_TRIM_RATE * minutes * error
         held.trim_k = min(max(trim, -FEEDBACK_TRIM_MAX_K), FEEDBACK_TRIM_MAX_K)
     lo, hi = _feedback_bounds(held, rec, inp, cv, base)
-    rec.cv_c, rec.w_c = cv, min(max(cv + FEEDBACK_GAIN_K_PER_KW * error + held.trim_k, lo), hi)
+    if error is not None:
+        rec.cv_c, rec.w_c = cv, min(max(cv + FEEDBACK_GAIN_K_PER_KW * error + held.trim_k, lo), hi)
     return _bounded(inp, "space_setpoint", rec.w_c, _gate_floor_c(inp.config), lo=lo, hi=hi)
 
 

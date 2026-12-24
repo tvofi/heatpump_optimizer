@@ -43,7 +43,7 @@ CELLS = list(itertools.product((0.04, 0.08, 0.2), (0.5, 2.0), (0.1, 0.5)))
 LVL = 2.5
 
 BASE = dict(unit="return", water0=28.0, runs=1, gap=4, off=0.0, prog=None, mcp=1.0, lag=0.0, noise=0.0,
-            rung="own", cv_read=True, entity_min=25, lvl=LVL, hyst=3.0)
+            rung="own", cv_read=True, entity_min=25, lvl=LVL, hyst=3.0, blank=(), blank_of="meter")
 ARMS = {
     # the finder's grid; `flow` adds the supply sensor
     "ret_cold": {}, "ret_warm": dict(water0=40.0), "ret_min15": dict(entity_min=15),
@@ -65,6 +65,11 @@ ARMS = {
     "ret_min15_2runs": dict(entity_min=15, runs=2), "flow_2runs": dict(unit="flow", runs=2),
     "ret_cold_2runs_4h": dict(runs=2, gap=16), "ret_cold_2runs_prog3": dict(runs=2, prog=3.0),
     "flow_2runs_off-1": dict(unit="flow", runs=2, off=-1.0), "flow_2runs_off+1": dict(unit="flow", runs=2, off=1.0),
+    # minutes of the run in which the meter, or the controlled temperature, reads nothing
+    **{f"{n}_meter{m}": dict(b, blank=(m,)) for n, b in (("flow", dict(unit="flow")), ("ret_warm", dict(water0=40.0)))
+       for m in (45, 60, 90)},
+    "flow_meter60-69": dict(unit="flow", blank=tuple(range(60, 70))),
+    "flow_cv60": dict(unit="flow", blank=(60,), blank_of="cv"), "ret_warm_cv60": dict(water0=40.0, blank=(60,), blank_of="cv"),
     "ret_warm_2runs_off+1": dict(water0=40.0, runs=2, off=1.0), "ret_warm_2runs_off-1": dict(water0=40.0, runs=2, off=-1.0),
 }
 
@@ -192,17 +197,22 @@ def cell(job):
     m4.Pump.KI, m4.Pump.STOP_MARGIN, m4.Pump.MCP = ki, sm, arm["mcp"]
     m4.Pump.CV = "supply" if arm["unit"] == "flow" else "return"
     pump, starts, out = Pump(coord, arm), [], []
-    orig, noise = coord.arbiter_inputs, random.Random(11)
+    orig, noise, minute = coord.arbiter_inputs, random.Random(11), [0]
 
     def inputs():
-        if arm["noise"]:
+        lost = arm["blank_of"] if minute[0] in arm["blank"] else ""
+        if lost == "meter":
+            coord.power = None
+        elif arm["noise"]:
             coord.power = max(0.0, coord.power + noise.gauss(0.0, arm["noise"]))
         ret = coord.hass.states.get(m4.RET)
         ret.state = f"{pump.ret_reading():.2f}"
+        if lost == "cv":
+            coord.hass.states.get(SUP if arm["unit"] == "flow" else m4.RET).state = "unavailable"
         return orig()
     coord.arbiter_inputs = inputs
     for m in range(len(space) * m4.STEP_MIN):
-        before = pump.starts
+        before, minute[0] = pump.starts, m
         pump.minute(m)
         starts.append(pump.starts - before)
     for r in range(arm["runs"]):
