@@ -1027,8 +1027,11 @@ writes, at every 15-minute plan step:
 - **Turning it off restores your space set-point.** Before its first write
   to the space-heating set-point entity, the optimizer reads the value there
   and keeps it, across restarts too. Turning **Optimizer active** off, and
-  every unload (a reload after an options change, a disable, Home Assistant
-  stopping), writes that value back. A value you set on the pump while the
+  every unload (a reload after an options change, or a disable), writes that
+  value back. Home Assistant stopping or restarting writes nothing: the pump
+  keeps the last values it was sent, and your own value is kept for the next
+  time you turn the optimizer off or it unloads. Before a long planned stop,
+  turn **Optimizer active** off first. A value you set on the pump while the
   optimizer is on becomes the one restored, though the optimizer still writes
   over it until you turn it off (outside the entity's own minimum and
   maximum, the nearest value it takes); a value set while it is off is read again
@@ -1042,13 +1045,16 @@ writes, at every 15-minute plan step:
 - **Turning it off hands the rest back too.** Turning **Optimizer active** off,
   and every unload, sets the pump's mode back to heating both circuits and the
   hot-water set-point back to the one you configured, switches the heat pump's
-  power switch and the circulation pumps back on, and writes the compressor
-  frequency and the mixing-valve target back to what they read before the
-  optimizer's first write; one that read nothing then is still written, and is
-  left as the optimizer set it. An unload waits five minutes before it writes
-  the mode and the hot-water set-point back: when the integration is set up
+  power switch back on, and returns the circulation pumps, the pump's own
+  night-mode switch and its night-mode schedule, the compressor frequency and
+  the mixing-valve target to what they read before the optimizer's first write.
+  A frequency or valve target that read nothing then is still written, and is
+  left as the optimizer set it; a circulation pump that reads neither on nor
+  off is not switched at all until it does. Clearing the silent windows hands
+  the night-mode switch and schedule back too. An unload waits five minutes
+  before it writes the mode, the hot-water set-point and the night mode back: when the integration is set up
   again within them (a reload, or the next start when Home Assistant stops
-  inside them), in any mode but Off and with pump duty on control, both stay as the last plan set them until
+  inside them), in any mode but Off and with pump duty on control, they stay as the last plan set them until
   the first new plan takes over, so a reload does not switch the pump to
   heating both circuits for the minutes before that plan. Removing or disabling
   the integration writes them back at once, and so does a setup in observe or

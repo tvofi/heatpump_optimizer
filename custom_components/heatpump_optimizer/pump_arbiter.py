@@ -83,7 +83,8 @@ written.
 when the capacity-limited entity is a ``switch`` and at least one silent
 row is configured (#1911). Inside a silent window it is held on; outside
 one, off; a boost releases it for the boost and it is held again after.
-An install with no silent rows never has it written. An Off window adds
+An install with no silent rows never has it written, and one whose rows are
+cleared gets the switch's own value back. An Off window adds
 no write of its own: those steps are the idle row, and the power switch
 is not one of them. Off and unload hand it back with the row (below). The
 reading that write causes keeps the learners off the interval, and it is
@@ -118,7 +119,8 @@ between writes is adopted within the entity's range (:func:`_edited`). The
 power switch arms :data:`SUPPLY` before an off write and is restored to on,
 on a stale plan too; the mode, the hot-water set-point and the silent switch
 arm :data:`ROW` before a write and are restored by :func:`_release_row`, the
-baseline row with the cycle flags cleared. The switch registers first: the
+baseline row with the cycle flags cleared, the silent switch to what it read
+before the first write (D16-s3-05). The power switch registers first: the
 row is not written while it reads off. An unload defers the row by
 :mod:`off_restore`'s unload grace (:func:`_retakes`).
 
@@ -185,6 +187,7 @@ from .const import (
 )
 from .arbiter_record import (
     NIGHT_KEYS as _NIGHT_KEYS,
+    OWN_VALUE_SLOTS,
     OWN_MODES as _OWN_MODES,
     SLOTS as _SLOTS,
     STATES as _STATES,
@@ -1635,6 +1638,12 @@ async def _write(
         return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
     if await _held_back(inp, coord.entry, held, slot, entity, now, release):
         return slot not in held.retry
+    if slot in OWN_VALUE_SLOTS and not (release or recorded or slot in held.night_before):
+        before = _observed(inp, slot)
+        if before is None and slot == "silent":
+            before = False  # an unread switch is handed back not silent
+        if before is not None:
+            held.night_before[slot] = before  # the entity's own value (D16-s3-01, D16-s3-05)
     domain = entity.split(".", 1)[0]
     service = _service(slot, state, value)
     key = f"arbiter_write:{slot}"
@@ -1784,6 +1793,17 @@ async def _command(
     return done
 
 
+async def _return_own(coord: Any, inp: ArbiterInputs, now: datetime) -> bool:
+    """Write each slot its own value back (``night_before``) and drop its record; False while one is still owed."""
+    held = state_for(coord)
+    for slot, before in list(held.night_before.items()):
+        if not await _write(coord, inp, slot, before, now, release=True):
+            return False
+        del held.night_before[slot]
+        held.written.pop(slot, None)
+    return True
+
+
 async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -> None:
     """Hold the GCHV night-mode start/end for the next silent window (#1913).
 
@@ -1792,6 +1812,9 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
     """
     held = state_for(coord)
     spec = EntryConfig.from_mapping(inp.config).quiet_silent_windows
+    if held.night_before and not quiet_windows.silent_rows(spec):
+        await _return_own(coord, inp, now)  # the windows were cleared: nothing holds the slots any more
+        await _persist(coord)
     if not spec or not quiet_windows.gchv_schedule_ready(
         inp.config, inp.hass.states.get
     ):
@@ -1805,8 +1828,6 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
     if start == end:
         return
     for slot, value in zip(_NIGHT_SLOTS, (*start, *end)):  # start hour, start minute, end hour, end minute
-        if slot not in held.written and slot not in held.night_before and (before := _observed(inp, slot)) is not None:
-            held.night_before[slot] = before  # the register's own value (D16-s3-01)
         await _write(coord, inp, slot, value, now)
 
 
@@ -2254,19 +2275,20 @@ async def release(coord: Any) -> None:
 
 
 def baseline_row(coord: Any, inp: ArbiterInputs, now: datetime) -> PumpCommand:
-    """The row the pump is handed back on: no duty, the cycle flags cleared, no space set-point.
+    """The row the pump is handed back on: no duty, the cycle flags cleared, no space set-point
+    and no silent switch, which :func:`_release_row` returns to its own value.
 
     A disinfection hold or a booked cycle step is the live step's, not the
     baseline's: the tank is handed back at the configured set-point,
     whatever ran when the optimizer let go (D16-s3-03).
     """
     action = cast(CurrentAction, {k: v for k, v in (inp.action or {}).items() if k != "dhw_reason"})
-    return replace(desired(coord, replace(inp, disinfecting=False, action=action), None, now), space_setpoint=None)
+    return replace(desired(coord, replace(inp, disinfecting=False, action=action), None, now), space_setpoint=None, silent=None)
 
 
 async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> bool:
-    """The off restore of :data:`ROW`: write the baseline row, then each GCHV
-    night register's own value (``night_before``); True once every slot took it.
+    """The off restore of :data:`ROW`: write the baseline row, then the own value of the silent
+    switch and of each GCHV night register (``night_before``); True once every slot took it.
 
     While the power switch reads off the pump takes no write (:func:`_pump_off`),
     so the row stays owed and the next cycle tries again. An unload has no next cycle
@@ -2282,10 +2304,8 @@ async def _release_row(_hass: Any, entry: Any, _config: Any, reason: str) -> boo
         return False
     if not await _command(coord, inp, baseline_row(coord, inp, now), now, release=True):
         return False
-    for slot, before in list(held.night_before.items()):
-        if not await _write(coord, inp, slot, before, now, release=True):
-            return False
-        del held.night_before[slot]
+    if not await _return_own(coord, inp, now):
+        return False
     for record in (held.written, held.misses, held.retry):
         for slot in [s for s in record if s != "space_setpoint"]:
             del record[slot]

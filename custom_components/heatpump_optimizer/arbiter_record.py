@@ -140,8 +140,8 @@ class ArbiterState:
     step_pending: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
     tail_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    #: GCHV night register -> its reading before the first write; persisted.
-    night_before: dict[str, int] = field(default_factory=dict)
+    #: :data:`OWN_VALUE_SLOTS` slot -> its reading before the first write; persisted.
+    night_before: dict[str, Any] = field(default_factory=dict)
 
     async def run_tail(self, tail: Callable[..., Awaitable[bool]] | None, **kwargs: Any) -> None:
         """Under ``tail_lock``: run the step tail (``None``: refused, nothing owed) and
@@ -161,6 +161,8 @@ NIGHT_KEYS = {
     "night_end_hour": "end_hour",
     "night_end_minute": "end_minute",
 }
+#: The slots a release returns to what each read before the first write (``ArbiterState.night_before``).
+OWN_VALUE_SLOTS = ("silent", *NIGHT_KEYS)
 
 
 def state_for(coord: Any) -> ArbiterState:
@@ -216,7 +218,9 @@ async def load_record(
         if at is not None and writable(slot, value):
             held.written[slot] = (value, at)
     held.dropped = _restored_slots(raw.get("dropped"), (*SLOTS, *NIGHT_KEYS))
-    held.night_before = _restored_slots(raw.get("night_before"), NIGHT_KEYS)
+    held.night_before = _restored_slots(raw.get("night_before"), OWN_VALUE_SLOTS)
+    if "silent" in held.written:  # an earlier release wrote it and kept no own value: returned not silent
+        held.night_before.setdefault("silent", False)
     log = raw.get("log")
     rows = (duty_ledger.restored_row(r, f"log/{i}", store.bounded, dt_util.DEFAULT_TIME_ZONE)
             for i, r in enumerate(log if isinstance(log, list) else ()))
