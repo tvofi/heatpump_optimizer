@@ -345,14 +345,14 @@ def repair_row(item: Any, *, price_sources: Sequence[str]) -> dict[str, Any] | N
 
 def horizon_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Manifest summary for ``issued_forecasts`` (computed pre-cut)."""
-    stamps: list[tuple[datetime, str]] = []
+    stamps: list[tuple[float, str]] = []
     steps: list[int] = []
     cols: set[str] = set()
     for row in rows:
         t = row.get("t")
         if isinstance(t, str):
             try:
-                stamps.append((_parse_aware_iso(t), t))
+                stamps.append((_parse_aware_iso(t).timestamp(), t))
             except ValueError:
                 pass
         n = row.get("n")
