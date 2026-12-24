@@ -58,5 +58,15 @@
     "killed_by": "tests/plan_view.py",
     "old": "    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return np.asarray(res.ends if opt.config.start_price >= 0 else res.x, dtype=float)`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/services.py:not_run_error RETURN_DEL 0bb6136c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _refused(f\"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}\", \", \".join(not_run))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/settings_index.py:refused_fields RETURN_DEL 595dd79c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {REFUSED_PLACEHOLDER: \", \".join(named)} if named else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }

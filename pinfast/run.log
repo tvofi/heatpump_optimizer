@@ -64,3 +64,5 @@
 19:59:51 KILLED custom_components/heatpump_optimizer/config_flow.py:3900 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 19:59:53 KILLED custom_components/heatpump_optimizer/config_flow.py:3652 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 19:59:56 KILLED custom_components/heatpump_optimizer/config_flow.py:3688 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+20:00:18 KILLED custom_components/heatpump_optimizer/services.py:501 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+20:00:19 KILLED custom_components/heatpump_optimizer/settings_index.py:181 RETURN_DEL by tests/typing_ruler.py (28s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
