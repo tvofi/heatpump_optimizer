@@ -1,0 +1,6 @@
+hot water False | stand-in None | optimal 18.0573
+hot water False | stand-in as in the test | failed ('types.SimpleNamespace' object has no attribute 'ends') 9230.0325
+hot water False | stand-in with ends | optimal 53.7494
+hot water True | stand-in None | optimal 23.0795
+hot water True | stand-in as in the test | failed ('types.SimpleNamespace' object has no attribute 'ends') 239.7939
+hot water True | stand-in with ends | optimal 38.5988
