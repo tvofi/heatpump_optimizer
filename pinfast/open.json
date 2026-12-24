@@ -119,19 +119,21 @@
    "site": "custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP",
    "anchor": "custom_components/heatpump_optimizer/settings_index.py:named_range BOOLOP 1c47b7d3",
    "new": "if low is not None or high is not None:",
-   "passed": [],
-   "crash": {},
+   "passed": [
+    "tests/assistant.py"
+   ],
+   "crash": {
+    "tests/config_flow_steps.py": "TypeError: unsupported format string passed to NoneType.__format__"
+   },
    "timed_out": [],
    "cannot_judge": [],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",

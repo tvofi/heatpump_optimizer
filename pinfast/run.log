@@ -42,3 +42,4 @@
 18:00:44 unchanged tests/assistant.py: rc=0 failed=0 3s
 18:00:44 crash only custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP under tests/assistant.py: KeyError: 'errors'
 18:00:44 crash only custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF under tests/assistant.py: NameError: name 'key' is not defined
+18:01:05 crash only custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP under tests/config_flow_steps.py: TypeError: unsupported format string passed to NoneType.__format__
