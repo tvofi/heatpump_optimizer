@@ -12,7 +12,7 @@ wave-script: Refuse two readers of one concept that disagree rc=0 (27 s, logs/00
 wave-script: Show the agreement lane refusing each shape it exists to refuse rc=0 (1 s, logs/004.log)
 wave-script: Check the bug-class register against the rounds in the tree rc=0 (1 s, logs/005.log)
 node tools/policy/policy_lint.mjs rc=0 (77 s, logs/006.log)
-run.sh: NOT RUN to its end yet: running for 3 min, last line: [19:06:36] start  python3 tests/backtest.py
+run.sh: NOT RUN to its end yet: running for 6 min, last line: [19:11:09] start  python3 tests/arch_score.py
 entities: NOT RUN
 prepr: NOT RUN
 derive_closures: NOT RUN
