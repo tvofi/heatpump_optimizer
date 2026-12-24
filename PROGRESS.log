@@ -13,3 +13,4 @@
 1798117199 HB alive
 1798117397 CKPT whole test still running at 13:03, waiting snapshot 2c0b3121923e
 1798117804 HB alive
+1798117900 DONE DONE ciproxy-batcha-324ee832-r-mutation: VERDICT FAIL; non-zero rc mutation_table, self-test field-coverage, self-test self-tests-outside-seat; record ref ciproxy/batcha-324ee832-r-mutation
