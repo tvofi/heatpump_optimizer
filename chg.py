@@ -8,8 +8,8 @@ os.chdir(root)
 sys.path[:0] = [root, root + "/tests/hastub", root + "/tests", root + "/dev/audit/harnesses"]
 import m4_rate as r  # noqa: E402
 import plants  # noqa: E402
-from custom_components.heatpump_optimizer import arbiter_record as ar  # noqa: E402
-from custom_components.heatpump_optimizer import pump_arbiter as pa  # noqa: E402
+ar = r.arms.pa.arbiter_record
+pa = r.arms.pa
 
 S = {"at": None, "late": True, "t0": None}
 orig = pa._feedback
