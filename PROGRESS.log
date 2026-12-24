@@ -41,3 +41,4 @@
 1798092766 HB alive
 1798093372 HB alive
 1798093869 CKPT DONE 0dfab8833791a5e0c431bde246871562edd01acf handoff/r12-fix-4862-r5, body 359362869ccf. CMD 1: closure.py no-copies was this PR's own (_KINDS), repaired; entities.py passes on main, merge and head, FakeCoordinator tracebacks are main's log noise; arch_score.py passes 519 here, the old red's cause not established. Owner review: expected.json rt_11 NULL to WORSENS. Also re-cut D5 s2 in scopes.json snapshot 6dc660a6e3ca
+1798093872 DONE finished
