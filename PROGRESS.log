@@ -12,3 +12,4 @@
 1798130543 HB alive
 1798131149 HB alive
 1798131156 INBOX acked through 1
+1798131168 CKPT obeyed STOP from inbox: the measuring run is left to finish under its own STOP handling; publishing record on completion snapshot 11c2e85660af
