@@ -847,8 +847,8 @@ TWO_ZONE_MODE_OFF: Final = "off"
 TWO_ZONE_MODES: Final = (TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF)
 DEFAULT_TWO_ZONE_MODE: Final = TWO_ZONE_MODE_AUTO
 # The shared non-zero floor for fields where 0 is physically nonsensical but
-# was, on some surfaces, still selectable (D6-03, #274): __init__.py's
-# ``_positive()`` schema guard, config_flow.py's NumberSelector minimums, and
+# was, on some surfaces, still selectable (D6-03, #274): config_flow.py's
+# NumberSelector minimums, which the service schemas read (``option_range``), and
 # ThermalParameters.clamp()'s stored-value floor all read this one constant,
 # so a UI form, a service call and a value already stored in the config
 # entry agree on what "not zero" means for the same field instead of

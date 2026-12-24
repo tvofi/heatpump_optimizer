@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:charge_offset_priors RETURN_DEL f1f04969",
+  "killed_by": "tests/features_model.py",
+  "old": "    return space, CHARGE_OFFSET_SPACE_PRIOR_K if p.combi_tank_active else CHARGE_OFFSET_COIL_PRIOR_K",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

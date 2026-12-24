@@ -108,8 +108,8 @@ from .thermal_model import (
     ThermalParameters,
     ThermalState,
     WeatherSeries,
-    _mean_humidity,
-    _step_humidity,
+    mean_humidity,
+    step_humidity,
     channel_heating_draw,
     refill_power_kwh,
     combi_dhw_net_series,
@@ -3947,7 +3947,7 @@ class HeatPumpOptimizer:
         # be charged with no comfort consequence at all.
         buffer_survival = self._buffer_survival(outdoor_temps, solar_gains, caps.get("buffer"), room_heat_kw)
         out_mean = float(np.mean(outdoor_temps))
-        hum_mean = _mean_humidity(humidity)
+        hum_mean = mean_humidity(humidity)
         cop_end = self.model.compute_cop(out_mean, humidity=hum_mean)
         params = self.model.params
         cop_at = _tank_cop(self.model, "buffer", out_mean, hum_mean)
@@ -4155,7 +4155,7 @@ class HeatPumpOptimizer:
             dhw_heating_cost=dhw_cost,
             combi_dhw_fraction=combi_dhw_fraction,
             space_cop=heat_price.space_cops(
-                self.model, h.outdoor_temps, [_step_humidity(h.humidity, i) for i in range(h.n_steps)], buffer_temps),
+                self.model, h.outdoor_temps, [step_humidity(h.humidity, i) for i in range(h.n_steps)], buffer_temps),
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
                     mark_room_floor(mark_cap_reasons(classify_space_steps(
@@ -5263,7 +5263,7 @@ class HeatPumpOptimizer:
                 float(outdoor_temps[i]),
                 "buffer",
                 store_temp=self.model.params.buffer_charge_max_c,
-                humidity=_step_humidity(humidity, int(i)),
+                humidity=step_humidity(humidity, int(i)),
             )
             allowed = float(schedule[i]) + added_power_for_heat_per_cop_kw(
                 self.model.params, float(schedule[i]), -float(refused[i]) / max(cop_i, 1e-6), max(cop_i, 1e-6), float(dhw[i]))
@@ -6040,7 +6040,7 @@ class HeatPumpOptimizer:
             # 70 °C charged every plan for failing to hold a temperature no
             # plan could reach, an asymmetry the room cap (the target, not
             # the comfort ceiling) never had.
-            ceiling = self._buffer_charge_ceiling(out_mean, _mean_humidity(humidity), room_means)
+            ceiling = self._buffer_charge_ceiling(out_mean, mean_humidity(humidity), room_means)
             # Heat ALREADY in the tank above the charging ceiling is real:
             # it was paid for, and draining it displaces bought electricity
             # at the derated COP. Capping the value at the ceiling alone let
@@ -6164,7 +6164,7 @@ class HeatPumpOptimizer:
         ) - self._stored_thermal_energy(optimized_end, include_dhw, caps)
 
         out_mean = float(np.mean(outdoor_temps))
-        hum_mean = _mean_humidity(humidity)
+        hum_mean = mean_humidity(humidity)
         cop = max(self.model.compute_cop(out_mean, humidity=hum_mean), 1e-3)
         # Heat is topped up when it is cheap, so settle at a low percentile
         # rather than the mean; using the mean would over-charge the optimizer
@@ -6463,7 +6463,7 @@ class HeatPumpOptimizer:
                 wind_speeds[i], precipitation[i], solar_radiation[i], dt,
                 external_heat_kw=float(external_heat_kw[i]) if external_heat_kw is not None else 0.0,
                 valve_target=float(valve_targets[i]) if valve_targets is not None else None,
-                humidity=_step_humidity(humidity, i),
+                humidity=step_humidity(humidity, i),
                 source=None if second_source is None else second_source.at(i),
                 room_heat_kw=room_rows[i],
             )

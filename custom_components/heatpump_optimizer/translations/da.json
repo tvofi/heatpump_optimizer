@@ -3403,7 +3403,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Lydsvag effektandel",
-          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi hæves til 0,6); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet."
+          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi afvises); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet."
         },
         "entry_id": {
           "name": "Konfigurationspost",
@@ -3489,7 +3489,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Lydsvag effektandel",
-          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi hæves til 0,6); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet; udelad feltet for at prissætte den gemte andel."
+          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi afvises); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet; udelad feltet for at prissætte den gemte andel."
         }
       }
     },
@@ -3591,7 +3591,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Lydsvag effektandel",
-          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi hæves til 0,6); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet, og at sende den erstatter en gemt lavere andel; udelad feltet for at beholde den gemte."
+          "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi afvises); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet, og at sende den erstatter en gemt lavere andel; udelad feltet for at beholde den gemte."
         },
         "dhw_setpoint": {
           "name": "Setpunkt for varmt vand",

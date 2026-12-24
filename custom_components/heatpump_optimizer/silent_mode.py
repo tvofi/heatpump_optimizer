@@ -87,10 +87,16 @@ def caps(
     return out if bool(np.any(out < p_max)) else None
 
 
+def held_fraction(fraction: float) -> float:
+    """The share of nameplate a silent window runs at: the stored ``fraction``,
+    never under ``CAPACITY_FLOOR_FRACTION``."""
+    return max(float(fraction), CAPACITY_FLOOR_FRACTION)
+
+
 def ceiling_kw(fraction: float, p_max: float) -> float:
-    """The electrical ceiling inside a silent window, in kW: ``fraction`` of
-    nameplate ``p_max``, never under ``CAPACITY_FLOOR_FRACTION`` of it."""
-    return max(float(fraction), CAPACITY_FLOOR_FRACTION) * float(p_max)
+    """The electrical ceiling inside a silent window, in kW: the
+    :func:`held_fraction` of nameplate ``p_max``."""
+    return held_fraction(fraction) * float(p_max)
 
 
 def level_floor_kw(config: Mapping[str, Any]) -> float:

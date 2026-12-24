@@ -3403,7 +3403,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
         },
         "entry_id": {
           "name": "Konfigurationspost",
@@ -3489,7 +3489,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget; utelämna fältet för att räkna med den sparade andelen."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget; utelämna fältet för att räkna med den sparade andelen."
         }
       }
     },
@@ -3591,7 +3591,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
-          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget, och att skicka det ersätter en sparad lägre andel; utelämna fältet för att behålla den sparade."
+          "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde avvisas); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget, och att skicka det ersätter en sparad lägre andel; utelämna fältet för att behålla den sparade."
         },
         "dhw_setpoint": {
           "name": "Varmvattenbörvärde",

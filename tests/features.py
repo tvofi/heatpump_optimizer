@@ -71295,7 +71295,7 @@ R.check(
 # diurnal series and its flat mean give different trajectories. (Which seams
 # price per step and which at the horizon mean is the call site's choice, and
 # the static rule below pins only that each passes one.)
-from heatpump_optimizer.thermal_model import _step_humidity as _p3_step_h  # noqa: E402
+from heatpump_optimizer.thermal_model import step_humidity as _p3_step_h  # noqa: E402
 
 _p3_series = _p3_diurnal(96)
 _p3_sim_m = ThermalModel(ThermalParameters(defrost_derate=_p3_derate(), ambient_humidity=55.0))
@@ -71319,7 +71319,7 @@ R.check(
 )
 
 # The step-versus-mean choice, pinned per kind of seam (R8-P3 round 2, from the
-# fix review). `_mean_humidity` is the NaN-skipping mean and None stays None. A
+# fix review). `mean_humidity` is the NaN-skipping mean and None stays None. A
 # per-step planner seam (`_dhw_cop_profile`) prices each step at ITS humidity;
 # a mean-outdoor valuation (`_baseline_dhw_economics`) prices at the horizon's
 # mean, so it equals the same call on the flat mean series and differs from the
@@ -71328,7 +71328,7 @@ from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer as _P3Opt,
     OptimizationConfig as _P3Cfg,
 )
-from heatpump_optimizer.thermal_model import _mean_humidity as _p3_mean_h  # noqa: E402
+from heatpump_optimizer.thermal_model import mean_humidity as _p3_mean_h  # noqa: E402
 
 _p3_nan_series = np.array([40.0, np.nan, 90.0, 80.0])
 _p3_opt = _P3Opt(ThermalModel(ThermalParameters(
@@ -71355,7 +71355,7 @@ def _p3_econ(hum):
 
 
 R.check(
-    "_mean_humidity is the NaN-skipping mean, and no series stays no series",
+    "mean_humidity is the NaN-skipping mean, and no series stays no series",
     _p3_mean_h(_p3_nan_series) == 70.0 and _p3_mean_h(None) is None,
     f"{_p3_mean_h(_p3_nan_series)!r}",
 )
@@ -98425,7 +98425,7 @@ def _dsp_stage_scores(seen):
         for (opt, _h, scope, relaxed, dhw, _maxiter, *rest), (plan, shipped) in seen.stages:
             args = () if dhw is None else (dhw,)
             _, hi, _, cycled = _dsp_om._stage_box(opt, scope[0], dhw)
-            first = _dsp_om._projection(opt, relaxed[0], dhw, hi, cycled)
+            first = _dsp_om._projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
             own = rest[0](first) if rest and rest[0] is not None else scope
             first = np.clip(first, *_dsp_om._stage_box(opt, own[0], dhw)[:2])
             out.append((
