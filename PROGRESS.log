@@ -4,3 +4,4 @@
 1798155024 CKPT setup done at 459a8346 (merged tree 2c60a028); starting part i replay of even-numbered self-tests snapshot 0c7f329d83ce
 1798155218 HB alive
 1798155486 CKPT part i replay running; waiting on detached driver snapshot 8864ad570123
+1798155492 INBOX acked through 1
