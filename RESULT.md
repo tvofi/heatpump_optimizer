@@ -1,4 +1,4 @@
-VERDICT: INCOMPLETE
+VERDICT: FAIL
 head=96442c21724227d5c84905636690d5a3038d10d1
 target=96442c21724227d5c84905636690d5a3038d10d1
 main=8627b00d1ae49bcab5248d731d552b69ad24984c
@@ -16,3 +16,4 @@ FAIL-LINE: === the batch proof's recordings fail closed (round-9 C2) ===
 FAIL-LINE:   ok   a script recorded by no lane fails the derive loudly
 python3 tests/structure.py rc=0
 python3 tests/class_ratchet.py rc=0
+FAIL: the script stopped before every planned command ran (EXIT/TERM trap); commands that ran are listed above
