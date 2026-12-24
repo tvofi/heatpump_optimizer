@@ -10,3 +10,4 @@
 1798085579 HB waiting on entities.py at the head, then push
 1798085585 INBOX acked through 2
 1798085781 HB alive
+1798086206 CKPT DONE: handoff/r12-fix-act-wrong-first 40f28ce0, body 7237e2d0. All 12 facts built, none cured before; closes #4533. NOTE 1 applied (scopes.json from 69b4891c). NOTE 2: design-input/r12-finding-texts has no findings/D6.md, so all D6 ids were built from the brief's evidence refs. Route: facts 1,2,4,7,8 still stand in docs/configuration.md and how-it-works.md for R12-TEXT-docs-mechanics; README 'writes again every 5 minutes' (fact 6) has no named group. snapshot 6da4eb97cbce
