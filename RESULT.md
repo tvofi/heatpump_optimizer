@@ -16,6 +16,6 @@ commands and rc:
   layout rc=NOT RUN :: python3 tests/layout.py
   deployment_shape rc=NOT RUN :: python3 tests/deployment_shape.py
   env_drift_all rc=NOT RUN :: python3 tests/env_drift.py --all origin/main
-  arch_score rc=rc=0 :: python3 tests/arch_score.py
+  arch_score rc=NOT RUN :: python3 tests/arch_score.py
 FAIL lines:
-VERDICT: FAIL
+VERDICT: RUNNING manual_plan
