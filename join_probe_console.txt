@@ -1,0 +1,139 @@
+features_surface tree 1 rc 0 ALL 1126 FEATURE CHECKS (surface) PASSED
+features_surface tree 2 rc 0 ALL 1142 FEATURE CHECKS (surface) PASSED
+features_surface tree 3 rc 0 ALL 1146 FEATURE CHECKS (surface) PASSED
+-- features_surface: red with tree 2 and not on the base
+-- features_surface: red on the base and not with tree 2
+-- features_surface: red with tree 3 and not on the base
+-- features_surface: red on the base and not with tree 3
+-- features_surface: every red line on the base
+features_cycle tree 1 rc 0 ALL 28 FEATURE CHECKS (CYCLE SEAM) PASSED
+features_cycle tree 2 rc 0 ALL 28 FEATURE CHECKS (CYCLE SEAM) PASSED
+features_cycle tree 3 rc 0 ALL 28 FEATURE CHECKS (CYCLE SEAM) PASSED
+-- features_cycle: red with tree 2 and not on the base
+-- features_cycle: red on the base and not with tree 2
+-- features_cycle: red with tree 3 and not on the base
+-- features_cycle: red on the base and not with tree 3
+-- features_cycle: every red line on the base
+features_model tree 1 rc 0 ALL 621 FEATURE CHECKS (MODEL SEAM) PASSED
+features_model tree 2 rc 0 ALL 658 FEATURE CHECKS (MODEL SEAM) PASSED
+features_model tree 3 rc 0 ALL 658 FEATURE CHECKS (MODEL SEAM) PASSED
+-- features_model: red with tree 2 and not on the base
+-- features_model: red on the base and not with tree 2
+-- features_model: red with tree 3 and not on the base
+-- features_model: red on the base and not with tree 3
+-- features_model: every red line on the base
+dst_checks tree 1 rc 1 8 of 162 DST / QUARTER-GRID CHECKS FAILED
+dst_checks tree 2 rc 1 8 of 162 DST / QUARTER-GRID CHECKS FAILED
+dst_checks tree 3 rc 1 8 of 162 DST / QUARTER-GRID CHECKS FAILED
+-- dst_checks: red with tree 2 and not on the base
+-- dst_checks: red on the base and not with tree 2
+-- dst_checks: red with tree 3 and not on the base
+-- dst_checks: red on the base and not with tree 3
+-- dst_checks: every red line on the base
+  FAIL 12:07:33 floors to 12:00:00 with tz and date intact
+  FAIL NULL CONTROL: a naive last tick 10 min ago opens nothing
+  FAIL NULL CONTROL: the plain day reads no seam, and the tracer did run
+  FAIL a naive last tick past the gap floor opens the outage window
+  FAIL away: hours until a presence end time typed across the fold are the true 4, not the wall 3
+  FAIL spring forward: a 7-minute true run (67 on the wall) is held by MIN_ON, not cut
+  FAIL the fold-night outage stamped its last-good at the pre-fold instant
+  FAIL the replay lane's price walk labels every true quarter of the day in the zone
+class_ratchet tree 1 rc 0 
+class_ratchet tree 2 rc 0 
+class_ratchet tree 3 rc 1 
+-- class_ratchet: red with tree 2 and not on the base
+-- class_ratchet: red on the base and not with tree 2
+-- class_ratchet: red with tree 3 and not on the base
+FAIL P11: flagged=20 above its recorded 19 (#3800): a new seam of the class; close it, or name why it is not one
+-- class_ratchet: red on the base and not with tree 3
+-- class_ratchet: every red line on the base
+structure tree 1 rc 0 STRUCTURE RATCHET PASSED
+structure tree 2 rc 2 
+
+3 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED
+Nothing here is a violation. Run the command above, commit the
+table with this change, and say in the commit which rows moved.
+structure tree 3 rc 2 
+
+3 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED
+Nothing here is a violation. Run the command above, commit the
+table with this change, and say in the commit which rows moved.
+-- structure: red with tree 2 and not on the base
+-- structure: red on the base and not with tree 2
+-- structure: red with tree 3 and not on the base
+-- structure: red on the base and not with tree 3
+-- structure: every red line on the base
+entities tree 1 rc 1 1 of 3337 ENTITY CHECKS FAILED
+entities tree 2 rc 1 1 of 3337 ENTITY CHECKS FAILED
+entities tree 3 rc 1 3 of 3337 ENTITY CHECKS FAILED
+-- entities: red with tree 2 and not on the base
+-- entities: red on the base and not with tree 2
+-- entities: red with tree 3 and not on the base
+  FAIL null control (copy): a plant class's text planted in the plan seam script is refused by name; with features.py's `_DsArb` in place of its own, `_DsArb` and the `_ds_split` reading it are refused, and the live script, whose `_DsArb` differs, holds  [['copy: tests/features_plan.py:11791 binds _PaCoord, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it'] ['copy: tests/features_plan.py:66 binds _DsArb, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it', 'copy: tests/features_plan.py:106 binds _ds_split, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it'] ['seam: tests/feature
+  FAIL tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is at or below the manifest's, and every seam script's spans are at home  [seam: tests/features_surface.py holds span "R12-NZONE-CYCLE-SURFACE: a short room lifts the plan's floor for its own zone group", whose home is tests/features_cycle.py]
+-- entities: red on the base and not with tree 3
+-- entities: every red line on the base
+  FAIL a10:no_credential
+  FAIL a10:no_precise_location
+  FAIL a11:invalid
+  FAIL a12:migrates
+  FAIL a13:currency
+  FAIL a3:device_class_state_class
+  FAIL a3:finite
+  FAIL a3:no_constructor_defaults
+  FAIL a3:no_constructor_defaults
+  FAIL a3:no_constructor_defaults
+  FAIL a3:no_constructor_defaults
+  FAIL a3:orjson
+  FAIL a3:roster
+  FAIL a4:bridged
+  FAIL a4:bridged
+  FAIL a4:bridged
+  FAIL a4:bridged
+  FAIL a4:buttons
+  FAIL a4:buttons
+  FAIL a4:failed
+  FAIL a4:no_stale
+  FAIL a4:no_stale
+  FAIL a4:recovered
+  FAIL a4:recovered
+  FAIL a4:unavailable
+  FAIL a4:unavailable
+  FAIL a5:byte_unchanged
+  FAIL a5:byte_unchanged
+  FAIL a5:pages_ok
+  FAIL a5:pages_ok
+  FAIL a5:service_bounds
+  FAIL a5:service_examples
+  FAIL a6:list
+  FAIL a6:list
+  FAIL a6:loaded
+  FAIL a8:already_configured
+  FAIL a8:deregister
+  FAIL a8:deregister
+  FAIL a8:register_once
+  FAIL a9:no_growth
+  FAIL a9:no_growth
+  FAIL a9:no_growth
+  FAIL a9:no_growth
+  FAIL a9:reload_loaded
+  FAIL a9:roster_unchanged
+  FAIL hb:changed_save
+  FAIL hb:changed_save
+  FAIL hb:changed_save
+  FAIL hb:changed_save
+  FAIL hb:changed_save
+  FAIL hb:positive_control
+  FAIL hb:positive_control
+  FAIL hb:positive_control
+  FAIL hb:positive_control
+  FAIL hb:positive_control
+  FAIL hb:positive_control
+  FAIL hb:positive_control
+  FAIL hb:positive_control
+  FAIL the unpinned total may only fall: the recorded cap holds at this head and refuses growth
+-- the archscore rows tests/ci_ratchet.py reads: any over its budget, per tree
+tree 1: 25 archscore rows, 0 grew: none
+tree 2: 25 archscore rows, 0 grew: none
+tree 3: 25 archscore rows, 0 grew: none
+run rc=0
