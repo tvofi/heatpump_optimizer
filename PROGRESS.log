@@ -15,3 +15,4 @@
 1798085814 INBOX acked through 3
 1798086048 HB alive
 1798086050 HB NOTE 3: this job's brief keeps each pull request's product diff unchanged, so no finding is built in the stack; the carried ids are named unbuilt in the bodies. A is pushed, its body follows the last test
+1798086562 HB RESULT A: handoff/r12-fix-4855-m1 885689e75a, body pushed. 38 of 39 scoped scripts green; red class_ratchet N-stale-step-actuation 27 over 26 (false seams of #4872 with #4855), remedy in the body
