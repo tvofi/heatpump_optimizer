@@ -32,14 +32,14 @@ self-test figure-block rc=0 (0 s, logs/023.log)
 self-test dependency-graph-census rc=0 (0 s, logs/024.log)
 self-test app-verdict-poster rc=0 (5 s, logs/025.log)
 self-test verdict-bus rc=0 (163 s, logs/026.log)
-self-test budget-raise-gate: NOT RUN
-self-test machinery-ratchet: NOT RUN
-self-test codeql-leg-scope: NOT RUN
-self-test merge-fast-path: NOT RUN
-self-test p3-move-ledger-and: NOT RUN
-self-test temp-or-machine-path: NOT RUN
-self-test bare-array-expansion: NOT RUN
-self-test push-names-the-host: NOT RUN
+self-test budget-raise-gate rc=0 (5 s, logs/027.log)
+self-test machinery-ratchet rc=0 (10 s, logs/028.log)
+self-test codeql-leg-scope rc=0 (0 s, logs/029.log)
+self-test merge-fast-path rc=0 (0 s, logs/030.log)
+self-test p3-move-ledger-and rc=0 (0 s, logs/031.log)
+self-test temp-or-machine-path rc=0 (0 s, logs/032.log)
+self-test bare-array-expansion rc=0 (2 s, logs/033.log)
+self-test push-names-the-host rc=0 (50 s, logs/034.log)
 self-test orchestrator-tick: NOT RUN
 self-test selftest-wiring: NOT RUN
 self-test review-strength-enumerator: NOT RUN
