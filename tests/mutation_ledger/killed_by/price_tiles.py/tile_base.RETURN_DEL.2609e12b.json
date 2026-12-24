@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/price_tiles.py:tile_base RETURN_DEL 2609e12b",
-  "killed_by": "tests/features_plan.py",
-  "old": "    return replace(record, config=replace(record.config, away_band={**band, **moved}))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
-}

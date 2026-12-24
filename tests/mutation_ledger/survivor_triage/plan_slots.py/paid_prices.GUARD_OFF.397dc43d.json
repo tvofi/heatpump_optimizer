@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/plan_slots.py:paid_prices GUARD_OFF 397dc43d",
-  "old": "    if not getattr(result, \"pv_surplus\", None):",
-  "reason": "Equivalent: without the guard a result with no surplus reaches pv.paid_price with an all-zero surplus, whose share is zero everywhere, so it returns the prices it was given before reading the export price; .tolist() then yields the same values the guard returns as list(result.prices).",
-  "verdict": "equivalent"
-}
