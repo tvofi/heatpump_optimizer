@@ -2,3 +2,4 @@
 1798088149 INBOX acked through 2
 1798088168 HB alive
 1798088206 CKPT prework 4401 applied, harness re-verification running snapshot 44799628ac93
+1798088277 CKPT 4401 delta merged onto the base snapshot d17d38bea73c
