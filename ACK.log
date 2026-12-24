@@ -1,0 +1,1 @@
+ack 1 1798134725 NOTE also run python3 tools/audit/check_scopes.py --repo . --self-test, on cf85256edc632080ae96b29654ec8a44efe9bd5b from handoff-wip/r12-batch-c-work (f2a265ff plus scopes.json only), and add its rc to your record
