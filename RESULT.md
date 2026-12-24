@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=fdb9963bca177df8c9faab09a447956c1048979c
 
 structure rc=1 (75 s, logs/000.log)
-entities: NOT RUN to its end yet: running for 24 min, last line: ok   R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held
+entities: NOT RUN to its end yet: running for 27 min, last line: ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
 harness_headers: NOT RUN
 typing_ruler: NOT RUN
 check_scopes: NOT RUN
