@@ -57,3 +57,5 @@
 17:37:40 harmless comment under tests/features_inputs.py: LIVES 47s
 17:37:40 KILLED custom_components/heatpump_optimizer/zone_groups.py:109 RETURN_DEL by tests/features_inputs.py (46s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
 17:37:40 KILLED custom_components/heatpump_optimizer/zone_groups.py:155 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule
+17:38:10 KILLED custom_components/heatpump_optimizer/zone_groups.py:193 GUARD_OFF by tests/features_inputs.py (49s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
+17:38:26 KILLED custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF by tests/features_inputs.py (46s): the reader refuses each payload one step outside a rule, naming the rule
