@@ -87,3 +87,4 @@
 19:36:18 KILLED custom_components/heatpump_optimizer/inputs.py:961 GUARD_OFF by tests/config_flow_steps.py (59s): five saved top pages accumulate on the entry, not replace each other; clearing grid_fee_entity sticks once the manager validates the post; the same clear withou
 19:36:18 KILLED custom_components/heatpump_optimizer/quick_setup.py:192 GUARD_OFF by tests/config_flow_steps.py (59s): the answers are written as the model's own keys; wood tank yes, no probe, close: stored, and read back as answered; wood tank yes, no probe, menu: stored, and r
 19:36:29 KILLED custom_components/heatpump_optimizer/services.py:1069 GUARD_OFF by tests/config_flow_steps.py (59s): assign_entity switch.c on every entry: assign_entity_duplicate
+19:36:46 KILLED custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF by tests/config_flow_steps.py (57s): a range is written as both ends, one end, options, or not at all
