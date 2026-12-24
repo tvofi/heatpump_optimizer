@@ -30,6 +30,7 @@ from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
+    from .optimizer import OptimizationResult
 
 
 #: How far under a floor a tank may read and still hold it, K: the planners'
@@ -394,9 +395,9 @@ def cap_round(
 
 
 def repair_caps(
-    result: Any, rounds: int, tighten: Callable[..., bool], starts_of: Callable[[Any], tuple[np.ndarray, np.ndarray]],
+    result: OptimizationResult, rounds: int, tighten: Callable[..., bool], starts_of: Callable[[Any], tuple[np.ndarray, np.ndarray]],
     solve: Callable[..., Any], better: Callable[[Any, Any], Any], evaluations: Callable[[], int],
-) -> Any:
+) -> OptimizationResult:
     """``result``, or what ships of up to ``rounds`` re-solves after ``tighten`` lowered its ceilings (``cap_round``).
 
     A plan the serving arm made that heats on after its last charge gets one round without a lowered ceiling, and of
