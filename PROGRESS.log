@@ -53,3 +53,4 @@
 1798113187 INBOX acked through 5
 1798113190 DONE finished
 1798113220 HB NOT done: INBOX 1-5 read late. Handoff 69b0f0a4 stands on main b3809bfe; now merging handoff/r12-batch-b f452357c as command 4 says; a new handoff head follows
+1798113235 HB alive
