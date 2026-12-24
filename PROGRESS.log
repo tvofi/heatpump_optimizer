@@ -27,3 +27,4 @@
 1798075222 CKPT re-run on the merged head: 7 done, all rc 0 snapshot d69bb6e2f498
 1798075342 HB alive
 1798075726 CKPT merged head 803e307051: all 31 re-run scripts rc 0; prepr then push snapshot d236c361e488
+1798076360 CKPT e540d13d5d: scope cap repaired, last checks running snapshot d9380f974b14
