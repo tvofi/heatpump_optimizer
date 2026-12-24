@@ -1,8 +1,3 @@
-  ok   --anchor re-drives one site: the real pin is reproduced, a pin planted on a script that does not kill it is reported NOT REPRODUCED after its own run, and nothing is recorded (R9-F10.13)
-  ok   a re-driven pin is not reproduced by a driver that only sees the row the mutant made stale: the row is hidden from the mutant's tree, and a code check still kills it (R10 mutation-anchor)
-  ok   --anchor still reproduces the real pin when the anchored file already carries the mutation lane's comment-only null control
-  ok   invalidated_rows names exactly the rows pinned to a rewritten line, the ledger without them agrees with the rewritten file, and an unpinned line names none (R10 mutation-anchor)
-  ok   mutation-nightly rotates its seed by date and surfaces the report (R9-F10.13)
   ok   a changed-scope pool draws only sites on lines the diff modified
   ok   and a comment-, whitespace-, docs- or test-only diff draws nothing
   ok   and --scope full still draws from every site
@@ -398,3 +393,8 @@ Accuracy store: ignoring non-list 'samples' field (str); the other learned field
   ok   a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), while the same diff with tests/case_select.py runs every script
 
 -- The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)
+  ok   tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is at or below the manifest's, and every seam script's spans are at home
+  ok   the freeze manifest is its recorder's shape: an integer `lines`, a `seam_pins` map of span-id lists, and unique span ids covering every span case_select.split yields from tests/features.py
+  ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by name; the live text under the same manifest is not
+  ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
+  ok   null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused
