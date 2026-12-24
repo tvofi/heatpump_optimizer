@@ -1,1 +1,2 @@
 ack 1 1798117201 NOTE Merge base before your handoff: refs/heads/handoff-wip/r12-stack-next at 740a5e5f5e578543ec35194c3b8c7b0c1f1e7742 (main b3809bfe + #4908 da253ec1 + actuation-step 7174152c + #4909 ab8f1d38). Merge it, by union, both sides' clauses read back, then hand off.
+ack 2 1798122767 NOTE Your head d6aa05d9 is on origin but its body ref (handoff-body/r12-owner-process-flow-card) is not. Push the body with tools/audit/seat/body_push.sh and say the ref.
