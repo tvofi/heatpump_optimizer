@@ -510,7 +510,6 @@ class Pkg:
         return None
 
     def instance_of(self, mod: str, e: ast.AST | None, seen: frozenset = frozenset()) -> tuple[str, str] | None:
-        """The package class ``e`` is an instance of at module scope: ``Cls(..)``, or a name bound to one."""
         if isinstance(e, ast.Call):
             r = self.resolve_expr_static(mod, e.func)
             return r[1] if r and r[0] == "class" else None
@@ -520,7 +519,6 @@ class Pkg:
         return None
 
     def bound_function(self, mod: str, name: str) -> tuple[str, tuple[str, str] | None] | None:
-        """``(qual, class of the receiver or None)`` for a module-level name bound to a function or a method."""
         seen: set = set()
         while (mod, name) not in seen:
             seen.add((mod, name))
@@ -528,7 +526,7 @@ class Pkg:
             r = self.resolve_expr_static(mod, value) if value is not None else None
             if r and r[0] == "func":
                 return r[1], None
-            if r and r[0] == "var":  # an alias of an alias
+            if r and r[0] == "var":
                 mod, name = r[1]
                 continue
             key = self.instance_of(mod, value.value) if isinstance(value, ast.Attribute) else None
@@ -757,9 +755,9 @@ _ENGINES: dict[tuple, "Engine"] = {}
 #: Counter C15: a call evaluates to what its callee returns, and a hub handed to a collaborator as a
 #: zero-argument reader, or rebound onto one of its attributes, is the hub there. ``vector.py``
 #: switches it off.
+#: Counter C27 (``NAMED_METHODS``): a call of a module-level name bound to a function or method hands its
+#: arguments to that one. ``vector.py`` switches it off.
 FOLLOW_RETURNS = True
-#: Counter C27: a call of a module-level name bound to a function or method hands its arguments to that one.
-#: ``vector.py`` switches it off.
 NAMED_METHODS = True
 
 
@@ -1446,7 +1444,8 @@ class Engine:
     # -- call resolution -----------------------------------------------------
     def _named(self, r: tuple | None) -> list[tuple[str, frozenset | None, int]]:
         """What a call of the module-scope name resolved to ``r`` runs, in ``callees``' form. Counter C27: a name
-        the module binds to a function or a method (``hold = HoldOp.hold``, ``hold = HoldOp().hold``) is that one."""
+        the module binds to a function or a method (``hold = HoldOp.hold``, ``hold = HoldOp().hold``) is that one
+        (``bound_function``: its qual, and the class of the receiver it is read off, or None)."""
         pkg = self.pkg
         if r and r[0] == "func":
             return [(r[1], None, 0)]
@@ -1458,7 +1457,6 @@ class Engine:
         return []
 
     def _running(self, q: str, key: tuple[str, str] | None) -> list[tuple[str, frozenset | None, int]]:
-        """``callees``' form of function ``q`` read off an instance of ``key``, or off no instance (None)."""
         kind = self.pkg.funcs[q].kind
         bound = kind == "method" and key is not None
         return [(q, frozenset({("self", key)}) if bound else None, int(bound or kind == "classmethod"))]

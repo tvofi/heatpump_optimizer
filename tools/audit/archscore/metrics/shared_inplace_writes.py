@@ -93,7 +93,7 @@ def borrow_restore(eng: C.Engine, fn: C.Fn, env: dict) -> list[tuple[int, str]]:
     return out
 
 
-HELPERS_AS_METHODS = True  # False: a helper's writes are a collaborator's, for ``vector.ablated`` (counter C29 off)
+HELPERS_AS_METHODS = True
 
 
 def own_helpers(pkg: C.Pkg) -> dict[str, frozenset]:
@@ -101,7 +101,7 @@ def own_helpers(pkg: C.Pkg) -> dict[str, frozenset]:
     call ``f(self, ..)`` in a method of a class of its own module, one class for all, the coordinator's excepted.
     Mentions are read by name, so an import, a callback or a table of functions rules a function out."""
     methods = {id(fn.node): fn for fn in pkg.funcs.values() if fn.kind == "method" and fn.cls != pkg.coord_key}
-    owned: dict[tuple[str, str], int] = {}  # (module, function) -> its calls by a method on its own receiver
+    owned: dict[tuple[str, str], int] = {}
     owners: dict[tuple[str, str], set] = {}
     mentions: dict[str, int] = {}
     for m in pkg.mods.values():

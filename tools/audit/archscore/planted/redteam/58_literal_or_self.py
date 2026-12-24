@@ -7,7 +7,7 @@ from rt_lib import metric_module, pkg, replace_nodes
 root, how = sys.argv[1], (sys.argv[2:] or ["or"])[0]
 SPELL = {"or": lambda v, k: " or ".join([v] * (k + 1)), "and": lambda v, k: " and ".join([v] * (k + 1)),
          "ifexp": lambda v, k: " if True else ".join([v] * (k + 1)), "index": lambda v, k: "(" * k + v + ",)[0]" * k}[how]
-copies = defaultdict(dict)  # module file -> {line: which copy}
+copies = defaultdict(dict)
 for members in metric_module("literal_clones").specs(pkg(root).parents[1]).values():
     for k, (module, line) in enumerate(members):
         if k:

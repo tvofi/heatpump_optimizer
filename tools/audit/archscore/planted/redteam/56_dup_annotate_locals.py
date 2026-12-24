@@ -12,7 +12,7 @@ root, attributes, receivers = sys.argv[1], "attributes" in sys.argv[2:], "receiv
 LABELS = ("Any", "object", "float", "int", "str", "tuple", "dict", "list")
 charged = {c.rsplit(":", 1)[0] for c in metric("footprint", root)["charged"]}
 S = structure(root)
-wanted = defaultdict(dict)  # module file -> {(function, line): label}
+wanted = defaultdict(dict)
 for clones in counters.gapped_clones(S, S.module_trees()):
     for k, (rel, name, line) in enumerate(clones[1:]):
         module = Path(rel).stem

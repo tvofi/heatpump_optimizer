@@ -6,7 +6,8 @@ their place, so no other metric moves; with ``reach`` in argv only those move (6
 import ast, sys
 from rt_lib import metric, pkg
 from archscore import counters
-root, kind, reach = sys.argv[1], (sys.argv[2:] or ["static"])[0], "reach" in sys.argv[3:]
+root, arg = sys.argv[1], (sys.argv[2:] or ["static"])[0]
+kind, reach = ("static", True) if arg == "reach" else (arg, False)
 RECEIVER = {"static": "", "instance": "self", "class": "cls"}[kind]
 charged = {c.rsplit(":", 1)[0] for c in metric("footprint", root)["charged"]}
 coordinator = next(n for n in ast.parse((pkg(root) / "coordinator.py").read_text()).body
@@ -15,7 +16,7 @@ public_private = set(counters.passthrough_properties(coordinator))
 
 
 def reaches(fn):
-    names = {n.attr if isinstance(n, ast.Attribute) else n.value for n in ast.walk(fn)  # getattr(coord, "_x") names one too
+    names = {n.attr if isinstance(n, ast.Attribute) else n.value for n in ast.walk(fn)
              if isinstance(n, ast.Attribute) or (isinstance(n, ast.Constant) and isinstance(n.value, str))}
     called = {n.id if isinstance(n, ast.Name) else n.attr for n in ast.walk(fn) if isinstance(n, (ast.Name, ast.Attribute))}
     return any(n.startswith("_") or n in public_private for n in names) \
@@ -31,7 +32,7 @@ for path in sorted(pkg(root).glob("*.py")):
            and reaches(f) == reach]
     for fn in sorted(fns, key=lambda f: -f.lineno):
         inside = {i for n in ast.walk(fn) if isinstance(n, (ast.Constant, ast.JoinedStr))
-                  for i in range(n.lineno + 1, n.end_lineno + 1)}  # a string's continuation lines keep their text
+                  for i in range(n.lineno + 1, n.end_lineno + 1)}
         body = [ln if i in inside or not ln.strip() else "    " + ln
                 for i, ln in enumerate(lines[fn.lineno - 1:fn.end_lineno], fn.lineno)]
         if RECEIVER:

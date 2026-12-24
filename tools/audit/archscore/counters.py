@@ -125,7 +125,7 @@ def computed_attr_access(ts: dict[str, ast.Module]) -> int:
 
 # ---------------------------------------------------------------- C3
 _LOCAL = re.compile("\u27e6([^\u27e7]*)\u27e7")
-ANNOTATED_AS_PLAIN = True  # False: ``x: T = e`` is its own form, for ``vector.ablated`` (counter C26 off)
+ANNOTATED_AS_PLAIN = True
 
 
 def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
@@ -149,7 +149,7 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
                 n.value = "S"
             return n
 
-        def visit_AnnAssign(self, n):  # `x: T = e` runs as `x = e`
+        def visit_AnnAssign(self, n):
             self.generic_visit(n)
             if ANNOTATED_AS_PLAIN and n.value is not None:
                 return ast.Assign(targets=[n.target], value=n.value)
@@ -158,8 +158,6 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
 
 
 def _window_size(s: ast.stmt) -> int:
-    """The nodes a statement brings to a window. C26: an annotation runs nothing in a function body, so its nodes
-    are none, those of a statement nested in ``s`` included; else annotating would lift a pair over the threshold."""
     typed = [a.annotation for a in ast.walk(s) if isinstance(a, ast.AnnAssign)] if ANNOTATED_AS_PLAIN else []
     return sum(1 for _ in ast.walk(s)) - sum(1 for t in typed for _ in ast.walk(t))
 
@@ -171,8 +169,9 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
     clone joined: the interleaving game (attempt 04 and every variant) fails by construction rather than
     by an enumeration of junk. Its adjacent pairs are the shared census's windows (the same copies at gap
     0, pinned by ``tests/arch_score.py``), so the score's count is a superset of the ratchet's. Nested
-    definitions sit outside every window, as in the census. ``gap`` bounds the statements a window skips;
-    ``0`` is the shared census, which ``tests/arch_score_head.py`` holds it to."""
+    definitions sit outside every window, as in the census. An annotation runs nothing, so it is
+    neither a difference nor a node (counter C26): labelling a copy hides no pair and lifts none over the
+    threshold. ``gap`` bounds the statements a window skips; ``0`` is the shared census, which ``tests/arch_score_head.py`` holds it to."""
     windows: dict[str, set] = defaultdict(set)
     for path, tree in trees:
         rel, modalias = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree)

@@ -15,7 +15,6 @@ def pkg(root) -> Path:
 
 
 def metric_module(name: str):
-    """One metric module, for an attempt that needs more of it than ``measure``."""
     import importlib
     return importlib.import_module(f"archscore.metrics.{name}")
 

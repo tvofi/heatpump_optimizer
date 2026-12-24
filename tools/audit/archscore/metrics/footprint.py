@@ -172,7 +172,7 @@ def logic_stmts(node: ast.AST) -> int:
                and not _plumbing(n))
 
 
-METHODS_TOO = True  # False: module-level functions only, for ``vector.ablated`` (counter C27 off)
+METHODS_TOO = True
 
 
 def _handed(pkg: C.Pkg, fn: C.Fn, env: dict) -> bool:

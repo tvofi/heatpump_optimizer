@@ -36,7 +36,7 @@ not one: structure's `CoordinatorRoles` answers "is this value the coordinator",
 
 The red team raised the score with 13 of 16 moves that left the architecture no better. Each counter
 closes one, and `ARCHSCORE_ABLATE=C1,C3,...` switches a counter off to show the game it closes then
-reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py` and its case id is `rt_<NN>_*`.
+reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py`, or a row of `VARIANTS` in `planted/cases.py` that runs one with an argument; its case id is `rt_<NN>_*`.
 
 | counter | closes | attempt |
 |---|---|---|

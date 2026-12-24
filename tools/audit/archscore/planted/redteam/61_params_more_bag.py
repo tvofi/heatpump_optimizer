@@ -32,7 +32,7 @@ for p in sorted(pkg(root).glob("*.py")):
         names = [x.arg for x, _ in moved]
         table = ", ".join(f'"{x.arg}": {seg(d)}' for x, d in moved)
         if not kept:
-            continue  # ``*, **more`` is no signature
+            continue
         edits += [(span, ", ".join(kept + ["**more"])),
                   (at, f"{' ' * body.col_offset}{', '.join(names)}{',' * (len(names) == 1)} = "
                        f"({{**{{{table}}}, **more}}[n] for n in {tuple(names)!r})\n")]
