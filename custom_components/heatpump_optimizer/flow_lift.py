@@ -235,7 +235,7 @@ def coupling_sample(
         charging_outlet_c(state.buffer_tank_temperature, offset, p.pump_max_outlet_c), state.wood_tank_temperature)
 
 #: A wood-tank reading older than this, hours, no longer anchors a rate.
-COUPLING_ANCHOR_MAX_H = 2.5
+COUPLING_ANCHOR_MAX_H = 1.0
 
 
 @dataclass
@@ -250,7 +250,7 @@ class CouplingShare:
     #: The closing interval's ``(dt hours, wood K per hour)``, or None; not persisted.
     rate: tuple[float, float] | None = None
 
-    def advance_wood(self, ts: float, wood_c: float | None) -> tuple[float, float] | None:
+    def advance_wood(self, ts: float, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> tuple[float, float] | None:
         """Move the anchor to this reading; ``(dt hours, K per hour)`` since the
         last, or None with no usable pair (a missing reading or a gap past the horizon drops it)."""
         self.rate = None
@@ -258,7 +258,7 @@ class CouplingShare:
         if prev is None or self._anchor is None:
             return None
         dt_h = (ts - prev[0]) / 3600.0
-        if not 0.0 < dt_h <= COUPLING_ANCHOR_MAX_H:
+        if not 0.0 < dt_h <= max_h:
             return None
         self.rate = (dt_h, (self._anchor[1] - prev[1]) / dt_h)
         return self.rate
@@ -440,9 +440,9 @@ class FlowCurveBias:
         elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:
             self.charge_dhw.observe(supply, tank_c, ceiling_c=ceiling_c)
 
-    def advance_coupling(self, now: datetime, wood_c: float | None) -> None:
+    def advance_coupling(self, now: datetime, wood_c: float | None, max_h: float = COUPLING_ANCHOR_MAX_H) -> None:
         """Move the coupling share's wood-tank anchor: every closing interval, whatever the gates."""
-        self.coupling.advance_wood(now.timestamp(), wood_c)
+        self.coupling.advance_wood(now.timestamp(), wood_c, max_h)
 
     def fold_coupling(self, dhw_share: float, share_limit: float, plant: tuple[ThermalParameters, ThermalModel],
                       state: ThermalState, power_kw: float | None, heat_kw: float | None,

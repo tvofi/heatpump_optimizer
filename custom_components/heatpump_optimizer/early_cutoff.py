@@ -159,6 +159,7 @@ async def arm(
     now: datetime | None = None,
     *,
     entry: Any,
+    interval_min: float | None = None,
     frost_off: Callable[[], bool] = lambda: False,
 ) -> None:
     """Start a plan cycle: the cycle's own write resumes the pump.
@@ -176,7 +177,7 @@ async def arm(
     inp = inputs()
     cfg = EntryConfig.from_mapping(inp.config)
     # In UTC: local wall-clock arithmetic is an hour off across a DST change.
-    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval)
+    held.cycle_end = dt_util.as_utc(now) + timedelta(minutes=cfg.optimization_interval if interval_min is None else interval_min)
     held.cut_last_cycle, held.cut_this_cycle = held.cut_this_cycle, False
     room = cfg.indoor_temp_entity
     if inp.entry_released or not room or not cfg.heat_pump_switch_entity:

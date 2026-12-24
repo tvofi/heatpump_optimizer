@@ -22,6 +22,7 @@ from .const import (
     DEFAULT_TANK_ROOM_TEMP,
     DHW_COOLING_REFERENCE_DELTA,
     HOUSE_HEAT_LOSS_SCALE_MAX,
+    HOUSE_LOSS_MAX_SAMPLE_HOURS,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     INTERNAL_GAINS_ALPHA,
     INTERNAL_GAINS_MAX_FACTOR,
@@ -272,8 +273,12 @@ JOINT_GAINS_MIN_SAMPLES = 192.0
 #: Minimum variance of indoor-outdoor ``dT`` (K^2, i.e. sd >= 2.0 K) required for
 #: ``UA`` and ``G`` to separate cleanly in the joint regression.
 JOINT_GAINS_MIN_DT_VAR = 4.0
-#: The longest step back to the instrument reading, hours (the longest sample).
-JOINT_GAINS_MAX_LAG_H = 2.5
+
+
+def longest_sample_hours(interval_min: float, floor: float = HOUSE_LOSS_MAX_SAMPLE_HOURS) -> float:
+    """The longest gap that is still one cycle at the configured interval, hours: a refresh is scheduled once the
+    last one has ended, so a cycle runs over its interval."""
+    return max(floor, 1.25 * interval_min / 60.0)
 
 
 class JointGainsMoments:
@@ -330,7 +335,7 @@ def fold_joint_heat_loss_and_gains(
     if not np.isfinite(z):
         return None
     last, moments.last = moments.last, (previous_time, delta_t)
-    if last is None or not 0.0 < (previous_time - last[0]).total_seconds() / 3600.0 <= JOINT_GAINS_MAX_LAG_H:
+    if last is None or not 0.0 < (previous_time - last[0]).total_seconds() / 3600.0 <= longest_sample_hours(60.0 * dt_h):
         return None
     lag = last[1]
     moments.hours *= JOINT_GAINS_DECAY

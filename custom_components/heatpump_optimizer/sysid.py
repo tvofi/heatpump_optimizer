@@ -127,10 +127,17 @@ CYCLE_HOURS = DEFAULT_OPTIMIZATION_INTERVAL / 60.0
 
 
 def experiment_interval(configured_min: float, phase: str) -> float:
-    """The update interval in force, minutes: the configured one, or while an experiment
-    runs the cycle its levels and steps are counted in, unless the configured one divides it."""
-    running = phase in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX)
-    return DEFAULT_OPTIMIZATION_INTERVAL if running and DEFAULT_OPTIMIZATION_INTERVAL % configured_min else configured_min
+    """Minutes between updates in ``phase``: the configured ones, or while an experiment runs the longest divisor
+    of its 30-minute cycle that is no longer than them, so it never exceeds the configured interval."""
+    if phase not in (PHASE_SETTLING, PHASE_STEP, PHASE_RELAX):
+        return configured_min
+    return max((d for d in (10.0, 15.0, 30.0) if d <= configured_min), default=configured_min)
+
+
+def interval_in_force(coord: Any) -> float:
+    """Minutes until this coordinator's next scheduled update, by the experiment's phase now."""
+    configured = getattr(coord, "_ctx", coord)._config.optimization_interval
+    return experiment_interval(configured, getattr(getattr(coord, "_sysid", None), "phase", PHASE_IDLE))
 
 
 def _predict_step_excursion(
