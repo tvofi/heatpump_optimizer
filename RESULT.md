@@ -16,7 +16,7 @@ policy_lint rc=0 (78 s, logs/007.log)
 structure rc=0 (66 s, logs/008.log)
 class_ratchet rc=0 (102 s, logs/009.log)
 run.sh rc=1 (8825 s, logs/010.log)
-features: NOT RUN to its end yet: running for 18 min, last line: ok   (m) a heat-led pump of true scale 0.8 under the same flat asks latches follows and loses no interval: 672 of 672 fold, scale 0.800
+features: NOT RUN to its end yet: running for 21 min, last line: ok   null controls from learner state: an empty learner and an install whose every switch was kept each read a plan identical to today's on all three install cl
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
