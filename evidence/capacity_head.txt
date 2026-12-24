@@ -1,0 +1,12 @@
+ok   D2 s4 rows=29 cap=311
+ok   D7 s4 rows=129 cap=173
+ok   D3 B14 rows=265 cap=309
+ok   D3 B15 rows=228 cap=309
+ok   D3 B16 rows=149 cap=309
+ok   D11 s3 rows=50 cap=66
+ok   D11 s4 rows=60 cap=66
+ok   D11 s5 rows=52 cap=66
+ok   D11 s6 rows=46 cap=66
+ok   D11 s7 rows=62 cap=66
+RESULT over=0
+rc=0
