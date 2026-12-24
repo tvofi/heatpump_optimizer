@@ -5,7 +5,7 @@ Comms (owner ruling): `git fetch origin a5b052e6df7eeb292a3be8554c131dee7102f864
 ---
 
 You are a fixer of tvofi/heatpump_optimizer, model opus, under dev/governance/roles/fixer.md; read it and CLAUDE.md. Call the owner tvofi. Owner item R12-OWNER-ARCHSCORE-FIX.
-Build BUILD-ORDER.md from refs/heads/study/archscore/judge at c79a2ad7566e8190e8104a4f59099d674edc90fe, both commits, starting from scripts/counters.patch on that ref. Stack on #4862's head fea8c79dcf64129c41f027abb0e9efe1a55b0ae7 (this cannot merge before #4862, but may be built now); say `stacked on <head>`.
+Build BUILD-ORDER.md from refs/heads/study/archscore/judge at 624787eac243edacc42925eb5214d5f9be4da691, both commits, starting from scripts/counters.patch on that ref. Stack on #4862's head fea8c79dcf64129c41f027abb0e9efe1a55b0ae7 (this cannot merge before #4862, but may be built now); say `stacked on <head>`.
 A verdict of the corpus that moves is a STOP: publish what you have and report it, do not adjust the corpus. No merge before tvofi has seen the judge's plain page (FOR-TVOFI.md); say so in the body.
 Export PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 first. No budget is raised without stopping and saying so. Push to refs/heads/handoff/r12-fix-archscore-recalibration and the body with tools/audit/seat/body_push.sh. Open and edit no pull request. Post DONE with the head40 and end.
 
