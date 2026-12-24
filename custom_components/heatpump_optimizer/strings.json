@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Configure optional scenario savings"
         },
         "data_description": {
-          "name": "The title of this entry under Devices & services. Entity names use the fixed device name, Heat Pump Optimizer.",
+          "name": "The title of this entry under Devices & services. Entity display names use this entry's title (default Heat Pump Optimizer); use distinct titles when adding multiple entries (Home Assistant appends _2 to a second entry's entity IDs).",
           "price_source": "Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.",
           "tibber_token": "Used to read your hourly electricity prices. Create one at developer.tibber.com. Leave as-is unless it has changed. Not required when the price source is an entity.",
           "price_entity": "Required when the price source is an entity. Typical attributes are raw_today and raw_tomorrow.",
@@ -583,7 +583,7 @@
       "message": "The optimization did not run for {entry_ids}: fewer than four electricity price steps were available"
     },
     "factory_reset_not_applied": {
-      "message": "The factory reset of {entry_id} was not applied: Home Assistant refused to unload the entry; settings and learned state are unchanged, and only the undo snapshot the reset takes first was saved"
+      "message": "The factory reset of {entry_id} was not applied: Home Assistant refused to unload the entry, or a learned store could not be read (the log names it); settings and learned state are unchanged"
     },
     "run_optimization_solve_failed": {
       "message": "The optimization did not run for {entry_ids}: the solve failed; the error is in the integration's log"
@@ -850,19 +850,13 @@
             "name": "Account and weather",
             "data": {
               "price_entity": "Price sensor (Nord Pool or similar)",
-              "price_source": "Electricity price source",
               "price_surcharge": "Surcharge per kWh",
-              "price_vat": "VAT multiplier",
-              "tibber_token": "Tibber API token",
-              "weather_entity": "Weather forecast"
+              "price_vat": "VAT multiplier"
             },
             "data_description": {
               "price_entity": "Required when the price source is an entity. Typical attributes are raw_today and raw_tomorrow.",
-              "price_source": "Tibber uses your API token. Entity reads a Home Assistant price sensor such as Nord Pool.",
               "price_surcharge": "Added after VAT, in the same currency as the prices.",
-              "price_vat": "Applied as value × VAT + surcharge. 1.0 leaves the sensor values unchanged.",
-              "tibber_token": "Used to read your hourly electricity prices. Create one at developer.tibber.com. Leave as-is unless it has changed. Not required when the price source is an entity.",
-              "weather_entity": "Where the outdoor temperature, wind and rain forecast comes from. The optimizer plans 24 hours ahead, so a forecast is required."
+              "price_vat": "Applied as value × VAT + surcharge. 1.0 leaves the sensor values unchanged."
             }
           },
           "indoor": {
@@ -2224,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
       "factory_reset_not_loaded": "The integration is not running, so there is nothing to reset. Fix what stopped it, then try again.",
-      "factory_reset_not_applied": "Not applied: Home Assistant refused to unload the integration, so nothing was changed. Try again, or restart Home Assistant first."
+      "factory_reset_not_applied": "Not applied: Home Assistant refused to unload the integration, or stored learning could not be read (the log names the file), so nothing was changed. Try again, or restart Home Assistant first."
     }
   },
   "selector": {
@@ -2776,7 +2770,7 @@
           "device-fault": "Device fault",
           "frost-hold": "Frost hold",
           "incomplete": "Incomplete",
-          "unknown": "Unknown",
+          "unmeasured": "Unmeasured",
           "baseline": "Baseline"
         }
       },
@@ -2800,8 +2794,7 @@
           "normal": "Normal output",
           "off": "Off",
           "pre_heat": "High output",
-          "system_identification": "System identification",
-          "unknown": "Unknown"
+          "system_identification": "System identification"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2840,7 @@
           "boost": "Boost",
           "comfort": "Comfort",
           "economy": "Economy",
-          "off": "Off",
-          "unknown": "Unknown"
+          "off": "Off"
         }
       },
       "optimization_schedule": {
@@ -2906,7 +2898,13 @@
         "name": "Prediction Accuracy"
       },
       "predictive_optimization_insight": {
-        "name": "Predictive Optimization Insight"
+        "name": "Predictive Optimization Insight",
+        "state": {
+          "no_forecast": "No forecast",
+          "normal": "Normal",
+          "pre_heating": "Pre-heating",
+          "solar_anticipation": "Solar anticipation"
+        }
       },
       "recommended_power": {
         "name": "Recommended Power"
@@ -3004,7 +3002,7 @@
         "name": "Indoor Temperature (Predicted)"
       },
       "hybrid_source": {
-        "name": "Second Heat Source",
+        "name": "Second Heat Source Status",
         "state": {
           "active": "Active",
           "standby": "Standby",
@@ -3013,7 +3011,7 @@
           "manual": "Manual control",
           "cooling": "Cooling mode",
           "off": "Off for season",
-          "unknown": "Availability unknown",
+          "availability_unknown": "Availability unknown",
           "stale": "Availability stale",
           "refused": "Not compatible with layout"
         },
@@ -3507,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Apply Manual Plan",
-      "description": "Pin exactly when space heating and hot water run for the next 20 hours. Unlike apply_schedule, which only shifts the envelope the optimizer keeps re-deciding inside, this fixes the actual run slots until the override expires. Safety still wins: if the tank falls below its minimum, a legionella cycle is due, or the house drops below its comfort floor, the pinned-off slot is released and the system runs anyway.",
+      "description": "Pin exactly when space heating and hot water run for the next 20 hours. Unlike apply_schedule, which only shifts the envelope the optimizer keeps re-deciding inside, this fixes the actual run slots until the override expires. Safety still wins: if the tank falls below its minimum, a legionella cycle is due, or the house drops below its comfort floor, the pinned-off slot is released and the system runs anyway. In comfort and boost modes the pins still hold the pump off unless a safety floor releases the step; off leaves the optimizer disabled and reports no active override.",
       "fields": {
         "space_slots": {
           "name": "Space heating slots",

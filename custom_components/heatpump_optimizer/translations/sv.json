@@ -13,7 +13,7 @@
           "scenario_savings_enabled": "Konfigurera valfri scenariobesparing"
         },
         "data_description": {
-          "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas namn använder det fasta enhetsnamnet Heat Pump Optimizer.",
+          "name": "Titeln på den här posten under Enheter och tjänster. Entiteternas visningsnamn använder den här postens titel (standard Heat Pump Optimizer); använd olika titlar om du lägger till flera poster (Home Assistant lägger till _2 på den andra postens entitets-ID:n).",
           "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
           "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos.",
           "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
@@ -583,7 +583,7 @@
       "message": "Optimeringen kördes inte för {entry_ids}: det fanns färre än fyra elprissteg tillgängliga"
     },
     "factory_reset_not_applied": {
-      "message": "Fabriksåterställningen av {entry_id} utfördes inte: Home Assistant vägrade avlasta posten; inställningar och inlärt tillstånd är oförändrade, och bara den ångra-ögonblicksbild som återställningen tar först sparades"
+      "message": "Fabriksåterställningen av {entry_id} utfördes inte: Home Assistant vägrade avlasta posten, eller så gick det inte att läsa sparad inlärning (loggen anger filen); inställningar och inlärt tillstånd är oförändrade"
     },
     "run_optimization_solve_failed": {
       "message": "Optimeringen kördes inte för {entry_ids}: lösaren misslyckades; felet finns i integrationens logg"
@@ -850,19 +850,13 @@
             "name": "Konto och väder",
             "data": {
               "price_entity": "Prissensor (Nord Pool eller liknande)",
-              "price_source": "Elpriskälla",
               "price_surcharge": "Påslag per kWh",
-              "price_vat": "Momsfaktor",
-              "tibber_token": "Tibber API-token",
-              "weather_entity": "Väderprognos"
+              "price_vat": "Momsfaktor"
             },
             "data_description": {
               "price_entity": "Krävs när priskällan är en entitet. Typiska attribut är raw_today och raw_tomorrow.",
-              "price_source": "Tibber använder din API-token. Entitet läser en Home Assistant-prissensor, till exempel Nord Pool.",
               "price_surcharge": "Läggs på efter moms, i samma valuta som priserna.",
-              "price_vat": "Beräknas som värde × moms + påslag. 1,0 lämnar sensorns värden orörda.",
-              "tibber_token": "Används för att läsa dina timpriser på el. Skapa en på developer.tibber.com. Lämna som den är om den inte har ändrats. Krävs inte när priskällan är en entitet.",
-              "weather_entity": "Härifrån hämtas prognos för utomhustemperatur, vind och regn. Optimeringen planerar 24 timmar framåt och kräver därför en prognos."
+              "price_vat": "Beräknas som värde × moms + påslag. 1,0 lämnar sensorns värden orörda."
             }
           },
           "indoor": {
@@ -2224,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Återställningen är klar. Integrationen har laddats om och planerar igen. Kör åtgärden Återställ inlärd ögonblicksbild för att ångra återställningen.",
       "factory_reset_not_loaded": "Integrationen körs inte, så det finns inget att återställa. Åtgärda det som stoppade den och försök igen.",
-      "factory_reset_not_applied": "Inte utförd: Home Assistant vägrade avlasta integrationen, så inget ändrades. Försök igen, eller starta om Home Assistant först."
+      "factory_reset_not_applied": "Inte utförd: Home Assistant vägrade avlasta integrationen, eller så gick det inte att läsa sparad inlärning (loggen anger filen), så inget ändrades. Försök igen, eller starta om Home Assistant först."
     }
   },
   "selector": {
@@ -2776,7 +2770,7 @@
           "device-fault": "Enhetsfel",
           "frost-hold": "Frostskydd",
           "incomplete": "Ofullständigt",
-          "unknown": "Okänt",
+          "unmeasured": "Omätt",
           "baseline": "Grundläge"
         }
       },
@@ -2800,8 +2794,7 @@
           "normal": "Normal effekt",
           "off": "Av",
           "pre_heat": "Hög effekt",
-          "system_identification": "Systemidentifiering",
-          "unknown": "Okänt"
+          "system_identification": "Systemidentifiering"
         }
       },
       "room_average_temperature": {
@@ -2847,8 +2840,7 @@
           "boost": "Forcering",
           "comfort": "Komfort",
           "economy": "Ekonomi",
-          "off": "Av",
-          "unknown": "Okänt"
+          "off": "Av"
         }
       },
       "optimization_schedule": {
@@ -2906,7 +2898,13 @@
         "name": "Prognosnoggrannhet"
       },
       "predictive_optimization_insight": {
-        "name": "Prediktiv optimeringsinsikt"
+        "name": "Prediktiv optimeringsinsikt",
+        "state": {
+          "no_forecast": "Ingen prognos",
+          "normal": "Normal drift",
+          "pre_heating": "Förvärmning",
+          "solar_anticipation": "Solprognos"
+        }
       },
       "recommended_power": {
         "name": "Rekommenderad effekt"
@@ -3004,7 +3002,7 @@
         "name": "Inomhustemperatur (prognos)"
       },
       "hybrid_source": {
-        "name": "Extra värmekälla",
+        "name": "Extra värmekälla: status",
         "state": {
           "active": "Aktiv",
           "standby": "Vilande",
@@ -3013,7 +3011,7 @@
           "manual": "Manuell styrning",
           "cooling": "Kylläge",
           "off": "Av för säsongen",
-          "unknown": "Tillgänglighet okänd",
+          "availability_unknown": "Tillgänglighet okänd",
           "stale": "Tillgänglighet inaktuell",
           "refused": "Ej kompatibel med systemlayout"
         },
@@ -3507,7 +3505,7 @@
     },
     "apply_manual_plan": {
       "name": "Tillämpa manuell plan",
-      "description": "Lås exakt när värme och varmvatten körs de kommande 20 timmarna. Till skillnad från apply_schedule, som bara flyttar den ram optimeringen fortsätter fatta beslut inom, låser det här de faktiska körtiderna tills åsidosättningen löper ut. Säkerheten går ändå först: om beredaren faller under sin lägstanivå, en legionellacykel är på tur, eller huset sjunker under sitt komfortgolv, släpps den låsta frånslagningen och systemet kör ändå.",
+      "description": "Lås exakt när värme och varmvatten körs de kommande 20 timmarna. Till skillnad från apply_schedule, som bara flyttar den ram optimeringen fortsätter fatta beslut inom, låser det här de faktiska körtiderna tills åsidosättningen löper ut. Säkerheten går ändå först: om beredaren faller under sin lägstanivå, en legionellacykel är på tur, eller huset sjunker under sitt komfortgolv, släpps den låsta frånslagningen och systemet kör ändå. I komfort- och boostläge håller låsningarna fortfarande pumpen avstängd om inte ett säkerhetsgolv släpper steget; i avstängt läge är optimeringen inaktiv och ingen aktiv åsidosättning rapporteras.",
       "fields": {
         "space_slots": {
           "name": "Tider för värme",
