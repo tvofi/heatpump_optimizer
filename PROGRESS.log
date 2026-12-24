@@ -8,3 +8,5 @@
 1798111941 CKPT gate run still in progress snapshot 3a4c829e9190
 1798113066 CKPT gate run still in progress; steps continuing snapshot ed1f52c7c919
 1798113967 CKPT gate run still in progress snapshot ace54224d82d
+1798115102 CKPT gate run still in progress snapshot cd63250247fb
+1798122110 DONE PART-FAIL gate: run.sh, closure-check, closure no-copies red; 20 steps green
