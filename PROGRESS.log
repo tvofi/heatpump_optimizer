@@ -1,3 +1,4 @@
 1798152650 INIT r12-ciproxy-4918-d7753c6b-p-quick
 1798152657 CKPT INIT: started quick checks box; fetching refs snapshot 42690921cc5c
 1798152781 HB alive
+1798153128 CKPT quick checks running: class_ratchet rc=0, debug_collect rc=0 snapshot 17cf92198208
