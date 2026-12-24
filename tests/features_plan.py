@@ -8902,8 +8902,8 @@ R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that jus
         _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
 
 R.section("R12-MOVE-M2: the solved half of the payload is built outside the coordinator")
-import ast as _pub_ast  # noqa: E402
-import inspect as _pub_inspect  # noqa: E402
+import os as _pub_os  # noqa: E402
+import subprocess as _pub_sub  # noqa: E402
 from dataclasses import replace as _pub_with  # noqa: E402
 from datetime import datetime as _pub_dt, timedelta as _pub_td, timezone as _pub_tz  # noqa: E402
 from heatpump_optimizer import published_plan as _pub  # noqa: E402
@@ -9015,25 +9015,24 @@ R.check("a payload with no solve carries a solved one's keys, why_now aside, eac
             "plan_price_known": [], "predictive_info": {}, "space_plan": {}, "dhw_plan": {}}, str(_pub_none))
 
 
-def _pub_reaches(source):
-    """The modules ``source`` imports that the published plan must not: the coordinator and Home Assistant."""
-    named = set()
-    for node in _pub_ast.walk(_pub_ast.parse(source)):
-        if isinstance(node, _pub_ast.Import):
-            named |= {a.name for a in node.names}
-        elif isinstance(node, _pub_ast.ImportFrom):
-            named |= {node.module or ""} | {f"{node.module or ''}.{a.name}".lstrip(".") for a in node.names}
-    return sorted(n for n in named if n.split(".")[0] == "homeassistant" or "coordinator" in n.split("."))
+def _pub_loads(module):
+    """What a fresh interpreter has loaded, of the solver, the hub and Home Assistant, once ``module`` is
+    imported; the package's own ``__init__``, which is Home Assistant's entry, is left out."""
+    code = ("import importlib, sys, types; pkg = types.ModuleType('heatpump_optimizer'); "
+            "pkg.__path__ = ['custom_components/heatpump_optimizer']; sys.modules[pkg.__name__] = pkg; "
+            f"importlib.import_module('heatpump_optimizer.{module}'); "
+            "print(*sorted({'homeassistant', 'scipy', 'heatpump_optimizer.accuracy', 'heatpump_optimizer.coordinator', "
+            "'heatpump_optimizer.optimizer'} & set(sys.modules)))")
+    ran = _pub_sub.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120,
+                       env={**_pub_os.environ, "PYTHONPATH": "tests/hastub"})
+    return ran.stdout.split() if ran.returncode == 0 else ["failed", ran.stderr[-300:]]
 
 
-R.check("the published plan imports neither the coordinator nor Home Assistant, and names the solver and the"
-        " accuracy record in annotations only; a planted import of each is named",
-        not {"OptimizationResult", "AccuracyTracker"} & set(vars(_pub))
-        and _pub_reaches(_pub_inspect.getsource(_pub)) == []
-        and _pub_reaches("from . import coordinator") == ["coordinator"]
-        and _pub_reaches("from .coordinator import x") == ["coordinator", "coordinator.x"]
-        and _pub_reaches("import homeassistant.util") == ["homeassistant.util"],
-        f"{_pub_reaches(_pub_inspect.getsource(_pub))}")
+_pub_loaded, _pub_control = _pub_loads("published_plan"), _pub_loads("optimizer")
+R.check("loading the published plan loads neither Home Assistant, the coordinator, the accuracy record nor the solver;"
+        " loading the solver is seen by the same reading",
+        _pub_loaded == [] and {"scipy", "heatpump_optimizer.optimizer"} <= set(_pub_control)
+        and "homeassistant" in _pub_loads("accuracy"), f"{_pub_loaded} {_pub_control}")
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 
