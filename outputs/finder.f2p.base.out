@@ -1,0 +1,63 @@
+RESULT configure_button_slots=26 box_slots_on_another_page
+PERTURB configure_button_slots: 26 -> 0 OK
+RESULT nonadmin_assign_hint=1 hints_that_do_nothing
+PERTURB nonadmin_assign_hint: 1 -> 0 OK
+RESULT grade_without_heat_reading=100 machine_grade
+PERTURB grade_without_heat_reading: 100 -> 0 OK
+RESULT dhw_setpoint_covers=9 uncovering_recommendations
+PERTURB dhw_setpoint_covers: 9 -> 0 OK
+RESULT comfort_band_never=2 variants_of_2
+PERTURB comfort_band_never: 2 -> 0 OK
+RESULT feedback_off_lift=2 levels_not_inlet_plus_lift
+PERTURB feedback_off_lift: 2 -> 0 OK
+RESULT solar_tag=2000 tagged_over_covered_kwh
+PERTURB solar_tag: 2000 -> 0 OK
+RESULT wood_price_currency=100.0 added_to_eur_total_per_100_entered
+PERTURB wood_price_currency: 100.0 -> 9.0 OK
+RESULT room_source_survives_reset=2 learned_values_left
+PERTURB room_source_survives_reset: 2 -> 0 OK
+RESULT sweep_levels=3 intervals_not_5_levels_of_30_min
+PERTURB sweep_levels: 3 -> 0 OK
+RESULT long_interval_learner=1 intervals_taking_no_house_samples
+PERTURB long_interval_learner: 1 -> 0 OK
+RESULT price_factor_guard=9.47 max_normalised_factor
+PERTURB price_factor_guard: 9.47 -> 3.0 OK
+RESULT open_window_freeze=4 sample_kinds_not_frozen
+PERTURB open_window_freeze: 4 -> 0 OK
+RESULT startup_states=2 states_unlike_readme
+PERTURB startup_states: 2 -> 0 OK
+RESULT dhw_gate_low=22 degC_written_with_20_degC_tank
+PERTURB dhw_gate_low: 22 -> 30 OK
+RESULT dev_doc_claims_tests_readme=8 stale_claims
+PERTURB dev_doc_claims_tests_readme: 8 -> 0 OK
+RESULT dev_doc_claims_contributing=1 stale_claims
+PERTURB dev_doc_claims_contributing: 1 -> 0 OK
+RESULT dev_doc_claims_web_fragments=1 stale_claims
+PERTURB dev_doc_claims_web_fragments: 1 -> 0 OK
+RESULT dev_doc_claims_orchestrator=2 stale_claims
+PERTURB dev_doc_claims_orchestrator: 2 -> 0 OK
+RESULT dev_doc_claims_fixer=1 stale_claims
+PERTURB dev_doc_claims_fixer: 1 -> 0 OK
+RESULT dev_doc_claims_dev_readme=1 stale_claims
+PERTURB dev_doc_claims_dev_readme: 1 -> 0 OK
+RESULT dev_doc_claims_audit_readme=14 seat_files_without_self_test
+PERTURB dev_doc_claims_audit_readme: 14 -> 0 OK
+RESULT translation_constraints=18 translated_leaves_dropping_a_constraint
+PERTURB translation_constraints: 18 -> 0 OK
+RESULT translated_names=17 translated_leaves_naming_an_unrendered_label
+PERTURB translated_names: 17 -> 0 OK
+RESULT removal_handed_back=10 actuators_changed_back
+PERTURB removal_handed_back: 10 -> 1 OK
+RESULT ha_stop_writes_missing=9 moved_actuators_not_written_back_on_stop
+PERTURB ha_stop_writes_missing: 9 -> 1 OK
+RESULT fuse_ceiling_without_guard=5.0 max_planned_total_kW
+PERTURB fuse_ceiling_without_guard: 5.0 -> 3.68 OK
+RESULT irradiance_sensor_horizon=100 first_step_W_per_m2
+PERTURB irradiance_sensor_horizon: 100 -> 500 OK
+RESULT start_profiles=2 configurations_not_five
+PERTURB start_profiles: 2 -> 0 OK
+RESULT ceiling_probe_length=5 cells_commanded_unlike_sized
+PERTURB ceiling_probe_length: 5 -> 0 OK
+RESULT thread_factor=1.001
+RESULT load1=0.69
+RESULT swapins=0

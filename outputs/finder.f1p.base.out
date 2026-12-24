@@ -1,0 +1,43 @@
+RESULT fee_rules_refused=4 rule_texts
+PERTURB fee_rules_refused: 4 -> 0 OK
+RESULT lag_fraction_error=0.5 delivered/documented_at_30min
+PERTURB lag_fraction_error: 0.5 -> 1.0 OK
+RESULT learners_not_restored=5 learned_quantities
+PERTURB learners_not_restored: 5 -> 0 OK
+RESULT currency_label_money_units=7 labels
+RESULT currency_label_placeholders=3 labels
+RESULT currency_label=10 money_labels_not_configured
+RESULT currency_label_money_units=0 labels
+RESULT currency_label_placeholders=0 labels
+PERTURB currency_label: 10 -> 0 OK
+RESULT lower_floor_page_missing=1 zone_page_named_by_text_lacks_field
+PERTURB lower_floor_page_missing: 1 -> 0 OK
+RESULT factory_reset_survivors=7 fields
+PERTURB factory_reset_survivors: 7 -> 0 OK
+RESULT supply_on_without_plan=2 actuator_writes
+PERTURB supply_on_without_plan: 2 -> 0 OK
+RESULT idle_reasons_missing=1 reasons
+PERTURB idle_reasons_missing: 1 -> 0 OK
+RESULT card_partload_note=1.1 published/stated_price
+PERTURB card_partload_note: 1.1 -> 1.0 OK
+RESULT box_step_rows=54 doc_rows
+PERTURB box_step_rows: 54 -> 0 OK
+RESULT off_mode_displace=1 off_commands_not_minimum
+PERTURB off_mode_displace: 1 -> 0 OK
+RESULT single_step_actuated=2 steps_written_per_solve
+PERTURB single_step_actuated: 2 -> 1 OK
+RESULT fire_confirmations=1.0 release_over_activate_samples
+PERTURB fire_confirmations: 1.0 -> 0.5 OK
+RESULT cop_floor=60 percent_of_configured_minimum
+PERTURB cop_floor: 60 -> 80 OK
+RESULT finish_menu_answers=4 menu_options
+PERTURB finish_menu_answers: 4 -> 3 OK
+RESULT hold_ceiling=30 degC_written_under_30_ceiling
+PERTURB hold_ceiling: 30 -> 35 OK
+RESULT real_drop_tagged=0 steps
+RESULT preheat_tag=24 steps_tagged_flat_temp_wind
+RESULT real_drop_tagged=0 steps
+PERTURB preheat_tag: 24 -> 0 OK
+RESULT thread_factor=1.000
+RESULT load1=0.49
+RESULT swapins=0

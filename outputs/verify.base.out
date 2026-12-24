@@ -1,0 +1,80 @@
+RESULT fee_rules=12  | ordered pairs of 8 individually valid rules, one per line, that parse_rules refuses.
+  NOTE valid rules 7, pairs 42; predicted by digit|digit 12; ';' 12; null ', ' 0
+RESULT lag=0.729  | effective displace after 3 h at a constant 12 command, delivered / documented closed form, 30 min interval.
+  NOTE by interval {15: 1.0, 30: 0.729, 60: 0.438}; 15 is the null
+RESULT snapshot=4  | learned quantities a FRESH coordinator lacks after applying a snapshot taken from a trained one.
+  NOTE carried {'duty_direction': False, 'room_coeff': False, 'room_tau': False, 'cop_baseline': False, 'NULL_loss_scale': True}; payload keys ['accuracy', 'comfort', 'defrost', 'dhw_draws', 'dhw_profile', 'price_model', 'thermal_learning']; duty_switch/room_source key present [False, False]
+RESULT ha_stop_writes=0  | distinct actuators that receive any service call after a Home Assistant stop (documented: every one written).
+  NOTE stop []; control unload writes 7: ['ecl110/command', 'ecl110/displace/set', 'number.freq', 'number.offset', 'number.valve', 'number.water_set', 'switch.vvc']
+RESULT removal=8  | distinct actuators written by unload + remove (README: only a heat-curve entity).
+  NOTE ['ecl110/command', 'ecl110/displace/set', 'number.dhw_set', 'number.freq', 'number.offset', 'number.valve', 'number.water_set', 'switch.vvc']
+RESULT fuse=16  | plan steps over the entered 16 A x 1 phase ceiling, guard at its default.
+  NOTE (steps over, max kW) default (16, 5.0); guard on (0, 3.68); default flag False
+RESULT how_fire=0  | samples to release minus samples to activate, over buffer-tank evidence.
+  NOTE (activate, release) (2, 2); documented release < activate
+RESULT how_floor=64  | lowest draw accepted as % of a 3 kW minimum, after a 48-sample window of 1.9 kW draws.
+  NOTE no window 80; stated 80
+RESULT how_steps=4  | plan steps acted on per solve at a 60 min interval (documented 1).
+  NOTE steps written {15: [0], 30: [0, 1], 60: [0, 1, 2, 3]}
+RESULT how_starts=7  | distinct start profiles the space solve's own start builder returns on a two-zone house (stated 5).
+  NOTE one-zone null 5
+RESULT how_sun=0  | horizon steps (of the plan) that follow an 800 W/m2 roof sensor when a 50 W/m2 forecast is held.
+  NOTE of 96 steps; first 50.0; null no forecast 96
+RESULT how_price=3.3  | smallest evening-peak multiple (one hour, else flat) whose served factor exceeds the stated 3.0 after 10 days.
+  NOTE served max at 2x 1.92, 5x 3.17, 10x 3.65, 3 evening hours at 5x 3.13
+RESULT how_window=4  | sample kinds with no freeze reason while the open-window detector is on.
+  NOTE ['PLANT', 'METERED_SPACE_HEAT', 'TANK_DRAW', 'DELIVERED_RATIO'] of 9
+RESULT interval_learner=95  | smallest allowed interval (min) at which the house learner takes no sample in 12 h.
+  NOTE samples {10: 71, 30: 23, 60: 11, 85: 7, 90: 7, 95: 0, 100: 0, 120: 0}; bound 1.5 h
+RESULT interval_sweep=2  | distinct power levels a 5-level sweep really holds at a 60 min cycle (30 min is the null).
+  NOTE (levels, minutes) by interval {10: (4, 120), 15: (4, 120), 30: (4, 120), 45: (3, 135), 60: (2, 120), 90: (2, 180), 120: (1, 120)}
+RESULT steps_rows=42  | configuration.md rows whose 'N steps' cell belongs to an options field RENDERED as a box with step any (exact label match only).
+  NOTE rows 76: {'box': 42, 'slider': 16, 'unmatched': ['Heat pump max power', 'Heat pump min power', 'House thermal mass', 'Heat loss coefficient', 'Slab floor thermal mass', 'Slab-to-room heat transfer', 'Minimum lift above the inlet water (`flow_min_lift_k`)', 'Heating flow ceiling (`flow_heat_c`)', "Controller's maximum set-point (`space_setpoint_high_limit_c`)", 'Wood tank volume', 'Temperature rise that counts as evidence', 'How long to keep assuming it after it stops', 'Price per cubic metre', 'Light the furnace this long before a cheaper window', 'Its most heat output', 'Peak guard margin', 'Largest displacement of a stored parameter', 'Least time between writes to a stored parameter']}; rendered number fields box/any 57, slider 38
+RESULT hold=32.0  | degC the fallback hold asks of the flow set-point under a 32 degC ceiling (documented: the bare 35).
+  NOTE by ceiling {30: 30.0, 32: 32.0, 34: 34.0, 45: 35.0}; no curve at all, ceiling 32: 35.0; outdoor temps -40..40 without a curve 0 of 81
+RESULT off_displace=20.0  | MQTT displace on the wire after auto -> off, minus the documented minimum.
+  NOTE written on off [('x/set', '0'), ('x/cmd', '{"source": "heatpump_optimizer", "reason": "off_restore", "timestamp": "2026-01-')]; minimum -20.0
+RESULT startup=2  | of the two README start-up states, those the sensors do not show on the setup refresh's own payload.
+  NOTE action 'unknown', steps 0; coordinator.data None would give None
+RESULT finish=4  | menu entries of config.step.finish_setup that a new entry shows.
+  NOTE live ['quick_setup', 'assistant_setup', 'temperature', 'finish_now']; strings ['quick_setup', 'assistant_setup', 'assistant_setup_ai_task', 'temperature', 'finish_now']
+RESULT fallback=2  | switch writes in the five modes over 3 cycles while no solve has ever succeeded.
+  NOTE (switch calls, has plan) {'auto': ([], False), 'economy': ([], False), 'boost': (['turn_on', 'turn_on', 'turn_on'], False), 'comfort': (['turn_on', 'turn_on', 'turn_on'], False), 'off': ([], False)}
+RESULT configure=26  | sensor slots whose options page is not the page their diagram box names, by the option-row table.
+  NOTE of 46; pages per box {'outdoor': 3, 'upper_zone': 4, 'lower_zone': 1, 'heat_pump': 3, 'buffer_tank': 2, 'mixing_valve': 1, 'dhw_tank': 4, 'wood_tank': 1}
+RESULT idle_reason=1  | production idle codes absent from the card doc's list.
+  NOTE codes ['block', 'idle', 'idle_capacity', 'idle_coasting', 'idle_dearer', 'idle_fuse', 'idle_other_channel', 'idle_silent_mode', 'idle_solar', 'pump_mode']; sentence: the other channel has the capacity, the fuse limit caps heating, the plan is waiting for solar, the hour is more expensive than the hours used, or the temperature is above the floor and the plan is coasting
+RESULT currency_label=6  | money fields labelled in the feed's currency while the notice says they carry the configured one.
+  NOTE configured SEK, labels {'EUR': 6}; text: sensor.price prices electricity in EUR, while Home Assistant's currency is SEK. The optimizer publishes its costs and savings in EUR, the currency the numbers are actually in. The money fields in the options dialog are labelled SEK, but grid fees, the contract price and the firewood price must be entered in EUR too. Set Home Assistant's currency to EUR, or choose a price sensor in SEK, and this notice clears on the n
+RESULT lower_floor=1  | pages under options.step whose strings carry the lower_floor_temp_entity label and that are zone pages.
+  NOTE label on ['entities'], rendered on ['entities']
+RESULT factory=7  | option keys kept by the reset that hold no entity and that the text does not name, a reader's strict list.
+  NOTE ['ecl110_command_topic', 'ecl110_displace_set_topic', 'ecl110_mqtt_qos', 'ecl110_mqtt_retain', 'ecl110_state_topic', 'modbus_prefill_prefix', 'solar_forecast_source']; other non-entity kept keys ['compressor_freq_sensor', 'dhw_wood_coil_enabled', 'heat_curve_target_kind', 'main_fuse_amperes', 'main_fuse_phases', 'mixing_valve_mode', 'mixing_valve_write_target_kind', 'price_source', 'space_setpoint_unit', 'tibber_token', 'two_zone_mode', 'wood_furnace_enabled']; text: Return the optimizer to the state of a fresh installation. Choose what to reset:
+
+- **Settings**: every setting on these pages (comfort, hot water, prices and fees, the thermal model, modes and features) goes back to its default. Your sensors and other assigned entities, the zones and emitters, the hot water tank, valve and furnace layout, the price source and the main fuse are kept, so the optimizer stays connected to your house.
+- **Learned values**: everything the optimizer has learned about your house is forgotten (heat loss, the lower floor's share, the comfort weight, COP, hot water cool
+RESULT room_reset=1  | learned stores a coordinator owns that the learned-values reset does not list.
+  NOTE void ['thermal_learning', 'dhw_profile', 'dhw_draws', 'price_model', 'accuracy', 'duty_switch']; room store NOT in the reset's stores
+RESULT comfort_band=0  | hours of the day (two mistaken configs) where the band is empty, i.e. impossible to satisfy (claimed: permanent).
+  NOTE {'night_above_day': 0, 'empty_window': 0, 'CONTROL min>max': 24}
+RESULT flow_hint=20.0  | degC over inlet + lift written at full power with power feedback off (text: 0).
+  NOTE level map floor 35.0 full 55.0; hot-water gate by tank {10.0: 15.0, 20.0: 25.0, 24.0: 29.0, 25.0: 30.0, 40.0: 30.0, None: 30.0} (stated 30)
+RESULT wood=1  | currency code in the simulate_plan wood-price text vs the code the options page renders on a EUR feed.
+  NOTE text 'What-if firewood price in SEK per billed cubic metre.'; options unit {'EUR/m³'}
+RESULT setpoint=3  | tank sizes 150..500 L (5 sizes, everything else default) whose recommendation is flagged not covering.
+  NOTE (setpoint, covers, kWh) {'default': (60, False, 4.97), 150: (60, False, 4.97), 180: (60, False, 4.97), 200: (60, False, 4.97), 300: (60, True, 4.97), 500: (54, True, 4.97)}; card reads the flag: False; recommended at current setpoint {50: 60, 55: 60, 60: 60}
+RESULT grade=1.136  | machine grade with only a COP sensor and a power meter (text: none); heat price / (price/COP) with a 0.25 loss.
+  NOTE machine score 100.0; ratios over 36 heating steps 1.017..1.136 (note's claim: 1.000)
+RESULT dev_docs=5  | development-page statements re-derived here that the tree contradicts.
+  NOTE {"card.mjs (3)": 5, "card JS (5)": 9, "optimizer (14)": 38, "config flow (4)": 24, "frontend.py in card JS": false, "fixtures (55)": 57, "scenarios (49)": 50, "leases": {"tests/stress.py": "lease", "tests/harness_headers.py": "lease", "tests/features.py": "slot", "tests/open_meteo.py": "none"}, "bare name, unreadable": {"tests/harness_headers.py": "lease", "tests/open_meteo.py": "lease"}, "ci jobs": ["prelude", "cancel-superseded", "tests", "codeql", "governance", "hassfest", "validate", "kernel-points", "arch-score", "budget-raise-gate", "pr-contract", "gate", "sweep-self"], "refresh in any workflow": [], "docs/decisions exists": false, "0011 at governance": true, "fixer cites old": 1, "orchestrator cites old": 1, "seat without --self-test": 14, "seat files": 140, "docs push": {"scope": "auto", "legs": {"actions": "skip", "javascript-typescript": "skip", "python": "skip"}}, "NULL product push": {"scope": "full", "legs": {"actions": "analyze", "javascript-typescript": "analyze", "python": "analyze"}}, "browser stood down on docs PR": true}
+RESULT preheat=20  | heating steps tagged 'pre-heating before colder weather' whose next 12 h get no colder, wind burst vs a real -15 K drop.
+  NOTE tagged steps are the windy ones: True; drop, calm: 0; temperature a parameter: False
+RESULT solar=4.57  | kWh reported as covered by surplus over min(power, surplus), 3 kW heating under a PV day peaking at 1 kW.
+  NOTE reported 23.25 covered 5.09; surplus >= power null: 1.0
+RESULT translations=18  | leaves of the six constraint keys with no mention of the constraint, by a word list read off the printed leaves.
+  NOTE [('sv', 'apply_topology', 'tank_coupling'), ('de', 'apply_topology', 'tank_coupling'), ('da', 'apply_topology', 'tank_coupling'), ('nb', 'apply_topology', 'tank_coupling'), ('fi', 'apply_topology', 'tank_coupling'), ('sv', 'apply_topology', 'pump_inlet'), ('de', 'apply_topology', 'pump_inlet'), ('da', 'apply_topology', 'pump_inlet'), ('nb', 'apply_topology', 'pump_inlet'), ('fi', 'apply_topology', 'pump_inlet'), ('sv', 'set_thermal_parameters', 'house_thermal_mass'), ('de', 'set_thermal_parameters', 'house_thermal_mass'), ('sv', 'set_thermal_parameters', 'house_heat_loss_coefficient'), ('de', 'set_thermal_parameters', 'house_heat_loss_coefficient'), ('sv', 'step', 'house_thermal_mass'), ('de', 'step', 'house_thermal_mass'), ('sv', 'step', 'house_thermal_mass'), ('de', 'step', 'house_thermal_mass')]; four labels not printed verbatim 14: {'sv': 6, 'de': 8, 'da': 0, 'nb': 0, 'fi': 0} [('de', 'heat_pump_mode_entity'), ('de', 'heat_pump_mode_entity'), ('de', 'house_thermal_mass'), ('de', 'frost_hold'), ('de', 'space_setpoint_power_feedback'), ('de', 'room_lift_enabled'), ('de', 'house_thermal_mass'), ('de', 'description'), ('sv', 'house_thermal_mass'), ('sv', 'shower_flow_lpm'), ('sv', 'shower_flow_lpm'), ('sv', 'room_lift_enabled'), ('sv', 'house_thermal_mass'), ('sv', 'description')]
+RESULT thread_factor=1.000
+RESULT load1=0.54
+RESULT esc_not_prevented=2 of 2 [{"menu":true,"prevented":false,"open":false,"focus":null},{"menu":true,"prevented":false,"open":false,"focus":null}]
+RESULT wrap_widths=4 of 4 {"320":{"ruleMatches":0,"dialog":["wrap",8]},"360":{"ruleMatches":0,"dialog":["wrap",7]},"390":{"ruleMatches":0,"dialog":["wrap",5]},"414":{"ruleMatches":0,"dialog":["wrap",5]},"900":{"ruleMatches":0,"dialog":["wrap",2]}}
+RESULT fallback_pill_in_boost=1
