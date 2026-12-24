@@ -355,9 +355,9 @@ def wiring_slots(repo):
         if isinstance(e, ast.Call) and fname(e) == "isinstance" and getattr(e.args[0], "id", None) == kv:
             continue
         if not (isinstance(e, ast.Call) and fname(e) in ("startswith", "endswith") and isinstance(e.func.value, ast.Name)
-                and e.func.value.id in (nv, kv) and len(e.args) == 1 and isinstance(e.args[0], ast.Constant)):
+                and e.func.value.id in (nv, kv) and len(e.args) == 1 and isinstance(e.args[0], (ast.Constant, ast.Tuple))):
             raise Refuse(f"entry_config.py:{e.lineno}: FACTORY_KEPT's entity rule holds a test this census cannot read")
-        tests.append((e.func.value.id == nv, fname(e), e.args[0].value))
+        tests.append((e.func.value.id == nv, fname(e), ast.literal_eval(e.args[0])))
     keys = []
     for n in parse(repo / PKG / "const.py").body:
         tg = n.targets[0] if isinstance(n, ast.Assign) and len(n.targets) == 1 else getattr(n, "target", None)
@@ -1430,6 +1430,15 @@ def self_test(production=False):
         arm("d1-inputs lines: a flow key behind an entity selector (one outside the CONF_*_ENTITY shape, two a loop binds), "
             "and a key the reset keeps as an entity assignment by the wiring's rule or its literal entry",
             run("d1-inputs", t), [f"input {k}" for k in ("CONF_A_ENTITY", "CONF_B_ENTITY", "CONF_F_SENSOR", "CONF_H1", "CONF_H2", "CONF_W_SENSOR")])
+        g = Path(tempfile.mkdtemp())
+        try:
+            plant(g)
+            cut(f"{PKG}/entry_config.py", "endswith('_entity')", "endswith(('_entity', '_entities'))")(g)
+            cut(f"{PKG}/const.py", "CONF_H1 = 'h1'\n", "CONF_H1 = 'h1'\nCONF_G_LIST = 'g_entities'\n")(g)
+            arm("d1-inputs reads a wiring rule whose endswith takes a tuple: a key by either ending",
+                [k for k in run("d1-inputs", g) if k in ("input CONF_B_ENTITY", "input CONF_G_LIST")], ["input CONF_B_ENTITY", "input CONF_G_LIST"])
+        finally:
+            shutil.rmtree(g, ignore_errors=True)
         for label, edit in (("an entity selector outside an `_F` row", cut(CF, "ROWS = (", "LOOSE = _entity_of('x')\nROWS = (")),
                             ("an entity selector row whose key is no name", cut(CF, "_F('s', CONF_A_ENTITY,", "_F('s', 'a_entity',")),
                             ("a wiring rule holding a test the census cannot read", cut(f"{PKG}/entry_config.py", "key.endswith('_entity')", "key[-7:] == '_entity'")),
