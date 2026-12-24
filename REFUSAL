@@ -1,32 +1,11 @@
-PREDICT tests / closures UNDER-SCOPED tests/plant_cells.py: read by 7 script(s) whose closure omits it (tests/block_duty.py, tests/features.py, tests/features_actuation.py, ...), a new import from tests/features_model.py, tests/features_plan.py, ...
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:1990 RETURN_DEL: return combi_dhw_net_series(model, temps, schedule, draw_rat
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:657 CLAMP_DROP: return min(self.buffer_max_temp, self.pump_max_outlet_c or s
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:657 RETURN_DEL: return min(self.buffer_max_temp, self.pump_max_outlet_c or s
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2260 RETURN_DEL: return charge - draw - refused
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2269 GUARD_OFF: if ceiling is None or not heat_kw > 0.0:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2271 CLAMP_DROP*3: return min(heat_kw, max(ceiling - temp, 0.0) * store.capacit
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2271 RETURN_DEL: return min(heat_kw, max(ceiling - temp, 0.0) * store.capacit
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2954 BOOLOP: if held_kw is not None and coil > held_kw:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2954 GUARD_OFF: if held_kw is not None and coil > held_kw:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2956 RETURN_DEL: return reduced, coil
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2961 CLAMP_DROP*2: return max(0.0, wood_temp - p.dhw_inlet_reference) * p.wood_
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:2961 RETURN_DEL: return max(0.0, wood_temp - p.dhw_inlet_reference) * p.wood_
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:3659 GUARD_OFF: if self.params.pump_max_outlet_c is not None:  # the pump ne
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4484 BOOLOP: ua_valve = valve_ua(p) if throttled and not p.two_zone_enabl
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:4814 CMP_BOUND: held_kw = coil_held_kw(p, wood, dt_hours) / scale if scale >
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:154 CLAMP_DROP: per_hour = max(dt_hours, 1e-6)
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:155 CLAMP_DROP: dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_ho
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:156 GUARD_OFF: if p.pump_max_outlet_c is not None:
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:157 CLAMP_DROP*2: dT_cap = np.minimum(dT_cap, np.maximum(dT_buf - pump_kw / c_
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:158 CLAMP_DROP*2: return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - 
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:158 RETURN_DEL: return np.minimum(dT_buf, dT_cap), np.maximum(0.0, dT_buf - 
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:284 RETURN_DEL: return q_emitted, dT_buf, refused, source_kw
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:339 CLAMP_DROP: min(t, p.buffer_charge_max_c) for _, top, zone in circuits f
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:352 RETURN_DEL: return _circuit_draw(circuits, model.params.buffer_charge_ma
-PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:373 CLAMP_DROP*2: t_rad, t_floor = min(top_rad, p.buffer_charge_max_c), min(to
-CI PREDICT: 25 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
-CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/block_duty.py; tests/derive_closures.sh --single tests/features.py; tests/derive_closures.sh --single tests/features_actuation.py; tests/derive_closures.sh --single tests/features_cycle.py; tests/derive_closures.sh --single tests/features_inputs.py; tests/derive_closures.sh --single tests/features_model.py; tests/derive_closures.sh --single tests/features_plan.py (CI's last recordings of the 7 took 2322 s in all); that many is the orchestrator's to record on Linux, asked for before the handoff
-CI PREDICT: 1 predicted red(s) on tests / closures against afc15947a3a6 -- repair before the handoff; the lines above name each arm's repair
-body_push: the predictor refuses this head (above); repair it, push the code, then the body
-body_push: REFUSED PREDICTOR
+REFUSE ancestry reds: [code-scanning alerts NOT READ: FAIL closed: code-scanning/analyses page 1: HTTP 403] RED UNANSWERED (governance / instrument-self-tests governance / wave-script tests / mutation tests / nightly-status): ERROR   [pr-body] /root/w/draft.md: check `governance / wave-script` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists. (1 error line(s) in all)
+pr-body ok: PR-BODY: 0 error(s) in /root/w/draft.md -- no budget leaf raised over b669484abf...5d8cfe4d25
+carry ok: CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
+preflight ok
+figures ok: FIGURES: 14 resolved, 0 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 412 line(s) added since b669484abf32 judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
 exit 1
