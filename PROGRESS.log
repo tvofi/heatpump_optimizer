@@ -48,3 +48,4 @@
 1798102263 HB alive
 1798102489 HB waiting on features_plan.py and three pins on the merge head; arch_score.py and the scripts no solver line reaches are left to CI. Carry token: the body checks read the round-11 roster, so 'Carry: R12-SEAM-solver-tank-credit' is refused as unknown; the body writes 'Carry: dismissed: R12-SEAM-solver-tank-credit holds it on the round-12 roster', the form it already uses
 1798102861 CKPT MERGE PUSHED: handoff/r12-fix-4871-pins 00adb22ce8979fcbc45216b13846088acdfbb644. features, features_plan, features_model, optimality, backtest, cycle_lane, structure and the rest of the solver suites green; 9 of 12 mutants killed again on the merge, 3 GUARD_OFF running; body follows them snapshot 9a639ca8a471
+1798102868 HB alive
