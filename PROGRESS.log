@@ -26,3 +26,4 @@
 1798073240 CKPT suites green; proofs taken snapshot 16c1736d5093
 1798073500 HB alive
 1798073558 CKPT final-head checks: harness_headers left snapshot 0a28fd54285e
+1798073801 DONE DONE 3d323ccdb4a20ae4abc1d2578d050f942f3eb1f1 re-cut: a call outside the package binds every hub it is given to every callable it is given; body on handoff-body/r12-fix-4862-r4
