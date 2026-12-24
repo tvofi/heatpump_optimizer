@@ -50,3 +50,5 @@
 17:18:35 unchanged tests/typing_ruler.py: rc=0 failed=0 25s traced
 17:18:42 harmless comment under tests/assistant.py: LIVES 3s
 17:18:42 crash only custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF under tests/assistant.py: OverflowError: cannot convert float infinity to integer
+17:18:54 harmless comment under tests/features_actuation.py: LIVES 7s
+17:18:54 KILLED custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP by tests/features_actuation.py (7s): frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, undeclared and modulating are written; the first cycle on 

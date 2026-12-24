@@ -4,7 +4,9 @@
    "site": "custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/assistant.py:_is_on_step_grid GUARD_OFF 8593ecf5",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/typing_ruler.py"
+   ],
    "crash": {
     "tests/assistant.py": "OverflowError: cannot convert float infinity to integer"
    },
@@ -32,8 +34,7 @@
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py"
+    "tests/structure.py"
    ]
   },
   {
@@ -155,59 +156,14 @@
    ]
   },
   {
-   "site": "custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP",
-   "anchor": "custom_components/heatpump_optimizer/freq_control.py:stands_down_on_off BOOLOP 42e1c5d0",
-   "new": "return chosen == FREQ_MODE_CONTROL or declared_modulation(config) is False",
-   "passed": [
-    "tests/assistant.py"
-   ],
-   "crash": {},
-   "timed_out": [],
-   "cannot_judge": [],
-   "why": "",
-   "table_says": "undecided",
-   "not_run": [
-    "tests/arch_score_head.py",
-    "tests/backtest.py",
-    "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
-    "tests/boost_duration.py",
-    "tests/class_ratchet.py",
-    "tests/config_flow_steps.py",
-    "tests/cycle_lane.py",
-    "tests/debug_collect.py",
-    "tests/deployment_shape.py",
-    "tests/doc_claims.py",
-    "tests/edge.py",
-    "tests/entities.py",
-    "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
-    "tests/features_model.py",
-    "tests/features_plan.py",
-    "tests/features_surface.py",
-    "tests/finite_boundary.py",
-    "tests/guard_pins.py",
-    "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/optimality.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/stress.py",
-    "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/validate.py",
-    "tests/wood_advisor.py"
-   ]
-  },
-  {
    "site": "custom_components/heatpump_optimizer/issues.py:48 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/issues.py:create_issue GUARD_OFF deba3bb5",
    "new": "if False:",
    "passed": [
+    "tests/block_duty.py",
+    "tests/features_actuation.py",
+    "tests/features_cycle.py",
+    "tests/features_dhw.py",
     "tests/guard_pins.py"
    ],
    "crash": {},
@@ -218,7 +174,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -230,9 +185,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_plan.py",
