@@ -1,0 +1,1 @@
+ack 1 1798083088 NOTE ciproxy/4858-6edaf153 (448d5d2d) is VERDICT FAIL: tests/golden.py failed; tests/features.py 1 of 6487 (check: _bootstrap drops the package directory so datetime is stdlib). Say for each whether it is this branch's or main's, by running it on main; fix what is yours.
