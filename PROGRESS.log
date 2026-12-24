@@ -1,3 +1,4 @@
 1798082160 INIT r12-fix-nzone-schema-r2
 1798082184 HB alive
 1798082519 CKPT fix and regression tests committed snapshot c79b5e04e806
+1798082708 CKPT main merged at 7e94959af0; closure recordings and scoped scripts running snapshot fbaf4fec0d81
