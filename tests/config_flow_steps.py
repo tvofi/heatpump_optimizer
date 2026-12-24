@@ -8867,6 +8867,7 @@ async def device_prefill_windows_switch_hot_water_on():
     for name, data, kept in (
         ("off, a window kept", off, windows),
         ("off, the default window kept", off, default),
+        ("off, the window already answered kept", {**off, **windows}, windows),
         ("off, only a set-point kept", off, other),
         ("never answered, a window kept", {}, windows),
     ):
@@ -8882,6 +8883,7 @@ async def device_prefill_windows_switch_hot_water_on():
         got == {
             "off, a window kept": (True, True),
             "off, the default window kept": (True, True),
+            "off, the window already answered kept": (True, True),
             "off, only a set-point kept": (False, False),
             "never answered, a window kept": (None, True),
         },

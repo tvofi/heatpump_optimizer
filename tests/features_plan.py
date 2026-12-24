@@ -1160,6 +1160,38 @@ R.check(
     repr(_rb_handed_back(compressor_modulation="on_off")),
 )
 
+
+
+def _rb_cycle_hand_back(**declared):
+    """A record an earlier release armed, then one cycle: what was written, what is still armed."""
+    c = _rb_freq(**declared)
+    _rb_asyncio.run(_rb_or.async_arm(c.hass, c.entry, c._config, _rb_nr.FREQUENCY_RESTORE))
+    _rb_asyncio.run(c._apply_action())
+    return _rb_sent(c)[:1], _rb_or.diagnostics(c.entry)["last_restore"]
+
+
+_rb_hb = [_rb_cycle_hand_back(compressor_modulation=m) for m in ("on_off", "modulating")]
+R.check(
+    "the first cycle on an on/off compressor writes back the frequency an earlier release held; null control, "
+    "a modulating one's cycle restores nothing",
+    _rb_hb[0] == ([45.0], "on_off") and _rb_hb[1][1] is None,
+    repr(_rb_hb),
+)
+from heatpump_optimizer import freq_control as _rb_fc  # noqa: E402
+
+_rb_num, _rb_ctl = {"compressor_freq_entity": "number.freq"}, {"freq_control_mode": "control"}
+_rb_off = {"compressor_modulation": "on_off"}
+R.check(
+    "the frequency rules answer with a stage and with an empty refusal: nothing to observe, a sensor alone "
+    "observes under control, a stood-down controller observes, and an allowed save refuses nothing",
+    [_rb_fc.mode_in_force(cfg, down) for cfg, down in (
+        ({}, False), (_rb_ctl, False), ({"compressor_freq_sensor": "sensor.hz", **_rb_ctl}, False),
+        ({**_rb_num, **_rb_ctl}, True), ({**_rb_num, **_rb_ctl}, False), ({**_rb_num, **_rb_ctl, **_rb_off}, False))]
+    == ["unconfigured", "unconfigured", "observe", "observe", "control", "observe"]
+    and _rb_fc.mode_errors({**_rb_num, **_rb_ctl}, {}) == {} == _rb_fc.modulation_errors(_rb_off, _rb_num),
+    "",
+)
+
 # A send that raises records nothing: no stamp, no command.
 _rb_er = _rb_freq()
 
