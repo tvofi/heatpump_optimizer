@@ -51,3 +51,4 @@
 1798090601 CKPT wave-script step 3: set -euo pipefail rc=0 snapshot e6a1c5785567
 1798090607 CKPT wave-script step 4: if test -f .claude/workflows/agreement.mjs; then node .claude/workflows/agreemen rc=0 snapshot ecb7150356d4
 1798090614 CKPT wave-script step 5: set -euo pipefail rc=0 snapshot 303b3c4a54ef
+1798090681 CKPT policy_lint.mjs rc=0 snapshot 89f58ff71659
