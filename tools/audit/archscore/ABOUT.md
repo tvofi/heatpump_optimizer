@@ -331,7 +331,8 @@ part is generated in `tests/arch_score.py`'s `hub_ways_in`, which also refuses a
   "Given" is every operand of the receiver and the arguments; an attribute and a package call are their value, and
   `common._COPIES` returns a new object. `functools.partial` alone is bound in order, as Python states it. This
   over-counts, by design: `map(f, [hub], [other])` reads a write through either parameter. A `**kw` bag mixes what
-  it holds, so red-team case `rt_11` reads three writes that are to copies of the state, and WORSENS where it read NULL. Residue: the third source,
+  it holds, so red-team case `rt_11` reads three writes that are to copies of the state, and WORSENS where it read
+  NULL. Residue: the third source,
   all of it, which is a callable or a hub outside code got in another call (a dispatcher signal, a registry,
   `HassJob`, an iterator built on an earlier line) and a callable it built itself (`methodcaller`,
   `f.__get__(obj)`, a decorator's result); and a method outside code looks up on a package object it is given

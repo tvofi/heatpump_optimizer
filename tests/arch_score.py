@@ -1452,6 +1452,28 @@ def hub_reaches() -> None:
         R.check(f"hub_solve_writes {label} == {want}", got == want, f"got {got}")
 
 
+def hub_objects_join() -> None:
+    """#4678: a set of values holds one object per class, so its size is bounded by what an object may hold."""
+    from archscore.metrics import common as C
+
+    key, hub, fn = ("m", "K"), ("obj", ("_opt_config",), None), ("fn", "m:f", None)
+    one, two = C.built(key, {("a", hub)}), C.built(key, {("b", fn)})
+    both = C.built(key, {("a", hub), ("b", fn)})
+    for label, roles, want in (
+            ("two objects of a class are one that holds both", {one, two}, {both}),
+            ("so are the items of a container", {("elem", one), ("elem", two)}, {("elem", both)}),
+            ("an object and a container of one stay apart", {one, ("elem", two)}, {one, ("elem", two)}),
+            ("a value beside them is kept", {one, two, fn}, {both, fn}),
+            ("objects of two classes stay apart", {one, C.built(("m", "J"), {("b", fn)})},
+             {one, C.built(("m", "J"), {("b", fn)})})):
+        got = C.joined(frozenset(roles))
+        R.check(f"common.joined: {label}", got == want, f"got {got}")
+    env: dict = {}
+    grew = [C.Engine._grow(env, "x", frozenset({r})) for r in (one, two, one)]
+    R.check("Engine._grow: a name holds one object per class, and grows until it holds both",
+            (grew, env) == ([True, True, False], {"x": frozenset({both})}), f"got {grew} {env}")
+
+
 #: One callable of the package per ``ast.expr`` class a call can name it by; None is a class that never
 #: evaluates to a callable.
 _CALLEES = {
@@ -1854,6 +1876,7 @@ def main() -> int:
     hub_corpus()
     hub_r12_precision()
     hub_reaches()
+    hub_objects_join()
     hub_ways_in()
     payload_corpus()
     override_corpus()
