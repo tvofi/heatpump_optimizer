@@ -1,0 +1,2 @@
+{"site": "custom_components/heatpump_optimizer/entity.py:498 RETURN_DEL", "driver": "tests/plan_view.py", "seconds": 1.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/entity.py:498 RETURN_DEL", "driver": "tests/features_actuation.py", "seconds": 8.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
