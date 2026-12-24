@@ -36,7 +36,7 @@ from datetime import datetime
 from typing import Any, NamedTuple
 from weakref import WeakKeyDictionary
 
-from .const import HEAT_LOSS_BASES
+from .const import HEAT_LOSS_BASES, WATER_SPECIFIC_HEAT
 from .drift import utc_elapsed_seconds
 from .pump_mode import MODE_DHW, MODE_HEAT
 
@@ -47,6 +47,9 @@ DHW = "dhw"
 #: A duty that makes no heat (the actual-duty role's ``idle`` or ``defrost``):
 #: observed, and weighted by neither share.
 NO_HEAT = "no_heat"
+#: The stretch of an unseen excursion (:meth:`ModeDwell.observe`): unobserved
+#: like ``None``, but known to have left the duty read at both its ends.
+UNSEEN = "unseen"
 
 #: Refresh drift tolerated in the close: Home Assistant schedules a refresh
 #: after the previous one ends, so the cadence is the interval plus the
@@ -70,6 +73,11 @@ SPAN_REFUSED_LONG = "span_too_long"
 #: quantisation and stratification wobble (a few tenths), under one charging
 #: cycle's rise (a 6 kW pump into 200 L lifts it about 6 K in 15 minutes).
 UNPLANNED_CHARGE_RISE_K = 1.0
+#: Minimum tank rise (K) above probe quantisation and stratification wobble
+#: before an energy-scaled threshold triggers on large combi stores (#4647).
+UNPLANNED_CHARGE_MIN_RISE_K = 0.3
+#: Energy equivalent of ``UNPLANNED_CHARGE_RISE_K`` on the 200 L reference tank (kWh).
+UNPLANNED_CHARGE_ENERGY_KWH = UNPLANNED_CHARGE_RISE_K * 200.0 * WATER_SPECIFIC_HEAT
 
 
 def _after(newer: datetime, older: datetime) -> bool:
@@ -138,6 +146,9 @@ class SpanEnergy(NamedTuple):
     #: Whether the dwell saw hot water in any of the span's steps: the span
     #: then reads its space heat by subtracting ``dhw_kwh``, observed or not.
     dhw_seen: bool = False
+    #: Whether the counter stepped inside an unseen excursion
+    #: (:meth:`ModeDwell.unseen_within`): the span's duty mix is unknown (#4587).
+    unseen: bool = False
 
 
 def close_after_h(cadence_h: float, bounds_h: tuple[float, float]) -> float:
@@ -162,7 +173,8 @@ class Segment(NamedTuple):
     """One stretch of the pump's mode: from ``start`` until the next segment."""
 
     start: datetime
-    #: :data:`SPACE` or :data:`DHW` when observed, else ``None``.
+    #: :data:`SPACE`, :data:`DHW` or :data:`NO_HEAT` when observed, :data:`UNSEEN`
+    #: over an unseen excursion, else ``None``.
     duty: str | None
 
 
@@ -172,7 +184,7 @@ class ModeDwell:
 
     A change lands at the state's own ``last_changed``; one between two reads
     that returned to the same duty is an unseen excursion, unobserved from the
-    earlier read. Without a known change time a new segment starts at the
+    earlier read (:data:`UNSEEN`). Without a known change time a new segment starts at the
     previous read, the conservative end.
     """
 
@@ -190,7 +202,7 @@ class ModeDwell:
         moved = changed_at is not None and _after(changed_at, seen)
         last = self.segments[-1].duty
         if moved and duty is not None and last == duty:
-            self.segments.append(Segment(seen, None))
+            self.segments.append(Segment(seen, UNSEEN))
         if moved or last != duty:
             self.segments.append(Segment(changed_at if changed_at is not None and moved else seen, duty))
 
@@ -207,13 +219,21 @@ class ModeDwell:
             hi = end if _after(until, end) else until
             if not _after(hi, lo):
                 continue
-            if seg.duty is None:
+            if seg.duty in (None, UNSEEN):
                 return None
             if seg.duty == SPACE:
                 space += _hours(hi, lo)
             elif seg.duty == DHW:
                 dhw += _hours(hi, lo)
         return (space, dhw) if space + dhw > 0.0 else None
+
+    def unseen_within(self, since: datetime, until: datetime) -> bool:
+        """Whether an unseen excursion's stretch overlaps the window."""
+        for i, seg in enumerate(self.segments):
+            end = self.segments[i + 1].start if i + 1 < len(self.segments) else until
+            if seg.duty == UNSEEN and _after(until, seg.start) and _after(end, since):
+                return True
+        return False
 
     def prune(self, before: datetime) -> None:
         """Drop the segments that end before ``before``; the one covering it stays."""
@@ -330,17 +350,35 @@ def recount_dhw(dhw: Any, fraction: float | None) -> Any:
     return dhw if fraction is None else dhw * fraction
 
 
-def unplanned_charge(a: Attribution, tank_rise_k: float | None) -> bool:
+def unplanned_charge_rise_k(capacity_kwh_per_c: float | None = None) -> float:
+    """Kelvin threshold for an unplanned charge, scaled by store capacity (#4647).
+
+    Matches :data:`UNPLANNED_CHARGE_RISE_K` on the 200 L reference tank, smaller
+    stores and callers passing no capacity; lowers on larger combi stores to
+    keep the energy threshold fixed, floored at
+    :data:`UNPLANNED_CHARGE_MIN_RISE_K` above probe wobble.
+    """
+    if capacity_kwh_per_c is None or capacity_kwh_per_c <= 0.0:
+        return UNPLANNED_CHARGE_RISE_K
+    return max(
+        UNPLANNED_CHARGE_MIN_RISE_K,
+        min(UNPLANNED_CHARGE_RISE_K, UNPLANNED_CHARGE_ENERGY_KWH / capacity_kwh_per_c),
+    )
+
+
+def unplanned_charge(
+    a: Attribution, tank_rise_k: float | None, capacity_kwh_per_c: float | None = None
+) -> bool:
     """Whether an interval was a hot-water charge its plan split never asked for.
 
     Unobserved (no dwell saw the duty), planned as space alone -- the
     whole-unit rule :func:`space_heat_kw` applies -- and the tank thermometer
-    rose past :data:`UNPLANNED_CHARGE_RISE_K` over it. No reading, or no
+    rose past :func:`unplanned_charge_rise_k` over it. No reading, or no
     tank thermometer, reads ``False``: the plan split stands, as before.
     """
     return (
         not a.observed and a.dhw <= 0.0 < a.space
-        and tank_rise_k is not None and tank_rise_k > UNPLANNED_CHARGE_RISE_K
+        and tank_rise_k is not None and tank_rise_k > unplanned_charge_rise_k(capacity_kwh_per_c)
     )
 
 
@@ -372,6 +410,8 @@ class SpanEvidence(NamedTuple):
     attribution: Attribution
     #: The tank's rise from the span's opening read to its close, or ``None``.
     tank_rise_k: float | None = None
+    #: The store capacity (kWh/K) observed on the span, or ``None``.
+    store_cap: float | None = None
 
 
 class SpanHeat(NamedTuple):
@@ -403,7 +443,12 @@ def span_heat(ev: SpanEvidence, modelled_cop: float) -> SpanHeat:
     heat_kw = None if refusal else e.heat_kwh / e.hours
     elec_kw = None if e.elec_kwh is None else e.elec_kwh / e.hours
     space_kw = space_heat_kw(heat_kw, ev.attribution, integrated=True)
-    if space_kw is not None and (e.dhw_seen or ran_hot_water(ev.attribution)):
+    if e.unseen:
+        # The pump left its duty and came back between two reads while the
+        # counter stepped: a charge there is in the heat, and the plan's
+        # whole-unit rule would read it as space heat (#4587). No figure.
+        space_kw = None
+    elif space_kw is not None and (e.dhw_seen or ran_hot_water(ev.attribution)):
         # The hot water's own steps, not its share of the span's hours: a
         # charge runs at its own rate, so a time split misreads the space heat.
         # A charge the dwell saw is subtracted even where another step went
@@ -476,6 +521,8 @@ class HeatEnergyMeter:
     _anchor: tuple[Any, datetime] | None = None
     _dhw_kwh: float | None = 0.0
     _dhw_seen: bool = False
+    _unseen: bool = False
+    _store_cap: float | None = None
     _clean: dict[str, bool] = field(default_factory=dict)
     _plan: tuple[float, float] = (0.0, 0.0)
     #: The tank thermometer at the previous and this cycle's reads, and at the
@@ -512,6 +559,7 @@ class HeatEnergyMeter:
         element or pump heater on, the heat :meth:`dhw_heat_step` reads.
         """
         self.tank_c = (self.tank_c[1], tank_c)
+        self._store_cap = getattr(getattr(params, "dhw_store", None), "capacity_kwh_per_c", None)
         self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at, signals.duty, signals.duty_since)
         last, last_at, heat_kwh = self.heat.last, self.heat.last_at, heat.value if heat.ok else None
         self.observe_counters(
@@ -551,19 +599,26 @@ class HeatEnergyMeter:
             return power_kw * _hours(now, prev)
         return self.elec.step
 
-    def unplanned_charge(self, plan_split: tuple[float, float]) -> bool:
+    def unplanned_charge(
+        self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
+    ) -> bool:
         """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""
         prev, now = self.tank_c
         rise = None if prev is None or now is None else now - prev
-        return unplanned_charge(self.attribution(plan_split), rise)
+        cap = self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c
+        return unplanned_charge(self.attribution(plan_split), rise, cap)
 
-    def booked_dhw_share(self, plan_split: tuple[float, float]) -> float:
+    def booked_dhw_share(
+        self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
+    ) -> float:
         """Hot water's share of this cycle's metered energy: all of it on an unplanned charge."""
-        if self.unplanned_charge(plan_split):
+        if self.unplanned_charge(plan_split, capacity_kwh_per_c):
             return 1.0
         return dhw_share(self.attribution(plan_split))
 
-    def served_space_alone(self, plan_split: tuple[float, float] | None) -> bool:
+    def served_space_alone(
+        self, plan_split: tuple[float, float] | None, capacity_kwh_per_c: float | None = None
+    ) -> bool:
         """This cycle's interval heated the house alone: the whole-unit rule, never an unplanned charge.
 
         Its attribution on ``plan_split`` (the dwell's where observed); no split is no answer, ``False``.
@@ -571,31 +626,35 @@ class HeatEnergyMeter:
         if plan_split is None:
             return False
         a = self.attribution(plan_split)
-        return a.dhw <= 0.0 < a.space and not self.unplanned_charge(plan_split)
+        return a.dhw <= 0.0 < a.space and not self.unplanned_charge(plan_split, capacity_kwh_per_c)
 
     def interval_space_heat_kw(
-        self, heat_kw: float | None, plan_split: tuple[float, float]
+        self, heat_kw: float | None, plan_split: tuple[float, float],
+        capacity_kwh_per_c: float | None = None,
     ) -> float | None:
         """Interval space-heating heat output: whole-unit rule, never an unplanned charge."""
-        if self.unplanned_charge(plan_split):
+        if self.unplanned_charge(plan_split, capacity_kwh_per_c):
             return None
         return space_heat_kw(heat_kw, self.attribution(plan_split), integrated=False)
 
     def slab_space_split(
-        self, plan_split: tuple[float, float], space_heat: bool, mode_observed: bool
+        self, plan_split: tuple[float, float], space_heat: bool, mode_observed: bool,
+        capacity_kwh_per_c: float | None = None,
     ) -> SlabSplit:
         """Attribution split and whether space was served (never on an unplanned charge)."""
         a = self.attribution(plan_split)
         return SlabSplit(
             a.space,
             a.dhw,
-            not self.unplanned_charge(plan_split)
+            not self.unplanned_charge(plan_split, capacity_kwh_per_c)
             and (a.observed or space_heat or not mode_observed),
         )
 
-    def pending_unplanned_charge(self, plan_split: tuple[float, float] | None) -> bool:
+    def pending_unplanned_charge(
+        self, plan_split: tuple[float, float] | None, capacity_kwh_per_c: float | None = None
+    ) -> bool:
         """Whether a pending interval's commanded split saw an unplanned DHW tank charge."""
-        return plan_split is not None and self.unplanned_charge(plan_split)
+        return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)
 
     def attribution(self, plan_split: tuple[float, float]) -> Attribution:
         """This cycle's interval, split by the dwell where observed, else by ``plan_split``."""
@@ -651,10 +710,11 @@ class HeatEnergyMeter:
         else:
             elec = self.elec.delta_over(start_at, at)
             self.closed = SpanEnergy(
-                start_at, at, hours, heat_kwh, elec, self.heat.quantum, self._dhw_kwh, self._dhw_seen)
+                start_at, at, hours, heat_kwh, elec, self.heat.quantum, self._dhw_kwh, self._dhw_seen,
+                self._unseen)
         self.heat.rebase()
         self.elec.rebase()
-        self._opened, self._dhw_kwh, self._dhw_seen = True, 0.0, False
+        self._opened, self._dhw_kwh, self._dhw_seen, self._unseen = True, 0.0, False, False
 
     def _fold_dhw_step(self, heat_kwh: float | None, at: datetime, open_span: bool) -> None:
         """Add this read's step, at its cycle's hot-water share, to the open span's hot water."""
@@ -664,6 +724,7 @@ class HeatEnergyMeter:
         shares = self.dwell.shares(last_at, at)  # observed over a window of positive length
         if shares is None:
             self._dhw_kwh = None
+            self._unseen |= heat_kwh > last and self.dwell.unseen_within(last_at, at)
             return
         self._dhw_seen |= shares[1] > 0.0
         if self._dhw_kwh is not None:
@@ -691,6 +752,7 @@ class HeatEnergyMeter:
             out = SpanEvidence(
                 e, self.refusal, *self._anchor, self._clean, self._plan, attribution(shares, self._plan),
                 None if now_c is None or self._span_tank_c is None else now_c - self._span_tank_c,
+                self._store_cap,
             )
         if self._opened:
             self._span_tank_c = self.tank_c[1]
@@ -733,7 +795,7 @@ class HeatEnergyMeter:
 
 def close_span(
     meter: HeatEnergyMeter, clean: dict[str, bool], plan_kw: tuple[float, float], anchor_state: Any,
-    anchor_at: datetime | None, modelled_cop: float, unaligned: str, interval_of: Any,
+    anchor_at: datetime | None, modelled_cop: float, unaligned: str, interval_of: Any, blended: str,
 ) -> SpanClose:
     """Settle this cycle (:meth:`HeatEnergyMeter.settle`) and read a closed span for its learners.
 
@@ -742,7 +804,8 @@ def close_span(
     held over it; the COP learner takes the span when its gates held, or the
     refusal of a span that closed on none. It folds the two counters'
     deltas, or refuses with ``unaligned`` (the COP evidence's own code)
-    without an electric delta at both instants.
+    without an electric delta at both instants, and with ``blended`` (its
+    code for a duty mix) where the counter stepped in an unseen excursion.
     """
     ev = meter.settle(clean, plan_kw, (anchor_state, anchor_at))
     if ev is None:
@@ -755,9 +818,10 @@ def close_span(
         interval = interval_of(ev.state, ev.state_at, e.end, e.hours, got.asked_kw)
     close = SpanClose(
         interval, got.space_kw, got.asked_kw, got.heat_kw, 0.0 if got.elec_kw is None else got.elec_kw,
-        got.refusal or (unaligned if got.elec_kw is None else None), (got.heat_kw, ev.attribution),
+        got.refusal or (unaligned if got.elec_kw is None else blended if e is not None and e.unseen else None),
+        (got.heat_kw, ev.attribution),
         interval is not None and bool(ev.clean.get("lower")), interval is not None and bool(ev.clean.get("house")),
-        bool(ev.clean.get("cop")) or e is None, unplanned_charge(ev.attribution, ev.tank_rise_k),
+        bool(ev.clean.get("cop")) or e is None, unplanned_charge(ev.attribution, ev.tank_rise_k, ev.store_cap),
     )
     log_close(ev, close)
     return close

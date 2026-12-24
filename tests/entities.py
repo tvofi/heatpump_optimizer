@@ -4371,6 +4371,8 @@ def _p2_registry(sources):
                      "an elapsed time in hours (the pairing window's lower edge), not a power",
                  "dhw_learning.py::DhwProfileLearner.async_learn_usage":
                      "a tank draw intensity in K/h, not a power",
+                 "dhw_learning.py::_is_falling":
+                     "a tank cooling margin in K/h above standby, not a power",
                  "ledger.py::freeze_month_report":
                      "a month-report reconciliation tolerance in kWh and SEK, not a power",
                  "narrative.py::build":
@@ -51446,6 +51448,7 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'ModeDwell.observe'): ('non_parameter', 'mode dwell timer; feeds attribution'),
     ('heat_energy.py', 'ModeDwell.prune'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'ModeDwell.shares'): ('non_parameter', _R11_CL_WHY["split"]),
+    ('heat_energy.py', 'ModeDwell.unseen_within'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_after'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', '_hours'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'attribution'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -51463,7 +51466,8 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'resolution_refusal'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'space_heat_kw'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'span_heat'): ('guarded', ('ran_hot_water', 'refusal'), 'features.py', 'span_heat'),
-    ('heat_energy.py', 'unplanned_charge'): ('guarded', ('UNPLANNED_CHARGE_RISE_K', 'a.observed'), 'features.py', 'unplanned_charge'),
+    ('heat_energy.py', 'unplanned_charge'): ('guarded', ('unplanned_charge_rise_k', 'a.observed'), 'features.py', 'unplanned_charge'),
+    ('heat_energy.py', 'unplanned_charge_rise_k'): ('non_parameter', _R11_CL_WHY["split"]),
     ('hybrid_source.py', 'observe'): ('non_parameter', 'per-coordinator observation writer; replay guard is _observe_hybrid_interval'),
     ('hybrid_source.py', 'observed'): ('non_parameter', 'read-only hybrid observation accessor'),
     ('learner_progress.py', 'learner_progress'): ('non_parameter', 'pure status formatter for UI diagnostic entities'),
