@@ -381,8 +381,9 @@ from .thermal_model import (
     plan_step_runs,
     planned_draw_runs,
     flow_setpoint_driven, probe_install,
+    delivered_heat_kw,
     partload_factor,
-    power_for_heat_per_cop_kw,
+    power_for_heat_kw,
     pump_heat_now_kw,
 )
 from .dhw_schedule import (
@@ -4552,8 +4553,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 * 24.0
             )
             cop = max(float(self._thermal_model.marginal_cop(outdoor, "dhw", t)), 0.5)
-            cost_day = mean_price * power_for_heat_per_cop_kw(
-                params, (standby_kwh + draw_day_kwh) / cop, hours=24.0)
+            cost_day = mean_price * power_for_heat_kw(params, cop, standby_kwh + draw_day_kwh, hours=24.0)
             # Can a tank at this setpoint cover the heaviest window from
             # its usable band at all?
             usable_kwh = c_dhw * max(t - params.dhw_min_temp, 0.0)
@@ -5156,7 +5156,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         cop = self._thermal_model.compute_cop(
             ctx._current_state.outdoor_temperature
         )
-        thermal_kw = params.max_electrical_power * max(cop, 1.0)
+        thermal_kw = float(delivered_heat_kw(params, max(cop, 1.0), params.max_electrical_power))
         if tank == "dhw":
             capacity = params.dhw_store.capacity_kwh_per_c
         else:
@@ -9072,7 +9072,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 continue
             hum = float(humidity[i]) if humidity is not None and i < len(humidity) else None
             cop_i = max(model.compute_cop(float(outdoor), humidity=hum), 1e-6)
-            cap_i = float(np.clip(power_for_heat_per_cop_kw(model.params, float(entry[0]) / cop_i), floor, p_max))
+            cap_i = float(np.clip(power_for_heat_kw(model.params, cop_i, float(entry[0])), floor, p_max))
             if cap_i < p_max - 1e-9:
                 caps[i] = cap_i
         return caps if bool(np.any(caps < p_max)) else None
