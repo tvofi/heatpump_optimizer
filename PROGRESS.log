@@ -13,3 +13,4 @@
 1798131149 HB alive
 1798131156 INBOX acked through 1
 1798131168 CKPT obeyed STOP from inbox: the measuring run is left to finish under its own STOP handling; publishing record on completion snapshot 11c2e85660af
+1798132838 CKPT DONE: ciproxy/pinfast-proof-known12 at a0fcecb386756d1ebf08e13d0d79550722095b0c: VERDICT PASS, 12 written, 12 killed, 0 survivors snapshot 9a816e015756
