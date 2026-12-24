@@ -1328,9 +1328,9 @@ R.check(
     "clip",
 )
 # `ThermalParameters` floors a thermal mass, so the mass gate is driven with a
-# stand-in carrying the three fields the fold reads.
+# stand-in carrying the fields the fold reads.
 _FAB_MASSLESS = _fab_ns(
-    two_zone_enabled=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
+    two_zone_enabled=False, nzone_active=False, heat_loss_coefficient=0.15, room_thermal_mass=1e-6, internal_gains=0.3
 )
 R.check(
     "fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded",
@@ -1386,22 +1386,31 @@ def _fab_live(total, lower=None, basis="commanded"):
     }
 
 
-_FabL = _fab.HeatLossLearned
+def _fab_reanchor(learned, then, basis, live):
+    """The lower floor's way through the one re-anchoring: ``(scale, its count, ratio, its count)``, or None below the gate."""
+    from heatpump_optimizer import zone_learning as zl
+
+    split = zl.Split(*learned[2:])
+    new = zl.reanchored(learned[:2], {zl.LOWER: split}, {zl.LOWER: split.ratio}, {
+        "house_heat_loss_anchor": then[0], "lower_floor_loss_anchor": then[1], "house_heat_loss_basis": basis}, live)
+    return new and (*new[0], *new[1][zl.LOWER])
+
+
 _fab_ra = {
-    "below the gate": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.156)),
-    "no stored anchor": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.0, 0.0), "commanded", _fab_live(0.30)),
-    "unmoved, same basis": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15)),
-    "unmoved, later basis": _fab.reanchor_learned(
-        _FabL(1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15, basis="measured_heat")
+    "below the gate": _fab_reanchor((1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.156)),
+    "no stored anchor": _fab_reanchor((1.3, 200, 1.0, 0), (0.0, 0.0), "commanded", _fab_live(0.30)),
+    "unmoved, same basis": _fab_reanchor((1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15)),
+    "unmoved, later basis": _fab_reanchor(
+        (1.3, 200, 1.0, 50), (0.15, 0.0), "commanded", _fab_live(0.15, basis="measured_heat")
     ),
-    "doubled": _fab.reanchor_learned(_FabL(1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
-    "doubled, no evidence": _fab.reanchor_learned(_FabL(1.3, 0, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
-    "scale inexpressible": _fab.reanchor_learned(_FabL(1.3, 2000, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.015)),
-    "two zones, lower doubled": _fab.reanchor_learned(
-        _FabL(1.2, 300, 1.5, 300), (0.08 + 0.07 * 1.5, 0.07), "commanded", _fab_live(0.08 + 0.14 * 1.5, 0.14)
+    "doubled": _fab_reanchor((1.3, 200, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "doubled, no evidence": _fab_reanchor((1.3, 0, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.30)),
+    "scale inexpressible": _fab_reanchor((1.3, 2000, 1.0, 0), (0.15, 0.0), "commanded", _fab_live(0.015)),
+    "two zones, lower doubled": _fab_reanchor(
+        (1.2, 300, 1.5, 300), (0.08 + 0.07 * 1.5, 0.07), "commanded", _fab_live(0.08 + 0.14 * 1.5, 0.14)
     ),
-    "ratio inexpressible": _fab.reanchor_learned(
-        _FabL(1.2, 3000, 2.5, 3000), (0.08 + 0.07 * 2.5, 0.07), "commanded", _fab_live(0.08 + 0.002 * 2.5, 0.002)
+    "ratio inexpressible": _fab_reanchor(
+        (1.2, 3000, 2.5, 3000), (0.08 + 0.07 * 2.5, 0.07), "commanded", _fab_live(0.08 + 0.002 * 2.5, 0.002)
     ),
 }
 _FAB_RA_WANT = {
@@ -1422,7 +1431,7 @@ _fab_ra_wrong = sorted(
         want is not None
         and not (
             _fab_near(_fab_ra[label], want)
-            and (_fab_ra[label].scale_samples, _fab_ra[label].ratio_samples) == (want[1], want[3])
+            and (_fab_ra[label][1], _fab_ra[label][3]) == (want[1], want[3])
         )
     )
 )
@@ -1447,11 +1456,11 @@ from heatpump_optimizer import coordinator as _fab_coord  # noqa: E402
 
 R.check(
     "fabric: the coordinator holds the module's own objects, not copies",
-    _fab_coord.house_loss_confidence is _fab.house_loss_confidence
+    _fab_coord.house_loss_converged is _fab.house_loss_converged
     and _fab_coord._house_loss_terms is _fab.house_loss_terms
     and _fab_coord._zone_capacity is _fab.zone_capacity
     and _fab_coord._learned_zone_temperature is _fab.learned_zone_temperature
-    and _fab_coord.HOUSE_LOSS_ALPHA == _fab.HOUSE_LOSS_ALPHA == 0.02
+    and _fab.HOUSE_LOSS_ALPHA == 0.02
     and _fab.HOUSE_LOSS_MAX_STEP == 0.05
     and not hasattr(_fab_coord, "HOUSE_LOSS_MAX_STEP")
     and _fab.LEARNER_TRUST_REGION == 0.5
@@ -11004,6 +11013,236 @@ with _lc_mock.patch.object(_lc_wp, "REPLY_FRAME_TIMEOUT_S", 0.3):
     _lc_got = [_lc_send(2 << 20, False), _lc_send(2 << 20, True)]
 R.check("a 2 MiB job to a worker that reads nothing times out; control: one that reads gets it whole",
         _lc_got == [("timeout", False), ("sent", True)], str(_lc_got))
+
+
+R.section("R12-NZONE-LEARNER: zone groups learn their level and their shares on the coordinator's own cycle")
+
+import math as _zn_math  # noqa: E402
+from dataclasses import replace as _zn_replace  # noqa: E402
+from unittest import mock as _zn_mock  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from homeassistant.util import dt as _zn_dt  # noqa: E402
+
+from heatpump_optimizer import coordinator as _zn_cm  # noqa: E402
+from heatpump_optimizer import room_record as _zn_rr  # noqa: E402
+from heatpump_optimizer import zone_groups as _zn_zg  # noqa: E402
+from heatpump_optimizer import zone_learning as _zn_zl  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _ZnModel, ThermalState as _ZnState  # noqa: E402
+
+_ZN_OFF, _ZN_RIGHT = (1.0, 0.7, 1.4, 1.0), (1.0,) * 4
+
+
+def _zn_groups(k=4, kinds=("direct", "slab"), **last):
+    """``k`` groups of one house, each with a thermostat and a thermometer, joined in a row; ``last`` edits the last one."""
+    out = [_zn_zg.ZoneGroupSpec(
+        f"g{i}", f"Label {i}", rooms=(f"climate.r{i}",), thermal_mass_kwh_per_k=8.0 / k, emitter_kind=kind,
+        slab_mass_kwh_per_k=8.0 / k if kind == "slab" else 0.0, slab_transfer_kw_per_k=2.0 / k if kind == "slab" else 0.0,
+        sensor_entity=f"sensor.g{i}", adjacency=((f"g{i + 1}", 0.05),) if i + 1 < k else (),
+    ) for i, kind in enumerate((kinds * k)[:k])]
+    return (*out[:-1], _zn_replace(out[-1], **last))
+
+
+def _zn_house(groups, rooms=(), **more):
+    """A coordinator with ``groups`` (none: the two floors ``more`` names) and their rooms, or ``rooms``."""
+    return Coord(FakeHass({}), FakeEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "heat_loss_coefficient": 0.2, "internal_gains": 0.3, "room_temperature_entities": [r for g in groups for r in g.rooms] or list(rooms),
+        **({"zone_groups": _zn_zg.serialize_zone_groups(groups)} if groups else {}), **more}))
+
+
+def _zn_open(params, calls):
+    """The plant itself: a closed loop takes nothing, and behind a valve the tank then sees the open ones alone."""
+    part = np.maximum(calls if calls.any() else np.ones(len(calls)), 1e-9)
+    shares = np.array([g.emitter_share for g in params.zone_groups])
+    valved = params.mixing_valve_mode != "none"
+    return _zn_replace(
+        params, emitter_design_delta_t=params.emitter_design_delta_t * (float(shares.sum() / (shares * part).sum()) if valved else 1.0),
+        zone_groups=tuple(_zn_replace(g, emitter_share=float(kw)) for g, kw in zip(params.zone_groups, shares * part)))
+
+
+async def _zn_inline(_hass, job, *args):
+    return job(*args)
+
+
+def _zn_run(coord, true, days=4, seed=1, sets=None, known=lambda day: True, verdict="separable", window=None, dead=(), apart=True, worker=False):
+    """The cycle over a plant of the model's own step: ``(ratio errors, level error, the days the detector was open, each day's ratios)``.
+
+    ``sets``: a set-point per group, whose thermostat opens its own loop; without
+    it each group calls at random, by a duty of its own, or, not ``apart``, all the time. ``dead`` sensors do not read.
+    The replays run in place unless ``worker``: the pipe to the process costs more than the job.
+    """
+    params = coord._thermal_params
+    if not params.zone_groups:
+        params = _zn_replace(params, zone_groups=_zn_zg.legacy_zone_groups(params), zone_loss_ratios=())
+    keys = [g.group_id if coord._thermal_params.zone_groups else _zn_cm.LOWER for g in params.zone_groups]
+    k, rng = len(keys), np.random.default_rng(seed)
+    plant = _zn_replace(params, zone_loss_ratios=tuple(true[:k]))
+    state = _ZnState(room_temperature=21.0, outdoor_temperature=0.0, buffer_tank_temperature=32.0,
+                     zone_temperatures=tuple(sets or [21.0] * k), zone_slab_temperatures=(24.0,) * k)
+    calls, walk, tripped, course = np.ones(k), 0.0, set(), []
+    report = {"groups": {g.group_id: {"verdict": verdict} for g in params.zone_groups}}
+    process, cycles = _zn_cm._await_process if worker else _zn_inline, int(days * 48)
+    with _zn_mock.patch.object(_zn_rr, "report_of", lambda _coord: report), _zn_mock.patch.object(_zn_cm, "_await_process", process), _asyncio.Runner() as loop:
+        for i in range(cycles):
+            _zn_dt.freeze(datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=30 * i))
+            hour, air = (i / 2) % 24, np.array(state.zone_temperatures)
+            walk = 0.99 * walk + rng.normal(0, 0.35)
+            out, seen = -2 + 4 * _zn_math.sin(2 * _zn_math.pi * (hour - 9) / 24) + walk, air + rng.normal(0, 0.05, k)
+            if sets:
+                calls = (air < np.array(sets)).astype(float)
+            elif apart and i % 3 == 0:
+                calls = (rng.random(k) < np.resize((0.5, 0.3, 0.7, 0.5), k)).astype(float)
+            heat = 5.2 / k * calls.sum() if sets else min(6.0, max(0.0, 0.2 * (21 - out) - 0.3 + 1.5 * (21 - air.mean())))
+            if params.mixing_valve_mode != "none":
+                heat = min(9.0, heat + max(0.0, 0.3 * (32 - state.buffer_tank_temperature)))
+            coord.hass.states._states.update({
+                name: FakeState("unavailable" if name in dead else str(value), unit=unit) for name, value, unit in (
+                    ("sensor.indoor", seen[0], "°C"), ("sensor.outdoor", out, "°C"), ("sensor.tank", state.buffer_tank_temperature, "°C"),
+                    *((f"sensor.g{z}", t, "°C") for z, t in enumerate(seen)))})
+            coord.hass.states._states.update({f"climate.r{z}": FakeState("heat", attributes={
+                "current_temperature": float(seen[z]), "temperature": 21.0,
+                **({"hvac_action": "heating" if calls[z] else "idle"} if known(i / 48) else {})}) for z in range(k)})
+            loop.run(coord._update_current_state())
+            # The cycle after reads the heat of the interval between the two, as a meter does.
+            coord.hass.states._states["sensor.heat"] = FakeState(str(heat), unit="kW")
+            power = heat / coord._thermal_model.compute_cop(out)
+            coord.hass.states._states["sensor.power"] = FakeState(str(power), unit="kW")
+            coord._current_action = {"power": power}
+            now = plant
+            if window is not None and i in range(164, 170):
+                now = _zn_replace(plant, zone_loss_ratios=tuple(r * (8.0 if z == window else 1.0) for z, r in enumerate(plant.zone_loss_ratios)))
+            state = _ZnModel(_zn_open(now, calls)).simulate_step(
+                state, 0.0, out, 0.0, 0.0, 0.0, 0.5, hour_of_day=hour, measured_heat_kw=heat)
+            if coord._vent_cusum.tripped:
+                tripped.add(i // 48)
+            if i % 48 == 47 or i == cycles - 1:
+                course.append(tuple(coord._splits[key].ratio for key in keys[1:]))
+    _zn_dt.freeze(None)
+    return np.array(course[-1]) - np.array(true[1:k]), coord._house_heat_loss_scale - 1.0, tripped, course
+
+
+def _zn_worst(run):
+    return round(float(np.abs(run[0]).max()), 3)
+
+
+_zn_apart = {name: _zn_run(_zn_house(groups), true) for name, groups, true in (
+    ("four groups, ratios off", _zn_groups(), _ZN_OFF),
+    ("radiators", _zn_groups(kinds=("direct",)), _ZN_OFF), ("slabs", _zn_groups(kinds=("slab",)), _ZN_OFF),
+    ("null control, the configuration right", _zn_groups(), _ZN_RIGHT))}
+R.check("rooms that call apart: every ratio within 0.05 and the level within 0.04 after four days, on radiators, slabs and both",
+        all(_zn_worst(run) < 0.05 and abs(run[1]) < 0.04 for run in _zn_apart.values()),
+        f"{ {n: (_zn_worst(r), round(r[1], 3)) for n, r in _zn_apart.items()} }")
+_zn_eight = _zn_house(_zn_groups(8))
+_zn_wide = _zn_run(_zn_eight, _ZN_OFF * 2, days=3)
+R.check("eight groups: every ratio within 0.05 after three days, and what is configured of a group, its conductances too, stays as it was",
+        _zn_worst(_zn_wide) < 0.05 and _zn_eight._thermal_params.zone_groups == _zn_groups(8), f"{_zn_worst(_zn_wide)} {_zn_wide[1]:.3f}")
+with _zn_mock.patch.object(_zn_zl, "replay_params", lambda params, _calls: params):
+    _zn_fixed = _zn_run(_zn_house(_zn_groups()), _ZN_OFF, days=2)
+R.check("... null control: with the heat split as configured whoever calls, the same house is over 0.25 wrong",
+        _zn_worst(_zn_fixed) > 0.25, f"{_zn_worst(_zn_fixed)}")
+
+_zn_silent = {name: _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=sets, days=3, known=lambda day: False) for name, sets in (
+    ("first group 2.5 K warmer", [23.5, 21.0, 21.0, 21.0]), ("first group 2.5 K cooler", [18.5, 21.0, 21.0, 21.0]))}
+R.check("own thermostats that report no calling: the level stays within 0.04 of the truth whatever the first group's set-point, "
+        "the open-window detector stays shut, and every ratio stays exactly 1.0",
+        all(abs(run[1]) < 0.04 and not run[2] and _zn_worst(run) == 0.0 for run in _zn_silent.values()),
+        f"{ {n: (round(r[1], 3), r[2], _zn_worst(r)) for n, r in _zn_silent.items()} }")
+_zn_real_mean = _zn_cm._learned_zone_temperature
+
+
+def _zn_first_alone(state, params, read=None, by_loss=False):
+    return _zn_real_mean(state, params, read and (True, False, False, False), by_loss=by_loss)
+
+
+with _zn_mock.patch.object(_zn_cm, "_learned_zone_temperature", _zn_first_alone):
+    _zn_first = _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=[23.5, 21.0, 21.0, 21.0], known=lambda day: False)
+R.check("... null control: read on the first group alone, the level of the warmer house is over 0.12 wrong",
+        abs(_zn_first[1]) > 0.12, f"{_zn_first[1]:.3f}")
+
+_zn_joint = {name: _zn_run(_zn_house(_zn_groups()), true, sets=[23.5, 21.0, 21.0, 21.0], days=3) for name, true in (
+    ("ratios off", _ZN_OFF), ("null control, right", _ZN_RIGHT))}
+R.check("first group warmer, calling reported: the level within 0.08 and the ratios within 0.15, learned together with the slabs carried",
+        all(abs(run[1]) < 0.08 and _zn_worst(run) < 0.15 for run in _zn_joint.values()),
+        f"{ {n: (round(r[1], 3), _zn_worst(r)) for n, r in _zn_joint.items()} }")
+
+_zn_gap = _zn_run(_zn_house(_zn_groups()), _ZN_OFF, known=lambda day: not 143 / 48 <= day < 4, days=5)
+_zn_course = _zn_gap[3]
+R.check("a day without calling reports: the ratios stand still through it, and learn on undisturbed after it",
+        _zn_course[3] == _zn_course[2] != _zn_course[1] and _zn_course[4] != _zn_course[3] and _zn_worst(_zn_gap) < 0.06,
+        f"{_zn_course[1:]} {_zn_worst(_zn_gap)}")
+
+_zn_draughts = {z: _zn_run(_zn_house(_zn_groups()), _ZN_RIGHT, sets=[21.0] * 4, window=z) for z in (2, None)}
+R.check("a window open for three hours in one group trips the detector; null control, no window does not",
+        _zn_draughts[2][2] and not _zn_draughts[None][2], f"{[r[2] for r in _zn_draughts.values()]}")
+
+
+def _zn_still(groups=None, days=1, **how):
+    """The ratios, their counts and the level's count after a day, why each ratio stood still, and the coordinator."""
+    coord = _zn_house(groups or _zn_groups())
+    ratios = _zn_run(coord, _ZN_OFF, days=days, **how)[3][-1]
+    counts = [coord._splits[f"g{z}"].samples for z in (1, 2, 3)]
+    return ratios, counts, coord._house_heat_loss_samples, _zn_zl.watch_of(coord, coord._thermal_params).held, coord
+
+
+_zn_every = {
+    "a group without rooms": (_zn_still(_zn_groups(rooms=())), "calling_unknown:g3"),
+    "a group with a plain sensor only": (_zn_still(_zn_groups(rooms=("sensor.g3",))), "calling_unknown:g3"),
+    "no thermostat reports": (_zn_still(known=lambda day: False), "calling_unknown:g0"),
+    **{code: (_zn_still(verdict=code), f"{code}:") for code in ("collinear", "short_history")}}
+R.check("one group whose calling is unknown, or a verdict other than separable: every ratio stays exactly 1.0 with no sample, "
+        "each says why, and the level learns on",
+        all(got[0] == (1.0,) * 3 and got[1] == [0, 0, 0] and got[2] > 40 and len(got[3]) == 3
+            and all(why.startswith(want) for why in got[3].values()) for got, want in _zn_every.values()),
+        f"{ {n: (*g[:4], w) for n, (g, w) in _zn_every.items()} }")
+_zn_reported = _zn_still(worker=True)
+R.check("... null control: the same house, every group reporting and separable, learns all three",
+        min(_zn_reported[1]) > 40 and _zn_reported[3] == {} and 1.0 not in _zn_reported[0], f"{_zn_reported[:4]}")
+_zn_dead, _zn_none = _zn_still(dead=("sensor.g3",)), _zn_still(_zn_groups(sensor_entity=None))
+R.check("a thermometer that does not read, or none at all, holds its own group and the neighbour that borders it; the third learns",
+        _zn_dead[0][1:] == _zn_none[0][1:] == (1.0, 1.0) and min(_zn_dead[1][0], _zn_none[1][0]) > 40
+        and _zn_dead[3] == {"g2": "neighbour_unread:g3", "g3": "unread:g3"} and _zn_none[3] == {"g2": "neighbour_unread:g3", "g3": "no_sensor:g3"},
+        f"{_zn_dead[:4]} {_zn_none[:4]}")
+_zn_blind = _zn_still(dead=("sensor.outdoor",))
+R.check("no outdoor reading freezes level and ratios by the lower floor's own reason",
+        _zn_blind[0] == (1.0,) * 3 and _zn_blind[2] == 0 and dict(_zn_blind[4]._learner_freezes).get("lower", "").endswith(":outdoor_temp_entity"),
+        f"{_zn_blind[:4]} {dict(_zn_blind[4]._learner_freezes)}")
+
+_zn_valve = {"mixing_valve_mode": "manual", "mixing_valve_target": 22.0, "buffer_tank_volume": 500, "buffer_tank_temp_entity": "sensor.tank"}
+_zn_valved = _zn_run(_zn_house(_zn_groups(), thermal_power_entity="sensor.heat", **_zn_valve), _ZN_OFF, days=3)
+R.check("behind a mixing valve with the pump's heat metered, the ratios are within 0.05",
+        _zn_worst(_zn_valved) < 0.05, f"{_zn_worst(_zn_valved)} level {_zn_valved[1]:.3f}")
+
+_ZN_FLOORS = {"two_zone_mode": "on", "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "lower_floor_temp_entity": "sensor.g1",
+              "heat_pump_power_entity": "sensor.power"}
+_zn_stated = tuple(_zn_replace(g, rooms=(f"climate.r{z}",), sensor_entity=f"sensor.g{z}")
+                   for z, g in enumerate(_zn_zg.legacy_zone_groups(_zn_house((), **_ZN_FLOORS)._thermal_params)))
+_zn_two = {true: [_zn_run(_zn_house(groups, **_ZN_FLOORS), (1.0, true), apart=False, days=days)[3][-1][0] for groups in ((), _zn_stated)]
+           for true, days in ((1.15, 5), (1.0, 2))}
+R.check("two floors stated as two groups that report calling learn the lower floor's own ratio to 0.06, off by 1.15 and right",
+        all(abs(floors - groups) < 0.05 and abs(groups - true) < 0.06 for true, (floors, groups) in _zn_two.items()), f"{_zn_two}")
+
+_zn_facts = _zn_cm._freeze_facts
+
+
+def _zn_frozen(groups, more=(), **facts):
+    """(ratios, their counts, the reason noted) after half a day whose cycles all carry ``facts``."""
+    coord = _zn_house(groups, **{**(_ZN_FLOORS if not groups else {}), **dict(more)})
+    with _zn_mock.patch.object(_zn_cm, "_freeze_facts", lambda c: _zn_replace(_zn_facts(c), **facts)):
+        _zn_run(coord, _ZN_OFF, days=0.5, apart=bool(groups))
+    learned = [split for zone, split in coord._splits.items() if (zone == _zn_cm.LOWER) is not bool(groups)]
+    return {s.ratio for s in learned}, {s.samples for s in learned}, dict(coord._learner_freezes).get("lower")
+
+
+_zn_whys = {name: [_zn_frozen(groups, **facts) for groups in ((), _zn_groups())] for name, facts in (
+    ("defrost", {"defrosting": True}), ("a stove", {"external_heat": True}), ("a window", {"ventilation": True}), ("cooling", {"signals": "cooling"}))}
+R.check("what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling",
+        all(floors == groups == ({1.0}, {0}, floors[2]) and floors[2] for floors, groups in _zn_whys.values()), f"{_zn_whys}")
+_zn_free = {name: [_zn_frozen(groups, more, **facts) for groups in ((), _zn_groups())] for name, more, facts in (
+    ("nothing", (), {}), ("away", (), {"away": True}), ("a valve, no meter", {**_zn_valve, "heat_pump_power_entity": None}, {}))}
+R.check("... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat",
+        all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

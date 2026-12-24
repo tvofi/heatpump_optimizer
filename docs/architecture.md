@@ -150,6 +150,8 @@ custom_components/heatpump_optimizer/
 ├── dhw_start.py          # The pump's hot-water start condition: which planned charges it starts
 ├── dhw_charges.py        # The plan committed as charges that run at the pump's floor or above
 ├── batchmath.py          # The batched row reduction every batch twin owes its scalar
+├── lockstep.py           # A multi-start's descents side by side, their gradient batches
+│                         # evaluated as one; same results as one after the other
 ├── fd_gradient.py        # The solver's finite-difference gradient, one batch per point
 ├── process_worker.py     # One-shot interpreter for GIL-bound solves
 ├── worker_pipe.py        # The parent's end of that worker's pipe: a job and a reply, each under a deadline
@@ -213,6 +215,8 @@ custom_components/heatpump_optimizer/
 ├── fabric_learning.py    # The fabric learners' folds as functions of interval
 │                         #   values: buffer cooling, hourly gains, the house
 │                         #   heat-loss step and its re-anchor
+├── zone_learning.py      # Each zone group's own loss ratio: who called for heat, what holds a
+│                         #   ratio back, and the slabs carried between cycles
 ├── draw_range.py         # The metered running draw, and the range it clamps a plan to
 ├── approach.py           # The draw by age after a space run's entry and end (Bankaifan)
 ├── diagnosis.py          # One-input-at-a-time attribution of the last interval's error
@@ -226,7 +230,6 @@ custom_components/heatpump_optimizer/
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
-├── zone_learning.py      # Each zone's own share of the house's heat loss, learned from its thermometer
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
 │                         #   length; and the older step of two floors
 ├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
