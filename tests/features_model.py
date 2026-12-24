@@ -9489,5 +9489,56 @@ R.check("cost accuracy is None with no paired cost, and the signed percentage wi
         _la_none is None and _la_tr.cost_accuracy() == 20.0, f"{_la_none} {_la_tr.cost_accuracy()}")
 
 
+# R12-NZONE-LEARNER part 1: the lower floor's learner leaves the coordinator with
+# the numbers it had. The ratios below were read at 4623d0ed, before the move.
+R.section("R12-NZONE-LEARNER: one zone and two floors learn as before the learner moved")
+import random as _zl_random  # noqa: E402
+from harness import set_lower_split  # noqa: E402
+from homeassistant.util import dt as _zl_dt  # noqa: E402
+
+_ZL_ROOM = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+            "outdoor_temp_entity": "sensor.outdoor"}
+_ZL_FLOORS = {"upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
+_ZL_SENSOR = {"lower_floor_temp_entity": "sensor.lower"}
+
+
+def _zl_coord(**extra):
+    states = {f"sensor.{n}": FakeState(v, unit="°C") for n, v in (("indoor", "21.0"), ("outdoor", "-5.0"), ("lower", "20.0"))}
+    return Coord(FakeHass(states), FakeEntry(data={**_ZL_ROOM, **extra}))
+
+
+def _zl_learned(start, **extra):
+    """The split after 60 drawn intervals from the ratio ``start``: mild, sunlit, oversized and NaN ones among them."""
+    rng, c = _zl_random.Random(7), _zl_coord(**extra)
+    set_lower_split(c, ratio=start)
+    _zl_dt.freeze(datetime(2026, 1, 12, 2, 0, tzinfo=UTC))
+    try:
+        for _ in range(60):
+            low = rng.uniform(17.0, 23.0)
+            opened = _tr_tm.ThermalState(
+                room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=low,
+                slab_temperature=rng.uniform(22.0, 30.0), outdoor_temperature=rng.uniform(-15.0, 18.0),
+                solar_radiation=rng.choice((0.0, 0.0, 0.0, 200.0)))
+            c._last_house_sample, c._last_house_sample_time = opened, _zl_dt.now() - timedelta(hours=0.5)
+            c._current_state = replace(opened, lower_floor_temperature=rng.choice(
+                (low + rng.gauss(0.0, 0.3), low + 3.0, float("nan"))))
+            c._current_action = {"power": rng.uniform(0.0, 3.0)}
+            asyncio.run(learn_lower(c, c._close_fabric_interval()))
+    finally:
+        _zl_dt.freeze(None)
+    return lower_split(c)
+
+
+_ZL_BEFORE = {1.0: (1.1069252923980226, 16), 0.4: (0.45758414492562993, 16), 2.7: (2.8191495028540574, 16)}
+_zl_now = {start: _zl_learned(start, **_ZL_FLOORS, **_ZL_SENSOR) for start in _ZL_BEFORE}
+R.check("two floors with a lower thermometer learn the ratio and the count they learned before the move",
+        all(got.samples == n and abs(got.ratio - ratio) < 1e-9 for got, (ratio, n) in zip(_zl_now.values(), _ZL_BEFORE.values())),
+        f"{_zl_now}")
+_zl_still = {name: _zl_learned(1.3, **cfg) for name, cfg in (
+    ("two floors, no lower thermometer", _ZL_FLOORS), ("one zone", {}), ("one zone, a stray lower thermometer", _ZL_SENSOR))}
+R.check("null control: no second zone, or no thermometer in it, leaves the ratio where it was, with no sample",
+        all(tuple(got) == (1.3, 0) for got in _zl_still.values()), f"{_zl_still}")
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
