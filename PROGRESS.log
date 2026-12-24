@@ -4,3 +4,4 @@
 1798106741 CKPT stress still running (waiting on done file) snapshot 108acbec62e7
 1798106748 INBOX acked through 1
 1798106757 CKPT STOP received: finishing the stress step in hand, then publish per brief and done snapshot 19b2e168a9b7
+1798106897 HB alive
