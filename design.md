@@ -14,7 +14,7 @@ Read at batch B `f452357c7f` (its later head `4623d0ed` changes no product file;
 
 `zone_learning.py` (new, pure, under 700 lines) owns every ratio on a zone's configured loss: which zones can be measured, the step, the gates per group and the report. `coordinator.py` asks the freeze question, replays, applies and saves. `fabric_learning.py` keeps the level, the re-anchoring and the sensor table. `room_history.py` keeps the thresholds and helpers, and its own report is unchanged.
 
-The umbrella has the module import neither `thermal_model` nor `zone_physics`. It does import `thermal_model` here, for `learner_newton_step` and `is_sunlit_interval`; a second copy of either is what `closure.py no-copies` and the duplicate counts refuse. There is no import cycle: `import_cycle_modules` stays 0 with the prototype.
+Unlike in the umbrella, the module imports `thermal_model`, for `learner_newton_step` and `is_sunlit_interval`; a copy of either is refused. No import cycle arises.
 
 ```mermaid
 sequenceDiagram
@@ -55,7 +55,7 @@ Probes in `proto/`, on the physics head's own step; half-hour steps, 0.05 K sens
 | One group's share of the heat configured 20 % low | 0.151 |
 | Coupling configured at half its true value | 0.187 |
 
-A joint fit of loss and heat share per group was tried and is worse everywhere: 0.28 to 0.73, and 0.31 on the null.
+A joint fit of loss and heat share per group is worse everywhere, 0.28 to 0.73.
 
 **The gate** (`gate.py`, `gate2.py`), true ratios 0.7, 1.4 and 1.0 for the learned groups:
 
@@ -90,28 +90,13 @@ Reports cost this much (the reviewer's plant): 15 to 45 minutes late, ratios 5 t
 
 **Two floors stated as two groups** learn the ratio within 0.01 of today's learner (`valve.py floors`), but only where both report calling. Without thermostats, rule 2 stops the ratio there, while the two-floor setting keeps learning it.
 
-**A neighbour without a thermometer** (`level.py`): its error leaks into the groups next to it, 0.13 and 0.11 here, one of them a group whose configuration was right. So a group learns only while every group it borders is read.
+**A neighbour without a thermometer** moves the ratios next to it by 0.13 and 0.11 (`level.py`), one of them right before. So a group learns only while every group it borders is read.
 
 **Sun.** The brief asks for a solar response from `room_history.py`. That record has no sun column, and the umbrella rejected one. With one added (`sun.py`), a group with twice the sun reaches t = 2.6, under the gate of 3.0. So the solar split stays configured, and learning stays on dark intervals. The report's `a_per_h` is not loss over mass (0.001 to 0.015 where the truth is 0.025); its description says so.
 
 ## 3. Part 1: the move, same numbers
 
-Prototype: `proto/part1.patch`, on `f452357c7f`.
-
-| Step | Files | What |
-|---|---|---|
-| 1 | `tests/features_model.py` | Equality pin first: 180 random intervals per layout, digest of ratio, count, published parameter and span answer recorded at the base (`proto/equal.py`) |
-| 2 | `zone_learning.py`, `fabric_learning.py` | `Split`, `SplitZone`, `split_zones`, `measurable`, `fold_splits`; the 6 K and 1 K gates move beside the step they share |
-| 3 | `coordinator.py` | `_async_learn_lower_floor_loss` and `_apply_lower_floor_loss_ratio` go; `_async_learn_splits` and `_apply_split` as module functions; `_splits` replaces the two attributes |
-| 4 | tests | Below |
-
-Measured on the prototype:
-
-- **Same bits** in 180 of 180 intervals for each of: two floors with a lower thermometer (45 folds), two floors without, one zone, one zone with a stray lower thermometer (0 folds each). The set includes sunlit, mild, oversized and NaN residuals.
-- **Structure:** no metric rises. `max_class_loc` 7212 to 7122, `class_excess_loc` 16040 to 15986, `module_excess_loc` 21169 to 21092, `seam_cut_total` 408 to 404, `coordinator_attrs` 130 to 129, `coordinator_multiassigned_attrs` 98 to 96. A method called `temperature` on the zone record raised `name_kept_members` by one; it is called `air_c`.
-- **Architecture score:** not measured; the run did not finish on a busy machine. The fixer owes it for both parts.
-
-**Tests:** about 120 lines of `tests/features.py`, and a few in four other scripts, reach the learner through three helpers in `tests/harness.py`. No thin delegate stays: it would be a method kept only for tests.
+`_async_learn_lower_floor_loss` and `_apply_lower_floor_loss_ratio` leave the coordinator. `zone_learning.py` gets `Split`, `split_zones`, `measurable` and `fold_splits`; `coordinator.py` keeps `_async_learn_splits` and `_apply_split` as module functions and one `_splits` in place of two attributes. The 6 K and 1 K gates move to `fabric_learning.py`, beside the step they share. Measured on `proto/part1.patch`: the same bits in 180 of 180 random intervals for each of four layouts (`equal.py`), no structure metric up and six down. The tests reach the learner through three helpers in `tests/harness.py`. The fixer owes the architecture score.
 
 ## 4. Part 2: zone groups
 
@@ -197,26 +182,18 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 
 - `topology.py`, `sensor.py`, `payload.py`, `assistant.py`: show the lower floor. Groups are CYCLE-SURFACE's.
 - `entry_config.py`, `store.py`, `const.py`: keys and bounds, already there.
-- `tools/audit/archscore/planted/perturb/G2` and `G5` name the retired method. They patch a frozen older tree, whose signature already differs from today's. The fixer confirms by running them.
+- `tools/audit/archscore/planted/perturb/G2` and `G5` name the retired method on a frozen older tree.
 
 **Rejected**
 
 - *Refuse groups whose rooms call apart, instead of weighing*: leaves only the groups the mandated gate already refuses, so nothing would ever learn.
-- *Drop the verdict gate, since collinear and always-calling groups learn well here*: true in the model, but the brief and the umbrella mandate it, and refusing costs only a ratio left at 1.0.
+- *Drop the verdict gate*: collinear groups learn well in the model, but the brief mandates it, and refusing costs only a ratio left at 1.0.
 - *Let a group learn beside an unread neighbour*: average error 0.18 against 0.24 unlearned in the case above, but it moves a group that was configured right by 11 %.
-- *Keep the two lower-floor attributes and add a dictionary for groups*: spares the test edits and leaves two write paths into one quantity.
-- *Fit the level on the first group with weighed heat*: the reviewer measured -0.09 with a cool first group, and it needs every group's calling.
-- *Everything in one pull request*: Part 1 can be checked by equal bits, and Part 2 needs R12-NZONE-PHYSICS.
-
 ## 9. Against the groups in flight
 
-**learners-sysid-F** touches none of the functions Part 1 moves. A trial merge of the prototype with `520c8e5a6d8d` conflicts in two places, both import lists in `coordinator.py`. Who owns what:
+**learners-sysid-F** touches none of the functions Part 1 moves. A trial merge with `520c8e5a6d8d` conflicts in two import lists in `coordinator.py`. It owns the joint fit, the sample bounds, `_slab_drift_bias_halfwidth` and `SENSOR_LEARNERS`'s new rows; this group the two residual gates, section 3 and, in `adoption_decision`, only the `base_u` lines.
 
-- learners-sysid-F: the joint fit, `longest_sample_hours`, the sample bounds, `_slab_drift_bias_halfwidth`, and `SENSOR_LEARNERS`'s new rows.
-- This group: the two residual gates, everything in section 3, and in `adoption_decision` only the `base_u` lines.
-- `SENSOR_LEARNERS` gets no group rows: a group's sensor is swapped by id, not by option key.
-
-**R12-NZONE-PHYSICS**: the prototype adds no conflict to those batch B already has with `11c74a8b`. Part 2 uses its `zone_groups`, `zone_loss_ratios`, `several_zones`, `zone_heat_losses` and `with_zone_temperatures`.
+**R12-NZONE-PHYSICS**: Part 2 uses its `zone_groups`, `zone_loss_ratios`, `several_zones`, `zone_heat_losses` and `with_zone_temperatures`.
 
 **R12-NZONE-SOLVER** reads the ratios through the parameters only.
 
@@ -224,7 +201,7 @@ Every row runs in `tests/features_cycle.py` on a real coordinator. "Same" means 
 
 Decided by the coordinator: two parts; Part 1 on batch B, merging learners-sysid-F before its handoff if that exists; Part 2 also after R12-NZONE-PHYSICS; one coordinator slot, above the cap; the reading of `sensor_entity` is here; the level on the whole house; one rule for unknown.
 
-Received carries: the four owed mutation tests. The two of the joint fit are re-read against learners-sysid-F's head, since it rewrites that fit; `_slab_drift_bias_halfwidth`'s two go into Part 1; `CMP_BOUND 90acd163` goes to `survivor_triage`. Carry dr2-5: step 6. The text rule (ADR-R12-049): a listed sentence that the diff changes is rewritten in the same pull request.
+Received carries: `_slab_drift_bias_halfwidth`'s two mutation tests go into Part 1, the joint fit's two are re-read at learners-sysid-F's head, `CMP_BOUND 90acd163` goes to `survivor_triage`; dr2-5 is step 6; the text rule (ADR-R12-049) applies.
 
 - Carry: R12-NZONE-CYCLE-SURFACE (item nzl-1): the state holds each group's read temperature; do not read `sensor_entity` again. Emit the group report from `room_record.report_of`; label `a_per_h` as not a loss.
 - Carry: R12-NZONE-CONFIG-FLOW (item nzl-2): the group editor says that a group without a thermometer, or beside one, does not learn its loss, and that a wrong emitter share (20 % gives 15 %) or a wrong coupling (half gives 19 %) shows up as a wrong loss, and that ratios need a calling report from every group.
