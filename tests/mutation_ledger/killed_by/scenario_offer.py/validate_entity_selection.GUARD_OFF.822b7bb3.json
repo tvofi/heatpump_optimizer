@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:validate_entity_selection GUARD_OFF 822b7bb3",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "        if ent_cur is not None and ent_cur != feed_currency and abs(currency_factor - 1.0) < 1e-12:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
-}

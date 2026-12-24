@@ -17,9 +17,10 @@ PRIVATE_ENTITY_ID: Final = re.compile(r"\b(?:person|device_tracker|calendar)\.[a
 # that needs migrating, and handle it in ``async_migrate_entry``.
 CONFIG_ENTRY_VERSION: Final = 7
 # The minor version: 2 stores each key in its one place (``entry_config.placed``).
+# 3 moves price_source, tibber_token and weather_entity into entry.data (#4505).
 # Minor, so a release that knows only 7.1 still loads the entry: it refuses only
 # a newer major, and reads ``{**data, **options}``, which placing leaves equal.
-CONFIG_ENTRY_MINOR_VERSION: Final = 2
+CONFIG_ENTRY_MINOR_VERSION: Final = 3
 
 # How many intervals the forecast-accuracy ring keeps, and the cap on the
 # tariff's whole-house samples and the store's accuracy domain. At the default
@@ -1821,21 +1822,15 @@ OPERATION_MODES: Final = (MODE_AUTO, MODE_COMFORT, MODE_ECONOMY, MODE_OFF, MODE_
 #: Optimization Mode publishes ``self._mode``, which only OPERATION_MODES can
 #: reach: the set_mode service schema is ``vol.In(OPERATION_MODES)``,
 #: climate.py and switch.py pass MODE_ constants, and the restore path admits
-#: a stored value only when it is already a member. "unknown" is the sensor's
-#: own no-data fallback.
-OPTIMIZATION_MODE_STATES: Final = (*OPERATION_MODES, "unknown")
+#: a stored value only when it is already a member.
+OPTIMIZATION_MODE_STATES: Final = OPERATION_MODES
 
-#: Heat Pump Action publishes ``current_action["mode"]``, written by four
-#: producers: optimizer.get_current_action's power-band ladder (off, hot_water,
-#: eco, normal, pre_heat, boost), optimizer._idle_action (idle), the coordinator's
-#: fixed-rule branches when the plan is not what runs (comfort, boost, off),
-#: and _run_system_identification (system_identification). "unknown" is the
-#: sensor's no-data fallback. tests/entities.py re-derives this set from those
-#: four functions' source rather than from this tuple, so a fifth producer
-#: fails there instead of on an installation.
+#: Heat Pump Action publishes ``current_action["mode"]``.
+#: tests/entities.py derives this set from the producers in optimizer.py,
+#: coordinator.py and sysid.py, so a new mode fails there first.
 HEAT_PUMP_ACTION_STATES: Final = (
     "boost", "comfort", "eco", "hot_water", "idle", "normal", "off", "pre_heat",
-    "system_identification", "unknown",
+    "system_identification",
 )
 
 # Service names

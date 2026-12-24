@@ -28,15 +28,10 @@ import numpy as np
 from . import heat_price
 from .const import (
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
-    CONF_HYBRID_SOURCE_CAPACITY_KW,
-    CONF_HYBRID_SOURCE_COST,
     CONF_HYBRID_SOURCE_COST_ENTITY,
-    CONF_HYBRID_SOURCE_DESIGN_SPREAD,
     CONF_HYBRID_SOURCE_ENABLED,
-    CONF_HYBRID_SOURCE_HOLD_TEMP,
     CONF_HYBRID_SOURCE_OWNS_DHW,
     CONF_TOPOLOGY_LAYOUT,
-    DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
     HYBRID_SOURCE,
     TOPOLOGY_NO_VALVE,
     TOPOLOGY_SLAB_SHUNT,
@@ -44,6 +39,7 @@ from .const import (
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     finite_float,
 )
+from .entry_config import EntryConfig
 from .inputs import UNBOUNDED
 from .payload import HybridSource, HybridSourceView, SpaceForecastStep
 from .thermal_model import ThermalParameters, partload_factor
@@ -78,6 +74,7 @@ STATE_ACTIVE = "active"
 STATE_STANDBY = "standby"
 STATE_NO_COST = "no_cost"
 STATE_REFUSED = "refused"
+STATE_AVAILABILITY_UNKNOWN = "availability_unknown"
 #: SensorDeviceClass.ENUM options for HybridSourceSensor; order is fixed.
 STATES: tuple[str, ...] = (
     STATE_ACTIVE,
@@ -87,7 +84,7 @@ STATES: tuple[str, ...] = (
     REASON_MANUAL,
     REASON_COOLING,
     REASON_OFF,
-    REASON_UNKNOWN,
+    STATE_AVAILABILITY_UNKNOWN,
     REASON_STALE,
     STATE_REFUSED,
 )
@@ -195,18 +192,19 @@ def refusal(config: Mapping[str, Any] | None) -> str | None:
 
 def setup_summary(config: Mapping[str, Any], label: str) -> dict[str, Any]:
     """The configured mode as ``topology.describe_setup`` publishes it, under ``label``."""
+    cfg = EntryConfig.from_mapping(config)
     refuse = refusal(config)
     return {
         "label": label,
         "modelled": refuse is None,
         "refusal": refuse,
         "owns_dhw": bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),
-        "cost": finite_float(config.get(CONF_HYBRID_SOURCE_COST)),
+        "cost": cfg.hybrid_source_cost,
         "cost_entity": config.get(CONF_HYBRID_SOURCE_COST_ENTITY) or None,
         "availability_entity": config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) or None,
-        "capacity_kw": finite_float(config.get(CONF_HYBRID_SOURCE_CAPACITY_KW)) or 0.0,
-        "hold_temp_c": finite_float(config.get(CONF_HYBRID_SOURCE_HOLD_TEMP)) or 0.0,
-        "design_spread_k": finite_float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD)) or DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
+        "capacity_kw": cfg.hybrid_source_capacity_kw,
+        "hold_temp_c": cfg.hybrid_source_hold_temp,
+        "design_spread_k": cfg.hybrid_source_design_spread,
     }
 
 
@@ -216,17 +214,11 @@ def offered(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:
     return configured(config) and refusal(config) is None
 
 
-def _finite(value: Any) -> float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        return None
-    return float(value)
-
-
 def cost_per_kwh(config: Mapping[str, Any], reading: Any = None) -> float | None:
     """D6: the cost entity's value while fresh, else the entered number; ``None`` with neither
     (the mode is inert for that solve). A value below zero is no price."""
-    costs = (_finite(v) for v in (reading.value if reading is not None and reading.ok else None,
-                                  config.get(CONF_HYBRID_SOURCE_COST)))
+    costs = (finite_float(reading.value) if reading is not None and reading.ok else None,
+             EntryConfig.from_mapping(config).hybrid_source_cost)
     return next((cost for cost in costs if cost is not None and cost >= 0.0), None)
 
 
@@ -248,10 +240,10 @@ def settlement_step(config: Mapping[str, Any] | None, pending: Mapping[str, Any]
 
 
 def _available_step(config: Mapping[str, Any]) -> SourceStep:
-    capacity, hold = (_finite(config.get(key, 0.0)) or 0.0 for key in (CONF_HYBRID_SOURCE_CAPACITY_KW,
-                                                                      CONF_HYBRID_SOURCE_HOLD_TEMP))
+    cfg = EntryConfig.from_mapping(config)
+    capacity, hold = cfg.hybrid_source_capacity_kw, cfg.hybrid_source_hold_temp
     return SourceStep(capacity if capacity > 0.0 else math.inf, hold if hold > 0.0 else None,
-                      float(config.get(CONF_HYBRID_SOURCE_DESIGN_SPREAD, DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K)))
+                      cfg.hybrid_source_design_spread)
 
 
 def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | None]:
@@ -422,15 +414,6 @@ def _step_label(cost: float | None, pump_cost: float | None) -> str | None:
     return "source" if cost < pump_cost else ("pump" if pump_cost < cost else "equal")
 
 
-def _pump_heat_costs(prices: list[Any], cops: list[float], cooling: bool) -> list[float | None]:
-    if cooling:
-        return [None] * len(prices)
-    return [
-        round(float(p) / cops[i], 3) if (i < len(cops) and cops[i] > 0.0 and p is not None) else None
-        for i, p in enumerate(prices)
-    ]
-
-
 def _planned_pump_kwh(p_sched: list[Any], cops: list[float], dt_hours: float) -> float:
     return sum(max(0.0, float(p or 0.0)) * cops[i] * dt_hours for i, p in enumerate(p_sched) if i < len(cops))
 
@@ -452,7 +435,11 @@ def _plan_metrics(
     sched = list(result.source_kw_schedule or ())
     p_sched = list(result.power_schedule or ())
     cops = heat_price.space_heat_cops(result, thermal_params, partload_at)
-    pump_heat_cost = _pump_heat_costs(prices, cops, cooling)
+    raw_costs = heat_price.raw_heat_prices(prices, cops, len(prices), cooling)
+    pump_heat_cost = [
+        None if raw is None else round(raw, heat_price.HEAT_PRICE_DECIMALS)
+        for raw in raw_costs
+    ]
     cheap = cheaper_steps(cost, prices, cops, runs) if (cost is not None and not cooling) else []
     planned_source_kwh = sum(float(x) for x in sched) * dt_hours
     pump_kwh = _planned_pump_kwh(p_sched, cops, dt_hours)
@@ -461,7 +448,7 @@ def _plan_metrics(
         "cheaper_steps": cheap,
         "cheaper_hour_count": sum(cheap),
         "cheaper": bool(any(cheap)),
-        "step_cheaper": [_step_label(cost, hc) for hc in pump_heat_cost],
+        "step_cheaper": [_step_label(cost, hc) for hc in raw_costs],
         "planned_source_kwh": round(planned_source_kwh, 3),
         "planned_pump_heat_kwh": round(pump_kwh, 3),
         "fuel_cost": _fuel_cost(result, cost, avail_reason),
@@ -530,7 +517,7 @@ def step_price_field(
     """Optional ``heat_source_price`` step field for coordinator plan views."""
     if not configured(config):
         return {}
-    p = comparison_cost(config, flags, reader_fn(hass, config, now=now_fn()), cooling=cooling)
+    p = comparison_cost(config, flags, reader_fn(hass, config, now=now_fn), cooling=cooling)
     return {"heat_source_price": p} if p is not None else {}
 
 
@@ -553,7 +540,9 @@ def coordinator_payload(
 
 def sensor_value(data: Mapping[str, Any]) -> str | None:
     block = data.get("hybrid_source")
-    return str(block["status"]) if isinstance(block, Mapping) and block.get("status") else None
+    if not isinstance(block, Mapping) or not (status := block.get("status")):
+        return None
+    return STATE_AVAILABILITY_UNKNOWN if status == REASON_UNKNOWN else str(status)
 
 
 def sensor_attrs(data: Mapping[str, Any]) -> dict[str, Any]:

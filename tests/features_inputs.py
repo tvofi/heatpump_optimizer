@@ -1072,6 +1072,43 @@ R.check(
     _InCap(writes=frozenset({"switch", "setpoint", "frequency"}), measured_power=False, frequency=False).can_duty_cycle()
     and not _InCap(writes=frozenset({"switch", "setpoint"}), measured_power=False, frequency=False).can_duty_cycle(),
 )
+# R12-SEAM-plant-shape (#4588): switch-only with no frequency cannot duty-cycle either;
+# adding a setpoint must not remove duty-cycling (monotone in write surfaces).
+from heatpump_optimizer.thermal_model import duty_cycle_realizable as _in_dcr, levels_clamped as _in_lc  # noqa: E402
+_in_sw_cfg = {_in_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}
+R.check(
+    "switch-only without frequency cannot duty-cycle; setpoint-only and no-write can (#4588)",
+    not _InCap(writes=frozenset({"switch"}), measured_power=False, frequency=False).can_duty_cycle()
+    and not _InCap(writes=frozenset({"switch", "setpoint"}), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset(), measured_power=False, frequency=False).can_duty_cycle()
+    and _InCap(writes=frozenset({"switch"}), measured_power=False, frequency=True).can_duty_cycle()
+    and not _InCap(writes=frozenset({"setpoint"}), measured_power=False, frequency=True, on_off=True).can_duty_cycle()
+    and _in_lc(_in_sw_cfg)
+    and not _in_dcr(_in_sw_cfg)
+    and _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "modulating"})
+    and not _in_dcr({**_in_sw_cfg, _in_const.CONF_COMPRESSOR_MODULATION: "on_off"}),
+)
+# The clamp above is the plan's. It must not carry the unmetered freeze, which stops
+# every learner, onto the plainest install there is: one power switch, no meter.
+from heatpump_optimizer.thermal_model import learner_unmetered as _in_unmet  # noqa: E402
+_in_sp_cfg = {_in_const.CONF_SPACE_SETPOINT_ENTITY: "number.flow"}
+_in_onoff = {_in_const.CONF_COMPRESSOR_MODULATION: "on_off"}
+_in_meter = {_in_const.CONF_POWER_ENTITY: "sensor.hp_power"}
+_in_unmet_rows = {
+    "switch": (_in_sw_cfg, False), "switch+meter": ({**_in_sw_cfg, **_in_meter}, False),
+    "setpoint": (_in_sp_cfg, False), "nothing": ({}, False),
+    "switch+setpoint": ({**_in_sw_cfg, **_in_sp_cfg}, True),
+    "switch+setpoint+meter": ({**_in_sw_cfg, **_in_sp_cfg, **_in_meter}, False),
+    "switch, on/off": ({**_in_sw_cfg, **_in_onoff}, True),
+    "setpoint, on/off": ({**_in_sp_cfg, **_in_onoff}, True),
+}
+R.check(
+    "a clamped switch-only install without a power meter keeps its learners; switch plus "
+    "set-point and a declared on/off compressor still freeze (#4588)",
+    all((_in_unmet(cfg) is not None) is frozen for cfg, frozen in _in_unmet_rows.values()),
+    str({name: _in_unmet(cfg) for name, (cfg, _) in _in_unmet_rows.items()}),
+)
 _in_dhw_space = _in_c("0.0", _in.metered_run(True, _IN_DHW, False))
 _in_dhw_seen = _in_c("0.0", _in.metered_run(True, _IN_DHW, True), sees=True)
 R.check(
@@ -2169,11 +2206,12 @@ _OV_KEYS = {
     _in_const.CONF_POWER_ENTITY: ("read_power_kw", "2.0", "kW"),
     _in_const.CONF_HOUSE_POWER_ENTITY: ("read_power_kw", "1.5", "kW"),
     _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
+    _in_const.CONF_INDOOR_HUMIDITY_ENTITY: ("read", "45.0", "%"),
 }
 _OV_SRC = (_OvPath(__file__).resolve().parents[1]
            / "custom_components/heatpump_optimizer/coordinator.py").read_text()
 _OV_LINES = [ln for ln in _OV_SRC.splitlines() if "ok_value" in ln]
-_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)\)\.ok_value")
+_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)(?:, entity_id=entity_id)?\)\.ok_value")
 _OV_SITES = {(m.group(1), getattr(_in_const, m.group(2))) for ln in _OV_LINES for m in _OV_INLINE.finditer(ln)}
 
 
@@ -3670,6 +3708,47 @@ R.check("decay-time target clamped to 48 h on slow cooling and to 0.25 h on fast
                             (0.25, 19.95): 2.6375, (0.25, 5.0): 0.25},
         f"{_lc_tau_clamped}")
 
+# R12-RS-PIN-1 (#4700, D7-k3-1): behavioural pins on room_source guards in learned_spec,
+# _fold_tau, fold_coefficient, dump, and _restore_learned.
+_r12_spec_c = _lc_rs.specs(_LC_BASE)[0]
+_r12_spec_fixed = replace(_r12_spec_c, coeff_learned=False)
+_r12_st_c = _lc_rs.SlotState(coeff_kw_per_k=0.5, last_at=_LC_T0, excess_k=20.0, tau_h=10.0)
+_r12_nxt_c = replace(_r12_st_c, excess_k=10.0, last_at=_LC_T0 + timedelta(minutes=15))
+_r12_st_rel = _lc_rs.SlotState(release_kw=2.0, mean_kw=2.0, last_at=_LC_T0, excess_k=10.0, mean_excess_k=10.0,
+                               coeff_kw_per_k=0.08, coeff_samples=47, coeff_moments=(47.0, 10.0, 5.0, 125.0, 55.0))
+_r12_sl_47 = {"a": _r12_st_rel}
+_r12_f47 = _lc_rs.fold_coefficient(_r12_sl_47, _LC_BASE, _lc_p1, 0.2, 3.0, 0.25)
+_r12_sl_spread = {"a": replace(_r12_st_rel, coeff_moments=(47.0, 10.0, 5.0, 108.0, 55.0))}
+_r12_fspread = _lc_rs.fold_coefficient(_r12_sl_spread, _LC_BASE, _lc_p1, 0.2, 3.0, 0.25)
+_r12_sl_zone = {"a": _r12_st_rel}
+_r12_p_low_w = _lc_TP(two_zone_enabled=True, upper_floor_area_ratio=0.1)
+_r12_fzone = _lc_rs.fold_coefficient(_r12_sl_zone, _LC_BASE, _r12_p_low_w, 0.2, 3.0, 0.25)
+_r12_sl_nonl = {"a": _r12_st_rel}
+_r12_fnonl = _lc_rs.fold_coefficient(_r12_sl_nonl, {**_LC_BASE, "room_source_a_surface_coeff": 0.08}, _lc_p1, 0.2, 3.0, 0.25)
+_r12_rst_badc = _lc_rs._restore_learned({"surface_coeff": 99.0, "coeff_samples": 5, "decay_hours": 8.0, "tau_samples": 2})
+_r12_rst_badt = _lc_rs._restore_learned({"surface_coeff": 0.1, "coeff_samples": 5, "decay_hours": 999.0, "tau_samples": 2})
+_r12_cfg_inst = {"room_source_a_kind": "radiator", "room_source_a_power_entity": "sensor.rad"}
+R.check(
+    "R12-RS-PIN-1 (#4700): room_source learned_spec, _fold_tau, fold_coefficient, dump, and _restore_learned guard pins",
+    _lc_rs.learned_spec(_r12_spec_c, None) == _r12_spec_c
+    and _lc_rs.learned_spec(_r12_spec_fixed, _r12_st_c).surface_coeff == _r12_spec_fixed.surface_coeff
+    and _lc_rs._fold_tau(_r12_spec_c, _r12_st_c, _r12_nxt_c, 0.25) is _r12_nxt_c
+    and _lc_rs._fold_tau(_lc_tau_spec, replace(_r12_st_c, firing_since=_LC_T0), _r12_nxt_c, 0.25) is _r12_nxt_c
+    and _lc_rs._fold_tau(_lc_tau_spec, _r12_st_c, replace(_r12_nxt_c, excess_k=2.0), 0.25).tau_h == 10.0
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, 0.1, 3.0, 0.0) is None
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, 0.1, 0.0, 0.25) is None
+    and _lc_rs.fold_coefficient({"a": _r12_st_rel}, _LC_BASE, _lc_p1, float("nan"), 3.0, 0.25) is None
+    and _lc_rs.fold_coefficient({"a": replace(_r12_st_rel, release_kw=0.0, mean_kw=0.0)}, _LC_BASE, _lc_p1, 0.1, 3.0, 0.25) is None
+    and _r12_f47 == "a" and _r12_sl_47["a"].coeff_kw_per_k != 0.08
+    and _r12_fspread == "a" and _r12_sl_spread["a"].coeff_kw_per_k == 0.08
+    and _r12_fzone is None and _r12_fnonl is None
+    and _lc_rs.dump({"a": _r12_st_c}, _r12_cfg_inst, _LC_T0) == {}
+    and _lc_rs.dump({}, _LC_BASE, _LC_T0) == {}
+    and _r12_rst_badc == {"tau_h": 8.0, "tau_samples": 2}
+    and _r12_rst_badt == {"coeff_kw_per_k": 0.1, "coeff_samples": 5},
+    f"f47={_r12_sl_47['a'].coeff_kw_per_k} fsp={_r12_sl_spread['a'].coeff_kw_per_k} badc={_r12_rst_badc} badt={_r12_rst_badt}",
+)
+
 
 # D12 matrix (part 1's rows re-run with the learned coefficient on and off): kind x input x wood
 # furnace configured or absent x emitter. A cooling surface and a falling instant power drive 40
@@ -3929,9 +4008,16 @@ _ig_nf_fuel.update({
 _ig_nf_fuel["cfg_no_price"] = _ig_wf._wood_override_fuel(
     {}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_PRICE_SEK_M3}
 )
-_ig_nf_fuel["cfg_no_eff"] = _ig_wf._wood_override_fuel(
-    {}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_FURNACE_EFFICIENCY}
-)
+_ig_nf_fuel.update({
+    f"stored price={v!r}": _ig_wf._wood_override_fuel({}, {**_IG_W_OK, _in_const.CONF_WOOD_PRICE_SEK_M3: v})
+    for v in (float("nan"), float("inf"), "nan", 10 ** 400, True)
+})
+# A stored efficiency that is absent or no finite number is EntryConfig's default, as in every wood reader (#4710).
+_ig_nf_eff = [
+    _ig_wf._wood_override_fuel({}, {k: v for k, v in _IG_W_OK.items() if k != _in_const.CONF_WOOD_FURNACE_EFFICIENCY}),
+    *(_ig_wf._wood_override_fuel({}, {**_IG_W_OK, _in_const.CONF_WOOD_FURNACE_EFFICIENCY: v})
+      for v in (float("nan"), float("inf"), "nan", 10 ** 400, True)),
+]
 _ig_nf_sim = {
     "price_nan": _ig_wf.simulate_wood_slots(
         {_in_const.CONF_WOOD_PRICE_SEK_M3: "nan", "wood_slots": [{"liters": 50, "start": _ig_s0, "end": _ig_s1}]},
@@ -3966,6 +4052,7 @@ R.check(
     and all(v is None for v in _ig_nf_ok.values())
     and _ig_nf_kw == [0.0] * len(_IG_WSTAMPS)
     and all(v is None for v in _ig_nf_fuel.values())
+    and _ig_nf_eff == [("birch", "packed", 1200.0, _in_const.DEFAULT_WOOD_FURNACE_EFFICIENCY)] * 6
     and all(_ig_nf_sim[k] == ("wood_fuel_not_ready", None, 0.0) for k in ("price_nan", "price_inf", "eff_nan"))
     and all(_ig_nf_sim[k] == ("invalid_wood_slots", None, 0.0)
             for k in ("liters_nan", "start_floor", "sek_overflow", "kw_overflow"))
@@ -4073,5 +4160,104 @@ R.check(
     _r12rh_noc_before is None and isinstance(_r12rh_noc_after, dict),
     f"before={_r12rh_noc_before!r} after={type(_r12rh_noc_after).__name__}",
 )
+
+
+R.section("R12-SEAM-entry-config: one parse of a stored option, and a settings reset over every supported setup")
+from heatpump_optimizer import away as _ec_away  # noqa: E402
+from heatpump_optimizer.inputs import parse_bool as _away_parse_bool  # noqa: E402
+_away_probes = ["on", "off", "ON", "Off", " on", "true", "false", "1", "0", "", "unknown", "unavailable", None]
+_away_diff = [
+    (p, _ec_away.interpret_presence(p, "input_boolean.away"), None if p is None else _away_parse_bool(p))
+    for p in _away_probes
+    if _ec_away.interpret_presence(p, "input_boolean.away") != (None if p is None else _away_parse_bool(p))
+]
+R.check(
+    "input_boolean away polarity agrees with inputs.parse_bool (#4704)",
+    not _away_diff,
+    str(_away_diff),
+)
+from heatpump_optimizer import wood_fuel as _ec_wf  # noqa: E402
+_EC_WOOD = {_in_const.CONF_WOOD_FURNACE_ENABLED: True, _in_const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.tank_top",
+            _in_const.CONF_EXTERNAL_HEAT_ENABLED: True, _in_const.CONF_WOOD_TYPE: "birch",
+            _in_const.CONF_WOOD_PACKING: next(iter(_ec_wf.WOOD_KWH_M3["birch"]))}
+_ec_wd_bad = []
+_EC_EFFS = (None, "", "abc", "12.5", float("nan"), float("inf"), True, 0, -3.0, 9.9, 10.0, 95.0, 95.1)
+for _wsek, _wp in [(800.0, p) for p in _EC_EFFS] + [(p, 80.0) for p in (None, "abc", 0.0, -1.0, "750", float("nan"), float("inf"))]:
+    _wc = {**_EC_WOOD, _in_const.CONF_WOOD_PRICE_SEK_M3: _wsek, _in_const.CONF_WOOD_FURNACE_EFFICIENCY: _wp}
+    _wec = EntryConfig.from_mapping(_wc)
+    _want = bool(_wec.wood_price_sek_m3 is not None and _wec.wood_price_sek_m3 > 0.0
+                 and 10.0 <= _wec.wood_furnace_efficiency <= 95.0)
+    _got = (
+        _ec_wf.wood_fuel_ready(_wc),
+        _ec_wf.build_wood_fuel_view(_wc, prices=[1.0], cops=[3.0], runs=[True], timestamps=[], forecast_kw=[])["sek_per_kwh"] is not None,
+        _ec_wf._wood_override_fuel({}, _wc) is not None,
+    )
+    if _got != (_want, _want, _want):
+        _ec_wd_bad.append((_wsek, _wp, _want, _got))
+R.check(
+    "all three wood price and efficiency readers agree with EntryConfig (#4710)",
+    not _ec_wd_bad,
+    str(_ec_wd_bad),
+)
+
+_ec_view = {name: _ec_wf.build_wood_fuel_view(cfg, prices=[1.0], cops=[3.0], runs=[True], timestamps=[], forecast_kw=[])["efficiency"]
+            for name, cfg in {"no wood": {}, "a wood type, efficiency unset": {_in_const.CONF_WOOD_TYPE: "birch"},
+                              "a wood type, 60": {_in_const.CONF_WOOD_TYPE: "birch", _in_const.CONF_WOOD_FURNACE_EFFICIENCY: 60.0}}.items()}
+R.check(
+    "the wood view publishes the efficiency it prices, and none on an install with no wood type (#4710)",
+    _ec_view == {"no wood": None, "a wood type, efficiency unset": 75.0, "a wood type, 60": 60.0},
+    str(_ec_view),
+)
+_ec_choices = {k: v for k, v in vars(EntryConfig.from_mapping({})).items() if k in (
+    "pump_duty_mode", "scenario_source", "room_source_a_kind", "room_source_b_zone")}
+_ec_choice_bad = [(k, probe) for k, default in _ec_choices.items() for probe in (["x", 1], {"d": 1}, "garbage", 7, None)
+                  if getattr(EntryConfig.from_mapping({k: probe}), k) != default]
+R.check(
+    "a stored choice that is a list, a dict or an unknown text parses to its default, and a known one to itself (#4484)",
+    len(_ec_choices) == 4 and not _ec_choice_bad
+    and EntryConfig.from_mapping({"room_source_a_kind": "stove"}).room_source_a_kind == "stove",
+    f"{_ec_choices} {_ec_choice_bad}",
+)
+
+
+def _reset_topology_moved() -> dict:
+    """The supported setups whose plant topology a settings reset moves (#4443)."""
+    from heatpump_optimizer import const as c, entry_config as ec, mixing_valve as mv, room_source as rs
+    from heatpump_optimizer.thermal_model import ThermalParameters as TP
+    room = {c.CONF_ROOM_SOURCE_A_KIND: "stove", c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.stove",
+            c.CONF_ROOM_SOURCE_A_FLAG_ENTITY: "binary_sensor.stove"}
+    one = {c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_OFF, c.CONF_DHW_ENABLED: True}
+    two = {**one, c.CONF_TWO_ZONE_MODE: c.TWO_ZONE_MODE_ON}
+    combi = {c.CONF_DHW_COMBI_TANK_ENABLED: True, c.CONF_DHW_COMBI_TANK_TYPE: "internal_coil",
+             c.CONF_BUFFER_TANK_VOLUME: 300.0, c.CONF_MIXING_VALVE_MODE: sorted(mv.THROTTLING_MODES)[0]}
+    setups = {
+        "no DHW": {**one, c.CONF_DHW_ENABLED: False},
+        "one zone": one,
+        "one zone, room source": {**one, **room},
+        "several zones, room source": {**two, **room, c.CONF_ROOM_SOURCE_A_ZONE: "upper"},
+        "combi tank": {**one, **combi},
+        "combi tank, several zones": {**two, **combi},
+        "separate tanks": {**one, c.CONF_BUFFER_TANK_VOLUME: 300.0},
+        "hybrid": {**one, c.CONF_HYBRID_SOURCE_ENABLED: True},
+    }
+    def shape(cfg):
+        p = TP.from_config(cfg)
+        return (p.two_zone_enabled, p.dhw_enabled, p.dhw_combi_tank_enabled, p.combi_tank_active,
+                p.buffer_tank_volume, rs.read_entity_keys(cfg), cfg.get(c.CONF_ROOM_SOURCE_A_ZONE),
+                cfg.get(c.CONF_DHW_COMBI_TANK_TYPE))
+    out = {}
+    for name, cfg in setups.items():
+        p = TP.from_config(cfg)
+        d, o = ec.factory_settings({}, cfg, two_zone=p.two_zone_enabled, dhw=p.dhw_enabled, wood=False)
+        before, after = shape(cfg), shape({**d, **o})
+        if before != after:
+            out[name] = (before, after)
+    return out
+
+
+_reset_moved = _reset_topology_moved()
+R.check("a settings reset keeps every supported setup's zones, tanks, combi store and room sources (#4443)",
+        not _reset_moved, str(_reset_moved))
+
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

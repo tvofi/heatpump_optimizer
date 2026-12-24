@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_install_estimates BOOLOP 07dc9b6f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return no_counter and (heat_est_raw or power_est), heat_est",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return no_counter or (heat_est_raw or power_est), heat_est`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
