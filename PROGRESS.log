@@ -11,3 +11,4 @@
 1798083878 INBOX acked through 1
 1798084147 CKPT prepr green incl. check scopes (note 1 not needed); features and entities still running snapshot 7846f999a9c7
 1798084481 HB alive
+1798084599 HB DONE handoff/r12-fix-plant-shape-f 238dd63fe846, body 7cb37e014ca5: lead 8 fixed; six findings unbuilt (no round-12 text on origin), open carries
