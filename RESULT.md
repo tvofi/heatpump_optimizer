@@ -54,7 +54,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  wave-script step 5: set -euo pipefail  (log: logs/043.log)
 - rc=0  policy_lint.mjs  (log: logs/044.log)
 - rc=0  brief_lint.mjs  (log: logs/045.log)
-- NOT RUN  tests/closure.py no-copies
+- rc=0  tests/closure.py no-copies  (log: logs/046.log)
 - NOT RUN  tests/finite_boundary.py last
 
 ## FAIL lines
