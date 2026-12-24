@@ -17,4 +17,4 @@ coverage rc=1 (2 of 2 steps)
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
 REASON: coverage-ratchet rc=1: FileNotFoundError: [Errno 2] No such file or directory: '$TMP/rt/coverage/coverage.json'
 REASON: stress rc=1: FAIL every scenario's solve costs what it should, in CPU, for this machine  [shoulder/tariff+pv+cycle used 9605 ms of CPU = 390x the 24.6 ms reference measured beside it (budget 387x)]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
