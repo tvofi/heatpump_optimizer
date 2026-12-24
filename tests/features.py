@@ -42546,11 +42546,10 @@ for _wx_key in ("solar_irradiance", "native_solar_irradiance"):
 # ServiceValidationError must carry translation_domain + translation_key and
 # placeholders for exactly the values the old English f-string interpolated,
 # and strings.json / every translation must carry an exceptions section
-# covering them. Each of the 13 raise sites is driven with input that reaches
-# it -- through hass.services.async_call, which dispatches the real schema to
-# the real handler the way Home Assistant does, and for the coordinator's
-# site through the climate entity's set_temperature path (climate.py:281) --
-# and what is asserted is the raised error's translation payload, not its
+# covering them. The raises driven here are reached through
+# hass.services.async_call (the real schema and handler) or the climate
+# entity's set_temperature; every other key is named in _ET_NOT_DRIVEN_HERE.
+# What is asserted is the raised error's translation payload, not its
 # wording. Config-flow step errors are a different channel (the translated
 # step-errors dict) and are deliberately not asserted here.
 R.section("exception translations (D10-17, #217)")
@@ -42654,7 +42653,11 @@ def _et_why(err, key):
     return "; ".join(problems)
 
 
+_et_driven = set()
+
+
 def _et_check(name, err, key):
+    _et_driven.add(key)
     R.check(name, not _et_why(err, key), _et_why(err, key) or "ok")
 
 
@@ -43036,7 +43039,7 @@ for _et_bnd_svc, _et_bnd_key in (
         f"past: {_et_why(_et_bnd_past, _et_bnd_key) or 'refused'}",
     )
 
-# The thirteenth site is the coordinator's, reached the way a user reaches
+# The coordinator's site is reached the way a user reaches
 # it: the thermostat's set_temperature (climate.py:281), which refuses a
 # target outside the comfort band (v5.1.7).
 _et_coord = Coord(FakeHass(), FakeEntry(data=_LC_DATA))
@@ -43050,6 +43053,52 @@ _et_check(
     "climate.set_temperature outside the comfort band raises a translatable error",
     _et_err,
     "comfort_band_max_below_target",
+)
+
+#: The keys no _et_check above drives. A new key is driven there or named here.
+_ET_NOT_DRIVEN_HERE = {
+    # Asserted as a translation_key by another script or a later block:
+    # tests/assistant.py
+    *(f"assistant_{k}" for k in ("entry_id_required", "brief_failed", "bad_format", "too_many",
+                                 "one_source", "ai_task_unavailable", "ai_task_failed")),
+    # tests/boost_duration.py
+    "block_length_needs_all", "boost_all_needs_block", "boost_invalid_duration", "boost_no_hot_water",
+    # tests/debug_collect.py
+    "debug_collect_inactive",
+    # tests/worker_deadlines.py
+    "process_worker_timeout",
+    # tests/features_plan.py
+    "tibber_fetch_failed_network", "tibber_fetch_failed_no_homes",
+    # tests/features_surface.py
+    "apply_topology_exchanger_tank", "apply_topology_plumbing_layout", "quiet_windows_overlap_silent",
+    "manual_plan_expiry_not_future", "manual_plan_invalid_datetime", "manual_plan_invalid_slot",
+    "manual_plan_slot_beyond_window", "manual_plan_slots_overlap", "set_thermal_params_no_hot_water",
+    "simulate_plan_failed", "simulate_plan_invalid_wood_slots", "simulate_plan_wood_fuel_not_ready",
+    "windows_empty_range", "windows_invalid_minute", "windows_invalid_range",
+    "windows_invalid_time", "windows_selector_without_range",
+    # this file
+    "diagnose_interval_failed", "factory_reset_not_applied", "process_worker_unusable",
+    "restore_learned_snapshot_no_refit", "restore_learned_snapshot_no_snapshot",
+    "run_optimization_no_prices", "run_optimization_solve_failed",
+    "set_thermal_params_house_field_two_zone", "set_thermal_params_zone_field_one_zone",
+    "simulate_plan_no_plan", "simulate_plan_no_prices", "system_identification_disabled",
+    "system_identification_not_armed_fit_recent_no_flow", "tibber_auth_failed",
+    "tibber_fetch_failed", "tibber_fetch_failed_http_status", "update_failed",
+    # No test asserts the raise (features_plan.py and features_model.py pin
+    # which variant or cause is chosen for some of these).
+    *(f"comfort_band_{v}" for v in ("min_above_target", "night_above_day",
+                                    "day_outside_band", "night_outside_band")),
+    "manual_plan_slots_not_a_list",
+    *(f"system_identification_not_armed_{k}" for k in (
+        "cannot_arm", "converged_no_flow", "converged_probe_recent", "fit_recent_probe_recent",
+        "running", "slab_unconfigured", "sweep_narrow", "sweep_no_flow")),
+    *(f"tibber_fetch_failed_{k}" for k in ("entity_empty", "entity_no_series", "no_prices", "no_token")),
+}
+R.check(
+    "every exception key is raised by an _et_check above or named as not driven here",
+    set(_ET_KEYS) - _et_driven == _ET_NOT_DRIVEN_HERE,
+    f"neither driven nor named: {sorted(set(_ET_KEYS) - _et_driven - _ET_NOT_DRIVEN_HERE)}; "
+    f"named but driven or gone: {sorted(_ET_NOT_DRIVEN_HERE - (set(_ET_KEYS) - _et_driven))}",
 )
 
 # The translations themselves: same key set in every file, each message
@@ -64630,7 +64679,7 @@ R.check(
 #   optimizer.py:_plan_dhw_cheapest_first   coefficient -- fixed
 #   coordinator.py:_dhw_setpoint_sweep      coefficient -- fixed
 #   dhw_learning.py:async_fold_draw_stats   coefficient -- fixed
-#   optimizer.py:_clamp_dhw_to_capacity     THRESHOLD   -- recorded, kept
+#   dhw_planner.py:_clamp_dhw_to_capacity   no floor    -- read raw
 #
 # Each fixed floor binds only at a tank volume the service call
 # `SERVICE_SCHEMA_SET_THERMAL_PARAMS` admits and the config flow does not reach:
@@ -64641,17 +64690,10 @@ R.check(
 # pre-fix readings at the merge base, and each arm's own detail string prints
 # the live one.
 #
-# The clamp's `1e-6` is the one floor kept, on the class's own rule: a not-zero
-# epsilon BELOW the capacity the service floor yields cannot bind, so it can
-# only be a division guard. `POSITIVE_PARAM_FLOOR` is 0.01 L, whose thermal mass
-# is 1.16e-05 kWh/K, and 1e-6 kWh/K is 8.62e-04 L -- two orders under it. The
-# last check pins that relation, so raising the epsilon into a coefficient is a
-# red check and not a silent regression.
+# The clamp carries no floor: it multiplies by the capacity and never divides
+# by it. The last check drives it on a tank a floor would enlarge.
 import copy as _copy  # noqa: E402
 from heatpump_optimizer import mixing_valve as _r7d203_mv  # noqa: E402
-from heatpump_optimizer.const import (  # noqa: E402
-    POSITIVE_PARAM_FLOOR as _R7D203_SERVICE_FLOOR,
-)
 from heatpump_optimizer.dhw_draws import labels_for as _r7d203_labels  # noqa: E402
 from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer as _R7D203_PLANNER,
@@ -64661,7 +64703,6 @@ from heatpump_optimizer.thermal_model import (  # noqa: E402
     ThermalModel as _R7D203_MODEL,
     ThermalParameters as _R7D203_PARAMS,
     ThermalState as _R7D203_STATE,
-    WATER_SPECIFIC_HEAT as _R7D203_CP,
     dhw_coil_draw_reduction as _r7d203_coil_draw,
 )
 from harness import FakeEntry as _r7d203_entry  # noqa: E402
@@ -65279,15 +65320,25 @@ R.check(
     f"empty plans -- the arm answers {_r7d203_zero!r}",
 )
 
+def _r7d203_clamp(volume=17.24, ceiling=55.0, n=12):
+    """The real clamp on 3 kW asked every step, and the tank that plan makes."""
+    opt, params = _r7d203_opt(volume)
+    outdoor, draws, asked = np.full(n, -5.0), np.zeros(n), np.full(n, 3.0)
+    got = _dhw_planner(opt)._clamp_dhw_to_capacity(
+        asked, 45.0, outdoor, draws, 0.25, np.full(n, ceiling))
+    temps = opt.model.simulate_dhw_only(45.0, got, outdoor, draws, dt_hours=0.25)
+    return (params.dhw_tank_thermal_mass, float(temps.max()),
+            float(got.sum()), float(asked.sum()))
+
+
+_r7d203_clamped = _r7d203_clamp()
 R.check(
-    "the capacity clamp's epsilon is a division guard, not a threshold",
-    min(_R7D203_PARAMS(dhw_tank_volume=v).dhw_tank_thermal_mass for v in (
-        _R7D203_SERVICE_FLOOR, 0.5, 5.0, 43.1, 50.0, 200.0, 2000.0,
-    )) > 1e-6,
-    "the smallest capacity the service floor ("
-    f"{_R7D203_SERVICE_FLOOR} L) can yield is "
-    f"{_R7D203_SERVICE_FLOOR * _R7D203_CP:.3e} kWh/K, so a 1e-6 kWh/K max() "
-    "under `_clamp_dhw_to_capacity` cannot bind and is kept as a guard",
+    "the capacity clamp fills a small tank to its ceiling and no further",
+    _r7d203_clamped[0] < 0.05
+    and _r7d203_clamped[1] <= 55.0 + 1e-6
+    and 0.0 < _r7d203_clamped[2] < _r7d203_clamped[3],
+    "(capacity kWh/K, highest tank C, planned kW, asked kW) = "
+    f"{_r7d203_clamped!r}",
 )
 
 # --- Sites the D2-03 diff's mutation sample draws (round 7) ---------------
