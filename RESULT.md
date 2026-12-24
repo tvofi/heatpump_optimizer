@@ -114,11 +114,11 @@ PLANNED COMMANDS (rc or status):
 103 PASS rc=0 Show the outside-contributor contract (tools/pr/outside.py) refusing its own fixtures
 104 PASS rc=0 Show the tick loop refusing its own fixtures
 105 PASS rc=0 Show the heartbeat andon refusing its own fixtures
-106 NOT RUN
-107 NOT RUN
-108 NOT RUN
-109 NOT RUN
-110 NOT RUN
+106 PASS rc=0 Show the beat's job rows refusing their own fixtures
+107 PASS rc=0 Show the selftest-absorb beat row absorbing main's red runs at the tip and refusing its fixtures
+108 PASS rc=0 Show the hook installer refusing its own fixtures
+109 PASS rc=0 Show the offline spy refusing its own fixtures
+110 PASS rc=0 Show the Antigravity local ports refusing unset env, host paths, and invalid states
 111 NOT RUN
 112 NOT RUN
 113 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 105 of 132 (through step 105)
+STEPS RUN: 110 of 132 (through step 110)
