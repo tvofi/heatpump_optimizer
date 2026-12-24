@@ -214,14 +214,15 @@ D12 matrix, axes the diff reaches: price source (four pickers) x entity (missing
 
 ## Head
 
-b216e48cea4a6371237eb8243a5f9df2f101d011
+663c82dd84f4ed1196b5969c27a4129339192082
 
-It holds main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, with batch A (#4915), #4916, #4885 and #4849, and the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`; on what came after it, `probe/pre-batch-b-ae0c5f19-local` `probe/pre-batch-b-2731b30f-local` and `probe/pre-batch-b-37ae88a3-local`: merge.
+It holds main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, with batch A (#4915), #4916, #4885 and #4849, and the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`; on what came after it, `probe/pre-batch-b-ae0c5f19-local` `probe/pre-batch-b-2731b30f-local` `probe/pre-batch-b-37ae88a3-local` and `probe/pre-batch-b-b216e48c-local`: merge.
 
-After `ae0c5f19093cd65c19e4887262a3099140c87f99` the product changes twice:
+After `ae0c5f19093cd65c19e4887262a3099140c87f99` the product changes three times:
 
 - `8c52bad3eb04c243874f45825c0fbb2d6983294a`, the solver hands every descent's end to the stage that counts the starts (`optimizer.py`, `tariff.py`). Its figures are under Figures, "Which plan ships".
 - `37ae88a3abb304c3f3e25c144e370250000911cf`, the size payment (`entity.py`, `climate.py`, `switch.py`, `config_flow.py`). `tests/structure.py` measures a new row on main too, and by that rule `inherited_excess_loc` read 891 here against main's 825. A property on the base of every entity had two users, which now read `coordinator.mode` themselves, and a mixin of the forms builds its arguments in 3 lines instead of 12. The row reads 811. What the entities show is the same.
+- `139858e66b6d99e83b0952e17694190f6b140898`, one reader of the operating mode: `entity.live_mode`, a function, in place of five reads of `coordinator.mode` in `climate.py` and `switch.py`. The size payment had spread that read, and `tests/ci_ratchet.py` refused it (`coordinator_private_reach` 6 against 2). A function on the module adds no line to a class.
 
 Tests and configuration since then: named checks for the assistant's three guards (`c243a2f8096bed6d5d0edb853791cd8f34dd6a7e`), a check in `tests/guard_pins.py` for the second descent's starts (`bb543f4907f4f175539b522f4ecced180d929b35`), and the tests and harnesses that stand in for the solver, which return every end as it now does (`ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34`, `2731b30fa2cfa257534b17c7ff5612a196b32486`).
 
@@ -251,7 +252,11 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `tests/structure.py`, whole and with history, at `37ae88a3abb304c3f3e25c144e370250000911cf`: passed on Linux (`ciproxy/batchb-pay-37ae88a3`, `d84e8226`) and on macOS. `module_excess_loc` 21160, `class_excess_loc` 16040.
 - `tests/features_plan.py` at `ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34` on Linux: passed (`ciproxy/batchb-ac9c9d8b-b2`). 
 - At `2731b30fa2cfa257534b17c7ff5612a196b32486` on Linux: `tests/features.py` whole passed (`ciproxy/features-2731b30f`), and `tests/env_drift.py --all` passed (`ciproxy/batchb-2731b30f-b3`), so this batch claims no drift. `tests/features_plan.py`, `tests/class_ratchet.py`, `tests/physics_metamorphic.py`, `tests/guard_pins.py`, `tests/doc_claims.py`, `tests/optimality.py` and `tests/finite_boundary.py` passed (`ciproxy/batchb-2731b30f-b2`).
-- `tests/entities.py`, `tests/config_flow_steps.py`, `tests/features_surface.py` and the typing ruler: running in the cloud at `37ae88a3abb304c3f3e25c144e370250000911cf`, whose code this head equals; result recorded before the merge. `tests/structure.py` whole, with the history it needs, passed there (`ciproxy/batchb-pay-37ae88a3`).
+- At `37ae88a3abb304c3f3e25c144e370250000911cf` on Linux: `tests/config_flow_steps.py` (1173 checks), `tests/features_surface.py` (963) and the typing ruler with mypy passed (`ciproxy/batchb-37ae88a3-flow`, `-surface`, `-typing`). `tests/entities.py` failed 2 of 3332 (`ciproxy/batchb-37ae88a3-entities`): a stale row of the mutation ledger, which `b216e48cea4a6371237eb8243a5f9df2f101d011` deletes, and `tests/ci_ratchet.py` over its committed table, `coordinator_private_reach` 6 against 2.
+- At `139858e66b6d99e83b0952e17694190f6b140898` that table passes: `tests/ci_ratchet.py`'s `main()` over `tests/ci_budgets.json`, 76 script runs as recorded, "every metric at or under its budget". `tests/structure.py` whole and with history, `tests/class_ratchet.py` and `tests/comment_ratchet.py` pass there on macOS; `inherited_excess_loc` reads 810.
+- At `139858e66b6d99e83b0952e17694190f6b140898` on Linux: the typing ruler with mypy, `tests/features_surface.py` (963 checks), `tests/features_inputs.py` (244) and `tests/cycle_lane.py` over `tests/cycle_budgets.json` passed (`ciproxy/batchb-139858e6-typing`, `-lanes`).
+- Running in the cloud at `139858e66b6d99e83b0952e17694190f6b140898`, whose code this head equals, results recorded before the merge: `tests/entities.py` and the coverage step.
+
 - `tests/closure.py no-copies`: passed at `d35e97733792fb94f374fb36f8a829c26afc9ed4`, whose test and production files are `f452357c`'s.
 - The rows of `tests/mutation_ledger`, 10166 at `599b556b65b6288f046449e47ba006a950a4f39b`: each names a line its file still holds.
 - `tests/features_model.py`, the #4653 section and the learners-admission-F section alone, at `f452357c`: 35 of 35.
@@ -331,28 +336,32 @@ The two winter rows with a cost of starts are over their time budgets; the reaso
 
 ## Unpinned sites
 
-192 sites of this batch are pinned here and none rests on a crash: 191 measured at `c40a9ce5799baf6e26dbd117a20d75baee85b29c` and `bb543f4907f4f175539b522f4ecced180d929b35`, and `switch.py` `is_on` measured at `37ae88a3abb304c3f3e25c144e370250000911cf`, whose line that commit changed. Ten rows go, because the solver repair and the size payment replaced their lines.
+193 sites of this batch are pinned here and none rests on a crash: 191 measured at `c40a9ce5799baf6e26dbd117a20d75baee85b29c` and `bb543f4907f4f175539b522f4ecced180d929b35`, and the returns of `entity.live_mode` and `switch.is_on` at `139858e66b6d99e83b0952e17694190f6b140898`, which wrote them. Ten rows go, because the solver repair and the size payment replaced their lines.
 
-One site is open: `climate.py` `hvac_action`, the guard on the off mode switched off, whose line `37ae88a3` changed too. Its killer is known: run up to its climate block, `tests/entities.py` fails "hvac_action reports OFF for the off mode with a zeroed action" with the change in and passes without it. A row is written only when the whole script has ended on it, and that takes over half an hour; the row follows from that run.
+One site is open. `139858e6` wrote its line, and it is being measured now:
 
-The 191 are carried to `37ae88a3`, although their killing scripts run lines it changes and a pin is otherwise measured again in that case. The reason: a property is replaced by the value it returned, a dictionary is written in fewer lines, and no measured line changes. 34 of them were measured again on `37ae88a3`: the 24 that lie in the changed files and ten drawn at random. All 34 are killed, each by the script on record, and the rows come out byte for byte the same.
+- custom_components/heatpump_optimizer/climate.py:175 GUARD_OFF: in `hvac_action`, the guard on the off mode switched off. Its killer is known from the line before: run up to its climate block at `37ae88a3abb304c3f3e25c144e370250000911cf`, `tests/entities.py` fails "hvac_action reports OFF for the off mode with a zeroed action" with the change in and passes without it.
 
-55 of the pins rest on the type check, which reads the source and does not run it. 52 of them are removed returns. The other three are `config_flow.py:906` (and/or), `config_flow.py:3360` (guard switched off) and `settings_index.py:174` (guard switched off): the tests that run these lines stop with an error instead of failing a named check, so each gets a named check. Five rows of the ledger are carried: these three checks and two marks to correct. Carry: R12-LEDGERED-SURVIVORS.
+Seven older rows, on main before this batch, stand in functions that commit changed, on lines it left alone: five in `climate.py` (`hvac_action`, `preset_mode`) and two in `switch.py` (`extra_state_attributes`). They are being measured again.
+
+The 191 are carried to `37ae88a3`, although their killing scripts run lines it changes and a pin is otherwise measured again in that case. The reason: a property is replaced by the value it returned, a dictionary is written in fewer lines, and no measured line changes. 34 of them were measured again on `37ae88a3`: the 24 that lie in the changed files and ten drawn at random. All 34 are killed, each by the script on record, and the rows come out byte for byte the same. Production since `37ae88a3abb304c3f3e25c144e370250000911cf` changed in three files, `entity.py`, `climate.py` and `switch.py`, for the reading of the mode; none of the 191 stands in them.
+
+56 of the pins rest on the type check, which reads the source and does not run it. 53 of them are removed returns. The other three are `config_flow.py:906` (and/or), `config_flow.py:3360` (guard switched off) and `settings_index.py:174` (guard switched off): the tests that run these lines stop with an error instead of failing a named check, so each gets a named check. Five rows of the ledger are carried: these three checks and two marks to correct. Carry: R12-LEDGERED-SURVIVORS.
 
 The method was proved first: 12 of 12 known kills came back, two known survivors and a harmless edit survived. A reviewer then repeated 12 pins by hand, 8 drawn from the 58 held at that time and 4 drawn later; none differs from its record. They come from eight of the measuring jobs. No pin was drawn from three others, nor from the last two jobs.
 
-Per killing script: `features_inputs` 60, `typing_ruler` 55, `config_flow_steps` 27, `features_surface` 16, `assistant` 10, `features_actuation` 9, `guard_pins` 9, `plan_view` 3, `debug_collect` 2, `manual_plan` 1.
+Per killing script: `features_inputs` 60, `typing_ruler` 56, `config_flow_steps` 27, `features_surface` 16, `assistant` 10, `features_actuation` 9, `guard_pins` 9, `plan_view` 3, `debug_collect` 2, `manual_plan` 1.
 
 Open points of the method: the runner was compared with the mutation table's recorded answers, not run beside it; it may name another killing script than the table would; two boxes of the first runs ended after about 15 minutes for an unknown cause, and their sites were measured again elsewhere.
 
 ## Architecture score
 
-`tools/audit/archscore/score.py --diff`, base main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, head `37ae88a3abb304c3f3e25c144e370250000911cf`: IMPROVES.
+`tools/audit/archscore/score.py --diff`, base main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, head `139858e66b6d99e83b0952e17694190f6b140898`, whose code this head equals: IMPROVES.
 
-Architecture score: dS +3.1862
+Architecture score: dS +4.4086
 
-- duplication_copies 6 to 5, dead_members 1 to 0, coord_footprint 2513 to 2499, coordinator_private_reach 7 to 6.
-- The size payment alone, `2731b30fa2cfa257534b17c7ff5612a196b32486` to `37ae88a3abb304c3f3e25c144e370250000911cf`, reads dS -1.2224, worse: coordinator_private_reach 2 to 6. One shared property read `coordinator.mode`; now `climate.py` reads it in three places and `switch.py` in two. No budget is raised by it. Its cure is carried: the shared reader comes back under R12-CLASS-CLOSE-PRODUCT, see `## Forward-carry`.
+- duplication_copies 6 to 5, dead_members 1 to 0, coord_footprint 2513 to 2499, coordinator_private_reach 7 to 2.
+- At `37ae88a3abb304c3f3e25c144e370250000911cf`, before the mode had one reader again, the batch read dS +3.1862, and the size payment alone dS -1.2224, coordinator_private_reach 2 to 6.
 
 ## Red checks
 
@@ -381,14 +390,7 @@ Every check that failed on a commit between main and this head, answered by name
 
 - The user pages still state some of these facts the old way. The plan gives the pages to a later group, so this diff corrects only the main-fuse sentences there. That group's brief needs this list. Fact 1: the two operating-mode rows of `docs/configuration.md`. Fact 2: its disinfection-switch row. Fact 4: its elastic-cycle row and the price-aware cycle in `docs/how-it-works.md`. Fact 6: the README notice "stays in cooling after the optimizer wrote a heating mode". Fact 7: the supply temperature row of `docs/configuration.md`. Fact 8: its power-feedback row. Carry: dismissed: the carry check reads the round 11 roster until main holds round 12's, so it refuses the destination, R12-TEXT-docs-mechanics; the list is reported to the orchestrator for that group's brief
 - This group's own brief words fact 6 as "at the next plan step". The code writes at a step only where the plan changes, so the brief needs the wording of row 6. Carry: dismissed: built here, only the brief's own sentence is left, and it is reported to the orchestrator
-
-Two more of this batch:
-
-Carry: R12-LEDGERED-SURVIVORS
-Carry: R12-CLASS-CLOSE-PRODUCT
-
-- R12-LEDGERED-SURVIVORS: the five ledger rows under `## Unpinned sites`, and 17 stale entries of `dev/audit/harnesses/r11_honest_starts_runs_mutants.json`.
-- R12-CLASS-CLOSE-PRODUCT: `climate.py` and `switch.py` read the operating mode through one shared public reader again, in place of five reads of `coordinator.mode`, without the 66 inherited lines coming back.
+- After the merge: the five ledger rows under `## Unpinned sites`, the row of the open site, and 17 stale entries of `dev/audit/harnesses/r11_honest_starts_runs_mutants.json`. Carry: dismissed: routed on the round 12 roster to R12-LEDGERED-SURVIVORS (handoff/audit-r12-roster at 68d3a8d2f6adc93281e51e6b5e5b78ef9f6dbad3), a roster that is not on main yet
 
 ## Friction
 
