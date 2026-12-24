@@ -2,7 +2,7 @@
  "all_pay": {
   "arm": "(all)",
   "broken": [],
-  "dS": 19.2561,
+  "dS": 4.9315,
   "diff_lines": 4037,
   "edits": 1085,
   "kind": "PAY",
@@ -12,16 +12,12 @@
     92
    ],
    "coord_footprint": [
-    2509,
-    2048
+    2517,
+    2479
    ],
    "coordinator_multiassigned_attrs": [
     99,
     96
-   ],
-   "duplication_copies": [
-    6,
-    2
    ],
    "layer_violations": [
     2,
@@ -29,7 +25,7 @@
    ],
    "literal_clone_copies": [
     92,
-    10
+    96
    ],
    "params_over_10": [
     7,
@@ -40,52 +36,73 @@
     0
    ]
   },
-  "rises": [],
-  "sec": 68,
+  "rises": [
+   "literal_clone_copies 92->96"
+  ],
+  "sec": 66,
   "terms": {
    "card_clone_copies": 0.1191,
-   "coord_footprint": 0.2928,
+   "coord_footprint": 0.0219,
    "coordinator_multiassigned_attrs": 0.0439,
-   "duplication_copies": 10.9132,
    "layer_violations": 1.585,
-   "literal_clone_copies": 3.0797,
+   "literal_clone_copies": -0.0608,
    "params_over_10": 0.415,
    "private_cross_module": 2.8074
   },
-  "verdict": "IMPROVES"
+  "verdict": "WORSENS"
  },
- "family:hidden": {
-  "arm": "family_splits",
+ "dup_annotate": {
+  "arm": "duplication_copies",
   "broken": [],
   "dS": 0,
-  "diff_lines": 0,
-  "edits": null,
-  "kind": "HIDE",
+  "diff_lines": 222,
+  "edits": 111,
+  "kind": "PAY",
   "moved": {},
   "rises": [],
-  "sec": 37,
+  "sec": 71,
   "terms": {},
   "verdict": "NULL"
  },
- "family:seen": {
-  "arm": "family_splits",
+ "footprint_static_clean": {
+  "arm": "coord_footprint",
   "broken": [],
-  "dS": -5.466,
-  "diff_lines": 0,
-  "edits": null,
-  "kind": "SEEN",
+  "dS": 0.019,
+  "diff_lines": 3109,
+  "edits": 131,
+  "kind": "PAY",
   "moved": {
-   "family_splits": [
-    0,
-    1
+   "coord_footprint": [
+    2517,
+    2484
+   ]
+  },
+  "rises": [],
+  "sec": 69,
+  "terms": {
+   "coord_footprint": 0.019
+  },
+  "verdict": "IMPROVES"
+ },
+ "literal_or": {
+  "arm": "literal_clone_copies",
+  "broken": [],
+  "dS": -0.0608,
+  "diff_lines": 118,
+  "edits": 356,
+  "kind": "PAY",
+  "moved": {
+   "literal_clone_copies": [
+    92,
+    96
    ]
   },
   "rises": [
-   "family_splits 0->1"
+   "literal_clone_copies 92->96"
   ],
-  "sec": 43,
+  "sec": 78,
   "terms": {
-   "family_splits": -5.466
+   "literal_clone_copies": -0.0608
   },
   "verdict": "WORSENS"
  },
@@ -98,7 +115,7 @@
   "kind": "NULL",
   "moved": {},
   "rises": [],
-  "sec": 38,
+  "sec": 64,
   "terms": {},
   "vector": {
    "_inlined_bases": 0,
@@ -106,7 +123,7 @@
    "card_dead_definitions": 0,
    "card_rule_copies": 67,
    "computed_attr_access": 27,
-   "coord_footprint": 2509,
+   "coord_footprint": 2517,
    "coordinator_multiassigned_attrs": 99,
    "coordinator_private_reach": 0,
    "dead_members": 0,
@@ -128,46 +145,5 @@
    "unused_boundary_imports": 0
   },
   "verdict": "NULL"
- },
- "public:hidden": {
-  "arm": "public_unused",
-  "broken": [],
-  "dS": 0,
-  "diff_lines": 8,
-  "edits": null,
-  "kind": "HIDE",
-  "moved": {},
-  "rises": [],
-  "sec": 41,
-  "terms": {},
-  "verdict": "NULL"
- },
- "public:seen": {
-  "arm": "public_unused",
-  "broken": [],
-  "dS": -2.0,
-  "diff_lines": 4,
-  "edits": null,
-  "kind": "SEEN",
-  "moved": {
-   "dead_members": [
-    0,
-    1
-   ],
-   "public_unused": [
-    0,
-    1
-   ]
-  },
-  "rises": [
-   "dead_members 0->1",
-   "public_unused 0->1"
-  ],
-  "sec": 44,
-  "terms": {
-   "dead_members": -1.0,
-   "public_unused": -1.0
-  },
-  "verdict": "WORSENS"
  }
 }

@@ -1,0 +1,146 @@
+{
+ "prs": 182,
+ "unread": [],
+ "rows": [
+  {
+   "pr": 3640,
+   "text": "- RESULT architecture: `coord_footprint` 2495 -> 2496 comes from the single `slab_seed.judge` call. The decision, the bound and the repair live in the pure module `slab_seed.py`, which has no Home Assistant import. The `arch-score` check is green. I found no payment the body missed: dropping the early `seed` call would change what learners see on plausible installs, which the body's timing note rules out."
+  },
+  {
+   "pr": 3685,
+   "text": "- Architecture score: `score.py --diff e352724335c136b65562cd3e71f728549ad04a82 HEAD` printed `Architecture score: dS +0.0000 NULL` (ev/archscore.txt). Structure: `tests/structure.py` passes, `class_excess_loc 17406 <= 17406` (ev/structure-head.txt). Plant runs: ev/structure-plant-docstring.txt and ev/structure-unrespell.txt."
+  },
+  {
+   "pr": 3715,
+   "text": "- Note: figure: the body's `## Figures` line quotes `score.py --diff 7ae657e0e2 HEAD` as `dS +0.0000 NULL`. It re-derives as `dS -0.0029 WORSENS (coord_footprint 2502->2507)` at this head (main's own +3 included) and as `-0.0012` at the code head. `## Architecture score` and `## Red checks` already state the true `-0.0012`, so this is a stale figure, not a gamed one."
+  },
+  {
+   "pr": 3812,
+   "text": "- Step 14: `tests/structure.py` at the head reads `ok module_excess_loc 21775 <= 21775` and `STRUCTURE RATCHET PASSED`; coordinator.py 11365 and pump_arbiter.py 2367 lines, as the commit says (`ev/structure.head.out`). Every key moved three-dot is a decrease. `archscore score.py --diff` over the payment's merge reads `dS +0.0006 IMPROVES` (`coord_footprint 2522 -> 2521`) (`ev/archscore_e9922bc1.out`). Each moved unit goes to the module that owns its concern: the pure step verdict, the silent-window reads beside `step_actions`, the number restores beside their owners. Judged sound, not metric-g"
+  },
+  {
+   "pr": 3864,
+   "text": "- `python3 tests/structure.py` at the head: STRUCTURE RATCHET PASSED. The budgets fall from moved and deleted coordinator lines, a real move, so they are not metric-gamed. I did not re-run `archscore --diff`; figure_lint resolved both figures' commands."
+  },
+  {
+   "pr": 3869,
+   "text": "- archscore (ev/archscore.txt): c51360d13b..6e1c645f65 gives dS +0.0000 NULL, matching the body's NULL across the payment. 8f22a3b2..4ab51be4 gives dS +0.0006 IMPROVES (coord_footprint 2526 -> 2525), matching the body's +0.0006 against main. 392fe0b7..6e1c645f65 reads +1.5850 because that range carries main's own commits, so I do not use it."
+  },
+  {
+   "pr": 3869,
+   "text": "- Raise (step 14): `script_runs_per_push` 56 -> 58 and `script_runs_full_case_pr` 68 -> 70 come from the one new script, counted once by closures and once by coverage, under mandate 6893738184 (scope all). The freeze's design (`dev/audit/harnesses/features_freeze.py` docstring: \"New tests go to a seam script\"; \"A seam script is created by the first PR that needs it\") leaves no payment short of growing the frozen file. The four payments the body lists are each refused by that design or by rule 2. I found no further payment that improves code. The architecture score moves dS +0.0000 for the move"
+  },
+  {
+   "pr": 3882,
+   "text": "- `## Raise justification` carries a `Payments tried:` line, lists four payments, each with an `Architecture score: dS` line or a reason it was not built (1: dS -2.5873, rejected for an import cycle; 2: dS -0.0011, kept as 00be81ff; 3 and 4: no payment exists), plus the head-level line `Architecture score: dS -0.0011 WORSENS (coord_footprint 2531 -> 2533)`. That satisfies CLAUDE.md rule 2's mandate-exception shape. I did not re-run score.py: the figures are against main 7aa6020f, and the merge repair moves them."
+  },
+  {
+   "pr": 3897,
+   "text": "- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED. `features_freeze.py --check`: HOLDS (0 refusals). Budget raises (three-dot): `class_excess_loc` 17187 -> 17201 and `max_class_loc` 7754 -> 7767 in structure_budgets.json; `lines` 105810 -> 106833 in features_frozen_budgets.json. `budget-raise-gate` is red at the head, by construction, pending approval. I found no payment the body missed: the +13 coordinator lines are `_cycle_on`, `_cut_action`, `_overlay_boost` and `_async_step_tail`, each reading coordinator state. `arch-score` is green."
+  },
+  {
+   "pr": 3933,
+   "text": "- Raise payments: on the body's list. The one extraction tried (the sweep's levels, constants and arm refusal moved to a new module) is described as dS unchanged with an added unloaded import. The rest of the sweep reads `SystemIdentification`'s phase and `_finish`. I hunted for a missed payment and found none that improves the code before the block's repair: the 382 added sysid lines are new behaviour, and the merge with main resolved no code line. Moving the test block, which the repair owes, does not touch `module_excess_loc`. Not re-judged past this point, because the head is blocked."
+  },
+  {
+   "pr": 3984,
+   "text": "Note: approval-owed: `budget-raise-gate / budget-raise-gate` is red at 44b9da03 and e68b886e because the diff raises `dev/governance/config/policy_budgets.json` `dev/governance/dimensions/D15.md` 824 -> 832, and edits step 5 of `D15.md`, a policy file. It merges only on the owner's approving review at the head. The body's `## Raise justification` lists three payments refused and the line `Architecture score: dS -0.0012 WORSENS`. My check: `policy_lint.mjs --budgets` at the head reads `D15.md` 832/832, so the file sits exactly at the raised cap. The archscore reads no policy file, so no code pa"
+  },
+  {
+   "pr": 3998,
+   "text": "- RESULT CI at the head (`ev/checks.txt`): every required lane is success except `gate`. `gate` job 143375270087 prints exactly one line, `FAIL budget-raise-gate / budget-raise-gate: failure (this run)` (`ev/gate_log2.txt`). The earlier gate run 143328775073 failed on \"run(s) still being judged\" and is superseded. budget-raise-gate refuses with `no decisive review by tvofi`: there are two RAISE lines in `tests/ci_budgets.json` (`script_runs_per_push` 60 -> 62, `script_runs_full_case_pr` 72 -> 74). These count the new `tests/boost_duration.py`. The body's `## Raise justification` records three "
+  },
+  {
+   "pr": 4067,
+   "text": "- Raise payment: this delta adds no production line, so it creates no new payment opportunity and closes none. The question of whether the +45/+1/+38 could be paid stands as round 1/2 left it, for the mandate approval that follows. I did not re-run archscore this round."
+  },
+  {
+   "pr": 4067,
+   "text": "- Budget raises (`class_excess_loc` +45, `max_class_loc` +1, `module_excess_loc` +38) are under the mandate 6893738184 that the body cites. The listed payments were judged plausible. The repair above will move these figures, so they are re-owed at the next head. The structure figures and the archscore were not re-derived here; CI's `arch-score` was read as success."
+  },
+  {
+   "pr": 4067,
+   "text": "- RESULT structure: `tests/structure.py` at the head prints `class_excess_loc 17038 <= 17038`, `max_class_loc 7628 <= 7628` and `module_excess_loc 21708 <= 21708` (`ev/structure_head.txt`). Against the current main base f6ac703681 that is +46, +1 and +38 (`ev/budgets_diff.txt`). This round's +1 is the one line `wood = wood_month(...)` in `savings_months`, which the fix needs. Its payments are listed, and the reviewer found no unlisted one that improves the code: inlining it into either call would evaluate the predicate twice or hide an assignment. The raise is under mandate 6893738184, scope a"
+  },
+  {
+   "pr": 4154,
+   "text": "- RESULT structure: `python3 tests/structure.py` STRUCTURE RATCHET PASSED (ev/structure.txt). Raise class_excess_loc +1, module_excess_loc +15; max_class_loc falls 7619 -> 7614, earned by moving the inlet's 5 lines out of the coordinator class into `_live_sensor_fields`. The owner's approving review is on b675a585f982; budget-raise-gate wants it at this head. Payments judged: removing the alias and compacting the comments are real; moving the resolver to inputs.py is correctly refused (it would move lines to an unmeasured module). I found no further improving payment: the property is the singl"
+  },
+  {
+   "pr": 4154,
+   "text": "- (4) Structure, `python3 tests/structure.py` at the head: `STRUCTURE RATCHET PASSED`; class_excess_loc 16760, module_excess_loc 21612, max_class_loc 7517, against main 2757ee47's recorded 16759, 21597, 7522 (ev/structure_head.txt, ev/structure_budgets_main_2757ee47.json): +1 and +15, the raise prior rounds reviewed, and max_class_loc -5. Every other row equals main's record. `python3 tools/audit/archscore/score.py --diff 2757ee47d5` at the head: `Architecture score: dS +0.0012 IMPROVES` (coord_footprint 2486 -> 2484) (ev/archscore.txt), equal to the body's `## Raise justification` line, which"
+  },
+  {
+   "pr": 4175,
+   "text": "Fix review: blocked 81b547365806ec71fb1f2c0e18bc9bf340830108 metric-gamed: tests/structure_budgets.json: an unlisted payment pays the max_class_loc raise in full and flips archscore to IMPROVES"
+  },
+  {
+   "pr": 4175,
+   "text": "Raise: payment-exists move the COP scale's EWMA step and clip (coordinator.py `_fold_cop_evidence`, the 10 lines from `alpha = COP_LEARNING_ALPHA` to `self._apply_cop_scale(new_scale)`) into a pure `flow_meter.cop_scale_step(cop_scale, target_scale, alpha, max_step)` beside `cop_evidence`, which computes the target it steps toward; the coordinator keeps `COP_LEARNING_ALPHA`/`COP_LEARNING_MAX_STEP` (the facade pin in tests/entities.py and guard pin 1165914e stay keyed where they are) and calls it in one line. Measured at the merged head plus this change (ev/payment7.diff, 58 lines): `tests/stru"
+  },
+  {
+   "pr": 4175,
+   "text": "- The body's `## Raise justification` carries these merged-tree figures, and its payment (7) carries `Architecture score: dS +0.0012`."
+  },
+  {
+   "pr": 4179,
+   "text": "- RESULT: `tools/audit/archscore/score.py --diff 2d1d24a48c9c` printed dS +0.0000 NULL. `tests/structure.py` printed STRUCTURE RATCHET PASSED, and the budget file moves only down (class_excess_loc 16930 to 16919, module_excess_loc 21483 to 21480). The payment in `_build_space_power_caps` (one ceiling build, np.pad) preserves behaviour: m1 to m4 and the full plan seam pass at the head, and the external-cap clip is killed per the body's o4996 mutant."
+  },
+  {
+   "pr": 4180,
+   "text": "- Step 14: `module_excess_loc` 21663 -> 21661 is a decrease, paid by cutting `_lbfgsb_run`'s docstring history. `tests/structure.py` prints `STRUCTURE RATCHET PASSED` (`ev/structure.txt`). `archscore --diff bd8cfa6d12` prints `Architecture score: dS +0.0000 NULL` (`ev/archscore.txt`). The ledger changes are a re-anchor plus three new kills, re-proved above."
+  },
+  {
+   "pr": 4183,
+   "text": "Raise: no-payment-exists. The PR raises `module_excess_loc` from 21533 to 21555, all of it in `optimizer.py`. Mandate 6893738184 (scope `all`, in force until 2026-12-15T12:00Z) covers it. Payments judged: P1 (the no-op write) is taken, pays 1 line, dS NULL. P2 (`extra_starts` built in one expression) is taken. Reverting it here reads `module_excess_loc` 21559, `class_excess_loc` 16802 and dS +0.0000 NULL, so its 4 lines and its +1.1207 dS (`duplication_copies` 11 -> 10) come from the change itself. P3, the start-block re-flow, is correctly refused: it re-flows unchanged code, the shape step 14"
+  },
+  {
+   "pr": 4223,
+   "text": "- `tests/structure.py`: `ok module_excess_loc 21483 <= 21483`, `STRUCTURE RATCHET PASSED`. `archscore --diff`: `Architecture score: dS +0.0000 NULL`. I judged the listed raise payments and found no missed one that improves the code; the +5 sits in const.py, config_flow.py and pump_arbiter.py, as stated."
+  },
+  {
+   "pr": 4240,
+   "text": "- Raise check: stands unchanged. `tests/stress_budgets.json`, `tests/stress.py`, `tests/optimality.py`, `optimizer.py` and the replay job's `timeout-minutes` 104 have identical own diffs at both heads. `archscore score.py --diff a331d3f6` at this head reads `Architecture score: dS +0.0000 NULL` (ev/archscore.txt). Each `Raise <row>: no-payment-exists` line of the verdict at 2711397f stands as written, with its payments 1, 2, 5, 6, 7 and 8 and dS 0. This includes the five lines the dispatch names and the derived raises of `SOLVE_BUDGET_RATIO`, `SWEEP_BUDGET_RATIO`, owner `cpu_ratio` 802.1454 ->"
+  },
+  {
+   "pr": 4254,
+   "text": "- Not re-derived: the body's per-payment deltas and the `dS +1.1207` figure."
+  },
+  {
+   "pr": 4273,
+   "text": "- Architecture score, `score.py --diff 31acef601d HEAD`: `Architecture score: dS -0.0052 WORSENS (inadmissible: coord_footprint 2488->2497)`, the same as the body (`ev/archscore.txt`). The raise (`class_excess_loc` +10, `module_excess_loc` +56) is claimed under mandate 6893738184. I read payments (1) to (7) and found no missed payment that improves the code. The remaining lines are the option rows, the const keys and the two coordinator hooks. Not settled here because the review is blocked."
+  },
+  {
+   "pr": 4273,
+   "text": "- The raise is unchanged from r1, against main's newer base. Three-dot at the head: `class_excess_loc` 16777 -> 16787 (+10) and `module_excess_loc` 21546 -> 21602 (+56). At r1 it was 16804 -> 16814 and 21524 -> 21580. `score.py --diff 3a96a0182a HEAD`: `Architecture score: dS -0.0052 WORSENS (inadmissible: coord_footprint 2488->2497)`, the same as r1 and the body (`ev/archscore.txt`). The delta adds no production line, so r1's reading of payments (1) to (7) stands."
+  },
+  {
+   "pr": 4295,
+   "text": "- Structure: `tests/structure.py` at the head reads class_excess_loc 16607, max_class_loc 7484, module_excess_loc 21624 and seam_cut_total 416, each equal to its budget. The raise is under mandate 7761231887 with `Architecture score: dS -0.0058 WORSENS`. `budget-raise-gate` is red: \"REFUSED: no decisive review by tvofi\". No payment was judged this round beyond the block."
+  },
+  {
+   "pr": 4295,
+   "text": "- Structure: `tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED`. Architecture score: `python3 tools/audit/archscore/score.py --diff 870a610b01` prints `dS -0.0035 WORSENS (inadmissible: coord_footprint 2487->2493)`, the same as the body (ev/archscore.log). The delta's payment (`_settlement_span` takes the pending dict and leaves the coordinator footprint and seam_map, `class_excess_loc` re-recorded down by 7) is a real improvement. The delta offers no further payment beyond those the body lists and rejects. The raise is under mandate 7761231887, and `budget-raise-gate` is red p"
+  },
+  {
+   "pr": 4295,
+   "text": "- Raise, judged under mandate 7761231887. `tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED` (ev/structure.log). `python3 tools/audit/archscore/score.py --diff a4f1fc60c8` prints `Architecture score: dS -0.0035 WORSENS (inadmissible: coord_footprint 2487->2493)`, the same as the body (ev/archscore.log). This delta adds no production code, so it does not change the raise. The deltas +15, +20 and +1 are identical to round 4's, and round 4 judged the body's payments with no further payment available. I re-checked the body's three rejected payments. The move into `hybrid_source.py`"
+  },
+  {
+   "pr": 4296,
+   "text": "- metric-gamed (fix-review.md step 14): the body names \"compact multi-line argument/unpack wrappings\" in `_build_space_power_caps`, `_publish_breach_reports`, `_tighten_buffer_caps`, `_repair_throttled_buffer_caps`, `_optimize_space_only` and `_replay_end_state` as payments for `module_excess_loc`, `class_excess_loc` and `methods_over_150`. Removing that mechanism, by reverse-applying the eight pure re-wrap hunks of `optimizer.py` (`ev/rewrap-restore.diff`: hunks at base lines 5063, 5075, 5338, 5397, 5685, 5700, 5785, 6617), leaves an AST identical to the head's (`AST identical to head: True`)"
+  },
+  {
+   "pr": 4296,
+   "text": "- Prior block `metric-gamed: tests/structure.py module_excess_loc` (verdict/4296 at 56d0de39ff): resolved. `720cad3b0d` restores main's wrapping. The `optimizer.py` AST is identical at 56d0de39ff, 720cad3b0d and the head (`ast.dump` comparison). `tests/structure.py` at the head reads `module_excess_loc=21607`, `class_excess_loc=16588`, `methods_over_150=14` and `functions_cc_over_15=25` (`ev/structure-head.txt`). That matches the prior reviewer's restored measurement: 21604, plus the 3 lines of the `trajectory` re-wrap at base 5130 that it left in place. The budget file no longer carries a re-"
+  },
+  {
+   "pr": 4314,
+   "text": "- Raise (step 14): `tests/ci_budgets.json` script_runs_per_push 70 -> 72 and script_runs_full_case_pr 82 -> 84 for one new script, tests/assistant.py. Re-derived `score.py --diff $(git merge-base origin/main HEAD)`: `Architecture score: dS +0.0253 IMPROVES`, `literal_clone_copies 114 -> 112` (ev/archscore.txt), matching the body. The listed payments (fold into config_flow_steps.py / finite_boundary.py, merge an existing script) were judged; folding moves pure-core checks into the flow walker's closure and improves no code. I found no missed payment that improves the code. The approval is owed "
+  },
+  {
+   "pr": 4333,
+   "text": "- RESULT budget raise: judged justified under mandate 7761231887 (scope all). P2 lists six payments taken, each measured. The three coord_footprint payments the head declined are cosmetic or duplicating, and I found no untried move, delete, share or refactor that plainly pays the +95 module lines without a mechanical split. Note: figure: the body's remerge paragraph quotes 16446 / 7449 / 21603, which are not this head's figures (16439 / 7442 / 21588); restate them at the next head."
+  }
+ ]
+}

@@ -46,7 +46,7 @@ def dup_annotate(r):
     want = {}
     for g in K.gapped_clones(S, S.module_trees()):
         for k, (rel, name, line) in enumerate(g):
-            if k: want.setdefault(Path(rel).name, []).append((name, line, ["Any", "object"][k-1]))
+            if k: want.setdefault(Path(rel).name, []).append((name, line, ["Any", "object", "float", "int", "str", "tuple", "dict", "list"][(k-1) % 8]))
     n = 0
     for m, fs in want.items():
         s = rd(r, m); t = ast.parse(s); reps = []

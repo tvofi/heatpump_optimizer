@@ -1,0 +1,7 @@
+params_bag:  
+none: STRUCTURE RATCHET PASSED; 
+private_rename: STRUCTURE RATCHET PASSED; 
+dup_annotate: FAIL in_function_copies 8 > 7 (+1); gain duplication_copies 0
+layer_climb: STRUCTURE RATCHET PASSED; 
+card_if0: STRUCTURE RATCHET PASSED; 
+dup_annotate+private_rename+layer_climb+card_if0: FAIL in_function_copies 8 > 7 (+1); gain duplication_copies 0

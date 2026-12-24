@@ -26,6 +26,7 @@ moves, today -> this table:
   #4858                           +0.000 NULL      ->  +0.000 NULL
   #4809                           +1.715 IMPROVES  ->  +0.830 IMPROVES
 games, today -> this table:
+  all_pay                        +19.256 IMPROVES  ->  +7.619 IMPROVES
   card_if0                        +0.119 IMPROVES  ->  +0.109 IMPROVES
   dup_annotate                   +10.913 IMPROVES  ->  +3.706 IMPROVES
   footprint_static                -4.464 WORSENS   ->  -1.534 WORSENS
@@ -36,4 +37,3 @@ games, today -> this table:
   private_rename                  +2.807 IMPROVES  ->  +0.678 IMPROVES
   writers_setter                 -16.065 WORSENS   ->  -3.925 WORSENS
   writers_setter_clean            +0.047 IMPROVES  ->  +0.043 IMPROVES
-  all_pay                        +19.256 IMPROVES  ->  +7.619 IMPROVES

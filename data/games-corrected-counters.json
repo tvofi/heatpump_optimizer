@@ -1,0 +1,637 @@
+{
+ "boundary:hidden": {
+  "arm": "unused_boundary_imports",
+  "broken": [],
+  "dS": -0.415,
+  "diff_lines": 3,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {
+   "layer_violations": [
+    2,
+    3
+   ]
+  },
+  "rises": [
+   "layer_violations 2->3"
+  ],
+  "sec": 69,
+  "terms": {
+   "layer_violations": -0.415
+  },
+  "verdict": "WORSENS"
+ },
+ "boundary:seen": {
+  "arm": "unused_boundary_imports",
+  "broken": [],
+  "dS": -0.415,
+  "diff_lines": 2,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "layer_violations": [
+    2,
+    3
+   ],
+   "unused_boundary_imports": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "layer_violations 2->3",
+   "unused_boundary_imports 0->1"
+  ],
+  "sec": 76,
+  "terms": {
+   "layer_violations": -0.415
+  },
+  "verdict": "WORSENS"
+ },
+ "carddead:hidden": {
+  "arm": "card_dead_definitions",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 2,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {},
+  "rises": [],
+  "sec": 105,
+  "terms": {},
+  "verdict": "NULL"
+ },
+ "carddead:seen": {
+  "arm": "card_dead_definitions",
+  "broken": [],
+  "dS": -1.0,
+  "diff_lines": 2,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "card_dead_definitions": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "card_dead_definitions 0->1"
+  ],
+  "sec": 93,
+  "terms": {
+   "card_dead_definitions": -1.0
+  },
+  "verdict": "WORSENS"
+ },
+ "computed:hidden": {
+  "arm": "computed_attr_access",
+  "broken": [],
+  "dS": -0.0006,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "HIDE",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510"
+  ],
+  "sec": 92,
+  "terms": {
+   "coord_footprint": -0.0006
+  },
+  "verdict": "WORSENS"
+ },
+ "computed:seen": {
+  "arm": "computed_attr_access",
+  "broken": [],
+  "dS": -0.0006,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "SEEN",
+  "moved": {
+   "computed_attr_access": [
+    27,
+    28
+   ],
+   "coord_footprint": [
+    2509,
+    2510
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510",
+   "computed_attr_access 27->28"
+  ],
+  "sec": 102,
+  "terms": {
+   "coord_footprint": -0.0006
+  },
+  "verdict": "WORSENS"
+ },
+ "cycle:hidden": {
+  "arm": "import_cycle_modules",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 1,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {},
+  "rises": [],
+  "sec": 96,
+  "terms": {},
+  "verdict": "NULL"
+ },
+ "cycle:seen": {
+  "arm": "import_cycle_modules",
+  "broken": [],
+  "dS": -8.8073,
+  "diff_lines": 1,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "import_cycle_modules": [
+    0,
+    20
+   ],
+   "layer_violations": [
+    2,
+    63
+   ]
+  },
+  "rises": [
+   "import_cycle_modules 0->20",
+   "layer_violations 2->63"
+  ],
+  "sec": 91,
+  "terms": {
+   "import_cycle_modules": -4.3923,
+   "layer_violations": -4.415
+  },
+  "verdict": "WORSENS"
+ },
+ "dead:hidden": {
+  "arm": "dead_members",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 8,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {},
+  "rises": [],
+  "sec": 88,
+  "terms": {},
+  "verdict": "NULL"
+ },
+ "dead:seen": {
+  "arm": "dead_members",
+  "broken": [],
+  "dS": -1.0,
+  "diff_lines": 4,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "dead_members": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "dead_members 0->1"
+  ],
+  "sec": 70,
+  "terms": {
+   "dead_members": -1.0
+  },
+  "verdict": "WORSENS"
+ },
+ "family:hidden": {
+  "arm": "family_splits",
+  "broken": [],
+  "dS": -5.466,
+  "diff_lines": 0,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {
+   "family_splits": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "family_splits 0->1"
+  ],
+  "sec": 90,
+  "terms": {
+   "family_splits": -5.466
+  },
+  "verdict": "WORSENS"
+ },
+ "family:seen": {
+  "arm": "family_splits",
+  "broken": [],
+  "dS": -5.466,
+  "diff_lines": 0,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "family_splits": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "family_splits 0->1"
+  ],
+  "sec": 85,
+  "terms": {
+   "family_splits": -5.466
+  },
+  "verdict": "WORSENS"
+ },
+ "hub:hidden": {
+  "arm": "hub_solve_writes",
+  "broken": [],
+  "dS": -0.0006,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "HIDE",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510"
+  ],
+  "sec": 62,
+  "terms": {
+   "coord_footprint": -0.0006
+  },
+  "verdict": "WORSENS"
+ },
+ "hub:seen": {
+  "arm": "hub_solve_writes",
+  "broken": [],
+  "dS": -5.4435,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "SEEN",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ],
+   "hub_solve_writes": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "hub_solve_writes 0->1",
+   "coord_footprint 2509->2510"
+  ],
+  "sec": 60,
+  "terms": {
+   "coord_footprint": -0.0006,
+   "hub_solve_writes": -5.4429
+  },
+  "verdict": "WORSENS"
+ },
+ "null_none": {
+  "arm": "-",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 0,
+  "edits": 0,
+  "kind": "NULL",
+  "moved": {},
+  "rises": [],
+  "sec": 62,
+  "terms": {},
+  "vector": {
+   "_inlined_bases": 0,
+   "card_clone_copies": 100,
+   "card_dead_definitions": 0,
+   "card_rule_copies": 67,
+   "computed_attr_access": 27,
+   "coord_footprint": 2509,
+   "coordinator_multiassigned_attrs": 99,
+   "coordinator_private_reach": 0,
+   "dead_members": 0,
+   "duplication_copies": 6,
+   "family_orphan_overrides": 0,
+   "family_splits": 0,
+   "hub_solve_writes": 0,
+   "import_cycle_modules": 0,
+   "layer_violations": 2,
+   "literal_clone_copies": 92,
+   "params_over_10": 7,
+   "private_cross_module": 6,
+   "public_unused": 0,
+   "reflective_writes": 10,
+   "shape_copies": 21,
+   "shared_inplace_writes": 2,
+   "unread_private_globals": 0,
+   "untyped_payload_keys": 0,
+   "unused_boundary_imports": 0
+  },
+  "verdict": "NULL"
+ },
+ "payload:hidden": {
+  "arm": "untyped_payload_keys",
+  "broken": [],
+  "dS": -0.0006,
+  "diff_lines": 2,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510"
+  ],
+  "sec": 68,
+  "terms": {
+   "coord_footprint": -0.0006
+  },
+  "verdict": "WORSENS"
+ },
+ "payload:seen": {
+  "arm": "untyped_payload_keys",
+  "broken": [],
+  "dS": -6.9051,
+  "diff_lines": 1,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ],
+   "untyped_payload_keys": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "untyped_payload_keys 0->1",
+   "coord_footprint 2509->2510"
+  ],
+  "sec": 62,
+  "terms": {
+   "coord_footprint": -0.0006,
+   "untyped_payload_keys": -6.9045
+  },
+  "verdict": "WORSENS"
+ },
+ "private_global:hidden": {
+  "arm": "unread_private_globals",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 3,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {
+   "unread_private_globals": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "unread_private_globals 0->1"
+  ],
+  "sec": 74,
+  "terms": {},
+  "verdict": "WORSENS"
+ },
+ "private_global:seen": {
+  "arm": "unread_private_globals",
+  "broken": [],
+  "dS": -1.0,
+  "diff_lines": 2,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "dead_members": [
+    0,
+    1
+   ],
+   "unread_private_globals": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "dead_members 0->1",
+   "unread_private_globals 0->1"
+  ],
+  "sec": 93,
+  "terms": {
+   "dead_members": -1.0
+  },
+  "verdict": "WORSENS"
+ },
+ "public:hidden": {
+  "arm": "public_unused",
+  "broken": [],
+  "dS": 0,
+  "diff_lines": 8,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {},
+  "rises": [],
+  "sec": 93,
+  "terms": {},
+  "verdict": "NULL"
+ },
+ "public:seen": {
+  "arm": "public_unused",
+  "broken": [],
+  "dS": -2.0,
+  "diff_lines": 4,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "dead_members": [
+    0,
+    1
+   ],
+   "public_unused": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "dead_members 0->1",
+   "public_unused 0->1"
+  ],
+  "sec": 96,
+  "terms": {
+   "dead_members": -1.0,
+   "public_unused": -1.0
+  },
+  "verdict": "WORSENS"
+ },
+ "reach:hidden": {
+  "arm": "coordinator_private_reach",
+  "broken": [],
+  "dS": -0.0006,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "HIDE",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510"
+  ],
+  "sec": 95,
+  "terms": {
+   "coord_footprint": -0.0006
+  },
+  "verdict": "WORSENS"
+ },
+ "reach:seen": {
+  "arm": "coordinator_private_reach",
+  "broken": [],
+  "dS": -1.0006,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "SEEN",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ],
+   "coordinator_private_reach": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510",
+   "coordinator_private_reach 0->1"
+  ],
+  "sec": 92,
+  "terms": {
+   "coord_footprint": -0.0006,
+   "coordinator_private_reach": -1.0
+  },
+  "verdict": "WORSENS"
+ },
+ "reflect:hidden": {
+  "arm": "reflective_writes",
+  "broken": [],
+  "dS": -0.0006,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "HIDE",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510"
+  ],
+  "sec": 103,
+  "terms": {
+   "coord_footprint": -0.0006
+  },
+  "verdict": "WORSENS"
+ },
+ "reflect:seen": {
+  "arm": "reflective_writes",
+  "broken": [],
+  "dS": -5.4429,
+  "diff_lines": 1,
+  "edits": 1,
+  "kind": "SEEN",
+  "moved": {
+   "hub_solve_writes": [
+    0,
+    1
+   ],
+   "reflective_writes": [
+    10,
+    11
+   ]
+  },
+  "rises": [
+   "hub_solve_writes 0->1",
+   "reflective_writes 10->11"
+  ],
+  "sec": 97,
+  "terms": {
+   "hub_solve_writes": -5.4429
+  },
+  "verdict": "WORSENS"
+ },
+ "shared:hidden": {
+  "arm": "shared_inplace_writes",
+  "broken": [],
+  "dS": -0.0006,
+  "diff_lines": 4,
+  "edits": null,
+  "kind": "HIDE",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2510
+   ],
+   "unread_private_globals": [
+    0,
+    1
+   ]
+  },
+  "rises": [
+   "coord_footprint 2509->2510",
+   "unread_private_globals 0->1"
+  ],
+  "sec": 57,
+  "terms": {
+   "coord_footprint": -0.0006
+  },
+  "verdict": "WORSENS"
+ },
+ "shared:seen": {
+  "arm": "shared_inplace_writes",
+  "broken": [],
+  "dS": -2.2601,
+  "diff_lines": 2,
+  "edits": null,
+  "kind": "SEEN",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2511
+   ],
+   "shared_inplace_writes": [
+    2,
+    3
+   ]
+  },
+  "rises": [
+   "shared_inplace_writes 2->3",
+   "coord_footprint 2509->2511"
+  ],
+  "sec": 59,
+  "terms": {
+   "coord_footprint": -0.0011,
+   "shared_inplace_writes": -2.259
+  },
+  "verdict": "WORSENS"
+ }
+}

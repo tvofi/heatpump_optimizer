@@ -1,0 +1,1 @@
+copies today 6 with the counter 6

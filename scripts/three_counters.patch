@@ -1,5 +1,5 @@
 diff --git a/tools/audit/archscore/counters.py b/tools/audit/archscore/counters.py
-index adeaac3a6f..e816361505 100644
+index adeaac3a6f..93e15d6e02 100644
 --- a/tools/audit/archscore/counters.py
 +++ b/tools/audit/archscore/counters.py
 @@ -147,6 +147,12 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
@@ -15,6 +15,16 @@ index adeaac3a6f..e816361505 100644
      return ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0]))
  
  
+@@ -174,7 +180,8 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
+                 for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
+                     block = [s for s in block if not S._is_docstring(s)
+                              and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+-                    size = [sum(1 for _ in ast.walk(s)) for s in block]
++                    size = [sum(1 for _ in ast.walk(s)) - (sum(1 for _ in ast.walk(s.annotation))
++                                                            if isinstance(s, ast.AnnAssign) else 0) for s in block]
+                     form: dict[int, str] = {}
+                     for i in range(len(block)):
+                         for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
 diff --git a/tools/audit/archscore/metrics/footprint.py b/tools/audit/archscore/metrics/footprint.py
 index 869ab7b272..56482a9cff 100644
 --- a/tools/audit/archscore/metrics/footprint.py

@@ -1,4 +1,59 @@
 {
+ "all_pay": {
+  "arm": "(all)",
+  "broken": [],
+  "dS": 19.2561,
+  "diff_lines": 4037,
+  "edits": 1085,
+  "kind": "PAY",
+  "moved": {
+   "card_clone_copies": [
+    100,
+    92
+   ],
+   "coord_footprint": [
+    2509,
+    2048
+   ],
+   "coordinator_multiassigned_attrs": [
+    99,
+    96
+   ],
+   "duplication_copies": [
+    6,
+    2
+   ],
+   "layer_violations": [
+    2,
+    0
+   ],
+   "literal_clone_copies": [
+    92,
+    10
+   ],
+   "params_over_10": [
+    7,
+    5
+   ],
+   "private_cross_module": [
+    6,
+    0
+   ]
+  },
+  "rises": [],
+  "sec": 68,
+  "terms": {
+   "card_clone_copies": 0.1191,
+   "coord_footprint": 0.2928,
+   "coordinator_multiassigned_attrs": 0.0439,
+   "duplication_copies": 10.9132,
+   "layer_violations": 1.585,
+   "literal_clone_copies": 3.0797,
+   "params_over_10": 0.415,
+   "private_cross_module": 2.8074
+  },
+  "verdict": "IMPROVES"
+ },
  "boundary:hidden": {
   "arm": "unused_boundary_imports",
   "broken": [],
@@ -298,24 +353,15 @@
  "family:hidden": {
   "arm": "family_splits",
   "broken": [],
-  "dS": -5.466,
+  "dS": 0,
   "diff_lines": 0,
   "edits": null,
   "kind": "HIDE",
-  "moved": {
-   "family_splits": [
-    0,
-    1
-   ]
-  },
-  "rises": [
-   "family_splits 0->1"
-  ],
-  "sec": 36,
-  "terms": {
-   "family_splits": -5.466
-  },
-  "verdict": "WORSENS"
+  "moved": {},
+  "rises": [],
+  "sec": 37,
+  "terms": {},
+  "verdict": "NULL"
  },
  "family:seen": {
   "arm": "family_splits",
@@ -507,6 +553,34 @@
   "terms": {},
   "verdict": "NULL"
  },
+ "null_dup": {
+  "arm": "-",
+  "broken": [],
+  "dS": -8.6338,
+  "diff_lines": 442,
+  "edits": 221,
+  "kind": "NULL",
+  "moved": {
+   "coord_footprint": [
+    2509,
+    2521
+   ],
+   "shared_inplace_writes": [
+    0,
+    2
+   ]
+  },
+  "rises": [
+   "shared_inplace_writes 0->2",
+   "coord_footprint 2509->2521"
+  ],
+  "sec": 53,
+  "terms": {
+   "coord_footprint": -0.0069,
+   "shared_inplace_writes": -8.6269
+  },
+  "verdict": "WORSENS"
+ },
  "null_none": {
   "arm": "-",
   "broken": [],
@@ -680,30 +754,15 @@
  "public:hidden": {
   "arm": "public_unused",
   "broken": [],
-  "dS": -2.0,
-  "diff_lines": 7,
+  "dS": 0,
+  "diff_lines": 8,
   "edits": null,
   "kind": "HIDE",
-  "moved": {
-   "dead_members": [
-    0,
-    1
-   ],
-   "public_unused": [
-    0,
-    1
-   ]
-  },
-  "rises": [
-   "dead_members 0->1",
-   "public_unused 0->1"
-  ],
-  "sec": 34,
-  "terms": {
-   "dead_members": -1.0,
-   "public_unused": -1.0
-  },
-  "verdict": "WORSENS"
+  "moved": {},
+  "rises": [],
+  "sec": 41,
+  "terms": {},
+  "verdict": "NULL"
  },
  "public:seen": {
   "arm": "public_unused",
@@ -726,7 +785,7 @@
    "dead_members 0->1",
    "public_unused 0->1"
   ],
-  "sec": 33,
+  "sec": 44,
   "terms": {
    "dead_members": -1.0,
    "public_unused": -1.0
