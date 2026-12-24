@@ -224,6 +224,7 @@ custom_components/heatpump_optimizer/
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── zone_groups.py        # What a heated zone is: the stored group list, its checks, the
 │                         #   one-zone and two-floor house in the same shape
+├── zone_learning.py      # Each zone's own share of the house's heat loss, learned from its thermometer
 ├── zone_physics.py       # The zone groups' step: any number of zones solved together, at any step
 │                         #   length; and the older step of two floors
 ├── zone_solver.py        # The solver's arithmetic per zone: each group's own comfort, the breach cost, the
