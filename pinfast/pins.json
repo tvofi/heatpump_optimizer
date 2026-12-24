@@ -1,1 +1,37 @@
-{}
+{
+  "custom_components/heatpump_optimizer/assistant.py:_apply_brief_row GUARD_OFF a08d3e79": {
+    "killed_by": "tests/assistant.py",
+    "old": "            if not isinstance(val, str) or val not in choices:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/assistant.py:_brief_config_block GUARD_OFF 2e89e974": {
+    "killed_by": "tests/assistant.py",
+    "old": "                if item.kind != \"number\" or isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)) or not math.isfinite(float(raw_val)):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/assistant.py:_is_on_step_grid GUARD_OFF 8593ecf5": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if not math.isfinite(steps):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/assistant.py:_shown_value BOOLOP 450ac8a7": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(val, (dict, list)) or (type(val) is int or val.bit_length() > 63):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/assistant.py:_shown_value CMP_BOUND 450ac8a7": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() >= 63):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/assistant.py:_shown_value GUARD_OFF 450ac8a7": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040": {
+    "killed_by": "tests/assistant.py",
+    "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off({**current, **submit}) or not stands_down_on_off(current):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

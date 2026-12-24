@@ -3,7 +3,7 @@
   "rc": 0,
   "failed": 0,
   "seconds": 4.3,
-  "harmless": "not needed"
+  "harmless": "LIVES"
  },
  "tests/backtest.py": {
   "rc": 0,
