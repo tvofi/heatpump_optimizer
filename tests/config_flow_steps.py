@@ -10917,8 +10917,9 @@ async def scenario_savings_flow_checks():
     for feed, declared, factor in (("EUR", "EUR", 1.0), ("EUR", "SEK", 1.0), ("NOK", "NOK", 1.0), ("NOK", "SEK", 1.0),
                                    ("SEK", "SEK", 1.0), ("SEK", "EUR", 1.0), ("EUR", "SEK", 0.09)):
         hass_c = FakeHass()
-        hass_c.states.set("sensor.feed", FakeState("0.5", attributes={"unit_of_measurement": f"{feed}/kWh"}))
-        hass_c.states.set("sensor.scen", FakeState("0.4", attributes={"unit_of_measurement": f"{declared}/kWh"}))
+        rows = price_hass().states.get("sensor.prices_ok").attributes["raw_today"]  # both pages read the series (#4463)
+        hass_c.states.set("sensor.feed", FakeState("0.5", attributes={"unit_of_measurement": f"{feed}/kWh", "raw_today": rows}))
+        hass_c.states.set("sensor.scen", FakeState("0.4", attributes={"unit_of_measurement": f"{declared}/kWh", "raw_today": rows}))
         flow_c = fresh_flow(hass_c)
         r_c = await submit(flow_c, "user", {
             "name": "Heat Pump Optimizer", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
