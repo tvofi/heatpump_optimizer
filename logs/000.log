@@ -10,3 +10,4 @@ ran tests/features.py exit=1 wall=237s
 ran tests/wood_advisor.py exit=0 wall=1s
 ran tests/config_flow_steps.py exit=0 wall=48s
 ran tests/assistant.py exit=0 wall=5s
+ran tests/cycle_lane.py exit=0 wall=230s
