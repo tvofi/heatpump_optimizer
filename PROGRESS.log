@@ -57,3 +57,4 @@
 1798090303 CKPT ran selftest:record-row-generator rc=1 snapshot 02ef5807e375
 1798090311 CKPT ran selftest:review-packet rc=1 snapshot 3d9b83220a2b
 1798090338 CKPT ran selftest:roster-editor rc=1 snapshot 030f794e9dd7
+1798090344 CKPT ran selftest:ledger-mutation-harness rc=1 snapshot 53033e52134b
