@@ -201,7 +201,7 @@ from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
 from .pump_slots import (
-    SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed as _observed,
+    SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
     service as _service, slot_entity as _slot_entity,
 )
 from .inputs import (
@@ -1463,6 +1463,11 @@ def _lapsed(inp: ArbiterInputs, held: ArbiterState, now: datetime) -> bool:
             and not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now))
 
 
+def _observed(inp: ArbiterInputs, slot: str) -> Any:
+    """``slot``'s reading on this pass (:func:`pump_slots.observed`)."""
+    return observed(inp.hass, inp.config, slot)
+
+
 def hold(coord: Any, now: datetime) -> None:
     """Drop the record of every slot the pump does not hold, so it is rewritten.
 
@@ -1829,9 +1834,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
         if inp.mode == MODE_OFF:
             return
     rec = duty_switch.record_for(coord)
-    booked = inp
-    if mode == DUTY_CONTROL:
-        inp = _effective(rec, boost.held_for(coord), booked, now)
+    booked, inp = inp, _effective(rec, boost.held_for(coord), inp, now) if mode == DUTY_CONTROL else inp
     duty = _step_duty(coord, inp, now)
     closed = _observe(held, booked, _step_duty(coord, booked, now), now, faulted, dropped=inp is not booked)
     await _save_closed_row(held, coord.hass, coord.entry, closed)

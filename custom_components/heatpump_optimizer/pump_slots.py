@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.core import HomeAssistant
+
 from . import pump_mode, quiet_windows
 from .arbiter_record import NIGHT_KEYS
 from .entry_config import EntryConfig
@@ -42,10 +44,10 @@ def slot_entity(config: Any, slot: str) -> Any:
     return entities(config).get(slot)
 
 
-def observed(inp: Any, slot: str) -> Any:
-    """``slot``'s reading on the pass's inputs ``inp``, or ``None`` when there is none: an unavailable select is not a mode."""
-    entity = slot_entity(inp.config, slot)
-    raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
+def observed(hass: HomeAssistant, config: Any, slot: str) -> Any:
+    """``slot``'s reading, or ``None`` when there is none: an unavailable select is not a mode."""
+    entity = slot_entity(config, slot)
+    raw = getattr(hass.states.get(entity) if entity else None, "state", None)
     if slot in NIGHT_KEYS:
         if raw is None:
             return None
@@ -57,7 +59,7 @@ def observed(inp: Any, slot: str) -> Any:
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
         return None if raw is None else parse_bool(raw)
-    return read_setpoint(inp.hass, entity)
+    return read_setpoint(hass, entity)
 
 
 def differs(slot: str, observed: Any, value: Any) -> bool:
