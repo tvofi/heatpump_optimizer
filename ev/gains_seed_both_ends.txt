@@ -1,0 +1,12 @@
+== base 6f765279
+RESULT gains learning True, loads together: refused None; prior at the press 0.900 kW; after restart active=True kind=fit prior 0.300, after the first cycle's publish 0.300 (profile restored 0.9)
+RESULT gains learning True, loads one after the other: refused None; prior at the press 0.900 kW; after restart active=True kind=fit prior 0.300, after the first cycle's publish 0.300 (profile restored 0.9)
+RESULT gains learning False, loads together: refused None; prior at the press 0.300 kW; after restart active=True kind=fit prior 0.300, after the first cycle's publish 0.300 (profile restored 0.9)
+RESULT gains learning False, loads one after the other: refused None; prior at the press 0.300 kW; after restart active=True kind=fit prior 0.300, after the first cycle's publish 0.300 (profile restored 0.9)
+rc 0
+== head ee57e047
+RESULT gains learning True, loads together: refused None; prior at the press 0.900 kW; after restart active=True kind=fit prior 0.900, after the first cycle's publish 0.900 (profile restored 0.9)
+RESULT gains learning True, loads one after the other: refused None; prior at the press 0.900 kW; after restart active=True kind=fit prior 0.900, after the first cycle's publish 0.900 (profile restored 0.9)
+RESULT gains learning False, loads together: refused None; prior at the press 0.300 kW; after restart active=True kind=fit prior 0.300, after the first cycle's publish 0.300 (profile restored 0.9)
+RESULT gains learning False, loads one after the other: refused None; prior at the press 0.300 kW; after restart active=True kind=fit prior 0.300, after the first cycle's publish 0.300 (profile restored 0.9)
+rc 0

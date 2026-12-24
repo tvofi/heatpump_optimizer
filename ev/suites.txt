@@ -1,0 +1,17 @@
+features_model: exit 0
+features_actuation: exit 0
+finite_boundary: exit 0
+structure: exit 0
+comment_ratchet: exit 0
+features_freeze: exit 0
+doc_claims: exit 0
+class_ratchet: exit 1
+m_features_model: exit 0
+m_structure: exit 0
+m_class_ratchet: exit 0
+m_ = local merge of the head with main f9d635d9
+entities: exit unfinished; 58 FAIL lines, 0 outside the planted a<n> and hb: labels
+budgets 6f765279: class_excess_loc 16309, max_class_loc 7375, module_excess_loc 21464
+budgets ab2570b5: class_excess_loc 16362, max_class_loc 7422, module_excess_loc 21504
+budgets f9d635d9: class_excess_loc 16325, max_class_loc 7410, module_excess_loc 21469
+budgets ee57e047: class_excess_loc 16308, max_class_loc 7374, module_excess_loc 21463

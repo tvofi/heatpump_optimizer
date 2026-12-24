@@ -1,0 +1,60 @@
+== base 6f765279
+RESULT single zone fit: refused None
+   press  ('armed', 'fit', 0.9, 0.195, None, 1.3)
+   loaded ('armed', 'fit', 0.3, 0.15, None, 1.3)
+   cycle  ('armed', 'fit', 0.3, 0.15, None, 1.3)
+RESULT two zone fit: refused None
+   press  ('armed', 'fit', 0.9, 0.195, 1.3, 1.3)
+   loaded ('armed', 'fit', 0.3, 0.15, 1.0, 1.3)
+   cycle  ('armed', 'fit', 0.3, 0.15, 1.0, 1.3)
+RESULT probe: refused None
+   press  ('armed', 'ceiling_probe', 0.3, None, None, 1.3)
+   loaded ('armed', 'ceiling_probe', 0.3, None, None, 1.3)
+   cycle  ('armed', 'ceiling_probe', 0.3, None, None, 1.3)
+RESULT sweep: refused None
+   press  ('armed', 'power_sweep', 0.3, None, None, 1.3)
+   loaded ('armed', 'power_sweep', 0.3, None, None, 1.3)
+   cycle  ('armed', 'power_sweep', 0.3, None, None, 1.3)
+RESULT thermal read fails: refused None
+   press  ('armed', 'fit', 0.9, 0.195, None, 1.3)
+   loaded ('armed', 'fit', 0.3, 0.15, None, 1.0)
+   cycle  ('armed', 'fit', 0.3, 0.15, None, 1.0)
+RESULT empty thermal store: refused None
+   press  ('armed', 'fit', 0.3, 0.15, None, 1.0)
+   loaded ('armed', 'fit', 0.3, 0.15, None, 1.0)
+   cycle  ('armed', 'fit', 0.3, 0.15, None, 1.0)
+RESULT null, nothing armed: refused not pressed
+   press  ('idle', 'fit', 0.3, None, None, 1.3)
+   loaded ('idle', 'fit', 0.3, None, None, 1.3)
+   cycle  ('idle', 'fit', 0.3, None, None, 1.3)
+rc 0
+== head ee57e047
+RESULT single zone fit: refused None
+   press  ('armed', 'fit', 0.9, 0.195, None, 1.3)
+   loaded ('armed', 'fit', 0.9, 0.195, None, 1.3)
+   cycle  ('armed', 'fit', 0.9, 0.195, None, 1.3)
+RESULT two zone fit: refused None
+   press  ('armed', 'fit', 0.9, 0.195, 1.3, 1.3)
+   loaded ('armed', 'fit', 0.9, 0.195, 1.3, 1.3)
+   cycle  ('armed', 'fit', 0.9, 0.195, 1.3, 1.3)
+RESULT probe: refused None
+   press  ('armed', 'ceiling_probe', 0.3, None, None, 1.3)
+   loaded ('armed', 'ceiling_probe', 0.3, None, None, 1.3)
+   cycle  ('armed', 'ceiling_probe', 0.3, None, None, 1.3)
+RESULT sweep: refused None
+   press  ('armed', 'power_sweep', 0.3, None, None, 1.3)
+   loaded ('armed', 'power_sweep', 0.3, None, None, 1.3)
+   cycle  ('armed', 'power_sweep', 0.3, None, None, 1.3)
+RESULT thermal read fails: refused None
+   press  ('armed', 'fit', 0.9, 0.195, None, 1.3)
+   loaded ('armed', 'fit', 0.3, 0.15, None, 1.0)
+   cycle  ('armed', 'fit', 0.3, 0.15, None, 1.0)
+RESULT empty thermal store: refused None
+   press  ('armed', 'fit', 0.3, 0.15, None, 1.0)
+   loaded ('armed', 'fit', 0.3, 0.15, None, 1.0)
+   cycle  ('armed', 'fit', 0.3, 0.15, None, 1.0)
+RESULT null, nothing armed: refused not pressed
+   press  ('idle', 'fit', 0.3, None, None, 1.3)
+   loaded ('idle', 'fit', 0.3, None, None, 1.3)
+   cycle  ('idle', 'fit', 0.3, None, None, 1.3)
+rc 0

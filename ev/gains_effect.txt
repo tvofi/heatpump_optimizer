@@ -1,0 +1,16 @@
+
+=== Stress and economics ===
+RESULT adoption bar +/-0.100
+RESULT free heat +0.0 kW, light_new, two_zone=False: press: refused (even a noise-free night on the declared plant places the hea); restored: refused (even a noise-free night on the declared plant places the hea)
+RESULT free heat +0.0 kW, heavy_old, two_zone=False: press: ADOPTED scale 1.003; restored: ADOPTED scale 1.003
+RESULT free heat +0.0 kW, typical_slab, two_zone=False: press: refused (even a noise-free night on the declared plant places the hea); restored: refused (even a noise-free night on the declared plant places the hea)
+RESULT free heat +0.0 kW, light_new, two_zone=True: press: refused (even a noise-free night on the declared plant places the hea); restored: refused (even a noise-free night on the declared plant places the hea)
+RESULT free heat +0.0 kW, heavy_old, two_zone=True: press: ADOPTED scale 1.000; restored: ADOPTED scale 1.000
+RESULT free heat +0.0 kW, typical_slab, two_zone=True: press: ADOPTED scale 0.999; restored: ADOPTED scale 0.999
+RESULT free heat +0.9 kW, light_new, two_zone=False: press: refused (even a noise-free night on the declared plant places the hea); restored: refused (even a noise-free night on the declared plant places the hea)
+RESULT free heat +0.9 kW, heavy_old, two_zone=False: press: ADOPTED scale 0.953; restored: ADOPTED scale 0.863 OVER BAR
+RESULT free heat +0.9 kW, typical_slab, two_zone=False: press: refused (even a noise-free night on the declared plant places the hea); restored: refused (even a noise-free night on the declared plant places the hea)
+RESULT free heat +0.9 kW, light_new, two_zone=True: press: refused (even a noise-free night on the declared plant places the hea); restored: refused (even a noise-free night on the declared plant places the hea)
+RESULT free heat +0.9 kW, heavy_old, two_zone=True: press: ADOPTED scale 0.954; restored: ADOPTED scale 0.863 OVER BAR
+RESULT free heat +0.9 kW, typical_slab, two_zone=True: press: refused (room temperature drifted beyond the allowed excursion); restored: refused (room temperature drifted beyond the allowed excursion)
+rc 0

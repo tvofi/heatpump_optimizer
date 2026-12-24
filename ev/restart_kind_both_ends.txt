@@ -1,0 +1,18 @@
+== base 6f765279
+RESULT converged house, last probe missed; thermal store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT converged house, last probe missed; accuracy store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT control: unconverged house, same; thermal store lands first: armed fit, after restart fit (refused None, samples restored 0)
+RESULT control: unconverged house, same; accuracy store lands first: armed fit, after restart fit (refused None, samples restored 0)
+RESULT control: converged house, no missed probe; thermal store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT control: converged house, no missed probe; accuracy store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT first press arms ceiling_probe; it misses: 'a flat price has no cheap hour to probe in; the next press arms the fit' (probe_run None); second press arms fit; without a restart it stays fit; after a restart fit
+rc 0
+== head ee57e047
+RESULT converged house, last probe missed; thermal store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT converged house, last probe missed; accuracy store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT control: unconverged house, same; thermal store lands first: armed fit, after restart fit (refused None, samples restored 0)
+RESULT control: unconverged house, same; accuracy store lands first: armed fit, after restart fit (refused None, samples restored 0)
+RESULT control: converged house, no missed probe; thermal store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT control: converged house, no missed probe; accuracy store lands first: armed ceiling_probe, after restart ceiling_probe (refused None, samples restored 5000)
+RESULT first press arms ceiling_probe; it misses: 'a flat price has no cheap hour to probe in; the next press arms the fit' (probe_run None); second press arms fit; without a restart it stays fit; after a restart fit
+rc 0
