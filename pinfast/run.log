@@ -78,3 +78,4 @@
 22:02:20 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
 22:05:12 KILLED custom_components/heatpump_optimizer/optimizer.py:2487 CMP_BOUND by tests/features_surface.py (85s): a step priced exactly at the cheap cut, under a dearer one, is cheap, not pre-heating
 22:05:22 harmless comment under tests/features_plan.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:08:29 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
