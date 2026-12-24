@@ -9391,6 +9391,22 @@ R.check("a job whose worker Home Assistant's stop killed is not rerun; control: 
         [_lc_run(_lc_stopping(s)) for s in (True, False)] == [("raised", []), ("answered", [1])])
 
 
+async def _lc_marks():
+    """The writes marked in flight on one key inside two overlapping blocks, after the first, and after both."""
+    from heatpump_optimizer import off_restore
+    hass, entry, seen = FakeHass(), FakeEntry(entry_id="lc_marks"), []
+    async with off_restore.writing(hass, entry, "k"):
+        marks = off_restore._RECORDS[entry].writing
+        async with off_restore.writing(hass, entry, "k"):
+            seen.append(len(marks["k"]))
+        seen.append(len(marks["k"]))
+    return [*seen, dict(marks)]
+
+
+R.check("a write in flight is marked until it ends, and the last one takes its key along",
+        _lc_run(_lc_marks()) == [2, 1, {}], str(_lc_run(_lc_marks())))
+
+
 def _lc_send(size, reads):
     """The outcome of a send of ``size`` bytes to a pipe that is read or not."""
     import os
@@ -9406,11 +9422,18 @@ def _lc_send(size, reads):
     with os.fdopen(w, "wb") as pipe:
         if reader:
             reader.start()
-        try:
-            _lc_wp.send_job(pipe, job)
-            out = "sent"
-        except _lc_wp.ProcessWorkerTimeout:
-            out = "timeout"
+        out = "hung"
+
+        def _send():
+            nonlocal out
+            try:
+                _lc_wp.send_job(pipe, job)
+                out = "sent"
+            except _lc_wp.ProcessWorkerTimeout:
+                out = "timeout"
+        sender = threading.Thread(target=_send, daemon=True)  # one that never ends is left behind
+        sender.start()
+        sender.join(10)
     if reader:
         reader.join()
     os.close(r)
