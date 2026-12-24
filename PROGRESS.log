@@ -16,3 +16,4 @@
 1798127929 CKPT heartbeat: pin shard 9/12 still driving at a0fcecb3 snapshot 54068876e517
 1798128085 HB alive
 1798128479 CKPT DONE ciproxy/pins-a0fcecb3-s9 f6d945d59f3d7c40c72bc429f450401804c2e67e state=complete written=6 survivors=0 shard=9/12 snapshot bef06d561930
+1798128484 DONE finished
