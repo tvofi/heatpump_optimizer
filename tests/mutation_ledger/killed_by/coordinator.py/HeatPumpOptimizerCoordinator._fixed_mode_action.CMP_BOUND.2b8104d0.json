@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fixed_mode_action CMP_BOUND 2b8104d0",
+  "killed_by": "tests/manual_plan.py",
+  "old": "                state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`state.dhw_temperature <= params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=3."
+}
