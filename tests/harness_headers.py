@@ -474,7 +474,7 @@ def inline_scan() -> int:
 # pins to "1" via setdefault before any numeric or production import, and every
 # script measuring CPU time or memory emits RESULT lines including thread_factor.
 # Frozen baseline files that predated this check are grandfathered per exact
-# defect key in LEGACY_CONTRACT_EXEMPT; fixing or removing a file without
+# defect key in LEGACY_CONTRACT_EXEMPT. Fixing or removing a file without
 # dropping its entry fails (stale exemption refusal), and no new file or new
 # defect class on an old file is exempted.
 THREAD_PINS = (

@@ -49497,6 +49497,8 @@ _R12_LATCH_OWNERS = {
     "self", "coord", "owner", "entry", "self.entry", "coord.entry", "hass", "self.hass", "inp.hass",
     # set in ``__init__`` before any cycle; the default serves only a test double built without one
     "getattr(self, 'entry', None)",
+    # ``QuarantiningStore``'s own hass: a required argument, bound once in its ``__init__``
+    "self._issue_hass",
     # a store ``save_held`` writes, built with the record or coordinator that holds it, never None
     "store", "self.store", "self._store", "rec.store", "held.store", "self._thermal_learning_store",
     "self._ledger_store", "self._accuracy_store", "self._energy_store", "self._manual_plan_store",
