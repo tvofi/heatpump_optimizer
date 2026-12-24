@@ -6,7 +6,7 @@ main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 tree=f2897fe6a18d22d3742f0b5be1f35ed6fd8d7d74
 
 env_drift rc=0 (411 s, logs/000.log)
-stress: NOT RUN to its end yet: running for 6 min, last line: solve-time guard: reference solve 31.2 ms of CPU on this machine, budget 387x that per scenario (= 12.1 s of CPU), sweep budget 69x, absolute wall ceiling 60000
+stress: NOT RUN to its end yet: running for 9 min, last line: ok   the sweep's solves did not get slower per unit of counted work, median over the covered scenarios (R10 D9-s3-01)
 
 NOTE the plan names no closures, no coverage, no mutation: ask another record or GitHub for these
 VERDICT: INCOMPLETE
