@@ -3438,6 +3438,7 @@
    "dev/audit/config/ci_priority.json",
    "dev/audit/config/objective.json",
    "dev/audit/config/scopes.json",
+   "dev/audit/harnesses/d15_restart_gaps.py",
    "dev/audit/harnesses/dependabot_stale_hash.py",
    "dev/audit/harnesses/features_freeze.py",
    "dev/audit/harnesses/r10_ci_layout_u5/run_part.py",
