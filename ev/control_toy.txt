@@ -1,0 +1,5 @@
+numpy 2.5.5 scipy 1.18.1
+no control, scipy default cap: (15035, 126, 'STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT')
+control, SCIPY_MAXFUN=15000: (54999, 480, 'CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH') reported cut: []
+control, SCIPY_MAXFUN=100: (9797, 81, 'STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT') reported cut: [9797]
+restored: True
