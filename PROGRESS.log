@@ -10,3 +10,4 @@
 1798069259 HB alive
 1798069462 CKPT all six scoped scripts plus structure green on the merge over db887235; only handoff/r12-merge-4870 is missing snapshot ebc91ed2f564
 1798069863 HB alive
+1798070463 DONE DONE ce0ff526dd797ab8f51cebaf2c11c85e77c6ec28 body bacd830b912fc9818b3d6b85755cf94c500cab33. Ratchet 24 classes failed=0, structure passed; entities 3291 ok at parent 1d34c096 only. OPEN for #4870: fold_ledger check refuses UNRECORDED-BARRIER N-instrument-locator, already so at db887235, so instrument-self-tests is predicted red on both PRs. Advisory: P1 reads 38 below recorded 39
