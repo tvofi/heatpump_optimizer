@@ -11,3 +11,4 @@
 1798130077 CKPT pinfast still running; waiting snapshot 4275cf163a4f
 1798130649 HB alive
 1798130786 CKPT pinfast live1 finished: VERDICT PASS, 1 site killed and pinned, 0 survivors; result ref ciproxy/pinfast-proof-live1 at head a0fcecb3 snapshot 25c2f2ff3ec8
+1798130790 DONE DONE ciproxy/pinfast-proof-live1 VERDICT PASS
