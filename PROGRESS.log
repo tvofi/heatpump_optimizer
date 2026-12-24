@@ -66,3 +66,4 @@
 1798150622 CKPT LOCKSTEP near handoff, c3c7aabb on the wip ref. Three readings on the idle box: 183.2 170.0 191.9 (207.3) and 185.4 187.7 204.7 (about 212), all inside; an earlier set beside another test had one of six over, 213.2. 54 of 54 scenarios identical, features.py 6488 and all solver suites green. Two harnesses assumed runs cannot overlap and are repaired with controls. Last: entities.py on this head snapshot c9fb82e208a0
 1798151212 HB alive
 1798151816 HB alive
+1798152429 CKPT HANDOFF: handoff/r12-fix-solver-lockstep at c3c7aabb45c9, on the peak cut 2206bc36, for batch D. All conditions of your notes 12 and 14 are met, body on its ref (see the last line of the tool: handoff-body, or the -body wip ref where it refuses the head against main). Open for you: the closures job must measure lockstep.py; the full stress.py was not run here; the calibration thread share falls to 0.94; tank at 53 C stays the one worse cell snapshot a114e38c28ab
