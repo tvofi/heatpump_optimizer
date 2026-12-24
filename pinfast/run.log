@@ -1,35 +1,20 @@
-15:46:29 PASS a failed check by name is a kill, by the cheap driver 
-15:46:29 PASS its record is the table's own sentence 
-15:46:29 PASS a run that only crashes is no kill 
-15:46:29 PASS a site no driver notices survives, after every driver ran 
-15:46:29 PASS a driver whose unchanged run is red kills nothing 
-15:46:29 PASS a driver that notices the harmless comment kills nothing 
-15:46:29 PASS only a driver outside the traced ones notices: still found 
-15:46:29 PASS the dear driver is ended at its first failed check, and the record says so 
-15:46:29 PASS a harmless edit driven as a site is not killed 
-15:46:29 PASS with sites open the verdict is no PASS 
-15:46:29 PASS the published commit holds one ledger row a pin, on the tested head 
-15:46:29 PASS a row is its entry plus its anchor 
-15:46:29 PASS a survivor is named and the verdict is FAIL 
-15:46:29 PASS a site that only crashes is listed so, with the table's own verdict beside it 
-15:46:29 PASS all killed: PASS 
-15:46:29 PASS a second start on the same ref keeps the first one's pin and adds the rest 
-15:46:29 PASS a run that hits its limit is no kill and no survivor 
-15:46:29 PASS no working copy is left behind 
-15:46:29 SELF-TEST PASS
-15:46:51 1 site(s), 21 drivers, 13 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/repairs.py:61
-15:47:38 unchanged tests/config_flow_steps.py: rc=0 failed=0 48s traced
-15:47:51 unchanged tests/guard_pins.py: rc=0 failed=0 12s traced
-15:48:07 unchanged tests/block_duty.py: rc=0 failed=0 16s traced
-15:48:09 unchanged tests/features_surface.py: rc=0 failed=0 78s traced
-15:48:12 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
-15:48:15 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
-15:48:17 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
-15:48:17 unchanged tests/manual_plan.py: rc=0 failed=0 10s traced
-15:48:18 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
-15:48:18 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
-15:48:42 unchanged tests/typing_ruler.py: rc=0 failed=0 24s traced
-15:49:03 unchanged tests/features_model.py: rc=0 failed=0 132s traced
-15:49:57 unchanged tests/finite_boundary.py: rc=0 failed=0 186s traced
-16:01:54 unchanged tests/boost_drift_replay.py: rc=0 failed=0 318s
-16:07:29 harmless comment under tests/boost_drift_replay.py: LIVES 335s
+16:14:14 PASS a failed check by name is a kill, by the cheap driver 
+16:14:14 PASS its record is the table's own sentence 
+16:14:14 PASS a run that only crashes is no kill 
+16:14:14 PASS a site no driver notices survives, after every driver ran 
+16:14:14 PASS a driver whose unchanged run is red kills nothing 
+16:14:14 PASS a driver that notices the harmless comment kills nothing 
+16:14:14 PASS only a driver outside the traced ones notices: still found 
+16:14:14 PASS the dear driver is ended at its first failed check, and the record says so 
+16:14:14 PASS a harmless edit driven as a site is not killed 
+16:14:14 PASS with sites open the verdict is no PASS 
+16:14:14 PASS the published commit holds one ledger row a pin, on the tested head 
+16:14:14 PASS a row is its entry plus its anchor 
+16:14:14 PASS a survivor is named and the verdict is FAIL 
+16:14:14 PASS a site that only crashes is listed so, with the table's own verdict beside it 
+16:14:14 PASS all killed: PASS 
+16:14:14 PASS a second start on the same ref keeps the first one's pin and adds the rest 
+16:14:14 PASS a run that hits its limit is no kill and no survivor 
+16:14:14 PASS no working copy is left behind 
+16:14:14 SELF-TEST PASS
+16:14:19 resumed: 0 pinned before, 1 site(s) left
