@@ -87,3 +87,4 @@
 1798112906 CKPT card editor: export price published, twin pricing in the card, tests being verified snapshot 1c7bee272d44
 1798113360 HB alive
 1798113365 INBOX acked through 7
+1798113894 HB batch-b at f563ce82 breaches five structure rows itself (unmapped _store_admitted, dead level_floor_kw); its tip f452357c repairs them, so I merge f452357c, a descendant on the same ref, instead
