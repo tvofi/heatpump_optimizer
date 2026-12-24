@@ -23,7 +23,7 @@ mutation_table.py rc=0
 stress.py rc=0
 run.sh rc=1
 wave-script: Restore the check source from the base commit rc=0
-wave-script: Drive the wave script's branching <nr>
+wave-script: Drive the wave script's branching rc=0
 wave-script: Refuse two readers of one concept that disagree <nr>
 wave-script: Show the agreement lane refusing each shape it exists to refuse <nr>
 wave-script: Check the bug-class register against the rounds in the tree <nr>
