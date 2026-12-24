@@ -30,3 +30,4 @@
 1798093995 HB alive
 1798094102 CKPT all planned commands ran snapshot fd2bf8d8cb13
 1798094109 CKPT published RESULT.md verdict=NOT RUN snapshot 7656fb2bffa5
+1798094130 DONE ciproxy 4843 published RESULT.md VERDICT: NOT RUN; tests/run.sh rc=1 (features.py 67 FAIL lines), coverage and instrument self-tests NOT RUN
