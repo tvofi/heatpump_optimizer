@@ -28,6 +28,7 @@ import logging
 from homeassistant.components.button import ButtonEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import debugger, sysid
@@ -210,6 +211,8 @@ class ResetComfortWeightButton(_OptimizerButtonBase):
     learned value is always both visible and revertible.
     """
 
+    _attr_entity_category = EntityCategory.CONFIG
+
     def __init__(
         self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry
     ) -> None:
@@ -228,6 +231,8 @@ class ResetHeatLossButton(_OptimizerButtonBase):
     The house heat-loss scale and the lower-floor ratio, through the one
     void path a zone-sensor swap takes; the coordinator re-plans.
     """
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(
         self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry
@@ -285,10 +290,16 @@ class DebugFinalizeButton(_OptimizerButtonBase):
     the collection has not already stopped.
     """
 
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
     def __init__(
         self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry
     ) -> None:
         super().__init__(coordinator, entry, "debug_finalize", "learning_finalize_debug")
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        return debugger.collector_for(self.coordinator) is not None
 
     @property
     def available(self) -> bool:

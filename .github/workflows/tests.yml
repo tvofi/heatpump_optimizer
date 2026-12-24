@@ -2363,11 +2363,20 @@ jobs:
           HPO_CI_METRICS: ${{ runner.temp }}/ci-metrics-closures.tsv
           HPO_CI_SCOPE: ${{ needs.closure-scope.outputs.case == 'scoped' && 'scoped' || 'full' }}
         run: |
+          # Never replace Linux recordings with partial non-Linux (e.g. Darwin) traces.
+          if [ "$(uname -s)" != "Linux" ]; then
+            echo "::error::closures recording requires Linux strace; refusing $(uname -s)"
+            exit 1
+          fi
           REF=$(git rev-parse --verify --quiet 'HEAD^1^{commit}') || REF=HEAD
           # --record-only, on both paths: merging here would overwrite the
           # committed tests/closures.json with what this run just measured, and
           # the check below would then compare the file against itself.
           if [ "$SCOPE_CASE" = "scoped" ]; then
+            if [ -z "${SCOPE_SCRIPTS//[[:space:]]/}" ]; then
+              echo "::error::closure-scope reported 'scoped' with no scripts; refusing vacuous derivation"
+              exit 1
+            fi
             printf '%s\n' "$SCOPE_SCRIPTS" > "$RUNNER_TEMP/rederive.txt"
             echo "Scoped re-derive; every other closure is left as committed:"
             cat "$RUNNER_TEMP/rederive.txt"

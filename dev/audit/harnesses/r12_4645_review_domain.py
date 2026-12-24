@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """#4645 companion: whose approval, and whose CODEOWNERS, the admin merge driver accepts.
 
-Two parts, both offline, over the `agy_cloud_admin_merge.py` of --tree:
+Three parts, all offline, over the `agy_cloud_admin_merge.py` of --tree:
 
 1. `check_reviews` over a generated corpus of single reviews: every combination of
    login, id, type, author_association, state and commit, with `gh` and `git` stubbed.
@@ -10,11 +10,18 @@ Two parts, both offline, over the `agy_cloud_admin_merge.py` of --tree:
 2. `run_admin_merge` to a dry run against a REAL clone whose origin/main is one commit
    stale: the missing commit puts the changed path under the owner. An approval by the
    App alone must be refused. The control is the same clone with a current origin/main.
+3. `check_reviews` over a second generated corpus, of what an owner-account approval SAYS
+   (decision 0013): every combination of review text, state of the cited mandate at the merge,
+   its scope, the changed path, and the owner's own earlier review. The answer owed is written
+   from the case's own construction, never asked of `budget_raise_gate.approval`.
 
 Metrics:
   RESULT corpus=<n>
   RESULT admitted_uncounted=<n>    admitted, though GitHub counts no such approval; owed 0
   RESULT refused_counted=<n>       the null control: a pinned approval at the head refused; owed 0
+  RESULT mandate_corpus=<n>
+  RESULT mandate_admitted_unowed=<n>   admitted, though decision 0013 refuses it; owed 0
+  RESULT mandate_refused_owed=<n>      the null control: owed admission refused; owed 0
   RESULT stale_main=<ADMITTED|REFUSED>     owed REFUSED
   RESULT current_main=<ADMITTED|REFUSED>   owed REFUSED at every tree
   RESULT unowned_path=<ADMITTED|REFUSED>   the null control; owed ADMITTED at every tree
@@ -26,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import datetime
 import importlib.util
 import io
 import itertools
@@ -90,6 +98,80 @@ def corpus(mod, tree):
     print(f"RESULT corpus={n}")
     print(f"RESULT admitted_uncounted={uncounted}")
     print(f"RESULT refused_counted={refused}")
+
+
+CID = 9000001
+TEXTS = {  # review body -> (an agent declares itself, ids cited)
+    "ok": (False, 0), "": (False, 0), None: (False, 0),
+    f"Approved by a seat under mandate {CID}.": (True, 1),
+    f"APPROVED BY A SEAT UNDER MANDATE {CID}": (True, 1),
+    f"Agent approval (the orchestrator).\n\nMandate comment: #{CID}\n": (True, 1),
+    f"By a seat: https://github.com/o/r/issues/3394#issuecomment-{CID}": (True, 1),
+    "Approved by a seat.": (True, 0),
+    "On behalf of the owner.": (True, 0),
+    f"Approved by a seat under mandate {CID} and mandate {CID + 1}.": (True, 2),
+}
+GRANTS = ("live", "expired_since_review", "expired", "revoked", "agent_posted", "edited", "impostor",
+          "other_issue", "not_yet", "absent")
+SCOPES = ("all", "code-owned", "budget-raise")
+PATHS = {"CLAUDE.md": "policy", "tools/policy/budget_raise_gate.py": "code-owned", "docs/x.md": "free"}
+EARLIER = (None, "APPROVED", "CHANGES_REQUESTED")
+
+
+def mandate_corpus(mod, tree):
+    now = datetime.datetime.now(datetime.timezone.utc)
+
+    def at(minutes):
+        return (now + datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def grant(kind, scope):
+        since, until = (60 if kind == "not_yet" else -600), {"expired": -300, "expired_since_review": -5}.get(kind, 600)
+        user = dict(zip(("login", "id", "type"), OWNER))
+        return {"id": CID, "user": {**user, "id": 5} if kind == "impostor" else user,
+                "issue_url": "https://api.github.com/repos/tvofi/heatpump_optimizer/issues/" + ("7" if kind == "other_issue" else "3394"),
+                "created_at": at(-600), "updated_at": at(-500 if kind == "edited" else -600),
+                "body": f"MANDATE: agents may approve as tvofi, scope {scope}, from {at(since)} until {at(until)}"
+                        + ("\nPosted by the orchestrator." if kind == "agent_posted" else "")}
+
+    n = unowed = refused = 0
+    for (text, (agent, cited)), kind, scope, (path, cls), earlier, app in itertools.product(
+            TEXTS.items(), GRANTS, SCOPES, PATHS.items(), EARLIER, (False, True)):
+        n += 1
+        reviews = [review(*APP)] if app else []
+        # The owner's own earlier review: an approval of an older commit, or a change request at the head.
+        if earlier:
+            reviews.append({**review(*OWNER, state=earlier, commit=HEAD if earlier == "CHANGES_REQUESTED" else "e" * 40),
+                            "body": "mine", "submitted_at": at(-90)})
+        reviews.append({**review(*OWNER), "body": text, "submitted_at": at(-60)})
+        thread = [{"id": CID + 5, "user": dict(zip(("login", "id", "type"), OWNER)), "body": f"revoked: mandate {CID}"}] if kind == "revoked" else []
+
+        def run(argv, cwd=None, stdin=None, reviews=reviews, kind=kind, scope=scope, path=path, thread=thread):
+            cmd = " ".join(argv)
+            if "/reviews" in cmd:
+                return 0, json.dumps(reviews), ""
+            if "/files" in cmd:
+                return 0, json.dumps([{"filename": path}]), ""
+            if "/issues/comments/" in cmd:
+                return (1, "", "HTTP 404") if kind == "absent" else (0, json.dumps(grant(kind, scope)), "")
+            if "/comments" in cmd:
+                return 0, json.dumps(thread), ""
+            return 0, "/CLAUDE.md @tvofi\n/tools/policy/ @tvofi\n", ""
+
+        by_owner = not agent
+        by_agent = (agent and cited == 1 and kind == "live"
+                    and scope in (("all",) if cls == "policy" else ("all", "code-owned")))
+        blocked = agent and earlier == "CHANGES_REQUESTED"
+        owed = not blocked and (by_owner or by_agent or (app and cls == "free"))
+        try:
+            mod.check_reviews("tvofi/heatpump_optimizer", 1, HEAD, tree, run_fn=run)
+            admitted = True
+        except SystemExit:
+            admitted = False
+        unowed += admitted and not owed
+        refused += owed and not admitted
+    print(f"RESULT mandate_corpus={n}")
+    print(f"RESULT mandate_admitted_unowed={unowed}")
+    print(f"RESULT mandate_refused_owed={refused}")
 
 
 def git(cwd, *args):
@@ -161,6 +243,7 @@ def main() -> int:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     corpus(mod, tree)
+    mandate_corpus(mod, tree)
     print(f"RESULT stale_main={stale(mod, tree, 'docs/owned.md', False)}")
     print(f"RESULT current_main={stale(mod, tree, 'docs/owned.md', True)}")
     print(f"RESULT unowned_path={stale(mod, tree, 'docs/free.md', False)}")

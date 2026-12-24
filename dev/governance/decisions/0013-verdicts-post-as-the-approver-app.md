@@ -32,10 +32,9 @@ The owner's ruling of 2026-09-24, in two parts:
 
 What stays from 0011:
 
-- **A verdict never posts as the author App** (#1233's defect: GitHub refuses
-  an author's approval of its own pull request, and an author-App verdict
-  blurs which identity owes the review). `app_comment.sh` reads only the
-  approver's key files; both scripts' self-tests refuse the author App.
+- **The author-App verdict prohibition (`0011`, #1233).** `app_comment.sh`
+  reads only the approver's key files; both scripts' self-tests refuse the
+  author App.
 - **Merges and closes stay `tvofi`'s.** The ruling names verdicts and
   approvals only, and nothing in the record moves the merge: the
   orchestrator merges with `--match-head-commit` as `tvofi` (orchestrator.md
@@ -122,7 +121,10 @@ second pull request's CODEOWNERS, 6 of those 17 would touch no owned path.
   13 touched a budget file and no owned path.
 - An instrument's own self-test now fails a non-required job; `pr-contract`
   still makes the body answer that red, so it is not silent, but it no
-  longer blocks a merge by itself.
+  longer blocks a merge by itself. *(Amended 2026-11-07: see
+  `dev/governance/rules/defect-root-cause.md`, "Enforcement", and
+  `dev/governance/roles/fix-review.md` step 11 for owed reds and blocking
+  selected `instrument-self-tests` steps.)*
 - `docs/decisions/` is `@tvofi`'s; this record needs the owner's approving
   review before it merges.
 
@@ -145,13 +147,13 @@ routine.
   count as a raise. With no raise it passes. With one, it passes only when
   `tvofi`'s latest decisive review, read from the API at run time, is APPROVED
   on the head SHA; it re-runs on `pull_request_review`.
-- **Its stale red re-runs itself.** `.github/workflows/budget-raise-gate-rerun.yml`
-  runs on `workflow_run` from the default branch: when a `pull_request_review`
-  run of the gate passes, it re-runs the newest red `pull_request` run at the
-  same head (`budget_raise_gate.py --rerun-stale`). It holds `actions: write`
-  and `contents: read`, checks out the default branch's commit, restores the
-  program from it and runs it under `python3 -I`; it writes no verdict, and a
-  re-run re-grades from nothing.
+- **Its stale red re-runs itself.** *(Retired 2026-10-23:
+  `.github/workflows/budget-raise-gate-rerun.yml` was deleted at commit `5416c02241`
+  and `budget_raise_gate.py --rerun-stale` retired into `tools/ci/gate.py`
+  `--sweep`; `tools/policy/budget_raise_gate.py` documents the live path.)*
+  Originally it ran on `workflow_run` from the default branch with
+  `actions: write` and `contents: read`, checking out the default branch's
+  commit to re-grade from nothing.
 - **Pinned, not owned**, on the pattern above: its one job restores
   `.claude/workflows/*.py` from the base before anything else runs, and runs
   the program under `python3 -I`. Its workflow file stays owned with the rest
@@ -304,9 +306,9 @@ exclusively permittible and possible during a valid mandate."
   A payment that games the score, or worsens it, does not count; nor does
   deleting working functionality (`CLAUDE.md` rule 2). For a prose cap the
   payments are also `ratchet-budgets.md` step 1's cuts.
-- **What the pull request records.** Its body carries `## Raise justification`:
-  a `Payments tried:` line naming each payment and why it was not taken, and
-  the `Architecture score: dS <n> <verdict>` line `score.py` printed for it.
+- **What the pull request records.** `## Raise justification` as required by
+  `CLAUDE.md` rule 2; `tools/policy/budget_raise_gate.py` (`justification`)
+  owns the exact headings and lines.
 - **What the gate checks.** `budget_raise_gate.py` (`justification`) refuses a
   mandated approval when that section, its `Payments tried:` line or a score
   line is missing, or the body cannot be read. It checks the shape; the fix
