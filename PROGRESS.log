@@ -8,3 +8,4 @@
 1798125407 INBOX acked through 1
 1798125568 CKPT NOTE 1 done: C29 closes the draw_range.update_floor false count (2 -> 0 today, pin unchanged); corpus re-measure restarted with it snapshot 2a99ccc323ca
 1798125662 HB alive
+1798126230 CKPT 45 corpus verdicts unmoved; head checks 18/18; fold built; live calibration and planned moves running snapshot 4dd67db6355e
