@@ -3,3 +3,4 @@
 1798131779 CKPT census at ef96c477: clone 99, rule 67; prototyping owners snapshot c654c17d990f
 1798131992 CKPT prototype: clone 99->47, rule 67->14; suites running
 1798132314 HB alive
+1798132434 CKPT equivalence sweep 1515 compared, 0 different; score and suites running snapshot 461cb72b32b3
