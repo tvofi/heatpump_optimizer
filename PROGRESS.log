@@ -45,3 +45,4 @@
 1798117482 INBOX acked through 6
 1798117511 HB CMD 5/6 read: repairing last-command-overrun first
 1798117815 HB alive
+1798117868 CKPT last-command-overrun repaired, red then green in a real coordinator for every kind at 60/90/120 snapshot 826a03e92dd1
