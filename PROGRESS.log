@@ -4,3 +4,4 @@
 1798097947 CKPT whole-test driver started (structure, run.sh, closures, mutation/stress, policy, instrument self-tests, wave-script); RESULT publishes per stage to ciproxy/regret-installs-c93e0369 snapshot 51deb89ecdf2
 1798098333 HB alive
 1798098937 HB alive
+1798098943 INBOX acked through 2
