@@ -13,7 +13,7 @@ merge=2fe79093432cf86623306e920733148af9f69fef
 - rc=0  tests/structure.py  (log: logs/002.log)
 - rc=0  tests/class_ratchet.py  (log: logs/003.log)
 - rc=0  closures derive (record-only, Linux, ci.yml closures job)  (log: logs/004.log)
-- NOT RUN  closures check (under-approximation)
+- rc=0  closures check (under-approximation)  (log: logs/005.log)
 - NOT RUN  coverage measure (coverage job, fast arm, all scripts)
 - NOT RUN  tests/mutation_table.py --base origin/main --max 0
 - NOT RUN  instrument self-test 00: if test -f .claude/workflows/fragments_sync.mjs; then node .claude/workflows/fragments_syn
