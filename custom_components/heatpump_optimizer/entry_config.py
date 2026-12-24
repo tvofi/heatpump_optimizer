@@ -15,7 +15,6 @@ schedule, the topology).
 """
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable, Container, Iterator, Mapping
 from dataclasses import dataclass, field, fields
 from types import MappingProxyType
@@ -26,8 +25,6 @@ from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float
 from .plan_step import PLAN_STEP_MINUTES
 from .zone_groups import ZoneGroupSpec, validate_zone_groups_payload
-
-_LOGGER = logging.getLogger(__name__)
 
 Parse = Callable[[Any, Any], Any]
 
@@ -97,19 +94,29 @@ def _entities(value: Any, default: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(str(item) for item in value if item) if isinstance(value, (list, tuple)) else ()
 
 
+def _read_zone_groups(value: Any) -> tuple[tuple[ZoneGroupSpec, ...], str | None]:
+    """The stored zone groups, or () and the reason the list is refused."""
+    if value in (None, [], ()):
+        return (), None
+    try:
+        return validate_zone_groups_payload(value), None
+    except ValueError as err:
+        return (), str(err)
+
+
 def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGroupSpec, ...]:
     """The stored zone groups; () where none is stored, or where the list is refused.
 
     () is the house its other settings describe, one zone or two floors. The
-    refused list stays in ``raw`` as stored.
+    refused list stays in ``raw`` as stored. An entry is parsed many times a
+    cycle, so the parse is silent: setup reports ``zone_groups_refusal``.
     """
-    if value in (None, [], ()):
-        return ()
-    try:
-        return validate_zone_groups_payload(value)
-    except ValueError as err:
-        _LOGGER.warning("The stored zone groups are not used, the house is read from its other settings: %s", err)
-        return ()
+    return _read_zone_groups(value)[0]
+
+
+def zone_groups_refusal(stored: Mapping[str, Any]) -> str | None:
+    """Why the zone groups in ``stored`` are not used, or None where they are or none is stored."""
+    return _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))[1]
 
 
 def _spec(value: Any, default: str) -> str:

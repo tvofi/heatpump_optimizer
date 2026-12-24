@@ -4515,22 +4515,25 @@ R.check("a settings reset and its undo keep the groups in the options as stored,
         and _zg_undone is not None and _zg_undone[1].get("zone_groups") == _zg_house(), str(_zg_reset))
 
 
-def _zg_logged(stored):
-    """(the parsed groups, the warnings) of an entry storing ``stored``."""
-    lines = []
-    handler = _zg_logging.Handler()
+def _zg_read(stored):
+    """(the parsed groups, the refusal setup reports, the records logged) of an entry storing ``stored``, parsed three times."""
+    entry, lines = {_in_const.CONF_ZONE_GROUPS: stored}, []
+    handler, package = _zg_logging.Handler(), _zg_logging.getLogger("heatpump_optimizer")
     handler.emit = lambda record: lines.append(record.getMessage())
-    _br_ec._LOGGER.addHandler(handler)
+    package.addHandler(handler)
     try:
-        return _br_ec.EntryConfig.from_mapping({_in_const.CONF_ZONE_GROUPS: stored}).zone_groups, lines
+        parsed = {_br_ec.EntryConfig.from_mapping(entry).zone_groups for _ in range(3)}
+        return parsed, _br_ec.zone_groups_refusal(entry), lines
     finally:
-        _br_ec._LOGGER.removeHandler(handler)
+        package.removeHandler(handler)
 
 
-_zg_bad = _zg_logged(_zg_with(emitter_kind="ceiling"))
-R.check("a stored list the reader refuses reads as no groups, with the reason logged; an absent one logs nothing",
-        _zg_bad[0] == () and len(_zg_bad[1]) == 1 and "zone group 1: emitter_kind" in _zg_bad[1][0]
-        and _zg_logged(None) == _zg_logged([]) == ((), []) and len(_zg_logged({})[1]) == 1, str(_zg_bad))
+_zg_bad = _zg_read(_zg_with(emitter_kind="ceiling"))
+R.check("a stored list the reader refuses reads as no groups and names its reason, and no parse logs; "
+        "null control, an absent, an empty and a valid list have no reason",
+        _zg_bad[0] == {()} and "zone group 1: emitter_kind" in (_zg_bad[1] or "") and _zg_bad[2] == []
+        and _zg_read({})[1] is not None and _zg_read(None) == _zg_read([]) == ({()}, None, [])
+        and _br_ec.zone_groups_refusal({}) is None and _zg_read(_zg_house()) == ({_zg_groups}, None, []), str(_zg_bad))
 
 # -- the conductance matrix --------------------------------------------------
 _zg_g = _zg.build_inter_zone_matrix(_zg_groups)

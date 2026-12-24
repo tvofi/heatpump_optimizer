@@ -32,7 +32,8 @@ from .const import (
     CONFIG_ENTRY_VERSION,
     DOMAIN,
 )
-from .entry_config import EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers
+from .entry_config import EntryConfig, choice_repairs, number_repairs, placed, repaired_numbers, zone_groups_refusal
+from .log_latch import log_held
 
 # Bound here, not loaded lazily. Home Assistant 2026 evaluates
 # ``async_setup_entry``'s annotations with ``get_type_hints``, which looks
@@ -292,6 +293,9 @@ async def async_setup_entry(
     # dropped when the stamp is older than one update interval. Otherwise the
     # first refresh republishes it instantly.
     config = {**entry.data, **entry.options}
+    refusal = zone_groups_refusal(config)
+    log_held(entry, "zone_groups_refused", refusal is not None,
+             "The stored zone groups are not used, the house is read from its other settings: %s", refusal)
     handover = _take_fresh_handover(
         hass, entry.entry_id, _handover_interval_minutes(config)
     )
