@@ -1,0 +1,1 @@
+{"site": "custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF", "driver": "tests/typing_ruler.py", "seconds": 26.2, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
