@@ -19,6 +19,11 @@
     "old": "    return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return chosen == FREQ_MODE_CONTROL or declared_modulation(config) is False`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=8."
   },
+  "custom_components/heatpump_optimizer/issues.py:create_issue GUARD_OFF deba3bb5": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if entry_id is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=4."
+  },
   "custom_components/heatpump_optimizer/quiet_windows.py:_hot_water_week RETURN_DEL 5a5f9bef": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return [sorted(windows_for_day(weekly, day, flat, day_overrides=overrides)) for day in range(7)]",

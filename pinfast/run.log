@@ -68,3 +68,5 @@
 17:22:39 KILLED custom_components/heatpump_optimizer/zone_groups.py:191 GUARD_OFF by tests/features_inputs.py (45s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
 17:24:00 harmless comment under tests/config_flow_steps.py: LIVES 43s
 17:24:00 KILLED custom_components/heatpump_optimizer/settings_index.py:154 GUARD_OFF by tests/config_flow_steps.py (38s): a stored value out of range is named by label and by the range declared, not widened; a range is written as both ends, one end, options, or not at all
+17:27:10 harmless comment under tests/features_surface.py: LIVES 87s
+17:27:10 KILLED custom_components/heatpump_optimizer/issues.py:48 GUARD_OFF by tests/features_surface.py (106s): D6-s6-03: an entry's release clears each notice it holds that a restart would drop, and keeps the persistent one; another entry's release clears none of them; D
