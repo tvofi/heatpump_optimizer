@@ -1,0 +1,5 @@
+budget_raise_gate.raises_between, merge base 957fc661, 11 budget files read:
+  5a7fd4e2: 1 raise, features_frozen_budgets.json spans
+  2d2ca932: 0 raises
+features_freeze.py --check at 2d2ca932: FEATURES FREEZE: HOLDS (0 refusal(s)), rc=0
+tests/features.py at 2d2ca932: 106186 lines
