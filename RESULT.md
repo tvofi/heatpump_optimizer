@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-16 site(s): 15 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 10 min on 4 workers.
+16 site(s): 15 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 14 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP -- killed by tests/typing_ruler.py: errors did not grow; by_code[arg-type] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF -- killed by tests/typing_ruler.py: errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -24,7 +24,7 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:230 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:260 CMP_BOUND -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:260 CMP_BOUND -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:300 BOOLOP -- killed by tests/features_inputs.py: null control: the same payloads on the rules' own edges are admitted; a save refuses a circuit around the valve beside a wood tank; null con
-OPEN custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 27 
+OPEN custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 26 
 
-still running: base tests/features.py for 9 min; custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/features.py for 4 min; custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/features_plan.py for 4 min; custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/boost_drift_replay.py for 4 min
+still running: base tests/features.py for 14 min; custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/features.py for 8 min; custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP tests/features_plan.py for 8 min; base tests/boost_drift_replay.py for 4 min
 VERDICT: INCOMPLETE
