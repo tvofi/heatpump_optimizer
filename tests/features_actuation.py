@@ -3967,6 +3967,7 @@ R.check(
 
 # D6-s1-88, D6-s11-10: an experiment runs on its own interval, never longer than the configured one.
 import copy as _xi_copy  # noqa: E402
+import inspect as _xi_inspect  # noqa: E402
 from unittest import mock as _xi_mock  # noqa: E402
 
 import plants as _xi_pl  # noqa: E402
@@ -3974,6 +3975,13 @@ from heatpump_optimizer import coordinator as _xi_co  # noqa: E402
 from heatpump_optimizer import early_cutoff as _xi_ec  # noqa: E402
 
 _XI_ALL = (10, 15, 20, 25, 30, 35, 45, 60, 90, 95, 120)
+
+
+def _xi_ahead(s, minutes, now):
+    """Minutes to the next update as the coordinator's scheduler asks ``s`` for them."""
+    if not hasattr(s, "interval_in_force"):
+        return minutes
+    return s.interval_in_force(minutes, now) if "now" in _xi_inspect.signature(s.interval_in_force).parameters else s.interval_in_force(minutes)
 
 
 def _xi_run(minutes, sweep, at=_SW_T0, house=_SW_HEAVY, late=5):
@@ -3988,27 +3996,25 @@ def _xi_run(minutes, sweep, at=_SW_T0, house=_SW_HEAVY, late=5):
         steps = [now + timedelta(minutes=15 * k) for k in range(96)]
         horizon = np.array([0.1 if t.hour >= 23 or t.hour < 5 else 0.3 for t in steps])
         kw = s.step(now, 21.0, 2.0, 0.1 if night else 0.3, horizon, 482, 4.0, cop=3.0, plan_power_kw=2.0, house=house)
-        ahead = s.interval_in_force(float(minutes)) if hasattr(s, "interval_in_force") else minutes
+        ahead = _xi_ahead(s, float(minutes), now)
         if kw is not None:
             out.append((now, kw, ahead))
         now += timedelta(minutes=ahead, seconds=late)
         if not s.active:
             break
-    # The last command stands until the update after it, which the ended experiment leaves to the configured interval;
-    # the coordinator's scheduler reads it the same way.
     return out, s
 
 
 def _xi_level_minutes(minutes):
-    """Minutes from each sweep level's first command to the next level's, the levels commanded, and the text."""
+    """Minutes each sweep level stands, the last one to the update after it; the levels commanded; and the text."""
     out, s = _xi_run(minutes, True)
-    firsts = [t for i, (t, kw, _a) in enumerate(out) if i == 0 or kw != out[i - 1][1]]
-    return [round((b - a).total_seconds() / 60.0) for a, b in zip(firsts, firsts[1:])], len(firsts), s.result.reason
+    firsts = [t for i, (t, kw, _a) in enumerate(out) if i == 0 or kw != out[i - 1][1]] + [out[-1][0] + timedelta(minutes=out[-1][2])]
+    return [round((b - a).total_seconds() / 60.0) for a, b in zip(firsts, firsts[1:])], len(firsts) - 1, s.result.reason
 
 
 _xi_sweep = {m: _xi_level_minutes(m) for m in _XI_ALL}
-R.check("D6-s1-88: at every interval from 10 to 120 min a sweep commands its five levels half an hour apart, and says five of five",
-        all(gaps == [30] * 4 and n == 5 and why.startswith("power-response sweep held 5 of 5 levels") for gaps, n, why in _xi_sweep.values()),
+R.check("D6-s1-88: at every interval from 10 to 120 min each of a sweep's five levels stands half an hour, the last one too, and it says five of five",
+        all(gaps == [30] * 5 and n == 5 and why.startswith("power-response sweep held 5 of 5 levels") for gaps, n, why in _xi_sweep.values()),
         f"{ {m: v[:2] for m, v in _xi_sweep.items()} }")
 _xi_twice = _xi_run(30, True)[1]
 _xi_twice.last_attempt = None
@@ -4026,6 +4032,14 @@ R.check("... the interval in force is the longest of 10, 15 and 30 min not above
         and all(_sw_sid.experiment_interval(120.0, p) == 120.0 for p in (
             _sw_sid.PHASE_ARMED, _sw_sid.PHASE_DONE, _sw_sid.PHASE_ABORTED, _sw_sid.PHASE_IDLE)), f"{_xi_force}")
 
+_xi_cmd = _sw_sid.SystemIdentification(_sw_cfg())
+_xi_never = _xi_ahead(_xi_cmd, 120.0, _SW_T0)
+_xi_cmd._commanded_at, _xi_cmd.phase = _SW_T0, _sw_sid.PHASE_DONE
+_xi_stands = [_xi_ahead(_xi_cmd, m, _SW_T0 + timedelta(seconds=s)) for m, s in ((120.0, 0), (120.0, 1799), (120.0, 1800), (120.0, -1), (20.0, 899), (20.0, 900))]
+R.check("... the command an experiment ended on stands one interval of it, a re-run inside that included; null control, from then on, "
+        "before any command, and by a clock set back, the configured interval holds",
+        _xi_never == 120.0 and _xi_stands == [30.0, 30.0, 120.0, 120.0, 15.0, 20.0], f"{_xi_never} {_xi_stands}")
+
 
 def _xi_probe(minutes, hour):
     """(hours commanded, hours sized, the last command's end, text) of a probe armed at ``hour``; None where it never commands."""
@@ -4033,8 +4047,7 @@ def _xi_probe(minutes, hour):
     out, s = _xi_run(minutes, False, at=_SW_T0.replace(hour=hour) + timedelta(days=day), late=0)
     if not out:
         return s.phase, s.held
-    step = (out[1][0] - out[0][0]) if len(out) > 1 else timedelta(minutes=minutes)
-    end = out[-1][0] + step
+    end = out[-1][0] + timedelta(minutes=out[-1][2])
     return (end - out[0][0]).total_seconds() / 3600.0, s._step_hours, (end.hour * 60 + end.minute) <= 300, s.result.reason
 
 
@@ -4074,9 +4087,10 @@ async def _xi_once(*args, _solve=_xi_co._await_optimize, **kwargs):
     return _xi_copy.deepcopy(_xi_plan[0])
 
 
-def _xi_live(minutes, how):
+def _xi_live(minutes, how, kind="fit", commands=None):
     """A real coordinator through settle, step and ``how`` (finish, abort, freeze), each cycle 5 s after the one it asks for.
 
+    ``kind`` is the experiment; ``commands`` collects (start, kW, minutes to the next cycle) of each command it gave.
     Returns the intervals it asked for while the experiment ran and the count of reader values that differ from them. Then
     the quiet days credited over the days elapsed, and the shortened cycles that filed a next-room temperature. Last, the
     final interval and the cycles with a cut-off end."""
@@ -4104,16 +4118,20 @@ def _xi_live(minutes, how):
                 hass.states.set(e, st)
             sid = c._sysid
             if i == 0:
-                sid.arm(now, c._thermal_params, 0)
+                sid.arm(now, c._thermal_params, 0 if kind == "fit" else 482, None if kind == "fit" else _mr_dr.DrawRange(),
+                        sweep=_SW_LEVELS if kind == "power_sweep" else None)
             if how == "abort" and sid.phase == _sw_sid.PHASE_STEP:
                 sid.abort("test")
             credit.clear()
+            given.clear()
             frozen = how == "freeze" and sid.phase == _sw_sid.PHASE_STEP
             with _xi_mock.patch.object(_sw_sid, "hold_reason", (lambda *a, **k: "frozen") if frozen else _sw_sid.hold_reason):
                 data = await c._async_update_data()
             ahead = c.update_interval.total_seconds() / 60.0
+            if commands is not None:
+                commands.extend((now, kw, ahead) for kw in given)
             running = sid.phase in (_sw_sid.PHASE_SETTLING, _sw_sid.PHASE_STEP, _sw_sid.PHASE_RELAX)
-            if running:
+            if running or given:
                 asked.add(ahead)
             cut = _xi_ec.state_for(c).cycle_end
             cuts += cut is not None
@@ -4128,7 +4146,10 @@ def _xi_live(minutes, how):
                 break
         return ahead
 
+    given, real = [], _sw_sid.override_action
     with _xi_mock.patch.object(_sw_sid.SystemIdentification, "_unadoptable", lambda *a, **k: None), \
+            _xi_mock.patch.object(_sw_sid, "sweep_hold_reason", lambda *a, **k: None), \
+            _xi_mock.patch.object(_sw_sid, "override_action", lambda action, kw, *a: given.append(kw) or real(action, kw, *a)), \
             _xi_mock.patch.object(_xi_co, "_await_optimize", _xi_once):
         try:
             _ca_dt.DEFAULT_TIME_ZONE = UTC
@@ -4144,6 +4165,21 @@ R.check("D6-s1-88, driven: at 120 min the coordinator updates every 30 min while
         "aborted or is frozen; the published next update, the cut-off's cycle end and the quiet credit all say so, the credits sum "
         "to the time elapsed, and no next-room temperature is filed for a shortened cycle",
         all(v[0] == {30.0} and v[1] == 0 and 0.98 <= v[2] <= 1.0 and v[3:5] == (0, 120.0) and v[5] > 6 for v in _xi_120.values()), f"{_xi_120}")
+
+
+def _xi_stood(minutes, kind):
+    """(minutes each command of a finished ``kind`` stood, whether the last ends in the cheap night) at a ``minutes`` interval."""
+    given = []
+    _xi_live(minutes, "finish", kind, given)
+    end = given[-1][0] + timedelta(minutes=given[-1][2])
+    return [a for _t, _kw, a in given], end.hour * 60 + end.minute <= 360
+
+
+_xi_kinds = {(m, k): _xi_stood(m, k) for m in (30, 60, 90, 120) for k in ("fit", "ceiling_probe", "power_sweep")}
+R.check("D6-s1-88, driven: the last command of every experiment kind stands half an hour like the others at 60, 90 and 120 min, so each "
+        "commands as long as at 30 min, the null control, and none runs past the cheap night",
+        all(stood == [30.0] * len(stood) == _xi_kinds[30, k][0] and len(stood) > 1 and inside for (_m, k), (stood, inside) in _xi_kinds.items()),
+        f"{ {k: (len(v[0]), v[0][-1:], v[1]) for k, v in _xi_kinds.items()} }")
 _xi_30 = _xi_live(30, "finish")
 R.check("... null control, at 30 min nothing shortens", _xi_30[0] == {30.0} and _xi_30[1] == 0 and _xi_30[4] == 30.0, f"{_xi_30}")
 
