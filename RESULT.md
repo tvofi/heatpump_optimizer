@@ -22,7 +22,7 @@ features_cycle rc=0 (1 s, logs/013.log)
 features_dhw rc=0 (0 s, logs/014.log)
 features_inputs rc=0 (36 s, logs/015.log)
 features_model rc=0 (102 s, logs/016.log)
-features_plan: NOT RUN to its end yet: running for 3 min, last line: ok   clamped caps K1 (combi DHW store): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+features_plan: NOT RUN
 features_surface: NOT RUN
 entities: NOT RUN
 guard_pins: NOT RUN
@@ -72,5 +72,6 @@ wave-script rc=0 (5 of 5 steps)
     FAIL hb:changed_save  [max gap 1000.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True)]
     and 20 more FAIL lines, all in logs/010.log
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
+The script was ended from outside; what is marked NOT RUN did not run.
 REASON: run.sh rc=1: FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach'
-VERDICT: INCOMPLETE
+VERDICT: FAIL
