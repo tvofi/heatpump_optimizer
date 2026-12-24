@@ -3924,7 +3924,7 @@ def _p2_match_defrost_decides(n, parents):
 
 _P2_STAMPS = {"last_updated", "last_changed", "last_reported"}
 #: The cycle path: where a fenced step's direct call is an unfenced sibling.
-_P2_CYCLE = {"_async_update_data", "async_run_optimization", "_apply_action"}
+_P2_CYCLE = {"_async_update_data", "async_run_optimization", "_apply_action", "_async_step_tail"}
 #: Every step the cycle fences at this tree (#1644, F1.3's carry): a step
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
@@ -3933,13 +3933,17 @@ _P2_FENCED = {
     "self._command_frequency", "self._maybe_refresh_price_tile",
     "self._maybe_run_fuse_advisor", "self._record_accuracy",
     "self._record_quiet_comfort_period", "self._track_realised_peak",
+    "early_cutoff.arm", "room_record.async_note_and_refresh",
+    "self._command_valve_target", "self._legionella.follower.async_follow",
+    "self._legionella.follower.async_follow_missed", "self.async_publish_current_action",
 }
 
 
 def _p2_fence_args(source):
     """The callee each ``_best_effort_cycle_step`` call fences, as written:
     a bound method, the method a ``partial`` binds (#1736 hands the solve's
-    record to two steps that way), or the call inside a lambda."""
+    record to two steps that way), or the call a lambda's body is (never the
+    calls that build its arguments)."""
     out = set()
     for n in ast.walk(ast.parse(source)):
         if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "_best_effort_cycle_step" \
@@ -3948,6 +3952,8 @@ def _p2_fence_args(source):
             if isinstance(arg, ast.Call) and arg.args and ast.unparse(arg.func) in (
                     "partial", "functools.partial"):
                 arg = arg.args[0]
+            if isinstance(arg, ast.Lambda) and isinstance(arg.body, ast.Call):
+                arg = arg.body.func
             heads = [arg] if isinstance(arg, ast.Attribute) else [
                 c.func for c in ast.walk(arg) if isinstance(c, ast.Call)]
             out |= {ast.unparse(h) for h in heads}
@@ -4818,6 +4824,12 @@ def _p2_fails(rows):
 _P2_SOURCES = {p.name: p.read_text() for p in sorted(ROOT.glob("*.py"))}
 _P2_REGISTRY = _p2_registry(_P2_SOURCES)
 _p2_rows = _p2_scan(_P2_SOURCES, _P2_REGISTRY)
+_p2_fenced_found = _p2_fence_args(_P2_SOURCES["coordinator.py"])
+R.check(
+    "P2 owners: the steps the coordinator fences are exactly _P2_FENCED, so a new fence is listed",
+    _p2_fenced_found == _P2_FENCED,
+    f"unlisted={sorted(_p2_fenced_found - _P2_FENCED)} unfenced={sorted(_P2_FENCED - _p2_fenced_found)}",
+)
 for _p2_fact, _p2_hits, _p2_stray, _p2_missing, _p2_stale, _p2_dead in _p2_rows:
     R.check(
         f"P2 owners: {_p2_fact} is decided only by its owner or a dispositioned "
@@ -4913,6 +4925,43 @@ _P2_PLANTS["scenario_stat_unit_scale"] = (
     "\n\ndef _p2_plant(v, u):\n"
     "    return v * 0.001 if u == 'Wh' else v\n"
 )
+_P2_PLANTS.update({
+    fact: f"\n\ndef _p2_plant({args}):\n    {body}\n"
+    for fact, args, body in (
+        ("killed_worker_reap", "worker",
+         "worker.wait()"),
+        ("entry_key_placement", "hass, entry",
+         "hass.config_entries.async_update_entry(entry, data={})"),
+        ("planned_split", "row",
+         "return float(row.get('space_power') or 0.0)"),
+        ("loss_residual_gate", "r",
+         "return r > HOUSE_LOSS_MAX_RESIDUAL"),
+        ("sensor_trajectory", "two_zone, res",
+         "return two_zone and res.upper_temp_trajectory"),
+        ("billed_window_pad", "n, billed",
+         "return np.ones(n - billed.size)"),
+        ("plan_window_count", "n",
+         "return metering_windows(np.zeros(n)).size"),
+        ("evidence_attributes", "self, attrs",
+         "attrs['waiting_for'] = self._waiting_for"),
+        ("ranked_peak_lists", "ranked",
+         "return [kw for kw, _ in ranked]"),
+        ("window_partition", "window_minutes, dt_hours",
+         "return round(window_minutes / max(dt_hours * 60, 1))"),
+        ("window_starts_walk", "t",
+         "return t if t is None else t.astimezone(timezone.utc)"),
+        ("water_heat_capacity", "litres",
+         "return litres * 4.186"),
+        ("naive_instant_zone", "t",
+         "return t.replace(tzinfo=timezone.utc)"),
+        ("evidence_cap", "evidence",
+         "del evidence[:-6]"),
+        ("stored_instant_decode", "text",
+         "return datetime.fromisoformat(text)"),
+        ("elapsed_seconds_owner", "now, then",
+         "return (now - then).total_seconds()"),
+    )
+})
 # D8-s1-01's rule reads three spellings of the channel line; the plant above
 # is the renamed one. The literal and a second module-level constant are each
 # their own plant, and each must fail alone.
@@ -4937,6 +4986,11 @@ R.check(
     all(_p2_channel_planted.values()),
     f"{_p2_channel_planted}",
 )
+#: Planted outside _P2_PLANTS: _p2_unfenced below removes a fence from the source.
+_P2_PLANTED_ELSEWHERE = {"fenced_cycle_step"}
+_p2_unplanted = sorted({e["fact"] for e in _P2_REGISTRY} - set(_P2_PLANTS) - _P2_PLANTED_ELSEWHERE)
+R.check("P2 owners: every registry fact has a null-control plant",
+        not _p2_unplanted, f"unplanted={_p2_unplanted}")
 _p2_planted = {
     fact: _p2_fails(_p2_scan(
         {**_P2_SOURCES, "topology.py": _P2_SOURCES["topology.py"] + plant}, _P2_REGISTRY))
@@ -25240,12 +25294,17 @@ R.check(
     and "tests/entities.py" in _HF_PLAN["run"],
     f"{_HF_CASE}; select mode={_HF_PLAN['mode']} run={_HF_PLAN['run']}",
 )
+# The universe is the directory, so a workflow GATE_FILES newly accepts is seen.
+_GATE_WORKFLOWS = {"ci.yml", "gate-sweep.yml", "nightly.yml", "tests.yml"}
+_WF_ALL = {p.name: f".github/workflows/{p.name}"
+           for p in (_closure.ROOT / ".github" / "workflows").glob("*.yml")}
+_WF_GATE = {n for n, _wf in _WF_ALL.items() if _closure.is_gate_file(_wf)}
+_WF_FULL = sorted(n for n, _wf in _WF_ALL.items()
+                  if n not in _GATE_WORKFLOWS and _closure.affected([_wf])["case"] == "full")
 R.check(
-    "and no non-gate workflow forces the FULL suite, whatever else it does",
-    all(_closure.affected([_wf])["case"] != "full"
-        for _wf in [*_NON_GATE_WORKFLOWS, _GOV_WF, _REL_WF]),
-    str({_wf: _closure.affected([_wf])["case"]
-         for _wf in [*_NON_GATE_WORKFLOWS, _GOV_WF, _REL_WF]}),
+    "and the gate workflows are exactly these, and no other workflow forces the FULL suite",
+    _WF_GATE == _GATE_WORKFLOWS and not _WF_FULL,
+    f"gate={sorted(_WF_GATE)} full={_WF_FULL}",
 )
 
 # --- the Marketplace validators on a clock (#2965 C5) -----------------------
@@ -31422,12 +31481,12 @@ R.check(
 )
 
 # HEAT_PUMP_ACTION_STATES is the one option list with no production constant
-# behind it -- the four producers write their mode as a string literal -- so
+# behind it -- its producers write their mode as a string literal -- so
 # comparing _attr_options to it would be a check supplying the value it then
 # asserts. Derive the set from the producing SOURCE instead. Rule: inside the
-# four named producers, every ``mode = "<literal>"`` assignment and every
-# ``"mode": "<literal>"`` dict entry. A fifth producer, or a new branch in
-# these four, lands here as an option the list does not cover.
+# named producers, every ``mode = "<literal>"`` assignment and every
+# ``"mode": "<literal>"`` dict entry. A new branch there lands here as an option
+# the list does not cover; the census below refuses a producer not named here.
 _ACTION_PRODUCERS = {
     "optimizer.py": {"get_current_action", "_idle_action"},
     "coordinator.py": {"_fixed_mode_action", "_run_system_identification"},
@@ -31463,6 +31522,28 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                         and isinstance(_v.value, str)
                     ):
                         _emitted_modes.add(_v.value)
+# A pump action is a dict holding both "mode" and "heat_pump_on".
+_ACTION_SHAPED = {
+    (_p.name, _fn.name)
+    for _p in ROOT.rglob("*.py")
+    for _fn in ast.walk(ast.parse(_p.read_text()))
+    if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+    for _d in ast.walk(_fn)
+    if isinstance(_d, ast.Dict)
+    and {"mode", "heat_pump_on"} <= {getattr(_k, "value", None) for _k in _d.keys}
+}
+#: Holds the two keys without producing an action.
+_ACTION_NOT_PRODUCERS = {
+    ("debugger.py", "cycle_row"): "a recorder row copying the live action for the debug export",
+}
+_action_named = {(_f, _n) for _f, _names in _ACTION_PRODUCERS.items() for _n in _names}
+R.check(
+    "every function building a pump action is a named producer",
+    not (_ACTION_SHAPED - _action_named - set(_ACTION_NOT_PRODUCERS))
+    and set(_ACTION_NOT_PRODUCERS) <= _ACTION_SHAPED,
+    f"unnamed={sorted(_ACTION_SHAPED - _action_named - set(_ACTION_NOT_PRODUCERS))} "
+    f"stale={sorted(set(_ACTION_NOT_PRODUCERS) - _ACTION_SHAPED)}",
+)
 R.check(
     "the action options cover every mode its producers actually write",
     _emitted_modes and _emitted_modes <= set(const.HEAT_PUMP_ACTION_STATES),
@@ -40134,7 +40215,8 @@ R.check(
 # WHAT IT READS: the ref the restore comes from and the pathspec that names the
 # graders, so a step that dropped either token fails here -- a `git checkout`
 # with no ref restores the pull request's own copy and reads exactly like the
-# fix. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added
+# fix -- and every tracked program a later step runs must match a quoted
+# pathspec. WHAT IT CANNOT SEE, stated so nobody reads more into it: a grader added
 # as a MODULE beside `policy_lint.mjs` is a file the base does not have, so no
 # pathspec can restore it and this check passes while the corpus is graded by
 # the pull request's copy again. That residual, and the criteria files the pin
@@ -40154,6 +40236,28 @@ R.check(
     "Deleting the step reddens this check; without it the corpus, the Cursor "
     "rules and the fragment copies are all graded by the copy the pull request "
     "carries, which is #1403 (D11-02)",
+)
+
+_GOV_PD_STEPS = ["\n".join(_l for _l in _s.splitlines() if not _l.lstrip().startswith("#"))
+                 for _s in _GOV_PD.split("\n      - ")]
+_PD_AT = next((_i for _i, _s in enumerate(_GOV_PD_STEPS)
+               if "Restore the check source from the base commit" in _s), len(_GOV_PD_STEPS))
+_PD_SPECS = re.findall(r"'([^'\n]+)'", "".join(_GOV_PD_STEPS[_PD_AT:_PD_AT + 1]))
+_PD_RUN = re.findall(r"\b(?:node|bash|python3)\s+(?:-I\s+)?([\w./-]+\.(?:mjs|js|py|sh))",
+                     "\n".join(_GOV_PD_STEPS[_PD_AT + 1:]))
+
+
+def _pd_tracked(*specs):
+    return set(subprocess.run(["git", "ls-files", "-z", "--", *specs],
+                              capture_output=True, text=True, check=True).stdout.split("\0")) - {""}
+
+
+_PD_PROGRAMS = _pd_tracked(*_PD_RUN) if _PD_RUN else set()
+_PD_UNPINNED = sorted(_PD_PROGRAMS - (_pd_tracked(*_PD_SPECS) if _PD_SPECS else set()))
+R.check(
+    "and every tracked program `policy-docs` runs after the restore is one the restore covers",
+    _PD_PROGRAMS and not _PD_UNPINNED,
+    f"programs={len(_PD_PROGRAMS)} unmatched={_PD_UNPINNED}",
 )
 
 # --- the release lane's attestation grant and subject (#960, D11-07) ---------
@@ -45902,12 +46006,9 @@ R.check(
     and "no mutant was measured to a verdict" in _MUT_BRT_OUT[1][1],
     f"out={[(rc, txt.strip().splitlines()[-3:]) for rc, txt in _MUT_BRT_OUT]!r}",
 )
-# Wired, against the YAML: each caller passes a budget under its timeout, the
-# pull request's pin step only to a base program that has the flag.
+# Wired, against the YAML: each budget is under its job timeout, the pin step's
+# goes only to a base with the flag. The plan's is the shards', not its own.
 _MUT_BW_MISSING = [(j, w) for j, w in (
-    ("mutation-nightly", "--budget-minutes 270"),
-    ("mutation-ledger", "--budget-minutes 200"),
-    ("mutation-ledger-plan", "--budget-minutes 200"),
     ("mutation-pins", "&& budget=(--budget-minutes 260)"),
     ("mutation-pins", '"${budget[@]}" "${shard[@]}" 2>&1 | tee "$RUNNER_TEMP/pin-run.txt"'),
     # The budget's ceilings, derived 2026-10-09 from the draw_range-class
@@ -45920,12 +46021,23 @@ _MUT_BW_MISSING = [(j, w) for j, w in (
     # checkout, pip install and upload.
     ("mutation-pins", "timeout-minutes: 340"),
     ("mutation-pins", "timeout-minutes: 350"),
-) if w not in _workflow_job(_NIGHTLY_YML if j.startswith(("mutation-nightly", "mutation-ledger"))
-                               else _TESTS_YML, j)]
+) if w not in _workflow_job(_TESTS_YML, j)]
+_MUT_BW_NUMS = {}
+for _j in ("mutation-nightly", "mutation-ledger", "mutation-ledger-plan", "mutation-pins"):
+    _job = "\n".join(_l for _l in _workflow_job(
+        _TESTS_YML if _j == "mutation-pins" else _NIGHTLY_YML, _j).splitlines()
+        if not _l.lstrip().startswith("#"))
+    _MUT_BW_NUMS[_j] = tuple(
+        int(_m.group(1)) if (_m := re.search(_rx, _job, re.M)) else None
+        for _rx in (r"--budget-minutes (\d+)", r"^    timeout-minutes: (\d+)"))
 R.check(
-    "mutation-nightly, mutation-ledger and the pin step each pass a budget",
-    not _MUT_BW_MISSING,
-    f"missing={_MUT_BW_MISSING!r}",
+    "mutation-nightly, mutation-ledger and the pin step each pass a budget under their "
+    "timeout, and the plan deals the ledger's budget",
+    not _MUT_BW_MISSING
+    and all(b is not None and t is not None and b < t
+            for b, t in (v for j, v in _MUT_BW_NUMS.items() if j != "mutation-ledger-plan"))
+    and _MUT_BW_NUMS["mutation-ledger-plan"][0] == _MUT_BW_NUMS["mutation-ledger"][0],
+    f"missing={_MUT_BW_MISSING!r} budget,timeout={_MUT_BW_NUMS}",
 )
 # R9-F10.12 round 1 (the review's P1): a budget cut must fall on an anchor
 # boundary. A disposition covers every site under its anchor, so a cut between
