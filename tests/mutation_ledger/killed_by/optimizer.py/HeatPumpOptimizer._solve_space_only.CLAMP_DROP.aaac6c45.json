@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_space_only CLAMP_DROP aaac6c45",
+  "killed_by": "tests/features.py",
+  "old": "                (0.0, float(min(p_max, h.power_caps[i]))) for i in range(h.n_steps)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(0.0, float((p_max))) for i in range(h.n_steps)`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+}
