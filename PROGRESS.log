@@ -1,1 +1,2 @@
 1798084991 INIT r12-ciproxy-4859-a80c2930-stress
+1798085189 CKPT checked out a80c2930, merged origin/main 9f4fa043 cleanly; stress runs launched on merged head and on main worktree snapshot c46226d5cdf1
