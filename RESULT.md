@@ -12,7 +12,7 @@ guard_pins rc=0 (14 s, logs/003.log)
 doc_claims rc=0 (405 s, logs/004.log)
 typing_ruler_mypy rc=1 (0 s, logs/005.log)
 optimality rc=0 (317 s, logs/006.log)
-finite_boundary: NOT RUN
+finite_boundary rc=0 (144 s, logs/007.log)
 
     FAIL mypy is pinned at 2.4.1  [found nothing]
     FAIL homeassistant-stubs is pinned at 2026.9.3  [found nothing]
