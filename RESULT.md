@@ -45,7 +45,7 @@ self-test selftest-wiring rc=0 (0 s, logs/036.log)
 self-test review-strength-enumerator rc=0 (7 s, logs/037.log)
 self-test critical-path-and-flow rc=0 (1 s, logs/038.log)
 self-test body-patch rc=0 (37 s, logs/039.log)
-self-test regret-oracle: NOT RUN
+self-test regret-oracle rc=143 (16 s, logs/040.log)
 self-test self-tests-outside-seat: NOT RUN
 self-test cloud-dispatcher: NOT RUN
 self-test cloud-relay: NOT RUN
@@ -100,4 +100,5 @@ finite_boundary: NOT RUN
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: self-test app-approval rc=-15: no output
+REASON: self-test regret-oracle rc=143: Terminated
 VERDICT: INCOMPLETE
