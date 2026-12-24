@@ -175,15 +175,12 @@ def logic_stmts(node: ast.AST) -> int:
 METHODS_TOO = True  # False: module-level functions only, for ``vector.ablated`` (counter C27 off)
 
 
-def _handed(pkg: C.Pkg, fn, env: dict) -> bool:
+def _handed(pkg: C.Pkg, fn: C.Fn, env: dict) -> bool:
     """Whether ``fn`` is code outside the coordinator class that is handed the coordinator. Counter C27: a method
     counts as a function does, whatever its decorator, so wrapping one in a class moves nothing. Its receiver is
     not a hand-over, the coordinator's own methods are counted with their class, and a constructor is wiring."""
     params = fn.params
-    if fn.cls is None:
-        if fn.node not in pkg.mods[fn.mod].tree.body:
-            return False
-    else:
+    if fn.cls is not None:
         if not METHODS_TOO or fn.cls == pkg.coord_key or fn.name == "__init__":
             return False
         if not any(isinstance(d, ast.Name) and d.id == "staticmethod" for d in fn.node.decorator_list):

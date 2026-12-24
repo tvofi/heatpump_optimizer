@@ -1116,6 +1116,16 @@ def footprint_methods() -> None:
     wired, _ = reading("return h.Op(self)", "class Op:\n    def __init__(self, owner: Any):\n        self.y = owner.x + 1\n")
     R.check("coord_footprint (C27) control: a constructor handed the coordinator is wiring, charged nothing",
             wired == empty - 1, f"{wired} vs {empty - 1}")
+    through, _ = reading("return h.Op(self)", "class Op:\n    def __init__(self, owner: Any):\n        self.run(owner)\n\n"
+                         "    def run(self, who: Any):\n        return who.x + 1\n")
+    R.check("coord_footprint (C27): a method the constructor hands the coordinator on to is charged",
+            through == empty - 1 + 1, f"{through} vs {empty}")
+    looped, _ = reading("return h.f(self)", "f = g\ng = f\n")
+    R.check("coord_footprint (C27) control: two names bound to each other are followed once and hold nothing",
+            looped == empty - 1, f"{looped} vs {empty - 1}")
+    named, _ = reading("return h.Op().f()", f"class Op:\n    def f(coord):\n        {_FOOT_BODY.format(i='        ').replace('owner', 'coord')}")
+    R.check("coord_footprint (C27) control: a receiver is not handed over, whatever it is called",
+            named == empty, f"{named} vs {empty}")
     free, free_off = reading("return h.f(3) + 1", inst + "\n\nf = Op().f\n")
     R.check("coord_footprint (C27) control: a method handed something else is charged nothing",
             free == free_off, f"{free} vs {free_off}")
@@ -1213,9 +1223,10 @@ def shared_helpers() -> None:
                 W.HELPERS_AS_METHODS = True
 
     mine = owner.format(call="raise_floor(self)")
+    part = "\n\ndef raise_floor(draw):\n    box = draw\n    box.floor = 3\n"  # another name for its object
     as_method = sites(owner.format(call="self.raise_floor()") + method)
     R.check("shared_inplace_writes (C29): a helper of its own object reads as the method it is, and paid with C29 off",
-            as_method == sites(mine + helper) == 0 and sites(mine + helper, on=False) == 1,
+            as_method == sites(mine + helper) == sites(mine + part) == 0 and sites(mine + helper, on=False) == 1,
             f"method {as_method}, helper {sites(mine + helper)}, off {sites(mine + helper, on=False)}")
     reached = {
         "the coordinator calls it too": sites(mine + helper, "self._draw.observe(); draw.raise_floor(self._draw)"),
@@ -1226,9 +1237,39 @@ def shared_helpers() -> None:
         "a second class calls it": sites(mine + helper + "\n\nclass Two:\n    def go(self):\n        raise_floor(self)\n"),
         "the method hands it another object": sites(
             owner.format(call="raise_floor(self); raise_floor(self.next)") + helper),
+        "the write is into its second argument": sites(
+            owner.format(call="raise_floor(self, self.next)").replace("self.floor = 1", "self.floor, self.next = 1, {}")
+            + "\n\ndef raise_floor(own, held):\n    held['floor'] = 3\n"),
     }
     R.check("shared_inplace_writes (C29) control: any other way to reach the helper keeps its write counted",
             all(n == 1 for n in reached.values()), f"{reached}")
+
+
+def counter_switches() -> None:
+    """C26 to C29 are on before anything sets them, and ``ARCHSCORE_ABLATE`` turns off the one it names."""
+    from archscore import counters
+    from archscore.metrics import common, literal_clones, shared_inplace_writes
+
+    def on() -> dict[str, bool]:
+        return {"C26": counters.ANNOTATED_AS_PLAIN, "C27": footprint.METHODS_TOO and common.NAMED_METHODS,
+                "C28": literal_clones.SAME_ARMS, "C29": shared_inplace_writes.HELPERS_AS_METHODS}
+
+    R.check("C26 to C29 are on unless they are switched off", all(on().values()), f"{on()}")
+    was = os.environ.get("ARCHSCORE_ABLATE")
+    with tempfile.TemporaryDirectory(prefix="archscore-switch-") as tmp:
+        pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
+        pkg.mkdir(parents=True)
+        (pkg / "coordinator.py").write_text(_FOOT_PKG % "pass")
+        read = {}
+        try:
+            for name in ("C26", "C27", "C28", "C29", ""):  # the last run leaves them all on
+                os.environ["ARCHSCORE_ABLATE"] = name
+                vector.measure(Path(tmp), {"structure"})
+                read[name] = {k for k, v in on().items() if not v}
+        finally:
+            os.environ.pop("ARCHSCORE_ABLATE") if was is None else os.environ.update(ARCHSCORE_ABLATE=was)
+    R.check("ARCHSCORE_ABLATE switches off the counter it names and no other of the four",
+            read == {**{k: {k} for k in ("C26", "C27", "C28", "C29")}, "": set()}, f"{read}")
 
 
 def dead_public_names() -> None:
@@ -2103,6 +2144,7 @@ def main() -> int:
     override_corpus()
     boundary_corpus()
     private_global_corpus()
+    counter_switches()
     footprint_methods()
     annotated_clones()
     literal_same_arms()
