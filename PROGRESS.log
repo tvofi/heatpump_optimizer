@@ -3,3 +3,4 @@
 1798082523 CKPT findings reproduced at 7fb57fa32c; fit spike measured snapshot 6d271ef9de2d
 1798082711 HB alive
 1798082739 CKPT spike on the stack snapshot 0d2134f4ae1b
+1798083006 CKPT spike tests on base and spike ran; writing the note snapshot ef35493e1ef3
