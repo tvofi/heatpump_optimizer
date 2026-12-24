@@ -70,7 +70,7 @@ precedence:
 | Pill | When |
 |---|---|
 | **Manual plan until HH:MM** | You applied a plan by hand; it holds until the time shown. |
-| **Comfort** or **Boost: running without a plan** | Neither plan sensor has a plan, but comfort mode, boost mode or a running boost still switches the pump on. |
+| **Comfort** or **Boost: running without a plan** | Neither plan sensor has a plan, but a supply switch is assigned, and comfort mode, boost mode or a running boost still switches the pump on. |
 | **Fallback: pump's own curve** | Neither plan sensor has a plan and nothing above applies, so the optimizer actuates nothing and the pump follows its own heating curve. |
 | **Planning…** | Setup has finished and the first plan is still being calculated, for at most one optimization interval. Without that wait the pill would treat it as having no plan. |
 | **Plan stale** | No new plan for longer than three solve intervals, and never less than 90 minutes: the same rule the integration uses to stop acting on an old plan. |
@@ -705,7 +705,8 @@ while its flag is on, or an immersion heater you have declared), and
 compressor wear in starts. The total adds those lines and nothing else; a
 note under it says which lines it covers and what the savings figure
 compares: the plan and the thermostat baseline are both priced at spot
-plus the per-kWh grid fee. Wear reads "not priced" until you set a
+plus the per-kWh grid fee, and with solar panels the kWh your own surplus
+covered at the export compensation. Wear reads "not priced" until you set a
 compressor replacement cost. Beside it, **Where the money went** splits the
 spot line by the plan's reason for each kWh, largest first; the bars add up
 to the spot line. Every receipt the integration keeps (24 months) is on the
@@ -729,7 +730,7 @@ month the conventional baseline, what the metered energy cost, the difference
 and its percentage — the same `savings_months` rows the **Plan Monthly Savings**
 sensor publishes, so the page can never disagree with the entity. Every column
 is on one basis: the intervals a plan covered, at spot price plus the grid
-energy fee. The baseline is a plain thermostat over the same prices, hot water
+energy fee, and with solar panels the covered kWh at the export compensation. The baseline is a plain thermostat over the same prices, hot water
 kept hot around the clock, run at the power levels your heat pump's meter
 recorded rather than the model's; capacity and wear are the receipt's, in
 neither column. At one flat price the difference is energy alone. The savings column

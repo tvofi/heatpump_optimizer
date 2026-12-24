@@ -21,7 +21,7 @@ is named here with its reason (R9-EG-B3b). ``object``, not ``Any``, so a read
 must narrow it:
 
 * ``predictive_info``: the optimizer's own diagnostics, a dict that gains a
-  key per feature and goes through ``_plain_types`` (declared ``-> Any``).
+  key per feature and goes through ``plain_types`` (declared ``-> Any``).
 * ``monthly_report``: a frozen month receipt, persisted and restored, so one
   written by an older release carries that release's keys.
 * ``ComfortLearning.recent_overrides``: the learner's history, which the comfort
@@ -801,6 +801,7 @@ class SpacePlan(TypedDict, total=False):
     total_cost: float
     active_now: bool
     valve_target_schedule: list[float]
+    pv_export_price: float
 
 
 class DhwPlan(TypedDict, total=False):
@@ -812,7 +813,7 @@ class DhwPlan(TypedDict, total=False):
 
 
 class PlanViews(TypedDict, total=False):
-    """``_build_plan_views``: the two plans, or two empty dicts."""
+    """``published_plan.plan_views``: the two plans, or two empty dicts."""
 
     space_plan: SpacePlan
     dhw_plan: DhwPlan
@@ -1118,7 +1119,7 @@ class EnergyTotals(TypedDict, total=False):
 
 
 class SolvedSlice(TypedDict, total=False):
-    """What a solve leaves: ``_apply_result_payload`` / ``_apply_unsolved_payload``."""
+    """What a solve leaves: ``published_plan``'s ``solved_payload`` / ``unsolved_payload``."""
 
     predicted_cost: float | None
     baseline_cost: float | None

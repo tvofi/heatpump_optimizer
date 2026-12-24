@@ -2521,6 +2521,66 @@ const editable = () => {
   function SlotModelOf(card) { return card.constructor.slots; }
 }
 
+// The editor prices a solar day as the plan does (#4707): covered kWh at the
+// export compensation, the surplus shared by both channels' total draw.
+{
+  const t0 = Date.parse(plan.space_plan.forecast[0].t);
+  const hour = 3600000;
+  const solarDay = ({ exportPrice = 0.1, surplus = 3, planned = "night", dhwKw = 0 } = {}) => {
+    const steps = Array.from({ length: 8 }, (_, i) => ({
+      t: new Date(t0 + i * hour / 4).toISOString(), noon: i >= 4 }));
+    const rows = (field, kw, extra) => steps.map((s) => ({
+      t: s.t, price: s.noon ? 1.5 : 1.0, [field]: s.noon === (planned === "noon") ? kw : 0,
+      ...(extra ? { pv_surplus: s.noon ? surplus : 0 } : {}) }));
+    const st = JSON.parse(JSON.stringify(slotStates));
+    Object.assign(st[DEFAULT_SPACE].attributes, { forecast: rows("space_power", 2, surplus !== null) },
+      exportPrice === null ? {} : { pv_export_price: exportPrice });
+    st[DEFAULT_DHW].attributes.forecast = rows("dhw_power", dhwKw, false);
+    return build(st, { what_if: true });
+  };
+  const night = [{ start: t0, end: t0 + hour }];
+  const noon = [{ start: t0 + hour, end: t0 + 2 * hour }];
+  const priced = (opts, space, dhw = []) => {
+    const k = solarDay(opts);
+    k.manual.runs = { space, dhw };
+    k.manual.dirty = true;
+    return k.manual.costDelta();
+  };
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const toSun = priced({}, noon);
+  check("moving a run into the sun reads cheaper where the raw price read dearer",
+    near(toSun.planned, 2) && near(toSun.edited, 0.2), JSON.stringify(toSun));
+  const fromSun = priced({ planned: "noon" }, night);
+  check("moving a run out of the sun reads dearer where the raw price read cheaper",
+    near(fromSun.planned, 0.2) && near(fromSun.edited, 2), JSON.stringify(fromSun));
+  const both = priced({ planned: "noon", dhwKw: 2 }, noon, noon);
+  check("two channels share one surplus instead of each being credited with it",
+    near(both.planned, 1.8) && near(both.edited, 1.8), JSON.stringify(both));
+  const dear = priced({ exportPrice: 2.0 }, noon);
+  check("an export price above the import price charges the covered kWh at it",
+    near(dear.edited, 4), JSON.stringify(dear));
+  const none = priced({ exportPrice: null, surplus: null }, noon);
+  check("without solar the editor prices at the market price",
+    near(none.planned, 2) && near(none.edited, 3), JSON.stringify(none));
+
+  // Parity with Python: the plan's own per-step powers cost its published totals.
+  const solar = plan.solar_plan;
+  const st = JSON.parse(JSON.stringify(slotStates));
+  Object.assign(st[DEFAULT_SPACE].attributes, solar.space);
+  Object.assign(st[DEFAULT_DHW].attributes, solar.dhw);
+  const k = build(st, { what_if: true });
+  const own = k.manual.priced([["space", "space_power"], ["dhw", "dhw_power"]].map(([ch, field]) => ({
+    forecast: k.plan.forecastOf(ch), kw: (p) => Number(p[field]) || 0 })));
+  const published = solar.space.total_cost + solar.dhw.total_cost;
+  // Rows carry price and power to 2 decimals: half a cent of price per kWh.
+  const slack = 0.02 + 0.006 * (solar.space.total_energy_kwh + solar.dhw.total_energy_kwh);
+  const raw = [["space", "space_power"], ["dhw", "dhw_power"]].reduce((n, [ch, field]) =>
+    n + k.plan.forecastOf(ch).reduce((m, p) => m + (Number(p[field]) || 0) * Number(p.price) / 4, 0), 0);
+  check("the editor's price for the plan's own powers is the plan's published cost (solar)",
+    Math.abs(own - published) <= slack && raw - published > 3 * slack,
+    `editor ${own} published ${published} raw ${raw} slack ${slack}`);
+}
+
 // Applying pins the arrangement through the service the backend exposes.
 {
   drag.manual.reset();
@@ -13564,13 +13624,19 @@ check("without an indoor reading the corner now label is absent",
   {
     const MODE_SW = "switch.heat_pump_optimizer_optimizer_active";
     const BOOSTS = ["switch.heat_pump_optimizer_dhw_boost", "switch.heat_pump_optimizer_boost_space"];
-    const states = (mode, { planned = false, pending = false, boost = null } = {}) => {
+    // `control`: the assigned slots. The supply switch is what a mode or a boost writes with no plan.
+    const states = (mode, { planned = false, pending = false, boost = null, control = ["heat_pump_switch_entity"] } = {}) => {
       let st = idle();
       if (!planned) {
         const a = pending ? { first_solve_pending_since: new Date(FROZEN - 60e3).toISOString(),
           first_solve_pending_bound_s: 900 } : {};
         st = withPlan(withPlan(st, "space", { state: "no plan", attributes: a }), "dhw", { state: "no plan" });
       }
+      const slots = ["heat_pump_switch_entity", "space_setpoint_entity"]
+        .map((key) => ({ key, entity: control.includes(key) ? `test.${key}` : null }));
+      st = withPlan(st, "space", { attributes: { ...st[DEFAULT_SPACE].attributes, setup_topology: { slots } } });
+      st[`sensor.heat_pump_optimizer_optimization_status`] = { state: "optimal",
+        attributes: { control_connected: control.length > 0 } };
       st[MODE_SW] = { state: mode === "off" ? "off" : "on", attributes: { mode } };
       for (const id of BOOSTS) st[id] = { state: id === boost ? "on" : "off", attributes: {} };
       return st;
@@ -13591,6 +13657,15 @@ check("without an indoor reading the corner now label is absent",
         const want = mode === "comfort" ? WANT.comfort : mode === "off" ? null : WANT.boost;
         check(`R12-S4 pill: ${mode}, ${id.split("_optimizer_")[1]} on, no plan reads ${want ? `'${want}'` : "fallback"}`,
           !!b && (want ? b.text === want : b.key === "fallback"), JSON.stringify(b));
+      }
+    }
+    // With no supply switch nothing is written, a set-point alone included, so the pump keeps its own curve.
+    for (const control of [[], ["space_setpoint_entity"]]) {
+      for (const [mode, boost] of [["comfort", null], ["boost", null],
+        ...["auto", "economy", "comfort"].flatMap((m) => BOOSTS.map((id) => [m, id]))]) {
+        const p = pillOf(build(states(mode, { boost, control })));
+        check(`R12-S4 pill: ${mode}${boost ? `, ${boost.split("_optimizer_")[1]} on` : ""}, no plan, ${control[0] || "no control"} `
+          + "and no supply switch reads fallback", !!p && p.key === "fallback" && p.tone === "crit", JSON.stringify(p));
       }
     }
     const hidden = pillOf(build(states("auto", { boost: BOOSTS[1] }), { show_boost: false }));

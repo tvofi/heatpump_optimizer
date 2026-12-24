@@ -1,10 +1,46 @@
-"""The solver's batched finite-difference gradient: scipy's own 2-point rule, one batch per point (#97)."""
+"""The solver's batched finite-difference gradient: scipy's own 2-point rule, one batch per point (#97).
+
+Also the reuse of a descent already run on one batch objective (:func:`run_once`).
+"""
 from __future__ import annotations
 
+import copy
+import pickle
 from collections.abc import Callable
+from functools import partial
+from hashlib import sha256
 from typing import Any
+from weakref import WeakKeyDictionary
 
 import numpy as np
+
+#: Each batch objective's answers, which die with the function.
+_DESCENTS_RUN: WeakKeyDictionary[Any, dict[bytes, Any]] = WeakKeyDictionary()
+
+
+def run_once(
+    minimize: Callable[..., Any], batch: Callable[..., Any] | None, fun: Callable[..., Any],
+    x0: np.ndarray, **settings: Any,
+) -> Any:
+    """``minimize(fun, x0, **settings)``, run once per distinct input on ``batch``'s function.
+
+    The answers are stored under that function, one solve's objective closure,
+    and die with it. The key holds what a partial binds, ``x0`` and every setting.
+    What the closure reads besides must stay constant while it lives. A caller
+    that cannot promise that passes no ``batch``.
+    """
+    if batch is None:
+        return minimize(fun, x0, **settings)
+    func: Any = batch
+    bound: Any = None
+    if isinstance(batch, partial):
+        func, bound = batch.func, (batch.args, batch.keywords)
+    done = _DESCENTS_RUN.setdefault(func, {})
+    key = sha256(pickle.dumps((bound, x0, settings))).digest()
+    if key not in done:
+        done[key] = minimize(fun, x0, **settings)
+        done[key].pop("hess_inv", None)  # scipy's step history, most of the answer's size and read by no caller
+    return copy.deepcopy(done[key])
 
 
 def batch_fd_gradient(

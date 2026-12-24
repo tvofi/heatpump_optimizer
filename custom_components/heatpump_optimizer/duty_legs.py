@@ -21,6 +21,7 @@ hot water)``.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -33,6 +34,13 @@ from .thermal_model import MIN_RUNNING_DRAW_KW
 #: The shortest single-duty share of a both step; a shorter share goes to
 #: the other duty for the whole step (valve travel and compressor cycling).
 SPLIT_MIN_MINUTES = 5.0
+
+#: Leg minutes closer than this compare equal. A leg's minutes are sums and
+#: differences of float shares; a run is a difference of a cumulative sum. A
+#: leg sized exactly to a bound would otherwise fall either side of it by
+#: rounding, depending on the step's index (#4401). A millionth of a minute is
+#: far below a pass's resolution and far above that rounding.
+LEG_TOLERANCE_MINUTES = 1e-6
 
 #: Leg codes of :func:`leg_ends`.
 IDLE, SPACE, DHW = 0, 1, 2
@@ -61,6 +69,8 @@ class LegRule(NamedTuple):
     dhw_min: float = 0.0
     before: int = IDLE
     stopped: bool = False
+    #: The arbiter commands the pump's duty, so a draw with no leg is never run (:func:`unserved_heating`).
+    served: bool = False
 
 
 #: The legs of one step, in order, each with its minutes.
@@ -68,6 +78,11 @@ Legs = tuple[tuple[str, float], ...]
 #: The rule with no learned stop and no minimum leg: hot water first, never merged.
 DEFAULT_RULE = LegRule("dhw", None)
 _NAMES = {IDLE: "idle", SPACE: "space", DHW: "dhw"}
+
+
+def short_of(minutes: Any, bound: Any) -> Any:
+    """Whether ``minutes`` falls short of ``bound`` by more than :data:`LEG_TOLERANCE_MINUTES`; elementwise."""
+    return minutes < bound - LEG_TOLERANCE_MINUTES
 
 
 def leg_minimum(minutes: Any) -> float:
@@ -129,8 +144,8 @@ def _split(
     s_on, d_on = _runs(space, floor), _runs(dhw, floor)
     both = s_on & d_on
     dhw_min = step_minutes * dhw / np.where(both, space + dhw, 1.0)
-    to_space = both & (dhw_min < SPLIT_MIN_MINUTES)
-    to_dhw = both & ~to_space & (step_minutes - dhw_min < SPLIT_MIN_MINUTES)
+    to_space = both & short_of(dhw_min, SPLIT_MIN_MINUTES)
+    to_dhw = both & ~to_space & short_of(step_minutes - dhw_min, SPLIT_MIN_MINUTES)
     split = both & ~to_space & ~to_dhw
     lead, trail = (DHW, SPACE) if rule.first == "dhw" else (SPACE, DHW)
     whole = np.zeros(split.shape, dtype=bool)
@@ -138,7 +153,7 @@ def _split(
         second_on, second_min = (s_on, step_minutes - dhw_min) if rule.first == "dhw" else (d_on, dhw_min)
         next_second = np.zeros(np.shape(second_on), dtype=bool)
         next_second[..., :-1] = second_on[..., 1:]
-        whole = split & next_second & (second_min < SPLIT_MIN_MINUTES + rule.extra)
+        whole = split & next_second & short_of(second_min, SPLIT_MIN_MINUTES + rule.extra)
     two = split & ~whole
     single = np.where(
         (s_on & ~d_on) | to_space | (whole & (lead == SPACE)), SPACE,
@@ -223,7 +238,7 @@ def _with_minimums(
         short = two & (dhw_run < dhw_min)
         longer = dhw_leg + (dhw_min - dhw_run)
         sandwich = two & (space_run < heat_min) & (left[..., s_slot] == DHW) & (right[..., s_slot] == DHW)
-        whole = (short & (step_minutes - longer < SPLIT_MIN_MINUTES)) | sandwich
+        whole = (short & short_of(step_minutes - longer, SPLIT_MIN_MINUTES)) | sandwich
         lengthen = short & ~whole
         if not (whole.any() or lengthen.any()):
             break
@@ -362,6 +377,60 @@ def _space_minutes(first: np.ndarray, two: np.ndarray, first_min: np.ndarray, st
     """Per step, the minutes its legs serve heating."""
     return np.where(two, np.where(first == SPACE, first_min, step_minutes - first_min),
                     np.where(first == SPACE, step_minutes, 0.0))
+
+
+def unserved_heating(
+    space_kw: Any, dhw_kw: Any, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
+    step_minutes: float = PLAN_STEP_MINUTES,
+) -> np.ndarray:
+    """The steps of one plan whose heating draw is booked beside hot water and never served (#4655).
+
+    The heating leg is under :data:`SPLIT_MIN_MINUTES`, a minimum leg took it, or the draw is under the
+    plan's ``floor``, where the arbiter reads no heating. A leg merged by the off time is served one step
+    later and is not one of them. None where the pump orders its own duties (``rule.served``)."""
+    space, dhw, rule = np.asarray(space_kw, dtype=float), np.asarray(dhw_kw, dtype=float), LegRule(*rule)
+    if not rule.served:
+        return np.zeros(space.shape, dtype=bool)
+    split = _split(space, dhw, floor, step_minutes, rule)
+    first, _, two, _ = _with_minimums(*split, rule, step_minutes)
+    booked = _runs(space, None) & _runs(dhw, floor)
+    heat_min = step_minutes * space / np.where(booked, space + dhw, 1.0)
+    unserved: np.ndarray = booked & (first == DHW) & ~two & (
+        split[2] | ~_runs(space, floor) | short_of(heat_min, SPLIT_MIN_MINUTES))
+    return unserved
+
+
+def served_heating(
+    space_kw: np.ndarray, dhw_kw: np.ndarray, floor: float | None = None, rule: LegRule = DEFAULT_RULE,
+) -> np.ndarray:
+    """``space_kw`` without the draw no leg serves, to a fixed point: a step cleared may leave its
+    neighbour's heating between two hot-water legs. The array itself where every draw is served."""
+    space = space_kw
+    while (unserved := unserved_heating(space, dhw_kw, floor, rule)).any():
+        space = np.where(unserved, 0.0, space)
+    return space
+
+
+#: How many times :func:`serve_solved` re-solves around the steps it bars before it only clears them.
+_SERVED_ROUNDS = 3
+
+
+def serve_solved(
+    space: np.ndarray, bounds: list[tuple[float, float]], dhw_kw: np.ndarray, floor: float | None,
+    rule: LegRule, around: Callable[[np.ndarray, list[tuple[float, float]]], np.ndarray],
+) -> tuple[np.ndarray, list[tuple[float, float]]]:
+    """A solved space plan with every heating draw served, and the bounds it was solved in.
+
+    Which steps the arbiter collapses to hot water depends on the solved levels, so they are read off
+    the solution. Each is barred, a forced-on pin's too, and ``around`` re-solves the levels between
+    the bars, which only grow. The plan and bounds themselves where every draw is served."""
+    for _ in range(_SERVED_ROUNDS):
+        served = served_heating(space, dhw_kw, floor, rule)
+        if served is space:
+            return space, bounds
+        bounds = [(0.0, 0.0) if off else b for b, off in zip(bounds, served != space)]
+        space = around(served, bounds)
+    return served_heating(space, dhw_kw, floor, rule), bounds
 
 
 def availability(

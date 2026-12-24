@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
 from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
 from .payload import REASON_MANUAL, ManualPlan, ReleasedStep
-from .thermal_model import planned_draws_run
+from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationResult
@@ -272,13 +272,11 @@ class ManualOverride:
             [ReleasedStep(step=i, reason="safety") for i in steps]
             for steps in (result.manual_released_space, result.manual_released_dhw)
         )
+        space, dhw = result.power_schedule, result.dhw_power_schedule or [0.0] * len(result.timestamps)
         self.not_run_space, self.not_run_dhw = (
-            [i for i, (pin, runs) in enumerate(zip(self.channel_pins(channel, result.timestamps) or (), planned_draws_run(power)))
-             if pin == PIN_ON and not runs]
-            for channel, power in (
-                (CHANNEL_SPACE, result.power_schedule),
-                (CHANNEL_DHW, result.dhw_power_schedule or [0.0] * len(result.timestamps)),
-            )
+            [i for i, (pin, heats) in enumerate(zip(self.channel_pins(channel, result.timestamps) or (), channel_heating_steps(power, other)))
+             if pin == PIN_ON and not heats]
+            for channel, power, other in ((CHANNEL_SPACE, space, dhw), (CHANNEL_DHW, dhw, space))
         )
 
     def judge_now(
