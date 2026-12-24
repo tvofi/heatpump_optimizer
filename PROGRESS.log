@@ -77,3 +77,4 @@
 1798111171 HB batch-a merge: #4552 was fixed twice, taking batch-a's; #17 capacity envelope was fixed two ways (#4653 floor temperature, D2-s2-02 outlet), combining so neither corrects twice
 1798111543 HB alive
 1798111549 INBOX acked through 4
+1798111917 CKPT batch-a merged, capacity checks of both groups green; drift and readings at the final head snapshot 5793327c851d
