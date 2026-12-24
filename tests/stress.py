@@ -1128,6 +1128,33 @@ def metered_seam_cut(
     return leaves, set(metered), leaves - covered
 
 
+def case_model(*, two_zone=False, dhw=True, building=None, config=None,
+               cycling=0.0, cop_scale=1.0, hours=24):
+    """(config, params, optimizer config) of one case; cycle_lane builds its house here."""
+    cfg = house(two_zone=two_zone, dhw=dhw)
+    if building:
+        preset = BuildingPreset(**{**vars(BUILDINGS[building]), "two_zone": two_zone})
+        derived = derive(preset)
+        derived.pop("heating_response_hours", None)
+        cfg.update(derived)
+    cfg.update(config or {})
+
+    params = ThermalParameters.from_config(cfg)
+    params.dhw_enabled = dhw
+    params.cop_scale = cop_scale
+
+    opt_cfg = OptimizationConfig(
+        horizon_hours=hours,
+        time_step_minutes=15,
+        target_temp=cfg["target_temperature"],
+        min_temp=cfg["min_temperature"],
+        max_temp=cfg["max_temperature"],
+        cycling_cost=cycling,
+    )
+
+    return cfg, params, opt_cfg
+
+
 def build_case(
     *,
     season: str,
@@ -1160,26 +1187,9 @@ def build_case(
     gate (#287) -- not under-budgeted, UNSAMPLED.
     """
     price_key, weather_key = SEASONS[season]
-    cfg = house(two_zone=two_zone, dhw=dhw)
-    if building:
-        preset = BuildingPreset(**{**vars(BUILDINGS[building]), "two_zone": two_zone})
-        derived = derive(preset)
-        derived.pop("heating_response_hours", None)
-        cfg.update(derived)
-    cfg.update(config or {})
-
-    params = ThermalParameters.from_config(cfg)
-    params.dhw_enabled = dhw
-    params.cop_scale = cop_scale
-
-    opt_cfg = OptimizationConfig(
-        horizon_hours=hours,
-        time_step_minutes=15,
-        target_temp=cfg["target_temperature"],
-        min_temp=cfg["min_temperature"],
-        max_temp=cfg["max_temperature"],
-        cycling_cost=cycling,
-    )
+    cfg, params, opt_cfg = case_model(
+        two_zone=two_zone, dhw=dhw, building=building, config=config,
+        cycling=cycling, cop_scale=cop_scale, hours=hours)
     if tariff:
         opt_cfg.peak_price_per_kw = 20.0
         opt_cfg.peak_threshold_kw = 3.0
