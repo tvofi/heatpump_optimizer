@@ -149,7 +149,6 @@ import time
 import types
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -1448,13 +1447,19 @@ def end_price_curve(ended: bool) -> None:
 
 @contextlib.contextmanager
 def clock_ahead(by: timedelta):
-    """Home Assistant's clock ``by`` ahead: an outage that has lasted that long."""
+    """Home Assistant's clock ``by`` ahead: an outage that has lasted that long.
+
+    Set by hand: this file must not import ``unittest``. Home Assistant's
+    ``block_async_io`` leaves out most of its checks once that is loaded.
+    """
     from homeassistant.util import dt as dt_util
 
     now, utcnow = dt_util.now, dt_util.utcnow
-    with mock.patch.object(dt_util, "now", lambda *zone: now(*zone) + by), \
-            mock.patch.object(dt_util, "utcnow", lambda: utcnow() + by):
+    dt_util.now, dt_util.utcnow = lambda *zone: now(*zone) + by, lambda: utcnow() + by
+    try:
         yield
+    finally:
+        dt_util.now, dt_util.utcnow = now, utcnow
 
 
 def _a4_records(hass, entry) -> list[dict]:
