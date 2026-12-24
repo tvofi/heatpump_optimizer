@@ -8237,6 +8237,10 @@ R.check(
 )
 
 
+R.check(
+    "D10-s2-02: an arbiter pass raises its notices for the entry it runs for",
+    _sf_coord(entry_id="mine").arbiter_inputs().entry_id == "mine",
+)
 _sf_bare = _SfNS(issues=[])  # cannot key the holders' table
 _sf_issues.set_issue(_sf_bare, "x", True, entry_id="a")
 _sf_bare_up = _sf_shown(_sf_bare)
