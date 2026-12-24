@@ -49499,7 +49499,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("store.py", "_scrubbed"): 2, ("room_record.py", "_load"): 1,
         # #4496: one line per factory reset asked for over an unread store.
         ("store.py", "async_read_landed"): 1,
-        ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
+        ("tariff.py", "from_dict"): 1,
         # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
         ("flow_meter.py", "house_meter_page"): 1,
         ("thermal_model.py", "from_config"): 1, ("grid_fee.py", "from_config"): 1,

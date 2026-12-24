@@ -5748,4 +5748,146 @@ async def _lc_rooms():
 R.check("an overlapping room-history read that lands second replaces no closed row",
         _lc_run(_lc_rooms()) == (1, 1), str(_lc_run(_lc_rooms())))
 
+R.section("R12-SEAM-actuation-lifecycle: an unreadable record is told once, and a fee notice goes with its fee")
+import asyncio as _al_asyncio  # noqa: E402
+import json as _al_json  # noqa: E402
+import logging as _al_logging  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+from unittest import mock as _al_mock  # noqa: E402
+
+from harness import FakeEntry  # noqa: E402
+from homeassistant.helpers import storage as _al_disk  # noqa: E402
+from plants import _LC_DATA  # noqa: E402
+
+from heatpump_optimizer import coordinator as _al_cm  # noqa: E402
+from heatpump_optimizer import duty_switch as _al_ds  # noqa: E402
+from heatpump_optimizer import room_record as _al_rr  # noqa: E402
+from heatpump_optimizer.store import QuarantiningStore as _AlStore  # noqa: E402
+
+_AlCoord = _al_cm.HeatPumpOptimizerCoordinator
+_AL_T0 = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
+
+
+def _al_logged(run):
+    """(``run()``, the package's log records of it as (level, text))."""
+    seen, tap, log = [], _al_logging.Handler(), _al_logging.getLogger("heatpump_optimizer")
+    tap.emit = lambda record: seen.append((record.levelno, record.getMessage()))
+    log.addHandler(tap)
+    try:
+        return run(), seen
+    finally:
+        log.removeHandler(tap)
+
+
+def _al_fees(coord):
+    coord._prices, coord._known_prices_for = [1], lambda starts: [1.0] * len(starts)
+    prices = coord._price_series(8, _AL_T0, 0)[0]
+    return prices.tolist(), sorted(i[1] for i in getattr(coord.hass, "issues", []) if i[1].startswith("grid_fee"))
+
+
+def _al_fee_case(before, after):
+    """The planning prices and the fee notices under ``before``, then under ``after`` on the reloaded entry."""
+    first = _AlCoord(FakeHass({"sensor.fee": FakeState("0.1")}), FakeEntry(data={**_LC_DATA, **before}))
+    was = _al_fees(first)
+    then = _AlCoord(first.hass, FakeEntry(data={**_LC_DATA, **after}))
+    return was, _al_fees(then)
+
+
+_AL_BAD = {"grid_fee_mode": "rules", "grid_fee_rules": "= 25", "grid_fee_fixed": -1.0}
+for _al_name, _al_after, _al_left, _al_price in (
+    ("the mode set to none", {**_AL_BAD, "grid_fee_mode": "none"}, [], 1.0),
+    ("no rule and no fixed fee", {"grid_fee_mode": "rules", "grid_fee_rules": "", "grid_fee_fixed": 0.0}, [], 1.0),
+    ("control: a plausible fee", {"grid_fee_mode": "rules", "grid_fee_rules": "= 0.25"}, [], 1.25),
+    ("control: the same fee", _AL_BAD, ["grid_fee_magnitude", "grid_fee_sign"], 25.0),
+):
+    _al_was, _al_now = _al_fee_case(_AL_BAD, _al_after)
+    R.check(f"the grid fee's notices follow the stored fee: {_al_name} (#3796)",
+            _al_was[1] == ["grid_fee_magnitude", "grid_fee_sign"] and _al_now == ([_al_price] * 8, _al_left),
+            f"{_al_was} -> {_al_now}")
+_al_reads = []
+with _al_mock.patch.object(_al_cm, "_grid_fee_entity_value", lambda *_a: _al_reads.append(1) or 0.1):
+    _al_none = _al_fee_case({"grid_fee_mode": "none"}, {"grid_fee_mode": "none"})
+    _al_none_reads = len(_al_reads)
+    _al_ent = _al_fee_case({"grid_fee_mode": "none"}, {"grid_fee_mode": "entity", "grid_fee_entity": "sensor.fee"})
+R.check("an inactive fee layer reads no fee entity; control: the entity mode reads it once a series",
+        _al_none_reads == 0 and len(_al_reads) == 1 and _al_ent[1][0] == [1.1] * 8, f"{_al_none_reads} {_al_reads}")
+
+
+def _al_store_runs(kind, passes=5):
+    """(loads, WARNINGs naming the store, loaded, document intact) of ``passes`` passes on one stored document."""
+    key, out = f"al_{kind}", {}
+    for name, make in (("duty", "duty_switch"), ("room", "room_history")):
+        hass, store_key = FakeHass({}), f"{key}_{make}"
+        store = _AlStore(hass, 1, store_key)
+        body = _al_json.dumps({})
+        _al_disk._DISK[store_key], _al_disk._VERSIONS[store_key] = body, 2 if kind == "newer" else 1
+        loads, real = [], store.async_load
+
+        async def load(real=real, loads=loads):
+            loads.append(1)
+            return await real()
+        store.async_load = load
+        if name == "duty":
+            rec = _al_ds.record_for(_AlCoord(hass, FakeEntry(entry_id=key, data=_LC_DATA)))
+            rec.store, rec.dirty = store, True  # a save is owed
+            note = lambda rec=rec: _al_ds.note_pass(rec, _AL_T0, _al_ds.SwitchContext())  # noqa: E731
+        else:
+            rec = SimpleNamespace(store=store, loaded=False, history=None)
+
+            async def note(rec=rec):  # as ``async_note_cycle`` calls it
+                if not rec.loaded:
+                    await _al_rr._load(rec, _AL_T0)
+
+        async def run(note=note):
+            for _ in range(passes):
+                try:
+                    await note()
+                except Exception:  # noqa: BLE001 - counted by the loaded flag
+                    pass
+        broken = _al_mock.patch.object(_al_disk.Store, "async_load", side_effect=OSError("disk"))
+        with broken if kind == "raises" else _al_mock.patch.dict({}):
+            _none, recs = _al_logged(lambda: _al_asyncio.run(run()))
+        out[name] = (len(loads), len([t for lvl, t in recs if lvl >= _al_logging.WARNING and store_key in t]),
+                     bool(rec.loaded), _al_disk._DISK[store_key] == body)
+    return out
+
+
+_al_newer, _al_raises, _al_well = (_al_store_runs(k) for k in ("newer", "raises", "well"))
+R.check("a duty-switch record a newer release wrote, or one that cannot be read, is read and told once, and the "
+        "learner starts from nothing without touching the file; null: a healthy one is read once and told of never "
+        "(#4485)",
+        _al_newer["duty"] == (1, 1, True, True) and _al_raises["duty"] == (1, 1, True, True)
+        and _al_well["duty"][:3] == (1, 0, True), f"{_al_newer} {_al_raises} {_al_well}")
+R.check("the room history, which reads again each cycle, tells its unreadable version once too",
+        _al_newer["room"] == (5, 1, False, True) and _al_well["room"][:3] == (1, 0, True), f"{_al_newer} {_al_well}")
+
+
+_al_snap = {}
+for _al_kind in ("newer", "well"):
+    _al_rec = _al_ds.record_for(_AlCoord(FakeHass({}), FakeEntry(entry_id=f"al_snap_{_al_kind}", data=_LC_DATA)))
+    _al_disk._DISK[_al_rec.store._key], _al_disk._VERSIONS[_al_rec.store._key] = "{}", 2 if _al_kind == "newer" else 1
+    _al_asyncio.run(_al_ds.async_load(_al_rec))
+    _al_snap[_al_kind] = _al_rec.loaded, _al_ds.learned_payload(_al_rec) is None
+R.check("the weekly snapshot takes no learner that stands in for an unread record; null: it takes one that was read",
+        _al_snap == {"newer": (True, True), "well": (True, False)}, str(_al_snap))
+
+
+def _al_told(versions):
+    """The WARNINGs of one store read once at each stored version, on one Home Assistant run."""
+    store = _AlStore(FakeHass({}), 1, "al_told_duty_switch")
+
+    async def run():
+        for version in versions:
+            _al_disk._DISK["al_told_duty_switch"], _al_disk._VERSIONS["al_told_duty_switch"] = "{}", version
+            try:
+                await store.async_load()
+            except Exception:  # noqa: BLE001 - the version it does not read
+                pass
+    return len([t for lvl, t in _al_logged(lambda: _al_asyncio.run(run()))[1] if lvl >= _al_logging.WARNING])
+
+
+R.check("a version told once is told again after a read that landed; null: not while it stands",
+        (_al_told((2, 2, 1, 2)), _al_told((2, 2, 2)), _al_told((1, 1))) == (2, 1, 0),
+        f"{_al_told((2, 2, 1, 2))} {_al_told((2, 2, 2))} {_al_told((1, 1))}")
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))

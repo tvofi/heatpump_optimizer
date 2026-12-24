@@ -92960,22 +92960,22 @@ class _DsFlaky(_DsSaves):
         await super().async_save(data)
 
 
-# Nothing is saved over a record that could not be read, and a save that
-# failed is owed until one lands.
+# A read that failed is not repeated: the learner starts afresh, and its store
+# refuses the save (features_inputs.py). A failed save is owed until one lands.
 _ds_unread = _ds_mod._Record(None, _DsFlaky(load_fails=1), dirty=True)
 _asyncio.run(_ds_mod.note_pass(_ds_unread, _DS_T0, _ds_mod.SwitchContext()))
-_ds_unread_first = (_ds_unread.loaded, list(_ds_unread.store.saved))
+_ds_unread_first = (_ds_unread.loaded, _ds_unread.store.load_fails)
 _asyncio.run(_ds_mod.note_pass(_ds_unread, _DS_T0, _ds_mod.SwitchContext()))
 _ds_unsaved = _ds_mod._Record(None, _DsFlaky(save_fails=1), dirty=True)
 _asyncio.run(_ds_mod.note_pass(_ds_unsaved, _DS_T0, _ds_mod.SwitchContext()))
 _ds_unsaved_first = (_ds_unsaved.dirty, list(_ds_unsaved.store.saved))
 _asyncio.run(_ds_mod.note_pass(_ds_unsaved, _DS_T0, _ds_mod.SwitchContext()))
 R.check(
-    "a pass whose read of the record failed saves nothing over it, and the next pass reads and saves; a save "
+    "a pass whose read of the record failed starts the learner afresh, and the next pass does not read again; a save "
     "that failed leaves the change owed, and the next pass lands it",
-    _ds_unread_first == (False, []) and _ds_unread.loaded and len(_ds_unread.store.saved) == 1
+    _ds_unread_first == (True, 0) and _ds_unread.store.load_fails == 0
     and _ds_unsaved_first == (True, []) and not _ds_unsaved.dirty and len(_ds_unsaved.store.saved) == 1,
-    f"{_ds_unread_first} {_ds_unsaved_first}",
+    f"{_ds_unread_first} {_ds_unread.store.load_fails} {_ds_unsaved_first}",
 )
 # The listener is armed once per pump, not at all without a signal entity,
 # and letting go of a pump that was never arbitrated is not an error.
@@ -93072,8 +93072,8 @@ R.check(
     and not [f for f in _sa_pa.ArbiterState.__dataclass_fields__ if "duty_switch" in f or f in ("duty", "hold")],
 )
 
-# The record loads on the first pass. A read that fails is tried again on the
-# next pass, and a mode write reported before the load is dropped.
+# The record loads on the first pass, a failed read as an empty one, and a
+# mode write reported before that is dropped.
 _ds_late = _DsArb()
 _ds_late_rec = _ds_mod.record_for(_ds_late)
 _ds_late_store = _ds_late_rec.store
@@ -93084,16 +93084,16 @@ class _DsNoDisk:
         raise OSError("disk")
 
 
-_ds_late_rec.store = _DsNoDisk()
-_asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_mod.SwitchContext()))
-_ds_late_rec.store = _ds_late_store
 _ds_late_rec.signal.tracker.settled = True
 _ds_mod.note_mode_write(_ds_late_rec, _DS_T0, _DS_DHW, _DS_HEAT, _ds_ctx(_DS_T0))
 _ds_late_before = (_ds_late_rec.loaded, _ds_late_rec.learner.episode)
+_ds_late_rec.store = _DsNoDisk()
+_asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_ctx(_DS_T0)))
+_ds_late_rec.store = _ds_late_store
 _asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_ctx(_DS_T0)))
 _ds_mod.note_mode_write(_ds_late_rec, _DS_T0, _DS_DHW, _DS_HEAT, _ds_ctx(_DS_T0))
 R.check(
-    "a failed read of the record is not marked loaded and is read again; a mode write before the load is dropped",
+    "a mode write before the load is dropped; a failed read still starts the learner, which takes the next one",
     _ds_late_before == (False, None) and _ds_late_rec.loaded and _ds_late_rec.learner.episode is not None,
     f"{_ds_late_before} {_ds_late_rec.loaded} {_ds_late_rec.learner.episode}",
 )

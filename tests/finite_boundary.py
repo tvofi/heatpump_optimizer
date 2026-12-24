@@ -3991,7 +3991,8 @@ def _version_arm(by_name) -> None:
         )
         return warned, issued
 
-    tap, log = _Tap(), _store._LOGGER
+    # The package's logger: a latched warning is ``log_latch``'s own record.
+    tap, log = _Tap(), logging.getLogger(_store.__package__)
     old, floor = log.level, logging.root.manager.disable
     logging.disable(logging.NOTSET)
     log.addHandler(tap)

@@ -6512,9 +6512,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # raw Tibber entries and is fee-free by construction). Tibber's
         # `total` includes tax and VAT but not the DSO transfer fee, so this
         # is additive, never double-counted.
-        schedule = self._grid_fee_schedule()
-        grid_fee = self._fee_series(step_starts) if schedule.active else _EMPTY_FLOAT
-        return (prices + grid_fee if schedule.active else prices), price_known, price_sigma, grid_fee
+        grid_fee = self._fee_series(step_starts)  # empty with no active layer
+        return (prices + grid_fee if grid_fee.size else prices), price_known, price_sigma, grid_fee
 
     def _known_prices_for(self, step_starts: list[datetime]) -> list[float]:
         """Published prices covering a leading run of ``step_starts`` (``price_model.known_prices_for``)."""
@@ -6809,10 +6808,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _fee_series(self, step_starts: list[datetime]) -> np.ndarray:
         schedule = self._grid_fee_schedule()
         entity_value = _grid_fee_entity_value(
-            self.hass, getattr(self, "_ctx", self)._config
-        )
-        self._audit_grid_fee(schedule, entity_value)
-        return schedule.fee_vector(step_starts, entity_value)
+            self.hass, getattr(self, "_ctx", self)._config) if schedule.active else None
+        self._audit_grid_fee(schedule, entity_value)  # active or not: a layer turned off takes its notices down
+        return schedule.fee_vector(step_starts, entity_value) if schedule.active else _EMPTY_FLOAT
 
     def _audit_grid_fee(
         self, schedule: GridFeeSchedule, entity_value: float | None

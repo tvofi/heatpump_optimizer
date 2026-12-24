@@ -5182,12 +5182,13 @@ class _ClTap(_cl_logging.Handler):
 
 
 _cl_tap = _ClTap()
-for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+_cl_latch_log = _cl_logging.getLogger("heatpump_optimizer.log_latch")  # the store's warnings are latched
+for _cl_log in (_cl_latch_log, _cl_pump._LOGGER):
     _cl_log.addHandler(_cl_tap)
 
 
 class _ClStore:
-    key = "heatpump_optimizer_x"
+    key = _store_key = "heatpump_optimizer_x"
     _issue_hass = _cl_hass
 
 
@@ -5230,7 +5231,7 @@ try:
     finally:
         _cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut = _cl_saved_pump
 finally:
-    for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+    for _cl_log in (_cl_latch_log, _cl_pump._LOGGER):
         _cl_log.removeHandler(_cl_tap)
 _cl_repairs = [(i[1], i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_hass.issues]
 R.check(
