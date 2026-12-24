@@ -11413,6 +11413,43 @@ for _lang, _texts in (("strings", strings), *files.items()):
         _pg_text[:120],
     )
 
+# ADR-R12-049: a text that promises other than the code does. Each names the
+# option its condition hangs on by that option's own label. A pre-fill
+# suggestion read from a device entity cites no register. The money fields carry
+# the feed's currency (``currency.figure_currency``), so {configured} is only
+# Home Assistant's.
+_aw_pump = "options.step.entities_pump"
+_aw_dis = "options.step.hot_water_tank.sections.disinfection"
+_aw_grid = "options.step.grid_connection"
+_AW_NAMES = (
+    ("config.step.user_sensors.data_description.heat_pump_mode_entity", f"{_aw_pump}.data.no_cooling_circuit"),
+    ("config.step.user_sensors.sections.plant.data_description.heat_pump_mode_entity",
+     f"{_aw_pump}.data.no_cooling_circuit"),
+    (f"{_aw_pump}.data_description.heat_pump_mode_entity", f"{_aw_pump}.data.no_cooling_circuit"),
+    (f"{_aw_pump}.data_description.pump_duty_mode", f"{_aw_pump}.data.no_cooling_circuit"),
+    (f"{_aw_dis}.data_description.dhw_elastic_legionella_enabled", f"{_aw_dis}.data.dhw_legionella_min_interval_days"),
+    (f"{_aw_grid}.data_description.main_fuse_amperes", f"{_aw_grid}.data.fuse_guard_enabled"),
+)
+_AW_DEVICE_ROLES = ("dhw_setpoint", "dhw_min_temperature", "dhw_legionella_temperature", "heat_pump_max_power",
+                    "compressor_freq_sensor", "heat_pump_capacity_limited_entity")
+
+
+def _aw_leaf(texts, path):
+    for _part in path.split("."):
+        texts = texts[_part]
+    return texts
+
+
+for _lang, _texts in (("strings", strings), *files.items()):
+    _aw_missing = [t for t, label in _AW_NAMES if _aw_leaf(_texts, label) not in _aw_leaf(_texts, t)]
+    R.check(f"{_lang}: each text names the option its condition hangs on", not _aw_missing, ", ".join(_aw_missing))
+    _aw_registers = [r for r in _AW_DEVICE_ROLES if re.search(
+        r"\b0[0-9A-F]{3}H\b", _aw_leaf(_texts, f"config.step.device_prefill.data_description.{r}"))]
+    R.check(f"{_lang}: no device pre-fill suggestion cites a register", not _aw_registers, ", ".join(_aw_registers))
+    _aw_money = _aw_leaf(_texts, "issues.price_currency_mismatch.description")
+    R.check(f"{_lang}: the currency notice names Home Assistant's currency twice, never as the fields' label",
+            _aw_money.count("{configured}") == 2, _aw_money[:160])
+
 base_keys = all_keys(strings)
 for name, data in files.items():
     diff = base_keys ^ all_keys(data)
