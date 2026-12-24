@@ -1,3 +1,4 @@
 1798088880 INIT r12-fix-4871-pins
 1798088908 HB alive
 1798089025 CKPT drift arms SkylakeX and Haswell started at 1d8f7cf7 snapshot 561b422cd98a
+1798089437 CKPT test for 5615 CLAMP_DROP written: green at head, red under the mutant; drift and pins running snapshot f9556e0fa00c
