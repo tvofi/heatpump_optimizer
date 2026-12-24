@@ -189,7 +189,9 @@ def _emitter(answer: ZoneAnswer, slab_area: float, house: ThermalParameters) -> 
         }
     part = answer.area_m2 / slab_area
     return {
-        "emitter_kind": "slab", "emitter_share": loss, "bypasses_valve": house.slab_fed_direct,
+        "emitter_kind": "slab", "emitter_share": loss,
+        # A wood tank's layout has no circuit around the valve.
+        "bypasses_valve": house.slab_fed_direct and not house.wood_tank_configured,
         "slab_mass_kwh_per_k": house.slab_thermal_mass * part,
         "slab_transfer_kw_per_k": house.slab_heat_transfer * part,
     }
@@ -232,7 +234,8 @@ def build_groups(
         for group_id, answer in zip(ids, answers, strict=True)
     ]
     payload = serialize_zone_groups(groups)
-    validate_zone_groups_payload(payload, room_entities=configured_rooms(config))
+    validate_zone_groups_payload(
+        payload, wood_tank=house.wood_tank_configured, room_entities=configured_rooms(config))
     return payload
 
 

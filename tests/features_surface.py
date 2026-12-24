@@ -11070,4 +11070,132 @@ R.check("an assistant's zones are saved as groups, and an empty list is refused"
         and _ze_refused == {"base": "zone_groups_refused"}, str((_ze_errors, _ze_saved, _ze_refused)))
 
 
+# Night above day, a refused stored list, and stored numbers off any grid.
+_ze_o, _ze_e = _ze_options(_ze_base)
+_ze_run(_ze_o, "zone_groups")
+_ze_hot = _ze_add(_ze_o, {**_ZE_BED, _ze_zf.FIELD_NIGHT: _ZE_BED[_ze_zf.FIELD_DAY] + 1.0})
+_ze_even = _ze_run(_ze_o, "zone_group", {**_ZE_BED, _ze_zf.FIELD_NIGHT: _ZE_BED[_ze_zf.FIELD_DAY]})
+_ze_night = [{"label": "A", "area_m2": 20, "day_c": 19, "night_c": 20}]
+try:
+    _ze_za.suggested_answers(_ze_night, _ze_base)
+    _ze_said = ""
+except ValueError as err:
+    _ze_said = str(err)
+_ze_row = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](
+    None, "zone_groups", {_ze_c.CONF_ZONE_GROUPS: _ze_night}, _ze_base))[0]
+R.check("night above day is refused by the form and the assistant; night equal to day is taken",
+        _ze_hot["errors"] == {_ze_zf.FIELD_NIGHT: "zone_night_above_day"} and _ze_even["step_id"] == "zone_groups"
+        and "night above day" in _ze_said and _ze_row == {"base": "zone_groups_refused"},
+        str((_ze_hot.get("errors"), _ze_said, _ze_row)))
+
+_ze_o, _ze_e = _ze_options({**_ze_base, _ze_c.CONF_ZONE_GROUPS: [{"group_id": "x"}]})
+_ze_list = _ze_run(_ze_o, "zone_groups")
+_ze_picks = [o["value"] for m, w in _ze_list["data_schema"].schema.items() if str(m) == _ze_zf.FIELD_PICK
+             for o in w.config["options"]]
+_ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_CLEAR})
+R.check("a stored list no load would use shows as no zones and can still be cleared",
+        _ze_za.stored_groups({_ze_c.CONF_ZONE_GROUPS: [{"group_id": "x"}]}) == ()
+        and _ze_zf.PICK_CLEAR in _ze_picks and _ze_e.options == {_ze_c.CONF_ZONE_GROUPS: None},
+        str((_ze_picks, _ze_e.options)))
+
+_ze_odd = _ze_za.build_groups(
+    [_ze_za.ZoneAnswer("A", area_m2=22.537, loss_factor=1.2345, day_c=21.3, night_c=18.17),
+     _ze_za.ZoneAnswer("B")], _ze_base, _ZeTP.from_config(_ze_base))
+_ze_o, _ze_e = _ze_options({**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_odd})
+_ze_run(_ze_o, "zone_groups")
+_ze_form = _ze_run(_ze_o, "zone_groups", {_ze_zf.FIELD_PICK: "zone_1"})
+_ze_shown = {str(m): (m.default() if callable(m.default) else m.description["suggested_value"])
+             for m in _ze_form["data_schema"].schema if callable(m.default) or m.description}
+_ze_steps = {str(m): w.config["step"] for m, w in _ze_form["data_schema"].schema.items()
+             if type(w).__name__ == "NumberSelector"}
+_ze_after = _ze_run(_ze_o, "zone_group", _ze_form["data_schema"](_ze_shown))
+R.check("stored numbers off any grid are shown, take any step and submit untouched",
+        (_ze_shown[_ze_zf.FIELD_AREA], _ze_shown[_ze_zf.FIELD_LOSS], _ze_shown[_ze_zf.FIELD_DAY])
+        == (22.537, 1.2345, 21.3) and set(_ze_steps.values()) == {"any"} and len(_ze_steps) == 4
+        and _ze_after["step_id"] == "zone_groups", str((_ze_shown, _ze_steps, _ze_after.get("errors"))))
+
+# D12: three zones saved through the options editor in every shape of house and plant.
+_ZE_SHAPES = {
+    "single zone": {},
+    "two zones on": {_ze_c.CONF_TWO_ZONE_MODE: "on"},
+    "two zones from floor keys": {_ze_c.CONF_TWO_ZONE_MODE: "auto", _ze_c.CONF_UPPER_FLOOR_THERMAL_MASS: 4.0,
+                                  _ze_c.CONF_LOWER_FLOOR_THERMAL_MASS: 9.0},
+}
+_ZE_VALVE = {_ze_c.CONF_MIXING_VALVE_MODE: "manual"}
+_ZE_PLANTS = {
+    "no valve": {},
+    "throttling valve": _ZE_VALVE,
+    "slab fed direct": {**_ZE_VALVE, _ze_c.CONF_TOPOLOGY_LAYOUT: _ze_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB},
+    "buffer as store": {**_ZE_VALVE, _ze_c.CONF_BUFFER_TANK_VOLUME: 500.0},
+    "wood tank": {**_ZE_VALVE, _ze_c.CONF_WOOD_FURNACE_ENABLED: True,
+                  _ze_c.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top", _ze_c.CONF_WOOD_TANK_VOLUME: 500.0},
+}
+
+
+def _ze_cell(data):
+    """What is wrong with three zones saved and cleared over ``data``, as a list."""
+    key, wrong = _ze_c.CONF_ZONE_GROUPS, []
+    before = _ZeTP.from_config(data)
+    flow, entry = _ze_options(data)
+    _ze_run(flow, "zone_groups")
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+    if entry.options:
+        wrong.append("an empty finish wrote")
+    _ze_run(flow, "zone_groups")
+    for zone in (_ZE_KITCHEN, _ZE_BED, _ZE_CELLAR):
+        _ze_add(flow, zone)
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+    stored = entry.options.get(key)
+    config = {**entry.data, **entry.options}
+    house = _ZeTP.from_config(config)
+    if stored is None or len(house.zone_groups) != 3:
+        return [*wrong, "not stored or not loaded"]
+    again = _ze_za.build_groups(_ze_za.answers_of(config), config, house)
+    _ze_run(flow, "zone_groups")
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_DONE})
+    if again != stored or entry.options[key] != stored:
+        wrong.append("a rebuild moved the stored groups")
+    slab = sum(g.slab_mass_kwh_per_k for g in house.zone_groups)
+    between = sum(weight for g in house.zone_groups for _, weight in g.adjacency)
+    if not np.isclose(slab, house.slab_thermal_mass) or not np.isclose(between, house.inter_zone_transfer):
+        wrong.append(f"slab {slab} or conductance {between} not the house's")
+    direct = before.slab_fed_direct and not before.wood_tank_configured
+    if [g.bypasses_valve for g in house.zone_groups] != [direct, False, False]:
+        wrong.append("bypass differs from the plant")
+    if before.wood_tank_configured and not house.two_tank_modelled:
+        wrong.append("the wood tank is no longer modelled")
+    _ze_run(flow, "zone_groups")
+    _ze_run(flow, "zone_groups", {_ze_zf.FIELD_PICK: _ze_zf.PICK_CLEAR})
+    if _ZeTP.from_config({**entry.data, **entry.options}) != before:
+        wrong.append("clearing did not restore the house")
+    return wrong
+
+
+_ze_wrong, _ze_seen = {}, set()
+for _ze_shape, _ze_s in _ZE_SHAPES.items():
+    for _ze_plant, _ze_p in _ZE_PLANTS.items():
+        for _ze_dhw in (False, True):
+            _ze_data = {**_ze_base, **_ze_s, **_ze_p, _ze_c.CONF_DHW_ENABLED: _ze_dhw}
+            _ze_h = _ZeTP.from_config(_ze_data)
+            _ze_seen.add((_ze_h.two_zone_enabled, _ze_h.slab_fed_direct, _ze_h.buffer_is_store,
+                          _ze_h.wood_tank_configured, _ze_h.dhw_enabled))
+            if _ze_found := _ze_cell(_ze_data):
+                _ze_wrong[f"{_ze_shape} / {_ze_plant} / dhw {_ze_dhw}"] = _ze_found
+R.check("the combination cells reach two zones, a direct slab, a store, a wood tank and hot water",
+        all({row[i] for row in _ze_seen} == {False, True} for i in range(5)), str(sorted(_ze_seen)))
+R.check("every house x plant x hot water cell: saved zones load, rebuild unchanged, keep slab and coupling, "
+        "clear back to the house, and an empty finish writes nothing", not _ze_wrong, str(_ze_wrong))
+
+# A wood tank added after the slab zone was saved as bypassing the valve.
+_ze_direct = {**_ze_base, **_ZE_SHAPES["two zones on"], **_ZE_PLANTS["slab fed direct"]}
+_ze_held_direct = _ze_za.build_groups(
+    [_ze_za.ZoneAnswer("A", emitter="slab"), _ze_za.ZoneAnswer("B")], _ze_direct, _ZeTP.from_config(_ze_direct))
+_ze_added_wood = {**_ze_direct, **_ZE_PLANTS["wood tank"], _ze_c.CONF_ZONE_GROUPS: _ze_held_direct}
+_ze_rebuilt = _ze_za.build_groups(
+    _ze_za.answers_of(_ze_added_wood), _ze_added_wood, _ZeTP.from_config(_ze_added_wood))
+R.check("a wood tank added to a house with a direct slab: the next save drops the bypass",
+        [g["bypasses_valve"] for g in _ze_held_direct] == [True, False]
+        and [g["bypasses_valve"] for g in _ze_rebuilt] == [False, False], str(_ze_rebuilt))
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
