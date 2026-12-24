@@ -9,7 +9,7 @@ commands and rc:
   manual_plan rc=rc=0 :: python3 tests/manual_plan.py
   open_meteo rc=rc=0 :: python3 tests/open_meteo.py
   solar_alignment rc=rc=0 :: python3 tests/solar_alignment.py
-  guard_pins rc=NOT RUN :: python3 tests/guard_pins.py
+  guard_pins rc=rc=0 :: python3 tests/guard_pins.py
   debug_collect rc=NOT RUN :: python3 tests/debug_collect.py
   finite_boundary rc=NOT RUN :: python3 tests/finite_boundary.py
   class_ratchet rc=NOT RUN :: python3 tests/class_ratchet.py
@@ -18,4 +18,4 @@ commands and rc:
   env_drift_all rc=NOT RUN :: python3 tests/env_drift.py --all origin/main
   arch_score rc=NOT RUN :: python3 tests/arch_score.py
 FAIL lines:
-VERDICT: RUNNING guard_pins
+VERDICT: RUNNING debug_collect
