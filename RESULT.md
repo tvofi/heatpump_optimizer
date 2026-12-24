@@ -9,8 +9,9 @@ tree=6ac4e22b36e803487a520bd8ca46866d700bb29c
 ## commands and rc
 python3 tests/env_drift.py --install-merge-driver rc=0
 git merge --no-edit origin/main rc=0
+GATE_SCOPE=auto ./tests/run.sh rc=1
 
 ## FAIL lines
-(none)
+FAIL GATE_SCOPE=auto ./tests/run.sh rc=1 (log: gate.log)
 
-VERDICT: RUNNING gate
+VERDICT: RUNNING stress
