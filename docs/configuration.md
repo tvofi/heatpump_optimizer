@@ -1888,36 +1888,34 @@ than physics: they are stored and take effect on the next solve. Naming them
 or `dhw_windows` is refused where an off window, given or stored, would overlap
 a hot-water window, the same rule `apply_schedule`, `simulate_plan` and the
 **Hot water** options page apply. An entry without hot water has no such window. The ranges below are the
-physics bounds rather than the UI's convenience sliders, so several are wider
-than the options pages allow — an automation calling with a zero thermal mass
-would otherwise divide by zero inside the model:
+ones the options pages offer, and a value outside its range is refused:
 
-- **House and slab:** `house_thermal_mass` and `slab_thermal_mass` (each
-  0.1–200), `house_heat_loss_coefficient` (0.01–10), `slab_heat_transfer`
-  (0.01–50).
-- **Heat pump:** `heat_pump_cop_nominal` (1.0–8.0).
+- **House and slab:** `house_thermal_mass` and `slab_thermal_mass` (0.5–80 and
+  0.1–60), `house_heat_loss_coefficient` (0.01–1), `slab_heat_transfer`
+  (0.02–5).
+- **Heat pump:** `heat_pump_cop_nominal` (1.5–6).
 - **Two zones:** `upper_floor_thermal_mass`, `lower_floor_thermal_mass`
-  (0.1–200), `inter_zone_heat_transfer` (0.01–50), `radiator_power_fraction`
+  (0.25–60), `inter_zone_heat_transfer` (0.01–3), `radiator_power_fraction`
   (0–1).
-- **Solar:** `window_area` (0.01–500), `solar_heat_gain_coefficient` (0–1).
-- **Hot water:** `dhw_tank_volume` (0.01–2000), `dhw_setpoint` (30–75),
-  `dhw_min_temperature` (10–70), `dhw_daily_consumption` (0.01–2000),
-  `dhw_cooling_rate` (0.01–5), `buffer_cooling_rate` (0.01–50),
-  `dhw_schedule_enabled`, `dhw_windows`, `dhw_idle_min_temperature` (5–60),
+- **Solar:** `window_area` (0.01–50), `solar_heat_gain_coefficient` (0.1–1).
+- **Hot water:** `dhw_tank_volume` (50–1500), `dhw_setpoint` (40–65),
+  `dhw_min_temperature` (35–55), `dhw_daily_consumption` (50–1500),
+  `dhw_cooling_rate` (0.05–3), `buffer_cooling_rate` (0.01–50),
+  `dhw_schedule_enabled`, `dhw_windows`, `dhw_idle_min_temperature` (10–55),
   `dhw_legionella_enabled`, `dhw_legionella_temperature` (55–70),
-  `dhw_legionella_interval_days` (0.01–60).
-- **Weather:** `wind_sensitivity_factor` (0–1),
-  `rain_heat_loss_multiplier` (1–2).
-- **Heat curve:** `ecl110_pid_time_constant_hours` (0.01–24),
+  `dhw_legionella_interval_days` (1–30).
+- **Weather:** `wind_sensitivity_factor` (0–0.5),
+  `rain_heat_loss_multiplier` (1–1.5).
+- **Heat curve:** `ecl110_pid_time_constant_hours` (0.25–6),
   `ecl110_displace_min` (−30–0), `ecl110_displace_max` (0–30).
 
 **`simulate_plan`** prices a hypothetical comfort choice against the current
 forecast without disturbing operation, and returns the answer directly. Fields,
 all optional: `target_temp`, `min_temp`, `max_temp`, `comfort_weight`,
 `comfort_temp_day`, `comfort_temp_night`, `dhw_setpoint`,
-`dhw_min_temperature`, `day_start_hour` (0–23), `day_end_hour` (0–24),
+`dhw_min_temperature`, `day_start_hour` (0–23), `day_end_hour` (1–24),
 `dhw_windows`, `quiet_silent_windows`, `quiet_off_windows`,
-`silent_mode_power_fraction` (0–1), `wood_type`, `wood_packing`,
+`silent_mode_power_fraction` (0.6–1), `wood_type`, `wood_packing`,
 `wood_price_sek_m3`, `wood_furnace_efficiency`, `wood_slots`. An empty
 `dhw_windows` string is meaningful: it simulates having
 no guaranteed hot water periods at all. The underlying solve is rate-limited,

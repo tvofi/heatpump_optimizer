@@ -9488,6 +9488,40 @@ _la_tr.record(_la_acc.AccuracySample(when=_LA_T0.isoformat(), predicted_cost=12.
 R.check("cost accuracy is None with no paired cost, and the signed percentage with one (39de6bac)",
         _la_none is None and _la_tr.cost_accuracy() == 20.0, f"{_la_none} {_la_tr.cost_accuracy()}")
 
+# -- D7-s3-02: one predicate decides the hot-water charging offset's starting value -----
+from heatpump_optimizer import flow_lift as _co_fl  # noqa: E402
+
+_CO_COMBI = {"dhw_enabled": True, "dhw_combi_tank_enabled": True, "mixing_valve_mode": "manual",
+             "buffer_tank_volume": 750.0, "heat_pump_supply_temp_entity": "sensor.supply"}
+#: Each row's combi switch is on; only the first plant can use its buffer as the hot-water store.
+_CO_ROWS = {
+    "active": ({}, True), "switch off": ({"dhw_combi_tank_enabled": False}, False),
+    "no valve": ({"mixing_valve_mode": "none"}, False), "small buffer": ({"buffer_tank_volume": 35.0}, False),
+    "no hot water": ({"dhw_enabled": False}, False),
+    "active, ceiling only": ({"heat_pump_supply_temp_entity": None, "heat_pump_max_outlet_temp": 60.0}, True),
+}
+
+
+def _co_read(over):
+    """``(loaded, corrected, combi)``: the offset the parameters load with, and the one a refresh without a
+    sample puts in its place."""
+    config = {k: v for k, v in {**_CO_COMBI, **over}.items() if v is not None}
+    params = _tr_tm.ThermalParameters.from_config(config)
+    priors = params.charge_priors(bool(config.get("heat_pump_supply_temp_entity")))
+    corrected = _co_fl.FlowCurveBias().charge_fields(priors)
+    return (params.charge_offset_space_k, params.charge_offset_dhw_k), (
+        corrected["charge_offset_space_k"], corrected["charge_offset_dhw_k"]), params.dhw_store.combi
+
+
+_co_got = {name: _co_read(over) for name, (over, _want) in _CO_ROWS.items()}
+_co_want = {name: _co_fl.CHARGE_OFFSET_SPACE_PRIOR_K if combi else _co_fl.CHARGE_OFFSET_COIL_PRIOR_K
+            for name, (_over, combi) in _CO_ROWS.items()}
+R.check("D7-s3-02: an inactive combi setting starts the hot-water charging offset where a separate tank does, "
+        "in the loaded parameters and in the refresh's correction alike",
+        all(loaded == corrected and loaded[1] == _co_want[name] and combi == _CO_ROWS[name][1]
+            for name, (loaded, corrected, combi) in _co_got.items())
+        and len(set(_co_want.values())) == 2, f"{_co_got} want {_co_want}")
+
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
 
