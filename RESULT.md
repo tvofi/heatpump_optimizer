@@ -100,7 +100,7 @@ instrument: Show the PR merger refusing its own fixtures rc=0
 instrument: Show the moved-path reader refusing its own fixtures rc=0
 instrument: Show the plan table refusing its own fixtures rc=0
 instrument: Show the gantt drift reader refusing its own fixtures rc=0
-instrument: Show the plan page refusing its own fixtures <nr>
+instrument: Show the plan page refusing its own fixtures rc=0
 instrument: Show the dispatch cap refusing its own fixtures <nr>
 instrument: Show the CI-priority rule and the train pause refusing their own fixtures <nr>
 instrument: Show the open driver refusing its own fixtures <nr>
