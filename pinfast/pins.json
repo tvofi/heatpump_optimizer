@@ -39,6 +39,11 @@
     "old": "    return \"no_prices\" if key.startswith(\"tibber_fetch_failed\") else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys GUARD_OFF fa762c6f": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if isinstance(value, Mapping) and isinstance(kept, Mapping):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF 272a737a": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if \"emitter_kind\" in item:",
@@ -48,5 +53,10 @@
     "killed_by": "tests/features_inputs.py",
     "old": "        if key in read and read[key] < 0.0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if key in read and read[key] <= 0.0:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:build_inter_zone_matrix GUARD_OFF efd4813b": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "            if pair[0] == pair[1]:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
