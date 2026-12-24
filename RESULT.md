@@ -52,7 +52,7 @@ instrument: Show a planted owner-only canary reaching no public path of the audi
 instrument: Show the loop ledger reading unread on an empty or <p> ledger and each read on a recorded one rc=0
 instrument: Show field coverage refusing each shape it exists to refuse rc=0
 instrument: Show the product page's day generator holding its planner invariants rc=0
-instrument: Show the comment poster refusing every body it cannot vouch for <nr>
+instrument: Show the comment poster refusing every body it cannot vouch for rc=0
 instrument: Show the record-predicate sweep refusing its own perturbations <nr>
 instrument: Show the push script's decisions refusing their own fixtures <nr>
 instrument: Show the App push refusing its own fixtures <nr>
