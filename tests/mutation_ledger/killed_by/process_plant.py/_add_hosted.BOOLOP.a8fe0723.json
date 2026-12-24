@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/process_plant.py:_add_hosted BOOLOP a8fe0723",
-  "killed_by": "tests/features_surface.py",
-  "old": "    if config.get(CONF_HEAT_PUMP_MODE_ENTITY) and not config.get(CONF_NO_COOLING_CIRCUIT):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if config.get(CONF_HEAT_PUMP_MODE_ENTITY) or not config.get(CONF_NO_COOLING_CIRCUIT):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
-}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:InstallCapability.metered_heat_basis RETURN_DEL 4b9cd70f",
-  "killed_by": "tests/features_model.py",
-  "old": "        return self.measured_heat and not self.heat_estimated",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

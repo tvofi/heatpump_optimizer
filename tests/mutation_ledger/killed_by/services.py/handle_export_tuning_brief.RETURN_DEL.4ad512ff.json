@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/services.py:handle_export_tuning_brief RETURN_DEL 4ad512ff",
-  "killed_by": "tests/assistant.py",
-  "old": "    return {\"entry_id\": entry.entry_id, \"brief\": brief, \"prompt\": prompt}",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
-}

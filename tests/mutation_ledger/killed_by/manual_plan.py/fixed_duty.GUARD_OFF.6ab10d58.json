@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:fixed_duty GUARD_OFF 6ab10d58",
-  "killed_by": "tests/manual_plan.py",
-  "old": "    if space_held(mode, a):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=4."
-}
