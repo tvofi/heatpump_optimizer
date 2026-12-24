@@ -12699,6 +12699,32 @@
     "stage": "in-progress",
     "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: a fallback for slow devices"
    }
+  },
+  {
+   "group": "R12-OWNER-CIRCULATION-PLANNING",
+   "lane": "IN",
+   "source": "user",
+   "size": "L",
+   "kind": "defect",
+   "severity": "high",
+   "wave": 12,
+   "after": [
+    "R12-OWNER-EMITTER-CONDUCTANCE"
+   ],
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/circulation.py",
+    "custom_components/heatpump_optimizer/pump_schedule.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/frost_hold.py"
+   ],
+   "brief": "Owner group (tvofi, 24 December), owner class, above the cap, design first. The optimizer plans the space circulation pump on and off as an actuator, so a hot buffer tank keeps its heat instead of overshooting the rooms. The design starts now; building waits for part 1 of R12-OWNER-EMITTER-CONDUCTANCE. Design at design/r12-owner-circulation-planning.",
+   "resume": {
+    "stage": "in-progress",
+    "note": "overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-comments): Owner order 24 December: plan the circulation pump"
+   }
   }
  ]
 }
