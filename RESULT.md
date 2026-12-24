@@ -15,4 +15,4 @@ coverage rc=0 (1 of 1 steps)
     ok   every scenario in the kernel doubt band was re-measured on both trees (round-5 D9-07)
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
 REASON: stress rc=1: FAIL no scenario exceeds its own recorded cost by the budget factor  [light_new/winter at 61.3x its reference vs its own budget 55.0x (recorded 18.3x x 3); confirmed at median 57.5x over 3 re-solves (min 57.1x, max 58.9x)]
-VERDICT: INCOMPLETE
+VERDICT: FAIL
