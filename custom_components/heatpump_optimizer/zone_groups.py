@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, fields
+from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -30,8 +30,6 @@ ZONE_GROUPS_MAX = 32
 _GROUP_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}")
 _ENTITY_ID = re.compile(r"[a-z0-9_]+\.[a-z0-9_]+")
 
-#: The share fields: relative weights, whose sum over the groups is the whole.
-_WEIGHTS = ("ua_share", "emitter_share", "solar_share", "area_share")
 _POSITIVE = ("thermal_mass_kwh_per_k", "area_share")
 _NOT_NEGATIVE = (
     "ua_share", "emitter_share", "solar_share", "exposure_factor", "slab_mass_kwh_per_k", "slab_transfer_kw_per_k",
@@ -186,18 +184,17 @@ def _check_group(group: ZoneGroupSpec) -> None:
 
 
 def _stored(value: Any) -> Any:
-    """A spec's value as JSON holds it: a list for a tuple, a mapping without its Nones for a spec."""
+    """``value`` as JSON holds it: a list for a tuple, a mapping without its Nones."""
     if isinstance(value, (list, tuple)):
         return [_stored(entry) for entry in value]
-    if isinstance(value, (ZoneGroupSpec, ZoneActuationSlot)):
-        held = {f.name: _stored(getattr(value, f.name)) for f in fields(value)}
-        return {key: entry for key, entry in held.items() if entry is not None}
+    if isinstance(value, dict):
+        return {key: _stored(entry) for key, entry in value.items() if entry is not None}
     return value
 
 
 def serialize_zone_groups(groups: Sequence[ZoneGroupSpec]) -> list[dict[str, Any]]:
     """``groups`` as ``CONF_ZONE_GROUPS`` stores them, which ``deserialize_zone_groups`` reads back equal."""
-    return [_stored(group) for group in groups]
+    return [_stored(asdict(group)) for group in groups]
 
 
 def _lost(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
@@ -250,8 +247,13 @@ def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:
         raise ValueError("a room is in two groups, or in one twice")
     if len(rooms) > ZONE_GROUPS_MAX:
         raise ValueError(f"more than {ZONE_GROUPS_MAX} rooms")
-    for key in _WEIGHTS:
-        total = sum(getattr(group, key) for group in groups)
+    # A share is a relative weight: its part of the sum over the groups.
+    for key, total in (
+        ("ua_share", sum(group.ua_share for group in groups)),
+        ("emitter_share", sum(group.emitter_share for group in groups)),
+        ("solar_share", sum(group.solar_share for group in groups)),
+        ("area_share", sum(group.area_share for group in groups)),
+    ):
         if not 0.0 < total < math.inf:
             raise ValueError(f"the groups' {key} do not add up to a share of anything")
     build_inter_zone_matrix(groups)

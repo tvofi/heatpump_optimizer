@@ -347,6 +347,7 @@ _UNDECLARED = Domain("text")
 _R, _Z, _N = Domain("real"), Domain("real", 0.0), Domain("real", null=True)
 _Z0 = Domain("real", 0.0, null=True)
 _COUNT, _FLAG, _TEXT = Domain("int", 0), Domain("flag"), Domain("text")
+_LOSS_RATIO = Domain("real", c.LOWER_FLOOR_LOSS_RATIO_MIN, c.LOWER_FLOOR_LOSS_RATIO_MAX)
 _AT, _AT0 = Domain("instant"), Domain("instant", null=True)
 _EPOCH, _COUNT_AT = Domain("real", epoch_s=1.0), Domain("int", 0, epoch_s=1.0)
 _DAY, _DAY0, _MONTH = Domain("day"), Domain("day", null=True), Domain("month")
@@ -504,7 +505,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
         "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
-        "lower_floor_loss_ratio": Domain("real", c.LOWER_FLOOR_LOSS_RATIO_MIN, c.LOWER_FLOOR_LOSS_RATIO_MAX),
+        "lower_floor_loss_ratio": _LOSS_RATIO,
         "lower_floor_loss_anchor": Domain("real", _POS, null=True, unread=(
             "re-derived from the configured lower loss on save, null for one zone; "
             "the load reads it to re-anchor the ratio")),
@@ -519,7 +520,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # The zone groups' own learned splits, each map keyed by group id: the
         # lower floor's fields above, once per group.
         **{f"zone_loss_{k}/~": Domain("slug") for k in ("ratios", "samples", "anchors", "entities")},
-        "zone_loss_ratios/*": Domain("real", c.LOWER_FLOOR_LOSS_RATIO_MIN, c.LOWER_FLOOR_LOSS_RATIO_MAX),
+        "zone_loss_ratios/*": _LOSS_RATIO,
         "zone_loss_samples/*": _COUNT,
         "zone_loss_anchors/*": Domain("real", _POS, null=True, unread=(
             "re-derived from the group's configured loss on save; the load reads it to re-anchor the ratio")),
