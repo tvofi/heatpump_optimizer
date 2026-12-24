@@ -926,3 +926,4 @@ history_deep_panned # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, t
 history_no_power # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
 history_unavailable # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
 history_pending # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: shadow-root <style>, the .pv-* rules only
+savings_page # R12-SEAM-money-settlement: receipt.covers adds one sentence, solar-surplus kWh count at the export compensation

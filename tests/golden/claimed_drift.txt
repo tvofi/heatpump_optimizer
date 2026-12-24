@@ -879,5 +879,17 @@
 # exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
+# R12-SEAM-money-settlement: measured with env_drift.py --all against b78926586b
+# and 9f4fa043ef. Reason A, stored-heat settlement: a warmer start is debited
+# only for the excess heat the plan gave up, and the buffer gap is priced at the
+# COP midway between its ends. Reason B: weather pre-heat needs colder weather
+# ahead. Reason C: hot-water cost comes from the plan's one spend. The may-drift
+# movers shoulder, valve_storage, valve_storage_smart_write,
+# valve_upper_direct_slab, wood_coil, wood_two_tank and wood_two_tank_smart_write
+# move savings_percentage, predicted_savings and deferred_energy_cost (A;
+# shoulder also dhw_heating_cost, C) and no judged key, so they take no claim.
 coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
 coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
+summer_dhw_only  # A: savings_percentage 5.881915->13.965207, predicted_savings 0.138044->0.327752, deferred_energy_cost 1.375384->1.185675; C: dhw_heating_cost 0.833493->0.833564
+valve_storage_flat_prices  # A: savings_percentage 19.427001->16.196762, predicted_savings 20.886603->17.413668, deferred_energy_cost -2.671827->0.801108; B: space_reasons cheap_price 73->68, preheat_weather 0->5
+valve_storage_low_target  # A: savings_percentage 45.47343->45.957524, predicted_savings 58.157361->58.776483, deferred_energy_cost 26.052591->25.433468
