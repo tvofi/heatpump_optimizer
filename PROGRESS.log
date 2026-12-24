@@ -1,3 +1,4 @@
 1798133205 INIT r12-ciproxy-batchc-cbe3bc06-a
 1798133213 CKPT INIT: claimed ciproxy-batchc-cbe3bc06-a; setting up checkout snapshot e75dfcd73865
 1798133222 HB alive
+1798133398 CKPT setup done (strace, pinned modules, merge driver, import check); entities.py and harness_headers.py running detached snapshot e1a517d1ad59
