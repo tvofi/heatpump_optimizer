@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -114,6 +115,10 @@ def main() -> int:
         g("remote", "add", "origin", str(d / "origin.git"))
         g("push", "-q", "origin", "main", "main:refs/heads/handoff/x")
         head = g("rev-parse", "HEAD")
+        t = time.monotonic()
+        first = subprocess.run([sys.executable, "tests/fast.py"], cwd=w, capture_output=True, text=True, env={**os.environ, "PYTHONPATH": "tests/hastub"})
+        check("the planted driver runs here at all", first.returncode == 0, first.stdout + first.stderr)
+        limit = max(8.0, 20 * (time.monotonic() - t))   # a busy machine must not turn a planted run into a time limit
         # the site list is planted: discover() needs the real repository's scoped gate
         (d / "drive.py").write_text(f'''
 import sys, os, json
@@ -131,13 +136,13 @@ def discover(a):
         pool.append(dict(n, anchor="HARMLESS", drivers=sorted(SECS)))
     return pool, pool, inv, a.head, m.load_budgets()
 p.discover = discover
-p.Box.limit = lambda self, s: 8.0
+p.Box.limit = lambda self, s: {limit!r}
 sys.exit(p.main())
 ''')
 
         def go(ref, want, *more):
             r = subprocess.run([sys.executable, str(d / "drive.py"), "run", "--ref", f"ciproxy/{ref}", "--head", head, "--from", "refs/heads/handoff/x", "--workers", "3", "--tick", "0.5", *more],
-                               cwd=w, capture_output=True, text=True, timeout=300, env={**os.environ, "WANT": json.dumps(want), "PLANT": str(d)})
+                               cwd=w, capture_output=True, text=True, timeout=900, env={**os.environ, "WANT": json.dumps(want), "PLANT": str(d)})
             show = lambda f: subprocess.run(["git", "show", f"ciproxy/{ref}:{f}"], cwd=d / "origin.git", capture_output=True, text=True).stdout  # noqa: E731
             return r, show
         r, show = go("all", ["named GUARD_OFF", "crashes GUARD_OFF", "nobody GUARD_OFF", "hangs GUARD_OFF", "broken_only GUARD_OFF", "dear_only GUARD_OFF", "reader_only GUARD_OFF"], "--harmless")

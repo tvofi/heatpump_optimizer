@@ -129,7 +129,8 @@ def judge(script: str, run: Run, base) -> tuple[str, str]:
     if not mt.killed(script, r, base):
         return "pass", f"red (rc={r.rc}) without a new failed check"
     if mt.failing_count(r._replace(stderr="")) > mt.failing_count(base._replace(stderr="")):
-        return "killed", "; ".join(bare(n) for n in mt.failed_checks(r)[:3])
+        planted = [bare(n) for n in mt.failed_checks(base._replace(rc=1))]   # a green run prints the failures it plants
+        return "killed", "; ".join([n for n in (bare(x) for x in mt.failed_checks(r)) if n not in planted][:3] or ["see the driver's own summary"])
     tail = [x.strip() for x in r.stderr.splitlines() if x.strip()]
     return "crash", (tail or ["no output"])[-1][:200]
 
@@ -254,10 +255,13 @@ class Box:
         """Cheap drivers that execute the line, then the dear ones, then (last) all the rest of the table's drivers."""
         x.ordered = True
         smith = mt.driver_order(x.mut["file"], list(x.mut["drivers"]), self.cost, self.steer)
-        ruler = "tests/typing_ruler.py"   # reads the source, a second a run, and notices removed returns
+        ruler = "tests/typing_ruler.py"   # reads the source instead of running it, and notices removed returns
         one = [s for s in smith if s != ruler and self.reach.get(s) and x.mut["line"] in self.reach[s]["hits"].get(x.mut["file"], ())]
         two = [s for s in smith if s not in one and s not in LAST and s not in self.pre]
-        x.todo = ([ruler] if ruler in smith else []) + one + two
+        if ruler in smith:   # half a minute a run: first where a return goes, else after the drivers cheaper than it
+            at = 0 if x.mut["kind"] in ("RETURN_DEL",) else next((i for i, s in enumerate(one) if self.cost.get(s, 0.0) > self.cost.get(ruler, 0.0)), len(one))
+            one.insert(at, ruler)
+        x.todo = one + two
         x.rest = sorted((s for s in smith if s not in x.todo), key=lambda s: (s in mt.EXCLUSIVE, self.cost.get(s, 0.0)))
 
     def ask(self, *drivers: str) -> None:
