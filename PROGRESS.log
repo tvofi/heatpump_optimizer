@@ -38,3 +38,4 @@
 1798115128 CKPT NOTE 7 taken; entities red being read snapshot 8a92e8633681
 1798115287 CKPT merged 4623d0ed; comments restored; prepr running snapshot 8ece06c5fe72
 1798116013 CKPT QUESTION: code published, handoff/r12-fix-nzone-physics-r2 8a9f83efdd1415897ed42241f66e2bb544e3edbd (on batch B 4623d0ed). body_push refuses the body: review_packet own-pr ambiguous, the head holds 9 open PR heads (#4915 #4913 #4912 #4910 #4909 #4880 #4879 #4858 #4809) through batch B. No edit of mine answers it. Body is whole at handoff-wip/r12-fix-nzone-physics-r2-body 79d65a1470d47238aed0b3d4cf199dccf21ab62c. May I push it to handoff-body as is, or will you take it from there? Waiting for a NOTE snapshot 40e72547f14b
+1798116018 HB alive
