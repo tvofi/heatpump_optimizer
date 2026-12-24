@@ -22,3 +22,8 @@
 1798073399 CKPT entities ok; harness_headers and stress running alone snapshot 5d4581366283
 1798073519 HB alive
 1798074123 HB alive
+1798074180 CKPT main moved and conflicted; merged at 803e307051, re-running what its delta reaches snapshot e68afc4c1002
+1798074727 HB alive
+1798075222 CKPT re-run on the merged head: 7 done, all rc 0 snapshot d69bb6e2f498
+1798075342 HB alive
+1798075726 CKPT merged head 803e307051: all 31 re-run scripts rc 0; prepr then push snapshot d236c361e488
