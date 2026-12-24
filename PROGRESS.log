@@ -1,2 +1,3 @@
 1798155119 INIT r12-ciproxy-4918-459a8346-p-dh
 1798155127 CKPT heartbeat: starting checkout of 459a8346 and the two test scripts snapshot 4c9689307bdb
+1798155383 CKPT waiting for full-history fetch before checkout 459a8346 snapshot 0be352db725b
