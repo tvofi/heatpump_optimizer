@@ -5,7 +5,7 @@ target=324ee832aae81a54ce0133ea46cbb16ec9301b94
 main=2b1b3b2912b093d75a15c836cec819531dc6226d
 tree=c4e67187b78921bc8ada2efbc69474b332966f8f
 
-doc_claims: NOT RUN to its end yet: running for 3 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
+doc_claims rc=0 (333 s, logs/000.log)
 features_plan: NOT RUN
 mutation_table: NOT RUN
 self-test launch: NOT RUN
