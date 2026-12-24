@@ -11,7 +11,7 @@ tests/features.py rc=1 (862 s, logs/002.log)
 tests/physics_metamorphic.py rc=0 (5 s, logs/003.log)
 tests/guard_pins.py rc=0 (10 s, logs/004.log)
 tests/doc_claims.py rc=0 (279 s, logs/005.log)
-typing_ruler: NOT RUN
+typing_ruler rc=1 (0 s, logs/006.log)
 optimality: NOT RUN
 tests/finite_boundary.py: NOT RUN
 
@@ -56,6 +56,33 @@ tests/finite_boundary.py: NOT RUN
     |     pump_heat_kw = float(delivered_heat_kw(p, cop, electrical_power, level_kw)) if measured_heat_kw is None else measured_heat_kw
     |                    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     | TypeError: only 0-dimensional arrays can be converted to Python scalars
+    FAIL mypy is pinned at 2.4.1  [found nothing]
+    FAIL homeassistant-stubs is pinned at 2026.9.3  [found nothing]
+    ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.5, numpy==2.5.5, scipy-stubs==MISSING, threadpoolctl==3.8.0, voluptuous==0.16.0]
+    FAIL every third-party requirement is installed  [scipy-stubs absent; import-not-found would be non-zero]
+    FAIL homeassistant-stubs is pinned at 2026.9.3  [found nothing]
+    ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.5, numpy==2.5.5, scipy-stubs==MISSING, threadpoolctl==3.8.0, voluptuous==0.16.0]
+    FAIL every third-party requirement is installed  [scipy-stubs absent; import-not-found would be non-zero]
+    
+    FAIL every third-party requirement is installed  [scipy-stubs absent; import-not-found would be non-zero]
+    
+    REFUSING to measure. A count from an unpinned tool is not the
+    census (#504). Install exactly what --print-requirements names.
+    the last lines:
+    | 
+    | === typing ruler (mypy 2.4.1, homeassistant-stubs 2026.9.3, stub-free) ===
+    |   ok   every recorded typing count is a finite non-negative integer
+    |   ok   interpreter is at least Python 3.14.2
+    |   FAIL mypy is pinned at 2.4.1  [found nothing]
+    |   FAIL homeassistant-stubs is pinned at 2026.9.3  [found nothing]
+    |   ..   third-party resolution (chosen by the stubs, recorded not asserted)  [aiohttp==3.14.5, numpy==2.5.5, scipy-stubs==MISSING, threadpoolctl==3.8.0, voluptuous==0.16.0]
+    |   FAIL every third-party requirement is installed  [scipy-stubs absent; import-not-found would be non-zero]
+    | 
+    | REFUSING to measure. A count from an unpinned tool is not the
+    | census (#504). Install exactly what --print-requirements names.
+    | 
+    | 3 of 5 typing-ruler checks FAILED
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: tests/features.py rc=1: TypeError: only 0-dimensional arrays can be converted to Python scalars
+REASON: typing_ruler rc=1: FAIL mypy is pinned at 2.4.1  [found nothing]
 VERDICT: INCOMPLETE
