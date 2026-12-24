@@ -9,6 +9,21 @@
     "old": "    return val",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._entities_errors GUARD_OFF 74457cf8": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if view.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) != PRICE_SOURCE_ENTITY:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=38."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._prefill_refused GUARD_OFF 82bf8985": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if changed == {CONF_PREFILL_OFFER} and not user_input.get(_PREFILL_DEVICE):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form GUARD_OFF a19377ba": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "        if forwarded.get(\"errors\") and data_schema is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=8."
+  },
   "custom_components/heatpump_optimizer/config_flow.py:_suggestions RETURN_DEL 632c22f0": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {key: value for key, value in inferred.items() if _prefill_fits(key, value)}",
@@ -23,6 +38,11 @@
     "killed_by": "tests/debug_collect.py",
     "old": "    return reading_price(entry_reader(hass, EntryConfig.from_mapping(config), now=dt_util.utcnow).read(CONF_GRID_FEE_ENTITY))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_errors GUARD_OFF bfa6abe6": {
+    "killed_by": "tests/config_flow_steps.py",
+    "old": "    if stands_down_on_off(merged):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/freq_control.py:mode_in_force RETURN_DEL 5e1559dd": {
     "killed_by": "tests/typing_ruler.py",
