@@ -4,10 +4,10 @@ head=37ae88a3abb304c3f3e25c144e370250000911cf
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=1/1
 state=partial
-written=19
+written=23
 survivors=0
 
-36 site(s): 19 killed, 17 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 7 min on 4 workers.
+36 site(s): 23 killed, 13 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:446 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF -- killed by tests/config_flow_steps.py: Tibber without a token is tibber_token_required
@@ -21,7 +21,11 @@ pinned   custom_components/heatpump_optimizer/config_flow.py:899 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/config_flow.py:2297 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:2303 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:2433 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/config_flow.py:2769 GUARD_OFF -- killed by tests/config_flow_steps.py: an entity source without a price sensor is price_entity_required; an entity price source proceeds without a Tibber token; an unreadable pric
+pinned   custom_components/heatpump_optimizer/config_flow.py:2774 GUARD_OFF -- killed by tests/config_flow_steps.py: a valid first screen offers finish-setup-now; and carries the plant identity as the flow's unique id; the same answers a second time abort a
 pinned   custom_components/heatpump_optimizer/config_flow.py:3351 GUARD_OFF -- killed by tests/typing_ruler.py: errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/config_flow.py:3631 RETURN_DEL -- killed by tests/config_flow_steps.py: submitting writes quick_setup.derive's keys onto the entry's options and returns to the menu; the Configure path derives what the initial pa
+pinned   custom_components/heatpump_optimizer/config_flow.py:3649 GUARD_OFF -- killed by tests/config_flow_steps.py: an entities save does not probe Tibber and cleared slots stick as None; an identity slot edited here re-derives the unique id (D10-s1-01); a
 pinned   custom_components/heatpump_optimizer/config_flow.py:3652 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:3688 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:3900 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -29,10 +33,6 @@ pinned   custom_components/heatpump_optimizer/optimizer.py:249 CMP_BOUND -- kill
 pinned   custom_components/heatpump_optimizer/services.py:501 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/settings_index.py:181 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/climate.py:176 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 17 
-OPEN custom_components/heatpump_optimizer/config_flow.py:2769 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/config_flow.py:2774 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/config_flow.py:3631 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/config_flow.py:3649 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3681 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3898 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3898 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
@@ -46,5 +46,5 @@ OPEN custom_components/heatpump_optimizer/zone_groups.py:143 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/zone_groups.py:160 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: custom_components/heatpump_optimizer/config_flow.py:2769 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:2774 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:3631 RETURN_DEL tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:3649 GUARD_OFF tests/config_flow_steps.py for 0 min
+still running: custom_components/heatpump_optimizer/config_flow.py:3681 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:3898 BOOLOP tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:3898 GUARD_OFF tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:3953 GUARD_OFF tests/config_flow_steps.py for 0 min
 VERDICT: INCOMPLETE
