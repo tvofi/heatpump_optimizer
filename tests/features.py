@@ -13304,10 +13304,10 @@ R.section("The valve hold schedule (item 29)")
 # same objective.
 
 
-def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0):
+def _hold_plan(price_profile, mode=_mv.MODE_SMART_WRITE, volume=750.0, wired=True):
     p = ThermalParameters(
         two_zone_enabled=True, buffer_tank_volume=volume,
-        mixing_valve_mode=mode, buffer_max_temp=70.0, cop_flow_carnot=True,
+        mixing_valve_mode=mode, valve_write_configured=wired, buffer_max_temp=70.0, cop_flow_carnot=True,
         upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=4.5,
         upper_floor_heat_loss=0.10, lower_floor_heat_loss=0.09,
         radiator_power_fraction=0.4,
@@ -72150,8 +72150,8 @@ R.check(
 # zone's floor back at half the single-zone price. Each zone's linear floor
 # price is now a single-zone room's. Arm: one zone d under the floor, the other
 # at the target, against the single-zone room d under -- the slope at the
-# floor, in the scalar and the batch twin. Null arms: the quadratic part and
-# the overshoot keep the averaged (half) price.
+# floor, in the scalar and the batch twin. Null arm: the quadratic part keeps
+# the averaged (half) price. The ceiling is priced as the floor is (#4450).
 def _f21_penalties(two_zone, under, over=0.0):
     opt = _f21_Opt(_f21_Model(_f21_Params(two_zone_enabled=two_zone)), _f21_Cfg())
     n = 4
@@ -72193,13 +72193,12 @@ R.check(
     and abs(_f21_curv[True] / _f21_curv[False] - 0.5) < 1e-9,
     f"curvature two-zone {_f21_curv[True]:.6f}, single-zone {_f21_curv[False]:.6f}",
 )
-_f21_o1 = _f21_penalties(False, 0.0, over=0.4)[0]
-_f21_o2 = _f21_penalties(True, 0.0, over=0.4)[0]
+_f21_o1, _f21_u1 = _f21_penalties(False, 0.0, over=0.4)[0], _f21_penalties(False, 0.4)[0]
+_f21_o2, _f21_u2 = _f21_penalties(True, 0.0, over=0.4)[0], _f21_penalties(True, 0.4)[0]
 R.check(
-    "R9-F2.1 P3 (null arm): one zone over max_temp still costs half the "
-    "single-zone overshoot -- only the floor's linear price changed",
-    _f21_o1 > 0 and abs(_f21_o2 - 0.5 * _f21_o1) < 1e-12,
-    f"single {_f21_o1:.6f}, two-zone {_f21_o2:.6f}",
+    "R9-F2.1 P3 / R12 #4450: a zone over max_temp pays what one under the floor pays",
+    _f21_u1 > 0 and abs(_f21_o1 - _f21_u1) < 1e-12 and abs(_f21_o2 - _f21_u2) < 1e-12,
+    f"over {_f21_o1:.6f} {_f21_o2:.6f}, under {_f21_u1:.6f} {_f21_u2:.6f}",
 )
 
 # The full-price floor made the two-zone landscape steeper where a descent
@@ -97870,7 +97869,7 @@ R.check(
     _dsp_om._switch_cost_fn(_dsp_opt((0.0, 0.0), cyc=2.0))(*_dsp_term_pair) is None
     and _dsp_om._switch_cost_fn(_dsp_opt((0.8, 0.0), cyc=0.0))(*_dsp_term_pair) is None
     and _dsp_term(_dsp_term_pair[0], None) is None
-    and _dsp_om._with_switch_cost(1.25, None) == 1.25,
+    and _dsp_om._plus_term(1.25, None) == 1.25,
 )
 R.check(
     "a non-finite, negative, over-one or misshapen learned pair reads as zero",

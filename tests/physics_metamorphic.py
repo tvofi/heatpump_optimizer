@@ -347,8 +347,8 @@ def _check_dimensional_round_trips(rec: Results, rng: np.random.Generator) -> No
     )
 
 
-def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False):
-    """Run an 8-hour constant-weather flat-price solve from equilibrium."""
+def _flat_case(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False):
+    """The optimizer and inputs of an 8-hour constant-weather flat-price day from equilibrium."""
     cfg = house(two_zone=two_zone, dhw=False, mixing_valve_mode=valve)
     params = tm_mod.ThermalParameters.from_config(cfg)
     params.dhw_enabled = False
@@ -381,12 +381,70 @@ def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float,
     )
     n = 16
     start = datetime(2026, 1, 15, tzinfo=_STHLM)
-    return opt.optimize(inputs=solve_inputs(
+    return opt, solve_inputs(
         initial_state=state,
         prices=np.full(n, flat_price),
         outdoor_temps=np.full(n, outdoor_c),
         start_time=start,
-    ))
+    )
+
+
+def _flat_solve(two_zone: bool, valve: str, outdoor_c: float, flat_price: float, *, carnot: bool = False):
+    """Solve :func:`_flat_case`."""
+    opt, inputs = _flat_case(two_zone, valve, outdoor_c, flat_price, carnot=carnot)
+    return opt.optimize(inputs=inputs)
+
+
+def _fixed_charge() -> tuple[dict[str, float], dict[str, float], str]:
+    """What one fixed tank charge saves at a flat price: as production credits it, and control.
+
+    Two fixed plans, no solve: hold the house, and hold it with the last step
+    at full power. The extra electricity is paid at the flat price; production
+    credits the extra heat twice, in the savings settlement
+    (``_deferred_energy_cost``) and in the objective (``_terminal_cost``). At a
+    flat price heat bought early saves nothing, so either net saving above zero
+    is an over-credit. The solver may or may not ship such a plan, by its BLAS
+    kernel; these figures do not depend on it.
+
+    The control prices the same tank heat at the COP of the tank's end
+    temperature, the dearest heat the charge can have bought.
+    """
+    outdoor_c, price = 0.0, 1.5
+    opt, inputs = _flat_case(False, "smart_read", outdoor_c, price, carnot=True)
+    model, p, state = opt.model, opt.model.params, inputs.state
+    prices, outdoor = inputs.forecast.prices, inputs.forecast.outdoor_temps
+    n, dt = len(prices), opt.config.dt_hours
+    q_need = p.heat_loss_coefficient * (21.0 - outdoor_c) - p.internal_gains
+    hold = np.full(n, q_need / model.compute_cop(outdoor_c))
+    charge = hold.copy()
+    charge[-1] = p.max_electrical_power
+    runs = [
+        model.simulate_trajectory(state, plan, tm_mod.WeatherSeries(outdoor_temps=outdoor), dt_hours=dt)
+        for plan in (hold, charge)
+    ]
+    ends = [
+        tm_mod.ThermalState(
+            room_temperature=r[0][-1], slab_temperature=r[1][-1],
+            outdoor_temperature=outdoor_c, buffer_tank_temperature=r[4][-1],
+        )
+        for r in runs
+    ]
+    paid = price * float(np.sum(charge - hold)) * dt
+
+    def saving() -> dict[str, float]:
+        terminal, _ = opt._terminal_cost(prices, outdoor)
+        left = [terminal(r[0], r[1], r[2], r[3], r[4]) for r in runs]
+        return {
+            "settlement": -paid - opt._deferred_energy_cost(
+                ends[0], ends[1], prices, outdoor, caps=opt._settlement_caps(outdoor)),
+            "objective": -paid - (left[1] - left[0]),
+        }
+
+    booked = saving()
+    end_cop = model.marginal_cop(outdoor_c, "buffer", store_temp=ends[1].buffer_tank_temperature)
+    with mock.patch.object(model, "marginal_cop", return_value=end_cop):
+        control = saving()
+    return booked, control, f"paid={paid:.4f} buf={runs[0][4][-1]:.2f}->{runs[1][4][-1]:.2f}"
 
 
 def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> None:
@@ -412,11 +470,19 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         abs(acct_v - res_v.predicted_savings) <= 1e-9,
         f"acct_diff={acct_v - res_v.predicted_savings:.2e}",
     )
-    _xfail_strict(
-        rec,
-        "flat-price 1z valved (carnot=True): deferred_energy_cost credits cap COP, creating phantom savings",
-        abs(res_v.predicted_savings) <= 0.05,
-        f"sav={res_v.predicted_savings:.4f} def={res_v.deferred_energy_cost:.4f} buf={res_v.buffer_temp_trajectory[0]:.2f}->{res_v.buffer_temp_trajectory[-1]:.2f}",
+    booked, control, charged = _fixed_charge()
+    for term, saving in booked.items():
+        _xfail_strict(
+            rec,
+            f"flat-price 1z valved (carnot=True): the {term} credits a fixed tank charge "
+            "no more than it cost (cap COP over-credits it)",
+            saving <= 1e-9,
+            f"sav={saving:.4f} {charged}",
+        )
+    rec.check(
+        "flat-price 1z valved: priced at the tank's end-temperature COP, the same charge saves nothing",
+        all(saving <= 1e-9 for saving in control.values()),
+        " ".join(f"{term}={saving:.4f}" for term, saving in control.items()),
     )
 
     res_2 = _flat_solve(True, "none", 0.0, 1.5)

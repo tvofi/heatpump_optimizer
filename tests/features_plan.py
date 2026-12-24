@@ -2854,7 +2854,7 @@ _SA_ROWS = [
     ("hot-water solve", _SA_TP(dhw_enabled=True, **_SA_MOD), {}),
     ("combi hot-water store", _SA_TP(
         dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0, buffer_tank_volume=504.0,
-        mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
+        mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0, **_SA_MOD), {}),
     ("buffer tank behind a valve", _SA_TP(buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {"out_c": 0.0}),
     ("two zones behind a mixing valve", _SA_TP(
         two_zone_enabled=True, buffer_tank_volume=750.0, mixing_valve_mode="manual", **_SA_MOD), {}),
@@ -3565,6 +3565,7 @@ def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
     """The scan's house at -2 degC: the optimizer and its published result."""
     params = _sco_om.ThermalParameters()
     params.mixing_valve_mode, params.buffer_tank_volume = valve, 750.0
+    params.valve_write_configured = valve == "smart_write"
     params.min_electrical_power, params.max_electrical_power, params.dhw_enabled = 1.5, 5.5, True
     cfg = _sco_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost)
     cfg.duty_switch_stop_probability, cfg.duty_switch_off_seconds = pair, _SCO_OFF
@@ -3582,10 +3583,15 @@ def _sco_solve(clamp=False, pair=_SCO_PAIR, cost=0.3, valve="none", pins=None):
 def _sco_arm(arm, caps=None):
     """``arm`` alone, or both: each one descends both and keeps one, never the
     production arm switch, so a mutant of that switch moves one side only.
-    Returns the solve, each stage call's (starts, arm, plans, result), and the score
-    of each arm ranked against its incumbent. ``caps`` stands in for
+    Returns the solve, each stage call's (starts, arm, plans, result), the score
+    of each arm ranked against its incumbent, and each multi-start's start count. ``caps`` stands in for
     ``_build_space_power_caps``."""
-    calls, scored = [], []
+    calls, scored, descents = [], [], []
+    real_multi = _sco_om._multi_start_minimize
+
+    def multi(objective, starts, bounds, **kw):
+        descents.append(len(starts))
+        return real_multi(objective, starts, bounds, **kw)
 
     def plans(*args):
         res, relaxed = _sco_real_plans(*(args if arm == "both" else args[:6]))
@@ -3597,10 +3603,12 @@ def _sco_arm(arm, caps=None):
         return _sco_real_better(left, right)
 
     _sco_om._relaxed_plans, _sco_om._better_objective = plans, better
+    _sco_om._multi_start_minimize = multi
     _sco_om.HeatPumpOptimizer._build_space_power_caps = caps or _sco_real_caps
     try:
-        return _sco_solve(), calls, scored
+        return _sco_solve(), calls, scored, descents
     finally:
+        _sco_om._multi_start_minimize = real_multi
         _sco_om._relaxed_plans, _sco_om._better_objective = _sco_real_plans, _sco_real_better
         _sco_om.HeatPumpOptimizer._build_space_power_caps = _sco_real_caps
 
@@ -3618,18 +3626,18 @@ R.check(
     _sco_of["both"] <= min(_sco_of["operand"], _sco_of["unpriced"]) + 1e-9,
     f"{_sco_of}",
 )
-_sco_both_opt, _sco_calls, _sco_scored = _sco["both"][0][0], _sco["both"][1], _sco["both"][2]
+_sco_both_opt, _sco_calls, _sco_scored, _sco_descents = _sco["both"][0][0], *_sco["both"][1:]
 R.check(
     "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
     "descends once from the first call's starts, one descent and its result per single-arm stage call, "
     "and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)",
     _sco_scored[:2] == [_sco_of["operand"], _sco_of["unpriced"]] and len(_sco_scored) == 3  # then the all-off arm
-    and sum(n > 2 for n, *_ in _sco_calls) == 1
+    and sum(n > 2 for n in _sco_descents) == 2  # the relaxed and the unpriced descent, once each
     and all(plans == (2 if arm == "both" else 1) and res for _, arm, plans, res in _sco_calls)
     and {arm for _, arm, *_ in _sco_calls} == {"both", "operand", "unpriced"}
     and _sco_same(_sco_both_opt._space_avail, _sco[_sco_win][0][0]._space_avail)
     and _sco_same(_sco_both_opt._dhw_requirement, _sco[_sco_win][0][0]._dhw_requirement),
-    f"scored {_sco_scored} arms {_sco_of} calls {_sco_calls} winner {_sco_win}",
+    f"scored {_sco_scored} arms {_sco_of} calls {_sco_calls} descents {_sco_descents} winner {_sco_win}",
 )
 
 # ``_lowest_arm`` alone, with a ``through`` that records the state each arm
@@ -3641,11 +3649,9 @@ _sco_lo_opt = SimpleNamespace(_space_avail="entry avail", _dhw_requirement="entr
 _sco_lo_seen = []
 
 
-def _sco_lo_through(arm, first):
+def _sco_lo_through(arm):
     _sco_lo_seen.append((arm, _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement,
                          _sco_lo_opt._combi_dhw_fraction))
-    if first is not None and not first:
-        first.append("the both arm's first stage call")
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
@@ -3675,8 +3681,8 @@ R.check(
     and [a for a, *_ in _sco_lo_seen] == ["off", "both"] and _sco_lo_plain.arm == "both",
     f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
 )
-# The all-off arm (D0-s3-02) runs first, outside the both arm's ``first`` cache,
-# and ships only where it scores lower than every descended arm by the 1e-9 tie
+# The all-off arm (D0-s3-02) runs first and
+# ships only where it scores lower than every descended arm by the 1e-9 tie
 # margin: on a tie the descended plan ships, with its own state restored.
 _sco_lo_off = []
 for _sco_lo_scores["off"] in (0.5, 1.0, 1.0 - 2e-9):
@@ -3704,8 +3710,8 @@ _sco_cb_real_lo, _sco_cb_seen = _sco_om._lowest_arm, []
 def _sco_cb_lo(opt, through, branch):
     arms = []
 
-    def spy(arm, first):
-        got = through(arm, first)
+    def spy(arm):
+        got = through(arm)
         arms.append((got, opt._combi_dhw_fraction))
         return got
 
@@ -3721,7 +3727,7 @@ def _sco_cb_branched(self, h, planner):
 
 _sco_cb_params = _sco_om.ThermalParameters(
     dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85, combi_potable_volume_l=40.0,
-    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", dhw_enabled=True, dhw_tank_volume=200.0,
+    buffer_tank_volume=504.0, mixing_valve_mode="smart_write", valve_write_configured=True, dhw_enabled=True, dhw_tank_volume=200.0,
     min_electrical_power=1.5, max_electrical_power=5.5)
 _sco_cb_cfg = _sco_om.OptimizationConfig(cycling_cost=0.3)
 _sco_cb_cfg.duty_switch_stop_probability, _sco_cb_cfg.duty_switch_off_seconds = _SCO_PAIR, _SCO_OFF
@@ -6694,7 +6700,7 @@ def _bp_solve(plant, priced=True):
 # the published plan is the one least under it. The fixture must separate the two (a precondition it
 # asserts); null: the price zeroed ships the hold candidate again.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
-             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
+             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
 _bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
 _bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
 _bp_least = min((short for _, short in _bp_c1), default=None)
@@ -6716,7 +6722,7 @@ for _bp_name, _bp_plant in (
     ("separate store, no buffer", {}),
     ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
     ("combi enabled, no buffer", {**_bp_combi, "buffer_tank_volume": 0.0}),
-    ("separate store, 750 l buffer, smart-write valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}),
+    ("separate store, 750 l buffer, smart-write valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}),
 ):
     _bp_rc1, _, _bp_r1 = _bp_solve(_bp_plant)
     _bp_rc0, _, _bp_r0 = _bp_solve(_bp_plant, priced=False)
@@ -6953,7 +6959,7 @@ R.check(
 # fixed target breached 0.11 K beyond it under Haswell and held under SkylakeX. So at -5 C, where both walks
 # hold, the fixed target's walk is charged one step 1 K beyond it. Priced, the dearer hold candidate that holds
 # ships; null: unpriced, the fixed target does.
-_bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write"}
+_bp_sw = {"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_write", "valve_write_configured": True}
 _bp_h1 = _bp_rank(_bp_sw, -5.0, True, fixed_gap_k=1.0)[1]
 _bp_h0 = _bp_rank(_bp_sw, -5.0, True, priced=False, fixed_gap_k=1.0)[1]
 R.check(
@@ -7340,8 +7346,8 @@ R.check("clamped, priced stops on a coil still converges within both P1 caps wit
 _cr_real_ss = _wf_mod.HeatPumpOptimizer._solve_space
 
 
-def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm="_both", first=None):
-    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm, first)
+def _cr_drift_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm="_both", memo=None):
+    power, st, sc = _cr_real_ss(self, dhw_plan, warm_start, h, p_max, init_base, reference_power, obj, objb, arm, memo)
     if arm != _wf_mod._OFF and warm_start is None:
         power = power * 0.25
         sc = float(obj(power, dhw_plan))
@@ -8249,6 +8255,121 @@ R.check(
     _r12sg_lr == ("solve_failed", False) and _r12sg_lr_null[1] is False and _r12sg_lr_null[0] != "solve_failed",
     f"raise {_r12sg_lr}; null {_r12sg_lr_null}",
 )
+
+# ===========================================================================
+# R12-SEAM-solver-objective (#4690, #4450, #4586)
+# ===========================================================================
+R.section("R12 solver objective: grid draw, ceiling, valve gate")
+
+
+def _r12_opt(cfg=None, **params):
+    return _sco_om.HeatPumpOptimizer(
+        _sco_om.ThermalModel(_sco_om.ThermalParameters(**params)), cfg or _sco_om.OptimizationConfig())
+
+
+# #4690: one owner of what the grid sees. The clamped install's stop takes half a step from the space draw.
+_r12_sp, _r12_dhw = np.array([1.0, 2.0]), np.array([0.5, 0.0])
+_r12_gd = _r12_opt(_sco_om.OptimizationConfig(clamp_planned_levels=True),
+                   min_electrical_power=0.5, max_electrical_power=5.0, dhw_enabled=True)
+_r12_sr = _sco_om._shipped_and_received(_r12_gd, _r12_sp, _r12_dhw, np.array([0.5, 1.0]))
+_r12_sr0 = _sco_om._shipped_and_received(_r12_gd, _r12_sp, None, None)
+R.check(
+    "R12 #4690: the shipped and the received draw each come with their hot water added; null: without hot water "
+    "both are the space draw itself",
+    len(_r12_sr) == 5 and not np.array_equal(_r12_sr[2], _r12_sp)
+    and np.array_equal(_r12_sr[3], _r12_sp + _r12_dhw) and np.array_equal(_r12_sr[4], _r12_sr[2] + _r12_dhw)
+    and _r12_sr0[3] is _r12_sp and _r12_sr0[4] is _r12_sp,
+    f"{_r12_sr}",
+)
+
+
+# #4450: a kelvin over the ceiling pays what a kelvin under the floor pays, in every zone and both twins.
+def _r12_terms(two, upper, lower, batch=False):
+    """Zones held at ``upper`` and ``lower`` against a 19-23 C band and a 21 C target: penalty, pull."""
+    opt = _r12_opt(two_zone_enabled=two)
+    room, up, low = np.full(5, upper), np.full(5, upper), np.full(5, lower)
+    band = (np.full(4, 21.0), np.full(4, 19.0), np.full(4, 23.0), np.full(4, 2.0))
+    if not batch:
+        return opt._comfort_terms(room, up, low, *band)
+    return tuple(float(t[1]) for t in opt._comfort_terms_batch(*[np.stack([x, x]) for x in (room, up, low)], *band))
+
+
+_r12_pairs = {
+    f"{'two zones' if two else 'one zone'}, {name}, {d} K": (_r12_terms(two, *over), _r12_terms(two, *under), _r12_terms(two, *over, batch=True))
+    for two in (False, True) for d in (1e-3, 0.5)
+    for name, over, under in (("upper", (23.0 + d, 21.0), (19.0 - d, 21.0)), ("lower", (21.0, 23.0 + d), (21.0, 19.0 - d)))
+    if two or name == "upper"}
+R.check(
+    "R12 #4450: a zone over the ceiling pays what the same zone under the floor pays, scalar and batch",
+    all(o[0] > 0 and abs(o[0] - u[0]) <= 1e-9 * u[0] and o == b for o, u, b in _r12_pairs.values()), str(_r12_pairs))
+R.check("R12 #4450 null: at the bounds nothing is charged",
+        _r12_terms(False, 23.0, 21.0)[0] == _r12_terms(True, 23.0, 23.0)[0] == _r12_terms(True, 19.0, 19.0)[0] == 0.0)
+R.check("a zone's pull is quadratic in its deviation",
+        all(abs(_r12_terms(True, *b)[1] - 4.0 * _r12_terms(True, *a)[1]) < 1e-12 < _r12_terms(True, *a)[1]
+            for a, b in (((20.5, 21.0), (20.0, 21.0)), ((21.0, 20.5), (21.0, 20.0)))))
+
+
+# #4586: a hold is planned only where a write entity can carry it.
+def _r12_holds(**valve):
+    """The smart-write store's published hold schedule on a day whose price is worth storing for."""
+    params = _sco_om.ThermalParameters.from_config({"mixing_valve_mode": "smart_write", **valve})
+    params.two_zone_enabled, params.buffer_tank_volume, params.buffer_max_temp = True, 750.0, 70.0
+    res = _sco_om.HeatPumpOptimizer(_sco_om.ThermalModel(params), _sco_om.OptimizationConfig()).optimize(inputs=solve_inputs(
+        initial_state=_sco_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
+                                           upper_floor_temperature=21.0, lower_floor_temperature=21.0, buffer_tank_temperature=40.0),
+        prices=np.where(np.arange(96) < 32, 0.2, 3.0), outdoor_temps=np.full(96, -5.0), start_time=datetime(2026, 1, 15)))
+    return params, len(res.valve_target_schedule or [])
+
+
+(_r12_vp1, _r12_vh1), (_r12_vp0, _r12_vh0) = _r12_holds(mixing_valve_write_entity="number.valve"), _r12_holds()
+R.check(
+    "R12 #4586: smart_write without a write entity keeps its mode and plans no hold; null: with one it plans it",
+    _r12_vh0 == 0 < _r12_vh1 and _r12_vp0.mixing_valve_mode == _r12_vp1.mixing_valve_mode == "smart_write"
+    and _sco_om.ThermalParameters().valve_write_configured is False,
+    f"hold steps {_r12_vh0} without, {_r12_vh1} with",
+)
+
+# ===========================================================================
+# R12-SEAM-solver-objective (#4590): a branched first solve runs each descent once
+# ===========================================================================
+R.section("R12 #4590: one descent per distinct input in a branched first solve")
+
+
+def _r12_descents(first=True, pair=_SCO_PAIR):
+    """Every multi-start of one hot-water solve as (key, repeated), and the solve's result."""
+    seen, real = [], _sco_om._multi_start_minimize
+
+    def spy(objective, starts, bounds, args=(), **kw):
+        fun = objective.func if isinstance(objective, _sco_om.partial) else objective
+        words = dict(objective.keywords) if isinstance(objective, _sco_om.partial) else {}
+        key = (getattr(fun, "__qualname__", ""), words.get("descent"),
+               tuple(None if words.get(k) is None else np.asarray(words[k]).tobytes() for k in ("avail", "buffer_exo_kw")),
+               tuple(bounds), tuple(np.asarray(a).tobytes() for a in args), tuple(x.tobytes() for x in starts))
+        seen.append(key)
+        return real(objective, starts, bounds, args=args, **kw)
+
+    with _sa_mk.patch.object(_sco_om, "_multi_start_minimize", spy):
+        _, res = _sco_solve(pair=pair)
+    return seen, res
+
+
+_r12_seen, _r12_res = _r12_descents()
+_r12_seen0, _ = _r12_descents(pair=(0.0, 0.0))
+R.check(
+    "R12 #4590: a priced duty switch's arms never run the same descent twice",
+    len(_r12_seen) > 1 and len(set(_r12_seen)) == len(_r12_seen),
+    f"{len(_r12_seen)} descents, {len(set(_r12_seen))} distinct",
+)
+R.check("R12 #4590 null: with no stop priced nothing branches and nothing repeats",
+        len(set(_r12_seen0)) == len(_r12_seen0) >= 1, f"{len(_r12_seen0)} descents")
+if hasattr(_sco_om, "_descend"):
+    with _sa_mk.patch.object(_sco_om, "_descend", lambda *a, _r=_sco_om._descend: _r(*a[:5], None)):
+        _r12_nomemo, _r12_res0 = _r12_descents()
+    R.check("R12 #4590: the plan is the one the repeated descents ship, to the bit",
+            np.array_equal(_r12_res0.power_schedule, _r12_res.power_schedule)
+            and _r12_res0.objective_value == _r12_res.objective_value and _r12_res0.dhw_power_schedule == _r12_res.dhw_power_schedule
+            and len(_r12_nomemo) > len(_r12_seen),
+            f"{len(_r12_nomemo)} descents without the memo, {len(_r12_seen)} with")
 
 # R12-SEAM-cycle (#4454, #4479, #4548, #4565, #4687, #4688, #4696)
 R.section("R12-SEAM-cycle: cycle timing, snapshot isolation, and off-loop copies")

@@ -7430,7 +7430,7 @@ def _mpo_d9b2b8a5():
         made.append(out)
         return out
 
-    o = _mpo_opt(mixing_valve_mode="smart_write", buffer_tank_volume=750.0)
+    o = _mpo_opt(mixing_valve_mode="smart_write", valve_write_configured=True, buffer_tank_volume=750.0)
     with mock.patch.object(HeatPumpOptimizer, "_optimize_space_only", solve), \
             mock.patch.object(HeatPumpOptimizer, "_derive_hold_schedule", lambda *a: np.full(6, 19.0)):
         res = o.optimize(inputs=SolveInputs(

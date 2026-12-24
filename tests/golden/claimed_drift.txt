@@ -70,6 +70,14 @@
 # v11.0.6: Fixes for plant settings, times, modes, prices and sensors. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
+coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
+away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
+cool_rainy_summer  # one slab temperature by 1e-6: #4450
+dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
+horizon_48h  # deferred_energy_cost up (32.608 -> 32.779): #4450
+start_above_band  # deferred_energy_cost up (44.883 -> 46.006): #4450
+valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -879,5 +887,10 @@
 # exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
 # coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
 # The other captures draw no tank with a volume and are byte-identical.
-coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
-coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
+# R12-SEAM-solver-objective (#4450): the ceiling is priced like the floor, and
+# the hot-water solve races the reference's 0.35x start in one zone too.
+# Measured by env_drift.py --all against the merge base, main -> branch; with
+# the ceiling's price put back, each named fixture reads main's plan. These
+# move under OpenBLAS's Haswell and SkylakeX kernels alike. capacity_tariff and
+# valve_storage_small_tank move under SkylakeX and Nehalem and not under
+# Haswell, so neither is named here; no coordinator capture moves.
