@@ -1,0 +1,39 @@
+Collecting aiohappyeyeballs==2.7.1 (from -r tests/requirements-ci.txt (line 28))
+  Using cached aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Collecting aiohttp==3.14.5 (from -r tests/requirements-ci.txt (line 31))
+  Downloading aiohttp-3.14.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 46.7 MB/s  0:00:00
+Collecting aiosignal==1.4.0 (from -r tests/requirements-ci.txt (line 193))
+  Using cached aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Collecting attrs==26.1.0 (from -r tests/requirements-ci.txt (line 196))
+  Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+Collecting frozenlist==1.8.0 (from -r tests/requirements-ci.txt (line 199))
+  Downloading frozenlist-1.8.0-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (234 kB)
+Collecting idna==3.22 (from -r tests/requirements-ci.txt (line 330))
+  Using cached idna-3.22-py3-none-any.whl (70 kB)
+Collecting multidict==7.3.0 (from -r tests/requirements-ci.txt (line 333))
+  Downloading multidict-7.3.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (542 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 542.0/542.0 kB 56.9 MB/s  0:00:00
+Collecting numpy==2.5.5 (from -r tests/requirements-ci.txt (line 485))
+  Downloading numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 143.9 MB/s  0:00:00
+Collecting propcache==0.5.4 (from -r tests/requirements-ci.txt (line 552))
+  Downloading propcache-0.5.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (234 kB)
+Collecting pyyaml==6.0.5 (from -r tests/requirements-ci.txt (line 691))
+  Downloading pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (839 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 839.5/839.5 kB 123.0 MB/s  0:00:00
+Collecting scipy==1.18.1 (from -r tests/requirements-ci.txt (line 767))
+  Downloading scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 198.5 MB/s  0:00:00
+Collecting threadpoolctl==3.8.0 (from -r tests/requirements-ci.txt (line 829))
+  Using cached threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Collecting voluptuous==0.16.0 (from -r tests/requirements-ci.txt (line 832))
+  Using cached voluptuous-0.16.0-py3-none-any.whl (31 kB)
+Collecting yarl==1.25.1 (from -r tests/requirements-ci.txt (line 835))
+  Downloading yarl-1.25.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Installing collected packages: voluptuous, threadpoolctl, pyyaml, propcache, numpy, multidict, idna, frozenlist, attrs, aiohappyeyeballs, yarl, scipy, aiosignal, aiohttp
+
+Successfully installed aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 attrs-26.1.0 frozenlist-1.8.0 idna-3.22 multidict-7.3.0 numpy-2.5.5 propcache-0.5.4 pyyaml-6.0.5 scipy-1.18.1 threadpoolctl-3.8.0 voluptuous-0.16.0 yarl-1.25.1
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
