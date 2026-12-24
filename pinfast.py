@@ -223,6 +223,7 @@ class Box:
         self.entries: dict[str, dict] = {}
         self.runlog: list[dict] = []
         self.dirty = threading.Event()
+        self.known = json.loads(Path(a.first).read_text()) if a.first else {}   # anchor -> the script that killed it on an earlier head
         self.own: list[Run] = []            # unchanged and harmless runs, ended when no site needs them any more
         self.trees: list[Path] = []
         self.pushed_tip = ""
@@ -301,6 +302,8 @@ class Box:
         left = sorted((s for s in smith if s not in x.todo), key=lambda s: (s in mt.EXCLUSIVE, self.cost.get(s, 0.0)))
         x.readers = [s for s in left if s in READS] + [s for s in left if s == HEADERS]   # HEADERS measures time: no pin rests on it alone
         x.rest = [s for s in left if s not in x.readers]
+        if (was := self.known.get(x.mut["anchor"])) in smith:   # only the order: it must kill here again, else the site goes on as any other
+            x.todo, x.rest, x.readers = [was] + [s for s in x.todo if s != was], [s for s in x.rest if s != was], [s for s in x.readers if s != was]
 
     def ask(self, *drivers: str) -> None:
         for s in drivers:
@@ -690,7 +693,7 @@ class Box:
                     self.first.append(("base", s))
             if self.a.supply:
                 self.ask(*(s for s in drivers if s not in LAST and self.rec.get(s, 0.0) > 600))
-            if len(self.sites) >= 8 and DEAR in drivers:
+            if len(self.sites) >= 8 and DEAR in drivers and not self.known:
                 self.ask(DEAR)   # some site will need it, and its own two runs are the longest thing here
             log(f"{len(self.sites)} site(s), {len(drivers)} drivers, {len(self.pre)} of them traced first; {workers} workers; "
                 f"harmless edit at {self.null['file']}:{self.null['line']}")
@@ -871,6 +874,7 @@ def main() -> int:
     p.add_argument("--shard", default="")
     p.add_argument("--minus", action="append", default=[], help="leave out the sites already unpinned at this commit")
     p.add_argument("--only", help="a JSON list of anchors: drive these and no others, whatever the ledger says")
+    p.add_argument("--first", default="", help="a JSON map of anchor to script: the killer measured on an earlier head, tried first")
     p.add_argument("--harmless", action="store_true", help="with --only: drive the harmless comment as a site too; it must survive")
     p.add_argument("--topic", default="", help="the seat's topic, whose inbox may say STOP")
     p.add_argument("--minutes", type=float, default=0, help="no further driver of the last group starts after this many minutes")
