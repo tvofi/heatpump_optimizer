@@ -11771,9 +11771,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-cycle-lifecycle",
+    "commit": "69b0f0a4b9fc8551d477d361d73d33ec1c6b091d",
     "last_step": null,
     "next_step": "dispatch fixer.md: the design is approved at 85f39dbc53; merge after its `after` groups",
     "pr": null,
