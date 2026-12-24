@@ -3830,9 +3830,12 @@ R.check(
     "wording and the day's selector token (#1910, #3798)",
     _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
 )
-# Its sibling row: the same off window over a hot-water window the call sets.
+# Its sibling row: the same off window over a hot-water window the call sets, on an entry
+# with hot water. Without it the entry keeps no windows, so there is nothing to overlap.
+_tk_stored, _tk_entry.options = _tk_entry.options, {**_tk_entry.options, "dhw_enabled": True}
 _tk_got = _tk_refusal("apply_schedule", {
     "dhw_windows": "We 06:00-08:30", "quiet_off_windows": "We 07:00-09:00"})
+_tk_entry.options = _tk_stored
 _tk_want = ("quiet_windows_overlap_hot_water",
             {"window": "07:00-09:00", "other": "06:00-08:30", "day": "We"})
 R.check(

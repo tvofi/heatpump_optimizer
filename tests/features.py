@@ -42825,7 +42825,7 @@ _et_check(
 )
 _et_quiet_hass = FakeHass()
 _seed_prices(_et_quiet_hass)
-_et_quiet_entry = FakeEntry(data=_LC_DATA)
+_et_quiet_entry = FakeEntry(data={**_LC_DATA, "dhw_enabled": True})
 _asyncio.run(_ha_setup_entry(_integ, _et_quiet_hass, _et_quiet_entry))
 _et_check(
     "apply_schedule whose off window overlaps the hot-water windows the same call stores raises a translatable error",
