@@ -36,6 +36,7 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
+from .zone_solver import own_figures, widened_floor
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -49,7 +50,6 @@ from .const import (
     DEFAULT_AWAY_ENABLED,
     DEFAULT_AWAY_TEMPERATURE,
     DOMAIN,
-    ECONOMY_ABSOLUTE_FLOOR,
 )
 
 AWAY_STORE_VERSION = 1
@@ -395,11 +395,11 @@ def delivered_floor_c(
 
 
 def solve_bands(
-    opt_config: _SetbackConfig,
+    opt_config: OptimizationConfig,
     thermal_params: _SetbackThermal,
     state: AwayState | None = None,
     widen_by: tuple[float, ...] = (),
-) -> tuple[dict[str, float], dict[str, float]]:
+) -> tuple[dict[str, Any], dict[str, float]]:
     """The comfort fields one solve plans with, as values (#1736).
 
     The configured ones, set back while away (never during recovery).
@@ -407,19 +407,24 @@ def solve_bands(
     floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
     already under it (#4430). The pre-widening floor rides along as
     ``unwidened_min_temp`` so ``get_temp_bounds`` stops widened night
-    floors at the absolute one. Returned as the configuration's fields and
+    floors at the absolute one. A house that stores zone groups also gets
+    ``zone_bands``: per group, the fields its own figures decide under the
+    same rules (``zone_solver.own_figures``). Returned as the configuration's fields and
     the thermal parameters'; nothing is written into the objects they were
     read from, so nothing is unwound after the solve and a write landing
     while it runs survives (#1517).
     """
-    config = _setback_fields(opt_config, state)
+    config: dict[str, Any] = _setback_fields(opt_config, state)
     dhw = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
     if _setback_target(state) is not None and state is not None:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {n: min(v, floor) for n, v in dhw.items()}
     if widen_by:
         floor = config["unwidened_min_temp"] = config["min_temp"]
-        config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
+        config["min_temp"] = widened_floor(floor, widen_by)
+    if zones := getattr(opt_config, "zones", ()):
+        target = _setback_target(state)
+        config["zone_bands"] = tuple(own_figures(opt_config, zone, target, widen_by) for zone in zones)
     return config, dhw
 
 
