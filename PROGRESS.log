@@ -34,3 +34,4 @@
 1798085893 CKPT merged main (structure_budgets conflict); re-verifying merged head snapshot 86808f967c97
 1798085898 INBOX acked through 4
 1798085915 CKPT STOP obeyed. handoff at b7adcdb326 conflicts with main in structure_budgets.json; body refused by the predictor for that, kept at handoff-wip/r12-fix-config-validation-body. Merged head bd7517c84be16568fb63a1e9afcdf949fe93f579 is this snapshot's parent: harnesses, structure, archscore green on it, full suite NOT re-run. CMD 3 findings D17-s2-02 D10-s1-03 D17-s1-04 D4-s2-02 D4-s2-04 D12-s3-05 unbuilt snapshot 2fd59f318c5a
+1798085920 DONE finished
