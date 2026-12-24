@@ -6,7 +6,7 @@ tree=1f4ccc3a923f58d0ec276c755fd4b583d6d0cf5e
 planned commands (rc or NOT RUN):
   env_drift install-merge-driver: rc=0
   git merge origin/main: rc=0
-  structure.py: NOT RUN
+  structure.py: rc=0
   class_ratchet.py: NOT RUN
   features_model.py: NOT RUN
   features_cycle.py: NOT RUN
@@ -36,3 +36,4 @@ planned commands (rc or NOT RUN):
 commands run:
 env_drift install-merge-driver rc=0
 git merge origin/main rc=0
+structure.py rc=0
