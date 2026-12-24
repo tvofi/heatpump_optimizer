@@ -5,3 +5,4 @@
 1798124930 HB alive
 1798124939 INBOX acked through 1
 1798125172 CKPT STOP received: head 112aa719 superseded; whole-test run stopped by PID, nothing published snapshot 9aa212d85944
+1798125178 DONE stopped on orchestrator STOP (head 112aa719 superseded); no result published
