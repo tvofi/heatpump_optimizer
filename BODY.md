@@ -214,7 +214,7 @@ D12 matrix, axes the diff reaches: price source (four pickers) x entity (missing
 
 ## Head
 
-f2d49502b023c69959fd5caaf7d62c11105953c4
+d7753c6b71e2365f233a0b8056a31c061f4afcef
 
 It holds main `6f2a57ea021bb4e11cbdec687351f96efcf7078d`, with batch A (#4915), #4916, #4885 and #4849, and the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`; on what came after it, `probe/pre-batch-b-ae0c5f19-local` `probe/pre-batch-b-2731b30f-local` `probe/pre-batch-b-37ae88a3-local` and `probe/pre-batch-b-663c82dd-local`: merge.
 
@@ -223,7 +223,7 @@ After `ae0c5f19093cd65c19e4887262a3099140c87f99` the product changes three times
 - `8c52bad3eb04c243874f45825c0fbb2d6983294a`, the solver hands every descent's end to the stage that counts the starts (`optimizer.py`, `tariff.py`). Its figures are under Figures, "Which plan ships".
 - `37ae88a3abb304c3f3e25c144e370250000911cf`, the size payment (`entity.py`, `climate.py`, `switch.py`, `config_flow.py`). `tests/structure.py` measures a new row on main too, and by that rule `inherited_excess_loc` read 891 here against main's 825. A property on the base of every entity had two users, which now read `coordinator.mode` themselves, and a mixin of the forms builds its arguments in 3 lines instead of 12. The row reads 811. What the entities show is the same.
 - `139858e66b6d99e83b0952e17694190f6b140898`, one reader of the operating mode: `entity.live_mode`, a function, in place of five reads of `coordinator.mode` in `climate.py` and `switch.py`. The size payment had spread that read, and `tests/ci_ratchet.py` refused it (`coordinator_private_reach` 6 against 2). A function on the module adds no line to a class.
-- `f2d49502b023c69959fd5caaf7d62c11105953c4`, tests only: the nightly a4 walk lets the published prices run out in a lasting outage (see `tests / nightly-ha` under `## Red checks`).
+- `f2d49502b023c69959fd5caaf7d62c11105953c4` and `d7753c6b71e2365f233a0b8056a31c061f4afcef`, tests only: the nightly a4 walk lets the published prices run out in a lasting outage (see `tests / nightly-ha` under `## Red checks`).
 
 Tests and configuration since then: named checks for the assistant's three guards (`c243a2f8096bed6d5d0edb853791cd8f34dd6a7e`), a check in `tests/guard_pins.py` for the second descent's starts (`bb543f4907f4f175539b522f4ecced180d929b35`), and the tests and harnesses that stand in for the solver, which return every end as it now does (`ac9c9d8b2c24a656aaa1971ef24ffe0ef025ef34`, `2731b30fa2cfa257534b17c7ff5612a196b32486`).
 
@@ -257,7 +257,9 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - At `139858e66b6d99e83b0952e17694190f6b140898` that table passes: `tests/ci_ratchet.py`'s `main()` over `tests/ci_budgets.json`, 76 script runs as recorded, "every metric at or under its budget". `tests/structure.py` whole and with history, `tests/class_ratchet.py` and `tests/comment_ratchet.py` pass there on macOS; `inherited_excess_loc` reads 810.
 - At `139858e66b6d99e83b0952e17694190f6b140898` on Linux: the typing ruler with mypy, `tests/features_surface.py` (963 checks), `tests/features_inputs.py` (244) and `tests/cycle_lane.py` over `tests/cycle_budgets.json` passed (`ciproxy/batchb-139858e6-typing`, `-lanes`).
 - `tests/entities.py` whole at `139858e66b6d99e83b0952e17694190f6b140898` on Linux: all 3332 checks passed (`ciproxy/batchb-139858e6-entities`).
-- Running in the cloud, results recorded before the merge: the coverage step at `139858e66b6d99e83b0952e17694190f6b140898`, whose product code this head equals; `tests/entities.py` whole and `tests/nightly_ha.py` on the floor and the stable Home Assistant at `f2d49502b023c69959fd5caaf7d62c11105953c4`.
+- The coverage step at `139858e66b6d99e83b0952e17694190f6b140898`, whose product code this head equals: `tests/coverage_ratchet.py` passed (`ciproxy/batchb-139858e6-coverage`). That lane ignores `tests/golden.py`'s result, which was red there: its stored values do not reproduce across machines.
+- `tests/nightly_ha.py` at `f2d49502b023c69959fd5caaf7d62c11105953c4` on real Home Assistant, 2025.6.0 and 2026.12.3: all seven a4 checks passed in both (`ciproxy/batchb-f2d49502-nightly-ha`). `log:blocking_positive_control` was red in both, by an import that commit had added and this head takes out: Home Assistant leaves out most of its blocking-call checks when `unittest` is loaded. `tests/entities.py` now refuses that import. The box also lacks what the image has, so three more checks are red there; GitHub's own job runs the image.
+- Running in the cloud: `tests/entities.py` whole at `f2d49502b023c69959fd5caaf7d62c11105953c4`. This head changes one block of it, which passes by itself here.
 
 - `tests/closure.py no-copies`: passed at `d35e97733792fb94f374fb36f8a829c26afc9ed4`, whose test and production files are `f452357c`'s.
 - The rows of `tests/mutation_ledger`, 10166 at `599b556b65b6288f046449e47ba006a950a4f39b`: each names a line its file still holds.
@@ -363,11 +365,11 @@ Architecture score: dS +4.4086
 
 ## Red checks
 
-Every check that failed on a commit between main and this head, answered by name. All of them ran on commits of the contained pull requests; no run has graded this head. The bodies of #4910, #4858, #4809, #4912, #4914, #4909 and batch A's give the job numbers and the longer readings.
+Every check that failed on a commit between main and this head, answered by name. Most ran on commits of the contained pull requests, the last on this one at `663c82dd84f4ed1196b5969c27a4129339192082`. The bodies of #4910, #4858, #4809, #4912, #4914, #4909 and batch A's give the job numbers and the longer readings.
 
 - `arch-score / arch-score`, at `1a9285d3` and `b1ba6677b1`: the bodies then had no line for `coord_footprint`. Answered under `## Architecture score`; no code change. The cheaper detector exists: `tools/audit/archscore/gate.py` with the body, minutes.
 - `governance / instrument-self-tests`, at `b779d7ff06`: `tools/audit/product_reads.py --self-test` wanted `price_model`, which got its first `log_held` site in #4809, in `HOLD_MODULES`. It is listed at this head. That self-test is the cheaper detector, it exists, seconds.
-- `governance / policy-docs`, at `8dfa1a74cb` and `f69199b5b8`: the job runs the base's copy of `tools/policy/field_coverage.mjs`, which refuses #4858's new budget rows until #4858's copy is on main. Nothing on a branch can turn it green, and it can be red here for that reason. The cheaper detector exists: this head's own copy of that program, which `graders-head-copy` runs.
+- `governance / policy-docs`, at `8dfa1a74cb`, `f69199b5b8` and `663c82dd`: the job runs the base's copy of `tools/policy/field_coverage.mjs`, which refuses #4858's new budget rows until #4858's copy is on main. Nothing on a branch can turn it green, and it can be red here for that reason. The cheaper detector exists: this head's own copy of that program, which `graders-head-copy` runs.
 - `governance / wave-script`, at `c0d43e053a`, `1959104b`, `81a35b0c` and `c70ca3d1`: `UNRECORDED-BARRIER: N-instrument-locator`. It came from main with #4870 and #4904 repaired it; this head holds #4904. At `ffe2a716c7` its agreement step failed on a pin commit that lacked main's newer files; both agreement programs read ok there when run by hand. The cheaper detectors exist: `fold_ledger.py check` and the two agreement programs, seconds.
 - `tests / closures`: `UNDER-SCOPED` at `28028f372e` and at `f57c2603`, repaired by `closures-autofix`; `COPY-CLAIMED` at `e3bcf5b88e`, repaired by a rename. `closure.py no-copies` passes here. The cheaper detectors exist: `closure.py no-copies`, seconds, and `./tests/derive_closures.sh --single <script>`.
 - `tests / fast (3.14, 1/4)`, at `8b2ac2127f`: `tests/entities.py` on two owner and log-flood rows of #4809, fixed at `eb0e37a0bf`. That script is the cheaper detector; it exists.
