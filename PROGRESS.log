@@ -14,3 +14,4 @@
 1798146216 HB alive
 1798146314 HB gate: 11 of 12 green, entities running; body passes figures
 1798146928 CKPT handoff pushed 66417391a7c5; three entities reds inherited from batch D c74c9d8a: unpinned total 1203 against 779, stale triage optimizer.py _relaxed_plans CLAMP_DROP b076955e, coordinator_private_reach 6 against 2 snapshot 993122f2ba72
+1798147008 CKPT Question: body_push.sh refuses the body because ci_predict measures the stack against main: 10 stale pins of batch D (climate, entity, optimizer, switch) and the CARD_VERSION conflict of the 11.0.8 stamp; against its base 3d8f8bb614fb this part predicts 0 reds. Body kept at handoff-wip/r12-fix-m5-card-split-p1-body. Who clears the base, and may the body then go out unchanged? snapshot 8cd4ca592cf3
