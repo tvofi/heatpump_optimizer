@@ -69,7 +69,7 @@ instrument: Show the machinery ratchet refusing its own fixtures rc=0
 instrument: Show the CodeQL leg scope refusing every unsafe skip rc=0
 instrument: Show the merge fast path refusing its own fixtures rc=0
 instrument: Show the P3 move ledger and holdout check refusing their own fixtures rc=0
-instrument: Refuse a temp or machine path in a tracked script or decision <nr>
+instrument: Refuse a temp or machine path in a tracked script or decision rc=0
 instrument: Refuse a bare array expansion in a set -u script <nr>
 instrument: Refuse a push that names the host, and an unregistered pusher <nr>
 instrument: Render the sweep template, and the policy re-read predicate <nr>
