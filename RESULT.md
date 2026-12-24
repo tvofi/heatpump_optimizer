@@ -6,7 +6,7 @@ main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 tree=7c8f13faafe0b06dd1adf9fb332f4c786ac5ec32
 
 tests/class_ratchet.py rc=0 (64 s, logs/000.log)
-tests/features_plan.py: NOT RUN to its end yet: running for 9 min, last line: ok   and where the re-priced candidate ranks no lower, the incumbent's last round ships, its state restored
+tests/features_plan.py rc=0 (615 s, logs/001.log)
 tests/features.py: NOT RUN
 tests/physics_metamorphic.py: NOT RUN
 tests/guard_pins.py: NOT RUN
