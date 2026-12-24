@@ -31485,7 +31485,7 @@ R.check(
 # comparing _attr_options to it would be a check supplying the value it then
 # asserts. Derive the set from the producing SOURCE instead. Rule: inside the
 # named producers, every ``mode = "<literal>"`` assignment, every
-# ``"mode": "<literal>"`` dict entry and every ``x["mode"] =`` literal. A new
+# ``"mode": "<literal>"`` dict entry and every ``_mode_writes`` literal. A new
 # branch there lands here; the census below refuses a producer not named here.
 _ACTION_PRODUCERS = {
     "optimizer.py": {"get_current_action", "_idle_action"},
@@ -31494,14 +31494,19 @@ _ACTION_PRODUCERS = {
     "sysid.py": {"override_action"},
     # The boost and block overlay on the action copy.
     "boost.py": {"overlay", "_zero_blocked"},
+    # A comfort or boost row under the manual pins.
+    "manual_plan.py": {"apply_fixed_pin"},
 }
 
 
-def _writes_mode_key(node):
-    """``x["mode"] = ...``"""
-    return isinstance(node, ast.Assign) and any(
-        isinstance(_t, ast.Subscript) and getattr(_t.slice, "value", None) == "mode"
-        for _t in node.targets)
+def _mode_writes(node):
+    """The values ``node`` writes to a mode key: ``x["mode"] =``, ``x.update(mode=)``, ``dict(mode=)``."""
+    if isinstance(node, ast.Assign):
+        return [node.value for _t in node.targets
+                if isinstance(_t, ast.Subscript) and getattr(_t.slice, "value", None) == "mode"]
+    if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", None)) in ("update", "dict"):
+        return [_k.value for _k in node.keywords if _k.arg == "mode"]
+    return []
 
 
 def _str_literals(value):
@@ -31531,8 +31536,8 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                 )
             ):
                 _emitted_modes.add(_node.value.value)
-            if _writes_mode_key(_node):
-                _emitted_modes |= _str_literals(_node.value)
+            for _written in _mode_writes(_node):
+                _emitted_modes |= _str_literals(_written)
             if isinstance(_node, ast.Dict):
                 for _k, _v in zip(_node.keys, _node.values):
                     if (
@@ -31542,14 +31547,14 @@ for _fname, _names in _ACTION_PRODUCERS.items():
                         and isinstance(_v.value, str)
                     ):
                         _emitted_modes.add(_v.value)
-# A pump action is a dict holding both "mode" and "heat_pump_on", or a write of its ["mode"].
+# A pump action is a dict holding both "mode" and "heat_pump_on", or a write of its mode.
 _ACTION_SHAPED = {
     (_p.name, _fn.name)
     for _p in ROOT.rglob("*.py")
     for _fn in ast.walk(ast.parse(_p.read_text()))
     if isinstance(_fn, (ast.FunctionDef, ast.AsyncFunctionDef))
     for _d in ast.walk(_fn)
-    if _writes_mode_key(_d) or isinstance(_d, ast.Dict)
+    if _mode_writes(_d) or isinstance(_d, ast.Dict)
     and {"mode", "heat_pump_on"} <= {getattr(_k, "value", None) for _k in _d.keys}
 }
 #: Matches the shape without producing an action.
