@@ -3,3 +3,4 @@
 1798126669 CKPT suites job launched in background; timings and push to follow snapshot c46fd3f37cb5
 1798126791 HB alive
 1798127095 HB alive
+1798130918 DONE RED result published: run.sh suites has 6 red suites behind its rc 0; features_cycle timed at both SHAs
