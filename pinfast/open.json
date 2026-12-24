@@ -12,6 +12,7 @@
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
+    "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/features.py",
@@ -22,6 +23,7 @@
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
+    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -36,10 +38,8 @@
    "why": "",
    "table_says": "undecided",
    "not_run": [
-    "tests/cycle_lane.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py"
    ]
   },
@@ -55,6 +55,7 @@
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
+    "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/features.py",
@@ -62,6 +63,7 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
@@ -79,10 +81,8 @@
    "why": "",
    "table_says": "undecided",
    "not_run": [
-    "tests/cycle_lane.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features_model.py",
     "tests/harness_headers.py"
    ]
   },
@@ -98,6 +98,7 @@
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
+    "tests/cycle_lane.py",
     "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/features.py",
@@ -105,8 +106,10 @@
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
+    "tests/features_model.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
+    "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/manual_plan.py",
     "tests/plan_view.py",
@@ -121,12 +124,9 @@
    "why": "",
    "table_says": "undecided",
    "not_run": [
-    "tests/cycle_lane.py",
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features_model.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py"
    ]
   }
