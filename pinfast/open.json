@@ -6,6 +6,7 @@
    "new": "if False:",
    "passed": [
     "tests/features_actuation.py",
+    "tests/finite_boundary.py",
     "tests/plan_view.py"
    ],
    "crash": {},
@@ -25,7 +26,6 @@
     "tests/features.py",
     "tests/features_model.py",
     "tests/features_surface.py",
-    "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
