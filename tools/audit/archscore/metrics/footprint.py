@@ -178,10 +178,13 @@ def coord_footprint(pkg: C.Pkg, eng: C.Engine) -> tuple[int, list[str]]:
     penv, _ = eng.propagate(None)
     charged = []
     for q, fn in sorted(pkg.funcs.items()):
-        if fn.cls is not None or fn.node not in pkg.mods[fn.mod].tree.body:
+        if fn.cls is None and fn.node not in pkg.mods[fn.mod].tree.body:
             continue
+        if fn.cls is not None and ((fn.mod, fn.cls) == pkg.coord_key or fn.name == "__init__"):
+            continue  # the coordinator's own methods are counted with its class; a constructor is wiring
         env = penv.get(q, {})
-        if any(C.COORD in env.get(p, frozenset()) for p in fn.params):
+        static = fn.cls is None or any(isinstance(d, ast.Name) and d.id == "staticmethod" for d in fn.node.decorator_list)
+        if any(C.COORD in env.get(p, frozenset()) for p in (fn.params if static else fn.params[1:])):
             n = logic_stmts(fn.node)
             total += n
             charged.append(f"{fn.mod}.{fn.name}:{n}")

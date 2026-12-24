@@ -147,6 +147,12 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
             if isinstance(n.value, str):
                 n.value = "S"
             return n
+
+        def visit_AnnAssign(self, n):  # `x: T = e` runs as `x = e`
+            self.generic_visit(n)
+            if n.value is not None:
+                return ast.Assign(targets=[n.target], value=n.value)
+            return n
     return ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0]))
 
 
@@ -174,7 +180,8 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
                 for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
                     block = [s for s in block if not S._is_docstring(s)
                              and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
-                    size = [sum(1 for _ in ast.walk(s)) for s in block]
+                    size = [sum(1 for _ in ast.walk(s)) - sum(sum(1 for _ in ast.walk(a.annotation)) for a in ast.walk(s)
+                                                              if isinstance(a, ast.AnnAssign)) for s in block]
                     form: dict[int, str] = {}
                     for i in range(len(block)):
                         for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):

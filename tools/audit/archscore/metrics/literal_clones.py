@@ -168,6 +168,14 @@ class _Normalise(ast.NodeTransformer):
             n.keywords = sorted(n.keywords, key=lambda k: k.arg or "")
         return n
 
+    def visit_BoolOp(self, n):  # `v or v` is v
+        self.generic_visit(n)
+        return n.values[0] if len({ast.dump(v) for v in n.values}) == 1 else n
+
+    def visit_IfExp(self, n):  # `v if c else v` is v
+        self.generic_visit(n)
+        return n.body if ast.dump(n.body) == ast.dump(n.orelse) else n
+
     def visit_Dict(self, n):
         self.generic_visit(n)
         if NORMALISE and all(k is not None for k in n.keys):
