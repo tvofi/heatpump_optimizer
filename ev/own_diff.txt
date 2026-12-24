@@ -1,0 +1,117 @@
+same README.md
+same custom_components/heatpump_optimizer/__init__.py
+same custom_components/heatpump_optimizer/const.py
+same custom_components/heatpump_optimizer/coordinator.py
+same custom_components/heatpump_optimizer/issues.py
+same custom_components/heatpump_optimizer/optimizer.py
+same custom_components/heatpump_optimizer/plan_breach.py
+same custom_components/heatpump_optimizer/sensor.py
+same custom_components/heatpump_optimizer/strings.json
+same custom_components/heatpump_optimizer/translations/da.json
+same custom_components/heatpump_optimizer/translations/de.json
+same custom_components/heatpump_optimizer/translations/en.json
+same custom_components/heatpump_optimizer/translations/fi.json
+same custom_components/heatpump_optimizer/translations/nb.json
+same custom_components/heatpump_optimizer/translations/sv.json
+same dev/audit/harnesses/plan_breach_matrix.py
+same dev/programme/delivery/4879.md
+same docs/architecture.md
+same docs/configuration.md
+same tests/closures.json
+DIFF tests/closures_recorded/tests/entities.py.json
+     1,2d0
+     < - "rc": 0,
+     < + "rc": 1,
+DIFF tests/closures_recorded/tests/frontend.py.json
+     0a1,2
+     > - "seconds": 0.0
+     > + "seconds": 0.1
+same tests/closures_recorded/tests/stress.py.json
+DIFF tests/closures_recorded/tests/typing_ruler.py.json
+     2c2
+     < + "seconds": 38.7
+     ---
+     > + "seconds": 0.3
+same tests/entities.py
+same tests/features_plan.py
+same tests/features_surface.py
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_update_data.GUARD_OFF.60d3266c.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_update_data.GUARD_OFF.d019fe71.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._file_lead_predictions.GUARD_OFF.22c572f0.json
+DIFF tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._file_lead_predictions.GUARD_OFF.3ece2be5.json
+     0a1,6
+     > +{
+     > +  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._file_lead_predictions GUARD_OFF 3ece2be5",
+     > +  "killed_by": "tests/features.py",
+     > +  "old": "        if self._mode not in SOLVING_MODES:",
+     > +  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+     > +}
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._predicted_next_room_temp.GUARD_OFF.22c572f0.json
+DIFF tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._predicted_next_room_temp.GUARD_OFF.3ece2be5.json
+     0a1,6
+     > +{
+     > +  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp GUARD_OFF 3ece2be5",
+     > +  "killed_by": "tests/features.py",
+     > +  "old": "        if self._mode not in SOLVING_MODES:",
+     > +  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+     > +}
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator.async_set_mode.GUARD_OFF.08a37acb.json
+DIFF tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator.async_set_mode.GUARD_OFF.85fa2091.json
+     0a1,6
+     > +{
+     > +  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_set_mode GUARD_OFF 85fa2091",
+     > +  "killed_by": "tests/features.py",
+     > +  "old": "        if mode not in SOLVING_MODES:",
+     > +  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+     > +}
+same tests/mutation_ledger/killed_by/coordinator.py/_plan_let_go.BOOLOP.4d22f5db.json
+same tests/mutation_ledger/killed_by/coordinator.py/_plan_let_go.BOOLOP.ac2d7bcd.json
+same tests/mutation_ledger/killed_by/coordinator.py/_plan_let_go.RETURN_DEL.4d22f5db.json
+same tests/mutation_ledger/killed_by/coordinator.py/_plan_let_go.RETURN_DEL.ac2d7bcd.json
+same tests/mutation_ledger/killed_by/issues.py/@module.GUARD_OFF.e1433e05.json
+same tests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._publish_breach_reports.RETURN_DEL.4241f55e.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_binding.CMP_BOUND.21be8ef0.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_binding.CMP_BOUND.99925573.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_binding.GUARD_OFF.0e7df5c3.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_binding.GUARD_OFF.21be8ef0.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_binding.RETURN_DEL.fa757d7d.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.BOOLOP.ff943e9c.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.CMP_BOUND.79bc6d7e.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.CMP_BOUND.af44b549.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.CMP_BOUND.f74485a0.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.CMP_BOUND.ff943e9c.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.GUARD_OFF.79bc6d7e.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.GUARD_OFF.af44b549.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.GUARD_OFF.f74485a0.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.GUARD_OFF.ff943e9c.json
+same tests/mutation_ledger/killed_by/plan_breach.py/_held_by.RETURN_DEL.d2548623.json
+same tests/mutation_ledger/killed_by/plan_breach.py/breach_of.GUARD_OFF.3617ef19.json
+same tests/mutation_ledger/killed_by/plan_breach.py/breach_of.GUARD_OFF.81cabc21.json
+same tests/mutation_ledger/killed_by/plan_breach.py/notice.CMP_BOUND.e31945ef.json
+same tests/mutation_ledger/killed_by/plan_breach.py/notice.GUARD_OFF.e31945ef.json
+same tests/mutation_ledger/killed_by/plan_breach.py/notice.RETURN_DEL.6bbf4289.json
+same tests/mutation_ledger/killed_by/plan_breach.py/publish_causes.GUARD_OFF.084b68c8.json
+same tests/mutation_ledger/killed_by/plan_breach.py/publish_causes.GUARD_OFF.bf1a3acc.json
+DIFF tests/structure_budgets.json
+     1,8c1,6
+     < - "class_excess_loc": 16362,
+     < + "class_excess_loc": 16355,
+     < - "max_class_loc": 7422,
+     < + "max_class_loc": 7418,
+     < - "module_excess_loc": 21504,
+     < + "module_excess_loc": 21500,
+     < - "recorded_at": "733cc7fc7f6ee61ccf4d2f47ebb90d5a63e72ae0",
+     < + "recorded_at": "ed93672c04138000de371b57df5c5c09f228bab3",
+     ---
+     > - "class_excess_loc": 16325,
+     > + "class_excess_loc": 16318,
+DIFF tests/validate.py
+     0a1,8
+     > -ISSUES=[]
+     > +FOUND=[]
+     > -    ISSUES.append(f"[{scen}] {msg}")
+     > +    FOUND.append(f"[{scen}] {msg}")
+     > -print("\n" + ("NO ISSUES" if not ISSUES else f"{len(ISSUES)} ISSUES:\n  " + "\n  ".join(ISSUES)))
+     > -sys.exit(1 if ISSUES else 0)
+     > +print("\n" + ("NO ISSUES" if not FOUND else f"{len(FOUND)} ISSUES:\n  " + "\n  ".join(FOUND)))
+     > +sys.exit(1 if FOUND else 0)
