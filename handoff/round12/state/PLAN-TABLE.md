@@ -126,7 +126,7 @@ gantt
 | R12-SEAM-modes | CORE | 1 | done | #4430, #4438, #4727, #4718, #4686, #4452 | opus/opus | - | Away, holiday, comfort and manual modes each own one floor: the economy clamp never raises an away floor or lowers a night floor below its own, the away reco... |  |
 | R12-SEAM-actuation-release | CORE | 1 | done | #4398, #4399, #4400, #4406, #4407, #4409, #4412, #4499, #4589, #4744 | opus/opus | - | A write is landed only when read back: restore and release never count a call to an unavailable entity, heat_curve.publish answers False on a failed send and... |  |
 | R12-SEAM-actuation-lifecycle | CORE | 2 | handoff | #3796, #4464, #4485 | opus/opus | - | The dhw_disinfection_switch_lost repair is deleted when it clears, and an unreadable duty-switch record warns once. |  |
-| R12-SEAM-actuation-feedback | CORE | 1 | handoff | #4402, #4403, #4404, #4405, #4654, #4728, #4747 | claude-fable-5-2/claude-fable-5-2 | - | The flow set-point feedback loop's authority is undecided: prework/r12/4402, 4403 and 4404 are BLOCKED on a design (the loop's down authority on an inlet-int... |  |
+| R12-SEAM-actuation-feedback | CORE | 1 | in-progress | #4402, #4403, #4404, #4405, #4654, #4728, #4747 | claude-fable-5-2/claude-fable-5-2 | - | The flow set-point feedback loop's authority is undecided: prework/r12/4402, 4403 and 4404 are BLOCKED on a design (the loop's down authority on an inlet-int... |  |
 | R12-SEAM-actuation-step | CORE | 1 | done | #4408, #4410, #4411, #4436, #4458, #4719 | opus/opus | - | Each step's writes belong to that step: an idle row in a held minimum run does not raise the tank set-point, partial-from-idle lands its set-points with the... |  |
 | R12-SEAM-cycle | CORE | 1 | done | #4454, #4479, #4548, #4565, #4687, #4688, #4696 | opus/opus | - | The cycle owns when and with what a solve runs: a what-if pair reads one snapshot, replay jobs get their own thermal model, a replaced context is read after... |  |
 | R12-SEAM-config-flow-input | CORE | 2 | handoff | #3783, #4416, #4417, #4422, #4424, #4435, #4440, #4442, #4447, #4448, #4449, #4748 | opus/opus | - | A flow step writes only the fields it rendered: Continue setup keeps Quick setup and Pre-fill answers, a DSO product re-applies its row only when chosen, the... |  |
@@ -257,13 +257,13 @@ gantt
 | R12-SEAM-structure-counters-F | D3 | 2 | in-progress | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-SEAM-structure-counters-F (plan/r12 revision 14). |  |
 | R12-SEAM-services-repairs-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-services-repairs-F (plan/r12 revision 14). |  |
 | R12-GOV-inherited-red | IN | 1 | not-started | - | opus/opus | - | R12-GOV-inherited-red (plan/r12, plan move of 2026-12-23, ADR-R12-048, narrowed by the review of b0e6e198). |  |
-| R12-GOV-merge-classes | C | 1 | not-started | #4546, #4597, #4645 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-GOV-merge-classes (plan/r12, plan move of 2026-12-23, ADR-R12-048). |  |
+| R12-GOV-merge-classes | C | 1 | not-started | #4546, #4645 | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-GOV-merge-classes (plan/r12, plan move of 2026-12-23, ADR-R12-048). |  |
 | R12-TEXT-act-wrong-first | DOCS | 1 | in-progress | #4533 | opus/opus | - | R12-TEXT-act-wrong-first (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-TEXT-tools-stable | DOCS | 1 | not-started | - | opus/opus | - | R12-TEXT-tools-stable (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-GOV-ledger-tools | IN | 1 | not-started | - | opus/opus | - | R12-GOV-ledger-tools (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-SEAM-modes-F | CORE | 1 | handoff | - | opus/opus | - | R12-SEAM-modes-F (plan/r12, plan move of 2026-12-23, ADR-R12-049). |  |
 | R12-HARN-D15-REPLAY | D3 | 1 | done | - | opus/opus | yes: owner approving review (policy, CODEOWNERS or workflow path) | R12-HARN-D15-REPLAY (plan/r12, plan move of 2026-12-24, second, ADR-R12-051). |  |
-| R12-MOVE-M4-OPTIONS-SCHEMA | CORE | 5 | queued | - | opus/opus | - | R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). |  |
+| R12-MOVE-M4-OPTIONS-SCHEMA | CORE | 5 | in-progress | - | opus/opus | - | R12-MOVE-M4-OPTIONS-SCHEMA (plan/r12 revision 11). |  |
 | R12-MOVE-M5-CARD-SPLIT | CARD | 2 | in-progress | - | opus/opus | - | R12-MOVE-M5-CARD-SPLIT (plan/r12 revision 11). |  |
 | R12-INSTR-UNTRACKED-TASK | GOV | 1 | done | - | opus/opus | - | R12-INSTR-UNTRACKED-TASK (plan/r12 revision 13, ADR-R12-045). |  |
 | R12-INSTR-STALE-STEP-PRECISION | GOV | 1 | done | - | opus/opus | - | R12-INSTR-STALE-STEP-PRECISION (plan/r12 revision 14, ADR-R12-047). |  |

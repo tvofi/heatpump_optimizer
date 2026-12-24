@@ -18,7 +18,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-solver-objective (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-solver-dhw-legs (stage handoff, branch `handoff/r12-fix-solver-dhw-legs-r2`): `git fetch origin handoff/r12-fix-solver-dhw-legs-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-actuation-lifecycle (stage handoff, branch `handoff/r12-fix-actuation-lifecycle`): `git fetch origin handoff/r12-fix-actuation-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-SEAM-actuation-feedback (stage handoff, branch `handoff/r12-fix-actuation-feedback`): `git fetch origin handoff/r12-fix-actuation-feedback && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-SEAM-actuation-feedback (stage in-progress, branch `handoff/r12-fix-actuation-feedback`): `git fetch origin handoff/r12-fix-actuation-feedback && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-config-flow-input (stage handoff): no branch pushed yet, so nothing to fetch
 - R12-SEAM-config-validation (stage handoff, branch `handoff/r12-fix-config-validation-p2`): `git fetch origin handoff/r12-fix-config-validation-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-test-barriers (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -48,7 +48,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-SEAM-services-repairs-F (stage handoff, branch `handoff/r12-fix-services-repairs-f-r3`): `git fetch origin handoff/r12-fix-services-repairs-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-TEXT-act-wrong-first (stage in-progress, branch `handoff/r12-fix-act-wrong-first`): `git fetch origin handoff/r12-fix-act-wrong-first && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-SEAM-modes-F (stage handoff, branch `handoff/r12-fix-modes-f-r3`): `git fetch origin handoff/r12-fix-modes-f-r3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R12-MOVE-M4-OPTIONS-SCHEMA (stage queued): no branch pushed yet, so nothing to fetch
+- R12-MOVE-M4-OPTIONS-SCHEMA (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M5-CARD-SPLIT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-cycle-lifecycle (stage handoff, branch `handoff/r12-fix-cycle-lifecycle`): `git fetch origin handoff/r12-fix-cycle-lifecycle && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-MOVE-M2-SOLVE-PIPELINE (stage in-progress, branch `handoff/r12-fix-m2-p5`): `git fetch origin handoff/r12-fix-m2-p5 && git worktree add --detach $SEAT/wt FETCH_HEAD`
