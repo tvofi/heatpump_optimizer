@@ -463,7 +463,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": null,
     "commit": "7b9f96e939c26b0cd0415e524d447892548e01e7",
     "last_step": null,
@@ -10977,7 +10977,7 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
+    "stage": "handoff",
     "branch": "handoff/r12-fix-act-wrong-first",
     "commit": "3e7dd8f4b75ec05e0268e110c4086301e9201ec2",
     "last_step": null,
