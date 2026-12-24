@@ -9342,6 +9342,21 @@ R.check(
         for t, here, above in _nz_sags.values()),
     repr(_nz_sags),
 )
+# Behind the valve with a pump large enough, the curve's top is the ceiling. Two level groups settle there, as two
+# floors do; a store room it would heat past its own target is not left there, and the sag caps it.
+_nz_tops = {}
+for _nz_c in (21.0, 14.0):
+    _nz_o = _nz_opt(_nz_pair(False, 21.0, _nz_c), **_NZ_VALVED, mixing_valve_target=15.0)
+    _nz_o.model.params.max_electrical_power = 50.0
+    _nz_at = _nz_zs.held_zones(_nz_o.model, _NZ_START, (-15.0, 0.0, 0.0, 0.0), _nz_o.target)
+    _nz_at.buffer_tank_temperature = 60.0
+    _nz_top = _dsp_om._held_at_valve_top(_nz_o.model, _nz_at, 1e3, (-15.0, 0.0, 0.0, 0.0), None)
+    _nz_tops[_nz_c] = (None if _nz_top is None else max(_nz_top.zone_temperatures) < 21.0, _nz_held(_nz_o, -15.0).zone_temperatures[1])
+R.check(
+    "where the valve's curve is the ceiling, groups settle at it only while none passes its own target",
+    _nz_tops[21.0][0] is True and _nz_tops[14.0][0] is None and _nz_tops[14.0][1] <= 14.0,
+    repr(_nz_tops),
+)
 
 _nz_o = _nz_opt(_nz_pair(True))
 _nz_sky = (-5.0, 3.0, 0.0, 100.0)
@@ -9518,9 +9533,30 @@ R.check(
 R.check(
     "a group whose rooms do not read lifts nothing and blocks no other; without the groups' temperatures the lift is gated by name",
     _nz_partial.groups[0].gate == "quorum" and _nz_partial.groups[1].lift_c == _nz_lift.groups[1].lift_c and _nz_partial.gate is None
+    and _nz_rooms.resolve([r for r in _nz_unread if "b" not in r.entity_id], None, None, _nz_k4, 20.0, _nz_noon, zone_temps=_nz_warm).gate is None
     and _nz_rooms.resolve(_nz_readings, None, None, _nz_k4, 20.0, _nz_noon).gate == "house_unknown"
     and _nz_rooms.resolve(_nz_readings, None, "away", _nz_k4, 20.0, _nz_noon, zone_temps=_nz_warm).gate == "away",
     repr(_nz_partial),
+)
+_nz_late = datetime(2026, 1, 15, 4)
+_nz_night = _nz_rooms.floor_limits(
+    _nz_replace(_nz_lift, groups=tuple(_nz_replace(h, lift_c=1.0, anchor_c=5.0) for h in _nz_lift.groups)),
+    None, _nz_k4, _nz_late, 4)["zone_lifts"][:, 0].tolist()
+R.check(
+    "each group's lift stops at its own target: the room between its own night floor and night target",
+    _nz_night == [1.0, 1.0, 1.0, 1.0] and _nz_rooms.floor_limits(
+        _nz_replace(_nz_lift, groups=tuple(_nz_replace(h, lift_c=3.0, anchor_c=5.0) for h in _nz_lift.groups)),
+        None, _nz_k4, _nz_late, 4)["zone_lifts"][:, 0].tolist() == [1.0, 1.0, 1.5, 1.5],
+    f"{_nz_night}",
+)
+from heatpump_optimizer import slot_drivers as _nz_sd  # noqa: E402
+_nz_rows = _nz_sd.away_floor_drops(_nz_gone_cfg, _nz_hours, _nz_when, 3.0)
+_nz_bare = _DspOpt(_nz_k4_opt.model, _DspCfg())
+R.check(
+    "the why-now drop has a row per group; a caller whose configuration names no groups solves the model's",
+    _nz_rows.shape == (4, 8) and _nz_rows[:, 0].tolist() == [3.0, 0.0, 0.0, 3.0]
+    and _nz_bare.target == _nz_k4_opt.target == (21.0, 17.0, 14.0, 20.0),
+    f"{_nz_rows[:, 0]} {_nz_bare.target}",
 )
 
 # The valve holds one target for all groups: a solve on a day with a price peak proposes the warmest floor.

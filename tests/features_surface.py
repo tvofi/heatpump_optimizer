@@ -2782,7 +2782,7 @@ def _hs_p4_coord_loop():
     t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
     c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 1.0, "price": 1.0} for h in range(30)]
     opt = SimpleNamespace(
-        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[],
+        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[], zone_temps={},
         power_schedule=[1.0] * 96, dhw_power_schedule=[0.0] * 96,
         baseline_power_schedule=[2.0] * 96, baseline_power_kw=2.0,
     )
@@ -2858,7 +2858,7 @@ def _hs_r3_coord(boiler="on", cost=0.5, mode_entity=False):
     c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 2.0, "price": 2.0} for h in range(48)]
     opt = SimpleNamespace(
         timestamps=[t0 + timedelta(minutes=15 * i) for i in range(97)], room_temp_trajectory=[20.5] * 97,
-        slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], power_schedule=[1.0] * 96,
+        slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], zone_temps={}, power_schedule=[1.0] * 96,
         dhw_power_schedule=[0.0] * 96, baseline_power_schedule=[2.5] * 96, baseline_power_kw=2.5)
     opt.sensor_trajectory = _HsMethodType(_HsOptRes.sensor_trajectory, opt)
     opt.zone_trajectories = _HsMethodType(_HsOptRes.zone_trajectories, opt)

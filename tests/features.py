@@ -9131,7 +9131,7 @@ class _PredGate:
         class _Res:
             from heatpump_optimizer.optimizer import OptimizationResult as _O
             room_temp_trajectory = [21.0, 21.4, 21.8]
-            upper_temp_trajectory = []
+            upper_temp_trajectory, zone_temps = [], {}
             # The production selection, as _predicted_next_room_temp is above.
             sensor_trajectory = _O.sensor_trajectory
             zone_trajectories = _O.zone_trajectories
@@ -24155,7 +24155,7 @@ def _nf_settled(sun):
     coord = _t2_coord()
     coord._mode = "auto"
     coord._optimization_result = SimpleNamespace(
-        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[],
+        room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[], zone_temps={},
     )
     # The production trajectory selection, bound to the fake (R10-CLONE-2238 P3).
     coord._optimization_result.sensor_trajectory = _types_mod.MethodType(
@@ -24596,7 +24596,7 @@ _c16 = _t2_coord()
 _c16._mode = "auto"
 _fake_plan = _NS(
     room_temp_trajectory=[21.0 + 0.01 * i for i in range(97)],
-    upper_temp_trajectory=[],
+    upper_temp_trajectory=[], zone_temps={},
     # R9-UX-6: _file_lead_predictions also hands the day-ahead promise the
     # plan's power schedules and prices. _T5 is 06:00 UTC, outside the
     # midnight promise hour, so no promise is kept from this fake either way.
