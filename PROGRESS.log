@@ -5,3 +5,4 @@
 1798103789 CKPT venv py3.13 ready (rc=0) snapshot 4fe02820fb5f
 1798103797 CKPT deps ci installed (rc=0) snapshot b7228ffa40fe
 1798103832 CKPT host probe (rc=0) snapshot 3618e2ac30e5
+1798103837 CKPT tracer installed (rc=0) snapshot 42c3b88ccf72
