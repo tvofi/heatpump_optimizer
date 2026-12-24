@@ -34,6 +34,13 @@ from .thermal_model import MIN_RUNNING_DRAW_KW
 #: the other duty for the whole step (valve travel and compressor cycling).
 SPLIT_MIN_MINUTES = 5.0
 
+#: Leg minutes closer than this compare equal. A leg's minutes are sums and
+#: differences of float shares; a run is a difference of a cumulative sum. A
+#: leg sized exactly to a bound would otherwise fall either side of it by
+#: rounding, depending on the step's index (#4401). A millionth of a minute is
+#: far below a pass's resolution and far above that rounding.
+LEG_TOLERANCE_MINUTES = 1e-6
+
 #: Leg codes of :func:`leg_ends`.
 IDLE, SPACE, DHW = 0, 1, 2
 
@@ -68,6 +75,11 @@ Legs = tuple[tuple[str, float], ...]
 #: The rule with no learned stop and no minimum leg: hot water first, never merged.
 DEFAULT_RULE = LegRule("dhw", None)
 _NAMES = {IDLE: "idle", SPACE: "space", DHW: "dhw"}
+
+
+def under(minutes: Any, bound: Any) -> Any:
+    """Whether ``minutes`` falls short of ``bound`` by more than :data:`LEG_TOLERANCE_MINUTES`; elementwise."""
+    return minutes < bound - LEG_TOLERANCE_MINUTES
 
 
 def leg_minimum(minutes: Any) -> float:
@@ -129,8 +141,8 @@ def _split(
     s_on, d_on = _runs(space, floor), _runs(dhw, floor)
     both = s_on & d_on
     dhw_min = step_minutes * dhw / np.where(both, space + dhw, 1.0)
-    to_space = both & (dhw_min < SPLIT_MIN_MINUTES)
-    to_dhw = both & ~to_space & (step_minutes - dhw_min < SPLIT_MIN_MINUTES)
+    to_space = both & under(dhw_min, SPLIT_MIN_MINUTES)
+    to_dhw = both & ~to_space & under(step_minutes - dhw_min, SPLIT_MIN_MINUTES)
     split = both & ~to_space & ~to_dhw
     lead, trail = (DHW, SPACE) if rule.first == "dhw" else (SPACE, DHW)
     whole = np.zeros(split.shape, dtype=bool)
@@ -138,7 +150,7 @@ def _split(
         second_on, second_min = (s_on, step_minutes - dhw_min) if rule.first == "dhw" else (d_on, dhw_min)
         next_second = np.zeros(np.shape(second_on), dtype=bool)
         next_second[..., :-1] = second_on[..., 1:]
-        whole = split & next_second & (second_min < SPLIT_MIN_MINUTES + rule.extra)
+        whole = split & next_second & under(second_min, SPLIT_MIN_MINUTES + rule.extra)
     two = split & ~whole
     single = np.where(
         (s_on & ~d_on) | to_space | (whole & (lead == SPACE)), SPACE,
@@ -223,7 +235,7 @@ def _with_minimums(
         short = two & (dhw_run < dhw_min)
         longer = dhw_leg + (dhw_min - dhw_run)
         sandwich = two & (space_run < heat_min) & (left[..., s_slot] == DHW) & (right[..., s_slot] == DHW)
-        whole = (short & (step_minutes - longer < SPLIT_MIN_MINUTES)) | sandwich
+        whole = (short & under(step_minutes - longer, SPLIT_MIN_MINUTES)) | sandwich
         lengthen = short & ~whole
         if not (whole.any() or lengthen.any()):
             break
