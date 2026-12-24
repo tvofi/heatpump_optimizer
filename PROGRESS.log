@@ -1,3 +1,4 @@
 1798145038 INIT r12-ciproxy-batchc-2566b9b8-rest
 1798145074 CKPT batch C: run plan read; starting detached fetch and test script snapshot 98fb47da45dd
 1798145135 HB alive
+1798145217 CKPT head checked out, detached, full history snapshot 10be4e9b0e7f
