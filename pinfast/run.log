@@ -51,3 +51,4 @@
 17:23:16 KILLED custom_components/heatpump_optimizer/inputs.py:960 BOOLOP by tests/config_flow_steps.py (35s): clearing pv_production_entity sticks once the manager validates the post; the same clear without the schema call clears pv_production_entity (the old path); cle
 17:23:53 KILLED custom_components/heatpump_optimizer/services.py:1069 GUARD_OFF by tests/config_flow_steps.py (37s): assign_entity switch.c on every entry: assign_entity_duplicate
 17:24:32 KILLED custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF by tests/features_inputs.py (43s): one zone is the group house, its slab heated, every figure the parameter itself; the legacy form is lossless: each parameter it states moves it
+17:40:27 harmless comment under tests/features.py: LIVES, from ciproxy/pinfast-b-dbf2bd90-t2
