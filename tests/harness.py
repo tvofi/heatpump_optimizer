@@ -514,8 +514,10 @@ class FakeCoordinator:
     async def async_set_boost(self, channel, active):
         self.boost_calls.append({"channel": channel, "active": active})
 
-    async def async_set_target_temperature(self, temp):
+    async def async_set_target_temperature(self, temp, override=False):
         self.target_temperature = float(temp)
+        if override:
+            self.record_setpoint_override(temp)
 
     def record_setpoint_override(self, temp):
         self.pressed.append(f"override:{temp}")
