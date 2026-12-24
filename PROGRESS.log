@@ -1,3 +1,4 @@
 1798134889 INIT r12-ciproxy-pinfast-b-dbf2bd90-left
 1798135021 CKPT pinfast batch B left: driver started detached, waiting snapshot 561b6e460d51
 1798135728 CKPT DONE ciproxy/pinfast-b-dbf2bd90-left VERDICT: PASS (10 sites killed, 0 open, 0 survived; pins written) snapshot d766b5109e5d
+1798135733 DONE finished
