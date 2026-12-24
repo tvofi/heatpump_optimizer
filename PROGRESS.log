@@ -11,3 +11,4 @@
 1798131464 CKPT test written: fails at d41af7ab on the late tie order, four cells pass at head snapshot 9730019a081d
 1798131676 CKPT 20 cells timed: quality holds, five 0.1/6.0 cells over the time bar on this box as at d41af7ab; measuring fewer starts a round snapshot fd49ad4f8179
 1798131938 HB alive
+1798132272 CKPT ranked start dropped, first build reused in rounds: plans equal, 0.1/6.0 cells 4.4 to 3.5 s; timing repeats running snapshot 0ecb9a342860
