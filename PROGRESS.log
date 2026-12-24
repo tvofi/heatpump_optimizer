@@ -20,3 +20,4 @@
 1798080778 CKPT stress rc=0 snapshot 1e134d0ed58c
 1798080837 CKPT structure rc=0 snapshot 822d9f31c042
 1798080916 CKPT class_ratchet rc=0 snapshot 389130c97c2b
+1798080995 CKPT policy_lint rc=0 snapshot 9b7a72780975
