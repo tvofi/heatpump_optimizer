@@ -8873,9 +8873,10 @@ R.check(
     f"outcomes={_r12sc_rp}",
 )
 
-# R12 D9-s1-01: within one solve, a descent with the same inputs runs once. Priced starts and stops
-# with hot water repeat some.
+# R12 D9-s1-01 / D9-s1-02: within one solve, a descent with the same inputs runs once, and a
+# store temperature's COP column is computed once. Priced starts and stops with hot water repeat both.
 import pickle as _ro_pickle  # noqa: E402
+from heatpump_optimizer import dhw_charges as _ro_charges  # noqa: E402
 
 _RO_PARAMS = _SA_TP(dhw_enabled=True, **_SA_MOD)
 
@@ -8894,10 +8895,11 @@ def _ro_opt():
 
 
 def _ro_counted(remember):
-    """One solve: its plans, the reusable runs asked and their distinct inputs, and the runs scipy
-    made. With ``remember`` off, the memo forgets before each lookup."""
-    asked, made = [], []
+    """One solve: its plans, the reusable runs asked and their distinct inputs, the runs scipy made,
+    and the hot-water COP evaluations. With ``remember`` off, both memos forget before each lookup."""
+    asked, made, cops = [], [], []
     run, once, scipy_run = _sa_om._lbfgsb_run, _sa_om._run_once, _sa_om._scoped_minimize
+    column, cop = _ro_charges._cop_column, _sa_om.ThermalModel.marginal_cop
 
     def lbfgsb(objective, batch, x0, bounds, args, maxiter, memo=None):
         if memo is not None and batch is not None:
@@ -8909,15 +8911,26 @@ def _ro_counted(remember):
             getattr(batch, "func", batch).__dict__.clear()
         return once(minimize, batch, *a, **k)
 
+    def forget_column(*a):
+        if not remember:
+            _ro_charges._COP_COLUMNS.clear()
+        return column(*a)
+
     def counted_min(*a, **k):
         made.append(1)
         return scipy_run(*a, **k)
 
+    def counted_cop(self, *a, **k):
+        cops.append(1)
+        return cop(self, *a, **k)
+
     with _sa_mk.patch.object(_sa_om, "_lbfgsb_run", lbfgsb), _sa_mk.patch.object(_sa_om, "_run_once", forget_run), \
-            _sa_mk.patch.object(_sa_om, "_scoped_minimize", counted_min):
+            _sa_mk.patch.object(_sa_om, "_scoped_minimize", counted_min), \
+            _sa_mk.patch.object(_ro_charges, "_cop_column", forget_column), \
+            _sa_mk.patch.object(_sa_om.ThermalModel, "marginal_cop", counted_cop):
         r = _ro_solve(_ro_opt())
     plans = (np.asarray(r.power_schedule), np.asarray(r.dhw_power_schedule))
-    return plans, len(asked), len(set(asked)), len(made)
+    return plans, len(asked), len(set(asked)), len(made), len(cops)
 
 
 _ro_on, _ro_off = _ro_counted(True), _ro_counted(False)
@@ -8928,13 +8941,14 @@ R.check(
     f"asked={_ro_on[1]} distinct={_ro_on[2]} run={_ro_on[3]}; forgetting: asked={_ro_off[1]} run={_ro_off[3]}",
 )
 R.check(
-    "the reuse moves no plan: the same solve forgetting every run ships the same plan (D9-s1-01)",
-    all(map(np.array_equal, _ro_on[0], _ro_off[0])),
+    "a solve computes a store temperature's COP column once, the plan unmoved (D9-s1-02)",
+    _ro_on[4] < _ro_off[4] and all(map(np.array_equal, _ro_on[0], _ro_off[0])),
+    f"marginal_cop calls={_ro_on[4]}, forgetting={_ro_off[4]}",
 )
 _ro_reused = _ro_opt()
 _ro_first, _ro_second, _ro_fresh = _ro_solve(_ro_reused), _ro_solve(_ro_reused, 0.9), _ro_solve(_ro_opt(), 0.9)
 R.check(
-    "no descent crosses a solve: a second solve at other prices is a fresh optimizer's (D9-s1-01)",
+    "neither a descent nor a COP column crosses a solve: a second solve at other prices is a fresh optimizer's (D9-s1-01)",
     all(np.array_equal(getattr(_ro_second, f), getattr(_ro_fresh, f)) for f in ("power_schedule", "dhw_power_schedule"))
     and not np.array_equal(_ro_first.power_schedule, _ro_second.power_schedule),
 )
