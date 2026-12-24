@@ -33,3 +33,5 @@ lane plan: 4 lane(s) for 45 script(s), bound 4
   [16:27:22] record tests/finite_boundary.py 
   [16:27:48] done   tests/optimality.py (exit 0)
   [16:27:48] record tests/harness_headers.py 
+  [16:30:51] done   tests/finite_boundary.py (exit 0)
+  [16:30:51] record tests/edge.py 
