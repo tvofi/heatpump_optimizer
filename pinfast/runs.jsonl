@@ -36,3 +36,4 @@
 {"site": "custom_components/heatpump_optimizer/slot_drivers.py:91 CLAMP_DROP", "driver": "tests/features.py", "seconds": 791.9, "verdict": "killed", "detail": "classify_space_steps reads a short surplus and heat-loss series inside them and classifies past them as if absent", "rc": 1, "failed": 1, "ended_early": true}
 {"site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND", "driver": "tests/features.py", "seconds": 1444.8, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
 {"site": "custom_components/heatpump_optimizer/config_flow.py:3388 BOOLOP", "driver": "tests/features_plan.py", "seconds": 975.5, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/pv.py:130 CMP_BOUND", "driver": "tests/boost_drift_replay.py", "seconds": 318.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
