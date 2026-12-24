@@ -143,6 +143,7 @@ owed, and the ledger scores the step ``device-fault``.
 """
 from __future__ import annotations
 
+import copy
 import logging
 import math
 from collections import Counter
@@ -163,7 +164,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
+from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_legs, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -368,6 +369,8 @@ class ArbiterInputs:
     outdoor_c: float | None = None
     #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
     house_measured: bool = True
+    #: The rule the plan's legs are served by, set by the pass (:func:`_arbitrate`).
+    leg_rule: duty_legs.LegRule = duty_legs.DEFAULT_RULE
 
     @property
     def entry_id(self) -> str | None:
@@ -575,9 +578,13 @@ def _space_target(
     return _bounded(inp, "space_setpoint", room if lifted is None else lifted)
 
 
-def _step_kw(result: Any, now: datetime) -> float | None:
-    """The plan's space power for the step covering ``now``, or ``None``."""
-    return finite_float(_planned_room(result, now, "power_schedule"))
+def _step_kw(inp: ArbiterInputs, now: datetime) -> float | None:
+    """The heating leg's level for the step covering ``now`` (``duty_legs.leg_level``), or ``None``."""
+    i, space = plan_step_index(inp.plan, now), list(getattr(inp.plan, "power_schedule", None) or [])
+    if i is None or i >= len(space):
+        return None
+    dhw = getattr(inp.plan, "dhw_power_schedule", None) or []
+    return duty_legs.leg_level(space, dhw, i, getattr(inp.plan, "duty_floor_kw", None), inp.leg_rule)
 
 
 def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
@@ -595,7 +602,7 @@ def _level_kw(inp: ArbiterInputs, now: datetime, boosted: bool) -> float | None:
         return kw
     if boosted:
         return finite_float(_band_kw(inp)[1])
-    return _step_kw(inp.plan, now)
+    return _step_kw(inp, now)
 
 
 def _experiment_kw(inp: ArbiterInputs) -> float | None:
@@ -912,7 +919,7 @@ def _feedback_on(inp: ArbiterInputs, duty: str | None, now: datetime, boosts: An
     cfg = EntryConfig.from_mapping(inp.config)
     if duty != "space" or inp.mode not in (MODE_AUTO, MODE_ECONOMY) or not (cfg.space_setpoint_power_feedback and cfg.heat_pump_power_entity):
         return False
-    planned, top = _step_kw(inp.plan, now), _band_kw(inp)[1]
+    planned, top = _step_kw(inp, now), _band_kw(inp)[1]
     return bool(
         not defrost_interval(inp.defrosting) and _experiment_kw(inp) is None
         and not boosts.active(boost.CHANNEL_SPACE, now)
@@ -987,7 +994,7 @@ def _nudged(rec: FeedbackRun, inp: ArbiterInputs, now: datetime, minutes: float)
     The plan's ``power_schedule`` is electrical kW, the unit of the band it
     is mapped on (:func:`_band_kw`) and of the meter.
     """
-    planned = float(_step_kw(inp.plan, now) or 0.0)
+    planned = float(_step_kw(inp, now) or 0.0)
     floor = finite_float(_band_kw(inp)[0]) or 0.0
     error = sum(kw for _at, kw in rec.samples) / len(rec.samples) - planned
     if abs(error) <= FEEDBACK_DEADBAND_SHARE * max(planned, floor):
@@ -1147,8 +1154,12 @@ def _dhw_target(inp: ArbiterInputs) -> float:
     A cycle step is one the plan books hot water on for the cycle (``dhw_reason`` legionella) or one on which
     the integration holds the pump's disinfection switch on; the target is on the set-point entity's grid, if any.
     """
-    cycle = (inp.action or {}).get("dhw_reason") == REASON_LEGIONELLA or inp.disinfecting
-    return dhw_step_target_c(inp.params, cycle, _grid(inp, "dhw_setpoint"))
+    return dhw_step_target_c(inp.params, _disinfection_step(inp), _grid(inp, "dhw_setpoint"))
+
+
+def _disinfection_step(inp: ArbiterInputs) -> bool:
+    """A cycle step (:func:`_dhw_target`)."""
+    return (inp.action or {}).get("dhw_reason") == REASON_LEGIONELLA or bool(inp.disinfecting)
 
 
 @dataclass(frozen=True)
@@ -1818,14 +1829,15 @@ async def _write_night_schedule(coord: Any, inp: ArbiterInputs, now: datetime) -
 
 
 def _observe(held: ArbiterState, inp: ArbiterInputs, duty: str | None, now: datetime,
-             faulted: bool = False) -> dict[str, Any] | None:
-    """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read."""
+             faulted: bool = False, dropped: bool = False) -> dict[str, Any] | None:
+    """Fold this pass into the step ledger (:func:`duty_ledger.observe`) with what it read. A lapsed lease is the
+    baseline, but a step of a ``dropped`` run (:func:`_effective`) stays the booked one: it reads ``not-startable``."""
     power, entities = inp.measured_power_kw, _entities(inp.config)
     echo = pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None)) == pump_mode.MODE_DHW
     evidence = duty_ledger.dhw_evidence(pump_signals.read_duty(_reader(inp.hass, inp.config))[0],
                                         read_dhw_running(inp.hass, entities["dhw_setpoint"]), echo,
                                         reads_back(inp.hass, entities["mode"]))
-    planned = None if duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty  # a lapsed lease is the baseline
+    planned = None if not dropped and duty in ("dhw", "idle") and _lapsed(inp, held, now) else duty
     return duty_ledger.observe(held, inp, planned, now, ran=None if power is None else float(power) >= ran_kw(inp),
                                dhw_mode=evidence, dhw_echo=echo, start_below=_dhw_start_below_c(inp),
                                faulted=faulted, frost=held.frost_holding)
@@ -1861,6 +1873,7 @@ async def apply(coord: Any, now: datetime | None = None) -> None:
     inp = coord.arbiter_inputs()
     faulted = fault_hold.consult(coord.entry, inp, now)  # every install, duty off too
     mode = duty_mode(inp.config)
+    duty_switch.drop_run(duty_switch.record_for(coord), mode == DUTY_CONTROL)
     if mode == DUTY_OFF:
         release_listeners(coord)
         return
@@ -1886,10 +1899,13 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
             await _persist(coord)
         if inp.mode == MODE_OFF:
             return
+    rec = duty_switch.record_for(coord)
+    booked = replace(inp, leg_rule=duty_switch.leg_rule(rec, EntryConfig.from_mapping(inp.config)))
+    inp = _effective(rec, boost.held_for(coord), booked, now) if mode == DUTY_CONTROL else booked
     duty = _step_duty(coord, inp, now)
-    closed = _observe(held, inp, duty, now, faulted)
+    closed = _observe(held, booked, _step_duty(coord, booked, now), now, faulted, dropped=inp is not booked)
     await _save_closed_row(held, coord.hass, coord.entry, closed)
-    await duty_switch.note_pass(duty_switch.record_for(coord), now, _switch_context(boost.held_for(coord), held, inp, now))
+    await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
     if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):
         return
     await _adopt(inp, coord.entry, held, now)
@@ -1950,12 +1966,43 @@ async def _lead_mode(coord: Any, on: bool) -> None:
         inp = coord.arbiter_inputs()
         if inp.entry_released or inp.mode == MODE_OFF or not _pump_off(inp, held) or fault_hold.held(coord.entry):
             return
+        inp = _effective(duty_switch.record_for(coord), boost.held_for(coord), inp, now)
         served = _served(coord, inp, _step_duty(coord, inp, now), now)
         # A select moved while off drops the record; an unreadable one keeps it (D16-s2-03).
         observed, recorded = _observed(inp, "mode"), held.written.get("mode")
         if observed is not None and recorded is not None and _differs("mode", observed, recorded[0]):
             del held.written["mode"]
         await _write(coord, inp, "mode", _row_mode(coord, inp, served, now), now, reason="lead")
+
+
+def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> ArbiterInputs:
+    """``inp`` on the plan the pump can serve: a hot-water run it would not start is zero to its end.
+
+    The one place a run is judged (``duty_switch.run_open``), on the install's ``duty_switch``
+    record ``rec`` and boosts ``held``. A boost, a disinfection, an experiment and a plan
+    that does not speak keep ``inp``, and a run judged closed is served there, so that judgement goes.
+    """
+    below = _dhw_start_below_c(inp)
+    tank = duty_switch.note_charge(rec, _reader(inp.hass, inp.config), _entities(inp.config), getattr(inp.params, "combi_tank_active", False),
+                                   supply_on(inp) is False, below, _dhw_target(inp))
+    i = _covering_step(inp, now) if _plan_speaks(inp) else None
+    dhw = list(getattr(inp.plan, "dhw_power_schedule", None) or [])
+    if i is None or _disinfection_step(inp) or held.active(boost.CHANNEL_DHW, now) or held.active(boost.CHANNEL_SPACE, now) or i >= len(dhw):
+        duty_switch.forget_closed(rec)
+        return inp
+    if duty_switch.run_open(rec, inp.plan.timestamps[i], dhw[i], tank, below):
+        return inp
+    plan = copy.copy(inp.plan)
+    plan.dhw_power_schedule = dhw_start.without_run(dhw, i)
+    return replace(inp, plan=plan)
+
+
+def served_kw(coord: Any, split: tuple[float, float]) -> float:
+    """``split``'s draw, kW, less the hot water of a run Control does not serve (:func:`_effective`)."""
+    inp = coord.arbiter_inputs()
+    served = duty_mode(inp.config) != DUTY_CONTROL or _effective(
+        duty_switch.record_for(coord), boost.held_for(coord), inp, dt_util.now()) is inp
+    return split[0] + (split[1] if served else 0.0)
 
 
 def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> str | None:
