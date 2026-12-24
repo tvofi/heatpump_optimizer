@@ -515,6 +515,9 @@ def cases(bj) -> dict[str, bool]:
     res["scorecard: the token ledger runs first, into the producer's dir, reading the checkout's project dir"] = (
         f.calls and f.calls[0] == tl and "collect" in tl and arg(tl, "--out") == str(c.state / "scorecard" / "tokens.tsv")
         and arg(tl, "--projects") == bj.claude_projects(c)[0])
+    res["scorecard: the token ledger also collects cloud-telemetry from ctx.repo and caches cloud-yield.json"] = (
+        arg(tl, "--cloud-repo") == str(c.repo)
+        and arg(tl, "--cloud-yield-out") == str(c.state / "scorecard" / "cloud-yield.json"))
     res["scorecard: the default project dir is the client's name for the checkout, every non-alphanumeric a `-`"] = (
         bj.claude_projects(type("C", (), {"overlay": {}, "repo": Path("/srv/ck/heat_pump.x")})())
         == [str(Path.home() / ".claude" / "projects" / "-srv-ck-heat-pump-x")])
@@ -1672,6 +1675,9 @@ MUTANTS = {
                                     '    lines = [] if True else [f"scorecard: UNREADABLE token_ledger rc=',
                                     "scorecard: the overlay's claude_projects are each handed on; a failed ledger is UNREADABLE and the report "
                                     "still runs (its tokens line prints unread)"),
+    "scorecard_cloud_repo_dropped": ('                        "--cloud-repo", str(ctx.repo),\n',
+                                     '',
+                                     "scorecard: the token ledger also collects cloud-telemetry from ctx.repo and caches cloud-yield.json"),
     "scorecard_rc_clean": ('    if rc != 0 or not out.strip():\n        return write_job(ctx, "scorecard"',
                            '    if not out.strip():\n        return write_job(ctx, "scorecard"',
                            "scorecard: a failed instrument is UNREADABLE, never written"),

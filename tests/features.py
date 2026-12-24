@@ -9186,11 +9186,11 @@ class _LearnPersist:
     _reanchor_house_heat_loss_scale = Coord._reanchor_house_heat_loss_scale
     _void_heat_loss_learners = Coord._void_heat_loss_learners
     _apply_learner_payloads = Coord._apply_learner_payloads
+    _refresh_model_corrections = lambda self: None  # no live sensors here; features_model.py pins the publish
 
     def __init__(self, store) -> None:
         self._thermal_learning_store = store
-        # The entry's settings: the payload records the power basis (#2239).
-        self._config = {}
+        self._config = {}  # the entry's settings: the payload records the power basis (#2239)
         self._thermal_params = ThermalParameters()
         self._thermal_model = ThermalModel(self._thermal_params)
         self._buffer_cooling_rate = 6.0
