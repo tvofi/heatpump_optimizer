@@ -22,3 +22,4 @@
 1798128640 HB alive
 1798129246 HB alive
 1798129852 HB alive
+1798129916 CKPT tests moved to their seams; entities.py re-running at head and base; push after snapshot 991f2c9635e8
