@@ -1140,7 +1140,7 @@ def _level_held_state(
 
 
 def _thermostat_held_state(
-    model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: float, dt: float,
+    model: ThermalModel, state: ThermalState, weather: WeatherSeries, target: float, dt: float = 0.25,
 ) -> ThermalState:
     """``_level_held_state``, its floors where the plant holds them (ADR-R12-052).
 

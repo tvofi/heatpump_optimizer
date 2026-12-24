@@ -424,7 +424,8 @@ def settled_floors(
         if not valved:
             return held, level
         held.buffer_tank_temperature = level
-        return held, sum(feeds(level, x)) + p.buffer_tank_heat_loss_coefficient * (level - p.buffer_room_temp)
+        # A steady draw: the tank at its goal, charged over no finite step.
+        return held, valve_charge_demand(model, held, sum(feeds(level, x)), outdoor, wind, rain, math.inf)
 
     if valved:
         low, high = outdoor, max(min(top, p.buffer_max_temp) for _, top, _ in circuits)
