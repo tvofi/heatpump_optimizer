@@ -469,7 +469,7 @@ def _parse_json_envelope(raw_text: str) -> tuple[list[dict[str, Any]] | None, st
 def _shown_value(val: Any) -> Any:
     """``val`` as a refusal carries it: a container or an integer past 64 bits,
     which the service's JSON reply cannot, becomes the name of its type."""
-    if isinstance(val, (dict, list)) or (isinstance(val, int) and val.bit_length() > 63):
+    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):
         return type(val).__name__
     return val
 
