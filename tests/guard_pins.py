@@ -6773,7 +6773,7 @@ def _mpc_outage_hold(seconds_left):
     """_outage_dhw_hold ``seconds_left`` before the hold ends, a warm tank."""
     host = SimpleNamespace(
         _outage_dhw_until=_MPC_T0 + timedelta(seconds=seconds_left),
-        _thermal_params=SimpleNamespace(dhw_min_temp=45.0, dhw_enabled=True),
+        _thermal_params=SimpleNamespace(dhw_store=SimpleNamespace(store_temp_for_tap=float), dhw_min_temp=45.0, dhw_enabled=True),
         _current_state=SimpleNamespace(dhw_temperature=55.0))
     return _MPC._outage_dhw_hold(host, _MPC_T0)
 
