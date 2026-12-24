@@ -3516,6 +3516,53 @@ class RowCaps(NamedTuple):
     errors: dict[str, str]    # row (or the table's file name) -> why it is unreadable
 
 
+def main_line_commit(rev: str, tip: str) -> str:
+    """The newest commit on ``tip``'s first-parent line that ``rev`` contains.
+
+    ``rev`` itself when it is on that line, else where its side branch left it.
+    """
+    since = (_git_out("rev-list", "--first-parent", tip, f"^{rev}") or "").split()
+    return f"{since[-1]}^1" if since else tip
+
+
+def settled_rows(recorded: str, base: str) -> tuple[set[str] | None, str | None]:
+    """The rows a table recorded at ``recorded`` settles on main's line up to ``base``.
+
+    Main carried the row when ``--record`` ran, and has carried it ever since:
+    a row dropped in between and brought back is a new landing. A ``recorded``
+    off main's first-parent line stands for the commit where it left that line,
+    since a table only a side branch held was never main's.
+    """
+    sha, err = resolve_commit(recorded)
+    if sha is None:
+        return None, err
+    held = main_line_commit(sha, base)
+    table, err = budget_table_at(held)
+    if table is None:
+        return None, err or "main had no budget table at the recorded_at commit"
+    rows = set(table)
+    rel = BUDGET_FILE.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    for sha in (_git_out("rev-list", "--first-parent", f"{held}..{base}", "--", rel) or "").split():
+        table, err = budget_table_at(sha)
+        if err is None:  # an unreadable table is no evidence that a row was dropped
+            rows &= set(table or ())
+    return rows, None
+
+
+def recorded_at_moved(recorded: str, main: str) -> str | None:
+    """Why ``recorded`` may not replace ``main``, ``recorded_at`` on main's line at the merge base.
+
+    What a pull request writes there decides, once merged, which rows are
+    settled for the next one, so it is ``main`` itself or a descendant of it.
+    """
+    sha, _ = resolve_commit(recorded)
+    if sha is None or sha != recorded:
+        return f"recorded_at {recorded!r} is not a full commit SHA"
+    if resolve_commit(main)[0] and _git_out("merge-base", "--is-ancestor", main, sha) is None:
+        return f"recorded_at {sha[:12]} is not main's {main[:12]} or a descendant of it"
+    return None
+
+
 def unsettled_caps(budgets: dict) -> RowCaps:
     """The cap in force for every row whose recorded number main never held.
 
@@ -3532,12 +3579,15 @@ def unsettled_caps(budgets: dict) -> RowCaps:
         just before it, so main holds the row where the landing left it.
 
     A row is settled, and its number is the cap, once ``--record`` has run on a
-    base that carries it: the table at ``recorded_at`` then has the row. Main's
-    ``recorded_at`` at the merge base decides that, because the branch can write
-    its own. Until the re-record is on main, the branch's number is in force only
-    where it does not exceed the landed cap, or where it raises main's number,
-    which ``budget_raise_gate`` prices. With every row settled this measures
-    nothing.
+    base that carries it (``settled_rows``). The ``recorded_at`` values main has
+    held since the row landed decide that, because the branch can write its own.
+    They are read on main's first-parent line, which no side branch can write.
+    The branch's is refused where it would loosen the next pull request: moved
+    off main's line of descent, unsettling a row, or settling one above its
+    landed cap that no ``--record`` wrote. Until the re-record is on main, the
+    branch's number is in force only where it does not exceed the landed cap, or
+    where it raises main's number, which ``budget_raise_gate`` prices. With
+    every row settled this measures nothing.
     """
     found = RowCaps({}, {}, set(), {})
     if not BUDGET_FILE.resolve().is_relative_to(REPO_ROOT.resolve()):
@@ -3550,20 +3600,26 @@ def unsettled_caps(budgets: dict) -> RowCaps:
     if not base:
         found.errors[BUDGET_FILE.name] = f"git merge-base HEAD {upstream} failed"
         return found
+    line = main_line_commit(base, upstream)  # the merge base may be a side commit
     base_table, err = budget_table_at(base)
-    if err is not None:
-        found.errors[BUDGET_FILE.name] = err
+    line_table, line_err = budget_table_at(line)
+    if err or line_err:
+        found.errors[BUDGET_FILE.name] = err or line_err or ""
         return found
-    if base_table is None:
+    if line_table is None:
         return found  # main has no table yet: the absolute check stands
+    base_table = base_table or {}
     rows = {k for k in budgets if k != "recorded_at"}
     absent = rows - set(base_table)
-    recorded_table, err = budget_table_at(budgets.get("recorded_at", ""))
-    if recorded_table is None:
-        found.errors[BUDGET_FILE.name] = err or "the recorded_at commit has no budget table"
+    recorded, main_recorded = budgets.get("recorded_at", ""), line_table.get("recorded_at", "")
+    settled, err = settled_rows(recorded, line)
     # Main's own recorded_at being unreadable loosens nothing: its numbers stand.
-    main_recorded, _ = budget_table_at(base_table.get("recorded_at", ""))
-    unsettled = absent | (rows - set(base_table if main_recorded is None else main_recorded))
+    main_settled, _ = settled_rows(main_recorded, line)
+    unsettled = absent | (rows - (set(line_table) if main_settled is None else main_settled))
+    refused = [err or recorded_at_moved(recorded, main_recorded)]
+    if settled is not None:
+        refused += [f"recorded_at {recorded[:12]} would unsettle {key}"
+                    for key in sorted(rows - unsettled - settled)]
 
     measured: dict[str, tuple[dict | None, str | None]] = {}
 
@@ -3578,11 +3634,21 @@ def unsettled_caps(budgets: dict) -> RowCaps:
             values.append(metrics[key])
         return min(values), None
 
+    def once_settled(key: str, landed: str) -> bool:
+        """Whether any table main held since ``landed`` settled ``key``: a rollback
+        that reached main (#1140 landed one) reopens nothing."""
+        held = (_git_out("rev-list", "--first-parent", f"{landed}..{line}", "--",
+                         BUDGET_FILE.resolve().relative_to(REPO_ROOT.resolve()).as_posix()) or "").split()
+        stamps = {(budget_table_at(sha)[0] or {}).get("recorded_at", "") for sha in held}
+        return any(key in (settled_rows(stamp, line)[0] or ()) for stamp in stamps)
+
     for key in sorted(unsettled):
-        rerecorded = key not in absent and key in (recorded_table or {})
+        rerecorded = key not in absent and key in (settled or ())
         landed, err = (None, None) if key in absent else landing_commit(key, upstream)
         revs, where = [base], f"PR-local row: main at merge base {base[:12]}"
         if landed and _git_out("merge-base", "--is-ancestor", landed, base) is not None:
+            if once_settled(key, landed):
+                continue
             revs, where = [landed, f"{landed}^1"], f"landed at {landed[:12]}, not re-recorded since"
         elif err is None:
             found.local.add(key)
@@ -3597,6 +3663,11 @@ def unsettled_caps(budgets: dict) -> RowCaps:
         elif not (rerecorded and (budgets[key] <= cap or budgets[key] > base_table[key])):
             found.caps[key] = cap
             found.why[key] = f" [{where}; the table says {budgets[key]}]"
+            if rerecorded:
+                refused.append(f"recorded_at {recorded[:12]} would settle {key} at"
+                               f" {budgets[key]} without re-recording {key}")
+    if any(refused):
+        found.errors[BUDGET_FILE.name] = "; ".join(filter(None, refused))
     return found
 
 
@@ -4963,6 +5034,67 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             checks.append(("rollback: a row main settled stays settled whatever recorded_at says",
                            rc == 1 and f"FAIL {key} 190 > 150 (+40)\n" in out))
             checks.append(("rollback: --record refuses that growth too", judge(record_budgets)[0] == 1))
+            # The same edits over two pull requests: main takes the first only where
+            # its check is green, and the second then grows on what main holds.
+            table_fail = f"FAIL {g['BUDGET_FILE'].name}: "
+
+            def two_steps(name: str, value: str, why: str, grown: str) -> None:
+                """PR 1 moves only recorded_at to ``value``; PR 2 grows ``pr_side`` to 50 + 40."""
+                git("checkout", "-qf", "--detach", "origin/main")
+                table(recorded_at=value)
+                step = commit()
+                rc, out = judge()
+                checks.append((f"{name}: a pull request that only moves recorded_at is refused",
+                               rc == 1 and out.count("FAIL ") == 1 and table_fail in out and why in out))
+                if rc != 1:
+                    main_is(step)
+                git("checkout", "-qf", "--detach", "origin/main")
+                size("pr_side.py", 90)
+                commit()
+                rc, out = judge()
+                checks.append((f"{name}: the next pull request's growth is refused at main's cap",
+                               rc == 1 and f"FAIL {key} {grown}" in out))
+
+            tip = git("rev-parse", "origin/main")
+            two_steps("rollback in two steps", r0, "is not main's", "230 > 150 (+80)\n")
+            git("checkout", "-qf", "--detach", tip)
+            table(recorded_at=r0)
+            main_is(commit())
+            size("pr_side.py", 90)
+            commit()
+            checks.append(("rollback in two steps: forced onto main, it still loosens nothing",
+                           f"FAIL {key} 230 > 150 (+80)\n" in judge()[1]))
+            git("checkout", "-qf", "--detach", tip)
+            main_is(tip)
+            size("pr_side.py", 5)
+            commit()
+            rc, _ = judge(record_budgets)
+            commit()
+            checks.append(("rollback in two steps: an ordinary re-record passes",
+                           rc == 0 and judge()[0] == 0 and table()[key] == 145
+                           and table()["recorded_at"] == tip != landed))
+            git("checkout", "-qf", "--detach", tip)
+            table(recorded_at="origin/main")
+            commit()
+            rc, out = judge()
+            checks.append(("a recorded_at that is a name, which moves, is refused",
+                           rc == 1 and "is not a full commit SHA" in out))
+            # A descendant whose own table dropped the row would reopen it as well.
+            git("checkout", "-qf", "--detach", tip)
+            table(**{key: None})
+            dropped = commit()
+            table(**{key: 150, other: 1})  # differs from main's, so git shows the drop off the first-parent line
+            commit()
+            land()
+            checks.append(("a row dropped and restored inside one pull request stays settled",
+                           f"ok   {key} 150 <= 150\n" in judge()[1]))
+            table(recorded_at=dropped)
+            commit()
+            rc, out = judge()
+            checks.append(("a side commit without a row main settled does not unsettle it",
+                           rc != 1 and f"ok   {key} 150 <= 150\n" in out))
+            moved("roll-forward in two steps", 60)
+            two_steps("roll-forward in two steps", land(), f"without re-recording {key}", "150 > 110 (+40)")
             moved("roll-forward", 60)
             landed = land()
             table(recorded_at=landed)
@@ -4985,6 +5117,14 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             git("checkout", "-q", "--detach", row)
             table(recorded_at="1" * 40)
             main_is(commit())
+            table(recorded_at=r0)
+            size("pr_side.py", 51)
+            commit()
+            checks.append(("main unrecorded: a table older than main's rows is no repair",
+                           f"would unsettle {key}" in judge()[1]))
+            size("pr_side.py", 50)
+            checks.append(("main unrecorded: re-recording is the repair",
+                           judge(record_budgets)[0] == 0 and commit() and judge()[0] == 0))
             table(recorded_at=r0)
             size("pr_side.py", 51)
             commit()
@@ -5036,6 +5176,230 @@ def unsettled_row_self_check() -> tuple[tuple[str, bool], ...]:
             main_is(commit())
             checks.append(("retired: the landing is where the row last came in",
                            f"FAIL {key} 160 > 145 (+15) [landed at {again[:12]}" in judge()[1]))
+
+            # What settles a row is read from main's tables, past those that cannot be read.
+            fresh("gap")
+            table(recorded_at=row)
+            text = g["BUDGET_FILE"].read_text()
+            main_is(commit())
+            g["BUDGET_FILE"].write_text("{")
+            commit()
+            g["BUDGET_FILE"].write_text(text)
+            main_is(commit())
+            checks.append(("gap: a table broken and repaired leaves a settled row settled",
+                           f"ok   {key} 150 <= 150\n" in judge()[1]))
+            g["BUDGET_FILE"].unlink()
+            gone = commit()
+            g["BUDGET_FILE"].write_text(text)
+            main_is(commit())
+            table(recorded_at=gone)
+            commit()
+            rc, out = judge()
+            checks.append(("gap: a recorded_at commit without a table fails",
+                           rc == 1 and "main had no budget table at the recorded_at commit" in out))
+            git("checkout", "-qf", "--detach", r0)
+            table(**{key: 150}, recorded_at=row)
+            commit()
+            checks.append(("gap: a recorded_at ahead of the merge base does not settle a PR-local row",
+                           f"ok   {key} 150 <= 150 [PR-local row" in judge()[1]))
+            # Main dropped the row and never moved recorded_at, whose table still has it.
+            fresh("re-added")
+            table(recorded_at=row)
+            main_is(commit())
+            table(**{key: None})
+            main_is(commit())
+            table(**{key: 170})
+            again = commit()
+            main_is(again)
+            checks.append(("re-added: a table from before the row was dropped does not settle it",
+                           f"ok   {key} 150 <= 150 [landed at {again[:12]}" in judge()[1]))
+
+            # A side-branch commit that carried a new row reaches main; main's table never had the row.
+            for name, value, merged in (("planted", "", True), ("planted unmerged", "", False),
+                                        ("planted control", r0, True)):
+                fresh(name)
+                git("checkout", "-qf", "--detach", r0)
+                table(**{key: 150})
+                side = commit()
+                table(**{key: None})
+                (g["REPO_ROOT"] / "README").write_text("side\n")
+                commit()
+                if merged:
+                    land()
+                table(**{key: 190}, recorded_at=value or side)
+                commit()
+                rc, out = judge()
+                checks.append((f"{name}: the new row is capped by main's measure",
+                               rc == (0 if merged else 1) and f"ok   {key} 150 <= 150 [PR-local row" in out))
+                landed = land()
+                size("pr_side.py", 90)
+                commit()
+                rc, out = judge()
+                checks.append((f"{name}: the next pull request's growth is refused",
+                               rc == 1 and f"FAIL {key} 190 > 150 (+40) [landed at {landed[:12]}" in out))
+
+            # Cut from such a commit: the merge base is a side commit, whose table and line are not main's.
+            for name, value in (("cut from planted", r0), ("cut from planted, main unrecorded", "1" * 40)):
+                fresh(name)
+                git("checkout", "-qf", "--detach", r0)
+                table(recorded_at=value)
+                main_is(commit())
+                table(**{key: 190})
+                side = commit()
+                table(recorded_at=side)
+                cut = commit()
+                table(**{key: None}, recorded_at=value)
+                commit()
+                land()
+                git("checkout", "-qf", "--detach", cut)
+                table(recorded_at=side)
+                size("pr_side.py", 90)
+                commit()
+                rc, out = judge()
+                checks.append((f"{name}: its growth is refused at the merge base's measure",
+                               rc == 1 and f"FAIL {key} 190 > 150 (+40) [PR-local row" in out))
+            # The same with the row landed unsettled: only the side commit's recorded_at settles it.
+            moved("cut from roll-forward", 60)
+            table(recorded_at=land())
+            cut = commit()
+            git("checkout", "-q", "origin/main", "--", ".")
+            commit()
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            size("pr_side.py", 90)
+            commit()
+            checks.append(("cut from roll-forward: the merge base's recorded_at is not main's",
+                           f"FAIL {key} 150 > 110 (+40) [landed at" in judge()[1]))
+            # The side commit has no table at all, or one nobody can read.
+            for name, text, why in (("cut from no table", None, f"FAIL {key} 190 > 150 (+40) [PR-local row"),
+                                    ("cut from broken table", "{", "is invalid JSON")):
+                fresh(name)
+                git("checkout", "-qf", "--detach", r0)
+                kept = g["BUDGET_FILE"].read_text()
+                g["BUDGET_FILE"].unlink()
+                if text:
+                    g["BUDGET_FILE"].write_text(text)
+                cut = commit()
+                g["BUDGET_FILE"].write_text(kept)
+                commit()
+                land()
+                git("checkout", "-qf", "--detach", cut)
+                g["BUDGET_FILE"].write_text(kept)
+                table(**{key: 190})
+                size("pr_side.py", 90)
+                commit()
+                rc, out = judge()
+                checks.append((f"{name}: the row is not absolute at its number", rc == 1 and why in out))
+            fresh("cut past broken main")
+            git("checkout", "-qf", "--detach", r0)
+            kept = g["BUDGET_FILE"].read_text()
+            g["BUDGET_FILE"].write_text("{")
+            main_is(commit())
+            g["BUDGET_FILE"].write_text(kept)
+            table(**{key: 190})
+            cut = commit()
+            g["BUDGET_FILE"].write_text("{")
+            commit()
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            checks.append(("cut past broken main: main's unreadable table fails, not the side commit's",
+                           "is invalid JSON" in judge()[1]))
+            # Main settled the row, then took a rollback and a branch that dropped and restored it.
+            fresh("cut from restored")
+            table(recorded_at=row)
+            main_is(commit())
+            table(recorded_at=r0)
+            main_is(commit())
+            table(**{key: None})
+            commit()
+            table(**{key: 150})
+            cut = commit()
+            (g["REPO_ROOT"] / "README").write_text("cut\n")
+            commit()
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            checks.append(("cut from restored: what main settled once stays settled",
+                           f"ok   {key} 150 <= 150\n" in judge()[1]))
+            # Main drops a settled row after the branch is cut.
+            fresh("dropped later")
+            table(recorded_at=row)
+            cut = commit()
+            main_is(cut)
+            table(**{key: None})
+            main_is(commit())
+            git("checkout", "-qf", "--detach", cut)
+            checks.append(("dropped later: a branch is judged by main's line up to its merge base",
+                           f"ok   {key} 150 <= 150\n" in judge()[1]))
+            table(recorded_at=git("rev-parse", "origin/main"))
+            checks.append(("dropped later: a recorded_at past the merge base reads main at the merge base",
+                           "would unsettle" not in judge()[1]))
+            # Cut from a landed branch that dropped a row main had settled.
+            fresh("cut from dropped")
+            table(recorded_at=row)
+            main_is(commit())
+            table(**{key: None})
+            cut = commit()
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            table(**{key: 190})
+            size("pr_side.py", 90)
+            commit()
+            checks.append(("cut from dropped: a row the merge base lacks is PR-local",
+                           f"FAIL {key} 190 > 150 (+40) [PR-local row" in judge()[1]))
+
+            # Stacked on a landed branch: that branch's own table settles nothing.
+            fresh("cut from landed")
+            git("checkout", "-qf", "--detach", r0)
+            table(**{key: 150})
+            cut = commit()
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            table(**{key: 190}, recorded_at=cut)
+            size("pr_side.py", 90)
+            commit()
+            rc, out = judge()
+            checks.append(("cut from landed: re-recording at its tip does not carry growth",
+                           rc == 1 and f"FAIL {key} 190 > 150 (+40) [PR-local row" in out))
+            # The landed branch merged main's re-record, off its own first-parent line.
+            fresh("cut from merged main")
+            table(recorded_at=row)
+            tip = commit()
+            main_is(tip)
+            want = json.loads(g["BUDGET_FILE"].read_text())
+            git("checkout", "-qf", "--detach", r0)
+            (g["REPO_ROOT"] / "README").write_text("cut\n")
+            commit()
+            merge(tip, want)
+            cut = git("rev-parse", "HEAD")
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("cut from merged main: main's re-record settles the row for the branch",
+                           rc == 0 and f"ok   {key} 150 <= 150\n" in out))
+
+            # The landed branch merged a main that had dropped and restored the row.
+            fresh("cut from merged restore")
+            table(recorded_at=row)
+            cut = commit()
+            table(**{key: None})
+            commit()
+            want = table(**{key: 150})
+            tip = commit()
+            main_is(tip)
+            git("checkout", "-qf", "--detach", cut)
+            (g["REPO_ROOT"] / "README").write_text("cut\n")
+            commit()
+            merge(tip, want)
+            cut = git("rev-parse", "HEAD")
+            land()
+            git("checkout", "-qf", "--detach", cut)
+            size("pr_side.py", 50)
+            commit()
+            rc, out = judge()
+            checks.append(("cut from merged restore: a restored row is not settled for the branch",
+                           rc == 0 and f"ok   {key} 150 <= 150 [landed at" in out))
 
             # A gain main made, and one the pull request made, both land green.
             moved("gains", 60)
