@@ -70,6 +70,8 @@
 # v11.0.6: Fixes for plant settings, times, modes, prices and sensors. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+coord_dhw  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the hot-water tank part, both plan sensors
+coord_all_features  # R12-OWNER-PROCESS-FLOW-OVERHAUL p3: ADD-ONLY volume_l on the buffer and hot-water tank parts, both plan sensors
 away_setback  # deferred_energy_cost down (30.540 -> 29.526): #4450
 cool_rainy_summer  # one slab temperature by 1e-6: #4450
 dhw_cold_tank  # deferred_energy_cost up (32.862 -> 32.877): #4450
@@ -880,6 +882,11 @@ valve_storage_flat_prices  # deferred_energy_cost down (-2.672 -> -2.838): #4450
 # entities page, bare and seeded, the seeded weather_entity, and their entries in
 # find_setting's option list. Every other fixture is byte-identical to main.
 
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 3: each tank part of setup_topology.plant
+# publishes its configured volume_l. Over env_drift.py --all against 27de281a29
+# exactly these two fixtures move, ADD-ONLY: the buffer and hot-water parts of
+# coord_all_features, the hot-water part of coord_dhw, on both plan sensors.
+# The other captures draw no tank with a volume and are byte-identical.
 # R12-SEAM-solver-objective (#4450): the ceiling is priced like the floor, and
 # the hot-water solve races the reference's 0.35x start in one zone too.
 # Measured by env_drift.py --all against the merge base, main -> branch; with
