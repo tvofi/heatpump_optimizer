@@ -6976,4 +6976,141 @@ async def _ps_removed(failed):
 _ps_check("removal turns on a switch the unload could not", _ps_removed(True), ([], ["turn_on"], "on"))
 _ps_check("null: a removal after a good unload writes nothing", _ps_removed(False), (["turn_on"], [], "on"))
 
+async def _ps_still_on():
+    hass, entry, calls = await _ps_held()
+    hass.async_create_task = lambda coro, name=None, eager_start=True: _asyncio.ensure_future(coro)
+    event = SimpleNamespace(data={"entity_id": "switch.hp", "old_state": FakeState("on"), "new_state": FakeState("on")})
+    for _ids, action in [x for x in hass.state_listeners if x[0] == ["switch.hp"]]:
+        action(event)
+    await _ps_spin()
+    await ha_stop_event(hass)
+    return _ps_end(hass, entry, calls)
+
+
+_ps_check("a slow device still reading on after the off write does not end the hold", _ps_still_on(), _PS_ON)
+
+
+async def _ps_echo_in_restore():
+    hass, entry, calls = await _ps_held()
+    hass.async_create_task = lambda coro, name=None, eager_start=True: _asyncio.ensure_future(coro)
+
+    async def fault(_service):
+        event = SimpleNamespace(data={"entity_id": "switch.hp", "old_state": FakeState("off"), "new_state": FakeState("on")})
+        for _ids, action in [x for x in hass.state_listeners if x[0] == ["switch.hp"]]:
+            action(event)
+        await _ps_spin()
+
+    hass.fault = fault
+    # Called directly: the stop driver keeps an exception to itself, as Home Assistant does.
+    await _rb_or.async_let_go(hass, entry, entry.runtime_data._config, "stop")
+    return _ps_end(hass, entry, calls)
+
+
+_ps_check("the restore's own echo arriving before the call returns ends the hold without an error",
+          _ps_echo_in_restore(), _PS_ON)
+
+
+async def _ps_one_give_up():
+    hass, entry, calls = await _ps_held()
+
+    async def fault(_service):
+        await _asyncio.Event().wait()
+
+    hass.fault = fault
+    gave = []
+    log = logging.Handler(logging.WARNING)
+    log.emit = lambda r: gave.append(r) if "Gave up" in r.getMessage() else None
+    logging.getLogger("heatpump_optimizer").addHandler(log)
+    wait, _rb_or.STOP_WAIT_S = _rb_or.STOP_WAIT_S, 0.05
+    try:
+        await ha_stop_event(hass)
+    finally:
+        _rb_or.STOP_WAIT_S = wait
+        logging.getLogger("heatpump_optimizer").removeHandler(log)
+    return len(gave)
+
+
+_ps_check("a stop whose first try used the whole wait does not try again", _ps_one_give_up(), 1)
+
+
+async def _ps_closed_off():
+    hass, entry, calls = await _ps_held()
+    hass.states.set("switch.hp", FakeState("unavailable"))
+    await ha_stop_event(hass)
+    hass.states.set("switch.hp", FakeState("off"))
+    sent = await _rb_or.async_restore(hass, entry, entry.runtime_data._config, "off")
+    return sent, list(calls)
+
+
+_ps_check("after the stop an off cycle restores nothing", _ps_closed_off(), (0, []))
+
+
+async def _ps_person_count():
+    hass, entry, calls = await _ps_held()
+    state = FakeState("off")
+    state.context = _ps_Context(user_id="u")
+    hass.states.set("switch.hp", state)
+    sent = await _rb_or.async_restore(hass, entry, entry.runtime_data._config, "off")
+    on = FakeState("on")
+    on.context = _ps_Context(user_id="u")
+    hass.states.set("switch.hp", on)
+    restorer = _pa._supply_restorer(entry.runtime_data._config)
+    return sent, _rb_or._a_persons(hass, None), _rb_or._a_persons(hass, restorer)
+
+
+_ps_check("a person's off counts no restore, and only an off is a person's to keep", _ps_person_count(), (0, False, False))
+
+
+async def _ps_disarm_saved():
+    hass, entry, calls = await _ps_held()
+    await entry.runtime_data._write_supply(True)
+    return _PS_KEY in _rb_storage._DISK.get(f"heatpump_optimizer_{entry.entry_id}_off_restore", "")
+
+
+_ps_check("the hold ended by the on write is gone from disk too", _ps_disarm_saved(), False)
+
+
+async def _ps_already_off():
+    hass, entry, calls = await _ps_up(on=False)
+    await entry.runtime_data._write_supply(False)
+    return list(calls)
+
+
+_ps_check("an already-off switch is still written off", _ps_already_off(), ["turn_off"])
+
+
+async def _ps_remove_unloaded():
+    hass, entry, calls = await _ps_held()
+    hass.states.set("switch.hp", FakeState("unavailable"))
+    await ha_stop_event(hass)
+    hass.states.set("switch.hp", FakeState("off"))
+    calls.clear()
+    await _rb_integ.async_remove_entry(hass, FakeEntry(data=entry.data, entry_id=entry.entry_id))
+    return list(calls)
+
+
+_ps_check("removing an entry that was never loaded turns on a switch left off", _ps_remove_unloaded(), ["turn_on"])
+
+
+async def _ps_defaults():
+    hass, entry, calls = await _ps_up()
+    return (_rb_or.STOP_WAIT_S, _rb_or.Restorer("number.x", None, neutral=0.0).switch,
+            _rb_or._STALE[_PS_KEY], _rb_or._STALE[_pa.CONSUMER], _pa._supply_restorer(entry.runtime_data._config).neutral,
+            _pa.supply_on(SimpleNamespace(hass=hass, config=entry.runtime_data._config)))
+
+
+_ps_check("registrations and defaults", _ps_defaults(), (10.0, False, True, False, 1.0, True))
+
+
+async def _ps_rearm():
+    hass, entry, calls = await _ps_held()
+    await _rb_unload(_rb_integ, hass, entry)
+    await _rb_setup(_rb_integ, hass, entry)
+    calls.clear()
+    await entry.runtime_data._write_supply(False)
+    return list(calls)
+
+
+_ps_check("a reloaded entry arms and writes again", _ps_rearm(), ["turn_off"])
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
