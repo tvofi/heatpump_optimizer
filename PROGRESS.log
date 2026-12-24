@@ -1,2 +1,3 @@
 1798156020 INIT r12-ciproxy-batchb-ba761dca-closures
 1798156027 CKPT INIT and first heartbeat: batch B closures check set-up snapshot 10ea0ee0cfd3
+1798156260 CKPT step setup-git rc=0 snapshot 70adbb73887f
