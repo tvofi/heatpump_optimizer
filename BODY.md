@@ -881,11 +881,15 @@ The first 19 are this change's. The others are lines of the join against main. T
 
 ## Forward-carry
 
-- A group whose id is `both` cannot be named by a room source: `both` always means every group by area, measured in the new section. The form that hands out ids should never give that one. Carry: R12-NZONE-CONFIG-FLOW
+- A group whose id is `both` cannot be named by a room source: `both` always means every group by area, measured in the new section. The form that hands out ids should never give that one. Lands in that group's brief in `dev/programme/rosters/wave-r12-groups.json`, on `handoff/audit-r12-roster`; the orchestrator has passed it to the running seat. Carry: R12-NZONE-CONFIG-FLOW
 
 ## Friction
 
 none
+
+## Approval
+
+This change touches no policy file and asks for no approval. Against main the diff shows `dev/governance/dimensions/D15.md`, which is the join's; the owner's approval of that line is asked for where the join lands, and has not been given here.
 
 ## Contribution licence
 

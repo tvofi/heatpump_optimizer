@@ -1,7 +1,6 @@
-  ERROR   [pr-body] /root/w/BODY.md: no `## Approval` section, and this diff touches `dev/governance/dimensions/D15.md`. The owner approves a policy change before it merges; the section is where that is recorded.
-  ERROR   [pr-body] /root/w/BODY.md: `## Forward-carry` names no destination file. Write `none`, or the path of the brief, contract or roster the finding lands in.
-REFUSE pr-body: ERROR   [pr-body] /root/w/BODY.md: no `## Approval` section, and this diff touches `dev/governance/dimensions/D15.md`. The owner approves a policy change before it merges; the section is where that is recorded. (2 error line(s) in all) -- no budget leaf raised over 4230235afb...cb41cd00b5
-REFUSE carry: BAD-DEST body item 0ff86868: R12-NZONE-CONFIG-FLOW: R12-NZONE-CONFIG-FLOW is not a group of the roster -- CARRY-AUDIT: 1 finding item(s): 0 routed, 0 unrouted, 1 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
+  ERROR   [pr-body] /root/w/BODY.md: `## Forward-carry` names `dev/programme/rosters/wave-r12-groups.json`, which is not in the tree. A carry to a file that does not exist is not a carry.
+REFUSE pr-body: ERROR   [pr-body] /root/w/BODY.md: `## Forward-carry` names `dev/programme/rosters/wave-r12-groups.json`, which is not in the tree. A carry to a file that does not exist is not a carry. (1 error line(s) in all) -- no budget leaf raised over 4230235afb...cb41cd00b5
+REFUSE carry: BAD-DEST body item 24f6e297: R12-NZONE-CONFIG-FLOW: R12-NZONE-CONFIG-FLOW is not a group of the roster -- CARRY-AUDIT: 1 finding item(s): 0 routed, 0 unrouted, 1 bad destination(s), at origin/handoff/audit-r11-roster 15aa12f44c
 preflight ok
 figures ok: FIGURES: 8 resolved, 1 not verified, 0 refused
 figure blocks ok: figure_block verify: 0 stored block marker(s) refused
