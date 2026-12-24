@@ -1,3 +1,4 @@
 1798080565 INIT r12-roster-apply-rev2
 1798080587 HB alive
 1798080709 CKPT brief, plan revision, verdict and live roster read; diff classified snapshot f9d121a39ed0
+1798080790 CKPT three-way classification done; building the queue snapshot 0f60535a5dc9
