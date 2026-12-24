@@ -130,7 +130,7 @@
    "number": "3 classes whose null control and perturbation the gate skips; 0 callers pass --self-test in .github, tests/*.sh, tools/ci, tools/pr or .githooks",
    "pert": "gate_self_test true for all: 0",
    "null": "class_ratchet.py run with --self-test: 0",
-   "why": "Weakened from medium: the counts themselves are still held on every gate run; what is lost is the proof that a detector still sees its class. Run by hand at 39655b09, side by side: N-finally-return rc 0 in 57 s, N-leaf-imports-solver rc 0 in 31 s, P2 not finished when this was written.",
+   "why": "Weakened from medium: the counts themselves are still held on every gate run; what is lost is the proof that a detector still sees its class. Run by hand at 39655b09, side by side: N-finally-return rc 0 in 57 s, N-leaf-imports-solver rc 0 in 31 s, P2 rc 0 in 685 s.",
    "fix": "Run `class_ratchet.py --self-test` for the three on a lane that can pay for it (nightly)."
   },
   "D14-s2-06": {

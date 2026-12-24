@@ -2,7 +2,7 @@
 
 Five of the 248 round-12 findings on origin are real and had no register row. All five are from D14. One is medium, four are low.
 
-Judged at main b669484abf and at the finders' baseline 3b7bae2f, with `harness/judge_unregistered.py`; load1 under 2 throughout. The numbers in the rows are the same at both, except where a row says otherwise.
+Judged at main b669484abf and at the finders' baseline 3b7bae2f, with `harness/judge_unregistered.py`; load1 under 2 throughout. The numbers of D14-s3-93, D14-s2-07 and D14-s3-04 are the same at both. For D14-s2-05 my harness cannot load the baseline's older ratchet; the finder's gives 3 at both. For D14-s2-06 the pull request is skipped at both, but the null control is RUN at main only: the baseline skipped every pull request.
 
 | row | finder id | verdict | severity | class | carry |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Carry: R12-SEAM-learners-admission-F
 - Number: 3 classes whose null control and perturbation the gate skips; 0 callers pass --self-test in .github, tests/*.sh, tools/ci, tools/pr or .githooks
 - Perturbation: gate_self_test true for all: 0
 - Null control: class_ratchet.py run with --self-test: 0
-- Judgement: Weakened from medium: the counts themselves are still held on every gate run; what is lost is the proof that a detector still sees its class. Run by hand at 39655b09, side by side: N-finally-return rc 0 in 57 s, N-leaf-imports-solver rc 0 in 31 s, P2 not finished when this was written.
+- Judgement: Weakened from medium: the counts themselves are still held on every gate run; what is lost is the proof that a detector still sees its class. Run by hand at 39655b09, side by side: N-finally-return rc 0 in 57 s, N-leaf-imports-solver rc 0 in 31 s, P2 rc 0 in 685 s.
 - For the fix: Run `class_ratchet.py --self-test` for the three on a lane that can pay for it (nightly).
 Carry: R12-GOV-selftest-seat
 
