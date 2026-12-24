@@ -1,0 +1,80 @@
+same custom_components/heatpump_optimizer/config_flow.py
+same custom_components/heatpump_optimizer/const.py
+same custom_components/heatpump_optimizer/coordinator.py
+same custom_components/heatpump_optimizer/freq_control.py
+same custom_components/heatpump_optimizer/inputs.py
+same custom_components/heatpump_optimizer/ledger.py
+same custom_components/heatpump_optimizer/payload.py
+same custom_components/heatpump_optimizer/quiet_windows.py
+same custom_components/heatpump_optimizer/running_signal.py
+same custom_components/heatpump_optimizer/scenario_savings.py
+same custom_components/heatpump_optimizer/whatif.py
+same dev/audit/config/class_ratchet.json
+same dev/audit/config/scopes.json
+same dev/programme/delivery/4855.md
+same docs/configuration.md
+same tests/features.py
+same tests/features_cycle.py
+same tests/features_inputs.py
+same tests/guard_pins.py
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._accumulate_energy.BOOLOP.bc401825.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._accumulate_energy.GUARD_OFF.af789b1f.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._accumulate_energy.GUARD_OFF.bc401825.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._external_heat_override.GUARD_OFF.1fcdcb9f.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._get_current_price.RETURN_DEL.a77cdb84.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._get_current_price.RETURN_DEL.cb20285c.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.BOOLOP.612fbbb9.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.BOOLOP.655352d2.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.BOOLOP.7ebc5ce8.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.612fbbb9.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.655352d2.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.7ebc5ce8.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.88307769.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.8847953c.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._update_current_state.GUARD_OFF.c6917857.json
+same tests/mutation_ledger/killed_by/coordinator.py/_current_grid_fee_value.BOOLOP.c75482cc.json
+same tests/mutation_ledger/killed_by/coordinator.py/_current_grid_fee_value.RETURN_DEL.c75482cc.json
+same tests/mutation_ledger/killed_by/coordinator.py/_dhw_inlet_c.BOOLOP.f4464b0f.json
+same tests/mutation_ledger/killed_by/coordinator.py/_dhw_inlet_c.CMP_BOUND.f4464b0f.json
+same tests/mutation_ledger/killed_by/coordinator.py/_dhw_inlet_c.CMP_BOUND.fabef3bb.json
+same tests/mutation_ledger/killed_by/coordinator.py/_dhw_inlet_c.GUARD_OFF.d42163cf.json
+same tests/mutation_ledger/killed_by/coordinator.py/_dhw_inlet_c.GUARD_OFF.fabef3bb.json
+same tests/mutation_ledger/killed_by/coordinator.py/_dhw_inlet_c.RETURN_DEL.2899b10f.json
+same tests/mutation_ledger/killed_by/coordinator.py/_dhw_inlet_c.RETURN_DEL.f4464b0f.json
+same tests/mutation_ledger/killed_by/coordinator.py/_entity_price.RETURN_DEL.075a9dd1.json
+same tests/mutation_ledger/killed_by/coordinator.py/_entity_price.RETURN_DEL.ace43614.json
+same tests/mutation_ledger/killed_by/coordinator.py/_fabricated_forecast.RETURN_DEL.a6d16965.json
+same tests/mutation_ledger/killed_by/coordinator.py/_fabricated_forecast.RETURN_DEL.c0753d3b.json
+same tests/mutation_ledger/killed_by/coordinator.py/_grid_fee_entity_value.RETURN_DEL.011ca58d.json
+same tests/mutation_ledger/killed_by/coordinator.py/_grid_fee_entity_value.RETURN_DEL.b81b0e7c.json
+same tests/mutation_ledger/killed_by/freq_control.py/resolve_reading.GUARD_OFF.07a3b94b.json
+same tests/mutation_ledger/killed_by/freq_control.py/resolve_reading.GUARD_OFF.1dcc76a4.json
+same tests/mutation_ledger/killed_by/freq_control.py/resolve_reading.GUARD_OFF.3c2ad509.json
+same tests/mutation_ledger/killed_by/freq_control.py/resolve_reading.GUARD_OFF.7dbc5644.json
+same tests/mutation_ledger/killed_by/freq_control.py/resolve_reading.RETURN_DEL.5c26b1b2.json
+same tests/mutation_ledger/killed_by/freq_control.py/resolve_reading.RETURN_DEL.63a05f70.json
+same tests/mutation_ledger/killed_by/inputs.py/InputReader._age_gate.BOOLOP.67692729.json
+same tests/mutation_ledger/killed_by/inputs.py/InputReader._age_minutes.CMP_BOUND.67342a18.json
+same tests/mutation_ledger/killed_by/inputs.py/InputReader._age_minutes.GUARD_OFF.67342a18.json
+same tests/mutation_ledger/killed_by/inputs.py/InputReader._age_minutes.RETURN_DEL.070a7100.json
+same tests/mutation_ledger/killed_by/inputs.py/InputReader._age_minutes.RETURN_DEL.663d2b7d.json
+same tests/mutation_ledger/killed_by/quiet_windows.py/_power_entity_kw.RETURN_DEL.38dad35d.json
+same tests/mutation_ledger/killed_by/quiet_windows.py/_power_entity_kw.RETURN_DEL.954016f3.json
+same tests/mutation_ledger/killed_by/scenario_savings.py/book_interval.GUARD_OFF.f8cf1ab4.json
+same tests/mutation_ledger/survivor_triage/coordinator.py/HeatPumpOptimizerCoordinator._external_heat_override.GUARD_OFF.1fcdcb9f.json
+DIFF tests/structure_budgets.json
+     1,6c1,6
+     < - "class_excess_loc": 16294,
+     < + "class_excess_loc": 16283,
+     < - "max_class_loc": 7364,
+     < + "max_class_loc": 7353,
+     < - "module_excess_loc": 21433,
+     < + "module_excess_loc": 21419,
+     ---
+     > - "class_excess_loc": 16197,
+     > + "class_excess_loc": 16186,
+     > - "max_class_loc": 7327,
+     > + "max_class_loc": 7316,
+     > - "module_excess_loc": 21346,
+     > + "module_excess_loc": 21332,
+same tools/audit/classes/n_staleness.py
