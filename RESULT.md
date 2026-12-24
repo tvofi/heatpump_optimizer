@@ -9,6 +9,7 @@ mode=n/a
 
 Planned commands (rc, or NOT RUN):
 - (1) | python3 tests/features_surface.py whole | rc=0
+- (2) | python3 tests/validate.py | rc=0
 
 FAIL lines (sanitized, first 25 per command):
 - python3 tests/features_surface.py whole:
