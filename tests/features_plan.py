@@ -11793,9 +11793,6 @@ import ast as _fr_ast  # noqa: E402
 from collections import Counter as _FrCounter  # noqa: E402
 from pathlib import Path as _FrPath  # noqa: E402
 
-from heatpump_optimizer.dhw_planner import DhwPlanner as _FrPlanner  # noqa: E402
-from heatpump_optimizer.valve_store import SecondSource as _FrSource  # noqa: E402
-
 _FR_STEPS = {"_compute_baseline_power", "_settle_horizon", "_planned_fuel_sek", "_solve_objectives", "_anticipatory_weights",
              "_start_anchor", "_build_result", "_zone_walk"}
 
@@ -11823,15 +11820,15 @@ R.check(
 def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
     """One solve of a cold winter morning, and what each step of it was handed (``got``) and gave (``gave``)."""
     hot = params.get("dhw_enabled", False)
-    plant = _DspTP.from_config(_un_house(dhw=hot))
+    plant = _dsp_om.ThermalParameters.from_config(_un_house(dhw=hot))
     for key, value in {"dhw_enabled": hot, **params}.items():
         setattr(plant, key, value)
-    opt = _DspOpt(_DspTM(plant), _DspCfg(horizon_hours=8, time_step_minutes=15))
+    opt = _DspOpt(_dsp_om.ThermalModel(plant), _DspCfg(horizon_hours=8, time_step_minutes=15))
     n, begins, got, gave = opt.config.n_steps, datetime(2026, 1, 10, tzinfo=UTC), {}, {}
     out, wind, rain, sun = (np.asarray(series, dtype=float)[:n] for series in _un_weather("winter_cold", begins))
     inputs = solve_inputs(
-        initial_state=_UnState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
-                               **{"buffer_tank_temperature": 40.0, "dhw_temperature": 50.0, **(state or {})}),
+        initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
+                                           **{"buffer_tank_temperature": 40.0, "dhw_temperature": 50.0, **(state or {})}),
         prices=np.asarray(_un_prices("winter_typical", begins), dtype=float)[:n], outdoor_temps=out, wind_speeds=wind,
         precipitation=rain, solar_radiation=sun, start_time=begins, dhw_blocked=blocked)
     if approach:
@@ -11839,7 +11836,7 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
             entry=np.full(8, 3.0), ramp=np.zeros(0), age_h=0.0, bin_h=0.25))
     if fuel:
         inputs = replace(inputs, forecast=replace(
-            inputs.forecast, second_source=_FrSource(capacity_kw=np.full(n, 2.0), design_spread_k=5.0),
+            inputs.forecast, second_source=_dsp_om.SecondSource(capacity_kw=np.full(n, 2.0), design_spread_k=5.0),
             source_cost=np.full(n, 0.02), external_heat_kw=np.full(n, 1.0), fuel_sek_per_kwh={"wood": 0.4}))
 
     def spied(owner, name):
@@ -11852,7 +11849,7 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
 
     with spied(_DspOpt, "_compute_baseline_power"), spied(_DspOpt, "_settle_horizon"), spied(_DspOpt, "_zone_walk"), \
             spied(_DspOpt, "_solve_objectives"), spied(_DspOpt, "_build_result"), spied(_dsp_om, "_planned_fuel_sek"), \
-            spied(_dsp_om, "_shipped_and_received"), spied(_FrPlanner, "_baseline_dhw_economics"):
+            spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
         return opt.optimize(inputs=inputs), got, gave
 
 
