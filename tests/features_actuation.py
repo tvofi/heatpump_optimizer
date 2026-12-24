@@ -7023,7 +7023,8 @@ async def _ps_one_give_up():
     logging.getLogger("heatpump_optimizer").addHandler(log)
     wait, _rb_or.STOP_WAIT_S = _rb_or.STOP_WAIT_S, 0.05
     try:
-        await ha_stop_event(hass)
+        async with _asyncio.timeout(1):
+            await ha_stop_event(hass)
     finally:
         _rb_or.STOP_WAIT_S = wait
         logging.getLogger("heatpump_optimizer").removeHandler(log)
