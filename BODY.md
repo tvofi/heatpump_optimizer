@@ -65,6 +65,8 @@ Repair round 2 (code at `71cea6a581`; the commits after it record budgets down a
 
 ## Head
 
+`3fd246fc14627ede8b3a34258e12caf61a5e0e81` merges origin/main `9e8d9ab5` into `ee57e0473de1bc1a87ea4b2bfc3dc1c20ada3341` and adds one commit: the room-source store joins the documents of a factory reset's undo point, so an undo restores it. The figures below were taken at the earlier heads named here.
+
 `ee57e0473de1bc1a87ea4b2bfc3dc1c20ada3341`
 
 It starts from the reviewed head `6f7652790259840bcea3311f67a7bfd1f61112f3`, whose repair started from `f6b680b606923372ff3dbed150c3043be2e49305`, which merges the earlier reviewed head `3a00e18d32d81381aae3db0eb2f99f2d76431ab5` onto `batch/r12-w1b`.
