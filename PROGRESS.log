@@ -21,3 +21,4 @@
 1798090534 HB alive
 1798091138 HB alive
 1798091144 INBOX acked through 1
+1798092792 DONE finished: FAIL on ca6960e5, result at ciproxy/nzone-schema-ca6960e5-r2 (ref ciproxy/nzone-schema-ca6960e5 already held an earlier INCOMPLETE result, not overwritten)
