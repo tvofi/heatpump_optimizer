@@ -12,3 +12,4 @@
 1798083635 HB alive
 1798084239 HB alive
 1798084843 HB alive
+1798085267 DONE finished: VERDICT INCOMPLETE, tests/run.sh rc=1 (features.py 1 failing check; see local log)
