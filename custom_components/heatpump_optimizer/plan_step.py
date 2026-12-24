@@ -19,6 +19,8 @@ from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any, Final
 
+from .drift import utc_instant
+
 #: Resolution the optimizer plans at, and therefore the resolution every
 #: forecast series is resampled to and the pump arbiter's ledger is keyed on.
 PLAN_STEP_MINUTES: Final = 15
@@ -64,18 +66,23 @@ def covering_index(
     there says so itself. A series on a fixed grid passes its width as
     ``last_span``: its last entry is that wide whatever gap precedes it. Works
     on any ordered stamps whose difference adds back to a stamp: datetimes
-    with timedelta spans, or epoch seconds.
+    with timedelta spans, or epoch seconds. Datetimes are compared as UTC
+    instants, and only the entries the search touches are converted: a caller
+    asks once per step over the same ``starts``.
     """
-    i = bisect_right(starts, now) - 1
+    key = utc_instant if isinstance(now, datetime) else None
+    point = now if key is None else key(now)
+    i = bisect_right(starts, point, key=key) - 1
     if i < 0:
         return None
     if i + 1 < len(starts):
         return i
+    previous, start = (s if key is None else key(s) for s in (starts[i - 1], starts[i]))
     if last_span is not None:
         span = last_span
     else:
-        span = starts[i] - starts[i - 1] if i > 0 else lone_span
-    return i if now < starts[i] + span else None
+        span = start - previous if i > 0 else lone_span
+    return i if point < start + span else None
 
 
 def plan_step_index(result: Any, now: datetime) -> int | None:

@@ -452,7 +452,7 @@ R.check(
 )
 
 
-R.section("D2-k3-14: a floor-censored ceiling draw never becomes the learned top")
+R.section("D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top")
 from heatpump_optimizer import draw_range as _k3_dr  # noqa: E402
 from plants import _t2_coord as _k3_coord  # noqa: E402
 
@@ -515,6 +515,32 @@ R.check(
         "awaiting": (None, 6.0, "awaiting_probe"),
     },
     f"{_k3_rows}",
+)
+
+
+def _k3_tops(low_kw):
+    """The learned top of a full store by how many of its samples reached 5.0 kW."""
+    n = _k3_dr.CEILING_MIN_SAMPLES
+    return [_k3_store([low_kw] * (n - k) + [5.0] * k).learned_max_kw(_K3_NOW) for k in range(n + 1)]
+
+
+_k3_domain = {low: _k3_tops(low) for low in (1.5, 1.8, 3.0)}
+R.check(
+    "D2-k3-14 domain: of twelve samples, two to six at the top refuse the store and seven or more learn "
+    "the top; none or one learns the low draw, which a pump that small leaves too (the stated residue)",
+    all(tops == [low] * 2 + [None] * 5 + [5.0] * 6 for low, tops in _k3_domain.items()),
+    f"{_k3_domain}",
+)
+_k3_res = _k3_store([1.5] * 12)
+_k3_released = [_k3_res.learned_max_kw(_K3_NOW)]
+for _k3_kw in (1.5, 5.0, 5.0):
+    _k3_res.observe(_k3_kw, 3.0, 1.0, 6.0, (55.0, 55.0))
+    _k3_released.append(_k3_res.learned_max_kw(_K3_NOW))
+R.check(
+    "D2-k3-14 residue: the low top is dropped by the second ordinary ceiling-written interval that "
+    "overdraws it, not by one at it or by the first",
+    _k3_released == [1.5, 1.5, 1.5, None],
+    f"{_k3_released}",
 )
 
 

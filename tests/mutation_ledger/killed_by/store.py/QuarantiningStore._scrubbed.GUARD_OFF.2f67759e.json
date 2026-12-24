@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:QuarantiningStore._scrubbed GUARD_OFF 2f67759e",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "        if lost:",
+  "reason": "GUARD_OFF (`if False:`) fails tests/finite_boundary.py's run stops: IndexError: list index out of range, driven through its arms over this change (_instant_arm, _unread_arm, _version_arm, _store_rules_arm, _boundary_notes_arm, _kept_document_arm); green on the unedited tree."
+}

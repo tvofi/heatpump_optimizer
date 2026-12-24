@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_signals.py:booster_rising_edge RETURN_DEL b4b6aa96",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return parse_bool(old_raw) is False and parse_bool(new_raw) is True",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+}
