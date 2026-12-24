@@ -1,2 +1,3 @@
 1798093122 INIT r12-pre-services-repairs-f-c2efbac3
 1798093143 HB alive
+1798093506 CKPT regression confirmed on the hot water page; running mutants, ratchets, merged tree snapshot 539d8074bcc5
