@@ -68,3 +68,4 @@
 1798110660 HB alive
 1798110815 CKPT head final; source-reading scripts rerun on it, then push (about 10 min) snapshot ea65e4f2b443
 1798111769 INBOX acked through 6
+1798111779 CKPT ack CMD 6: pushing 89a40b4e now, then one merge of r12-batch-a 324ee832 snapshot b3cc96dccc12
