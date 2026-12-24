@@ -82,3 +82,5 @@
 22:35:28 unchanged tests/features_plan.py: rc=0 failed=0 911s
 22:35:28 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/features_plan.py: TypeError: 'NoneType' object is not subscriptable
 22:36:37 harmless comment under tests/boost_drift_replay.py: LIVES, from ciproxy/pinfast-bases-ff89bc11
+22:40:33 unchanged tests/boost_drift_replay.py: rc=0 failed=0 304s
+22:40:33 crash only custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF under tests/boost_drift_replay.py: TypeError: 'NoneType' object is not subscriptable

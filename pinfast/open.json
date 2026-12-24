@@ -115,7 +115,8 @@
     "tests/features_model.py": "TypeError: 'NoneType' object is not subscriptable",
     "tests/features_dhw.py": "TypeError: 'NoneType' object is not subscriptable",
     "tests/features.py": "TypeError: 'NoneType' object is not subscriptable",
-    "tests/features_plan.py": "TypeError: 'NoneType' object is not subscriptable"
+    "tests/features_plan.py": "TypeError: 'NoneType' object is not subscriptable",
+    "tests/boost_drift_replay.py": "TypeError: 'NoneType' object is not subscriptable"
    },
    "timed_out": [],
    "cannot_judge": [],
@@ -126,7 +127,6 @@
     "tests/assistant.py",
     "tests/backtest.py",
     "tests/block_duty.py",
-    "tests/boost_drift_replay.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
@@ -154,6 +154,7 @@
    "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CMP_BOUND 6186b2a2",
    "new": "b_coeff = (b_pre / cov_hours / w_mean) * scale_t if b_pre >= 0 else 0.0",
    "passed": [
+    "tests/features.py",
     "tests/features_surface.py"
    ],
    "crash": {},
@@ -175,7 +176,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
