@@ -114,11 +114,6 @@ def _zone_groups(value: Any, default: tuple[ZoneGroupSpec, ...]) -> tuple[ZoneGr
     return _read_zone_groups(value)[0]
 
 
-def zone_groups_refusal(stored: Mapping[str, Any]) -> str | None:
-    """Why the zone groups in ``stored`` are not used, or None where they are or none is stored."""
-    return _read_zone_groups(stored.get(const.CONF_ZONE_GROUPS))[1]
-
-
 def _spec(value: Any, default: str) -> str:
     """A window spec as text, "" where none is stored: blank is unset."""
     return str(value) if value else ""
@@ -517,6 +512,15 @@ def choice_repairs(stored: Mapping[str, Any]) -> dict[str, str | None]:
         and f.name in stored
         and not isinstance(value := stored[f.name], str)
     }
+
+
+def zone_groups_refusal(stored: Mapping[str, Any]) -> str | None:
+    """Why the zone groups in ``stored`` are not used, or None where they are or none is stored."""
+    return next(
+        (_read_zone_groups(stored[f.name])[1] for f in fields(EntryConfig)
+         if f.metadata and f.metadata["parse"] is _zone_groups and f.name in stored),
+        None,
+    )
 
 
 def repaired_numbers(stored: Mapping[str, Any], repairs: Mapping[str, float | int | str | None]) -> dict[str, Any]:
