@@ -1,7 +1,27 @@
 {
+  "custom_components/heatpump_optimizer/config_flow.py:_device_source RETURN_DEL 01356e38": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return resolution, device_prefill.disclaimer(resolution, _display_names(hass, records))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:_async_undo_factory_reset RETURN_DEL 80a0007e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return True",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/freq_control.py:modulation_errors BOOLOP 029dc040": {
     "killed_by": "tests/assistant.py",
     "old": "    if stands_down_on_off({**current, **submit}) and not stands_down_on_off(current):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off({**current, **submit}) or not stands_down_on_off(current):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/scenario_offer.py:validate_scenario_input RETURN_DEL bb60a14d": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return validate_entity_selection(hass, str(ent_id) if ent_id else None, source, feed_cur, factor, kept)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.envelope_thermal_mass RETURN_DEL 2b6749fb": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return sum(g.thermal_mass_kwh_per_k for g in groups) + sum(g.slab_mass_kwh_per_k for g in groups)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
