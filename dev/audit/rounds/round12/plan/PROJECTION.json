@@ -1,16 +1,16 @@
 {
  "a": {
-  "closure": "2027-01-06T21:40:00Z",
-  "critical_path_hours": 254.89,
+  "closure": "2027-01-07T08:08:00Z",
+  "critical_path_hours": 242.82,
   "lead_time_p50_hours": 52.13,
-  "lead_time_p90_hours": 295.68,
-  "wall_hours": 334.17
+  "lead_time_p90_hours": 304.15,
+  "wall_hours": 342.63
  },
  "b": {
-  "closure": "2027-01-06T21:40:00Z",
-  "critical_path_hours": 254.89,
+  "closure": "2027-01-07T08:08:00Z",
+  "critical_path_hours": 242.82,
   "dropped": [],
-  "wall_hours": 334.17
+  "wall_hours": 342.63
  },
  "floor_cost": {
   "critical_path_hours": 0.0,
@@ -67,7 +67,6 @@
    "R12-SEAM-services-repairs-F": 0.0,
    "R12-SEAM-solver-dhw-legs": 0.0,
    "R12-SEAM-solver-objective": 0.0,
-   "R12-SEAM-store": 0.0,
    "R12-SEAM-structure-counters": 0.0,
    "R12-SEAM-structure-counters-F": 0.0,
    "R12-SEAM-test-barriers": 0.0,
@@ -101,13 +100,14 @@
    "stamp_every": 3
   },
   "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176",
-  "roster_blob": "1401ca4019cdf3a52396bb77b2b08daf144698b9",
+  "roster_blob": "c0846b5ccb16bc8fdbb1957c7eb43ef531cf960a",
   "roster_path": "dev/audit/rounds/round12/plan/r11/wave-r12-groups.json",
-  "start": "2026-12-23T23:30:00Z"
+  "start": "2026-12-24T01:30:00Z"
  },
  "production": [
   "R12-EVAL-REGRET-INSTALLS",
   "R12-EVAL-REGRET-INSTALLS-F",
+  "R12-LEDGERED-SURVIVORS",
   "R12-MOVE-M1-INPUT-BOUNDARY",
   "R12-MOVE-M2-SOLVE-PIPELINE",
   "R12-MOVE-M3-DUPLICATION",
@@ -150,7 +150,6 @@
   "R12-SEAM-services-repairs-F",
   "R12-SEAM-solver-dhw-legs",
   "R12-SEAM-solver-objective",
-  "R12-SEAM-store",
   "R12-SEAM-structure-counters",
   "R12-SEAM-test-barriers",
   "R12-TEXT-act-wrong-first",
