@@ -1,0 +1,73 @@
+
+## rounds 10 to 12: 96 moves, 1590 (move, fix) pairs; prices fitted on round(s) 9; random orders 0.35 [0.31, 0.40]
+  as merged                         0.35   random orders at or above: 0.588
+  today's table                     0.38   random orders at or above: 0.150
+  log2, all weights 1               0.36   random orders at or above: 0.389
+  log2, coordinator arms only       0.43   random orders at or above: 0.000
+  linear, all fitted prices         0.42   random orders at or above: 0.001
+  linear, coordinator prices        0.44   random orders at or above: 0.000
+  today + linear coordinator        0.40   random orders at or above: 0.026
+  size (lines)                      0.41   random orders at or above: 0.004
+  oracle                            0.51   random orders at or above: 0.000
+  strict reading: 524 pairs, random 0.40 [0.34, 0.46]; difference to today's table over 300 resamples of fixes
+  as merged                         0.39   minus today -0.036 [-0.083, +0.007]
+  today's table                     0.43   minus today +0.000 [+0.000, +0.000]
+  log2, all weights 1               0.42   minus today -0.007 [-0.024, +0.009]
+  log2, coordinator arms only       0.47   minus today +0.040 [-0.010, +0.087]
+  linear, all fitted prices         0.48   minus today +0.048 [+0.004, +0.099]
+  linear, coordinator prices        0.47   minus today +0.046 [-0.003, +0.096]
+  today + linear coordinator        0.48   minus today +0.046 [+0.013, +0.080]
+  size (lines)                      0.31   minus today -0.122 [-0.176, -0.076]
+  oracle                            0.60   minus today +0.170 [+0.119, +0.231]
+  smallest first                    0.50   minus today +0.073 [+0.020, +0.135]
+  first by today's table: #2675 R10-LIVESTATE (29); #3845 R11-SEAM-cycle-reporting (32); #4872 R12-SEAM-cycle (27); #2379 R10-SENSOR-PAYLOAD (1); #3273 R10-CLONE-2238 (27); #3835 R11-SEAM-learners (1); #3812 R11-SEAM-actuation-release (31); #2912 None (0)
+  first by linear, coordinator prices: #2375 R10-STORE (27); #3947 R11-ARCH-fabric-learner (27); #2963 R10-ADVISOR-WHATIF (27); #2336 R10-FEEDS (26); #2647 R10-SCORES (27); #3185 R10-LEARNED-STORE-LOAD (26); #3481 R10-ADVISOR-STEADY-START (27); #2819 R10-ARCH-SHAPES (43)
+  first by oracle: #2819 R10-ARCH-SHAPES (43); #4301 None (42); #2285 R10-FAHRENHEIT (35); #3897 R11-SEAM-actuation-writes (34); #4859 R12-SEAM-plant-laws (33); #2371 R10-LEAF-IMPORTS (32); #3845 R11-SEAM-cycle-reporting (32); #3933 R11-SEAM-learners (32)
+
+## round 10: 48 moves, 765 (move, fix) pairs; prices fitted on round(s) 9, 11, 12; random orders 0.61 [0.55, 0.66]
+  as merged                         0.63   random orders at or above: 0.244
+  today's table                     0.59   random orders at or above: 0.740
+  log2, all weights 1               0.59   random orders at or above: 0.726
+  log2, coordinator arms only       0.72   random orders at or above: 0.000
+  linear, all fitted prices         0.67   random orders at or above: 0.006
+  linear, coordinator prices        0.72   random orders at or above: 0.000
+  today + linear coordinator        0.66   random orders at or above: 0.024
+  size (lines)                      0.67   random orders at or above: 0.008
+  oracle                            0.78   random orders at or above: 0.000
+  strict reading: 221 pairs, random 0.63 [0.57, 0.69]; difference to today's table over 300 resamples of fixes
+  as merged                         0.64   minus today -0.006 [-0.055, +0.048]
+  today's table                     0.65   minus today +0.000 [+0.000, +0.000]
+  log2, all weights 1               0.64   minus today -0.005 [-0.020, +0.009]
+  log2, coordinator arms only       0.70   minus today +0.053 [+0.006, +0.107]
+  linear, all fitted prices         0.71   minus today +0.057 [+0.011, +0.121]
+  linear, coordinator prices        0.71   minus today +0.059 [+0.008, +0.120]
+  today + linear coordinator        0.69   minus today +0.042 [+0.008, +0.084]
+  size (lines)                      0.59   minus today -0.059 [-0.101, -0.026]
+  oracle                            0.77   minus today +0.125 [+0.071, +0.182]
+  smallest first                    0.67   minus today +0.027 [-0.030, +0.089]
+
+## round 11: 40 moves, 626 (move, fix) pairs; prices fitted on round(s) 9, 10, 12; random orders 0.16 [0.15, 0.17]
+  as merged                         0.16   random orders at or above: 0.419
+  today's table                     0.15   random orders at or above: 0.902
+  log2, all weights 1               0.15   random orders at or above: 0.902
+  log2, coordinator arms only       0.16   random orders at or above: 0.162
+  linear, all fitted prices         0.16   random orders at or above: 0.271
+  linear, coordinator prices        0.16   random orders at or above: 0.162
+  today + linear coordinator        0.16   random orders at or above: 0.271
+  size (lines)                      0.17   random orders at or above: 0.002
+  oracle                            0.17   random orders at or above: 0.001
+  strict reading: 236 pairs, random 0.20 [0.18, 0.21]; difference to today's table over 300 resamples of fixes
+  as merged                         0.19   minus today -0.020 [-0.062, +0.000]
+  today's table                     0.22   minus today +0.000 [+0.000, +0.000]
+  log2, all weights 1               0.21   minus today -0.004 [-0.014, +0.000]
+  log2, coordinator arms only       0.20   minus today -0.016 [-0.035, +0.000]
+  linear, all fitted prices         0.20   minus today -0.013 [-0.036, +0.005]
+  linear, coordinator prices        0.21   minus today -0.009 [-0.022, +0.000]
+  today + linear coordinator        0.21   minus today -0.004 [-0.014, +0.000]
+  size (lines)                      0.19   minus today -0.028 [-0.080, +0.000]
+  oracle                            0.22   minus today +0.004 [-0.008, +0.016]
+  smallest first                    0.21   minus today -0.004 [-0.014, +0.000]
+
+real	0m3.587s
+user	0m3.477s
+sys	0m0.042s

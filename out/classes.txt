@@ -1,0 +1,18 @@
+## 1. rate ratio per doubling, by class of the fix
+class                                          PRs        duplication_copies      literal_clone_copies           coord_footprint     shared_inplace_writes
+P2, P3, N-duplicated-rule (copies)              25      0.86 [0.43,  1.54]      0.89 [0.04,  1.43]      1.20 [1.06,  1.41]      1.23 [0.62,  1.54]
+N-shared-config                                  5      0.83 [0.62,  1.04]      0.10 [0.08,  0.14]      1.48 [1.22,  1.97]      1.67 [0.45,  2.62]
+state and order (I1, I5, P1, N-restore-race)    16      0.95 [0.50,  1.69]      0.76 [0.11,  1.17]      1.36 [1.15,  1.64]      1.42 [0.86,  1.89]
+everything                                      70      0.91 [0.55,  1.29]      0.94 [0.53,  1.19]      1.34 [1.23,  1.48]      1.29 [0.90,  1.61]
+
+## 2. lead time: factor on hours per sd of exposure, 97 fixing pull requests
+coord_footprint                   1.00 [0.83, 1.22]
+coordinator_multiassigned_attrs   0.94 [0.82, 1.11]
+duplication_copies                0.94 [0.83, 1.31]
+literal_clone_copies              0.97 [0.85, 1.09]
+shared_inplace_writes             0.84 [0.65, 1.17]
+
+## 3. prototypes at the PIN
+move                                           today  proposed
+M2 solve pipeline, parts P1 and P3              0.16     10.20   IMPROVES  coord_footprint 2509 to 2407, coordinator_multiassigned_attrs 99 to 92
+M3 duplication, patches P2 and P4               7.21      7.21   IMPROVES  duplication_copies 6 to 3
