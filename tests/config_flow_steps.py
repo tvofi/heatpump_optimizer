@@ -10890,6 +10890,51 @@ async def a_plant_another_entry_holds_is_refused():
                 got == key and (after == before) is (key is not None), f"{got} {after}")
 
 
+# Every writer of a config entry, by enclosing function: how a write that can
+# change the plant's identity is judged, or why this one cannot change it.
+_ENTRY_WRITERS = {
+    ("config_flow.py", "_async_save_reconfigure"): "judged: async_step_user_sensors aborts on a held id first",
+    ("config_flow.py", "async_step_reauth_confirm"): "identity_update",
+    ("config_flow.py", "_save"): "identity_update",
+    ("config_flow.py", "_save_or_menu"): "identity_update",
+    ("services.py", "handle_assign_entity"): "identity_update",
+    ("__init__.py", "async_migrate_entry"): "the effective mapping keeps its entity slots",
+    ("coordinator.py", "_async_rewrite_entry"): "a factory reset keeps the entity slots and the price source",
+    ("coordinator.py", "async_set_target_temperature"): "writes the target temperature alone",
+    ("coordinator.py", "async_update_thermal_params"): "writes thermal numbers and quiet windows",
+    ("debugger.py", "async_command"): "writes the debug-collection switch alone",
+    ("repairs.py", "_apply_connect"): "writes the scenario keys alone",
+    ("services.py", "handle_apply_topology"): "writes the layout, plumbing and tank switches",
+    ("services.py", "handle_apply_schedule"): "writes schedule keys",
+}
+
+
+def every_entry_writer_is_judged():
+    """#4465's class: a new writer of an entry is refused here until it is judged."""
+    found = {}
+    for path in sorted(pathlib.Path(config_flow.__file__).parent.glob("*.py")):
+        for fn in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                names = {getattr(n.func, "attr", getattr(n.func, "id", None)) for n in ast.walk(fn) if isinstance(n, ast.Call)}
+                if "async_update_entry" in names:
+                    found[(path.name, fn.name)] = "identity_update" in names
+    judged = {site for site, how in _ENTRY_WRITERS.items() if how == "identity_update"}
+    R.check("entry-writer census: every writer of a config entry judges the plant's identity or says why it cannot change it",
+            set(found) == set(_ENTRY_WRITERS) and {site for site, uses in found.items() if uses} == judged,
+            f"new={sorted(set(found) - set(_ENTRY_WRITERS))} gone={sorted(set(_ENTRY_WRITERS) - set(found))} "
+            f"judged={sorted(site for site, uses in found.items() if uses)}")
+
+
+    # The factory reset's row above, measured: a plant with every slot set is the same plant after it.
+    from heatpump_optimizer import entry_config
+
+    full = {const.CONF_TIBBER_TOKEN: "tok", const.CONF_PRICE_ENTITY: "sensor.p",
+            **{key: f"sensor.{key}" for key in config_flow._IDENTITY_ENTITY_KEYS}}
+    data, options = entry_config.factory_settings({}, full, two_zone=False, dhw=False, wood=False)
+    R.check("a factory reset leaves the plant's identity as it was",
+            config_flow.entry_identity({**data, **options}) == config_flow.entry_identity(full), f"{sorted(set(full) - set({**data, **options}))}")
+
+
 async def tibber_check_failures_are_logged():
     """#4504: a token check that could not be made leaves its kind in the log, never the token."""
     R.section("config: a Tibber token check that fails says why in the log")
@@ -11033,6 +11078,7 @@ async def main() -> int:
     await price_entity_is_read_before_it_is_saved()
     await reconfigure_keeps_a_price_entity_that_is_down()
     await a_plant_another_entry_holds_is_refused()
+    every_entry_writer_is_judged()
     await tibber_check_failures_are_logged()
     await options_room_list()
     await options_fault_text_list()
