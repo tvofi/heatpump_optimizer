@@ -16,3 +16,4 @@
 1798086463 HB alive
 1798086656 CKPT judge harnesses re-run at head; body drafted; waiting on two full runs snapshot 911a64981bdf
 1798087069 HB alive
+1798087338 CKPT first full run: 5 reds from the features.py line freeze, paid by trimming prose; both suites re-running snapshot 0504b6cd4e2e
