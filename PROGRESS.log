@@ -3,3 +3,4 @@
 1798072723 CKPT verification script started in background; both heads: checkout, merge origin/main, changed-file check, gate, lints, publish snapshot 1c76225d768a
 1798073277 HB alive
 1798073882 HB alive
+1798073888 INBOX acked through 1
