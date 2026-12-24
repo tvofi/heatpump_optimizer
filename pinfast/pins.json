@@ -1,4 +1,14 @@
 {
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._apply_learner_payloads GUARD_OFF 9b5aed8b": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        if isinstance(room := learners.get(\"room_source\"), dict):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND b88c3911": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "        if irradiance < SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._learning_frozen(",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if irradiance <= SOLAR_APERTURE_MIN_IRRADIANCE or replay_freeze(self._learning_frozen(`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._track_curve_comfort BOOLOP 3000b211": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return margin is not None and self._curve_learner.observe(now, margin)",
