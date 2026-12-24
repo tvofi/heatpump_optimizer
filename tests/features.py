@@ -56962,7 +56962,7 @@ def _t5_pumps(*, plan=None, action=None, fail=False, **config):
     c = _t5_coord(**config)
     for _e in (config.get("vvc_pump_entity"), config.get("space_circulation_pump_entity")):
         if _e:
-            c.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+            c.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     if plan is not None:
         c._optimization_result = plan
     if action is not None:
