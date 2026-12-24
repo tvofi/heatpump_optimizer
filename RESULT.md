@@ -24,7 +24,7 @@ features_inputs rc=0 (56 s, inside tests/run.sh, logs/015.log)
 features_model rc=0 (184 s, inside tests/run.sh, logs/016.log)
 features_plan rc=0 (1413 s, inside tests/run.sh, logs/017.log)
 features_surface rc=0 (128 s, inside tests/run.sh, logs/018.log)
-entities: NOT RUN to its end yet: running for 36 min, last line: ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
+entities: NOT RUN to its end yet: running for 40 min, last line: 8 of 3336 ENTITY CHECKS FAILED
 guard_pins: NOT RUN
 wave-script rc=1 (5 of 5 steps)
 
