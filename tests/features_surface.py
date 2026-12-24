@@ -9843,7 +9843,7 @@ for _mb_row, _mb_want in (
 ):
     _mb_cap, _mb_unc, _mb_base, _mb_end, _mb_over = _mb_row
     _mb_self = SimpleNamespace(
-        model=None, config=SimpleNamespace(target_temp=21.0),
+        model=None, target=21.0, config=SimpleNamespace(dt_hours=1.0),
         _deferred_energy_cost=lambda *_a, caps=None, _u=_mb_unc, _c=_mb_cap, **_k: _u if caps is None else _c)
     _mb_got = _mb_try(lambda: _mb_om.HeatPumpOptimizer._start_gap_cost(
         _mb_self, None, None, None, None, None, {}, None, _mb_base, _mb_om.EndGap(_mb_end, _mb_over)))
