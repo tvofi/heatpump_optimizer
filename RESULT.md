@@ -7,7 +7,7 @@ tree=0a5955766255dfd2919357b81a9924b1fad4dfff
 
 coverage (the coverage job's measuring step) rc=0 (1603 s, logs/000.log)
 coverage (the coverage job's measuring step) rc=0 (1708 s, logs/001.log)
-stress: NOT RUN to its end yet: running for 3 min, last line: solve-time guard: reference solve 47.6 ms of CPU on this machine, budget 387x that per scenario (= 18.4 s of CPU), sweep budget 69x, absolute wall ceiling 60000
+stress: NOT RUN to its end yet: running for 6 min, last line: empty-probe baseline (same imports, no scenario): 128.2 MiB of RSS, subtracted from every probe below
 coverage rc=0 (2 of 2 steps)
 
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
