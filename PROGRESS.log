@@ -1,3 +1,4 @@
 1798089804 INIT r12-designreview-m1-input-boundary
 1798089818 HB alive
 1798089945 CKPT probe reproduced at main and on the spike snapshot a8a628693c33
+1798090268 CKPT callers and step-back siblings measured snapshot 904a4ab6cb60
