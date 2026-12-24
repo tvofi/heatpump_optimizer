@@ -66,6 +66,10 @@ Each item was reviewed at the sha in the second column. Its own body has the beh
 
 - `quiet_windows.py` imports `silent_mode` at module level instead of inside two functions. #4858's rule reads a symbol that only a function imports as dead, and `silent_mode.level_floor_kw` was one. `silent_mode` does not import `quiet_windows`, so there is no cycle.
 - `tests/seam_map.json` names the seam of `coordinator._store_admitted`, a helper from batch A. `tests/structure.py` refused the batch without it at `f563ce82d077ddf867d221d1406d098d21ba4d0b`, while batch A passes alone.
+- `tests/closures.json`: `tests/features_cycle.py` and `tests/features_dhw.py` read `silent_mode.py` now that `quiet_windows.py` imports it at the top. Recorded with `derive_closures.sh --single`.
+- `price_model.series_error`, which #4463's repair added, read a price series without naming an owner for its log lines, and the owner check in `tests/entities.py` refused it. Its two callers in the forms now hand it `hass`. A series with implausible rows then logs its warning once while it lasts, not at every check of the form. The running plan's readers hand in the config entry, so a form's check does not touch their warning.
+- `tests/closures.json`, batch A's entries: `tests/features_actuation.py` reads `process_worker.py`, `tests/guard_pins.py` reads `silent_mode.py`, `tests/features_model.py` reads `strings.json`.
+- `tools/audit/enumerate.py`: `d1-inputs` reads an `endswith` that takes a tuple; its self-test covers it.
 - `tests/mutation_ledger`: three rows are re-keyed to the reworded line in `quiet_windows.py`, and the triage of a floor that #4809 removes is deleted.
 
 ## Items without a pull request of their own
@@ -205,9 +209,9 @@ D12 matrix, axes the diff reaches: price source (four pickers) x entity (missing
 
 ## Head
 
-4623d0edbece451292d3d31bd79af3880a78a15b
+ae0c5f19093cd65c19e4887262a3099140c87f99
 
-It holds the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`, whose pins were already in the tree. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`: merge, at this head. This head adds scope-relief, batch A's `a0fcecb386756d1ebf08e13d0d79550722095b0c` and main `4230235afbe0edc4e69dd97d00a50e8d09b10683`, which brings #4899. No product file differs from `f452357c`.
+It holds the live head of #4910, `e8f3eaaaa924baabfdfc2c4da9e7946e4a8704b5`, whose pins were already in the tree. The verdict on the combination is `probe/pre-batch-b-4623d0ed-local`: merge, at `4623d0edbece451292d3d31bd79af3880a78a15b`. The verdict on what came after it is `probe/pre-batch-b-ae0c5f19-local`: merge. That is batch A's closure entries `484125722f45ed08b12804a3d770a0054067e331` and `aae53e532b582dd033d663b92481ad5bc50d204c`, its census repair `3d236d7186`, the owner of the price check's log lines `1df3e15daf` and twelve of batch A's pins. The head holds main `4230235afbe0edc4e69dd97d00a50e8d09b10683`, which brings #4899. The product files that differ from `f452357c` are the three of `1df3e15daf`: `price_model.py`, `config_flow.py` and `scenario_offer.py`.
 
 ## Mutation proof
 
@@ -221,7 +225,7 @@ In the same run a direct plant, which has no throttling valve, reads 0 % short w
 
 ## Figures
 
-Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 2026-12-24. The product and its feature scripts do not change between that commit and this head.
+Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 2026-12-24. Between that commit and this head the product changes by four lines, the owner of the price check's log lines; the feature scripts do not change.
 
 - `tests/structure.py`, on `8cb205e9d2838f1702531592b696d78d9c56f144` merged with main `5d92b1e54c87464e1f6ac99a71db15af14b6568a`: passed. Only `tests/mutation_ledger` changes between that commit and `f452357c`.
 - Its rows here, with main `b3809bfe` in brackets: `class_excess_loc` 16040 (16181), `max_class_loc` 7212 (7316), `module_excess_loc` 21169 (21328), `seam_cut_total` 408 (409), `in_function_copies` 4 (6). No row that main has rises, and none is above batch A's.
@@ -234,11 +238,13 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - On batch A with config-validation, `3acc44e40ae87dcbb7b083041f420f9654e61f73`, before the join: `tests/config_flow_steps.py` 1173 of 1173, `tests/features_actuation.py` 281 of 281, `tests/guard_pins.py` 636 of 636, `tests/class_ratchet.py` passed.
 - Review probe of the capacity limit at `f452357c`: 192 of 192 cases right (`probe/pre-batch-b-f452357c-local`).
 - `tools/audit/check_scopes.py` on scope-relief, `e7e0fafda0edc98507a7be725b9cda82787774cb`: rc 0. D5's s4 holds 4041 of 4500 units, from 4486; s5 4153, s9 4198; s7 stays at 4472.
+- At `ae0c5f19093cd65c19e4887262a3099140c87f99`: the owner check of `tests/entities.py` alone passes, and fails at `c0b4ac45ed`, before the repair, naming `price_model.series_error`. 768 sites are unpinned (cap 779), against 780 before. `closure.py no-copies` passes and no ledger row is stale.
+- `tools/pr/ci_predict.py` at the same head: `under-scoped`, `self-test-reads` and `class-ratchet` pass. At `86b02645` and `c0b4ac45`, before the four lines: `inert-siblings`, `left-inert`, `no-recording`, `orphans`, `layout`, `wiring`, `privacy`, `mutants`, `agreement`, `selftest-scope` and `step-replay` pass. Its `graders` did not finish and its `mutation` was not run.
 - Not run here on the joined head, and left to the cloud's whole test: the other test scripts, `tests/entities.py` and `tests/config_flow_steps.py` among them, and the rest of the three scripts above.
 
 ## Unpinned sites
 
-`tools/pr/ci_predict.py --only mutation` at f452357c against main `b3809bfe1ab7`, the merge base, lists these 250. They are the contained changes' own sites, moved by the merges, batch A's among them. The items' bodies name the script that kills each of theirs; none was driven again here. Each is left to `mutation-autofix`; a site that survives blocks the landing.
+These 238 added sites have no ledger row at `ae0c5f19093cd65c19e4887262a3099140c87f99`, against main `4230235afbe0edc4e69dd97d00a50e8d09b10683`. They are the contained changes' own sites, batch A's among them. The items' bodies name the script that kills each of theirs; none was driven again here. Each is left to `mutation-autofix`; a site that survives blocks the landing. Twelve of batch A's, measured at `a0fcecb3`, have their rows here already: 768 sites are unpinned in all, under the cap of 779.
 
 - `custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/assistant.py:472 BOOLOP`: `mutation-autofix`
@@ -273,38 +279,32 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `custom_components/heatpump_optimizer/config_flow.py:3909 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/config_flow.py:3962 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:533 RETURN_DEL`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:991 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:991 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:996 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:1238 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:1650 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:2927 RETURN_DEL`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:5072 BOOLOP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:5072 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:5087 CLAMP_DROP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:5087 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:5087 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:5090 CLAMP_DROP`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:6666 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:8872 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:8878 BOOLOP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:8878 RETURN_DEL`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/coordinator.py:8976 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:9106 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:9219 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:9221 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:9388 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:10323 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/coordinator.py:10382 GUARD_OFF`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/curve_learning.py:90 GUARD_OFF`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/curve_learning.py:91 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/curve_learning.py:94 CLAMP_DROP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/curve_learning.py:95 BOOLOP`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/curve_learning.py:95 CMP_BOUND*2`: `mutation-autofix`
+- `custom_components/heatpump_optimizer/curve_learning.py:95 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/curve_learning.py:96 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/curve_learning.py:98 RETURN_DEL`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/curve_learning.py:103 CMP_BOUND*2`: `mutation-autofix`
+- `custom_components/heatpump_optimizer/curve_learning.py:103 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/curve_learning.py:103 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/curve_learning.py:211 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/dhw_learning.py:388 GUARD_OFF`: `mutation-autofix`
@@ -318,15 +318,13 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/entry_config.py:117 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/fabric_learning.py:424 RETURN_DEL`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/fabric_learning.py:433 BOOLOP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/fabric_learning.py:433 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/fabric_learning.py:438 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/fabric_learning.py:453 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/fabric_learning.py:455 BOOLOP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/fabric_learning.py:455 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/fabric_learning.py:460 RETURN_DEL`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/flow_lift.py:154 CMP_BOUND*2`: `mutation-autofix`
+- `custom_components/heatpump_optimizer/flow_lift.py:154 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/flow_lift.py:156 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL`: `mutation-autofix`
@@ -357,9 +355,7 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `custom_components/heatpump_optimizer/price_model.py:1000 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/pump_arbiter.py:374 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/pump_arbiter.py:1892 GUARD_OFF`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/pump_signals.py:214 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/pump_signals.py:216 BOOLOP`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/pump_signals.py:216 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/pump_signals.py:218 CLAMP_DROP`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/pump_signals.py:219 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/quick_setup.py:188 GUARD_OFF`: `mutation-autofix`
@@ -405,8 +401,6 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `custom_components/heatpump_optimizer/solve_gate.py:242 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/solve_gate.py:248 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/solve_gate.py:251 RETURN_DEL`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/store.py:217 CMP_BOUND`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/store.py:223 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/store.py:232 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/store.py:974 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/store.py:976 GUARD_OFF`: `mutation-autofix`
@@ -432,7 +426,7 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `custom_components/heatpump_optimizer/zone_groups.py:113 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:118 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:120 GUARD_OFF`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/zone_groups.py:122 CMP_BOUND*2`: `mutation-autofix`
+- `custom_components/heatpump_optimizer/zone_groups.py:122 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:122 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:124 RETURN_DEL`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:128 GUARD_OFF`: `mutation-autofix`
@@ -476,9 +470,9 @@ Read at `f452357c7f3f660bd2367f16ba45f03e7cc067bb` unless a line names another, 
 - `custom_components/heatpump_optimizer/zone_groups.py:249 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:251 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/zone_groups.py:260 CMP_BOUND*2`: `mutation-autofix`
+- `custom_components/heatpump_optimizer/zone_groups.py:260 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF`: `mutation-autofix`
-- `custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND*2`: `mutation-autofix`
+- `custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF`: `mutation-autofix`
 - `custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF`: `mutation-autofix`
