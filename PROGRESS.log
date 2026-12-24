@@ -46,3 +46,4 @@
 1798120364 HB alive
 1798120370 INBOX acked through 10
 1798121044 CKPT work ref handoff-wip/r12-fix-m2-p1-work a70814953ae1fe0a5061180048d19c8de1ff0248: P1 on batch-b 4623d0ed, patch unchanged. tests/entities.py at P1 on batch-b f452357c: 2 of 3331 red, check them in batch C: (1) unpinned sites 783 over max 779, P1 adds 3 of them; (2) N-log-flood owner missing at price_model.py prices_from_entity_state series_error, a file P1 does not touch. Every other rerun there green snapshot ad3a488ce62d
+1798121048 DONE finished: DONE 837d6856bbb3d4d61589b632c4b58d66f3542f25 on handoff/r12-fix-m2-p1; work ref a70814953ae1fe0a5061180048d19c8de1ff0248
