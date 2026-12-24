@@ -38,3 +38,19 @@
 21:53:30 unchanged tests/finite_boundary.py: rc=0 failed=0 204s traced
 21:53:42 unchanged tests/features_surface.py: rc=0 failed=0 109s traced
 21:53:42 unchanged tests/validate.py: rc=0 failed=0 45s traced
+21:53:48 unchanged tests/guard_pins.py: rc=0 failed=0 18s traced
+21:53:52 unchanged tests/features_dhw.py: rc=0 failed=0 9s traced
+21:53:52 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+21:53:55 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+21:53:55 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+21:53:56 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+21:53:57 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+21:53:58 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+21:53:59 unchanged tests/plan_view.py: rc=0 failed=0 4s traced
+21:53:59 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+21:54:04 unchanged tests/manual_plan.py: rc=0 failed=0 22s traced
+21:54:29 unchanged tests/typing_ruler.py: rc=0 failed=0 30s traced
+21:55:14 unchanged tests/features_actuation.py: rc=0 failed=0 109s traced
+21:55:50 harmless comment under tests/guard_pins.py: LIVES 16s
+21:55:50 KILLED custom_components/heatpump_optimizer/coordinator.py:9363 CMP_BOUND by tests/guard_pins.py (16s): R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
+21:55:50 KILLED custom_components/heatpump_optimizer/optimizer.py:2487 BOOLOP by tests/guard_pins.py (13s): R11-D3-PINS-solver 8171db17 comfort_floor tie; R11-D3-PINS-solver 2aff1f5c solar_surplus tie; R11-D3-PINS-solver 000221f3 preheat_weather tie
