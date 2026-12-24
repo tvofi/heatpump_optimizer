@@ -76,6 +76,39 @@ def live_vectors(jobs: int, only: set[str] | None = None) -> dict[str, dict]:
     return done
 
 
+#: Counter -> (the vector job it changes, its attempts' number). ``ablation`` proves each of its attempts IMPROVES without it.
+ABLATIONS = {"C26": ("structure", "56"), "C27": ("footprint", "57"), "C28": ("literal_clone_copies", "58")}
+
+
+def _measure_ablated(args: tuple) -> tuple[tuple, dict]:
+    """One job of one case's tree (``_base``: the pin's) with ``counter`` off, or with every counter on (``""``)."""
+    case_id, counter, job, pin = args
+    import cases
+    was = os.environ.get("ARCHSCORE_ABLATE")
+    os.environ["ARCHSCORE_ABLATE"] = counter
+    try:
+        with tempfile.TemporaryDirectory(prefix="archscore-ablate-") as tmp:
+            case = next((c for c in cases.cases() if c["id"] == case_id), None)
+            tree = cases.build(case, Path(pin), Path(tmp) / "tree") if case else Path(pin)
+            return (case_id, counter), vector.measure(tree, {job})
+    finally:
+        os.environ.pop("ARCHSCORE_ABLATE") if was is None else os.environ.update(ARCHSCORE_ABLATE=was)
+
+
+def ablation(jobs: int) -> dict[str, dict[str, dict]]:
+    """counter -> case id -> ``score.delta`` against the pin, both read with that counter off."""
+    import cases
+    ids = {k: [c["id"] for c in cases.cases() if c["label"] == "GAME" and c["id"].startswith(f"rt_{num}")]
+           for k, (_job, num) in ABLATIONS.items()}
+    with tempfile.TemporaryDirectory(prefix="archscore-pin-") as tmp:
+        pin = str(cases.extract_pin(Path(tmp)))
+        work = [(i, k, ABLATIONS[k][0], pin) for k in ABLATIONS for i in [cases.BASE, *ids[k]]]
+        with multiprocessing.get_context("spawn").Pool(jobs) as pool:
+            done = dict(pool.imap_unordered(_measure_ablated, work))
+    flat = {m: 0 for m in (*vector.SCORE_METRICS, *vector.GATE_ONLY)}
+    return {k: {i: score.delta({**flat, **done[cases.BASE, k]}, {**flat, **done[i, k]}) for i in ids[k]} for k in ids}
+
+
 def corpus_cases() -> list[dict]:
     out = []
     stored = json.loads(VECTORS.read_text())
