@@ -62,3 +62,5 @@
 21:41:10 KILLED custom_components/heatpump_optimizer/ledger.py:870 GUARD_OFF by tests/features_surface.py (88s): half cover: the analytical month equals the live one; half cover: the hourly month equals the live one
 21:41:21 KILLED custom_components/heatpump_optimizer/ledger.py:309 GUARD_OFF by tests/guard_pins.py (11s): R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 21:42:16 KILLED custom_components/heatpump_optimizer/ledger.py:911 BOOLOP by tests/features_surface.py (86s): spot 1.0, surplus 0.0: cost, lines, contracts, reasons and savings take the cover, the score day does not; spot -1.0, surplus 0.0: cost, lines, contracts, reaso
+21:42:36 KILLED custom_components/heatpump_optimizer/ledger.py:1047 GUARD_OFF by tests/features_surface.py (86s): spot 1.0, surplus 1.0: cost, lines, contracts, reasons and savings take the cover, the score day does not; spot 1.0, surplus 0.0: cost, lines, contracts, reason
+21:42:50 KILLED custom_components/heatpump_optimizer/narrative.py:235 CMP_BOUND by tests/features_surface.py (89s): a bought remainder of exactly 1e-9 kWh is not narrated

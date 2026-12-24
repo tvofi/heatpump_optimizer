@@ -19,6 +19,16 @@
     "old": "    if at[1]:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/ledger.py:explain_metered GUARD_OFF a9d9b5d3": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if code == REASON_SOLAR_SURPLUS and covered is not None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=7."
+  },
+  "custom_components/heatpump_optimizer/narrative.py:group_by_reason CMP_BOUND 42992546": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            if kwh - solar > 1e-9:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if kwh - solar >= 1e-9:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/plan_slots.py:restate_dhw_cost RETURN_DEL 48ca4fb4": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return result",
