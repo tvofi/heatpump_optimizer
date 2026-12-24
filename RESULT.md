@@ -3,7 +3,7 @@ head=3333c94416fe86355faf3857b1c0f17bd2a96e34
 target=3333c94416fe86355faf3857b1c0f17bd2a96e34
 main=0ad00ad3c490ca5b405179bdf6f703acc335f069
 tree=5c677fb8838a0052b882430050eabe94292157f5
-stage=tests_run_drift
+stage=derive_closures
 planned commands and rc:
 structure rc=0
 class_ratchet rc=0
@@ -16,7 +16,7 @@ features rc=1
 entities rc=0
 guard_pins rc=0
 tests_run_drift rc=1
-derive_closures NOT RUN
+derive_closures rc=0
 closure_check NOT RUN
 closure_no_copies NOT RUN
 mutation_table NOT RUN
