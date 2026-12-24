@@ -2,3 +2,4 @@
 1798135566 HB alive
 1798135800 CKPT step 1 published; cause is the #4659 tie blend snapshot 39f0f350e3c0
 1798135805 INBOX acked through 2
+1798136170 CKPT cause deepened: only the relaxed winner's plan is committed, so a 0.02 relaxed difference decides a 1.7 real one; repair site is optimizer.py (_relaxed_plans/_commit_runs), prototype measured, not tariff.py snapshot 5c8b02c67d74
