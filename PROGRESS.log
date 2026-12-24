@@ -13,3 +13,4 @@
 1798093567 HB alive
 1798093893 INBOX acked through 1
 1798093903 CKPT NOTE 1 taken: starting on the physics trial basis now snapshot 6ea1d132979e
+1798093976 CKPT building on physics snapshot 79a00341 (trial); assumptions: simulate_nzone/house_tracks return as in the snapshot, #4871x#4859 _descend conflict resolved with free_batch snapshot 4c6b23c0de62
