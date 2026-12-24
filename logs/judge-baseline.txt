@@ -1,0 +1,40 @@
+== j2_base_s1_02
+RESULT translator=_simulate_refused
+RESULT translation_key=simulate_plan_failed
+RESULT raw_text_in_placeholders=0
+RESULT pert_text_passed_as_placeholder=1
+RESULT service_raises_without_translation_key=0 of 34
+RESULT load1=0.2
+== j2_base_s2_04
+RESULT external_offer_ids={'?scenario_offer.ISSUE_EXTERNAL_OFFER': (0, 2), '$ISSUE_EXTERNAL_OFFER': (1, 0)}
+RESULT external_offer_false_no_clear=1
+RESULT load1=0.26
+== j2_base_s2_06
+RESULT pull_request_diff_reaching_the_solve=SKIPPED
+RESULT pert_push=RUN
+RESULT null_pull_request_touching_stress=SKIPPED
+RESULT pull_request_full_gate=RUN
+RESULT record_says_every_pull_request=1
+RESULT load1=0.2
+== j2_base_s2_07
+RESULT dhw_95_over_12=held 21 restored 0 lost 21 offset_k 15.0->10.0
+RESULT space_95_over_12=held 21 restored 0 lost 21 offset_k 15.0->10.0
+RESULT null_60_over_45=held 21 restored 21 lost 0 offset_k 15.0->15.0
+RESULT production_supply_below_store=held 20 restored 20 lost 0 offset_k 15.0->15.0
+RESULT direct_call_supply_below_store=held 21 restored 0 lost 21 offset_k 15.0->10.0
+RESULT pert_95_over_12_bounded_at_observe=held 20 restored 20 lost 0 offset_k 15.0->15.0
+RESULT reachable_cells_over_75K=10 of 187 (supply 20..100, store 5..95)
+RESULT load1=0.2
+== j2_base_s3_03
+RESULT one_cycle_no_power_reading=origin before 8.99 at gap 0.00 kWh, fire share 0.00->1.00, free heat 0.00->2.40 kW, excess free heat over 6 h 6.53 kWh, minutes to recover 315
+RESULT pert_hold_when_heat_unknown=origin before 8.99 at gap 8.99 kWh, fire share 0.00->0.00, free heat 0.00->0.00 kW, excess free heat over 6 h 0.00 kWh, minutes to recover 15
+RESULT null_no_gap=origin before 8.99 at gap 8.99 kWh, fire share 0.00->0.00, free heat 0.00->0.00 kW, excess free heat over 6 h 0.00 kWh, minutes to recover 15
+RESULT null_separate_tanks=origin before 0.00 at gap 0.00 kWh, fire share 1.00->1.00, free heat 2.40->2.40 kW, excess free heat over 6 h 0.00 kWh, minutes to recover 15
+RESULT load1=0.2
+== j2_base_s3_04
+RESULT one_gap_in_24=wrong samples 1 of 22, spans [0.25, 0.5] h, worst 0.0334, phi 0.1406->0.1515
+RESULT pert_advance_one_gap_in_24=wrong samples 0 of 22, spans [0.25] h, worst 0.0000, phi 0.1406->0.1658
+RESULT four_gaps_in_24=wrong samples 4 of 19, spans [0.25, 0.5] h, worst 0.0349, phi 0.1406->0.1639
+RESULT pert_advance_four_gaps_in_24=wrong samples 0 of 19, spans [0.25] h, worst 0.0000, phi 0.1406->0.1927
+RESULT null_linear_rise_worst_error=0.00283
+RESULT load1=0.2
