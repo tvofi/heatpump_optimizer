@@ -6,11 +6,17 @@
    "new": "if observed <= self.rate",
    "passed": [
     "tests/boost_drift_replay.py",
+    "tests/boost_duration.py",
     "tests/features.py",
+    "tests/features_cycle.py",
+    "tests/features_dhw.py",
     "tests/features_model.py",
     "tests/features_plan.py",
     "tests/guard_pins.py",
-    "tests/typing_ruler.py"
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/typing_ruler.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -21,7 +27,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
@@ -30,17 +35,12 @@
     "tests/doc_claims.py",
     "tests/env_drift.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
+    "tests/structure.py"
    ]
   },
   {
@@ -50,13 +50,19 @@
    "passed": [
     "tests/block_duty.py",
     "tests/boost_drift_replay.py",
+    "tests/boost_duration.py",
+    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
+    "tests/features_dhw.py",
     "tests/features_plan.py",
     "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
-    "tests/typing_ruler.py"
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/typing_ruler.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -66,7 +72,6 @@
    "not_run": [
     "tests/arch_score_head.py",
     "tests/assistant.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
@@ -74,16 +79,11 @@
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/env_drift.py",
-    "tests/features.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
+    "tests/structure.py"
    ]
   },
   {
@@ -92,9 +92,15 @@
    "new": "#: The switch's boost length, and the length of a boost stored without one. (null control)",
    "passed": [
     "tests/boost_drift_replay.py",
+    "tests/boost_duration.py",
     "tests/features.py",
+    "tests/features_cycle.py",
+    "tests/features_dhw.py",
     "tests/features_plan.py",
-    "tests/typing_ruler.py"
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/typing_ruler.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -105,7 +111,6 @@
     "tests/arch_score_head.py",
     "tests/assistant.py",
     "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/config_flow_steps.py",
     "tests/cycle_lane.py",
@@ -115,8 +120,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
     "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/features_surface.py",
@@ -124,10 +127,7 @@
     "tests/guard_pins.py",
     "tests/harness_headers.py",
     "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
-    "tests/structure.py",
-    "tests/wood_advisor.py"
+    "tests/structure.py"
    ]
   }
  ],
