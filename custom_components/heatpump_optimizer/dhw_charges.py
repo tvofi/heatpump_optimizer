@@ -38,9 +38,9 @@ SHORTFALL_K = 0.05
 #: Steps the greedy planner's tank walk takes at a time on its way to the
 #: first shortfall. Work only: any length buys the same charges.
 WALK_STEPS = 8
-#: What the cap repair of a plan the serving arm made may spend before it stops starting solves, in the descents' objective
-#: evaluations against all this ``optimize`` made before it (a pinned day's earlier solves, a valve schedule's trial). A
-#: count, never a clock: the plan does not depend on the machine's speed. A backstop, past what the measured houses spend:
+#: What the cap repair of a plan the serving arm made may spend before it stops starting solves. It is counted in the
+#: descents' evaluations, against all this ``optimize`` made before it: a pinned day's earlier solves, a valve
+#: schedule's trial. A count, never a clock: the plan does not depend on the machine's speed. A backstop, past what the measured houses spend:
 #: a lower one falls among the places their rounds end, where a price's last digit would decide the plan.
 CAP_REPAIR_WORK = 3.8
 

@@ -10936,9 +10936,9 @@ R.check("reuse and the tank walk that ends at the first shortfall change the wor
 
 
 def _cbs_loop(lowered, unpriced, space, score, work=0):
-    """The cap repair on stubs: ``lowered`` per round, a plan scoring 5 and rounds scoring ``score``, the last kept for any
-    further round, a pair the objective and the hot-water miss, each round taking ``work`` evaluations after a solve of 100.
-    The rounds run, what ships."""
+    """The cap repair on stubs: the rounds run and what ships, from a plan scoring 5 whose solve took 100 evaluations.
+    Each round lowers by ``lowered``, scores ``score`` (the last one again for any further round; a pair is the objective
+    and the hot-water miss) and takes ``work`` evaluations."""
     def plan(fun, carried, sp):
         fun, miss = fun if isinstance(fun, tuple) else (fun, 0.0)
         return SimpleNamespace(status="optimal", objective_value=fun, dhw_breach_cost=miss, unpriced_space=carried, power_schedule=sp, dhw_power_schedule=_cbs_hot)

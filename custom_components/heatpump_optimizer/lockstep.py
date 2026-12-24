@@ -6,6 +6,9 @@ between evaluations (its stepping interface is private and changes between
 releases), so each runs in a thread of its own; the threads are
 coroutines, not parallelism: one runs at a time, in a fixed order, and the
 batches are evaluated in the caller's thread. No result depends on timing.
+
+It also ranks a multi-start's candidates, and counts what the starts would
+evaluate one after the other.
 """
 from __future__ import annotations
 
