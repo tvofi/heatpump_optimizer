@@ -151,6 +151,58 @@ def _link(coord, switch: str | None, value=None):
     return supply_hold.block_link(coord, coord.arbiter_inputs(), None, value)
 
 
+#: Per domain the supply switch slot accepts: state -> (on, off or unread; whether the early cut-off may cut it).
+#: A climate's words are Home Assistant's ``HVACMode`` members and one no release has.
+_FLAG_STATES = {"on": (True, True), "off": (False, False)}
+_NO_READING_STATES = {s: (None, False) for s in ("unknown", "unavailable", "", "none")}
+_SUPPLY_STATES = {
+    "switch": {**_FLAG_STATES, **_NO_READING_STATES},
+    "input_boolean": {**_FLAG_STATES, **_NO_READING_STATES},
+    "climate": {**{m: (True, m == "heat") for m in ("heat", "cool", "auto", "heat_cool", "dry", "fan_only", "eco")},
+                "off": (False, False), **_NO_READING_STATES},
+}
+
+
+def _supply_switch_census() -> tuple[list, int]:
+    """Drive each reader of the supply switch over ``_SUPPLY_STATES``, each state in four spellings.
+
+    The switch has held its state two minutes, inside both minimums. Returns
+    the disagreements and the number of states driven; a domain the slot
+    gains without a row here raises.
+    """
+    from heatpump_optimizer import early_cutoff, frost_hold, setup_slots, supply_hold  # noqa: PLC0415
+    now = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+    wrong, driven = [], 0
+    for domain in setup_slots.ASSIGNABLE_KEYS["heat_pump_switch_entity"]:
+        for word, (on, cut) in _SUPPLY_STATES[domain].items():
+            for state in (word, word.upper(), word.title(), f" {word} "):
+                entity = f"{domain}.hp"
+
+                def snap(age):
+                    hass = FakeHass({entity: FakeState(state, last_updated=now - age)})
+                    return replace(_snap(config={"heat_pump_switch_entity": entity, "frost_hold": True}),
+                                   hass=hass, outdoor_c=-10.0)
+                inp, old = snap(timedelta(minutes=2)), snap(H)
+                quiet = SimpleNamespace(active=lambda *_a: False, full_block=lambda *_a: False)
+                block = _panel_coord(config={"heat_pump_mode_entity": "select.mode", "heat_pump_switch_entity": entity},
+                                     states={"select.mode": FakeState("cool"), entity: FakeState(state)})
+                _press_all(block)
+                _applied(block)
+                supply_hold.block_link(block, block.arbiter_inputs(), None, None)
+                held = {v: supply_hold.hold_supply(arb.ArbiterState(), lambda: inp, quiet, v, now) for v in (True, False)}
+                aged = supply_hold.hold_supply(arb.ArbiterState(), lambda: old, quiet, False, now)
+                cutoff = early_cutoff.CutoffState(cycle_end=now + H)
+                got = (arb.supply_on(inp), held[False], held[True], aged, boost_mod.held_for(block).cool_off, arb._pump_off(inp, arb.ArbiterState()),
+                       frost_hold.gate(arb.ArbiterState(), lambda: inp, False, now),
+                       early_cutoff._cycle_guard(old, cutoff, now))
+                want = (on, None if on else False, None if on is False else True, False, on is True, on is False,
+                        True if on is False else None, None if cut else "switch_not_on")
+                driven += 1
+                if got != want:
+                    wrong.append((entity, state, got, want))
+    return wrong, driven
+
+
 def _heat_block_panel() -> None:
     now = boost_mod.dt_util.now
     # Evidence 3: the DHW arm of a six-hour general block.
@@ -269,10 +321,30 @@ def _heat_block_panel() -> None:
     _applied(cool)
     ch = boost_mod.held_for(cool)
     inp = cool.arbiter_inputs()
-    from heatpump_optimizer import supply_hold  # noqa: PLC0415
     cooling = arb.cooling_mode(inp) is not None
     check("precondition: the select reads cooling and the switch reads on",
-          lambda: cooling and supply_hold.switch_reads_on(inp) is True)
+          lambda: cooling and arb.supply_on(inp) is True)
+    from heatpump_optimizer.inputs import parse_bool as _bd_parse_bool  # noqa: PLC0415
+    _bd_probes = ["on", "off", "ON", "Off", " on", "true", "false", "1", "0", "", "unknown", "unavailable"]
+    def _bd_flags_agree():
+        for p in _bd_probes:
+            c_p = _panel_coord(config={"heat_pump_switch_entity": "switch.hp", "heat_pump_capacity_limited_entity": "switch.silent"},
+                               states={"switch.hp": FakeState(p), "switch.silent": FakeState(p)})
+            i_p = c_p.arbiter_inputs()
+            want = _bd_parse_bool(p)
+            if arb.supply_on(i_p) != want:
+                return False
+            if arb._observed(i_p, "silent") != want:
+                return False
+            if arb._pump_off(i_p, arb.state_for(c_p)) != (want is False):
+                return False
+        return True
+    check("pump_arbiter.supply_on, _observed[silent] and _pump_off agree with inputs.parse_bool (#4704)",
+          _bd_flags_agree)
+    wrong, driven = _supply_switch_census()
+    check("every reader of the supply switch agrees on every state of every domain the slot accepts: the minimum run and "
+          "pause, the block's mark, the set-point pause, the frost hold; the cut-off cuts heat only (#4704)",
+          lambda: wrong == [] and driven >= 96)
     out = _link(cool, None)
     check("a full block over cooling writes the supply OFF, marks it and persists the mark",
           lambda: out is False and ch.cool_off is True and len(cool.persists) >= 1)
@@ -319,6 +391,7 @@ def _heat_block_panel() -> None:
     from heatpump_optimizer import coordinator as coord_mod  # noqa: PLC0415
     from heatpump_optimizer import frost_hold  # noqa: PLC0415
     src = inspect.getsource(coord_mod.HeatPumpOptimizerCoordinator._write_supply)
+    from heatpump_optimizer import supply_hold  # noqa: PLC0415
     chain = inspect.getsource(supply_hold.gated)
     chain = chain[chain.index("gates:"):]
     check("the block link sits after supply_write and inside hold_supply, the frost gate and the fault gate",
@@ -1640,8 +1713,8 @@ def hysteresis_checks() -> None:
           lambda: verdict(planned="both") == "idle-instead")
     check("a hot water step that ran the space pump on a warm tank is space-instead",
           lambda: verdict(ran=True) == "space-instead")
-    check("with no power meter and no tank rise a planned step is unknown, a both step too",
-          lambda: verdict(measured=False) == "unknown" and verdict(measured=False, planned="both") == "unknown")
+    check("with no power meter and no tank rise a planned step is unmeasured, a both step too",
+          lambda: verdict(measured=False) == "unmeasured" and verdict(measured=False, planned="both") == "unmeasured")
     check("null control: with no power meter a tank rise reads as hot water delivered",
           lambda: duty_ledger.step_verdict({**row, "measured": False}, 53.0)["verdict"] == "delivered")
 
@@ -1703,8 +1776,8 @@ def hysteresis_checks() -> None:
                                 ran=None, dhw_mode=False, dhw_echo=False, start_below=None, faulted=False)
         return held.log[-1]
 
-    check("with no meter reading a flat-tank step is unknown; null control, a tank rise reads hot water delivered",
-          lambda: unmetered([(0, 45.0), (7, 45.0), (15, 45.0)])["verdict"] == "unknown"
+    check("with no meter reading a flat-tank step is unmeasured; null control, a tank rise reads hot water delivered",
+          lambda: unmetered([(0, 45.0), (7, 45.0), (15, 45.0)])["verdict"] == "unmeasured"
           and unmetered([(0, 45.0), (7, 45.0), (15, 46.0)])["verdict"] == "delivered")
     idle = [(0, 45.0, False, 0.0), (5, 45.0, False, 0.0), (14, 45.0, False, 0.0), (15, 45.0, False, 0.0)]
     cut = [(t0 + timedelta(minutes=4), "supply", False, "early_cutoff"), (t0 - timedelta(minutes=1), "supply", True, "plan"),
@@ -1737,7 +1810,7 @@ def hysteresis_checks() -> None:
                   "sensor.ret": FakeState("27.0", unit="\u00b0C")}
         at = datetime(2026, 1, 10, 6, 0, tzinfo=UTC)
         return arb._flow_target(SimpleNamespace(
-            config=full, hass=FakeHass(states), state=state, thermal=SimpleNamespace(params=None),
+            mode="auto", config=full, hass=FakeHass(states), state=state, thermal=SimpleNamespace(params=None),
             params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5),
             plan=SimpleNamespace(timestamps=[at], power_schedule=[1.5]), action=None,
         ), "space", at)
@@ -2011,15 +2084,15 @@ def _dhw_evidence() -> None:
     check("row 3: assumed_state select, tank both ends: flat closes no-rise with actual unread, rose delivered",
           lambda: got(step(assumed=True, tank=flat)) == (None, "no-rise")
           and got(step(assumed=True, tank=rose)) == ("dhw", "delivered"))
-    check("row 4: assumed_state select showing DHW, tank one end: the write no longer decides, unknown, "
+    check("row 4: assumed_state select showing DHW, tank one end: the write no longer decides, unmeasured, "
           "a both step too, and no hot-water minutes are counted from the echo",
-          lambda: [got(step(p, assumed=True)) for p in ("dhw", "both")] == [(None, "unknown")] * 2
+          lambda: [got(step(p, assumed=True)) for p in ("dhw", "both")] == [(None, "unmeasured")] * 2
           and step(assumed=True)["dhw_min"] == 0)
-    check("row 10 assumed: Heating + DHW on a both step, tank one end: unknown",
-          lambda: got(step("both", select="Heating + DHW", assumed=True)) == (None, "unknown"))
-    check("row 4 a missing tank reading at the open closes unknown too; unmeasured stays unknown",
-          lambda: got(step(assumed=True, tank=(None, 40.0))) == (None, "unknown")
-          and got(step(assumed=True, kw=None)) == (None, "unknown"))
+    check("row 10 assumed: Heating + DHW on a both step, tank one end: unmeasured",
+          lambda: got(step("both", select="Heating + DHW", assumed=True)) == (None, "unmeasured"))
+    check("row 4 a missing tank reading at the open closes unmeasured too; unmetered stays unmeasured",
+          lambda: got(step(assumed=True, tank=(None, 40.0))) == (None, "unmeasured")
+          and got(step(assumed=True, kw=None)) == (None, "unmeasured"))
     # Rows 4s, 4i, 4b: a second null control, no climate evidence on an assumed_state select changes no
     # space, idle or baseline step.
     check("row 4s: assumed_state select, space step ran: delivered on a Heating echo (one end, flat, both "
@@ -2038,11 +2111,11 @@ def _dhw_evidence() -> None:
           "a readback select keeps them",
           lambda: step("space", assumed=True)["dhw_min"] == 0 and step("idle", assumed=True)["dhw_min"] == 0
           and step("space")["dhw_min"] == 15)
-    check("row 4b: assumed_state select: an unplanned step is baseline, an idle pump idle-based, unmeasured unknown",
+    check("row 4b: assumed_state select: an unplanned step is baseline, an idle pump idle-based, unmetered unmeasured",
           lambda: got(step(None, assumed=True)) == ("dhw", "baseline")
           and got(step("space", assumed=True, kw=0.0)) == ("idle", "idle-instead")
           and got(step("dhw", assumed=True, kw=0.0, tank=(30.0, None))) == ("idle", "idle-instead")
-          and got(step("space", assumed=True, kw=None)) == (None, "unknown"))
+          and got(step("space", assumed=True, kw=None)) == (None, "unmeasured"))
     # Rows 5, 6, 8, 11: the DHW climate's evidence.
     check("row 5: a DHW climate off with no action overrules a select showing DHW: space-instead, either select",
           lambda: [got(step(assumed=a, dhw=("off", None))) for a in (False, True)] == [("space", "space-instead")] * 2)
@@ -2057,7 +2130,7 @@ def _dhw_evidence() -> None:
           lambda: [got(step(dhw=d)) for d in (("unavailable", "heating"), ("heat", None))]
           == [("dhw", "delivered")] * 2
           and [got(step(assumed=True, dhw=d)) for d in (("unavailable", "heating"), ("heat", None))]
-          == [(None, "unknown")] * 2)
+          == [(None, "unmeasured")] * 2)
     check("row 11: a climate heating on a space step the select shows as Heating is dhw-instead",
           lambda: got(step("space", select="Heating", dhw=("heat", "heating"))) == ("dhw", "dhw-instead"))
     check("null control for row 11: with a number as the DHW set-point the same space step on a Heating select is delivered",
@@ -2091,7 +2164,7 @@ def _dhw_evidence() -> None:
           lambda: [got(step(duty=d, duty_age_min=a, **e)) for d, a in (("hot_water", 120), ("heating", 120),
                                                                          ("unavailable", 0), ("pumping", 0))
                    for e in evidences]
-          == [("dhw", "delivered"), (None, "unknown"), ("space", "space-instead")] * 4)
+          == [("dhw", "delivered"), (None, "unmeasured"), ("space", "space-instead")] * 4)
     check("row 15 null control: the sensor fresh at 29 min is read, stale past its 30 min age is not",
           lambda: got(step(duty="heating", duty_age_min=29)) == ("space", "space-instead")
           and got(step(duty="heating", duty_age_min=31)) == ("dhw", "delivered"))
@@ -2223,6 +2296,33 @@ def _ledger_kept() -> None:
         "minor step past the format before the ledger was kept, which carried none",
         (_dl_built.get("version"), _dl_built.get("minor_version")) == (1, 2),
         f"{_dl_built=}",
+    )
+    # R12-SEAM-entity-metadata (#4363, dr-3): pre-upgrade persisted "unknown" rows load as "unmeasured"
+    # without quarantine, preserving start/bounded validation.
+    _dl_legacy_row = _dl_row(_dl_past, "unknown")
+    _dl_legacy_raw = {"written": {}, "log": [
+        _dl_legacy_row, _dl_row(_dl_past + timedelta(minutes=7), "unknown"), _dl_row(_dl_past, "pending")]}
+    _dl_dt.freeze(_dl_now)
+    try:
+        _dl_legacy_ahead = _dl_reload({"written": {}, "log": [_dl_row(_dl_now + timedelta(minutes=15), "unknown")]})
+    finally:
+        _dl_dt.freeze(None)
+    _dl_legacy = _dl_reload(_dl_legacy_raw)
+    _dl_legacy_entry = FakeEntry(data={**_LC_DATA, "pump_duty_mode": "observe"})
+    _dl_legacy_coord = Coord(FakeHass({}), _dl_legacy_entry)
+    _dl_legacy_coord.last_update_success = True
+    _dl_rec.STATES[_dl_legacy_coord] = _dl_legacy
+    _dl_legacy_sensor = _dl_sensor.DutyStepSensor(_dl_legacy_coord, _dl_legacy_entry)
+    R.check(
+        "R12-SEAM-entity-metadata: legacy persisted 'unknown' verdict loads as 'unmeasured' without quarantine, "
+        "and start/bounded/invalid-verdict validation stays enforced",
+        len(_dl_legacy.log) == 1
+        and _dl_legacy.log[0]["verdict"] == "unmeasured"
+        and _dl_legacy_row["verdict"] == "unknown"
+        and list(_dl_legacy_ahead.log) == []
+        and _dl_legacy_sensor.state == "unmeasured"
+        and _dl_legacy_sensor.extra_state_attributes["counts"] == {"unmeasured": 1},
+        f"{list(_dl_legacy.log)=} {list(_dl_legacy_ahead.log)=}",
     )
     # A close is timely on a pass from the step's end through CLOSE_GRACE past it, both edges
     # included: the row's tank at close is that pass's reading. Null control: one second past

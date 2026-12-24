@@ -12,8 +12,9 @@ Usage: python3 -I tools/audit/enumerate.py <universe> [--repo DIR] [options]
   d1-solve-state         every `self.<attr>` the solve-thread entries (SOLVE_FNS) touch
   d1-excepts             every except handler, broad or narrow
   d1-parsers             defs named *parse*, and json.loads / .json() / async_subscribe sites
-  d2-identities [--cells]   dev/audit/config/identities.json, one line per identity; --cells crosses each
-                         with its grid (population axes, tests/golden.py SCENARIOS, or levels the register states)
+  d2-identities [--cells | --emitter-configs]   dev/audit/config/identities.json, one line per identity; --cells crosses each
+                         with its grid (population axes, tests/golden.py SCENARIOS, or levels the register states);
+                         --emitter-configs prints JSON mapping each presets.py EMITTERS level to its config keys
   d3-sites [--state S] [--by-file] [--ast]   the mutation universe, `<file>:<line> <kind> <state>`, joined
                          to the ledger through tests/mutation_table.py's own `inventory` and
                          `disposition_matches`; state `debt:D3-s<k>` is an accepted gap or recorded survivor
@@ -514,6 +515,43 @@ def d2(repo, cells=False, **_):
             combos = [c + [f"{name}={x}"] for c in combos for x in lv]
         out += [f"{r['step']} {r['id']} | " + " ".join(c) for c in combos]
     return out
+
+
+# Uniform config-entry mapping for each presets.py EMITTERS level (D2.M5 booked-against-metered).
+EMITTER_CONFIGS = {
+    "floor": {"lower_floor_emitter": "floor", "upper_floor_emitter": "floor"},
+    "radiators": {"lower_floor_emitter": "radiators", "upper_floor_emitter": "radiators"},
+}
+
+
+def emitter_configs(repo):
+    """Return a copy of EMITTER_CONFIGS after verifying it matches presets.py:EMITTERS and const.py keys."""
+    repo = Path(repo)
+    try:
+        pt, ct = parse(repo / PKG / "presets.py"), parse(repo / PKG / "const.py")
+    except OSError as e:
+        raise Refuse(f"missing or unreadable source: {e}")
+    em = const_assign(pt, "EMITTERS")
+    if not isinstance(em, (ast.Tuple, ast.List)):
+        raise Refuse("presets.py: no EMITTERS tuple/list literal")
+    levels = []
+    for e in em.elts:
+        v = e if isinstance(e, ast.Constant) else const_assign(pt, e.id) if isinstance(e, ast.Name) else None
+        if not isinstance(v, ast.Constant) or not isinstance(v.value, str):
+            raise Refuse(f"presets.py: unreadable EMITTERS element {ast.dump(e)}")
+        levels.append(v.value)
+    if set(levels) != set(EMITTER_CONFIGS):
+        raise Refuse(f"presets.py EMITTERS {sorted(levels)} are not the keys EMITTER_CONFIGS maps {sorted(EMITTER_CONFIGS)}")
+    keys = []
+    for sym in ("CONF_LOWER_EMITTER", "CONF_UPPER_EMITTER"):
+        v = const_assign(ct, sym)
+        if not isinstance(v, ast.Constant) or not isinstance(v.value, str):
+            raise Refuse(f"const.py: missing string constant {sym}")
+        keys.append(v.value)
+    for lvl, cfg in EMITTER_CONFIGS.items():
+        if set(cfg) != set(keys) or any(cfg[k] != lvl for k in keys):
+            raise Refuse(f"EMITTER_CONFIGS[{lvl!r}] must map {sorted(keys)} to {lvl!r}, got {cfg!r}")
+    return {lvl: dict(EMITTER_CONFIGS[lvl]) for lvl in sorted(EMITTER_CONFIGS)}
 
 
 def d8(repo, **_):
@@ -1554,6 +1592,52 @@ def self_test(production=False):
         arm("d2 an identity with no id is refused", count("d2-identities", t), "Refuse")
         edit_json(IDENTITIES, lambda d: d["identities"][0].update(id="i1", step="S1"))(t)
         arm("d2 an identity whose step is not M<n> is refused", count("d2-identities", t), "Refuse")
+        # emitter_configs: live tree, CLI output, and drift/missing-source refusals.
+        live_em = emitter_configs(live)
+        arm("d2 emitter_configs maps live presets.py EMITTERS", sorted(live_em), ["floor", "radiators"])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["d2-identities", "--emitter-configs", "--repo", str(live)])
+        arm("d2 --emitter-configs prints JSON mapping", (rc, json.loads(buf.getvalue())), (0, live_em))
+        live_em["floor"]["lower_floor_emitter"] = "mutated"
+        arm("d2 emitter_configs returns a copy", EMITTER_CONFIGS["floor"]["lower_floor_emitter"], "floor")
+        em_dir = Path(tempfile.mkdtemp())
+        try:
+            (em_dir / PKG).mkdir(parents=True)
+            em_presets = "EMITTER_FLOOR = 'floor'\nEMITTER_RADIATORS = 'radiators'\nEMITTERS = (EMITTER_FLOOR, EMITTER_RADIATORS)\n"
+            em_const = "CONF_LOWER_EMITTER = 'lower_floor_emitter'\nCONF_UPPER_EMITTER = 'upper_floor_emitter'\n"
+            (em_dir / PKG / "presets.py").write_text(em_presets)
+            (em_dir / PKG / "const.py").write_text(em_const)
+            def em_try(repo):
+                try:
+                    return emitter_configs(repo)
+                except Refuse:
+                    return "Refuse"
+            arm("d2 emitter_configs accepts planted presets and const", em_try(em_dir), EMITTER_CONFIGS)
+            for label, fname_p, text in (
+                ("extra level", "presets.py", "EMITTERS = ('floor', 'radiators', 'fan_coil')\n"),
+                ("dropped level", "presets.py", "EMITTERS = ('floor',)\n"),
+                ("unreadable element", "presets.py", "EMITTERS = (get_emitter(), 'radiators')\n"),
+                ("non-tuple EMITTERS", "presets.py", "EMITTERS = {'floor': 1}\n"),
+                ("renamed CONF_LOWER_EMITTER", "const.py", "CONF_LOWER_EMITTER = 'other'\nCONF_UPPER_EMITTER = 'upper_floor_emitter'\n"),
+                ("missing CONF_UPPER_EMITTER", "const.py", "CONF_LOWER_EMITTER = 'lower_floor_emitter'\n"),
+            ):
+                (em_dir / PKG / "presets.py").write_text(em_presets)
+                (em_dir / PKG / "const.py").write_text(em_const)
+                (em_dir / PKG / fname_p).write_text(text)
+                arm(f"d2 emitter_configs refuses {label}", em_try(em_dir), "Refuse")
+            (em_dir / PKG / "presets.py").unlink()
+            (em_dir / PKG / "const.py").write_text(em_const)
+            arm("d2 emitter_configs refuses missing presets.py", em_try(em_dir), "Refuse")
+            (em_dir / PKG / "presets.py").write_text(em_presets)
+            saved_em = EMITTER_CONFIGS["floor"]["upper_floor_emitter"]
+            try:
+                EMITTER_CONFIGS["floor"]["upper_floor_emitter"] = "radiators"
+                arm("d2 emitter_configs refuses mismatched config value", em_try(em_dir), "Refuse")
+            finally:
+                EMITTER_CONFIGS["floor"]["upper_floor_emitter"] = saved_em
+        finally:
+            shutil.rmtree(em_dir, ignore_errors=True)
         edit_json(BUNDLES, lambda d: d["bundles"][0].update(evidence="tests/profiles.py", date="yesterday"))(t)
         arm("d15 a bundle with no date is refused", count("d15-installs", t), "Refuse")
         for total in ("LEVELS", "PAIRS"):
@@ -1587,6 +1671,7 @@ def main(argv=None):
     ap.add_argument("universe", nargs="?", choices=sorted(UNIVERSES))
     ap.add_argument("--repo", default=".")
     ap.add_argument("--cells", action="store_true")
+    ap.add_argument("--emitter-configs", action="store_true")
     ap.add_argument("--pairs", action="store_true")
     ap.add_argument("--kind", choices=KINDS)
     ap.add_argument("--ledger")
@@ -1606,6 +1691,9 @@ def main(argv=None):
     if not a.universe and not a.briefs:
         ap.error("universe required")
     try:
+        if a.universe == "d2-identities" and a.emitter_configs:
+            print(json.dumps(emitter_configs(Path(a.repo)), sort_keys=True))
+            return 0
         if a.universe == "d12-installs" and (a.markdown or a.installs):
             print("\n".join(d12installs(Path(a.repo), markdown=a.markdown, installs=a.installs)))
             return 0
