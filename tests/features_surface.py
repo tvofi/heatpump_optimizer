@@ -8161,6 +8161,7 @@ R.check("a stored wood tank volume or nominal COP of 0 is its default, and a vol
 # ---------------------------------------------------------------------------
 R.section("R12-SEAM-services-repairs-F: services and repairs")
 
+import ast as _sf_ast  # noqa: E402
 import json as _sf_json  # noqa: E402
 import logging as _sf_logging  # noqa: E402
 from datetime import datetime as _sf_dt, timedelta as _sf_td, timezone as _sf_tz  # noqa: E402
@@ -8233,6 +8234,53 @@ R.check(
     "D10-s2-02: a clear drops one entry's hold: the notice stays while another holds it, showing that entry's "
     "values, and goes with the last hold or a clear naming no entry",
     _sf_seen == [["a"], ["b"], ["a"], ["a"], [], ["a"], ["b"], []], f"{_sf_seen}",
+)
+
+
+#: Callee -> how many positional arguments name the entry; ``entry_id=`` always does.
+_SF_ATTRIBUTED = {"set_issue": 99, "create_issue": 4, "_create_issue": 4, "clear_issue": 3, "ConfigNotices": 1,
+                  "OffStepNotice": 2, "FloorReturnWatch": 2, "_audit_price_units": 3, "note_price_outage": 7,
+                  "_dhw": 5, "_dhw_start": 4, "_dhw_maximum": 5, "_space": 3, "_quiet": 3}
+#: The sites that speak for no single entry, and why.
+_SF_UNATTRIBUTED = {
+    "fault_hold.py::_move": "one domain-wide repair; the module keeps its own holders",
+    "fault_hold.py::_clear": "deleted once no entry holds",
+    "coordinator.py::_note_worker_fallback": "one domain-wide repair; _WORKER_FALLBACK_CAUSES keeps its holders",
+    "repairs.py::async_step_confirm": "a person's fix: every holder's, raised again where it stands",
+    "repairs.py::_apply_connect": "the domain's one scenario offer, answered",
+    "scenario_offer.py::*": "the domain's one scenario offer",
+    "store.py::*": "a stored file's version, named in the id",
+    "arbiter_record.py::load_record": "a notice no release raises any more",
+}
+
+
+def _sf_unattributed(sources):
+    """``file::function`` of each call raising or clearing a notice for no entry, and of each raw registry delete."""
+    found = set()
+    for name, text in sources.items():
+        if name == "issues.py":
+            continue
+        for fn in _sf_ast.walk(_sf_ast.parse(text)):
+            if not isinstance(fn, (_sf_ast.FunctionDef, _sf_ast.AsyncFunctionDef)):
+                continue
+            for call in _sf_ast.walk(fn):
+                callee = getattr(getattr(call, "func", None), "attr", getattr(getattr(call, "func", None), "id", ""))
+                if callee == "async_delete_issue" or callee in _SF_ATTRIBUTED and not (
+                        len(call.args) >= _SF_ATTRIBUTED[callee] or any(k.arg == "entry_id" for k in call.keywords)):
+                    found.add(f"{name}::{fn.name}")
+    return found
+
+
+_sf_sources = {f.name: f.read_text("utf-8") for f in _sf_Path(_sf_svc.__file__).parent.glob("*.py")}
+_sf_stray = _sf_unattributed(_sf_sources)
+_sf_excused = {site for site in _sf_stray if site in _SF_UNATTRIBUTED or f"{site.split('::')[0]}::*" in _SF_UNATTRIBUTED}
+_sf_planted = _sf_unattributed({"new.py": "def f(hass):\n    issues.clear_issue(hass, 'x')\n"
+                                          "def g(hass):\n    issues.clear_issue(hass, 'x', entry_id)\n"})
+R.check(
+    "D10-s2-02 census: every site that raises or clears a notice names its entry, or is excused with a reason; a "
+    "planted site without one is found",
+    _sf_stray - _sf_excused - {"coordinator.py::_clear_worker_fallback"} == set() and _sf_planted == {"new.py::f"},
+    f"{sorted(_sf_stray - _sf_excused)} planted {_sf_planted}",
 )
 
 
