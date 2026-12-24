@@ -2464,7 +2464,7 @@
     },
     "cop_degradation_no_cost": {
       "title": "Värmepumpens verkningsgrad har sjunkit",
-      "description": "Värmepumpen har levererat ungefär {shortfall_percent} % mindre värme per kWh än den brukade under samma förhållanden. De vanliga misstänkta är ett igensatt filter, låg köldmediefyllning eller ett avfrostningsproblem — värt en titt innan säsongen blir kallare. Meddelandet försvinner av sig självt om verkningsgraden återhämtar sig."
+      "description": "Värmepumpen har levererat ungefär {shortfall_percent} % mindre värme per kWh än den brukade under samma förhållanden. Den här månaden har ännu inte tillräckligt med data för att säga vad det kostar. De vanliga misstänkta är ett igensatt filter, låg köldmediefyllning eller ett avfrostningsproblem — värt en titt innan säsongen blir kallare. Meddelandet försvinner av sig självt om verkningsgraden återhämtar sig."
     },
     "accuracy_drift": {
       "title": "Den inlärda modellen driver",

@@ -2464,7 +2464,7 @@
     },
     "cop_degradation_no_cost": {
       "title": "Effizienz der Wärmepumpe ist gesunken",
-      "description": "Die Wärmepumpe liefert unter gleichen Bedingungen etwa {shortfall_percent} % weniger Wärme pro kWh als früher. Die üblichen Verdächtigen sind ein verstopfter Filter, zu wenig Kältemittel oder ein Abtauproblem – ein Blick lohnt sich, bevor die Saison kälter wird. Dieser Hinweis verschwindet von selbst, wenn sich die Effizienz erholt."
+      "description": "Die Wärmepumpe liefert unter gleichen Bedingungen etwa {shortfall_percent} % weniger Wärme pro kWh als früher. Für diesen Monat liegen noch nicht genug Daten vor, um die Kosten zu nennen. Die üblichen Verdächtigen sind ein verstopfter Filter, zu wenig Kältemittel oder ein Abtauproblem – ein Blick lohnt sich, bevor die Saison kälter wird. Dieser Hinweis verschwindet von selbst, wenn sich die Effizienz erholt."
     },
     "accuracy_drift": {
       "title": "Das gelernte Modell driftet",

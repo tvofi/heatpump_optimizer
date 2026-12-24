@@ -2464,7 +2464,7 @@
     },
     "cop_degradation_no_cost": {
       "title": "Heat pump efficiency has dropped",
-      "description": "The heat pump has been delivering about {shortfall_percent} % less heat per kWh than it used to under the same conditions. The usual suspects are a clogged filter, low refrigerant, or a defrost problem — worth a look before the season gets colder. This notice clears itself if efficiency recovers."
+      "description": "The heat pump has been delivering about {shortfall_percent} % less heat per kWh than it used to under the same conditions. This month does not hold enough data yet to say what that costs. The usual suspects are a clogged filter, low refrigerant, or a defrost problem — worth a look before the season gets colder. This notice clears itself if efficiency recovers."
     },
     "accuracy_drift": {
       "title": "Learned model is drifting",

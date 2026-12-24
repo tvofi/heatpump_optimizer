@@ -2464,7 +2464,7 @@
     },
     "cop_degradation_no_cost": {
       "title": "Lämpöpumpun hyötysuhde on laskenut",
-      "description": "Lämpöpumppu on tuottanut noin {shortfall_percent} % vähemmän lämpöä kWh:a kohti kuin ennen samoissa olosuhteissa. Tavallisia syitä ovat tukkeutunut suodatin, alhainen kylmäaine tai sulatusongelma — kannattaa tarkistaa, ennen kuin kausi kylmenee. Tämä ilmoitus poistuu itsestään, jos hyötysuhde palautuu."
+      "description": "Lämpöpumppu on tuottanut noin {shortfall_percent} % vähemmän lämpöä kWh:a kohti kuin ennen samoissa olosuhteissa. Tältä kuukaudelta ei ole vielä tarpeeksi tietoa kustannuksen arvioimiseen. Tavallisia syitä ovat tukkeutunut suodatin, alhainen kylmäaine tai sulatusongelma — kannattaa tarkistaa, ennen kuin kausi kylmenee. Tämä ilmoitus poistuu itsestään, jos hyötysuhde palautuu."
     },
     "accuracy_drift": {
       "title": "Opittu malli ajautuu",

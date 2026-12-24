@@ -2464,7 +2464,7 @@
     },
     "cop_degradation_no_cost": {
       "title": "Varmepumpens effektivitet er faldet",
-      "description": "Varmepumpen har leveret cirka {shortfall_percent} % mindre varme pr. kWh, end den plejede under de samme forhold. De sædvanlige mistænkte er et tilstoppet filter, for lidt kølemiddel eller et problem med afrimning — værd at se på, før sæsonen bliver koldere. Denne meddelelse forsvinder af sig selv, hvis effektiviteten genvindes."
+      "description": "Varmepumpen har leveret cirka {shortfall_percent} % mindre varme pr. kWh, end den plejede under de samme forhold. Denne måned har endnu ikke nok data til at sige, hvad det koster. De sædvanlige mistænkte er et tilstoppet filter, for lidt kølemiddel eller et problem med afrimning — værd at se på, før sæsonen bliver koldere. Denne meddelelse forsvinder af sig selv, hvis effektiviteten genvindes."
     },
     "accuracy_drift": {
       "title": "Den indlærte model driver",
