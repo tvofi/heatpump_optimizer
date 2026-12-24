@@ -192,11 +192,10 @@ class ChargeOffset:
         """Load a stored window whole; one sample non-finite or outside
         [0, FLOW_SUPPLY_MAX_C] leaves the learner empty, at its prior."""
         try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+            got = [float(x) for x in data]
         except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got):
-            self.samples = got
+            got = []
+        self.samples = got[-CHARGE_OFFSET_WINDOW:] if all(0.0 <= x <= FLOW_SUPPLY_MAX_C for x in got) else []
 
 
 def coupling_phi_sample(c_w_kwh_k: float, d_wood_k_per_h: float, q_wood_loss_kw: float, wood_draw_kw: float,
@@ -280,11 +279,10 @@ class CouplingShare:
     def restore(self, data: Any) -> None:
         """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
         try:
-            got = [float(x) for x in data][-CHARGE_OFFSET_WINDOW:]
+            got = [float(x) for x in data]
         except (TypeError, ValueError):
-            return
-        if all(0.0 <= x <= 1.0 for x in got):
-            self.samples = got
+            got = []
+        self.samples = got[-CHARGE_OFFSET_WINDOW:] if all(0.0 <= x <= 1.0 for x in got) else []
 
 
 @dataclass

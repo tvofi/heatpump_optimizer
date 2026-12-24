@@ -1,0 +1,42 @@
+DIFF da options/step/building/sections/room_source/data_description/room_source_a_factor en-only {1.0: 1, 3.0: 1} da-only {}
+DIFF da entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_two_tank en-only {4.0: 1} da-only {}
+DIFF da services/apply_topology/fields/tank_coupling/description en-only {'two_tank_4way': 1} da-only {}
+RESULT da_leaves_with_facts=401 count
+RESULT da_leaves_differing=3 count
+DIFF de options/step/building/sections/room_source/data_description/room_source_a_factor en-only {1.0: 1, 3.0: 1} de-only {}
+DIFF de issues/accuracy_drift/description en-only {} de-only {7.0: 1}
+DIFF de issues/accuracy_drift_rolled_back/description en-only {} de-only {7.0: 1}
+DIFF de entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_two_tank en-only {4.0: 1} de-only {}
+DIFF de services/set_thermal_parameters/fields/house_thermal_mass/description en-only {'upper_floor_thermal_mass': 1, 'lower_floor_thermal_mass': 1} de-only {}
+DIFF de services/apply_topology/fields/tank_coupling/description en-only {'two_tank_4way': 1} de-only {}
+RESULT de_leaves_with_facts=401 count
+RESULT de_leaves_differing=6 count
+DIFF fi options/step/building/sections/room_source/data_description/room_source_a_factor en-only {1.0: 1, 3.0: 1} fi-only {}
+DIFF fi options/error/partload_derate_above_limit en-only {} fi-only {1.0: 1, 4.0: 1}
+DIFF fi issues/accuracy_drift/description en-only {} fi-only {7.0: 1}
+DIFF fi issues/accuracy_drift_rolled_back/description en-only {} fi-only {7.0: 1}
+DIFF fi entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_two_tank en-only {4.0: 1} fi-only {}
+DIFF fi services/apply_topology/fields/tank_coupling/description en-only {'two_tank_4way': 1} fi-only {}
+RESULT fi_leaves_with_facts=401 count
+RESULT fi_leaves_differing=6 count
+DIFF nb options/step/building/sections/room_source/data_description/room_source_a_factor en-only {1.0: 1, 3.0: 1} nb-only {}
+DIFF nb entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_two_tank en-only {4.0: 1} nb-only {}
+DIFF nb services/apply_topology/fields/tank_coupling/description en-only {'two_tank_4way': 1} nb-only {}
+RESULT nb_leaves_with_facts=401 count
+RESULT nb_leaves_differing=3 count
+DIFF sv config/step/zones/data/solar_orientation_factor en-only {} sv-only {1.0: 1}
+DIFF sv options/step/building/sections/room_source/data_description/room_source_a_factor en-only {1.0: 1, 3.0: 1} sv-only {}
+DIFF sv options/step/learning/data_description/price_prior_enabled en-only {'13:00': 1} sv-only {13.0: 1}
+DIFF sv options/step/thermal_model_zones/sections/split/data/solar_orientation_factor en-only {} sv-only {1.0: 1}
+DIFF sv options/step/assistant/data/solar_orientation_factor en-only {} sv-only {1.0: 1}
+DIFF sv options/step/assistant/data_description/price_prior_enabled en-only {'13:00': 1} sv-only {13.0: 1}
+DIFF sv options/error/partload_derate_above_limit en-only {} sv-only {1.0: 1, 4.0: 1}
+DIFF sv entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_two_tank en-only {4.0: 1} sv-only {}
+DIFF sv services/set_thermal_parameters/fields/house_thermal_mass/description en-only {'upper_floor_thermal_mass': 1, 'lower_floor_thermal_mass': 1} sv-only {}
+DIFF sv services/apply_topology/fields/tank_coupling/description en-only {'two_tank_4way': 1} sv-only {}
+RESULT sv_leaves_with_facts=404 count
+RESULT sv_leaves_differing=10 count
+RESULT leaves_differing=28 count
+RESULT thread_factor=1.000
+RESULT load1=0.70
+RESULT swapins=0

@@ -1,0 +1,4 @@
+473aecdabe	claim	two_tank_only_with_probe_and_valve	true	-
+c67733073a	claim	hourly_gain_is_bounded_by_the_configured_value	true	-
+335aa45531	claim	refusal_names_the_layout_in_norwegian	false	the handler fills the Norwegian message with the English catalogue label and requirement (services.py:1149-1196)
+10c913b6e4	claim	refusal_names_the_layout_in_norwegian	false	the handler fills the Norwegian message with the English catalogue label and requirement (services.py:1149-1196)

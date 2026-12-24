@@ -1,0 +1,79 @@
+NOTE fee_rules: 12 texts, refused by options page 4, priced 0 at 12:00 4; '; ' joined null (0, 0)
+RESULT fee_rules_refused=4 rule_texts
+NOTE fee_rules: 12 texts, refused by options page 0, priced 0 at 12:00 0; '; ' joined null (0, 0)
+PERTURB fee_rules_refused: 4 -> 0 OK
+NOTE lag ratios {15: 1.0, 30: 0.5, 60: 0.25}, intervals mismatching 2 (15 min is the null)
+RESULT lag_fraction_error=0.5 delivered/documented_at_30min
+NOTE lag ratios {15: 1.0, 30: 1.0, 60: 1.0}, intervals mismatching 0 (15 min is the null)
+PERTURB lag_fraction_error: 0.5 -> 1.0 OK
+NOTE not restored: ['duty_switch_direction', 'dhw_approach', 'room_surface_coeff', 'room_decay', 'cop_baseline_measured']; controls not restored: 0 []
+RESULT learners_not_restored=5 learned_quantities
+NOTE not restored: []; controls not restored: 0 []
+PERTURB learners_not_restored: 5 -> 0 OK
+NOTE configured SEK, issue raised True, money labels 10; null feed=SEK: raised False, labels not SEK 0
+RESULT currency_label_money_units=7 labels
+RESULT currency_label_placeholders=3 labels
+RESULT currency_label=10 money_labels_not_configured
+NOTE configured SEK, issue raised True, money labels 10; null feed=SEK: raised False, labels not SEK 0
+RESULT currency_label_money_units=0 labels
+RESULT currency_label_placeholders=0 labels
+PERTURB currency_label: 10 -> 0 OK
+NOTE lower-floor sensor field is on ['entities']; zone pages lacking it 2 of 2
+RESULT lower_floor_page_missing=1 zone_page_named_by_text_lacks_field
+NOTE lower-floor sensor field is on ['entities', 'thermal_model_zones']; zone pages lacking it 1 of 2
+PERTURB lower_floor_page_missing: 1 -> 0 OK
+NOTE survivors not named: ['ecl110_command_topic', 'ecl110_displace_set_topic', 'ecl110_mqtt_qos', 'ecl110_mqtt_retain', 'ecl110_state_topic', 'modbus_prefill_prefix', 'solar_forecast_source']
+RESULT factory_reset_survivors=7 fields
+NOTE survivors not named: []
+PERTURB factory_reset_survivors: 7 -> 0 OK
+NOTE writes with both plans empty {'boost': 1, 'comfort': 1, 'auto': 0} (auto is the null)
+RESULT supply_on_without_plan=2 actuator_writes
+NOTE writes with both plans empty {'boost': 0, 'comfort': 0, 'auto': 0} (auto is the null)
+PERTURB supply_on_without_plan: 2 -> 0 OK
+NOTE silent-window solve published ['idle_silent_mode']; learned-capacity solve published ['cheap_price', 'idle_coasting', 'idle_dearer'] (idle_capacity NOT reached: the cap is floored at the pump minimum)
+NOTE controls (listed) ['idle_coasting', 'idle_dearer', 'idle_fuse', 'idle_other_channel', 'idle_solar']; published but missing from the sentence ['idle_silent_mode']
+RESULT idle_reasons_missing=1 reasons
+NOTE silent-window solve published ['idle_fuse']; learned-capacity solve published ['cheap_price', 'idle_coasting', 'idle_dearer'] (idle_capacity NOT reached: the cap is floored at the pump minimum)
+NOTE controls (listed) ['idle_coasting', 'idle_dearer', 'idle_fuse', 'idle_other_channel', 'idle_solar']; published but missing from the sentence []
+PERTURB idle_reasons_missing: 1 -> 0 OK
+NOTE derate 0 null ratio 1.002
+RESULT card_partload_note=1.1 published/stated_price
+NOTE derate 0 null ratio 1.002
+PERTURB card_partload_note: 1.1 -> 1.0 OK
+NOTE 76 rows state 'N steps': box/any 54, matching slider (control) 21, unmatched 1, other 0
+RESULT box_step_rows=54 doc_rows
+NOTE 76 rows state 'N steps': box/any 0, matching slider (control) 21, unmatched 1, other 54
+PERTURB box_step_rows: 54 -> 0 OK
+NOTE MQTT payloads in Off ['0'], minimum -20; controls {'boost': (['20'], 20), 'comfort': (['4'], 20)}
+RESULT off_mode_displace=1 off_commands_not_minimum
+NOTE MQTT payloads in Off ['0', '-20'], minimum -20; controls {'boost': (['20'], 20), 'comfort': (['4'], 20)}
+PERTURB off_mode_displace: 1 -> 0 OK
+NOTE plan steps written after each solve: interval 30 min [[0, 1], [0, 1], [0, 1], [0, 1]]; null 15 min [[0], [0], [0], [0]]
+RESULT single_step_actuated=2 steps_written_per_solve
+NOTE plan steps written after each solve: interval 30 min [[0], [0], [0], [0]]; null 15 min [[0], [0], [0], [0]]
+PERTURB single_step_actuated: 2 -> 1 OK
+NOTE samples to activate 2, to release 2 (the sentence states a ratio below 1)
+RESULT fire_confirmations=1.0 release_over_activate_samples
+NOTE samples to activate 2, to release 1 (the sentence states a ratio below 1)
+PERTURB fire_confirmations: 1.0 -> 0.5 OK
+NOTE stated 80 %; lowest accepted draw: full window 60 %, no window 80 %
+RESULT cop_floor=60 percent_of_configured_minimum
+NOTE stated 80 %; lowest accepted draw: full window 80 %, no window 80 %
+PERTURB cop_floor: 60 -> 80 OK
+NOTE stated 3; live finish menu ['quick_setup', 'assistant_setup', 'temperature', 'finish_now']
+RESULT finish_menu_answers=4 menu_options
+NOTE stated 3; live finish menu ['quick_setup', 'assistant_setup', 'temperature']
+PERTURB finish_menu_answers: 4 -> 3 OK
+NOTE stated 35 written above a 30 ceiling; delivered 30; null ceiling 40: 35
+RESULT hold_ceiling=30 degC_written_under_30_ceiling
+NOTE stated 35 written above a 30 ceiling; delivered 35; null ceiling 40: 35
+PERTURB hold_ceiling: 30 -> 35 OK
+NOTE flat -20, wind burst in steps 24-47: tagged steps [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]; null calm flat: 0
+RESULT real_drop_tagged=0 steps
+RESULT preheat_tag=24 steps_tagged_flat_temp_wind
+NOTE flat -20, wind burst in steps 24-47: tagged steps []; null calm flat: 0
+RESULT real_drop_tagged=0 steps
+PERTURB preheat_tag: 24 -> 0 OK
+RESULT thread_factor=1.000
+RESULT load1=1.13
+RESULT swapins=0
