@@ -17,3 +17,4 @@
 1798125053 CKPT STOP received: shard 5/5 run stopped; publishing measured sites snapshot 6a7e1337cdb4
 1798125185 HB alive
 1798125241 CKPT DONE ciproxy/batchb-4623d0ed-pins-5 a12705926c8cab5112e74cd5b40d48342c240c40 state=partial written=0 (STOP honoured) snapshot 9d1d9692d82f
+1798125246 DONE pins 5/5 stopped by STOP; partial result pushed, 0 sites written
