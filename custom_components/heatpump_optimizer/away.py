@@ -15,8 +15,10 @@ a plain ``input_boolean``, and the return time from a ``datetime`` helper or
 the end of the calendar event.
 
 **A wrong return time is a comfort failure the user will notice**, so recovery
-is deliberately early: the ramp starts a full estimated recovery duration plus
-a margin before the stated return, and the estimate itself is rounded up.
+is deliberately early: the plan holds the configured band from a margin before
+the stated return, and picks the cheapest hours before that to get there. A
+return past the end of the plan is served by a ramp that starts a full
+estimated recovery plus the margin ahead, the estimate itself rounded up.
 """
 from __future__ import annotations
 
@@ -31,7 +33,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .accuracy import utc_elapsed_seconds
-from .drift import stored_instant
+from .drift import stored_instant, utc_shift
 from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
@@ -88,6 +90,8 @@ class AwayState:
     recovery_active: bool = False
     recovery_hours: float | None = None
     target_temperature: float | None = None
+    #: The away target itself; recovery overwrites ``target_temperature``.
+    setback_temperature: float | None = None
     dhw_min_temperature: float | None = None
     override_active: bool = False
     override_return_iso: str | None = None
@@ -119,6 +123,7 @@ class AwayState:
 
 
 class _SetbackConfig(Protocol):
+    horizon_hours: float
     target_temp: float
     min_temp: float
     comfort_temp_day: float
@@ -341,17 +346,31 @@ _OPT_FIELDS = (
 _DHW_FIELDS = ("dhw_min_temp", "dhw_idle_min_temp")
 
 
-def _setback_target(state: AwayState | None) -> float | None:
-    """The comfort target a setback solves at, or None while none is in force."""
-    if state is None or not state.active or state.recovery_active:
+def _planned_end(opt_config: _SetbackConfig, state: AwayState) -> datetime | None:
+    """When the setback ends inside the plan: ``RECOVERY_MARGIN_HOURS`` before
+    the return, or None where the plan does not reach it or it has passed."""
+    if state.return_time is None or state.hours_until_return is None:
         return None
-    return state.target_temperature or DEFAULT_AWAY_TEMPERATURE
+    hours = state.hours_until_return - RECOVERY_MARGIN_HOURS
+    if not 0.0 < hours <= opt_config.horizon_hours:
+        return None
+    return utc_shift(state.return_time, timedelta(hours=-RECOVERY_MARGIN_HOURS))
+
+
+def _setback_target(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
+    """The comfort target the setback holds now, or None while none is in
+    force. Recovery ends it at once only where the plan cannot see the return."""
+    if state is None or not state.active:
+        return None
+    if state.recovery_active and _planned_end(opt_config, state) is None:
+        return None
+    return state.setback_temperature or state.target_temperature or DEFAULT_AWAY_TEMPERATURE
 
 
 def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float | None:
     """How far the setback lowers the configured floor, °C (``solve_bands``'
-    arithmetic); None when away is inactive or recovering."""
-    target = _setback_target(state)
+    arithmetic); None when no setback is in force."""
+    target = _setback_target(opt_config, state)
     return None if target is None else max(0.0, opt_config.min_temp - target)
 
 
@@ -360,7 +379,7 @@ def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict
     config = {
         n: v for n in _OPT_FIELDS if (v := getattr(opt_config, n)) is not None
     }
-    if (target := _setback_target(state)) is None:
+    if (target := _setback_target(opt_config, state)) is None:
         return config
     return {
         **dict.fromkeys(config, target),
@@ -394,15 +413,30 @@ def delivered_floor_c(
     return min(floor, opt_config.min_temp)
 
 
+def _widened(config: dict[str, float], widen_by: tuple[float, ...]) -> dict[str, float]:
+    """``config`` with its floor lowered by each of ``widen_by`` (``solve_bands``)."""
+    if not widen_by:
+        return config
+    floor = config["min_temp"]
+    lowered = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
+    return {**config, "unwidened_min_temp": floor, "min_temp": lowered}
+
+
 def solve_bands(
     opt_config: _SetbackConfig,
     thermal_params: _SetbackThermal,
     state: AwayState | None = None,
     widen_by: tuple[float, ...] = (),
-) -> tuple[dict[str, float], dict[str, float]]:
+) -> tuple[dict[str, Any], dict[str, float]]:
     """The comfort fields one solve plans with, as values (#1736).
 
-    The configured ones, set back while away (never during recovery).
+    The configured ones, set back while away. A return the plan reaches ends
+    the setback inside it. The fields are then the configured ones, with the
+    set-back ones as ``away_band`` for the steps before ``away_until``. The
+    solve buys the recovery heat in the cheapest hours before the return.
+    A return it does not reach leaves one band for the whole plan, the
+    configured one once recovery is active. Hot water has one band per plan
+    and gets its configured minimum back when recovery starts.
     Each of ``widen_by`` -- economy, an open window -- then lowers the
     floor, never below ``ECONOMY_ABSOLUTE_FLOOR`` and never raising one
     already under it (#4430). The pre-widening floor rides along as
@@ -412,14 +446,15 @@ def solve_bands(
     read from, so nothing is unwound after the solve and a write landing
     while it runs survives (#1517).
     """
-    config = _setback_fields(opt_config, state)
+    config: dict[str, Any] = _widened(_setback_fields(opt_config, state), widen_by)
     dhw = {n: getattr(thermal_params, n) for n in _DHW_FIELDS}
-    if _setback_target(state) is not None and state is not None:
+    if state is None or not state.active:
+        return config, dhw
+    if (until := _planned_end(opt_config, state)) is not None:
+        config = {**_widened(_setback_fields(opt_config, None), widen_by), "away_until": until, "away_band": config}
+    if not state.recovery_active:
         floor = state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP
         dhw = {n: min(v, floor) for n, v in dhw.items()}
-    if widen_by:
-        floor = config["unwidened_min_temp"] = config["min_temp"]
-        config["min_temp"] = min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))
     return config, dhw
 
 
@@ -587,7 +622,7 @@ async def resolve(
     if override_active:
         state.active = True
         state.source = "service"
-        state.target_temperature = config.away_temperature
+        state.target_temperature = state.setback_temperature = config.away_temperature
         state.dhw_min_temperature = config.away_dhw_min_temperature
         await _apply_return(
             state, override_return_time, now, comfort_temp, estimate_recovery, comfort_at
@@ -602,7 +637,7 @@ async def resolve(
 
     state.active = True
     state.source = config.presence_entity or "manual"
-    state.target_temperature = config.away_temperature
+    state.target_temperature = state.setback_temperature = config.away_temperature
     state.dhw_min_temperature = config.away_dhw_min_temperature
 
     return_time = parse_return_time(return_raw)

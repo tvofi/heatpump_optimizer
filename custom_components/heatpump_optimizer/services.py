@@ -1374,7 +1374,7 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
 
     Unlike apply_schedule, which only shifts the envelope the optimizer
     keeps re-deciding inside, this fixes the actual run slots until
-    ``expires_at`` (20 hours from now by default). The pins are validated
+    ``expires_at`` (20 hours from now by default, and at most). The pins are validated
     in full *before* any coordinator is touched, so a rejected call leaves an
     existing override completely untouched. Safety still wins: the optimizer
     releases a forced-off slot if the house or tank would breach a hard
@@ -1405,13 +1405,11 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
 
     # Validate once, up front. build_override raises for a past expiry, an
     # unparseable slot, an end at or before its start, or overlapping slots.
+    build = partial(
+        build_override, dhw_slots=data.get("dhw_slots"), space_slots=data.get("space_slots"),
+        expires_at=expires_at, now=now)
     try:
-        override = build_override(
-            dhw_slots=data.get("dhw_slots"),
-            space_slots=data.get("space_slots"),
-            expires_at=expires_at,
-            now=now,
-        )
+        override = build()
     except ManualPlanError as err:
         raise ServiceValidationError(
             _english(f"manual_plan_{err.reason}", err.placeholders),
@@ -1420,18 +1418,18 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
             translation_placeholders=err.placeholders,
         ) from err
 
+    if override.requested_expires_at is not None:
+        _LOGGER.warning(
+            "apply_manual_plan: expires_at %s is past the %d-hour window; the plan is pinned until %s",
+            override.requested_expires_at.isoformat(), MANUAL_PLAN_WINDOW_HOURS, override.expires_at.isoformat())
+
     applied: dict[str, Any] = {}
     first = True
     for entry_id, coord in _manual_targets(hass, target_entry):
         # Reuse the already-validated override for the first (usually only)
         # entry; give any further entries their own copy so the transient
         # safety-release annotations of one never bleed into another.
-        this_override = override if first else build_override(
-            dhw_slots=data.get("dhw_slots"),
-            space_slots=data.get("space_slots"),
-            expires_at=expires_at,
-            now=now,
-        )
+        this_override = override if first else build()
         first = False
         applied[entry_id] = await coord.async_apply_manual_plan(this_override)
 

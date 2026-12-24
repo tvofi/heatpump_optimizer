@@ -3517,7 +3517,7 @@
         },
         "expires_at": {
           "name": "Udløber",
-          "description": "ISO 8601-tidspunkt, hvor tilsidesættelsen holder op med at gælde, og planlægningen vender tilbage til automatisk. Er som standard 20 timer fra nu, genstartet hver gang du anvender den. Den er bevidst kortere end optimeringens horisont på 24 timer, så der altid er en hale, som optimeringen stadig ejer."
+          "description": "ISO 8601-tidspunkt, hvor tilsidesættelsen holder op med at gælde, og planlægningen vender tilbage til automatisk. Er som standard 20 timer fra nu, genstartet hver gang du anvender den. Den er bevidst kortere end optimeringens horisont på 24 timer, så der altid er en hale, som optimeringen stadig ejer. Et senere tidspunkt afkortes til 20 timer fra nu, og svaret angiver da det ønskede tidspunkt som `requested_expires_at`."
         },
         "entry_id": {
           "name": "Konfigurationspost",

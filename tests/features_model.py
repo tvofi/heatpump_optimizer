@@ -6684,4 +6684,45 @@ R.check(
     f"ovr={_md_rt_ovr!r} we={_md_rt_we!r} hol={_md_rt_hol!r} wd={_md_rt_wd!r}",
 )
 
+
+from heatpump_optimizer import optimizer as _mf_opt  # noqa: E402
+
+R.section("R12-SEAM-modes-F — a failed candidate never replaces a plan that solved (D5-s4-04 leads 2, 3)")
+
+
+def _mf_plan(value, status):
+    return _MdNs(objective_value=value, dhw_breach_cost=0.0, status=status)
+
+
+_mf_good, _mf_failed, _mf_worse = _mf_plan(5.0, "optimal"), _mf_plan(1.0, "failed (boom)"), _mf_plan(9.0, "suboptimal")
+R.check(
+    "_better_objective keeps the solved plan on either side, and a lower solved one still wins",
+    _mf_opt._better_objective(_mf_good, _mf_failed) is _mf_good
+    and _mf_opt._better_objective(_mf_failed, _mf_worse) is _mf_worse
+    and _mf_opt._better_objective(_mf_worse, _mf_good) is _mf_good,
+    "a failed plan's finite score outranked a solved one",
+)
+
+
+def _mf_co(candidate_status):
+    """``_co_optimize``'s status after a cheaper re-plan whose solve ended ``candidate_status``."""
+    opt = _mf_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters()), OptimizationConfig())
+    flat = np.full(4, 2.0)
+    horizon, planner = _MdNs(step_hours=np.arange(4.0)), _MdNs(_dhw_coil_wood_forecast=lambda *_a: None)
+    space_avail = opt._space_avail = None
+    with mock.patch.object(_mf_opt.duty_legs, "space_headroom", lambda *_a: flat), \
+            mock.patch.object(_mf_opt, "_dhw_build", lambda *_a, **_k: (_MdNs(schedule=np.ones(4)), None)), \
+            mock.patch.object(_mf_opt, "_hot_water_better", lambda *_a: True):
+        out = opt._co_optimize(
+            horizon, space_power=flat, dhw_power=flat, status="optimal", best_score=5.0,
+            solve_space=lambda *_a: (np.zeros(4), candidate_status, 1.0), p_max=5.0, planner=planner)
+    return out[2], float(out[0].sum()), opt._space_avail is space_avail
+
+
+R.check(
+    "_co_optimize refuses a cheaper re-plan whose solve failed and adopts one that solved",
+    _mf_co("failed (boom)") == ("optimal", 8.0, True) and _mf_co("suboptimal")[:2] == ("suboptimal", 0.0),
+    f"failed -> {_mf_co('failed (boom)')}, solved -> {_mf_co('suboptimal')}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

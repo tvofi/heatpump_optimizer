@@ -3489,4 +3489,122 @@ R.check(
     all((saves == 0) == (h == 0) for (_, h), (_, saves) in _ba_got.items()), repr(_ba_got),
 )
 
+R.section("R12-SEAM-modes-F — away recovery buys in the cheap hours before the return (D6-s11-14)")
+import asyncio  # noqa: E402
+from dataclasses import replace  # noqa: E402
+from types import SimpleNamespace as _MfNs  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+from heatpump_optimizer import away as _mf_away  # noqa: E402
+from heatpump_optimizer import coordinator as _mf_coord  # noqa: E402
+from heatpump_optimizer import optimizer as _mf_opt  # noqa: E402
+from heatpump_optimizer import slot_drivers as _mf_sd  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+from profiles import solve_inputs as _mf_inputs  # noqa: E402
+
+_MF_DHW = _MfNs(dhw_min_temp=45.0, dhw_idle_min_temp=42.0)
+
+_MF_T0 = datetime(2026, 1, 15, 8, 0, tzinfo=UTC)
+_MF_BASE = OptimizationConfig(min_temp=19.0)
+_MF_HOUSES = {
+    "space only": {"dhw_enabled": False, "mixing_valve_mode": "none"},
+    "with hot water": {"dhw_enabled": True, "mixing_valve_mode": "none"},
+    "two-zone": {"dhw_enabled": False, "mixing_valve_mode": "none", "two_zone_enabled": True,
+                 "upper_floor_area": 80, "lower_floor_area": 80},
+    "buffer store": {"dhw_enabled": False, "mixing_valve_mode": "manual", "buffer_tank_volume": 500},
+}
+
+
+def _mf_state(hours, **over):
+    return _mf_away.AwayState(**{
+        "active": True, "target_temperature": 21.0, "setback_temperature": 16.0, "recovery_active": True,
+        "return_time": _MF_T0 + timedelta(hours=hours), "hours_until_return": float(hours), **over})
+
+
+def _mf_solve(house, bands):
+    """kWh in the first 2 h (priced 10x), and the room at the 14:00 return."""
+    params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    price = np.ones(96)
+    price[:8] = 10.0
+    start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
+                         upper_floor_temperature=18.6, lower_floor_temperature=18.6, dhw_temperature=50.0)
+    plan = _mf_opt.HeatPumpOptimizer(ThermalModel(params), replace(_MF_BASE, **bands)).optimize(
+        inputs=_mf_inputs(initial_state=start, prices=price, outdoor_temps=np.zeros(96), start_time=_MF_T0))
+    rooms = plan.sensor_trajectory(params.two_zone_enabled)
+    return float(np.sum(plan.power_schedule[:8])) * 0.25, float(rooms[24])
+
+
+_mf_bands, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6))
+_mf_flat, _ = _mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_away.AwayState())
+_mf_rows = {name: (_mf_solve(house, _mf_bands), _mf_solve(house, _mf_flat)) for name, house in _MF_HOUSES.items()}
+R.check(
+    "recovery with the return in the plan buys less at the 10x price than one band for the whole plan, "
+    "and the room is at the configured floor at the return, on each supported house",
+    all(new[0] < 0.6 * old[0] and new[1] >= 19.0 - 0.1 for new, old in _mf_rows.values()),
+    f"(kWh at 10x, room at return) per step vs one band: {_mf_rows}",
+)
+_mf_cfg = replace(_MF_BASE, **_mf_bands)
+_mf_at = lambda h: _mf_cfg.in_force_at(_MF_T0 + timedelta(hours=h))  # noqa: E731
+R.check(
+    "the setback ends one margin before the return, to the instant",
+    [(_mf_at(h).get_comfort_temp(12.0), _mf_at(h).get_temp_bounds(12.0)[0]) for h in (0.0, 4.99, 5.0, 6.0)]
+    == [(16.0, 16.0), (16.0, 16.0), (21.0, 19.0), (21.0, 19.0)]
+    and _mf_cfg.in_force_at(None) is _mf_cfg,
+    f"{[(h, _mf_at(h).get_comfort_temp(12.0)) for h in (0.0, 4.99, 5.0, 6.0)]}",
+)
+_mf_edges = {
+    "home": _mf_away.AwayState(),
+    "away, no return": _mf_state(6, recovery_active=False, return_time=None, hours_until_return=None, target_temperature=16.0),
+    "return past the plan": _mf_state(26, recovery_active=False, target_temperature=16.0),
+    "past the plan, recovering": _mf_state(25.5),
+    "margin reached": _mf_state(1.0),
+    "return passed": _mf_state(-2),
+    "at the plan's end": _mf_state(25.0),
+    "in the plan, not recovering": _mf_state(20, recovery_active=False, target_temperature=16.0),
+}
+_mf_edge_rows = {
+    k: ((b := _mf_away.solve_bands(_MF_BASE, _MF_DHW, st))[0]["min_temp"], "away_until" in b[0], b[1]["dhw_min_temp"],
+        _mf_away.floor_drop_c(_MF_BASE, st))
+    for k, st in _mf_edges.items()
+}
+R.check(
+    "a return the plan cannot see, or that has passed, keeps one band; hot water returns with recovery",
+    _mf_edge_rows == {
+        "home": (19.0, False, 45.0, None), "away, no return": (16.0, False, 20.0, 3.0),
+        "return past the plan": (16.0, False, 20.0, 3.0), "past the plan, recovering": (19.0, False, 45.0, None),
+        "margin reached": (19.0, False, 45.0, None), "return passed": (19.0, False, 45.0, None),
+        "at the plan's end": (19.0, True, 45.0, 3.0), "in the plan, not recovering": (19.0, True, 20.0, 3.0)},
+    f"{_mf_edge_rows}",
+)
+_mf_wide = replace(_MF_BASE, **_mf_away.solve_bands(_MF_BASE, _MF_DHW, _mf_state(6), (1.5,))[0])
+R.check(
+    "economy widens both sides of the return",
+    [_mf_wide.in_force_at(_MF_T0 + timedelta(hours=h)).get_temp_bounds(12.0)[0] for h in (0, 6)] == [15.0, 17.5],
+    f"{_mf_wide.away_band} then {_mf_wide.min_temp}",
+)
+_mf_times = [_MF_T0 + timedelta(hours=h) for h in (0, 4, 5, 6)]
+_mf_drops = _mf_sd.away_floor_drops(_mf_cfg, np.array([8.0, 12.0, 13.0, 14.0]), _mf_times, 3.0)
+_mf_rail = [
+    _mf_away.delivered_floor_c(_MF_BASE, st, _MF_T0, frozenset(), 0.0, lambda _o: None)
+    for st in (_mf_state(6), _mf_state(1.0), _mf_away.AwayState())]
+R.check(
+    "the why-now away drop and the rails' floor follow the same setback",
+    list(_mf_drops) == [3.0, 3.0, 0.0, 0.0] and _mf_rail == [16.0, 19.0, 19.0]
+    and [_mf_coord._whatif_banded(st) for st in (_mf_state(6), _mf_state(-2), _mf_away.AwayState())]
+    == [True, False, False],
+    f"drops {_mf_drops}, rails {_mf_rail}",
+)
+_mf_resolved = asyncio.run(_mf_away.resolve(
+    _mf_away.AwayConfig(away_temperature=15.5), now=_MF_T0, presence_raw=None, presence_attributes=None,
+    return_raw=None, comfort_temp=21.0, estimate_recovery=lambda _t: asyncio.sleep(0, 10.0),
+    override_active=True, override_return_time=_MF_T0 + timedelta(hours=6)))
+R.check(
+    "resolve keeps the away target beside the recovery target",
+    (_mf_resolved.recovery_active, _mf_resolved.target_temperature, _mf_resolved.setback_temperature)
+    == (True, 21.0, 15.5),
+    f"{_mf_resolved}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

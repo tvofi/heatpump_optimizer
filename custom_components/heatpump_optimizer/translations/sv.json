@@ -3517,7 +3517,7 @@
         },
         "expires_at": {
           "name": "Löper ut",
-          "description": "Datumtid i ISO 8601-format när åsidosättningen slutar gälla och planeringen återgår till automatik. Standard är 20 timmar framåt, som startas om varje gång du tillämpar den. Den är medvetet kortare än optimeringens horisont på 24 timmar, så att det alltid finns en svans som optimeringen fortfarande äger."
+          "description": "Datumtid i ISO 8601-format när åsidosättningen slutar gälla och planeringen återgår till automatik. Standard är 20 timmar framåt, som startas om varje gång du tillämpar den. Den är medvetet kortare än optimeringens horisont på 24 timmar, så att det alltid finns en svans som optimeringen fortfarande äger. En senare tid kortas till 20 timmar framåt, och svaret anger då den begärda tiden som `requested_expires_at`."
         },
         "entry_id": {
           "name": "Konfigurationspost",
