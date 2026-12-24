@@ -2323,13 +2323,13 @@ def _listen(coord: Any) -> None:
     hass = coord.hass
     inp = coord.arbiter_inputs()
 
-    tasks: EntryTasks = coord.tasks
-
     async def _tick(_now: Any = None) -> None:
+        tasks: EntryTasks = coord.tasks
         await tasks.run(apply(coord))
 
     @callback
     def _changed(_event: Any) -> None:
+        tasks: EntryTasks = coord.tasks
         tasks.spawn(apply(coord), stop=True)
 
     held.unsubs.append(async_track_time_interval(hass, _tick, _TICK))

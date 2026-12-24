@@ -62,8 +62,11 @@ def _norm_offer(raw: Mapping[str, Any] | None) -> dict[str, bool]:
 
 async def load_offer_state(hass: HomeAssistant) -> dict[str, bool]:
     """Read persisted offer/decline state without creating a storage file."""
+    before = hass.data.get(_CACHE_KEY)
     state = _norm_offer(await load_mapping(offer_store(hass), "scenario_offer"))
-    return dict(hass.data.setdefault(_CACHE_KEY, state))  # a save during the read is newer
+    if hass.data.get(_CACHE_KEY) is before:  # else a save during the read is newer
+        hass.data[_CACHE_KEY] = state
+    return dict(hass.data[_CACHE_KEY])
 
 
 async def async_save_offer_state(hass: HomeAssistant, state: Mapping[str, bool]) -> None:
