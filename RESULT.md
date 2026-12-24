@@ -7,7 +7,7 @@ tree=ef30daf46aae8d9afa3848653ce7d6e1c87230b2
 Planned commands (rc, or NOT RUN):
   tests/features.py rc=NOT RUN
   tests/features_plan.py rc=NOT RUN
-  tests/features_model.py rc=NOT RUN
+  tests/features_model.py rc=0
   tests/features_actuation.py rc=0
   tests/features_surface.py rc=0
   tests/features_inputs.py rc=0
@@ -19,7 +19,8 @@ Planned commands (rc, or NOT RUN):
 Script results:
 tests/features.py rc=NOT RUN
 tests/features_plan.py rc=NOT RUN
-tests/features_model.py rc=NOT RUN
+tests/features_model.py rc=0
+
 tests/features_actuation.py rc=0
 
 tests/features_surface.py rc=0
