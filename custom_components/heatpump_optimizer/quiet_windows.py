@@ -56,11 +56,12 @@ from typing import Any, Final, NamedTuple, TypeGuard
 
 import numpy as np
 
-from . import freq_control
+from . import freq_control, silent_mode
 from .const import (
     CAPACITY_FLOOR_FRACTION,
     CONF_COMPRESSOR_FREQ_ENTITY,
     CONF_COMPRESSOR_FREQ_SENSOR,
+    CONF_DHW_WINDOWS,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_POWER_ENTITY,
     CONF_QUIET_OFF_WINDOWS,
@@ -68,12 +69,14 @@ from .const import (
     CONF_SILENT_MODE_FRACTION,
     DEFAULT_COMPRESSOR_FREQ_MAX_HZ,
     DEFAULT_COMPRESSOR_FREQ_MIN_HZ,
+    DEFAULT_DHW_WINDOWS,
 )
 from .dhw_schedule import (
     DHWWindowError,
     Window,
     format_day_selector,
     hour_in_windows,
+    parse_day_overrides,
     parse_weekly_windows,
     parse_windows,
     windows_for_day,
@@ -83,6 +86,7 @@ from .inputs import InputReader, StateLookupHass, entry_reader
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .drift import utc_step_starts
 from .plan_step import PLAN_STEP_HOURS, PLAN_STEP_MINUTES, plan_step_start
+from .thermal_model import dhw_enabled_from_config
 
 #: The per-step action codes, as one int8 array element per step.
 ACTION_NONE: Final = 0
@@ -508,7 +512,6 @@ def compose(
     window off, which is what an Off row asks for.
     """
     from .payload import REASON_IDLE_SILENT_MODE
-    from .silent_mode import level_floor_kw
 
     silent_spec = config.get(CONF_QUIET_SILENT_WINDOWS)
     off_spec = config.get(CONF_QUIET_OFF_WINDOWS)
@@ -532,7 +535,7 @@ def compose(
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
         cap = silent_cap_kw(config, get_state, p_max, reader=reader)
-        if cap is not None and level_floor_kw(config) <= cap < float(p_max):
+        if cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
             caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)
@@ -565,7 +568,6 @@ def compose_with_silent(
     optimizer is off, and a silent quiet-window row needs a control that
     can be held. Hass state is read here, on the loop (#1067, #1910).
     """
-    from . import silent_mode
     from .payload import REASON_IDLE_SILENT_MODE
 
     silent = silent_mode.compose(
@@ -702,7 +704,8 @@ class Overlap(NamedTuple):
 def overlap_problem(
     silent_spec: str | None,
     off_spec: str | None,
-    dhw_spec: str | None,
+    dhw_spec: str | None = None,
+    day_overrides: list[list[Window] | None] | None = None,
 ) -> Overlap | None:
     """The first cross-spec overlap the save must refuse, or ``None``.
 
@@ -731,7 +734,7 @@ def overlap_problem(
         off_day = windows_for_day(o_weekly, day, o_win)
         if off_day:
             for window in off_day:
-                for kind, others in (("hot_water", windows_for_day(dhw_weekly, day, dhw_win)),
+                for kind, others in (("hot_water", windows_for_day(dhw_weekly, day, dhw_win, day_overrides=day_overrides)),
                                      ("silent", windows_for_day(s_weekly, day, s_win))):
                     for other in others:
                         if _overlaps(window, other):
@@ -741,6 +744,44 @@ def overlap_problem(
                                 format_day_selector([day]), _DAY_NAMES[day],
                             )
     return None
+
+
+def save_overlap(stored: Mapping[str, Any], saved: Mapping[str, Any]) -> Overlap | None:
+    """The overlap a save of ``saved`` over ``stored`` would put in force, or ``None``.
+
+    One rule for every writer of a quiet or hot-water spec. A save naming a
+    quiet spec is judged on the whole result. Any other save is judged on the
+    hot-water windows it changes, against the stored off windows. So a
+    contradiction already stored does not refuse a save that leaves it alone.
+    ``None`` in ``saved`` is a field not given.
+    """
+    given = {k: v for k, v in saved.items() if v is not None}
+    after = {**stored, **given}
+    quiet = CONF_QUIET_SILENT_WINDOWS in given or CONF_QUIET_OFF_WINDOWS in given
+    if not quiet and _hot_water_week(after) == _hot_water_week(stored):
+        return None
+    specs = EntryConfig.from_mapping(after)
+    return overlap_problem(
+        specs.quiet_silent_windows if quiet else "",
+        specs.quiet_off_windows,
+        day_overrides=list(_hot_water_week(after)),
+    )
+
+
+def _hot_water_week(config: Mapping[str, Any]) -> list[list[Window]]:
+    """The hot-water windows ``config`` plans by per weekday, so two spellings of one schedule compare equal.
+
+    Unset, they are the default schedule. Without hot water there are none, whatever is still stored.
+    """
+    if not dhw_enabled_from_config(config):
+        return [[] for _ in range(7)]
+    spec = str(config.get(CONF_DHW_WINDOWS, DEFAULT_DHW_WINDOWS) or "")
+    try:
+        flat, weekly = parse_windows(spec), parse_weekly_windows(spec)
+    except DHWWindowError:
+        flat, weekly = [], None
+    overrides = parse_day_overrides(config)
+    return [sorted(windows_for_day(weekly, day, flat, day_overrides=overrides)) for day in range(7)]
 
 
 def _overlaps(a: Window, b: Window) -> bool:
