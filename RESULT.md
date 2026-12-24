@@ -79,7 +79,7 @@ instrument: Show the review-strength enumerator deciding its own fixtures rc=0
 instrument: Show the critical-path and flow instruments deciding their own fixtures rc=0
 instrument: Show the body PATCH refusing its own fixtures rc=0
 instrument: Show the regret oracle reading its planted and null controls rc=0
-instrument: Show the self-tests outside tools/audit/seat/ refusing their own fixtures <nr>
+instrument: Show the self-tests outside tools/audit/seat/ refusing their own fixtures rc=0
 instrument: Show the CI watcher refusing its own fixtures <nr>
 instrument: Show the cloud dispatcher refusing its own fixtures <nr>
 instrument: Show the cloud relay refusing its own fixtures <nr>
