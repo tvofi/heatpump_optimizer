@@ -15,3 +15,4 @@
 1798125115 CKPT valve sentence corrected; entities and features re-running unloaded snapshot 3d3851f8af29
 1798125122 INBOX acked through 3
 1798125668 HB alive
+1798125917 CKPT D4-s1-01, D4-s1-02, D4-s3-03 reproduced as already fixed by e03490e3 snapshot 765577e4d106
