@@ -3,8 +3,8 @@
   "figures": {
     "tile-light.png": {
       "width": 900,
-      "height": 729,
-      "structure": "0fd21e821e11cb73"
+      "height": 757,
+      "structure": "fc8feadbbc951ef6"
     },
     "plan-light.png": {
       "width": 1056,
@@ -14,7 +14,7 @@
     "plan-why-light.png": {
       "width": 1056,
       "height": 792,
-      "structure": "3fdaa80599373e68"
+      "structure": "5a1bec2a202245e1"
     },
     "setup-light.png": {
       "width": 1056,
@@ -36,10 +36,20 @@
       "height": 992,
       "structure": "10447dc0f4b62f8b"
     },
+    "process-card-light.png": {
+      "width": 1068,
+      "height": 788,
+      "structure": "6fd0ded681194c4d"
+    },
+    "process-valves-light.png": {
+      "width": 1068,
+      "height": 282,
+      "structure": "5fc189cdd2bc0e3d"
+    },
     "tile-dark.png": {
       "width": 900,
-      "height": 729,
-      "structure": "0fd21e821e11cb73"
+      "height": 757,
+      "structure": "fc8feadbbc951ef6"
     },
     "plan-dark.png": {
       "width": 1056,
@@ -49,7 +59,7 @@
     "plan-why-dark.png": {
       "width": 1056,
       "height": 792,
-      "structure": "3fdaa80599373e68"
+      "structure": "5a1bec2a202245e1"
     },
     "setup-dark.png": {
       "width": 1056,
@@ -70,6 +80,16 @@
       "width": 1056,
       "height": 992,
       "structure": "10447dc0f4b62f8b"
+    },
+    "process-card-dark.png": {
+      "width": 1068,
+      "height": 788,
+      "structure": "6fd0ded681194c4d"
+    },
+    "process-valves-dark.png": {
+      "width": 1068,
+      "height": 282,
+      "structure": "5fc189cdd2bc0e3d"
     }
   }
 }
