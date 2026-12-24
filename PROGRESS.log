@@ -6,3 +6,4 @@
 1798078186 CKPT cause proven: control's descent 7 stops at maxfun; lifted, schedules identical snapshot f8979446375c
 1798078216 CKPT repair committed 931981700f; full optimality.py running on 4 dispatches snapshot 80f28bc5c61b
 1798078524 HB alive
+1798078922 CKPT all proofs in; writing the body snapshot 6a2621ad86b3
