@@ -3,3 +3,4 @@
 1798142035 CKPT prototype and lower bound written; row sets running snapshot 8226a82bcd05
 1798142220 CKPT guarded energy rule: 36 of 36 short rows no worse; longer sets running snapshot 85c805c8ee26
 1798142401 HB alive
+1798142512 CKPT energy rule over the open-loop target queued; flow, re-solve and slow-meter rows running snapshot 5404bb5248cf
