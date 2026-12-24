@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import math
 from typing import TYPE_CHECKING, Any, Final
 
@@ -348,7 +348,8 @@ def _scale_stat_value(val: float, src_unit: str | None, dst: str) -> float | Non
 
 
 def entry_live_scenario_state(
-    hass: HomeAssistant, cfg: EntryConfig, feed_currency: str, spot_price: float | None, now: datetime
+    hass: HomeAssistant, cfg: EntryConfig, feed_currency: str, spot_price: float | None, now: datetime,
+    *, owner: Any,
 ) -> tuple[float | None, str, str]:
     """Read live scenario state strictly when ``cfg.scenario_savings_enabled`` is True."""
     label = scenario_savings.scenario_label(cfg, feed_currency)
@@ -358,7 +359,7 @@ def entry_live_scenario_state(
     ) else None
     price, status = scenario_savings.resolve_live_price(
         cfg, feed_currency, spot_price, st,
-        float(cfg.price_vat), float(cfg.price_surcharge), now,
+        float(cfg.price_vat), float(cfg.price_surcharge), now, owner=owner,
     )
     if cfg.scenario_source == c.SCENARIO_SOURCE_EXTERNAL and st is not None and ent_id in set(excluded_external_entities(hass)):
         return None, "entity_unavailable", label
@@ -371,6 +372,8 @@ def grid_view_bundle(
     ledger: MonthlyLedger,
     spot_price: float | None,
     now: datetime,
+    *,
+    owner: Any,
 ) -> GridView:
     """Return ``savings_months`` plus optional ``scenario_savings`` view fields."""
     wood, hybrid = wood_furnace_on(cfg), hybrid_source.offered(cfg)
@@ -379,7 +382,7 @@ def grid_view_bundle(
         return {"savings_months": sav_rows}
     sav_rows = scenario_savings.merge_scenario_rows(sav_rows, ledger, cfg, now, wood_configured=wood, hybrid_configured=hybrid)
     cur = figure_currency(hass, price_feed(cfg))
-    _, status, label = entry_live_scenario_state(hass, cfg, cur, spot_price, now)
+    _, status, label = entry_live_scenario_state(hass, cfg, cur, spot_price, now, owner=owner)
     return {
         "savings_months": sav_rows,
         "scenario_savings": {
@@ -396,12 +399,14 @@ def pending_scenario_field(
     cfg: EntryConfig,
     spot_price: float | None,
     now: datetime,
+    *,
+    owner: Any,
 ) -> dict[str, float | None]:
     """Return optional ``scenario_price`` pending-prediction entry."""
     if not cfg.scenario_savings_enabled:
         return {}
     cur = figure_currency(hass, price_feed(cfg))
-    return {"scenario_price": entry_live_scenario_state(hass, cfg, cur, spot_price, now)[0]}
+    return {"scenario_price": entry_live_scenario_state(hass, cfg, cur, spot_price, now, owner=owner)[0]}
 
 
 def _backfill_cutoffs(
@@ -748,7 +753,7 @@ async def run_config_scenario_step(
     errors: dict[str, str] = {}
     if user_input is not None:
         cleaned = flatten_fn(user_input)
-        errors = validate_scenario_input(flow.hass, cleaned, {})
+        errors = validate_scenario_input(flow.hass, cleaned, flow._data)
         if not errors:
             if bool(cleaned.get(c.CONF_SCENARIO_SAVINGS_ENABLED)):
                 flow._data.update(cleaned)
