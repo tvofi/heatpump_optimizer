@@ -145,47 +145,43 @@ def _r9p3_np_call(func, attr):
             and isinstance(func.value, _r9p3_ast.Name) and func.value.id in ("np", "numpy"))
 
 
+def _r9p3_max_args(n):
+    """What ``n`` is the largest of: ``max``, ``np.maximum``, or the conditional
+    expression that yields the larger side of its own comparison; else None."""
+    if isinstance(n, _r9p3_ast.Call) and not n.keywords and (
+            isinstance(n.func, _r9p3_ast.Name) and n.func.id == "max"
+            or _r9p3_np_call(n.func, "maximum")):
+        return n.args
+    if (isinstance(n, _r9p3_ast.IfExp) and isinstance(n.test, _r9p3_ast.Compare)
+            and len(n.test.ops) == 1):
+        sides = [n.test.left, n.test.comparators[0]]
+        larger_first = {_r9p3_ast.Gt: sides, _r9p3_ast.GtE: sides,
+                        _r9p3_ast.Lt: sides[::-1], _r9p3_ast.LtE: sides[::-1]}.get(type(n.test.ops[0]), [])
+        if [_r9p3_ast.unparse(x) for x in larger_first] == [
+                _r9p3_ast.unparse(n.body), _r9p3_ast.unparse(n.orelse)]:
+            return sides
+    return None
+
+
 def _r9p3_floor(n, consts=None):
     """(E, c) for a positive floor on E (max, np.maximum, np.clip lower, IfExp), else None."""
     def is_pos(v):
         return v is not None and (isinstance(v, str) or v > 0)
 
-    if isinstance(n, _r9p3_ast.Call):
-        is_max = (isinstance(n.func, _r9p3_ast.Name) and n.func.id == "max"
-                  and len(n.args) >= 2 and not n.keywords)
-        is_npmax = (_r9p3_np_call(n.func, "maximum") and len(n.args) == 2 and not n.keywords)
-        if is_max or is_npmax:
-            vals = [_r9p3_const(a, consts) for a in n.args]
-            pos = [v for v in vals if is_pos(v)]
-            non_c = [a for a, v in zip(n.args, vals) if v is None]
-            if pos and len(non_c) == 1:
-                nums = [v for v in pos if isinstance(v, float)]
-                strs = [v for v in pos if isinstance(v, str)]
-                picked = strs[0] if strs else max(nums)
-                return non_c[0], picked
-        elif _r9p3_np_call(n.func, "clip") and n.args:
-            lo = (n.args[1] if len(n.args) >= 2
-                  else next((k.value for k in n.keywords if k.arg == "a_min"), None))
-            if lo is not None:
-                cv = _r9p3_const(lo, consts)
-                if is_pos(cv) and _r9p3_const(n.args[0], consts) is None:
-                    return n.args[0], cv
-    elif (isinstance(n, _r9p3_ast.IfExp) and isinstance(n.test, _r9p3_ast.Compare)
-          and len(n.test.ops) == 1):
-        op, left, right = n.test.ops[0], n.test.left, n.test.comparators[0]
-        lu, ru = _r9p3_ast.unparse(left), _r9p3_ast.unparse(right)
-        bu, ou = _r9p3_ast.unparse(n.body), _r9p3_ast.unparse(n.orelse)
-        lc, rc = _r9p3_const(left, consts), _r9p3_const(right, consts)
-        if isinstance(op, (_r9p3_ast.Gt, _r9p3_ast.GtE)):
-            if lc is None and is_pos(rc) and bu == lu and ou == ru:
-                return left, rc
-            if is_pos(lc) and rc is None and bu == lu and ou == ru:
-                return right, lc
-        elif isinstance(op, (_r9p3_ast.Lt, _r9p3_ast.LtE)):
-            if lc is None and is_pos(rc) and bu == ru and ou == lu:
-                return left, rc
-            if is_pos(lc) and rc is None and bu == ru and ou == lu:
-                return right, lc
+    args = _r9p3_max_args(n)
+    if args is not None:
+        vals = [_r9p3_const(a, consts) for a in args]
+        pos = [v for v in vals if is_pos(v)]
+        non_c = [a for a, v in zip(args, vals) if v is None]
+        if pos and len(non_c) == 1:
+            strs = [v for v in pos if isinstance(v, str)]
+            return non_c[0], strs[0] if strs else max(pos)
+    elif isinstance(n, _r9p3_ast.Call) and _r9p3_np_call(n.func, "clip") and n.args:
+        lo = (n.args[1] if len(n.args) >= 2
+              else next((k.value for k in n.keywords if k.arg == "a_min"), None))
+        cv = _r9p3_const(lo, consts)
+        if is_pos(cv) and _r9p3_const(n.args[0], consts) is None:
+            return n.args[0], cv
     return None
 
 
@@ -375,6 +371,7 @@ _r9p3_spellings = {
     "numpy.maximum(E, 0.5)": ("", "numpy.maximum(params.cop_nominal, 0.5)"),
     "max(E, 2)": ("", "max(params.cop_nominal, 2)"),
     "max(E, COP_MIN)": ("", "max(params.cop_nominal, COP_MIN)"),
+    "max(E, COP_MIN, 0.5)": ("", "max(params.cop_nominal, COP_MIN, 0.5)"),
     "max(E, 0.5, 0.0)": ("", "max(params.cop_nominal, 0.5, 0.0)"),
     # a conditional expression: each comparison, the constant on either side
     **{f"IfExp {left} {op} {right}": ("", f"({left} if {left} {op} {right} else {right})" if op[0] == ">"
@@ -407,10 +404,16 @@ _r9p3_null_src = {
                      "def owner(p):\n    return max(p.cop_nominal, 1.0)\n",
     "ok": "def f(params, target):\n    return (max(params.cop_nominal, 0.0), "
           "np.clip(params.cop_nominal, None, 5.0), max(params.cop_nominal, target), "
-          "np.minimum(params.cop_nominal, 0.5), other.maximum(params.cop_nominal, 0.5), "
+          "np.clip(), np.minimum(params.cop_nominal, 0.5), other.maximum(params.cop_nominal, 0.5), "
           "params.np.clip(params.cop_nominal, 0.5), max(params.cop_nominal, target, 0.5), "
           "max(params.cop_nominal, 0.5, key=abs), np.maximum(params.cop_nominal, 0.5, where=target), "
-          "params.cop_nominal if params.cop_nominal > 0.5 > target else 0.5)\n",
+          "params.cop_nominal if params.cop_nominal > 0.5 > target else 0.5, "
+          "0.5 if params.cop_nominal > 0.5 else params.cop_nominal, "
+          "params.cop_nominal if params.cop_nominal < 0.5 else 0.5, "
+          "params.cop_nominal if params.cop_nominal > 0.5 else target, "
+          "target if params.cop_nominal > 0.5 else 0.5, "
+          "params.cop_nominal if params.cop_nominal > 0.0 else 0.0, "
+          "params.cop_nominal if params.cop_nominal != 0.5 else 0.5)\n",
     # a name bound twice, in a function or at module level, is no constant
     "rebound": "lo = 0.5\nlo = pick()\nhi = 0.5\nhi += pick()\n"
                "def f(params):\n    return max(params.cop_nominal, lo), max(params.cop_nominal, hi)\n"
