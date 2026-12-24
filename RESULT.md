@@ -15,4 +15,4 @@ commands (rc):
   python3 tests/features_surface.py rc=0
 FAIL lines:
   none
-VERDICT: RUNNING tests/features_surface.py
+VERDICT: PASS
