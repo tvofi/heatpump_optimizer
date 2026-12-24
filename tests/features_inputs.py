@@ -3818,6 +3818,57 @@ R.check(f"D12 matrix: {len(_lc_rows)} rows (kind x input x furnace x emitter x l
 R.check("D12 matrix: the wood furnace and the emitter layout leave every learned value unchanged",
         all(v == _lc_rows[(k[0], k[1], False, "no_valve", k[4])] for k, v in _lc_rows.items()), "")
 
+R.section("#4502: scenario_savings._resolve_entity_price forwards feed_currency")
+from heatpump_optimizer import scenario_savings as _ss_4502  # noqa: E402
+
+_ss4502_t0 = datetime(2026, 3, 2, 6, 0, tzinfo=UTC)
+_ss4502_cfg = _br_ec.EntryConfig.from_mapping({
+    "scenario_source": "external",
+    "scenario_currency_factor": 1.0,
+})
+_ss4502_vnd = _ss_4502._resolve_entity_price(
+    _ss4502_cfg,
+    "VND",
+    FakeState("2500", attributes={
+        "unit_of_measurement": "VND/kWh",
+        "raw_today": [{"start": _ss4502_t0.isoformat(), "value": 2500.0}],
+    }),
+    vat=1.0,
+    surcharge=0.0,
+    now=_ss4502_t0 + timedelta(minutes=5),
+    owner=None,
+)
+_ss4502_unitless = _ss_4502._resolve_entity_price(
+    _ss4502_cfg,
+    "VND",
+    FakeState("2500", attributes={
+        "raw_today": [{"start": _ss4502_t0.isoformat(), "value": 2500.0}],
+    }),
+    vat=1.0,
+    surcharge=0.0,
+    now=_ss4502_t0 + timedelta(minutes=5),
+    owner=None,
+)
+_ss4502_bad = _ss_4502._resolve_entity_price(
+    _ss4502_cfg,
+    "VND",
+    FakeState("1e300", attributes={
+        "unit_of_measurement": "VND/kWh",
+        "raw_today": [{"start": _ss4502_t0.isoformat(), "value": 1e300}],
+    }),
+    vat=1.0,
+    surcharge=0.0,
+    now=_ss4502_t0 + timedelta(minutes=5),
+    owner=None,
+)
+R.check(
+    "scenario_savings._resolve_entity_price keeps VND/kWh and unitless VND rows and drops 1e300 (#4502)",
+    _ss4502_vnd == (2500.0, "ok")
+    and _ss4502_unitless == (2500.0, "ok")
+    and _ss4502_bad == (None, "entity_unavailable"),
+    f"vnd={_ss4502_vnd!r} unitless={_ss4502_unitless!r} bad={_ss4502_bad!r}",
+)
+
 R.section("R12-SEAM-inputs-guards: post-conversion finiteness, zero-step grid, absent read_state text, recorded begin")
 from heatpump_optimizer import inputs as _ig_in  # noqa: E402
 
@@ -5173,6 +5224,78 @@ R.check("a settings reset keeps every supported setup's zones, tanks, plumbing a
         not _reset_moved, str(_reset_moved))
 
 
+<<<<<<< HEAD
+=======
+R.section("R12-SEAM-entry-config-F: the room record at a Home Assistant stop, and a reset's kept entity lists")
+from harness import FakeEntry as _st_entry  # noqa: E402
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP as _ST_STOP  # noqa: E402
+
+
+class _StOwner:
+    def __init__(self, entry_id):
+        self.hass, self.entry = FakeHass({}), _st_entry(entry_id=entry_id)
+
+
+async def _st_stop(rooms: int, failed_read: bool = False) -> tuple[int, int]:
+    """(rows on disk, stop listeners) after three closed half hours and Home Assistant's stop."""
+    owner, key = _StOwner(f"st_{rooms}"), f"heatpump_optimizer_st_{rooms}_room_history"
+    _rf_storage._DISK.pop(key, None)
+    readings = [_RfReading(f"climate.{i}", 20.0) for i in range(rooms)]
+    for k in range(4):
+        await _rf_rr.async_note_cycle(owner, _RF_T0 + timedelta(minutes=30 * k), readings, _rf_house)
+    if failed_read:
+        _rf_rr.record_of(owner).loaded = False
+    listeners = owner.hass.bus.listeners_for(_ST_STOP)
+    for listener in listeners:
+        await listener(None)
+    stored = _rf_storage._DISK.pop(key, None)
+    return (0 if stored is None else len(_rf_rh.loaded(_rf_json.loads(stored)).times)), len(listeners)
+
+
+_st_got = {name: _rf_aio.run(_st_stop(*args)) for name, args in {
+    "no room list": (0,), "one room": (1,), "several rooms": (3,), "record unread": (2, True)}.items()}
+R.check(
+    "Home Assistant's stop saves the closed rows the last save missed; no room list hooks nothing, an unread record saves nothing",
+    _st_got == {"no room list": (0, 0), "one room": (3, 1), "several rooms": (3, 1), "record unread": (0, 1)},
+    str(_st_got),
+)
+_st_reload = _StOwner("st_reload")
+_rf_aio.run(_rf_rr.async_note_cycle(_st_reload, _RF_T0, [_RfReading("climate.0", 20.0)], _rf_house))
+for _st_release in _st_reload.entry._on_unload:
+    _st_release()
+R.check("an unload drops the room record's stop listener, so reloads stack none",
+        not _st_reload.hass.bus.listeners_for(_ST_STOP))
+
+from heatpump_optimizer import entry_config as _st_ec  # noqa: E402
+_st_lists = {f.name: [f"sensor.{f.name}_1", f"sensor.{f.name}_2"] for f in dataclasses.fields(EntryConfig)
+             if f.metadata and f.metadata["parse"] is _st_ec._entities}
+_st_lost = {}
+for _st_two, _st_dhw, _st_wood in itertools.product((False, True), repeat=3):
+    _st_d, _st_o = _st_ec.factory_settings({}, {**_st_lists, "target_temperature": 23.0},
+                                           two_zone=_st_two, dhw=_st_dhw, wood=_st_wood)
+    if {k: _st_o.get(k) for k in _st_lists} != _st_lists or "target_temperature" in _st_o:
+        _st_lost[(_st_two, _st_dhw, _st_wood)] = sorted(set(_st_lists) - set(_st_o))
+R.check("a settings reset keeps every entity list, the pump's fault text included, and still drops a setting",
+        "heat_pump_fault_text_entities" in _st_lists and not _st_lost, str(_st_lost))
+
+
+from heatpump_optimizer import flow_lift as _sw_fl  # noqa: E402
+_sw_bad = ["12", "0.5", {"0": 1}, 7, None, ["1"], [True], [0.5, None], [0.5, float("nan")], [-0.1], [0.5, 1e9], (0.5,), [[0.5]]]
+_sw_got = {}
+for _sw_cls in (lambda: _sw_fl.ChargeOffset(20.0), _sw_fl.CouplingShare):
+    for _sw_value in [*_sw_bad, [0, 0.25, 1], [0.5] * 200, [2.0] + [0.5] * 200]:
+        _sw_new = _sw_cls()
+        _sw_new.samples = [0.75]
+        _sw_new.restore(_sw_value)
+        _sw_got.setdefault(type(_sw_new).__name__, []).append(_sw_new.samples)
+R.check("a stored sample window that is not a list of numbers in range reads empty, a good one whole up to its length (D7-s3-04)",
+        all(got[:len(_sw_bad)] == [[]] * len(_sw_bad) and got[len(_sw_bad):-1] == [[0.0, 0.25, 1.0], [0.5] * _sw_fl.CHARGE_OFFSET_WINDOW]
+            for got in _sw_got.values())
+        and _sw_got["ChargeOffset"][-1] == [0.5] * _sw_fl.CHARGE_OFFSET_WINDOW and _sw_got["CouplingShare"][-1] == [],
+        str({k: [len(x) for x in v] for k, v in _sw_got.items()}))
+
+
+>>>>>>> f563ce82d0
 import asyncio as _zg_asyncio  # noqa: E402
 import json as _zg_json  # noqa: E402
 import logging as _zg_logging  # noqa: E402
@@ -5456,6 +5579,7 @@ _zg_values = {k: [_zg_store.in_domain(_zg_table[f"zone_loss_{k}/*"], v) for v in
 R.check("a learned ratio is held to the lower floor's own range, and its count, anchor and sensor to theirs",
         _zg_values == {"ratios": [True, True, False, False, False], "samples": [True, True, False, False],
                        "anchors": [True, True, False], "entities": [True, True, False]}, str(_zg_values))
+<<<<<<< HEAD
 
 
 R.section("R12-SEAM-entry-config-F: the room record at a Home Assistant stop, and a reset's kept entity lists")
@@ -5525,6 +5649,8 @@ R.check("a stored sample window that is not a list of numbers in range reads emp
             for got in _sw_got.values())
         and _sw_got["ChargeOffset"][-1] == [0.5] * _sw_fl.CHARGE_OFFSET_WINDOW and _sw_got["CouplingShare"][-1] == [],
         str({k: [len(x) for x in v] for k, v in _sw_got.items()}))
+=======
+>>>>>>> f563ce82d0
 
 
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
