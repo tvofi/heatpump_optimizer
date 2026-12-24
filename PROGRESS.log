@@ -11,3 +11,4 @@
 1798119958 CKPT gate run alive, tests/run.sh still running snapshot 8b2ebb5f15c3
 1798121197 CKPT gate run alive, tests/run.sh still running snapshot 9ecb75519f56
 1798122325 CKPT gate run alive, tests/run.sh still running snapshot 1e0eb148ba2a
+1798123353 CKPT run.sh rc=1 (entities 1 mutant check, harness_headers 1 cpu bound); remaining steps running snapshot e1638d74adcc
