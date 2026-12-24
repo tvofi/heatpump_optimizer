@@ -9,7 +9,7 @@ Closes #4469
 
 This head answers the review of part 1 at 9c9b00685e9b1f83ad085cdbfec05ef31bd56132, its published head (`probe/pre-config-validation-p2-9c9b0068`, class-open), holds part 2 on top of it, and merges the stack that lands first. It replaces 9c9b0068 and 81c6c8d967de83b43a0621abf3d408024d26b23d; there is one head to land.
 
-**The merge.** c93e03691396e0f000bc952dcc8e27bdf169931a (`handoff/r12-merge2-regret-installs`: #4845, #4907, #4855, #4880, #4879) is merged into 81c6c8d9, and so is the repair of its one red check, `handoff/r12-fix-4909-whatif` (ab8f1d389fc66671e114f8e900fef658d35c85c5), which touches tests and ledger pins only. Then `handoff-wip/r12-stack-next` (740a5e5f5e578543ec35194c3b8c7b0c1f1e7742: main b3809bfe1ab7, #4908, the actuation step and #4909) is merged on top; only the import list of `coordinator.py` conflicted, and both sides' names are kept. In the first merge, three files conflicted, each resolved by union and read back line by line against both sides:
+**The merge.** c93e03691396e0f000bc952dcc8e27bdf169931a (`handoff/r12-merge2-regret-installs`: #4845, #4907, #4855, #4880, #4879) is merged into 81c6c8d9, and so is the repair of its one red check, `handoff/r12-fix-4909-whatif` (ab8f1d389fc66671e114f8e900fef658d35c85c5), which touches tests and ledger pins only. Then `handoff-wip/r12-stack-next` (740a5e5f5e578543ec35194c3b8c7b0c1f1e7742: main b3809bfe1ab7, #4908, the actuation step and #4909) is merged on top; only the import list of `coordinator.py` conflicted, and both sides' names are kept. Last, main 5d92b1e54c87464e1f6ac99a71db15af14b6568a (#4911) is merged, for a conflict in the import lines of `scenario_offer.py`; its two sides are joined, less a name nothing uses now. #4911's new check of the setup currency then read red, because its made-up sensors publish no prices and #4463 refuses such a sensor; the sensors now publish them, and its expectations are unchanged. That last commit is test-only, and the four scripts it can reach (`entities.py`, `doc_claims.py`, `class_ratchet.py`, `config_flow_steps.py`) were run again at the head. In the first merge, three files conflicted, each resolved by union and read back line by line against both sides:
 
 - `custom_components/heatpump_optimizer/coordinator.py`: the stack reads the grid fee and the PV export price through `InputReader`, and that stays. Its `_entity_price` moves to `inputs.reading_price`, so the form's check judges a chosen price with the cycle's own reader, not with a second one. The on/off hand-back joins the stack's `_async_hand_back`, so it also runs on a cycle that raised.
 - `custom_components/heatpump_optimizer/freq_control.py`: imports only; both sides' names are kept.
@@ -48,9 +48,9 @@ Behaviour changes a reader should know: an options save, a reauth or an `assign_
 
 ## Head
 
-7c95038979423020cb3c81a1c84deb7e11d97102
+2795465a56b4395555b04f5a347db167d0451546
 
-Measured 2026-12-24 11:22 UTC, merge base with main b3809bfe1ab79c8c7047722d811c40d2c723494a. "Part 1" below is its code, bd7517c84be16568fb63a1e9afcdf949fe93f579, "the stack" is 740a5e5f5e57. Figures of the finders' harnesses are the ones taken before this merge, at the heads each line or paragraph names.
+Measured 2026-12-24 12:39 UTC, merge base with main 5d92b1e54c87464e1f6ac99a71db15af14b6568a. "Part 1" below is its code, bd7517c84be16568fb63a1e9afcdf949fe93f579, "the stack" is 740a5e5f5e57. Figures of the finders' harnesses are the ones taken before this merge, at the heads each line or paragraph names.
 
 ## Mutation proof
 
@@ -98,12 +98,12 @@ Harnesses come from the finders' refs `r12pre/find/D10-k1`, `D1-k3`, `D17-k1`, `
 - Architecture score, beside the stack: dS +0.0017 IMPROVES, coord_footprint 2515 -> 2512: `python3 tools/audit/archscore/score.py --diff 740a5e5f5e57`
 - Structure, beside the stack: class_excess_loc 16146 -> 16085, max_class_loc 7296 -> 7279, module_excess_loc 21296 -> 21238, seam_cut_total 409 -> 408, recorded; none raised: `python3 tests/structure.py`
 - Class ratchet: no class above its record; N-restore-race, N-silent-zero and N-solve-recompute each read one below: `python3 tests/class_ratchet.py`
-- Scope beside the stack: MODE: SCOPED, 40 scripts run, 4 out: `python3 tests/closure.py select --diff 740a5e5f5e57`. 38 are green at this head, the other two are the next bullet's `stress.py` and `golden.py`, each run by its own command, four at a time, `harness_headers.py` alone; `golden.py` is `env_drift.py --all` in drift mode.
+- Scope beside the stack: MODE: SCOPED, 40 scripts run, 4 out: `python3 tests/closure.py select --diff 740a5e5f5e57`. 38 are green, at 059245e6e2bc or at this head, the other two are the next bullet's `stress.py` and `golden.py`, each run by its own command, four at a time, `harness_headers.py` alone; `golden.py` is `env_drift.py --all` in drift mode.
 - `stress.py` was not run on the merged head. At 328eb0f7d3fd, before the merge, 1 of its 136 checks was red: `light_new/winter` cost 57.7x this host's reference solve, against 55.0x, three times the cost recorded on another machine. The same run judged all 54 scenarios beside main on this host: none re-planned, no solver work grown, whole-solve CPU 0.973x at the median. This diff holds no solver module, and CI skips the script on it.
-- Goldens beside the stack: no drift, no claim: `python3 tests/env_drift.py --all 740a5e5f5e57` and `node tests/card_drift.mjs 740a5e5f5e57`.
+- Goldens beside main: no drift, no claim: `python3 tests/env_drift.py --all 5d92b1e54c87` and `node tests/card_drift.mjs 5d92b1e54c87`.
 - `tests/ha_floor_names.json` gains `AbortFlow` and `async_get_cached_translations` at 2025.6.0, from `python3 tests/ha_floor.py record` with its cache filled from the released source.
 - Audit scopes: D5 s2 held 4513 units against 4500, so `dev/audit/config/scopes.json` moves `tools/release/**` to the scope beside it, the two lines of `handoff/r12-fix-4843-scope` (69b4891c) byte for byte: `python3 tools/audit/check_scopes.py --repo .`
-- 51 ledger pins of rewritten lines are deleted, as `python3 tools/pr/ci_predict.py` asks.
+- 56 ledger pins of rewritten lines are deleted, as `python3 tools/pr/ci_predict.py` asks.
 
 ## Unpinned sites
 
