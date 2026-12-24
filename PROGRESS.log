@@ -28,3 +28,4 @@
 1798081293 CKPT finite_boundary rc=0 snapshot 17d5bfa4b580
 1798081300 CKPT DONE result published to ciproxy/4858-6edaf153: VERDICT: FAIL snapshot 664803709671
 1798081304 DONE VERDICT: FAIL
+1798082847 CKPT DONE result published to ciproxy/4858-6edaf153 at 448d5d2; VERDICT: FAIL (features.py check _bootstrap reproduces alone; golden passes alone) snapshot 2073e6648a93
