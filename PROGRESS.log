@@ -90,3 +90,4 @@
 1798113894 HB batch-b at f563ce82 breaches five structure rows itself (unmapped _store_admitted, dead level_floor_kw); its tip f452357c repairs them, so I merge f452357c, a descendant on the same ref, instead
 1798113968 HB alive
 1798114185 CKPT batch-b merged as 1032bc2b, both review points built; full verification running snapshot d51ec186bebe
+1798114573 HB alive
