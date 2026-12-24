@@ -2,3 +2,4 @@
 1798146920 CKPT pinfast rerun still running: waiting on done-pinfast snapshot 849002c6b45c
 1798148494 CKPT pinfast rerun still running (21:41): waiting on done-pinfast snapshot a8f43e515b77
 1798148684 CKPT DONE ciproxy/pinfast-bases-2566b9b8: VERDICT PASS on head 2566b9b8 (rerun after a first self-test FAIL) snapshot 8adab2c37cd1
+1798148688 DONE finished
