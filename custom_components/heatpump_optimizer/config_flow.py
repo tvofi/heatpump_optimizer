@@ -333,7 +333,7 @@ from .const import (
     CONF_TWO_ZONE_MODE, TWO_ZONE_MODES, TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF,
     CONF_DHW_ENABLED, CONF_BUILDING_PRESET_ENABLED, CONF_BUILDING_STRUCTURE, CONF_BUILDING_ERA,
     CONF_BUILDING_FOUNDATION, CONF_HEATED_AREA, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
-    DEFAULT_BUILDING_PRESET_ENABLED,
+    DEFAULT_BUILDING_PRESET_ENABLED, DEFAULT_HEATED_AREA,
     ROOM_SOURCE_KINDS, ROOM_SOURCE_KIND_NONE, ROOM_SOURCE_SLOTS, ROOM_SOURCE_ZONES, ROOM_SOURCE_ZONE_BOTH,
     CONF_ROOM_SOURCE_A_SURFACE_ENTITY, CONF_ROOM_SOURCE_A_POWER_ENTITY, CONF_ROOM_SOURCE_A_FLAG_ENTITY,
     CONF_ROOM_SOURCE_B_SURFACE_ENTITY, CONF_ROOM_SOURCE_B_POWER_ENTITY, CONF_ROOM_SOURCE_B_FLAG_ENTITY,
@@ -1124,7 +1124,14 @@ def _default_location(hass: HomeAssistant, current: dict[str, Any]) -> dict[str,
 
 
 #: What the questionnaire shows for an unanswered question.
-_QUESTIONNAIRE_DEFAULTS: Final = quick_setup.QUESTIONNAIRE_DEFAULTS
+_QUESTIONNAIRE_DEFAULTS: Final[dict[str, Any]] = {
+    CONF_BUILDING_STRUCTURE: presets.STRUCTURE_TIMBER_SLAB,
+    CONF_BUILDING_ERA: presets.ERA_1980_2005,
+    CONF_BUILDING_FOUNDATION: presets.FOUNDATION_NONE,
+    CONF_HEATED_AREA: DEFAULT_HEATED_AREA,
+    CONF_UPPER_EMITTER: presets.EMITTER_RADIATORS,
+    CONF_LOWER_EMITTER: presets.EMITTER_FLOOR,
+}
 
 
 def _questionnaire_fields(
@@ -1192,13 +1199,9 @@ def _quick_setup_schema(
     is suggested back rather than shown empty (#1258).
 
     ``suggest_stored`` is the Configure page's arm (#1273): the five questions
-    suggest the entry's OWN answers and carry no ``default``. A default is
-    refilled by voluptuous for a key a bare post left out — the nightly walk
-    posts nothing but the after-save choice — and a refilled shipped default
-    is an answer nobody gave, which re-derived real entries at the shipped
-    answers and flipped their two-zone mode off. A suggested value pre-fills
-    the form the same way and lets an absent key stay absent, which is what
-    lets the handler tell "untouched" from "answered".
+    suggest ``quick_setup.suggested_answers`` and carry no ``default``, which
+    voluptuous would refill for a key a bare post left out: an answer nobody
+    gave. An absent key stays absent, which ``quick_setup.reanswer`` reads.
     """
     questions = dict.fromkeys(quick_setup.FIELD_QUESTIONS)
     if suggest_stored:
@@ -3615,13 +3618,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         """The quick-setup questions over an existing entry (#1258).
 
         The page the initial flow shows after its second screen, through the
-        same mapping (``quick_setup.derive``) onto the entry's existing option
-        keys, under ``_save_or_menu``'s omission rules -- but for a changed
-        tank answer, whose stored value can be the shipped default (D17-s1-04).
-
-        The questions are suggested, never defaulted (#1273): each suggests
-        the entry's own answer, else the shipped default, and a submission
-        that says nothing the page did not already say writes nothing.
+        same mapping onto the entry's existing option keys. What a submit
+        writes, and when it writes nothing, is ``quick_setup.reanswer``'s.
 
         The device pre-fill does not run here: the entry's entity slots are
         already answered, so it could only suggest over deliberate
@@ -3632,7 +3630,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             # before the answers reach the mapping and handed back to the save.
             answers = {key: value for key, value in user_input.items() if key != CONF_AFTER_SAVE}
             routing = {key: value for key, value in user_input.items() if key == CONF_AFTER_SAVE}
-            if (written := quick_setup.reanswer(answers, self._current, _same_setting)) is not None:
+            if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, _same_setting)) is not None:
                 derived, answered = written
                 return await self._save_or_menu({**derived, **routing}, answered=answered)
             if routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:

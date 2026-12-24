@@ -98,16 +98,6 @@ FIELD_QUESTIONS: Final = (
     FIELD_WOOD_BUFFER_TANK,
 )
 
-#: The building questionnaire's shipped answers, asked beside the five.
-QUESTIONNAIRE_DEFAULTS: Final[dict[str, Any]] = {
-    CONF_BUILDING_STRUCTURE: presets.STRUCTURE_TIMBER_SLAB,
-    CONF_BUILDING_ERA: presets.ERA_1980_2005,
-    CONF_BUILDING_FOUNDATION: presets.FOUNDATION_NONE,
-    CONF_HEATED_AREA: DEFAULT_HEATED_AREA,
-    CONF_UPPER_EMITTER: presets.EMITTER_RADIATORS,
-    CONF_LOWER_EMITTER: presets.EMITTER_FLOOR,
-}
-
 #: The wood tank's probe pickers, asked beside its question.
 WOOD_PROBES: Final = (CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)
 
@@ -228,27 +218,31 @@ def _wood_tank_keys(
     return written
 
 
-def _shown(current: Mapping[str, Any]) -> dict[str, Any]:
+def _shown(current: Mapping[str, Any], questionnaire: Mapping[str, Any]) -> dict[str, Any]:
     """Every value the Configure page suggests over ``current``."""
     return {
         **suggested_answers(current),
-        **{key: current.get(key, default) for key, default in QUESTIONNAIRE_DEFAULTS.items()},
+        **{key: current.get(key, default) for key, default in questionnaire.items()},
         **{key: current[key] for key in WOOD_PROBES if current.get(key)},
     }
 
 
 def reanswer(
-    submitted: Mapping[str, Any], current: Mapping[str, Any], same: Callable[[Any, Any], bool]
+    submitted: Mapping[str, Any],
+    current: Mapping[str, Any],
+    questionnaire: Mapping[str, Any],
+    same: Callable[[Any, Any], bool],
 ) -> tuple[dict[str, Any], dict[str, Any]] | None:
     """What a submit of the Configure page writes over ``current``: the derived
     keys, and the changed answers to store as given (:func:`changed_answers`).
 
+    ``questionnaire`` is the building questions' shipped answers.
     ``None`` when the submit says nothing the page did not already suggest
     (#1273), judged by ``same``: an untouched page writes nothing. A field a
     bare post leaves out is unchanged, but a probe missing from a post that
     answers a question is one the user cleared.
     """
-    shown = _shown(current)
+    shown = _shown(current, questionnaire)
     answered = any(field in submitted for field in FIELD_QUESTIONS)
     cleared = {key for key in WOOD_PROBES if answered and not submitted.get(key)}
     answers = {key: value for key, value in {**shown, **submitted}.items() if key not in cleared}
