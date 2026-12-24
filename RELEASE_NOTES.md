@@ -1,3 +1,27 @@
+## v11.0.6
+
+**Fixes for how your plant settings, times, modes, prices and sensors are read.**
+
+**If an automation or template compares these sensor values, update it.** Predictive Optimization Insight reports "no_forecast" instead of "no forecast". Second Heat Source Status reports "availability_unknown" instead of "unknown". Pump Duty Step reports "unmeasured" instead of "unknown".
+
+**The price source, Tibber token and weather forecast are now changed under Reconfigure**, not on the Sensors and entities page. Your stored settings are moved there automatically when the integration starts (config entry 1.2 to 1.3); you do not need to enter them again.
+
+Nothing else needs doing.
+
+### Integration changes
+
+- #4852 Plant setup: features, weather curves, learning and sensor suggestions now follow the plant you have configured, for example two heating zones, hot water, or a pump that can only be switched on and off.
+- #4808 Times and dates: stored and incoming times are read the same way everywhere, including across the summer-time changes, and absurd values no longer cause errors.
+- #4853 Settings: each stored setting is read in one way everywhere, a damaged choice no longer stops the integration from starting, a settings reset keeps your sensor choices and tank set-up, and a climate entity used as the on/off switch is read and restored correctly around a block.
+- #4842 Money and second heat source: savings scenarios use the right units and flag a currency mismatch, and the comparison with a second heat source prices the pump the same way the rest of the plan does.
+- #4857 Modes: away, holiday, comfort and manual each keep their own temperature limits, the return from away aims at the comfort level for the time you come home, and manual pins now act in comfort and boost modes too.
+- #4851 Sensors: names, icons, categories and values match what each entity reports, and the device is named after your setup's name. Entity IDs do not change.
+- #4897 Saved learning: a stored file that cannot be read is no longer overwritten, damaged entries are dropped with a warning instead of stopping setup, and a factory reset is refused while stored learning cannot be read.
+
+### CI, governance, and tooling
+
+- Tooling, audit and record work with no change to the integration: #4779, #4780, #4782, #4814, #4830, #4831, #4834, #4839, #4840, #4841, #4844, #4846, #4848, #4850, #4856, #4861, #4863, #4864, #4865, #4866, #4868, #4869, #4873, #4874, #4875, #4877, #4881, #4882, #4883, #4884, #4886, #4889, #4890, #4891, #4893, #4894, #4895, #4900.
+
 ## v11.0.5
 
 **Fixes for notifications, services, repairs and unusable input values (12 merges since v11.0.4).**

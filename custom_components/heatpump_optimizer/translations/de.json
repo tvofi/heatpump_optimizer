@@ -583,7 +583,7 @@
       "message": "Die Optimierung wurde für {entry_ids} nicht ausgeführt: Es waren weniger als vier Strompreisintervalle verfügbar"
     },
     "factory_reset_not_applied": {
-      "message": "Das Zurücksetzen auf Werkseinstellungen von {entry_id} wurde nicht durchgeführt: Home Assistant hat das Entladen des Eintrags verweigert; Einstellungen und Gelerntes sind unverändert, gespeichert wurde nur der Rückgängig-Schnappschuss, den das Zurücksetzen zuerst anlegt"
+      "message": "Das Zurücksetzen auf Werkseinstellungen von {entry_id} wurde nicht durchgeführt: Home Assistant hat das Entladen des Eintrags verweigert, oder gespeichertes Gelerntes konnte nicht gelesen werden (das Protokoll nennt die Datei); Einstellungen und Gelerntes sind unverändert"
     },
     "run_optimization_solve_failed": {
       "message": "Die Optimierung wurde für {entry_ids} nicht ausgeführt: Die Berechnung ist fehlgeschlagen; der Fehler steht im Protokoll der Integration"
@@ -2218,7 +2218,7 @@
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",
       "factory_reset_not_loaded": "Die Integration läuft nicht, daher gibt es nichts zurückzusetzen. Behebe, was sie gestoppt hat, und versuche es dann erneut.",
-      "factory_reset_not_applied": "Nicht angewendet: Home Assistant hat das Entladen der Integration verweigert, daher wurde nichts geändert. Versuche es erneut oder starte zuerst Home Assistant neu."
+      "factory_reset_not_applied": "Nicht angewendet: Home Assistant hat das Entladen der Integration verweigert, oder gespeichertes Gelerntes konnte nicht gelesen werden (das Protokoll nennt die Datei), daher wurde nichts geändert. Versuche es erneut oder starte zuerst Home Assistant neu."
     }
   },
   "selector": {

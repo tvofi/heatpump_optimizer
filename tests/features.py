@@ -20190,7 +20190,7 @@ class _FuseStore:
         _persist_payload.clear()
         _persist_payload.update(data)
 
-    async def async_load(self):
+    async def async_peek(self):
         return dict(_persist_payload)
 
     async def async_wait_for_read(self) -> None:
@@ -20222,7 +20222,7 @@ R.check(
 
 
 class _OldLed:
-    async def async_load(self):
+    async def async_peek(self):
         return {"ledger": {"months": {}}}
 
 
