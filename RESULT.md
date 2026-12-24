@@ -16,7 +16,7 @@ policy_lint rc=0 (78 s, logs/007.log)
 structure rc=0 (66 s, logs/008.log)
 class_ratchet rc=0 (102 s, logs/009.log)
 run.sh rc=1 (8825 s, logs/010.log)
-features: NOT RUN to its end yet: running for 6 min, last line: ok   a cap tile reads the steady figure and nothing else: an answer without it is no figure, never the settled one; a degree tile still reads the held one
+features: NOT RUN to its end yet: running for 9 min, last line: ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
 features_actuation: NOT RUN
 features_cycle: NOT RUN
 features_dhw: NOT RUN
