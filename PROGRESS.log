@@ -3,3 +3,4 @@
 1798084508 HB step 1 running: class_ratchet rc=0, entities.py running
 1798085076 HB step 1 still running (entities.py), step 2 queued
 1798085642 HB entities.py still running at 22 min; no failure seen
+1798086207 HB step 3 (run.sh) running; steps 1-2 rc=0
