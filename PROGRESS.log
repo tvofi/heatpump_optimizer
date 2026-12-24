@@ -24,3 +24,4 @@
 1798089162 CKPT ran selftest:field-coverage rc=0 snapshot 1dd5188c6e92
 1798089166 CKPT ran selftest:comment-poster rc=0 snapshot 1d9196944812
 1798089172 CKPT ran selftest:push-script-decisions rc=0 snapshot 435369a9e8bf
+1798089225 CKPT ran selftest:app-push rc=0 snapshot f4a4e203d58f
