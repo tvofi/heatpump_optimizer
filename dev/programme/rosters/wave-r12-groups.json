@@ -1770,11 +1770,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "18316ac139aae34ba22847e37cf577de8c60dd02",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "fixer job fix-actuation-lifecycle claimed; base batch C merged with actuation-release-F 15307de9",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
    },
    "prework": {
@@ -2167,11 +2167,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "handoff",
     "branch": null,
-    "commit": null,
+    "commit": "ea9f52cb1c7e313eb499221595ceb0de757918df",
     "last_step": null,
-    "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "reviewed merge at ea9f52cb; waits for its batch",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
    },
    "prework": {
@@ -8843,7 +8843,8 @@
     "Mutation survivors in this group's files, each read at main 0bd38e01 (site = function, mutation, site hash). This entry replaces the bare list from ed93672c. TEST OWED:  dhw_learning.py:<module> CONST b8859417 -- one observed draw moves its hour by 12 % towards the reading (DHW_PROFILE_EWMA_ALPHA). dhw_schedule.py:overlap_fraction CLAMP_DROP 074236ef -- an interval over midnight counts the window after it: 23 to 25 with a window 0 to 1 is 0.5; the mutant gives 0.0 (driven). external_heat.py:ExternalHeatDetector.forecast_free_heat CLAMP_DROP 898d8372 -- the step that exhausts the tank's energy still gets the remainder, so the promised kWh add up to the tank's; the mutant drops it (driven). power_guard.py:project_window_mean CLAMP_DROP 792d45f8 -- a window length of 0 answers the current draw and does not raise; the mutant divides by zero (driven). pump_schedule.py:space_pump_should_run CMP_BOUND af86f618 -- a zone exactly at floor plus margin lets the pump stop. pump_signals.py:read CMP_BOUND 3a326f30 -- a last good mode exactly MODE_LAST_GOOD_MAX_AGE_MINUTES (180) old is still used. pv.py:forecast_production_kw GUARD_OFF 6e3ed97d -- a disabled PV config with a peak power produces 0; the existing check uses a peak of 0, which reads 0 either way. EQUIVALENT, to be recorded under survivor_triage with this reason:  dhw_learning.py:DhwProfileLearner.pattern_for GUARD_OFF 9d847e0f -- at weight 0 the blend is the pooled profile, and normalising an already normalised profile returns it unchanged (driven on 200 profiles, shift 0.0); every writer normalises. external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 0f2b21e6 -- at a budget of exactly 0 the later steps are capped to 0 and the output starts as zeros (driven). grid_fee.py:<module> CONST 731fc6ea -- CATALOG_VERSION is read by one debug log line only. tariff.py:PeakTracker.observe CMP_BOUND 74e2bb7d -- at a duration of 0 the mutant adds 0 to both sums; the power is checked finite on entry. thermal_model.py:ThermalModel.simulate_step GUARD_OFF bf9c0638 -- one sub-step through the loop runs the same step with the same cached terms; 400 random single-zone steps are identical (driven). The guard is a shortcut. wood_fuel.py:detected_wood_slots GUARD_OFF df0ba9d0 -- with no timestamps the loop runs 0 times and the result is the same empty list (driven).",
     "From R12-SEAM-money-settlement, moved with #4700: From #4842's review and body (R12-SEAM-money-scenario-hybrid, merged; it says Refs #4700, not Closes): the older unpinned mutation sites of #4700's modules are owed here with #4700. R12-NZONE-CYCLE-SURFACE edits room_source.py later, so pin that module's sites before it, or move them there by name before closing #4700. Drivers already tried, which leave every remaining site alive: tests/features_surface.py for scenario_savings, and with tests/config_flow_steps.py for scenario_offer and room_source. List the sites at your own base with `mutation_table.unpinned_sites` over `inventory()` in tests/mutation_table.py; no count is given here because it moves with main. Each gets a killing check and a pin, or a triage row under tests/mutation_ledger/survivor_triage/. #4700 closes when none of these modules holds an unpinned site.",
     "Mutation survivor of run 51476353030, dhw_learning.py:DhwProfileLearner.apply_payload GUARD_OFF c7a29902: kill it with a test in this group: a snapshot whose hourly_profile is absent or not a 24-item list leaves hourly_profile unchanged, publishes no dhw_hourly_draw_pattern and does not raise (null: a 24-item list restores it).",
-    "From R12-SEAM-test-barriers (7ed69ac4 builds none): D3-s3-02 (22 mutation sites), D9-s3-03 (tests/stress.py), and D3-s3-03 as a check: it looks cured on main; run its two mutants (1500 Wh read as 1.5 kWh, 68 F read as 20 C) and close it with that number."
+    "From R12-SEAM-test-barriers (7ed69ac4 builds none): D3-s3-02 (22 mutation sites), D9-s3-03 (tests/stress.py), and D3-s3-03 as a check: it looks cured on main; run its two mutants (1500 Wh read as 1.5 kWh, 68 F read as 20 C) and close it with that number.",
+    "The survivor_triage row that marks boost.py:325 CMP_BOUND 78bb1ce3 as equivalent is outdated since d8a5e4978a (that branch now also sets held_to_length). tests/features_actuation.py kills it, check \"#4481 (control): an honest stamp is restored without a write; an ahead one is written back\": red 3 of 3 mutated, green 2 of 2 unchanged at a0fcecb3. Replace the triage row by a killed_by row."
    ],
    "wave": 12,
    "resume": {
@@ -9174,11 +9175,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "design",
     "branch": null,
-    "commit": null,
+    "commit": "18316ac139aae34ba22847e37cf577de8c60dd02",
     "last_step": null,
-    "next_step": "designer.md first (pipelined behind predecessors), then design review and fixer when after edges have merged (revision 7)",
+    "next_step": "design held by the local designer seat aa6518b50e56b0732 on design/r12-nzone-cycle-surface (base nzone-solver 8c4cc058 merged with b8a33ef9); reviewer a643808078aa42831",
     "note": "revision 7: Stage A (Zone groups), owner ruling 2026-12-21, Stage-B-ready for Round 13 (One zone per room)"
    }
   },
@@ -9991,11 +9992,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "18316ac139aae34ba22847e37cf577de8c60dd02",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "fixer queued as q12 job fix-money-tariff-f, stacked on batch C",
     "pr": null,
     "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-SEAM-config-flow-input, R12-SEAM-config-validation, R12-TEXT-product-strings, R12-TEXT-docs-setup, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CONFIG-FLOW, R12-MOVE-M3-DUPLICATION): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
@@ -10366,11 +10367,11 @@
    "carry": [],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "18316ac139aae34ba22847e37cf577de8c60dd02",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "fixer queued as q12 job fix-eval-regret-installs-f, stacked on batch C",
     "pr": null,
     "note": "plan source: plan/r12 revision 13; overlap admitted (R12-NZONE-CYCLE-SURFACE): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
