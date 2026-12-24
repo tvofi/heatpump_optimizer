@@ -4,6 +4,11 @@
     "old": "            if metered:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/ledger.py:MonthlyLedger.add_savings_settlement CLAMP_DROP 564f4de6": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        actual = drawn(over, export_price, float(actual_kwh) / max(float(dt), 1e-9))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`actual = drawn(over, export_price, float(actual_kwh) / (float(dt)))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/ledger.py:SettledPart.priced RETURN_DEL ba38d812": {
     "killed_by": "tests/typing_ruler.py",
     "old": "        return tuple((p.hours, of(p), p.surplus) for p in self.pieces)",
@@ -13,6 +18,16 @@
     "killed_by": "tests/features_cycle.py",
     "old": "    if spot is None and (known := reads.spots([start])):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:book_metered GUARD_OFF 213ec32c": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if resistive_line:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/ledger.py:interval_parts GUARD_OFF a6eeb2f1": {
+    "killed_by": "tests/features_surface.py",
+    "old": "    if len(parts) == 1:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
   },
   "custom_components/heatpump_optimizer/optimizer.py:classify_space_steps GUARD_OFF 49416791": {
     "killed_by": "tests/guard_pins.py",
