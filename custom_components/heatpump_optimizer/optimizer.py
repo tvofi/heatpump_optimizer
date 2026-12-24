@@ -1841,10 +1841,8 @@ def _multi_start_minimize(
     Scoring ranks the candidates; each is then refined, all side by side
     (``lockstep``), and the cross-candidate minimum ships.
 
-    The one-entry memo (#288) holds the last scalar value computed at an
-    ``x``, so scoring a point scipy last evaluated re-evaluates nothing on
-    the unbatched path. ``args`` is fixed for this call, so the key is ``x``
-    alone.
+    The one-entry memo (#288) holds the last scalar value, so scoring a point scipy last
+    evaluated re-evaluates nothing unbatched. ``args`` is fixed here: the key is ``x``.
     """
     # A caller's continuation moves its starts under this call's own
     # iteration budget, so a cut budget reaches it too (R9-F2.1).

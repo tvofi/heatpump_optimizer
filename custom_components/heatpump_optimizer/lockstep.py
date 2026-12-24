@@ -10,6 +10,7 @@ batches are evaluated in the caller's thread. No result depends on timing.
 from __future__ import annotations
 
 import contextvars
+import queue
 import threading
 import time
 from collections.abc import Callable, Sequence
@@ -35,7 +36,8 @@ class _Lane:
     """One run: its thread, the batch it waits for, and how it ended."""
 
     def __init__(self, work: Callable[[], Any]) -> None:
-        self.go, self.back = threading.Semaphore(0), threading.Semaphore(0)
+        self.go: queue.SimpleQueue[None] = queue.SimpleQueue()
+        self.back: queue.SimpleQueue[None] = queue.SimpleQueue()
         self.asked: tuple[Batch, np.ndarray, tuple[Any, ...]] | None = None
         self.answer: Any = None
         self.outcome: Any = None
@@ -44,19 +46,19 @@ class _Lane:
         self.thread = threading.Thread(target=context.run, args=(self._run, work), daemon=True)
 
     def _run(self, work: Callable[[], Any]) -> None:
-        self.go.acquire()
+        self.go.get()
         try:
             if not isinstance(self.answer, _Stopped):
                 self.outcome = work()
         except BaseException as err:  # noqa: BLE001 - handed to the caller, who decides
             self.outcome = err
         self.ended = True
-        self.back.release()
+        self.back.put(None)
 
     def proceed(self) -> None:
         """Run until the next batch it asks for, or its end."""
-        self.go.release()
-        self.back.acquire()
+        self.go.put(None)
+        self.back.get()
 
     def stop(self) -> None:
         """End the run where it stands, and its thread."""
@@ -70,8 +72,8 @@ class _Lane:
     def ask(self, batch: Batch, rows: np.ndarray, args: tuple[Any, ...]) -> np.ndarray:
         """From the lane's own thread: hand over a batch and wait for its values."""
         self.asked = (batch, rows, args)
-        self.back.release()
-        self.go.acquire()
+        self.back.put(None)
+        self.go.get()
         if isinstance(self.answer, BaseException):
             raise self.answer
         values: np.ndarray = self.answer
@@ -95,6 +97,25 @@ def _evaluate(lanes: Sequence[_Lane]) -> None:
         lane.answer = own
 
 
+def _drive(lanes: list[_Lane]) -> None:
+    """Let every started lane run to its end, a round of batches at a time."""
+    running, left = lanes, len(lanes)
+    while running:
+        for lane in running:
+            lane.proceed()
+            if lane.ended:
+                left -= 1
+                if left:
+                    time.sleep(PAUSE_S)
+        running = [lane for lane in running if not lane.ended]
+        groups: dict[tuple[int, ...], list[_Lane]] = {}
+        for lane in running:
+            batch, _, args = lane.asked  # type: ignore[misc]
+            groups.setdefault((id(batch), *map(id, args)), []).append(lane)
+        for group in groups.values():
+            _evaluate(group)
+
+
 def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None]], Any]]) -> list[Any]:
     """Each work's result, or the exception it raised, in order.
 
@@ -116,21 +137,7 @@ def run_together(works: Sequence[Callable[[Callable[[Batch | None], Batch | None
         for index, work in enumerate(works):
             lanes.append(_Lane(partial(work, shares(index))))
             lanes[index].thread.start()
-        running, left = lanes, len(lanes)
-        while running:
-            for lane in running:
-                lane.proceed()
-                if lane.ended:
-                    left -= 1
-                    if left:
-                        time.sleep(PAUSE_S)
-            running = [lane for lane in running if not lane.ended]
-            groups: dict[tuple[int, ...], list[_Lane]] = {}
-            for lane in running:
-                batch, _, args = lane.asked  # type: ignore[misc]
-                groups.setdefault((id(batch), *map(id, args)), []).append(lane)
-            for group in groups.values():
-                _evaluate(group)
+        _drive(lanes)
     finally:  # an interrupted caller leaves no thread behind
         for lane in lanes:
             lane.stop()

@@ -74467,6 +74467,7 @@ R.check(
 # bit -- the fusion is value-neutral, because a batched row is the scalar
 # objective (the batched simulation's contract, #97).
 import contextlib as _r10s_ctx  # noqa: E402
+from threading import get_ident as _r10s_thread  # noqa: E402
 from unittest import mock as _r10s_mock  # noqa: E402
 
 from profiles import house as _r10s_house, prices as _r10s_prices  # noqa: E402
@@ -74535,12 +74536,12 @@ def _r10s_solve(run=None):
 
     def traj(self, *a, **k):
         for rec in live:
-            rec["scalar"] += 1
+            rec["scalar"] += rec["thread"] == _r10s_thread()  # runs overlap, one thread each
         return real_traj(self, *a, **k)
 
     def sm(fun, x0, *a, **kw):
         rec = {
-            "jac": kw.get("jac") is not None, "scalar": 0,
+            "jac": kw.get("jac") is not None, "scalar": 0, "thread": _r10s_thread(),
             "kind": ("continuation" if opt._floor_l1_scale != 1.0
                      else "committed" if committing else "multi-start"),
         }
@@ -74549,7 +74550,7 @@ def _r10s_solve(run=None):
         try:
             return real_sm(fun, x0, *a, **kw)
         finally:
-            live.remove(rec)
+            live[:] = [r for r in live if r is not rec]
 
     with _r10s_mock.patch.object(_r10s_optmod, "_scoped_minimize", sm), \
             _r10s_mock.patch.object(_r10s_optmod, "_commit_runs", commit), \
