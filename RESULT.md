@@ -7,9 +7,9 @@ merge: origin/main merged cleanly
 cmd: structure.py rc=0
 cmd: policy_lint rc=0
 cmd: brief_lint rc=0
-cmd: closure.py no-copies rc=2
-FAIL: closure.py no-copies rc=2
-
-TERM: interrupted before end
-steps finished:  install-merge-driver structure.py policy_lint brief_lint closure.py no-copies
-VERDICT: FAIL
+cmd: closure.py no-copies rc=0
+cmd: run.sh GATE_SCOPE=auto rc=0
+cmd: stress.py rc=0
+cmd: mutation_table --base main --max 0 rc=0
+steps finished:  install-merge-driver structure.py policy_lint brief_lint closure.py no-copies run.sh GATE_SCOPE=auto stress.py mutation_table --base main --max 0
+VERDICT: PASS
