@@ -15,3 +15,4 @@
 1798073168 CKPT published partial result to ciproxy/main-47d1ccda-i-r2 per orchestrator NOTE
 1798073180 CKPT published partial result to ciproxy/main-47d1ccda-i-r2 per orchestrator NOTE snapshot 61351cc441ae
 1798073765 HB alive
+1798074261 CKPT final RESULT published to ciproxy/main-47d1ccda-i-r2: 138 run, 1 failed (prepr 6b, also red at v11.0.5), 7 skipped; VERDICT FAIL snapshot 705775a8e4c5
