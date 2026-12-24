@@ -3666,7 +3666,7 @@ def _mf_floor_gaps(opt, plan, state):
         low = 16.0 if state.active and (until is None or when < until) else 19.0
         share = min(1.0, max(0.0, (kw - p.min_electrical_power) / (p.max_electrical_power - p.min_electrical_power)))
         rows = [plan.optimal_setpoints] + ([plan.upper_setpoints, plan.lower_setpoints] if p.two_zone_enabled else [])
-        if any(abs(row[i] - (low + share * (opt.config.max_temp - low))) > 0.051 for row in rows):
+        if any(row[i] != round(low + share * (opt.config.max_temp - low), 1) for row in rows):
             bad.append((i, low, kw, [row[i] for row in rows]))
     return bad
 

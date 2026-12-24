@@ -262,7 +262,7 @@ def tile_base(record: Any, overrides: Mapping[str, float]) -> Any:
     if not band or "target_temp" not in overrides:
         return record
     step = overrides["target_temp"] - record.config.target_temp
-    moved = {key: round(value + step, 1) for key, value in band.items() if key in overrides}
+    moved = {key: value + step for key, value in band.items() if key in overrides}
     return replace(record, config=replace(record.config, away_band={**band, **moved}))
 
 
