@@ -16,3 +16,4 @@
 1798077985 CKPT policy-lint done rc=0 snapshot 8b575da479bd
 1798078124 CKPT brief-lint done rc=0 snapshot 985264dc2adb
 1798078139 CKPT closure-no-copies done rc=0 snapshot f0950e4b68e9
+1798078148 CKPT mutation-table done rc=0 snapshot 0121440048b4
