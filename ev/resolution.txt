@@ -1,0 +1,20 @@
+Merge origin/main (#4872) into R12-SEAM-actuation-release
+
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/coordinator.py
+index 2602494f32..8355e1bf2c 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -6046,12 +6046,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         except Exception as err:
+             _fail_update_held(err)
+         finally:
+-<<<<<<< 060eeb51f2 (audit scopes: D5 seat s10 takes tools/release/** from s2, which this group's checks put over the 4500-unit cap (#4854))
+-            self._refresh_task = None
+             if not (actuated or self._entry_released):  # failed read still hands back (#4398)
+                 await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
+-=======
+->>>>>>> 9f4fa043ef (Merge pull request #4903 from tvofi/docs/r12-owner-rulings)
+             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
+                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
+             self._refresh_task = None

@@ -1,0 +1,11 @@
+  ok   the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)
+  ok   a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)
+  ok   #4398 (D16-k1-1): a cycle failing in its reads under the update-failure hold, the plan stale, returns the supply switch to on and the frequency and valve to their pre-write readings 70 and 22, one write each
+  ok   #4398 (D16-k3-1): a cycle failing in its reads with UpdateFailed (the price latch), the plan stale, hands back the same three writes
+  ok   #4398 null control: the same failing cycle on a fresh plan (solved five minutes ago) writes nothing to the four entities and the supply stays off
+  ok   #4398 null control: the same failing cycle, the plan stale, on an entry already released (a reload or unload mid-cycle) writes nothing to the four entities: the instance that replaced it owns them
+  ok   #4398: a cycle runs the hand-back exactly once, from its actuation where that ran and from the finally where the plan overlay raised before it
+  ok   #4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null control: False on a fresh one
+  ok   #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing
+ALL 10 FEATURE CHECKS (CYCLE SEAM) PASSED
