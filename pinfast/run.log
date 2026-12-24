@@ -37,3 +37,6 @@
 16:41:43 unchanged tests/features.py: rc=0 failed=0 1426s
 16:42:36 harmless comment under tests/features.py: LIVES 1448s
 16:42:36 1 site(s) not killed by the first drivers; the rest of the table's drivers follow
+16:44:06 unchanged tests/structure.py: rc=0 failed=0 38s
+16:44:47 harmless comment under tests/structure.py: LIVES 41s
+16:44:47 KILLED custom_components/heatpump_optimizer/repairs.py:164 GUARD_OFF by tests/structure.py (41s): unloaded_package_imports 1 > 0 (+1)

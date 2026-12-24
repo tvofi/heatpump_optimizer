@@ -1,1 +1,7 @@
-{}
+{
+  "custom_components/heatpump_optimizer/repairs.py:async_create_fix_flow GUARD_OFF 18acf7e6": {
+    "killed_by": "tests/structure.py",
+    "old": "    if issue_id == ISSUE_SPACE:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

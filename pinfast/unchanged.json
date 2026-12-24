@@ -77,6 +77,12 @@
   "seconds": 1.4,
   "harmless": "not needed"
  },
+ "tests/structure.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 37.9,
+  "harmless": "LIVES"
+ },
  "tests/typing_ruler.py": {
   "rc": 0,
   "failed": 0,
