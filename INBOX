@@ -1,2 +1,3 @@
 1 1798069249 NOTE ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub:custom_components:tests`; without it homeassistant is missing. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 2 1798072559 NOTE Publish your CURRENT result now to refs/heads/ciproxy/main-47d1ccda-i-r2 (what finished, what has not), and push your final RESULT.md to that same ref; do not push to the old ref again if it is refused as non-fast-forward.
+3 1798077314 STOP
