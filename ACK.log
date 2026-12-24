@@ -1,0 +1,1 @@
+ack 1 1798076771 NOTE Besides your listed commands also run: coverage as ci.yml's coverage job runs it; the instrument self-tests the diff selects (governance / instrument-self-tests); GOLDEN_MODE=drift for run.sh; tests/finite_boundary.py last with PYTHONPATH=tests/hastub:custom_components:tests. Split in the background so no part is left out; any NOT RUN step means no PASS.
