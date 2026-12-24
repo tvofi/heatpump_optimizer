@@ -69,11 +69,11 @@ PLANNED COMMANDS (rc or status):
  58 PASS rc=0 Show the cloud dispatcher refusing its own fixtures
  59 PASS rc=0 Show the cloud relay refusing its own fixtures
  60 PASS rc=0 Show the obligations ledger refusing its own fixtures
- 61 NOT RUN
- 62 NOT RUN
- 63 NOT RUN
- 64 NOT RUN
- 65 NOT RUN
+ 61 PASS rc=0 Show the post-merge record line refusing its own fixtures
+ 62 PASS rc=0 Show the post-merge bookkeeping refusing its own fixtures
+ 63 PASS rc=0 Show the roster queue runner refusing its own fixtures
+ 64 PASS rc=0 Show the owed-line reader refusing a stale board and a lapsed acknowledgement
+ 65 PASS rc=0 Show the topic grammar refusing a bare number and a prefix as family members
  66 NOT RUN
  67 NOT RUN
  68 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 60 of 132 (through step 60)
+STEPS RUN: 65 of 132 (through step 65)
