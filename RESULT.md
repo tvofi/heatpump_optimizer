@@ -1,4 +1,3 @@
-VERDICT: INCOMPLETE
 head=2d9479b74e15db7a5bca0523d4694e53dc01b3b5
 target=2d9479b74e15db7a5bca0523d4694e53dc01b3b5
 main=29be5a78490e575a46c17cc2798f3d868a6f12c8
@@ -186,3 +185,4 @@ FAIL stress.py rc=1: command failed; last 40 lines of its log follow:
   ok   suppression lowers total electric DHW energy, not just moves it
 
 1 of 136 STRESS CHECKS FAILED
+VERDICT: FAIL
