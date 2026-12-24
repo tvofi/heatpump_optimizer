@@ -44,6 +44,11 @@
     "old": "    return \"no_prices\" if key.startswith(\"tibber_fetch_failed\") else None",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys RETURN_DEL 049590ee": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return lost",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_read_actuation_slot RETURN_DEL 02254bee": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return ZoneActuationSlot(**read)",
@@ -52,6 +57,11 @@
   "custom_components/heatpump_optimizer/zone_groups.py:_read_group RETURN_DEL c2ddc46f": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return ZoneGroupSpec(**read)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:legacy_zone_groups RETURN_DEL 4c1b95a0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return upper, lower",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
