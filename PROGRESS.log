@@ -35,3 +35,4 @@
 1798155774 CKPT merged D at d04e95af; re-running what its delta reaches snapshot 9275e17f25ba
 1798155789 HB FINDING for batch D, not this diff: at d04e95af87a3 itself tests/features_plan.py exits 1 by a crash in section 'combi store' (_cbs_exchange: its stand-in planner has no 'builds', which _combi_flux_exchange now reads), after two red 'combi: the exchange' checks; everything after line 10696 of the script, this group's checks included, does not run there. tests/features_dhw.py #4437 (combi store) is red there too. M6 is not touching either; its own checks pass when run alone, and the frame's comparison is unchanged.
 1798155813 HB alive
+1798156604 HB alive
