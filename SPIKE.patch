@@ -1,0 +1,449 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 0cf496f09f..257a4ce54f 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -1185,7 +1185,7 @@ def _quick_setup_schema(
+     """
+     questions = dict.fromkeys(quick_setup.FIELD_QUESTIONS)
+     if suggest_stored:
+-        stored_q = quick_setup.suggested_answers(current)
++        stored_q = quick_setup.suggested_answers(current, not _single_zone(current))
+         question_fields = {
+             vol.Optional(field, description={"suggested_value": stored_q[field]}): selector.BooleanSelector()
+             for field in questions
+@@ -1215,8 +1215,7 @@ def _user_credentials_fields() -> dict[Any, Any]:
+     """Name, price source and weather — token only when the source is Tibber."""
+     return {
+         vol.Required(CONF_NAME, default="Heat Pump Optimizer"): str,
+-        **_wizard_fields(vol.Optional, {CONF_PRICE_SOURCE: DEFAULT_PRICE_SOURCE, CONF_TIBBER_TOKEN: ""}),
+-        vol.Optional(CONF_PRICE_ENTITY): _prefill_row(CONF_PRICE_ENTITY).widget,
++        **_wizard_fields(vol.Optional, {CONF_PRICE_SOURCE: DEFAULT_PRICE_SOURCE}, {}),
+         vol.Required(CONF_WEATHER_ENTITY): _prefill_row(CONF_WEATHER_ENTITY).widget,
+     }
+ 
+@@ -1591,7 +1590,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # -- entities
+     _F("entities", CONF_PRICE_ENTITY, _STORED, _entity_of('sensor'), group="credentials"),
+     _F("entities", CONF_PRICE_VAT, DEFAULT_PRICE_VAT, _number(0.0, 2.0, 0.01), group="credentials"),
+-    _F("entities", CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _number(0.0, 2.0, 0.01), group="credentials"),
++    _F("entities", CONF_PRICE_SURCHARGE, DEFAULT_PRICE_SURCHARGE, _ByHass(lambda hass, cur: _money(2, 0.01, hass, cur, "/kWh")), group="credentials"),
+     _F("entities", CONF_INDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_INDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
+     _F("entities", CONF_OUTDOOR_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_OUTDOOR_TEMP_ENTITY]), 'temperature'), group="indoor"),
+     _F("entities", CONF_HEAT_PUMP_SWITCH_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_SWITCH_ENTITY])), group="plant"),
+@@ -1639,15 +1638,15 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("entities_metering", CONF_HOUSE_POWER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_POWER_ENTITY]), 'power'), group="meters"),
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
+-    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="compressor"),
+     # The house circuit's meter, on the emitters' water; its probes pre-fill from that water's (flow_meter).
+-    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="compressor"),
+-    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_SUPPLY_TEMP_ENTITY]), 'temperature'), group="compressor"),
+-    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_RETURN_TEMP_ENTITY]), 'temperature'), group="compressor"),
+     # Two words, not a toggle: "control" is the moment actuation begins (T7 #61).
+     _F("entities_metering", CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], "freq_control_mode"), group="compressor"),
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
+     _F("entities_metering", CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
++    _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="compressor"),
++    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="compressor"),
++    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_SUPPLY_TEMP_ENTITY]), 'temperature'), group="compressor"),
++    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_RETURN_TEMP_ENTITY]), 'temperature'), group="compressor"),
+     # -- entities_pump
+     _F("entities_pump", CONF_HEAT_PUMP_MODE_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_MODE_ENTITY]))),
+     _F("entities_pump", CONF_NO_COOLING_CIRCUIT, DEFAULT_NO_COOLING_CIRCUIT, selector.BooleanSelector(), when=lambda c: bool(c.get(CONF_HEAT_PUMP_MODE_ENTITY))),
+@@ -1807,7 +1806,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("tuning", CONF_PRICE_WEIGHT, DEFAULT_PRICE_WEIGHT, _number(0.1, 10, 0.1), required=True, group="weights", suggest=True),
+     _F("tuning", CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT, _number(0.1, 20, 0.1), required=True, group="weights", suggest=True),
+     _F("tuning", CONF_OPTIMIZATION_INTERVAL, DEFAULT_OPTIMIZATION_INTERVAL, _number(10, 120, 5, 'min', slider=True), required=True, group="weights", suggest=True),
+-    _F("tuning", CONF_CYCLING_COST, DEFAULT_CYCLING_COST, _number(0, 10, 0.05), group="wear"),
++    _F("tuning", CONF_CYCLING_COST, DEFAULT_CYCLING_COST, _ByHass(lambda hass, cur: _money(10, 0.05, hass, cur)), group="wear"),
+     _F("tuning", CONF_PRICE_RISK_LAMBDA, DEFAULT_PRICE_RISK_LAMBDA, _number(0.0, 2.0, 0.05), group="risk", suggest=True),
+     _F("tuning", CONF_CONFIDENCE_MARGINS_ENABLED, DEFAULT_CONFIDENCE_MARGINS_ENABLED, bool, group="risk", suggest=True),
+     _F("tuning", CONF_COMPRESSOR_REPLACEMENT_COST, DEFAULT_COMPRESSOR_REPLACEMENT_COST, _ByHass(lambda hass, cur: _money(100000, 100, hass, cur)), group="wear"),
+@@ -1846,7 +1845,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("building_preset", CONF_RAIN_HEAT_LOSS_MULTIPLIER, DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER, _number(1.0, 1.5, 0.01), group="climate", suggest=True),
+     # -- grid
+     _F("grid", CONF_PEAK_TARIFF_ENABLED, DEFAULT_PEAK_TARIFF_ENABLED, bool),
+-    _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _number(0, 500, 1)),
++    _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _ByHass(lambda hass, cur: _money(500, 1, hass, cur, "/kW"))),
+     _F("grid", CONF_PEAK_TARIFF_COUNT, DEFAULT_PEAK_TARIFF_COUNT, _number(1, 10, 1, slider=True)),
+     _F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),
+     _F("grid", CONF_PEAK_TARIFF_MONTHS, DEFAULT_PEAK_TARIFF_MONTHS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
+@@ -1882,7 +1881,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("solar_pv", CONF_PV_ENABLED, DEFAULT_PV_ENABLED, bool),
+     _F("solar_pv", CONF_PV_PEAK_KW, DEFAULT_PV_PEAK_KW, _number(0, 100, 0.1, 'kWp')),
+     _F("solar_pv", CONF_PV_EFFICIENCY, DEFAULT_PV_EFFICIENCY, _number(0.3, 1.0, 0.01, slider=True), suggest=True),
+-    _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _number(0, 10, 0.01)),
++    _F("solar_pv", CONF_PV_EXPORT_PRICE, DEFAULT_PV_EXPORT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
+     _F("solar_pv", CONF_PV_EXPORT_PRICE_ENTITY, _STORED, _entity_of('sensor')),
+     _F("solar_pv", CONF_PV_PRODUCTION_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_PV_PRODUCTION_ENTITY]), 'power')),
+     _F("solar_pv", CONF_PV_FORECAST_ENTITIES, _STORED, _entity_of('sensor', multiple=True)),
+@@ -2036,7 +2035,9 @@ def _peak_window_as_int(submit: dict[str, Any], _merged: dict[str, Any], _stored
+     return cleaned
+ 
+ 
+-def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], _stored: Any) -> dict[str, Any]:
++def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], stored: Any) -> dict[str, Any]:
++    if cleaned.get(CONF_DSO_PRODUCT) == stored.get(CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT):
++        return cleaned
+     applied = grid_fee.apply_catalog(cleaned.get(CONF_DSO_PRODUCT))
+     if applied:
+         cleaned.update(applied)
+@@ -2113,7 +2114,7 @@ def _prefill_row(key: str) -> _F:
+ 
+ 
+ def _wizard_fields(
+-    marker: Callable[..., Any], defaults: Mapping[str, Any]
++    marker: Callable[..., Any], defaults: Mapping[str, Any], held: Mapping[str, Any]
+ ) -> dict[Any, Any]:
+     """Setup-wizard fields, each rendered by its options-registry widget.
+ 
+@@ -2125,8 +2126,8 @@ def _wizard_fields(
+     ``_StoredValuesAlwaysFit`` would otherwise be left to paper over.
+     """
+     return {
+-        marker(key, default=default): _prefill_row(key).widget
+-        for key, default in defaults.items()
++        marker(key, default=held.get(key, defaults[key])): _prefill_row(key).widget
++        for key in dict.fromkeys(row.key for row in (*_SETUP_FIELDS, *_OPTION_FIELDS) if row.key in defaults)
+     }
+ 
+ 
+@@ -2657,11 +2658,15 @@ def _setup_overview_form(
+ ) -> ConfigFlowResult:
+     """Read-only picture of ``data`` — the same text Options already shows."""
+     setup = topology.describe_setup(dict(data), flow.hass.config.language)
++    drawn = {slot["key"] for slot in setup["slots"]}
++    also = [(row.key, data[row.key]) for row in _OPTION_FIELDS
++            if row.key not in drawn and data.get(row.key)
++            and isinstance(row.widget, (selector.EntitySelector, _EntityByHass))]
+     return flow.async_show_form(
+         step_id="setup_overview",
+         data_schema=vol.Schema({}),
+         description_placeholders={
+-            "setup_summary": topology.render_text_summary(setup)
++            "setup_summary": topology.render_text_summary(setup, also)
+         },
+         last_step=last_step,
+     )
+@@ -2719,42 +2724,42 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+     async def async_step_user(
+         self, user_input: dict[str, Any] | None = None
+     ) -> ConfigFlowResult:
+-        """Handle the initial step — API credentials and entity selection."""
+-        errors: dict[str, str] = {}
+-
++        """Name, price source and weather; the source's own field is the next page."""
+         if user_input is not None:
+-            source = user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE)
+-            if source == PRICE_SOURCE_ENTITY:
+-                if not user_input.get(CONF_PRICE_ENTITY):
+-                    errors[CONF_PRICE_ENTITY] = "price_entity_required"
+-                else:
+-                    return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
+-            else:
+-                token = user_input.get(CONF_TIBBER_TOKEN)
+-                if not token:
+-                    errors[CONF_TIBBER_TOKEN] = "tibber_token_required"
+-                else:
+-                    verdict = await validate_tibber_token(self.hass, token)
+-                    if verdict == "invalid_auth":
+-                        errors[CONF_TIBBER_TOKEN] = "invalid_tibber_token"
+-                    elif verdict != "ok":
+-                        errors[CONF_TIBBER_TOKEN] = "cannot_connect"
+-                    else:
+-                        return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, user_input))
+-
++            self._first_screen = dict(user_input)
++            if user_input.get(CONF_PRICE_SOURCE, DEFAULT_PRICE_SOURCE) == PRICE_SOURCE_ENTITY:
++                return await self.async_step_price_sensor()
++            return await self.async_step_price_tibber()
+         fields = _user_credentials_fields()
+         if self._reconfigure_entry is None:
+             fields[vol.Optional(CONF_SCENARIO_SAVINGS_ENABLED, default=False)] = bool
+-        schema = vol.Schema(fields)
+-        if self._reconfigure_entry is not None:
+-            schema = self.add_suggested_values_to_schema(
+-                schema, _in_force(self._reconfigure_entry)
+-            )
+-        return self.async_show_form(
+-            step_id="user",
+-            data_schema=schema,
+-            errors=errors,
+-        )
++        return self._price_form("user", vol.Schema(fields), {})
++
++    def _price_form(self, step_id: str, schema: vol.Schema, errors: dict[str, str], typed: Mapping[str, Any] | None = None) -> ConfigFlowResult:
++        shown = {**(_in_force(self._reconfigure_entry) if self._reconfigure_entry is not None else {}), **(typed or {})}
++        return self.async_show_form(step_id=step_id, errors=errors, data_schema=self.add_suggested_values_to_schema(schema, shown) if shown else schema)
++
++    async def _price_done(self, user_input: dict[str, Any]) -> ConfigFlowResult:
++        stored = _in_force(self._reconfigure_entry) if self._reconfigure_entry is not None else {}
++        other = {k: stored[k] for k in (CONF_TIBBER_TOKEN, CONF_PRICE_ENTITY) if stored.get(k)}
++        return cast("ConfigFlowResult", await scenario_offer.after_user_step(self, {**other, **self._first_screen, **user_input}))
++
++    async def async_step_price_tibber(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
++        errors: dict[str, str] = {}
++        if user_input is not None:
++            verdict = await validate_tibber_token(self.hass, user_input[CONF_TIBBER_TOKEN]) if user_input.get(CONF_TIBBER_TOKEN) else "blank"
++            if verdict == "ok":
++                return await self._price_done(user_input)
++            errors[CONF_TIBBER_TOKEN] = {"blank": "tibber_token_required", "invalid_auth": "invalid_tibber_token"}.get(verdict, "cannot_connect")
++        return self._price_form("price_tibber", vol.Schema({vol.Required(CONF_TIBBER_TOKEN): _prefill_row(CONF_TIBBER_TOKEN).widget}), errors)
++
++    async def async_step_price_sensor(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
++        errors: dict[str, str] = {}
++        if user_input is not None:
++            if user_input.get(CONF_PRICE_ENTITY):
++                return await self._price_done(user_input)
++            errors[CONF_PRICE_ENTITY] = "price_entity_required"
++        return self._price_form("price_sensor", vol.Schema({vol.Required(CONF_PRICE_ENTITY): _prefill_row(CONF_PRICE_ENTITY).widget}), errors)
+ 
+     async def async_step_scenario_savings(
+         self, user_input: dict[str, Any] | None = None
+@@ -2913,7 +2918,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+         effective = _in_force(entry)
+         for key in (
+             str(getattr(marker, "schema", marker))
+-            for marker in _first_screen_schema(self.hass).schema
++            for marker in (*_first_screen_schema(self.hass).schema, CONF_TIBBER_TOKEN, CONF_PRICE_ENTITY)
+         ):
+             # A first-screen slot the user cleared is a sensor they stopped
+             # using; the user step's own description promises exactly that,
+@@ -3036,6 +3041,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+                         CONF_DAY_START_HOUR: DEFAULT_DAY_START_HOUR,
+                         CONF_DAY_END_HOUR: DEFAULT_DAY_END_HOUR,
+                     },
++                    {**self._data, **(user_input or {})},
+                 )
+             ),
+         )
+@@ -3107,7 +3113,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+         return self.async_show_form(
+             step_id="building_extras",
+             errors=errors,
+-            data_schema=vol.Schema(_wizard_fields(vol.Required, _NAMEPLATE_DEFAULTS)),
++            data_schema=vol.Schema(_wizard_fields(vol.Required, _NAMEPLATE_DEFAULTS, {**self._data, **(user_input or {})})),
+         )
+ 
+     async def async_step_thermal(
+@@ -3133,10 +3139,12 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+                         CONF_SLAB_THERMAL_MASS: DEFAULT_SLAB_THERMAL_MASS,
+                         CONF_SLAB_HEAT_TRANSFER: DEFAULT_SLAB_HEAT_TRANSFER,
+                         **_NAMEPLATE_DEFAULTS,
++                        CONF_BUFFER_TANK_VOLUME: DEFAULT_BUFFER_TANK_VOLUME,
+                         CONF_OPTIMIZATION_INTERVAL: DEFAULT_OPTIMIZATION_INTERVAL,
+                         CONF_PRICE_WEIGHT: DEFAULT_PRICE_WEIGHT,
+                         CONF_COMFORT_WEIGHT: DEFAULT_COMFORT_WEIGHT,
+                     },
++                    {**self._data, **(user_input or {})},
+                 )
+             ),
+         )
+@@ -3188,11 +3196,11 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+                             CONF_INTER_ZONE_TRANSFER: DEFAULT_INTER_ZONE_TRANSFER,
+                             CONF_RADIATOR_POWER_FRACTION: DEFAULT_RADIATOR_POWER_FRACTION,
+                             CONF_UPPER_FLOOR_AREA_RATIO: DEFAULT_UPPER_FLOOR_AREA_RATIO,
+-                            CONF_BUFFER_TANK_VOLUME: DEFAULT_BUFFER_TANK_VOLUME,
+                             CONF_WINDOW_AREA: DEFAULT_WINDOW_AREA,
+                             CONF_SOLAR_ORIENTATION_FACTOR: DEFAULT_SOLAR_ORIENTATION_FACTOR,
+                             CONF_SOLAR_HEAT_GAIN_COEFF: DEFAULT_SOLAR_HEAT_GAIN_COEFF,
+                         },
++                        self._data,
+                     ),
+                 }
+             ),
+@@ -3257,6 +3265,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+                             CONF_DHW_LEGIONELLA_TEMP: DEFAULT_DHW_LEGIONELLA_TEMP,
+                             CONF_DHW_LEGIONELLA_INTERVAL_DAYS: DEFAULT_DHW_LEGIONELLA_INTERVAL_DAYS,
+                         },
++                        {**self._data, **(user_input or {})},
+                     ),
+                 }
+             ),
+@@ -3279,6 +3288,7 @@ class HeatPumpOptimizerConfigFlow(assistant_flow.ConfigAssistantMixin, _StoredVa
+                         CONF_WIND_SENSITIVITY: DEFAULT_WIND_SENSITIVITY,
+                         CONF_RAIN_HEAT_LOSS_MULTIPLIER: DEFAULT_RAIN_HEAT_LOSS_MULTIPLIER,
+                     },
++                    self._data,
+                 )
+             ),
+         )
+@@ -3373,6 +3383,10 @@ def _registry_step(
+     return step
+ 
+ 
++def _without(options: dict[str, Any], drop: Iterable[str]) -> dict[str, Any]:
++    return {key: value for key, value in options.items() if key not in drop}
++
++
+ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _StoredValuesAlwaysFit, config_entries.OptionsFlow):
+     """Handle options flow for Heat Pump Optimizer.
+ 
+@@ -3397,16 +3411,16 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+         """Effective configuration: setup data with saved options applied."""
+         return _in_force(self._entry)
+ 
+-    def _save(self, user_input: dict[str, Any]) -> ConfigFlowResult:
++    def _save(self, user_input: dict[str, Any], drop: tuple[str, ...] = ()) -> ConfigFlowResult:
+         """Persist one page without discarding settings from the other pages."""
+-        options = {**self._entry.options, **user_input}
++        options = _without({**self._entry.options, **user_input}, drop)
+         # The identity half of ``_save_or_menu``'s write (D10-s1-01); the
+         # options themselves are written by the flow manager, as always.
+         if identity := identity_update(self.hass, self._entry, options=options):
+             self.hass.config_entries.async_update_entry(self._entry, **identity)
+         return self.async_create_entry(title="", data=options)
+ 
+-    async def _save_or_menu(self, user_input: dict[str, Any], step_id: str | None = None) -> ConfigFlowResult:
++    async def _save_or_menu(self, user_input: dict[str, Any], step_id: str | None = None, explicit: Mapping[str, Any] = {}, drop: tuple[str, ...] = ()) -> ConfigFlowResult:
+         """Persist one page, then stay in the dialog or close it (#100).
+ 
+         The default is the section menu: changing settings in two sections
+@@ -3431,11 +3445,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+                 self.hass,
+             ),
+             self._current,
+-        )
++        ) | dict(explicit)
+         choice = user_input.pop(CONF_AFTER_SAVE, AFTER_SAVE_MENU)
+         if choice == AFTER_SAVE_CLOSE:
+-            return self._save(user_input)
+-        options = {**self._entry.options, **user_input}
++            return self._save(user_input, drop)
++        options = _without({**self._entry.options, **user_input}, drop)
+         # An identity slot edited here is the plant's identity too
+         # (D10-s1-01), exactly as the reconfigure step re-derives it.
+         self.hass.config_entries.async_update_entry(
+@@ -3603,7 +3617,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+             # real entries at the questions' shipped defaults, flipping
+             # their two-zone mode off (the nightly-ha a5 red).
+             baseline: dict[str, Any] = {
+-                **quick_setup.suggested_answers(current),
++                **quick_setup.suggested_answers(current, not _single_zone(current)),
+                 **{
+                     key: current.get(key, default)
+                     for key, default in _QUESTIONNAIRE_DEFAULTS.items()
+@@ -3614,7 +3628,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+                     if current.get(key)
+                 },
+             }
+-            answers = {**baseline, **submitted}
++            answers = quick_setup.answered(baseline, submitted)
+             untouched = set(answers) == set(baseline) and all(
+                 _same_setting(answers[key], baseline[key]) for key in baseline
+             )
+@@ -3625,10 +3639,11 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+                 if user_input.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
+                     return self._save({})
+                 return await self._parent_menu("quick_setup")
+-            derived = quick_setup.derive(answers)
++            derived = quick_setup.changes(answers, baseline)
+             if user_input.get(CONF_AFTER_SAVE) is not None:
+                 derived[CONF_AFTER_SAVE] = user_input[CONF_AFTER_SAVE]
+-            return await self._save_or_menu(derived)
++            return await self._save_or_menu(derived, explicit={k: derived[k] for k in (CONF_WOOD_TANK_VOLUME,) if k in derived},
++                drop=() if answers[quick_setup.FIELD_WOOD_BUFFER_TANK] else (CONF_WOOD_TANK_VOLUME,))
+         return self.async_show_form(
+             step_id="quick_setup",
+             data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),
+@@ -3655,6 +3670,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+     ) -> dict[str, str]:
+         """Only a number entity can be written; a sensor alone observes."""
+         errors: dict[str, str] = {}
++        if comfort_band.effective(submit, _current, CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ) >= comfort_band.effective(submit, _current, CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ):
++            errors[CONF_COMPRESSOR_FREQ_MIN_HZ] = "freq_min_not_below_max"
+         if submit.get(CONF_FREQ_CONTROL_MODE) == FREQ_MODE_CONTROL and not submit.get(CONF_COMPRESSOR_FREQ_ENTITY):
+             errors[CONF_FREQ_CONTROL_MODE] = "freq_control_needs_number"
+         return errors
+@@ -3882,7 +3899,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
+         """The page's first form: the device pick above the Modbus prefix row."""
+         return vol.Schema({
+             **_prefill_device_schema(),
+-            **_page_schema("modbus_prefill", current, self.hass).schema,
++            **_page_schema("modbus_prefill", current, self.hass, include_after_save=False).schema,
+         })
+ 
+     def _prefill_form(
+diff --git a/custom_components/heatpump_optimizer/quick_setup.py b/custom_components/heatpump_optimizer/quick_setup.py
+index 275802ee1e..ebd2a83f53 100644
+--- a/custom_components/heatpump_optimizer/quick_setup.py
++++ b/custom_components/heatpump_optimizer/quick_setup.py
+@@ -61,6 +61,7 @@ from .const import (
+     CONF_WOOD_TANK_BOTTOM_ENTITY,
+     CONF_WOOD_TANK_TOP_ENTITY,
+     CONF_WOOD_TANK_VOLUME,
++    DEFAULT_BUFFER_TANK_VOLUME,
+     DEFAULT_HEATED_AREA,
+     DEFAULT_UPPER_FLOOR_AREA_RATIO,
+     DEFAULT_WOOD_TANK_VOLUME,
+@@ -156,7 +157,7 @@ def stored_answers(current: Mapping[str, Any]) -> dict[str, bool]:
+     return answers
+ 
+ 
+-def suggested_answers(current: Mapping[str, Any]) -> dict[str, bool]:
++def suggested_answers(current: Mapping[str, Any], two_zone: bool = SHIPPED_ANSWERS[FIELD_TWO_ZONE]) -> dict[str, bool]:
+     """What the Configure page suggests: stored answers, shipped elsewhere.
+ 
+     The Configure form's suggested value for each question — the entry's own
+@@ -164,7 +165,37 @@ def suggested_answers(current: Mapping[str, Any]) -> dict[str, bool]:
+     baseline its handler compares a submission against, so a submit that
+     answers nothing the page did not already say writes nothing.
+     """
+-    return {**SHIPPED_ANSWERS, **stored_answers(current)}
++    return {**SHIPPED_ANSWERS, FIELD_TWO_ZONE: two_zone, **stored_answers(current)}
++
++
++_PROBES: Final = (CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)
++
++
++def answered(baseline: Mapping[str, Any], submitted: Mapping[str, Any]) -> dict[str, Any]:
++    """The page's answers: a suggested probe missing from a post that answers a question was cleared."""
++    out = {**baseline, **submitted}
++    if any(field in submitted for field in FIELD_QUESTIONS):
++        for key in _PROBES:
++            if key not in submitted:
++                out.pop(key, None)
++    return out
++
++
++def changes(answers: dict[str, Any], baseline: Mapping[str, Any]) -> dict[str, Any]:
++    """``derive`` over a stored entry: a tank question writes only when its answer changed."""
++    out = derive(answers)
++    if answers[FIELD_BUFFER_TANK] == baseline[FIELD_BUFFER_TANK]:
++        out.pop(CONF_BUFFER_TANK_VOLUME, None)
++    elif not answers[FIELD_BUFFER_TANK]:
++        out[CONF_BUFFER_TANK_VOLUME] = DEFAULT_BUFFER_TANK_VOLUME
++    for key in _PROBES:
++        if baseline.get(key) and not answers.get(key):
++            out[key] = None
++    if answers[FIELD_WOOD_BUFFER_TANK] == baseline[FIELD_WOOD_BUFFER_TANK]:
++        out.pop(CONF_WOOD_TANK_VOLUME, None)
++    elif not answers[FIELD_WOOD_BUFFER_TANK]:
++        out.update(dict.fromkeys(_PROBES))
++    return out
+ 
+ 
+ def derive(answers: dict[str, Any]) -> dict[str, Any]:
+diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
+index 12a0200488..b148eb4e5f 100644
+--- a/custom_components/heatpump_optimizer/topology.py
++++ b/custom_components/heatpump_optimizer/topology.py
+@@ -1226,7 +1226,7 @@ def _hybrid_summary(hy: dict[str, Any], t: Any) -> list[str]:
+     return lines
+ 
+ 
+-def render_text_summary(setup: dict[str, Any]) -> str:
++def render_text_summary(setup: dict[str, Any], also: Any = ()) -> str:
+     """The read-only overview for the config flow, as monospaced markdown.
+ 
+     Item 32's recommended staging: a picture of what is configured so far,
+@@ -1312,6 +1312,9 @@ def render_text_summary(setup: dict[str, Any]) -> str:
+     outside += _slot_lines(setup, "outdoor")
+     parts.append("\n".join(outside))
+ 
++    if also:
++        parts.append("\n".join([t("Also assigned"), *(f"  * {k}: {', '.join(v) if isinstance(v, (list, tuple)) else v}" for k, v in dict(also).items())]))
++
+     gap_lines = _sensor_gap_lines(setup)
+     if gap_lines:
+         parts.append("\n".join(gap_lines))
