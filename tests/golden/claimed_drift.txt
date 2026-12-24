@@ -65,18 +65,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 11.0.5
+# claims-for: 11.0.6
 #
-# v11.0.5: Fixes for notifications, services, repairs and unusable input values. The stamp empties the list; the
+# v11.0.6: Fixes for plant settings, times, modes, prices and sensors. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-coord_all_features  # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
-coord_dhw  # #4585: sensor_advisor.candidates drops lower_floor_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
-coord_grid_fee  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
-coord_minimal  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
-coord_pv_forecast_sensor  # #4585: sensor_advisor.candidates drops dhw_temp_entity and lower_floor_temp_entity (len 6 -> 4, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
-coord_two_zone  # #4585: sensor_advisor.candidates drops dhw_temp_entity (len 6 -> 5, 2 leaves) | heat_pump_action "unknown" -> null; predictive_insight "no forecast" -> "no_forecast"
-direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baseline_cost 117.753564 -> 119.921163, predicted_savings 45.998682 -> -58.287699, savings_percentage 39.063516 -> -48.605015, compressor_starts 5 -> 1, deferred_energy_cost 32.650816 -> 73.118862 (818 leaves)
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
@@ -162,8 +155,7 @@ direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baselin
 # rel -2.2972e-03, is one of the five SENSITIVE fixtures above; its
 # machine-sensitive entry is the one that carries it, so no second line
 # exists here.)
-# (R12-SEAM-plant-shape suspends direct_flow_carnot's may-drift entry for its claim below; restore it,
-#  verbatim, when the stamp empties the list) direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
+# may-drift: direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
 # to the runner's union by the owner's ruling (i) on the options recorded
 # in #1207 comment 1ec15c8 (2026-09-20): 425 leaves moved on the CI
 # x86_64/py3.14 runner only (leaf counts from the runner's own drift log
@@ -881,4 +873,3 @@ direct_flow_carnot  # #4445/#4431: two-zone auto on (0.40 vs 0.15 kW/K); baselin
 # leave the options flow for entry.data, REMOVE-ONLY: their three fields on the
 # entities page, bare and seeded, the seeded weather_entity, and their entries in
 # find_setting's option list. Every other fixture is byte-identical to main.
-config_flow  # #4505: price_source, tibber_token and weather_entity leave the options page
