@@ -124,11 +124,11 @@ PLANNED COMMANDS (rc or status):
 113 PASS rc=0 Show the head-readiness table answering its own fixtures
 114 PASS rc=0 Show the carry check and the queue pre-flight refusing their own fixtures
 115 PASS rc=0 Show the train launcher refusing its own fixtures
-116 NOT RUN
-117 NOT RUN
-118 NOT RUN
-119 NOT RUN
-120 NOT RUN
+116 PASS rc=0 Show the figure check refusing its own fixtures
+117 PASS rc=0 Show the figure census pinning its counting rule
+118 PASS rc=0 Show the pin rule refusing every probe and admitting its controls
+119 PASS rc=0 Show the GitHub REST client (tools/ci/ghapi.py) refusing its own fixtures
+120 PASS rc=0 Show the CI prelude (tools/ci/prelude.py) refusing its own fixtures
 121 NOT RUN
 122 NOT RUN
 123 NOT RUN
@@ -144,4 +144,4 @@ PLANNED COMMANDS (rc or status):
 
 FAIL lines: 1
 FAIL 31 Show the App push refusing its own fixtures rc=1: ok   app_mint.sh: MINT_ID=hpo-approver reads hpo-approver.{appid.txt,pem}, not the author's | ok   (null control: no MINT_ID reads hpo-author.{appid.txt,pem}) | app_push self-test: 220 checks, 2 failed
-STEPS RUN: 115 of 132 (through step 115)
+STEPS RUN: 120 of 132 (through step 120)
