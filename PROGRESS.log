@@ -22,3 +22,4 @@
 1798083045 CKPT body passes locally; awaiting suite snapshot b60e79b1dd79
 1798083233 HB alive
 1798083521 HB entities, features_plan, stress running
+1798083762 CKPT last mutant pinned; entities rerun at new head snapshot 7477185ca6a4
