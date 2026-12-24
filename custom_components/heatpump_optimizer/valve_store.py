@@ -145,13 +145,18 @@ def two_tank_coupling_kw(
         capacities_kwh_k, dt_hours, p.pump_max_outlet_c)
 
 
+def wood_coupled(p: ThermalParameters | None) -> bool:
+    """Whether this plant's pump heat reaches the wood tank: the two-tank model with joined tanks."""
+    return p is not None and p.two_tank_modelled and tanks_coupled(p)
+
+
 def wood_coupling_kw(
     p: ThermalParameters | None, pump_heat_kw: float | None, buf_c: float | None, wood_c: float | None,
     dt_hours: float,
 ) -> float | None:
     """The measured plant's coupling flux, kW, for the wood ledger: None
     unless the two-tank model runs with joined tanks and every reading is known."""
-    if p is None or not (p.two_tank_modelled and tanks_coupled(p)):
+    if p is None or not wood_coupled(p):
         return None
     if pump_heat_kw is None or buf_c is None or wood_c is None:
         return None
