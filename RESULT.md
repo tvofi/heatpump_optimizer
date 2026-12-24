@@ -7,7 +7,7 @@ state=partial
 written=15
 survivors=0
 
-18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 18 min on 4 workers.
+18 site(s): 17 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 22 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:3876 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/coordinator.py:2827 GUARD_OFF -- killed by tests/features_inputs.py: MODE_ENTITY fee unavailable/stale returns None for fee, price, and view; _input_health tracks the slot; rules mode and live 0.40 remain fini
@@ -26,7 +26,7 @@ pinned   custom_components/heatpump_optimizer/scenario_savings.py:619 BOOLOP -- 
 pinned   custom_components/heatpump_optimizer/scenario_savings.py:621 GUARD_OFF -- killed by tests/features_surface.py: R11-SCEN-9 (N17+N19): two-zone u_calm, °F->°C DHW fallback, zero-energy guard (no NaN), EntryConfig.heat_pump_energy_entity; R11-SCEN-COV-4:
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:61 GUARD_OFF -- killed by tests/guard_pins.py: R11-D3-PINS-solver 2aff1f5c solar_surplus tie
 pinned   custom_components/heatpump_optimizer/slot_drivers.py:100 CLAMP_DROP -- killed by tests/features_surface.py: harsher weather ahead is a rise over the larger of this step's need and the horizon's mean, warm steps needing 0
-OPEN custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 25 
 
-still running: base tests/features.py for 14 min; custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF tests/finite_boundary.py for 2 min; custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF tests/config_flow_steps.py for 0 min
+still running: base tests/features.py for 18 min; custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF tests/features.py for 3 min; custom_components/heatpump_optimizer/ledger.py:783 GUARD_OFF tests/features_plan.py for 2 min; base tests/features_plan.py for 1 min
 VERDICT: INCOMPLETE
