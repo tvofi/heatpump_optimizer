@@ -13,3 +13,4 @@
 1798106768 HB alive
 1798106772 INBOX acked through 1
 1798106795 CKPT STOP received; coverage run killed by pid (SIGKILL); no record published snapshot 88473ee8b851
+1798106799 DONE stopped on orchestrator STOP; coverage run killed by pid, no record published
