@@ -896,8 +896,6 @@
               "space_setpoint_unit": "Was diese Sollwert-Entität erwartet",
               "flow_min_lift_k": "Mindesthub über dem Eingangswasser (K)",
               "flow_heat_c": "Obergrenze der Heizungsvorlauftemperatur (°C)",
-              "frost_hold": "Frostschutz: Pumpe bei Kälte oder ohne Außenwert eingeschaltet lassen",
-              "frost_hold_below_c": "Frostschutz unter (°C)",
               "space_setpoint_power_feedback": "Geplanter Leistung über die gemessene Aufnahme folgen",
               "space_setpoint_low_limit_entity": "Sensor für den minimalen Sollwert des Reglers (optional)",
               "space_setpoint_high_limit_entity": "Sensor für den maximalen Sollwert des Reglers (optional)",
@@ -910,8 +908,6 @@
               "space_setpoint_unit": "Innentemperatur ist richtig für einen Raum- oder Thermostat-Sollwert. Vorlauftemperatur gilt für einen Regler, dessen Sollwert eine Wassertemperatur ist, auf der er seinen Vorlauf hält. Rücklauftemperatur gilt für einen Regler, der den Sollwert als Ziel für das Rücklaufwasser nimmt (angenommen zum Beispiel für eine Luxtronik über ihre Smart-Home-Schnittstelle); er wird wie ein Vorlauf-Sollwert geschrieben, wobei der Nennhaltewert, die Wetterkurve und die 25-°C-Schwelle um 5 K nach unten in Rücklaufwerte verschoben werden. Eine Version vor dieser Option liest Rücklauftemperatur als Innentemperatur: Stelle vor einem Downgrade wieder auf Vorlauftemperatur um. Würde ein Innentemperaturziel auf eine Vorlauf-Entität zeigen, würden etwa 21 °C an ein Gerät gesendet, das 35–45 °C erwartet, und das Haus würde stark unterheizt. Die Einheit ist eine Angabe: Der Optimizer leitet sie nie aus der Entität ab, nur das Vorausfüllen aus einem Wärmepumpengerät schlägt eine vor. Bei „Steuerung der Pumpenfunktion“ auf „Steuern“ schreibt der Optimizer die Raumtemperatur (Innentemperatur) bzw. die Wassertemperatur (Vorlauftemperatur, Rücklauftemperatur) des Plans in diese Entität.",
               "flow_min_lift_k": "Mit Steuerung der Pumpenfunktion auf Steuern ist der bei der niedrigsten Planleistung geschriebene Wasser-Sollwert das gemessene Eingangswasser plus dieser Wert: Wärmepumpen-Rücklauf, Pufferspeicher, Fußbodenrücklauf oder Ventilauslass, und bei einer Entität mit Rücklauftemperatur nur die ersten drei. 5 K passt zu einem Regler, der seinen Vorlauf auf dem Sollwert hält. Von einem Regler, der die Zahl als Ziel für das Rücklaufwasser nimmt, wird angenommen, dass er seinen Verdichter umso stärker laufen lässt, je weiter das Ziel über dem Rücklauf liegt, er will also wahrscheinlich weniger; 1–2 K ist ein Ausgangspunkt, der an der gemessenen Frequenz und Leistung des Verdichters zu prüfen ist, kein gemessener Wert.",
               "flow_heat_c": "Der bei voller Planleistung geschriebene Wasser-Sollwert und der höchste, der geschrieben wird, solange der Plan die Führung hat. 55 °C passt zu einem Vorlaufziel. Wähle ihn bei einer Entität mit Rücklauftemperatur über dem höchsten Rücklauf, den du im normalen Heizbetrieb siehst, plus dem Hub, und nicht höher, als der Regler annimmt; bei einer Niedertemperatur-Fußbodenheizung können 35–40 °C ein Ausgangspunkt sein, der an Messungen zu prüfen ist. Unter 30 °C wird nicht angeboten: Die Schwelle, die aus bedeutet, liegt bei 25 °C für ein Vorlaufziel und bei 20 °C für ein Rücklaufziel. Ein Raumheizungs-Boost oder der Boost-Modus schreibt stattdessen in jedem Schritt das eigene Maximum der Sollwert-Entität (höchstens 70 °C); ein anderer Wert als 55 °C begrenzt auch das, also stelle bei einer Niedertemperatur-Fußbodenheizung einen ein.",
-              "frost_hold": "Standardmäßig an; wirkt nur, wenn ein Netzschalter der Wärmepumpe konfiguriert ist. Bei einem Leerlaufschritt unter der Schwelle unten, oder solange der Außenwert veraltet ist oder fehlt (ohne Außenfühler: die Wettervorhersage), bleibt der Netzschalter an und wird wieder eingeschaltet, wenn er aus zeigt, damit die Pumpe abtauen und sich selbst schützen kann; er wird wieder ausgeschaltet, sobald der Wert 1 K über der Schwelle liegt. Mit der Wärmepumpen-Betriebssteuerung auf Steuern wird der Heizungs-Sollwert auf dem eigenen Minimum der Pumpe gehalten; sonst läuft die Pumpe währenddessen auf ihrer eigenen Kurve, was Energie verbrauchen kann, die der Plan nicht bepreist, und das Lernen pausiert für diese Läufe (ohne Leistungssensor für die ganze Haltezeit). Ausschalten, um die Pumpe bei Leerlaufschritten weiter auszuschalten. Warnung: Ausgeschaltet kann die Pumpe bei Frost stundenlang aus bleiben, und Wärmepumpe und wassergefüllte Leitungen können einfrieren.",
-              "frost_hold_below_c": "Die Außentemperatur, unter der ein Leerlaufschritt die Pumpe eingeschaltet lässt. Standardmäßig +2 °C.",
               "space_setpoint_power_feedback": "Standardmäßig an. Wirkt nur mit Wärmepumpen-Betriebssteuerung auf Steuern, einer Einheit Vorlauf- oder Rücklauftemperatur und einem Leistungssensor der Wärmepumpe; sonst ändert sich nichts. Nach 5 Minuten Starthaltezeit wird der Wasser-Sollwert gesenkt, solange die gemessene Aufnahme über der geplanten Leistung liegt, angehoben, solange sie darunter liegt, und innerhalb von 10 % gehalten, statt dem steigenden Eingangswasser zu folgen. Ausgeschaltet folgt der Sollwert allein der geplanten Leistung: Eingangswasser plus Hub bei kleinster Leistung, ansteigend bis zur Obergrenze des Heizungsvorlaufs bei voller Leistung. Anforderungen an den Regler: seine Heizungshysterese höchstens der Hub (bei einer Luxtronik zum Beispiel 0,5 K), sonst startet ein stehender Verdichter nicht; sein minimales Rücklaufziel unter dem Rücklauf der Heizperiode; seine Integration fragt ihn mindestens alle 10 Minuten ab und stellt nach einem Reglerneustart die Heizbetriebsart wieder her, denn ein Regler kann Gesetztes verwerfen, wenn er nicht abgefragt wird (eine Luxtronik Smart Home Interface etwa verwirft nach 600 s ohne Zugriff alle gesetzten Werte); und kein zweites Werkzeug schreibt dieselben Register (eine Luxtronik etwa verwirft Schreibvorgänge dann stillschweigend).",
               "space_setpoint_low_limit_entity": "Optional. Ein Temperatursensor, der den niedrigsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return target minimum“, Eingang 10104). Damit sendet Geplanter Leistung über die gemessene Aufnahme folgen nie einen Wert darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Nur von dieser Option verwendet; leer ändert sich nichts.",
               "space_setpoint_high_limit_entity": "Optional. Ein Temperatursensor, der den höchsten Wert meldet, den der Regler für die Sollwert-Entität oben annimmt (zum Beispiel eine Luxtronik über ha-luxtronik-shi: „Temperature: return limit“, Eingang 10103). Kein Wassersollwert darüber wird geschrieben: Geplanter Leistung über die gemessene Aufnahme folgen, ein Boost und jeder Heizschritt bleiben darunter, statt die Grenze erst zu finden, wenn der Regler einen Schreibwert kappt. Mit einem unten eingetragenen maximalen Sollwert gilt der niedrigere der beiden; leer ändert sich nichts.",
@@ -933,6 +929,17 @@
               "floor_return_temp_entity": "Optional. Ein Sensor im Fußbodenkreis selbst (bei einem Untergeschoss mit Heizkörpern im Heizkörperkreis): das Wasser, das aus diesem Kreis zurückkommt, nach Pufferspeicher oder Mischventil. Damit wird geschätzt, wie viel Wärme dieser Kreis hält. Nicht den Rücklaufsensor der Wärmepumpe verwenden: Bei einer Anlage mit Pufferspeicher misst er den Kreis der Wärmepumpe, weit wärmer als dieser Kreis, und der Plan hielte ihn für voll und plante keine Heizung. Ein Wert mehr als 12 K über dem Raum wird ignoriert und meldet einen Reparaturhinweis. Leer lassen, wenn es keinen Sensor in diesem Kreis gibt.",
               "heat_pump_switch_entity": "Optional. Ein Schalter, mit dem die Wärmepumpe in teuren Stunden ausgeschaltet wird.",
               "lower_floor_temp_entity": "Optional, nur bei zwei Zonen. Ein echtes Thermometer in der unteren Zone. Ohne eines wird das untere Geschoss mit dem Wert des Haupt-Raumsensors geplant und dargestellt, sodass ein Erdgeschoss, das wärmer oder kühler als das Obergeschoss ist, unsichtbar bleibt."
+            }
+          },
+          "frost": {
+            "name": "Frost hold",
+            "data": {
+              "frost_hold": "Frostschutz: Pumpe bei Kälte oder ohne Außenwert eingeschaltet lassen",
+              "frost_hold_below_c": "Frostschutz unter (°C)"
+            },
+            "data_description": {
+              "frost_hold": "Standardmäßig an; wirkt nur, wenn ein Netzschalter der Wärmepumpe konfiguriert ist. Bei einem Leerlaufschritt unter der Schwelle unten, oder solange der Außenwert veraltet ist oder fehlt (ohne Außenfühler: die Wettervorhersage), bleibt der Netzschalter an und wird wieder eingeschaltet, wenn er aus zeigt, damit die Pumpe abtauen und sich selbst schützen kann; er wird wieder ausgeschaltet, sobald der Wert 1 K über der Schwelle liegt. Mit der Wärmepumpen-Betriebssteuerung auf Steuern wird der Heizungs-Sollwert auf dem eigenen Minimum der Pumpe gehalten; sonst läuft die Pumpe währenddessen auf ihrer eigenen Kurve, was Energie verbrauchen kann, die der Plan nicht bepreist, und das Lernen pausiert für diese Läufe (ohne Leistungssensor für die ganze Haltezeit). Ausschalten, um die Pumpe bei Leerlaufschritten weiter auszuschalten. Warnung: Ausgeschaltet kann die Pumpe bei Frost stundenlang aus bleiben, und Wärmepumpe und wassergefüllte Leitungen können einfrieren.",
+              "frost_hold_below_c": "Die Außentemperatur, unter der ein Leerlaufschritt die Pumpe eingeschaltet lässt. Standardmäßig +2 °C."
             }
           }
         }
@@ -1655,10 +1662,6 @@
             "data": {
               "compressor_freq_entity": "Entität der Verdichterfrequenz",
               "compressor_freq_sensor": "Sensor der Ist-Frequenz (für die Steuerung empfohlen)",
-              "flow_meter_entity": "Wasserdurchflusssensor (optional)",
-              "house_flow_meter_entity": "Durchflusssensor des Hauskreises (optional)",
-              "house_supply_temp_entity": "Vorlauftemperatur des Hauskreises (optional)",
-              "house_return_temp_entity": "Rücklauftemperatur des Hauskreises (optional)",
               "freq_control_mode": "Frequenzmodus",
               "compressor_freq_min_hz": "Niedrigste Verdichterfrequenz",
               "compressor_freq_max_hz": "Höchste Verdichterfrequenz"
@@ -1666,13 +1669,24 @@
             "data_description": {
               "compressor_freq_entity": "Eine Number-Entität, die die Verdichterfrequenz bereitstellt, typischerweise aus einer Modbus- oder ESPHome-Integration. Ist sie konfiguriert, lernt der Optimierer eine kW-pro-Hz-Kennlinie und empfiehlt eine Frequenz – nur beobachtend, bis du den Modus unten ausdrücklich auf Steuerung umstellst.",
               "compressor_freq_sensor": "Ein Sensor mit der TATSÄCHLICHEN Frequenz des Verdichters, falls deine Integration eine solche separat bereitstellt. Viele Number-Entitäten sind Sollwertregister, die lediglich den zuletzt geschriebenen Wert zurückgeben – liest man aus einem solchen Echo, kann die Überwachung nie eine Abweichung erkennen, und die gelernte Kennlinie folgt dem Sollwert statt der Maschine. Lass ihn nur leer, wenn der Zustand der Number-Entität tatsächlich der echten Frequenz folgt. Ohne Number-Entität genügt dieser Sensor allein zum Beobachten; für die Steuerung wird die Number-Entität benötigt.",
-              "flow_meter_entity": "Ein Sensor mit dem Wasserdurchfluss im Kreis der Wärmepumpe selbst, in L/min, L/s, m³/h oder kg/s: dasselbe Wasser wie die Vor- und Rücklauffühler der Wärmepumpe, die er braucht, vor jedem Mischventil und Holzspeicher. Mit Umschaltventil: nach dem Ventil auf der Heizungsseite einbauen (empfohlen: er sieht nie Warmwasser) oder davor, dann „schließt Warmwasser ein“ einschalten. Er liefert die gemessene Wärme der Pumpe, neben jedem Leistungs- oder Frequenzsignal; ein Wärmemengenzähler oder ein thermischer Leistungsmesser hat Vorrang.",
-              "house_flow_meter_entity": "Ein Sensor für den Wasserdurchfluss im Hauskreis, nach einem Mischventil oder Pufferspeicher, am Wasser der Heizflächen. Mit beiden Temperaturfühlern des Hauskreises ergibt er die Wärme, die Heizkörper oder Fußboden tatsächlich erhalten haben; die Lernverfahren für den Wärmeverlust des Hauses lesen sie statt der modellierten Abgabe. Er braucht beide Temperaturfühler des Hauskreises.",
-              "house_supply_temp_entity": "Die Temperatur des Wassers zu den Heizkörpern oder zum Fußboden, nach einem Ventil. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
-              "house_return_temp_entity": "Die Temperatur des Wassers, das von den Heizkörpern oder vom Fußboden zurückkommt. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
               "freq_control_mode": "Beobachten lernt und empfiehlt, schreibt aber nie. Wechsle erst auf Steuerung, nachdem du die Entität an deiner echten Hardware validiert hast: Geschrieben wird über number.set_value, höchstens einmal pro fünf Minuten, begrenzt auf den eigenen Bereich der Entität, und weicht eine gemeldete Frequenz drei Zyklen lang von der angeforderten ab, fällt der Regler zurück auf Beobachten. Die Steuerung benötigt die Number-Entität.",
               "compressor_freq_min_hz": "Der Frequenzbereich des Verdichters, verwendet, wenn nur der Sensor konfiguriert ist oder die Number-Entität kein eigenes Minimum und Maximum veröffentlicht. Die gelernte Kennlinie wird über diesen Bereich aufgeteilt.",
               "compressor_freq_max_hz": "Das obere Ende dieses Bereichs. Das eigene Maximum einer Number-Entität hat stets Vorrang."
+            }
+          },
+          "flow": {
+            "name": "Water flow meters",
+            "data": {
+              "flow_meter_entity": "Wasserdurchflusssensor (optional)",
+              "house_flow_meter_entity": "Durchflusssensor des Hauskreises (optional)",
+              "house_supply_temp_entity": "Vorlauftemperatur des Hauskreises (optional)",
+              "house_return_temp_entity": "Rücklauftemperatur des Hauskreises (optional)"
+            },
+            "data_description": {
+              "flow_meter_entity": "Ein Sensor mit dem Wasserdurchfluss im Kreis der Wärmepumpe selbst, in L/min, L/s, m³/h oder kg/s: dasselbe Wasser wie die Vor- und Rücklauffühler der Wärmepumpe, die er braucht, vor jedem Mischventil und Holzspeicher. Mit Umschaltventil: nach dem Ventil auf der Heizungsseite einbauen (empfohlen: er sieht nie Warmwasser) oder davor, dann „schließt Warmwasser ein“ einschalten. Er liefert die gemessene Wärme der Pumpe, neben jedem Leistungs- oder Frequenzsignal; ein Wärmemengenzähler oder ein thermischer Leistungsmesser hat Vorrang.",
+              "house_flow_meter_entity": "Ein Sensor für den Wasserdurchfluss im Hauskreis, nach einem Mischventil oder Pufferspeicher, am Wasser der Heizflächen. Mit beiden Temperaturfühlern des Hauskreises ergibt er die Wärme, die Heizkörper oder Fußboden tatsächlich erhalten haben; die Lernverfahren für den Wärmeverlust des Hauses lesen sie statt der modellierten Abgabe. Er braucht beide Temperaturfühler des Hauskreises.",
+              "house_supply_temp_entity": "Die Temperatur des Wassers zu den Heizkörpern oder zum Fußboden, nach einem Ventil. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises.",
+              "house_return_temp_entity": "Die Temperatur des Wassers, das von den Heizkörpern oder vom Fußboden zurückkommt. Vorausgefüllt mit einem Sensor, der bereits an diesem Wasser sitzt; gespeichert nur mit einem Durchflusssensor des Hauskreises."
             }
           }
         }
@@ -1791,15 +1805,22 @@
               "dhw_disinfection_switch_entity": "Desinfektionsschalter der Pumpe (optional)",
               "dhw_elastic_legionella_enabled": "Legionellenschaltung einen günstigen Tag wählen lassen",
               "dhw_free_disinfection_enabled": "Desinfektion aus jeder Wärmequelle anrechnen",
-              "dhw_legionella_min_interval_days": "Frühester erneuter Lauf der Legionellenschaltung",
-              "dhw_quantile_targets_enabled": "Warmwasser-Zielwerte für Tage mit hohem Verbrauch lernen"
+              "dhw_legionella_min_interval_days": "Frühester erneuter Lauf der Legionellenschaltung"
             },
             "data_description": {
               "dhw_disinfection_mode": "Beobachten liest den Schalter und schreibt ihn nie. Steuern schaltet ihn ein, wenn eine Legionellenschaltung startet, und aus, wenn sie endet, schaltet ihn aber nie ein, solange der Modus der Pumpe kein Warmwasser erzeugt. Es wird nur ein Schalter ausgeschaltet, den die Integration selbst eingeschaltet hat: Ein Schalter, der bei Beginn des Zyklus schon eingeschaltet war, bleibt unberührt. Eine Einschränkung: Wenn du den Schalter von Hand einschaltest, während ein vom Optimierer gestarteter Zyklus läuft, wird er am Ende dieses Zyklus ausgeschaltet, weil sich beides nicht unterscheiden lässt. Steuern benötigt den obigen Schalter.",
               "dhw_disinfection_switch_entity": "Ein Schalter oder Helfer, der das eigene Legionellenprogramm der Wärmepumpe startet. Im Beobachtungsmodus wird sein Zustand nur gelesen; im Steuerungsmodus schaltet die Integration ihn ein, wenn ein Desinfektionszyklus startet, und aus, wenn er endet.",
               "dhw_elastic_legionella_enabled": "Erlaubt der Legionellenschaltung, früher zu laufen, wenn Strom ungewöhnlich günstig ist, an jedem Tag nach Ablauf von „Frühester erneuter Lauf der Legionellenschaltung“, statt immer bis zur Frist zu warten. Bei einem Intervall von 14 Tagen und dem Standardwert von 5 Tagen sind das bis zu 9 Tage früher. Die Frist wird weiterhin immer eingehalten.",
               "dhw_free_disinfection_enabled": "Bringt ein Holzkessel, eine Solarspirale oder ein Heizstab den Speicher auf die Legionellentemperatur, wird das in jedem Fall als abgeschlossener Zyklus gezählt. Aus: sofort; ein: erst nachdem der Speicher diese Temperatur 20 Minuten gehalten hat, sodass eine kurze Spitze nichts anrechnet.",
-              "dhw_legionella_min_interval_days": "Ist „Legionellenschaltung einen günstigen Tag wählen lassen“ eingeschaltet, darf ein Zyklus an einem günstigen Tag erst dann früher laufen, wenn seit dem letzten so viele Tage vergangen sind. Er verzögert nie einen Zyklus, der im regulären Intervall fällig ist, und bewirkt nichts, solange diese Option aus ist.",
+              "dhw_legionella_min_interval_days": "Ist „Legionellenschaltung einen günstigen Tag wählen lassen“ eingeschaltet, darf ein Zyklus an einem günstigen Tag erst dann früher laufen, wenn seit dem letzten so viele Tage vergangen sind. Er verzögert nie einen Zyklus, der im regulären Intervall fällig ist, und bewirkt nichts, solange diese Option aus ist."
+            }
+          },
+          "heavy_days": {
+            "name": "Heavy hot water days",
+            "data": {
+              "dhw_quantile_targets_enabled": "Warmwasser-Zielwerte für Tage mit hohem Verbrauch lernen"
+            },
+            "data_description": {
               "dhw_quantile_targets_enabled": "Lernt, wie viel Warmwasser jeder Zeitraum an einem Tag mit hohem Verbrauch tatsächlich nutzt, und bereitet den Speicher darauf vor statt auf den Durchschnittstag. Benötigt einen Speichertemperatursensor, konfigurierte Warmwasser-Zeitfenster und einige Wochen an Daten."
             }
           }

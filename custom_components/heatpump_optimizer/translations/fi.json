@@ -896,8 +896,6 @@
               "space_setpoint_unit": "Mitä tuo asetusarvoentiteetti odottaa",
               "flow_min_lift_k": "Vähimmäisnosto tulevan veden yläpuolelle (K)",
               "flow_heat_c": "Lämmityksen menoveden katto (°C)",
-              "frost_hold": "Pakkassuoja: pidä pumppu päällä kylmällä tai ilman ulkolukemaa",
-              "frost_hold_below_c": "Pakkassuoja alle (°C)",
               "space_setpoint_power_feedback": "Seuraa suunniteltua tehoa mitatun ottotehon mukaan",
               "space_setpoint_low_limit_entity": "Ohjaimen vähimmäisasetusarvon anturi (valinnainen)",
               "space_setpoint_high_limit_entity": "Ohjaimen enimmäisasetusarvon anturi (valinnainen)",
@@ -910,8 +908,6 @@
               "space_setpoint_unit": "Sisälämpötila sopii huoneen tai termostaatin asetusarvolle. Menoveden lämpötila on ohjaimelle, jonka asetusarvo on vesilämpötila, jossa se pitää menovetensä. Paluuveden lämpötila on ohjaimelle, joka ottaa asetusarvon paluuveden tavoitteena (esimerkiksi Luxtronik Smart Home Interfacen kautta oletetaan olevan sellainen); se kirjoitetaan kuten menoveden asetusarvo, mutta mitoitettu pito, säännöllinen käyrä ja 25 °C:n raja siirretään 5 K alemmas paluuveden termeihin. Tätä vaihtoehtoa edeltävä versio lukee Paluuveden lämpötilan Sisälämpötilana: vaihda se takaisin arvoon Menoveden lämpötila ennen vanhempaan versioon siirtymistä. Sisälämpötilatavoitteen osoittaminen menoveden entiteettiin käskisi noin 21 °C:ta jollekin, joka odottaa 35–45 °C:ta, ja alilämmittäisi talon pahasti. Yksikkö on ilmoitus: optimoija ei koskaan päättele sitä entiteetistä, ja vain lämpöpumpun esitäyttö ehdottaa sellaista. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, optimoija kirjoittaa tähän entiteettiin suunnitelman huonelämpötilan (Sisälämpötila) tai vesilämpötilan (Menoveden lämpötila, Paluuveden lämpötila).",
               "flow_min_lift_k": "Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, suunnitelman pienimmällä teholla kirjoitettava vesiasetusarvo on mitattu tuleva vesi plus tämä: lämpöpumpun paluu, puskurivaraaja, lattian paluu tai venttiilin ulostulo, ja Paluuveden lämpötila -entiteetille vain kolme ensimmäistä. 5 K sopii ohjaimelle, joka pitää menovetensä asetusarvossa. Ohjaimen, joka ottaa luvun paluuveden tavoitteena, oletetaan ajavan kompressoriaan sitä kovemmin, mitä korkeammalla tavoite on paluuveteen nähden, joten se todennäköisesti haluaa vähemmän; 1–2 K on lähtökohta, joka tulee tarkistaa kompressorin mitattua taajuutta ja tehoa vasten, ei mitattu arvo.",
               "flow_heat_c": "Vesiasetusarvo, joka kirjoitetaan täydellä suunnitellulla teholla, ja korkein, joka kirjoitetaan suunnitelman ollessa ohjauksessa. 55 °C sopii menoveden tavoitteeksi. Paluuveden lämpötila -entiteetille valitse se normaalissa lämmityksessä näkemäsi korkeimman paluun plus noston yläpuolelta ja korkeintaan sen, mitä ohjain hyväksyy; matalalämpöisessä lattialämmityksessä 35–40 °C voi olla lähtökohta, joka tulee tarkistaa mittauksia vasten. Alle 30 °C:ta ei tarjota: pois tarkoittava raja on 25 °C menoveden tavoitteelle ja 20 °C paluuveden tavoitteelle. Tilatehostus tai Tehostustila kirjoittaa sen sijaan asetusarvoentiteetin oman enimmäisarvon (enintään 70 °C) joka askeleella; tähän asetettu muu arvo kuin 55 °C rajoittaa myös sitä, joten aseta sellainen matalalämpöisessä lattialämmityksessä.",
-              "frost_hold": "Oletuksena päällä; toimii vain, kun lämpöpumpun virtakytkin on määritetty. Joutoaskeleella alla olevan kynnyksen alapuolella tai kun ulkolukema on vanhentunut tai puuttuu (ilman ulkoanturia: sääennuste), virtakytkin jätetään päälle ja kytketään takaisin päälle, jos se lukee pois, jotta pumppu voi sulattaa ja suojata itseään; se kytketään taas pois, kun lukema on 1 K kynnyksen yläpuolella. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, tilan asetusarvo pidetään pumpun omassa minimissä; muuten pumppu toimii omalla käyrällään pidon aikana, mikä voi kuluttaa energiaa, jota suunnitelma ei hinnoittele, ja oppiminen pysähtyy näiden ajojen ajaksi (koko pidon ajaksi ilman tehoanturia). Kytke pois päältä, jos haluat jatkaa pumpun sammuttamista joutoaskelilla. Varoitus: kun tämä on pois päältä, pumppu voi pysyä sammuksissa tuntikausia pakkasella, ja lämpöpumppu ja vesiputkisto voivat jäätyä.",
-              "frost_hold_below_c": "Ulkolämpötila, jonka alapuolella joutoaskel pitää pumpun päällä. Oletuksena +2 °C.",
               "space_setpoint_power_feedback": "Oletuksena päällä. Toimii vain, kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, yksikkönä on Menoveden tai Paluuveden lämpötila ja käytössä on lämpöpumpun tehoanturi; muuten mikään ei muutu. 5 minuutin aloituspidon jälkeen vesiasetusarvoa lasketaan, kun mitattu ottoteho on suunniteltua tasoa suurempi, ja nostetaan, kun se on pienempi, ja pidetään, kun se on 10 %:n sisällä, sen sijaan että seurattaisiin nousevaa tulevaa vettä. Pois päältä asetusarvo seuraa pelkkää suunniteltua tehoa: tuleva vesi plus nosto pienimmällä teholla, nousten lämmityksen menoveden ylärajaan täydellä teholla. Vaatimukset ohjaimelle: sen lämmityshystereesi enintään noston suuruinen (esimerkiksi 0,5 K Luxtronikissa), tai pysähtynyttä kompressoria ei käynnistetä; sen vähimmäispaluutavoite alle lämmityskauden paluun; sen integraatio kysyy sitä vähintään 10 minuutin välein ja palauttaa sen lämmitystilan ohjaimen uudelleenkäynnistyksen jälkeen, koska ohjain voi pudottaa asetetun, kun sitä ei lueta (esimerkiksi Luxtronik Smart Home Interface pudottaa kaikki asetetut arvot 600 s:n käyttämättömyyden jälkeen); eikä toista työkalua, joka kirjoittaa samoihin rekistereihin (esimerkiksi Luxtronik hylkää silloin kirjoitukset hiljaa).",
               "space_setpoint_low_limit_entity": "Valinnainen. Lämpötila-anturi, joka ilmoittaa alimman arvon, jonka ohjain hyväksyy yllä olevalle asetusarvoentiteetille (esimerkiksi Luxtronik ha-luxtronik-shi:n kautta: \"Temperature: return target minimum\", input 10104). Sen kanssa Seuraa suunniteltua tehoa mitatun ottotehon mukaan ei koskaan lähetä sen alle jäävää arvoa sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen. Käytetään vain kyseisessä asetuksessa; tyhjänä mikään ei muutu.",
               "space_setpoint_high_limit_entity": "Valinnainen. Lämpötila-anturi, joka ilmoittaa korkeimman arvon, jonka ohjain hyväksyy yllä olevalle asetusarvoentiteetille (esimerkiksi Luxtronik ha-luxtronik-shi:n kautta: \"Temperature: return limit\", input 10103). Sen yli ei kirjoiteta tilan vesiasetusarvoa: Seuraa suunniteltua tehoa mitatun ottotehon mukaan, tehostus ja jokainen lämmitysaskel pysyvät sen alla sen sijaan, että raja löytyisi, kun ohjain katkaisee kirjoituksen. Kun alle on kirjoitettu myös enimmäisasetusarvo, pienempi näistä kahdesta pätee; tyhjänä mikään ei muutu.",
@@ -933,6 +929,17 @@
               "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
               "heat_pump_switch_entity": "Valinnainen. Kytkin, jolla lämpöpumppu sammutetaan kalliiksi tunneiksi.",
               "lower_floor_temp_entity": "Valinnainen, vain kaksivyöhykkeisille. Todellinen lämpömittari alavyöhykkeellä. Ilman sitä alakerta suunnitellaan ja piirretään päähuoneanturin lukeman mukaan, joten alakerta, joka on yläkertaa lämpimämpi tai viileämpi, jää näkymättömiin."
+            }
+          },
+          "frost": {
+            "name": "Frost hold",
+            "data": {
+              "frost_hold": "Pakkassuoja: pidä pumppu päällä kylmällä tai ilman ulkolukemaa",
+              "frost_hold_below_c": "Pakkassuoja alle (°C)"
+            },
+            "data_description": {
+              "frost_hold": "Oletuksena päällä; toimii vain, kun lämpöpumpun virtakytkin on määritetty. Joutoaskeleella alla olevan kynnyksen alapuolella tai kun ulkolukema on vanhentunut tai puuttuu (ilman ulkoanturia: sääennuste), virtakytkin jätetään päälle ja kytketään takaisin päälle, jos se lukee pois, jotta pumppu voi sulattaa ja suojata itseään; se kytketään taas pois, kun lukema on 1 K kynnyksen yläpuolella. Kun Pumpun toimintatilan ohjaus on tilassa Ohjaus, tilan asetusarvo pidetään pumpun omassa minimissä; muuten pumppu toimii omalla käyrällään pidon aikana, mikä voi kuluttaa energiaa, jota suunnitelma ei hinnoittele, ja oppiminen pysähtyy näiden ajojen ajaksi (koko pidon ajaksi ilman tehoanturia). Kytke pois päältä, jos haluat jatkaa pumpun sammuttamista joutoaskelilla. Varoitus: kun tämä on pois päältä, pumppu voi pysyä sammuksissa tuntikausia pakkasella, ja lämpöpumppu ja vesiputkisto voivat jäätyä.",
+              "frost_hold_below_c": "Ulkolämpötila, jonka alapuolella joutoaskel pitää pumpun päällä. Oletuksena +2 °C."
             }
           }
         }
@@ -1655,10 +1662,6 @@
             "data": {
               "compressor_freq_entity": "Kompressorin taajuusentiteetti",
               "compressor_freq_sensor": "Todellisen taajuuden anturi (suositus ohjaukseen)",
-              "flow_meter_entity": "Vesivirtausanturi (valinnainen)",
-              "house_flow_meter_entity": "Talon lämmityspiirin virtausanturi (valinnainen)",
-              "house_supply_temp_entity": "Talon lämmityspiirin menoveden lämpötila (valinnainen)",
-              "house_return_temp_entity": "Talon lämmityspiirin paluuveden lämpötila (valinnainen)",
               "freq_control_mode": "Taajuustila",
               "compressor_freq_min_hz": "Kompressorin alin taajuus",
               "compressor_freq_max_hz": "Kompressorin ylin taajuus"
@@ -1666,13 +1669,24 @@
             "data_description": {
               "compressor_freq_entity": "Numeroentiteetti, joka tarjoaa kompressorin taajuuden, tyypillisesti Modbus- tai ESPHome-integraatiosta. Kun se on määritetty, optimoija oppii kW/Hz-kartan ja suosittelee taajuutta — vain havainnointia, kunnes erikseen kytket alla olevan tilan ohjaukseen.",
               "compressor_freq_sensor": "Anturi, joka kantaa kompressorin TODELLISTA taajuutta, jos integraatiosi tarjoaa sellaisen erikseen. Monet numeroentiteetit ovat asetusarvorekistereitä, jotka vain toistavat viimeksi kirjoitetun arvon — kaiusta luettuna valvonta ei koskaan näe poikkeamaa ja opittu kartta seuraa asetusarvoa koneen sijaan. Jätä tyhjäksi vain, jos numeroentiteetin tila todella seuraa todellista taajuutta. Ilman numeroentiteettiä tämä anturi yksin riittää havainnointiin; ohjaus tarvitsee numeron.",
-              "flow_meter_entity": "Anturi, joka kantaa vesivirtaa lämpöpumpun omassa piirissä, yksikössä l/min, l/s, m³/h tai kg/s: sama vesi kuin lämpöpumpun meno- ja paluuveden lämpötila-antureilla, joita se tarvitsee, ennen mitään sekoitusventtiiliä tai puuvaraajaa. Kääntöventtiilin kanssa sijoita se venttiilin jälkeen tilalämmityspuolelle (suositus: se ei koskaan näe lämmintä vettä) tai ennen sitä ja ota käyttöön \"kattaa lämpimän veden\". Se antaa mitatun lämmön, jonka pumppu tuottaa, tehon tai taajuussignaalin rinnalla; lämpöenergiamittari tai lämpötehomittari menee sen edelle.",
-              "house_flow_meter_entity": "Anturi, joka kantaa vesivirtaa talon lämmityspiirissä, mahdollisen sekoitusventtiilin tai puskurivaraajan jälkeen, lämmönluovuttimien omassa vedessä. Kummankin talon lämmityspiirin lämpötila-anturin kanssa se antaa lämmön, jonka patterit tai lattia todella saivat, ja talon lämpöhäviön oppijat lukevat sen mallinnetun toimituksen sijaan. Se tarvitsee kummankin talon lämmityspiirin lämpötila-anturin.",
-              "house_supply_temp_entity": "Pattereille tai lattiaan menevän veden lämpötila, mahdollisen venttiilin jälkeen. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
-              "house_return_temp_entity": "Pattereilta tai lattiasta palaavan veden lämpötila. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
               "freq_control_mode": "Tarkkaile oppii ja suosittelee mutta ei koskaan kirjoita. Kytke ohjaukseen vasta, kun olet validoinut entiteetin todellista laitteistoasi vasten: kirjoitukset kulkevat number.set_value-palvelun kautta, enintään yksi viidessä minuutissa, rajattuna entiteetin omalle alueelle, ja ilmoitettu taajuus, joka poikkeaa komennetusta kolmen tahdin ajan, palauttaa ohjaimen takaisin tilaan Tarkkaile. Ohjaus vaatii numeroentiteetin.",
               "compressor_freq_min_hz": "Kompressorin taajuusalue, jota käytetään, kun vain anturi on määritetty tai kun numeroentiteetti ei julkaise omaa minimiään ja maksimiaan. Opittu kartta jaetaan tälle alueelle.",
               "compressor_freq_max_hz": "Alueen yläraja. Numeroentiteetin oma maksimi voittaa tämän aina."
+            }
+          },
+          "flow": {
+            "name": "Water flow meters",
+            "data": {
+              "flow_meter_entity": "Vesivirtausanturi (valinnainen)",
+              "house_flow_meter_entity": "Talon lämmityspiirin virtausanturi (valinnainen)",
+              "house_supply_temp_entity": "Talon lämmityspiirin menoveden lämpötila (valinnainen)",
+              "house_return_temp_entity": "Talon lämmityspiirin paluuveden lämpötila (valinnainen)"
+            },
+            "data_description": {
+              "flow_meter_entity": "Anturi, joka kantaa vesivirtaa lämpöpumpun omassa piirissä, yksikössä l/min, l/s, m³/h tai kg/s: sama vesi kuin lämpöpumpun meno- ja paluuveden lämpötila-antureilla, joita se tarvitsee, ennen mitään sekoitusventtiiliä tai puuvaraajaa. Kääntöventtiilin kanssa sijoita se venttiilin jälkeen tilalämmityspuolelle (suositus: se ei koskaan näe lämmintä vettä) tai ennen sitä ja ota käyttöön \"kattaa lämpimän veden\". Se antaa mitatun lämmön, jonka pumppu tuottaa, tehon tai taajuussignaalin rinnalla; lämpöenergiamittari tai lämpötehomittari menee sen edelle.",
+              "house_flow_meter_entity": "Anturi, joka kantaa vesivirtaa talon lämmityspiirissä, mahdollisen sekoitusventtiilin tai puskurivaraajan jälkeen, lämmönluovuttimien omassa vedessä. Kummankin talon lämmityspiirin lämpötila-anturin kanssa se antaa lämmön, jonka patterit tai lattia todella saivat, ja talon lämpöhäviön oppijat lukevat sen mallinnetun toimituksen sijaan. Se tarvitsee kummankin talon lämmityspiirin lämpötila-anturin.",
+              "house_supply_temp_entity": "Pattereille tai lattiaan menevän veden lämpötila, mahdollisen venttiilin jälkeen. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
+              "house_return_temp_entity": "Pattereilta tai lattiasta palaavan veden lämpötila. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu."
             }
           }
         }
@@ -1791,15 +1805,22 @@
               "dhw_disinfection_switch_entity": "Pumpun desinfiointikytkin (valinnainen)",
               "dhw_elastic_legionella_enabled": "Anna legionellakierron valita edullinen päivä",
               "dhw_free_disinfection_enabled": "Hyvitä desinfiointi mistä tahansa lämmönlähteestä",
-              "dhw_legionella_min_interval_days": "Legionellakierron aikaisin uusinta-ajo",
-              "dhw_quantile_targets_enabled": "Opi raskaiden päivien lämpimän veden tavoitteet"
+              "dhw_legionella_min_interval_days": "Legionellakierron aikaisin uusinta-ajo"
             },
             "data_description": {
               "dhw_disinfection_mode": "Tarkkaile lukee kytkintä eikä koskaan kirjoita siihen. Ohjaus kytkee sen päälle, kun legionellakierto alkaa, ja pois, kun kierto päättyy, mutta ei koskaan kytke sitä päälle, kun pumpun tila ei tee lämmintä vettä. Se sammuttaa vain kytkimen, jonka se itse kytki päälle: kytkin, joka oli jo päällä kierron alkaessa, jätetään rauhaan. Yksi rajoitus: jos kytket kytkimen käsin päälle optimoijan käynnistämän kierron ollessa käynnissä, se sammutetaan kierron päättyessä, koska näitä kahta ei voi erottaa toisistaan. Ohjaus vaatii yllä olevan kytkimen.",
               "dhw_disinfection_switch_entity": "Kytkin tai apu, joka käynnistää lämpöpumpun oman legionellaohjelman. Tarkkaile-tilassa sen tila vain luetaan; ohjaustilassa integraatio kytkee sen päälle desinfiointikierron alkaessa ja pois kierron päättyessä.",
               "dhw_elastic_legionella_enabled": "Salli legionellakierron ajaa etuajassa, kun sähkö on poikkeuksellisen halpaa, minä tahansa päivänä sen jälkeen, kun \"Legionellakierron aikaisin uusinta-ajo\" on kulunut, sen sijaan että aina odotettaisiin määräaikaa. Kun väli on 14 päivää ja oletus 5 päivää, se on enintään 9 päivää etuajassa. Määräaikaa noudatetaan silti aina.",
               "dhw_free_disinfection_enabled": "Puukattila, aurinkokierukka tai upotusvastus, joka nostaa varaajan legionellalämpötilaan, lasketaan suoritetuksi kierroksi kummin tahansa. Pois päältä se lasketaan heti; päällä vasta kun varaaja on pitänyt kyseisen lämpötilan 20 minuuttia, joten lyhyt huippu ei hyvitä mitään.",
-              "dhw_legionella_min_interval_days": "Kun Anna legionellakierron valita edullinen päivä on päällä, kierto voi ajaa etuajassa edullisena päivänä vasta, kun edellisestä on kulunut näin monta päivää. Se ei koskaan viivästytä kiertoa, joka erääntyy tavallisella välillä, eikä tee mitään, kun kyseinen asetus on pois.",
+              "dhw_legionella_min_interval_days": "Kun Anna legionellakierron valita edullinen päivä on päällä, kierto voi ajaa etuajassa edullisena päivänä vasta, kun edellisestä on kulunut näin monta päivää. Se ei koskaan viivästytä kiertoa, joka erääntyy tavallisella välillä, eikä tee mitään, kun kyseinen asetus on pois."
+            }
+          },
+          "heavy_days": {
+            "name": "Heavy hot water days",
+            "data": {
+              "dhw_quantile_targets_enabled": "Opi raskaiden päivien lämpimän veden tavoitteet"
+            },
+            "data_description": {
               "dhw_quantile_targets_enabled": "Opi, kuinka paljon lämmintä vettä kukin aikajakso todella käyttää raskaana päivänä, ja valmista varaaja siihen keskimääräisen päivän sijaan. Vaatii varaajan lämpötila-anturin, määritetyt lämpimän veden aikajaksot ja pari viikkoa todistusaineistoa."
             }
           }
