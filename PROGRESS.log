@@ -8,3 +8,4 @@
 1798136489 CKPT repair built on 679dbf48: all descents' ends go to the starts/stops stage in one batch, the two best re-solved; Linux measurement running snapshot 919951e54fae
 1798136780 HB alive
 1798137061 CKPT smooth top-k in the descent only (tariff.py) plus the pooled ends: winter/tariff+cycle 1.2 to 2 percent under main's plan on Linux; per-start polish kept (owner ruling #1208) snapshot 3f65697a85b1
+1798137482 HB alive
