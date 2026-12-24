@@ -1,0 +1,9 @@
+PROBE control switch.al_new lost ['switch.al_old'] health ['sensor.tank'] ['sensor.tank: entity not found']
+PROBE observe switch.al_new lost ['switch.al_old'] health ['sensor.tank'] ['sensor.tank: entity not found']
+PROBE observe None lost ['switch.al_old'] health ['sensor.tank', 'switch.al_old'] ['switch.al_old: entity not found', 'sensor.tank: entity not found']
+
+mutants of disinfection.py against tests/features_dhw.py (rc, failing lines, first)
+disinfection.py | if self._readings[entity_id][0] and entity_id not in self.owned: -> (1, 2, "  FAIL recover owns again only a swi
+disinfection.py | if self._readings[entity_id][0] and entity_id not in self.owned: -> (1, 10, '  FAIL a lost disinfection switch t
+disinfection.py | for target in dict.fromkeys([*self.owned, *self.lost, self.entity_id]) -> (1, 13, '  FAIL a lost disinfection sw
+disinfection.py | record = {"disinfection_owned": self.owned, "disinfection_lost": self. -> (1, 17, '  FAIL a lost disinfection sw
