@@ -13,15 +13,16 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-rec-34c7dc7b-docclaims: one closure recording (critical path)
+# ciproxy-rec-34c7dc7b-three: three closure recordings in one box (critical path)
 
 tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-batch-b-work`; detached checkout of exactly 34c7dc7bb5f9291bd224e744c585fd4763686c79. Set up as tests.yml's closures job does (strace, pinned modules, PYTHONPATH=tests/hastub and nothing else).
-`./tests/derive_closures.sh --single tests/doc_claims.py --record-only --out-dir <dir>`. Push to refs/heads/ciproxy/rec-34c7dc7b-docclaims two things and nothing else: a folder closure-recordings/ holding the RAW JSON recording file(s) from <dir>, and RESULT.md with `head=34c7dc7bb5f9291bd224e744c585fd4763686c79`, `tests/doc_claims.py rc=<n>`, then `DONE`. Then end.
+Record three scripts one after the other: tests/doc_claims.py, tests/class_ratchet.py, tests/finite_boundary.py, each with `./tests/derive_closures.sh --single <script> --record-only --out-dir <its own dir>`. Publish each as soon as it is done, to its own ref: refs/heads/ciproxy/rec-34c7dc7b-docclaims, refs/heads/ciproxy/rec-34c7dc7b-ratchet and refs/heads/ciproxy/rec-34c7dc7b-finite. Each ref holds two things and nothing else: a folder closure-recordings/ with the RAW JSON recording file(s) of that script, and RESULT.md with `head=34c7dc7bb5f9291bd224e744c585fd4763686c79`, `<script> rc=<n>`, then `DONE`. After the third, end.
 
 Batch B's recording. If the rc is not 0, RESULT.md also carries every FAIL line with 3 lines after it. A run longer than 25 minutes is started detached (`setsid nohup`), never with your tool's background option.
 
 HOW TO RUN (binding, read before the commands above): start every command from the checkout's root, with `python3` and never `python3 -I`; every test script runs with `PYTHONPATH=tests/hastub`; run `unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES` before any `--self-test`.
 FIRST STEP, before anything else: `PYTHONPATH=tests/hastub python3 -c 'import sys; sys.path.insert(0, "tests"); import layout, homeassistant'`. If it fails, publish RESULT.md to your result ref with `head=<your head>`, the error in full and `VERDICT: SETUP-REFUSED`, and end at once.
+
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -31,4 +32,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-rec-34c7dc7b-docclaims`
+Comms topic `ciproxy-rec-34c7dc7b-three`

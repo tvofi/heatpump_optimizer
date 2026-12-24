@@ -13,15 +13,16 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-rec-34c7dc7b-finite: one closure recording (critical path)
+# ciproxy-pinfast-b-dbf2bd90-rerun: batch B's sites whose first pin rests on a script that only reads the source (critical path)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-batch-b-work`; detached checkout of exactly 34c7dc7bb5f9291bd224e744c585fd4763686c79. Set up as tests.yml's closures job does (strace, pinned modules, PYTHONPATH=tests/hastub and nothing else).
-`./tests/derive_closures.sh --single tests/finite_boundary.py --record-only --out-dir <dir>`. Push to refs/heads/ciproxy/rec-34c7dc7b-finite two things and nothing else: a folder closure-recordings/ holding the RAW JSON recording file(s) from <dir>, and RESULT.md with `head=34c7dc7bb5f9291bd224e744c585fd4763686c79`, `tests/finite_boundary.py rc=<n>`, then `DONE`. Then end.
-
-Batch B's recording. If the rc is not 0, RESULT.md also carries every FAIL line with 3 lines after it. A run longer than 25 minutes is started detached (`setsid nohup`), never with your tool's background option.
-
-HOW TO RUN (binding, read before the commands above): start every command from the checkout's root, with `python3` and never `python3 -I`; every test script runs with `PYTHONPATH=tests/hastub`; run `unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES` before any `--self-test`.
-FIRST STEP, before anything else: `PYTHONPATH=tests/hastub python3 -c 'import sys; sys.path.insert(0, "tests"); import layout, homeassistant'`. If it fails, publish RESULT.md to your result ref with `head=<your head>`, the error in full and `VERDICT: SETUP-REFUSED`, and end at once.
+tvofi/heatpump_optimizer. Read-only: no pull request, no branch push except your result ref. The script exists and is binding; write none of your own and do not change it. It does the checkout, repairs the box, checks itself, measures, publishes its record after every site and from a trap, and writes the one VERDICT line.
+1. `mkdir -p $HOME/pf && git fetch -q origin refs/heads/dispatch/q12-claim && for f in pinfast.py selftest.py b-rerun.json; do git show FETCH_HEAD:$f > $HOME/pf/$f; done`. Put nothing else in that folder.
+2. Start it once, from the repository, with exactly this line. It returns at once; the script runs on by itself: `cd <the repository> && unset PYTHONPATH && setsid nohup bash -c "python3 $HOME/pf/pinfast.py run --ref ciproxy/pinfast-b-dbf2bd90-rerun --head dbf2bd908aeb5ab9f3774f41d580150909cf2c86 --from refs/heads/handoff-wip/r12-batch-b-work --only $HOME/pf/b-rerun.json --minutes 150 --warm ciproxy/pinfast-b-dbf2bd90-t2 --topic ciproxy-pinfast-b-dbf2bd90-rerun --prove; touch $HOME/done-pinfast" > $HOME/pinfast.log 2>&1 < /dev/null &`
+   Do NOT start it with your tool's own background option: that ends a command after 30 minutes, and two earlier boxes lost their runs so.
+   `--topic` is your seat topic, the one your comms refs carry; the script obeys a STOP by itself.
+3. Wait as CLAIM.md says (wait_for.sh on $HOME/done-pinfast, in the foreground, again and again until it is there). `pgrep -f pinfast.py` shows whether it still runs. NEVER end your turn while the script runs: the box is then taken away and what runs is lost. Your heartbeat stays as the comms text says; the script publishes a sign of life at least every 4 minutes. If the box restarts, start the same command again: it goes on where it ended.
+4. The verdict: PASS = every site killed and pinned. FAIL = a site no driver notices. INCOMPLETE = sites left open; the pins written count all the same. Do not edit the record, do not triage anything, do not rerun a site by hand. Post DONE with the ref and end.
+Never set FRUGAL_ALLOW_INLINE. homeassistant is never installed.
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -31,4 +32,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-rec-34c7dc7b-finite`
+Comms topic `ciproxy-pinfast-b-dbf2bd90-rerun`

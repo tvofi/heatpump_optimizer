@@ -13,15 +13,16 @@ HOW TO RUN (binding, overrides any 'wait with sleep' wording below): the session
 A result with any NOT RUN step is never PASS: end with VERDICT: NOT RUN and the list. Run every command your brief names, by its command; do not choose a subset.
 ENVIRONMENT (binding): a test script run outside tests/run.sh needs `PYTHONPATH=tests/hastub`, as CI sets it, and nothing more; tests/run.sh needs none. Without it homeassistant is missing; with custom_components in it features.py fails the check `_bootstrap drops the package directory`, a red of the box alone. For a red suite publish every line that starts with FAIL with the 3 lines after it, never only the count. homeassistant is never installed. Set it in your script for every command; a step that failed with ModuleNotFoundError homeassistant is re-run, never reported as not run or red.
 
-# ciproxy-rec-34c7dc7b-ratchet: one closure recording (critical path)
+# ciproxy-batchc-f2a265ff-a2: batch C, is it code-final? (critical path, first in the queue)
 
-tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-batch-b-work`; detached checkout of exactly 34c7dc7bb5f9291bd224e744c585fd4763686c79. Set up as tests.yml's closures job does (strace, pinned modules, PYTHONPATH=tests/hastub and nothing else).
-`./tests/derive_closures.sh --single tests/class_ratchet.py --record-only --out-dir <dir>`. Push to refs/heads/ciproxy/rec-34c7dc7b-ratchet two things and nothing else: a folder closure-recordings/ holding the RAW JSON recording file(s) from <dir>, and RESULT.md with `head=34c7dc7bb5f9291bd224e744c585fd4763686c79`, `tests/class_ratchet.py rc=<n>`, then `DONE`. Then end.
-
-Batch B's recording. If the rc is not 0, RESULT.md also carries every FAIL line with 3 lines after it. A run longer than 25 minutes is started detached (`setsid nohup`), never with your tool's background option.
+tvofi/heatpump_optimizer. Read-only except your one result ref: no pull request, no other push. Post your comms INIT line and one heartbeat first. `git fetch --unshallow --tags origin; git fetch origin main refs/heads/handoff-wip/r12-batch-c-work`; detached checkout of exactly f2a265ff0c12462354be5b684badbaf74974f538; origin/main must be 4230235afbe0edc4e69dd97d00a50e8d09b10683 (if it moved, `git update-ref refs/remotes/origin/main 4230235afbe0edc4e69dd97d00a50e8d09b10683`). Set up as .github/workflows/ci.yml does (strace and pinned modules); `python3 tests/env_drift.py --install-merge-driver`; PYTHONPATH=tests/hastub and nothing else. Never put a folder holding a stdlib module's name on a test's path.
+Run WHOLE, never stopping at a first failure, side by side where the box allows: tests/entities.py, tests/harness_headers.py. Each gets its own `name rc=<n>` line. The count at a script's end decides; lines such as "FAIL a3:..." or "hb:..." inside tests/entities.py are its own self-tests.
+Report EVERY failed check of every script at once: for each rc other than 0 the script's end count, every FAIL line with 3 lines after it, and the last 40 lines. A run longer than 25 minutes is started detached (`setsid nohup`), never with your tool's background option.
+Push RESULT.md to refs/heads/ciproxy/batchc-f2a265ff-a2, republishing after each script: `head=f2a265ff0c12462354be5b684badbaf74974f538`, `main=4230235afbe0edc4e69dd97d00a50e8d09b10683`, the rc lines, then `VERDICT: PASS` (all rc 0) or `VERDICT: FAIL`. Then end.
 
 HOW TO RUN (binding, read before the commands above): start every command from the checkout's root, with `python3` and never `python3 -I`; every test script runs with `PYTHONPATH=tests/hastub`; run `unset PREPR_SKIP_CODE PREPR_SKIP_CLOSURES` before any `--self-test`.
 FIRST STEP, before anything else: `PYTHONPATH=tests/hastub python3 -c 'import sys; sys.path.insert(0, "tests"); import layout, homeassistant'`. If it fails, publish RESULT.md to your result ref with `head=<your head>`, the error in full and `VERDICT: SETUP-REFUSED`, and end at once.
+
 
 
 LAST STEP (binding): after your result is published and DONE is posted, run `bash $HOME/seat_comms.sh done finished`, stop every Monitor and background task, then end.
@@ -31,4 +32,4 @@ A review's evidence: exactly one file, ev/HEAD.txt, holding the full head SHA it
 
 End of the job: after your return ref is pushed, cancel all monitors and background commands and end the session.
 
-Comms topic `ciproxy-rec-34c7dc7b-ratchet`
+Comms topic `ciproxy-batchc-f2a265ff-a2`
