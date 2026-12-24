@@ -46,6 +46,7 @@ from pathlib import Path
 
 from .metrics import common as C
 from .metrics import family_splits as F
+from .metrics.common import external_imports, unlabelled
 
 PKG = C.PKG_REL
 BUILTIN_TYPES = C.BUILTIN_TYPES
@@ -128,7 +129,7 @@ _LOCAL = re.compile("\u27e6([^\u27e7]*)\u27e7")
 ANNOTATED_AS_PLAIN = True
 
 
-def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
+def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str], imports: dict[str, str]) -> str:
     """``S.normalized_window``'s form of one statement with the function's own names left marked, so a
     window of any two statements renumbers them by first use exactly as ``normalized_window`` does
     (``ast.dump`` prints in the order ``NodeTransformer`` visits)."""
@@ -149,6 +150,10 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
                 n.value = "S"
             return n
 
+        def visit_Call(self, n):
+            e = unlabelled(n, imports) if ANNOTATED_AS_PLAIN else n
+            return self.generic_visit(n) if e is n else self.visit(e)
+
         def visit_AnnAssign(self, n):
             self.generic_visit(n)
             if ANNOTATED_AS_PLAIN and n.value is not None:
@@ -157,9 +162,11 @@ def _statement_form(S, s: ast.stmt, local: set[str], modalias: set[str]) -> str:
     return ast.dump(Normalize().visit(ast.parse(ast.unparse(s)).body[0]))
 
 
-def _window_size(s: ast.stmt) -> int:
-    typed = [a.annotation for a in ast.walk(s) if isinstance(a, ast.AnnAssign)] if ANNOTATED_AS_PLAIN else []
-    return sum(1 for _ in ast.walk(s)) - sum(1 for t in typed for _ in ast.walk(t))
+def _window_size(n: ast.AST, imports: dict[str, str]) -> int:
+    label = None
+    if ANNOTATED_AS_PLAIN:
+        n, label = unlabelled(n, imports), getattr(n, "annotation", None) if isinstance(n, ast.AnnAssign) else None
+    return 1 + sum(_window_size(c, imports) for c in ast.iter_child_nodes(n) if c is not label)
 
 
 def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str, int]]]:
@@ -174,7 +181,7 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
     threshold. ``gap`` bounds the statements a window skips; ``0`` is the shared census, which ``tests/arch_score_head.py`` holds it to."""
     windows: dict[str, set] = defaultdict(set)
     for path, tree in trees:
-        rel, modalias = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree)
+        rel, modalias, imports = str(path.relative_to(S.REPO_ROOT)), S._module_aliases(tree), external_imports(tree)
         for fn in S.all_functions(tree):
             local, owner, stack = S._local_names(fn), (rel, fn.name, fn.lineno), [fn]
             while stack:
@@ -187,7 +194,7 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
                 for block in blocks + [h.body for h in getattr(node, "handlers", []) or []]:
                     block = [s for s in block if not S._is_docstring(s)
                              and not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
-                    size = [_window_size(s) for s in block]
+                    size = [_window_size(s, imports) for s in block]
                     form: dict[int, str] = {}
                     for i in range(len(block)):
                         for j in range(i + 1, len(block) if gap is None else min(len(block), i + 2 + gap)):
@@ -195,7 +202,7 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
                                 continue
                             for k in (i, j):
                                 if k not in form:
-                                    form[k] = _statement_form(S, block[k], local, modalias)
+                                    form[k] = _statement_form(S, block[k], local, modalias, imports)
                             names: dict[str, str] = {}
                             key = _LOCAL.sub(lambda m: names.setdefault(m.group(1), f"v{len(names)}"),
                                              form[i] + form[j])
