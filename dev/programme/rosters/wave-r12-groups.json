@@ -1966,8 +1966,8 @@
    "wave": 12,
    "resume": {
     "stage": "handoff",
-    "branch": "handoff/r12-fix-actuation-step",
-    "commit": "ab8602d745a87e5673f805c0da252bae2592e9b6",
+    "branch": "handoff/r12-fix-actuation-step-m1",
+    "commit": "3fc2b8a5ddc7066781cf9c03592201ec33379dec",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json'] -> ['custom_components/heatpump_optimizer/pump_arbiter.py', 'tests/features.py', 'tests/features_actuation.py', 'custom_components/heatpump_optimizer/coordinator.py', 'docs/configuration.md', 'README.md', 'custom_components/heatpump_optimizer/boost.py', 'tests/block_duty.py', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.bd4f8638.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.c359ec05.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.BOOLOP.d4c94b35.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.2fc2a68d.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.c145bffe.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.GUARD_OFF.ca80a601.json', 'tests/mutation_ledger/killed_by/pump_arbiter.py/_without_block.RETURN_DEL.79b54210.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.acbc3657.json', 'tests/mutation_ledger/survivor_triage/pump_arbiter.py/_without_block.GUARD_OFF.bd4f8638.json', 'docs/heat-curve.md']"
@@ -3945,7 +3945,8 @@
     "Duplicate D6-s2-83 of D6-s10-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the full list of kept settings the text leaves out: 7 at the baseline, 14 at main (room source kinds and zones, combi tank flag and type, buffer volume).",
     "Duplicate D6-s2-85 of D6-s6-13, D6-s9-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the English source of the sentence.",
     "Duplicate D6-s2-86 of D6-s10-01, D6-s11-14, D6-s8-01, D6-s9-01 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the English source of both sentences.",
-    "Duplicate D6-s2-87 of #4531 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the driven figure: 100 entered adds 100 to a EUR total."
+    "Duplicate D6-s2-87 of #4531 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): the driven figure: 100 entered adds 100 to a EUR total.",
+    "Pump duty control's help says Control leaves the mode unchanged on idle steps. Since #4914 (actuation-step, 3fc2b8a5) an idle step while space heating is blocked writes the hot-water mode when there is a tank. Correct the help in every language, checked against main after #4914."
    ],
    "wave": 12,
    "resume": {
@@ -6809,7 +6810,8 @@
     "From the #4878 review, three gaps in the class-ratchet enumerators beyond their docstrings. tools/audit/classes/pkg_types.py: _anno does not resolve an annotation written module.Class (78 in the package read as unknown). tools/audit/classes/n_registry_leak.py: a pin stored through held.field += [..], held.field[k] = .., registry.update({..}), setattr(held, ..) or a lambda default argument is not seen. tools/audit/classes/p7_dst_compare.py: 50 calls (min, max, sorted, sort) of unknown type are skipped without an UNTYPED line, although the docstring says they print.",
     "From #4851 (R12-SEAM-entity-metadata, merged; it says Refs #4740, not Closes): class roll-up #4740 (R12-N-entity-metadata) is wired here. Its six members, #4363, #4366, #4471, #4472, #4473 and #4474, are closed by #4851. The class has no enumerator; #4851's body cites an executable sweep with a planted null control in tests/entities.py. Close #4740 on the member fixes and that sweep, re-run at your base (ADR-R12-029).",
     "Design review of design/m1-input-boundary at 04128174 (verdict 544e81a3), ruled by the orchestrator: two clock step-back sites are closed here: read in pump_signals.py (last good mode age) and the hours_since interval of legionella.py as dhw_planner.py compares it.",
-    "Measured by the local reviewer, 2026-12-24, on main 744e9a77 and 1a9285d3 alike: combi store of 500 L, 200 L potable water, house 0.15 kW/K, 5 kW pump. At 0 C the cycle completes on the first try (100 min, 7.3 kWh; null control). At -15 C the tank never rises above its 52 C start in 10 h: the house takes 5.4 kW, the pump makes 5.7 kW at 60 C. From the code, not simulated: the attempt closes after 12 h with the 'cannot reach temperature' warning and is due again 24 h later, so it repeats daily through a cold spell at about 4 kW. Wanted: re-measure; after a failed try choose the next try's time by when the forecast makes the temperature reachable (warmest hours first, or with the house's heating briefly held back if the comfort limits allow), never drop the cycle or the warning, and set a longest wait after which it tries anyway and says so: this is a hygiene function. Pin: small pump at -15 C, large pump at -15 C (must still finish first try), a cold spell of 7 days, an electric heater that can finish it. Size S/M; no design unless the wait rule needs the solver."
+    "Measured by the local reviewer, 2026-12-24, on main 744e9a77 and 1a9285d3 alike: combi store of 500 L, 200 L potable water, house 0.15 kW/K, 5 kW pump. At 0 C the cycle completes on the first try (100 min, 7.3 kWh; null control). At -15 C the tank never rises above its 52 C start in 10 h: the house takes 5.4 kW, the pump makes 5.7 kW at 60 C. From the code, not simulated: the attempt closes after 12 h with the 'cannot reach temperature' warning and is due again 24 h later, so it repeats daily through a cold spell at about 4 kW. Wanted: re-measure; after a failed try choose the next try's time by when the forecast makes the temperature reachable (warmest hours first, or with the house's heating briefly held back if the comfort limits allow), never drop the cycle or the warning, and set a longest wait after which it tries anyway and says so: this is a hygiene function. Pin: small pump at -15 C, large pump at -15 C (must still finish first try), a cold spell of 7 days, an electric heater that can finish it. Size S/M; no design unless the wait rule needs the solver.",
+    "From the approved M1 design (verdict 14f996af, ba2e8070): five of the age-through-results comparisons are this group's (named in the note), and item m1-counts-at-new-main: at b3809bfe the two commands list 59 and 20; read both again at the build base."
    ],
    "wave": 12,
    "resume": {
@@ -9644,7 +9646,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "design",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -9894,7 +9896,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -10135,9 +10137,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-learners-admission-f-r2",
+    "commit": "ab86d4493bc50d3a1df6d2aaaa809ab3aca2e299",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": null,
@@ -10466,7 +10468,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -10623,11 +10625,12 @@
     "Behaviour D6-s4-01/unavailable-input-pill (medium; handoff/audit-r12-judge-d5d6-late-b e141f933, JUDGE.json `behaviours`): Unavailable inputs are never published as a problem, so the health pill reads OK. Where: coordinator.py. Failing test first; one that does not reproduce at the merge base is closed with the number. The text that describes it is written in the same pull request.",
     "Text rule (owner, 2026-12-23; ADR-R12-049): when this diff changes what a sentence of these findings describes, write the sentence to the new behaviour in this same pull request and name the finding in the body. The finding stays with its text group, which corrects what is left. A finding here only shares a file with this group until your diff says more: D5-s4-03, D5-s4-04, D5-s4-06, D5-s4-11, D5-s4-13, D5-s4-14, D5-s4-15, D5-s5-03, D5-s5-13, D5-s5-14, D5-s8-04, D5-s9-01, D5-s9-02, D6-s4-01, D6-s6-12, D6-s6-13, D6-s6-14, D6-s8-01, D6-s9-01, D6-s10-01, D6-s11-14, #4532, #4376, #4519, #4522, #4387, #4388, #4527. Table: dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md at 7f2d990df5.",
     "Design review of design/m1-input-boundary at 04128174 (verdict 544e81a3), ruled by the orchestrator: D7-s3-05 fourth site, _fold_away in coordinator.py, and the step-back staleness of the plan (_plan_is_stale through _plan_age_minutes) are fixed in this group.",
-    "From actuation-feedback r2 d3749a35 (measured): with the power meter unread, external_heat._pump_idle decides from the commanded power, so a pump running on its own while the plan commands nothing reads as off and a tank it warms counts as outside heat. Wanted: _pump_idle answers unknown, and unknown is no evidence for or against outside heat. Failing test first: meter unread, nothing commanded, tank warming gives no learned external heat; null control: meter reads 0 and the tank warms, external heat counted as today."
+    "From actuation-feedback r2 d3749a35 (measured): with the power meter unread, external_heat._pump_idle decides from the commanded power, so a pump running on its own while the plan commands nothing reads as off and a tank it warms counts as outside heat. Wanted: _pump_idle answers unknown, and unknown is no evidence for or against outside heat. Failing test first: meter unread, nothing commanded, tank warming gives no learned external heat; null control: meter reads 0 and the tank warms, external heat counted as today.",
+    "From the approved M1 design (verdict 14f996af, ba2e8070): the plan-staleness comparison and coordinator _fold_away (D7-s3-05) are this group's."
    ],
    "wave": 12,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -12204,7 +12207,7 @@
     "last_step": null,
     "next_step": "dispatch designer.md",
     "pr": null,
-    "note": "All five parts approved at 9d73ab90 (design-verdict 4a7de999): P1 in progress (fix-m2-p1), P2 queued (fix-m2-p2, tests only), P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last (after P1, P4 and the groups the note names). One coordinator.py part at a time; above the coordinator cap."
+    "note": "All five parts approved at 4c03bf2c (design-verdict 4b6f2e96). P1 in progress (fix-m2-p1). P2 handed off: handoff/r12-fix-m2-p2 274e7467c4, review pre-m2-p2 queued. P5 at P1 handoff, P4 after cycle-lifecycle part 1, services-repairs-F and config-validation, P3 last."
    },
    "prework": {
     "4480": "no STATUS line",
