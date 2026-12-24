@@ -9097,6 +9097,14 @@ R.check(
     repr((_tkc_lin, _tkc_out(21.0))),
 )
 
+# The run that moves a start rounds the comfort bounds' corners; every other evaluation keeps them sharp.
+_tkc_x = np.linspace(-1.0, 1.0, 2001)
+_tkc_h = _dsp_om._hinge(_tkc_x, 0.1)
+R.check("a rounded corner is the hinge outside its width, w/8 above it at the bound, its slope continuous; width 0 is the hinge bit for bit",
+        np.array_equal(_dsp_om._hinge(_tkc_x, 0.0), np.maximum(0, _tkc_x))
+        and np.allclose(_tkc_h[np.abs(_tkc_x) >= 0.05], np.maximum(0, _tkc_x)[np.abs(_tkc_x) >= 0.05], atol=1e-12)
+        and abs(_tkc_h[1000] - 0.0125) < 1e-12 and float(np.max(np.abs(np.diff(_tkc_h, 2)))) < 1.1e-5, repr(_tkc_h[1000]))
+
 R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")
 from dataclasses import replace  # noqa: E402
 from datetime import datetime as _pf_dt  # noqa: E402
@@ -9176,6 +9184,61 @@ _pf_rc = _pf_ro._tighten_buffer_caps(_pf_rx, _pf_rs, replace(_pf_rr, power_sched
 _pf_re = _pf_ro.model.simulate_trajectory(_pf_rs, _pf_rk, _pf_rx)
 R.check("D2-s2-04: the ceiling repair cuts a refusing step to the power that just fills the tank to the outlet",
         _pf_rc and 0.0 < _pf_rk[0] < 5.0 and abs(float(_pf_re[4][-1]) - _PF_OUTLET) < 0.1, f"{_pf_rk} {float(_pf_re[4][-1])}")
+
+R.section("R12-SEAM-solver-tank-credit: a combi store serves the hot water wherever a plan can")
+
+
+def _cbs_solve(ceiling, prices, outlet, cell="pump outlet 55 C, combi", rounds=None):
+    """The combi cell from 50 C, 12 h at 0 C: the result, and how many space solves priced the store's shortfall."""
+    from unittest import mock
+
+    opt = _PfOpt(_pf_tm.ThermalModel(_pf_plant(cell, buffer_tank_volume=300.0, buffer_max_temp=70.0, pump_max_outlet_c=outlet,
+                                               heat_loss_coefficient=0.2)),
+                 _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0, min_temp=20.7, max_temp=ceiling))
+    priced, real = [], _dsp_om._at_exo
+
+    def at_exo(exo, requirement, *pair):
+        priced.append(requirement is not None)
+        return real(exo, requirement, *pair)
+
+    with mock.patch.object(_dsp_om, "_at_exo", at_exo), \
+            mock.patch.object(_dsp_om, "_COMBI_EXCHANGE_ROUNDS", rounds or _dsp_om._COMBI_EXCHANGE_ROUNDS):
+        res = opt.optimize(inputs=_pf_inputs(
+            initial_state=_pf_state(50.0, None), prices=np.where(np.arange(48) < 16, *prices), outdoor_temps=np.full(48, 0.0),
+            wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
+    return res, sum(priced)
+
+
+# A plan without a miss exists in every one of these cells: the check is that it ships, over the set.
+_cbs_cells = [(c, px, None) for px in ((0.1, 6.0), (0.5, 1.5)) for c in (21.2, 21.3, 23.0)] + [(23.0, (0.5, 1.5), 55.0), (23.0, (0.1, 6.0), 55.0)]
+_cbs_got = [_cbs_solve(*cell) for cell in _cbs_cells]
+R.check("a combi store's plan serves the hot water in every cell where a plan can, the pump's outlet limit entered or not",
+        [r.dhw_breach_cost for r, _ in _cbs_got] == [0.0] * len(_cbs_cells), repr([(c, r.dhw_breach_cost) for c, (r, _) in zip(_cbs_cells, _cbs_got)]))
+_cbs_cut = [_cbs_solve(*cell, rounds=4) for cell in _cbs_cells[:3]]
+R.check("the space solve prices the store's shortfall only where the shipped plan misses the hot water; an exchange cut at four rounds misses it, and the priced plan mends that too",
+        all(n > 0 for _, n in _cbs_got[-2:]) and all(n > 0 and r.dhw_breach_cost == 0.0 for r, n in _cbs_cut[:2])
+        and all(n == 0 for _, n in _cbs_got[:-2]), repr([n for _, n in _cbs_got] + [(n, r.dhw_breach_cost) for r, n in _cbs_cut]))
+_cbs_sep = _cbs_solve(23.0, (0.5, 1.5), 55.0, cell="pump outlet 55 C")
+R.check("null: a separate hot-water tank never prices a store's shortfall", _cbs_sep[1] == 0, repr(_cbs_sep[1]))
+
+# The priced shortfall, scalar and batch: bit for bit, and exactly the ranked price beside the unpriced objective.
+_cbs_opt = _PfOpt(_pf_tm.ThermalModel(_pf_plant("pump outlet 55 C, combi", buffer_tank_volume=300.0)),
+                  _PfCfg(horizon_hours=12, time_step_minutes=15, target_temp=21.0))
+_cbs_pair, _cbs_real = [], _dsp_om._at_exo
+_dsp_om._at_exo = lambda exo, req, f, g: (_cbs_pair.append((exo, _cbs_opt._dhw_requirement, f, g)), _cbs_real(exo, req, f, g))[1]
+try:
+    _cbs_opt.optimize(inputs=_pf_inputs(
+        initial_state=_pf_state(50.0, None), prices=np.where(np.arange(48) < 16, 0.5, 1.5), outdoor_temps=np.full(48, 0.0),
+        wind_speeds=np.zeros(48), precipitation=np.zeros(48), solar_radiation=np.zeros(48), start_time=_pf_dt(2026, 1, 15)))
+finally:
+    _dsp_om._at_exo = _cbs_real
+_cbs_exo, _cbs_req, _cbs_f, _cbs_g = _cbs_pair[0]
+_cbs_xs, _cbs_d = np.random.default_rng(3).uniform(0.0, 5.0, (6, 48)), np.zeros(48)
+_cbs_s = [_cbs_real(_cbs_exo, q, _cbs_f, _cbs_g) for q in (None, _cbs_req)]
+_cbs_v = [[float(f(x, _cbs_d)) for x in _cbs_xs] for f, _ in _cbs_s]
+R.check("the store's shortfall is priced alike, scalar and batch, bit for bit, and adds to the space objective",
+        all(np.array_equal(v, g(_cbs_xs, _cbs_d)) for v, (_, g) in zip(_cbs_v, _cbs_s)) and all(b >= a for a, b in zip(*_cbs_v)) and any(b > a for a, b in zip(*_cbs_v)),
+        repr(_cbs_v))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
 

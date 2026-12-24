@@ -362,10 +362,14 @@ def _with_stop_availability(
 
 
 def _at_exo(
-    exo: np.ndarray | None, scalar: Callable[..., float], batch: Callable[..., np.ndarray],
+    exo: np.ndarray | None, requirement: np.ndarray | None, scalar: Callable[..., float], batch: Callable[..., np.ndarray],
 ) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
-    """An objective and its twin beside a combi store's exogenous flux; as they stand without one."""
-    return (scalar, batch) if exo is None else (partial(scalar, buffer_exo_kw=exo), partial(batch, buffer_exo_kw=exo))
+    """An objective and its twin beside a combi store's exogenous flux, the store's shortfall under a hot-water
+    ``requirement`` priced where one is given. As they stand without a flux."""
+    if exo is None:
+        return scalar, batch
+    beside = {"buffer_exo_kw": exo, "store_requirement": requirement}
+    return partial(scalar, **beside), partial(batch, **beside)
 
 
 def _plus_term(total: Any, term: Any) -> Any:
@@ -1410,6 +1414,17 @@ def _thermostat_demand(
 # start holding a wasteful margin above the floor.
 _COMFORT_FLOOR_L1 = 2.0
 
+#: The rounding of the bounds' corners in the run that moves a start, K.
+_CONTINUATION_WIDTH_K = 0.1
+
+
+def _hinge(over: np.ndarray, width: float) -> np.ndarray:
+    """``max(0, over)``, its corner a parabola of ``width`` where one is given."""
+    if width <= 0.0:
+        return np.asarray(np.maximum(0, over))
+    bend = np.clip(over + 0.5 * width, 0.0, width)
+    return np.asarray(bend * bend / (2.0 * width) + np.maximum(0.0, over - 0.5 * width))
+
 # Strength of the pull towards the comfort *target*, as distinct from the
 # penalty for breaching the user's *bounds*. Halved in v3.9.0 after measuring
 # what the old strength cost: on the winter scenario the plan spent 28.55 SEK
@@ -1801,28 +1816,26 @@ class _Descents:
 
 
 def _with_continuation(
-    opt: HeatPumpOptimizer, first: int, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
+    opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
     cands: list[np.ndarray], maxiter: int,
 ) -> list[np.ndarray]:
-    """Continuation for a two-zone solve's first start (R9-F2.1).
+    """Continuation for a two-zone solve's starts (R9-F2.1).
 
-    Each zone pays the full linear floor price, and a descent that
-    crosses the floor from the smooth guess can bend away from a
-    basin the half price reaches: the backtest's 750 L storage house
-    shipped a plan its own objective scores 0.83 worse. So the guess
-    is refined at the half price (one L-BFGS-B run in the multi-start's
-    budget) and joins the starts BESIDE the plain guess, never in its
-    place: from a low tank the half-price basin is the worse (#3881),
-    and the minimum that ships keeps the better only if both solve.
+    A comfort bound's price has a corner at the bound, and a cheap plan
+    rides the floor for hours, so a descent stops where some step's
+    corner refuses the joint move that would pay, a different stop from
+    each start. Every start is therefore first refined with the corners
+    rounded over ``_CONTINUATION_WIDTH_K`` (one L-BFGS-B run each in the
+    multi-start's budget); the true objective descends from there and
+    alone judges what ships.
     """
     if not opt.model.params.two_zone_enabled:
         return cands
-    opt._floor_l1_scale = 0.5
+    opt._breach_width_k = _CONTINUATION_WIDTH_K
     try:
-        moved = np.asarray(_lbfgsb_run(*pair, cands[first], bounds, (), maxiter).x, dtype=float)
+        return [np.asarray(_lbfgsb_run(*pair, start, bounds, (), maxiter).x, dtype=float) for start in cands]
     finally:
-        opt._floor_l1_scale = 1.0
-    return cands[:first] + [moved] + cands[first:]
+        opt._breach_width_k = 0.0
 
 
 def _gil_yield() -> None:
@@ -1989,7 +2002,7 @@ def _combi_dhw_exo(
 #: round's plan, and a plan still moving at the cap is published as it stands
 #: (the `exchange` harness arm in dev/audit/harnesses/r10_combi_tank.py
 #: prints the rounds a plan takes).
-_COMBI_EXCHANGE_ROUNDS = 4
+_COMBI_EXCHANGE_ROUNDS = 12
 #: How much further under the requirement the committed plan's store may
 #: fall than the exchange's own plan and still ship, K: the planners'
 #: shortfall tolerance.
@@ -3704,10 +3717,9 @@ def _terminal_row_cost(
 class HeatPumpOptimizer:
     """MPC-based heat pump cost optimizer with predictive weather anticipation and DHW."""
 
-    #: The two-zone floor's linear price, as a fraction of its own: 1.0, but
-    #: 0.5 for the continuation ``_optimize_space_only`` runs on its first
-    #: start -- see there.
-    _floor_l1_scale = 1.0
+    #: The width a comfort breach's kink is rounded over, K: none, but for the
+    #: run that moves a start (``_with_continuation``).
+    _breach_width_k = 0.0
 
     def __init__(
         self,
@@ -3840,7 +3852,8 @@ class HeatPumpOptimizer:
         weight = self.config.comfort_weight
 
         def breaches(temps: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-            return np.maximum(0, temp_min_bounds - temps), np.maximum(0, temps - temp_max_bounds)
+            width = self._breach_width_k
+            return _hinge(temp_min_bounds - temps, width), _hinge(temps - temp_max_bounds, width)
 
         if self.model.params.two_zone_enabled:
             upper_t = upper_temps[:, 1:]
@@ -3856,7 +3869,7 @@ class HeatPumpOptimizer:
             ) + weight * (
                 row_sums(undershoot_u) + row_sums(undershoot_l)
                 + row_sums(overshoot_u) + row_sums(overshoot_l)
-            ) * (_COMFORT_FLOOR_L1 * self._floor_l1_scale)
+            ) * _COMFORT_FLOOR_L1
 
             comfort_cost = _COMFORT_PULL_TWO_ZONE * weight * (
                 row_sums(((upper_t - comfort_targets) / comfort_band) ** 2)
@@ -5554,6 +5567,10 @@ class HeatPumpOptimizer:
         energy_cost_of = self._energy_cost_fn(prices, dt)
         start_cost, switch_cost = _start_cost_fn(self, h.compressor_running), _switch_cost_fn(self)
 
+        def store_short(buffer_temps: np.ndarray, requirement: np.ndarray | None) -> float | None:
+            """A combi store's priced shortfall under the hot-water requirement, as the plans are ranked."""
+            return None if requirement is None else hot_water_breach_cost(requirement, buffer_temps, prices)
+
         def _space_traj(power_schedule: np.ndarray, buffer_exo_kw: Any = None, dhw_kw: Any = None) -> Any:
             return self.model.simulate_trajectory(
                 initial_state=initial_state,
@@ -5570,6 +5587,7 @@ class HeatPumpOptimizer:
             buffer_exo_kw: np.ndarray | None = None,
             avail: np.ndarray | None = None,
             descent: str | None = None,
+            store_requirement: np.ndarray | None = None,
         ) -> float:
             """Compute the total cost with predictive weather anticipation."""
             space_power, dhw_plan_power, heat_power, combined, drawn = _shipped_and_received(
@@ -5596,9 +5614,9 @@ class HeatPumpOptimizer:
                 # Currency terms scale with price_weight as the energy cost
                 # does, or a non-default weight silently re-prices starts and
                 # peaks relative to the electricity they trade against.
-                + float(_plus_term(
+                + float(_plus_term(_plus_term(
                     _plus_term(capacity(combined, descent), start_cost(combined, descent)),
-                    switch_cost(space_power, dhw_plan_power, descent)))
+                    switch_cost(space_power, dhw_plan_power, descent)), store_short(buffer_temps, store_requirement)))
                 * self.config.price_weight
                 + terminal_cost(
                     room_temps,
@@ -5616,6 +5634,7 @@ class HeatPumpOptimizer:
             avail: np.ndarray | None = None,
             descent: str | None = None,
             held: bool = True,
+            store_requirement: np.ndarray | None = None,
         ) -> np.ndarray:
             """The same objective, for B schedules at once (issue #97).
 
@@ -5641,9 +5660,11 @@ class HeatPumpOptimizer:
             return self._cost_terms_batch(
                 traj,
                 drawn,
-                level_cost=_plus_term(
+                level_cost=_plus_term(_plus_term(
                     _plus_term(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
+                    None if store_requirement is None else np.array(
+                        [store_short(row, store_requirement) for row in traj["buffer"]])),
                 energy_cost_of=energy_cost_of,
                 terminal_cost_batch=terminal_cost_batch,
                 comfort=comfort,
@@ -5709,7 +5730,7 @@ class HeatPumpOptimizer:
         descent, descent_batch = _descent_pair(self, objective, objective_batch)
         free_batch = partial(descent_batch, held=False)
         move_starts = partial(
-            _with_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
+            _with_continuation, self, (descent, free_batch), bounds)
         starts = [*(h.extra_starts or ()), *starts]
         try:
             result = _multi_start_minimize(
@@ -5922,18 +5943,19 @@ class HeatPumpOptimizer:
 
         def solve_space(
             dhw_plan: np.ndarray, warm_start: np.ndarray | None,
-            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH,
+            tank_exo_kw: np.ndarray | None = None, arm: str = _BOTH, serve: bool = False,
         ) -> tuple[np.ndarray, str, float]:
             # Combi: the space solve sees this DHW plan's flux into the store.
             exo = _combi_dhw_exo(self.model, h, dhw_plan, dhw_draw_rates, tank_exo_kw)
+            required = self._dhw_requirement if serve else None
             return self._solve_space(
                 dhw_plan,
                 warm_start,
                 h,
                 p_max,
                 init_base, anchor_power,
-                *_at_exo(exo, objective, objective_batch),
-                *((arm, memos.setdefault(None if exo is None else exo.tobytes(), {})) if h.branch_descents
+                *_at_exo(exo, required, objective, objective_batch),
+                *((arm, {} if serve else memos.setdefault(None if exo is None else exo.tobytes(), {})) if h.branch_descents
                   else () if arm == _BOTH else (arm,)),
             )
 
@@ -5943,9 +5965,9 @@ class HeatPumpOptimizer:
         # begins (see _multi_start_minimize). No effect on any result.
         _time_mod.sleep(0.002)
 
-        def arm_through(arm: str) -> SimpleNamespace | None:
+        def arm_through(arm: str, serve: bool = False) -> SimpleNamespace | None:
             """One descent arm through every stage call, the hot-water re-plans and the published walk."""
-            space_of = partial(solve_space, arm=arm)
+            space_of = partial(solve_space, arm=arm, serve=serve)
             space, status, best_score = space_of(optimal_dhw, None)
             dhw = optimal_dhw
             if _coopt_due(arm, entry_wood):
@@ -5976,7 +5998,14 @@ class HeatPumpOptimizer:
                     self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
 
+        entry = _arm_state(self)
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
+        if self.model.params.combi_tank_active and shipped.dhw_breach_cost > 0.0:
+            # The space side fills the store the hot water draws from, but its solve does not see the
+            # requirement. Where the shipped plan misses it, a plan that prices the miss competes.
+            _arm_state(self, entry)
+            shipped = _better_objective(shipped, arm_through(_BOTH, serve=True))
+            _arm_state(self, shipped.kept)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
