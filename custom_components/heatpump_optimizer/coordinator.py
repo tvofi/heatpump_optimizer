@@ -9448,8 +9448,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
-        ctx = getattr(self, "_ctx", self)
-        live = entity_price(self.hass, ctx._config.pv_export_price_entity)
+        entity_id = getattr(self, "_ctx", self)._config.pv_export_price_entity
+        live = entity_price(self.hass, entity_id) if entity_id else None
         if live is not None:
             return live
         return self.effective_config.pv_export_price
