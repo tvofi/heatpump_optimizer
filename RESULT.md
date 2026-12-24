@@ -1,9 +1,9 @@
 # RESULT ciproxy-4888-9033fedd
-head=e669fed1e0409e09dcf254bf1af55030dbe47c63
-target=e669fed1e0409e09dcf254bf1af55030dbe47c63
-main=HEAD^2
-tree=
-state=ran; merged tree is head plus main
+head=9033feddf21fa6bd98c722fcf04b669869e7abe8
+target=9033feddf21fa6bd98c722fcf04b669869e7abe8
+main=9e8d9ab5f87b0ee0675a2e0323313b6158453bba
+tree=a3ec6c8017941dd0d68bf5c2d59007b851a452aa
+state=ran; merged tree is e669fed1e0409e09dcf254bf1af55030dbe47c63 (head merged with main)
 ## Commands and rc
 fetch rc=0
 fetch_main rc=0
@@ -34,3 +34,4 @@ run.sh stress lane was skipped by scope unless the diff touches stress; tests/st
 ## Not run
 finite_boundary: not selected by closure select
 VERDICT: FAIL
+Correction: the two previous RESULT.md commits on this ref carried wrong head, main and tree values; this commit replaces them.
