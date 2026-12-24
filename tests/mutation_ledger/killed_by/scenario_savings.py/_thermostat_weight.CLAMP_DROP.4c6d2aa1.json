@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_thermostat_weight CLAMP_DROP 4c6d2aa1",
-  "killed_by": "tests/features_surface.py",
-  "old": "    cop_h = max(float(thermal_model.compute_cop(t_out)), 1e-3)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cop_h = (float(thermal_model.compute_cop(t_out)))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}

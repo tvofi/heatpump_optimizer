@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:_lost_keys BOOLOP fa762c6f",
-  "killed_by": "tests/features_inputs.py",
-  "old": "        if isinstance(value, Mapping) and isinstance(kept, Mapping):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(value, Mapping) or isinstance(kept, Mapping):`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}
