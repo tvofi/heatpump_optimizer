@@ -1,3 +1,4 @@
 1798153787 INIT r12-design-r12-gov-metrics-r2
 1798153799 HB alive
 1798153843 CKPT base readers read, spike of both revise points started snapshot 7687176e63b8
+1798154139 CKPT spike measured: full shape divergent=0, each half alone 2499 and 1 snapshot e9e92c54ea10
