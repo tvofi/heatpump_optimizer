@@ -7,7 +7,7 @@ state=partial
 written=14
 survivors=0
 
-16 site(s): 15 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 62 min on 4 workers.
+16 site(s): 15 killed, 1 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 66 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/config_flow.py:2312 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/config_flow.py:3697 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -24,7 +24,7 @@ pinned   custom_components/heatpump_optimizer/zone_groups.py:128 GUARD_OFF -- ki
 pinned   custom_components/heatpump_optimizer/zone_groups.py:163 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule
 pinned   custom_components/heatpump_optimizer/zone_groups.py:191 GUARD_OFF -- killed by tests/features_inputs.py: the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitt
 pinned   custom_components/heatpump_optimizer/zone_groups.py:287 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF -- table's own verdict: killed by tests/assistant.py; crash: {'tests/assistant.py': 'OverflowError: cannot convert float infinity to integer'}; time limit: none; cannot judge: none; not run: 2 
+OPEN custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF -- table's own verdict: killed by tests/assistant.py; crash: {'tests/assistant.py': 'OverflowError: cannot convert float infinity to integer'}; time limit: none; cannot judge: none; not run: 1 
 
-still running: custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF tests/entities.py for 26 min
+still running: custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF tests/harness_headers.py for 2 min
 VERDICT: INCOMPLETE
