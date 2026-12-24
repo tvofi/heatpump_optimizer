@@ -100,6 +100,23 @@ def verdict_allowlist(approve_script: Path) -> "tuple[set[str], int] | None":
     return set(authors.group(1).split()), int(vid.group(1))
 
 
+def is_approver_app(user: "dict | None", allow: "tuple[set[str], int]") -> bool:
+    """app_approve.sh's identity filter: login in the allowlist, type `Bot` and the allowlisted id."""
+    user = user or {}
+    return user.get("login") in allow[0] and user.get("type") == "Bot" and user.get("id") == allow[1]
+
+
+def newest_app_verdict(comments: list, allow: "tuple[set[str], int]") -> "dict | None":
+    """The approver App's NEWEST comment whose first line starts `Fix review:`
+    (any case), or None: app_approve.sh's own filter -- login in the allowlist,
+    user type `Bot` AND the allowlisted user id -- so an outsider's later line
+    neither approves nor displaces one. Newest by (created_at, id)."""
+    vs = [c for c in comments
+          if is_approver_app(c.get("user"), allow)
+          and (c.get("body") or "").split("\n", 1)[0].strip().lower().startswith("fix review:")]
+    return max(vs, key=lambda c: (c.get("created_at") or "", c.get("id") or 0)) if vs else None
+
+
 #: The verdict grammar fix-review.md sends reviewers to: bus.sh's verdict_sha,
 #: whose two patterns are app_comment.sh's, character for character. The one
 #: Python reader: merge_train.py's queue and orchestrator_tick.py's verdict
@@ -285,20 +302,15 @@ class Watcher:
     def verdict_comment(self) -> tuple[int, str]:
         """(comment id, evidence directory) off the verdict the gate just
         accepted — the argv merge_pr.sh needs and the id the merge log owes."""
-        authors, vid = self._allowlist()
+        allow = self._allowlist()
         code, raw = self.run(["gh", "api", "--paginate",
                               f"repos/{self.repo}/issues/{self.pr}/comments?per_page=100"])
         if code:
             raise Abort(f"could not read the comments on #{self.pr}: {raw.strip()[-200:]}")
-        vs = [c for c in _json_docs(raw)
-              if (c.get("user") or {}).get("login") in authors
-              and (c.get("user") or {}).get("type") == "Bot"
-              and (c.get("user") or {}).get("id") == vid
-              and (c.get("body") or "").split("\n", 1)[0].strip().lower().startswith("fix review:")]
-        if not vs:
+        c = newest_app_verdict(_json_docs(raw), allow)
+        if c is None:
             raise Abort(f"no 'Fix review:' verdict from the approver App on #{self.pr}, "
                         f"though the gate passed; refusing the divergence")
-        c = sorted(vs, key=lambda c: (c.get("created_at") or "", c["id"]))[-1]
         return c["id"], self.evidence_dir(c.get("body") or "")
 
     def evidence_dir(self, body: str) -> str:
@@ -616,6 +628,29 @@ def self_test() -> int:
        "(a3) owner mode passes --mandate <id> to merge_pr.sh")
     st(main(["--pr", str(PR), "--head", SHA, "--check", CHECK, "--mode", "owner"]), 2,
        "(a3) --mode owner without --mandate refuses at launch")
+    # (a4) newest_app_verdict is app_approve.sh's filter: the allowlisted login,
+    # type Bot AND id; newest by (created_at, id). verdict_comment refuses when
+    # the gate passed and it finds none (a divergence), and merges nothing.
+    allow = ({"hpo-approver[bot]"}, 330097732)
+    vc = lambda cid, at, user, first: {"id": cid, "created_at": at, "user": dict(user), "body": f"{first}\nx"}
+    imp = dict(APPR, id=1)
+    st(newest_app_verdict([vc(1, "2026-10-12T01:00:00Z", imp, f"Fix review: merge {SHA}"),
+                           vc(2, "2026-10-12T01:00:00Z", dict(APPR, type="User"), f"Fix review: merge {SHA}"),
+                           vc(3, "2026-10-12T01:00:00Z", dict(APPR, login="outsider"), f"Fix review: merge {SHA}")], allow),
+       None, "(a4) a comment with another login, id or type is no App verdict")
+    st(newest_app_verdict([vc(5, "2026-10-12T01:00:00Z", APPR, f"Fix review: merge {SHA}"),
+                           vc(3, "2026-10-12T02:00:00Z", APPR, f"fix review: blocked {SHA} x: y"),
+                           vc(9, "2026-10-12T03:00:00Z", APPR, "an App note"),
+                           vc(8, "2026-10-12T04:00:00Z", imp, f"Fix review: merge {SHA}")], allow)["id"],
+       3, "(a4) the App's newest `Fix review:` comment wins, any case; notes and impostors are ignored")
+    f4 = Fixture(); cases.append(f4); f4.set_verdict()
+    f4.verdict["user"] = imp
+    try:
+        f4.watcher(out=[]).watch()
+        st("no abort", "abort", "(a4) the gate passed but no App verdict: refuses the divergence")
+    except Abort as e:
+        st("though the gate passed" in str(e), True, "(a4) the gate passed but no App verdict: refuses the divergence")
+    st(f4.merge_calls, [], "(a4) ... and merges nothing")
     merge_lines = [ln for ln in out if ln.startswith("PROOF-WATCH MERGE")]
     st(len(merge_lines), 1, "(a2) exactly one merge line")
     st(all(k in merge_lines[0] for k in (f"pr=#{PR}", f"head={SHA}", f"check={CHECK}",
