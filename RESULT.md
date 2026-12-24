@@ -5,7 +5,7 @@ target=18316ac139aae34ba22847e37cf577de8c60dd02
 main=4230235afbe0edc4e69dd97d00a50e8d09b10683
 tree=ad05c1d9e6395a1ff173a6980417b41210d36017
 
-derive_closures: NOT RUN to its end yet: running for 46 min, last line: [16:12:17] record tests/boost_drift_replay.py
+derive_closures: NOT RUN to its end yet: running for 49 min, last line: [16:12:17] record tests/boost_drift_replay.py
 closure-check: NOT RUN
 
 NOTE the plan names no coverage, no stress, no mutation: ask another record or GitHub for these
