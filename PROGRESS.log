@@ -27,3 +27,4 @@
 1798152797 CKPT For batch D, all from the lockstep merge b8c48db9: typing_ruler.py (4 type ignores), structure.py (+9), entities.py P10 (simulate_trajectory on the loop). Mine are green; waiting on features.py to hand off snapshot 28c45834c2cf
 1798152862 HB alive
 1798153211 CKPT merging handoff/r12-fix-nzone-config-flow f756df06 and 310e5bc0 before the handoff snapshot 5821980725ab
+1798153398 CKPT merged f756df06 and 310e5bc0 at 47939a4a; final suite running snapshot a0ab1ff464e1
