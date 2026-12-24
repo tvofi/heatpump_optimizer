@@ -4,3 +4,4 @@
 1798113094 CKPT whole test running; log at class_ratchet rc=0, waiting on remaining suites snapshot 7d0b1a0b0ba3
 1798115505 CKPT whole test still running: features suite in progress snapshot 70406501a4bc
 1798119037 CKPT DONE: record ref ciproxy/batcha-324ee832-r-gate, VERDICT: INCOMPLETE (run.sh killed at 2h background limit; features..guard_pins NOT RUN) snapshot e652c64d4b05
+1798119040 DONE finished
