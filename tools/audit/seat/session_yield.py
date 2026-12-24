@@ -3,6 +3,7 @@
 
     python3 -I tools/audit/seat/session_yield.py --projects DIR [--projects DIR ...]
                                                   [--cloud-projects DIR ...] [--agy-brain DIR ...]
+                                                  [--cloud-telemetry PATH ...] [--cloud-repo DIR [--cloud-ref REF]]
                                                   [--since ISO] [--until ISO] [--repo DIR]
     python3 -I tools/audit/seat/session_yield.py --self-test [--no-mutants]
 
@@ -65,9 +66,12 @@ whose `<tool-use-id>` is the call's (measured: it lands as a `queued_command`
 attachment), `error` for a refused call, or `unnotified`.
 
 THE CLASSES. `--projects` dirs are the host's (local), `--cloud-projects` a
-cloud seat's own, `--agy-brain` an Antigravity conversation brain root; a class
-given no dir (or an absent `--agy-brain`) prints NO-READ beside its counts, never
-0 (a cloud transcript lives only in its container; token_ledger.py, THE CLASS).
+cloud seat's own, `--agy-brain` an Antigravity conversation brain root;
+`--cloud-telemetry` / `--cloud-repo` load count-only `yield.json` records
+published by `token_ledger.py publish-cloud` (R12-EVAL-CLOUD-TRANSCRIPTS: no
+refusal line text, commands, or workflow names); a class given no dir (or an
+absent `--agy-brain` / `cloud-telemetry` ref) prints NO-READ beside its counts,
+never 0.
 """
 from __future__ import annotations
 
@@ -124,6 +128,12 @@ EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit",
          "edit_file", "write_file", "write_to_file", "replace_file_content", "multi_replace_file_content"}
 READ_TOOLS = {"Read", "view_file", "read_file"}
 STRUCTURAL = ("usage", "crash", "not-run", "killed", "deferred", "unread", "masked", "marked at exit 0")
+OUTCOMES = ("fix", "override", "nothing")
+YIELD_KEYS = frozenset({"schema", "seat_class", "session_key", "t", "sessions", "subagents",
+                        "loads", "refusals", "refusal_instruments", "scope", "workflows"})
+RULE_KEY_RE = re.compile(r"^\.claude/rules/[A-Za-z0-9._-]+\.md$")
+INST_KEY_RE = re.compile(r"^(?:(?:tools/|\.claude/hooks/)[A-Za-z0-9._/-]+|hook:[A-Za-z0-9._-]+)$")
+RC_KEY_RE = re.compile(r"^(?:hook|-?\d+)$")
 NOTIFIED = re.compile(r"<task-notification>(?:(?!</task-notification>).)*?<tool-use-id>([\w-]+)</tool-use-id>"
                       r"(?:(?!</task-notification>).)*?<status>([\w-]+)</status>", re.S)
 
@@ -244,6 +254,7 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
     events: list[dict] = []  # each: kind run|edit|push, with its fields, in file order
     workflows: list[dict] = []
     notified: dict = {}
+    t_last = ""
 
     def record_rule(p: str, t: str) -> None:
         i = p.rfind(RULES_DIR)
@@ -316,6 +327,8 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
                 continue
             notified.update(NOTIFIED.findall(ln))
             stamp = _stamp_of(o)
+            if stamp and (since <= stamp and (not until or stamp < until)) and stamp > t_last:
+                t_last = stamp
             a = o.get("attachment")
             if o.get("type") == "attachment" and isinstance(a, dict) and a.get("type") == "nested_memory":
                 record_rule(str(a.get("displayPath") or a.get("path") or ""), stamp)
@@ -371,7 +384,7 @@ def read_file(path: Path, files: set[str], since: str = "", until: str = "") -> 
     for w in workflows:
         if w["status"] != "error":
             w["status"] = notified.get(w["id"], w["status"])
-    return {"loads": loads, "events": events, "workflows": workflows}
+    return {"loads": loads, "events": events, "workflows": workflows, "t_last": t_last}
 
 
 def outcomes(events: list[dict]) -> list[dict]:
@@ -400,13 +413,182 @@ def outcomes(events: list[dict]) -> list[dict]:
     return rows
 
 
-def report(projects: dict[str, list[Path]], repo: Path, since: str = "", until: str = "") -> list[str]:
+def _nonneg_int(val) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool) and val >= 0
+
+
+def validate_cloud_yield(doc: object, files: set[str] | None = None) -> dict:
+    """Validate a count-only cloud yield.json record strictly; refuse free text or bad sums."""
+    if not isinstance(doc, dict) or frozenset(doc.keys()) != YIELD_KEYS:
+        raise Refusal("cloud yield.json keys mismatch")
+    if isinstance(doc["schema"], bool) or doc["schema"] != 1:
+        raise Refusal("cloud yield.json schema must be 1")
+    if doc["seat_class"] != "cloud":
+        raise Refusal("cloud yield.json seat_class must be 'cloud'")
+    sk = doc["session_key"]
+    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk):
+        raise Refusal("cloud yield.json invalid session_key")
+    t = doc["t"]
+    if not isinstance(t, str) or (t and not token_ledger.ISO_RE.fullmatch(t)):
+        raise Refusal("cloud yield.json invalid timestamp")
+    for k in ("sessions", "subagents", "workflows"):
+        if not _nonneg_int(doc[k]):
+            raise Refusal(f"cloud yield.json {k} must be a non-negative integer")
+    loads = doc["loads"]
+    if not isinstance(loads, dict):
+        raise Refusal("cloud yield.json loads must be an object")
+    for r, n in loads.items():
+        if not isinstance(r, str) or not RULE_KEY_RE.fullmatch(r) or not _nonneg_int(n):
+            raise Refusal(f"cloud yield.json invalid load entry {r!r}")
+        if files is not None and r not in files:
+            raise Refusal(f"cloud yield.json untracked rule {r!r}")
+    scope = doc["scope"]
+    if not isinstance(scope, dict) or set(scope.keys()) != set(STRUCTURAL):
+        raise Refusal("cloud yield.json scope keys mismatch")
+    if not all(_nonneg_int(scope[k]) for k in STRUCTURAL):
+        raise Refusal("cloud yield.json scope counts must be non-negative integers")
+    refs = doc["refusals"]
+    if not isinstance(refs, dict) or set(refs.keys()) != {"total", *OUTCOMES}:
+        raise Refusal("cloud yield.json refusals keys mismatch")
+    if not all(_nonneg_int(refs[k]) for k in ("total", *OUTCOMES)):
+        raise Refusal("cloud yield.json refusals counts must be non-negative integers")
+    if refs["total"] != sum(refs[k] for k in OUTCOMES):
+        raise Refusal("cloud yield.json refusals total mismatch")
+    insts = doc["refusal_instruments"]
+    if not isinstance(insts, dict):
+        raise Refusal("cloud yield.json refusal_instruments must be an object")
+    summed = collections.Counter()
+    for inst, by_rc in insts.items():
+        if not isinstance(inst, str) or not INST_KEY_RE.fullmatch(inst) or ".." in inst.split("/"):
+            raise Refusal(f"cloud yield.json invalid instrument {inst!r}")
+        if files is not None and not inst.startswith("hook:") and inst not in files:
+            raise Refusal(f"cloud yield.json untracked instrument {inst!r}")
+        if not isinstance(by_rc, dict):
+            raise Refusal("cloud yield.json instrument entry must be an object")
+        for rc_k, by_out in by_rc.items():
+            if not isinstance(rc_k, str) or not RC_KEY_RE.fullmatch(rc_k) or not isinstance(by_out, dict):
+                raise Refusal(f"cloud yield.json invalid rc key {rc_k!r}")
+            for oc_k, cnt in by_out.items():
+                if oc_k not in OUTCOMES or not _nonneg_int(cnt):
+                    raise Refusal(f"cloud yield.json invalid outcome entry {oc_k!r}")
+                summed[oc_k] += cnt
+    if any(summed[k] != refs[k] for k in OUTCOMES):
+        raise Refusal("cloud yield.json refusal_instruments counts do not match refusals totals")
+    return doc
+
+
+def cloud_counts(projects: list[Path], repo: Path, session_id: str = "",
+                 since: str = "", until: str = "", sessions_fn=None) -> dict:
+    """Extract count-only yield JSON for one cloud session (and its subagents), omitting all text."""
+    files = tracked(repo)
+    rules = sorted(f for f in files if f.startswith(RULES_DIR) and f.endswith(".md"))
+    loads: collections.Counter = collections.Counter(dict.fromkeys(rules, 0))
+    scope: collections.Counter = collections.Counter()
+    oc: collections.Counter = collections.Counter()
+    insts: dict[str, dict[str, dict[str, int]]] = {}
+    workflows_n = 0
+    subagents_n = 0
+    t_last = ""
+    sess_iter = sessions_fn or token_ledger.sessions
+    if session_id:
+        key = token_ledger.session_key(session_id)
+        found = [(sid, main, subs) for p in projects for sid, main, subs in sess_iter(p) if sid == session_id]
+        if not found:
+            raise Refusal(f"session {session_id!r} not found")
+        if len({m.resolve() for _, m, _ in found}) > 1:
+            raise Refusal(f"session {session_id!r} matched multiple transcripts")
+    else:
+        found = [(sid, main, subs) for p in projects for sid, main, subs in sess_iter(p)]
+        key = token_ledger.session_key(found[0][0] if len(found) == 1 else "cloud-batch")
+    for _, main, subs in found:
+        subagents_n += len(subs)
+        for path in [main, *subs]:
+            got = read_file(path, files, since, until)
+            loads.update(got["loads"])
+            if got["t_last"] > t_last:
+                t_last = got["t_last"]
+            for ev in got["events"]:
+                if ev["kind"] == "run" and ev["row"] in STRUCTURAL:
+                    scope[ev["row"]] += 1
+            for r in outcomes(got["events"]):
+                if not INST_KEY_RE.fullmatch(r["instrument"]):
+                    continue
+                oc[r["outcome"]] += 1
+                rc_k = str(r["rc"])
+                bucket = insts.setdefault(r["instrument"], {}).setdefault(rc_k, {})
+                bucket[r["outcome"]] = bucket.get(r["outcome"], 0) + 1
+            workflows_n += len(got["workflows"])
+    doc = {
+        "schema": 1,
+        "seat_class": "cloud",
+        "session_key": key,
+        "t": t_last,
+        "sessions": len(found),
+        "subagents": subagents_n,
+        "loads": {r: int(loads[r]) for r in rules},
+        "refusals": {"total": sum(oc[k] for k in OUTCOMES), **{k: int(oc[k]) for k in OUTCOMES}},
+        "refusal_instruments": insts,
+        "scope": {k: int(scope[k]) for k in STRUCTURAL},
+        "workflows": workflows_n,
+    }
+    return validate_cloud_yield(doc, files=files)
+
+
+def load_cloud_yield(paths: list[Path], repo: Path | None = None,
+                     cloud_repo: Path | None = None,
+                     cloud_ref: str = token_ledger.CLOUD_TELEMETRY_REF) -> tuple[list[dict] | None, bool]:
+    """Load validated cloud yield records from JSON files/dirs and/or origin's cloud-telemetry ref."""
+    files = tracked(repo) if repo is not None and (paths or cloud_repo) else None
+    records: dict[str, dict] = {}
+    was_read = False
+    for p in paths:
+        if p.is_dir():
+            cands = sorted(p.rglob("yield.json"))
+        elif p.is_file():
+            cands = [p]
+        else:
+            raise Refusal(f"no cloud telemetry path: {p}")
+        was_read = True
+        for fp in cands:
+            try:
+                raw = json.loads(fp.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as e:
+                raise Refusal(f"unreadable cloud telemetry {fp}: {e}")
+            items = raw if isinstance(raw, list) else [raw]
+            for item in items:
+                v = validate_cloud_yield(item, files=files)
+                records[v["session_key"]] = v
+    if cloud_repo is not None:
+        try:
+            docs, status = token_ledger.fetch_cloud_telemetry(cloud_repo, ref=cloud_ref)
+        except token_ledger.Refusal as e:
+            raise Refusal(str(e))
+        if status == "ok":
+            was_read = True
+            for key in sorted(docs):
+                if "yield.json" not in docs[key]:
+                    continue
+                try:
+                    v = validate_cloud_yield(json.loads(docs[key]["yield.json"]), files=files)
+                    records[v["session_key"]] = v
+                except (ValueError, Refusal) as e:
+                    print(f"session_yield: skipped invalid cloud yield.json for {key}: {e}", file=sys.stderr)
+    if not was_read:
+        return None, False
+    return list(records.values()), True
+
+
+def report(projects: dict[str, list[Path]], repo: Path, since: str = "", until: str = "",
+           *, cloud_yield: list[dict] | None = None) -> list[str]:
     files = tracked(repo)
     rules = sorted(f for f in files if f.startswith(RULES_DIR) and f.endswith(".md"))
     loads: collections.Counter = collections.Counter(dict.fromkeys(rules, 0))
     counts = {c: {"sessions": 0, "subagents": 0} for c in (*CLASSES, "agy")}
     scope: collections.Counter = collections.Counter()
     refusals, workflows = [], []
+    cloud_oc: collections.Counter = collections.Counter()
+    cloud_rc_counts: collections.Counter = collections.Counter()
+    cloud_workflows = 0
     for cls in (*CLASSES, "agy"):
         for proj in projects.get(cls) or ():
             for sid, main, subs in token_ledger.sessions(proj):
@@ -421,7 +603,22 @@ def report(projects: dict[str, list[Path]], repo: Path, since: str = "", until: 
                             scope[ev["row"]] += 1
                     refusals += [r | {"cls": cls, "file": where} for r in outcomes(got["events"])]
                     workflows += [w | {"cls": cls} for w in got["workflows"]]
-    read = {c: (any(Path(p).is_dir() for p in (projects.get("agy") or ())) if c == "agy" else bool(projects.get(c)))
+    if cloud_yield is not None:
+        for rec in cloud_yield:
+            if (since or until) and not (rec["t"] and since <= rec["t"] and (not until or rec["t"] < until)):
+                continue
+            counts["cloud"]["sessions"] += rec["sessions"]
+            counts["cloud"]["subagents"] += rec["subagents"]
+            loads.update(rec["loads"])
+            scope.update(rec["scope"])
+            cloud_oc.update({k: rec["refusals"][k] for k in OUTCOMES})
+            cloud_workflows += rec["workflows"]
+            for inst, by_rc in rec["refusal_instruments"].items():
+                for rc_k, by_out in by_rc.items():
+                    for oc_k, cnt in by_out.items():
+                        cloud_rc_counts[(inst, rc_k, oc_k)] += cnt
+    read = {c: (any(Path(p).is_dir() for p in (projects.get("agy") or ())) if c == "agy"
+                else bool(projects.get(c)) or (c == "cloud" and cloud_yield is not None))
             for c in (*CLASSES, "agy")}
 
     def per(k: str) -> str:
@@ -435,11 +632,15 @@ def report(projects: dict[str, list[Path]], repo: Path, since: str = "", until: 
     ]
     lines += [f"load {r} {n}" for r, n in sorted(loads.items())]
     oc = collections.Counter(r["outcome"] for r in refusals)
-    lines.append(f"refusals {len(refusals)} (fix {oc['fix']}, override {oc['override']}, nothing {oc['nothing']})")
+    oc.update(cloud_oc)
+    total_refusals = len(refusals) + sum(cloud_oc.values())
+    lines.append(f"refusals {total_refusals} (fix {oc['fix']}, override {oc['override']}, nothing {oc['nothing']})")
     lines += [f"refusal {r['instrument']} rc={r['rc']} outcome={r['outcome']} {r['cls']} {r['file']} {r['t']} {r['line']}"
               for r in refusals]
+    lines += [f"refusal-count {inst} rc={rc_k} outcome={oc_k} cloud {n}"
+              for (inst, rc_k, oc_k), n in sorted(cloud_rc_counts.items()) if n]
     lines += [f"scope {k} {scope[k]}" for k in STRUCTURAL]
-    lines.append(f"workflows {len(workflows)}")
+    lines.append(f"workflows {len(workflows) + cloud_workflows}")
     lines += [f"workflow {w['script']} {w['t']} {w['status']} {w['cls']}" for w in workflows]
     return lines
 
@@ -775,6 +976,120 @@ def self_test(mutants: bool = True) -> int:
                                 capture_output=True, text=True)
         check("CLI refuses absent --projects and --agy-brain rc 2",
               r_none.returncode == 2 and "REFUSED" in r_none.stderr)
+
+        # R12-EVAL-CLOUD-TRANSCRIPTS: count-only cloud_counts, validate_cloud_yield, load_cloud_yield, report merge
+        cproj = Path(tmp) / "cproj"
+        (cproj / "c1" / "subagents").mkdir(parents=True)
+        leak_line = "REFUSE: private text " + "/" + "Users/alice/secret"
+        (cproj / "c1.jsonl").write_text(
+            _load(T(10), "gate-scoping.md")
+            + _bash("cb1", T(11), "bash tools/pr/prepr.sh", 2, leak_line + "\n")
+            + _use("ce1", "Edit", T(12), file_path="x.py") + _res("ce1", T(12), "ok")
+            + _bash("cb2", T(13), "bash tools/pr/prepr.sh", 0, "ok\n")
+            + _use("cw1", "Workflow", T(14), name="PRIVATE_WORKFLOW_NAME") + _res("cw1", T(14), "started")
+            + _bash("cb3", T(15), "python3 -I tools/audit/seat/x.py", 127, "not found\n")
+        )
+        (cproj / "c1" / "subagents" / "agent-sa1.jsonl").write_text(
+            _load(T(16), "claim-files.md")
+            + _bash("cs1", T(17), "bash tools/audit/seat/bus.sh post y", 1, "BUS refused private\n")
+        )
+        (cproj / "c2.jsonl").write_text(
+            _load(T(18), "gate-scoping.md")
+            + _bash("cb4", T(19), "bash tools/pr/push.sh", 2, "REFUSE other\n")
+        )
+        cc = cloud_counts([cproj], repo, session_id="c1")
+        cc_json = json.dumps(cc, sort_keys=True)
+        check("cloud_counts extracts only c1 (+ subagent) counts and omits transcript text, refusal lines, and workflow names",
+              cc["schema"] == 1 and cc["seat_class"] == "cloud" and cc["session_key"] == token_ledger.session_key("c1")
+              and cc["sessions"] == 1 and cc["subagents"] == 1 and cc["t"] == T(17)
+              and cc["loads"][".claude/rules/gate-scoping.md"] == 1
+              and cc["loads"][".claude/rules/claim-files.md"] == 1
+              and cc["refusals"] == {"total": 2, "fix": 1, "override": 0, "nothing": 1}
+              and cc["refusal_instruments"]["tools/pr/prepr.sh"] == {"2": {"fix": 1}}
+              and cc["refusal_instruments"]["tools/audit/seat/bus.sh"] == {"1": {"nothing": 1}}
+              and cc["scope"]["not-run"] == 1 and cc["workflows"] == 1
+              and leak_line not in cc_json and "BUS refused private" not in cc_json
+              and "PRIVATE_WORKFLOW_NAME" not in cc_json and "REFUSE other" not in cc_json)
+
+        def _cc_refuses(fn, *a, **kw) -> bool:
+            try:
+                fn(*a, **kw)
+            except Refusal:
+                return True
+            return False
+
+        batch = cloud_counts([cproj], repo)
+        check("cloud_counts over several sessions carries a hashed batch key, naming none of them",
+              batch["sessions"] == 2 and batch["session_key"] == token_ledger.session_key("cloud-batch"))
+        lone = Path(tmp) / "lone"
+        lone.mkdir()
+        (lone / "c3.jsonl").write_text(_load(T(20), "gate-scoping.md"))
+        check("cloud_counts over one unnamed session carries that session's own hashed key",
+              cloud_counts([lone], repo)["session_key"] == token_ledger.session_key("c3"))
+        check("cloud_counts refuses unknown session_id",
+              _cc_refuses(cloud_counts, [cproj], repo, session_id="missing-id"))
+        bad_yields = [
+            {**cc, "extra": 1},
+            {k: v for k, v in cc.items() if k != "scope"},
+            {**cc, "schema": 2},
+            {**cc, "seat_class": "local"},
+            {**cc, "sessions": True},
+            {**cc, "sessions": -1},
+            {**cc, "t": "not-a-timestamp"},
+            {**cc, "loads": {".claude/rules/unknown.md": 1}},
+            {**cc, "refusals": {"total": 9, "fix": 1, "override": 0, "nothing": 1}},
+            {**cc, "refusal_instruments": {"tools/pr/prepr.sh": {"2": {"override": 1}}}},
+            {**cc, "refusal_instruments": {"not/an/instrument.sh": {"1": {"nothing": 1}}}},
+            {**cc, "scope": {**cc["scope"], "usage": -1}},
+            {**cc, "session_key": "../bad"},
+            {**cc, "session_key": "c1"},
+            {**cc, "session_key": "00000000-1111-4222-8333-444444444444"},
+        ]
+        check("validate_cloud_yield accepts valid doc and refuses full invalid domain corpus",
+              validate_cloud_yield(cc, files=files) == cc
+              and all(_cc_refuses(validate_cloud_yield, d, files=files) for d in bad_yields))
+
+        cy_file = Path(tmp) / "cloud-yield.json"
+        cy_file.write_text(json.dumps([cc]))
+        loaded, was_read = load_cloud_yield([cy_file], repo=repo)
+        merged = report({"local": [proj]}, repo, cloud_yield=loaded)
+        check("report merges cloud_yield counts into cloud class, loads, refusals, scope, and workflows",
+              was_read and merged[:2] == ["sessions read local 1, cloud 1", "subagent files read local 1, cloud 1"]
+              and "load .claude/rules/gate-scoping.md 3" in merged
+              and "load .claude/rules/claim-files.md 2" in merged
+              and "refusals 8 (fix 3, override 1, nothing 4)" in merged
+              and "refusal-count tools/pr/prepr.sh rc=2 outcome=fix cloud 1" in merged
+              and "refusal-count tools/audit/seat/bus.sh rc=1 outcome=nothing cloud 1" in merged
+              and "scope not-run 2" in merged and "workflows 3" in merged
+              and leak_line not in "\n".join(merged))
+        check("null control: report with cloud_yield=None stays NO-READ and emits no refusal-count line",
+              lines[:2] == ["sessions read local 1, cloud NO-READ", "subagent files read local 1, cloud NO-READ"]
+              and not any(ln.startswith("refusal-count ") for ln in lines))
+        check("--since past cloud record t and --until equal to t exclude cloud record",
+              "sessions read local 1, cloud 0" in report({"local": [proj]}, repo, since=T(59), cloud_yield=loaded)
+              and "refusals 0 (fix 0, override 0, nothing 0)" in report({"local": [proj]}, repo, since=T(59), cloud_yield=loaded)
+              and "load .claude/rules/gate-scoping.md 0" in report({"local": [proj]}, repo, since=T(59), cloud_yield=loaded)
+              and "sessions read local 1, cloud 0" in report({"local": [proj]}, repo, until=T(17), cloud_yield=loaded))
+        r_cy_cli = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"),
+                                   "--projects", str(proj), "--cloud-telemetry", str(cy_file), "--repo", str(repo)],
+                                  capture_output=True, text=True)
+        check("CLI --cloud-telemetry reads cloud yield JSON and reports cloud counts",
+              r_cy_cli.returncode == 0 and "sessions read local 1, cloud 1" in r_cy_cli.stdout
+              and "refusal-count tools/pr/prepr.sh rc=2 outcome=fix cloud 1" in r_cy_cli.stdout)
+        # Empty cloud-telemetry directory/file still reports cloud 0 (read), while invalid JSON refuses rc 2
+        cy_empty = Path(tmp) / "cy_empty.json"
+        cy_empty.write_text("[]")
+        r_cy_emp = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"),
+                                   "--cloud-telemetry", str(cy_empty), "--repo", str(repo)],
+                                  capture_output=True, text=True)
+        cy_bad = Path(tmp) / "cy_bad.json"
+        cy_bad.write_text("{not json")
+        r_cy_bad = subprocess.run([sys.executable, "-I", str(HERE / "session_yield.py"),
+                                   "--cloud-telemetry", str(cy_bad), "--repo", str(repo)],
+                                  capture_output=True, text=True)
+        check("CLI --cloud-telemetry empty list prints cloud 0 and invalid JSON refuses rc 2",
+              r_cy_emp.returncode == 0 and "sessions read local NO-READ, cloud 0" in r_cy_emp.stdout
+              and r_cy_bad.returncode == 2 and "REFUSED" in r_cy_bad.stderr)
     if mutants and not __import__("os").environ.get("_SY_SELFTEST_CHILD"):
         r_nm = subprocess.run([sys.executable, "-I", __file__, "--self-test", "--no-mutants"],
                               env={**__import__("os").environ, "_SY_SELFTEST_CHILD": "1"},
@@ -792,7 +1107,11 @@ def self_test(mutants: bool = True) -> int:
                 continue
             with tempfile.TemporaryDirectory() as md:
                 mp = Path(md) / "session_yield.py"
-                (Path(md) / "token_ledger.py").write_text((HERE / "token_ledger.py").read_text())
+                tl_src = (HERE / "token_ledger.py").read_text()
+                tl_src = tl_src.replace("_SIBLING_DIR = HERE", f"_SIBLING_DIR = Path({str(HERE)!r})", 1)
+                tl_src = tl_src.replace('_TESTS_DIR = HERE.parents[2] / "tests"',
+                                        f"_TESTS_DIR = Path({str(HERE.parents[2] / 'tests')!r})", 1)
+                (Path(md) / "token_ledger.py").write_text(tl_src)
                 mp.write_text(code.replace(old, new) + mark + table + sep + tail.replace(old, new))
                 spec = importlib.util.spec_from_file_location(f"sy_mutant_{mid}", mp)
                 mod = importlib.util.module_from_spec(spec)
@@ -834,6 +1153,30 @@ MUTANTS = {
         '                    else:\n                        named_uses[fc_name].append(entry)',
         '                    else:\n                        named_uses[fc_name].clear(); named_uses[fc_name].append(entry)',
         "parallel id-less functionCall parts keep every rule load and refusal"),
+    "cloud_yield_sum_check_dropped": (
+        '    if any(summed[k] != refs[k] for k in OUTCOMES):',
+        '    if False:',
+        "validate_cloud_yield accepts valid doc and refuses full invalid domain corpus"),
+    "cloud_yield_raw_session_key": (
+        '    if not isinstance(sk, str) or not token_ledger.SESSION_KEY_RE.fullmatch(sk):',
+        '    if not isinstance(sk, str):',
+        "validate_cloud_yield accepts valid doc and refuses full invalid domain corpus"),
+    "cloud_yield_bool_allowed": (
+        '    return isinstance(val, int) and not isinstance(val, bool) and val >= 0',
+        '    return isinstance(val, int) and val >= 0',
+        "validate_cloud_yield accepts valid doc and refuses full invalid domain corpus"),
+    "cloud_yield_window_ignored": (
+        '            if (since or until) and not (rec["t"] and since <= rec["t"] and (not until or rec["t"] < until)):',
+        '            if False:',
+        "--since past cloud record t and --until equal to t exclude cloud record"),
+    "cloud_yield_merge_dropped": (
+        '    if cloud_yield is not None:',
+        '    if False:',
+        "report merges cloud_yield counts into cloud class, loads, refusals, scope, and workflows"),
+    "cloud_yield_noread_zeroed": (
+        '                else bool(projects.get(c)) or (c == "cloud" and cloud_yield is not None))',
+        '                else bool(projects.get(c)) or c == "cloud")',
+        "null control: report with cloud_yield=None stays NO-READ and emits no refusal-count line"),
 }
 
 
@@ -844,18 +1187,23 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--projects", action="append", default=[], type=Path)
     ap.add_argument("--cloud-projects", action="append", default=[], type=Path)
     ap.add_argument("--agy-brain", action="append", default=[], type=Path)
+    ap.add_argument("--cloud-telemetry", action="append", default=[], type=Path)
+    ap.add_argument("--cloud-repo", type=Path)
+    ap.add_argument("--cloud-ref", default=token_ledger.CLOUD_TELEMETRY_REF)
     ap.add_argument("--since", default="")
     ap.add_argument("--until", default="")
     ap.add_argument("--repo", type=Path, default=HERE.parents[2])
     a = ap.parse_args(argv)
     try:
-        if not (a.projects or a.cloud_projects or a.agy_brain):
-            raise Refusal("no --projects, --cloud-projects, or --agy-brain directory given")
+        if not (a.projects or a.cloud_projects or a.agy_brain or a.cloud_telemetry or a.cloud_repo):
+            raise Refusal("no --projects, --cloud-projects, --agy-brain, --cloud-telemetry, or --cloud-repo given")
         missing = [str(p) for p in a.projects + a.cloud_projects if not p.is_dir()]
         if missing:
             raise Refusal(f"no project directory: {', '.join(missing)}")
+        cloud_yield, _ = load_cloud_yield(a.cloud_telemetry, repo=a.repo,
+                                          cloud_repo=a.cloud_repo, cloud_ref=a.cloud_ref)
         print("\n".join(report({"local": a.projects, "cloud": a.cloud_projects, "agy": a.agy_brain},
-                               a.repo, a.since, a.until)))
+                               a.repo, a.since, a.until, cloud_yield=cloud_yield)))
     except Refusal as e:
         print(f"session_yield: REFUSED {e}", file=sys.stderr)
         return 2

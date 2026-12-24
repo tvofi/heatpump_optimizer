@@ -221,6 +221,12 @@ def _build_aliases() -> dict[str, str]:
 
 _ALIASES: dict[str, str] = _build_aliases()
 
+
+def cooling_spellings() -> list[str]:
+    """The folded spellings (:func:`_fold`) of the modes that cool, for a reader outside Python."""
+    return sorted(spelling for spelling, key in _ALIASES.items() if MODES[key].cooling)
+
+
 #: Spellings a heat-pump *status* sensor is at least as likely to be using for
 #: what the unit is doing this minute as for the mode it is configured in.
 #:

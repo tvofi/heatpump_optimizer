@@ -396,8 +396,7 @@
      "files": [
       "dev/audit/harnesses/**",
       "tests/features_*",
-      "tools/audit/{archscore,round4}/**",
-      "tools/release/**"
+      "tools/audit/{archscore,round4}/**"
      ],
      "steps": [
       "M1",
@@ -509,7 +508,8 @@
       "tools/plan/**",
       "tools/policy/**",
       "tests/g*",
-      "tools/pr/**"
+      "tools/pr/**",
+      "tools/release/**"
      ],
      "steps": [
       "M1",

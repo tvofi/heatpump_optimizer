@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import math
 import re
 from dataclasses import dataclass
 from functools import cached_property
@@ -47,6 +48,7 @@ ERROR_AXIS_ORDER = "cop_map_axis_order"
 ERROR_OUTDOOR_RANGE = "cop_map_outdoor_range"
 ERROR_SUPPLY_RANGE = "cop_map_supply_range"
 ERROR_COP_RANGE = "cop_map_cop_range"
+ERROR_ABOVE_CARNOT = "cop_map_above_carnot"
 
 _LOGGER = logging.getLogger(__name__)
 _SEPARATORS = re.compile(r"[;\t ]+")
@@ -127,6 +129,24 @@ def parse_map(text: str, includes_defrost: bool = True) -> CopMap | None:
     return CopMap(tuple(outdoor), tuple(supply), tuple(tuple(r[1:]) for r in rows), bool(includes_defrost))
 
 
+def carnot_cop(supply_c: float, outdoor_c: float) -> float:
+    """Ideal Carnot heating COP for ``supply_c`` over ``outdoor_c``; ``inf``
+    when the lift is not positive."""
+    return (supply_c + 273.15) / (supply_c - outdoor_c) if supply_c > outdoor_c else math.inf
+
+
+def derated_cop(cop: Any, factor: Any) -> Any:
+    """``cop * factor`` floored at the resistive bound 1.0 wherever ``cop >= 1.0``."""
+    prod = cop * factor
+    return np.where(np.asarray(cop) >= 1.0, np.maximum(prod, 1.0), prod)[()]
+
+
+def derated_factor(cop: Any, factor: Any) -> Any:
+    """:func:`derated_cop` per unit of ``cop``: ``factor`` itself, bit for
+    bit, wherever the resistive bound does not bind."""
+    return np.where(np.asarray(cop) >= 1.0, np.maximum(factor, 1.0 / cop), factor)[()]
+
+
 def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[float]]) -> str | None:
     """The first rule a rectangular grid breaks, as its error key, or ``None``."""
     if not all(MAP_POINTS_MIN <= len(axis) <= MAP_POINTS_MAX for axis in (outdoor, supply)):
@@ -138,6 +158,10 @@ def _grid_refusal(outdoor: list[float], supply: list[float], values: list[list[f
                               (ERROR_COP_RANGE, [v for row in values for v in row], MAP_COP_RANGE)):
         if not all(bounds[0] <= v <= bounds[1] for v in axis):
             return key
+    for s, row in zip(supply, values):
+        for o, v in zip(outdoor, row):
+            if v > carnot_cop(s, o):
+                return ERROR_ABOVE_CARNOT
     return None
 
 

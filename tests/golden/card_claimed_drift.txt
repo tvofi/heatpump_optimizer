@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 11.0.6
+# claims-for: 11.0.7
 #
-# v11.0.6: Fixes for plant settings, times, modes, prices and sensors. The stamp empties the list; the
+# v11.0.7: One set of plant physics, learned values that survive a restart, and a redrawn process view. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -872,3 +872,8 @@
 # --hpo-text-2 / --hpo-plot, and fixes themeFallbacks nested parens on
 # dark .model-bar. All 49 states injecting <style> move on stylesheet text
 # only; editor_schema is byte-identical.
+
+# R12-OWNER-PROCESS-FLOW-OVERHAUL PR 3 (tvofi's v11.0.3 review and the visual
+# pass): the Process view's stylesheet is rewritten. All 49 states injecting
+# <style> move on the .pv-* rules only: with main's .pv-* block put back in the
+# head's card every state is identical. editor_schema is byte-identical.

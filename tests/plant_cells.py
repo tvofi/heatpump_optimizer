@@ -59,6 +59,15 @@ TOGGLES = {
     "dhw jacket": {c.CONF_DHW_ENABLED: True, process_plant.CONF_DHW_EXCHANGER: "jacket"},
     "valve smart_read": {c.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_SMART_READ},
     "valve smart_write": {c.CONF_MIXING_VALVE_MODE: mixing_valve.MODE_SMART_WRITE},
+    **{
+        f"tanks {name}": {c.CONF_BUFFER_TANK_VOLUME: buffer, c.CONF_WOOD_TANK_VOLUME: wood, c.CONF_DHW_TANK_VOLUME: dhw}
+        for name, buffer, wood, dhw in (
+            ("750/750/300 L", 750.0, 750.0, 300.0), ("120/120/60 L", 120.0, 120.0, 60.0), ("3000/3000/1500 L", 3000.0, 3000.0, 1500.0))
+    },
+    "every part at 3000 L": {
+        c.CONF_BUFFER_TANK_VOLUME: 3000.0, c.CONF_WOOD_TANK_VOLUME: 3000.0, c.CONF_DHW_TANK_VOLUME: 1500.0, c.CONF_VVC_PUMP_ENTITY: "switch.vvc",
+        c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_PV_ENABLED: True, c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m", c.CONF_NO_COOLING_CIRCUIT: False,
+        c.CONF_ROOM_SOURCE_A_KIND: "masonry", c.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "sensor.m"},
     "vvc pump": {c.CONF_VVC_PUMP_ENTITY: "switch.vvc"},
     "cop sensor": {c.CONF_COP_ENTITY: "sensor.cop"},
     **{
