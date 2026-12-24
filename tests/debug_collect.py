@@ -758,6 +758,16 @@ R.check(
     "a loaded ring whose self-test text does not parse carries no results",
     debugger._parsed("{") is None,
 )
+_DEEP_JSON = "[" * 200_000 + "]" * 200_000
+R.check(
+    "a stored text nested past the parser's depth is refused, not raised (#4498)",
+    debugger._parsed(_DEEP_JSON) is None and debugger._parsed("[[1]]") == [[1]],
+)
+with tempfile.TemporaryDirectory() as _deep_dir:
+    (Path(_deep_dir) / "deep").write_text(_DEEP_JSON, encoding="utf-8")
+    (Path(_deep_dir) / "fine").write_text('{"version": 1, "data": {}}', encoding="utf-8")
+    _deep_found = debugger._read_stores(Path(_deep_dir), ["deep", "fine"])
+R.check("a store file nested that deep is skipped, the next one still read", _deep_found == {"fine": (1, {})}, repr(_deep_found))
 
 # -- the inline cap -----------------------------------------------------------
 small = {"schema": debugger.BUNDLE_SCHEMA, "manifest": {"cycles": 1}, "cycle_rows": [_row()]}

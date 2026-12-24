@@ -939,6 +939,31 @@ def price_per_kwh(raw: Any, unit: Any) -> float | None:
     return converted if math.isfinite(converted) else None
 
 
+def reading_price(reading: InputReading) -> float | None:
+    """A price entity's reading in major currency per kWh, or ``None``."""
+    return None if not reading.ok or reading.value is None else price_per_kwh(reading.value, reading.unit)
+
+
+def live_price_errors(
+    hass: Any, submit: Mapping[str, Any], current: Mapping[str, Any], key: str,
+    reads: Callable[[Mapping[str, Any]], bool],
+) -> dict[str, str]:
+    """The refusal of a price entity the cycle could not read (#4463).
+
+    Without a price the cycle falls back, so one is read when it is chosen,
+    by the cycle's own reader, and when a save is what makes the cycle read
+    it (``reads``, asked of a configuration). One already in force is not
+    read again: a feed down for now does not block the page.
+    """
+    merged = {**current, **submit}
+    entity_id = merged.get(key)
+    new = entity_id != current.get(key) or (reads(merged) and not reads(current))
+    if not entity_id or not new:
+        return {}
+    read = entry_reader(hass, EntryConfig.from_mapping(merged)).read(key)
+    return {key: "price_entity_empty"} if reading_price(read) is None else {}
+
+
 def _value_in_model_units(
     state: Any, value: float, reading: InputReading
 ) -> float:
