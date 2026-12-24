@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._manual_plan_state RETURN_DEL b321f196",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self._mode)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
