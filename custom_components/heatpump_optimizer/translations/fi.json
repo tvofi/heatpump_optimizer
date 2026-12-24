@@ -3394,7 +3394,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään."
         },
         "entry_id": {
           "name": "Määrityskohde",
@@ -3480,7 +3480,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään; jätä kenttä pois hinnoitellaksesi tallennetun osuuden."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään; jätä kenttä pois hinnoitellaksesi tallennetun osuuden."
         }
       }
     },
@@ -3582,7 +3582,7 @@
         },
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
-          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään, ja sen lähettäminen korvaa tallennetun pienemmän osuuden; jätä kenttä pois säilyttääksesi tallennetun."
+          "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo hylätään); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään, ja sen lähettäminen korvaa tallennetun pienemmän osuuden; jätä kenttä pois säilyttääksesi tallennetun."
         },
         "dhw_setpoint": {
           "name": "Lämpimän veden asetusarvo",
