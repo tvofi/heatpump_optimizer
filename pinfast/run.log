@@ -27,3 +27,29 @@
 19:18:42 PASS a run that hits its limit is no kill and no survivor 
 19:18:42 PASS no working copy is left behind 
 19:18:42 SELF-TEST PASS
+19:19:05 13 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/issues.py:22
+19:19:50 unchanged tests/config_flow_steps.py: rc=0 failed=0 45s traced
+19:20:44 unchanged tests/backtest.py: rc=0 failed=0 99s traced
+19:20:45 unchanged tests/edge.py: rc=0 failed=0 54s traced
+19:21:15 unchanged tests/features_model.py: rc=0 failed=0 130s traced
+19:21:31 unchanged tests/features_inputs.py: rc=0 failed=0 46s traced
+19:21:45 unchanged tests/guard_pins.py: rc=0 failed=0 14s traced
+19:21:56 unchanged tests/finite_boundary.py: rc=0 failed=0 171s traced
+19:22:01 unchanged tests/validate.py: rc=0 failed=0 46s traced
+19:22:05 unchanged tests/block_duty.py: rc=0 failed=0 20s traced
+19:22:06 unchanged tests/features_actuation.py: rc=0 failed=0 10s traced
+19:22:09 unchanged tests/deployment_shape.py: rc=0 failed=0 3s traced
+19:22:09 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+19:22:10 unchanged tests/features_dhw.py: rc=0 failed=0 1s traced
+19:22:10 unchanged tests/manual_plan.py: rc=0 failed=0 9s traced
+19:22:11 unchanged tests/debug_collect.py: rc=0 failed=0 2s traced
+19:22:11 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+19:22:12 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
+19:22:12 unchanged tests/features_surface.py: rc=0 failed=0 88s traced
+19:22:12 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+19:22:13 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+19:22:13 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+19:22:40 unchanged tests/typing_ruler.py: rc=0 failed=0 28s traced
+19:22:43 harmless comment under tests/plan_view.py: LIVES 1s
+19:22:43 KILLED custom_components/heatpump_optimizer/optimizer.py:249 CMP_BOUND by tests/plan_view.py (1s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
+19:22:43 KILLED custom_components/heatpump_optimizer/optimizer.py:1886 GUARD_OFF by tests/plan_view.py (1s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
