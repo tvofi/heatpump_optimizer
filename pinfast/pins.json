@@ -8,5 +8,20 @@
     "killed_by": "tests/assistant.py",
     "old": "    return val",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._entities_errors RETURN_DEL 0a267711": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {CONF_PRICE_ENTITY: error} if error else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_off_window_errors RETURN_DEL 82abacde": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {CONF_DHW_WINDOWS: \"dhw_windows_overlap_off\"} if quiet_windows.save_overlap(current, after) else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:tibber_token_error RETURN_DEL 6e822a46": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None if verdict == \"ok\" else \"invalid_tibber_token\" if verdict == \"invalid_auth\" else \"cannot_connect\"",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
