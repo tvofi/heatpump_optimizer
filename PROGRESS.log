@@ -7,3 +7,4 @@
 1798075759 HB alive
 1798076362 HB alive
 1798076422 CKPT entities finished snapshot 483da6ec46a0
+1798076448 CKPT merged main c5f7feb5 as cdc8066507ddf1bc33d417e07ff750546c989f4b (closures.json conflicted without the driver); re-running checks snapshot eec09dea5527
