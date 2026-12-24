@@ -35,3 +35,21 @@
 23:41:02 unchanged tests/edge.py: rc=0 failed=0 68s traced
 23:42:29 unchanged tests/features_model.py: rc=0 failed=0 207s traced
 23:42:30 unchanged tests/finite_boundary.py: rc=0 failed=0 208s traced
+23:43:17 unchanged tests/backtest.py: rc=1 failed=1 134s -- storage pays where the spread is wide, beyond any arm asymmetry  [typical +1.98 vs flat null +1.02 SEK/day at 750 L]
+23:43:18 unchanged tests/features_surface.py: rc=0 failed=0 136s traced
+23:43:26 unchanged tests/validate.py: rc=0 failed=0 56s traced
+23:43:32 unchanged tests/features_inputs.py: rc=0 failed=0 63s traced
+23:43:41 unchanged tests/guard_pins.py: rc=0 failed=0 15s traced
+23:43:41 unchanged tests/block_duty.py: rc=0 failed=0 24s traced
+23:43:46 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+23:43:51 unchanged tests/deployment_shape.py: rc=0 failed=0 5s traced
+23:43:51 unchanged tests/features_dhw.py: rc=0 failed=0 11s traced
+23:43:53 unchanged tests/features_cycle.py: rc=0 failed=0 2s traced
+23:43:55 unchanged tests/debug_collect.py: rc=0 failed=0 4s traced
+23:43:56 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+23:43:57 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+23:43:57 unchanged tests/manual_plan.py: rc=0 failed=0 25s traced
+23:43:58 unchanged tests/plan_view.py: rc=0 failed=0 5s traced
+23:43:58 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+23:44:32 unchanged tests/typing_ruler.py: rc=0 failed=0 35s traced
+23:45:22 unchanged tests/features_actuation.py: rc=0 failed=0 124s traced
