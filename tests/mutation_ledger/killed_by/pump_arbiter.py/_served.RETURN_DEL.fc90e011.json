@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_served RETURN_DEL fc90e011",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return boost.unblocked(blocks, _leased(inp, held, share, now), now)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=5."
-}

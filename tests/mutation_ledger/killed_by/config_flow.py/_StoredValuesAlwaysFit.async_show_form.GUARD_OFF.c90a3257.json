@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form GUARD_OFF c90a3257",
-  "killed_by": "tests/config_flow_steps.py",
-  "old": "            if named := settings_index.refused_fields(cast(Any, self), step_id, data_schema, forwarded[\"errors\"]):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=3."
-}
