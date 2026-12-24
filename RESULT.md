@@ -9,7 +9,18 @@ tree=cdd4757fc51a80d53e908fe571931069b0cebac3
 - setup_merge_driver: rc=0
 - setup_merge: rc=0
 - claims: rc=0
+- run: rc=NOT-RUN
+- stress: rc=NOT-RUN
+- structure: rc=NOT-RUN
+- class_ratchet: rc=NOT-RUN
+- policy_lint: rc=NOT-RUN
+- brief_lint: rc=NOT-RUN
+- closure_nocopies: rc=NOT-RUN
+- mutation: rc=NOT-RUN
+- closures: rc=NOT-RUN
+- finite_boundary: rc=NOT-RUN
 
 ## FAIL lines
+[run]   [02:07:17] FAILED python3 tests/features.py (1089s)
 
-VERDICT: PENDING (run in progress)
+VERDICT: FAIL
