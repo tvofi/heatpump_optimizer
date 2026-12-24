@@ -15,3 +15,4 @@
 1798080292 CKPT step run rc=1 snapshot b5d23a6ef474
 1798081092 CKPT step stress rc=0 snapshot 02b54c8bfd11
 1798081130 CKPT step structure rc=0 snapshot 4b9110adc5bb
+1798081204 CKPT step class_ratchet rc=0 snapshot 586616dc646a
