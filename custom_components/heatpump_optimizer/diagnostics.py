@@ -79,7 +79,7 @@ from homeassistant.util import dt as dt_util
 
 from . import heat_curve
 from . import accuracy, boost, debugger, draw_range, early_cutoff, fault_hold, fault_log, flow_anchor, frost_hold
-from . import pump_arbiter, replay_doc, room_record
+from . import plan_rows, pump_arbiter, replay_doc, room_record
 from .const import (
     CONF_AWAY_PRESENCE_ENTITY, CONF_AWAY_RETURN_ENTITY, CONF_COP_SCALE, CONF_HOLIDAY_CALENDAR_ENTITY,
     CONF_TIBBER_TOKEN, DOMAIN, LOCATION_KEYS, PRIVATE_ENTITY_ID,
@@ -295,7 +295,7 @@ def _plan_summary(
     def channel(plan: Any) -> dict[str, Any]:
         plan = plan if isinstance(plan, Mapping) else {}
         return {
-            "steps": len(plan.get("forecast") or []),
+            "steps": len(plan_rows.horizon_of(data).get("t") or []),
             "slots": len(plan.get("slots") or []),
             "total_energy_kwh": plan.get("total_energy_kwh"),
             "total_cost": plan.get("total_cost"),

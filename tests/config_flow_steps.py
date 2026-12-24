@@ -5148,6 +5148,37 @@ async def residual_statement_branches():
         f"mode={entry.options.get(const.CONF_GRID_FEE_MODE)!r}",
     )
 
+    # D17-s1-01: the catalog writes when the product changes, never when the
+    # page is saved again with the product already in force.
+    edits = {
+        const.CONF_GRID_FEE_RULES: "06:00-08:00 = 0.5",
+        const.CONF_GRID_FEE_MODE: config_flow.grid_fee.MODE_ENTITY,
+        const.CONF_PEAK_TARIFF_PRICE: 33.0,
+        const.CONF_PEAK_TARIFF_HOURS: "07:00-20:00",
+    }
+    products = list(config_flow.grid_fee.SWEDEN_CATALOG)
+    resaves = [(p, p) for p in products] + [(p, "none") for p in products]
+    changes = [(was, p) for p in products for was in (None, "none", "retired_dso_2020", *products) if was != p]
+    for name, pairs, kept in (
+        ("a page saved again with the product in force, or with none, keeps the user's edits", resaves, True),
+        ("a newly chosen DSO product writes over the earlier edits", changes, False),
+    ):
+        wrong = []
+        for was, now in pairs:
+            stored = {**edits, const.CONF_GRID_FEE_ENTITY: "sensor.fee"}
+            if was is not None:
+                stored[const.CONF_DSO_PRODUCT] = was
+            flow, entry, hass = fresh_options(stored)
+            hass.states.set("sensor.fee", FakeState("0.2"))
+            page = {k: v for k, v in stored.items() if k.startswith("grid_fee")}
+            # A refused submit first: it must not make the new product the one in force.
+            refused = await submit(flow, "grid_fees", {**page, const.CONF_GRID_FEE_RULES: "bad", const.CONF_DSO_PRODUCT: now})
+            result = await submit(flow, "grid_fees", {**page, const.CONF_DSO_PRODUCT: now})
+            same = [k for k, v in edits.items() if entry.options.get(k) == v]
+            if not refused.get("errors") or not shows_menu(result, "menu_grid") or len(same) != (len(edits) if kept else 0):
+                wrong.append((was, now, same, result.get("errors")))
+        check("opt_grid_fees", "happy", name, pairs and not wrong, f"{wrong!r}")
+
 
 # ---------------------------------------------------------------------------
 # #304: the pages re-rendered over configuration that is already stored.

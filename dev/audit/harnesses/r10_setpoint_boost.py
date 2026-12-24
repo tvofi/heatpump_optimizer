@@ -133,7 +133,7 @@ def solve(cell, prices, relaxed: bool):
     kept = opt_mod._multi_start_minimize
     if not relaxed and rounded:
         opt_mod._multi_start_minimize = lambda _objective, starts, _bounds, **_kw: NS(
-            x=np.asarray(starts[0], float), success=True)
+            x=np.asarray(starts[0], float), ends=np.atleast_2d(starts[0]), success=True)
     try:
         return opt.optimize(inputs=solve_inputs(
             initial_state=ThermalState(

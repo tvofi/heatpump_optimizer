@@ -3839,11 +3839,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
 
     async def _grid_fee_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
         errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity)
-        fee_problem = grid_fee.spec_problem(
-            submit.get(CONF_GRID_FEE_RULES, ""),
-            figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None))),
-        )
-        if fee_problem is not None:
+        currency = figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None)))
+        if (fee_problem := grid_fee.spec_problem(submit.get(CONF_GRID_FEE_RULES, ""), currency)) is not None:
             errors[CONF_GRID_FEE_RULES] = fee_problem
         return errors
 
