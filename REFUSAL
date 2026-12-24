@@ -1,0 +1,82 @@
+PREDICT tests / closures UNDER-SCOPED custom_components/heatpump_optimizer/zone_groups.py: read by 2 script(s) whose closure omits it (tests/entities.py, tests/stress.py), a new import from custom_components/heatpump_optimizer/entry_config.py, custom_components/heatpump_optimizer/store.py, ...
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:106 GUARD_OFF: if value in (None, [], ()):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/entry_config.py:112 RETURN_DEL: return ()
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/thermal_model.py:643 RETURN_DEL: return sum(g.thermal_mass_kwh_per_k for g in groups) + sum(g
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:30 CONST: ZONE_GROUPS_MAX = 32
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP: return isinstance(value, str) and _GROUP_ID.fullmatch(value)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:44 RETURN_DEL: return isinstance(value, str) and _GROUP_ID.fullmatch(value)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:89 GUARD_OFF: if number is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:91 RETURN_DEL: return number
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:95 GUARD_OFF: if not isinstance(value, str) or _ENTITY_ID.fullmatch(value)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:97 RETURN_DEL: return value
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:101 GUARD_OFF: if not isinstance(value, (list, tuple)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:103 RETURN_DEL: return tuple(_entity(entity, key) for entity in value)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:107 GUARD_OFF: if value not in allowed:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:109 RETURN_DEL: return value
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:113 GUARD_OFF: if not isinstance(value, Mapping):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:118 GUARD_OFF: if "control_mode" in value:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:120 GUARD_OFF: if "min_flow_share" in value:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:122 CMP_BOUND*2: if not 0.0 <= read["min_flow_share"] <= 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:122 GUARD_OFF: if not 0.0 <= read["min_flow_share"] <= 1.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:124 RETURN_DEL: return ZoneActuationSlot(**read)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:128 GUARD_OFF: if not isinstance(value, (list, tuple)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:132 GUARD_OFF: if not isinstance(pair, (list, tuple)) or len(pair) != 2 or 
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:135 RETURN_DEL: return tuple(pairs)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:143 BOOLOP: if key in read and read[key] <= 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:143 CMP_BOUND: if key in read and read[key] <= 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:143 GUARD_OFF: if key in read and read[key] <= 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:146 BOOLOP: if key in read and read[key] < 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:146 CMP_BOUND: if key in read and read[key] < 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:146 GUARD_OFF: if key in read and read[key] < 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:148 RETURN_DEL: return read
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:153 GUARD_OFF: if not is_valid_group_id(item.get("group_id")):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:155 GUARD_OFF: if not isinstance(item.get("label"), str):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:158 GUARD_OFF: if "rooms" in item:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:160 GUARD_OFF: if "emitter_kind" in item:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:162 GUARD_OFF: if "bypasses_valve" in item:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:163 GUARD_OFF: if not isinstance(item["bypasses_valve"], bool):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:166 GUARD_OFF: if item.get("sensor_entity") is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:168 GUARD_OFF: if "adjacency" in item:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:170 GUARD_OFF: if item.get("actuation_slot") is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:172 RETURN_DEL: return ZoneGroupSpec(**read)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:181 CMP_BOUND: if (value > 0.0) is not slab:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:181 GUARD_OFF: if (value > 0.0) is not slab:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:185 GUARD_OFF: if band != sorted(band) or day != sorted(day):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:191 GUARD_OFF: if isinstance(value, (list, tuple)):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:193 GUARD_OFF: if isinstance(value, dict):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:195 RETURN_DEL: return value
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:200 RETURN_DEL: return [_stored(asdict(group)) for group in groups]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:208 BOOLOP: if isinstance(value, Mapping) and isinstance(kept, Mapping):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:208 GUARD_OFF: if isinstance(value, Mapping) and isinstance(kept, Mapping):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:210 GUARD_OFF: elif _stored(value) != kept:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:212 RETURN_DEL: return lost
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:227 GUARD_OFF: if peer not in index:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:230 GUARD_OFF: if pair[0] == pair[1]:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:232 GUARD_OFF: if pair in declared:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:234 CMP_BOUND: if not math.isfinite(conductance) or conductance < 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:234 GUARD_OFF: if not math.isfinite(conductance) or conductance < 0.0:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:241 RETURN_DEL: return matrix
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:246 GUARD_OFF: if len({group.group_id for group in groups}) != len(groups):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:249 GUARD_OFF: if len(set(rooms)) != len(rooms):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:251 CMP_BOUND: if len(rooms) > ZONE_GROUPS_MAX:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:251 GUARD_OFF: if len(rooms) > ZONE_GROUPS_MAX:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:260 CMP_BOUND*2: if not 0.0 < total < math.inf:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:260 GUARD_OFF: if not 0.0 < total < math.inf:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND*2: if not isinstance(payload, (list, tuple)) or not 1 <= len(pa
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:271 GUARD_OFF: if not isinstance(payload, (list, tuple)) or not 1 <= len(pa
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF: if not isinstance(item, Mapping):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:284 GUARD_OFF: if lost := _lost(item, back):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:287 RETURN_DEL: return tuple(groups)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:300 BOOLOP: if wood_tank and any(group.bypasses_valve for group in group
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:300 GUARD_OFF: if wood_tank and any(group.bypasses_valve for group in group
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:302 GUARD_OFF: if room_entities is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:304 GUARD_OFF: if unknown:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:306 RETURN_DEL: return groups
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:316 GUARD_OFF: if not p.two_zone_enabled:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/zone_groups.py:336 RETURN_DEL: return upper, lower
+CI PREDICT: 75 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an UNDER-SCOPED closure is re-recorded in the diff, one script at a time: tests/derive_closures.sh --single tests/entities.py; tests/derive_closures.sh --single tests/stress.py (CI's last recordings of the 2 took 6113 s in all)
+CI PREDICT: 1 predicted red(s) on tests / closures against 9e8d9ab5f87b -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
