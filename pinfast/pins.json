@@ -4,6 +4,36 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(val, (dict, list)) or (type(val) is int or val.bit_length() > 63):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=2."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "            if not (error := await tibber_token_error(self.hass, user_input[CONF_TIBBER_TOKEN])):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_device_source RETURN_DEL 01356e38": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return resolution, device_prefill.disclaimer(resolution, _display_names(hass, records))",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:price_entity_error RETURN_DEL 176912dd": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None if entity_id == kept else series_error(hass.states.get(entity_id), hass)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_export_price RETURN_DEL 2554b1c0": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return self.effective_config.pv_export_price if live is None else live",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/entry_config.py:_zone_groups RETURN_DEL 7821bbfb": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return _read_zone_groups(value)[0]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/freq_control.py:mode_errors RETURN_DEL 5e4fa825": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/pump_arbiter.py:_arbitrate GUARD_OFF ff1efa44": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if mode != DUTY_CONTROL or _pump_off(inp, held) or _fault_stands(inp, held, faulted):",
