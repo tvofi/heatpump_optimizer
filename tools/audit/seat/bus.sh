@@ -547,11 +547,13 @@ append_commit() { # family pr tree message -> pushes one commit on <family>/<pr>
   fi
   # shellcheck disable=SC2086 # $parent is empty or exactly "-p <sha>"
   c=$(git commit-tree "$tree" $parent -m "$msg") || { printf 'bus: REFUSE: commit-tree failed\n' >&2; return 1; }
-  python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" guard --ref "$fam/$pr" --message "$msg" \
+  # Over the ref's own tip: an earlier round is published already, and nothing in this one could take it back (origin_scan.py reports it).
+  python3 -I "$ROOT/tools/audit/seat/ref_privacy.py" guard --ref "$fam/$pr" --message "$msg" --commits "$c" --strict ${tip:+--over "$tip"} \
     || { printf 'bus: REFUSE: %s/%s would publish this host (#2310)\n' "$fam" "$pr" >&2; return 1; }
+  # The lease: only onto the tip just judged. A plain push would make a ref deleted since again, with all it held.
   # A large evidence/ (73 files, ~30 MB: #2563) overran git's default 1 MB http.postBuffer and
   # the chunked POST failed HTTP 400; the buffer holds a pack that size in one request.
-  git -c http.postBuffer=524288000 push -q "$REMOTE" "$c:refs/heads/$fam/$pr" || { printf 'bus: REFUSE: the push of %s/%s was refused\n' "$fam" "$pr" >&2; return 1; }
+  git -c http.postBuffer=524288000 push -q "--force-with-lease=refs/heads/$fam/$pr:$tip" "$REMOTE" "$c:refs/heads/$fam/$pr" || { printf 'bus: REFUSE: the push of %s/%s was refused\n' "$fam" "$pr" >&2; return 1; }
   printf '%s/%s %s\n' "$fam" "$pr" "$c"
 }
 
@@ -2430,10 +2432,40 @@ B
   out=$(seat push-verdict 7 "$W/merge-leak.md" "$W/ev1" 2>&1); rc=$?
   [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "would publish this host (#2310)"
   expect "push-verdict refuses a first line naming a host path, and review/7 does not move (#2310)" $?
+  for kind in log address; do
+    mkdir -p "$W/ev-$kind"; cp "$W/ev1/run.log" "$W/ev-$kind/run.log"
+    case $kind in log) printf 'ran at /%s/alice/x\n' home ;; *) printf 'sent to alice@%s\n' mail.se ;; esac >> "$W/ev-$kind/run.log"
+    printf 'Fix review: blocked %s harness: x\n\nbus-nonce: %s\n' "$h1" "$NL" > "$W/ev-$kind.md"
+    out=$(seat push-verdict 7 "$W/ev-$kind.md" "$W/ev-$kind"); rc=$?
+    [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^CONTENT .*run.log"
+    expect "push-verdict refuses an evidence file holding a host's $kind, and review/7 does not move" $?
+  done
   printf 'Fix review: blocked %s harness: the planted host path removed\n\nbus-nonce: %s\n' "$h1" "$NL" > "$W/merge-clean.md"
   out=$(seat push-verdict 7 "$W/merge-clean.md" "$W/ev1" 2>&1); rc=$?
   [ $rc = 0 ] && [ "$(tip review/7)" != "$r7" ]
   expect "and proposes the same verdict with a clean first line (the null control)" $?
+  # What review/7 publishes already is origin_scan.py's to report: it refuses no later verdict, and vouches for no new line.
+  r7=$(tip review/7); git -C "$W/seat" fetch -q origin refs/heads/review/7
+  rb=$( { git -C "$W/seat" ls-tree "$r7"; printf '100644 blob %s\told.log\n' "$(printf 'sent to alice@%s\n' mail.se | git -C "$W/seat" hash-object -w --stdin)"; } | git -C "$W/seat" mktree)
+  git -C "$W/seat" push -q origin "$(git -C "$W/seat" -c user.name=t -c user.email=t@t commit-tree "$rb" -p "$r7" -m "an earlier round"):refs/heads/review/7"
+  r7=$(tip review/7)
+  sed 's/ removed/ gone/' "$W/merge-clean.md" > "$W/merge-next.md"
+  out=$(seat push-verdict 7 "$W/ev-address.md" "$W/ev-address"); rc=$?
+  [ $rc != 0 ] && [ "$(tip review/7)" = "$r7" ] && outhas -q "^CONTENT email .*run.log"
+  expect "a round that adds an address is refused over an earlier round that holds one" $?
+  out=$(seat push-verdict 7 "$W/merge-next.md" "$W/ev1" 2>&1); rc=$?
+  [ $rc = 0 ] && [ "$(git -C "$W/seat" ls-remote origin refs/heads/review/7 | cut -f1)" != "$r7" ]
+  expect "a clean round is sent over an earlier round that holds an address" $?
+  # A ref deleted between the read of its tip and the push: what it held does not go out again.
+  r7=$(tip review/7); mkdir -p "$W/gone"
+  # shellcheck disable=SC2016 # the wrapper's own variables
+  printf '#!/bin/sh\nfor a; do [ "$a" != push ] || "%s" --git-dir="%s" update-ref -d refs/heads/review/7; done\nexec "%s" "$@"\n' \
+    "$(command -v git)" "$W/origin.git" "$(command -v git)" > "$W/gone/git"; chmod +x "$W/gone/git"
+  sed 's/ removed/ away/' "$W/merge-clean.md" > "$W/merge-gone.md"
+  out=$(PATH="$W/gone:$PATH"; seat push-verdict 7 "$W/merge-gone.md" "$W/ev1" 2>&1); rc=$?
+  [ $rc != 0 ] && [ -z "$(git -C "$W/seat" ls-remote origin refs/heads/review/7)" ]
+  expect "a round over a ref deleted before the push is refused, and what the ref held stays off origin" $?
+  git -C "$W/seat" fetch -q "$W/origin.git" 2>/dev/null; git --git-dir="$W/origin.git" update-ref refs/heads/review/7 "$r7"
 
   # P76, P40/P207: a verdict refused before review/7 moves -- a line its post would refuse, a
   # finding item with no valid Carry: -- each beside the same verdict that proposes (null control).

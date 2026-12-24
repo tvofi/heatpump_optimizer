@@ -1115,6 +1115,9 @@ INERT_EXCEPT = (
     # #2310: state_docs.py imports ref_privacy.py, the push guard its push
     # path calls, so entities.py's load of the beat reads it the same way.
     "tools/audit/seat/ref_privacy.py",
+    # R12-OWNER-HOME-PATH: state_docs.py's push path also loads content_guard.py,
+    # which reads what the push holds; the same read, one module further.
+    "tools/audit/seat/content_guard.py",
     # #2554: state_docs.py imports roster_sync.py, the roster-sync step
     # `beat --apply` runs, and roster_sync imports roster_edit.py and
     # carry_audit.py, so entities.py's load of the beat reads all three.
