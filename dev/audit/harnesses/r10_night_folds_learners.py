@@ -41,6 +41,7 @@ import homeassistant.util.dt as dt_util  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 
 from heatpump_optimizer.accuracy import AccuracySample, heat_loss_refit  # noqa: E402
+import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer.coordinator import (  # noqa: E402
     HOUSE_LOSS_MAX_RESIDUAL,
     HOUSE_LOSS_MIN_DELTA,
