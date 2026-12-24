@@ -365,7 +365,6 @@ from . import (
     topology,
     zone_flow,
 )
-from .zone_answers import stored_groups
 from .wood_fuel import wood_furnace_on
 from . import hybrid_source as hy
 from . import room_source as rs
@@ -1205,9 +1204,7 @@ def _quick_setup_schema(
     voluptuous would refill for a key a bare post left out: an answer nobody
     gave. An absent key stays absent, which ``quick_setup.reanswer`` reads.
     """
-    questions = dict.fromkeys(quick_setup.FIELD_QUESTIONS)
-    if suggest_stored and stored_groups(current):
-        del questions[quick_setup.FIELD_TWO_ZONE]  # stored zone groups win over it
+    questions = dict.fromkeys(f for f in quick_setup.FIELD_QUESTIONS if not (suggest_stored and zone_flow.superseded(f, current)))
     if suggest_stored:
         stored_q = quick_setup.suggested_answers(current)
         question_fields = {
@@ -1819,7 +1816,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("thermal_model", CONF_COP_MAP_INCLUDES_DEFROST, _Suggested(DEFAULT_COP_MAP_INCLUDES_DEFROST), selector.BooleanSelector()),
     _F("thermal_model", CONF_COP_LEARNING_ENABLED, _Suggested(DEFAULT_COP_LEARNING_ENABLED), selector.BooleanSelector()),
     # -- thermal_model_zones
-    _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), when=lambda c: not stored_groups(c), group="mode"),
+    _F("thermal_model_zones", CONF_TWO_ZONE_MODE, _Suggested(TWO_ZONE_MODE_AUTO), _select(list(TWO_ZONE_MODES), 'two_zone_mode'), group="mode"),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones", suggest=True),
     _F("thermal_model_zones", CONF_LOWER_FLOOR_THERMAL_MASS, _SUGGESTED, _number(*RANGE_ZONE_THERMAL_MASS, 0.5, 'kWh/°C'), group="zones", suggest=True),
     _F("thermal_model_zones", CONF_UPPER_FLOOR_HEAT_LOSS, _SUGGESTED, _number(*RANGE_ZONE_HEAT_LOSS, 0.01, 'kW/°C'), group="zones", suggest=True),
@@ -2010,7 +2007,7 @@ def _page_rows(step: str, current: dict[str, Any]) -> list[_F]:
     return [
         row
         for row in _OPTION_FIELDS
-        if row.step == step and (row.when is None or row.when(current))
+        if row.step == step and (row.when is None or row.when(current)) and not zone_flow.superseded(row.key, current)
     ]
 
 

@@ -129,8 +129,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import assistant_flow, config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology, zone_answers  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+from heatpump_optimizer import assistant_flow, config_flow, const, quick_setup, room_source, settings_index, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -10661,8 +10660,6 @@ async def options_settings_index_generic():
 
 #: One install pair per ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
 _PREDICATE_PAIRS = {
-    "no zone groups": ({}, {const.CONF_ZONE_GROUPS: zone_answers.build_groups(
-        [zone_answers.ZoneAnswer("Zone")], {}, ThermalParameters.from_config({}))}),
     "wood": ({const.CONF_WOOD_FURNACE_ENABLED: True}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
     "zones": ({const.CONF_TWO_ZONE_MODE: "off"},
               {const.CONF_TWO_ZONE_MODE: "on", "upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 6.0}),

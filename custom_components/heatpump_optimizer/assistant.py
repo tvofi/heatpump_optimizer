@@ -660,17 +660,13 @@ def _enum_choices(registry_rows: Sequence[Any] | None) -> dict[str, tuple[str, .
 def _zones_brief(item: _CatalogItem) -> dict[str, Any]:
     """What the model needs to write the zones: numbers only, no id or label."""
     config = item.context or {}
-    ranges = {
-        "area_m2": zone_answers.AREA_M2, "loss_factor": zone_answers.LOSS_FACTOR,
-        "day_c": zone_answers.TARGET_C, "night_c": zone_answers.TARGET_C,
-    }
     value = stored_value(item.key, config)
     return {
         "value": "unset" if value is None else value,
         "type": item.kind,
         "rooms": len(zone_answers.configured_rooms(config)),
         "emitters": list(zone_answers.EMITTER_KINDS),
-        "ranges": {name: list(bounds) for name, bounds in ranges.items()},
+        "ranges": {name: list(bounds) for name, bounds in zone_answers.SUGGESTED_RANGES.items()},
         "zones_max": ZONE_GROUPS_MAX,
         "label_max_chars": zone_answers.LABEL_MAX_CHARS,
         "rules": (

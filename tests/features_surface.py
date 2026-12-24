@@ -11059,6 +11059,13 @@ for _ze_cfg in (_ze_base, {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held}):
         "two_zone" in _ze_keys(_ze_run(_ze_o, "quick_setup"))))
 R.check("the two-zone question shows on both pages without stored groups and on neither with them",
         _ze_shows == [(True, True), (False, False)], str(_ze_shows))
+_ze_listed = []
+for _ze_cfg in (_ze_base, {**_ze_base, _ze_c.CONF_ZONE_GROUPS: _ze_held}):
+    _ze_o, _ = _ze_options(_ze_cfg)
+    _ze_text = _ze_run(_ze_o, "all_settings")["description_placeholders"]["settings_text"]
+    _ze_listed.append(f"[{_ze_c.CONF_TWO_ZONE_MODE}]" in _ze_text)
+R.check("the all-settings text lists the two-zone mode only while no groups are stored",
+        _ze_listed == [True, False], str(_ze_listed))
 
 # An assistant's list, through the save table's row.
 _ze_errors, _ze_saved = _ze_aio.run(_ze_cf._SAVES[_ze_c.CONF_ZONE_GROUPS](

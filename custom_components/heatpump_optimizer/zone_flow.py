@@ -38,6 +38,7 @@ from .zone_answers import (
     answers_of,
     build_groups,
     configured_rooms,
+    stored_groups,
     suggested_answers,
 )
 from .zone_groups import ZONE_GROUPS_MAX
@@ -213,9 +214,7 @@ class ZoneEditor:
 
         label = values.get(FIELD_LABEL)
         fields: dict[Any, Any] = {
-            vol.Required(FIELD_LABEL, description={"suggested_value": label} if label else None): selector.TextSelector(
-                selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)
-            ),
+            vol.Required(FIELD_LABEL, description={"suggested_value": label} if label else None): str,
         }
         if free:
             fields[suggested(FIELD_ROOMS)] = selector.EntitySelector(
@@ -307,10 +306,10 @@ class _OptionsEditor(ZoneEditor):
 
 def _editor(flow: Any) -> ZoneEditor:
     """``flow``'s one editor, made on first use."""
-    editor: ZoneEditor | None = vars(flow).get("_zone_editor")
+    editor: ZoneEditor | None = getattr(flow, "_zone_editor", None)
     if editor is None:
         kind = _OptionsEditor if isinstance(flow, OptionsFlow) else _SetupEditor
-        editor = vars(flow)["_zone_editor"] = kind(flow)
+        editor = flow._zone_editor = kind(flow)
     return editor
 
 
@@ -335,6 +334,11 @@ async def zones_submitted(flow: Any, user_input: dict[str, Any]) -> ConfigFlowRe
     flow._data.update(answers)
     result: ConfigFlowResult = await (flow.async_step_zone_groups() if editor else flow.async_step_dhw())
     return result
+
+
+def superseded(key: str, config: Mapping[str, Any]) -> bool:
+    """Whether stored zone groups win over the setting or question ``key``, which then does nothing."""
+    return key in (CONF_TWO_ZONE_MODE, quick_setup.FIELD_TWO_ZONE) and bool(stored_groups(config))
 
 
 async def save_suggested(
