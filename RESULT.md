@@ -1,6 +1,6 @@
 # RESULT: ciproxy-job-cycle-surface-p1-closures-r2
 
-VERDICT: INCOMPLETE -- ended before the last step; NOT RUN lists the commands that did not run
+VERDICT: INCOMPLETE
 head=e99f8edad0a8fa456d93d75e94181a2c191a00bd
 target=e99f8edad0a8fa456d93d75e94181a2c191a00bd
 base=37b1d71b55b40c929bc026e57fbfbebca4f203ed
@@ -18,7 +18,7 @@ stage=after tests/class_ratchet.py
 - head:harness_headers: 1
 - base:harness_headers: 1
 - head:class_ratchet: 1
-- base:class_ratchet: NOT RUN
+- base:class_ratchet: 143
 - head:entities: NOT RUN
 - base:entities: NOT RUN
 - head:features: NOT RUN
@@ -620,7 +620,7 @@ stage=after tests/class_ratchet.py
     | CONTROL N-vocabulary-drift refuse --broken empty: rc=1 (want non-zero, 'MECHANICAL_CLASSES holds no word')
     | CONTROL P7 refuse --misread: rc=1 (want non-zero, 'misreads')
     | RESULT classes=27 controls_run=24 void=1 failed=1
-### base:class_ratchet rc=NOT RUN
+### base:class_ratchet rc=143
     | -- every FAIL line with the 3 lines after it --
     | -- first failing line (FAIL|Error|Traceback|assert) with 10 lines before and after --
     | (none matched)
