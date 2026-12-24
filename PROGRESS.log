@@ -12,3 +12,4 @@
 1798124641 CKPT waiting on whole run snapshot ddaf26a072d6
 1798124650 INBOX acked through 1
 1798124671 HB alive
+1798124746 CKPT DONE ciproxy/batchc-f1745e2e-r-coverage head f1745e2e5111b3aaf3c76e79d2b21185f9ddddc5 VERDICT FAIL stress rc=1 light_new/winter 61.3x vs budget 55.0x snapshot e30adc7d7045
