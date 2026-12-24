@@ -30,3 +30,4 @@
 1798134911 CKPT D5 s2 over 4500 already on join 02aa84cf (4644, 4648 here): 69b4891c's lines are already in it under fed480df/e7e0fafd, taking the old file would undo those. Left alone, named in the body for the join's seat. snapshot 17ddaa983c2e
 1798135380 HB alive
 1798135474 INBOX acked through 6
+1798135613 CKPT scopes.json taken from cf85256e, scopes green; suites still running snapshot 1e99a2499974
