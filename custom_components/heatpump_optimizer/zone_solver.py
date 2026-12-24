@@ -64,11 +64,11 @@ def own_figures(
 ) -> dict[str, float]:
     """The fields of ``config`` that the figures ``zone`` stores decide, and only those.
 
-    ``config`` holds the house's figures before any mode. In order: the
-    group's figure inside its bounds; its weekend figure and ``target_temp``,
-    as far from the house's as its everyday figure is; its holiday figure,
-    which never raises it; ``away_target``, which caps them all; and
-    ``widen_by`` on a stored minimum.
+    ``config`` holds the house's figures before any mode. The group's figure
+    is kept inside its bounds. Its weekend figure and ``target_temp`` stand as
+    far from the house's as its everyday figure does. A holiday figure never
+    raises it. ``away_target`` then caps them all, and last ``widen_by`` lowers
+    a stored minimum.
 
     ``mold_cap_c`` caps the mold guard's floor at the group's target before
     away, so leaving does not disarm the guard. Without a day figure it is the
