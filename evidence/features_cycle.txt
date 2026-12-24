@@ -9,3 +9,4 @@
   ok   #4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null control: False on a fresh one
   ok   #4398 with #4548: a failing cycle hands back, then follows the disinfection, both with its refresh handle still set, and clears it before take_trailing
 ALL 10 FEATURE CHECKS (CYCLE SEAM) PASSED
+rc 0
