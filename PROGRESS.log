@@ -3,3 +3,4 @@
 1798140320 HB alive
 1798140326 INBOX acked through 1
 1798140392 CKPT pinfast run still going, waiting snapshot 2b5bdbf94022
+1798140404 CKPT STOP received: replaced by job on bb543f49, publishing nothing more snapshot e1aa0d76fcfb
