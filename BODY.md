@@ -83,7 +83,7 @@ None of this part: it changes no Python line. The sites the stack adds are batch
 
 ## Forward-carry
 
-none; the three reds above are named to batch D's seat in this seat's progress log.
+none
 
 ## Friction
 
