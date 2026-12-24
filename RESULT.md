@@ -95,8 +95,9 @@ self-test beatd rc=0 (0 s, logs/086.log)
 self-test update-pr rc=0 (0 s, logs/087.log)
 self-test selftest-scope rc=0 (15 s, logs/088.log)
 self-test selftest-scope-mutants rc=0 (39 s, logs/089.log)
-self-test unread: NOT RUN
+self-test unread rc=0 (0 s, logs/090.log)
 finite_boundary: NOT RUN
+instrument self-tests rc=143 (89 of 89 steps)
 
 NOTE the plan names no closures, no coverage, no stress, no mutation: ask another record or GitHub for these
 REASON: self-test app-approval rc=-15: no output
