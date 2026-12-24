@@ -25,6 +25,15 @@ the integration there with no handover, at the first cycle at or after it; each
 prints one ``cold_restart`` line, the payload its first refresh published (D15
 step 8's ``unsolved_publish``). One outside the window prints nothing; one after
 the window's last cycle prints ``cold_restart_not_replayed``: move ``--end`` on.
+
+A bundle's stores are read when it is exported, so a window cut before then
+(``--start``, ``--end``, ``--offender``) would replay with what the learners took
+from its own future. Such a window is seeded from the newest snapshot of the
+bundle's own ring taken at or before its start; ``seed_missing`` names the stores
+no snapshot holds, which start empty. With no such snapshot the export's stores
+are seeded, ``SEED LATER`` says by how much, and ``smoke_verdict=void``: no
+verdict of that window is a finding. An uncut replay is seeded from the export's
+stores, as it always was, and prints how late they are.
 """
 from __future__ import annotations
 
@@ -79,6 +88,65 @@ def seed_stores(stores: dict, *, entry_id: str = REPLAY_ENTRY_ID) -> list[str]:
         stub._DISK[dest] = json.dumps(document)
         written.append(dest)
     return written
+
+
+def _snapshot_documents(learners: dict) -> dict[str, dict]:
+    """A snapshot's learners (``_learner_snapshot_payloads``) as the store documents
+    their loaders read: three are the document, the price model and the accuracy
+    store's three learners sit under a key of theirs."""
+    held = {name: value for name, value in learners.items() if isinstance(value, dict)}
+    documents = {name: held[name] for name in ("thermal_learning", "dhw_profile", "dhw_draws")
+                 if name in held}
+    if "price_model" in held:
+        documents["price_model"] = {"model": held["price_model"]}
+    if accuracy := {name: held[name] for name in ("accuracy", "comfort", "defrost") if name in held}:
+        documents["accuracy"] = accuracy
+    return {f"{DOMAIN}_{REPLAY_ENTRY_ID}_{name}": doc for name, doc in documents.items()}
+
+
+def snapshot_before(stores: dict, start: datetime) -> tuple[datetime, dict] | None:
+    """The newest snapshot of the bundle's ring at or before ``start``: when it was taken
+    and its store documents. ``None`` without one, or where it is a factory reset's undo
+    point: the reset voided that state, so it is not what the window started with."""
+    from heatpump_optimizer import store as store_mod
+    from heatpump_optimizer.drift import stored_instant
+    from heatpump_optimizer.snapshots import SnapshotRing
+    ring = SnapshotRing.from_dict(next(
+        (doc for key, doc in stores.items() if store_mod.store_name(key) == "snapshots"), None))
+    held = [(when, snap) for snap in ring.snapshots
+            if (when := stored_instant(snap.get("taken_at"))) is not None and when <= start]
+    if not held:
+        return None
+    when, snap = max(held, key=lambda pair: pair[0])
+    learners = snap.get("learners")
+    documents = _snapshot_documents(learners) if isinstance(learners, dict) else {}
+    return (when, documents) if documents and "before_reset" not in snap else None
+
+
+def seed_for(bundle: dict, start: datetime, end: datetime, cut: bool) -> tuple[dict, list[str], bool]:
+    """The stores to seed a window starting at ``start`` with, the lines that say which,
+    and whether the seed voids the window's verdict (a ``cut`` one seeded too late). The
+    export is dated by the newest cycle row, else by ``end``, the uncut document's:
+    ``generated_at`` is the wall clock on a synthetic bundle."""
+    from heatpump_optimizer import store as store_mod
+    stores = bundle.get("stores") or {}
+    if not stores:
+        return {}, ["RESULT seed=none unit=identifier"], False
+    at = max((datetime.fromisoformat(row["t"]) for row in bundle.get("cycle_rows", ())), default=end)
+    late = at > start
+    if cut and late and (held := snapshot_before(stores, start)):
+        when, documents = held
+        named = {store_mod.store_name(key) for key in documents}
+        missing = sorted({store_mod.store_name(key) for key in stores} - named - {None, "snapshots"})
+        return documents, [
+            "RESULT seed=snapshot unit=identifier",
+            f"RESULT seed_minus_start_s={(when - start).total_seconds():g} unit=s",
+            f"RESULT seed_missing={','.join(missing) or 'none'} unit=identifier"], False
+    gap = f"{(at - start).total_seconds():g}"
+    lines = ["RESULT seed=export unit=identifier", f"RESULT seed_minus_start_s={gap} unit=s"]
+    if late:
+        lines.append(f"SEED LATER than the window's start by {gap} s: the learners hold its future")
+    return stores, lines, cut and late
 
 
 def enable_store_loads() -> object:
@@ -243,6 +311,90 @@ def _main_cold_restart_check(replay_doc: dict) -> tuple[str, bool, str]:
         f"rc={proc.returncode} {lines} {proc.stderr.strip()[-300:]}")
 
 
+def _seed_checks(replay_doc: dict) -> list[tuple[str, bool, str]]:
+    """Which stores ``main()`` hands the replay for a window, and what it prints of them."""
+    import contextlib
+    import io
+    from unittest import mock
+    from heatpump_optimizer import store as store_mod
+    start = datetime.fromisoformat(replay_doc["window"]["start"])
+    end = datetime.fromisoformat(replay_doc["window"]["end"])
+
+    def hours(count: float) -> str:
+        return (start + timedelta(hours=count)).isoformat()
+
+    def snap(count: float, label: float, **extra) -> dict:
+        curve = {"learned_weight": label}
+        return {"taken_at": hours(count), "learners": {
+            "thermal_learning": {"n": label}, "dhw_profile": {"n": label}, "dhw_draws": {"n": label},
+            "price_model": {"days": [label]}, "accuracy": {"samples": []}, "comfort": curve,
+            "defrost": None}, **extra}
+
+    final = {f"{DOMAIN}_x_energy": {"total_energy_kwh": 9.0}, f"{DOMAIN}_x_thermal_learning": {"n": 99}}
+    rows = [{"t": hours(count)} for count in (0.5, 20, 10)]
+
+    def run(snapshots: list, *argv: str, cycle_rows=rows, stores=final, counts=None):
+        held = {**stores, **({f"{DOMAIN}_x_snapshots": {"snapshots": snapshots}} if snapshots else {})}
+        bundle = {"replay": replay_doc, "cycle_rows": cycle_rows, "stores": held}
+        seen, out = [], io.StringIO()
+
+        def seeded(doc, given, _step):
+            seen.append((doc["window"], given))
+            return {"cycles": 1, "counts": counts or {}, "cold_restarts": [], "cold_restarts_not_replayed": []}
+
+        with mock.patch.object(debug_ingest, "load_bundle", lambda _path: bundle), \
+                mock.patch.dict(globals(), run_seeded=seeded), contextlib.redirect_stdout(out):
+            main(["--bundle", "B", *argv])
+        lines = out.getvalue().splitlines()
+        return seen[0][1], [ln for ln in lines if "seed" in ln.lower()], lines[-1], held
+
+    def verdict(word: str) -> str:
+        return f"RESULT smoke_verdict={word} unit=verdict"
+
+    window = ("--start", hours(6), "--end", hours(8))
+    key = f"{DOMAIN}_{REPLAY_ENTRY_ID}_"
+    good, good_lines, good_word, _ = run([snap(6, 2), snap(7, 3), snap(1, 1)], *window)
+    late, late_lines, late_word, late_held = run([snap(7, 3)], *window)
+    reset, _, reset_word, reset_held = run([snap(1, 1), snap(5, 2, before_reset={"scope": "x"})], *window)
+    whole, whole_lines, whole_word, whole_held = run([snap(-1, 1)])
+    spelled, _, _, spelled_held = run([snap(-1, 1)], "--start", start.isoformat(), "--end", end.isoformat())
+    tail, tail_lines, tail_word, tail_held = run([snap(1, 1)], "--start", hours(20), "--end", hours(22))
+    bare, bare_lines, bare_word, _ = run([], *window, stores={})
+    _, norow_lines, _, _ = run([], *window, cycle_rows=[])
+    _, _, failed, _ = run([snap(1, 1)], *window, counts={"finite": 1})
+    _, _, voided, _ = run([], *window, counts={"finite": 1})
+    odd, _, odd_word, _ = run([{"taken_at": "x", "learners": {}}, {"taken_at": hours(2), "learners": None}], *window)
+    return [
+        ("debug replay: a cut window is seeded from the newest snapshot at or before its start, "
+         "each learner in its store's own document, and the stores no snapshot holds are named",
+         good == {key + "thermal_learning": {"n": 2}, key + "dhw_profile": {"n": 2}, key + "dhw_draws": {"n": 2},
+                  key + "price_model": {"model": {"days": [2]}},
+                  key + "accuracy": {"accuracy": {"samples": []}, "comfort": {"learned_weight": 2}}}
+         and {store_mod.store_name(name) for name in good} <= set(store_mod.DOMAINS)
+         and good_lines == ["RESULT seed=snapshot unit=identifier", "RESULT seed_minus_start_s=0 unit=s",
+                            "RESULT seed_missing=energy unit=identifier"]
+         and good_word == verdict("pass"), f"{good} {good_lines} {good_word}"),
+        ("debug replay: a cut window with no snapshot before it, or only a reset's undo point, is "
+         "seeded from the export, says by how much that is later, and its verdict is void either way",
+         late == late_held and late_word == reset_word == voided == odd_word == verdict("void") and reset == reset_held
+         and late_lines == ["RESULT seed=export unit=identifier", "RESULT seed_minus_start_s=50400 unit=s",
+                            "SEED LATER than the window's start by 50400 s: the learners hold its future"]
+         and failed == verdict("fail") and len(odd) == 3, f"{late_lines} {late_word} {reset_word} {failed}"),
+        ("debug replay: the uncut replay keeps the export's stores and its verdict, spelled out or "
+         "not, though a snapshot precedes it",
+         whole == whole_held and spelled == spelled_held and whole_word == verdict("pass")
+         and whole_lines[:2] == ["RESULT seed=export unit=identifier", "RESULT seed_minus_start_s=72000 unit=s"],
+         f"{whole_lines} {whole_word}"),
+        ("debug replay: a window from the export on is not late, one with no stores is seeded with "
+         "none, and without cycle rows the replay half's end dates the export",
+         tail == tail_held and tail_word == verdict("pass")
+         and tail_lines == ["RESULT seed=export unit=identifier", "RESULT seed_minus_start_s=0 unit=s"]
+         and not bare and bare_lines == ["RESULT seed=none unit=identifier"] and bare_word == verdict("pass")
+         and norow_lines[1] == "RESULT seed_minus_start_s=64800 unit=s",
+         f"{tail_lines} {bare_lines} {norow_lines}"),
+    ]
+
+
 def gate_checks() -> list[tuple[str, bool, str]]:
     from heatpump_optimizer import store as store_mod
     from homeassistant.helpers import storage as stub
@@ -301,6 +453,7 @@ def gate_checks() -> list[tuple[str, bool, str]]:
                        start, start + timedelta(hours=2))
     return [
         _main_cold_restart_check(replay),
+        *_seed_checks(replay),
         ("debug replay: a cold restart in the replay half survives the window's trim, and each "
          "one replayed prints one line; a run without any prints none",
          cold["controls"] == {"cold_restarts": [row["t"]]}
@@ -356,21 +509,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--trace", action="store_true",
                         help="replay the bundle's minute trace, not its replay half")
     args = parser.parse_args(argv)
-    stores: dict = {}
+    bundle: dict = {}
     if args.bundle:
         bundle = debug_ingest.load_bundle(args.bundle)
         replay_doc = trace_document(bundle) if args.trace else bundle.get("replay") or {}
-        stores = bundle.get("stores") or {}
     elif args.fixture:
         replay_doc = json.loads(args.fixture.read_text())
     else:
         parser.error("pass --bundle or --fixture")
+    held = [datetime.fromisoformat(replay_doc["window"][edge]) for edge in ("start", "end")]
     if args.offender:
         replay_doc = offender_window(replay_doc)
     elif args.start or args.end:
         start = datetime.fromisoformat(args.start or replay_doc["window"]["start"])
         end = datetime.fromisoformat(args.end or replay_doc["window"]["end"])
         replay_doc = trim_replay(replay_doc, start, end)
+    first, last = (datetime.fromisoformat(replay_doc["window"][edge]) for edge in ("start", "end"))
+    stores, seed_lines, void = seed_for(bundle, first, held[1], cut=first > held[0] or last < held[1])
     verdict = run_seeded(replay_doc, stores or None, args.step_minutes)
     counts = verdict.get("counts") or {}
     print(f"RESULT cycles={verdict.get('cycles')} unit=count")
@@ -378,10 +533,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"RESULT {name}={counts.get(name, 0)} unit=count")
     for line in cold_restart_lines(verdict):
         print(line)
+    for line in seed_lines:
+        print(line)
     offenders = (verdict.get("results") or {}).get("agreement") or []
     for line in offenders[:8]:
         print(f"RESULT agreement_line={line}")
-    print(f"RESULT smoke_verdict={'pass' if not any(counts.get(k) for k in ('finite', 'unit', 'no_default', 'cycle')) else 'fail'} unit=verdict")
+    failed = any(counts.get(k) for k in ("finite", "unit", "no_default", "cycle"))
+    print(f"RESULT smoke_verdict={'void' if void else 'fail' if failed else 'pass'} unit=verdict")
     return 0
 
 

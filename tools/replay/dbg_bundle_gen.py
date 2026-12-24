@@ -11,6 +11,13 @@ a replay of the trace and of the replay half read the same week.
 
     PYTHONPATH=tests/hastub:tests python3 tools/replay/dbg_bundle_gen.py --days 7 --out DIR
     PYTHONPATH=tests/hastub:tests python3 tools/replay/dbg_bundle_gen.py --days 1 --out DIR
+    PYTHONPATH=tests/hastub:tests python3 tools/replay/dbg_bundle_gen.py --days 1 --restart 2026-01-15T12:00:00+01:00=9.9.9 --out DIR
+
+Each row names the release that ran it and ``lifecycle`` holds the collection's
+start, both as the collector writes them. ``--restart ISO[=VERSION]`` plants a
+cold restart there (``controls.cold_restarts``), logged as a close and a load;
+VERSION is the release from then on, else the one that ran before it. The first
+refresh after it is a row of its own, at the restarted cycle's time.
 """
 from __future__ import annotations
 
@@ -102,9 +109,48 @@ def trace_blocks(fixture: dict) -> list[dict]:
     return blocks + ([debugger.trace_encode(block)] if block else [])
 
 
-def build_bundle(days: int, drop: set[str] | None = None) -> dict:
+class LifecycleLog:
+    """The lifecycle rows of a replayed collection, written by the collector's own
+    ``mark``: a start at the first cycle, then a close and a load at the first cycle
+    each later coordinator runs. The replay loses no time over a restart, so both
+    carry that cycle's time."""
+
+    def __init__(self, restarts: list[tuple[str, str | None]]) -> None:
+        from datetime import datetime
+        self._releases = [(datetime.fromisoformat(at), release) for at, release in sorted(
+            restarts, key=lambda row: datetime.fromisoformat(row[0])) if release]
+        self._collector = None
+        self._coordinator: object = None
+
+    @property
+    def rows(self) -> list[dict]:
+        return self._collector.lifecycle if self._collector else []
+
+    def cycle(self, coordinator, now) -> str:
+        """Log ``coordinator``'s cycle at ``now``; the release that ran it."""
+        from heatpump_optimizer import debugger
+        release = (ROOT / "VERSION").read_text().strip()
+        for at, planted in self._releases:
+            release = planted if at <= now else release
+        if self._collector is None:
+            self._collector = debugger.DebugCollector(coordinator.hass, "lifecycle", lambda coro: coro.close())
+            self._collector.started_at, self._collector.version = now, release
+            self._collector.mark("start", now)
+        elif coordinator is not self._coordinator:
+            self._collector.mark("close", now)
+            self._collector.version = release
+            self._collector.mark("load", now)
+        self._coordinator = coordinator
+        return release
+
+
+def build_bundle(days: int, drop: set[str] | None = None,
+                 restarts: list[tuple[str, str | None]] | None = None) -> dict:
     drop = drop or set()
     fixture = extend_fixture(days)
+    if restarts:
+        fixture.setdefault("controls", {})["cold_restarts"] = [at for at, _ in restarts]
+    log = LifecycleLog(restarts or [])
     import replay
     from homeassistant.util import dt as dt_util
     from heatpump_optimizer import coordinator as cm
@@ -148,6 +194,7 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
             "accuracy_sample": sample,
             "learners_frozen": data.get("learners_frozen"),
             "input_health": data.get("input_health"),
+            "version": log.cycle(self, dt_util.utcnow()),
         }
         for key in drop:
             row.pop(key, None)
@@ -200,13 +247,99 @@ def build_bundle(days: int, drop: set[str] | None = None) -> dict:
         },
         "replay": fixture,
         "trace": trace,
-        "lifecycle": [],
+        "lifecycle": log.rows,
         "cycle_rows": rows,
         "payload_snapshots": payload_snapshots,
         "stores": stores,
         "store_save_counts": save_counts,
         "diagnostics": diagnostics_view,
     }
+
+
+def _restart_reader(bundle: dict, repo: str, *argv: str) -> list[str]:
+    """What ``d15_restart_gaps.py`` prints of ``bundle``, dating releases by ``repo``'s tags."""
+    import contextlib
+    import importlib.util
+    import io
+    from unittest import mock
+    path = ROOT / "dev" / "audit" / "harnesses" / "d15_restart_gaps.py"
+    spec = importlib.util.spec_from_file_location("d15_restart_gaps", path)
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as out:
+        held = Path(tmp) / "bundle.json"
+        held.write_text(json.dumps(bundle))
+        with mock.patch.object(sys, "argv", [str(path), "--bundle", str(held), "--repo", repo, *argv]):
+            reader.main()
+    return out.getvalue().splitlines()
+
+
+def _restart_checks(planted: list[dict]) -> list[tuple[str, bool, str]]:
+    """The reader over generated rows, and over tags planted around a gap at 04:00."""
+    from throwaway_git import throwaway_git_env, throwaway_git_init
+    import subprocess
+    rows = [{"t": f"2026-01-15T0{n // 2}:{n % 2 * 3}0:00+00:00"} for n in range(16)]
+    tags = {"v1.9.0": 1, "v1.10.0": 2, "v2.0.0-beta.1": 3, "archive/handoff/x": 3, "archive/v3.0.0": 3, "v4.0.0": 6}
+    with tempfile.TemporaryDirectory() as repo:
+        throwaway_git_init(repo, "-q")
+        for name, hour in {None: 0, **tags}.items():
+            command = ["commit", "-q", "--allow-empty", "-m", "x"] if name is None else ["tag", "-a", "-m", "x", name]
+            subprocess.run(["git", "-C", repo, *command], check=True, env={
+                **throwaway_git_env(), "GIT_COMMITTER_DATE": f"2026-01-15T0{hour}:00:00+00:00"})
+        spaced = _restart_reader({"cycle_rows": rows}, repo, "--plant", "5400")
+        early = _restart_reader({"cycle_rows": [rows[0], rows[4]]}, repo)
+    quiet = _restart_reader({"cycle_rows": rows, "lifecycle": planted[:1]}, str(ROOT))
+    logged = _restart_reader({"cycle_rows": rows, "lifecycle": planted[:3]}, str(ROOT))
+    return [
+        ("debug generator: the restart reader dates a gap by the newest vX.Y.Z tag before it, never an "
+         "archive or a pre-release tag, and names none where none precedes it",
+         [ln for ln in spaced if ln.startswith("GAP")]
+         == ["GAP from=2026-01-15T04:00:00+00:00 seconds=5400 release=v1.10.0"]
+         and early[-2] == "GAP from=2026-01-15T00:00:00+00:00 seconds=7200 release=unknown", f"{spaced} {early}"),
+        ("debug generator: the restart reader prints one RESTART for a lifecycle with one planted "
+         "restart, on its release, and none for one with none",
+         [ln for ln in quiet if ln.startswith("RESTART")] == []
+         and [ln for ln in logged if ln.startswith("RESTART")]
+         == [f"RESTART at={planted[2]['t']} version=9.9.9 closed={planted[1]['t']}"], f"{quiet} {logged}"),
+    ]
+
+
+def _built_bundle(*argv: str) -> dict:
+    """``main()``'s bundle with the replay stood in for: two cycles of one coordinator, then
+    one of a new coordinator per ``cold_restarts`` instant. The cycle itself is not driven."""
+    import asyncio
+    import contextlib
+    import io
+    from datetime import datetime
+    from types import SimpleNamespace
+    from unittest import mock
+    import replay
+    from harness import FakeHass
+    from heatpump_optimizer import coordinator as cm, diagnostics
+    from homeassistant.util import dt as dt_util
+
+    async def published(_self) -> dict:
+        return {}
+
+    def run_fixture(path, _step, _inject) -> dict:
+        fixture = json.loads(path.read_text())
+        start = datetime.fromisoformat(fixture["window"]["start"])
+        first = SimpleNamespace(hass=FakeHass())
+        cycles = [(first, start), (first, start + timedelta(minutes=30))] + [
+            (SimpleNamespace(hass=FakeHass()), datetime.fromisoformat(at))
+            for at in (fixture["controls"]["cold_restarts"] if "controls" in fixture else [])]
+        for coordinator, at in cycles:
+            dt_util.freeze(at)
+            asyncio.run(cm.HeatPumpOptimizerCoordinator._async_update_data(coordinator))
+        dt_util.freeze(None)
+        return {}
+
+    with tempfile.TemporaryDirectory() as out, contextlib.redirect_stdout(io.StringIO()), \
+            mock.patch.object(cm.HeatPumpOptimizerCoordinator, "_async_update_data", published), \
+            mock.patch.object(replay, "run_fixture", run_fixture), \
+            mock.patch.object(diagnostics, "_coordinator_snapshot", lambda _coord: {}):
+        main(["--days", "1", "--out", out, *argv])
+        return json.loads((Path(out) / "bundle.json").read_text())
 
 
 def gate_checks() -> list[tuple[str, bool, str]]:
@@ -228,7 +361,39 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     probes = [0, 600, len(decoded["minutes"]) - 1]
     wrong = [(key, i) for key, eid in columns.items() for i in probes
              if (decoded["cols"][key][i] or debugger.TRACE_GAP) != held(eid, decoded["minutes"][i])]
-    return [
+    noon = window[0] + timedelta(hours=12)
+    log = LifecycleLog([((noon + timedelta(hours=2)).isoformat(), "9.9.10"), (noon.isoformat(), "9.9.9"),
+                        ((noon + timedelta(hours=1)).isoformat(), None)])
+    empty = log.rows
+    from types import SimpleNamespace
+    from harness import FakeHass
+    first, second = (SimpleNamespace(hass=FakeHass()) for _ in range(2))
+    ran = [log.cycle(coord, noon + timedelta(hours=h)) for coord, h in (
+        (first, -1), (first, -0.5), (second, 0), (second, 1), (first, 2))]
+    own = (ROOT / "VERSION").read_text().strip()
+    marks = [(row["t"], row["event"], row["version"]) for row in log.rows]
+    at = [(noon + timedelta(hours=h)).isoformat() for h in (-1, 0, 2)]
+    args = _parser().parse_args(["--restart", "A", "--restart", "B=9.9.9"])
+    plain = _built_bundle()
+    upgraded = _built_bundle("--restart", "2026-01-15T12:00:00+01:00=9.9.9")
+    return _restart_checks(log.rows) + [
+        ("debug generator: the bundle's rows carry their release and its lifecycle the planted restart, "
+         "which its replay half names; one with none planted holds the start alone and no control",
+         [row["version"] for row in plain["cycle_rows"]] == [own, own]
+         and [row["event"] for row in plain["lifecycle"]] == ["start"] and "controls" not in plain["replay"]
+         and [row["version"] for row in upgraded["cycle_rows"]] == [own, own, "9.9.9"]
+         and [(row["event"], row["version"]) for row in upgraded["lifecycle"]]
+         == [("start", own), ("close", own), ("load", "9.9.9")]
+         and upgraded["replay"]["controls"] == {"cold_restarts": ["2026-01-15T12:00:00+01:00"]},
+         f"{plain['lifecycle']} {upgraded['lifecycle']} {upgraded['replay'].get('controls')}"),
+        ("debug generator: a row names the release that ran it, and the lifecycle holds the start, then "
+         "a close by the old release and a load by the new one per restart",
+         empty == [] and ran == [own, own, "9.9.9", "9.9.9", "9.9.10"] and marks == [
+             (at[0], "start", own), (at[1], "close", own), (at[1], "load", "9.9.9"),
+             (at[2], "close", "9.9.9"), (at[2], "load", "9.9.10")], f"{ran} {marks}"),
+        ("debug generator: --restart takes an instant with or without the release that follows it",
+         args.restart == [("A", None), ("B", "9.9.9")] and _parser().parse_args([]).restart == [],
+         str(args.restart)),
         ("debug generator: the trace arm samples every minute of the window, in UTC-day blocks",
          decoded["minutes"][0] == window[0] and decoded["minutes"][-1] == window[1] - debugger.TRACE_EVERY
          and decoded["missing"] == 0 and len(blocks) == 2
@@ -254,11 +419,18 @@ def gate_checks() -> list[tuple[str, bool, str]]:
     ]
 
 
+def _restart(text: str) -> tuple[str, str | None]:
+    at, _, release = text.partition("=")
+    return at, release or None
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--days", type=int, default=7)
     parser.add_argument("--out", default="",
                         help="directory for bundle.json[.gz]; mkdtemp when omitted")
+    parser.add_argument("--restart", action="append", default=[], type=_restart, metavar="ISO[=VERSION]",
+                        help="plant a cold restart, on VERSION from then on; repeatable")
     parser.add_argument("--slim-fields", default="",
                         help="comma list of slim-row fields to drop")
     return parser
@@ -267,7 +439,7 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     drop = {s.strip() for s in args.slim_fields.split(",") if s.strip()}
-    bundle = build_bundle(args.days, drop)
+    bundle = build_bundle(args.days, drop, args.restart)
 
     from datetime import datetime as _dt
 
