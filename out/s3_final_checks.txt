@@ -1,0 +1,14 @@
+  differs M2 all parts 0.1637 IMPROVES -> 0.1635 IMPROVES
+   #4915 WORSENS rises ['coord_footprint 2509->2513']
+   #4914 WORSENS rises ['coord_footprint 2509->2516']
+   #4912 NULL rises []
+   #4910 WORSENS rises ['coord_footprint 2509->2515']
+   #4909 WORSENS rises ['coord_footprint 2509->2515']
+   #4880 WORSENS rises ['coord_footprint 2509->2516']
+   #4879 WORSENS rises ['coord_footprint 2509->2516']
+   #4871 IMPROVES rises []
+   #4858 NULL rises []
+   #4809 IMPROVES rises []
+largest change of a move's dS under corrected counters 0.0002 over 22
+games.json all_pay 19.2561 {'all_pay': 'IMPROVES', 'card_if0': 'IMPROVES', 'dup_annotate': 'IMPROVES', 'footprint_static': 'WORSENS', 'footprint_static_clean': 'IMPROVES', 'layer_climb': 'IMPROVES', 'literal_or': 'IMPROVES', 'params_bag': 'IMPROVES', 'private_rename': 'IMPROVES', 'writers_setter': 'WORSENS', 'writers_setter_clean': 'IMPROVES'}
+games-three-counters.json all_pay 4.9315 {'all_pay': 'WORSENS', 'dup_annotate': 'NULL', 'footprint_static_clean': 'IMPROVES', 'literal_or': 'WORSENS'}

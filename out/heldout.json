@@ -1,0 +1,149 @@
+{
+ "R4 ids in both": 0,
+ "R4 pull requests in both": 0,
+ "held-out fixing pull requests": 43,
+ "by round": {
+  "9": 8,
+  "10": 24,
+  "11": 5,
+  "12": 6
+ },
+ "R1 footprint, held out": {
+  "b": 0.073,
+  "ci": [
+   -0.038,
+   0.18
+  ],
+  "ratio per doubling": 1.08,
+  "p against shuffles": 0.04,
+  "fixing prs": 37,
+  "on the arm": 24
+ },
+ "R1 footprint, held out, at most 25 functions": {
+  "b": 0.1,
+  "ci": [
+   -0.064,
+   0.247
+  ],
+  "ratio per doubling": 1.1,
+  "p against shuffles": 0.035,
+  "fixing prs": 32,
+  "on the arm": 19
+ },
+ "R1 footprint, open rows": {
+  "b": 0.169,
+  "ci": [
+   0.101,
+   0.24
+  ],
+  "ratio per doubling": 1.18,
+  "p against shuffles": 0.005,
+  "fixing prs": 97,
+  "on the arm": 74
+ },
+ "R1 footprint, held out, round 9": {
+  "b": 0.015,
+  "ci": [
+   -0.297,
+   0.156
+  ],
+  "ratio per doubling": 1.02,
+  "p against shuffles": 0.824,
+  "fixing prs": 7,
+  "on the arm": 4
+ },
+ "R1 footprint, held out, round 10": {
+  "b": 0.165,
+  "ci": [
+   0.006,
+   0.299
+  ],
+  "ratio per doubling": 1.18,
+  "p against shuffles": 0.02,
+  "fixing prs": 22,
+  "on the arm": 15
+ },
+ "R1 footprint, held out, round 11": {
+  "b": -0.016,
+  "ci": [
+   -0.543,
+   0.26
+  ],
+  "ratio per doubling": 0.98,
+  "p against shuffles": 0.882,
+  "fixing prs": 5,
+  "on the arm": 3
+ },
+ "R2 duplication, held out, behaviour fixes": {
+  "b": 0.273,
+  "ci": [
+   -0.212,
+   0.649
+  ],
+  "ratio per doubling": 1.31,
+  "p against shuffles": 0.184,
+  "fixing prs": 30,
+  "on the arm": 14
+ },
+ "multi-assigned, held out": {
+  "b": 0.218,
+  "ci": [
+   -0.041,
+   0.363
+  ],
+  "ratio per doubling": 1.24,
+  "p against shuffles": 0.005,
+  "fixing prs": 37,
+  "on the arm": 18
+ },
+ "R3 S1 minus today, log-likelihood per touch": [
+  -0.02,
+  -0.0481,
+  0.004
+ ],
+ "R3 S2 minus today, log-likelihood per touch": [
+  -0.0084,
+  -0.024,
+  0.0111
+ ],
+ "R3 S3 minus today, log-likelihood per touch": [
+  0.0005,
+  -0.0022,
+  0.0033
+ ],
+ "R3 footprint present or not minus today, log-likelihood per touch": [
+  -0.0168,
+  -0.051,
+  0.0143
+ ],
+ "R3 size and changes only minus today, log-likelihood per touch": [
+  -0.0186,
+  -0.0539,
+  0.0065
+ ],
+ "R3 today minus size and changes only, log-likelihood per touch": [
+  0.0186,
+  -0.0065,
+  0.0539
+ ],
+ "R3 S1 minus size and changes only, log-likelihood per touch": [
+  -0.0014,
+  -0.0249,
+  0.0259
+ ],
+ "R3 S2 minus size and changes only, log-likelihood per touch": [
+  0.0102,
+  -0.0204,
+  0.052
+ ],
+ "R3 S3 minus size and changes only, log-likelihood per touch": [
+  0.0191,
+  -0.0067,
+  0.0558
+ ],
+ "R3 footprint present or not minus size and changes only, log-likelihood per touch": [
+  0.0018,
+  -0.0278,
+  0.0373
+ ]
+}

@@ -1,0 +1,6 @@
+merges 42 {10: 23, 11: 13, 12: 6}
+today  {'IMPROVES': 12, 'NULL': 26, 'WORSENS': 4} sum dS +23.70 tau to today 1.000 | improves although the footprint rose: [] | verdicts changed: []
+S1     {'IMPROVES': 10, 'NULL': 28, 'WORSENS': 4} sum dS +0.39 tau to today 0.550 | improves although the footprint rose: [] | verdicts changed: [('IMPROVES', 'NULL', 0.91, 0.0), ('IMPROVES', 'NULL', 1.36, 0.0)]
+S2     {'IMPROVES': 11, 'NULL': 27, 'WORSENS': 4} sum dS +28.67 tau to today 0.638 | improves although the footprint rose: [] | verdicts changed: [('IMPROVES', 'NULL', 0.01, 0.0)]
+S3     {'IMPROVES': 14, 'NULL': 26, 'WORSENS': 2} sum dS +9.87 tau to today 1.000 | improves although the footprint rose: [(2, 0.08), (12, 0.02)] | verdicts changed: [('WORSENS', 'IMPROVES', 0.17, 0.08), ('WORSENS', 'IMPROVES', 0.02, 0.02)]
+footprint: rises 4 falls 9 net -51

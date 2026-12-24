@@ -1,0 +1,1 @@
+differs from the stored PIN vector: {'coord_footprint': (2509, 2517)}

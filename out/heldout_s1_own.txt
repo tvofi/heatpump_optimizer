@@ -1,0 +1,11 @@
+held-out 37 625
+   size                         {'deviance_pct': 22.02, 'top_fifth_pct': 34.6, 'log_lik_per_touch_vs_size_changes': [-0.0312, -0.0973, 0.026]}
+   changes                      {'deviance_pct': 20.13, 'top_fifth_pct': 33.9, 'log_lik_per_touch_vs_size_changes': [-0.0832, -0.1404, -0.0182]}
+   size+changes                 {'deviance_pct': 22.92, 'top_fifth_pct': 34.9, 'log_lik_per_touch_vs_size_changes': [0.0, 0.0, 0.0]}
+   +all arms                    {'deviance_pct': 23.36, 'top_fifth_pct': 33.4, 'log_lik_per_touch_vs_size_changes': [0.0228, -0.0276, 0.0805]}
+   +footprint, multiassigned    {'deviance_pct': 22.89, 'top_fifth_pct': 34.7, 'log_lik_per_touch_vs_size_changes': [0.0012, -0.0314, 0.0464]}
+   +today's weights             {'deviance_pct': 23.68, 'top_fifth_pct': 34.6, 'log_lik_per_touch_vs_size_changes': [0.0259, -0.0079, 0.0692]}
+   +proposed weights            {'deviance_pct': 22.97, 'top_fifth_pct': 33.9, 'log_lik_per_touch_vs_size_changes': [0.003, -0.0228, 0.0336]}
+   today's weights alone        {'deviance_pct': 7.63, 'top_fifth_pct': 27.4, 'log_lik_per_touch_vs_size_changes': [-0.4638, -0.5765, -0.3494]}
+   proposed weights alone       {'deviance_pct': 4.88, 'top_fifth_pct': 24.3, 'log_lik_per_touch_vs_size_changes': [-0.5544, -0.7132, -0.4434]}
+   +all arms, shuffled          {'deviance_pct': 23.14, 'top_fifth_pct': 34.7, 'log_lik_per_touch_vs_size_changes': [0.0083, -0.005, 0.0268]}
