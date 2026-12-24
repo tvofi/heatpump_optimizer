@@ -123,6 +123,7 @@ This group changes no policy file. `dev/governance/dimensions/D15.md` is in the 
 - `tests/entities.py`, the three "R11 N-confounded-learner barrier" checks: inherited, the same at the base. They name `_load_scalar_learners` as an unlisted seam; this diff does not touch it. It belongs to the change that added it. Cheaper detector: none found.
 - `tests/harness_headers.py`: inherited, the same missing `zone_learning.py`. The round-4 `D6/claims.py` harness counts it (`arch_map_missing` 1, `claims_true` 122), so its header and its two committed outputs differ. Cheaper detector: the module map check above.
 - `prepr.sh`, "check scopes": D5 seat s2 holds 4641 text units against a cap of 4500. The join already holds 4623 before this change, and `scopes.json` already carries the move of 69b4891c, so the repair is a further split of that seat, which this group may not make. Cheaper detector: the step itself, run on the join.
+- `arch-score / arch-score`, `governance / policy-docs`, `governance / wave-script`, `tests / closures`, `tests / typing`: red history of commits in the stacked base, which their own pull requests answer. This commit has no CI run yet. For its own change, against the join: the architecture score is NULL, no closure red is predicted, `tests/typing_ruler.py` passes at this head, and no policy file is touched. Cheaper detector: none owed here.
 - `tests / mutation` at 33b5aef4a5f5: red by construction on the sites under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Forward-carry
