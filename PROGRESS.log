@@ -3,3 +3,4 @@
 1798147372 CKPT full run started detached; entities.py on upper running snapshot 59b5aa31bc20
 1798147516 HB alive
 1798148121 HB alive
+1798148725 CKPT upper entities.py exit=1 (11 of 3372 checks red); run continues snapshot 4c650bba6617
