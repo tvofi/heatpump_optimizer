@@ -930,18 +930,11 @@ def _wood_share_vec(
     """
     r1 = wood_temp >= flow_set
     r2 = (~r1) & (hp_temp > flow_set)
-    # Region 2: the maximum-wood blend. span is per element (floor_temp
-    # varies across the batch), guarded so the division never sees the
-    # denominator of a region this element is not in.
     denom2 = np.where(r2, hp_temp - wood_temp, 1.0)
     f_w = np.where(r2, (hp_temp - flow_set) / denom2, 0.0)
     useful = np.maximum(0.0, wood_temp - floor_temp)
     span = np.maximum(flow_set - floor_temp, 1e-6)
     v2 = np.minimum(1.0, np.maximum(0.0, f_w * useful / span))
-    # Region 3: the smooth switch to the hotter source, with the wood
-    # usability ramp faded by the HP tank's share of the curve deficiency
-    # (issue #927). The scalar law's operations in its order, so the two
-    # stay bitwise-identical per element.
     m = max(margin, 1e-6)
     hotter = np.minimum(1.0, np.maximum(0.0, (wood_temp - hp_temp) / m))
     usable = np.minimum(

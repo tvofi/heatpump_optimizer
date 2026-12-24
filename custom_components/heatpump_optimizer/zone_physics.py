@@ -56,15 +56,22 @@ PumpHeat = Callable[[int, np.ndarray], np.ndarray]
 
 @dataclass(frozen=True, slots=True)
 class StepOperators:
-    """The implicit step's coefficients over ``n`` horizon steps of one length."""
+    """The implicit step's coefficients over ``n`` horizon steps of one length.
 
-    s_inv: np.ndarray  # [n, K, K], K/kWh: the inverse of the air balance, no entry negative
-    alpha: np.ndarray  # [K]: the part of a slab's heat its air has by the end of the step; 0 without a slab
-    k_slab_eff: np.ndarray  # [K], kW/K: slab to air over the step; 0 without a slab
-    beta: np.ndarray  # [K], K/kW: what a slab gains of its emitter's heat; 0 without a slab
-    c_air: np.ndarray  # [K], kWh/K
-    u_eff: np.ndarray  # [n, K], kW/K, weather-adjusted
-    is_slab: np.ndarray  # [K]
+    ``s_inv``, ``[n, K, K]`` K/kWh, is the inverse of the air balance, with no
+    entry negative. ``alpha`` is the part of a slab's heat its air has by the end
+    of the step, ``k_slab_eff`` slab to air over the step in kW/K, and ``beta``
+    what a slab gains of its emitter's heat in K/kW: ``[K]`` each, 0 without a
+    slab. ``c_air`` is ``[K]`` kWh/K, ``u_eff`` ``[n, K]`` kW/K, weather-adjusted.
+    """
+
+    s_inv: np.ndarray
+    alpha: np.ndarray
+    k_slab_eff: np.ndarray
+    beta: np.ndarray
+    c_air: np.ndarray
+    u_eff: np.ndarray
+    is_slab: np.ndarray
     dt_hours: float
 
 
@@ -145,20 +152,22 @@ class NZoneRun(NamedTuple):
 
 
 class _Horizon(NamedTuple):
-    """A trajectory's weather as the zone groups take it, ``n`` steps."""
+    """A trajectory's weather as the zone groups take it over ``n`` steps, a
+    series not given at its neutral 0. ``ext`` is the free hydronic heat, never
+    negative, and ``exo`` a combi store's signed flux, kW. ``free`` is ``[n, K]``
+    kW, ``room`` the part of it from rooms' own sources, ``loss`` ``[n, K]`` kW/K."""
 
     outdoor: list[float]
-    ext: list[float]  # kW, never negative
-    exo: list[float]  # kW, signed
-    free: np.ndarray  # [n, K], kW
-    room: np.ndarray | None  # [n, K], kW: the part of ``free`` from rooms' own sources
-    loss: np.ndarray  # [n, K], kW/K
+    ext: list[float]
+    exo: list[float]
+    free: np.ndarray
+    room: np.ndarray | None
+    loss: np.ndarray
 
 
 def _horizon(
     model: ThermalModel, zones: ZoneArrays, weather: WeatherSeries, n: int, hours: Sequence[float] | np.ndarray | None,
 ) -> _Horizon:
-    """``weather`` over ``n`` steps, a series not given at its neutral 0."""
 
     def series(values: Any) -> list[float]:
         return [0.0] * n if values is None else np.asarray(values, dtype=np.float64)[:n].tolist()
@@ -171,11 +180,12 @@ def _horizon(
 
 
 class _Step(NamedTuple):
-    """What one horizon step holds for all of its sub-steps."""
+    """What one horizon step holds for all of its sub-steps: ``_Horizon``'s ``ext`` and
+    ``exo``, the valve's curve in degC, and the second source."""
 
-    ext: float  # free hydronic heat, kW
-    exo: float  # a combi store's net hot-water flux, kW
-    flow_set: float  # the valve's curve, degC
+    ext: float
+    exo: float
+    flow_set: float
     source: SourceStep | None
 
 

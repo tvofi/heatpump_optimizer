@@ -57,7 +57,7 @@ def is_zone_place(place: str) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class ZoneActuationSlot:
-    """What drives one group's heat: kept as stored, and acted on by nothing yet.
+    """What drives one group's heat: kept as stored, and acted on by nothing yet. ``min_flow_share`` is 0 to 1.
 
     It lives in the entry's options alone, never in a ``.storage`` record.
     """
@@ -65,32 +65,39 @@ class ZoneActuationSlot:
     climate_entities: tuple[str, ...] = ()
     valve_entities: tuple[str, ...] = ()
     control_mode: Literal["monitor", "valve", "climate"] = "monitor"
-    min_flow_share: float = 0.0  # 0-1
+    min_flow_share: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
 class ZoneGroupSpec:
-    """One thermal zone. ``group_id`` is its identity; ``label`` is free text and may change."""
+    """One thermal zone. ``group_id`` is its identity; ``label`` is free text and may change.
+
+    ``rooms`` are of ``CONF_ROOM_TEMPERATURE_ENTITIES``. Every share is a weight,
+    and ``exposure_factor`` is of the wind and rain the house stands in. The slab
+    fields are above 0 for a slab and 0 without one. A circuit that
+    ``bypasses_valve`` drinks raw tank water. A comfort temperature of ``None`` is
+    the house's own. ``adjacency`` is ``(peer group id, kW/K)``.
+    """
 
     group_id: str
     label: str
-    rooms: tuple[str, ...] = ()  # of CONF_ROOM_TEMPERATURE_ENTITIES
+    rooms: tuple[str, ...] = ()
     thermal_mass_kwh_per_k: float = 2.0
-    ua_share: float = 1.0  # a weight, as every share here is
+    ua_share: float = 1.0
     emitter_share: float = 1.0
-    emitter_kind: Literal["direct", "slab"] = "direct"  # the node the emitter heats
-    slab_mass_kwh_per_k: float = 0.0  # above 0 for a slab, 0 without one
-    slab_transfer_kw_per_k: float = 0.0  # likewise
-    bypasses_valve: bool = False  # the circuit drinks raw tank water
+    emitter_kind: Literal["direct", "slab"] = "direct"
+    slab_mass_kwh_per_k: float = 0.0
+    slab_transfer_kw_per_k: float = 0.0
+    bypasses_valve: bool = False
     solar_share: float = 1.0
     area_share: float = 1.0
-    exposure_factor: float = 1.0  # of the wind and rain the house stands in
+    exposure_factor: float = 1.0
     sensor_entity: str | None = None
-    comfort_day_c: float | None = None  # None: the house's own, as for the three below
+    comfort_day_c: float | None = None
     comfort_night_c: float | None = None
     comfort_min_c: float | None = None
     comfort_max_c: float | None = None
-    adjacency: tuple[tuple[str, float], ...] = ()  # (peer group id, kW/K)
+    adjacency: tuple[tuple[str, float], ...] = ()
     actuation_slot: ZoneActuationSlot | None = None
 
 
@@ -349,13 +356,14 @@ class ZoneArrays:
     """A house's groups as the arrays the zone physics runs on, in the groups' order.
 
     Every share is its part of the sum over the groups. A direct emitter's slab
-    mass and transfer are 0. Read-only: :func:`zone_arrays` hands one record to
+    mass and transfer are 0. Masses are kWh/K, ``k_slab`` is kW/K from slab to air,
+    and ``conductance`` is ``[K, K]`` kW/K from group to group. Read-only: :func:`zone_arrays` hands one record to
     every caller of the same groups.
     """
 
-    c_air: np.ndarray  # kWh/K
-    c_slab: np.ndarray  # kWh/K
-    k_slab: np.ndarray  # kW/K, slab to air
+    c_air: np.ndarray
+    c_slab: np.ndarray
+    k_slab: np.ndarray
     is_slab: np.ndarray
     bypasses_valve: np.ndarray
     ua_share: np.ndarray
@@ -363,7 +371,7 @@ class ZoneArrays:
     solar_share: np.ndarray
     area_share: np.ndarray
     exposure: np.ndarray
-    conductance: np.ndarray  # [K, K], kW/K, group to group
+    conductance: np.ndarray
 
     @property
     def c_node(self) -> np.ndarray:

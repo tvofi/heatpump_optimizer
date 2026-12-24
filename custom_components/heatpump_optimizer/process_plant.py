@@ -210,7 +210,6 @@ def _add_dhw(b: _Builder, config: Mapping[str, Any], p: ThermalParameters) -> No
 
 
 def _drawn_zones(b: _Builder) -> list[str]:
-    """The zones ``b``'s edges feed, each once, in the model's order."""
     return list(dict.fromkeys(dst for _, dst in b.edges if is_zone_place(dst)))
 
 

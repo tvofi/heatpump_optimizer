@@ -945,7 +945,6 @@ def _zone_places(
 
 
 def _feeding(source: str, places: Sequence[str]) -> list[tuple[str, str]]:
-    """One edge from ``source`` to each of ``places``."""
     return [(source, place) for place in places]
 
 
