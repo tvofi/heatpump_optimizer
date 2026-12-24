@@ -120,7 +120,7 @@ def _one_of(value: Any, key: str, allowed: tuple[str, ...]) -> Any:
     return value
 
 
-def _slot(value: Any) -> ZoneActuationSlot:
+def _read_actuation_slot(value: Any) -> ZoneActuationSlot:
     if not isinstance(value, Mapping):
         raise ValueError("actuation_slot is not a mapping")
     read: dict[str, Any] = {
@@ -179,7 +179,7 @@ def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
     if "adjacency" in item:
         read["adjacency"] = _adjacency(item["adjacency"])
     if item.get("actuation_slot") is not None:
-        read["actuation_slot"] = _slot(item["actuation_slot"])
+        read["actuation_slot"] = _read_actuation_slot(item["actuation_slot"])
     return ZoneGroupSpec(**read)
 
 
@@ -211,13 +211,13 @@ def serialize_zone_groups(groups: Sequence[ZoneGroupSpec]) -> list[dict[str, Any
     return [_stored(asdict(group)) for group in groups]
 
 
-def _lost(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
+def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
     """The keys of ``stored`` that ``back``, its own parse written out again, does not hold alike."""
     lost = []
     for key, value in stored.items():
         kept = back.get(key)
         if isinstance(value, Mapping) and isinstance(kept, Mapping):
-            lost += [f"{key}.{inner}" for inner in _lost(value, kept)]
+            lost += [f"{key}.{inner}" for inner in _lost_keys(value, kept)]
         elif _stored(value) != kept:
             lost.append(str(key))
     return lost
@@ -292,7 +292,7 @@ def deserialize_zone_groups(payload: Any) -> tuple[ZoneGroupSpec, ...]:
             raise ValueError(f"zone group {number}: {err}") from err
         groups.append(group)
     for item, back in zip(payload, serialize_zone_groups(groups)):
-        if lost := _lost(item, back):
+        if lost := _lost_keys(item, back):
             raise ValueError(f"zone group {back['group_id']}: unknown {', '.join(lost)}")
     _check_house(groups)
     return tuple(groups)
