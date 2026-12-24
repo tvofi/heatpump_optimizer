@@ -4091,7 +4091,8 @@
     "round12 register D5-s1-03",
     "round12 register D5-s1-04",
     "round12 register D5-s1-07",
-    "Duplicate D6-s1-89 of #4521 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): one sentence: configuration.md:789 says the bare 35 degC hold is written above a lower ceiling; 30 is written under a 30 degC ceiling. Add it to the fix of #4521."
+    "Duplicate D6-s1-89 of #4521 adds (handoff/audit-r12-judge-catchup-d6-m2 e0e04b40): one sentence: configuration.md:789 says the bare 35 degC hold is written above a lower ceiling; 30 is written under a 30 degC ceiling. Add it to the fix of #4521.",
+    "From R12-TEXT-act-wrong-first (handoff 40f28ce0, fact 6): README.md's 'writes again every 5 minutes' states the fact that group corrected elsewhere and had no named group; correct it here."
    ],
    "wave": 12,
    "resume": {
