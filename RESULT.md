@@ -7,12 +7,12 @@ state=partial
 written=1
 survivors=0
 
-4 site(s): 1 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 65 min on 4 workers.
+4 site(s): 1 killed, 3 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 69 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/boost.py:325 CMP_BOUND -- killed by tests/features_actuation.py: #4481 (control): an honest stamp is restored without a write; an ahead one is written back
-OPEN custom_components/heatpump_optimizer/dhw_learning.py:364 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 7 
-OPEN custom_components/heatpump_optimizer/duty_switch.py:234 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 7 
-OPEN custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 9 
+OPEN custom_components/heatpump_optimizer/dhw_learning.py:364 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 5 
+OPEN custom_components/heatpump_optimizer/duty_switch.py:234 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 5 
+OPEN custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 7 
 
-still running: custom_components/heatpump_optimizer/duty_switch.py:234 CMP_BOUND tests/class_ratchet.py for 2 min; custom_components/heatpump_optimizer/dhw_learning.py:364 CMP_BOUND tests/class_ratchet.py for 2 min; custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT tests/class_ratchet.py for 1 min; custom_components/heatpump_optimizer/dhw_learning.py:364 CMP_BOUND tests/arch_score_head.py for 1 min
+still running: custom_components/heatpump_optimizer/dhw_learning.py:364 CMP_BOUND tests/finite_boundary.py for 2 min; custom_components/heatpump_optimizer/duty_switch.py:234 CMP_BOUND tests/features_model.py for 2 min; custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT tests/features_model.py for 1 min; custom_components/heatpump_optimizer/boost.py:57 NULL_COMMENT tests/finite_boundary.py for 1 min
 VERDICT: INCOMPLETE
