@@ -30,3 +30,4 @@
 1798112253 CKPT 347ff350 + rename under->short_of (no-copies clash with batch B's tests/layout.py). structure.py: batch B alone, with a seam entry added, breaches 5 budgets (class_excess_loc +4, dead_top_level_symbols +1, max_class_loc +1, module_excess_loc +1, seam_cut_total +1); identical with this group. Needs a repair in batch B snapshot 6e9282fdf9fe
 1798112464 HB alive
 1798113068 HB alive
+1798113848 HB alive
