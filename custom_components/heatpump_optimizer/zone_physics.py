@@ -382,11 +382,7 @@ def step_legacy_two_zone(
     u_upper, u_lower = zone_loss_kw_k
     p = model.params
     throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES  # inlined as in the single-zone step
-    # Two-tank topology (issue #40): active only when the parameters gate
-    # it on AND a real wood temperature is in the state. With either
-    # missing, everything below reduces byte-for-byte to the single-tank
-    # abstraction, wood heat and all — which is also the stale-probe
-    # fallback: free heat is routed into the HP tank rather than dropped.
+    # Without a real wood temperature (a stale probe) the step is the single tank's to the bit, free heat and all (#40).
     wood_temp = state.wood_tank_temperature
     two_tank = throttled and two_tank_active(p, state)
     # When the wood tank is modelled the free heat charges that tank instead (below), never this sum.
@@ -401,12 +397,10 @@ def step_legacy_two_zone(
     T_slab = state.slab_temperature
     T_buf = state.buffer_tank_temperature
 
-    # --- Buffer tank dynamics ---
     C_buf = buffer_capacity(p)
 
     rad_fraction = p.radiator_power_fraction
 
-    # Buffer tank loss to the room it stands in
     q_buf_loss = buffer_loss_kw(p, T_buf)
 
     # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
@@ -424,10 +418,7 @@ def step_legacy_two_zone(
                 flow_set, dt_hours, source, emitter_factor=model._emitter_factor)
         model._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
     else:
-        # No valve: whatever the pump makes reaches the emitters, up to its
-        # heating-flow ceiling. These two sum to `thermal_power`
-        # identically, so the tank is a pass-through with a standing loss
-        # -- which is a fair model of this topology and remains the default.
+        # No valve: the tank passes the pump's heat on, up to its heating-flow ceiling, less a standing loss.
         q_rad_from_buf = rad_fraction * thermal_power
         q_floor_from_buf = (1.0 - rad_fraction) * thermal_power
         over_rad, over_floor = step_two_zone_excess(
@@ -438,27 +429,11 @@ def step_legacy_two_zone(
         thermal_power -= refused
 
     new_wood, q_x = state.wood_tank_temperature, None  # q_x: what crosses between joined tanks
-    # Reset before the wood block rather than beside the buffer's below:
-    # the booking at the block's end must not be wiped by it, and a step
-    # without a wood reading must still clear a stale figure.
+    # Reset here, so a step without a wood reading clears a stale figure too.
     model._step_wood_refused = model._step_wood_draw_kw = model._step_wood_loss_kw = 0.0
     if two_tank and wood_temp is not None:
         model._step_wood_draw_kw, model._step_wood_loss_kw = wood_draw, q_wood_loss  # read by the coupling estimator
-        # The HP tank supplies what the emitters received minus the wood
-        # side's contribution — written as the single-tank expression
-        # plus `wood_draw` so that at w == 0 the bits are identical, and
-        # so that per-step conservation is exact by construction. Wood
-        # heat charges the wood tank, whose ceiling is a sanity clamp:
-        # nothing the optimizer commands charges that tank, so there is
-        # nothing for the cap loop to act on — but the external-heat
-        # forecast (a real burn) does charge it, and heat the ceiling
-        # refuses is booked on _step_wood_refused rather than deleted,
-        # the buffer and DHW caps' rule (R5-D2-01: a 6 h 12 kW burn into
-        # 200 L deleted 18.35 kWh from every balance that could not see
-        # it).
-        # One capacity per store, read once per step (D2-01): the raw
-        # `C_buf`/`C_w` -- never a floor -- is what the rate, the
-        # availability bounds above and `_substeps_and_loss` all use.
+        # Heat the wood tank's ceiling refuses is booked, never deleted (R5-D2-01).
         q_x = two_tank_coupling_kw(p, pump_heat_kw, T_buf, wood_temp, (C_buf, C_w), dt_hours)
         dT_buf, dT_wood = two_tank_rates(
             thermal_power, q_rad_from_buf, q_floor_from_buf, q_buf_loss,
@@ -483,17 +458,13 @@ def step_legacy_two_zone(
         q_floor_from_buf + src_floor, (u_upper, u_lower), solar_radiation, hour_of_day, room_heat_kw,
     )
 
-    # Euler integration
     new_upper = T_upper + dT_upper * dt_hours
     new_lower = T_lower + dT_lower * dt_hours
     new_slab = T_slab + dT_slab * dt_hours
     new_buf = T_buf + dT_buf * dt_hours
 
-    # Weighted average for legacy room_temperature field
     avg_room = floor_weighted_room(new_upper, new_lower, area_ratio)
 
-    # Same ``replace`` discipline as the single-zone step: fields not
-    # overridden are carried, not reset.
     return replace(
         state,
         room_temperature=avg_room,
