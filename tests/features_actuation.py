@@ -4262,7 +4262,7 @@ async def _lc_setup(**extra):
         "dhw_disinfection_mode": "control", **extra})
     await _rb_setup(_rb_integ, hass, entry)
     _r11ar_settle(hass)
-    loop, landed = _asyncio.get_running_loop(), []
+    loop, landed, hass.lc_slow = _asyncio.get_running_loop(), [], {("switch.boost", "on")}
     hass.async_create_task = lambda coro, name=None, eager_start=True: loop.create_task(coro)
     hass.async_create_background_task = lambda coro, name, eager_start=True: loop.create_task(coro)
 
@@ -4270,7 +4270,7 @@ async def _lc_setup(**extra):
         async def _h(call):
             target, value = call.data.get("entity_id") or call.data.get("topic"), value_of(call)
             target = target[0] if isinstance(target, list) else target
-            slow = _LC_SLOW_S if value in ("off", "Heating") or (target, value) == ("switch.boost", "on") else 0.0
+            slow = _LC_SLOW_S if value in ("off", "Heating") or (target, value) in hass.lc_slow else 0.0
 
             def _job():
                 _lc_time.sleep(slow)
@@ -4382,18 +4382,36 @@ async def _lc_mode_off():
     """The mode return is out when the optimizer is set Off, with no unload: what the slot's restore finds landed."""
     hass, entry, coord, landed = await _lc_setup(no_cooling_circuit=True)
     slot = coord.effective_config["heat_pump_mode_entity"]
-    hass.states.set(slot, FakeState("Cooling", attributes={"options": ["Cooling", "Heating"]}))
+    hass.states.set(slot, FakeState("Cooling", attributes={"options": ["Cooling", "Heating", "heat_dhw"]}))
     await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.ROW)
     back = _asyncio.ensure_future(_lc_sh.return_heating(entry, _ca_pa.state_for(coord), coord.arbiter_inputs()))
     await _asyncio.sleep(0.03)
     early = _lc_of(landed, slot)
     await _rb_or.async_restore(hass, entry, coord.effective_config, "mode_off")
-    return early, _lc_of(landed, slot)[:1], await back
+    return early, await back, _lc_of(landed, slot)
 
 
 _lc_got = _lc_run(_lc_mode_off())
 R.check("a mode return in flight lands before Off's restore of the row, which writes the same slot",
-        _lc_got == ([], ["Heating"], True), str(_lc_got))
+        _lc_got == ([], True, ["Heating", "heat_dhw"]), str(_lc_got))
+
+
+async def _lc_restoring():
+    """A cycle's restore is out when a reload's unload begins: what has landed as the unload returns, and later."""
+    hass, entry, coord, landed = await _lc_setup()
+    hass.lc_slow.add(("switch.hp", "on"))
+    await _rb_or.async_arm(hass, entry, coord.effective_config, _ca_pa.SUPPLY)
+    coord.tasks.spawn(_rb_or.async_restore(hass, entry, coord.effective_config, "mode_off"), stop=True)
+    await _asyncio.sleep(0.03)
+    await _lc_unload(hass, entry, final=False)
+    over = _lc_of(landed, "switch.hp")
+    await _asyncio.sleep(_LC_SLOW_S + 0.1)
+    return over, _lc_of(landed, "switch.hp")
+
+
+_lc_got = _lc_run(_lc_restoring())
+R.check("a restore begun before the unload has landed when the unload returns, and is not sent twice",
+        _lc_got == (["on"], ["on"]), str(_lc_got))
 
 
 async def _lc_registry():
