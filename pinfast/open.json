@@ -5,7 +5,13 @@
    "anchor": "custom_components/heatpump_optimizer/config_flow.py:_StoredValuesAlwaysFit.async_show_form BOOLOP a19377ba",
    "new": "if forwarded.get(\"errors\") or data_schema is not None:",
    "passed": [
-    "tests/features_plan.py"
+    "tests/block_duty.py",
+    "tests/boost_duration.py",
+    "tests/debug_collect.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_plan.py",
+    "tests/manual_plan.py"
    ],
    "crash": {
     "tests/config_flow_steps.py": "KeyError: 'errors'",
@@ -19,20 +25,14 @@
    "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
    ]
@@ -42,8 +42,16 @@
    "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_reauth_confirm GUARD_OFF 0591842e",
    "new": "if False:",
    "passed": [
+    "tests/assistant.py",
+    "tests/block_duty.py",
+    "tests/boost_duration.py",
+    "tests/debug_collect.py",
     "tests/features.py",
-    "tests/features_plan.py"
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_plan.py",
+    "tests/features_surface.py",
+    "tests/manual_plan.py"
    ],
    "crash": {
     "tests/config_flow_steps.py": "NameError: name 'error' is not defined"
@@ -54,22 +62,14 @@
    "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
-    "tests/features_surface.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
    ]
@@ -79,11 +79,24 @@
    "anchor": "custom_components/heatpump_optimizer/scenario_offer.py:entry_live_scenario_state BOOLOP facf2808",
    "new": "st = hass.states.get(ent_id) if ent_id or _reads_entity(cfg) else None",
    "passed": [
+    "tests/assistant.py",
+    "tests/block_duty.py",
     "tests/boost_drift_replay.py",
+    "tests/boost_duration.py",
     "tests/config_flow_steps.py",
+    "tests/debug_collect.py",
     "tests/features.py",
+    "tests/features_actuation.py",
+    "tests/features_cycle.py",
+    "tests/features_dhw.py",
+    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/guard_pins.py",
+    "tests/manual_plan.py",
+    "tests/plan_view.py",
+    "tests/solar_alignment.py",
+    "tests/wood_advisor.py"
    ],
    "crash": {},
    "timed_out": [],
@@ -92,30 +105,17 @@
    "table_says": "undecided",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
     "tests/cycle_lane.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_cycle.py",
-    "tests/features_dhw.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/finite_boundary.py",
-    "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
-    "tests/plan_view.py",
-    "tests/solar_alignment.py",
     "tests/structure.py",
-    "tests/typing_ruler.py",
-    "tests/wood_advisor.py"
+    "tests/typing_ruler.py"
    ]
   },
   {
@@ -124,9 +124,15 @@
    "new": "if low is not None or high is not None:",
    "passed": [
     "tests/assistant.py",
+    "tests/block_duty.py",
+    "tests/boost_duration.py",
+    "tests/debug_collect.py",
     "tests/features.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
     "tests/features_plan.py",
-    "tests/features_surface.py"
+    "tests/features_surface.py",
+    "tests/manual_plan.py"
    ],
    "crash": {
     "tests/config_flow_steps.py": "TypeError: unsupported format string passed to NoneType.__format__"
@@ -137,20 +143,14 @@
    "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
    ]
@@ -160,7 +160,13 @@
    "anchor": "custom_components/heatpump_optimizer/settings_index.py:refused_fields GUARD_OFF 559948e7",
    "new": "if False:",
    "passed": [
-    "tests/features_plan.py"
+    "tests/block_duty.py",
+    "tests/boost_duration.py",
+    "tests/debug_collect.py",
+    "tests/features_actuation.py",
+    "tests/features_inputs.py",
+    "tests/features_plan.py",
+    "tests/manual_plan.py"
    ],
    "crash": {
     "tests/config_flow_steps.py": "NameError: name 'key' is not defined",
@@ -174,20 +180,14 @@
    "table_says": "killed by tests/config_flow_steps.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/block_duty.py",
-    "tests/boost_duration.py",
     "tests/class_ratchet.py",
-    "tests/debug_collect.py",
     "tests/deployment_shape.py",
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features_actuation.py",
-    "tests/features_inputs.py",
     "tests/features_model.py",
     "tests/finite_boundary.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/structure.py",
     "tests/typing_ruler.py"
    ]

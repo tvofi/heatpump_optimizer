@@ -47,3 +47,6 @@
 18:02:27 crash only custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP under tests/features.py: KeyError: 'errors'
 18:02:44 crash only custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF under tests/features_surface.py: NameError: name 'key' is not defined
 18:17:29 crash only custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF under tests/features.py: NameError: name 'key' is not defined
+18:42:29 unchanged tests/boost_drift_replay.py: rc=0 failed=0 284s
+18:42:54 harmless comment under tests/boost_drift_replay.py: LIVES 276s
+18:42:54 5 site(s) not killed by the first drivers; the rest of the table's drivers follow
