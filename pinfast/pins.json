@@ -4,6 +4,16 @@
     "old": "    if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() > 63):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if isinstance(val, (dict, list)) or (type(val) is int and val.bit_length() >= 63):`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._hot_water_errors RETURN_DEL 95caef9c": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return errors or _off_window_errors(submit, current)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/config_flow.py:_off_window_errors RETURN_DEL 82abacde": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {CONF_DHW_WINDOWS: \"dhw_windows_overlap_off\"} if quiet_windows.save_overlap(current, after) else {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/coordinator.py:_async_undo_factory_reset GUARD_OFF af3946ab": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo)):",
@@ -14,9 +24,34 @@
     "old": "    if not cfg.compressor_freq_entity and not cfg.compressor_freq_sensor:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not cfg.compressor_freq_entity or not cfg.compressor_freq_sensor:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=6."
   },
+  "custom_components/heatpump_optimizer/freq_control.py:modulation_errors RETURN_DEL 5e4fa825": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return {}",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/number_restore.py:async_release_on_off BOOLOP f30308ff": {
     "killed_by": "tests/features_actuation.py",
     "old": "    if stands_down_on_off(config) and not fault_hold.held(entry):",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if stands_down_on_off(config) or not fault_hold.held(entry):`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/quiet_windows.py:_hot_water_week RETURN_DEL 5a5f9bef": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return [sorted(windows_for_day(weekly, day, flat, day_overrides=overrides)) for day in range(7)]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/solve_gate.py:_fetch_failure RETURN_DEL dc41831a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return \"no_prices\" if key.startswith(\"tibber_fetch_failed\") else None",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_actuation_slot RETURN_DEL 02254bee": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return ZoneActuationSlot(**read)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group RETURN_DEL c2ddc46f": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return ZoneGroupSpec(**read)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
