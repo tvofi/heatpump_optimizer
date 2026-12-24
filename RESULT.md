@@ -6,4 +6,5 @@ closures check: without --partial (run as a pull_request with base main; PYTHONP
 setup-git rc=0 seconds=2
 merged-tree=c2b68eec994c677ff1027237deba74a3b0c75262
 python-version rc=0 seconds=0
+venv rc=0 seconds=3
 VERDICT: INCOMPLETE
