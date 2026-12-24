@@ -6896,7 +6896,7 @@ def _pin_mpc_8a040c32_room():
 def _mpc_next_room(step_minutes, interval_minutes, trajectory):
     """_predicted_next_room_temp in auto mode on a plan whose room trajectory is ``trajectory``."""
     result = SimpleNamespace(room_temp_trajectory=list(trajectory), sensor_trajectory=lambda two_zone: list(trajectory))
-    host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result,
+    host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result, _sysid=coordinator_mod.SystemIdentification(),
                            _config=SimpleNamespace(optimization_interval=interval_minutes),
                            _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
                            _thermal_params=SimpleNamespace(two_zone_enabled=False))
