@@ -7,9 +7,11 @@ change. Every write arms :mod:`off_restore` first, which captures the pump's
 state before the first one. The pump is returned to that state when the
 optimizer lets go, on Off and on unload, so a pump the user had switched off
 stays off (hacs/default#14201). The space pump, whose command is cut from the
-plan, is returned for a stale plan too. A state that is neither on nor off, and
-a record an earlier release armed with no state captured, restore on, that
-release's fixed hand-back. A restore that lands empties the record, so the
+plan, is returned for a stale plan too. A pump whose state reads neither on nor
+off is not commanded until it does: no state is known to return it to, and a
+fixed one switched on a pump the user had off (D6-s6-14). A record an earlier
+release armed with no state captured restores on, that release's fixed
+hand-back. A restore that lands empties the record, so the
 first command after it is sent whatever was last sent.
 
 The record is kept per config entry, as :mod:`off_restore` keys everything,
@@ -86,10 +88,10 @@ def _register(pump: str, stale: bool, cooling: bool) -> None:
     def restorer(config: Any) -> off_restore.Restorer | None:
         entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
         return off_restore.Restorer(
-            str(entity_id), _send, baseline_of=_reading, restored=_pump_restored, write_unread=True, unread_value=1.0,
+            str(entity_id), _send, baseline_of=_reading, restored=_pump_restored, unread_value=1.0,
         ) if entity_id else None
 
-    off_restore.register_consumer(pump, restorer, stale=stale, cooling=cooling)
+    off_restore.register_consumer(pump, restorer, _send, restored=_pump_restored, stale=stale, cooling=cooling)
 
 
 _register(SPACE, stale=True, cooling=True)  # the space circuit carries the cooling

@@ -202,8 +202,8 @@ class LegionellaGuard:
         #: Set when the bound closed a boost the plan still commands; the
         #: switch is not turned back on until the plan stops commanding it.
         self.switch_latched: bool = False
-        #: The (owned switches, latch) pair as last written to the store.
-        self._switch_saved: tuple[tuple[str, ...], bool] = ((), False)
+        #: The (switch record, latch) pair as last written to the store.
+        self._switch_saved: tuple[dict[str, list[str]], bool] = ({}, False)
         self.last_cycle: datetime | None = None
         self.follower = FollowerCycle(lambda tank_c: self.async_track_cycle(tank_c))
         self.store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
@@ -271,13 +271,11 @@ class LegionellaGuard:
         await self.async_save()
 
     def _load_switch_record(self, stored: dict[str, Any]) -> None:
-        """The switches a previous run turned on and never saw off, and
-        whether the boost bound's latch was holding them off."""
-        owned = stored.get("disinfection_owned")
-        if isinstance(owned, list):
-            self.disinfect.owned = [o for o in owned if isinstance(o, str) and o]
+        """The switches a previous run turned on and never saw off, lost or
+        not, and whether the boost bound's latch was holding them off."""
+        self.disinfect.load(stored)
         self.switch_latched = stored.get("disinfection_latched") is True
-        self._switch_saved = (tuple(self.disinfect.owned), self.switch_latched)
+        self._switch_saved = (self.disinfect.dump(), self.switch_latched)
 
     async def async_save(self) -> None:
         """Persist the timestamp of the last completed anti-legionella cycle."""
@@ -286,11 +284,10 @@ class LegionellaGuard:
         payload: dict[str, Any] = {
             "last_cycle": self.last_cycle.isoformat()
         }
-        if self.disinfect.owned:
-            payload["disinfection_owned"] = list(self.disinfect.owned)
+        self._switch_saved = (self.disinfect.dump(), self.switch_latched)
+        payload.update(self._switch_saved[0])
         if self.switch_latched:
             payload["disinfection_latched"] = True
-        self._switch_saved = (tuple(self.disinfect.owned), self.switch_latched)
         if self.attempt is not None:
             payload["last_attempt"] = self.attempt.isoformat()
             if self.attempt_peak is not None:
@@ -519,33 +516,37 @@ class LegionellaGuard:
         older record never blocks the configured switch. The record and the
         latch are persisted whenever they change. A write that raised raises
         a repair, and the next write that lands takes it down; a record
-        dropped as unreadable raises its own.
+        dropped as unreadable raises its own, taken down once that switch
+        reads a state again (``DisinfectionSwitch.recover``).
         """
         switch = self.disinfect
         now = dt_util.now()
+        for entity_id in switch.recover():
+            clear_issue(self.hass, f"dhw_disinfection_switch_lost_{entity_id}", self.entry_id)
+        reported = list(switch.lost)
         if on and not self.switch_latched and switch.controlling:
             await switch.turn_on(dhw_blocked=self._dhw_blocked())
             await switch.release(now, keep=switch.entity_id)
         else:
             switch.end_boost()
             await switch.release(now)
-        if (tuple(switch.owned), self.switch_latched) != self._switch_saved:
-            await self.async_save()
-        lost, switch.lost = switch.lost, []
-        for entity_id in lost:
+        for entity_id in (e for e in switch.lost if e not in reported):
             create_issue(
                 self.hass,
                 DOMAIN,
                 f"dhw_disinfection_switch_lost_{entity_id}",
                 is_fixable=False,
-                # Persistent: the record is gone, so nothing would raise it
-                # again after a restart, and the switch may still be on.
+                # Persistent: the switch may still be on after a restart, and
+                # nothing raises it again until ``recover`` takes it down.
                 is_persistent=True,
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="dhw_disinfection_switch_lost",
                 translation_placeholders={"entity_id": entity_id},
                 entry_id=self.entry_id,
             )
+        # After the repairs, so a record saved as lost has its repair up.
+        if (switch.dump(), self.switch_latched) != self._switch_saved:
+            await self.async_save()
         # Raised once the device reverted the ON or refused the bound's last
         # write; cleared when an ON holds or control stops.
         refused = switch.controlling and switch.unhonoured

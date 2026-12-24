@@ -22,12 +22,13 @@ transitions, and only for entities the user explicitly configured.
 """
 from __future__ import annotations
 
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from datetime import date, datetime
 from typing import Any
 
 from .const import SPACE_PUMP_FLOOR_MARGIN_C
 from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
+from .rooms import RoomReading, usable_c
 from .zone_groups import zone_temperatures
 
 def vvc_should_run_at(
@@ -79,13 +80,21 @@ def vvc_should_run(
     return False, "outside every demand window"
 
 
-def floor_rails(params: Any, state: Any, floors: Sequence[float]) -> list[tuple[float, float]]:
+def floor_rails(
+    params: Any, state: Any, floors: Sequence[float], rooms: Iterable[RoomReading] = (),
+) -> list[tuple[float, float]]:
     """Each zone's temperature beside the floor it is held to: the room, both floors, or each group an emitter
-    heats. No heat of the pump's reaches a group without one, so its cold asks for none. Unread zones are left out."""
+    heats. No heat of the pump's reaches a group without one, so its cold asks for none. Unread zones are left out.
+
+    ``rooms``: the listed rooms' readings, each usable one a zone of the space pump's rail. The house
+    reading can be the list's mean, which hides one cold room (D6-s6-13). With groups a room is held to
+    its own group's floor, and one in no group, or in a group without an emitter, to none."""
+    read = [(room.entity_id, air) for room in rooms if (air := usable_c(room)) is not None]
     if params.nzone_active:
         rows = zip(params.zone_groups, zone_temperatures(params, state)[0].tolist(), floors)
-        return [(air, floor) for group, air, floor in rows if group.emitter_share > 0.0]
-    zones = [state.room_temperature]
+        return [(air, floor) for group, own, floor in rows if group.emitter_share > 0.0
+                for air in (own, *(air for name, air in read if name in group.rooms))]
+    zones = [state.room_temperature, *(air for _name, air in read)]
     if params.two_floors:
         zones += [state.upper_floor_temperature, state.lower_floor_temperature]
     return [(float(z), floors[0]) for z in zones if z is not None]

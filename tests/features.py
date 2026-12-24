@@ -21001,7 +21001,7 @@ from heatpump_optimizer.dhw_schedule import parse_windows as _parse_w
 
 _c6._thermal_params.dhw_windows = _parse_w("06:00-08:30")
 # The pump entity exists: a write to one with no state is never sent (D16-s1-05, inputs.delivers_to).
-_c6.hass.states.set("switch.vvc", "off")
+_c6.hass.states.set("switch.vvc", FakeState("off"))
 _asyncio.run(_c6._async_drive_pumps())
 _first_calls = len(_c6.hass.services.calls)
 _asyncio.run(_c6._async_drive_pumps())
@@ -21026,7 +21026,7 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _c6b = _t2_coord(vvc_pump_entity="switch.vvc")
 _c6b._thermal_params.dhw_enabled = False
 _circ.commanded(_c6b.entry)["switch.vvc"] = False  # last schedule-driven command
-_c6b.hass.states.set("switch.vvc", "off")  # a write to a stateless entity is never sent
+_c6b.hass.states.set("switch.vvc", FakeState("off"))  # a write to a stateless entity is never sent
 _asyncio.run(_c6b._async_drive_pumps())
 R.check(
     "hot water disabled leaves the loop pump ON, never stuck off",
@@ -21105,7 +21105,7 @@ def _stale_plan_coord(stale: bool):
     if coord._plan_is_stale() is not stale:
         raise AssertionError("probe: the staleness precondition did not hold")
     for _e in ("switch.vvc", "switch.space_pump"):
-        coord.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+        coord.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     _asyncio.run(coord._async_drive_pumps())
     return coord
 
@@ -45958,9 +45958,8 @@ _gpa_parse = _ghc_coord(entity=None, entry_id="ghcp_parse")
 _gpa_armed = _asyncio.run(_ghc_restore._armed_record(_gpa_parse.hass, _gpa_parse.entry)).armed
 R.check(
     "a stored entry reads as a baseline only with an entity and a value; a bare number stays #3299's "
-    "number, anything else no baseline",
-    _gpa_armed == {"no_value": None, "no_entity": None, "bare": 21.0, "text": None,
-                   "entry": {"entity_id": "number.q", "value": 21.0}},
+    "number, anything else is dropped and restores nothing (D1-s2-08)",
+    _gpa_armed == {"bare": 21.0, "entry": {"entity_id": "number.q", "value": 21.0}},
     repr(_gpa_armed),
 )
 _ghcp_disk["heatpump_optimizer_ghcp_legacy_number_off_restore"] = '{"armed": {"stand_in_no_service": 30}}'
@@ -56963,9 +56962,10 @@ class _T5Plan:
 def _t5_pumps(*, plan=None, action=None, fail=False, **config):
     """Run one pump tick at a fixed instant."""
     c = _t5_coord(**config)
+    c.entry.entry_id = "t5_pumps_" + "_".join(config)
     for _e in (config.get("vvc_pump_entity"), config.get("space_circulation_pump_entity")):
         if _e:
-            c.hass.states.set(_e, "off")  # delivers_to: a stateless entity gets no write
+            c.hass.states.set(_e, FakeState("off"))  # delivers_to: a stateless entity gets no write
     if plan is not None:
         c._optimization_result = plan
     if action is not None:
@@ -57006,7 +57006,7 @@ R.check(
 )
 
 _t5_pump_twice = _t5_coord(vvc_pump_entity="switch.vvc")
-_t5_pump_twice.hass.states.set("switch.vvc", "off")  # delivers_to: a stateless entity gets no write
+_t5_pump_twice.hass.states.set("switch.vvc", FakeState("off"))  # delivers_to: a stateless entity gets no write
 dt_util.freeze(_T5_NOW)
 try:
     _t5_drive(_t5_pump_twice, "_async_drive_pumps")
@@ -67036,7 +67036,7 @@ async def _r11ar_interleave_scn(interleave):
     async def racing(domain, service, data=None, **kw):
         if interleave and service == "select_option" and not fired:
             fired.append(True)
-            _r11ar_pa._forget(_r11ar_pa.state_for(c))
+            _r11ar_pa.state_for(c).forget()
             await _r11ar_pa._persist(c)
         return await real(domain, service, data, **kw)
     hass.services.async_call = racing
@@ -69446,7 +69446,6 @@ _pa_qw_cfg = {
 
 
 def _pa_qw_cap(switch, power=None):
-    """The window's cap on a 3 kW pump whose silent switch reads ``switch`` and whose meter reads ``power`` kW."""
     states = {"switch.pump_night_mode": None if switch is None else FakeState(switch),
               "sensor.pump_power": None if power is None else FakeState(power, unit="kW")}
     caps = _pa_qw.compose(None, _pa_qw_cfg, states.get, _PA_T0, 8, 0.25, 3.0).caps
@@ -92960,22 +92959,22 @@ class _DsFlaky(_DsSaves):
         await super().async_save(data)
 
 
-# Nothing is saved over a record that could not be read, and a save that
-# failed is owed until one lands.
+# A read that failed is not repeated: the learner starts afresh, and its store
+# refuses the save (features_inputs.py). A failed save is owed until one lands.
 _ds_unread = _ds_mod._Record(None, _DsFlaky(load_fails=1), dirty=True)
 _asyncio.run(_ds_mod.note_pass(_ds_unread, _DS_T0, _ds_mod.SwitchContext()))
-_ds_unread_first = (_ds_unread.loaded, list(_ds_unread.store.saved))
+_ds_unread_first = (_ds_unread.loaded, _ds_unread.store.load_fails)
 _asyncio.run(_ds_mod.note_pass(_ds_unread, _DS_T0, _ds_mod.SwitchContext()))
 _ds_unsaved = _ds_mod._Record(None, _DsFlaky(save_fails=1), dirty=True)
 _asyncio.run(_ds_mod.note_pass(_ds_unsaved, _DS_T0, _ds_mod.SwitchContext()))
 _ds_unsaved_first = (_ds_unsaved.dirty, list(_ds_unsaved.store.saved))
 _asyncio.run(_ds_mod.note_pass(_ds_unsaved, _DS_T0, _ds_mod.SwitchContext()))
 R.check(
-    "a pass whose read of the record failed saves nothing over it, and the next pass reads and saves; a save "
+    "a pass whose read of the record failed starts the learner afresh, and the next pass does not read again; a save "
     "that failed leaves the change owed, and the next pass lands it",
-    _ds_unread_first == (False, []) and _ds_unread.loaded and len(_ds_unread.store.saved) == 1
+    _ds_unread_first == (True, 0) and _ds_unread.store.load_fails == 0
     and _ds_unsaved_first == (True, []) and not _ds_unsaved.dirty and len(_ds_unsaved.store.saved) == 1,
-    f"{_ds_unread_first} {_ds_unsaved_first}",
+    f"{_ds_unread_first} {_ds_unread.store.load_fails} {_ds_unsaved_first}",
 )
 # The listener is armed once per pump, not at all without a signal entity,
 # and letting go of a pump that was never arbitrated is not an error.
@@ -93072,8 +93071,8 @@ R.check(
     and not [f for f in _sa_pa.ArbiterState.__dataclass_fields__ if "duty_switch" in f or f in ("duty", "hold")],
 )
 
-# The record loads on the first pass. A read that fails is tried again on the
-# next pass, and a mode write reported before the load is dropped.
+# The record loads on the first pass, a failed read as an empty one, and a
+# mode write reported before that is dropped.
 _ds_late = _DsArb()
 _ds_late_rec = _ds_mod.record_for(_ds_late)
 _ds_late_store = _ds_late_rec.store
@@ -93084,16 +93083,16 @@ class _DsNoDisk:
         raise OSError("disk")
 
 
-_ds_late_rec.store = _DsNoDisk()
-_asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_mod.SwitchContext()))
-_ds_late_rec.store = _ds_late_store
 _ds_late_rec.signal.tracker.settled = True
 _ds_mod.note_mode_write(_ds_late_rec, _DS_T0, _DS_DHW, _DS_HEAT, _ds_ctx(_DS_T0))
 _ds_late_before = (_ds_late_rec.loaded, _ds_late_rec.learner.episode)
+_ds_late_rec.store = _DsNoDisk()
+_asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_ctx(_DS_T0)))
+_ds_late_rec.store = _ds_late_store
 _asyncio.run(_ds_mod.note_pass(_ds_late_rec, _DS_T0, _ds_ctx(_DS_T0)))
 _ds_mod.note_mode_write(_ds_late_rec, _DS_T0, _DS_DHW, _DS_HEAT, _ds_ctx(_DS_T0))
 R.check(
-    "a failed read of the record is not marked loaded and is read again; a mode write before the load is dropped",
+    "a mode write before the load is dropped; a failed read still starts the learner, which takes the next one",
     _ds_late_before == (False, None) and _ds_late_rec.loaded and _ds_late_rec.learner.episode is not None,
     f"{_ds_late_before} {_ds_late_rec.loaded} {_ds_late_rec.learner.episode}",
 )
@@ -106037,7 +106036,7 @@ R.check(
     "a stored true where a number is declared loads as absent at each of the six loaders the P1 sweep "
     "named and at the accuracy tracker's pending leads; the numbers beside it load as stored (null control)",
     _s2_got == {"dhw_draws": [2.0], "tariff": [3.0], "lead_pending": [3.0], "energy": (0.0, 4.0), "ledger": None,
-                "off_restore": {"a": None, "b": None, "c": 20.5}, "legionella": None},
+                "off_restore": {"a": None, "c": 20.5}, "legionella": None},
     str(_s2_got),
 )
 

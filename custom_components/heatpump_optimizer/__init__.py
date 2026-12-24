@@ -431,7 +431,8 @@ async def async_unload_entry(
             _handover_stamps(hass)[entry.entry_id] = dt_util.now()
         await (await _async_lazy(hass, "debugger")).async_unload_debugger(coordinator)
         # The off rule's unload half (tvofi, 2026-11-07): what the optimizer
-        # wrote is restored as it lets go, a Home Assistant stop included. The
+        # wrote is restored as it lets go. A Home Assistant stop runs no
+        # unload, so it writes nothing (D6-s1-84). The
         # pump's row waits out the unload grace for a reload's setup (owner
         # ruling "B", #3529); a disable is final and hands it back now.
         final = entry.disabled_by is not None

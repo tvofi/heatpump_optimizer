@@ -4321,7 +4321,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 plan_heat_now=heat_now,
                 plan_heat_next=heat_next,
                 curve_driven=curve_driven,
-                rails=self._floor_rails(now),
+                rails=self._floor_rails(now, rooms.readings_of(self)),
                 outdoor_temp=state.outdoor_temperature,
             )
             await circulation.command(self.hass, self.entry, ctx._config, circulation.SPACE, on, reason)
@@ -6404,9 +6404,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # raw Tibber entries and is fee-free by construction). Tibber's
         # `total` includes tax and VAT but not the DSO transfer fee, so this
         # is additive, never double-counted.
-        schedule = self._grid_fee_schedule()
-        grid_fee = self._fee_series(step_starts) if schedule.active else _EMPTY_FLOAT
-        return (prices + grid_fee if schedule.active else prices), price_known, price_sigma, grid_fee
+        grid_fee = self._fee_series(step_starts)  # empty with no active layer
+        return (prices + grid_fee if grid_fee.size else prices), price_known, price_sigma, grid_fee
 
     def _known_prices_for(self, step_starts: list[datetime]) -> list[float]:
         """Published prices covering a leading run of ``step_starts`` (``price_model.known_prices_for``)."""
@@ -6701,10 +6700,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _fee_series(self, step_starts: list[datetime]) -> np.ndarray:
         schedule = self._grid_fee_schedule()
         entity_value = _grid_fee_entity_value(
-            self.hass, getattr(self, "_ctx", self)._config
-        )
-        self._audit_grid_fee(schedule, entity_value)
-        return schedule.fee_vector(step_starts, entity_value)
+            self.hass, getattr(self, "_ctx", self)._config) if schedule.active else None
+        self._audit_grid_fee(schedule, entity_value)  # active or not: a layer turned off takes its notices down
+        return schedule.fee_vector(step_starts, entity_value) if schedule.active else _EMPTY_FLOAT
 
     def _audit_grid_fee(
         self, schedule: GridFeeSchedule, entity_value: float | None
@@ -7885,13 +7883,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return True
         return any(t < floor for t, floor in self._floor_rails(dt_util.now()))
 
-    def _floor_rails(self, now: datetime) -> list[tuple[float, float]]:
-        """Each zone's temperature and the floor the rails hold it to now (``away.delivered_floors_c``)."""
+    def _floor_rails(self, now: datetime, listed: Sequence[rooms.RoomReading] = ()) -> list[tuple[float, float]]:
+        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now (``away.delivered_floors_c``)."""
         ctx = getattr(self, "_ctx", self)
         return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, away_mode.delivered_floors_c(
             ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
                 self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
-            self._mold_floor_series))
+            self._mold_floor_series), listed)
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
