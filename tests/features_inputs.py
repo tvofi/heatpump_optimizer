@@ -5332,11 +5332,11 @@ def _zg_with(at=0, drop=(), **over):
 
 
 def _zg_error(payload, **plant):
-    """What the reader refuses ``payload`` with, or "" where it admits it; any other error is the check's."""
+    """What the reader refuses ``payload`` with, or "" where it admits it; any other error by its type."""
     try:
         _zg.validate_zone_groups_payload(payload, **plant)
-    except ValueError as err:
-        return str(err)
+    except Exception as err:
+        return str(err) if isinstance(err, ValueError) else repr(err)
     return ""
 
 
@@ -5351,7 +5351,7 @@ _ZG_REFUSED = {
     "no group": ([], "not a list"),
     "33 groups": ([{"group_id": f"g{i}", "label": ""} for i in range(33)], "not a list"),
     "a group that is no mapping": (["bath"], "zone group 1 is not a mapping"),
-    "no id": (_zg_with(drop=("group_id",)), "group_id"),
+    "no id": (_zg_with(drop=("group_id",)), "group_id is not"),
     "an id with a capital": (_zg_with(group_id="Bath"), "group_id"),
     "an id of 33 characters": (_zg_with(group_id="b" * 33), "group_id"),
     "an id that ends in a newline": (_zg_with(group_id="bath\n"), "group_id"),
