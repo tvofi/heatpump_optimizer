@@ -59,3 +59,4 @@
 1798147889 CKPT LOCKSTEP: the full suites caught three things, cured on the wip ref: features.py's census of scalar calls assumed runs cannot overlap (its bookkeeping raised and lost a start; production is identical with it repaired), the class ratchet read a semaphore's release as an actuator write (now a queue), and the structure ratchet (split, no budget touched). Whole evidence set rerunning on that head snapshot 7a472059aad5
 1798148347 HB alive
 1798148951 HB alive
+1798149129 HB alive
