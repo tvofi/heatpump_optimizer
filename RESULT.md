@@ -6,7 +6,7 @@ main=40527efbe67f6f8e2782235e4a4db37632ca9e17
 tree=fdb9963bca177df8c9faab09a447956c1048979c
 
 class_ratchet rc=0 (105 s, logs/000.log)
-features: NOT RUN
+features: NOT RUN to its end yet: running for 3 min, last line: ok   and it holds dhw_min_temp to the repair's 0.05 K in-window at cop_scale 0.9
 features_plan: NOT RUN
 features_inputs: NOT RUN
 features_actuation: NOT RUN
