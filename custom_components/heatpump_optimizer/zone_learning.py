@@ -328,15 +328,23 @@ def group_identifiability_report(history: room_history.History, groups: Sequence
 
 
 def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) -> dict[str, Split]:
-    """Each group's split as saved, one per group after the first; a group the store does not hold starts unlearned."""
+    """Each group's split as saved, one per group after the first; a group the store does not hold, or not readably, starts unlearned.
+
+    The count is held to what a fold could have written, as the other learners' is (D1-s2-03).
+    """
 
     def read(key: str) -> Mapping[str, Any]:
         held = stored.get(f"zone_loss_{key}")
         return held if isinstance(held, Mapping) else {}
 
+    def split(name: str) -> Split:
+        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
+        if ratio is None or count is None or not 0.0 <= count <= 2**31:
+            return Split()
+        return Split(clipped(ratio), int(count))
+
     ratios, samples = read("ratios"), read("samples")
-    return {g.group_id: Split(clipped(float(ratios[g.group_id])), int(samples.get(g.group_id, 0)))
-            if g.group_id in ratios else Split() for g in groups[1:]}
+    return {g.group_id: split(g.group_id) for g in groups[1:]}
 
 
 def saved_splits(params: ThermalParameters, splits: Mapping[str, Split]) -> dict[str, Any]:

@@ -10634,6 +10634,28 @@ R.check("a group added starts at 1.0 and the others keep theirs; a group removed
         _zk_grown[0] == {**_ZK_KEPT, "g9": (1.0, 0)} and set(_zk_shrunk[0]) == {_zk_cm.LOWER, "g2"}
         and all(set(v) == {"g2"} for k, v in _zk_shrunk[3]._thermal_learning_payload().items() if k.startswith("zone_loss_")),
         f"{_zk_grown[:3]} {_zk_shrunk[:3]}")
+def _zk_restored(path, ratio, count):
+    """(g1's split, g2's learned loss factor and count, the COP scale, which loads after them) of a house that takes a payload whose g1 is ``ratio`` on ``count``."""
+    coord, stored = _zk_home(_zk_groups(3)), _json.loads(_json.dumps({**_zk_saved, "cop_scale": 0.9, "cop_samples": 50}))
+    stored["zone_loss_ratios"]["g1"], stored["zone_loss_samples"]["g1"] = ratio, count
+    if path == "snapshot":
+        coord._apply_learner_payloads({"thermal_learning": stored})
+    else:
+        async def load():
+            return stored
+        coord._thermal_learning_store.async_load = load
+        asyncio.run(coord._async_load_thermal_learning())
+    loss, n = coord._splits["g2"]
+    return tuple(coord._splits["g1"]), (round(coord._house_heat_loss_scale * loss, 2), n), round(coord._cop_scale, 3)
+
+
+_zk_unreadable = [(None, 400), ("warm", 400), (float("nan"), 400), ([0.7], 400), (0.7, None), (0.7, float("nan")), (0.7, "many"), (0.7, -1), (0.7, 2**31 + 1)]
+_zk_damaged = {(path, str(bad)): _zk_restored(path, *bad) for path in ("store", "snapshot") for bad in _zk_unreadable}
+_zk_readable = [_zk_restored(path, *good) for path in ("store", "snapshot") for good in ((0.7, 0), (0.7, 2**31))]
+R.check("one group's unreadable ratio or count leaves that group unlearned; the next group keeps the loss it measured and the COP loads, from the store and from a snapshot; "
+        "null control, a count at either end of what a fold writes loads",
+        set(_zk_damaged.values()) == {((1.0, 0), (1.68, 400), 0.9)}
+        and _zk_readable == [((0.7, n), (1.68, 400), 0.9) for _path in range(2) for n in (0, 2**31)], f"{_zk_damaged} {_zk_readable}")
 _zk_heavier = _zk_reload(_zk_saved, _zk_groups(3, ua_share=[1.0, 2.0, 1.0]))
 _zk_total = lambda scale, shares, ratios: scale * 0.2 * sum(u * r for u, r in zip(shares, ratios)) / sum(shares)  # noqa: E731
 R.check("one group's configured loss doubled: at full evidence every group keeps the loss it measured",
@@ -10817,6 +10839,16 @@ _sf_over_got = _sf_fl.fold_joint_heat_loss_and_gains(_sf_over, 1.0, [0.1] * 12 +
 R.check("... gains fitted below zero pull the hours toward zero and no lower, the unseen ones with the level",
         all(0.0 < g < 0.1 for g in (_sf_over_got[3], _sf_over_got[9])) and abs(_sf_over_got[3] - _sf_over_got[9]) < 1e-9
         and _sf_over_got[12:] == [0.0] * 12, f"{_sf_over_got[3]} {_sf_over_got[9]} {_sf_over_got[12]}")
+_sf_nan, _sf_curves = float("nan"), []
+for _sf_pair in ((_sf_nan, 40.0), (45.0, _sf_nan), (float("inf"), 40.0), (45.0, 40.0)):
+    _sf_curve = _la_fl.FlowCurveBias()
+    _sf_curve.observe(*_sf_pair)
+    _sf_curves.append((_sf_curve.bias_k, _sf_curve.samples))
+R.check("the flow bias folds no pair with a reading that is not a number, or infinite, on either side; null control, a finite pair 5 K apart is folded",
+        _sf_curves == [(0.0, 0)] * 3 + [(5.0, 1)], f"{_sf_curves}")
+_sf_steps = [_la_tm.learner_newton_step(1.0, 0.2, 10.0, residual, 20.0, 0.5, trust_region=0.5, alpha=0.02) for residual in (_sf_nan, float("inf"), 0.1)]
+R.check("one Newton step on a residual that is not finite yields nothing to fold; null control, a finite one yields its target and the step toward it",
+        _sf_steps[:2] == [None, None] and _sf_steps[2] is not None and abs(_sf_steps[2][0] - 0.5) < 1e-12 and abs(_sf_steps[2][1] - 0.99) < 1e-12, f"{_sf_steps}")
 _sf_hours = [_sf_fl.restored_gains_profile(raw, [0.4]) for raw in (None, [0.5] * 23, [0.5] * 24, [-1.0] + [0.5] * 23, ["x"] * 24, {})]
 R.check("a stored gains profile loads where it holds 24 numbers, each at least 0; an absent or short one keeps the profile held, an "
         "unreadable one leaves none", _sf_hours == [[0.4], [0.4], [0.5] * 24, [0.0] + [0.5] * 23, None, [0.4]], f"{_sf_hours}")
