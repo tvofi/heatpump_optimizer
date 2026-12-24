@@ -1,0 +1,90 @@
+{
+ "function:coord_footprint": {
+  "cleaned": 119,
+  "other": 217,
+  "rr": 0.76,
+  "lo": 0.368,
+  "hi": 1.163,
+  "verdict": "not separated"
+ },
+ "function:coordinator_multiassigned_attrs": {
+  "cleaned": 27,
+  "other": 88,
+  "rr": 0.814,
+  "lo": 0.395,
+  "hi": 1.445,
+  "verdict": "not separated"
+ },
+ "function:duplication_copies": {
+  "cleaned": 60,
+  "other": 32,
+  "rr": 0.625,
+  "lo": 0.255,
+  "hi": 3.111,
+  "verdict": "not separated"
+ },
+ "function:literal_clone_copies": {
+  "cleaned": 10,
+  "other": 18,
+  "rr": 0.282,
+  "lo": 0.135,
+  "hi": 1.0,
+  "verdict": "not separated"
+ },
+ "file:coord_footprint": {
+  "cleaned": 6,
+  "other": 25,
+  "rr": 1.169,
+  "lo": 0.444,
+  "hi": 2.044,
+  "verdict": "not separated"
+ },
+ "file:duplication_copies": {
+  "cleaned": 35,
+  "other": 16,
+  "rr": 1.004,
+  "lo": 0.717,
+  "hi": 1.417,
+  "verdict": "not separated"
+ },
+ "file:layer_violations": {
+  "cleaned": 19,
+  "other": 10,
+  "rr": 0.481,
+  "lo": 0.176,
+  "hi": 1.357,
+  "verdict": "not separated"
+ },
+ "file:literal_clone_copies": {
+  "cleaned": 6,
+  "other": 34,
+  "rr": 0.746,
+  "lo": 0.355,
+  "hi": 1.184,
+  "verdict": "not separated"
+ },
+ "file:params_over_10": {
+  "cleaned": 6,
+  "other": 9,
+  "rr": 1.39,
+  "lo": 0.701,
+  "hi": 5.546,
+  "verdict": "not separated"
+ },
+ "file:private_cross_module": {
+  "cleaned": 10,
+  "other": 7,
+  "rr": 1.015,
+  "lo": 0.411,
+  "hi": 1.778,
+  "verdict": "not separated"
+ },
+ "file:shape_copies": {
+  "cleaned": 15,
+  "other": 15,
+  "rr": 0.867,
+  "lo": 0.532,
+  "hi": 1.442,
+  "verdict": "not separated"
+ }
+}

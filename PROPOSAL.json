@@ -1,0 +1,170 @@
+{
+ "card_clone_copies": {
+  "at_pin": 100,
+  "form": "log2 ratio",
+  "reason": "the evidence charges a card fix to the whole file, so no test is possible",
+  "status": "undecided, old weight stays",
+  "weight": 1.0
+ },
+ "card_dead_definitions": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 1.0
+ },
+ "card_rule_copies": {
+  "at_pin": 67,
+  "form": "none",
+  "reason": "no test is possible on the card",
+  "status": "gate-only, as today",
+  "weight": 0
+ },
+ "computed_attr_access": {
+  "at_pin": 27,
+  "form": "none",
+  "reason": "no signal beyond size in the main reading",
+  "status": "gate-only, as today",
+  "weight": 0
+ },
+ "coord_footprint": {
+  "at_pin": 2509,
+  "form": "linear, points per statement removed",
+  "reason": "predicts fixes beyond size and the shuffled null, with a signal of its own; any price from 0.03 to 1 beats today in the replay",
+  "status": "changed",
+  "weight": 0.1
+ },
+ "coordinator_multiassigned_attrs": {
+  "at_pin": 99,
+  "form": "none",
+  "reason": "adds nothing once the footprint is held (1.06 [0.91, 1.28]); a design reading finds 68 of 99 counted only because construction is its own function",
+  "status": "to gate-only",
+  "weight": 0
+ },
+ "coordinator_private_reach": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 1.0
+ },
+ "dead_members": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 1.0
+ },
+ "duplication_copies": {
+  "at_pin": 6,
+  "form": "log2 ratio",
+  "reason": "no signal overall (0.91) or for its own classes (0.86 [0.43, 1.54]); too few carriers to call it zero",
+  "status": "undecided, old weight stays",
+  "weight": 8.9278
+ },
+ "family_orphan_overrides": {
+  "at_pin": 0,
+  "form": "none",
+  "reason": "reads 0 at the PIN",
+  "status": "gate-only, as today",
+  "weight": 0
+ },
+ "family_splits": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 5.466
+ },
+ "hub_solve_writes": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 5.4429
+ },
+ "import_cycle_modules": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 1.0
+ },
+ "layer_violations": {
+  "at_pin": 2,
+  "form": "log2 ratio",
+  "reason": "place is too weak to test by function; file-level cleaning not separated",
+  "status": "undecided, old weight stays",
+  "weight": 1.0
+ },
+ "literal_clone_copies": {
+  "at_pin": 92,
+  "form": "log2 ratio",
+  "reason": "no signal beyond size in the main reading",
+  "status": "undecided, old weight stays",
+  "weight": 1.0
+ },
+ "params_over_10": {
+  "at_pin": 7,
+  "form": "log2 ratio",
+  "reason": "no signal beyond size in the main reading",
+  "status": "undecided, old weight stays",
+  "weight": 1.0
+ },
+ "private_cross_module": {
+  "at_pin": 6,
+  "form": "log2 ratio",
+  "reason": "place is too weak to test by function; file-level cleaning not separated",
+  "status": "undecided, old weight stays",
+  "weight": 1.0
+ },
+ "public_unused": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 1.0
+ },
+ "reflective_writes": {
+  "at_pin": 10,
+  "form": "none",
+  "reason": "no signal beyond size in the main reading",
+  "status": "gate-only, as today",
+  "weight": 0
+ },
+ "shape_copies": {
+  "at_pin": 21,
+  "form": "none",
+  "reason": "no signal beyond size in the main reading",
+  "status": "gate-only, as today",
+  "weight": 0
+ },
+ "shared_inplace_writes": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 5.4429
+ },
+ "unread_private_globals": {
+  "at_pin": 0,
+  "form": "none",
+  "reason": "reads 0 at the PIN",
+  "status": "gate-only, as today",
+  "weight": 0
+ },
+ "untyped_payload_keys": {
+  "at_pin": 0,
+  "form": "log2 ratio",
+  "reason": "reads 0 at the PIN: can earn nothing, a rise is refused at any weight",
+  "status": "old weight stays, acts as a guard",
+  "weight": 6.9045
+ },
+ "unused_boundary_imports": {
+  "at_pin": 0,
+  "form": "none",
+  "reason": "reads 0 at the PIN",
+  "status": "gate-only, as today",
+  "weight": 0
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "rounds 10 to 12": {
+  "as merged": 0.348,
+  "today's table": 0.377,
+  "log2, all weights 1": 0.358,
+  "log2, coordinator arms only": 0.433,
+  "linear, all fitted prices": 0.416,
+  "linear, coordinator prices": 0.437,
+  "today + linear coordinator": 0.396,
+  "size (lines)": 0.41,
+  "oracle": 0.508
+ },
+ "rounds 10 to 12 strict": {
+  "as merged": 0.391,
+  "today's table": 0.429,
+  "log2, all weights 1": 0.422,
+  "log2, coordinator arms only": 0.468,
+  "linear, all fitted prices": 0.479,
+  "linear, coordinator prices": 0.473,
+  "today + linear coordinator": 0.475,
+  "size (lines)": 0.305,
+  "oracle": 0.601,
+  "smallest first": 0.504
+ },
+ "round 10": {
+  "as merged": 0.629,
+  "today's table": 0.592,
+  "log2, all weights 1": 0.593,
+  "log2, coordinator arms only": 0.72,
+  "linear, all fitted prices": 0.672,
+  "linear, coordinator prices": 0.724,
+  "today + linear coordinator": 0.66,
+  "size (lines)": 0.669,
+  "oracle": 0.775
+ },
+ "round 10 strict": {
+  "as merged": 0.643,
+  "today's table": 0.647,
+  "log2, all weights 1": 0.643,
+  "log2, coordinator arms only": 0.701,
+  "linear, all fitted prices": 0.706,
+  "linear, coordinator prices": 0.706,
+  "today + linear coordinator": 0.692,
+  "size (lines)": 0.588,
+  "oracle": 0.774,
+  "smallest first": 0.674
+ },
+ "round 11": {
+  "as merged": 0.16,
+  "today's table": 0.155,
+  "log2, all weights 1": 0.155,
+  "log2, coordinator arms only": 0.163,
+  "linear, all fitted prices": 0.161,
+  "linear, coordinator prices": 0.163,
+  "today + linear coordinator": 0.161,
+  "size (lines)": 0.171,
+  "oracle": 0.173
+ },
+ "round 11 strict": {
+  "as merged": 0.195,
+  "today's table": 0.216,
+  "log2, all weights 1": 0.212,
+  "log2, coordinator arms only": 0.199,
+  "linear, all fitted prices": 0.203,
+  "linear, coordinator prices": 0.208,
+  "today + linear coordinator": 0.212,
+  "size (lines)": 0.186,
+  "oracle": 0.22,
+  "smallest first": 0.212
+ }
+}
