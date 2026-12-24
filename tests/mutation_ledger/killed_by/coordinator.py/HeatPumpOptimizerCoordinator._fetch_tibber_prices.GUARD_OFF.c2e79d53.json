@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fetch_tibber_prices GUARD_OFF c2e79d53",
-  "killed_by": "tests/features_cycle.py",
-  "old": "            elif not covers_now(payload, dt_util.now(), dt_util.as_local):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}
