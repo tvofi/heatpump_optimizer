@@ -5,7 +5,7 @@ target=4ef3fe42486c2c7b323f8f04929d6498e7872b9f
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 tree=f2897fe6a18d22d3742f0b5be1f35ed6fd8d7d74
 
-class_ratchet: NOT RUN
+class_ratchet rc=0 (92 s, logs/000.log)
 features_plan: NOT RUN
 features: NOT RUN
 physics_metamorphic: NOT RUN
