@@ -58,3 +58,4 @@
 1798151858 HB alive
 1798152463 HB alive
 1798152500 CKPT code head pushed; publishing the body snapshot be421741a4f1
+1798152797 HB DONE f756df06684dc4f863a6d11abd25bf814259e587 on handoff/r12-fix-nzone-config-flow; body handoff-body/r12-fix-nzone-config-flow 395d531c9cf1. Notes 1, 2 and 4 applied; note 3 not used (base fixed by the brief). prepr rc 1, two refusals, both from the stack: check scopes D5 s2 4615 of 4500 (base 4596, +19 here; the 69b4891c move is already in), and 637 of 775 unpinned sites are the stack's. Red history NOT read in this box (UNCHECKED). Inherited reds on the base too: entities 6, features 1, stress light_new/winter 1. For M4-OPTIONS-SCHEMA: _OPTION_FIELDS is untouched; _page_rows asks zone_flow.superseded, and the zone_groups page has no registry rows. For NZONE-CARD-DOCS: README feature text, ROADMAP and the card do not name zone groups yet. No budget raised, no scope edited, no pull request opened.
