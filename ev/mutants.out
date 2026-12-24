@@ -1,0 +1,33 @@
+GREEN null: no edit, roster_edit (rc 0, 40s)
+KILLED roster: the stale tracking ref is not dropped (rc 1, 39s)
+    FAIL an edit to a branch deleted on origin starts at the ref, and sends nothing the branch held (got: (2, "ate: TOTAL: 0 error(s) from a fresh origin/
+    FAIL the same when the branch goes between the edit and its push (got: (2, 'roster_edit: REFUSED: <tmp> HEAD 036c9b2b
+KILLED roster: the dropped tip is not kept, so a reused worktree reads as unpushed (rc 1, 39s)
+    FAIL an edit to a branch deleted on origin starts at the ref, and sends nothing the branch held (got: (2, 'roster_edit: REFUSED: <tmp>
+    FAIL the same when the branch goes between the edit and its push (got: (2, 'roster_edit: REFUSED: <tmp> HEAD cb2e87c7
+    FAIL null: a fetch that fails for another reason refuses, and the tracking ref stands (got: ('git -C <tmp> fetch -q origi
+KILLED roster: a plain push, no lease (rc 1, 34s)
+    FAIL the same when the branch goes between the edit and its push (got: (0, 'roster: dev/programme/rosters/wave-r9-groups.json on edit-gone\nTOTAL: 0 e
+KILLED roster: any fetch failure read as a missing ref (rc 1, 34s)
+    FAIL null: a fetch that fails for another reason refuses, and the tracking ref stands (got: ('', 'e0ddb6f6be1cb82de1b436ddd705015a45dfd398'))
+KILLED roster: the lost race is not followed by a fetch that drops the ref (rc 1, 36s)
+    FAIL the same when the branch goes between the edit and its push (got: (2, "ate: TOTAL: 0 error(s) from a fresh origin/main checkout\nroster_edit: REF
+    FAIL null: a fetch that fails for another reason refuses, and the tracking ref stands (got: ('git -C <tmp> fetch -q origi
+KILLED sync: the stale ref is not dropped (rc 1, 5s)
+    FAIL a pass after the branch was deleted on origin derives from the ref, and sends nothing the branch held (got: (0, 'roster_sync: pull requests: 13 r
+KILLED body: a plain push, no lease (rc 1, 21s)
+    FAIL a body over a ref deleted before the push is refused, and what the ref held stays off origin (got '035b3b1d9246bbd662963cc4da431f070f208fc03', wa
+KILLED body: a kept body pushed with no lease (rc 1, 21s)
+    FAIL ... and a refused body is not kept over one (got '01af31e386094cb1774a9a77d2876a79ce28a6b0', want 'none')
+KILLED state: a plain push, no lease (rc 1, 16s)
+    state_docs: REFUSED: which round: no dev/programme/rosters/wave-r<N>-groups.json at main in <tmp>; pass --roster-path or --roster-ref
+KILLED cloud: _publish pushes with no lease (rc 1, 17s)
+    FAIL _publish over a ref deleted before its push sends nothing the ref held
+KILLED cloud: publish_tree_updates pushes with no lease (rc 1, 17s)
+    FAIL publish_tree_updates over a ref deleted before its push sends nothing the ref held
+FAIL P7 null: a guarded push whose commit message carries the canary under a D15 id lands on the scratch origin
+RESULT arms=48 failed=1
+OWNER-ONLY CHANNEL BROKEN: P7 null: a guarded push whose commit message carries the canary under a D15 id lands on the scratch origin
+CANARY-MUTANT rc=1
+KILLED bus: a plain push, no lease (rc 1, 147s)
+    FAIL a round over a ref deleted before the push is refused, and what the ref held stays off origin

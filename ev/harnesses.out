@@ -1,0 +1,69 @@
+# earlier rounds' harnesses, unchanged
+## probe
+S0 leak named             (1, ['ORIGIN-LEAK refs/heads/w dfc5de48 host-path c 1'])
+S1 amended on top of leak (1, ['ORIGIN-LEAK refs/heads/w db8bae50 host-path c 1']) leak still reachable: True
+S1 fresh-state control    (1, ['ORIGIN-LEAK refs/heads/w db8bae50 host-path c 1'])
+S2 moved back to the leak (1, ['ORIGIN-LEAK refs/heads/v c9c0e1ec host-path c 1'])
+S2 fresh-state control    (1, ['ORIGIN-LEAK refs/heads/v c9c0e1ec host-path c 1'])
+C utf-16 file                        {('home-directory', 'u16'): 1, ('account-name', 'u16'): 1, ('host-path', 'u16'): 1}
+C binary with NUL                    Unread git grep
+C CRLF                               {('home-directory', 'cr'): 1, ('account-name', 'cr'): 1, ('host-path', 'cr'): 1}
+C url-encoded                        {('home-directory', 'url'): 1, ('account-name', 'url'): 1, ('host-path', 'url'): 1}
+C public home beside a host path     {('host-path', 'two'): 1}
+C NUL, nothing to find               {}
+C null clean                         {}
+C symlink target                     {('home-directory', 'ln'): 1, ('account-name', 'ln'): 1, ('host-path', 'ln'): 1}
+M main-held CRLF line, file edited   {('home-directory', 'crlf'): 1, ('account-name', 'crlf'): 1, ('host-path', 'crlf'): 1}
+H clean, by remote name                        sent
+H clean, by URL                                sent
+H leak, by remote name                         refused
+H leak, by URL                                 refused
+H leak, from a subdirectory                    refused
+H leak, from a worktree without the guard      sent
+T leak on the remote before the stale arm: False
+H T stale tracking ref of a rebuilt branch     refused
+H T same, a local branch holds it too          refused
+H T null: the remote branch is at the leak now sent
+H T null: under a live tip this clone holds    sent
+R0 bad leaks, ok is clean             (1, ['ORIGIN-LEAK refs/heads/bad 863baec0 host-path e 1'])
+R1 bad rebuilt onto ok's clean commit (0, [])
+R1 fresh-state control                (0, [])
+## hook_arm
+A pre-push before the self-test: absent
+A self-test rc=0; pre-push after it: absent; clone config changed: yes
+A null: an ordinary session start leaves it: installed
+B checkout without the guard: SENT, and says: pre-push: neither this checkout nor origin/main has the content guard; nothing was judged
+B null, checkout with it: refused (CONTENT host-path)
+## bus_arm
+bus append_commit, no hook in the clone: refused (CONTENT host-path)
+bus append_commit, hook installed: refused (CONTENT host-path)
+bus append_commit, hook installed, checkout without the guard: refused (CONTENT host-path)
+control: the guard with --commits on such a tree: rc=3
+## bus_wedge
+round 2 clean, round 1 clean (null): SENT
+round 2 clean, round 1 holds a scratch root: SENT
+round 2 clean, round 1 holds an address: SENT
+with --over the ref's tip: round 2 clean, round 1 holds a scratch root: SENT
+with --over the ref's tip: round 3 adds an address: refused (CONTENT email)
+## roster_stale
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at 33a43c1c1514b8a9c7f65175a7346ae11c14ca2c
+null, branch live and holding the address: fetch returned; stale ref held True; write rc 0; leak on origin after: True
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at 38dc8fa358bdefb537b6062d80e668f907dd1016
+branch deleted on the remote, still tracked: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at a817aab03ced3dcd1a300dea2a3d44c313345fef
+the same, the pre-push hook installed: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at a817aab03ced3dcd1a300dea2a3d44c313345fef
+the same, hook installed, a host path in place of the address: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+roster: r.json on ed
+lint gate: TOTAL: 0 error(s) from a fresh origin/main checkout
+pushed ed at b04f55bb0b93c84b5dff6b14e037bb79aefd2a2a
+repair sketch: the tracking ref dropped when the remote has no such branch: fetch returned; stale ref held False; write rc 0; leak on origin after: False
+state_docs.fetched_tip of a deleted, still tracked ref: None

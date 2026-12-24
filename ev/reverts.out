@@ -1,0 +1,7 @@
+# each repair undone alone in a scratch commit or tree; the unedited code passes each
+session-start.sh raw init back: throwaway_git --check 1 refused
+content_guard.py raw init back: 2 refused
+origin_scan.py raw init back: 2 refused
+governance.yml pathspec removed: UNRESTORED tools/audit/seat/content_guard.py, 1 missing
+selftest_closures.json as at the merge base: STALE push-names-the-host
+owner_only_channel.py without the copied module: see mutants.out, CANARY-MUTANT

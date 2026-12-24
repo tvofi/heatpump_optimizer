@@ -1,0 +1,33 @@
+# the five red steps of the last review and tests / closures, at the reviewed code
+## raw
+throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+## restore
+agreement_py restore: 29 closure file(s), 29 covered by the wave-script restore list, 0 missing
+## static
+selftest_scope static: 135 gated step(s), 0 problem(s)
+## canary
+RESULT arms=48 failed=0
+OWNER-ONLY CHANNEL HELD
+## guard
+PASS no origin/main refuses
+SELF-TEST PASS
+## scan
+PASS seeded refs are not read again
+SELF-TEST PASS
+## hookself
+
+28 passed, 0 failed
+## refcheck
+ref_privacy --check at HEAD: 36 file(s) with a push site, 13 guarded, 1480 line(s) added since d46b45d39808 judged, 0 refused
+## ci_predict --self-test
+ci_predict self-test: 0 failed
+rc=0
+## prepr.sh --self-test
+628 passed, 0 failed
+rc=0
+## governance.yml step texts
+STEP push-names-the-host rc=0
+STEP selftest-scope rc=0
+STEP self-tests-outside-seat rc=0
+## closures listing content_guard.py: entities.py yes, class_ratchet.py yes; re-recording push-names-the-host under strace leaves the table byte-identical
+tests/entities.py on the merge with main 7e94959a: ALL 3293 ENTITY CHECKS PASSED, rc=0
