@@ -24,7 +24,7 @@ features_inputs rc=0 (56 s, inside tests/run.sh, logs/015.log)
 features_model rc=0 (184 s, inside tests/run.sh, logs/016.log)
 features_plan rc=0 (1413 s, inside tests/run.sh, logs/017.log)
 features_surface rc=0 (128 s, inside tests/run.sh, logs/018.log)
-entities: NOT RUN
+entities: NOT RUN to its end yet: running for 3 min, last line: ok   a holiday setback below the minimum passes apply_schedule, the slider and the repair audit on every hot-water and zone row; a holiday above the ceiling is 
 guard_pins: NOT RUN
 wave-script rc=1 (5 of 5 steps)
 
