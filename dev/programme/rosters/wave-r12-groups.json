@@ -2280,9 +2280,9 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": "handoff/r12-fix-config-validation",
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-config-validation-p2",
+    "commit": "81c6c8d967de83b43a0621abf3d408024d26b23d",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)"
