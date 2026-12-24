@@ -144,6 +144,18 @@ CHARGE_CEILING_BAND_K = 2.0
 CHARGE_OFFSET_WINDOW = 96
 
 
+def _stored_window(data: Any, high: float) -> list[float]:
+    """A stored sample window; empty unless it is a list of finite numbers in [0, ``high``].
+
+    Text is refused as a list and as a sample: a string iterates as its
+    characters, so ``"12"`` would read as the samples 1 and 2.
+    """
+    if not isinstance(data, list) or not all(
+            isinstance(x, (int, float)) and not isinstance(x, bool) and 0.0 <= x <= high for x in data):
+        return []
+    return [float(x) for x in data[-CHARGE_OFFSET_WINDOW:]]
+
+
 def charge_offset_priors(supply: bool, combi: bool, ceiling_c: float | None) -> tuple[float, float]:
     """``(space, hot water)`` charging offsets, K, before any sample, for an
     install with (``supply``) or without a supply probe and a combi store or not.
@@ -154,16 +166,6 @@ def charge_offset_priors(supply: bool, combi: bool, ceiling_c: float | None) -> 
     if not supply and ceiling_c is None:
         return space, 0.0
     return space, CHARGE_OFFSET_SPACE_PRIOR_K if combi else CHARGE_OFFSET_COIL_PRIOR_K
-
-
-def _stored_window(data: Any, most: float) -> list[float]:
-    """The last CHARGE_OFFSET_WINDOW samples of a stored list; none where any one of the whole
-    list is non-finite or outside [0, ``most``], or it is no list of numbers."""
-    try:
-        got = [float(x) for x in data]
-    except (TypeError, ValueError, OverflowError):
-        return []
-    return got[-CHARGE_OFFSET_WINDOW:] if all(0.0 <= x <= most for x in got) else []
 
 
 @dataclass
@@ -202,8 +204,7 @@ class ChargeOffset:
         return [round(x, 3) for x in self.samples]
 
     def restore(self, data: Any) -> None:
-        """Load a stored window whole; one sample non-finite or outside
-        [0, FLOW_SUPPLY_MAX_C] leaves the learner empty, at its prior."""
+        """Load a stored window whole, or leave the learner empty, at its prior."""
         self.samples = _stored_window(data, FLOW_SUPPLY_MAX_C)
 
 
@@ -286,7 +287,7 @@ class CouplingShare:
         return [round(x, 4) for x in self.samples]
 
     def restore(self, data: Any) -> None:
-        """Load a stored window whole; one sample non-finite or outside [0, 1] leaves it empty."""
+        """Load a stored window whole, or leave it empty."""
         self.samples = _stored_window(data, 1.0)
 
 
