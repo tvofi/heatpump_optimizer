@@ -226,7 +226,7 @@ const VERDICT_CLASSES = [
   // to `other` (carry 5 of R11-CARRY-MACHINERY-CHECK, D13-s2-01: 9 of 12).
   // bus.sh's self-test refuses a MECHANICAL_CLASSES word missing here.
   'ci-red', 'ci-wait', 'ci-pending', 'ci-cancelled', 'red-unanswered', 'body',
-  'contract', 'carry', 'ungated', 'introduced-red',
+  'contract', 'carry', 'ungated', 'introduced-red', 'class-ratchet-red',
 ]
 // A class that means the fix is sound but the PROCESS owes an answer. The
 // root-cause seat runs beside a fix and never inside it (root-cause.md), so it
@@ -275,6 +275,7 @@ const VERDICT_CLAUSES = {
   'carry': null,
   'ungated': null,
   'introduced-red': 'fix-review.md step 11',
+  'class-ratchet-red': null,
 }
 
 // Non-canonical spellings reviewers have written for `ci-red` and `conflict`

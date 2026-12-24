@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND dad5efb5",
+  "killed_by": "tests/wood_advisor.py",
+  "old": "        if utc_instant(when) < utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if utc_instant(when) <= utc_instant(now) or utc_instant(when) >= utc_instant(horizon_end):`) took tests/wood_advisor.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

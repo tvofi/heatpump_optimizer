@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/fabric_learning.py:fold_joint_heat_loss_and_gains GUARD_OFF fb680388",
+  "killed_by": "tests/structure.py",
+  "old": "    if var_x < JOINT_GAINS_MIN_DT_VAR:",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+}

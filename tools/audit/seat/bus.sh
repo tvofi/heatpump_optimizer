@@ -767,9 +767,9 @@ last_merge_verdict() { # pr -> the sha of verdict/<pr>'s latest `Fix review: mer
 # only `--past-three`: the split-or-close is the orchestrator's, never a silent re-dispatch.
 # The classes whose block names a gap a script or a rebase closes, exactly the set carry 11 and its CI-only ruling name
 # and fixer.md's "Never for a mechanical-only gap" paragraph lists (the self-test reads both): a red, waiting, pending or
-# cancelled CI, an unanswered red, the body or contract, a conflict or moved head, a carry, an ungated step.
+# cancelled CI, an unanswered red, the body or contract, a conflict or moved head, a carry, an ungated step, an introduced red or a class-ratchet red.
 # root-cause-unanswered (it dispatches the root-cause seat), preflight-mismatch and every judgement class are absent.
-MECHANICAL_CLASSES=" ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract conflict head-moved carry-missing carry ungated introduced-red "
+MECHANICAL_CLASSES=" ci-red ci-wait ci-pending ci-cancelled red-unanswered body contract conflict head-moved carry-missing carry ungated introduced-red class-ratchet-red "
 mechanical_block() { # pr -> rc 0 when the latest blocked verdict on verdict/<pr> names a mechanical class (incl. VERDICT_ALIASES); rc 1 otherwise or unreadable
   local subj cls aliases_json mapped
   subj=$(verdict_log "$1") || return 1

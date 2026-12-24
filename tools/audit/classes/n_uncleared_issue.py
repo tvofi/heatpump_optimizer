@@ -25,12 +25,28 @@ def _name(f):
 
 def _const_map(trees):
     m = {}
-    for t in trees.values():
+    bare = {}
+    conflicts = set()
+    for p, t in trees.items():
+        stem = p.stem
         for n in t.body:
             if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
-                for tg in n.targets:
-                    if isinstance(tg, ast.Name):
-                        m[tg.id] = n.value.value
+                targets = [tg for tg in n.targets if isinstance(tg, ast.Name)]
+            elif (isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+                  and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)):
+                targets = [n.target]
+            else:
+                continue
+            val = n.value.value
+            for tg in targets:
+                m[f"{stem}.{tg.id}"] = val
+                if tg.id in bare and bare[tg.id] != val:
+                    conflicts.add(tg.id)
+                else:
+                    bare[tg.id] = val
+    for k, v in bare.items():
+        if k not in conflicts:
+            m[k] = v
     return m
 
 
@@ -39,6 +55,14 @@ def _iid(node, consts):
         return node.value
     if isinstance(node, ast.Name):
         return consts.get(node.id, "$" + node.id)
+    if isinstance(node, ast.Attribute):
+        if isinstance(node.value, ast.Name):
+            qual = f"{node.value.id}.{node.attr}"
+            if qual in consts:
+                return consts[qual]
+        if node.attr in consts:
+            return consts[node.attr]
+        return "?" + ast.unparse(node)
     if isinstance(node, ast.JoinedStr):
         return "".join(v.value if isinstance(v, ast.Constant) else "{}" for v in node.values)
     return "?" + ast.unparse(node)

@@ -181,15 +181,34 @@ PYTHON="${PYTHON:-$PARENT/tvofi-claude/.venv/bin/python}"
 [ -x "$PYTHON" ] || { echo "refusing: no interpreter at $PYTHON (set PYTHON)"; exit 2; }
 # orjson is Home Assistant's serializer and optional to the gate, so a box without
 # it measured nothing about the real boundary and said nothing: round 8's
-# s1_finite_boundary.py fell back to a stub on one box only (judge note 1). The
-# pin is Home Assistant's own, read from the hash-pinned typing lock, not carried.
-ORJSON_PIN=$(sed -n 's/^orjson==\([^ ]*\) .*/\1/p' tests/requirements-typing.txt)
-ORJSON_HAVE=$("$PYTHON" -c 'import orjson; print(orjson.__version__)' 2>/dev/null || echo none)
-if [ -z "$ORJSON_PIN" ] || [ "$ORJSON_HAVE" != "$ORJSON_PIN" ]; then
-  REQ=$(mktemp -d "${TMPDIR:-/tmp}/hpo-orjson.XXXXXX")/orjson.txt
-  sed -n '/^orjson==/,/[^\\]$/p' tests/requirements-typing.txt > "$REQ"
-  echo "refusing: $PYTHON has orjson $ORJSON_HAVE, tests/requirements-typing.txt pins ${ORJSON_PIN:-nothing}"
-  echo "  install it hash-pinned, outside the cwd: \"$PYTHON\" -m pip install --require-hashes -r $REQ"
+# s1_finite_boundary.py fell back to a stub on one box only (judge note 1).
+# Home Assistant 2026.12.2+ replaces orjson with meteorjson + meteorjson-orjson
+# (which redirects `import orjson` to meteorjson via its .pth finder); both pins
+# are read from the hash-pinned typing lock, not carried.
+METEORJSON_PIN=$(sed -n 's/^meteorjson==\([^ ]*\) .*/\1/p' tests/requirements-typing.txt)
+METEORJSON_ORJSON_PIN=$(sed -n 's/^meteorjson-orjson==\([^ ]*\) .*/\1/p' tests/requirements-typing.txt)
+ORJSON_HAVE=$("$PYTHON" -I - <<'PY' 2>/dev/null || echo none
+import importlib.metadata as m
+import orjson
+
+name = getattr(orjson, "__name__", None)
+ver = getattr(orjson, "__version__", "unknown")
+if name == "meteorjson":
+    try:
+        shim = m.version("meteorjson-orjson")
+    except m.PackageNotFoundError:
+        shim = "none"
+    print(f"{name} {ver} (meteorjson-orjson {shim})")
+else:
+    print(f"{name or 'unknown'} {ver}")
+PY
+)
+ORJSON_WANT="meteorjson ${METEORJSON_PIN} (meteorjson-orjson ${METEORJSON_ORJSON_PIN})"
+if [ -z "$METEORJSON_PIN" ] || [ -z "$METEORJSON_ORJSON_PIN" ] || [ "$ORJSON_HAVE" != "$ORJSON_WANT" ]; then
+  REQ=$(mktemp -d "${TMPDIR:-/tmp}/hpo-meteorjson.XXXXXX")/meteorjson.txt
+  sed -n '/^meteorjson==/,/[^\\]$/p; /^meteorjson-orjson==/,/[^\\]$/p' tests/requirements-typing.txt > "$REQ"
+  echo "refusing: $PYTHON resolves import orjson to ${ORJSON_HAVE}, tests/requirements-typing.txt pins meteorjson ${METEORJSON_PIN:-nothing} and meteorjson-orjson ${METEORJSON_ORJSON_PIN:-nothing}"
+  echo "  install hash-pinned, outside the cwd: \"$PYTHON\" -m pip install --require-hashes --no-deps -r $REQ"
   exit 2
 fi
 
@@ -308,9 +327,10 @@ for dir in "$EXPORT" $ISOLATED_DIRS; do
 - export (read-only finders): ${EXPORT}
 - worktrees (isolated finders): $(for d in $ISOLATED_DIMS; do printf '%s %s/audit-r%s-%s, ' "$d" "$PARENT" "$ROUND" "$d"; done | sed 's/, $//')
 - python: ${PYTHON} (run from the directory root with PYTHONPATH=tests/hastub)
-- orjson: ${ORJSON_HAVE} in that interpreter (the typing lock's pin). The stub's
-  json_bytes takes orjson whenever it imports and CI's gate job has none, so a
-  gate check on that path may read differently here than on CI.
+- orjson: ${ORJSON_HAVE} in that interpreter (the typing lock's meteorjson
+  drop-in pins). The stub's json_bytes takes orjson whenever it imports and
+  CI's gate job has none, so a gate check on that path may read differently
+  here than on CI.
 - temp root: derive every scratch path from \$TMPDIR (mktemp -d, tempfile.mkdtemp),
   pip download -d / install --target included -- never a literal seat path, never
   the cwd (dev/audit/README.md, the harness contract).

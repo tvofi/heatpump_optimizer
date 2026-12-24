@@ -30,7 +30,7 @@ from .payload import Payload
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
-    from .coordinator import HeatPumpOptimizerCoordinator
+    from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 
 
 def commanded_power_kw(action: Any) -> float | None:
@@ -343,7 +343,7 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
 
     def _pin_identity(
         self,
-        entry: Any,
+        entry: HeatPumpOptimizerConfigEntry,
         key: str,
         translation_key: str | None = None,
         object_id: str | None = None,

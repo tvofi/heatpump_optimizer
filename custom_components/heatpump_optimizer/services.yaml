@@ -471,7 +471,6 @@ assign_entity:
 apply_topology:
   fields:
     layout:
-      required: true
       example: two_tank_4way
       selector:
         text: null

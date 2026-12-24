@@ -511,6 +511,7 @@ for f in tests/*.py tests/*.mjs; do
     # --check and --self-test run in governance's instrument-self-tests.
     throwaway_git.py) continue ;;
     comment_ratchet.py) continue ;;  # an arm of doc_claims.py, which imports and runs it
+    physics_metamorphic.py) continue ;;  # run in a subprocess by features_model.py
     # The shared DOM stub (#101) and the rig around it: imported by
     # card.mjs, setup_qa_render.mjs and card_drift.mjs, never run on
     # their own. node_fs_trace.mjs is the Darwin --import recorder.
@@ -822,12 +823,17 @@ lane_e2e() {
 # machine. stress.py's solve-time guard calibrates against this machine while
 # it runs, and the rest of the suite must not be part of what it measures.
 lane_stress() {
-  # #3885: not on a pull request. CI's fast job names its event in
-  # HPO_CI_EVENT; a pull-request run under a scoped gate skips stress.py by
-  # name, and the push to main (GATE_SCOPE=full) and nightly.yml's `slow`
-  # job run it. A local run sets no event and runs it as before.
+  # #3885, P807: on a pull request under a scoped gate, skip tests/stress.py
+  # unless the diff touches tests/stress.py or tests/stress_budgets.json. An
+  # unreadable diff fails closed and runs it. Push and local runs run it.
   if [ "${HPO_CI_EVENT:-}" = pull_request ] && [ "$GATE_SCOPE" != full ]; then
-    skip tests/stress.py "SKIP: tests/stress.py (pull_request: the push to main and the nightly run it, #3885)"
+    local _stress_base="${GATE_SCOPE_BASE:-origin/main}" _stress_diff
+    if _stress_diff=$(git diff --no-renames --name-only "${_stress_base}...HEAD" 2>/dev/null) \
+        && ! printf '%s\n' "$_stress_diff" | grep -Eq '^tests/(stress\.py|stress_budgets\.json)$'; then
+      skip tests/stress.py "SKIP: tests/stress.py (pull_request: diff does not touch tests/stress.py or tests/stress_budgets.json, #3885/P807)"
+    else
+      run "$PYTHON" tests/stress.py
+    fi
   else
     run "$PYTHON" tests/stress.py
   fi
@@ -894,7 +900,7 @@ done
 for f in tests/*.py tests/*.mjs; do
   base=$(basename "$f")
   case "$base" in
-    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py) continue ;;
+    harness.py|profiles.py|worker_deadlines.py|plants.py|plant_cells.py|throwaway_git.py|comment_ratchet.py|physics_metamorphic.py|dst_checks.py|closure.py|gate_lock.py|lane_skip.py|issue996_count.py|ha_floor.py|dom_stub.mjs|card_rig.mjs|card_browser.mjs|node_fs_trace.mjs|nightly_ha.py|replay.py|nightly_status.py|delivery_status.py|coverage_ratchet.py|mutation_table.py|ci_ratchet.py|host_probe.py|case_select.py|generality_matrix.py) continue ;;
   esac
   # The arch part owes the pair and nothing else; `fast` owes the rest, the
   # pair as its two named skips.

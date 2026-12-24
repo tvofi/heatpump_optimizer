@@ -239,8 +239,10 @@ class AccuracyTracker:
         promise = self.promises.get(day)
         if promise is None:
             return None
-        return {"day": day, **promise, "measured": measured_since(
-            self.samples, datetime.fromisoformat(promise["start"]))}
+        start = stored_instant(promise["start"])
+        if start is None:
+            return None
+        return {"day": day, **promise, "measured": measured_since(self.samples, start)}
 
     # -- lead-time error (T5 #16) --------------------------------------------
 
@@ -521,7 +523,7 @@ class AccuracyTracker:
         if isinstance(raw_pending, list):
             for entry in raw_pending[-512:]:
                 try:
-                    when = datetime.fromisoformat(str(entry[0]))
+                    when = stored_instant(str(entry[0]), naive_zone=None)
                     lead = float(entry[1])
                     predicted = float(entry[2])
                 except (TypeError, ValueError, OverflowError, IndexError, KeyError):
@@ -530,7 +532,7 @@ class AccuracyTracker:
                 # comparison and, because it raises BEFORE pruning, would
                 # brick every subsequent update until the store is hand-
                 # edited. This classmethod is the corruption barrier.
-                if when.tzinfo is None:
+                if when is None or when.tzinfo is None:
                     continue
                 if not np.isfinite(lead) or not np.isfinite(predicted):
                     continue
@@ -623,13 +625,14 @@ def _stored_promise(value: Any) -> dict[str, Any] | None:
     if not isinstance(value, dict):
         return None
     try:
-        start = datetime.fromisoformat(str(value["start"]))
+        raw_start = value["start"]
+        start = stored_instant(raw_start, naive_zone=None) if isinstance(raw_start, str) else None
         step = float(value["step_minutes"])
         room = [float(v) for v in value["room"]]
         cost = [float(v) for v in value["cost"]]
     except (TypeError, ValueError, KeyError, OverflowError):
         return None
-    if (start.tzinfo is None or not (np.isfinite(step) and step > 0)
+    if (start is None or start.tzinfo is None or not (np.isfinite(step) and step > 0)
             or len(room) != len(cost) or len(room) < 2
             or not np.all(np.isfinite(room + cost))):
         return None

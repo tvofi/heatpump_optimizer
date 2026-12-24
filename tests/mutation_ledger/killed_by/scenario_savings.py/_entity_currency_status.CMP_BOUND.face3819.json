@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_entity_currency_status CMP_BOUND face3819",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if f is None or f <= 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if f is None or f < 0.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+}
