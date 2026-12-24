@@ -18,3 +18,4 @@
 1798088919 CKPT ran selftest:round-metrics rc=0 snapshot 66cbbf0a7def
 1798088949 CKPT ran selftest:token-ledger rc=1 snapshot b8b9c33f39f8
 1798088964 CKPT ran selftest:session-yield rc=1 snapshot 50a56b618767
+1798089044 CKPT ran selftest:owner-only-launcher rc=0 snapshot c9dfff2428e2
