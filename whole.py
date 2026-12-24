@@ -45,9 +45,11 @@ CLOSURES = {"derive_closures": r"derive_closures\.sh", "closure-check": r"closur
 #: The words the readers of a record look for (required.py, full_pass.sh), one line for all steps of a kind.
 SAY = {"wave": "wave-script", "selftest": "instrument self-tests", "mutation": "mutation", "coverage": "coverage"}
 ALIAS = {"yaml": "pyyaml"}  # import name -> distribution, where they differ
-COVERAGE = ('export W5P_WORK=$(mktemp -d); if test -f tools/audit/w5-partition/coverage_tree.sh; then tools/audit/w5-partition/coverage_tree.sh fast; '
+#: As the coverage job does it: the folder is W5P_WORK for every later line, and the ratchet's copy lies where its own job puts it.
+COVERAGE = ('mkdir -p "$W5P_WORK" "$RUNNER_TEMP/coverage"; if test -f tools/audit/w5-partition/coverage_tree.sh; then tools/audit/w5-partition/coverage_tree.sh fast; '
             'else tools/coverage/coverage_tree.sh fast; fi || true; test -s "$W5P_WORK/out/coverage.json" || { echo "the instrument produced no coverage.json"; '
-            'tail -n 5 "$W5P_WORK"/out/logs/*.log 2>/dev/null | tail -n 60; exit 1; }')
+            'tail -n 5 "$W5P_WORK"/out/logs/*.log 2>/dev/null | tail -n 60; exit 1; }; '
+            'cp "$W5P_WORK/out/coverage.json" "$RUNNER_TEMP/coverage/coverage.json"')
 
 
 def kind(cmd: str) -> str:
@@ -95,11 +97,24 @@ def failing(log: str) -> tuple[list[str], list[list[str]]]:
     return reds, [[l.strip() for l in lines[j:j + 4]] for j in (mine if not reds else sorted(mine))]
 
 
-def shown(log: str, name: str, most: int = 40) -> list[str]:
-    """For the record: every red script's line, then the FAIL lines; with more than 10 of them without the lines after, and what is cut is counted."""
+def tails(log: str, most: int = 40) -> list[list[str]]:
+    """The last lines of every red script: of its own part of a tests/run.sh log, or of the whole log where no script is named."""
+    lines = [l.rstrip() for l in log.splitlines()]
+    out = []
+    for i, l in enumerate(lines):
+        if m := re.match(r">>> (?:FAILED|ENDED BEFORE ITS SUMMARY): (.*?)(?: \(exit \d+; .*)?$", l):
+            start = next((j for j in range(i, -1, -1) if lines[j] == f"########## {m[1]} ##########"), 0)
+            out.append([f"the last lines of {m[1]}:", *lines[max(start, i - most):i]])
+    return out or [["the last lines:", *lines[-most:]]]
+
+
+def shown(log: str, name: str, most: int = 300) -> list[str]:
+    """For the record: every red script's line, every FAIL line with the 3 after it, and the last 40 lines of each red script, set off by a bar so that
+    no reader takes them for lines of the record. What is cut is counted."""
     reds, blocks = failing(log)
-    out = reds + [l for b in blocks[:most] for l in (b if len(blocks) <= 10 else b[:1])]
-    return [l[:300] for l in out] + ([f"and {len(blocks) - most} more FAIL lines, all in {name}"] if len(blocks) > most else [])
+    out = reds + [l for b in blocks[:most] for l in b]
+    out += [f"and {len(blocks) - most} more FAIL lines, all in {name}"] if len(blocks) > most else []
+    return [l[:300] for l in out] + [l[:300] for t in tails(log) for l in (t[0], *(f"| {x}" for x in t[1:]))]
 
 
 class Test:
@@ -116,7 +131,8 @@ class Test:
         self.beat, self.now = 180.0, {}  # a line that runs is reported every `beat` seconds: {its index: (seconds so far, its last line)}
         self.limit = {"ls-remote": 120, "push": 300, "fetch": 1800}  # seconds: a call to the remote that hangs must not stop the test
         self.child = None
-        self.env = {**os.environ, "PYTHONPATH": "tests/hastub", "RUNNER_TEMP": str(self.tmp / "rt"), "GIT_TERMINAL_PROMPT": "0"}
+        self.inner: dict = {}  # {index of a line: [(script, rc, its log's name)]}: scripts a line ran whose output it keeps in files
+        self.env = {**os.environ, "PYTHONPATH": "tests/hastub", "RUNNER_TEMP": str(self.tmp / "rt"), "W5P_WORK": str(self.tmp / "rt/w5p"), "GIT_TERMINAL_PROMPT": "0"}
         for k in ("FRUGAL_ALLOW_INLINE", "FRUGAL_ALLOW_EXPENSIVE"):
             self.env.pop(k, None)
         (self.tmp / "rt").mkdir()
@@ -250,6 +266,20 @@ class Test:
                 out.append((name, cmd, k))
         self.plan = sorted(out, key=lambda x: RANK[x[2]])
 
+    def nested(self, i: int, k: str) -> None:
+        """coverage_tree.sh prints only each script's exit code and may end with 0 all the same: its red scripts' logs come into the record too."""
+        out = Path(self.env["W5P_WORK"]) / "out"
+        if k != "coverage" or not (out / "scripts.tsv").exists():
+            return
+        self.inner[i] = []
+        for l in (out / "scripts.tsv").read_text(errors="replace").splitlines():
+            script, rc, *_ = [*l.split("\t"), "", ""]
+            if rc.lstrip("-").isdigit() and int(rc):
+                f = out / "logs" / f"{script}.log"
+                name = f"{i:03d}-{re.sub(r'[^A-Za-z0-9.]+', '-', script)}"
+                self.logs[name] = f.read_text(errors="replace") if f.exists() else "the script left no log"
+                self.inner[i].append((script, rc, name))
+
     def part(self, i: int) -> None:
         name, cmd, k = self.plan[i]
         cwd = self.repo
@@ -269,11 +299,13 @@ class Test:
                     so_far = so_far[:so_far.rfind("\n") + 1]  # a line that is not ended may hold half an address, which `clean` does not know
                     last = next((l.strip() for l in reversed(so_far.splitlines()) if l.strip()), "no output yet")
                     self.logs[f"{i:03d}"], self.now = so_far, {i: (int(time.time() - t), self.last(last))}
+                    self.nested(i, k)
                     self.publish()
             self.child, self.now = None, {}
             f.seek(0)
             log = f.read()
         self.logs[f"{i:03d}"] = log
+        self.nested(i, k)
         self.rc[i] = (rc, int(time.time() - t))
         if rc:
             lacks = self.blamed(log, rc)
@@ -320,6 +352,9 @@ class Test:
         for i in self.rc:
             if self.rc[i][0]:
                 L += [f"    {l}" for l in shown(self.logs[f"{i:03d}"], f"logs/{i:03d}.log")]
+        for i, scripts in self.inner.items():
+            for script, rc, name in scripts:
+                L += [f"tests/{script}.py exit={rc} inside {self.plan[i][0]}, logs/{name}.log", *(f"    {l}" for l in shown(self.logs[name], f"logs/{name}.log"))]
         absent = [k for k in ("closures", "coverage", "stress", "mutation") if not any(x[2] == k for x in self.plan)]
         if absent and not re.search(r"-cl\d*$", self.ref):
             L.append(f"NOTE the plan names no {', no '.join(absent)}: ask another record or GitHub for these")
@@ -439,7 +474,7 @@ def self_test() -> int:
         (d / "pip.sh").write_text(f"mkdir -p {site}/hpoplanted-1.0.dist-info && echo > {site}/hpoplanted.py && printf 'Metadata-Version: 2.1\\nName: hpoplanted\\nVersion: 1.0\\n' "
                                   f"> {site}/hpoplanted-1.0.dist-info/METADATA && echo \"$@\" > {d}/pip.args\n")
         global COVERAGE
-        real, COVERAGE = COVERAGE, "python3 -c 'import hpoplanted'"
+        measuring, COVERAGE = COVERAGE, "python3 -c 'import hpoplanted'"
         n = 0
 
         def go(plan, pip="none.sh"):
@@ -591,7 +626,7 @@ def self_test() -> int:
         real = [head_("x"), "  FAIL the real one  [got 1]", "  ok   a", "  ok   b", "  ok   c", "  ok   d", "1 of 9 FEATURE CHECKS FAILED", red("x")]
         rc, r = suite(*passing, *real)
         check("the failing check of a suite is printed with the 3 lines after it, a passing script's planted FAIL is not",
-              rc == 1 and red("x") in r and re.search(r"    FAIL the real one  \[got 1\]\n    ok   a\n    ok   b\n    ok   c\n", r) and "ok   d" not in r
+              rc == 1 and red("x") in r and re.search(r"    FAIL the real one  \[got 1\]\n    ok   a\n    ok   b\n    ok   c\n    the last lines of python3 tests/x\.py:\n", r) and "    |   ok   d\n" in r
               and "planted by a passing" not in r and "REASON: suite rc=1: FAIL the real one" in r, r)
         ended = ">>> ENDED BEFORE ITS SUMMARY: python3 tests/e.py (exit 3; last line reached:   ok   early)"
         rc, r = suite(*passing, *real, head_("e"), "  FAIL the early one", "  ok   early", ended)
@@ -603,8 +638,27 @@ def self_test() -> int:
         rc, r = suite("  FAIL first", "ALL 3 pins PASSED", "  FAIL last", "2 of 9 CHECKS FAILED")
         check("without run.sh's lines every FAIL line stays, the last script's first", "FAIL first" in r and "REASON: suite rc=1: FAIL last" in r, r)
         rc, r = suite(head_("m"), *(x for k in range(52) for x in (f"  FAIL no {k}.", "  ok   between")), red("m"))
-        check("many failures: the lines after them go first, and what is cut is counted",
-              all(f"FAIL no {k}." in r for k in range(40)) and "ok   between" not in r and "and 12 more FAIL lines, all in logs/000.log" in r and red("m") in r, r)
+        check("many failures: each with the lines after it", all(re.search(rf"    FAIL no {k}\.\n    ok   between\n", r) for k in range(52)) and red("m") in r, r)
+        rc, r = suite(head_("m"), *(f"  FAIL no {k}." for k in range(312)), red("m"))
+        check("what is cut is counted", "and 12 more FAIL lines, all in logs/000.log" in r, r)
+        rc, r = suite(*(f"  ok   {k}." for k in range(60)), "VERDICT: PASS", "it just stopped")
+        check("a red script without any FAIL line: its last 40 lines, and none reads as a line of the record",
+              "    | it just stopped\n" in r and "|   ok   22.\n" in r and "ok   21." not in r and len(re.findall(r"(?m)^\s*VERDICT:", r)) == 1, r)
+        was, COVERAGE = COVERAGE, measuring
+        (d / "work/tools/coverage").mkdir(parents=True, exist_ok=True)
+        (d / "work/tools/coverage/coverage_tree.sh").write_text(
+            "#!/bin/bash\nmkdir -p $W5P_WORK/out/logs; cd $W5P_WORK/out\nprintf '  FAIL the hidden one\\n  got 7\\n1 of 2 CHECKS FAILED\\n' > logs/bad.log; echo fine > logs/good.log\n"
+            "printf 'bad\\t1\\t3\\ngood\\t0\\t3\\n' > scripts.tsv; echo 'ran tests/bad.py exit=1 wall=3s'; echo '{\"n\": 1}' > coverage.json\n")
+        (d / "work/tools/coverage/coverage_tree.sh").chmod(0o755)
+        t = Test(d / "work", "ciproxy/cov", head, '@coverage\ncoverage-ratchet :: : tests/coverage_ratchet.py; grep -q n "$RUNNER_TEMP/coverage/coverage.json" && grep -q n "$W5P_WORK/out/coverage.json"', ["true"])
+        t.checkout, t.ensure = lambda *a: True, lambda: None  # the stub is no part of the tested commit
+        rc = t.run("refs/heads/handoff/x")
+        r = g("show", "ciproxy/cov:RESULT.md", c=d / "origin.git")
+        log = g("show", "ciproxy/cov:logs/001-bad.log", c=d / "origin.git")
+        check("a script that is red inside the coverage step is named with its FAIL line, its last lines and its log, the green one is not",
+              "tests/bad.py exit=1 inside coverage" in r and "    FAIL the hidden one\n    got 7\n" in r and "    | 1 of 2 CHECKS FAILED" in r and "tests/good.py" not in r and "got 7" in log, r)
+        check("the ratchet finds the coverage the step before it measured", re.search(r"(?m)^coverage-ratchet rc=0 ", r), r)
+        COVERAGE = was
         rc, r = go("env :: test \"$ENVPP\" = tests/hastub", "pip.sh")
         check("PYTHONPATH is CI's tests/hastub alone", re.search(r"(?m)^env rc=0 ", r), r)
         rc, r = go("mail :: echo 'FAIL " + " ".join(plain) + "'; exit 1", "pip.sh")
@@ -639,7 +693,7 @@ def self_test() -> int:
         rc = t.run("refs/heads/handoff/y")
         r = g("show", "ciproxy/c:RESULT.md", c=d / "origin.git")
         check("a conflict with main names the files, INCOMPLETE", rc == 3 and "CONFLICT with main in: kept" in r and r.endswith("VERDICT: INCOMPLETE"), r)
-        COVERAGE = real
+        COVERAGE = measuring
     print("SELF-TEST", "FAIL" if bad else "PASS")
     return 1 if bad else 0
 
