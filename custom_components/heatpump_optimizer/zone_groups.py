@@ -147,7 +147,6 @@ def _adjacency(value: Any) -> tuple[tuple[str, float], ...]:
 
 
 def _read_numbers(item: Mapping[str, Any]) -> dict[str, float]:
-    """The numeric fields ``item`` stores, each inside its own range."""
     read = {key: _number(item, key) for key in (*_POSITIVE, *_NOT_NEGATIVE) if key in item}
     read.update({key: _number(item, key) for key in _COMFORT if item.get(key) is not None})
     for key in _POSITIVE:
@@ -184,7 +183,6 @@ def _read_group(item: Mapping[str, Any]) -> ZoneGroupSpec:
 
 
 def _check_group(group: ZoneGroupSpec) -> None:
-    """The rules between one group's own fields."""
     slab = group.emitter_kind == "slab"
     for key, value in (
         ("slab_mass_kwh_per_k", group.slab_mass_kwh_per_k), ("slab_transfer_kw_per_k", group.slab_transfer_kw_per_k),
@@ -261,7 +259,6 @@ def _check_house(groups: Sequence[ZoneGroupSpec]) -> None:
         raise ValueError("a room is in two groups, or in one twice")
     if len(rooms) > ZONE_GROUPS_MAX:
         raise ValueError(f"more than {ZONE_GROUPS_MAX} rooms")
-    # A share is a relative weight: its part of the sum over the groups.
     for key, total in (
         ("ua_share", sum(group.ua_share for group in groups)),
         ("emitter_share", sum(group.emitter_share for group in groups)),
@@ -370,7 +367,6 @@ class ZoneArrays:
 
     @property
     def c_node(self) -> np.ndarray:
-        """The mass each group's emitter heats: its slab, or its air."""
         return np.where(self.is_slab, self.c_slab, self.c_air)
 
     def node(self, air: np.ndarray, slab: np.ndarray) -> np.ndarray:

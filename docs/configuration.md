@@ -1095,7 +1095,8 @@ writes, at every 15-minute plan step:
   entity's maximum: on a 5 °C step a 62 °C cycle writes 60 °C. Because the
   optimizer writes the cycle's temperature itself, the "set-point below the
   disinfection temperature" notice does not fire on any hot water set-point
-  the optimizer wrote; it still fires on a value set by anybody else, and,
+  the optimizer wrote (a separate notice says when the entity's maximum is
+  under the disinfection temperature); it still fires on a value set by anybody else, and,
   with *Control* off, on the pump's own set-point.
 - **The pump's start hysteresis, if you name it.** *Hot water start hysteresis*
   (K): the pump starts a charge only once the tank is below its target less
@@ -1593,7 +1594,7 @@ opt-in learners are on **Advanced learning features**.
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
-| Main fuse size | 0 A | 0–125 | From your grid contract. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
+| Main fuse size | 0 A | 0–125 | From your grid contract. Entering it caps nothing by itself: switch on *Keep the plan under the main fuse* below to hold the plan under it. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
 | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
 | Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold: `floor_breach_c` on the plan sensor is the worst planned shortfall, `floor_breach_causes` the limits behind it, and past 0.5 °C a repair notice names them. All three are given only in the Auto and Economy modes, the ones that plan. Quiet Off windows and a pump mode that blocks heating report the same way, for the hot water too. On an on/off compressor whose minimum power is above the cap, the plan keeps the pump off at those steps and reports the shortfall the same way. |
 | Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
@@ -1883,18 +1884,20 @@ refused the same way: the per-floor thermal masses, the inter-zone transfer and 
 still run one zone with them, and the whole-house thermal mass or heat loss on
 an entry running two zones. The three quiet-window fields (`quiet_silent_windows`,
 `quiet_off_windows`, `silent_mode_power_fraction`) are configuration rather
-than physics: they are stored and take effect on the next solve, with the
-same overlap refusals `apply_schedule` applies. The ranges below are the
+than physics: they are stored and take effect on the next solve. Naming them
+or `dhw_windows` is refused where an off window, given or stored, would overlap
+a hot-water window, the same rule `apply_schedule`, `simulate_plan` and the
+**Hot water** options page apply. An entry without hot water has no such window. The ranges below are the
 physics bounds rather than the UI's convenience sliders, so several are wider
 than the options pages allow — an automation calling with a zero thermal mass
 would otherwise divide by zero inside the model:
 
 - **House and slab:** `house_thermal_mass` and `slab_thermal_mass` (each
-  0.01–200), `house_heat_loss_coefficient` (0.01–10), `slab_heat_transfer`
+  0.1–200), `house_heat_loss_coefficient` (0.01–10), `slab_heat_transfer`
   (0.01–50).
 - **Heat pump:** `heat_pump_cop_nominal` (1.0–8.0).
 - **Two zones:** `upper_floor_thermal_mass`, `lower_floor_thermal_mass`
-  (0.01–200), `inter_zone_heat_transfer` (0.01–50), `radiator_power_fraction`
+  (0.1–200), `inter_zone_heat_transfer` (0.01–50), `radiator_power_fraction`
   (0–1).
 - **Solar:** `window_area` (0.01–500), `solar_heat_gain_coefficient` (0–1).
 - **Hot water:** `dhw_tank_volume` (0.01–2000), `dhw_setpoint` (30–75),
@@ -1981,7 +1984,8 @@ only the key.
 
 **`apply_manual_plan`** pins exact run slots. `space_slots` and `dhw_slots` are
 lists of `{start, end}` ISO datetimes; an empty list means *forced off* for that
-channel, and omitting one leaves it automatic. `expires_at` defaults to 20 hours
+channel, and omitting one leaves it automatic. Slots in `dhw_slots`
+are refused where an entry has no hot water, as `set_boost` refuses a boost there. `expires_at` defaults to 20 hours
 from now and must be in the future. Slots are validated in full before any
 coordinator is touched, so a rejected call leaves an existing pin untouched.
 Safety still wins: a forced-off slot is released if the house or the tank would

@@ -232,7 +232,7 @@ def _valved_flows(
         p, node, (buffer, modelled), step.flow_set, charge, step.ext, dt, step.source, emitter_factor=emitter_factor)
     drawn, loss = sum_groups(got.stores), buffer_loss_kw(p, buffer)
     wood_refused: Any = 0.0
-    joined = None  # what crosses between joined tanks, kW
+    joined = None
     if modelled is None:
         rate = (charge - drawn - loss) / c_buf
     else:
@@ -287,7 +287,7 @@ def simulate_nzone(
     sky = _horizon(model, zones, weather, n, hours)
 
     throttled = mixing_valve.is_throttling(p.mixing_valve_mode)
-    two_tank = two_tank_active(p, start)  # of a throttled layout only
+    two_tank = two_tank_active(p, start)
     lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
     curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
@@ -381,11 +381,10 @@ def step_legacy_two_zone(
     outdoor_temp, solar_radiation, hour_of_day, room_heat_kw = air
     u_upper, u_lower = zone_loss_kw_k
     p = model.params
-    throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES  # inlined as in the single-zone step
+    throttled = p.mixing_valve_mode in mixing_valve.THROTTLING_MODES
     # Without a real wood temperature (a stale probe) the step is the single tank's to the bit, free heat and all (#40).
     wood_temp = state.wood_tank_temperature
     two_tank = throttled and two_tank_active(p, state)
-    # When the wood tank is modelled the free heat charges that tank instead (below), never this sum.
     thermal_power = pump_heat_kw + (0.0 if two_tank else ext)
     if throttled and buffer_exo_kw:
         thermal_power += buffer_exo_kw
@@ -403,7 +402,6 @@ def step_legacy_two_zone(
 
     q_buf_loss = buffer_loss_kw(p, T_buf)
 
-    # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
     src_rad = src_floor = refused = 0.0
     if throttled:
         flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower), room_heat_kw)
@@ -450,7 +448,6 @@ def step_legacy_two_zone(
     if throttled:
         dT_buf, model._step_buffer_refused = map(float, tank_charge_rate(
             p, dT_buf, pump_heat_kw, T_buf, C_buf, dt_hours, q_x))
-    # The tank paid its share above; the zones get the source's too.
     model._step_source_kw = src_rad + src_floor
 
     dT_upper, dT_lower, dT_slab = model._two_zone_rates(

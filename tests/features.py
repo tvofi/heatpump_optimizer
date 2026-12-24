@@ -1433,9 +1433,9 @@ _r9f13_press_no_cover = _r9f13_press(None, failed_key="tibber_fetch_failed")
 _r9f13_press_cycle_failed = _r9f13_press(None, failed_key="update_failed")
 R.check(
     "D17-s3-01: a refresh failed on prices that cover no step is the no-prices "
-    "refusal, any other failed refresh the solve-failed one; neither solved",
+    "refusal, any other failed refresh the one that blames no solve (D6-s8-01); neither solved",
     _r9f13_press_no_cover == ("run_optimization_no_prices", 0, 1)
-    and _r9f13_press_cycle_failed == ("run_optimization_solve_failed", 0, 1),
+    and _r9f13_press_cycle_failed == ("run_optimization_refresh_failed", 0, 1),
     f"no cover {_r9f13_press_no_cover}, other {_r9f13_press_cycle_failed}",
 )
 _r9f13_press_fixed = _r9f13_press(None, mode=_r9f13_const.MODE_COMFORT)
@@ -15557,13 +15557,13 @@ R.check(
     f"stores moved {sorted(k for k, v in _fr_nu_disk[0].items() if _fr_unstamped(_fr_nu_disk[1].get(k)) != _fr_unstamped(v))}",
 )
 _fr_nu_c.hass.config_entries.async_unload = _fr_nu_mgr.async_unload
-_fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
-R.check(
-    "a refused unload refuses the undo too, and the earlier reset's undo point stays the undo point",
-    _fr_nu_undo is False and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
-    and _fr_nu_mgr.set_up == [],
-    f"undo {_fr_nu_undo}",
-)
+try:
+    _fr_nu_undo = _aio.run(_fr_nu_c.async_restore_learned_snapshot())
+except Exception as _fr_nu_err:  # noqa: BLE001 - the refusal is the reading
+    _fr_nu_undo = getattr(_fr_nu_err, "translation_key", repr(_fr_nu_err))
+R.check("a refused unload refuses the undo too, saying so and not that no snapshot qualifies, and the earlier reset's undo point stays",
+        _fr_nu_undo == "restore_learned_snapshot_undo_refused" and "before_reset" in _fr_nu_c._snapshot_ring.snapshots[-1]
+        and _fr_nu_mgr.set_up == [], f"undo {_fr_nu_undo}")
 # Once a weekly snapshot is newer, the restore is the ordinary one again.
 _fr_w_before, _fr_w_entry, _, _ = _fr_case("learners", "fr_weekly")
 _fr_w_ring = _fr_w_entry.runtime_data._snapshot_ring
@@ -23742,8 +23742,8 @@ for _ in range(CAPACITY_MIN_SAMPLES + 2):
     _c17._fold_capacity_envelope(2.0)  # 8 kW thermal delivered
 _bucket = int(np.floor(-10.0 / 3.0))
 R.check(
-    "the envelope remembers the most heat the bucket has delivered",
-    abs(_c17._capacity_envelope[_bucket][0] - 8.0) < 1e-6
+    "the envelope remembers the most heat the bucket has delivered, held at its floor temperature",
+    abs(_c17._capacity_envelope[_bucket][0] - 8.0 * _c17._thermal_model.compute_cop(-12.0) / _c17._thermal_model.compute_cop(-10.0)) < 1e-6
     and _c17._capacity_envelope[_bucket][1] == CAPACITY_MIN_SAMPLES + 2,
 )
 _caps17 = _c17._capacity_caps(np.array([-10.0, -10.0, 15.0]))
@@ -31281,26 +31281,19 @@ def _error_count(records):
 # HTTP 500 for five polls: 0 integration ERRORs before UpdateFailed (#4468),
 # five outage cycles, then a recovery that reports the true length.
 _c500 = _outage_cycle_coord()
-_c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
-R.check(
-    "five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
-    _error_count(_c500_records) == 0,
-    f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}",
-)
-R.check(
-    "five HTTP-500 polls count five outage cycles, not ten (#216)",
-    _c500._tibber_outage_cycles == 5,
-    f"cycles: {_c500._tibber_outage_cycles}",
-)
-_c500_recovery = _asyncio.run(_drive_outage_polls(_c500, [_TIBBER_OK_PAIR]))
+_dtu_pf.freeze(datetime(2026, 9, 2, 0, 30, tzinfo=timezone.utc))
+try:
+    _c500_records = _asyncio.run(_drive_outage_polls(_c500, [(500, None)] * 5))
+    R.check("five HTTP-500 polls log 0 ERROR before UpdateFailed (#216, #4468)",
+            _error_count(_c500_records) == 0, f"ERROR records: {_error_count(_c500_records)} of {len(_c500_records)}")
+    R.check("five HTTP-500 polls count five outage cycles, not ten (#216)",
+            _c500._tibber_outage_cycles == 5, f"cycles: {_c500._tibber_outage_cycles}")
+    _c500_recovery = _asyncio.run(_drive_outage_polls(_c500, [_TIBBER_OK_PAIR]))
+finally: _dtu_pf.freeze(None)
 _c500_infos = [m for lvl, m in _c500_recovery if lvl == _logging.INFO]
-R.check(
-    "recovery after five failures reports 'after 5 failed cycle(s)' once (#216)",
-    len(_c500_infos) == 1
-    and "recovered after 5 failed cycle(s)" in _c500_infos[0]
-    and _c500._tibber_outage_cycles == 0,
-    f"INFO records: {_c500_infos}",
-)
+R.check("recovery after five failures reports 'after 5 failed cycle(s)' once (#216)",
+        len(_c500_infos) == 1 and "recovered after 5 failed cycle(s)" in _c500_infos[0]
+        and _c500._tibber_outage_cycles == 0, f"INFO records: {_c500_infos}")
 
 # The first-refresh path has its own wrapper with the same rule: no integration
 # ERROR before UpdateFailed reaches Home Assistant.
@@ -42574,7 +42567,7 @@ _ET_KEYS = {
     "set_thermal_params_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "set_thermal_params_house_field_two_zone": {"field"},
     "set_thermal_params_zone_field_one_zone": {"field"},
-    "assign_entity_missing": {"entity_id"},
+    "assign_entity_missing": {"entity_id"}, "assign_entity_shared": {"entity_id", "key"}, "manual_plan_no_hot_water": {"entry_ids"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
@@ -42598,12 +42591,12 @@ _ET_KEYS = {
     # D10-s1-02: the system-identification press's refusals; one key per sysid.ARM_REFUSAL_KEYS cause, its text's fields.
     "system_identification_disabled": {"entry_ids"},
     **{f"system_identification_not_armed_{k}": {"entry_ids", *_et_re.findall(r"\{(\w+)\}", _r9f41_sysid._ARM_CAUSE_TEXT[k])} for k in _r9f41_sysid.ARM_REFUSAL_KEYS},
-    "run_optimization_solve_failed": {"entry_ids"},
+    **{f"run_optimization_{k}": {"entry_ids"} for k in ("solve_failed", "sign_in_refused", "refresh_failed")},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
     "simulate_plan_invalid_wood_slots": {"entry_ids"}, "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
     "simulate_plan_failed": {"entry_ids"}, "diagnose_interval_failed": {"entry_ids"},
-    "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
+    "restore_learned_snapshot_undo_refused": {"entry_id"}, "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
@@ -42824,7 +42817,7 @@ _et_check(
 )
 _et_quiet_hass = FakeHass()
 _seed_prices(_et_quiet_hass)
-_et_quiet_entry = FakeEntry(data=_LC_DATA)
+_et_quiet_entry = FakeEntry(data={**_LC_DATA, "dhw_enabled": True})
 _asyncio.run(_ha_setup_entry(_integ, _et_quiet_hass, _et_quiet_entry))
 _et_check(
     "apply_schedule whose off window overlaps the hot-water windows the same call stores raises a translatable error",
@@ -64291,7 +64284,7 @@ _p8_live = _Coord(
         }
     ),
 )
-_asyncio.run(_p8_live._fetch_tibber_prices())
+_dtu_pf.freeze(datetime(2026, 11, 3, 12, 0, tzinfo=UTC)); _asyncio.run(_p8_live._fetch_tibber_prices()); _dtu_pf.freeze(None)
 _p8_raised = _p8_unit_issues(_p8_hass)
 R.check(
     "an unparseable price unit raises one repair notice naming the entity and unit",
@@ -64301,7 +64294,7 @@ R.check(
     f"got {_p8_raised!r}",
 )
 _p8_hass.states.set("sensor.nordpool", _p8_price_state("SEK/kWh", 1.0))
-_asyncio.run(_p8_live._fetch_tibber_prices())
+_dtu_pf.freeze(datetime(2026, 11, 3, 12, 0, tzinfo=UTC)); _asyncio.run(_p8_live._fetch_tibber_prices()); _dtu_pf.freeze(None)
 R.check(
     "and it clears once the unit is one the reader understands",
     _p8_unit_issues(_p8_hass) == [],
@@ -71414,7 +71407,7 @@ _p3_cc_caps = _p3_cc._capacity_caps(np.array([1.0, 1.0]), _p3_cc_hum)
 
 
 def _p3_cap_at(h):
-    cop = _p3_cc._thermal_model.compute_cop(1.0, humidity=h)
+    cop = _p3_cc._thermal_model.compute_cop(0.0, humidity=h)  # the bucket's floor (#4653)
     return float(np.clip(8.0 / cop, _P3_CAP_FLOOR * _p3_pmax, _p3_pmax))
 
 
@@ -85217,7 +85210,7 @@ _df_missing = {
 }
 _df_space_hass = _df_strict_hass({"number.space": FakeState("unavailable")})
 _df_sc.evaluate(_DfNS(
-    hass=_df_space_hass,
+    hass=_df_space_hass, entry=_DfNS(entry_id="df"),
     effective_config={"space_setpoint_entity": "number.space"},
     thermal_params=_r9f12_tp(dhw_min_temp=45.0, dhw_legionella_enabled=False,
                              dhw_legionella_temp=60.0),
@@ -85587,9 +85580,12 @@ async def _fd_fetch(coord, body):
 
 _fd_session_getter = _fd_cm.async_get_clientsession
 _fd_tib = _fd_coord()
-_fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
-_fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices),
-                _fd_tib._tibber_outage_cycles]
+_fd_dt.freeze(_fd_mid + timedelta(hours=1))
+try:
+    _fd_tib_run = [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body(_fd_good))), len(_fd_tib._prices)]
+    _fd_dt.freeze(_fd_mid + timedelta(hours=26))  # past 96 rows' coverage so empty days cannot bridge
+    _fd_tib_run += [_fd_asyncio.run(_fd_fetch(_fd_tib, _fd_body([]))), len(_fd_tib._prices), _fd_tib._tibber_outage_cycles]
+finally: _fd_dt.freeze(None)
 _fd_cm.async_get_clientsession = _fd_session_getter
 R.check(
     "#2233: an HTTP 200 with empty days fails the fetch and keeps the 96 held rows; "
@@ -87452,15 +87448,15 @@ def _tp_env(power, heat_kw, seed=None):
     return c._capacity_envelope.get(_tp_bucket)
 
 
+_tp_held = 6.5 * (lambda m: m.compute_cop(-12.0) / m.compute_cop(-10.0))(_t2_coord()._thermal_model)  # floor (#4653)
 R.check(
     "a measured partial-load heat seeds or raises its bucket, never counts and "
     "never lowers it (null control: the same interval unmetered is censored)",
-    _tp_env(2.0, 6.5) == [6.5, 0]
-    and _tp_env(2.0, 6.5, seed=[5.0, 7]) == [6.5, 7]
+    abs(_tp_env(2.0, 6.5)[0] - _tp_held) < 1e-9 and _tp_env(2.0, 6.5)[1] == 0 and 5.0 < _tp_held < 6.5
+    and [round(v, 9) for v in _tp_env(2.0, 6.5, seed=[5.0, 7])] == [round(_tp_held, 9), 7]
     and _tp_env(2.0, 3.0, seed=[5.0, 7]) == [5.0, 7]
     and _tp_env(2.0, None) is None,
-    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} "
-    f"{_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
+    f"{_tp_env(2.0, 6.5)} {_tp_env(2.0, 6.5, seed=[5.0, 7])} {_tp_env(2.0, 3.0, seed=[5.0, 7])} {_tp_env(2.0, None)}",
 )
 _tp_edge = _tp_env(4.75, None, seed=[12.0, 3])
 R.check(
@@ -91358,7 +91354,7 @@ async def _cg_episode():
     hass, coord = _cg_coord("Cooling")
     made = []
     real = _cg_issues.create_issue
-    _cg_issues.create_issue = lambda h, d, i, **k: (made.append(i), real(h, d, i, **k))[1]
+    _cg_issues.create_issue = lambda h, d, i, *a, **k: (made.append(i), real(h, d, i, *a, **k))[1]
     try:
         seen = []
         for minute in (0, 1):
