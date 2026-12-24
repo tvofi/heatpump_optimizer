@@ -1673,7 +1673,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-fix-4854-rebuild3-a",
-    "commit": "bd5117ce666415f8c24a7d0e7f935cf86ccf7a31",
+    "commit": "f57c260316474246dc3d79bd803565bd04a9ed3b",
     "last_step": null,
     "next_step": "re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016)",
@@ -10269,7 +10269,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r12-fix-plant-shape-f-p2",
-    "commit": null,
+    "commit": "a12036a4965d6cb2f15d2b089ba67ef10de42259",
     "last_step": null,
     "next_step": "dispatch fixer.md",
     "pr": 4908,
