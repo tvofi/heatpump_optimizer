@@ -13,3 +13,12 @@ mutation rc=0 seconds=10
 VERDICT: PASS
 mutation-summary:
     |   524 unpinned site(s) of 11287 candidate sites, 536 at the ratchet base dc1c212439389e7d4ab7e29e49026b847fb2b64c; the ledger agrees with the deterministic inventory
+
+mutation (full lines as tests/mutation_table.py printed them, run not --self-test):
+    |   524 unpinned site(s) of 11287 candidate sites, 536 at the ratchet base dc1c212439389e7d4ab7e29e49026b847fb2b64c; the ledger agrees with the deterministic inventory
+    | MUTATION TABLE -- scope changed: 37 production file(s) whose code this diff adds or modifies
+    |   no mutant is both generatable and drivable
+    | MUTATION TABLE PASSED (empty pool)
+    | note: the pool was empty (no mutant both generatable and drivable), so this mutation check exercised no mutant; the table prints no added-site or stale-ledger-row count
+fold-ledger check of the merged tree: rc=0 (fold_ledger.py check)
+wave-02 log contains 4 lines reading 'FAIL (probe, expected)' from deliberate probes inside a passing run (310 passed, 0 failed); rc=0, not counted as failure
