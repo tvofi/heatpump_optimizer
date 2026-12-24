@@ -57,3 +57,4 @@
 1798107613 HB alive
 1798107615 CKPT main d38f3c78 merged (driverless conflict), 52 stale pins dropped, s4 cap paid by prose; no red predicted; last scripts at the head, then the push snapshot 8629f98ced77
 1798108217 HB alive
+1798108807 CKPT last suite at 7e5bcd0e: 2 scripts still running. FYI for solver-tank-credit r2: dev/audit/harnesses/duty_switch_seeded_descent.py (tank-credit's file) fails main's new harness contract from #4888 (unexempted: pin), red in tests/harness_headers.py once main is merged; not edited here snapshot 425c679f3a42
