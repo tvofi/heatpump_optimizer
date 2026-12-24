@@ -73,7 +73,8 @@ def build_step_operators(zones: ZoneArrays, u_eff: np.ndarray, dt_hours: float) 
 
     Eliminating each slab from its own balance leaves one ``K`` by ``K`` system
     in the air. Its matrix is symmetric, no entry off its diagonal is positive,
-    and each row sums to the group's mass and losses, above 0. So its inverse
+    and each row sums to the group's mass, its loss and its
+    slab's transfer, above 0. So its inverse
     has no negative entry, which is what makes the step monotone.
     """
     held = np.where(zones.is_slab, zones.c_slab + dt_hours * zones.k_slab, 1.0)
@@ -107,7 +108,7 @@ def step_air_slab(
 def nzone_substeps(p: ThermalParameters, zones: ZoneArrays, dt_hours: float, two_tank: bool) -> int:
     """Sub-steps that keep the explicit draw through a valve monotone, 1 without one.
 
-    Each circuit's conductance over the mass it heats, and all of them over the
+    Each circuit's conductance over the mass it heats, and all of them over each
     tank they draw from, times the sub-step stay within ``EULER_MONOTONE_MAX_RATIO``. Joined
     tanks add the rate at which the pump's flow evens them out, at its nominal
     heat. The air and the slabs add nothing: their step is implicit.
@@ -205,8 +206,8 @@ def _unvalved_flows(
     p: ThermalParameters, zones: ZoneArrays, limits: tuple[float, float, float] | None, node: np.ndarray,
     buffer: np.ndarray, wood: np.ndarray | None, pump_kw: np.ndarray, step: _Step, dt: float,
 ) -> _Flows:
-    """The plant without a valve: the pump's heat reaches the circuits by their
-    shares, less what a circuit cannot pass at the hottest flow, and the tank
+    """The plant without a valve: the pump's heat and the free hydronic heat
+    reach the circuits by their shares, less what a circuit cannot pass at the hottest flow, and the tank
     only stands and cools. ``limits`` is ``None`` for a metered step, whose heat did arrive."""
     q = zones.emitter_share * (pump_kw + step.ext)[:, None]
     stood = buffer - buffer_loss_kw(p, buffer) / buffer_capacity(p) * dt
@@ -261,8 +262,8 @@ def _free_heat(
     part of it from rooms' own sources, ``None`` without one.
 
     Sun splits by the groups' solar shares and occupancy by area. A room source
-    given per group is that group's; one given for the two floors of a house with
-    another number of groups is their sum, by area."""
+    given per group is that group's; one with another number of columns, the two
+    floors', is their sum, by area."""
     gains = [model.internal_gains_at(None if hours is None else hours[i]) for i in range(len(sun))]
     free = (np.array([model.compute_solar_gain(s) for s in sun])[:, None] * zones.solar_share
             + np.array(gains)[:, None] * zones.area_share)

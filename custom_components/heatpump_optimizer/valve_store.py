@@ -423,7 +423,7 @@ def valve_top_equilibrium(
     the valve drawing at the curve's top (``valve_top_draw``): the floors
     apart, radiators above, slab-fed floor below -- the warmest steady state
     the valve lets through. ``None`` where a circuit's top sits at or below
-    the zone it heats, which draws nothing there.
+    what that heats in the solution, which draws nothing there.
 
     With each zone below its circuit's top the plant's rates
     (``_two_zone_rates``) are affine in the three zone temperatures, so one
