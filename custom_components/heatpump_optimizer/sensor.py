@@ -51,7 +51,8 @@ from .entity import effective_outdoor, payload_number, zone_setpoint_attributes
 from .entity import ECL110_COMMAND_SLOTS, ECL110_TOPIC_SLOTS, published_displace
 from .entity import PayloadFlagMixin, dhw_split_attributes
 from .entry_config import EntryConfig
-from .payload import Payload
+from . import plan_rows
+from .payload import Payload, PlanHorizon
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
 from .thermal_model import dhw_enabled_from_config, feedback_gaps
@@ -1032,15 +1033,15 @@ class ScheduleSensor(HeatPumpOptimizerSensorBase):
     @property
     def native_value(self) -> str | None:
         if self.coordinator.data:
-            schedule = self.coordinator.data.get("schedule", [])
-            return f"{len(schedule)} steps" if schedule else "no schedule"
+            steps = plan_rows.horizon_of(self.coordinator.data).get("schedule_steps")
+            return f"{steps} steps" if steps else "no schedule"
         return "no schedule"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         if self.coordinator.data:
             return {
-                "schedule": self.coordinator.data.get("schedule", []),
+                "schedule": plan_rows.schedule_rows(plan_rows.horizon_of(self.coordinator.data)),
             }
         return {}
 
@@ -1066,7 +1067,7 @@ class ScheduleStepsSensor(HeatPumpOptimizerSensorBase):
     def native_value(self) -> int | None:
         if self.coordinator.data is None:
             return None
-        return len(self.coordinator.data.get("schedule") or [])
+        return plan_rows.horizon_of(self.coordinator.data).get("schedule_steps", 0)
 
 
 # ---------------------------------------------------------------------------
@@ -1292,8 +1293,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
     @property
     def native_value(self) -> str | None:
         if self.coordinator.data:
-            schedule = self.coordinator.data.get("dhw_schedule", [])
-            if schedule:
+            if any(p is not None for p in plan_rows.horizon_of(self.coordinator.data).get("dhw_power", ())):
                 # #1644 (D8-s1-02): a period is one of the plan's own slots
                 # (plan_slots.plan_slots, merged on channel_heating_steps),
                 # so this count is DHW Heating Plan's slot count. The
@@ -1315,7 +1315,7 @@ class DHWScheduleSensor(_DHWEntityMixin, HeatPumpOptimizerSensorBase):
             data = self.coordinator.data
             info = data.get("predictive_info", {})
             return {
-                "dhw_schedule": data.get("dhw_schedule", []),
+                "dhw_schedule": plan_rows.dhw_schedule_rows(plan_rows.horizon_of(data)),
                 "dhw_windows": data.get("dhw_windows"),
                 "dhw_schedule_enabled": data.get("dhw_schedule_enabled"),
                 "dhw_in_demand_window": data.get("dhw_in_demand_window"),
@@ -1482,9 +1482,9 @@ def _dhw_min_ceiling(setpoint: Any) -> float | None:
     return None if value is None else round(value - DHW_MIN_TEMP_SETPOINT_MARGIN, 1)
 
 
-def _next_slot_start(plan: dict[str, Any], slots: list[Any]) -> str | None:
+def _next_slot_start(horizon: PlanHorizon, slots: list[Any]) -> str | None:
     """The slot after one opening the plan at its first step: a plan fact, never the action's ``active_now``."""
-    opens = bool(slots) and slots[0].get("start") == (plan.get("forecast") or [{}])[0].get("t")
+    opens = bool(slots) and horizon.get("t", [])[:1] == [slots[0].get("start")]
     return slots[1 if opens else 0].get("start") if len(slots) > opens else None
 
 
@@ -1613,8 +1613,9 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 **{key: v for key in solve_gate.FIRST_SOLVE_PENDING_KEYS if (v := self._data().get(key)) is not None},
             }
         slots = plan.get("slots", [])
-        next_slot = _next_slot_start(plan, slots)
         data = self._data()
+        horizon = plan_rows.horizon_of(data)
+        next_slot = _next_slot_start(horizon, slots)
         # The resolved per-day schedule the plan was made against (#1260),
         # straight from the optimizer's predictive info -- None whenever no
         # override is in force, which is what keeps the attribute absent
@@ -1626,7 +1627,7 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "plan_kind": self._plan_kind,
             "space_blocked": bool(data.get("heat_pump_signals", {}).get("space_blocked")),
             **(plan_breach.breach_of(data, self._plan_kind) or {}),
-            "forecast": plan.get("forecast", []),
+            "forecast": plan_rows.FORECASTS[self._plan_key](horizon),
             "slots": slots,
             "slot_count": len(slots),
             "projection": _PROJECTION,
@@ -2027,8 +2028,7 @@ class PredictedIndoorTempSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorB
         if self.native_value is not None:
             return None
         # No plan yet, or a plan that is not what runs the room this interval.
-        plan = _mapping(self._data().get("space_plan"))
-        return "plan_not_in_control" if plan.get("forecast") else "first_plan"
+        return "plan_not_in_control" if plan_rows.horizon_of(self._data()) else "first_plan"
 
     @property
     def native_value(self) -> float | None:
