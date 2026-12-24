@@ -6550,8 +6550,8 @@ _wh_off = _as(_wh_run, 4, off=True, ticks=30)
 R.check("an off of the step that begins during the supply switch's own call is sent in that step (found in design)",
         _wh_first(_wh_off[0], "switch.hp", 0.0) == 16, f"{_wh_off[0]}")
 
-#: Two quarters begin inside one write half, in call i and call j: the output-minutes 16 to 44 in which a topic, the
-#: frequency or the valve stood on another step's value before the re-cut inside the loop (the offset is slewed).
+#: Two quarters begin inside one write half, in call i and in call j. Each cell counts output-minutes 16 to 44 with a
+#: topic, the frequency or the valve on another step's value, before run_writers. The offset is slewed, so not counted.
 _WH_CELLS = {
     5: {6: 22, 7: 36, 8: 32, 9: 46, 10: 60, 11: 64},
     6: {7: 36, 8: 32, 9: 46, 10: 60, 11: 64, 12: 50},

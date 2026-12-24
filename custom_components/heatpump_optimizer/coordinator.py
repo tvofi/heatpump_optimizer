@@ -6951,12 +6951,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
         return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, self._cut_action, [
-            functools.partial(_best_effort_cycle_step, writer, message) for writer, message in (
-                (self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
-                (functools.partial(self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s"),
-                (self._command_frequency, "Frequency command skipped: %s"),
-                (self._command_valve_target, "Valve command skipped: %s"),
-                (self._async_drive_pumps, "Pump scheduling skipped: %s"))])
+            lambda: _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
+            lambda: _best_effort_cycle_step(functools.partial(
+                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s"),
+            lambda: _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s"),
+            lambda: _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s"),
+            lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])
 
     async def _arm_step(self, armed: Awaitable[bool]) -> bool:
         """``armed``, the restore's arm, for a value of the running step: False, sending nothing, once that step has ended."""
