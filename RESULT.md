@@ -49,7 +49,7 @@ instrument: Show the owner-only launcher's probe refusing an account that can pu
 instrument: Show the corpus mirror pausing at its cursor under a rate limit and resuming exactly rc=0
 instrument: Show the leak detectors firing on a planted twin and quiet once it is masked rc=0
 instrument: Show a planted owner-only canary reaching no public path of the audit pipeline rc=0
-instrument: Show the loop ledger reading unread on an empty or <p> ledger and each read on a recorded one <nr>
+instrument: Show the loop ledger reading unread on an empty or <p> ledger and each read on a recorded one rc=0
 instrument: Show field coverage refusing each shape it exists to refuse <nr>
 instrument: Show the product page's day generator holding its planner invariants <nr>
 instrument: Show the comment poster refusing every body it cannot vouch for <nr>
