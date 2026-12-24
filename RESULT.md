@@ -1,0 +1,51 @@
+# RESULT: pinfast-b-c40a9ce5-a5
+
+head=c40a9ce5799baf6e26dbd117a20d75baee85b29c
+main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
+shard=5/5
+state=partial
+written=0
+survivors=0
+
+37 site(s): 0 killed, 37 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+
+OPEN custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/config_flow.py:2442 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/config_flow.py:2783 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/config_flow.py:3640 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/config_flow.py:3697 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/freq_control.py:95 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/freq_control.py:125 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/inputs.py:961 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/number_restore.py:76 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/quick_setup.py:192 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/quiet_windows.py:784 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/scenario_offer.py:643 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/services.py:984 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/services.py:1069 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/settings_index.py:206 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/solve_gate.py:251 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:30 CONST -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:101 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:122 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:122 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:124 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:146 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:153 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:172 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:181 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:195 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:212 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:230 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:246 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:275 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:304 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/zone_groups.py:336 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+
+still running: 
+VERDICT: INCOMPLETE
