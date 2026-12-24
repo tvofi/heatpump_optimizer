@@ -908,10 +908,11 @@ def _kept(*samples):
 
 
 check(
-    "a boolean sample is no irradiance (D1-s3-84); null: numeric text and numbers are kept, a null and NaN are not",
+    "a boolean sample is no irradiance (D1-s3-84); null: numeric text and numbers are kept, a null and NaN are not, and the plausible maximum is the last value kept",
     len(_kept(True, False)) == 0
     and [float(v) for v in _kept("1.5", "2")] == [1.5, 2.0]
-    and [float(v) for v in _kept(1.0, 0, None, float("nan"))] == [1.0, 0.0],
+    and [float(v) for v in _kept(1.0, 0, None, float("nan"))] == [1.0, 0.0]
+    and [float(v) for v in _kept(1.0, om._MAX_PLAUSIBLE_GHI, om._MAX_PLAUSIBLE_GHI + 0.1)] == [1.0, om._MAX_PLAUSIBLE_GHI],
     f"{_kept(True, False)}",
 )
 
