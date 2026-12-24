@@ -46,7 +46,13 @@ The inlet value is computed on every setup; only one with hot water consumes it.
 
 ## Head
 
-`885689e75a98964d30262a9d4e383296c0c513af` merges origin/main `7fb57fa32cdc2803d5f64a077bd7abc2009dc0dd` (#4872) into this pull request's previous head `e9454efe08a7dd5f559b1d32ce46a829dd8a244a`. It is step A of the stack #4855, #4854, #4809: stacked on main, nothing before it.
+`b1ba6677b1800414aff5631b3a290cc61d698e2b` merges the reviewed head `b4f2483208e70209e6564016ebae99207e4493c4` into `handoff/r12-fix-4854-rebuild3-a` (`96442c21724227d5c84905636690d5a3038d10d1`, the pull request that replaces #4854). Merge this one after it; until then the diff against main shows both. One conflict, `tests/features_cycle.py`: both sides' sections stay whole, #4854's first. `git diff 96442c2172 b1ba6677b1` is this pull request's own change, and its production lines are those of `b4f2483208`.
+
+`b4f2483208e70209e6564016ebae99207e4493c4` is one commit on `885689e75a98964d30262a9d4e383296c0c513af`: `whatif.steady_pair`'s callback parameter `build` becomes `make_job`, four places in `whatif.py`, no behaviour; `## Red checks` says why. The reviewer and the orchestrator approved that edit outside this diff.
+
+`885689e75a98964d30262a9d4e383296c0c513af` merges origin/main `7fb57fa32cdc2803d5f64a077bd7abc2009dc0dd` (#4872) into this pull request's previous head `e9454efe08a7dd5f559b1d32ce46a829dd8a244a`.
+
+The merge order is #4854's replacement, this one, `handoff/r12-merge3-4809` (#4809).
 
 `coordinator.py` conflicted in two hunks of `_whatif_solve`. #4872 solves a what-if from a snapshot captured on the loop, so main's side stays and the solve reads no live state. This diff's gated reader stays too: it reads the snapshot's states, under the configured staleness options and Home Assistant's clock. The hybrid source is read through `_live_reader` when the snapshot is captured. With the reader left out, the fallback takes the system clock and the check `a 180 min stale meter caps neither solve and a 2 min one caps both` reads `fresh: [3.0, None]`.
 
@@ -54,11 +60,9 @@ The inlet value is computed on every setup; only one with hot water consumes it.
 
 `dev/audit/config/scopes.json`, block `D5`, both moves on the orchestrator's instruction: `s10` takes `tools/release/**` from `s2` (byte-identical to `handoff/r12-fix-4843-scope`, `69b4891c`), and `s3` takes `dev/audit/harnesses/{a,b,c,d,e,f}**` from `s2`. On this merge `s2` held 4521 of its 4500 units. Now `s2` holds 4000 and `s3` 4109, no file leaves the universe of 1137, and `python3 -I tools/audit/check_scopes.py --repo .` exits 0.
 
-The production patch id moves from `bed27a0a9558cd3a` to `4539bdb3fdedfcf4` (`git diff <base> <head> -- custom_components | git patch-id --stable`, base `9e8d9ab5f8` before, `7fb57fa32c` after). The changed lines differ only in that what-if hunk and the import of `StateLookupHass`; every other added or removed line is identical.
+The production patch id moves from `bed27a0a9558cd3a` to `4539bdb3fdedfcf4` at `885689e75a`, and to `8985773d0cc964f9` with the rename (`git diff <base> <head> -- custom_components | git patch-id --stable`, base `9e8d9ab5f8` before, `7fb57fa32c` after). The changed lines differ only in that what-if hunk, the import of `StateLookupHass` and the rename; every other added or removed line is identical.
 
-Structure rows on the merged tree, each below both parents: `class_excess_loc` 16295 (16314, 16306), `max_class_loc` 7370 (7399, 7381), `module_excess_loc` 21438 (21454, 21452).
-
-**Red and not repaired here:** `tests/class_ratchet.py`, `N-stale-step-actuation`, 27 against 26; see `## Red checks`.
+Structure rows on this head, each below both parents: `class_excess_loc` 16283 (`96442c2172` 16294, `b4f2483208` 16295), `max_class_loc` 7353 (7364, 7370), `module_excess_loc` 21419 (21433, 21438).
 
 What follows describes the head before this merge, `e9454efe08`.
 
@@ -107,8 +111,9 @@ The finders' harnesses, unmodified (sha1 beside each name; from `r12pre/find/D1-
 
 ## Figures
 
-At this head (`885689e75a`), 39 scripts:
+At this head (`b1ba6677b1`), 40 scripts:
 
+- `python3 tests/arch_score.py`: exit 0, `ALL 280 ARCHITECTURE SCORE CHECKS PASSED`
 - `python3 tests/arch_score_head.py`: exit 0, `ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED`
 - `python3 tests/assistant.py`: exit 0, `ALL 174 assistant checks PASSED`
 - `python3 tests/backtest.py`: exit 0, `ALL 25 BACKTEST CHECKS PASSED`
@@ -117,30 +122,25 @@ At this head (`885689e75a`), 39 scripts:
 - `python3 tests/boost_duration.py`: exit 0, `ALL 72 BOOST DURATION CHECKS PASSED`
 - `node tests/card.mjs`: exit 0, `ALL CARD CHECKS PASSED`
 - `node tests/card_drift.mjs`: exit 0
-- `python3 tests/class_ratchet.py`: exit 1, `RESULT classes=23 controls_run=20 void=2 failed=1`
+- `python3 tests/class_ratchet.py`: exit 0, `RESULT classes=24 controls_run=21 void=2 failed=0`
 - `python3 tests/config_flow_steps.py`: exit 0, `ALL 1041 checks PASSED`
 - `python3 tests/cycle_lane.py`: exit 0, `ALL 25 checks PASSED`
 - `python3 tests/debug_collect.py`: exit 0, `ALL 201 DEBUG COLLECT CHECKS PASSED`
 - `python3 tests/deployment_shape.py`: exit 0, `ALL DEPLOYMENT SHAPE CHECKS PASSED`
 - `python3 tests/doc_claims.py`: exit 0, `ALL 478 checks PASSED`
 - `python3 tests/edge.py`: exit 0
-- `python3 tests/entities.py`: exit 0, `ALL 3293 ENTITY CHECKS PASSED`
-- `GOLDEN_MODE=drift python3 tests/env_drift.py --all 7fb57fa32c`: exit 0
-- `python3 tests/features.py`: exit 0, `ALL 6487 FEATURE CHECKS PASSED`
-- `python3 tests/features_actuation.py`: exit 0, `ALL 210 FEATURE CHECKS (ACTUATION SEAM) PASSED`
-- `python3 tests/features_cycle.py`: exit 0, `ALL 7 FEATURE CHECKS (CYCLE SEAM) PASSED`
+- `GOLDEN_MODE=drift python3 tests/env_drift.py --all b4f2483208`: exit 0
+- `python3 tests/features_actuation.py`: exit 0, `ALL 227 FEATURE CHECKS (ACTUATION SEAM) PASSED`
+- `python3 tests/features_cycle.py`: exit 0, `ALL 14 FEATURE CHECKS (CYCLE SEAM) PASSED`
 - `python3 tests/features_dhw.py`: exit 0, `ALL 29 FEATURE CHECKS (DHW SEAM) PASSED`
 - `python3 tests/features_inputs.py`: exit 0, `ALL 206 FEATURE CHECKS (inputs) PASSED`
-- `python3 tests/features_model.py`: exit 0, `ALL 353 FEATURE CHECKS (MODEL SEAM) PASSED`
-- `python3 tests/features_plan.py`: exit 0, `ALL 377 FEATURE CHECKS (PLAN SEAM) PASSED`
-- `python3 tests/features_surface.py`: exit 0, `ALL 868 FEATURE CHECKS (surface) PASSED`
+- `python3 tests/features_model.py`: exit 0, `ALL 369 FEATURE CHECKS (MODEL SEAM) PASSED`
+- `python3 tests/features_surface.py`: exit 0, `ALL 870 FEATURE CHECKS (surface) PASSED`
 - `python3 tests/finite_boundary.py`: exit 0, `ALL 153 FINITE BOUNDARY CHECKS PASSED`
-- `python3 tests/frontend.py`: exit 0, `ALL FRONTEND CHECKS PASSED`
 - `python3 tests/golden.py`: exit 0
 - `python3 tests/guard_pins.py`: exit 0, `ALL 636 GUARD PIN CHECKS PASSED`
 - `python3 tests/manual_plan.py`: exit 0, `ALL 174 manual plan checks PASSED`
 - `node tests/md_tables.mjs`: exit 0
-- `python3 tests/open_meteo.py`: exit 0, `ALL OPEN-METEO CHECKS PASSED`
 - `python3 tests/optimality.py`: exit 0, `ALL 97 OPTIMALITY CHECKS PASSED`
 - `python3 tests/plan_view.py`: exit 0
 - `python3 tests/solar_alignment.py`: exit 0, `ALL SOLAR ALIGNMENT CHECKS PASSED`
@@ -148,7 +148,13 @@ At this head (`885689e75a`), 39 scripts:
 - `python3 tests/typing_ruler.py`: exit 0, `ALL 12 typing-ruler source checks PASSED`
 - `python3 tests/validate.py`: exit 0
 - `python3 tests/wood_advisor.py`: exit 0, `ALL 37 wood-advisor checks PASSED`
+- `python3 tests/entities.py` (at `885689e75a`): exit 0, `ALL 3293 ENTITY CHECKS PASSED`
+- `python3 tests/features.py` (at `885689e75a`): exit 0, `ALL 6487 FEATURE CHECKS PASSED`
+- `python3 tests/features_plan.py` (at `885689e75a`): exit 0, `ALL 377 FEATURE CHECKS (PLAN SEAM) PASSED`
+- `python3 tests/frontend.py` (at `885689e75a`): exit 0, `ALL FRONTEND CHECKS PASSED`
+- `python3 tests/open_meteo.py` (at `885689e75a`): exit 0, `ALL OPEN-METEO CHECKS PASSED`
 - `tests/stress.py` and `tests/harness_headers.py` are not run here: both bound CPU cost and need the machine to themselves. They are left to CI.
+- The rows marked `885689e75a` ran on this pull request's tree before the rename and before it took #4854's replacement.
 
 At the earlier heads named under `## Head`:
 
@@ -190,7 +196,7 @@ Not needed by this diff: `git diff --name-only da7d20be5e HEAD` lists no policy 
 
 ## Red checks
 
-- `tests/class_ratchet.py`, at this head: `N-stale-step-actuation` seams=27 above its recorded 26. Main reads 25 and #4855 alone 26; the two seams the merge of #4855 with #4872 adds are `_grid_view` and `_freq_view`. Neither writes to a device. The enumerator joins an undecided call by its bare name, and the path it finds from `InputReader.read` runs `record`, `finalize`, `async_simulate`, `whatif.steady_pair`, then `build`, the callback parameter #4872 gave `steady_pair`, which it joins to the optimizer's `build`. The recorded count is not raised. Remedy, measured in a scratch copy and not made here because it edits a line outside this diff: rename that parameter; the class then reads 26 and both views reach no write. Cheaper detector: `python3 tools/audit/classes/n_stale_step_actuation.py` on the merge of the two.
+- `tests/class_ratchet.py`: was red at `885689e75a`, `N-stale-step-actuation` 27 above its recorded 26. Main reads 25 and #4855 alone 26; the two seams the merge of #4855 with #4872 added were `_grid_view` and `_freq_view`. Neither writes to a device: the enumerator joins an undecided call by its bare name, and its path from `InputReader.read` ran through `whatif.steady_pair`'s callback parameter `build` to the optimizer's `build`. `b4f2483208` renames that parameter `make_job`; the class reads 26, both views reach no write, and every caller passes it by position. The recorded count is not raised. Cheaper detector: `python3 tools/audit/classes/n_stale_step_actuation.py` on the merge of the two.
 - `tests / closures` (run `51252205866`, at `0d9819c020`): cancelled before a verdict, not failed. The run was cancelled on purpose (head about to move) to give the runners to production work. No defect shown; no cheaper detector applies.
 - `tests / coverage` (run `51252205866`, at `0d9819c020`): cancelled before a verdict, not failed. The run was cancelled on purpose (head about to move) to give the runners to production work. No defect shown; no cheaper detector applies.
 - `tests / coverage-ratchet` (run `51252205866`, at `0d9819c020`): cancelled before a verdict, not failed. The run was cancelled on purpose (head about to move) to give the runners to production work. No defect shown; no cheaper detector applies.

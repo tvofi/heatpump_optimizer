@@ -1,6 +1,6 @@
-review_packet: ADVISORY class-ratchet: P1: seams_flagged=38 below recorded 39: re-record count=38 in dev/audit/config/class_ratchet.json
-review_packet: REFUSE class-ratchet: N-stale-step-actuation: seams=27 above recorded 26 (#3764) -- close the new seam, or name why it is not one
-review-packet handoff: no group at 885689e75a98, 0 live, 0 dispatched carries, 1 refused
-body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
-body_push: REFUSED REVIEW-PACKET
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into b669484abf32, and CI runs nothing on a conflict; merge the base first
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 9f4fa043ef24 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
 exit 1
