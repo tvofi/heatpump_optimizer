@@ -5,7 +5,7 @@ target=d3cb080479f2160a16a0ce7a7cdfcaa0eff27a13
 main=dc1c212439389e7d4ab7e29e49026b847fb2b64c
 tree=cca8773276be88646b1e96d1ce4eab2b55133ddb
 
-doc_claims: NOT RUN to its end yet: running for 6 min, last line: No weather forecast available — using current conditions. Predictive optimization will be limited.
+doc_claims rc=0 (431 s, logs/000.log)
 features_plan: NOT RUN
 self-test launch: NOT RUN
 self-test policy-lint-mutants: NOT RUN
