@@ -19,7 +19,7 @@ policy_lint.mjs rc=0
 closure.py no-copies rc=0
 derive_closures rc=0
 closure-check rc=0
-mutation_table.py <nr>
+mutation_table.py rc=0
 stress.py <nr>
 run.sh <nr>
 wave-script: Restore the check source from the base commit <nr>
