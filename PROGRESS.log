@@ -43,3 +43,4 @@
 1798106996 HB alive
 1798107400 HB production code final; storage check 1.234 / 1.033 / 1.170 / 1.013 on the four kernels; body being written; last suites, cells, drift and mutants running
 1798107601 HB alive
+1798107866 HB nulls byte-equal on the final code; combi cells on four kernels and mutants still running
