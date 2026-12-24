@@ -42,7 +42,7 @@ from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfSpeed
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
@@ -3719,6 +3719,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #1755 r1: a released entry drops its worker-fallback latch, so a removed
         # entry cannot hold the shared repair issue or leak a key after it is gone.
         _clear_worker_fallback(self.hass, self.entry.entry_id)
+        issues.clear_raised(self.hass, {
+            "price_feed_stale": self._tibber_outage_cycles > 0,
+            "pump_mode_unreadable": self._pump_mode_expired_notice,
+            **self._legionella.raised_notices(), **supply_hold.raised_notices(pump_arbiter.state_for(self))})
         self._input_returns.release()
         for name in ("_unsub_ecl110_state", "_unsub_peak_guard", "_unsub_defrost"):
             unsub = getattr(self, name, None)
@@ -5926,10 +5930,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         self._pump_mode_expired_notice = expired
         if not expired:
-            try:
-                ir.async_delete_issue(self.hass, DOMAIN, "pump_mode_unreadable")
-            except Exception as err:  # noqa: BLE001 - clearing is best-effort
-                _LOGGER.debug("Could not clear the mode notice: %s", err)
+            issues.clear_issue(self.hass, "pump_mode_unreadable")
             return
         _LOGGER.warning(
             "The heat pump's operating mode entity has been unreadable for "
@@ -9429,7 +9430,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._async_save_snapshots()
 
     async def async_restore_learned_snapshot(self) -> bool:
-        """The one-click rollback service. True when a snapshot applied."""
+        """The one-click rollback service. True when a snapshot applied, False when none
+        qualifies; raises when a reset's undo point qualified and could not be applied."""
         # ls-r1: every store the restore rewrites is read first, or a startup
         # read still in flight lands on top of the restored learner; and the
         # ring it restores from, or a restore right after setup finds it
@@ -9444,7 +9446,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             return False
         if "before_reset" in snap:  # a factory reset's undo point: stores and settings back
-            return await _async_undo_factory_reset(self, snap)
+            if await _async_undo_factory_reset(self, snap):
+                return True
+            entry_id = self.entry.entry_id
+            raise HomeAssistantError(  # an undo point qualified: not the caller's "no snapshot" (D6-s11-09)
+                f"The factory reset of {entry_id} was not undone: Home Assistant refused to unload the "
+                "entry; settings and learned state are unchanged",
+                translation_domain=DOMAIN, translation_key="restore_learned_snapshot_undo_refused",
+                translation_placeholders={"entry_id": entry_id})
         self._apply_learner_payloads(snap.get("learners") or {})
         _LOGGER.info(
             "Learned state restored from the snapshot taken %s",

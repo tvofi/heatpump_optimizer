@@ -378,7 +378,7 @@ from .const import (
     DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K,
 )
 from .entry_config import placed
-from . import cop_law, silent_mode
+from . import cop_law, quiet_windows, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     TWO_ZONE_FIELDS,
@@ -2392,6 +2392,13 @@ def _silent_floor_errors(saved: Mapping[str, Any], current: Mapping[str, Any], f
     return {}
 
 
+def _off_window_errors(saved: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, str]:
+    """``quiet_windows.save_overlap``, the services' rule, on a page saving hot-water windows."""
+    if quiet_windows.save_overlap(current, saved) is None:
+        return {}
+    return {CONF_DHW_WINDOWS: "dhw_windows_overlap_off"}
+
+
 def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
     """The refusals of the pages the suggested keys live on, for this save.
 
@@ -2415,6 +2422,8 @@ def _prefill_errors(saved: dict[str, Any], current: dict[str, Any]) -> dict[str,
             problem = "silent_mode_window_too_short"
         if problem is not None:
             errors[key] = problem
+    if CONF_DHW_WINDOWS not in errors:
+        errors.update(_off_window_errors(saved, current))
     if CONF_SILENT_MODE_WINDOWS not in errors:
         errors.update(_silent_schedule_errors(saved, current))
     if {CONF_DHW_SETPOINT, CONF_DHW_MIN_TEMP} & saved.keys() and _dhw_min_too_close(
@@ -3691,7 +3700,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
         errors.update(_dhw_day_field_errors(submit))
         if not errors and _dhw_min_too_close(submit, current):
             errors[CONF_DHW_MIN_TEMP] = "dhw_min_too_close"
-        return errors
+        # Judged on the spec the save stores, the per-day fields folded in.
+        return errors or _off_window_errors(dhw_windows_save_updates(dict(submit), current), current)
 
     # Tank size, inlet water, advanced DHW learning and the pump's switch.
     async_step_hot_water_tank = _registry_step("hot_water_tank")

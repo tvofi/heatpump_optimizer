@@ -576,6 +576,17 @@ class LegionellaGuard:
         """
         await self.disinfect.release_blind()
 
+    def raised_notices(self) -> dict[str, bool]:
+        """Each notice this guard raises on a change, and whether it is up now."""
+        return {
+            "dhw_legionella_off_step": self.off_step.signature is not None,
+            "dhw_legionella_overdue": self.overdue_notice is not None,
+            "dhw_legionella_mode_blocked": self.mode_block_notice is not None,
+            "dhw_legionella_above_setpoint": self.ceiling_notice is not None,
+            "dhw_disinfection_reverted": bool(self.reverted_notice),
+            "dhw_disinfection_write_failed": bool(self.write_failed_notice),
+        }
+
     async def async_observe(self, dhw_temp: float | None, reader: Any) -> float | None:
         """One cycle: the observer on a reading, kept for the step tail's follower; ``hours_since``."""
         if dhw_temp is not None:

@@ -61,6 +61,7 @@ from .const import (
     CAPACITY_FLOOR_FRACTION,
     CONF_COMPRESSOR_FREQ_ENTITY,
     CONF_COMPRESSOR_FREQ_SENSOR,
+    CONF_DHW_WINDOWS,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_POWER_ENTITY,
     CONF_QUIET_OFF_WINDOWS,
@@ -722,6 +723,38 @@ def overlap_problem(
                                 format_day_selector([day]), _DAY_NAMES[day],
                             )
     return None
+
+
+def save_overlap(stored: Mapping[str, Any], saved: Mapping[str, Any]) -> Overlap | None:
+    """The overlap a save of ``saved`` over ``stored`` would put in force, or ``None``.
+
+    One rule for every writer of a quiet or hot-water spec. A save naming a
+    quiet spec is judged on the whole result. One naming only ``dhw_windows``
+    is judged on those windows against the stored off windows, and only when
+    it changes them: a contradiction already stored does not refuse a save
+    that leaves it as it was. ``None`` in ``saved`` is a field not given.
+    """
+    given = {k: v for k, v in saved.items() if v is not None}
+    quiet = CONF_QUIET_SILENT_WINDOWS in given or CONF_QUIET_OFF_WINDOWS in given
+    if not quiet and (
+        CONF_DHW_WINDOWS not in given
+        or _by_day(given[CONF_DHW_WINDOWS]) == _by_day(stored.get(CONF_DHW_WINDOWS))
+    ):
+        return None
+    silent, off, dhw = (
+        str({**stored, **given}.get(k) or "")
+        for k in (CONF_QUIET_SILENT_WINDOWS, CONF_QUIET_OFF_WINDOWS, CONF_DHW_WINDOWS)
+    )
+    return overlap_problem(silent if quiet else "", off, dhw)
+
+
+def _by_day(spec: Any) -> list[list[Window]] | None:
+    """A spec's windows per weekday, so two spellings of one schedule compare equal."""
+    try:
+        flat, weekly = parse_windows(spec or ""), parse_weekly_windows(spec or "")
+    except (DHWWindowError, TypeError, ValueError):
+        return None
+    return [sorted(windows_for_day(weekly, day, flat)) for day in range(7)]
 
 
 def _overlaps(a: Window, b: Window) -> bool:

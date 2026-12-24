@@ -38,7 +38,7 @@ from .coordinator import (
     HeatPumpOptimizerCoordinator,
     ProcessWorkerUnavailable,
 )
-from .solve_gate import async_optimize_now
+from .solve_gate import async_optimize_now, not_run_error
 from .entity import HeatPumpOptimizerEntity, off_the_action
 
 _LOGGER = logging.getLogger(__name__)
@@ -115,24 +115,8 @@ class ForceOptimizationButton(_OptimizerButtonBase):
         """
         _LOGGER.info("Optimization run requested from the dashboard")
         reason = await async_optimize_now(self.coordinator)
-        if reason == "no_prices":
-            # The action's own wording, on the action's own translation
-            # keys: services.py owns them and this is its sibling surface.
-            raise HomeAssistantError(
-                f"The optimization did not run for {self._entry.entry_id}: "
-                "fewer than four electricity price steps were available",
-                translation_domain=DOMAIN,
-                translation_key="run_optimization_no_prices",
-                translation_placeholders={"entry_ids": self._entry.entry_id},
-            )
         if reason is not None:
-            raise HomeAssistantError(
-                f"The optimization did not run for {self._entry.entry_id}: "
-                "the solve failed; the error is in the integration's log",
-                translation_domain=DOMAIN,
-                translation_key="run_optimization_solve_failed",
-                translation_placeholders={"entry_ids": self._entry.entry_id},
-            )
+            raise not_run_error({self._entry.entry_id: reason})
 
 
 class SystemIdentificationButton(_OptimizerButtonBase):
