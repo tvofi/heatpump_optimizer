@@ -63,7 +63,8 @@ Main's `scopes.json` and `audit-find.js` handed to the capacity harness: `RESULT
 
 ## Red checks
 
-- `gate`: red once at `753dab77`, in run 51392388843 (`CI edit`). Its log holds one refusal, `FAIL prelude: cancelled`. That run was superseded: `prelude` was cancelled before it started, every test job was skipped, and `tools/ci/gate.py` refuses a prelude that did not succeed. No check of this diff ran in it. The same head's other two pull-request runs, 51392365945 (`CI code`) and 51398260201 (`CI edit`), end with `gate` green. No cheaper detector exists: the red reports a cancelled run, not a defect a local check could find.
+- `gate`: red at the previous head `753dab77fc`, and no check of this diff failed in it. In run 51392388843 (`CI edit`), jobs 158967185674 and 159079889445 hold one refusal, `FAIL prelude: cancelled`: that run's `prelude` was cancelled before it started, so it tested nothing, and a re-run of `gate` alone repeats the refusal. Job 158854108741, the first attempt of run 51398260201 (`CI edit`), only waited for run 51392365945 (`are still being judged; their gate decides`). Runs 51392365945 (`CI code`) and 51398260201, second attempts, end at that same head with `gate` green. No commit repairs this, because nothing in the diff was wrong; the new head gets runs of its own. No cheaper detector exists: the red reports a cancelled run, not a defect a local check could find.
+- `code-scanning alert 85 (py/jinja2/autoescape-false)`: main's, not this diff's. It points at a template environment in `tests/entities.py`, a test file this pull request does not touch, and it was reported on this pull request because its last scan ran on a merge with a main that still had the line. #4875 (`711a6b59b8`, merged as `d92805c868`) repaired it on main, where the alert is marked fixed since 2026-12-23T20:22:57Z, and this head contains that commit. The next scan of this pull request is expected to close it here too. Cheaper detector: `python3 tools/pr/local_alerts.py` lists such alerts before a handoff; none beyond it is proposed.
 
 ## Forward-carry
 
@@ -77,4 +78,3 @@ none
 
 - [x] I certify the three points of `docs/CONTRIBUTING.md`'s licence section.
 Third-party: none
-
