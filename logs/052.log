@@ -1,0 +1,13 @@
+  ok   a retired file no longer tracked is moved
+  ok   its emptied parent directory is moved
+  ok   a retired entry still tracked is a planned move, not a moved path
+  ok   a retired directory with tracked files under it is a planned move
+  ok   a lifted prefix is moved
+  ok   a moved tree under a ref namespace is moved
+  ok   its parent, a ref namespace, is not a moved directory
+  ok   a directory reference is found and marked STALE?
+  ok   an old-first fallback naming the new path is marked FALLBACK
+  ok   a directory argument walks its tracked files, recursively, and skips untracked ones
+  ok   a walked directory's files are scanned
+  ok   a binary file in a walked directory is skipped, not a crash
+moved_paths self-test: 12 checks, 0 failed

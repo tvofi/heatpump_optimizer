@@ -57,16 +57,16 @@ self-test topic-grammar rc=0 (0 s, logs/048.log)
 self-test mutant-driver rc=0 (38 s, logs/049.log)
 self-test handover-prompt rc=0 (0 s, logs/050.log)
 self-test pr-merger rc=0 (25 s, logs/051.log)
-self-test moved-path-reader: NOT RUN
-self-test plan-page: NOT RUN
-self-test open-driver: NOT RUN
-self-test ref-pruner: NOT RUN
-self-test round-closeout: NOT RUN
-self-test record-row-generator: NOT RUN
-self-test review-packet: NOT RUN
-self-test review-carry: NOT RUN
-self-test roster-editor: NOT RUN
-self-test roster-library: NOT RUN
+self-test moved-path-reader rc=0 (0 s, logs/052.log)
+self-test plan-page rc=0 (1 s, logs/053.log)
+self-test open-driver rc=0 (1 s, logs/054.log)
+self-test ref-pruner rc=0 (2 s, logs/055.log)
+self-test round-closeout rc=0 (1 s, logs/056.log)
+self-test record-row-generator rc=0 (0 s, logs/057.log)
+self-test review-packet rc=0 (5 s, logs/058.log)
+self-test review-carry rc=0 (6 s, logs/059.log)
+self-test roster-editor rc=0 (35 s, logs/060.log)
+self-test roster-library rc=0 (5 s, logs/061.log)
 self-test roster-sync-reconciler: NOT RUN
 self-test seat-venv-recipe: NOT RUN
 self-test gh-call-log-shim: NOT RUN
