@@ -374,4 +374,4 @@ tests/entities.py exit=1 inside coverage (the coverage job's measuring step), lo
     | 
     | 12 of 3336 ENTITY CHECKS FAILED
 NOTE the plan names no closures, no mutation: ask another record or GitHub for these
-VERDICT: INCOMPLETE
+VERDICT: PART-PASS actfb-p1-d3cb0804-r-coverage, the plan lacks run.sh, structure, class_ratchet, policy_lint, no-copies, fold_ledger, @wave, @selftests
