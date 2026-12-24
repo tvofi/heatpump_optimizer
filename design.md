@@ -1,6 +1,6 @@
 # R12-MOVE-M5-CARD-SPLIT: one owner per repeated rule and block of the card, in four parts
 
-Read and prototyped at card-visual-F's handoff `ef96c477829c` (holds the process flow card `d6aa05d97bb9`, batch C's older head `f1745e2e` and `origin/main`). Batch C's `18316ac139aa` does not change the card file; merged into the base it leaves **one conflict, `tests/features_surface.py`** (content), which this group does not touch. Plan ADR-R12-044. "The card" is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; owners named below are new unless marked. Probes are in `proto/` on this ref; `proto/proto.py` is the prototype, one block per part.
+Read, prototyped and measured at `dec1f2eb21c8` (R12's process valve colour, one commit on card-visual-F's handoff `ef96c477829c`), as the orchestrator directed after the first draft. That tree holds the process flow card `d6aa05d97bb9`, batch C's older head `f1745e2e` and `origin/main`; the valve commit touches no function named here and no counter reading moved with it. Batch C's `18316ac139aa` does not change the card file; merged into the base it leaves **one conflict, `tests/features_surface.py`** (content), which this group does not touch. Plan ADR-R12-044. "The card" is `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js`; owners named below are new unless marked. Probes are in `proto/` on this ref; `proto/proto.py` is the prototype, one block per part.
 
 | part | what gets one owner | `card_clone_copies` | `card_rule_copies` | dS, cumulative |
 |---|---|---|---|---|
@@ -105,7 +105,7 @@ Read on the prototype; the fixer repeats each on the built part.
 
 - **Read drift against the merge base, not `origin/main`.** An early prototype whose `consume` called itself passed `card_drift.mjs origin/main`, exit 0: four states threw, and claims already open for them hid it. Against the base commit the four showed.
 - **Failing test first.** With no finding there is no red behaviour test. The red-first check is the counter: `tests/ci_ratchet.py` with the part's lower rows refuses the base and passes the part.
-- **Mutation proof.** `proto/mutants.py` puts one wrong owner at a time under `tests/card.mjs`. The unmutated prototype passes. Of the first 16 of 40, 10 are killed and 6 survive, each of which owes a pin in `tests/card.mjs`: readNumber: '' reads 0; stateNumber: NaN passes; consume: propagates; isPressKey: no Space; onButton: propagates; onPress: click propagates. The rest of the table is running and follows on this ref.
+- **Mutation proof.** `proto/mutants.py` puts one wrong owner at a time under `tests/card.mjs`. The unmutated prototype passes. Of the first 16 of 40, 10 are killed and 6 survive, each of which owes a pin in `tests/card.mjs`: readNumber: '' reads 0; stateNumber: NaN passes; consume: propagates; isPressKey: no Space; onButton: propagates; onPress: click propagates. That table is of the first base; the whole evidence set is being repeated on `dec1f2eb21c8` and follows on this ref.
 
 ## Setup matrix (D12)
 
@@ -125,5 +125,5 @@ The rows overlap. An unconfigured key renders exactly as before, which is the nu
 
 - Edited: the card, `tests/card.mjs` (pins). No golden moves, so both claim files stay byte-identical. No budget is raised; P4 records the lower `archscore.card_clone_copies` and `archscore.card_rule_copies` in `tests/ci_budgets.json`, so the copies cannot return.
 - `tests/dom_stub.mjs` matches no comma lists: `onField` is called once per selector where the old code queried one.
-- Serial position: after R12-SEAM-card-visual-F, before R12-NZONE-CARD-DOCS, and the four parts one after another, since each edits the card. The fixer re-reads the census at the merge base; a new copy that landed meanwhile joins its owner's part.
-- Revalidation: P1 to P4 rely only on the functions named here. If the merged card-visual-F differs from `ef96c477829c` in one of them, that part is re-read.
+- Serial position: after R12-SEAM-card-visual-F and the process valve colour, before R12-NZONE-CARD-DOCS, and the four parts one after another, since each edits the card. The fixer re-reads the census at the merge base; a new copy that landed meanwhile joins its owner's part.
+- Revalidation: P1 to P4 rely only on the functions named here. If the merged card differs from `dec1f2eb21c8` in one of them, that part is re-read.
