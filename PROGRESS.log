@@ -32,3 +32,4 @@
 1798135474 INBOX acked through 6
 1798135613 CKPT scopes.json taken from cf85256e, scopes green; suites still running snapshot 1e99a2499974
 1798135678 CKPT For R12-NZONE-CONFIG-FLOW, please pass on: a group whose id is 'both' cannot be named by a room source ('both' is always every group by area, measured in features_plan.py); the form that hands out ids should never give that one. carry_audit reads round 11's roster, so the body cannot route it. snapshot 458b752e8cf0
+1798135986 HB alive
