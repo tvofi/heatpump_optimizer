@@ -921,8 +921,8 @@ savings_empty  # stylesheet only; .pv-valve.flowing replaces .active-a/.active-b
 health_page  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 setup_not_published  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 advisor_empty  # buttons in their own row; same wood row, and the empty ranking text; .pv-valve.flowing replaces .active-a/.active-b
-layout_editing_dragged  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
-layout_editing_tidy  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
+layout_editing_dragged  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; "Edit layout" carries data-layout-edit
+layout_editing_tidy  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b; "Edit layout" carries data-layout-edit
 picker_open_filtered  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 wood_alert  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
 wood_lane  # buttons in their own row; .pv-valve.flowing replaces .active-a/.active-b
