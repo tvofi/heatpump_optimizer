@@ -4,3 +4,4 @@
 1798132515 CKPT module_excess_loc +50 at the cut (budget 20244): paying it by giving the arbiter's entity slots their own module snapshot f8b05b4e981c
 1798132759 HB alive
 1798132796 HB leg_level (#4654) moves to part 2: replay on main's loop, four runs, 4 and 6 kW: starts equal, kW worse in 116 of 128 two-leg cell-runs (6 kW return run 2: 0.81 to 1.67 kW off)
+1798132959 CKPT production of part 1 committed; structure 20224 of 20244 snapshot fb00b3ff9e0d
