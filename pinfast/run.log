@@ -30,3 +30,6 @@
 17:16:32 unchanged tests/assistant.py: rc=0 failed=0 3s
 17:16:35 harmless comment under tests/assistant.py: LIVES 3s
 17:16:35 crash only custom_components/heatpump_optimizer/assistant.py:472 BOOLOP under tests/assistant.py: AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'
+17:16:50 unchanged tests/manual_plan.py: rc=0 failed=0 8s
+17:16:58 harmless comment under tests/manual_plan.py: LIVES 8s
+17:16:58 KILLED custom_components/heatpump_optimizer/quiet_windows.py:761 BOOLOP by tests/manual_plan.py (8s): a service call whose off window overlaps hot water is refused

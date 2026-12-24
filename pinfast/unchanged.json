@@ -29,6 +29,12 @@
   "seconds": 182.8,
   "harmless": "not needed"
  },
+ "tests/manual_plan.py": {
+  "rc": 0,
+  "failed": 0,
+  "seconds": 8.0,
+  "harmless": "LIVES"
+ },
  "tests/typing_ruler.py": {
   "rc": 0,
   "failed": 0,
