@@ -18,3 +18,4 @@
 1798082071 HB alive
 1798082677 HB alive
 1798083284 CKPT partial result pushed as a fast-forward correcting an earlier PASS; gate incomplete snapshot 159306c7375a
+1798083288 DONE gate run incomplete: killed at the 30-min background limit; partial result pushed, earlier PASS superseded
