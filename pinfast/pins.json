@@ -44,6 +44,11 @@
     "old": "        if cov[\"kwh\"] > 0 and pre > 0:",
     "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if cov[\"kwh\"] > 0 or pre > 0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
   },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals GUARD_OFF e1077384": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        if kwh > 0 or name != SCENARIO_COMFORT_LINE:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=6."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:solar_steps GUARD_OFF 024db56f": {
     "killed_by": "tests/guard_pins.py",
     "old": "    if surplus is not None:",

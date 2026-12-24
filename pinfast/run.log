@@ -65,3 +65,4 @@
 21:42:36 KILLED custom_components/heatpump_optimizer/ledger.py:1047 GUARD_OFF by tests/features_surface.py (86s): spot 1.0, surplus 1.0: cost, lines, contracts, reasons and savings take the cover, the score day does not; spot 1.0, surplus 0.0: cost, lines, contracts, reason
 21:42:50 KILLED custom_components/heatpump_optimizer/narrative.py:235 CMP_BOUND by tests/features_surface.py (89s): a bought remainder of exactly 1e-9 kWh is not narrated
 21:43:58 KILLED custom_components/heatpump_optimizer/scenario_savings.py:619 BOOLOP by tests/features_surface.py (82s): no covered kWh leaves the SEK as priced; no pre-cutoff kWh spreads no cover
+21:44:14 KILLED custom_components/heatpump_optimizer/scenario_savings.py:621 GUARD_OFF by tests/features_surface.py (84s): R11-SCEN-9 (N17+N19): two-zone u_calm, °F->°C DHW fallback, zero-energy guard (no NaN), EntryConfig.heat_pump_energy_entity; R11-SCEN-COV-4: scenario_savings la
