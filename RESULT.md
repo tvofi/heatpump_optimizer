@@ -1,4 +1,4 @@
-VERDICT: PASS
+VERDICT: RED (not PASS: run.sh suites exited 0 only because it reports its last suite; per-suite rcs below show 6 red suites)
 head=82c4876480094461c7fe0432fe6ee866000b2a0e
 brief-head=b8a33ef92862fc386d3c36a20d2d00ad4a8163c5 (the brief's head= value; the probe was checked out at 82c4876480094461c7fe0432fe6ee866000b2a0e)
 target=refs/heads/ciproxy/job-nzone-learner-p2-step4-suites
@@ -109,6 +109,17 @@ FAIL lines (each with the 3 lines after it), from the suites run:
 Timing (features_cycle.py, nothing else running beside it):
 - b8a33ef92862fc386d3c36a20d2d00ad4a8163c5: 83.42 s
 - 18316ac139aae34ba22847e37cf577de8c60dd02: 1.98 s
+
+Per-suite rc (from run.log; run.sh suites exits with the rc of its last suite, so the top-level rc=0 is not a pass):
+- features_surface rc 1 (fail 0 counted; traceback AttributeError nzone_active at fabric_learning.py:167 is in run.log)
+- entities rc 1 (fail 73; expected red on the base until its pins are in)
+- dst_checks rc 1 (fail 8)
+- typing_ruler rc 1 (fail 7)
+- class_ratchet rc 1 (fail 1)
+- harness_headers rc 1 (fail 4)
+- all others rc 0: features_actuation, features_inputs, features_plan, guard_pins, env_drift, structure, doc_claims, finite_boundary, assistant
+Timings: one run each, same box, nothing else running beside features_cycle.py; the 83.42 s run at b8a33ef and 1.98 s at 18316ac are single measurements, not medians.
+Brief head= discrepancy: the brief's head= value is b8a33ef; the probe head checked out and run was 82c4876.
 
 Run log: run.log (sanitized of box paths).
 DONE
