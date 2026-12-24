@@ -1,5 +1,0 @@
-RESULT ask1_delta 0.0 None
-RESULT cycle_solving True same_plan True hub_state_equal False
-state diff {'ecl110_displace_command': (0.0, -3.3), 'ecl110_effective_displace': (0.0, -0.5499999999999999)}
-RESULT held_solves 2 ask2_delta 0.0 rate_limited False None
-rc=0

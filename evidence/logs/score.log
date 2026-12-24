@@ -1,4 +1,0 @@
-Architecture score: dS +5.6355 IMPROVES
-  shared_inplace_writes 1 -> 0  +5.4429
-  private_cross_module 7 -> 6  +0.1926
-rc=0
