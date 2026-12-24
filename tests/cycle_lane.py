@@ -17,10 +17,15 @@ countable. Five readings are compared with ``tests/cycle_budgets.json``:
                 least-squares slope of tracemalloc current after gc.collect()
                 over TRACE_MEASURED cycles after TRACE_WARMUP cycles; FAIL
                 above max(1.5 x record, RETAIN_FLOOR_B)
-    yields      optimizer sleep calls; FAIL below record / 1.5
+    yields      optimizer sleep calls, zero-length ones included; FAIL below
+                record / 1.5
     loop_calls  Python calls in heatpump_optimizer package frames, solve
                 excluded (sys.setprofile misses C/numpy calls); FAIL above
                 1.5 x record
+
+A sixth, real_yields (optimizer sleeps longer than zero), has no record: FAIL
+below the solve's own floor, one pause per L-BFGS-B restart and one per start
+after the first of each multi-start.
 
 Every channel is a count or bytes, never a time, so the lane is
 contention-immune and runs with the parallel lanes. The clock is frozen at
@@ -30,7 +35,8 @@ FROZEN_NOW for every cycle: the solve count reads the wall clock otherwise
     PYTHONPATH=tests/hastub python3 tests/cycle_lane.py [--record|--self-check|--arm X]
 
 ``--record`` writes the budgets. ``--arm`` (clean, solves2x, payload2x,
-retain, noyield) injects a 2x regression that must redden its own channel.
+retain, noyield, zeropause) injects a regression that must redden its own
+channel.
 ``--self-check`` runs every arm in a subprocess and passes only if each arm
 fails on its own channel and the clean arm passes.
 """
@@ -69,9 +75,10 @@ BUDGETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cycle_budget
 LABELS = ["winter/1z/space", "winter/1z/dhw", "winter/2z/dhw",
           "heavy_old/shoulder", "winter/cycle"]
 LANE_CHANNELS = ("solves", "payload_b", "retained_b_per_cycle", "yields", "loop_calls")
-ARMS = ("clean", "solves2x", "payload2x", "retain", "noyield")
+ARMS = ("clean", "solves2x", "payload2x", "retain", "noyield", "zeropause")
 OWN_CHANNEL = {"solves2x": "solves", "payload2x": "payload_b",
-               "retain": "retained_b_per_cycle", "noyield": "yields"}
+               "retain": "retained_b_per_cycle", "noyield": "yields",
+               "zeropause": "real_yields"}
 WARMUP, MEASURED = 1, 4
 # Traced coordinator pass (#4591): accuracy.py caps lead_pending at 512
 # entries (5/cycle under FROZEN_NOW -> saturates at cycle 103). At 8178ae9f36,
@@ -91,6 +98,7 @@ RETAIN_FLOOR_MAX_B4_FACTOR = 3.0
 RETAIN_FLOOR_B = 512
 
 _C = {"msm": 0, "yield": 0, "calls": 0, "in_solve": False, "noyield": False,
+      "real": 0, "restarts": 0, "starts": 0, "zeropause": False,
       "replay": None, "replay_idx": 0, "record": []}
 _LEAK: list = []
 _real_sleep = time.sleep
@@ -102,7 +110,10 @@ def _sleep(s):
     if sys._getframe(1).f_code.co_filename.endswith("optimizer.py"):
         if _C["noyield"]:
             return
+        if _C["zeropause"]:
+            s = 0
         _C["yield"] += 1
+        _C["real"] += s > 0
     _real_sleep(s)
 
 
@@ -177,9 +188,22 @@ def instrument(arm_name):
         _C["msm"] += 1
         return orig_msm(*a, **k)
 
+    orig_run, orig_restart = opt._lbfgsb_run, opt._lbfgsb_restart
+
+    def run_(*a, **k):
+        # A multi-start's own starts; restarts and other callers are not.
+        _C["starts"] += sys._getframe(1).f_code.co_name == "_multi_start_minimize"
+        return orig_run(*a, **k)
+
+    def restart(*a, **k):
+        _C["restarts"] += 1
+        return orig_restart(*a, **k)
+
     saved = [(opt, "_multi_start_minimize", orig_msm), (time, "sleep", _real_sleep),
+             (opt, "_lbfgsb_run", orig_run), (opt, "_lbfgsb_restart", orig_restart),
              (cm, "_run_in_process", cm._run_in_process)]
     opt._multi_start_minimize = msm
+    opt._lbfgsb_run, opt._lbfgsb_restart = run_, restart
     time.sleep = _sleep
     cm._run_in_process = _inline_run
     C = cm.HeatPumpOptimizerCoordinator
@@ -208,10 +232,12 @@ def instrument(arm_name):
         swap(C, "_build_data_dict", build)
     elif arm_name == "noyield":
         _C["noyield"] = True
+    elif arm_name == "zeropause":
+        _C["zeropause"] = True
     try:
         yield
     finally:
-        _C["noyield"] = False
+        _C["noyield"] = _C["zeropause"] = False
         for obj, attr, val in reversed(saved):
             setattr(obj, attr, val)
         _LEAK.clear()
@@ -260,6 +286,7 @@ def _measure(label: str, trace: bool) -> dict:
             tracemalloc.start()
         for i in range(warmup + measured):
             m0, y0, c0 = _C["msm"], _C["yield"], _C["calls"]
+            r0, x0, s0 = _C["real"], _C["restarts"], _C["starts"]
             if not trace:
                 sys.setprofile(_profile)
             try:
@@ -269,7 +296,9 @@ def _measure(label: str, trace: bool) -> dict:
                     sys.setprofile(None)
             if not trace:
                 rows.append((_C["msm"] - m0, len(json.dumps(d, default=str).encode()),
-                             _C["yield"] - y0, _C["calls"] - c0))
+                             _C["yield"] - y0, _C["calls"] - c0,
+                             (_C["real"] - r0, _C["restarts"] - x0 + _C["starts"] - s0
+                              - (_C["msm"] - m0))))
             del d
             gc.collect()
             if trace and i >= warmup:
@@ -284,7 +313,9 @@ def _measure(label: str, trace: bool) -> dict:
     rows = rows[warmup:]
     return {"solves": max(r[0] for r in rows), "payload_b": max(r[1] for r in rows),
             "retained_b_per_cycle": 0,
-            "yields": max(r[2] for r in rows), "loop_calls": max(r[3] for r in rows)}
+            "yields": max(r[2] for r in rows), "loop_calls": max(r[3] for r in rows),
+            # (real pauses, floor) of the cycle with the least to spare.
+            "real_yields": min((r[4] for r in rows), key=lambda p: p[0] - p[1])}
 
 
 def measure_label(label: str) -> dict:
@@ -327,7 +358,14 @@ def run(arm_name: str, record: bool) -> tuple[int, int, list]:
     with instrument(arm_name):
         for label in LABELS:
             out[label] = measure_label(label)
+    real = {label: out[label].pop("real_yields") for label in LABELS}
     for label in LABELS:
+        if not record:
+            got, floor = real[label]
+            ok = got >= floor > 0
+            total, bad = total + 1, bad + (not ok)
+            results.append((label, "real_yields", ok))
+            print(f"RESULT {label} real_yields={got} floor={floor} {'ok' if ok else 'FAIL'}")
         for ch in LANE_CHANNELS:
             v = out[label][ch]
             if record:
