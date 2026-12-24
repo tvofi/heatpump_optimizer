@@ -95,6 +95,8 @@ The finders' harnesses at `733cc7fc7f`, then at the head:
 
 ## Red checks
 
+- `governance / wave-script`: not raised by this change. UNRECORDED-BARRIER: N-instrument-locator comes from `main` since #4870; #4904 repairs it. Cheaper detector: the same script run locally; no new one proposed.
+
 - `gate`: red at the previous head `94646949ab`, and no check of this diff failed in it. In run 51377481173 (`CI edit`), jobs 158780460955, 158974603849 and 159070623131 hold one refusal, `FAIL prelude: cancelled`: that run's `prelude` was cancelled, so it tested nothing, and each re-run of `gate` alone repeats the refusal. Job 158780450884, the second attempt of run 51377480540 (`CI code`), holds the same refusal. Job 158846817506, the second attempt of run 51379902865 (`CI edit`), only waited for run 51377480540 (`are still being judged; their gate decides`). The third attempts of runs 51377480540 and 51379902865 ran at that same head and end with `gate` green. No commit repairs this, because nothing in the diff was wrong; the new head gets runs of its own. No cheaper detector exists: the red reports a cancelled run, not a defect a local check could find.
 
 ## Forward-carry
