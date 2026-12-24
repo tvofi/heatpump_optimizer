@@ -1,0 +1,34 @@
+Planted path, one class at a time, in scratch repositories; the guard, body and hook of a1a526e370
+ok   null: clean commit, guard: passed rc=0, path echoed: no
+ok   null: strict: passed rc=0, path echoed: no
+ok   file: own home: refused rc=3, path echoed: no
+ok   file: another host's home: refused rc=3, path echoed: no
+ok   file name, new content: refused rc=3, path echoed: no
+ok   file: taken out by a later commit: refused rc=3, path echoed: no
+ok   commit message: refused rc=3, path echoed: no
+ok   message argument: refused rc=3, path echoed: no
+ok   ref: dash-mangled home: refused rc=3, path echoed: no
+ok   ref: account name: refused rc=3, path echoed: no
+ok   null: clean body: passed rc=0, path echoed: no
+ok   body: own home: refused rc=1, path echoed: no
+ok   body as pushed on handoff-body/: refused rc=3, path echoed: no
+-- the installed hook
+install rc 0
+ok   hook null: clean: passed rc=0, path echoed: no
+ok   hook: file: refused rc=1, path echoed: no
+ok   hook: commit message: refused rc=1, path echoed: no
+ok   scan: a leak that passed the hook: refused rc=1, path echoed: no
+RESULT PASS 0 | the reviewer's own home or account in any output: 0
+
+Self-tests and checks at a1a526e370
+content rc=0 33s pass=49 fail=0 | SELF-TEST PASS
+ci_probe rc=0 22s pass=0 fail=0 | ci_probe self-test: 65 checks, 0 failed
+refpriv_check rc=0 23s pass=0 fail=0 | ref_privacy --check at HEAD: 36 file(s) with a push site, 13 guarded, 1480 line(s) added since b669484abf32 judged, 0 re
+refpriv_self rc=0 57s pass=168 fail=0 | ref_privacy self-test: 168 checks, 0 failed
+origin_scan rc=0 24s pass=20 fail=0 | SELF-TEST PASS
+throwaway rc=0 8s pass=0 fail=0 | throwaway_git: 0 raw git init or clone site(s) refused, 0 stale allow entries at HEAD
+restore rc=0 13s pass=0 fail=0 | agreement_py restore: 29 closure file(s), 29 covered by the wave-script restore list, 0 missing
+scope rc=0 1s pass=0 fail=0 | selftest_scope static: 135 gated step(s), 0 problem(s)
+nocopies rc=0 89s pass=0 fail=0 | closure: no test file defines a symbol production also defines
+
+[exited with code 0]
