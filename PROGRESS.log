@@ -1,3 +1,4 @@
 1798139530 INIT r12-ciproxy-rec-c40a9ce5-entities
 1798139541 HB alive
 1798139886 CKPT history fetch running detached snapshot fb52d30a02cd
+1798139926 CKPT closure recording and structure.py started detached snapshot 9b8ed365a43b
