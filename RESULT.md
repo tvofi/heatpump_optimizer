@@ -21,7 +21,7 @@ derive_closures rc=0
 closure-check rc=0
 mutation_table.py rc=0
 stress.py rc=0
-run.sh <nr>
+run.sh rc=1
 wave-script: Restore the check source from the base commit <nr>
 wave-script: Drive the wave script's branching <nr>
 wave-script: Refuse two readers of one concept that disagree <nr>
@@ -209,3 +209,44 @@ FAIL features.py rc=1 (script: features.py)
       ok   a stored sample count of 0 or exactly 2**31 is kept; -1 and 2**31 + 1 are refused (D3-g12)
     
     1 of 6487 FEATURE CHECKS FAILED
+FAIL run.sh rc=1 (script: run.sh)
+         185s  python3 tests/cycle_lane.py
+          44s  python3 tests/structure.py
+          25s  python3 tests/typing_ruler.py
+           9s  python3 tests/manual_plan.py
+           0s  python3 tests/open_meteo.py
+           1s  python3 tests/solar_alignment.py
+          11s  python3 tests/guard_pins.py
+           2s  python3 tests/debug_collect.py
+         128s  python3 tests/finite_boundary.py
+          75s  python3 tests/class_ratchet.py
+           7s  python3 tests/layout.py
+           3s  python3 tests/deployment_shape.py
+         393s  python3 tests/env_drift.py --all 29be5a78490e575a46c17cc2798f3d868a6f12c8
+        1768s  python3 tests/arch_score.py
+          88s  python3 tests/arch_score_head.py
+          44s  python3 tests/validate.py
+          60s  python3 tests/edge.py
+         102s  python3 tests/backtest.py
+         365s  python3 tests/boost_drift_replay.py
+         428s  python3 tests/optimality.py
+           2s  python3 tests/plan_view.py
+           0s  python3 tests/frontend.py
+         267s  node tests/card.mjs
+           9s  node tests/card_drift.mjs 29be5a78490e575a46c17cc2798f3d868a6f12c8
+         794s  python3 tests/stress.py
+         174s  python3 tests/harness_headers.py
+        6110s  TOTAL (3 lane(s))
+    
+    ########## <nr>: scoped out of this gate ##########
+      tests/ha_contract.py     did <nr> -- no changed file is in its measured closure (closure: 40 files)
+      tests/layout.py          ran anyway -- run_always, so no scope skips it
+    
+      Each line above is a claim that no file changed by this branch is in
+      that script's MEASURED closure (tests/closures.json, recorded by
+      tests/derive_closures.sh from real instrumented runs). The claim is
+      re-checked in full: every push to main touching production runs this
+      suite unscoped, so a closure that is wrong turns main red at that push.
+      Run everything here and now with: GATE_SCOPE=full ./tests/run.sh
+    
+    1 TEST SCRIPT(S) FAILED
