@@ -36,3 +36,4 @@
 1798142536 HB alive
 1798143244 INBOX acked through 10
 1798143269 HB alive
+1798143396 CKPT stress budget job: measured, not built: seven starts' gradient batches in one simulation cost 13.8 ms against 31.5 ms apart, same bits. Prototyping descents in lockstep (one small module, threads used as coroutines, one runs at a time); no plan, evaluation or budget changes. It is an architecture step, so I report the number before it goes to the handoff ref snapshot 73b649eaeda8
