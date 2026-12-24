@@ -8,6 +8,7 @@ import copy
 import pickle
 from collections.abc import Callable
 from functools import partial
+from hashlib import sha256
 from typing import Any
 from weakref import WeakKeyDictionary
 
@@ -34,9 +35,10 @@ def run_once(
     if isinstance(batch, partial):
         func, bound = batch.func, (batch.args, batch.keywords)
     done = _DESCENTS_RUN.setdefault(func, {})
-    key = pickle.dumps((bound, x0, settings))
+    key = sha256(pickle.dumps((bound, x0, settings))).digest()
     if key not in done:
         done[key] = minimize(fun, x0, **settings)
+        done[key].pop("hess_inv", None)  # scipy's step history, most of the answer's size and read by no caller
     return copy.deepcopy(done[key])
 
 
