@@ -3,3 +3,4 @@
 1798070888 CKPT finder harnesses re-run on baseline; scouts out snapshot 4d7f291d5871
 1798071342 HB alive
 1798071381 CKPT independent harness run on both trees; writing verdicts snapshot def1a217133e
+1798071525 DONE returned: handoff/audit-r12-verify-catchup-d6-m2 d94e3b8bfcb8928fcc19b384311858629cd94e0f, 31 verify 2 weaken 0 refute
