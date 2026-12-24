@@ -49,6 +49,16 @@
     "old": "    return share",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CLAMP_DROP 6e04476f": {
+    "killed_by": "tests/features_surface.py",
+    "old": "            sek = sek * max(0.0, 1.0 - cov[\"kwh\"] / pre) + cov[\"sek\"] * min(1.0, kwh / pre)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`sek = sek * (0.0) + cov[\"sek\"] * min(1.0, kwh / pre)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/scenario_savings.py:_pre_covered CLAMP_DROP f373f1fb": {
+    "killed_by": "tests/features_surface.py",
+    "old": "        out.append({key: max(0.0, held[key] - live[key]) if key == \"kwh\" else held[key] - live[key]",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`out.append({key: (0.0) if key == \"kwh\" else held[key] - live[key]`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3."
+  },
   "custom_components/heatpump_optimizer/slot_drivers.py:solar_steps RETURN_DEL a8227ccf": {
     "killed_by": "tests/typing_ruler.py",
     "old": "    return out",

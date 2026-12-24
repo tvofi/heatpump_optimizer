@@ -70,3 +70,5 @@
 21:56:28 KILLED custom_components/heatpump_optimizer/ledger.py:907 BOOLOP by tests/features_surface.py (98s): a covered interval with no spot still charges the fee on what was bought; with nothing covered the fee line is the bought kWh at the fee, to the bit, and no unn
 21:56:38 KILLED custom_components/heatpump_optimizer/narrative.py:233 CMP_BOUND by tests/features_surface.py (94s): a step past the covered list is narrated as bought
 21:56:47 KILLED custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP by tests/features_surface.py (99s): half cover: the hourly month equals the live one; covered SEK is shared by the kWh spread
+21:58:32 KILLED custom_components/heatpump_optimizer/scenario_savings.py:620 CLAMP_DROP by tests/features_surface.py (124s): a line that spreads no kWh takes none of the covered SEK
+21:58:38 KILLED custom_components/heatpump_optimizer/scenario_savings.py:632 CLAMP_DROP by tests/features_surface.py (120s): half cover: the hourly month equals the live one; with no live hours the covered memo is all pre-cutoff

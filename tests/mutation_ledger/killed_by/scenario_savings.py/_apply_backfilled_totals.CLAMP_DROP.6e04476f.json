@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_apply_backfilled_totals CLAMP_DROP 6e04476f",
+  "killed_by": "tests/features_surface.py",
+  "old": "            sek = sek * max(0.0, 1.0 - cov[\"kwh\"] / pre) + cov[\"sek\"] * min(1.0, kwh / pre)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`sek = sek * (0.0) + cov[\"sek\"] * min(1.0, kwh / pre)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
+}
