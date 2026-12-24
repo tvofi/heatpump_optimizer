@@ -3,11 +3,11 @@ head=3333c94416fe86355faf3857b1c0f17bd2a96e34
 target=3333c94416fe86355faf3857b1c0f17bd2a96e34
 main=0ad00ad3c490ca5b405179bdf6f703acc335f069
 tree=5c677fb8838a0052b882430050eabe94292157f5
-stage=class_ratchet
+stage=features_inputs
 planned commands and rc:
 structure rc=0
 class_ratchet rc=0
-features_inputs NOT RUN
+features_inputs rc=0
 features_actuation NOT RUN
 features_cycle NOT RUN
 features_model NOT RUN
