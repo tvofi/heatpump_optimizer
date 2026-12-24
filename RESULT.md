@@ -13,4 +13,6 @@ git merge --no-edit origin/main rc=0
 ## FAIL lines
 (none)
 
-VERDICT: RUNNING gate
+not run: run ended before completion at stage: gate
+
+VERDICT: RUNNING incomplete
