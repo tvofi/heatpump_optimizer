@@ -427,7 +427,7 @@
      "files": [
       "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*",
       "tools/audit/*",
-      "tools/{ci,coverage,devices,merge,release,replay,site}/**"
+      "tools/{ci,coverage,devices,merge,replay,site}/**"
      ],
      "steps": [
       "M1",
@@ -482,7 +482,8 @@
       "tools/plan/**",
       "tools/policy/**",
       "tests/g*",
-      "tools/pr/**"
+      "tools/pr/**",
+      "tools/release/**"
      ],
      "steps": [
       "M1",
