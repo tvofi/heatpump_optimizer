@@ -13,5 +13,30 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return _GATES.setdefault(owner, SolveGate(entry_id=getattr(getattr(owner, \"entry\", None), \"entry_id\", None)))",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_check_house GUARD_OFF 301ea11a": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if len(set(rooms)) != len(rooms):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_number GUARD_OFF ba6c8922": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if number is None:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF 4369253e": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if \"adjacency\" in item:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_numbers GUARD_OFF 3ba77cf4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if key in read and read[key] < 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:deserialize_zone_groups CMP_BOUND 10a061e4": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if not isinstance(payload, (list, tuple)) or not 1 <= len(payload) <= ZONE_GROUPS_MAX:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not isinstance(payload, (list, tuple)) or not 1 < len(payload) <= ZONE_GROUPS_MAX:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
   }
 }

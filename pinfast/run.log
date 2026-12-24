@@ -34,3 +34,10 @@
 17:54:40 unchanged tests/typing_ruler.py: rc=0 failed=0 26s
 17:54:40 KILLED custom_components/heatpump_optimizer/freq_control.py:100 RETURN_DEL by tests/typing_ruler.py (24s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:54:40 KILLED custom_components/heatpump_optimizer/solve_gate.py:122 RETURN_DEL by tests/typing_ruler.py (27s): errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:55:19 unchanged tests/features_inputs.py: rc=0 failed=0 42s
+17:55:19 KILLED custom_components/heatpump_optimizer/zone_groups.py:89 GUARD_OFF by tests/features_inputs.py (47s): the reader refuses each payload one step outside a rule, naming the rule
+17:55:19 KILLED custom_components/heatpump_optimizer/zone_groups.py:146 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
+17:55:19 KILLED custom_components/heatpump_optimizer/zone_groups.py:168 GUARD_OFF by tests/features_inputs.py (42s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted; a save refuses a
+17:55:20 KILLED custom_components/heatpump_optimizer/zone_groups.py:249 GUARD_OFF by tests/features_inputs.py (41s): the reader refuses each payload one step outside a rule, naming the rule
+17:55:28 KILLED custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND by tests/features_inputs.py (39s): the reader refuses each payload one step outside a rule, naming the rule; null control: the same payloads on the rules' own edges are admitted
+17:55:39 KILLED custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND by tests/features_inputs.py (40s): null control: the same payloads on the rules' own edges are admitted
