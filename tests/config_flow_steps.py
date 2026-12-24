@@ -1869,6 +1869,28 @@ async def price_entity_is_read_before_it_is_saved():
     )
 
 
+async def reconfigure_keeps_a_price_entity_that_is_down():
+    """#4463: reconfigure re-reads a new price entity, never the one in force."""
+    R.section("reconfigure: the price entity in force is not re-read")
+    for entity_id, source, step in (
+        ("sensor.price_dead", const.PRICE_SOURCE_ENTITY, "user_sensors"),
+        ("sensor.indoor_temp", const.PRICE_SOURCE_ENTITY, "user"),
+        ("sensor.price_dead", const.PRICE_SOURCE_TIBBER, "user"),
+    ):
+        hass = price_hass()
+        entry = FakeEntry(data={const.CONF_PRICE_SOURCE: source, const.CONF_WEATHER_ENTITY: "weather.home"},
+                          options={const.CONF_PRICE_ENTITY: "sensor.price_dead"}, entry_id="R")
+        hass.config_entries.entries.append(entry)
+        flow = fresh_flow(hass)
+        flow.context = {"source": "reconfigure", "entry_id": "R"}
+        answers = {"name": "x", const.CONF_WEATHER_ENTITY: "weather.home", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY}
+        result = await flow.async_step_reconfigure({**answers, const.CONF_PRICE_ENTITY: entity_id})
+        R.check(f"reconfigure from {source} with {entity_id} shows {step}", result.get("step_id") == step,
+                f"{result.get('step_id')} {result.get('errors')}")
+        if result.get("errors"):
+            await recover(flow, "user", {**answers, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
+
+
 async def options_room_list():
     """#3616 R11-OUTSIDE-ROOMS-P1: the room-thermometer page, a list of entities."""
     R.section("options: the room list page saves, clears, and stores nothing untouched")
@@ -10995,28 +11017,6 @@ async def tibber_check_failures_are_logged():
         R.check(f"token check, {label}: {verdict}, {f'one line naming {said}' if said else 'nothing logged'}, no token",
                 got == verdict and len(sink.lines) == (said is not None)
                 and all(said in line and secret not in line for line in sink.lines), f"{got} {sink.lines}")
-
-
-async def reconfigure_keeps_a_price_entity_that_is_down():
-    """#4463: reconfigure re-reads a new price entity, never the one in force."""
-    R.section("reconfigure: the price entity in force is not re-read")
-    for entity_id, source, step in (
-        ("sensor.price_dead", const.PRICE_SOURCE_ENTITY, "user_sensors"),
-        ("sensor.indoor_temp", const.PRICE_SOURCE_ENTITY, "user"),
-        ("sensor.price_dead", const.PRICE_SOURCE_TIBBER, "user"),
-    ):
-        hass = price_hass()
-        entry = FakeEntry(data={const.CONF_PRICE_SOURCE: source, const.CONF_WEATHER_ENTITY: "weather.home"},
-                          options={const.CONF_PRICE_ENTITY: "sensor.price_dead"}, entry_id="R")
-        hass.config_entries.entries.append(entry)
-        flow = fresh_flow(hass)
-        flow.context = {"source": "reconfigure", "entry_id": "R"}
-        answers = {"name": "x", const.CONF_WEATHER_ENTITY: "weather.home", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY}
-        result = await flow.async_step_reconfigure({**answers, const.CONF_PRICE_ENTITY: entity_id})
-        R.check(f"reconfigure from {source} with {entity_id} shows {step}", result.get("step_id") == step,
-                f"{result.get('step_id')} {result.get('errors')}")
-        if result.get("errors"):
-            await recover(flow, "user", {**answers, const.CONF_PRICE_ENTITY: "sensor.prices_ok"}, USER_FINISH)
 
 
 async def main() -> int:
