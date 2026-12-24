@@ -1644,7 +1644,7 @@
     }
    ],
    "gate_self_test": true,
-   "count": 72
+   "count": 70
   },
   "P11": {
    "issue": 3800,
