@@ -56,3 +56,4 @@
 1798110524 CKPT suites: features 6488/6488 on the code before the last arm change, model 479/479; plan and entities re-running after a check repair; mutant survivors against the full cells
 1798110626 HB alive
 1798111080 HB re-runs in progress, no red
+1798111215 CKPT sweep: the unconditional last descent worsened 2 of 20 cells on Haswell; it now competes as a second arm, only where a miss is left snapshot c4d5fc3c49fd
