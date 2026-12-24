@@ -2462,6 +2462,10 @@
       "title": "Heat pump efficiency has dropped",
       "description": "The heat pump has been delivering about {shortfall_percent} % less heat per kWh than it used to under the same conditions, which is costing roughly {cost_month} {currency} per month at recent prices. The usual suspects are a clogged filter, low refrigerant, or a defrost problem — worth a look before the season gets colder. This notice clears itself if efficiency recovers."
     },
+    "cop_degradation_no_cost": {
+      "title": "Heat pump efficiency has dropped",
+      "description": "The heat pump has been delivering about {shortfall_percent} % less heat per kWh than it used to under the same conditions. This month does not hold enough data yet to say what that costs. The usual suspects are a clogged filter, low refrigerant, or a defrost problem — worth a look before the season gets colder. This notice clears itself if efficiency recovers."
+    },
     "accuracy_drift": {
       "title": "Learned model is drifting",
       "description": "The optimizer's predictions have been consistently off for several days, which usually means something about the house or the system changed faster than the learners can follow. Check that sensors read sensibly. If the plan has become noticeably worse, the \"Restore learned snapshot\" service rolls the learned model back to the last known-good weekly snapshot. The Model Restart Advisor sensor and the card's Advisor tab offer that snapshot and, once three settled days of evidence exist, a refit of the house heat-loss scale with its uncertainty of about ±7-10 %. Nothing is applied until you accept one."
