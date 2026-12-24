@@ -2658,6 +2658,54 @@
       "title": "The heat pump cannot hold the hot water minimum",
       "description": "The hot water minimum is {floor} °C, but with a start hysteresis of {hysteresis} K the heat pump starts a charge only once the tank is below {start} °C (its {target} °C target less the hysteresis). The plan places no charge the pump would not start, so it shows the tank falling below the minimum before each charge. Lower the hot water minimum to {start} °C or less, raise the hot water set-point, or reduce the hysteresis on the heat pump."
     },
+    "plan_below_comfort_floor": {
+      "title": "The plan lets the house fall below the comfort floor",
+      "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. More than one limit holds the heat pump back, or the plan cannot tell which. The limits it knows of are in the plan sensor's floor_breach_causes attribute. This notice clears when the plan recovers."
+    },
+    "plan_below_comfort_floor_idle_fuse": {
+      "title": "The plan lets the house fall below the comfort floor",
+      "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. The fuse guard holds the heat pump back: the rest of the house leaves too little of the main fuse. Move other loads to other hours, or check the main fuse size in the options. This notice clears when the plan recovers."
+    },
+    "plan_below_comfort_floor_idle_silent_mode": {
+      "title": "The plan lets the house fall below the comfort floor",
+      "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. A silent window or the pump's own night-mode schedule holds the heat pump back. Shorten the window, or raise the power kept in silent mode. This notice clears when the plan recovers."
+    },
+    "plan_below_comfort_floor_idle_capacity": {
+      "title": "The plan lets the house fall below the comfort floor",
+      "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. The measured heat pump capacity holds the plan back: the heat pump has not been seen to deliver more in this weather. Another heat source may be needed in the coldest hours. This notice clears when the plan recovers."
+    },
+    "plan_below_comfort_floor_quiet_off": {
+      "title": "The plan lets the house fall below the comfort floor",
+      "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. An Off window holds the heat pump back. Shorten or move the window. This notice clears when the plan recovers."
+    },
+    "plan_below_comfort_floor_pump_mode": {
+      "title": "The plan lets the house fall below the comfort floor",
+      "description": "The plan for {name} has the house up to {shortfall} °C below the comfort floor within the planned hours. The heat pump's operating mode blocks this heating. Change the mode on the heat pump. This notice clears when the plan recovers."
+    },
+    "plan_below_hot_water_floor": {
+      "title": "The plan lets the hot water fall below its minimum",
+      "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. More than one limit holds the heat pump back, or the plan cannot tell which. The limits it knows of are in the plan sensor's floor_breach_causes attribute. This notice clears when the plan recovers."
+    },
+    "plan_below_hot_water_floor_idle_fuse": {
+      "title": "The plan lets the hot water fall below its minimum",
+      "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. The fuse guard holds the heat pump back: the rest of the house leaves too little of the main fuse. Move other loads to other hours, or check the main fuse size in the options. This notice clears when the plan recovers."
+    },
+    "plan_below_hot_water_floor_idle_silent_mode": {
+      "title": "The plan lets the hot water fall below its minimum",
+      "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. A silent window or the pump's own night-mode schedule holds the heat pump back. Shorten the window, or raise the power kept in silent mode. This notice clears when the plan recovers."
+    },
+    "plan_below_hot_water_floor_idle_capacity": {
+      "title": "The plan lets the hot water fall below its minimum",
+      "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. The measured heat pump capacity holds the plan back: the heat pump has not been seen to deliver more in this weather. Another heat source may be needed in the coldest hours. This notice clears when the plan recovers."
+    },
+    "plan_below_hot_water_floor_quiet_off": {
+      "title": "The plan lets the hot water fall below its minimum",
+      "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. An Off window holds the heat pump back. Shorten or move the window. This notice clears when the plan recovers."
+    },
+    "plan_below_hot_water_floor_pump_mode": {
+      "title": "The plan lets the hot water fall below its minimum",
+      "description": "The plan for {name} has the hot water up to {shortfall} °C below the temperature it has to hold within the planned hours. The heat pump's operating mode blocks this heating. Change the mode on the heat pump. This notice clears when the plan recovers."
+    },
     "scenario_external_offer": {
       "title": "Optional scenario source detected: ha-nuclear-whatif",
       "fix_flow": {
@@ -2685,6 +2733,11 @@
           "scenario_invalid_number": "Enter a currency conversion factor between 0.001 and 1000."
         }
       }
+    }
+  },
+  "device": {
+    "heat_pump_optimizer": {
+      "name": "Heat Pump Optimizer"
     }
   },
   "entity": {
@@ -2976,6 +3029,7 @@
               "plan_writes_power": "Configured: the plan writes the power itself, so the meter only echoes it",
               "awaiting_probe": "Configured: the ceiling probe has too few samples yet",
               "lapsed": "Configured: the ceiling probe's measurement is too old",
+              "contradicted": "Configured: the ceiling probe's samples disagree, so the house's load bounded some",
               "not_below_configured": "Configured: the measured maximum agrees with it",
               "measured_below_configured": "Measured: the pump draws clearly less than its configured maximum"
             }

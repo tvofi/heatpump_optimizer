@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReader._age_minutes RETURN_DEL 070a7100",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return None if age is None else age.total_seconds() / 60.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=22."
+}
