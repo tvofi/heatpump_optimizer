@@ -252,7 +252,9 @@ median of supply minus store over recent charging intervals. A buffer starts at
 samples arrive. Without a supply sensor both offsets are 0 and the plan is
 unchanged, except that an entered maximum outlet gives the hot water its
 default. If you enter the pump's maximum outlet temperature, a hot-water
-charge slows as the tank nears it and stops there. Measured evidence is still
+charge slows as the tank nears it and stops there, in a combi store too, and
+the pump never charges the buffer tank behind a mixing valve past it. Other heat,
+such as a wood fire, still can. Measured evidence is still
 judged at the supply the pump actually ran at.
 
 **Settlement caps** stop the reverse error — being paid for heat nobody needs:
@@ -871,8 +873,10 @@ Four features act on power rather than energy, all inert until configured:
   agreeing readings engage it and two clear ones release it, and a cold tank or
   a breached comfort floor (your minimum, or the away or holiday setback floor
   in force) always outranks it.
-- **The main fuse** (amperes and phases) becomes a hard per-step ceiling on
-  planned space heating *plus* hot water together.
+- **The main fuse** (amperes and phases) caps planned space heating *plus* hot
+  water together at every step, once **Keep the plan under the main fuse** is
+  switched on. That guard is off by default, and entering the amperes alone caps
+  nothing.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
   sensor an EV charger's dynamic circuit limit can follow.
 - **The fuse advisor** answers, monthly, whether this house — with its peaks
@@ -1014,9 +1018,9 @@ tank while the pump runs: a share of the pump's flow, times how far the pump's
 outlet is above the wood tank. That share is learned from the wood tank's own
 rise on runs with no fire, once five such intervals are in (a buffer
 temperature, a wood-tank probe and the pump's draw are needed); until then it
-is the wood tank's share of the two tanks' volume. In one step the transfer never pushes the wood tank past the temperature the
-two tanks would share were the buffer at the pump's outlet temperature, and
-never above 95 °C; it conserves energy, so the buffer charges more slowly than the pump's
+is the wood tank's share of the two tanks' volume. In one step the transfer at
+most evens out the two tanks, so heat crosses only while the buffer is the hotter
+one and never leaves it the colder one, and it never heats the wood tank above 95 °C; it conserves energy, so the buffer charges more slowly than the pump's
 heat alone would say. Heat the pump puts into the wood tank this way is kept apart
 from the fire's: the wood heat the savings book is only the fire's share of what
 the wood tank delivers. An install that leaves the answer unset, or says the
@@ -1026,7 +1030,8 @@ fire's share starts again at all of the wood tank.
 If your hot water tank refills **through a coil immersed in the wood tank**,
 enable that option on the **Heating system and heat storage** page: refill water then enters
 preheated whenever the modelled wood tank is warm, each draw costs less
-electricity, and exactly that heat is drawn out of the wood tank. It only acts
+electricity, and exactly that heat is drawn out of the wood tank. A small wood
+tank gives no more than it holds above the inlet temperature. It only acts
 while the wood tank is modelled as its own store.
 
 If the drawn layout does not match your plumbing, the card's Setup page can
@@ -1115,7 +1120,7 @@ for the valve outlet and the wood tank; with a configurable slack multiplier). T
 Problem** binary sensor names which inputs are stale, how old they are, and why
 the learners paused. It is on by default, because it protects everything else
 and costs nothing. Learning also freezes while an external heat source is active
-and while the open-window detector is tripped.
+and, for every learner that reads room air, while the open-window detector is tripped.
 
 **The heat pump's own signals.** Four optional slots read the pump
 itself: operating mode, defrosting, online status and fault alarm. Three of
@@ -1204,9 +1209,11 @@ Prefer a real meter, and reset the learners after changing the slot.
 **Starting again.** The **Learning Reset Heat Loss** button and the
 `reset_heat_loss_learners` service return the learned scale and the lower
 floor loss ratio to 1.0, so the plan uses the heat loss values in the settings
-and learning starts again from there. Changing the indoor or the lower floor
-temperature sensor resets the learner fitted on it the same way, because
-evidence fitted against one sensor says nothing about another.
+and learning starts again from there. Changing a temperature sensor (indoor,
+lower floor, outdoor, supply, buffer or hot water) resets every learner fitted
+on it, because evidence fitted against one sensor says nothing about another.
+One exception: a room heat source keeps its learned surface coefficient and decay
+time when the indoor sensor changes.
 
 ### COP, and the tracking-error gate
 
@@ -1305,6 +1312,8 @@ times the observed correction — not the correction alone, since using the rati
 by itself makes 1.0 the only fixed point and drags a perfectly-confirmed model
 back toward "trust the nameplate". The same vetted sample feeds the compressor
 health watch and the capacity envelope, so both inherit every filter for free.
+Both take it only where the heat was measured, and the envelope only from space
+heating: hot water is made at a higher lift and would understate the pump.
 
 ### Active system identification
 
@@ -1454,7 +1463,7 @@ so once that ratio rises above 1 the identification figure reads below it.
 Four mechanisms sit alongside them:
 
 - **An open-window detector** watches for the house losing heat faster than the
-  learned model can explain and pauses all learning while it lasts, so an
+  learned model can explain and pauses every learner that reads room air, so an
   afternoon of airing out cannot teach a heat loss the house does not have. It
   surfaces as the **Open Window Detected** binary sensor, and can optionally
   (off by default) ease the heating target by 1 °C while the window is open.
@@ -1499,8 +1508,8 @@ against that:
 A **COP health watch** rides the same evidence: it compares each measured COP
 against a learned per-bucket baseline and raises a repair issue when efficiency
 has genuinely degraded — a clogged filter, low refrigerant — with an estimated
-monthly cost so you can judge whether the service call is worth it, clearing
-itself on recovery.
+monthly cost, once the month holds a day of data, so you can judge whether the
+service call is worth it. It clears itself on recovery.
 
 All three detectors — open window, compressor health, snapshot bias — share one
 CUSUM primitive: accumulate evidence beyond a per-sample allowance, trip on the

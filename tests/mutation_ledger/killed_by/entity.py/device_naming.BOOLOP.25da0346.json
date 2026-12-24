@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:device_naming BOOLOP 25da0346",
+  "killed_by": "tests/doc_claims.py",
+  "old": "    if title and title != DEFAULT_DEVICE_NAME:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if title or title != DEFAULT_DEVICE_NAME:`) took tests/doc_claims.py from rc=0 failed=0 to rc=1 failed=12."
+}

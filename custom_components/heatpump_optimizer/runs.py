@@ -25,18 +25,22 @@ shortest run and pause.
 """
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any, Callable, NamedTuple
 
 import numpy as np
 
 from .batchmath import AFTER, BEFORE, row_sums
+from .drift import utc_elapsed_seconds
 from .thermal_model import MIN_RUNNING_DRAW_KW
 
 #: The shortest run and pause: the supply gate lets no write end a younger
 #: one, the early cut-off cuts none, and :func:`candidates` plans none.
 MIN_RUN = timedelta(minutes=10)
 MIN_PAUSE = timedelta(minutes=10)
+#: How long after a pump's supply switch reads on its set-point entities may still show the
+#: numbers it reports while off: Home Assistant's default 30 s poll and its answer.
+SUPPLY_SETTLE_S = 45.0
 
 #: :func:`commit`'s energy bands, in floor steps either side of the relaxed
 #: plan's cumulative energy. These three, :data:`QUANTA_PER_STEP` and
@@ -53,6 +57,26 @@ OUT_OF_BAND = 10.0
 _TIE_BREAK = 1e-9
 #: Float slack on a level or an energy compared against the floor, kW or kWh.
 _SLACK = 1e-9
+
+
+def switch_age(switch: Any, now: datetime) -> timedelta | None:
+    """How long the switch has held its value, by its ``last_changed``, or ``None``.
+
+    The run length is the age of the VALUE: ``inputs.state_stamp`` answers
+    when the entity was last heard from, which a re-reported ``on`` resets.
+    A stamp missing or ahead of ``now`` is unknowable, never 0 (#775).
+    """
+    since = getattr(switch, "last_changed", None)
+    age_s = -1.0 if since is None else utc_elapsed_seconds(now, since)
+    return None if age_s < 0 else timedelta(seconds=age_s)
+
+
+def supply_settled(switch: Any, on: bool | None, now: datetime) -> bool:
+    """Whether a set-point read now is a running pump's own: the switch has read on for
+    :data:`SUPPLY_SETTLE_S`. A switch that cannot be read is not settled; one whose age is unknowable is."""
+    age = switch_age(switch, now)
+    return on is True and (age is None or age.total_seconds() >= SUPPLY_SETTLE_S)
+
 
 class Start(NamedTuple):
     """What a start costs :func:`commit`: its price, and the learned entry's
