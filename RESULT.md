@@ -4,10 +4,10 @@ head=c40a9ce5799baf6e26dbd117a20d75baee85b29c
 main=6f2a57ea021bb4e11cbdec687351f96efcf7078d
 shard=2/5
 state=partial
-written=12
+written=17
 survivors=0
 
-38 site(s): 12 killed, 26 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 5 min on 4 workers.
+38 site(s): 17 killed, 21 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 5 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL -- killed by tests/assistant.py: a refused float is shown as it was given; a refused integer is shown up to 64 bits signed, by its type past that
 pinned   custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF -- killed by tests/assistant.py: brief scalar/enum/source/size-cap guards raise ValueError; flow handles export/review/setup error branches and dynamic stored save cleanly; 
@@ -21,6 +21,11 @@ pinned   custom_components/heatpump_optimizer/issues.py:107 RETURN_DEL -- killed
 pinned   custom_components/heatpump_optimizer/price_model.py:1000 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/scenario_offer.py:199 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/services.py:485 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF -- killed by tests/typing_ruler.py: errors did not grow; by_code[name-defined] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/settings_index.py:210 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/solve_gate.py:122 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/zone_groups.py:91 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+pinned   custom_components/heatpump_optimizer/zone_groups.py:148 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 OPEN custom_components/heatpump_optimizer/config_flow.py:906 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3658 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3907 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
@@ -28,15 +33,10 @@ OPEN custom_components/heatpump_optimizer/freq_control.py:113 GUARD_OFF -- table
 OPEN custom_components/heatpump_optimizer/quick_setup.py:188 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/settings_index.py:210 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/solve_gate.py:122 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/zone_groups.py:91 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:122 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:132 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:143 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/zone_groups.py:148 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:158 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:163 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:208 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
@@ -48,5 +48,5 @@ OPEN custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND -- table'
 OPEN custom_components/heatpump_optimizer/zone_groups.py:271 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:300 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/settings_index.py:210 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/solve_gate.py:122 RETURN_DEL tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:91 RETURN_DEL tests/typing_ruler.py for 0 min
+still running: custom_components/heatpump_optimizer/zone_groups.py:44 BOOLOP tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:122 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:132 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/zone_groups.py:143 BOOLOP tests/features_inputs.py for 0 min
 VERDICT: INCOMPLETE
