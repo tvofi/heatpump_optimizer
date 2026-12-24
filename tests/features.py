@@ -12680,7 +12680,7 @@ R.check(
 )
 
 # The flux exchange's rounds: a plan that stops moving stops the rounds, and a
-# plan still moving at the cap is published after four DHW plan builds (the
+# plan still moving at the cap is published after twelve DHW plan builds (the
 # cap prices the exchange on a Pi-class host).
 _cg_real_build = _cg_dp.DhwPlanner._build_dhw_requirements
 _cg_real_x = _optmod._combi_flux_exchange
@@ -12715,7 +12715,7 @@ def _cg_rounds(moving):
 # plan stopped moving, never because the cap ran out: on this fixture the
 # first exchange settles on its fourth build (R11-VALVE-REFERENCE's curve).
 _cg_round_cap = _optmod._COMBI_EXCHANGE_ROUNDS
-_optmod._COMBI_EXCHANGE_ROUNDS = 8
+_optmod._COMBI_EXCHANGE_ROUNDS = 16
 try:
     _cg_still = _cg_rounds(False) if _ct_p is not None else []
 finally:
@@ -12723,9 +12723,9 @@ finally:
 _cg_moving = _cg_rounds(True) if _ct_p is not None else []
 R.check(
     "combi flux exchange: a plan that stops moving ends the rounds before a raised cap; one still "
-    "moving is published after exactly four plan builds",
-    _cg_round_cap == 4 and bool(_cg_still) and all(0 < n < 8 for n in _cg_still)
-    and bool(_cg_moving) and all(n == 4 for n in _cg_moving),
+    "moving is published after exactly twelve plan builds",
+    _cg_round_cap == 12 and bool(_cg_still) and all(0 < n < 16 for n in _cg_still)
+    and bool(_cg_moving) and all(n == 12 for n in _cg_moving),
     f"builds per exchange: converging {_cg_still}, moving {_cg_moving}",
 )
 
@@ -72209,45 +72209,20 @@ R.check(
 # prices) the multi-start stopped lost a basin: its own objective scored a
 # plan it could reach from the half-price floor 0.83 lower than the one it
 # shipped, and storage stopped paying (tests/backtest.py, red on main at
-# 058e89f1). 934dcb1fc's fix is `_optimize_space_only`'s `move_starts`: the
-# first start is refined at half the floor price before the true solve.
+# 058e89f1). `_optimize_space_only`'s `move_starts` refines every start with
+# the comfort bounds' corners rounded before the true solve.
 #
 # THE VERDICT KEYS ON THAT CONTINUATION'S OWN GAIN -- this solve against the
 # same solve with the continuation removed, both run here -- and not on a race
-# against an externally seeded solve, which is what it keyed on until this
-# branch (`j_plain <= j_seeded + 0.1`). That 0.1 was the measuring platform's
-# own margin, not a bound below it: one tree read +0.1000/+0.0905/+0.0904 on
-# Sandybridge/Haswell/Nehalem and -0.2070 on Apple Accelerate (#1726's null
-# control, `dev/audit/harnesses/k1725_blas_kernel_gap.py`), so the verdict was
-# a property of the runner's BLAS kernel -- and because `tools/pr/prepr.sh`
-# step 6b records a closure by RUNNING the scripts a diff reaches, every macOS
-# seat's push then refused and `app_push.sh` opened nothing.
-#
-# What moves across kernels is WHICH BASIN the half-price refine lands in, an
-# optimizer property no bound holds; what does not move is whether the
-# continuation buys the basin at all. Measured at 23d354970 on Apple M1
-# (numpy 2.4.6/Accelerate, python 3.14.7): shipped 110.436632 against
-# 111.267093 with the continuation removed, a gain of +0.830461 -- and 111.267
-# is what 934dcb1fc records for the pre-continuation shipped plan, measured on
-# the Linux container whose half-price plan scores 110.437 where Accelerate's
-# scores 110.1297. That commit's platform is readable from those two numbers:
-# they cannot both be Accelerate's.
-#
-# The gain is a cliff, not a slope: perturbing the continuation's own 0.5
-# scale to 0.75 or 1.0 ships the no-continuation plan BIT-IDENTICALLY (gain
-# exactly 0.000000) and 0.25 gains +0.840025
-# (`dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py`), so the bound is
-# zero and no environment supplies it -- and deleting the continuation, the
-# mutation this check exists for, lands exactly on it.
+# against an externally seeded solve, whose margin was the runner's BLAS
+# kernel's (#1726, `dev/audit/harnesses/k1725_blas_kernel_gap.py`).
 # Null arm, and an exact one: `move_starts` returns its candidates untouched
 # unless `two_zone_enabled`, so with the continuation removed a single-zone
 # solve must ship the SAME plan bit-identically, not merely a close one.
 # SCOPE TRADE, stated rather than implied: the race against an externally
 # seeded solve is no longer a verdict, because no bound on it holds across
 # kernels. It stays measured and printed, because it is an observation and not
-# noise -- here production ships 110.436632 where a warm start from the
-# half-price plan reaches 110.129674, 0.307 left on the table, while the Linux
-# kernels measured the two within 0.0096. Printing both on every run is #1725's
+# noise. Printing both on every run is #1725's
 # countermeasure 2 applied to this check: a red is attributable from the log
 # instead of by a root-cause seat. The optimality question itself is carried to
 # D0's brief, not gated here.
@@ -72274,17 +72249,6 @@ def _f21_ms_no_continuation(objective, starts, bounds, *a, **kw):
 
 
 def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
-    # The two-zone cell's tank starts at 55 C. The seeds anchor on the
-    # reference, so each reference change moves which start temperature the
-    # plain solve reaches the storage basin from unaided: R10-BUFFER-STORE's
-    # moved it off 25 C, and R10-HOTFIX-SAV-ESTIMATE's valved reference made
-    # 30 C a cliff, where the continuation's gain is zero on one OpenBLAS
-    # kernel class and positive on another. At 35 C the gain is positive on
-    # each of four kernel classes measured (OPENBLAS_CORETYPE Haswell,
-    # Sandybridge, SkylakeX, Prescott; SkylakeX reproduces CI's figures), and
-    # the shipped objective is the same basin on each. R11-SEAM-two-zone-slab's
-    # curve moved it to 55 C, and R12-SEAM-solver-tank-credit's span price moves
-    # it again: 55 C gains zero, 58 C +0.929 to +0.938 on all four kernels.
     cfg = _f21_house(
         two_zone=two_zone, dhw=False, buffer_tank_volume=750.0,
         buffer_max_temperature=70.0, mixing_valve_mode="manual",
@@ -72303,7 +72267,7 @@ def _f21_storage_solve(two_zone, seed=None, l1=None, continuation=True):
     state = _f21_State(
         room_temperature=20.0, upper_floor_temperature=20.0,
         lower_floor_temperature=20.0, slab_temperature=21.0,
-        buffer_tank_temperature=58.0 if two_zone else 25.0,
+        buffer_tank_temperature=25.0,
         outdoor_temperature=float(out[0]),
     )
     inputs = solve_inputs(
@@ -72351,14 +72315,12 @@ for _f21_tz in (True, False):
     )
     if _f21_tz:
         R.check(
-            "R9-F2.1 P3: the half-price continuation buys a strictly better "
+            "R9-F2.1 P3: the rounded-corner continuation buys a strictly better "
             "storage plan than the same solve without it",
             _f21_j_plain < _f21_j_off,
             f"shipped {_f21_j_plain:.4f} against {_f21_j_off:.4f} with the "
             f"multi-start's continuation removed -- a gain of "
-            f"{_f21_j_off - _f21_j_plain:+.4f}, against a bound of 0: the gain "
-            f"is a cliff, so a continuation that does not reach the basin "
-            f"ships this second plan bit-identically",
+            f"{_f21_j_off - _f21_j_plain:+.4f}, against a bound of 0",
         )
     else:
         R.check(
@@ -72377,14 +72339,14 @@ _f21_fresh = _f21_Opt(
     _f21_two_zone_opt.model, _f21_two_zone_opt.config
 )._comfort_terms(*_f21_probe)[0]
 R.check(
-    "R9-F2.1 P3: the continuation leaves each zone's floor at the full linear "
-    "price once the solve returns",
+    "R9-F2.1 P3: the continuation leaves the comfort bounds' corners sharp "
+    "once the solve returns",
     _f21_after == _f21_fresh,
     f"after a two-zone solve {_f21_after:.6f}, a fresh optimizer {_f21_fresh:.6f}",
 )
 
-# The continuation refines the plain first start under the multi-start's budget
-# and keeps it beside the refined one (#3881): #234's solve, both solvers stubbed.
+# The continuation refines every start under the multi-start's budget: #234's
+# solve, both solvers stubbed.
 _f21_budgets, _f21_moved, _f21_given = [], [], []
 
 
@@ -72403,19 +72365,17 @@ _f21_real = (_f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize)
 _f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize = _f21_ms, _f21_min
 try:
     _opt234._optimize_space_only(_h234)
-    _f21_budgets_two, _f21_budgets[:] = list(_f21_budgets), []
+    _f21_budgets_two, _f21_budgets[:], _f21_given_two = list(_f21_budgets), [], list(_f21_given)
     _opt234.model.params.two_zone_enabled = False
     _opt234._optimize_space_only(_h234)
 finally:
     _opt234.model.params.two_zone_enabled = True
     _f21_optmod._multi_start_minimize, _f21_optmod._scoped_minimize = _f21_real
 R.check(
-    "R9-F2.1 P3: the continuation refines the first plain start, after the "
-    "extra starts, within the multi-start's own iteration budget",
-    _f21_budgets_two == [7] and len(_f21_moved) >= 4
-    and np.allclose(_f21_moved[0], _clipped234)
-    and np.allclose(_f21_moved[1], _bang234)
-    and np.all(_f21_moved[2] == -1.0) and np.array_equal(_f21_moved[3], _f21_given[2]),
+    "R9-F2.1 P3: the continuation refines every start, the extra ones too, "
+    "within the multi-start's own iteration budget",
+    len(_f21_given_two) >= 4 and _f21_budgets_two == [7] * len(_f21_given_two)
+    and all(np.all(c == -1.0) for c in _f21_moved[:len(_f21_given_two)]),
     f"budgets {_f21_budgets_two}; moved "
     f"{[bool(np.all(c == -1.0)) for c in _f21_moved]}",
 )
@@ -74555,7 +74515,7 @@ def _r10s_solve(run=None):
     def sm(fun, x0, *a, **kw):
         rec = {
             "jac": kw.get("jac") is not None, "scalar": 0,
-            "kind": ("continuation" if opt._floor_l1_scale != 1.0
+            "kind": ("continuation" if opt._breach_width_k > 0.0
                      else "committed" if committing else "multi-start"),
         }
         runs.append(rec)
