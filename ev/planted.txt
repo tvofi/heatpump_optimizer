@@ -1,0 +1,9 @@
+unchanged -> True
+an end taken unread -> False
+the upper end's test turned off -> False
+equal rows read again -> False
+near rows taken as equal -> False
+no lower bracket -> False
+no upper bracket -> False
+any row for all -> False
+stop read after the frozen rows -> True

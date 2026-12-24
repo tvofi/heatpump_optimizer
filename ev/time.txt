@@ -1,0 +1,8 @@
+b least 8.34 s of [9.1, 8.43, 8.34] f1d70c0a856d 154.17220125943555
+h2 least 8.27 s of [8.28, 8.27, 8.4] f1d70c0a856d 154.17220125943555
+b least 8.63 s of [8.97, 8.63, 8.83] f1d70c0a856d 154.17220125943555
+h2 least 8.16 s of [8.31, 8.16, 8.47] f1d70c0a856d 154.17220125943555
+b: solve 8.85 s, in the batched top-k 1.85 s over 2002 charges, 193772 rows
+b: solve 9.20 s, in the batched top-k 1.95 s over 2002 charges, 193772 rows
+h2: solve 8.44 s, in the batched top-k 1.29 s over 2002 charges, 193772 rows
+h2: solve 8.18 s, in the batched top-k 1.24 s over 2002 charges, 193772 rows
