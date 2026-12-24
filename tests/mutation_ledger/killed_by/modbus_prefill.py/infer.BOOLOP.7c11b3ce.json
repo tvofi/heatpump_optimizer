@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/modbus_prefill.py:infer BOOLOP 7c11b3ce",
-  "killed_by": "tests/entities.py",
-  "old": "        if value is not None and current.get(key) != value",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`if value is not None or current.get(key) != value`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=1."
-}

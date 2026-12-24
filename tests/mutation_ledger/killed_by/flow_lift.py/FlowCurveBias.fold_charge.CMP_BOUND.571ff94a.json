@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.fold_charge CMP_BOUND 571ff94a",
-  "killed_by": "tests/features_model.py",
-  "old": "        elif dhw_share >= 1.0 - share_limit and tank_c is not None and supply > tank_c:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`elif dhw_share > 1.0 - share_limit and tank_c is not None and supply > tank_c:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}

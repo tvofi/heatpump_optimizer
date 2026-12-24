@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/drift.py:stored_instant BOOLOP c6921b7f",
-  "killed_by": "tests/debug_collect.py",
-  "old": "    if result.tzinfo is not None and not _UTC_MIN <= result <= _UTC_MAX:",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if result.tzinfo is not None or not _UTC_MIN <= result <= _UTC_MAX:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=6."
-}

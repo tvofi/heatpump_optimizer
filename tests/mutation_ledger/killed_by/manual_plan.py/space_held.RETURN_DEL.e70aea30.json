@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:space_held RETURN_DEL e70aea30",
-  "killed_by": "tests/manual_plan.py",
-  "old": "    return mode in (MODE_COMFORT, MODE_BOOST) and a.get(\"space_reason\") == REASON_MANUAL and not a.get(\"power_normalized\")",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=5."
-}
