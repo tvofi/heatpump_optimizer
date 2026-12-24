@@ -76,3 +76,4 @@
 1798090833 CKPT ran selftest:pin-rule rc=0 snapshot 0f7b01ad8091
 1798090838 CKPT ran selftest:ci-shards rc=1 snapshot 57eab17ef6ac
 1798090842 CKPT ran selftest:gantt-and-verdict-audit rc=1 snapshot e364e4be8c44
+1798090847 CKPT ran selftest:ci-probe-instrument rc=1 snapshot b78f40b6f294
