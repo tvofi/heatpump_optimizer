@@ -1,2 +1,3 @@
 1798094397 INIT r12-ciproxy-plant-shape-f-5d8cfe4d
 1798098657 CKPT published INCOMPLETE snapshot 96683764d0ec
+1798101899 DONE killed at 2h background limit after stage A; INCOMPLETE published, features.py 1 FAIL
