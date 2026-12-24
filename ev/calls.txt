@@ -1,0 +1,28 @@
+## fuzz
+gradient: batched charges 1500, rows 46237, differing 0; scalar weight arrays 0, differing 0; 4.3 s
+random: batched charges 1500, rows 43856, differing 0; scalar weight arrays 0, differing 0; 4.9 s
+ties: batched charges 1500, rows 46015, differing 0; scalar weight arrays 0, differing 0; 5.1 s
+huge spread: batched charges 1500, rows 43894, differing 0; scalar weight arrays 0, differing 0; 5.0 s
+near zero: batched charges 1500, rows 45607, differing 0; scalar weight arrays 0, differing 0; 7.9 s
+one row: batched charges 1500, rows 1500, differing 0; scalar weight arrays 0, differing 0; 2.5 s
+duplicates: batched charges 1500, rows 44549, differing 0; scalar weight arrays 0, differing 0; 4.3 s
+nan and inf: batched charges 1500, rows 43972, differing 0; scalar weight arrays 0, differing 0; 10.9 s
+signed zeros: batched charges 1500, rows 44471, differing 0; scalar weight arrays 0, differing 0; 5.0 s
+## stress
+=== Stress and economics ===
+winter/tariff: batched charges 638, rows 61684, differing 0; scalar weight arrays 708, differing 0; 9.1 s
+winter/tariff+cycle: batched charges 2002, rows 193772, differing 0; scalar weight arrays 1209, differing 0; 11.8 s
+winter/tariff+pv: batched charges 638, rows 61684, differing 0; scalar weight arrays 708, differing 0; 9.0 s
+winter/tariff+pv+cycle: batched charges 2002, rows 193772, differing 0; scalar weight arrays 1209, differing 0; 11.1 s
+shoulder/tariff: batched charges 373, rows 35991, differing 0; scalar weight arrays 438, differing 0; 6.3 s
+shoulder/tariff+cycle: batched charges 1801, rows 169241, differing 0; scalar weight arrays 956, differing 0; 9.4 s
+shoulder/tariff+pv: batched charges 198, rows 19109, differing 0; scalar weight arrays 79, differing 0; 7.0 s
+shoulder/tariff+pv+cycle: batched charges 3274, rows 317578, differing 0; scalar weight arrays 858, differing 0; 18.5 s
+## golden
+capacity_tariff: batched charges 129, rows 6183, differing 0; scalar weight arrays 77, differing 0; 2.0 s
+capacity_tariff_15min: batched charges 527, rows 36628, differing 0; scalar weight arrays 225, differing 0; 6.5 s
+tariff_plus_two_zone: batched charges 561, rows 41069, differing 0; scalar weight arrays 360, differing 0; 11.7 s
+everything_on: batched charges 2068, rows 198020, differing 0; scalar weight arrays 747, differing 0; 11.2 s
+peak_masked: batched charges 2, rows 194, differing 0; scalar weight arrays 0, differing 0; 0.2 s
+45 golden scenarios ask no smoothed peak charge: winter_single_dhw winter_two_zone_dhw winter_single_no_dhw winter_two_zone_no_dhw summer_dhw_only shoulder shoulder_two_zone extreme_prices negative_prices flat_prices mild_windy_rain cool_rainy_summer legionella_due legionella_off legionella_due_low_setpoint dhw_schedule_off dhw_learned_windows dhw_cold_tank dhw_large_tank start_below_band start_above_band narrow_band wide_band horizon_48h horizon_6h cycling_cost external_heat_active cop_scale_learned away_setback building_preset valve_storage valve_storage_low_target valve_storage_flat_prices valve_storage_small_tank valve_storage_smart_write wood_two_tank wood_two_tank_smart_write wood_coil valve_upper_direct_slab price_risk fuse_guard capacity_curve precip_snow confidence_margins direct_flow_carnot
+done

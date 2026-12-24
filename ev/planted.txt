@@ -1,0 +1,11 @@
+unchanged -> True
+an end taken unread -> True
+the upper end's test turned off -> False
+equal rows read again -> False
+near rows taken as equal -> False
+no lower bracket -> False
+no upper bracket -> False
+any row for all -> False
+stop read after the frozen rows -> True
+lower end unread seen by 75 of 400 random tables, first [13, 30, 35, 36, 38] ; with a high first row: True
+upper end unread seen by 60 of 400 random tables, first [2, 3, 5, 6, 20] ; with a high first row: False
