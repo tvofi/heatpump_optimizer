@@ -509,6 +509,33 @@ class Pkg:
                     return ("func", q)
         return None
 
+    def _instance_of(self, mod: str, e: ast.AST | None, seen: frozenset = frozenset()) -> tuple[str, str] | None:
+        """The package class ``e`` is an instance of at module scope: ``Cls(..)``, or a name bound to one."""
+        if isinstance(e, ast.Call):
+            r = self.resolve_expr_static(mod, e.func)
+            return r[1] if r and r[0] == "class" else None
+        r = self.resolve_expr_static(mod, e) if e is not None else None
+        if r and r[0] == "var" and r[1] not in seen:
+            return self._instance_of(r[1][0], getattr(self.mods[r[1][0]].tops[r[1][1]], "value", None), seen | {r[1]})
+        return None
+
+    def bound_function(self, mod: str, name: str) -> tuple[str, tuple[str, str] | None] | None:
+        """``(qual, class of the receiver or None)`` for a module-level name bound to a function or a method."""
+        seen: set = set()
+        while (mod, name) not in seen:
+            seen.add((mod, name))
+            value = getattr(self.mods[mod].tops.get(name), "value", None)
+            r = self.resolve_expr_static(mod, value) if value is not None else None
+            if r and r[0] == "func":
+                return r[1], None
+            if r and r[0] == "var":  # an alias of an alias
+                mod, name = r[1]
+                continue
+            key = self._instance_of(mod, value.value) if isinstance(value, ast.Attribute) else None
+            q = self.member(key, value.attr) if key else None
+            return (q, key) if q else None
+        return None
+
     def mro(self, key: tuple[str, str]) -> list[tuple[str, str]]:
         out, todo = [], [key]
         while todo:
@@ -731,6 +758,9 @@ _ENGINES: dict[tuple, "Engine"] = {}
 #: zero-argument reader, or rebound onto one of its attributes, is the hub there. ``vector.py``
 #: switches it off.
 FOLLOW_RETURNS = True
+#: Counter C27: a call of a module-level name bound to a function or method hands its arguments to that one.
+#: ``vector.py`` switches it off.
+NAMED_METHODS = True
 
 
 def engine(pkg: Pkg, seed_params: bool = True, indirect: bool = False) -> "Engine":
@@ -1414,6 +1444,21 @@ class Engine:
         return env
 
     # -- call resolution -----------------------------------------------------
+    def _named(self, r: tuple | None) -> list[tuple[str, frozenset | None, int]]:
+        """What a call of the module-scope name resolved to ``r`` runs, in ``callees``' form. Counter C27: a name
+        the module binds to a function or a method (``hold = HoldOp.hold``, ``hold = HoldOp().hold``) is that one."""
+        pkg = self.pkg
+        if r and r[0] == "func":
+            return [(r[1], None, 0)]
+        if r and r[0] == "class":
+            init = pkg.member(r[1], "__init__")
+            return [(init, frozenset({("self", r[1])}), 1)] if init else []
+        if r and r[0] == "var" and NAMED_METHODS and (hit := pkg.bound_function(*r[1])):
+            q, key = hit
+            method = pkg.funcs[q].kind == "method" and key is not None
+            return [(q, frozenset({("self", key)}) if method else None, int(method or pkg.funcs[q].kind == "classmethod"))]
+        return []
+
     def callees(self, fn: Fn, call: ast.Call, env: dict) -> list[tuple[str, frozenset | None, int]]:
         """[(qual, self_roles or None, arg offset)] for a call expression."""
         pkg, f, out = self.pkg, call.func, []
@@ -1421,25 +1466,13 @@ class Engine:
             r = pkg.resolve_name(fn.mod, f.id)
             if r and r[0] == "var" and r[1] in pkg.injected:
                 r = ("func", pkg.injected[r[1]])
-            if r and r[0] == "func":
-                out.append((r[1], None, 0))
-            elif r and r[0] == "class":
-                init = pkg.member(r[1], "__init__")
-                if init:
-                    out.append((init, frozenset({("self", r[1])}), 1))
+            out += self._named(r)
         elif isinstance(f, ast.Attribute):
             m = f.attr
             v = f.value
             st = pkg.resolve_expr_static(fn.mod, v)
             if st and st[0] == "mod":
-                r = pkg.resolve_name(st[1], m)
-                if r and r[0] == "func":
-                    out.append((r[1], None, 0))
-                elif r and r[0] == "class":
-                    init = pkg.member(r[1], "__init__")
-                    if init:
-                        out.append((init, frozenset({("self", r[1])}), 1))
-                return out
+                return self._named(pkg.resolve_name(st[1], m))
             if st and st[0] == "class":
                 q = pkg.member(st[1], m)
                 if q:
