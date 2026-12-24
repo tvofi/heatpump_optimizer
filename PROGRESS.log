@@ -1,3 +1,4 @@
 1798081671 INIT r12-coord-stack-r12
 1798081700 HB alive
 1798081784 HB A resolved in worktree, measuring
+1798082126 HB QUESTION: N-stale-step-actuation reads 27 on A, B and C, recorded 26 (main 25, #4855 alone 26). _grid_view and _freq_view are bare-name false seams that need #4872 and #4855 in one tree. Remedy measured in a scratch copy: rename the callback parameter build in whatif.steady_pair, reads 26. It is a production edit outside either diff, so not made. Send NOTE rename-ok to have it in A. Until then the heads are published without it and say so
