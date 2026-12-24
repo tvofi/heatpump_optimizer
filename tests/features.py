@@ -72523,7 +72523,7 @@ def _f22_comfort_args(rows, n, seed):
 _f22_cost = {}
 for _f22_two in (False, True):
     _f22_opt = _f22_comfort_opt(_f22_two)
-    for _f22_rows in (2, 97):
+    for _f22_rows in (2, 2, 97):  # the first call fills the zone table's cache
         (_f22_r, _f22_u, _f22_l), _f22_rest = _f22_comfort_args(_f22_rows, 96, 7)
         _f22_cost[("comfort", _f22_two, _f22_rows)] = _f22_calls(
             _f22_opt._comfort_terms_batch, _f22_r, _f22_u, _f22_l, *_f22_rest
