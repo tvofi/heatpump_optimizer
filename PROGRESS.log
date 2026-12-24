@@ -4,3 +4,4 @@
 1798082752 CKPT evidence read; harness re-runs at main started snapshot 0998887b4f9c
 1798083082 HB alive
 1798083100 CKPT all figures re-measured at main 7e94959af0; sibling census running snapshot d57f13f68e57
+1798083319 CKPT sibling census done; last two spikes (tooltip placement, picker focus order) snapshot ec5e65387f77
