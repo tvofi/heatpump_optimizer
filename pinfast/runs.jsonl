@@ -1,0 +1,4 @@
+{"site": "custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 6.6, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF", "driver": "tests/features_actuation.py", "seconds": 7.1, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/assistant.py:472 BOOLOP", "driver": "tests/assistant.py", "seconds": 1.4, "verdict": "crash", "detail": "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'", "rc": 1, "failed": 1, "ended_early": false}
+{"site": "custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF", "driver": "tests/manual_plan.py", "seconds": 7.7, "verdict": "pass", "detail": "", "rc": 0, "failed": 0, "ended_early": false}

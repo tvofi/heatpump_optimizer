@@ -5,14 +5,15 @@
    "anchor": "custom_components/heatpump_optimizer/assistant.py:_shown_value BOOLOP 450ac8a7",
    "new": "if isinstance(val, (dict, list)) or (type(val) is int or val.bit_length() > 63):",
    "passed": [],
-   "crash": {},
+   "crash": {
+    "tests/assistant.py": "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'"
+   },
    "timed_out": [],
    "cannot_judge": [],
    "why": "",
-   "table_says": "undecided",
+   "table_says": "killed by tests/assistant.py",
    "not_run": [
     "tests/arch_score_head.py",
-    "tests/assistant.py",
     "tests/block_duty.py",
     "tests/boost_duration.py",
     "tests/class_ratchet.py",
@@ -109,7 +110,10 @@
    "site": "custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/entry_config.py:warn_refused_zone_groups GUARD_OFF 2f9596db",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py",
+    "tests/manual_plan.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -132,7 +136,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",
@@ -142,7 +145,6 @@
     "tests/finite_boundary.py",
     "tests/guard_pins.py",
     "tests/harness_headers.py",
-    "tests/manual_plan.py",
     "tests/optimality.py",
     "tests/plan_view.py",
     "tests/solar_alignment.py",
@@ -205,7 +207,9 @@
    "site": "custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF",
    "anchor": "custom_components/heatpump_optimizer/issues.py:release GUARD_OFF 173846d8",
    "new": "if False:",
-   "passed": [],
+   "passed": [
+    "tests/features_actuation.py"
+   ],
    "crash": {},
    "timed_out": [],
    "cannot_judge": [],
@@ -226,7 +230,6 @@
     "tests/entities.py",
     "tests/env_drift.py",
     "tests/features.py",
-    "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
     "tests/features_inputs.py",

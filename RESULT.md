@@ -7,14 +7,14 @@ state=partial
 written=0
 survivors=0
 
-15 site(s): 0 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 0 min on 0 workers.
+15 site(s): 0 killed, 15 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 1 min on 4 workers.
 
-OPEN custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
+OPEN custom_components/heatpump_optimizer/assistant.py:472 BOOLOP -- table's own verdict: killed by tests/assistant.py; crash: {'tests/assistant.py': "AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'"}; time limit: none; cannot judge: none; not run: 21 
 OPEN custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
-OPEN custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 33 
 OPEN custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
-OPEN custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
+OPEN custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 29 
 OPEN custom_components/heatpump_optimizer/quiet_windows.py:761 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/services.py:1399 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
 OPEN custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 22 
@@ -25,5 +25,5 @@ OPEN custom_components/heatpump_optimizer/zone_groups.py:132 GUARD_OFF -- table'
 OPEN custom_components/heatpump_optimizer/zone_groups.py:166 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/zone_groups.py:195 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 
-still running: 
+still running: base tests/features.py for 1 min; custom_components/heatpump_optimizer/assistant.py:472 BOOLOP tests/typing_ruler.py for 0 min; custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF tests/typing_ruler.py for 0 min; base tests/manual_plan.py for 0 min
 VERDICT: INCOMPLETE

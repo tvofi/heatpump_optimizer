@@ -25,3 +25,8 @@
 17:15:29 SELF-TEST PASS
 17:15:38 nothing to borrow: ciproxy/pinfast-bases-dbf2bd90 does not exist
 17:15:40 borrowed from ciproxy/pinfast-b-dbf2bd90-t2: 21 drivers timed or traced, 4 unchanged runs, 0 harmless runs
+17:16:04 15 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/assistant.py:43
+17:16:27 unchanged tests/typing_ruler.py: rc=0 failed=0 23s traced
+17:16:32 unchanged tests/assistant.py: rc=0 failed=0 3s
+17:16:35 harmless comment under tests/assistant.py: LIVES 3s
+17:16:35 crash only custom_components/heatpump_optimizer/assistant.py:472 BOOLOP under tests/assistant.py: AttributeError AT THE MUTATED LINE, to be read: AttributeError: 'float' object has no attribute 'bit_length'
