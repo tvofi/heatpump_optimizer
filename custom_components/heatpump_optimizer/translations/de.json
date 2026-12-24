@@ -2169,6 +2169,7 @@
       "cop_map_outdoor_range": "Außentemperaturen im Kennfeld müssen zwischen -40 und 40 °C liegen.",
       "cop_map_supply_range": "Vorlauftemperaturen im Kennfeld müssen zwischen 20 und 80 °C liegen.",
       "cop_map_cop_range": "COP-Werte im Kennfeld müssen zwischen 1,0 und 10,0 liegen.",
+      "cop_map_above_carnot": "Ein COP-Wert im Kennfeld liegt über der Carnot-Grenze für seine Vorlauf- und Außentemperatur.",
       "grid_fee_rules_negative": "Eine Entgeltregel hat einen negativen Satz. Ein Netzentgelt ist eine Gebühr, daher muss jeder Satz null oder größer sein – ein Minuszeichen würde den Plan diese Stunden als subventioniert behandeln lassen.",
       "grid_fee_rules_implausible": "Eine Entgeltregel hat einen Satz über {fee_bound} {currency}/kWh. Netzentgelte liegen bei einigen Zehnteln pro kWh, ein so großer Wert ist daher fast immer in öre oder Cent eingegeben, wo ganze {currency} gemeint waren – 25 statt 0.25.",
       "invalid_peak_months": "Diese Monate konnten nicht gelesen werden. Verwende Bereiche wie „Nov-Mar“ oder einzelne Monate wie „Jul“.",
@@ -2975,6 +2976,7 @@
               "plan_writes_power": "Konfiguriert: Der Plan schreibt die Leistung selbst, der Zähler gibt sie nur wieder",
               "awaiting_probe": "Konfiguriert: Die Obergrenzen-Messung hat noch zu wenige Messwerte",
               "lapsed": "Konfiguriert: Die Messung der Obergrenzen-Messung ist zu alt",
+              "contradicted": "Konfiguriert: Die Messwerte der Obergrenzen-Messung widersprechen sich; die Hauslast hat einige begrenzt",
               "not_below_configured": "Konfiguriert: Das gemessene Maximum stimmt damit überein",
               "measured_below_configured": "Gemessen: Die Pumpe zieht deutlich weniger als ihr konfiguriertes Maximum"
             }

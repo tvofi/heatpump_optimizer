@@ -2958,8 +2958,8 @@ class _RsStore:
         _rs_saves.append(data)
 
 
-_rs_boost_store = _rs_boost._room_source_store
-_rs_boost._room_source_store = lambda coord: _RsStore()
+_rs_boost_store = _rs_boost.room_source_store
+_rs_boost.room_source_store = lambda coord: _RsStore()
 _rs_cb = _t2_coord(**_rs_cfg_stored)
 _rs_cu0 = _t2_coord()
 _rs_mod._STATES[_rs_cb] = {"a": _rs_mod.SlotState(stored_kwh=5.0, last_at=_rs_t0)}
@@ -2973,7 +2973,7 @@ try:
         _rs_counts.append(len(_rs_saves))
 finally:
     _wp_dt.freeze(None)
-    _rs_boost._room_source_store = _rs_boost_store
+    _rs_boost.room_source_store = _rs_boost_store
     _rs_boost._ROOM_SAVED_AT.pop(_rs_cb, None)
 R.check(
     "persist_room_source: an unconfigured entry gets no state dict; saves at 0s, not again at 3599s, again at exactly 3600s",
@@ -4701,6 +4701,283 @@ R.check(
     "#4558: report_of never calls identifiability_report synchronously (None until async_refresh_report runs, cached dict after)",
     _r12rh_noc_before is None and isinstance(_r12rh_noc_after, dict),
     f"before={_r12rh_noc_before!r} after={type(_r12rh_noc_after).__name__}",
+)
+
+R.section("#4647 D2-k1-1: unplanned DHW charge scales by store capacity with a sensor-noise floor")
+_u4647_a = heat_energy.Attribution(2.0, 0.0, False)
+_u4647_cases = {
+    "no_cap_sub1": heat_energy.unplanned_charge(_u4647_a, 0.7),
+    "no_cap_over1": heat_energy.unplanned_charge(_u4647_a, 1.1),
+    "200l_sub1": heat_energy.unplanned_charge(_u4647_a, 0.9, 0.232),
+    "200l_over1": heat_energy.unplanned_charge(_u4647_a, 1.05, 0.232),
+    "500l_035": heat_energy.unplanned_charge(_u4647_a, 0.35, 0.580),
+    "500l_060": heat_energy.unplanned_charge(_u4647_a, 0.60, 0.580),
+    "1500l_025_noise": heat_energy.unplanned_charge(_u4647_a, 0.25, 1.740),
+    "1500l_031_charge": heat_energy.unplanned_charge(_u4647_a, 0.31, 1.740),
+    "1500l_061_charge": heat_energy.unplanned_charge(_u4647_a, 0.61, 1.740),
+    "1500l_observed": heat_energy.unplanned_charge(heat_energy.Attribution(2.0, 0.0, True), 0.61, 1.740),
+    "1500l_planned_dhw": heat_energy.unplanned_charge(heat_energy.Attribution(2.0, 0.5, False), 0.61, 1.740),
+    "150l_090": heat_energy.unplanned_charge(_u4647_a, 0.90, 0.174),
+    "zero_cap_060": heat_energy.unplanned_charge(_u4647_a, 0.60, 0.0),
+}
+R.check(
+    "unplanned_charge keeps 1.0 K on the 200 L reference tank, smaller stores and unset capacity, "
+    "scales down by energy on 500 L (0.40 K) and 1500 L (clamped at 0.30 K noise floor), and ignores "
+    "observed or DHW-planned intervals",
+    _u4647_cases == {
+        "no_cap_sub1": False, "no_cap_over1": True,
+        "200l_sub1": False, "200l_over1": True,
+        "500l_035": False, "500l_060": True,
+        "1500l_025_noise": False, "1500l_031_charge": True, "1500l_061_charge": True,
+        "1500l_observed": False, "1500l_planned_dhw": False,
+        "150l_090": False, "zero_cap_060": False,
+    },
+    f"{_u4647_cases}",
+)
+# Coordinator slab split reads the live store capacity even without observe_cycle having run.
+_u4647_c = _t2_coord(
+    dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw",
+    mixing_valve_mode="manual", buffer_tank_volume=1500.0, buffer_max_temperature=70.0,
+    dhw_combi_tank_enabled=True, dhw_combi_tank_type="external_station",
+    topology_layout="valve_upper_direct_slab",
+)
+_u4647_c._current_action = {"power": 1.0, "dhw_power": 0.0}
+_u4647_m = heat_energy.meter_of(_u4647_c)
+_u4647_m.tank_c = (50.0, 50.61)
+from heatpump_optimizer import coordinator as _us_cm  # noqa: E402
+_u4647_c._flow_bias.observe_temps(45.0, heat_output_kw=6.0)
+_u4647_cap = _u4647_c._thermal_model.params.dhw_store.capacity_kwh_per_c
+R.check(
+    "slab_space_split and _interval_measured_heat_kw refuse a 0.61 K rise on a 1500 L combi store (1.06 kWh) "
+    "and serve a 0.25 K wobble",
+    _u4647_m.slab_space_split((1.0, 0.0), True, False, _u4647_cap).served is False
+    and _u4647_m.slab_space_split((1.0, 0.0), True, False, 0.232).served is True
+    and _us_cm._interval_measured_heat_kw(_u4647_c) is None,
+    f"cap={_u4647_cap:.3f}",
+)
+
+# The threshold itself is not a charge (strictly above it), unscaled and scaled.
+_u4647_edge = {}
+for _u4647_k, _u4647_v in (("default", None), ("scaled", 0.580)):
+    _u4647_t = heat_energy.unplanned_charge_rise_k(_u4647_v)
+    _u4647_edge[_u4647_k] = (
+        _u4647_t,
+        heat_energy.unplanned_charge(_u4647_a, _u4647_t, _u4647_v),
+        heat_energy.unplanned_charge(_u4647_a, float(np.nextafter(_u4647_t, np.inf)), _u4647_v),
+    )
+R.check(
+    "unplanned_charge: a rise exactly at unplanned_charge_rise_k is no charge; the next float up is one",
+    _u4647_edge["scaled"][0] < _u4647_edge["default"][0]
+    and all(v[1:] == (False, True) for v in _u4647_edge.values()),
+    f"{_u4647_edge}",
+)
+
+
+def _u4647_alone(plan_split, rise_k=None):
+    """``served_space_alone`` on a fresh meter (no dwell: the plan split attributes), tank seen if ``rise_k``."""
+    m = heat_energy.HeatEnergyMeter()
+    if rise_k is not None:
+        m.tank_c = (0.0, rise_k)
+    return m.served_space_alone(plan_split)
+
+
+_u4647_served = {
+    "space only": _u4647_alone((1.0, 0.0)),
+    "space and dhw": _u4647_alone((1.0, 0.5)),
+    "no space, no dhw": _u4647_alone((0.0, 0.0)),
+    "space, unplanned rise": _u4647_alone((1.0, 0.0), 2.0 * heat_energy.unplanned_charge_rise_k()),
+}
+R.check(
+    "served_space_alone: space with dhw 0.0 alone is True; dhw beside space, no space at all, "
+    "or a seen unplanned tank rise is False",
+    _u4647_served == {
+        "space only": True, "space and dhw": False, "no space, no dhw": False, "space, unplanned rise": False,
+    },
+    f"{_u4647_served}",
+)
+
+R.section("#4434 D17-k1-B2: booster switch-ons between coordinator cycles book hot-water rescues")
+from heatpump_optimizer import pump_signals as _b_ps  # noqa: E402
+
+_B_ENTITY = "binary_sensor.tank_booster"
+
+
+def _b_fire(hass, entity, old, new):
+    for eids, fn in list(getattr(hass, "state_listeners", [])):
+        if entity in eids:
+            fn(SimpleNamespace(data={
+                "entity_id": entity,
+                "old_state": None if old is None else FakeState(old),
+                "new_state": None if new is None else FakeState(new),
+            }))
+
+
+def _b_run():
+    c = _t2_coord(dhw_tank_volume=200.0, dhw_temp_entity="sensor.tank",
+                  heat_pump_dhw_booster_entity=_B_ENTITY, immersion_feedback_enabled=True)
+    # Three short off->on->off runs between cycles, plus ignored transitions (startup/unavailable/attribute).
+    _b_fire(c.hass, _B_ENTITY, None, "on")
+    _b_fire(c.hass, _B_ENTITY, "unavailable", "on")
+    _b_fire(c.hass, _B_ENTITY, "unknown", "on")
+    _b_fire(c.hass, _B_ENTITY, "on", "on")
+    for _ in range(3):
+        _b_fire(c.hass, _B_ENTITY, "off", "on")
+        _b_fire(c.hass, _B_ENTITY, "on", "off")
+    between = len(c._immersion_events)
+    # Spanning run: off->on fired by listener, then cycle sees dhw_booster_started=True; still books 1.
+    _b_fire(c.hass, _B_ENTITY, "off", "on")
+    c._measured_power = 0.0
+    c._current_action = {"power": 0.0}
+    c._pump_signals = _b_ps.PumpSignals(electric_heat=_b_ps.PumpElectricHeat(dhw_booster=True, dhw_booster_started=True))
+    c._detect_immersion()
+    after_span = len(c._immersion_events) - between
+    # Missed-event fallback: on->off clears the listener latch, then cycle rising edge still books 1.
+    _b_fire(c.hass, _B_ENTITY, "on", "off")
+    c._detect_immersion()
+    after_fallback = len(c._immersion_events) - between - after_span
+    # Missed off event: the listener books a run and its off never arrives; a cycle that reads the
+    # booster off clears the latch, so the next run, seen by the cycle alone, books 1.
+    _b_fire(c.hass, _B_ENTITY, "off", "on")
+    _b_on = c._pump_signals
+    c._pump_signals = _b_ps.PumpSignals(electric_heat=_b_ps.PumpElectricHeat(dhw_booster=False))
+    c._detect_immersion()
+    before_unseen = len(c._immersion_events)
+    c._pump_signals = _b_on
+    c._detect_immersion()
+    after_missed_off = len(c._immersion_events) - before_unseen
+    # Release unsubscribes so a later transition books nothing.
+    c._release_registrations()
+    before_release = len(c._immersion_events)
+    _b_fire(c.hass, _B_ENTITY, "off", "on")
+    after_release = len(c._immersion_events) - before_release
+    # Null control: no booster configured registers no booster listener.
+    c0 = _t2_coord(dhw_tank_volume=200.0)
+    unwatched = [e for e, _ in getattr(c0.hass, "state_listeners", []) if _B_ENTITY in e]
+    return between, after_span, after_fallback, after_missed_off, after_release, unwatched
+
+
+_b_got = _b_run()
+R.check(
+    "three booster switch-ons between cycles book 3 rescues (ignoring None/unavailable/unknown/on->on), "
+    "a spanning run books 1 (no double count), a missed event falls back to the cycle edge, a missed off event "
+    "is cleared by a cycle reading the booster off, release stops listening, and no slot registers none",
+    _b_got == (3, 1, 1, 1, 0, []),
+    f"{_b_got}",
+)
+R.check(
+    "booster_rising_edge helper accepts only a legible False -> True transition",
+    _b_ps.booster_rising_edge("off", "on") is True
+    and _b_ps.booster_rising_edge(None, "on") is False
+    and _b_ps.booster_rising_edge("unavailable", "on") is False
+    and _b_ps.booster_rising_edge("on", "on") is False
+    and _b_ps.booster_rising_edge("on", "off") is False,
+)
+
+
+class _B_Entry:
+    """A weak-referenceable stand-in for a config entry."""
+
+
+def _b_detach():
+    entry, calls = _B_Entry(), []
+    try:
+        _b_ps.detach_booster(entry)  # never watched
+        _b_ps.watch_booster(entry, None, _B_ENTITY, lambda *a: lambda: calls.append(1), None, None)
+        _b_ps.detach_booster(entry)
+        _b_ps.detach_booster(entry)
+    except Exception as err:  # noqa: BLE001 - reported by the check
+        return f"raised {type(err).__name__}: {err}"
+    return len(calls)
+
+
+_b_detached = _b_detach()
+R.check(
+    "detach_booster: a never-watched entry is a no-op; detaching a watched one twice unsubscribes once",
+    _b_detached == 1,
+    f"{_b_detached}",
+)
+
+R.section("#4587: a counter span whose counter stepped inside an unseen mode excursion")
+from heatpump_optimizer.accuracy import COP_REFUSED_BLENDED as _US_BLENDED, COP_REFUSED_SPAN_OPEN as _US_OPEN  # noqa: E402
+
+_US_T0 = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+_US_CLEAN = {"house": True, "lower": True, "cop": True}
+
+
+def _us_spans(moved, charge_kwh=4.0, gap_kwh=1.5, live=True, served=False):
+    m, heat, elec, out = heat_energy.HeatEnergyMeter(), 100.0, 50.0, []
+    for i in range(7):
+        at = _US_T0 + timedelta(minutes=30 * i)
+        heat += 0.0 if i == 0 else (gap_kwh + charge_kwh if i == 3 else 1.5)
+        elec += 0.0 if i == 0 else (0.5 + charge_kwh / 3.0 if i == 3 else 0.5)
+        duty, minute = pump_mode.MODE_HEAT, -180 if not moved or i < 3 else 83
+        if moved == "seen" and i >= 3:
+            duty, minute = (pump_mode.MODE_DHW, 68) if i == 3 else (pump_mode.MODE_HEAT, 95)
+        changed = _US_T0 + timedelta(minutes=minute)
+        if served:
+            m.observe_mode(at, None, False, None, "space", changed)
+        else:
+            m.observe_mode(at, duty, live or i != 3, changed)
+        m.observe_counters(at, heat, elec, configured=True, cadence_h=0.5, bounds_h=(0.5, 1.2), max_heat_kw=30.0)
+        close = heat_energy.close_span(m, _US_CLEAN, (3.0, 0.0), "s", at, 3.0, "u", lambda *a: "iv", "b")
+        out += [close] if close is not heat_energy.NO_SPAN else []
+    return [(c.space_kw, c.house, c.lower, c.cop, c.refusal) for c in out]
+
+
+_US_WHOLE = (3.0, True, True, True, None)
+_us = {k: _us_spans(*k) for k in (
+    (True,), (True, 0.0, 0.0), (False, 0.0), (True, 0.0), (False, 0.0, 1.5, False), ("seen",),
+    (True, 4.0, 1.5, True, True), (False, 4.0, 1.5, True, True))}
+R.check(
+    "a span whose counter stepped inside an unseen excursion reads no space figure and refuses its COP "
+    "as a duty mix, where the whole-unit rule read a 4 kWh charge as 7 kW of space heat; the spans either "
+    "side read 3 kW, and the actual-duty role's reading refuses alike",
+    _us[(True,)] == [_US_WHOLE, (None, False, False, True, "b"), _US_WHOLE]
+    and _us[(True, 0.0)][1][:2] == (None, False)
+    and _us[(True, 4.0, 1.5, True, True)] == _us[(True,)],
+    f"{_us}",
+)
+R.check(
+    "null controls: last_changed unmoved, the counter flat through the excursion, and a read not live "
+    "with no excursion each keep the whole-unit rule; a charge the mode read saw is subtracted by the "
+    "dwell shares of its own steps",
+    _us[(False, 0.0)] == [_US_WHOLE] * 3
+    and _us[(True, 0.0, 0.0)][1] == (1.5, True, True, True, None)
+    and _us[(False, 0.0, 1.5, False)] == [_US_WHOLE] * 3
+    and abs(_us[("seen",)][1][0] - (7.0 - 5.5 * 22 / 30 - 1.5 * 5 / 30)) < 1e-9
+    and _us[("seen",)][1][1:] == (True, True, True, None)
+    and _us[(False, 4.0, 1.5, True, True)][1][4] is None,
+    f"{_us}",
+)
+
+
+def _us_cop(minutes):
+    c = _t2_coord(heat_pump_power_entity="sensor.hp_power", heat_pump_energy_entity="sensor.e",
+                  heat_pump_heat_energy_entity="sensor.he")
+    c._current_state.outdoor_temperature = 8.0
+    c._current_action = {"power": 2.0}
+    c._measured_power = 2.0
+    m, out = heat_energy.meter_of(c), []
+    for i, minute in enumerate(minutes):
+        at = _US_T0 + timedelta(hours=0.5 * i)
+        m.observe_mode(at, pump_mode.MODE_HEAT, True, _US_T0 + timedelta(minutes=minute))
+        m.observe_counters(at, 100.0 + 3.7 * i, 50.0 + 1.0 * i, configured=True, cadence_h=0.5,
+                           bounds_h=(_us_cm.HOUSE_LOSS_MIN_SAMPLE_HOURS, _us_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS),
+                           max_heat_kw=30.0)
+        c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
+        c._learn_measured_cop()
+        asyncio.run(_us_cm._async_learn_heat_span(c, {"cop": c._measured_cop.refusal == _US_OPEN}))
+        out.append(c._measured_cop.refusal)
+    return c._cop_samples, out
+
+
+_us_cop_runs = {k: _us_cop(k) for k in ((-180, 40, 40), (-180, -180, -180))}
+R.check(
+    "the coordinator refuses that span's COP as blended_duty and folds no sample (null control: the mode "
+    "read unmoved folds one)",
+    _us_cop_runs[(-180, 40, 40)] == (0, [_US_OPEN, _US_OPEN, _US_BLENDED])
+    and _us_cop_runs[(-180, -180, -180)] == (1, [_US_OPEN, _US_OPEN, None]),
+    f"{_us_cop_runs}",
 )
 
 R.section("#4496: an unreadable room history is read again, never saved over")

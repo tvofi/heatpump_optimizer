@@ -451,4 +451,119 @@ R.check(
     _dh_gd._credited(_dh_t0) is True and _dh_gd._credited(_dh_t0 + timedelta(seconds=1)) is False,
 )
 
+
+R.section("D2-k3-14: a ceiling draw at the floor in force, or a store two samples contradict, is not the learned top")
+from heatpump_optimizer import draw_range as _k3_dr  # noqa: E402
+from plants import _t2_coord as _k3_coord  # noqa: E402
+
+_K3_CAP = SimpleNamespace(plan_writes_power=lambda: False)
+_K3_P = SimpleNamespace(min_electrical_power=1.5, max_electrical_power=6.0)
+_K3_NOW = 1.7e9 + 900.0 * 20
+
+
+def _k3_store(draws, t0_s=1.7e9):
+    d = _k3_dr.DrawRange()
+    for i, kw in enumerate(draws):
+        d.observe_ceiling(kw, t0_s + 900.0 * i)
+    return d
+
+
+_k3_keyed = _k3_dr.DrawRange()
+_k3_keyed.observe(3.0, 3.0, 1.0, 6.0)
+_k3_floor = {
+    "store_only": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 1.5, 1.5),
+    "store_only_top": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 5.0, 1.5),
+    "reconfigured": _k3_dr.at_running_floor(_k3_keyed, 1.5, 1.5),
+    "keyed": _k3_dr.at_running_floor(_k3_keyed, 1.5, 1.0),
+    "unset_min": _k3_dr.at_running_floor(_k3_dr.DrawRange(), 0.0, 0.0),
+}
+R.check(
+    "D2-k3-14 seam (a): a store-only record and a window keyed to another range read the live "
+    "configured minimum as the running floor; a 5.0 kW draw, a draw above the keyed window's "
+    "floor and an unset minimum are not at it (null controls)",
+    _k3_floor == {"store_only": True, "store_only_top": False, "reconfigured": True,
+                  "keyed": False, "unset_min": False},
+    f"{_k3_floor}",
+)
+_k3_rows = {
+    name: (d.learned_max_kw(_K3_NOW), (b := _k3_dr.solve_band(d, _K3_P, _K3_CAP, _K3_NOW)).max_kw, b.reason)
+    for name, d in {
+        "censored_floor": _k3_store([1.5] * 8 + [5.0] * 4),
+        "censored_partial": _k3_store([1.8] * 8 + [5.0] * 4),
+        "censored_near": _k3_store([3.0] * 8 + [4.0] * 4),
+        "uncensored": _k3_store([5.0] * 12),
+        "one_spike": _k3_store([3.0] * 11 + [5.0]),
+        "minority_low": _k3_store([1.5] * 4 + [5.0] * 8),
+        "tolerance_edge": _k3_store([2.0] * 10 + [(1.0 + _k3_dr.AGREE_TOLERANCE) * 2.0] * 2),
+        "lapsed": _k3_store([5.0] * 12, 1.7e9 - (_k3_dr.CEILING_LAPSE_DAYS + 1.0) * 86400.0),
+        "awaiting": _k3_store([1.5] * 6 + [5.0] * 5),
+    }.items()
+}
+R.check(
+    "D2-k3-14 seams (b), (c): a store its own samples contradict learns no top and books the "
+    "configured 6.0 kW, reason contradicted; null controls keep the median, lapsed reads lapsed, "
+    "and eleven samples read awaiting_probe",
+    _k3_rows == {
+        "censored_floor": (None, 6.0, "contradicted"),
+        "censored_partial": (None, 6.0, "contradicted"),
+        "censored_near": (None, 6.0, "contradicted"),
+        "uncensored": (5.0, 5.0, "measured_below_configured"),
+        "one_spike": (3.0, 3.0, "measured_below_configured"),
+        "minority_low": (5.0, 5.0, "measured_below_configured"),
+        "tolerance_edge": (2.0, 2.0, "measured_below_configured"),
+        "lapsed": (None, 6.0, "lapsed"),
+        "awaiting": (None, 6.0, "awaiting_probe"),
+    },
+    f"{_k3_rows}",
+)
+
+
+def _k3_tops(low_kw):
+    """The learned top of a full store by how many of its samples reached 5.0 kW."""
+    n = _k3_dr.CEILING_MIN_SAMPLES
+    return [_k3_store([low_kw] * (n - k) + [5.0] * k).learned_max_kw(_K3_NOW) for k in range(n + 1)]
+
+
+_k3_domain = {low: _k3_tops(low) for low in (1.5, 1.8, 3.0)}
+R.check(
+    "D2-k3-14 domain: of twelve samples, two to six at the top refuse the store and seven or more learn "
+    "the top; none or one learns the low draw, which a pump that small leaves too (the stated residue)",
+    all(tops == [low] * 2 + [None] * 5 + [5.0] * 6 for low, tops in _k3_domain.items()),
+    f"{_k3_domain}",
+)
+_k3_res = _k3_store([1.5] * 12)
+_k3_released = [_k3_res.learned_max_kw(_K3_NOW)]
+for _k3_kw in (1.5, 5.0, 5.0):
+    _k3_res.observe(_k3_kw, 3.0, 1.0, 6.0, (55.0, 55.0))
+    _k3_released.append(_k3_res.learned_max_kw(_K3_NOW))
+R.check(
+    "D2-k3-14 residue: the low top is dropped by the second ordinary ceiling-written interval that "
+    "overdraws it, not by one at it or by the first",
+    _k3_released == [1.5, 1.5, 1.5, None],
+    f"{_k3_released}",
+)
+
+
+def _k3_cycle(drawn):
+    c = _k3_coord()
+    c._current_action = {"power": 6.0, "dhw_power": 0.0}
+    c._record_accuracy()
+    pend = c._pending_prediction
+    pend["mode"] = "system_identification"
+    pend["flow_command"] = SimpleNamespace(written_c=55.0, gate_c=20.0, ceiling_c=55.0)
+    pend["when"] = pend["when"] - timedelta(minutes=30)
+    c._measured_power = drawn
+    c._record_accuracy()
+    return [kw for kw, *_ in c._accuracy.draw.ceiling]
+
+
+_k3_min = float(_k3_coord()._ctx._thermal_params.min_electrical_power)
+_k3_cycles = {"floor": _k3_cycle(_k3_min), "top": _k3_cycle(5.0)}
+R.check(
+    "D2-k3-14 through the coordinator's cycle: a store-only record refuses an experiment draw at "
+    "the live configured minimum, and stores a 5.0 kW one (null control)",
+    _k3_min > 0.0 and _k3_cycles == {"floor": [], "top": [5.0]},
+    f"min {_k3_min} {_k3_cycles}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (DHW SEAM)"))
