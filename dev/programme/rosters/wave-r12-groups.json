@@ -5963,7 +5963,7 @@
     "E12-N-REGRET-INSTALLS"
    ],
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-merge2-regret-installs",
     "commit": "c93e03691396e0f000bc952dcc8e27bdf169931a",
     "last_step": null,
