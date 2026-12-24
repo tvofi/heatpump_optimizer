@@ -8,5 +8,37 @@ CMD closures-derive: rc=124
 FAIL closures-derive rc=124:   [01:27:54] record tests/features.py    [01:27:54] record tests/entities.py    [01:27:54] record tests/stress.py    [01:27:54] record tests/features_plan.py  
 CMD closures-check: rc=1
 FAIL closures-check rc=1: closure: no fresh recordings to check against 
-NOT RUN: instrument-self-tests coverage gate structure policy brief closure-no-copies
+instrument self-tests extracted (single-line, gated steps run unconditionally): 30
+CMD selftest-1: rc=1
+FAIL selftest-1 rc=1:   ok   adopt-from-main refuses to run from a tree that is not the main it was handed   ok   adopt refuses when main holds no outside contract, moving nothing   ok   no probe pipes a captured output into grep -q under pipefail (job 132617815989) bus self-test: 271 checks, 1 failed 
+CMD selftest-2: rc=0
+CMD selftest-3: rc=0
+CMD selftest-4: rc=0
+CMD selftest-5: rc=0
+CMD selftest-6: rc=0
+CMD selftest-7: rc=0
+CMD selftest-8: rc=0
+CMD selftest-9: rc=0
+CMD selftest-10: rc=0
+CMD selftest-11: rc=0
+CMD selftest-12: rc=0
+CMD selftest-13: rc=0
+CMD selftest-14: rc=0
+CMD selftest-15: rc=0
+CMD selftest-16: rc=0
+CMD selftest-17: rc=0
+CMD selftest-18: rc=0
+CMD selftest-19: rc=0
+CMD selftest-20: rc=0
+CMD selftest-21: rc=0
+CMD selftest-22: rc=0
+CMD selftest-23: rc=0
+CMD selftest-24: rc=0
+CMD selftest-25: rc=0
+CMD selftest-26: rc=0
+CMD selftest-27: rc=0
+CMD selftest-28: rc=0
+CMD selftest-29: rc=0
+CMD selftest-30: rc=0
+NOT RUN: coverage gate structure policy brief closure-no-copies
 VERDICT: FAIL
