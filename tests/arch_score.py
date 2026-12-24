@@ -1067,7 +1067,8 @@ _FOOT_BODY = "y = owner.x + 1\n{i}return y * 2\n"
 
 def footprint_methods() -> None:
     """Counter C27: a function handed the coordinator reads the same whether it stands in the module, in a class,
-    or in a class and bound back to its name. ``owner: Any`` says nothing, so only the call site tells its role."""
+    or in a class and bound back to its name. ``owner: Any`` says nothing, so only the call site tells its role. Each
+    program is read beside its call alone: ``h.Op().f(self)`` is a statement of the caller, ``h.f(self)`` plumbing."""
     from archscore.metrics import common
 
     def reading(call: str, helper: str) -> tuple[int, int]:
@@ -1091,6 +1092,13 @@ def footprint_methods() -> None:
     static = f"class Op:\n    @staticmethod\n    def f(owner: Any):\n        {body}"
     inst = f"class Op:\n    def f(self, owner: Any):\n        {body}"
     cls = f"class Op:\n    @classmethod\n    def f(cls, owner: Any):\n        {body}"
+    bare = f"class Op:\n    def f(owner: Any):\n        {body}"
+    kept = "class kept:\n    def __init__(self, fn):\n        self.fn = fn\n\n    def __get__(self, obj, owner=None):\n        return self.fn\n\n\n"
+    outer = f"class Outer:\n    class Op:\n        def f(owner: Any):\n            {_FOOT_BODY.format(i='            ')}"
+    seen = bare.replace("owner: Any", "owner: 'HeatPumpOptimizerCoordinator'")
+
+    def under(decorator: str, head: str = "") -> str:
+        return head + bare.replace("    def f", f"    @{decorator}\n    def f")
     plain, off = reading("return h.f(self)", f"def f(owner: Any):\n    {_FOOT_BODY.format(i='    ')}")
     empty, _ = reading("return 1 + 1", "X = 1\n")
     R.check("coord_footprint (C27): the plain function is charged its two statements, counter on or off",
@@ -1103,13 +1111,29 @@ def footprint_methods() -> None:
         "an instance method on that instance": ("return h._op.f(self)", inst + "\n\n_op = Op()\n"),
         "a class method bound to a name": ("return h.f(self)", cls + "\n\nf = Op.f\n"),
         "an alias of an alias": ("return h.f(self)", static + "\n\n_g = Op.f\nf = _g\n"),
+        "a method with no decorator, called through its class": ("return h.Op.f(self)", bare),
+        "a method with no decorator, bound to a name": ("return h.f(self)", bare + "\n\nf = Op.f\n"),
+        "...and that no call the engine follows reaches": ("return getattr(h.Op, 'f')(self)", seen),
+        "@builtins.staticmethod": ("return h.Op().f(self)", under("builtins.staticmethod", "import builtins\n\n\n")),
+        "staticmethod imported under another name": ("return h.Op().f(self)", under("sm", "from builtins import staticmethod as sm\n\n\n")),
+        "a module's alias of staticmethod": ("return h.Op().f(self)", under("sm", "_s = staticmethod\nsm = _s\n\n\n")),
+        "the class body's alias of staticmethod": ("return h.Op().f(self)", under("sm").replace("    @", "    sm = staticmethod\n\n    @")),
+        "f = staticmethod(f) in the class body": ("return h.Op().f(self)", bare + "\n    f = staticmethod(f)\n"),
+        "g = staticmethod(f) in the class body": ("return h.Op().g(self)", bare + "\n    g = staticmethod(f)\n"),
+        "a class body's name for a module function": (
+            "return h.Op.f(self)", f"def _f(owner: Any):\n    {_FOOT_BODY.format(i='    ')}\n\nclass Op:\n    f = _f\n"),
+        "a decorator of its own that binds nothing": ("return h.Op().f(self)", under("kept", kept)),
+        "...its argument given by name": ("return h.Op().f(owner=self)", under("kept", kept)),
+        "a static method of a nested class": ("return h.Outer.Op.f(self)", outer.replace("        def", "        @staticmethod\n        def")),
+        "a method of a nested class, with no decorator": ("return h.Outer.Op.f(self)", outer),
+        "a method of an instance's nested class": ("return h.Outer().Op.f(self)", outer),
         "a function under another name": ("return h.f(self)", f"def _f(owner: Any):\n    {_FOOT_BODY.format(i='    ')}\n\nf = _f\n"),
     }
-    got = {name: reading(*prog) for name, prog in moved.items()}
+    got = {name: (*reading(call, helper), reading(call, "X = 1\n")[0]) for name, (call, helper) in moved.items()}
     R.check("coord_footprint (C27): moving it into a class, or behind a name, moves nothing",
-            all(on == plain for on, _ in got.values()), f"plain {plain}: {got}")
+            all(on == alone + 2 for on, _, alone in got.values()), f"plain {plain}: {got}")
     R.check("...and each read lower with C27 off, which is the game",
-            all(o < plain for _, o in got.values()), f"plain {plain}: {got}")
+            all(o < on for on, o, _ in got.values()), f"plain {plain}: {got}")
     # ``twin`` is the coordinator's own method and is handed one: its class counts it, and nothing counts it again.
     own, own_off = reading("return self.twin(self) + 1", "X = 1\n")
     R.check("coord_footprint (C27) control: the coordinator's own method handed a coordinator is counted once",
@@ -1124,9 +1148,20 @@ def footprint_methods() -> None:
     looped, _ = reading("return h.f(self)", "f = g\ng = f\n")
     R.check("coord_footprint (C27) control: two names bound to each other are followed once and hold nothing",
             looped == empty - 1, f"{looped} vs {empty - 1}")
-    named, _ = reading("return h.Op().f()", f"class Op:\n    def f(coord):\n        {_FOOT_BODY.format(i='        ').replace('owner', 'coord')}")
+    coord = bare.replace("owner: Any", "coord").replace("owner", "coord")
+    received = {call: (reading(call, helper)[0], reading(call, "X = 1\n")[0]) for call, helper in (
+        ("return h.Op().f()", coord), ("return h.f()", coord + "\n\nf = Op().f\n"),
+        ("return h.Outer.Op().f()", outer.replace("owner: Any", "coord").replace("owner", "coord")))}
     R.check("coord_footprint (C27) control: a receiver is not handed over, whatever it is called",
-            named == empty, f"{named} vs {empty}")
+            all(on == alone for on, alone in received.values()), f"{received}")
+    both, _ = reading("h.Op.f(self)\n        return h.Op().f()", coord)
+    R.check("coord_footprint (C27): one call that hands the coordinator to it counts, beside one that binds a receiver",
+            both == plain + 1, f"{both} vs {plain} and the second call")
+    given = {how: reading("return h.go(self)", f"import typing\nfrom typing import cast as as_\n\n\ndef f(owner: Any):\n    "
+                          f"{_FOOT_BODY.format(i='    ')}\n\ndef go(coord):\n    return f({how})\n")[0]
+             for how in ("coord or 1", "as_(Any, coord)", "typing.cast(Any, coord)", "typing.assert_type(coord, Any)")}
+    R.check("coord_footprint: a coordinator handed on under a type label is the coordinator",
+            len(set(given.values())) == 1, f"{given}")
     free, free_off = reading("return h.f(3) + 1", inst + "\n\nf = Op().f\n")
     R.check("coord_footprint (C27) control: a method handed something else is charged nothing",
             free == free_off, f"{free} vs {free_off}")
@@ -1138,7 +1173,7 @@ def annotated_clones() -> None:
     S = vector.load_structure(ROOT)
 
     def copies(*bodies: str, on: bool = True) -> int:
-        src = "\n\n".join(f"def f{i}(box, k):\n    " + b.replace("\n", "\n    ") for i, b in enumerate(bodies))
+        src = "import typing as t\nfrom typing import assert_type, cast, cast as c\nas_ = cast\n\n" + "\n\n".join(f"def f{i}(box, k):\n    " + b.replace("\n", "\n    ") for i, b in enumerate(bodies))
         counters.ANNOTATED_AS_PLAIN = on
         try:
             return sum(len(g) for g in counters.gapped_clones(S, [(S.REPO_ROOT / "m.py", ast.parse(src))]))
@@ -1153,6 +1188,17 @@ def annotated_clones() -> None:
         R.check(f"clone window (C26): labelling {name} in one copy leaves the copy joined",
                 copies(a, a) == copies(a, b) == 2 and copies(a, b, on=False) == 0,
                 f"{copies(a, a)} {copies(a, b)}, off {copies(a, b, on=False)}")
+    plain = body.format(t="high")
+    for label in ("cast(float, {e})", "cast('float', {e})", "c(float, {e})", "t.cast(float, {e})", "as_(float, {e})", "assert_type({e}, float)",
+                  "cast(typ=float, val={e})", "cast(int, assert_type({e}, float))"):
+        b = plain.replace("box.third(k, 2)", label.format(e="box.third(k, 2)"))
+        R.check(f"clone window (C26): {label.format(e='..')} in one copy leaves the copy joined",
+                copies(plain, b) == 2 and copies(plain, b, on=False) == 0, f"{copies(plain, b)}, off {copies(plain, b, on=False)}")
+    small = "x = cast(dict[str, dict[str, tuple[int, float, str]]], box.f(k))\nx.go(k)"
+    R.check("clone window (C26): a cast lifts no small pair over the threshold",
+            copies(small, small) == 0 and copies(small, small, on=False) == 2, f"{copies(small, small)}")
+    R.check("clone window (C26) control: another function of two arguments is no label",
+            copies(plain, plain.replace("box.third(k, 2)", "box.cast(float, box.third(k, 2))")) == 0)
     a, b = "x = box.f(k)\nx.go()", "x: dict[str, dict[str, tuple[int, float, str]]] = box.f(k)\nx.go()"
     a, b = a.replace("()", "(k)"), b.replace("()", "(k)")
     wide = "Union[" + ", ".join(f"T{i}" for i in range(12)) + "]"
@@ -1206,7 +1252,7 @@ def shared_helpers() -> None:
     method = "\n    def raise_floor(self):\n        self.floor = 3\n"
     owner = "class Draw:\n    def __init__(self):\n        self.floor = 1\n\n    def observe(self):\n        {call}\n"
 
-    def sites(draw: str, call: str = "self._draw.observe()", other: str = "", on: bool = True) -> int:
+    def sites(draw: str, call: str = "self._draw.observe()", other: str = "", on: bool = True, new: str = "Draw()") -> int:
         with tempfile.TemporaryDirectory(prefix="archscore-shared-") as tmp:
             pkg = Path(tmp) / "custom_components" / "heatpump_optimizer"
             pkg.mkdir(parents=True)
@@ -1214,7 +1260,7 @@ def shared_helpers() -> None:
             (pkg / "other.py").write_text(other)
             (pkg / "coordinator.py").write_text(
                 "from . import draw\nfrom .draw import Draw\n\n\nclass HeatPumpOptimizerCoordinator:\n"
-                f"    def __init__(self):\n        self._draw = Draw()\n\n    def go(self):\n        {call}\n")
+                f"    def __init__(self):\n        self._draw = {new}\n\n    def go(self):\n        {call}\n")
             common.reset_caches()
             common.load.cache_clear()
             W.HELPERS_AS_METHODS = on
@@ -1242,6 +1288,15 @@ def shared_helpers() -> None:
             owner.format(call="raise_floor(self, self.next)").replace("self.floor = 1", "self.floor, self.next = 1, {}")
             + "\n\ndef raise_floor(own, held):\n    held['floor'] = 3\n"),
     }
+    hub = "class Draw:\n    def __init__(self, coord):\n        self.c = coord\n\n    def observe(self):\n        {call}\n"
+    into = {name: sites(hub.format(call=call) + rest, "self.box = {}; self._draw.observe()", new="Draw(self)") for name, call, rest in (
+        ("its helper", "w(self)", "\n\ndef w(o):\n    o.c.box['k'] = 1\n"),
+        ("its helper, by a local", "w(self)", "\n\ndef w(o):\n    box = o.c.box\n    box['k'] = 1\n"),
+        ("its helper, by a local that is the coordinator", "w(self)", "\n\ndef w(o):\n    c = o.c\n    c.box['k'] = 1\n"),
+        ("a helper handed the coordinator", "w(self.c)", "\n\ndef w(o):\n    o.box['k'] = 1\n"),
+        ("its method", "self.c.box['k'] = 1", ""))}
+    R.check("shared_inplace_writes (C29): a write into the coordinator's state counts, through whichever object it goes",
+            into["its method"] > 0 and len(set(into.values())) == 1, f"{into}")
     R.check("shared_inplace_writes (C29) control: any other way to reach the helper keeps its write counted",
             all(n == 1 for n in reached.values()), f"{reached}")
 

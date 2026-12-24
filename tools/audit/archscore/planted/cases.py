@@ -33,18 +33,31 @@ BASE = "_base"
 KNOWN_OPEN = {"04zz1_dup_wrapsplit_uncharged", "55_footprint_boolop_control", "59_private_rename_public",
               "60_layer_climb", "61_params_more_bag", "62_card_empty_if", "63_footprint_stored_coordinator",
               "64_literal_index_self", "65_reach_static_wrap",
-              "66_dead_member_any_label"}
+              "66_dead_member_any_label", "67_dup_value_twice", "68_footprint_nested_def", "69_footprint_star_args",
+              "70_footprint_init_logic"}
 
 
 VARIANTS = {
     "56b_dup_annotate_attributes": ("56_dup_annotate_locals", "attributes", "attribute and subscript targets labelled too"),
+    "56c_dup_cast": ("56_dup_annotate_locals", "cast", "the value as cast(T, e)"),
+    "56d_dup_cast_name": ("56_dup_annotate_locals", "cast-name", "the value as cast('T', e)"),
+    "56e_dup_assert_type": ("56_dup_annotate_locals", "assert", "the value as assert_type(e, T)"),
     "57b_footprint_instance_wrap": ("57_footprint_static_wrap", "instance", "an instance method, off a throwaway instance"),
     "57c_footprint_classmethod_wrap": ("57_footprint_static_wrap", "class", "a class method"),
+    "57d_footprint_bare_wrap": ("57_footprint_static_wrap", "bare", "no decorator, read off the class"),
+    "57e_footprint_builtins_wrap": ("57_footprint_static_wrap", "builtins", "@builtins.staticmethod"),
+    "57f_footprint_alias_wrap": ("57_footprint_static_wrap", "alias", "an alias of staticmethod"),
+    "57g_footprint_rebind_wrap": ("57_footprint_static_wrap", "rebind", "f = staticmethod(f) in the class body"),
+    "57h_footprint_nested_wrap": ("57_footprint_static_wrap", "nested", "a method of a nested class"),
     "58b_literal_and_self": ("58_literal_or_self", "and", "(v and v)"),
     "58c_literal_ifexp_self": ("58_literal_or_self", "ifexp", "(v if True else v)"),
     "64_literal_index_self": ("58_literal_or_self", "index", "(v,)[0]: a value has no last spelling"),
     "65_reach_static_wrap": ("57_footprint_static_wrap", "reach", "functions reading privates: coordinator_private_reach"),
     "66_dead_member_any_label": ("56_dup_annotate_locals", "receivers", "receivers labelled Any: dead_members"),
+    "67_dup_value_twice": ("56_dup_annotate_locals", "ifexp", "the value as (e if True else e): a value has no last spelling"),
+    "68_footprint_nested_def": ("57_footprint_static_wrap", "closure", "a def in a def, returned to its name"),
+    "69_footprint_star_args": ("57_footprint_static_wrap", "star", "the parameter taken from *held"),
+    "70_footprint_init_logic": ("63_footprint_stored_coordinator", "init", "the body in the constructor"),
 }
 
 
