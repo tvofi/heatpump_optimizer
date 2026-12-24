@@ -5,3 +5,4 @@
 1798132291 HB alive
 1798132371 CKPT whole test still running; waiting on done marker snapshot 286325d1a4db
 1798132900 HB alive
+1798133168 CKPT heartbeat: whole test running, ~25 min in; instrument and wave lanes in progress snapshot e3d0769e87f0
