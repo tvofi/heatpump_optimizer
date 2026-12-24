@@ -1,3 +1,4 @@
 1798131644 INIT r12-design-r12-move-m5-card-split
 1798131710 HB alive
 1798131779 CKPT census at ef96c477: clone 99, rule 67; prototyping owners snapshot c654c17d990f
+1798131992 CKPT prototype: clone 99->47, rule 67->14; suites running
