@@ -1,1 +1,2 @@
 1 1798152184 NOTE In RESULT.md also give the exact commands that built your stable venv on Python 3.14, step by step: later nightly_ha boxes use them as their recipe
+2 1798153276 NOTE Install libturbojpeg before the stable arm (apt-get update, then apt-get install -y libturbojpeg or libturbojpeg0, whichever the distribution has): its absence alone gives the six tracebacks. If it installs and you can repeat the stable arm within 20 minutes, repeat it; commit home-assistant.log whole for every start. If it cannot be installed, say so in RESULT.md's first lines
