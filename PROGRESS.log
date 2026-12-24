@@ -50,3 +50,4 @@
 1798097702 HB alive
 1798098307 HB alive
 1798098586 CKPT 1a9285d3d9: prepr rc 0 with the new body; waiting only on entities and features snapshot 82d4e52674b9
+1798099058 CKPT PUBLISHED handoff/r12-fix-plant-shape-f-p3 = 1a9285d3d9; all listed checks and suites green; body push running snapshot 23b1e51d5d47
