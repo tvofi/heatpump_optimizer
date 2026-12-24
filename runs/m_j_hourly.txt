@@ -1,0 +1,7 @@
+RESULT hourly_shape=+0.8590 min=+0.4559 max=+0.9671 drop_top=+0.8374 cells=6 
+RESULT hourly_shaped_scale_err=+0.0456 min=+0.0220 max=+0.1098 drop_top=+0.0328 cells=6 
+RESULT hourly_noise=+0.2005 min=+0.0474 max=+0.4079 drop_top=+0.1486 cells=5 gains=0.5997
+NULL hourly flat0.6 gain=0.5996 spread=0.0018 scale_err=+0.0000
+RESULT thread_factor=1.0000
+RESULT load1=6.11
+RESULT swapins=0

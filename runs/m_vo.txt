@@ -1,0 +1,13 @@
+CELL C change=none(null) foreign_samples=0 held={'charge_dhw': 96, 'charge_space': 96, 'bias_k': 96} bias_k=10.00 offset_dhw=14.0 offset_space=8.0 dhw_cop_err=+0.0000
+CELL C change=supply foreign_samples=288 held={'charge_dhw': 96, 'charge_space': 96, 'bias_k': 96} bias_k=10.00 offset_dhw=14.0 offset_space=8.0 dhw_cop_err=-0.0741
+CELL C change=tank foreign_samples=96 held={'charge_dhw': 96, 'charge_space': 96, 'bias_k': 96} bias_k=10.00 offset_dhw=14.0 offset_space=8.0 dhw_cop_err=-0.0741
+CELL C change=buffer foreign_samples=96 held={'charge_dhw': 96, 'charge_space': 96, 'bias_k': 96} bias_k=10.00 offset_dhw=14.0 offset_space=8.0 dhw_cop_err=-0.0741
+CELL C change=supply_removed foreign_samples=288 held={'charge_dhw': 96, 'charge_space': 96, 'bias_k': 96} bias_k=10.00 offset_dhw=14.0 offset_space=8.0 dhw_cop_err=-0.1773
+RESULT C_removed_supply_offset_after_5000_charging_cycles=14.0 (at once 14.0; a fresh install without a probe prices 0.0)
+CELL C recover old_window=5 samples=6
+CELL C recover old_window=12 samples=13
+CELL C recover old_window=24 samples=25
+CELL C recover old_window=48 samples=49
+CELL C recover old_window=96 samples=49
+RESULT C_recover_mean=28.4 min=6 max=49 drop_most_favourable=23.2 cells=5
+RESULT B_room_state_after_readings_21.0_21.1_20.9_21.2=[21.0, 21.1, 20.9, 21.2]

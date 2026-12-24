@@ -1,0 +1,7 @@
+RESULT legacy_shape=+1.0207 min=+1.0067 max=+1.0643 drop_top=+1.0120 cells=6 
+RESULT legacy_shaped_scale_err=-0.0407 min=-0.0909 max=-0.0114 drop_top=-0.0466 cells=6 
+RESULT legacy_noise=+0.0894 min=-0.0308 max=+0.1843 drop_top=+0.0657 cells=5 gains=0.4416
+NULL legacy flat0.6 gain=0.2689 spread=0.0538 scale_err=-0.0959
+RESULT thread_factor=1.0000
+RESULT load1=6.11
+RESULT swapins=0

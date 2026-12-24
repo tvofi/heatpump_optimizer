@@ -1,0 +1,36 @@
+{
+ "_rule": "rows to append to `verdicts` of dev/audit/rounds/round12/plan/REGISTER-r12.json on plan/r12; ids only, no finding text.",
+ "verdicts": [
+  {
+   "id": "D2-s3-81",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2",
+   "class": "N-confounded-learner"
+  },
+  {
+   "id": "D2-s3-82",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2",
+   "class": "N-confounded-learner"
+  },
+  {
+   "id": "D2-s3-83",
+   "verdict": "verified",
+   "stop_rule_class": "bug",
+   "severity": "medium",
+   "dimension": "D2",
+   "class": "P2"
+  }
+ ],
+ "duplicates": {},
+ "refuted": [],
+ "carry": {
+  "D2-s3-81": "#4750",
+  "D2-s3-82": "#4750",
+  "D2-s3-83": "#4732"
+ }
+}

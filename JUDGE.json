@@ -1,0 +1,103 @@
+{
+ "round": 12,
+ "dimensions": [
+  "D2"
+ ],
+ "step": "D2.M5",
+ "job": "judge-r12-catchup-d2-m5",
+ "baseline": "c9e0387c07398f535ebda7fffde2991a4df09003",
+ "main": "f9d635d981b8afb2b3c771f0dd48fb6ca77b8244",
+ "register": "plan/r12 608deecda6fc084a60dc7ba55214de4fe678c285",
+ "inputs": {
+  "verify": {
+   "D2": "3506e66ce4686f9739239e6997cec8ad980e085e"
+  },
+  "find": {
+   "D2-s3": "79c955521d27c93bc997e16a12e378e6206224b2"
+  }
+ },
+ "security_privacy_dropped": 0,
+ "counts": {
+  "verified": 3,
+  "weakened": 0,
+  "duplicate": 0,
+  "refuted": 0,
+  "void": 0,
+  "unreproduced": 0
+ },
+ "method": {
+  "trees": "git archive of the baseline and of main, with the finder's and the verifier's harnesses laid over each",
+  "box": "4 CPUs, load1 0.3 to 4.3, up to four harnesses at once; seeded simulations, no timing claimed",
+  "thread_factor": "1.0000 on every run that prints it; v_offset.py prints none and times nothing",
+  "own_harness": "harness/j_split.py: five arms that tell D2-s3-81, D2-s3-82 and #4668 apart",
+  "duplicates": "all 340 open issues by title, seven issue searches over open and closed issues, one search of open pull requests, the 888 register rows and the four late r12 judge records by term. #4667, #4668 and #4750 were read; the discriminating runs are against #4668."
+ },
+ "not_done": [
+  "The finder's non-findings were not re-run beyond what m5_cells.py prints.",
+  "Room error, the weekly-restart slopes and the heat-need errors come from the verifier's harness, which I re-ran; I wrote no second plant.",
+  "The two leads (hot-water profile and draw store; heat-loss scale after an outdoor-sensor change) were not measured.",
+  "Pull requests were searched for flow_bias only."
+ ],
+ "routing": "R12-SEAM-learners-sysid, which owned fabric_learning.py, is done, and no group in handoff/audit-r12-roster 298e2132 names flow_lift.py. The three are carried to their open class issues (#4750, #4732), both held by R12-CLASS-CLOSE-PRODUCT, which runs after its member groups and fixes nothing itself. The plan has to add a member group for them, or put them in one, before that group runs.",
+ "findings": {
+  "D2-s3-81": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: shape ratio 0.2279 over six shaped cells after 42 days (0.0693 to 0.2751; 0.2596 without the lowest cell); votes: D2 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-confounded-learner",
+   "reproduced": true,
+   "my_number": "0.2279 (tolerance 0.02), the finder's value; the verifier's own plant gives slope 0.2427, re-run by me",
+   "perturbation": "--legacy (the per-hour fold stays in charge): 0.2279 -> 1.0207, up as stated; on the verifier's plant 0.2427 -> 0.9984. My own arm, the joint fold plus the interval's remaining residual folded into its own hour: 0.2279 -> 0.8590",
+   "null_control": "flat 0.3 kW: no spread, scale error 0. Flat 0.6 kW: the joint fold reads 0.5997 kW with scale error 0, the per-hour fold 0.2689 kW with scale error -0.0959, so a fix keeps the joint level",
+   "at_main": "yes: same numbers in a tree at f9d635d9",
+   "votes": "D2 verifier: verify (medium)",
+   "votes_comparable": "in meaning, not cell by cell: the finder takes evening minus night, the verifier the slope over all dark hours",
+   "reason": "Not in #4667 or #4668 (both closed): their fix brought in this fold, and neither says anything about the hour of day. The verifier's plant re-run shows time does not heal it (slope the same after 180 days) and that a changed household routine is not followed (-0.087). A weekly restart lifts the slope to 0.32 to 0.96, because the moments are not persisted. Medium: opt-in, worst room error 0.14 K, but a single hour is off by up to 0.47 kW and the scale by up to 11 %, the size #4667 was graded medium for.",
+   "correction": "The finder says the mis-stated hourly shape biases the heat-loss scale. It does not. With the hour learned (my arm) the scale error of the shaped cells stays at +0.0456 (+0.0220 to +0.1098), unchanged to four decimals. The bias comes from the pooled fit, which has no hour term while true gains and dT both follow the time of day. The proposed fix therefore repairs the profile and leaves the scale bias; the fit itself needs hour terms, or dT and z centred per hour, if the scale is to be repaired too.",
+   "class_note": "Finder and verifier leaned to a new class. Reused: the hour of day is the covariate the pooled fit does not model, and the scale absorbs it, which is this class's mechanism.",
+   "duplicate_of": null,
+   "carry": "Carry: #4750"
+  },
+  "D2-s3-82": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: heat-loss scale +0.2005 at white 0.1 degC over five weather runs (+0.0474 to +0.4079; +0.1486 without the highest); votes: D2 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "N-confounded-learner",
+   "reproduced": true,
+   "my_number": "+0.2005 (tolerance 0.02), the finder's value; the verifier's own plant gives +0.1649 over ten seeds, +0.6264 in calm weather, re-run by me",
+   "perturbation": "--clean-dt (true dT in the moments, same noisy residual): +0.2005 -> -0.0125, to zero as stated; on the verifier's plant +0.1649 -> about +0.01, calm +0.6264 -> +0.0151",
+   "null_control": "no noise: 0.0000 in all five cells",
+   "at_main": "yes: same numbers in a tree at f9d635d9",
+   "votes": "D2 verifier: verify (medium)",
+   "votes_comparable": "yes: same metric at the same noise, other seeds and weather widths",
+   "reason": "Not #4668, although that issue also reports noise pushing the gains up. Its cause is the one-sided clip; with the clip removed this scale error stays at +0.2005, and the gains rise further, 0.647 -> 0.931 kW against 0.3 true. Not D2-s3-81 either: folding the hour leaves +0.2005 as it is, and --clean-dt leaves the shape ratio at 0.2279. (--legacy moves both, 0.2005 -> 0.0894, because it switches the whole joint fold off.) Medium and not low as #4668: at 0.05 degC the scale is +4.4 %, calm +16 %, against the 1 to 3 points there.",
+   "correction": "0.1 degC white noise is the high end; 0.1 degC quantisation gives only +0.7 %. Scale and gains errors largely cancel in the heat need until the gains reach the clip: +1.3 % at 0.1 degC (verifier's cells), +50 % in calm weather. Removing or widening the clip is no fix. Going back to the per-hour pair is no fix: +0.0894 here and it loses the gains level.",
+   "duplicate_of": null,
+   "carry": "Carry: #4750"
+  },
+  "D2-s3-83": {
+   "ruling": "verified",
+   "verdict_line": "verified; judge: 49 charging samples until the offset is within 1 K, in 10 of 10 cells with a full window; permanent when the supply sensor is removed; votes: D2 verifier: verify (medium)",
+   "severity": "medium",
+   "finder_severity": "medium",
+   "stop_rule_class": "bug",
+   "class": "P2",
+   "reproduced": true,
+   "my_number": "49 (exact), the finder's value; 6, 13, 25, 49, 49 for old windows of 5, 12, 24, 48, 96 samples",
+   "perturbation": "--void (stored flow_bias dropped on the reload): 49.0 -> 2.5, down as stated. The verifier's entity stamp: foreign samples 288 -> 0, recovery 28.4 -> 5.0",
+   "null_control": "same entities: offset right, COP error 0, 0 foreign samples. Indoor sensor changed: the heat-loss void works, scale 1.3 -> 1.0",
+   "at_main": "yes: same numbers in a tree at f9d635d9",
+   "votes": "D2 verifier: verify (medium)",
+   "votes_comparable": "not in unit (samples to recover against foreign samples kept); I ran both",
+   "reason": "No issue covers it. The two heat-loss learners are voided when their sensor changes (#3022, heat_loss_entity_voids) and docs/how-it-works.md gives the reason: evidence fitted against one sensor says nothing about another. flow_bias has no such guard. It is learned on every install with a supply sensor, not opt-in. Hot-water COP is misread by 7.0 % on average (3.9 to 11.4 %) until it heals.",
+   "correction": "49 is the ceiling, not the typical value on a young install. Removing the supply sensor belongs in the fix: no new sample can arrive, so the offset stays at 14.0 K after 5000 charging cycles where a fresh install prices 0.0, and hot-water COP is off by -17.7 %. The buffer sensor and the space offset and bias_k are kept in the same way. A void costs 5 samples at the prior.",
+   "class_note": "Finder: new; verifier: new or the mechanism of #3022. Reused P2: the guard exists at the heat-loss seam and is missing at its sibling. No new id is minted.",
+   "duplicate_of": null,
+   "carry": "Carry: #4732"
+  }
+ }
+}

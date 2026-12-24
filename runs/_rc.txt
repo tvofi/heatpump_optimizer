@@ -1,0 +1,34 @@
+b_sd exit=0 load1=2.82 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0.1
+b_jg exit=0 load1=3.84 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py
+b_jg_p exit=0 load1=3.84 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --legacy
+b_cells exit=0 load1=4.09 :: dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py
+b_sd_p exit=0 load1=4.24 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0.1 --clean-dt
+b_sd_null exit=0 load1=4.24 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0_
+b_vo_p exit=0 load1=4.24 :: harnesses/v_offset.py --stamp
+b_vo exit=0 load1=4.24 :: harnesses/v_offset.py
+b_cells_p exit=0 load1=4.24 :: dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py --void
+b_vg_legacy exit=0 load1=4.03 :: harnesses/v_gains.py --legacy
+b_vg_clean exit=0 load1=3.28 :: harnesses/v_gains.py --clean-dt
+b_vg exit=0 load1=3.28 :: harnesses/v_gains.py
+m_sd exit=0 load1=4.25 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0.1
+m_jg_p exit=0 load1=2.83 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --legacy
+m_jg exit=0 load1=2.83 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py
+m_cells exit=0 load1=2.83 :: dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py
+m_sd_p exit=0 load1=2.33 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0.1 --clean-dt
+m_sd_null exit=0 load1=2.33 :: dev/audit/rounds/round12/D2/s3-catchup/m5_joint_gains.py --seeds --only w0_
+m_vo_p exit=0 load1=2.33 :: harnesses/v_offset.py --stamp
+m_vo exit=0 load1=2.33 :: harnesses/v_offset.py
+m_cells_p exit=0 load1=2.33 :: dev/audit/rounds/round12/D2/s3-catchup/m5_cells.py --void
+m_vg_legacy exit=0 load1=2.44 :: harnesses/v_gains.py --legacy
+m_vg_clean exit=0 load1=2.24 :: harnesses/v_gains.py --clean-dt
+m_vg exit=0 load1=2.24 :: harnesses/v_gains.py
+b_j_legacy exit=0 load1=6.22 :: harnesses/j_split.py legacy
+b_j_hourly exit=0 load1=6.04 :: harnesses/j_split.py hourly
+b_j_unclip exit=0 load1=5.72 :: harnesses/j_split.py unclip
+b_j_none exit=0 load1=5.34 :: harnesses/j_split.py none
+b_j_cleandt exit=0 load1=1.21 :: harnesses/j_split.py cleandt
+m_j_legacy exit=0 load1=6.11 :: harnesses/j_split.py legacy
+m_j_hourly exit=0 load1=6.11 :: harnesses/j_split.py hourly
+m_j_none exit=0 load1=5.78 :: harnesses/j_split.py none
+m_j_unclip exit=0 load1=5.48 :: harnesses/j_split.py unclip
+m_j_cleandt exit=0 load1=1.43 :: harnesses/j_split.py cleandt

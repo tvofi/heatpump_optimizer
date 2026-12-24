@@ -1,0 +1,9 @@
+CELL w0_syn3_s11 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=+0.0000 samples=3024
+CELL w0_syn3_s12 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=+0.0000 samples=3024
+CELL w0_syn5_s13 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=-0.0000 samples=3024
+CELL w0_syn5_s14 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=-0.0000 samples=2961
+CELL w0_syn7_s15 shape_true=0.000 shape_learned=0.000 shape_ratio=nan pred_err_kW=0.000 gain_mean_dark=0.300 true_mean_dark=0.300 scale=1.0000 scale_err=-0.0000 samples=3005
+RESULT scale_err_sigma0=+0.0000 ratio min=-0.0000 max=+0.0000 drop_most_favourable=-0.0000 cells=5
+RESULT thread_factor=1.0000
+RESULT load1=2.33
+RESULT swapins=0

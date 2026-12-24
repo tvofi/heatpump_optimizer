@@ -1,0 +1,7 @@
+RESULT unclip_shape=+0.3470 min=+0.2515 max=+0.7838 drop_top=+0.2596 cells=6 
+RESULT unclip_shaped_scale_err=+0.0456 min=+0.0220 max=+0.1098 drop_top=+0.0328 cells=6 
+RESULT unclip_noise=+0.2005 min=+0.0474 max=+0.4079 drop_top=+0.1486 cells=5 gains=0.9310
+NULL unclip flat0.6 gain=0.5997 spread=0.0128 scale_err=+0.0000
+RESULT thread_factor=1.0000
+RESULT load1=5.72
+RESULT swapins=0

@@ -1,0 +1,7 @@
+RESULT cleandt_shape=+0.2279 min=+0.0693 max=+0.2751 drop_top=+0.2185 cells=6 
+RESULT cleandt_shaped_scale_err=+0.0456 min=+0.0220 max=+0.1098 drop_top=+0.0328 cells=6 
+RESULT cleandt_noise=-0.0125 min=-0.0444 max=+0.0252 drop_top=-0.0219 cells=5 gains=0.2797
+NULL cleandt flat0.6 gain=0.5997 spread=0.0128 scale_err=+0.0000
+RESULT thread_factor=1.0000
+RESULT load1=1.21
+RESULT swapins=0
