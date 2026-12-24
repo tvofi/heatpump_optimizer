@@ -1474,8 +1474,9 @@ _HUB_AT = {"plain": "{H}", "in a list": "[{H}]", "in a dict": '{"h": {H}}', "in 
            "keyword": "k2={H}", "keyword splat": '**{"k3": {H}}', "receiver": ""}
 
 
-#: What a callback may be handed that is no hub, and how it takes a hub from there to a write: per ``ast.expr`` class a
-#: call can name its callee by (``_CALLEES``), the value given and the callee over it, as the parameter ``g``.
+#: What a callback may be handed that is no hub, and how it takes a hub from there to a write. One key per ``ast.expr``
+#: class a call can name its callee by (``_CALLEES``). Each entry is the value given, and the callee over it as the
+#: parameter ``g``.
 _GIVEN = {
     "Name": [("_bump", "g"), ("lambda c: _bump(c)", "g"), ("_Bumper().apply", "g"), ("_Runs()", "g"),
              ("functools.partial(_two, 1)", "g")],
