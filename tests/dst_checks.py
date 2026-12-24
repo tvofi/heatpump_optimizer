@@ -2674,6 +2674,7 @@ from heatpump_optimizer import (  # noqa: E402
     plan_slots as _kt_slots,
     price_tiles as _kt_tiles,
     pump_arbiter as _kt_arb,
+    pump_slots as _kt_slotmod,
     slab_seed as _kt_slab,
     supply_hold as _kt_sup,
     tariff as _kt_tariff,
@@ -3060,7 +3061,7 @@ _kt_slab_edge = _kt_try(
     SimpleNamespace(slab_thermal_mass=5.0, slab_heat_transfer_floored=0.8, two_zone_enabled=False),
 )
 _kt_wf_edge = _kt_try(_wood_fuel._as_dt, _kt_edge_lo, [_kt_mp_now])
-with _kt_mock.patch.object(_kt_arb, "_slot_entity", return_value="number.night_start"):
+with _kt_mock.patch.object(_kt_slotmod, "slot_entity", return_value="number.night_start"):
     _kt_night_got = _kt_try(_kt_arb._observed, _kt_night_inp, "night_start_hour")
 R.check(
     "external instant and number parsers reject unrepresentable edge values without OverflowError",
