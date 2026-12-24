@@ -1,2 +1,3 @@
 1798147174 INIT r12-ciproxy-job-solver-tank-credit-why
 1798147410 CKPT first solver launch died with tracebacks at startup; diagnosing before relaunch snapshot 27db06937564
+1798147494 CKPT relaunch: voluptuous missing in py3.13; installing requirements-ci into a 3.13 venv, then the 150-solve run snapshot dd55fde14b34
