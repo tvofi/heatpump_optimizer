@@ -17,3 +17,4 @@
 1798109198 HB gate and proof running
 1798109316 HB alive
 1798109320 INBOX acked through 5
+1798109560 CKPT merged 740a5e5f by union, not-run half's flag carried; P1 alone score +0.0220, structure lower; gate restarted snapshot 2312946e8ed1
