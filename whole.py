@@ -5,9 +5,10 @@
     python3 whole.py order plan.txt          the order the lines would run in
     python3 whole.py --self-test
 
-plan.txt: one command a line, in any order; `<name> :: <command>` gives the line its own name in the record. Two words stand for CI's own steps:
+plan.txt: one command a line, in any order; `<name> :: <command>` gives the line its own name in the record. Three words stand for CI's own steps:
 @wave (every run step of governance.yml's wave-script job, in a second checkout, because its first step puts files of main over the tree, and
-the fold_ledger check of the tested tree before it) and @coverage (the measuring step of tests.yml's coverage job). Every line runs in the
+the fold_ledger check of the tested tree before it), @coverage (the measuring step of tests.yml's coverage job) and @selftests (the steps of the
+instrument-self-tests job that tools/ci/selftest_scope.py selects for this diff). A line whose name starts with @ and is none of these is refused. Every line runs in the
 checkout with PYTHONPATH=tests/hastub:custom_components:tests, RUNNER_TEMP (an empty folder) and PINNED (main's commit).
 
 THE BOX comes first. Every distribution of tests/requirements-ci.txt must be there at its pinned version, for a coverage line those of
@@ -17,7 +18,8 @@ A command that dies of a pinned module or a program the box lacks is a BOX line 
 THE ORDER: the short required steps (fold_ledger, wave, lints, no-copies, claims, structure, class_ratchet), then the suite, closures, coverage,
 stress, mutation, self-tests, finite_boundary.
 THE VERDICT is one line, the last: INCOMPLETE until every line has run; FAIL as soon as all have run or the script is ended and one failed, with the
-reason in the line above; PASS only when every line ran with rc 0. The trap on a kill publishes and never writes PASS.
+reason in the line above; PASS only when every line ran with rc 0 AND the plan holds every step a whole test owes (REQUIRED; on a -cl ref the two
+closures lines). A green plan that lacks one says PART-PASS and names what it lacks. The trap on a kill publishes and never writes PASS.
 """
 import argparse
 import json
@@ -35,6 +37,11 @@ ORDER = [("ledger", r"fold_ledger"), ("wave", r"@wave|^wave-script"), ("lint", r
          ("claims", r"--claims-only"), ("selftest", r"self-?test"), ("structure", r"tests/structure\.py|class_ratchet\.py"), ("closures", r"derive_closures|closure\.py check"),
          ("coverage", r"@coverage|coverage_tree|coverage_ratchet"), ("stress", r"tests/stress\.py"), ("mutation", r"mutation_table"), ("last", r"finite_boundary")]
 RANK = {k: i for i, k in enumerate(["ledger", "wave", "lint", "claims", "structure", "suite", "closures", "coverage", "stress", "mutation", "selftest", "last"])}
+REQUIRED = {"run.sh": r"tests/run\.sh", "structure": r"tests/structure\.py", "class_ratchet": r"class_ratchet\.py", "policy_lint": r"policy_lint\.mjs",
+            "no-copies": r"closure\.py no-copies", "fold_ledger": r"fold_ledger\.py check", "@wave": r"^@wave$", "@selftests": r"^@selftests$"}
+CLOSURES = {"derive_closures": r"derive_closures\.sh", "closure-check": r"closure\.py check"}
+#: The words the readers of a record look for (required.py, full_pass.sh), one line for all steps of a kind.
+SAY = {"wave": "wave-script", "selftest": "instrument self-tests", "mutation": "mutation", "coverage": "coverage"}
 ALIAS = {"yaml": "pyyaml"}  # import name -> distribution, where they differ
 COVERAGE = ('export W5P_WORK=$(mktemp -d); if test -f tools/audit/w5-partition/coverage_tree.sh; then tools/audit/w5-partition/coverage_tree.sh fast; '
             'else tools/coverage/coverage_tree.sh fast; fi || true; test -s "$W5P_WORK/out/coverage.json" || { echo "the instrument produced no coverage.json"; '
@@ -54,6 +61,8 @@ def parse(text: str) -> list:
             continue
         name, sep, cmd = l.partition(" :: ")
         name, cmd = (name.strip(), cmd.strip()) if sep else (l, l)
+        if cmd.startswith("@") and cmd not in ("@wave", "@coverage", "@selftests"):
+            raise SystemExit(f"{cmd} is not a word of the plan: @wave, @coverage or @selftests")
         out.append((name, cmd, kind(cmd)))
     if any(c == "@wave" for _, c, _ in out) and not any(k == "ledger" for _, _, k in out):
         out.insert(0, ("fold_ledger check", "python3 -I tools/audit/fold_ledger.py check", "ledger"))
@@ -70,10 +79,15 @@ class Test:
         self.pip = pip or [shutil.which("python3") or "python3", "-m", "pip"]
         self.tmp = Path(tempfile.mkdtemp(prefix="whole-"))
         self.plan, self.rc, self.logs, self.box, self.why = parse(plan), {}, {}, {}, []
+        owes = CLOSURES if re.search(r"-cl\d*$", ref) else REQUIRED
+        self.lacking = [n for n, rx in owes.items() if not any(re.search(rx, c) and "self-test" not in c for _, c, _ in self.plan)]
+        self.none_selected = False
         self.main = self.tree = self.stop = ""
         self.pushed = 0.0
         self.child = None
         self.env = {**os.environ, "PYTHONPATH": "tests/hastub:custom_components:tests", "RUNNER_TEMP": str(self.tmp / "rt"), "GIT_TERMINAL_PROMPT": "0"}
+        for k in ("FRUGAL_ALLOW_INLINE", "FRUGAL_ALLOW_EXPENSIVE"):
+            self.env.pop(k, None)
         (self.tmp / "rt").mkdir()
 
     def sh(self, *a, **k):
@@ -123,7 +137,7 @@ class Test:
                 left = self.lacks(f)
                 if left:
                     self.box[who] = left
-        progs = {k: "node" for _, c, k in self.plan if k == "wave" or re.search(r"\bnode ", c)}
+        progs = {k: "node" for _, c, k in self.plan if k == "wave" or c == "@selftests" or re.search(r"\bnode ", c)}
         for k, p in {**progs, **({"closures": "strace"} if any(k == "closures" for *_, k in self.plan) else {})}.items():
             if shutil.which(p, path=self.env.get("PATH")) is None:
                 if p == "strace" and shutil.which("apt-get"):
@@ -157,16 +171,46 @@ class Test:
                 raise RuntimeError(f"wave-script step {s.get('name')!r} needs a value whole.py does not know")
         return [(f"wave-script: {s.get('name')}", s["run"], "wave") for s in steps]
 
+    def selftests(self) -> list:
+        """The selected steps, each under the job's own shell; the launch step first (it starts the slow ones the later steps wait for)."""
+        import yaml
+        r = self.sh("python3", "-I", "tools/ci/selftest_scope.py", "select", "--base", self.main)
+        if r.returncode or not r.stdout.startswith("MODE: "):
+            raise RuntimeError(f"selftest_scope.py select: rc {r.returncode} {(r.stdout + r.stderr).strip()[-200:]}")
+        ids = [l.split()[1] for l in r.stdout.splitlines()[1:] if l.startswith("  run ")]
+        n = re.match(r"MODE: SCOPED -- (\d+) step", r.stdout)
+        if n and int(n[1]) != len(ids) or not n and not ids:
+            raise RuntimeError(f"selftest_scope.py select names {len(ids)} steps under {r.stdout.splitlines()[0]!r}")
+        self.none_selected = not ids
+        rt = Path(self.env["RUNNER_TEMP"])
+        (rt / "selftest-scope.txt").write_text("".join(f"{i}\n" for i in ids))
+        steps = {s["id"]: s for s in yaml.safe_load((self.repo / ".github/workflows/governance.yml").read_text())["jobs"]["instrument-self-tests"]["steps"] if "run" in s and "id" in s}
+        lost = [i for i in ids if i not in steps]
+        if lost:
+            raise RuntimeError(f"selected self-tests without a step: {lost}")
+        out = []
+        for i in (["launch", *ids, "unread"] if ids else []):
+            if i not in steps:
+                continue
+            if "${{" in steps[i]["run"]:
+                raise RuntimeError(f"self-test step {i} needs a value whole.py does not know")
+            (rt / f"step-{i}.sh").write_text(steps[i]["run"])
+            out.append((f"self-test {i}", f'bash --noprofile --norc tools/ci/selftest_step.sh "$RUNNER_TEMP/step-{i}.sh"', "selftest"))
+        return out
+
     def expand(self) -> None:
         out = []
         for name, cmd, k in self.plan:
+            if cmd == "@selftests":
+                out += self.selftests() if not self.box.get("*") else [(name, cmd, k)]
+                continue
             if cmd == "@wave":
                 out += self.wave() if not self.box.get("*") else [(name, cmd, k)]
             elif cmd == "@coverage":
                 out.append(("coverage (the coverage job's measuring step)", COVERAGE, k))
             else:
                 out.append((name, cmd, k))
-        self.plan = out
+        self.plan = sorted(out, key=lambda x: RANK[x[2]])
 
     def part(self, i: int) -> None:
         name, cmd, k = self.plan[i]
@@ -198,7 +242,9 @@ class Test:
     def verdict(self, ended: bool) -> str:
         if ended and self.why:
             return "FAIL"
-        return "PASS" if ended and self.plan and len(self.rc) == len(self.plan) and not self.box and not self.stop else "INCOMPLETE"
+        if not (ended and self.rc and len(self.rc) == len(self.plan) and not self.box and not self.stop):
+            return "INCOMPLETE"
+        return f"PART-PASS {self.ref.split('/', 1)[-1]}, the plan lacks {', '.join(self.lacking)}" if self.lacking else "PASS"
 
     def clean(self, s: str) -> str:
         for a, b in ((str(self.tmp), "$TMP"), (str(self.repo), "."), (str(Path.home()), "~")):
@@ -209,6 +255,12 @@ class Test:
         L = [f"# RESULT: {self.ref.split('/', 1)[-1]}", "", f"head={self.head}", f"target={self.head}", f"main={self.main}", f"tree={self.tree}", ""]
         for i, (name, _, k) in enumerate(self.plan):
             L.append(f"{name} rc={self.rc[i][0]} ({self.rc[i][1]} s, logs/{i:03d}.log)" if i in self.rc else f"{name}: NOT RUN")
+        for k, word in SAY.items():
+            mine = [i for i, x in enumerate(self.plan) if x[2] == k]
+            if mine and all(i in self.rc for i in mine):
+                L.append(f"{word} rc={max((self.rc[i][0] for i in mine), key=abs)} ({len(mine)} of {len(mine)} steps)")
+        if self.none_selected:
+            L.append("instrument self-tests rc=0 (the diff selects none)")
         L.append("")
         for i in self.rc:
             if self.rc[i][0]:
@@ -274,7 +326,7 @@ class Test:
         self.publish(ended=True)
         v = self.verdict(True)
         print(f"VERDICT: {v}")
-        return {"PASS": 0, "FAIL": 1}.get(v, 3)
+        return {"PASS": 0, "FAIL": 1}.get(v, 0 if v.startswith("PART-PASS") else 3)
 
 
 # ---- self-test ------------------------------------------------------------------------------------
@@ -318,7 +370,7 @@ def self_test() -> int:
         real, COVERAGE = COVERAGE, "python3 -c 'import hpoplanted'"
         n = 0
 
-        def go(plan, pip="none.sh", kill=None):
+        def go(plan, pip="none.sh"):
             nonlocal n
             n += 1
             t = Test(d / "work", f"ciproxy/t{n}", head, plan, ["bash", str(d / pip)], every=0)
@@ -334,8 +386,8 @@ def self_test() -> int:
         check("a real failure beside it stays FAIL, with its reason above the verdict",
               rc == 1 and re.search(r"REASON: bad rc=1: FAIL something\nVERDICT: FAIL$", r) and "BOX: missing hpoplanted" in r, r)
         rc, r = go("@coverage\nsuite :: true", "pip.sh")
-        check("the same box where the install works: installed with hashes from the pins, PASS",
-              rc == 0 and r.endswith("VERDICT: PASS") and "--require-hashes" in (d / "pip.args").read_text() and "tests/requirements-coverage.txt" in (d / "pip.args").read_text(), r)
+        check("the same box where the install works: installed with hashes from the pins, green",
+              rc == 0 and "\nVERDICT: PART-PASS t3, the plan lacks run.sh, structure" in r and "--require-hashes" in (d / "pip.args").read_text() and "tests/requirements-coverage.txt" in (d / "pip.args").read_text(), r)
         rc, r = go("late :: python3 -I -c 'import hpoplanted'\nsuite :: true", "pip.sh")
         check("a pinned module missing only while the command runs is the box's too", rc == 3 and "BOX: missing hpoplanted" in r and "VERDICT: FAIL" not in r, r)
         rc, r = go("new :: python3 -c 'import notpinnedanywhere'", "pip.sh")
@@ -345,6 +397,31 @@ def self_test() -> int:
         ledger = "fold_ledger check rc="
         check("the wave steps run first, in a checkout of their own: the tested tree keeps its files",
               "wave-script: Restore rc=0" in r and "wave-script: Drive rc=0" in r and "suite rc=0" in r and body.index(ledger) < body.index("wave-script: Restore") < body.index("suite rc"), r)
+        whole = {"run.sh": "GATE_SCOPE=auto ./tests/run.sh", "structure": "python3 tests/structure.py", "class_ratchet": "python3 tests/class_ratchet.py",
+                 "policy_lint": "node tools/policy/policy_lint.mjs", "no-copies": "python3 tests/closure.py no-copies", "@wave": "@wave", "@selftests": "@selftests"}
+        # the plan's own commands stand for themselves: every one is a stub that says it ran
+        for f in ("tests/run.sh", "tests/structure.py", "tests/class_ratchet.py", "tests/closure.py", "tools/audit/fold_ledger.py", "tools/ci/selftest_scope.py", "tools/ci/selftest_step.sh"):
+            (d / "work" / f).parent.mkdir(parents=True, exist_ok=True)
+            (d / "work" / f).write_text('exec bash -eo pipefail "$1"\n' if f.endswith("step.sh") else "#!/bin/bash\necho ran\n" if f.endswith(".sh") else "print('MODE: SCOPED -- 1 step(s) run\\n  run one')\n")
+            (d / "work" / f).chmod(0o755)
+        (d / "work/tools/policy").mkdir()
+        (d / "work/tools/policy/policy_lint.mjs").write_text("console.log('ran')\n")
+        w = d / "work/.github/workflows/governance.yml"
+        w.write_text(w.read_text() + "  instrument-self-tests:\n    steps:\n      - id: launch\n        run: grep -qx one $RUNNER_TEMP/selftest-scope.txt\n"
+                     "      - id: one\n        if: x\n        run: echo one ran\n      - id: two\n        if: x\n        run: exit 7\n")
+        g("add", "-A")
+        g("commit", "-qm", "a whole tree")
+        g("push", "-q", "origin", "HEAD:main", "HEAD:refs/heads/handoff/x")
+        head = g("rev-parse", "HEAD")
+        rc, r = go("\n".join(whole.values()), "pip.sh")
+        check("a whole plan, all green: one bare PASS", rc == 0 and r.count("VERDICT") == 1 and r.endswith("\nVERDICT: PASS"), r)
+        check("only the selected self-tests run, after the launch step, and are summed up", "self-test one rc=0" in r and "self-test two" not in r and "instrument self-tests rc=0 (2 of 2 steps)" in r, r)
+        (d / "full.md").write_text(r)
+        if os.environ.get("WHOLE_KEEP"):
+            shutil.copy(d / "full.md", os.environ["WHOLE_KEEP"])
+        for k in whole:
+            rc, r = go("\n".join(v for n, v in whole.items() if n != k), "pip.sh")
+            check(f"the plan without {k}: never a bare PASS, and it is named", r.splitlines()[-1].startswith("VERDICT: PART-PASS ") and k in r.splitlines()[-1], r)
         rc, r = go("suite :: echo $PWD $HOME; false", "pip.sh")
         check("no path of the box in the record", str(d) not in r and str(Path.home()) not in r and "VERDICT: FAIL" in r, r)
         # killed half way
