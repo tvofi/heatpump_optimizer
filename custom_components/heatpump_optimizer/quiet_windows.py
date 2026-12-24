@@ -56,7 +56,7 @@ from typing import Any, Final, NamedTuple, TypeGuard
 
 import numpy as np
 
-from . import freq_control
+from . import freq_control, silent_mode
 from .const import (
     CAPACITY_FLOOR_FRACTION,
     CONF_COMPRESSOR_FREQ_ENTITY,
@@ -512,7 +512,6 @@ def compose(
     window off, which is what an Off row asks for.
     """
     from .payload import REASON_IDLE_SILENT_MODE
-    from .silent_mode import level_floor_kw
 
     silent_spec = config.get(CONF_QUIET_SILENT_WINDOWS)
     off_spec = config.get(CONF_QUIET_OFF_WINDOWS)
@@ -536,7 +535,7 @@ def compose(
     silent_steps = actions == ACTION_SILENT
     if bool(np.any(silent_steps)):
         cap = silent_cap_kw(config, get_state, p_max, reader=reader)
-        if cap is not None and level_floor_kw(config) <= cap < float(p_max):
+        if cap is not None and silent_mode.level_floor_kw(config) <= cap < float(p_max):
             own = np.full(n_steps, float(p_max), dtype=float)
             own[silent_steps] = float(cap)
             caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)
@@ -569,7 +568,6 @@ def compose_with_silent(
     optimizer is off, and a silent quiet-window row needs a control that
     can be held. Hass state is read here, on the loop (#1067, #1910).
     """
-    from . import silent_mode
     from .payload import REASON_IDLE_SILENT_MODE
 
     silent = silent_mode.compose(
