@@ -627,6 +627,11 @@ class ThermalParameters:
         return bool(self.zone_groups)
 
     @property
+    def two_floors(self) -> bool:
+        """Whether the house runs the upper and the lower floor: two zones, and no zone groups."""
+        return self.two_zone_enabled and not self.nzone_active
+
+    @property
     def several_zones(self) -> bool:
         """Whether the house has more than one heated zone: its groups, or its two floors."""
         return len(self.zone_groups) > 1 if self.nzone_active else self.two_zone_enabled

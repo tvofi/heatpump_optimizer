@@ -38,7 +38,7 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool
 from .payload import AwayView
 from .store import QuarantiningStore, load_mapping, save_held
-from .zone_solver import own_figures, widened_floor
+from .zone_solver import own_figures, widened_floor, zone_configs
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -393,6 +393,18 @@ def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict
         "target_temp": min(config["target_temp"], target),
         "min_temp": min(config["min_temp"], target),
     }
+
+
+def delivered_floors_c(
+    opt_config: OptimizationConfig, state: AwayState | None, when: datetime,
+    holidays: frozenset[date], outdoor_c: float | None,
+    mold_series: Callable[[np.ndarray], np.ndarray | None],
+) -> tuple[float, ...]:
+    """``delivered_floor_c`` for each zone group, on its own figures; the house's one without groups."""
+    if not opt_config.zones:
+        return (delivered_floor_c(opt_config, state, when, holidays, outdoor_c, mold_series),)
+    banded = replace(opt_config, zone_bands=tuple(own_figures(opt_config, zone, None, ()) for zone in opt_config.zones))
+    return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mold_series) for own in zone_configs(banded))
 
 
 def delivered_floor_c(

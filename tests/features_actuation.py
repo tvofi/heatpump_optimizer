@@ -6750,7 +6750,7 @@ def _zr_coord(groups, zones=None, room=21.5, **more):
     """A cycle's coordinator at noon with ``groups`` at the temperatures ``zones``; the pump on for an hour."""
     data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor", "target_temperature": 21.0,
             "min_temperature": 19.0, "dhw_enabled": False, "heat_pump_switch_entity": "switch.hp", "room_temperature_entities": ["sensor.r"],
-            "internal_gains": 0.0, "heat_loss_coefficient": 0.2, **({"zone_groups": _zr_zg.serialize_zone_groups(groups)} if groups else {}), **more}
+            "house_heat_loss_coefficient": 0.2, **({"zone_groups": _zr_zg.serialize_zone_groups(groups)} if groups else {}), **more}
     coord = _zr_cm.HeatPumpOptimizerCoordinator(FakeHass({
         "switch.hp": FakeState("on", last_updated=_ZR_NOW - timedelta(hours=1))}), FakeEntry(entry_id=f"zr{next(_R11AR_IDS)}", data=data))
     state = coord._ctx._current_state

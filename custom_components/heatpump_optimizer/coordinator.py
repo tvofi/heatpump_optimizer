@@ -976,7 +976,7 @@ def _fold_flow_lift(coord: Any, split: tuple[float, float]) -> None:
         heat = pump_heat_now_kw(coord._thermal_model, measured, st.outdoor_temperature, coord._measured_power)
         coord._flow_bias.fold_coupling(share, coord._COP_CURVE_SHARE, (params, coord._thermal_model), st,
                                        coord._measured_power, heat, coord._external_heat.state)
-    if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.two_zone_enabled:
+    if mixing_valve.is_throttling(params.mixing_valve_mode) and not params.several_zones:
         return
     # An unplanned charge runs the supply at the tank's charge temperature (#3760).
     if coord._learning_frozen(CONF_OUTDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT,
@@ -1148,7 +1148,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
         end = since and await _replay_fabric(coord, since, _interval_measured_heat_kw(coord), "Zone groups")
         coord._last_house_sample = zone_learning.carried(params, ctx._current_state, end, zone_learning.watch_of(coord, params).read)
         return cast("FabricInterval | None", interval and interval._replace(replayed=end))
-    if opening is not None and params.two_zone_enabled and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
+    if opening is not None and params.two_floors and not ctx._config.lower_floor_temp_entity and learner_room_unread(ctx._config) is None:
         interval = opening_lower_interval(interval, coord._thermal_model, coord._current_weather())
         end = interval and await _replay_interval(coord, interval, "Lower zone carry", _interval_measured_heat_kw(coord))
         coord._last_house_sample = carried_lower_zone(coord._last_house_sample, opening, end, coord._thermal_model)
@@ -1273,7 +1273,7 @@ async def _async_learn_splits(coord: Any, interval: FabricInterval | None, span_
     if not zones:
         return False
     heat_kw, clean, frozen, fold = _replay_gate(coord, interval, span_heat_kw, learner_room_unread(
-        ctx._config, rooms.whole_since(coord, ctx._thermal_params.two_zone_enabled)) or coord._learning_frozen(
+        ctx._config, rooms.whole_since(coord, ctx._thermal_params.two_floors)) or coord._learning_frozen(
         CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *(key for z in zones for key in z.sensor_keys), CONF_THERMAL_POWER_ENTITY,
         sample=learning_freeze.Sample.SPACE_HEAT,
         evidence=_space_evidence(coord, coord._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED)))
@@ -2413,21 +2413,21 @@ def _plan_settings_view(opt: OptimizationConfig) -> PlanSettingsView:
 
 
 def _open_loop_plan_value(
-    result: OptimizationResult | None, trajectory_attr: str, now: datetime
+    result: OptimizationResult | None, track: str | list[float] | None, now: datetime
 ) -> float | None:
     """The previous plan's own prediction for ``now``, or ``None``.
 
     Open-loop propagation (R9 D12-s1-01): a plant-state field whose probe is
     omitted must not reach the solver as a never-advanced constant, so the
-    cycle seeds it from the previous plan's ``trajectory_attr`` at the step
-    covering ``now``. Instants, not wall clocks — the step search is the one
+    cycle seeds it from the previous plan's ``track``, or the one of that name,
+    at the step covering ``now``. Instants, not wall clocks — the step search is the one
     ``get_current_action`` uses, so a DST transition cannot shift it (R9
     D14-s4-01). No plan, no trajectory or a plan that starts more than a step
     after ``now`` says nothing, and a probe reading always wins over this.
     """
     if result is None:
         return None
-    trajectory = getattr(result, trajectory_attr, None) or []
+    trajectory = (getattr(result, track, None) if isinstance(track, str) else track) or []
     timestamps = result.timestamps or []
     if not trajectory or not timestamps:
         return None
@@ -2492,7 +2492,7 @@ def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], res
     """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor, else ``held_c``."""
     if indoor.ok and indoor.value is not None:
         return indoor.value
-    planned_c = _open_loop_plan_value(result, "upper_temp_trajectory" if two_zone else "room_temp_trajectory", now)
+    planned_c = _open_loop_plan_value(result, None if result is None else result.sensor_trajectory(two_zone), now)
     return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
 
 
@@ -2509,11 +2509,12 @@ def _store_diagnosis(coord: "HeatPumpOptimizerCoordinator", report: DiagnosisRep
         coord._last_diagnosis = report
 
 
-def _sim_coldest(plan: OptimizationResult) -> float | None:
-    """Lowest temperature the plan actually reaches, in either zone."""
+def _sim_coldest(plan: OptimizationResult, params: ThermalParameters) -> float | None:
+    """Lowest temperature the plan actually reaches, in any zone an emitter heats."""
     series = [
         s
         for s in (
+            *(plan.zone_temps.get(group.group_id) for group in params.zone_groups if group.emitter_share > 0.0),
             plan.upper_temp_trajectory,
             plan.lower_temp_trajectory,
             plan.room_temp_trajectory,
@@ -3915,8 +3916,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._mode != MODE_OFF and (override := self._manual_override) is not None:
             now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
             row = apply_fixed_pin(row, override.judge_now(
-                plan_step_start(now), ctx._opt_config.dt_hours, self._delivered_floor(now),
-                pump_schedule.zone_temps(state, params.two_zone_enabled),
+                plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
                 state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp) if params.dhw_enabled else None,
             ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
         p_max = self._thermal_model.params.max_electrical_power
@@ -3962,7 +3962,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             disinfecting=self._legionella.disinfect.memo is True,
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
-            or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_zone_enabled) is not None,
+            or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None,
         )
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
@@ -4327,8 +4327,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 plan_heat_now=heat_now,
                 plan_heat_next=heat_next,
                 curve_driven=curve_driven,
-                zone_temps=pump_schedule.zone_temps(state, params.two_zone_enabled),
-                floor_temp=self._delivered_floor(now),
+                rails=self._floor_rails(now),
                 outdoor_temp=state.outdoor_temperature,
             )
             await circulation.command(self.hass, self.entry, ctx._config, circulation.SPACE, on, reason)
@@ -4741,11 +4740,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
         state = ctx._current_state
-        if params.two_zone_enabled:
-            u = float(params.upper_floor_heat_loss + params.lower_floor_heat_loss_learned)
-        else:
-            u = float(params.heat_loss_coefficient)
-        return max(0.0, float(u * params.house_heat_loss_scale * (state.room_temperature - state.outdoor_temperature)))
+        return max(0.0, float(params.house_heat_loss_base * params.house_heat_loss_scale * (state.room_temperature - state.outdoor_temperature)))
     def _update_external_heat_detection(self, reader: InputReader | None = None) -> None:
         """Fold this interval's observation into the external-heat detector."""
         ctx = getattr(self, "_ctx", self)
@@ -5139,7 +5134,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # sample does not poison the following one with a stale baseline.
         self._last_house_sample = replace(_ctx_of(self)._current_state)
         self._last_house_sample_time = now
-        rooms.advance(self, _ctx_of(self)._thermal_params.two_zone_enabled)  # with the baseline, F1
+        rooms.advance(self, _ctx_of(self)._thermal_params.two_floors)  # with the baseline, F1
         zone_learning.watch_of(self, _ctx_of(self)._thermal_params).close(now)
         if previous_state is None or previous_time is None or power is None:
             return None
@@ -5173,7 +5168,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         observed = ctx._current_state.room_temperature
         # #2508: no room entity is the raw freeze, so it ranks before the
         # ventilation pass-through below and leaves no counter span clean.
-        raw = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) or self._learning_frozen(
+        raw = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) or self._learning_frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY,
             sample=learning_freeze.Sample.SPACE_HEAT,
             evidence=_space_evidence(self, self._commanded_split(), room_heat=learning_freeze.ROOM_HEAT_ACCOUNTED))
@@ -5608,8 +5603,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
-                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_zone_enabled),
-                    config, state.room_temperature, solve_now)), self._confidence_margins(n), config, solve_now, n),
+                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
+                    config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
                 min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
                 away_floor_drop_c=away_mode.floor_drop_c(ctx._opt_config, self._away_state),
                 # v5.3.0: never promise heat the pump's current mode cannot
@@ -5896,7 +5891,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # For two-zone: indoor sensor is typically upper floor
         state.room_temperature = state.upper_floor_temperature = house_level(
             indoor, rooms.readings_of(self), self._optimization_result,
-            _ctx_of(self)._thermal_params.two_zone_enabled, dt_util.now(), state.room_temperature)
+            _ctx_of(self)._thermal_params.two_floors, dt_util.now(), state.room_temperature)
 
         zone_learning.watch_of(self, ctx._thermal_params).observe(state, ctx._thermal_params, read_groups(
             reader, ctx._thermal_params.zone_groups, indoor.value if indoor.ok else None), rooms.readings_of(self))
@@ -6764,7 +6759,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         wanted = bool(
-            ctx._thermal_params.two_zone_enabled
+            ctx._thermal_params.two_floors
             and not ctx._config.lower_floor_temp_entity
         )
         self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)
@@ -6882,7 +6877,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         target = params.mixing_valve_target or params.comfort_ceiling if planned is None else float(planned)
         kind = ctx._config.mixing_valve_write_target_kind
         if log_held(self, "valve_flow_needs_two_zone",
-                    kind == mixing_valve.WRITE_TARGET_FLOW and not params.two_zone_enabled,
+                    kind == mixing_valve.WRITE_TARGET_FLOW and not params.several_zones,
                     "mixing_valve_write_target_kind=flow needs two-zone"):
             return False
         if kind == mixing_valve.WRITE_TARGET_FLOW:
@@ -7004,7 +6999,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "solar_diagnostics": (
                 self._open_meteo.diagnostics() if self._open_meteo else None
             ),
-            "two_zone_enabled": ctx._thermal_params.two_zone_enabled,
+            "two_zone_enabled": ctx._thermal_params.two_floors,
             **_plan_settings_view(ctx._opt_config),
         }
     def _dhw_view(self) -> DhwView:
@@ -7894,15 +7889,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         state = ctx._current_state
         if params.dhw_enabled and state.dhw_temperature < params.dhw_store.store_temp_for_tap(params.dhw_min_temp):
             return True
-        floor = self._delivered_floor(dt_util.now())
-        return any(t < floor for t in pump_schedule.zone_temps(state, params.two_zone_enabled))
+        return any(t < floor for t, floor in self._floor_rails(dt_util.now()))
 
-    def _delivered_floor(self, now: datetime) -> float:
-        """The floor the space-pump and power-guard rails hold now (``away.delivered_floor_c``)."""
+    def _floor_rails(self, now: datetime) -> list[tuple[float, float]]:
+        """Each zone's temperature and the floor the rails hold it to now (``away.delivered_floors_c``)."""
         ctx = getattr(self, "_ctx", self)
-        return away_mode.delivered_floor_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
-            self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
-            self._mold_floor_series)
+        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, away_mode.delivered_floors_c(
+            ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
+                self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
+            self._mold_floor_series))
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
@@ -8244,7 +8239,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
         # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
         if (self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT)
-                or learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled))) is not None:
+                or learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors))) is not None:
             return False
         hour = now.hour + now.minute / 60.0
         try:
@@ -8615,7 +8610,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _inputs_unhealthy(self) -> str | None:
         """Why the snapshot inputs are unhealthy this tick, or ``None``; a room list standing in for the indoor sensor is that sensor."""
-        room = learner_room_unread((ctx := _ctx_of(self))._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled))
+        room = learner_room_unread((ctx := _ctx_of(self))._config, rooms.whole_since(self, ctx._thermal_params.two_floors))
         return self._learning_frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY,
             evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE,
@@ -8998,7 +8993,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # coarser configured interval starves forever. A stale, frozen or unconfigured indoor sensor bar a
         # whole room list (#2508) scores no room: none is its measurement; an EWMA poisoned persists weeks.
         interval_h = ctx._config.optimization_interval / 60.0
-        actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) else ctx._current_state.room_temperature
+        actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, evidence=learning_freeze.ACCOUNTED_ROOM_EVIDENCE)
         if actual_now is not None and indoor_frozen is None:
             self._accuracy.score_lead_predictions(now, float(actual_now), window_hours=interval_h)
@@ -9192,7 +9187,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Filed first, so a plan with no room trajectory to promise about
         # (the early return below) does not also silence the tank's record.
         self._file_dhw_lead_predictions(result, solve_time, dt_h)
-        trajectory = result.sensor_trajectory(ctx._thermal_params.two_zone_enabled)
+        trajectory = result.sensor_trajectory(ctx._thermal_params.two_floors)
         if not trajectory:
             return
         space = draw_range.received_schedule(self._accuracy.draw, ctx._thermal_params, result.power_schedule, result.dhw_power_schedule, solve_time, dt_h)
@@ -9200,7 +9195,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             solve_time, dt_h, trajectory, space, result.dhw_power_schedule,
             paid_prices(result, space),
         )
-        partial = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) == ROOMS_PARTIAL_FREEZE
+        partial = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_floors)) == ROOMS_PARTIAL_FREEZE
         for lead in () if partial else LEAD_BUCKETS:  # no lead promise from a house a partial room list set
             idx = int(round(lead / dt_h))
             if 0 < idx < len(trajectory):
@@ -9229,7 +9224,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if result is None or not result.room_temp_trajectory:
             return None
         steps = max(1, int(round(ctx._config.optimization_interval / max(ctx._opt_config.time_step_minutes, 1.0))))
-        trajectory = result.sensor_trajectory(ctx._thermal_params.two_zone_enabled)
+        trajectory = result.sensor_trajectory(ctx._thermal_params.two_floors)
         idx = min(steps, len(trajectory) - 1)
         return float(trajectory[idx])
     # ==================================================================
@@ -10094,12 +10089,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     else {}
                 ),
                 "savings_percentage": None if simulated.savings_percentage is None else round(simulated.savings_percentage, 1),
-                "min_room_temperature": _sim_coldest(simulated),
+                "min_room_temperature": _sim_coldest(simulated, params),
                 # The comfort consequence, alongside the money. A cheaper plan that
                 # is colder or leaves the tank short is not the same trade, and a
                 # simulator that reported only the saving would be inviting the
                 # user to make exactly that mistake.
-                "baseline_min_room_temperature": _sim_coldest(result),
+                "baseline_min_room_temperature": _sim_coldest(result, params),
                 "min_dhw_temperature": _sim_dhw_low(simulated),
                 "baseline_min_dhw_temperature": _sim_dhw_low(result),
                 **whatif.slot_counts(simulated, dt_hours),

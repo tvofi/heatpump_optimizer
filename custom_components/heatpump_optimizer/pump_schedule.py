@@ -28,6 +28,7 @@ from typing import Any
 
 from .const import SPACE_PUMP_FLOOR_MARGIN_C
 from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
+from .zone_groups import zone_temperatures
 
 def vvc_should_run_at(
     now: datetime, params: Any | None, lead_minutes: float, holidays: Collection[date] = (),
@@ -78,13 +79,16 @@ def vvc_should_run(
     return False, "outside every demand window"
 
 
-def zone_temps(state: Any, two_zone: bool) -> list[float]:
-    """The zone readings the floor rails compare: the room, and both floors in a
-    two-zone house (``space_pump_should_run``, the power guard's floor hold); unread ones left out."""
+def floor_rails(params: Any, state: Any, floors: Sequence[float]) -> list[tuple[float, float]]:
+    """Each zone's temperature beside the floor it is held to: the room, both floors, or each group an emitter
+    heats. No heat of the pump's reaches a group without one, so its cold asks for none. Unread zones are left out."""
+    if params.nzone_active:
+        rows = zip(params.zone_groups, zone_temperatures(params, state)[0].tolist(), floors)
+        return [(air, floor) for group, air, floor in rows if group.emitter_share > 0.0]
     zones = [state.room_temperature]
-    if two_zone:
+    if params.two_floors:
         zones += [state.upper_floor_temperature, state.lower_floor_temperature]
-    return [float(z) for z in zones if z is not None]
+    return [(float(z), floors[0]) for z in zones if z is not None]
 
 
 def space_pump_should_run(
@@ -92,8 +96,7 @@ def space_pump_should_run(
     plan_heat_now: bool,
     plan_heat_next: bool,
     curve_driven: bool,
-    zone_temps: list[float],
-    floor_temp: float,
+    rails: Sequence[tuple[float, float]],
     outdoor_temp: float | None,
 ) -> tuple[bool, str]:
     """Whether the space circulation pump must run — rails first.
@@ -116,8 +119,8 @@ def space_pump_should_run(
     if float(outdoor_temp) < 0.0:
         return True, "freezing outside; circulation protects the pipes"
     margin = SPACE_PUMP_FLOOR_MARGIN_C
-    for temp in zone_temps:
-        if temp is not None and float(temp) < float(floor_temp) + margin:
+    for temp, floor in rails:
+        if temp < floor + margin:
             return True, (
                 f"a zone is within {margin:.1f} °C of its comfort floor"
             )

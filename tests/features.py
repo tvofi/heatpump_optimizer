@@ -20961,8 +20961,7 @@ _SAFE = dict(
     plan_heat_now=False,
     plan_heat_next=False,
     curve_driven=False,
-    zone_temps=[21.0],
-    floor_temp=19.0,
+    rails=[(21.0, 19.0)],
     outdoor_temp=5.0,
 )
 R.check(
@@ -20973,7 +20972,7 @@ for name, mutation in (
     ("heat planned now", {"plan_heat_now": True}),
     ("heat planned next step", {"plan_heat_next": True}),
     ("heat curve driven", {"curve_driven": True}),
-    ("a zone near its floor", {"zone_temps": [19.2]}),
+    ("a zone near its floor", {"rails": [(19.2, 19.0)]}),
     ("freezing outside", {"outdoor_temp": -1.0}),
     ("outdoor unknown", {"outdoor_temp": None}),
 ):
@@ -84247,10 +84246,9 @@ def _ec_plan(duties, room=21.0, measured=None):
         timestamps=[t0 + timedelta(minutes=15 * i) for i in range(len(duties))],
         power_schedule=[1.5 if c in "sb" else 0.0 for c in duties],
         dhw_power_schedule=[2.0 if c in "db" else 0.0 for c in duties],
-        room_temp_trajectory=[room] * (len(duties) + 1),
     )
-    if measured is not None:  # the solve's own starting point
-        plan.room_temp_trajectory[0] = measured
+    rooms = [measured or room] + [room] * len(duties)  # the solve's own starting point
+    plan.sensor_trajectory = lambda _two: rooms
     return plan
 
 
@@ -84275,7 +84273,7 @@ class _EcCoord(_PaCoord):
         self._current_state = _PaNS(
             dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
         self.entry = FakeEntry_ec(entry_id=f"ec{next(_PA_IDS)}")
-        self.opt = _PaNS(get_comfort_temp=lambda hour, when=None: 21.0)
+        self.opt = _PaNS(zones=(), get_comfort_temp=lambda hour, when=None: 21.0)
 
     def arm(self, at=None):
         _pa_aio.run(_ec.arm(_ec.state_for(self), self.arbiter_inputs,
@@ -84314,7 +84312,7 @@ _ec_pt0 = _ec_pfirst.timestamps[0]
 _ec_ragged = _PaNS(
     timestamps=[_ec_pt0, _ec_pt0 + timedelta(minutes=15),
                 _ec_pt0 + timedelta(minutes=30)],
-    room_temp_trajectory=[21.0, 22.0],
+    sensor_trajectory=lambda _two: [21.0, 22.0],
 )
 try:
     _ec_ragged_view = _ec._planned_room(_ec_ragged, _ec_pt0 + timedelta(minutes=20))
@@ -84797,15 +84795,15 @@ R.check(
     f"{_ec_zone.offs()} {getattr(_ec.state_for(_ec_zone), 'last_held', None)}",
 )
 
-# 275 CMP_BOUND: _second_zone_cold at the exact lower == limit - MARGIN_K boundary.
+# 275 CMP_BOUND: _other_zone_cold at the exact lower == limit - MARGIN_K boundary.
 _ec_sz = _EcCoord()
 _ec_sz._thermal_params = _PaNS(
     dhw_enabled=True, dhw_store=_PaNS(store_temp_for_tap=float), dhw_min_temp=40.0, two_zone_enabled=True, dhw_setpoint=48.0, dhw_max_temp=48.0)
 _ec_sz._current_state = _PaNS(
     dhw_temperature=50.0, lower_floor_temperature=21.0, outdoor_temperature=2.0)
 R.check(
-    "_second_zone_cold is False at the exact target-margin boundary (strict <)",
-    _ec._second_zone_cold(_ec_sz.arbiter_inputs(), 21.5) is False,
+    "_other_zone_cold is False at the exact target-margin boundary (strict <)",
+    _ec._other_zone_cold(_ec_sz.arbiter_inputs(), 21.5, NOW) is False,
     "lower 21.0, limit 21.5, margin 0.5 -> boundary equality",
 )
 
