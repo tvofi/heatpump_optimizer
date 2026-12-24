@@ -10678,6 +10678,72 @@ R.check("another outdoor sensor, and the reset of the learned split, empty every
         and all(tuple(_zk_same_house[3]._splits[g]) == (1.0, 0) for g in ("g1", "g2")) and _zk_same_house[3]._house_heat_loss_scale == 1.2,
         f"{_zk_outdoor[:3]} {_zk_same_house[3]._splits}")
 
+_zk_house_only = _zk_reload(_zk_saved, _zk_groups(3))[3]
+asyncio.run(_zk_house_only.async_reset_heat_loss_learners(["house_heat_loss_scale"]))
+R.check("the reset of the level alone keeps every group's ratio and count",
+        _zk_house_only._house_heat_loss_scale == 1.0 and [tuple(_zk_house_only._splits[g]) for g in ("g1", "g2")] == [(0.7, 400), (1.4, 400)],
+        f"{_zk_house_only._splits}")
+
+# The carry: one replay per interval, handed to its readers, and through the intervals no learner takes.
+from unittest import mock as _zk_mock  # noqa: E402
+
+from homeassistant.util import dt as _zk_dt  # noqa: E402
+
+_ZK_SLABS = dict(emitter_kind=["slab"] * 3, slab_mass_kwh_per_k=[3.0, 1.0, 1.0], slab_transfer_kw_per_k=[1.0] * 3)
+
+
+def _zk_cycle(minutes=30.0, power=1.5, metered=None, opened=True, slabs=(26.0, 27.0, 28.0), fails=False):
+    """One close of a house of three groups on slabs, the third thermometer dead: what the learners, the state and the slab estimate get, and the replays."""
+    coord, asked = _zk_home(_zk_groups(3, **_ZK_SLABS)), []
+    now = replace(coord._ctx._current_state, outdoor_temperature=-5.0, zone_temperatures=(21.0, 20.0, 19.0), zone_slab_temperatures=None)
+    coord._ctx.publish(coord, now)
+    if opened:
+        coord._last_house_sample, coord._last_house_sample_time = replace(now, zone_slab_temperatures=slabs), _zk_t0
+    coord._current_action = {"power": 2.0}
+    _zk_zl.watch_of(coord, coord._thermal_params).read = (True, True, False)
+
+    async def replay(_coord, interval, label, heat_kw):
+        asked.append((label, round(interval.dt_h * 60.0, 3), interval.power, interval.state.zone_slab_temperatures))
+        return None if fails else replace(interval.state, zone_temperatures=(21.4, 20.4, 19.4), zone_slab_temperatures=(26.5, 27.5, 28.5))
+
+    async def run():
+        interval = await _zk_cm._closed_carrying_lower_zone(coord)
+        told = interval and await _zk_cm._replay_fabric(coord, interval, None, "House heat loss")
+        slab = await _zk_cm._propagated_slab(coord, now, _zk_t0 if opened else None, interval)
+        return interval, told, slab
+
+    _zk_dt.freeze(_zk_t0 + timedelta(minutes=minutes))
+    try:
+        with _zk_mock.patch.object(_zk_cm, "_replay_interval", replay), _zk_mock.patch.object(type(coord), "_interval_space_power", lambda self: power), \
+                _zk_mock.patch.object(_zk_cm.draw_range, "space_draw_kw", lambda *a, **k: metered):
+            interval, told, slab = asyncio.run(run())
+    finally:
+        _zk_dt.freeze(None)
+    base = coord._last_house_sample
+    return {"interval": interval is not None and (interval.power, interval.end - interval.start), "told": told and told.zone_slab_temperatures,
+            "asked": asked, "air": base.zone_temperatures, "slabs": base.zone_slab_temperatures, "house slab": slab,
+            "fields": _zk_zl.carry(coord._thermal_params, base, slab)}
+
+
+_ZK_LONGEST = 60.0 * _zk_fl.HOUSE_LOSS_MAX_SAMPLE_HOURS
+_ZK_AFTER = {"air": (21.0, 20.0, 19.4), "slabs": (26.5, 27.5, 28.5), "house slab": (3 * 26.5 + 27.5 + 28.5) / 5}
+_zk_half = _zk_cycle()
+R.check("an interval the learners take is replayed once: they read that replay, and the baseline and the state take its slabs and the air nothing reads",
+        _zk_half["asked"] == [("Zone groups", 30.0, 1.5, (26.0, 27.0, 28.0))] and _zk_half["interval"] == (1.5, timedelta(minutes=30))
+        and _zk_half["told"] == (26.5, 27.5, 28.5) and {k: _zk_half[k] for k in _ZK_AFTER} == _ZK_AFTER
+        and _zk_half["fields"] == {"slab_temperature": _ZK_AFTER["house slab"], "zone_temperatures": _ZK_AFTER["air"], "zone_slab_temperatures": _ZK_AFTER["slabs"]},
+        f"{_zk_half}")
+_zk_skipped = {name: _zk_cycle(power=None, **how) for name, how in (("commanded", {}), ("metered", {"metered": 0.7}), ("the longest cycle", {"minutes": _ZK_LONGEST}))}
+R.check("an interval no learner takes, hot water or an unread meter, is replayed for the carry alone: on the metered draw where there is one, else "
+        "on the commanded space heat, up to the longest cycle",
+        [run["asked"] for run in _zk_skipped.values()] == [[("Zone groups", at, kw, (26.0, 27.0, 28.0))] for at, kw in ((30.0, 2.0), (30.0, 0.7), (_ZK_LONGEST, 2.0))]
+        and all(run["interval"] is False and run["told"] is None and {k: run[k] for k in _ZK_AFTER} == _ZK_AFTER for run in _zk_skipped.values()), f"{_zk_skipped}")
+_zk_lost = {name: _zk_cycle(power=None, **how) for name, how in (("no opening", {"opened": False}), ("over the longest cycle", {"minutes": _ZK_LONGEST + 0.1}),
+                                                               ("the same instant", {"minutes": 0.0}), ("a replay that fails", {"fails": True}))}
+R.check("... without an opening, past the longest cycle, at the same instant or when the replay fails, the slabs are the house's one again and the air stays",
+        all((run["air"], run["slabs"]) == ((21.0, 20.0, 19.0), None) for run in _zk_lost.values())
+        and [len([a for a in run["asked"] if a[0] == "Zone groups"]) for run in _zk_lost.values()] == [0, 0, 0, 1], f"{_zk_lost}")
+
 # The card's rows.
 _zk_snap = [{"taken_at": "2026-01-01T00:00:00+00:00", "learners": {"thermal_learning": {"zone_loss_samples": {"g1": 100}}}}]
 _zl_dt.freeze(datetime(2026, 1, 3, tzinfo=UTC))
