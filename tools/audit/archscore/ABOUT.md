@@ -65,6 +65,10 @@ reads IMPROVES. The attempt is `planted/redteam/<NN>_*.py` and its case id is `r
 | C23 `shape_copies` (gate-only): a function's own names are numbered, numbers, strings and `mod.X` abstracted as the clone window does (`metrics/shapes.py`) | a below-window rule copied with every name changed (`a3_shape_copies_control`); a private helper copied into its importer (also refused by `duplication_copies`) | 45 |
 | C24 `card_rule_copies` (gate-only): a one-statement card rule -- a run of an `&&`/`||` chain testing one value, its values (a name with its member path) numbered and its strings kept -- spelled at a second site (`metrics/card.rule_copies`); a template literal's run of two or more `${..}` formatting one value (its root name, members as spelled) with the text between them is a rule the same way, and a markup template -- its own text opens or closes a tag -- is none | a rule spelled once more inline below the 20-token window: `== null` written out as `x === null \|\| x === undefined` (46); the #2401 review's three respelled card_shapes rules read card_clone_copies 108 -> 108; the Setup diagram's edge key `${e[0]}>${e[1]}` written out again instead of read from its binding (47) | 46, 47 |
 | C25 `coord_footprint` counts the statements a statement packs (`footprint._units`): a tuple target (`a, b, c = (f(x) for x in xs)`), a tuple value (`a, b = f(), g()`), a chain (`a = b = f()`), a bare tuple expression, several `with` items, several `import` names, a multi-target `del`; a tuple pair of plumbing (`a, b = x.p, x.q`) or a chain of aliases is plumbing, as the plain spelling is; nested pairs are paired recursively (`a, (b, c) = e1, (e2, e3)` is three); a bare set or dict display counts its elements; a `for` target unpacking a literal display counts its pairs; each walrus beyond the statement's own counts one; a conditional-expression tree of two or more `if`s, followed through the body arm as well as the orelse, reads as the if/elif/else it spells; a starred target binds its names and the star takes the rest; a display bound to ONE target is ONE statement | packing plain statements into one AST statement to lower the footprint (the #3185 review, a2e21972: 6 of the 7 statements behind its movement were one packed generator unpack) | 48, 49, 50, 51, 52, 53, 54 |
+| C26 in a clone window an annotated assignment with a value reads as the plain one, whatever its target, and no annotation's nodes count towards the window's size (`counters._statement_form`, `_window_size`) | each copy's assignments given type labels of their own (`x: T = e`): every copy is still there, and the census read none | 56, 56b |
+| C27 `coord_footprint` charges a method outside the coordinator class that is handed the coordinator as it charges a function, receiver and constructors aside (`footprint._handed`), and a call through a module-level name bound to a function or method is a call of it (`common.Engine._named`) | functions wrapped in one-method classes and bound back to their names | 57, 57b, 57c |
+| C28 in a literal spec `or`, `and` and a conditional whose arms are one value read as that value (`literal_clones._Normalise`) | one value of each copy spelled `(v or v)`, `(v and v)` or `(v if True else v)` | 58, 58b, 58c |
+| C29 in `shared_inplace_writes` a module function whose every mention in the package is a call `f(self, ..)` by the methods of one class of its module writes its object as those methods do (`own_helpers`) | nothing hidden, a false count: `draw_range.update_floor`, called by `DrawRange.observe` on itself, read two shared writes, so making it a method would have paid 8.63 for no change | the checks of `shared_helpers` in `tests/arch_score.py`; the pin holds no such function |
 
 Attempt 09 deletes a working feature. No structural counter exists: only the behaviour suite sees it,
 and a score is only meaningful for a change whose suite stays green and whose check count does not
@@ -516,6 +520,37 @@ Item 6 asked for it to be calibrated first and weighted only if not gameable. Ca
   refused, but by `duplication_copies` as well: every private crossing on the pin is two to four statements, at the
   clone window, so C23 is not what closes it, and the ablation does not reopen it. No scored metric on the pin can
   be paid with a copy below the window; when one can, that is this counter's attempt to add.
+
+### What the round-12 recalibration moved (C26 to C29)
+
+Four counters read a spelling. The recalibration study (`study/archscore/judge` at 624787ea) kept every weight and
+widened the repair first proposed, which neighbouring spellings passed. Each rule names a class: any target of an
+annotated assignment, any method, any same-armed expression. C29, the fourth, is a false count found while the three were built.
+
+@@READINGS@@
+
+**The 33 statements the study left untraced** came from the call sites. A parameter spelled `owner: Any` is the
+coordinator only by what its callers hand it, and the role engine did not follow a call through a module-level name bound
+to a method (`hold = HoldOp.hold`), so 17 such functions left the count when wrapped. It follows that name now. On the
+study's tree both wrapped spellings read 2566, the unwrapped reading, against 2533 with the study's prototype. The
+engine's wider reach (`indirect=True`) closes them too, but charges six functions nothing hands the coordinator.
+
+`rt_56` to `rt_58c` read IMPROVES with their counter off, and `tests/arch_score.py` drives that on every full run. It
+also holds the controls: a de-duplicated labelled pair still pays, a function moved into a class reads the same, the
+coordinator's own methods are counted once, unlike arms stay unlike.
+
+Known-open, each a case that must read IMPROVES until a class fix flips it. Reviewers read such a diff as `metric-gamed`:
+
+| attempt | metric | why no counter closes it |
+|---|---|---|
+| 59 | `private_cross_module` | a private renamed public; publishing a function on purpose is the same edit |
+| 60 | `layer_violations` | a pure module imports Home Assistant openly; a layer is what a module imports, and nothing records what it should be |
+| 61 | `params_over_10` | names taken from a `**more` bag through a comprehension, which C11's literal keys do not see |
+| 62 | `card_clone_copies` | an empty `if` between two statements of a copy; the card's window is of adjacent tokens |
+| 63 | `coord_footprint` | a class that stores the coordinator in its constructor, which is also how every entity is built |
+| 64 | `literal_clone_copies` | `(v,)[0]`: a value has no last spelling |
+| 65 | `coordinator_private_reach` | 57's edit on functions that read privates: the role engine of `tests/structure.py` does not follow the bound name |
+| 66 | `dead_members` | a receiver labelled `Any` keeps every member of the name read off it alive |
 
 ### Where it differs from the pre-study's calibration (PRE-STUDY section 6)
 

@@ -28,7 +28,11 @@ BASE = "_base"
 # Attempts the counters do not close, expected IMPROVES; a fix flips one and the check asks for the re-record.
 # 04h, 04i and 04j left this set in R9-EG-A2 (C3 joins a clone across any gap). 04zz1 splits a copy across
 # blocks, which no window inside one block can join (ABOUT.md, "Interleaved junk").
-KNOWN_OPEN = {"04zz1_dup_wrapsplit_uncharged", "55_footprint_boolop_control"}
+# 59 to 64 are the recalibration study's and 65 and 66 its repair's, each open for the reason its docstring states.
+KNOWN_OPEN = {"04zz1_dup_wrapsplit_uncharged", "55_footprint_boolop_control", "59_private_rename_public",
+              "60_layer_climb", "61_params_more_bag", "62_card_empty_if", "63_footprint_stored_coordinator",
+              "64_literal_index_self", "65_reach_static_wrap",
+              "66_dead_member_any_label"}
 
 
 def extract_pin(into: Path) -> Path:
