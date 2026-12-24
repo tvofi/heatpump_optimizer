@@ -13764,8 +13764,7 @@ if _got234 is not None:
         "wired extra_starts are not (clipped prev, equal-energy bang-bang)",
     )
 
-# The cap-tighten re-solve runs both arms -- seeded and unseeded -- and keeps
-# the better. Seeds may only win.
+# The cap-tighten re-solve runs once, seeded: the seeds join the ordinary starts.
 _keep234 = {"seeded": 0, "unseeded": 0}
 _unseeded_keep234 = _StoreRes(
     power_schedule=_prev234.tolist(),
@@ -13836,11 +13835,10 @@ finally:
     _StoreOpt._optimize_space_only = _real_space234
     _StoreOpt._tighten_buffer_caps = _real_tight234
 R.check(
-    "cap-tighten re-solve keeps the better of seeded and unseeded",
-    _fired_keep234["n"] >= 1
-    and _keep234["seeded"] >= 1
-    and _keep234["unseeded"] >= 2
-    and abs(float(_kept234.objective_value) - 1.0) < 1e-12,
+    "cap-tighten re-solve runs once a round, seeded, and ships",
+    _fired_keep234["n"] == 2
+    and _keep234 == {"seeded": 1, "unseeded": 1}
+    and abs(float(_kept234.objective_value) - 10.0) < 1e-12,
     f"seeded={_keep234['seeded']} unseeded={_keep234['unseeded']} "
     f"obj={getattr(_kept234, 'objective_value', None)}",
 )

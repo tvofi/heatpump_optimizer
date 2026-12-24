@@ -2065,6 +2065,19 @@ def _cap_tighten_starts(
     return clipped, np.minimum(_price_ranked_start(prices, energy, p_max, dt), power_caps)
 
 
+def _cap_round(solve: Callable[..., Any], starts: tuple[np.ndarray, np.ndarray], unpriced: np.ndarray | None) -> Any:
+    """One round's re-solve under lowered ceilings, from ``_cap_tighten_starts``' ``(shipped plan, price-ranked)``.
+    Where a serving arm made the plan (``unpriced_space``), the ordinary arms do not see its hot-water shortfall
+    and lose to it again. So that arm alone is re-solved, with the ``unpriced`` plan as a further start, and the
+    ordinary arms run only where it leaves a miss."""
+    if unpriced is None:
+        return solve(starts)
+    clipped, ranked = starts
+    plan = solve((ranked, unpriced), serve_from=clipped)
+    plan.unpriced_space = unpriced
+    return plan if plan.dhw_breach_cost <= 0.0 else _better_objective(plan, solve())
+
+
 def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> tuple[Any, ...]:
     """What a descent arm leaves (``_lowest_arm``): the space availability, the hot-water
     requirement and the combi hot-water fraction, set to ``state`` first where given."""
@@ -2089,16 +2102,30 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str], Any], branch: b
     return shipped
 
 
-def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tuple[Any, ...], shipped: Any) -> Any:
+def _served_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], entry: tuple[Any, ...], shipped: Any, served: bool = False) -> Any:
     """``shipped``, or a lower arm that prices what it misses. On a combi store the space side fills the store
     the hot water draws from and its solve does not see the requirement. So where ``shipped`` misses it, an arm
     from the ``entry`` state and ``shipped``'s space plan prices the shortfall there and competes; where a miss is
-    left, one that solves ``again`` beside the exchanged hot water, whose planner misreads the shared store."""
+    left, one that solves ``again`` beside the exchanged hot water, whose planner misreads the shared store.
+    A ``served`` plan came from the first of them, which is not run twice."""
     for again in (False, True) if opt.model.params.combi_tank_active else ():
-        if shipped.dhw_breach_cost > 0.0:
+        if shipped.dhw_breach_cost > 0.0 and (again or not served):
             _arm_state(opt, entry)
             shipped = _better_objective(shipped, through(_BOTH, serve=shipped.space, again=again))
             _arm_state(opt, shipped.kept)
+    return shipped
+
+
+def _shipped_arm(opt: HeatPumpOptimizer, through: Callable[..., Any], branch: bool, serve_from: np.ndarray | None) -> Any:
+    """The arm that ships: ``_served_arm`` on the lowest arm, or on the serving arm alone from ``serve_from``.
+    A lowest arm it replaced leaves its space plan as ``unpriced``."""
+    entry = _arm_state(opt)
+    if serve_from is not None:
+        return _served_arm(opt, through, entry, through(_BOTH, serve=serve_from), True)
+    lowest = _lowest_arm(opt, through, branch)
+    shipped = _served_arm(opt, through, entry, lowest)
+    if shipped is not lowest:
+        shipped.unpriced = lowest.space
     return shipped
 
 
@@ -2770,6 +2797,9 @@ class OptimizationResult:
     # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
     # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
+    # The space plan the ordinary arms shipped where ``_served_arm`` replaced it: the cap repair's start
+    # (``_cap_round``). ``None`` where they made this plan.
+    unpriced_space: np.ndarray | None = None
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
@@ -3131,12 +3161,7 @@ def _solver_status(
 class _Horizon:
     """Everything about one solve that both optimization paths need.
 
-    These eighteen values were previously threaded through two near-identical
-    eighteen-parameter signatures. Collecting them removes that duplication,
-    but the real benefit is that adding a new per-solve input is now a single
-    edit instead of four (two signatures, two call sites) — which is exactly
-    the kind of divergence that let the two objectives drift apart before.
-
+    One place to add a per-solve input, so the two paths' objectives read the same ones.
     Frozen because nothing downstream should be rewriting the horizon it was
     handed; a path that wants a variation makes its own.
     """
@@ -3258,6 +3283,8 @@ class _Horizon:
     compressor_running: bool = False
     #: :func:`_first_solve_branches` on a cycle's first solve, else False.
     branch_descents: bool = False
+    #: The space plan a cap repair's round starts the serving arm alone from (``_shipped_arm``).
+    serve_from: np.ndarray | None = None
 
     @property
     def timestamps(self) -> list[datetime]:
@@ -4765,6 +4792,7 @@ class HeatPumpOptimizer:
         # re-solving with the offending pin freed does.
         def _solve(
             extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
+            serve_from: np.ndarray | None = None,
         ) -> OptimizationResult:
             horizon = _Horizon(
                 initial_state=initial_state,
@@ -4809,6 +4837,7 @@ class HeatPumpOptimizer:
                 raw_prices=raw_prices,
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
+                serve_from=serve_from,
             )
             if dhw_enabled:
                 return self._optimize_with_dhw(horizon, planner)
@@ -4843,14 +4872,7 @@ class HeatPumpOptimizer:
                 )
                 if not rel_s and not rel_d:
                     break
-                # PER CHANNEL, because the two are independent: a caller may
-                # pin space and leave hot water unpinned, which
-                # tests/manual_plan.py does -- an earlier form of this
-                # narrowing asserted both existed and that test failed on it.
-                # `rel_s` is empty whenever `release_space` is None, so the
-                # guard changes nothing it runs; it is what lets the writes
-                # below be checked rather than suppressed. Two decision
-                # points, the raise the owner granted on 2026-09-11.
+                # Per channel: a caller may pin space and leave hot water unpinned.
                 if space_pins is not None:
                     for i in rel_s:
                         space_pins[i] = float("nan")
@@ -4869,12 +4891,8 @@ class HeatPumpOptimizer:
                     result, temp_min_bounds, release_space, release_dhw
                 )
                 if rel_s or rel_d:
-                    # Only the channel that is actually breaching is abandoned.
-                    # Discarding the other one as well would throw away an
-                    # arrangement that was never unsafe -- letting the pump heat
-                    # in exactly the expensive hours the user excluded -- and
-                    # then report those slots as released for safety, which
-                    # would not be true.
+                    # Only the breaching channel is abandoned: the other's pins were never unsafe,
+                    # and releasing them would report a safety release that did not happen.
                     for name, pins, released, breaching in (
                         ("space", release_space, released_space, bool(rel_s)),
                         ("hot water", release_dhw, released_dhw, bool(rel_d)),
@@ -4886,10 +4904,7 @@ class HeatPumpOptimizer:
                             if not _pin_is_free(value) and value < 0.5:
                                 pins[i] = float("nan")
                                 released.add(i)
-                        # The release is surfaced to the user by the
-                        # ``manual_plan_released`` notification, which latches
-                        # per occurrence; the per-solve WARNING here was the
-                        # N-log-flood duplicate (R10-N-log-flood, #2337).
+                        # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
                         _LOGGER.debug(
                             "Manual %s plan could not be made safe in %d "
                             "rounds; releasing every forced-off slot on that "
@@ -5314,8 +5329,7 @@ class HeatPumpOptimizer:
         to the power whose heat the tank could actually take, converted at
         that step's own COP (the flow temperature is the cap itself, since
         that is where the tank sits when it refuses). Mutates ``power_caps``
-        in place, exactly as the pin-release loop mutates the pins, and
-        returns whether anything changed so the caller knows to re-solve.
+        in place and returns whether anything changed.
         """
         outdoor_temps = weather.outdoor_temps
         humidity = weather.humidity
@@ -5324,20 +5338,14 @@ class HeatPumpOptimizer:
         dhw = np.asarray(getattr(result, "dhw_power_schedule", None) or np.zeros_like(schedule), dtype=float)
         _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
             initial_state=initial_state, power_schedule=schedule, weather=_with_buffer_exo(weather, None, dhw if dhw.any() else None), dt_hours=dt, valve_targets=valve_targets,
-            # The refusal check must simulate the same physics the
-            # objective did — with #53's profile active, flat internal
-            # gains would judge the caps on a trajectory the solve does
-            # not believe.
+            # The internal gains the objective was scored under (#53).
             step_hours=step_hours,
         )
         if refused is None:
             return False
         changed, floor = False, _duty_floor(self)
         for i in np.nonzero(refused > 1e-9)[0]:
-            # The shared marginal-COP helper (v4.0.5): this loop was the one
-            # optimizer site already converting at the dynamics' flow-derated
-            # convention, and the terminal/deferred valuations now draw from
-            # the same code path so the three cannot drift apart again.
+            # The marginal COP the terminal and deferred valuations also read.
             cop_i = self.model.marginal_cop(
                 float(outdoor_temps[i]),
                 "buffer",
@@ -5373,8 +5381,7 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat."""
-        p_max = self.model.params.max_electrical_power
+        """Re-solve after lowering ceilings where the tank clamp refused heat, each round by ``_cap_round``."""
         for _ in range(_SAFETY_REPAIR_ROUNDS):
             if not self._tighten_buffer_caps(
                 weather, initial_state, result, power_caps, dt,
@@ -5382,17 +5389,9 @@ class HeatPumpOptimizer:
                 step_hours=step_hours,
             ):
                 break
-            extras = _cap_tighten_starts(
-                np.asarray(result.power_schedule, dtype=float),
-                power_caps,
-                prices,
-                dt,
-                p_max,
-            )
-            # Extra seeds can only add basins now that every candidate is
-            # refined (no refinement cut to displace them). Run both arms
-            # anyway; seeds may only win.
-            result = _better_objective(solve(), solve(extras))
+            starts = _cap_tighten_starts(
+                np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power)
+            result = _cap_round(solve, starts, result.unpriced_space)
         return result
 
     def _safety_release_steps(
@@ -5959,7 +5958,7 @@ class HeatPumpOptimizer:
             tank = walk_of(weather=replace(weather, dhw_alone=True))[4] if self.model.params.cop_partload_derate else walk[4]
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self),
+                kept=_arm_state(self), unpriced=None,
                 objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity, dt_hours=dt,
@@ -5968,7 +5967,7 @@ class HeatPumpOptimizer:
                     self._space_avail,
                 )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, tank, prices) * self.config.price_weight)
 
-        shipped = _served_arm(self, arm_through, _arm_state(self), _lowest_arm(self, arm_through, h.branch_descents))
+        shipped = _shipped_arm(self, arm_through, h.branch_descents, h.serve_from)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
@@ -6072,7 +6071,7 @@ class HeatPumpOptimizer:
             },
         )
         result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
-        result.dhw_breach_cost = shipped.dhw_breach_cost
+        result.dhw_breach_cost, result.unpriced_space = shipped.dhw_breach_cost, shipped.unpriced
         return result
 
     def _settlement_caps(
