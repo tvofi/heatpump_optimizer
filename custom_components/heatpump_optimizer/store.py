@@ -721,7 +721,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         # The silent switch (#1911) and the GCHV night-mode registers (#1913)
         # are held slots on the same record (``arbiter_record.writable``).
         "written/silent/0": _FLAG._replace(whole=_WRITTEN),
-        # A loop move's dropped space write (``pump_arbiter._note_sent``).
+        # A loop move's dropped space write (``arbiter_record.note_sent``).
         "dropped/space_setpoint": _R,
         **{f"written/night_{e}_hour/0": Domain("int", 0, 23, whole=_WRITTEN) for e in ("start", "end")},
         **{f"written/night_{e}_minute/0": Domain("int", 0, 59, whole=_WRITTEN) for e in ("start", "end")},

@@ -1812,7 +1812,7 @@ def hysteresis_checks() -> None:
         return arb._flow_target(SimpleNamespace(
             mode="auto", config=full, hass=FakeHass(states), state=state, thermal=SimpleNamespace(params=None),
             params=SimpleNamespace(min_electrical_power=1.5, max_electrical_power=5.5),
-            plan=SimpleNamespace(timestamps=[at], power_schedule=[1.5]), action=None,
+            plan=SimpleNamespace(timestamps=[at], power_schedule=[1.5]), action=None, leg_rule=arb.duty_legs.DEFAULT_RULE,
         ), "space", at)
 
     def heat_state(**kw):
