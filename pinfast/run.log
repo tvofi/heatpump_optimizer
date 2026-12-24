@@ -39,3 +39,4 @@
 17:33:32 KILLED custom_components/heatpump_optimizer/inputs.py:944 RETURN_DEL by tests/debug_collect.py (3s): _forecast_arrays captures raw pre-transform weather and grid_fee on rules/entity, omits grid_fee on none, and accepts 3-tuple _price_series monkeypatches
 17:33:45 KILLED custom_components/heatpump_optimizer/services.py:501 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 17:33:46 KILLED custom_components/heatpump_optimizer/solve_gate.py:251 RETURN_DEL by tests/typing_ruler.py (21s): errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
+17:35:48 KILLED custom_components/heatpump_optimizer/freq_control.py:95 BOOLOP by tests/features_actuation.py (7s): frequency control on a compressor declared on/off writes nothing and reads as observe; null controls, undeclared and modulating are written; the frequency rules
