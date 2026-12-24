@@ -90,3 +90,4 @@
 1798091295 CKPT published RESULT.md FAIL snapshot b469b15d7cb1
 1798091377 HB alive
 1798091382 DONE finished: result is final
+1798091536 DONE ciproxy 4892 a1cc022c: record published, VERDICT FAIL (self-tests lacked RUNNER_TEMP in harness)
