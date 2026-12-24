@@ -4,3 +4,4 @@
 1798151078 CKPT part h test run started detached (HPO_FAST_SHARD=6/6 ./tests/run.sh) snapshot f231dd5f8224
 1798151479 CKPT part h run still going snapshot 22b227bac8ec
 1798151932 CKPT part h run still going snapshot 0a83cdc90384
+1798151982 CKPT DONE: part h published at ciproxy/4918-f2d49502-p-h (271b5649), VERDICT: PASS snapshot 30833d3a08c6
