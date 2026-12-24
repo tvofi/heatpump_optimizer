@@ -9850,11 +9850,11 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "in-progress",
-    "branch": null,
-    "commit": null,
+    "stage": "handoff",
+    "branch": "handoff/r12-fix-card-visual-f",
+    "commit": "ef96c477829cbb93eaccacfc363367b79ff21369",
     "last_step": null,
-    "next_step": "dispatch fixer.md",
+    "next_step": "review (a643808078aa42831, own commits) and cloud test at ef96c477; holds d6aa05d9 and batch C f1745e2e",
     "pr": null,
     "note": "plan source: plan/r12 revision 11 (post-baseline); overlap admitted (R12-TEXT-product-strings, R12-TEXT-docs-mechanics, R12-TEXT-comments-production, R12-NZONE-CARD-DOCS): the plan orders shared files by after-edges and the hot-file order (plan r12 7f2d990d, approved at plan-verdict/r12-d5d6-rev2)"
    },
