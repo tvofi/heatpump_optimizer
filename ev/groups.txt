@@ -1,0 +1,12 @@
+null: configured right                       seed 1: ratios [1.015 1.002 0.988] true [1. 1. 1.] level 0.999 true 1.000 counts [287, 287, 287] 287 window False
+ratios off                                   seed 1: ratios [0.726 1.404 0.994] true [0.7 1.4 1. ] level 0.994 true 1.000 counts [287, 287, 287] 287 window False
+ratios off, level 1.25                       seed 1: ratios [0.764 1.493 1.062] true [0.7 1.4 1. ] level 1.177 true 1.250 counts [287, 287, 287] 287 window False
+null: configured right                       seed 2: ratios [0.986 0.996 0.995] true [1. 1. 1.] level 1.004 true 1.000 counts [287, 287, 287] 287 window False
+ratios off                                   seed 2: ratios [0.688 1.402 1.002] true [0.7 1.4 1. ] level 0.998 true 1.000 counts [287, 287, 287] 287 window False
+ratios off, level 1.25                       seed 2: ratios [0.739 1.487 1.067] true [0.7 1.4 1. ] level 1.182 true 1.250 counts [287, 287, 287] 287 window False
+first group's own loss off (level carries it) seed 1: ratios [0.923 0.907 0.898] true [0.769 0.769 0.769] level 1.122 true 1.300 counts [287, 287, 287] 287 window False
+ratios off, 10-minute cycles                 seed 1: ratios [0.712 1.464 1.085] true [0.7 1.4 1. ] level 0.991 true 1.000 counts [575, 575, 575] 575 window False
+ratios off, report one cycle late            seed 1: ratios [0.747 1.44  0.963] true [0.7 1.4 1. ] level 1.000 true 1.000 counts [287, 287, 287] 287 window False
+ratios off, report one 10-minute cycle late  seed 1: ratios [0.709 1.427 1.085] true [0.7 1.4 1. ] level 0.998 true 1.000 counts [575, 575, 575] 575 window False
+own thermostats, first 2.5 K warmer          seed 1: ratios [0.711 1.406 0.988] true [0.7 1.4 1. ] level 1.006 true 1.000 counts [287, 287, 287] 287 window False
+own thermostats, null                        seed 1: ratios [1.009 1.005 0.981] true [1. 1. 1.] level 1.012 true 1.000 counts [287, 287, 287] 287 window False
