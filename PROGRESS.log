@@ -5,3 +5,4 @@
 1798079722 HB entities running, last check before the push
 1798080128 HB alive
 1798080380 CKPT all checks green; pushing the handoff snapshot 73cf279ceda1
+1798080558 HB DONE 0bab94530b2166e47b26fddbd50b9c57f5d8b262 handoff/r12-fix-4887-lines body 6cd753cefaad04da303aef1be83efd787e69d80d
