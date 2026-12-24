@@ -1,3 +1,4 @@
 1798150868 INIT r12-ciproxy-4918-f2d49502-p-a
 1798150876 HB alive
 1798150878 CKPT setup: fetch and checkout pinned head started snapshot ad1db1a3a500
+1798151043 CKPT part a: merged main, setup rc=0, run.sh shard 1/6 running detached snapshot 05b515cb5fad
