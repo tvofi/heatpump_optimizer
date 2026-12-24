@@ -154,6 +154,11 @@
     "old": "    return {REFUSED_PLACEHOLDER: \", \".join(named)} if named else {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/switch.py:OptimizerEnableSwitch.is_on RETURN_DEL 75b2d3a4": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return bool(self.coordinator.mode != MODE_OFF)",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
   "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF 272a737a": {
     "killed_by": "tests/features_inputs.py",
     "old": "    if \"emitter_kind\" in item:",
