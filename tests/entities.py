@@ -40034,6 +40034,7 @@ def _ruleset_reader_fixture():
             stub.write_text(
                 '#!/bin/bash\ncase "$*" in\n'
                 '  */rules/branches/main) cat "$STUB_DIR/branch.json" ;;\n'
+                '  */rulesets|*/rulesets\\?*) echo \'[{"id": 1}]\' ;;\n'
                 '  */rulesets/*) cat "$STUB_DIR/ruleset.json" ;;\n'
                 '  *) echo "stub gh: unhandled $*" >&2; exit 9 ;;\nesac\n')
             stub.chmod(0o755)

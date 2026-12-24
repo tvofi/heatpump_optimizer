@@ -297,29 +297,32 @@ export function liveRequiredContexts() {
     }
     // Surface 1: the merged branch view.
     const branch = JSON.parse(execFileSync('gh', ['api', `${base}/rules/branches/main`], { encoding: 'utf8' }))
-    const ids = new Set()
+    const requiredIds = new Set()
     const viaBranch = new Set()
     for (const r of branch) {
       if (r.type !== 'required_status_checks') continue
-      if (r.ruleset_id != null) ids.add(r.ruleset_id)
+      if (r.ruleset_id != null) requiredIds.add(Number(r.ruleset_id))
       for (const c of (r.parameters && r.parameters.required_status_checks) || []) viaBranch.add(c.context)
     }
-    // Surface 2: each contributing ruleset object, read itself. The CONTEXTS
-    // are what the drift comparison reads, but the reader carries the ruleset's
-    // SHAPE too -- every rule's type, every bypass actor's mode -- because a
-    // reader that returned the context list alone gave BYTE-IDENTICAL output for
-    // two rulesets differing in a `pull_request` rule and a bypass actor
-    // (#1192, D11-02): a change to the ruleset the merge boundary runs was
-    // invisible to the tree's only reader of it. The shape is what makes the
-    // next such change visible, whether or not anything compares it yet.
+    // Surface 2: the repository ruleset listing plus every ruleset object
+    // (#1192, #4612). `rulesets` keeps its #1300 meaning (ids contributing
+    // required_status_checks to main), while `objects` holds every active
+    // repository ruleset (branch and tag) so none changes or appears unseen.
+    const listed = JSON.parse(execFileSync('gh', ['api', `${base}/rulesets?per_page=100`], { encoding: 'utf8' }))
+    if (!Array.isArray(listed) || listed.length >= 100) {
+      _liveRequiredContextsWhy = 'the repository ruleset listing is not a complete single page'
+      return null
+    }
+    const allIds = [...new Set([...requiredIds, ...listed.map((r) => Number(r.id)).filter((id) => Number.isFinite(id))])].sort((x, y) => x - y)
     const viaRulesets = new Set()
     const shapes = []
     const objects = {}
-    for (const id of ids) {
+    for (const id of allIds) {
       const rs = JSON.parse(execFileSync('gh', ['api', `${base}/rulesets/${id}`], { encoding: 'utf8' }))
       objects[id] = rs
       shapes.push({ id, rules: (rs.rules || []).map((r) => r.type),
                     bypass: (rs.bypass_actors || []).map((a) => a.bypass_mode) })
+      if (!requiredIds.has(id)) continue
       for (const rule of rs.rules || []) {
         if (rule.type !== 'required_status_checks') continue
         for (const c of (rule.parameters && rule.parameters.required_status_checks) || []) viaRulesets.add(c.context)
@@ -332,7 +335,7 @@ export function liveRequiredContexts() {
       return null
     }
     _liveRequiredContextsWhy = ''
-    return { contexts: a, count: a.length, rulesets: [...ids].sort((x, y) => x - y), shapes, objects }
+    return { contexts: a, count: a.length, rulesets: [...requiredIds].sort((x, y) => x - y), shapes, objects }
   } catch (e) {
     _liveRequiredContextsWhy = `the fixture or the API failed: ${String((e && e.status) || (e && e.message) || e).split('\n')[0].slice(0, 100)}`
     return null
@@ -391,7 +394,7 @@ export function checkRequiredContexts(rel, text, live) {
 export const RULESET_TOKEN_HIDDEN = ['bypass_actors']
 // The one skip line that omission prints; env-matrix's "nothing skipped" row
 // accepts exactly this shape and no other skip.
-export const TOKEN_HIDDEN_SKIP_RE = /^\s*skip\s+required-contexts\s+ruleset \d+ field `(bypass_actors)` is absent from the live read \(this token cannot see it\); it is UNCHECKED this run, not confirmed$/
+export const TOKEN_HIDDEN_SKIP_RE = /^\s*skip\s+required-contexts\s+ruleset \d+ field `(bypass_actors)` is (?:absent from the live read \(this token cannot see it\)|declared in `ruleset_unrecorded`); it is UNCHECKED this run, not confirmed$/
 // The skip lines env-matrix's "nothing skipped" row refuses: every `skip` line
 // but the token-hidden one. Its own function so a pin can drive the row with a
 // second, non-token skip line (the #1721 review's surviving mutant).
@@ -414,6 +417,26 @@ export function rulesetLeaves(o) {
   }
   walk(o, '')
   return out
+}
+
+// The record's `ruleset_unrecorded` ({ruleset id: [field]}): the token-hidden
+// fields a recorded ruleset omits on purpose. A malformed declaration, or one
+// naming an unrecorded ruleset, a field every token reads or a field the record
+// carries, declares nothing and is a fault, so it cannot silence a comparison.
+function unrecordedFields(fixture) {
+  const declared = new Map()
+  const faults = []
+  const recObjs = fixture.ruleset_objects || {}
+  for (const [id, fields] of Object.entries(fixture.ruleset_unrecorded || {})) {
+    const why = !Array.isArray(fields) ? `entry \`${id}\` is not a list of field names`
+      : !recObjs[id] ? `names ruleset \`${id}\`, which \`ruleset_objects\` lacks`
+        : fields.some((k) => !RULESET_TOKEN_HIDDEN.includes(k)) ? `declares a field of ruleset \`${id}\` that every token can read`
+          : fields.some((k) => k in recObjs[id]) ? `declares a field of ruleset \`${id}\` that \`ruleset_objects\` records`
+            : ''
+    if (why) faults.push(why)
+    else declared.set(id, fields)
+  }
+  return { declared, faults }
 }
 
 // The recorded-shape fixture against the live boundary, by context NAME and by
@@ -481,20 +504,41 @@ export function requiredContextsDrift(fixtureRel, fixture, live) {
   const recObjs = fixture.ruleset_objects || null
   if (Object.keys(liveObjs).length && !recObjs) {
     out.push({ severity: 'error', check: 'required-contexts', where: fixtureRel, message: 'records no `ruleset_objects`, so no ruleset field beyond the context names and ids is compared. Record each ruleset object from the API.' })
+    return out
   }
+  const { declared, faults } = unrecordedFields(fixture)
+  for (const why of faults) out.push({ severity: 'error', check: 'required-contexts', where: fixtureRel, message: `\`ruleset_unrecorded\` ${why}. Correct ${fixtureRel} by hand.` })
   for (const [id, obj] of Object.entries(liveObjs)) {
-    if (!recObjs || !recObjs[id]) continue
+    if (!recObjs || !recObjs[id]) {
+      out.push({ severity: 'error', check: 'required-contexts', where: fixtureRel, message: `ruleset \`${id}\` is live, which the recorded \`ruleset_objects\` lacks. Re-record ${fixtureRel} by hand from the API and re-read every assertion site against it.` })
+      continue
+    }
     // A RULESET_TOKEN_HIDDEN field the live read does not carry at all is
     // UNREADABLE, not removed. Skipped, said out loud; `[]`, `null`, any other
     // missing field and an absence inside a field the read carried all fire.
     const unread = Object.keys(recObjs[id]).filter((k) => !(k in obj) && RULESET_TOKEN_HIDDEN.includes(k))
     for (const k of unread) console.log(`  skip     required-contexts     ruleset ${id} field \`${k}\` is absent from the live read (this token cannot see it); it is UNCHECKED this run, not confirmed`)
-    const under = (k) => unread.some((u) => k === u || k.startsWith(u + '.') || k.startsWith(u + '['))
+    // The other direction: a field the RECORD omits. Declared, it is the same
+    // printed skip under every token; undeclared, an error under every token,
+    // so a run that cannot read the field refuses what an admin run refuses.
+    const unrecorded = declared.get(id) || []
+    for (const k of unrecorded) console.log(`  skip     required-contexts     ruleset ${id} field \`${k}\` is declared in \`ruleset_unrecorded\`; it is UNCHECKED this run, not confirmed`)
+    for (const k of RULESET_TOKEN_HIDDEN) {
+      if (k in recObjs[id] || k in obj || unrecorded.includes(k)) continue
+      out.push({ severity: 'error', check: 'required-contexts', where: fixtureRel, message: `ruleset ${id} field \`${k}\` is neither recorded nor declared in \`ruleset_unrecorded\`, and this token cannot read it. Record it from an admin read of the API, or declare it in ${fixtureRel}.` })
+    }
+    const under = (k) => [...unread, ...unrecorded].some((u) => k === u || k.startsWith(u + '.') || k.startsWith(u + '['))
     const want = rulesetLeaves(recObjs[id])
     const got = rulesetLeaves(obj)
     for (const k of new Set([...Object.keys(want), ...Object.keys(got)])) {
       if (want[k] === got[k] || under(k)) continue
       out.push({ severity: 'error', check: 'required-contexts', where: fixtureRel, message: `ruleset ${id} field \`${k}\` is ${got[k] ?? '(absent)'} live, ${want[k] ?? '(absent)'} recorded. The boundary changed or the record is wrong: re-record ${fixtureRel} by hand and re-read every assertion site against it.` })
+    }
+  }
+  if (live.objects && recObjs) {
+    for (const id of Object.keys(recObjs)) {
+      if (id in liveObjs) continue
+      out.push({ severity: 'error', check: 'required-contexts', where: fixtureRel, message: `ruleset \`${id}\` is recorded in \`ruleset_objects\`, but the live repository no longer returns it. Re-record ${fixtureRel} by hand and re-read every assertion site against it.` })
     }
   }
   return out

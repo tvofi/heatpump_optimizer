@@ -42,10 +42,6 @@
 /.claude/skills/steward/SKILL.md          @tvofi
 /.claude/workflows/web-fragments.md       @tvofi
 /tools/audit/briefs/                      @tvofi
-# COMMON.md is the finder's contract and is not policy (CLAUDE.md says so);
-# a later line with a path and no owner un-owns it, because the last matching
-# pattern wins.
-/tools/audit/briefs/COMMON.md
 /tools/audit/README.md                    @tvofi
 /tools/audit/harnesses/README.md          @tvofi
 /tests/README.md                          @tvofi
@@ -53,10 +49,11 @@
 /.github/PULL_REQUEST_TEMPLATE.md         @tvofi
 # Where lane RO moves the owned paths above (tests/layout.json), owned before
 # anything moves (R9-RO-2): a copy put there early is reviewed like the file
-# it would replace. COMMON.md stays unowned at its new path too.
+# it would replace. COMMON.md, the finder's contract, is policy (CLAUDE.md
+# names it) and is owned with its directory (#4595): codeowners_gap.py --check
+# refuses a policy-corpus file no owner pattern holds.
 /dev/governance/rules/                    @tvofi
 /dev/governance/roles/                    @tvofi
-/dev/governance/roles/COMMON.md
 /dev/governance/dimensions/               @tvofi
 /dev/governance/decisions/                @tvofi
 # The outside contributors' allowlist (decision 0017): who may have a fork pull
@@ -208,6 +205,11 @@
 /tests/profiles.py                        @tvofi
 /tests/run.sh                             @tvofi
 /tests/stress.py                          @tvofi
+# Budget graders tests/run.sh executes from the pull request's copy (#4595):
+# loosening what one counts loosens its cap with no budget-file edit, so each
+# is owned as the cap file's raise is gated. codeowners_gap.py derives the set.
+/tests/structure.py                       @tvofi
+/tests/cycle_lane.py                      @tvofi
 # The throwaway-repository helper (R9-RCA-stamp-race): stamp.py's,
 # layout.py's and budget_raise_gate.py's self-tests import it, so a grader
 # loads it; its shell twin is the same rule in the other language.
