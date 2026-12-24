@@ -119,6 +119,11 @@
     "old": "        return \"cannot_connect\"",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
   },
+  "custom_components/heatpump_optimizer/entry_config.py:warn_refused_zone_groups GUARD_OFF 2f9596db": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if reason:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+  },
   "custom_components/heatpump_optimizer/optimizer.py:_committed_ends CMP_BOUND 1a200b43": {
     "killed_by": "tests/plan_view.py",
     "old": "    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)",
@@ -133,5 +138,20 @@
     "killed_by": "tests/typing_ruler.py",
     "old": "    return {REFUSED_PLACEHOLDER: \", \".join(named)} if named else {}",
     "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_group GUARD_OFF 272a737a": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if \"emitter_kind\" in item:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=5."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:_read_numbers GUARD_OFF e7d89425": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "        if key in read and read[key] <= 0.0:",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/zone_groups.py:validate_zone_groups_payload GUARD_OFF 6cd65c91": {
+    "killed_by": "tests/features_inputs.py",
+    "old": "    if wood_tank and any(group.bypasses_valve for group in groups):",
+    "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
   }
 }
