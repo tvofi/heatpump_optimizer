@@ -19,7 +19,7 @@ run.sh rc=1 (8825 s, logs/010.log)
 features rc=1 (1538 s, logs/011.log)
 features_actuation rc=0 (117 s, inside tests/run.sh, logs/012.log)
 features_cycle rc=0 (2 s, inside tests/run.sh, logs/013.log)
-features_dhw: NOT RUN
+features_dhw rc=0 (9 s, inside tests/run.sh, logs/014.log)
 features_inputs: NOT RUN
 features_model: NOT RUN
 features_plan: NOT RUN
