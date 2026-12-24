@@ -266,6 +266,7 @@ class Test:
                     break
                 except subprocess.TimeoutExpired:  # read through a handle of its own: the command writes at f's position
                     so_far = (self.tmp / "log").read_text(errors="replace")
+                    so_far = so_far[:so_far.rfind("\n") + 1]  # a line that is not ended may hold half an address, which `clean` does not know
                     last = next((l.strip() for l in reversed(so_far.splitlines()) if l.strip()), "no output yet")
                     self.logs[f"{i:03d}"], self.now = so_far, {i: (int(time.time() - t), self.last(last))}
                     self.publish()
@@ -549,6 +550,10 @@ def self_test() -> int:
         for l in cut:
             t.now = {0: (1, t.last(l))}
             told.append(t.record(False))
+        t.plan, half = [("long", "echo whole; printf 'half https://user:" + "passwordlo'; sleep 0.4; echo 'ng@host.example/x'", "suite")], []
+        t.publish = lambda **k: half.append(t.record(False) + t.logs["000"])
+        t.part(0)
+        check("a last line that is not ended yet is not published", half and all("last line: whole" in x and "half" not in x for x in half) and "half" in t.logs["000"], str(half[:1]))
         leaks = [r for r in told if re.search(r"user:p|name@|s_0123", r)]
         check("an address or a login cut in two by the end of the line is still taken out", sum("xxx" in r for r in told) > len(cut) and not leaks, str(leaks[:1]))
         k = d / "k2.py"
