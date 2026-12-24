@@ -27,3 +27,28 @@
 19:54:29 PASS a run that hits its limit is no kill and no survivor 
 19:54:29 PASS no working copy is left behind 
 19:54:29 SELF-TEST PASS
+19:55:01 36 site(s), 35 drivers, 22 of them traced first; 4 workers; harmless edit at custom_components/heatpump_optimizer/climate.py:42
+19:55:46 unchanged tests/config_flow_steps.py: rc=0 failed=0 45s traced
+19:56:33 unchanged tests/backtest.py: rc=0 failed=0 92s traced
+19:56:40 unchanged tests/edge.py: rc=0 failed=0 55s traced
+19:57:13 unchanged tests/features_model.py: rc=0 failed=0 132s traced
+19:57:27 unchanged tests/features_inputs.py: rc=0 failed=0 47s traced
+19:57:41 unchanged tests/guard_pins.py: rc=0 failed=0 14s traced
+19:57:52 unchanged tests/finite_boundary.py: rc=0 failed=0 172s traced
+19:57:56 unchanged tests/validate.py: rc=0 failed=0 44s traced
+19:57:57 unchanged tests/features_surface.py: rc=0 failed=0 84s traced
+19:58:00 unchanged tests/block_duty.py: rc=0 failed=0 19s traced
+19:58:01 unchanged tests/assistant.py: rc=0 failed=0 4s traced
+19:58:02 unchanged tests/features_actuation.py: rc=0 failed=0 9s traced
+19:58:03 unchanged tests/features_dhw.py: rc=0 failed=0 1s traced
+19:58:03 unchanged tests/deployment_shape.py: rc=0 failed=0 4s traced
+19:58:04 unchanged tests/debug_collect.py: rc=0 failed=0 3s traced
+19:58:04 unchanged tests/features_cycle.py: rc=0 failed=0 1s traced
+19:58:05 unchanged tests/plan_view.py: rc=0 failed=0 1s traced
+19:58:05 unchanged tests/boost_duration.py: rc=0 failed=0 1s traced
+19:58:05 unchanged tests/wood_advisor.py: rc=0 failed=0 1s traced
+19:58:06 unchanged tests/solar_alignment.py: rc=0 failed=0 1s traced
+19:58:06 unchanged tests/manual_plan.py: rc=0 failed=0 10s traced
+19:58:29 unchanged tests/typing_ruler.py: rc=0 failed=0 24s traced
+19:58:32 harmless comment under tests/plan_view.py: LIVES 1s
+19:58:32 KILLED custom_components/heatpump_optimizer/optimizer.py:249 CMP_BOUND by tests/plan_view.py (1s): - next_slot_start does not follow the plan's own first slot: {('opens', True): None, ('opens', False): None, ('late', True): None, ('late', False): None, ('open
