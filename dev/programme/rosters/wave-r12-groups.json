@@ -1856,7 +1856,7 @@
    ],
    "wave": 12,
    "resume": {
-    "stage": "handoff",
+    "stage": "in-progress",
     "branch": "handoff/r12-fix-actuation-feedback",
     "commit": "c2802d6e95b3ef6c262a66f0a999fa8f8a8fbcee",
     "last_step": null,
