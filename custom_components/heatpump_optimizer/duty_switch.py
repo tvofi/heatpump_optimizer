@@ -661,8 +661,9 @@ async def _persist(rec: _Record) -> None:
 
 
 def learned_payload(rec: _Record) -> dict[str, Any] | None:
-    """The learner for the weekly snapshot; ``None`` until it is read, when it holds nothing a restore may apply."""
-    return rec.learner.stored_record() if rec.loaded else None
+    """The learner for the weekly snapshot; ``None`` until it is read, or while it stands in for a record that
+    could not be, when it holds nothing a restore may apply."""
+    return rec.learner.stored_record() if rec.loaded and not rec.store.keeps_document() else None
 
 
 def restore_learned(rec: _Record, raw: Any) -> None:
@@ -672,7 +673,7 @@ def restore_learned(rec: _Record, raw: Any) -> None:
 
 
 async def async_load(rec: _Record) -> None:
-    """Read the record at setup: a snapshot taken before the first pass holds it too. A failed read is the pass's again."""
+    """Read the record at setup: a snapshot taken before the first pass holds it too."""
     await _load(rec)
 
 

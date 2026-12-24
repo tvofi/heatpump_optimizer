@@ -1027,8 +1027,11 @@ writes, at every 15-minute plan step:
 - **Turning it off restores your space set-point.** Before its first write
   to the space-heating set-point entity, the optimizer reads the value there
   and keeps it, across restarts too. Turning **Optimizer active** off, and
-  every unload (a reload after an options change, a disable, Home Assistant
-  stopping), writes that value back. A value you set on the pump while the
+  every unload (a reload after an options change, or a disable), writes that
+  value back. Home Assistant stopping or restarting writes nothing: the pump
+  keeps the last values it was sent, and your own value is kept for the next
+  time you turn the optimizer off or it unloads. Before a long planned stop,
+  turn **Optimizer active** off first. A value you set on the pump while the
   optimizer is on becomes the one restored, though the optimizer still writes
   over it until you turn it off (outside the entity's own minimum and
   maximum, the nearest value it takes); a value set while it is off is read again
@@ -1042,13 +1045,16 @@ writes, at every 15-minute plan step:
 - **Turning it off hands the rest back too.** Turning **Optimizer active** off,
   and every unload, sets the pump's mode back to heating both circuits and the
   hot-water set-point back to the one you configured, switches the heat pump's
-  power switch and the circulation pumps back on, and writes the compressor
-  frequency and the mixing-valve target back to what they read before the
-  optimizer's first write; one that read nothing then is still written, and is
-  left as the optimizer set it. An unload waits five minutes before it writes
-  the mode and the hot-water set-point back: when the integration is set up
+  power switch back on, and returns the circulation pumps, the pump's own
+  night-mode switch and its night-mode schedule, the compressor frequency and
+  the mixing-valve target to what they read before the optimizer's first write.
+  A frequency or valve target that read nothing then is still written, and is
+  left as the optimizer set it; a circulation pump that reads neither on nor
+  off is not switched at all until it does. Clearing the silent windows hands
+  the night-mode switch and schedule back too. An unload waits five minutes
+  before it writes the mode, the hot-water set-point and the night mode back: when the integration is set up
   again within them (a reload, or the next start when Home Assistant stops
-  inside them), in any mode but Off and with pump duty on control, both stay as the last plan set them until
+  inside them), in any mode but Off and with pump duty on control, they stay as the last plan set them until
   the first new plan takes over, so a reload does not switch the pump to
   heating both circuits for the minutes before that plan. Removing or disabling
   the integration writes them back at once, and so does a setup in observe or
@@ -1510,7 +1516,7 @@ Tank size, daily draw, inlet water and the disinfection extras. The
 | Let the anti-legionella cycle pick a cheap day | off | on/off | Allows the cycle to run a day or two early when electricity is unusually cheap. The deadline is still always honoured. |
 | Earliest anti-legionella re-run | 5 days | 1–14 | A floor on how close together cycles may run, however cheap the day. |
 | Pump's disinfection switch | none | `switch` / `input_boolean` | A switch or helper that starts the heat pump's own anti-legionella program. Its state is read on every update and published on the hot water sensor's attributes as `dhw_disinfection_switch`; the attribute is absent while no switch is set. |
-| Disinfection switch mode | observe | observe / control | **Observe** reads the switch and never writes it. **Control** turns it on when the plan's anti-legionella boost starts and off when that boost ends — including when the boost is cut off after 12 hours or disinfection is switched off mid-cycle. It never turns the switch on while the pump's mode makes no hot water, read on the same update rather than from the last plan. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. **One limit:** if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. What the optimizer turned on is remembered across restarts and turned off again from the switch's real state — after a restart or reload mid-cycle, after switching this setting to observe, to another switch or to none, and when the integration is unloaded (a switch whose unload OFF the switch itself read back as off is forgotten, so a program you start while the integration is unloaded is left alone; one whose OFF failed is remembered and turned off at the next start). OFF is re-sent on each update while that switch still reads on. A switch it turned on that cannot be read for half an hour after being renamed, removed or replaced here is given up with a repair notice saying it may still be on. Every write waits for Home Assistant to finish the service call, for at most 10 seconds, and counts only when the switch reads back the state it was asked for; a switch with no state at all is never written to, and its record is kept. A write that fails, times out or does not read back raises a repair notice, is retried on the next update, and the notice clears on the first write that goes through. Control without a switch is refused when you save. |
+| Disinfection switch mode | observe | observe / control | **Observe** reads the switch and never writes it. **Control** turns it on when the plan's anti-legionella boost starts and off when that boost ends — including when the boost is cut off after 12 hours or disinfection is switched off mid-cycle. It never turns the switch on while the pump's mode makes no hot water, read on the same update rather than from the last plan. It only turns off a switch it turned on itself: a switch that was already on when the cycle began is left alone. **One limit:** if you turn the switch on by hand while a cycle the optimizer started is running, it is turned off when that cycle ends, because the two cannot be told apart. What the optimizer turned on is remembered across restarts and turned off again from the switch's real state — after a restart or reload mid-cycle, after switching this setting to observe, to another switch or to none, and when the integration is unloaded (a switch whose unload OFF the switch itself read back as off is forgotten, so a program you start while the integration is unloaded is left alone; one whose OFF failed is remembered and turned off at the next start). OFF is re-sent on each update while that switch still reads on. A switch it turned on that cannot be read for half an hour after being renamed, removed or replaced here is given up with a repair notice saying it may still be on. Once that switch reads on or off again the notice clears, and if it reads on, the optimizer turns it off. Every write waits for Home Assistant to finish the service call, for at most 10 seconds, and counts only when the switch reads back the state it was asked for; a switch with no state at all is never written to, and its record is kept. A write that fails, times out or does not read back raises a repair notice, is retried on the next update, and the notice clears on the first write that goes through. Control without a switch is refused when you save. |
 | Shower flow rate | 8.0 L/min | 4–20, 0.5 steps | Only used to translate the tank's contents into shower minutes on the DHW Mixed Water sensor (`sensor.heat_pump_optimizer_dhw_mixed_water`). |
 
 ### Hot water circulation

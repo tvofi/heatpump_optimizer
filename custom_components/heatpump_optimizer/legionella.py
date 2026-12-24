@@ -522,7 +522,7 @@ class LegionellaGuard:
         switch = self.disinfect
         now = dt_util.now()
         for entity_id in switch.recover():
-            clear_issue(self.hass, f"dhw_disinfection_switch_lost_{entity_id}")
+            clear_issue(self.hass, f"dhw_disinfection_switch_lost_{entity_id}", self.entry_id)
         reported = list(switch.lost)
         if on and not self.switch_latched and switch.controlling:
             await switch.turn_on(dhw_blocked=self._dhw_blocked())
