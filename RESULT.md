@@ -7,7 +7,7 @@ state=partial
 written=6
 survivors=0
 
-16 site(s): 6 killed, 10 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 7 min on 4 workers.
+16 site(s): 6 killed, 10 open, 0 crash only, 0 timed out, 0 skipped, 0 survived every driver. 8 min on 4 workers.
 
 pinned   custom_components/heatpump_optimizer/coordinator.py:9363 CMP_BOUND -- killed by tests/guard_pins.py: R11-SEAM-cycle-reporting-p2 ab918806 zero-energy interval books no ledger line
 pinned   custom_components/heatpump_optimizer/ledger.py:319 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
@@ -15,16 +15,16 @@ pinned   custom_components/heatpump_optimizer/ledger.py:371 RETURN_DEL -- killed
 pinned   custom_components/heatpump_optimizer/optimizer.py:2487 BOOLOP -- killed by tests/guard_pins.py: R11-D3-PINS-solver 8171db17 comfort_floor tie; R11-D3-PINS-solver 2aff1f5c solar_surplus tie; R11-D3-PINS-solver 000221f3 preheat_weather ti
 pinned   custom_components/heatpump_optimizer/plan_slots.py:43 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[return] did not grow; the pinned census passed under HPO_TYPING_PYTHON
 pinned   custom_components/heatpump_optimizer/plan_slots.py:75 RETURN_DEL -- killed by tests/typing_ruler.py: errors did not grow; by_code[empty-body] did not grow; the pinned census passed under HPO_TYPING_PYTHON
-OPEN custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 32 
+OPEN custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 31 
 OPEN custom_components/heatpump_optimizer/ledger.py:644 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/ledger.py:905 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/ledger.py:1047 BOOLOP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
 OPEN custom_components/heatpump_optimizer/narrative.py:235 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
-OPEN custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 35 
+OPEN custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF -- table's own verdict: killed by tests/features_inputs.py; crash: {'tests/features_inputs.py': "TypeError: 'NoneType' object is not subscriptable"}; time limit: none; cannot judge: none; not run: 33 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:598 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/scenario_savings.py:631 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 30 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:54 CMP_BOUND -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 33 
 OPEN custom_components/heatpump_optimizer/slot_drivers.py:95 CLAMP_DROP -- table's own verdict: undecided; crash: none; time limit: none; cannot judge: none; not run: 33 
 
-still running: base tests/features.py for 3 min; custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF tests/features_inputs.py for 0 min; custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL tests/config_flow_steps.py for 0 min; custom_components/heatpump_optimizer/ledger.py:644 GUARD_OFF tests/features_surface.py for 0 min
+still running: base tests/features.py for 4 min; custom_components/heatpump_optimizer/currency.py:95 RETURN_DEL tests/features_inputs.py for 1 min; null tests/features_surface.py for 0 min; custom_components/heatpump_optimizer/pv.py:126 GUARD_OFF tests/manual_plan.py for 0 min
 VERDICT: INCOMPLETE
