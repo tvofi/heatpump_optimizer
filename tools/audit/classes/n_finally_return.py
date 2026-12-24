@@ -6,15 +6,15 @@ outside the finally) inside a `finally` body, over every .py file under the
 export root (tests/, tools/, custom_components/, dev/), each one a seam; key =
 the AST node, not the file name.
 
-Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --controls]
-Expected:  RESULT seams_baseline=1 (exact: dev/archive/handoff/r9-f2-solver-4/mutation_proof.py:224); RESULT refind_prefix_957f4a1ed7=1 when a .git
+Command:   PYTHONPATH=tests/hastub python3 tools/audit/classes/n_finally_return.py [--null | --reintroduce | --include-archive | --controls]
+Expected:  RESULT seams_baseline=0 (exact; dev/archive/ excluded per R11-N-finally-return.md); RESULT refind_prefix_957f4a1ed7=1 when a .git
            is present (else n/a); RESULT seams_reintroduced=1 (exact);
            RESULT runtime_swallowed=1 for the in-memory re-introduction, 0 at baseline.
 Baseline:  92d38ecb640bd462f2e19c0814d0f0b7df1ee692; machine: box B7 (x86_64, 4 vCPU).
 Hooked symbol: tests/nightly_ha.py:_async_check_a4 (the R9 D7-s3-51 seam), driven
            with an in-flight CancelledError; and every finally body the AST walk reads.
 Perturbation (--reintroduce, in memory): `return` placed in the first finally of
-           custom_components/heatpump_optimizer/coordinator.py -> RESULT seams 1 -> 2 (up).
+           custom_components/heatpump_optimizer/coordinator.py -> RESULT seams 0 -> 1 (up).
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
@@ -70,10 +70,13 @@ CLEAN = ("def f(lock, items):\n    try:\n        return work()\n    finally:\n  
 
 def files():
     """The tracked .py files (git ls-files), or every .py under ROOT in a pure export."""
+    include_archive = "--include-archive" in sys.argv
+    def keep(rel):
+        return include_archive or not rel.startswith("dev/archive/")
     try:
         out = subprocess.run(["git", "ls-files", "-z", "*.py"], cwd=ROOT, capture_output=True, text=True,
                              check=True).stdout
-        yield from sorted(f for f in out.split("\0") if f and os.path.isfile(os.path.join(ROOT, f)))
+        yield from sorted(f for f in out.split("\0") if f and keep(f) and os.path.isfile(os.path.join(ROOT, f)))
         return
     except (OSError, subprocess.CalledProcessError):
         pass
@@ -81,7 +84,9 @@ def files():
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
         for fn in sorted(fns):
             if fn.endswith(".py"):
-                yield os.path.relpath(os.path.join(dp, fn), ROOT)
+                rel = os.path.relpath(os.path.join(dp, fn), ROOT)
+                if keep(rel):
+                    yield rel
 
 
 def main():
