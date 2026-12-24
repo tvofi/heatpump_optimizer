@@ -8,3 +8,4 @@
 1798084534 CKPT 4 of 5 red steps green at head; prepr self-test, entities running snapshot fa89ed5ed32a
 1798084538 HB alive
 1798085141 HB alive
+1798085249 CKPT all blocked items green; waiting on entities.py, then verdict snapshot da334462a7f8
