@@ -33,16 +33,16 @@ HEAT_PRICE_DECIMALS = 3
 
 def _per_cop_curve(cop_at: Callable[[float], float], low: float, high: float) -> Callable[[float], float]:
     """An antiderivative of ``1 / cop_at(T)``: ``cop_at`` read at whole degrees
-    over ``[low, high]`` and its inverse linear between them, as the Carnot
-    ratio's is. Past either end the end's line goes on."""
+    around ``[low, high]`` and its inverse linear between them, as the Carnot
+    ratio's is. Below ``low`` the first degree's line goes on."""
     first = math.floor(low)
-    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, max(math.ceil(high), first + 1) + 1)]
+    rate = [1.0 / max(cop_at(float(t)), 1e-3) for t in range(first, math.floor(high) + 2)]
     total = [0.0]
     for a, b in zip(rate, rate[1:], strict=False):
         total.append(total[-1] + 0.5 * (a + b))
 
     def at(temp: float) -> float:
-        i = min(max(math.floor(temp) - first, 0), len(rate) - 2)
+        i = max(math.floor(temp) - first, 0)
         x = temp - first - i
         return total[i] + x * (rate[i] + 0.5 * x * (rate[i + 1] - rate[i]))
 
@@ -68,7 +68,7 @@ def tank_refill_per_cop(
     its curve read once for every plan a solve scores."""
     at = _per_cop_curve(cop_at, 0.0, cap_c)
     full = at(cap_c)
-    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if deficit > 0.0 else 0.0
+    return lambda deficit: kwh_per_k * (full - at(cap_c - deficit / kwh_per_k)) if deficit else 0.0
 
 
 def space_cops(

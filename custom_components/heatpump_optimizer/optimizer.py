@@ -6366,9 +6366,9 @@ class HeatPumpOptimizer:
             cop_at = partial(self.model.marginal_cop, out_mean, store, humidity=hum_mean)
             if store == "buffer" and not p.buffer_is_store:
                 # Too small to plan around: the COP of its cap, as it always was.
-                if (cop_store := max(cop_at(store_temp=caps.get(store)), 1e-3)) != cop:
+                if (cop_store := cop_at(store_temp=caps.get(store))) != cop:
                     electrical += gap / cop_store - gap / cop
-            elif max(cop_at(store_temp=max(ends)), 1e-3) != cop:
+            elif cop_at(store_temp=max(ends)) != cop:
                 electrical += mass * heat_price.span_heat_per_cop(
                     lambda t, at=cop_at: at(store_temp=t), ends[1], ends[0]) - gap / cop
         cost = float(_bought_back(p, electrical, len(prices), self.config.dt_hours) * refill_price)

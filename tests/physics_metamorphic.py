@@ -454,14 +454,20 @@ def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[
     return booked, control, f"out={outdoor_c:.0f} steps={steps} paid={paid:.3f} buf={low:.2f}->{high:.2f}"
 
 
-def _held_drift(two_zone: bool, valve: str, outdoor_c: float, *, direct: bool = False) -> tuple[float, float, float]:
+def _held_drift(
+    two_zone: bool, valve: str, outdoor_c: float, *, direct: bool = False,
+    valve_target_c: float | None = None, sun_w_m2: float = 0.0,
+) -> tuple[float, float, float]:
     """How far one hour of the thermostat moves its own held state, the floors' spread, and its need, kW."""
     opt, inputs = _flat_case(two_zone, valve, outdoor_c, 1.0, carnot=valve != "none")
     p = opt.model.params
     if direct:
         p.topology_layout_override = "valve_upper_direct_slab"
+    if valve_target_c is not None:
+        p.mixing_valve_target = valve_target_c
     calm = tm_mod.WeatherSeries(
-        outdoor_temps=np.full(2, outdoor_c), wind_speeds=np.zeros(2), precipitation=np.zeros(2), solar_radiation=np.zeros(2))
+        outdoor_temps=np.full(2, outdoor_c), wind_speeds=np.zeros(2), precipitation=np.zeros(2),
+        solar_radiation=np.full(2, sun_w_m2))
     held = opt_mod._thermostat_held_state(opt.model, inputs.state, calm, 21.0, 0.5)
     power, end = opt._compute_baseline_power(calm, inputs.state, 0.5, np.full(2, 21.0))
     zones = ("upper_floor_temperature", "lower_floor_temperature", "slab_temperature")
@@ -538,6 +544,15 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
             max(moved) <= 2e-3 and min(spread) > 0.02 and 0.1 < power[0] < power[1] < power[2] <= 6.0,
             f"moved={moved} K spread={spread} K power={power} kW",
         )
+    one_circuit = {
+        "radiators at the curve's top, the slab shunt's tank above it": _held_drift(True, "manual", -10.0, direct=True, valve_target_c=18.0),
+        "sun-warmed floors, a circuit that draws nothing": _held_drift(True, "manual", 5.0, sun_w_m2=300.0, valve_target_c=18.0),
+    }
+    rec.check(
+        "two-floor held state: steady where one circuit is capped or idle",
+        all(moved <= 1e-6 and power > 0.0 for moved, _, power in one_circuit.values()),
+        repr(one_circuit),
+    )
     saved, kept = _uncapped_two_floor(0.0)
     rec.check(
         "flat-price 2z unvalved: with every stored kWh settled, the saving is the envelope loss avoided, within 0.05",
