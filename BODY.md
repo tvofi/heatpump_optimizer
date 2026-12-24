@@ -11,7 +11,7 @@ stacked on 11c74a8bf6 (handoff/r12-fix-nzone-physics, with the schema at 2d9479b
 
 ### Two things beside the approved design
 
-- **Section 6 is amended by the orchestrator's ruling of 2026-12-24: the groups' reference opens settled.** The design started each group at its own target. One pump in a fixed split then drifts, and the saving books the drift. The stock two floors at -5 C, flat, no valve: 45.84 kWh a day and 0 drift as two floors; as two groups, started level, 49.44 kWh with 8.59 kWh of heat booked. `settled_floors` now serves groups too, and both read 45.84 kWh (45.85 and 45.85 behind a valve). One group, and a house with a group that has no emitter, open level.
+- **Section 6 is amended by the orchestrator's ruling of 2026-12-24: the groups' reference opens settled.** The design started each group at its own target. One pump in a fixed split then drifts, and the saving books the drift. The stock two floors at -5 C, flat, no valve: 45.84 kWh a day and 0 drift as two floors; as two groups, started level, 49.44 kWh with 8.59 kWh of heat booked. `settled_floors` now serves groups too, and both read 45.84 kWh (45.85 and 45.85 behind a valve). One group opens level. A group no emitter heats settles too: opened level, as at 89a40b4efe, the reference bought the heat a store room without a target loses all day, and a day later its groups stood 5.5 to 5.7 K from where they opened; now no group moves.
 - **The continuation covers every start.** Section 3 left it to the split-house test whether the solver tolerates a floor price that grows with K. It did not: on a day whose floor binds, one zone cut into 32 groups cost 89.7 against 81.6 with hot water, though the K = 1 plan scores the same under K = 32. The two-floor solve already refines its first start at half the price, 1/K. With groups every start now descends at 1/K of the price, on both solve paths, and the best joins the plain guess.
 
 | Same house, objective | K = 1 | 2 | 8 | 32 |
@@ -51,7 +51,7 @@ The two carried halves of the flat-price finding need nothing here: #4871 made t
 
 ### Cost
 
-CPU seconds of one 96-step solve, one BLAS thread, the -18 C day: stock one zone 2.2; K = 1, 2, 4, 8, 16, 32: 4.3, 9.1, 8.3, 9.8, 18.7, 29.0. A mild day: 1.8; 2.2, 4.9, 5.3, 5.9, 10.2, 16.2.
+CPU seconds of one 96-step solve, one BLAS thread, the -18 C day: stock one zone 2.2; K = 1, 2, 4, 8, 16, 32: 4.3, 9.1, 8.3, 9.8, 18.7, 29.0. A mild day: 1.8; 2.2, 4.9, 5.3, 5.9, 10.2, 16.2. Against the stock two floors, as the review of 89a40b4efe measured on 48 steps at -8 C: two floors 0.2 to 0.7, two groups 0.8 to 3.8, four groups 4.7 to 6.8, because every start descends twice. No form stores groups yet, so no house pays it today. Bound for the form: two groups take at most twice the two-floor time.
 
 ### Alternatives considered
 
@@ -61,7 +61,7 @@ CPU seconds of one 96-step solve, one BLAS thread, the -18 C day: stock one zone
 
 ## Head
 
-89a40b4efec6f4cb71b4e53bd469406c3abdf657
+8c4cc0581d0bd9021b9b268486b02cac3d4bedee
 
 ## Mutation proof
 
@@ -73,51 +73,151 @@ By hand, each in its own copy of the tree, against the zone block of `tests/feat
 - the shift applied before the clip: 'a degree tile moves every target of every group' red
 - the `zone_shift_c` cast removed: the degree-tile check red
 - the 1/K descent removed: 'one zone cut into K equal groups plans as the one' red
+- the reference of a house with an emitter-less group opened level again: 'a house with a store room no emitter heats opens the reference settled' red
 - the least margin replaced by the coldest group: 'the binding group is the one with the least margin' red
 - `settled_floors` kept to two floors: 'groups open settled whatever the two-floor flag says' red
 - cost weight 0.5 replaced by the area ratio: 'two floors read the zone table to the bit' red
 
 ## Null control
 
-- Twelve stock plants (one and two floors, with and without hot water, valve none, read, manual) solve to the bit as on the merged base, every field of the result compared.
-- 57 golden scenarios against the merged base: no drift, both claim files untouched.
+- Twelve stock plants (one and two floors, with and without hot water, valve none, read, manual) solve to the bit as on the stacked base, every field of the result compared.
+- 57 golden scenarios against batch B alone (f452357c7f): what moves is what tank-credit's claims name, and nothing else. Both claim files are as tank-credit left them.
 - Every new check carries its null: a group without figures, a house without groups, or equal targets.
 
 ## Figures
 
 | Figure | Command |
 |---|---|
-| 42 zone checks | `PYTHONPATH=tests/hastub python3 tests/features_plan.py` |
-| 57 goldens: nothing drifts against the stacked base; tank-credit's claims, already in that base, read as unused there | `python3 tests/env_drift.py --all <tank-credit's base merged with 740a5e5f5e>` |
-| structure: class excess 15983, module excess 20794, methods over 150 lines 11 | `python3 tests/structure.py` |
+| 43 zone checks | `PYTHONPATH=tests/hastub python3 tests/features_plan.py` |
+| 57 goldens, no unclaimed drift | `python3 tests/env_drift.py --all f452357c7f` |
+| structure: class excess 15848, module excess 20627, methods over 150 lines 11 | `python3 tests/structure.py` |
+| no test file defines a production symbol | `python3 tests/closure.py no-copies` |
 | strict typing errors 0 | `python3 tests/typing_ruler.py` |
 
-At the merge b0145a6a19 all 32 scripts that reach the diff were run whole, `tests/features.py` (6488 checks) and `tests/features_plan.py` (445 checks) among them; every one passes but the four under Red checks. Twelve stock plants solve bit for bit as on the stacked base. After it only comments were cut, on an equal AST, and the scripts that read the source were run again at the head: `tests/entities.py`, `tests/doc_claims.py`, `tests/class_ratchet.py`, `tests/structure.py`, `tests/typing_ruler.py`, `tests/guard_pins.py` and `tests/harness_headers.py`, with the same result.
+All 32 scripts that reach the diff were run whole at 87ae73ebe6. Every one passes but the scripts under Red checks and `tests/features_plan.py`, where a check new in batch B handed the optimizer parameters in place of a model. The head differs from it by that one line and by three closure entries; `tests/features_plan.py` and `tests/entities.py` were run whole again at the head: the first passes, the second has only the two reds named below. Twelve stock plants solve bit for bit as on the stacked base.
 
 The cost, drift-of-the-reference and split-house readings were taken with throwaway drivers; the split house and the two-floor equality are also checks in the suite.
 
 ## Red checks
 
 - `tests/backtest.py`, 'storage pays where the spread is wide, beyond any arm asymmetry': red on tank-credit's own head, whose repair is in progress. It is taken here by merge when it lands.
-- `tests/entities.py`, 'the unpinned total may only fall': 911 unpinned sites against a cap of 779. The stacked base alone reads 787. The 52 pins of lines this diff moved or rewrote are removed. Moved code loses its pins; `mutation-autofix` re-pins killed sites.
+- `tests/entities.py`, 'the unpinned total may only fall': 1078 unpinned sites against a cap of 779. Batch B reads 780 alone; physics, tank-credit and this group make the rest. The 52 pins of lines this diff moved or rewrote are removed. Moved code loses its pins; `mutation-autofix` re-pins killed sites.
+- `tests/entities.py`, 'R12 N-log-flood barrier owners': `price_model.series_error` calls `prices_from_entity_state` without an owner. Both are batch B's at f452357c7f, byte for byte; this diff does not touch the file.
 - `tests/harness_headers.py`: `dev/audit/harnesses/duty_switch_seeded_descent.py` lacks the thread pin that main's contract scan (#4888) now asks of it. The file is tank-credit's, byte for byte.
-- `tests/doc_claims.py`, the comment ratchet: one sentence over 40 words in `tests/features_plan.py` ('What the live half never reads'). It comes with the trial stack 740a5e5f5e, byte for byte.
 
-The branch is merged with the trial stack 740a5e5f5e. In its one conflict, `_publish_breach_reports` keeps the stack's per-step gaps and takes them against the binding group's floor. The stacked base reads 4516 units in audit scope D5 s4 against a cap of 4500, so 34 comments that restate the next line are cut from `optimizer.py` and `valve_store.py`; the head reads 4497.
-- `tests / mutation` at 89a40b4efec6: red by construction on the 367 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+The branch is merged with batch B at f452357c7f. Its conflicts were unions, and in `_publish_breach_reports` the stack's per-step gaps are taken against the binding group's floor. The merges took audit scope D5 s4 over its cap of 4500 units, so comments that restate the next line are cut from `optimizer.py`, `thermal_model.py`, `valve_store.py`, `zone_physics.py` and `price_tiles.py`; the head reads 4499.
+- `tests / mutation` at 8c4cc0581d0b: red by construction on the 542 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Unpinned sites
 
 Of the 146 sites this diff adds or edits, none is left alive without a reason. Two are ties with a triage in the ledger. The rest are killed and are pinned by `mutation-autofix`.
 
+- `custom_components/heatpump_optimizer/assistant.py:357 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/assistant.py:472 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/assistant.py:472 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/assistant.py:472 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/assistant.py:474 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/assistant.py:597 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/assistant.py:641 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/assistant_flow.py:232 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/away.py:425 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/comfort_floor.py:15 CONST`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/comfort_floor.py:46 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/comfort_floor.py:46 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:446 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:451 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:454 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:459 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:468 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:470 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:906 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:906 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:908 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:2306 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:2312 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:2442 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:2778 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:2783 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3360 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3640 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3658 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3661 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3690 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3697 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3907 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3907 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3909 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/config_flow.py:3962 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:533 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:991 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:991 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:996 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:1238 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:1644 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:1650 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:2927 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:5072 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:5072 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:5087 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:5087 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:5087 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:5090 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:6666 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:8872 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:8878 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:8878 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:8976 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:9106 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:9219 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:9221 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:9388 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:10323 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/coordinator.py:10382 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:90 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:91 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:94 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:95 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:95 CMP_BOUND*2`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:96 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:98 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:103 CMP_BOUND*2`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:103 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/curve_learning.py:211 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/dhw_learning.py:388 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/dhw_learning.py:390 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/dhw_learning.py:502 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/dhw_learning.py:523 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/dhw_learning.py:546 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/dhw_learning.py:585 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/diagnosis.py:71 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/duty_switch.py:669 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/duty_switch.py:685 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/entry_config.py:102 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/entry_config.py:117 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/entry_config.py:123 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:424 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:433 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:433 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:438 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:453 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:455 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:455 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/fabric_learning.py:460 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/flow_lift.py:154 CMP_BOUND*2`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/flow_lift.py:156 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:82 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:82 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:95 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:95 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:100 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:109 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:111 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:113 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:115 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:123 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:123 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/freq_control.py:125 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/grid_fee.py:110 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/heat_price.py:39 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/heat_price.py:45 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/heat_price.py:47 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
@@ -125,7 +225,20 @@ Of the 146 sites this diff adds or edits, none is left alive without a reason. T
 - `custom_components/heatpump_optimizer/heat_price.py:60 CLAMP_DROP*2`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/heat_price.py:61 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/heat_price.py:71 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/inputs.py:944 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/inputs.py:960 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/inputs.py:961 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/inputs.py:964 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/issues.py:48 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/issues.py:96 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/issues.py:100 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/issues.py:102 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/issues.py:107 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/issues.py:108 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/issues.py:141 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/ledger.py:87 CONST`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/number_restore.py:76 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/number_restore.py:76 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/optimizer.py:265 BOOLOP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/optimizer.py:265 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/optimizer.py:273 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
@@ -153,58 +266,60 @@ Of the 146 sites this diff adds or edits, none is left alive without a reason. T
 - `custom_components/heatpump_optimizer/optimizer.py:1092 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/optimizer.py:1096 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/optimizer.py:1109 BOOLOP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:1275 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:1277 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:1308 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:1332 CONST`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:1732 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:1736 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:1739 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:2790 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:2801 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3478 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3481 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3532 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3568 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3576 CLAMP_DROP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3577 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3589 CMP_BOUND`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3589 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3591 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3605 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3609 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3753 BOOLOP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3753 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3755 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:3761 CLAMP_DROP*2`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:4028 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:4034 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:4079 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:4931 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:4933 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:4952 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:4962 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5036 CLAMP_DROP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5120 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5183 CMP_BOUND`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5183 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5329 CMP_BOUND`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5425 CLAMP_DROP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5451 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5540 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:5545 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1109 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1273 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1275 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1306 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1330 CONST`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1730 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1734 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:1737 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:2787 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:2798 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3472 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3475 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3526 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3562 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3570 CLAMP_DROP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3571 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3583 CMP_BOUND`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3583 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3585 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3599 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3603 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3747 BOOLOP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3747 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3749 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:3755 CLAMP_DROP*2`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:4022 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:4028 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:4073 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:4923 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:4925 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:4944 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:4954 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5028 CLAMP_DROP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5110 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5173 CMP_BOUND`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5173 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5319 CMP_BOUND`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5415 CLAMP_DROP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5441 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5530 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:5535 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6147 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6151 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6158 BOOLOP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/optimizer.py:6158 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6160 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/optimizer.py:6162 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6169 BOOLOP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6169 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6171 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6173 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6307 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6389 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6393 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/optimizer.py:6395 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/price_tiles.py:241 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/process_plant.py:138 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6295 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6377 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6381 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/optimizer.py:6383 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/price_model.py:1000 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/price_tiles.py:239 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/process_plant.py:139 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/process_plant.py:214 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/process_plant.py:221 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/process_plant.py:223 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
@@ -213,6 +328,26 @@ Of the 146 sites this diff adds or edits, none is left alive without a reason. T
 - `custom_components/heatpump_optimizer/process_plant.py:357 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/process_plant.py:357 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/process_plant.py:357 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/pump_arbiter.py:374 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/pump_arbiter.py:1892 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/pump_signals.py:214 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/pump_signals.py:216 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/pump_signals.py:216 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/pump_signals.py:218 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/pump_signals.py:219 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quick_setup.py:188 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quick_setup.py:192 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quick_setup.py:194 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quick_setup.py:197 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quiet_windows.py:761 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quiet_windows.py:761 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quiet_windows.py:776 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/quiet_windows.py:784 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/room_record.py:67 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/room_record.py:139 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/room_record.py:139 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/room_record.py:146 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/room_source.py:718 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/rooms.py:333 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/rooms.py:335 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/rooms.py:360 BOOLOP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
@@ -222,38 +357,80 @@ Of the 146 sites this diff adds or edits, none is left alive without a reason. T
 - `custom_components/heatpump_optimizer/rooms.py:414 CLAMP_DROP`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/rooms.py:416 CLAMP_DROP*3`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/rooms.py:417 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/scenario_offer.py:168 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/scenario_offer.py:199 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/scenario_offer.py:269 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/scenario_offer.py:270 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/scenario_offer.py:371 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/scenario_offer.py:643 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/scenario_offer.py:643 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:485 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:501 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:983 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:984 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:1046 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:1060 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:1069 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:1399 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/services.py:1485 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/setpoint_check.py:229 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:154 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:154 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:156 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:160 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:174 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:181 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:206 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:208 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/settings_index.py:210 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/slab_seed.py:128 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/slab_seed.py:128 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/slab_seed.py:134 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/slot_drivers.py:58 GUARD_OFF`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/slot_drivers.py:61 RETURN_DEL`: killed by the zone block of `tests/features_plan.py` or a script that pins the older line; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/solve_gate.py:122 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/solve_gate.py:242 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/solve_gate.py:248 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/solve_gate.py:251 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:217 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:223 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:232 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:974 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:976 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:979 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:982 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:1254 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:1326 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:1329 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/store.py:1380 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:270 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/thermal_model.py:271 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:272 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:274 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:411 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:422 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:422 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:635 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:640 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:640 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:659 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:676 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:2133 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:2153 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:2156 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:3245 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:3658 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:3732 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:3956 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:3960 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:4098 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/thermal_model.py:4103 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/topology.py:920 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/topology.py:933 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/topology.py:936 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/topology.py:938 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/topology.py:943 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
-- `custom_components/heatpump_optimizer/topology.py:1041 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:273 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:410 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:421 BOOLOP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:421 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:627 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:632 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:632 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:651 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:668 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:2082 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:2102 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:2105 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:3192 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:3605 CLAMP_DROP`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:3679 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:3903 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:3907 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:4045 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/thermal_model.py:4050 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/topology.py:906 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/topology.py:926 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/topology.py:939 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/topology.py:942 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/topology.py:944 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/topology.py:949 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
+- `custom_components/heatpump_optimizer/topology.py:1047 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/valve_store.py:104 CMP_BOUND`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/valve_store.py:104 RETURN_DEL`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
 - `custom_components/heatpump_optimizer/valve_store.py:382 GUARD_OFF`: comes with the stacked heads or is killed there; `mutation-autofix` pins it.
@@ -489,6 +666,7 @@ dS +0.0000 NULL; computed attribute reads fall from 30 to 27.
 
 ## Forward-carry
 
+- The solve of two groups takes at most twice the stock two floors' CPU before the form can store groups; it takes about four times as much now (Cost). Carry: R12-NZONE-CONFIG-FLOW
 - The two coordinator arguments of the room lift, the house rails (`delivered_floor_c`, `early_cutoff.py`) and K columns of room heat. Carry: R12-NZONE-CYCLE-SURFACE
 - The what-if editor should say that a group with its own figure does not follow a house ask. Carry: R12-NZONE-CARD-DOCS
 - `tests/features_plan.py`, the outlet check of plant shape part 2: tank-credit's span price no longer charges the combi past the outlet at a peak of 6.0, so the check's peak is 20.0 here. Whichever of the two merges second needs it. Carry: R12-SEAM-solver-tank-credit
