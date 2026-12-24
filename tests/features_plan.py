@@ -5719,10 +5719,10 @@ _hs_p4_w_off = _dsp_om.WeatherSeries.from_horizon(_hs_p4_h_off)
 _hs_p4_caps = _hs_p4_gap_opt._settlement_caps(_hs_p4_h_on.outdoor_temps)
 _hs_p4_sg_on = _hs_p4_gap_opt._start_gap_cost(
     _hs_p4_h_on.initial_state, _hs_p4_w_on, _hs_p4_h_on.comfort_targets,
-    _hs_p4_h_on.money_prices, _hs_p4_h_on.outdoor_temps, _hs_p4_caps, _hs_p4_h_on.humidity, 1.0, 0.5)
+    _hs_p4_h_on.money_prices, _hs_p4_h_on.outdoor_temps, _hs_p4_caps, _hs_p4_h_on.humidity, 1.0, _dsp_om.EndGap(0.5))
 _hs_p4_sg_off = _hs_p4_gap_opt._start_gap_cost(
     _hs_p4_h_off.initial_state, _hs_p4_w_off, _hs_p4_h_off.comfort_targets,
-    _hs_p4_h_off.money_prices, _hs_p4_h_off.outdoor_temps, _hs_p4_caps, _hs_p4_h_off.humidity, 1.0, 0.5)
+    _hs_p4_h_off.money_prices, _hs_p4_h_off.outdoor_temps, _hs_p4_caps, _hs_p4_h_off.humidity, 1.0, _dsp_om.EndGap(0.5))
 R.check(
     "part 4 null: cost None, cap 0, and _start_gap_cost preserve mode-off savings and bit identity",
     _hs_off.fuel_cost == {} and _hs_p4_nocost.fuel_cost == {}
@@ -8302,7 +8302,9 @@ from heatpump_optimizer.coordinator import _apply_result_payload as _rsp_apply  
 from heatpump_optimizer.optimizer import (  # noqa: E402
     SolveLimits as _RspLimits,
     classify_space_steps as _rsp_classify,
+    IdleContext as _rsp_context,
 )
+from heatpump_optimizer.slot_drivers import WeatherOutlook as _rsp_outlook  # noqa: E402
 
 # #4661: unvalved two-zone publishes buffer_temp_trajectory (single-zone unvalved stays empty).
 _rsp_cfg = _DspCfg(horizon_hours=2.0, time_step_minutes=15.0)
@@ -8523,32 +8525,25 @@ R.check(
     f"d2[0]={_rsp_d2['schedule'][0].get('dhw_power')} d1[0]={_rsp_d1['schedule'][0].get('dhw_power')} d3[1]={_rsp_d3['schedule'][1].get('dhw_power')}",
 )
 
-# #4362: flat steady wind never triggers preheat_weather; storm spike does; short series keeps pin; exact 1.1x mean stays excluded.
-_rsp_flat_why = _rsp_classify(
-    np.full(16, 2.0), np.full(16, 2.0), np.full(17, 21.0),
-    np.full(16, 18.0), np.full(16, 1.18), None, 16,
-)
-_rsp_spike_why = _rsp_classify(
-    np.full(16, 2.0), np.full(16, 2.0), np.full(17, 21.0),
-    np.full(16, 18.0), np.array([1.0] * 12 + [1.5] * 4), None, 16,
-)
-_rsp_short_why = _rsp_classify(
-    np.full(4, 2.0), np.full(4, 2.0), np.full(5, 21.0),
-    np.full(4, 18.0), np.array([1.5, 1.5]), None, 4,
-)
-_rsp_edge_why = _rsp_classify(
-    np.full(4, 2.0), np.full(4, 2.0), np.full(5, 21.0),
-    np.full(4, 18.0), np.array([1.1, 0.9, 1.0, 1.0]), None, 4,
-)
+# #4362: flat steady wind never triggers preheat_weather; a coming storm spike does; an exact 1.1x rise stays excluded.
+def _rsp_weather(factors):
+    n = len(factors)
+    return _rsp_classify(
+        np.full(n, 2.0), np.full(n, 2.0), 21.0 + 0.05 * np.arange(n + 1), np.full(n, 18.0), np.asarray(factors), None, n,
+        outlook=_rsp_outlook(np.zeros(n), np.full(n, 21.0)),
+    )
+
+
+_rsp_flat_why = _rsp_weather([1.18] * 16)
+_rsp_spike_why = _rsp_weather([1.0] * 12 + [1.5] * 4)
+_rsp_edge_why = _rsp_weather([1.0, 1.1, 1.1, 1.1])
 R.check(
-    "#4362: flat high heat-loss factor and exact 1.1x mean never emit preheat_weather; spike and short series do",
+    "#4362: a flat high heat-loss factor and an exact 1.1x rise never emit preheat_weather; steps before a spike do",
     "preheat_weather" not in _rsp_flat_why
-    and all(r == "preheat_weather" for r in _rsp_spike_why[12:15])
-    and "preheat_weather" not in _rsp_spike_why[:12]
-    and _rsp_short_why[:2] == ["preheat_weather", "preheat_weather"]
-    and "preheat_weather" not in _rsp_short_why[2:]
-    and _rsp_edge_why[0] != "preheat_weather",
-    f"flat={set(_rsp_flat_why)} spike={_rsp_spike_why} short={_rsp_short_why} edge={_rsp_edge_why}",
+    and all(r == "preheat_weather" for r in _rsp_spike_why[:12])
+    and "preheat_weather" not in _rsp_spike_why[12:]
+    and "preheat_weather" not in _rsp_edge_why,
+    f"flat={set(_rsp_flat_why)} spike={_rsp_spike_why} edge={_rsp_edge_why}",
 )
 
 # #4441: cap provenance separates silent mode and capacity envelope from fuse guard.
@@ -9229,6 +9224,357 @@ R.check(
     _mt_got == {"home": ([[20.0, 20.0], [22.0, 22.0]], True), "return in 6 h": ([[15.0, 20.0], [17.0, 22.0]], True)},
     f"{_mt_got}",
 )
+
+R.section("R12: what a kWh costs at a draw (pv.paid_price)")
+from heatpump_optimizer import pv as _ms_pv  # noqa: E402
+import numpy as _ms_np  # noqa: E402
+R.check(
+    "full, part and no cover price the covered share at export, either sign of the margin",
+    [_ms_pv.paid_price(2.0, 0.5, 2.0, s) for s in (3.0, 1.0, 0.0, None)] == [0.5, 1.25, 2.0, 2.0]
+    and _ms_pv.paid_price(-1.0, 0.5, 2.0, 1.0) == -0.25 and _ms_pv.covered_share(0.0, 1.0) == 0.0,
+)
+_ms_arr = _ms_pv.paid_price(_ms_np.array([2.0, float("nan"), 0.1]), 0.5, _ms_np.array([2.0, 2.0, 0.0]),
+                            _ms_np.array([1.0, 0.0, 4.0]))
+R.check(
+    "it is elementwise, an uncovered price is itself and NaN stays NaN",
+    _ms_arr[0] == 1.25 and bool(_ms_np.isnan(_ms_arr[1])) and _ms_arr[2] == 0.1,
+    repr(_ms_arr),
+)
+
+R.section("R12: the pending snapshot carries the interval's prices and surplus")
+from homeassistant.util import dt as _fh_dt  # noqa: E402
+from plants import _ms_at, _ms_close, _ms_coord, _ms_hourly, _ms_mean, _ms_pending, _ms_t  # noqa: E402
+_ms_c = _ms_coord(pv_enabled=True, pv_peak_kw=5.0, pv_export_price=0.5, grid_fee_mode="rules",
+                  grid_fee_rules="09:55-23:00 = 0.4")
+_ms_c._prices = [{"total": 1.0, "starts_at": _ms_at(1, 10, h).isoformat()} for h in (10, 11)]
+_ms_c._pv_surplus = (_ms_at(1, 10, 10, 30), _ms_np.array([9.0, 0.7]))
+_fh_dt.freeze(_ms_t)
+try:
+    _ms_c._record_accuracy()
+finally:
+    _fh_dt.freeze(None)
+_ms_snap = _ms_c._pending_prediction
+_ms_rows = _ms_snap.get("price_steps") or []
+R.check(
+    "rows run from now over quarter edges two hours on, fee piecewise, the unpublished hour unknown",
+    len(_ms_rows) == 9 and _ms_rows[0][0] == _ms_t and _ms_rows[-1][0] >= _ms_at(1, 10, 12, 45)
+    and _ms_rows[0][1] == 1.0 and _ms_close(_ms_rows[0][2], 0.2) and _ms_rows[1][2] == 0.4 and _ms_rows[-1][1] is None,
+    repr(_ms_rows),
+)
+R.check(
+    "it holds the surplus of the step containing now and the export price; PV off holds neither",
+    ([r[4] for r in _ms_rows[:3]], _ms_snap.get("pv_export_price")) == ([0.7, None, None], 0.5)
+    and _ms_pv.step_snapshot([(_ms_t,)], _ms_c._pv_surplus, _ms_pv.PVConfig())["price_steps"][0][1] is None,
+    repr(_ms_rows[:3]),
+)
+_ms_c = _ms_coord()
+_ms_c._measured_power = 2.0
+_ms_c._pending_prediction = _ms_pending(_ms_t, _ms_hourly, power=4.0, pv_surplus_kw=1.0, pv_export_price=0.0,
+                                       predicted_temp=None, outdoor=None)
+_fh_dt.freeze(_ms_at(1, 10, 11, 20))
+try:
+    _ms_c._record_accuracy()
+finally:
+    _fh_dt.freeze(None)
+_ms_smp = _ms_c._accuracy.samples[-1]
+R.check(
+    "predicted and actual cost take the interval's mean price at each one's own draw",
+    _ms_close(_ms_smp.predicted_cost, 4.0 * 0.5 * (_ms_mean + 0.2) * 0.75)
+    and _ms_close(_ms_smp.actual_cost, 2.0 * 0.5 * (_ms_mean + 0.2) * 0.5),
+    repr((_ms_smp.predicted_cost, _ms_smp.actual_cost)),
+)
+
+R.section("R12: a wholly covered month settles no contract on a float residue")
+_ms_c = _ms_coord(contract_fixed_price=1.0)
+for _ms_name, _ms_kwh in (("spot", 0.1), ("spot", 0.2), ("surplus_covered", 0.3)):
+    _ms_c._ledger.add(_ms_t, _ms_name, kwh=_ms_kwh, sek=_ms_kwh * 0.5)
+_ms_c._ledger.observe_meta_mean(_ms_t, "spot_price", 1.0)
+_ms_cmp = _ms_c._contract_comparison("2026-01")
+R.check(
+    "no load profile value and no cheapest contract",
+    _ms_cmp["kwh"] == 0.0 and "load_profile_value_per_kwh" not in _ms_cmp and "cheapest" not in _ms_cmp,
+    repr(_ms_cmp),
+)
+R.check(
+    "a surplus series with no start gives no surplus",
+    _ms_pv.surplus_at((None, _ms_np.array([3.0])), _ms_t, _ms_pv.PVConfig(enabled=True)) is None,
+)
+
+R.section("R12 (D12): the settlement's conservation laws over the combination matrix")
+from datetime import datetime as _ms_dt  # noqa: E402
+from datetime import timezone as _ms_tz  # noqa: E402
+from heatpump_optimizer import ledger as _ms_l  # noqa: E402
+
+from generality_matrix import TWO_ZONE_KEYS as _MX_TWO, generate_covering_array as _mx_pairs
+from harness import FakeState as _MxState
+
+from heatpump_optimizer import price_model as _mx_prices
+
+# The full product is 5184 cells (tens of minutes), so it is pruned to the
+# repository's pairwise covering array: every pair of levels meets in a cell.
+_MX_AXES = {
+    "source": ["tibber", "entity"], "fee": ["none", "fixed", "windows", "entity"],
+    "pv": ["none", "part", "full"], "house": ["one_unvalved", "one_valved", "two_zone"],
+    "water": ["none", "tank", "combi"], "second": ["none", "wood", "hybrid"],
+    "meter": ["yes", "no"], "scenario": ["off", "on"], "baseline": ["yes", "no"],
+}
+_MX_CELLS = _mx_pairs(_MX_AXES)
+_MX_T0, _MX_T1 = _ms_dt(2026, 1, 31, 23, 40, tzinfo=_ms_tz.utc), _ms_dt(2026, 2, 1, 0, 25, tzinfo=_ms_tz.utc)
+
+
+def _mx_config(cell, flat):
+    cfg = {"price_source": cell["source"], "price_entity": "sensor.price"}
+    if cell["fee"] == "fixed":
+        cfg.update(grid_fee_mode="rules", grid_fee_fixed=0.25)
+    elif cell["fee"] == "windows":
+        cfg.update(grid_fee_mode="rules", grid_fee_fixed=0.2,
+                   grid_fee_rules="00:00-24:00 = 0.6" if flat else "00:00-06:00 = 0.6")
+    elif cell["fee"] == "entity":
+        cfg.update(grid_fee_mode="entity", grid_fee_entity="sensor.fee")
+    if cell["pv"] != "none" and not flat:
+        cfg.update(pv_enabled=True, pv_peak_kw=15.0, pv_export_price=0.5)
+    if cell["house"] == "one_valved":
+        cfg.update(mixing_valve_mode="smart_write", two_zone_mode="off")
+    elif cell["house"] == "two_zone":
+        cfg.update(_MX_TWO, two_zone_mode="on")
+    cfg["dhw_enabled"] = cell["water"] != "none"
+    if cell["water"] == "combi":
+        cfg.update(dhw_combi_tank_enabled=True, dhw_combi_tank_type="custom")
+    if cell["second"] == "wood":
+        cfg.update(wood_furnace_enabled=True, wood_price_sek_m3=900.0, external_heat_detection_enabled=True)
+    elif cell["second"] == "hybrid":
+        cfg.update(hybrid_source_enabled=True, hybrid_source_cost=0.6)
+    if cell["meter"] == "yes":
+        cfg["heat_pump_power_entity"] = "sensor.hp_power"
+    if cell["scenario"] == "on":
+        cfg.update(scenario_savings_enabled=True, scenario_source="template", scenario_template="flat",
+                   scenario_flat_price=2.0)
+    return cfg
+
+
+def _mx_published(source, t0, t1, p0, p1):
+    rows = [(t0, p0), (t1, p1)]
+    if source == "tibber":
+        return _mx_prices.prices_from_tibber_payload({"data": {"viewer": {"homes": [{"currentSubscription": {
+            "priceInfo": {"today": [{"total": v, "startsAt": t.isoformat()} for t, v in rows]}}}]}}})
+    return _mx_prices.prices_from_entity_attributes(
+        {"unit_of_measurement": "SEK/kWh", "raw_today": [{"start": t.isoformat(), "value": v} for t, v in rows]})
+
+
+def _mx_coord(cell, flat):
+    coord = _ms_coord(**_mx_config(cell, flat))
+    coord.hass.states.set("sensor.fee", _MxState("0.3", attributes={"unit_of_measurement": "SEK/kWh"}))
+    t0 = _MX_T0.replace(minute=0) if not flat else _ms_dt(2026, 1, 10, 10, tzinfo=_ms_tz.utc)
+    coord._prices = _mx_published(cell["source"], t0, t0 + timedelta(hours=1), 1.0, 1.0 if flat else 2.0)
+    if cell["pv"] != "none" and not flat:
+        coord._pv_surplus = (_MX_T0.replace(minute=30), _ms_np.full(16, 0.8 if cell["pv"] == "part" else 10.0))
+    coord._current_action = {"power": 1.5, "dhw_power": 0.0 if cell["water"] == "none" else 0.5,
+                             "space_reason": "cheap_price", "dhw_reason": "dhw_preheat",
+                             "baseline_kw": 3.0 if cell["baseline"] == "yes" else None}
+    return coord
+
+
+def _mx_drive(coord, cell, t0, t1, one_row=False):
+    """Capture at ``t0`` and settle at ``t1``, both through ``_record_accuracy``."""
+    coord._measured_power = None
+    _fh_dt.freeze(t0)
+    try:
+        coord._record_accuracy()
+        if one_row:
+            coord._pending_prediction = {k: v for k, v in coord._pending_prediction.items() if k != "price_steps"}
+        coord._measured_power = 2.4 if cell["meter"] == "yes" else None
+        _fh_dt.freeze(t1)
+        coord._record_accuracy()
+    finally:
+        _fh_dt.freeze(None)
+    return coord
+
+
+def _mx_broken(coord, cell):
+    """The conservation laws ``coord``'s production totals break, by name."""
+    broken, totals = [], coord._energy_totals
+    months = {m: coord._ledger.months.get(m, {}).get("lines", {}) for m in ("2026-01", "2026-02")}
+
+    def total(names, key, lines):
+        return sum(lines.get(n, {}).get(key, 0.0) for n in names)
+
+    def law(name, a, b):
+        if abs(a - b) > 1e-9:
+            broken.append((name, a, b))
+
+    drawn_kw = 2.4 if cell["meter"] == "yes" else 1.5 + (0.0 if cell["water"] == "none" else 0.5)
+    law("kWh", totals["total_energy_kwh"], drawn_kw * 0.75)
+    law("channels kWh", totals["space_energy_kwh"] + totals["dhw_energy_kwh"], totals["total_energy_kwh"])
+    law("channels cost", totals["space_cost"] + totals["dhw_cost"], totals["total_cost"])
+    law("month costs", sum(total(("dhw", "space"), "sek", lines) for lines in months.values()), totals["total_cost"])
+    for (month, lines), minutes in zip(months.items(), (20, 25)):
+        law(f"{month} share", total(("dhw", "space"), "kwh", lines), drawn_kw * minutes / 60)
+        law(f"{month} bill", total(_ms_l.BILLED_LINES, "sek", lines), total(("dhw", "space"), "sek", lines))
+        reasons = [n for n in lines if n.startswith("reason:")]
+        law(f"{month} reason kWh", total(reasons, "kwh", lines), total(("spot",), "kwh", lines))
+        law(f"{month} reason sek", total(reasons, "sek", lines), total(("spot",), "sek", lines))
+        if ("grid_fee" in lines) != (cell["fee"] != "none" and cell["pv"] != "full"):
+            broken.append((f"{month} fee line", sorted(lines)))
+        if ("surplus_covered" in lines) != (cell["pv"] != "none"):
+            broken.append((f"{month} surplus memo", sorted(lines)))
+        if cell["pv"] == "none":  # each month at its own price and fee: the cell did cross both steps
+            price, fees = (1.0, 0.2) if month == "2026-01" else (2.0, 0.8)
+            fee = {"none": 0.0, "fixed": 0.25, "windows": fees, "entity": 0.3}[cell["fee"]]
+            law(f"{month} price", total(("spot",), "sek", lines), price * total(("spot",), "kwh", lines))
+            law(f"{month} fee", total(("grid_fee",), "sek", lines), fee * total(("spot",), "kwh", lines))
+        for name in ("savings_baseline", "savings_actual"):
+            if (name in lines) != (cell["baseline"] == "yes"):
+                broken.append((f"{month} {name}", sorted(lines)))
+    return broken
+
+
+_mx_bad, _mx_null, _mx_planted = [], [], []
+for _mx_cell in _MX_CELLS:
+    _mx_c = _mx_drive(_mx_coord(_mx_cell, False), _mx_cell, _MX_T0, _MX_T1)
+    if _mx_found := _mx_broken(_mx_c, _mx_cell):
+        _mx_bad.append((_mx_cell, _mx_found))
+    if _mx_cell["fee"] != "none" and _mx_cell["pv"] != "full" and not _mx_planted:
+        for _mx_month in _mx_c._ledger.months.values():
+            _mx_month["lines"].pop("grid_fee", None)
+        _mx_planted = _mx_broken(_mx_c, _mx_cell)
+    _mx_at = _ms_dt(2026, 1, 10, 10, 0, tzinfo=_ms_tz.utc)
+    _mx_a, _mx_b = (_mx_drive(_mx_coord(_mx_cell, True), _mx_cell, _mx_at, _mx_at + timedelta(minutes=45), one)
+                    for one in (False, True))
+    if (_mx_a._ledger.months != _mx_b._ledger.months or _mx_a._energy_totals != _mx_b._energy_totals
+            or not _mx_a._energy_totals["total_cost"]):
+        _mx_null.append((_mx_cell, _mx_a._ledger.months, _mx_b._ledger.months))
+R.check(
+    f"matrix: {len(_MX_CELLS)} pairwise cells keep kWh, cost, bill, reason, month-share and savings laws",
+    not _mx_bad, f"{len(_mx_bad)} broken, first {_mx_bad[:1]}",
+)
+R.check(
+    "matrix null control: flat price and fee, no PV, one month book what a one-row pending books, bit for bit",
+    not _mx_null, f"{len(_mx_null)} differ, first {_mx_null[:1]}",
+)
+R.check(
+    "matrix planted fault: a cell whose fee lines are dropped breaks the bill law",
+    any(name.endswith("bill") for name, *_ in _mx_planted), repr(_mx_planted),
+)
+
+R.section("scenario_savings: cutoffs, spreading and backfill gates (#4700)")
+from plants import _m47_try  # noqa: E402
+
+
+def _m47_scenario_savings() -> None:
+    from heatpump_optimizer import const as c, scenario_savings as ss
+    from heatpump_optimizer.entry_config import EntryConfig
+    from heatpump_optimizer.grid_fee import GridFeeSchedule
+    from heatpump_optimizer.ledger import SETTLED_HOURS_META, MonthlyLedger
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters
+
+    utc = timezone.utc
+    now = datetime(2026, 12, 14, 10, 15, tzinfo=utc)
+    flat = EntryConfig.from_mapping({c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_FLAT_PRICE: 2.0})
+    basis = ss.scenario_basis(flat)
+    ctx = ss.BackfillContext(flat, GridFeeSchedule(), OptimizationConfig(), ThermalModel(ThermalParameters()),
+                             1.0, 0.0, "SEK")
+
+    def month(mon, **metas):
+        """A ledger holding one month with the given meta sums."""
+        led = MonthlyLedger()
+        stamp = datetime(2026, mon, 1, 12, tzinfo=utc)
+        led._month(f"2026-{mon:02d}")
+        for name, value in metas.items():
+            led.observe_meta_mean(stamp, name, value)
+        return led, stamp
+
+    hour = ss.utc_hour_floor(now).timestamp()
+    stored = now - timedelta(days=2)
+    led, _ = month(12, **{ss.SCENARIO_LIVE_START_META: stored.timestamp()})
+    orphan = _m47_try(lambda: ss.prepare_open_month(led, flat, now)[1])
+    led, _ = month(12, **{ss.SCENARIO_BASIS_META: basis})
+    unstarted = _m47_try(lambda: ss.prepare_open_month(led, flat, now)[1])
+    R.check("the open month keeps a stored cutoff only when its basis is stored with it",
+            (orphan, unstarted) == (hour, hour), f"no basis={orphan!r} no start={unstarted!r}")
+
+    external = EntryConfig.from_mapping({
+        c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_SOURCE: c.SCENARIO_SOURCE_EXTERNAL,
+        c.CONF_SCENARIO_FLAT_PRICE: 7.0})
+    rate = ss._hourly_total_rate(ctx._replace(cfg=external), {"scenario_price": {0: 3.0}}, 0, now)
+    R.check("an entity-priced scenario books the entity's hourly price, never the flat template's",
+            rate == 3.0, repr(rate))
+
+    led, stamp = month(12)
+    led.add(stamp, "space", kwh=10.0, sek=0.0)
+    led.add(stamp, "dhw", kwh=5.0, sek=0.0)
+    weights = ss._thermostat_dhw_weights(led, "2026-12", [(1.0, 1.0, 1.0), (1.0, 1.0, 3.0)])
+    R.check("hot water energy is spread flat over covered hours, in proportion to space heating",
+            weights == [2.0, 4.0], repr(weights))
+
+    def spread(e_kwh, cov_hours, pre):
+        led, stamp = month(11)
+        out = _m47_try(lambda: ss._apply_backfilled_totals(
+            led, stamp, "2026-11", [(1.0, e_kwh, 1.0), (1.0, e_kwh, 1.0)], cov_hours, pre, [{"kwh": 0.0, "sek": 0.0}] * 3))
+        return out, [led.line("2026-11", name)["kwh"]
+                     for name in (ss.SCENARIO_BASELINE_LINE, ss.SCENARIO_ACTUAL_LINE, ss.SCENARIO_COMFORT_LINE)]
+
+    got = spread(1.0, 0.0, (0.0, 0.0, 0.0))
+    R.check("no covered hour and nothing to spread books zero energy without dividing",
+            got == (None, [0.0, 0.0, 0.0]), repr(got))
+    got = spread(0.0, 2.0, (4.0, 6.0, 0.0))
+    R.check("measured energy with every covered hour at zero books no actual energy, and the baseline whole",
+            got == (None, [4.0, 0.0, 0.0]), repr(got))
+
+    led, stamp = month(11)
+    led.add(stamp, "savings_baseline", kwh=12.0, sek=0.0)
+    led.add(stamp, ss.SCENARIO_BASELINE_LINE, kwh=5.0, sek=0.0)
+    pre = ss._pre_cutoff_context(led, "2026-11", led.months["2026-11"], basis, "2026-12")[3]
+    R.check("a closed month's earlier scenario line is not subtracted from what is still to backfill",
+            pre[0] == 12.0, repr(pre))
+
+    led, _ = month(12, **{ss.SCENARIO_BASIS_META: basis, SETTLED_HOURS_META: 10.0,
+                          ss.SCENARIO_HOURS_META: 2.0, ss.SCENARIO_ELIGIBLE_HOURS_META: 6.0})
+    spread_h = ss._pre_cutoff_context(led, "2026-12", led.months["2026-12"], basis, "2026-12")[2]
+    R.check("the hours left to backfill are the settled ones less the larger of the live and eligible hours",
+            spread_h == 4.0, repr(spread_h))
+
+    def single(mon, settled, cutoff, savings_actual=0.0):
+        led, stamp = month(mon, **{SETTLED_HOURS_META: settled})
+        led.add(stamp, "savings_baseline", kwh=10.0, sek=10.0)
+        led.add(stamp, "savings_actual", kwh=savings_actual, sek=savings_actual)
+        start = datetime(2026, mon, 1, tzinfo=utc)
+        stamps = [int((start + timedelta(hours=h)).timestamp()) for h in range(24)]
+        hourly = {"actual_kwh": dict.fromkeys(stamps, 1.0), "outdoor_temp": dict.fromkeys(stamps, 0.0)}
+        key = f"2026-{mon:02d}"
+        out = _m47_try(lambda: ss._backfill_single_month(
+            led, key, basis, "2026-12", cutoff, ctx, hourly, utc, 0.25))
+        return out, {name: led.meta_mean(key, name) for name in
+                     (ss.SCENARIO_HOURS_META, ss.SCENARIO_LIVE_START_META, ss.SCENARIO_ELIGIBLE_HOURS_META)}, led, key
+
+    cut = datetime(2026, 12, 1, 5, tzinfo=utc)
+    out, metas, _, _ = single(12, 100.0, cut)
+    R.check("the open month backfills only the hours before its cutoff and starts live accounting there",
+            out is None and metas == {ss.SCENARIO_HOURS_META: 5.0, ss.SCENARIO_LIVE_START_META: cut.timestamp(),
+                                      ss.SCENARIO_ELIGIBLE_HOURS_META: 100.0}, f"{out} {metas}")
+    out, metas, _, _ = single(11, 100.0, cut)
+    R.check("a closed month gets no live start and no eligible hours from its backfill",
+            out is None and metas[ss.SCENARIO_LIVE_START_META] is None
+            and metas[ss.SCENARIO_ELIGIBLE_HOURS_META] is None, f"{out} {metas}")
+    out, metas, led, key = single(12, 0.0, cut, savings_actual=3.0)
+    booked = sorted(n for n in led.months[key]["lines"] if n.startswith("scenario_"))
+    R.check("a month with hourly data but no settled hour books no scenario line, hours or eligible hours",
+            out is None and booked == [] and metas[ss.SCENARIO_HOURS_META] is None
+            and metas[ss.SCENARIO_ELIGIBLE_HOURS_META] is None, f"{out} {booked} {metas}")
+
+    led, stamp = month(11)
+    led.add(stamp, "space", kwh=1.0, sek=1.0)
+    led.add(datetime(2026, 10, 1, 12, tzinfo=utc), "savings_baseline", kwh=1.0, sek=1.0)
+    led.observe_meta_mean(datetime(2026, 10, 1, 12, tzinfo=utc), ss.SCENARIO_BACKFILL_BASIS_META, basis)
+    before = str(led.months)
+    cutoffs = {f"2026-{m:02d}": now for m in (9, 10, 11)}
+    out = _m47_try(lambda: ss.backfill_from_hourly(led, ctx, {}, cutoffs, now))
+    R.check("the hourly backfill leaves alone a month that is missing, has no savings baseline, or is already done",
+            out == "ok" and str(led.months) == before, f"{out} {led.months}")
+
+
+_m47_scenario_savings()
+
 
 R.section("R12-SEAM-plant-shape-F: the solved plan, its repair and the published store stop at the pump's outlet")
 from dataclasses import replace  # noqa: E402

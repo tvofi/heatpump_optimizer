@@ -5334,7 +5334,7 @@ R.check("the hot-water solve settles against caps that room heat lowers: the sla
 def _rh_settle(rk):
     h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, money_prices=None, initial_state=None,
                         second_source=None, source_cost=None)
-    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"]), \
+    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps["slab"] if caps else 0.0), \
             mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
         return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
 
@@ -8258,6 +8258,279 @@ R.check(
     and _md_rt_ovr == ([23.0], 23.0),
     f"ovr={_md_rt_ovr!r} we={_md_rt_we!r} hol={_md_rt_hol!r} wd={_md_rt_wd!r}",
 )
+
+R.section("R12-SEAM-money: PV-priced plan spend, savings percentage, narrative (#4707, #4709)")
+from heatpump_optimizer import optimizer as _dsp_om  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt  # noqa: E402
+from heatpump_optimizer.optimizer import IdleContext as _rsp_context  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _DspCfg  # noqa: E402
+from heatpump_optimizer.optimizer import classify_space_steps as _rsp_classify  # noqa: E402
+from heatpump_optimizer.slot_drivers import WeatherOutlook as _rsp_outlook  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _DspTM  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _DspTP  # noqa: E402
+from homeassistant.util import dt as _sa_dt  # noqa: E402
+from plants import _hp_coord  # noqa: E402
+from plants import _hp_replace  # noqa: E402
+from plants import _hp_solve  # noqa: E402
+from heatpump_optimizer import coordinator as _r12m_cm  # noqa: E402
+from plants import _LC_DATA as _r12m_LC  # noqa: E402
+import asyncio as _r12m_aio  # noqa: E402
+import logging as _r12m_log  # noqa: E402
+from heatpump_optimizer import accuracy as _r12m_acc  # noqa: E402
+from heatpump_optimizer import ledger as _r12m_ledger  # noqa: E402
+from heatpump_optimizer import narrative as _r12m_nar  # noqa: E402
+
+_R12M_EXPORT, _R12M_DT = 0.1, 0.25
+_r12m_base = _hp_solve(dhw_enabled=True)[1]
+_r12m_n = len(_r12m_base.timestamps)
+
+
+def _r12m_result(surplus, space=None, dhw=None):
+    return _hp_replace(
+        _r12m_base, prices=[1.0 + (i % 5) * 0.2 for i in range(_r12m_n)],
+        power_schedule=space or [2.0 if i % 3 else 0.0 for i in range(_r12m_n)],
+        dhw_power_schedule=dhw or [1.0 if i % 4 else 0.0 for i in range(_r12m_n)],
+        pv_surplus=[] if surplus is None else [surplus] * _r12m_n, pv_export_price=_R12M_EXPORT,
+        space_reasons=["solar_surplus" if surplus else "scheduled"] * _r12m_n,
+        dhw_reasons=["dhw_window"] * _r12m_n,
+    )
+
+
+def _r12m_coord(result):
+    coord = _hp_coord()
+    ctx = getattr(coord, "_ctx", coord)
+    ctx._opt_config.pv_export_price = 0.7  # moved since the solve: the view must not read it
+    coord._optimization_result = result
+    return coord
+
+
+def _r12m_closure(result):
+    """The objective's own price of this plan's total draw."""
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(horizon_hours=24, time_step_minutes=15, pv_export_price=_R12M_EXPORT))
+    opt._pv_surplus = np.asarray(result.pv_surplus) if result.pv_surplus else None
+    total = np.asarray(result.power_schedule) + np.asarray(result.dhw_power_schedule)
+    return opt._energy_cost_fn(np.asarray(result.prices), _R12M_DT)(total)
+
+
+for _r12m_name, _r12m_s in (("full cover", 10.0), ("part cover", 0.5), ("no surplus", None)):
+    _r12m_r = _r12m_result(_r12m_s)
+    _r12m_v = _r12m_coord(_r12m_r)._build_plan_views(_r12m_r)
+    _r12m_shown = _r12m_v["space_plan"]["total_cost"] + _r12m_v["dhw_plan"]["total_cost"]
+    _r12m_slots = sum(s["cost"] for k in ("space_plan", "dhw_plan") for s in _r12m_v[k]["slots"])
+    _r12m_nslots = sum(len(_r12m_v[k]["slots"]) for k in ("space_plan", "dhw_plan"))
+    _r12m_want = _r12m_closure(_r12m_r)
+    R.check(
+        f"#4707 {_r12m_name}: the plan views' totals and slots cost what the objective charges for the plan",
+        abs(_r12m_shown - _r12m_want) <= 0.011 and abs(_r12m_slots - _r12m_want) <= 0.005 * _r12m_nslots,
+        f"shown {_r12m_shown} slots {_r12m_slots} objective {_r12m_want}",
+    )
+    R.check(
+        f"#4707 {_r12m_name}: the forecast rows' price stays the market price",
+        [row["price"] for row in _r12m_v["space_plan"]["forecast"]] == [round(p, 2) for p in _r12m_r.prices],
+        "",
+    )
+    _r12m_items = _r12m_coord(_r12m_r)._narrative_view()["items"]
+    R.check(
+        f"#4707 {_r12m_name}: the narrative's spend and energy add up to the plan's",
+        abs(sum(i["sek"] for i in _r12m_items) - _r12m_want) <= 0.02
+        and abs(sum(i["kwh"] for i in _r12m_items)
+                - (sum(_r12m_r.power_schedule) + sum(_r12m_r.dhw_power_schedule)) * _R12M_DT) <= 0.02,
+        f"{_r12m_items} objective {_r12m_want}",
+    )
+
+# Covered share at surplus 1.5: space steps drawing 3 kW (both channels) book half their kWh as solar.
+_r12m_r = _r12m_result(1.5, space=[2.0] * _r12m_n, dhw=[1.0] * _r12m_n)
+_r12m_items = {i["reason"]: i for i in _r12m_coord(_r12m_r)._narrative_view()["items"]}
+_r12m_solar = _r12m_items.get("solar_surplus", {})
+R.check(
+    "D6-s6-05 the narrative books only the covered kWh as solar, at the export price; the rest is scheduled",
+    abs(_r12m_solar.get("kwh", 0) - 2.0 * 0.5 * 24) <= 0.02
+    and abs(_r12m_solar.get("sek", 0) - 2.0 * 0.5 * 24 * _R12M_EXPORT) <= 0.02
+    and abs(_r12m_items.get("scheduled", {}).get("kwh", 0) - 24.0) <= 0.02,
+    str(_r12m_items),
+)
+
+# The published figures come from the unrounded schedule.
+_r12m_r = _r12m_result(None, space=[0.004] * _r12m_n, dhw=[0.0] * _r12m_n)
+_r12m_v = _r12m_coord(_r12m_r)._build_plan_views(_r12m_r)["space_plan"]
+R.check(
+    "#4707 totals are computed from the unrounded schedule",
+    _r12m_v["total_energy_kwh"] == 0.1 and _r12m_v["total_cost"] == round(sum(_r12m_r.prices) * 0.004 * _R12M_DT, 2),
+    f"{_r12m_v['total_energy_kwh']} {_r12m_v['total_cost']}",
+)
+
+# The day-ahead promise costs the plan at paid prices.
+_r12m_r = _r12m_result(10.0)
+_r12m_c = _r12m_coord(_r12m_r)
+_r12m_c._mode = "auto"
+_r12m_c._file_dhw_lead_predictions = lambda *a: None
+_r12m_seen = []
+_r12m_c._accuracy.note_promise = lambda *a: _r12m_seen.append(a)
+_r12m_c._file_lead_predictions(_r12m_r, datetime(2026, 1, 10, tzinfo=UTC))
+_r12m_prom = _r12m_acc.plan_promise(*_r12m_seen[0]) if _r12m_seen else None
+_r12m_total = np.asarray(_r12m_seen[0][3]) + np.asarray(_r12m_r.dhw_power_schedule) if _r12m_seen else None
+_r12m_solved = _DspOpt(_DspTM(_DspTP()), _DspCfg(horizon_hours=6, time_step_minutes=15, pv_export_price=0.3)).optimize(
+    inputs=solve_inputs(initial_state=_dsp_om.ThermalState(room_temperature=20.5, outdoor_temperature=-5.0),
+                        prices=np.ones(24), outdoor_temps=np.full(24, -5.0), pv_surplus=np.full(24, 20.0)))
+R.check(
+    "#4707 a solve records the export price it charged covered energy at",
+    _r12m_solved.pv_export_price == 0.3,
+    f"{_r12m_solved.pv_export_price}",
+)
+R.check(
+    "#4707 the day-ahead promise costs a fully covered plan at the export price",
+    _r12m_prom is not None
+    and abs(_r12m_prom["cost"][-1] - float(np.sum(_r12m_total[:len(_r12m_prom['cost']) - 1])) * _R12M_EXPORT * _R12M_DT) <= 0.01,
+    str(_r12m_prom and _r12m_prom["cost"][-1]),
+)
+
+# The card's editor prices with the solve's export price (card.mjs holds the sensor's publication of it).
+for _r12m_s, _r12m_want in ((0.5, _R12M_EXPORT), (None, None)):
+    _r12m_data = _r12m_coord(_r12m_result(_r12m_s))._build_plan_views(_r12m_result(_r12m_s))
+    R.check(
+        f"#4707 the space plan carries the solve's export price only under surplus ({_r12m_s})",
+        _r12m_data["space_plan"].get("pv_export_price") == _r12m_want
+        and ("pv_export_price" in _r12m_data["space_plan"]) == (_r12m_s is not None)
+        and "pv_export_price" not in _r12m_data["dhw_plan"],
+        f"{_r12m_data['space_plan'].get('pv_export_price')}",
+    )
+
+# #4709: one savings percentage, the ledger's.
+R.check(
+    "#4709 the savings percentage is unclipped, and None on a baseline at or below 0.01",
+    _r12m_ledger.savings_pct(0.01, 0.5) is None and _r12m_ledger.savings_pct(1.0, -6.0) == -600.0
+    and _dsp_om.savings_pct is _r12m_ledger.savings_pct and not hasattr(_dsp_om, "_savings_percentage"),
+    "",
+)
+
+
+class _R12mRecords(_r12m_log.Handler):
+    def __init__(self):
+        super().__init__()
+        self.bad, self.done = [], []
+
+    def emit(self, record):
+        try:
+            text = record.getMessage()
+        except Exception as err:  # noqa: BLE001 - a %-format that cannot take None
+            self.bad.append(f"{record.msg}: {err}")
+            return
+        if text.startswith("Optimization complete"):
+            self.done.append(text)
+
+
+_r12m_seen_log = _R12mRecords()
+_r12m_logger = _r12m_log.getLogger("heatpump_optimizer")
+_r12m_level = _r12m_logger.level
+_r12m_logger.addHandler(_r12m_seen_log)
+_r12m_logger.setLevel(_r12m_log.DEBUG)
+_r12m_saved_tz = _sa_dt.DEFAULT_TIME_ZONE
+_r12m_t0 = datetime(2026, 12, 15, 12, 20, tzinfo=_sa_dt.DEFAULT_TIME_ZONE)
+
+
+def _r12m_free_coord():
+    """A coordinator at 21 °C in and -5 °C out with a day of free published prices."""
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-5.0"))
+    hass.async_add_executor_job = lambda fn, *a: _r12m_aio.get_running_loop().run_in_executor(None, fn, *a)
+    coord = _r12m_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
+        **_r12m_LC, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
+    hour = _r12m_t0.replace(minute=0)
+    coord._prices = [{"starts_at": (hour + timedelta(hours=h)).isoformat(), "total": 0.0} for h in range(24)]
+    coord._ctx.publish(coord, _r12m_cm.replace(_r12m_cm._ctx_of(coord)._current_state,
+                                               room_temperature=21.0, outdoor_temperature=-5.0))
+    return coord
+
+
+_sa_dt.freeze(_r12m_t0)
+try:
+    _r12m_free = _r12m_free_coord()
+    _r12m_run = _r12m_aio.run(_r12m_free.async_run_optimization())
+    _r12m_cm.whatif.state_for(_r12m_free).last_at = None
+    _r12m_sim = _r12m_aio.run(_r12m_free.async_simulate({"target_temp": 20.5}))
+finally:
+    _sa_dt.freeze(None)
+    _sa_dt.DEFAULT_TIME_ZONE = _r12m_saved_tz
+    _r12m_logger.removeHandler(_r12m_seen_log)
+    _r12m_logger.setLevel(_r12m_level)
+_r12m_res = _r12m_free._optimization_result
+R.check(
+    "#4709 a solve over free power publishes no savings percentage, logs it, and simulates",
+    _r12m_res is not None and _r12m_res.baseline_cost <= 0.01 and _r12m_res.savings_percentage is None
+    and not _r12m_seen_log.bad and _r12m_seen_log.done and _r12m_sim.get("error") is None
+    and _r12m_sim["savings_percentage"] is None,
+    f"run={_r12m_run} bad={_r12m_seen_log.bad} sim={_r12m_sim.get('error')} "
+    f"pct={getattr(_r12m_res, 'savings_percentage', 'no result')}",
+)
+
+
+# D6-s6-05: the reason codes.
+def _r12m_why(n=24, power=2.0, surplus=None, hlf=1.0, outdoor=0.0, other=None):
+    return _rsp_classify(
+        np.full(n, power), np.ones(n), 21.0 + 0.05 * np.arange(n + 1), np.full(n, 18.0),
+        np.broadcast_to(np.asarray(hlf, dtype=float), (n,)), surplus, n, idle=_rsp_context(other=other),
+        outlook=_rsp_outlook(np.broadcast_to(np.asarray(outdoor, dtype=float), (n,)), np.full(n, 21.0), 1.0),
+    )
+
+
+R.check(
+    "D6-s6-05 a step is solar only when the surplus covers at least half its total draw",
+    "solar_surplus" not in _r12m_why(power=3.0, surplus=np.full(24, 0.05))
+    and _r12m_why(surplus=np.full(24, 5.0))[0] == "solar_surplus"
+    and _r12m_why(surplus=np.full(24, 1.0))[0] == "solar_surplus"
+    and "solar_surplus" not in _r12m_why(surplus=np.full(24, 0.99))
+    and "solar_surplus" not in _r12m_why(surplus=np.full(24, 1.5), other=np.full(24, 2.0)),
+    str(_r12m_why(surplus=np.full(24, 1.0))[:3]),
+)
+_r12m_wind_up = _r12m_why(hlf=[1.0] * 14 + [1.5] * 10)
+_r12m_cold = _r12m_why(outdoor=[0.0] * 14 + [-5.0] * 10)
+R.check(
+    "D6-s6-05 pre-heating is named only before a harsher step within 12 h: constant and easing weather never,"
+    " rising wind and falling temperature ahead do, and the last step never",
+    "preheat_weather" not in _r12m_why(hlf=1.5)
+    and "preheat_weather" not in _r12m_why(hlf=[1.5] * 6 + [1.0] * 18)
+    and "preheat_weather" not in _r12m_why(outdoor=[-5.0] * 6 + [5.0] * 18)
+    and [r == "preheat_weather" for r in _r12m_wind_up] == [False] * 2 + [True] * 12 + [False] * 10
+    and [r == "preheat_weather" for r in _r12m_cold] == [False] * 2 + [True] * 12 + [False] * 10
+    and _r12m_why(hlf=[1.0] * 23 + [1.5])[-1] != "preheat_weather",
+    f"{_r12m_wind_up} {_r12m_cold}",
+)
+
+# Review follow-ups: the weather label needs stored heat and a real rise; one hot-water cost.
+def _r12m_room(room, outdoor, n=48):
+    return _rsp_classify(
+        np.full(n, 2.0), np.ones(n), room, np.full(n, 18.0), np.ones(n), None, n,
+        outlook=_rsp_outlook(np.asarray(outdoor, dtype=float), np.full(n, 21.0), 1.0),
+    )
+
+
+_r12m_swing = _r12m_room(np.full(49, 21.0), 2.0 + 4.0 * np.sin(np.arange(48) * np.pi / 12.0))
+_r12m_front = _r12m_room(21.0 + 0.05 * np.arange(49), [2.0] * 14 + [-8.0] * 34)
+_r12m_trivial = _r12m_room(21.0 + 0.05 * np.arange(49), [21.0] + [20.9] * 13 + [-10.0] * 34)
+R.check(
+    "D6-s6-05 a day-night swing over a flat room is not pre-heating; a warming room before a cold front is",
+    "preheat_weather" not in _r12m_swing and _r12m_front[2:14] == ["preheat_weather"] * 12,
+    f"swing={_r12m_swing} front={_r12m_front}",
+)
+R.check(
+    "D6-s6-05 no need now and a trivial one later is not colder weather",
+    _r12m_trivial[0] != "preheat_weather",
+    f"{_r12m_trivial[:3]}",
+)
+
+_r12m_pv = _DspOpt(
+    _DspTM(_DspTP(dhw_enabled=True)), _DspCfg(horizon_hours=24, time_step_minutes=15, pv_export_price=0.1),
+).optimize(inputs=solve_inputs(
+    initial_state=_dsp_om.ThermalState(room_temperature=20.5, outdoor_temperature=-5.0, dhw_temperature=45.0),
+    prices=np.ones(96), outdoor_temps=np.full(96, -5.0), pv_surplus=np.full(96, 1.0)))
+_r12m_shown = _r12m_coord(_r12m_pv)._build_plan_views(_r12m_pv)["dhw_plan"]["total_cost"]
+R.check(
+    "#4707 the hot-water heating cost is the hot-water plan's own total under partial surplus",
+    _r12m_pv.dhw_heating_cost > 0 and abs(_r12m_pv.dhw_heating_cost - _r12m_shown) <= 0.005,
+    f"sensor {_r12m_pv.dhw_heating_cost} plan {_r12m_shown}",
+)
+
 
 R.section("R12-SEAM-plant-shape-F: the pump's outlet, the coupling and the coil on each set-up")
 # Each set-up is a tests/plant_cells.py cell read through from_config, so the

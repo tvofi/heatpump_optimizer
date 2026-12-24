@@ -389,7 +389,7 @@ from .thermal_model import (
     partload_derate_limit,
     two_zone_from_config,
 )
-from .currency import figure_currency, money_scale
+from .currency import ADOPTED_KEY, adopted_currency, figure_currency, money_scale
 from .price_model import price_feed, series_error
 from .dhw_schedule import (
     ERROR_TOO_SHORT as DHW_ERROR_TOO_SHORT,
@@ -557,7 +557,7 @@ def _money(
     """A money field in the currency the figures are in (``figure_currency``:
     the feed's, else the instance's), its SEK-sized maximum scaled to that
     currency (#1657): 5 SEK/kWh left a 20 HUF/kWh fee unenterable."""
-    currency = figure_currency(hass, price_feed(current))
+    currency = figure_currency(hass, price_feed(current), current.get(ADOPTED_KEY))
     return _number(0, maximum * money_scale(currency), step, f"{currency}{per}")
 
 
@@ -1906,7 +1906,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("scenario_savings", CONF_SCENARIO_TEMPLATE, DEFAULT_SCENARIO_TEMPLATE, _select(list(SCENARIO_TEMPLATES), "scenario_template")),
     _F("scenario_savings", CONF_SCENARIO_FLAT_PRICE, DEFAULT_SCENARIO_FLAT_PRICE, _ByHass(lambda hass, cur: _money(10, 0.01, hass, cur, "/kWh"))),
     _F("scenario_savings", CONF_SCENARIO_SCALE, DEFAULT_SCENARIO_SCALE, _number(0, 10, 0.05)),
-    _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur))), 10 * money_scale(figure_currency(hass, price_feed(cur))), 0.01, f"{figure_currency(hass, price_feed(cur))}/kWh"))),
+    _F("scenario_savings", CONF_SCENARIO_OFFSET, DEFAULT_SCENARIO_OFFSET, _ByHass(lambda hass, cur: _number(-10 * money_scale(figure_currency(hass, price_feed(cur), cur.get(ADOPTED_KEY))), 10 * money_scale(figure_currency(hass, price_feed(cur), cur.get(ADOPTED_KEY))), 0.01, f"{figure_currency(hass, price_feed(cur), cur.get(ADOPTED_KEY))}/kWh"))),
     _F("scenario_savings", CONF_SCENARIO_ENTITY, _STORED, _EntityByHass(lambda hass, cur: scenario_offer.entity_selector(hass, cur))),
     _F("scenario_savings", CONF_SCENARIO_CURRENCY_FACTOR, DEFAULT_SCENARIO_CURRENCY_FACTOR, _number(0.001, 1000, 0.01)),
     # -- solar_pv
@@ -2077,7 +2077,7 @@ def _apply_dso_catalog(cleaned: dict[str, Any], _merged: dict[str, Any], _stored
 
 
 def _fee_placeholders(hass: HomeAssistant, current: Mapping[str, Any]) -> dict[str, str]:
-    currency = figure_currency(hass, price_feed(current))
+    currency = figure_currency(hass, price_feed(current), current.get(ADOPTED_KEY))
     return {"currency": currency, "fee_bound": f"{grid_fee.fee_bound(currency):g}"}
 
 
@@ -3394,7 +3394,7 @@ def _registry_step(
     async def step(
         flow: HeatPumpOptimizerOptionsFlow, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return await flow._page(step_id, user_input, placeholders=placeholders and placeholders(flow.hass, flow._current))
+        return await flow._page(step_id, user_input, placeholders=placeholders and placeholders(flow.hass, flow._shown(flow._current)))
 
     return step
 
@@ -3496,7 +3496,7 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
             step_id=step_id,
             errors=errors,
             description_placeholders=placeholders,
-            data_schema=_page_schema(step_id, current, self.hass),
+            data_schema=_page_schema(step_id, self._shown(current), self.hass),
         )
 
     async def _thermal_model_page(
@@ -3842,7 +3842,8 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     async def _grid_fee_errors(self, submit: dict[str, Any], current: dict[str, Any]) -> dict[str, str]:
         errors = live_price_errors(self.hass, submit, current, CONF_GRID_FEE_ENTITY, grid_fee.reads_entity)
         fee_problem = grid_fee.spec_problem(
-            submit.get(CONF_GRID_FEE_RULES, ""), figure_currency(self.hass, price_feed(current))
+            submit.get(CONF_GRID_FEE_RULES, ""),
+            figure_currency(self.hass, price_feed(current), adopted_currency(getattr(self, "_entry", None))),
         )
         if fee_problem is not None:
             errors[CONF_GRID_FEE_RULES] = fee_problem
@@ -3878,6 +3879,10 @@ class HeatPumpOptimizerOptionsFlow(assistant_flow.OptionsAssistantMixin, _Stored
     #: page is being opened afresh; the save then writes what the switch was
     #: set to, and omits it as an unchanged default when it was left off.
     _prefill_offer: bool | None = None
+
+    def _shown(self, current: dict[str, Any]) -> dict[str, Any]:
+        """``current`` for rendering only, never saved: money fields read the adopted code."""
+        return {**current, ADOPTED_KEY: adopted_currency(self._entry)}
 
     def _prefill_phase_one(self, current: dict[str, Any]) -> vol.Schema:
         """The page's first form: the device pick above the Modbus prefix row."""

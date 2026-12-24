@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/scenario_savings.py:_resolve_entity_price GUARD_OFF 04dbda7e",
+  "old": "    if not pairs:",
+  "reason": "Equivalent: with no pairs the next lines call covering_index([], now, 1 h), where bisect_right gives 0, i is -1 and it returns None, and `idx is None` returns the same (None, 'entity_unavailable') the guard returns.",
+  "verdict": "equivalent"
+}
