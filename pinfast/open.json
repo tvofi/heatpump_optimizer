@@ -91,6 +91,7 @@
    "anchor": "HARMLESS",
    "new": "#: The switch's boost length, and the length of a boost stored without one. (null control)",
    "passed": [
+    "tests/features.py",
     "tests/typing_ruler.py"
    ],
    "crash": {},
@@ -112,7 +113,6 @@
     "tests/doc_claims.py",
     "tests/entities.py",
     "tests/env_drift.py",
-    "tests/features.py",
     "tests/features_actuation.py",
     "tests/features_cycle.py",
     "tests/features_dhw.py",
