@@ -238,12 +238,12 @@ gantt
 | R12-RESERVE-35 | CORE | 4 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-RESERVE-36 | CORE | 4 | refused | - | opus/opus | - | Revision 5 reserve, S: fix capacity for accepted finder-phase findings, sized from round 11's record (PLAN.md Revision 5). |  |
 | R12-LEDGERED-SURVIVORS | CORE | 4 | not-started | #4700 | opus/opus | - | Owner ruling (2026-12-21): triage and fix every ledgered survivor in `tests/mutation_survivors.json` (derive the live count at merge base; never carry a lite... |  |
-| R12-NZONE-SCHEMA | CORE | 1 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
+| R12-NZONE-SCHEMA | CORE | 1 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-LEARNER | CORE | 2 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-034; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-PHYSICS | CORE | 2 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; umbrella designer.md owed in Wave 1 covering the Stage A and Round 13 Stage B multi-zone bounda... |  |
 | R12-NZONE-SOLVER | CORE | 3 | handoff | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-033; designer.md owed before fixer, pipelined behind R12-NZONE-PHYSICS umbrella design; Stage-B-read... |  |
 | R12-NZONE-CYCLE-SURFACE | CORE | 4 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-035; designer.md owed before fixer; Stage-B-ready for Round 13 One zone per room). |  |
-| R12-NZONE-CONFIG-FLOW | CORE | 3 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
+| R12-NZONE-CONFIG-FLOW | CORE | 3 | in-progress | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-032 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-NZONE-CARD-DOCS | DOCS | 5 | not-started | - | opus/opus | - | Owner ruling (2026-12-21), Stage A (Zone groups, ADR-R12-036 approved shape; Stage-B-ready for Round 13 One zone per room). |  |
 | R12-OWNER-PROCESS-FLOW-OVERHAUL | CORE | 1 | done | - | opus/opus | - | Owner order (2026-12-21), ADR-R12-037 (design-first: designer.md and design-review.md owed before fixer; shipped view marked BETA until this lands). |  |
 | R12-SEAM-plan-breach-surface | CORE | 1 | in-progress | - | opus/opus | - | R12-SEAM-plan-breach-surface (plan/r12 revision 14 deviation, ADR-R12-011). |  |

@@ -30,10 +30,11 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R12-EVAL-REGRET-INSTALLS (stage in-progress, branch `handoff/r12-merge2-regret-installs`): `git fetch origin handoff/r12-merge2-regret-installs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-CATCHUP-D15-M1 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-CATCHUP-D15-M8 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R12-NZONE-SCHEMA (stage handoff, branch `handoff/r12-merge8-nzone`): `git fetch origin handoff/r12-merge8-nzone && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-SCHEMA (stage in-progress, branch `handoff/r12-merge8-nzone`): `git fetch origin handoff/r12-merge8-nzone && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-LEARNER (stage in-progress, branch `design/r12-nzone-learner`): `git fetch origin design/r12-nzone-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-PHYSICS (stage handoff, branch `handoff/r12-fix-nzone-physics-r2`): `git fetch origin handoff/r12-fix-nzone-physics-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R12-NZONE-SOLVER (stage handoff, branch `handoff/r12-fix-nzone-solver`): `git fetch origin handoff/r12-fix-nzone-solver && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R12-NZONE-CONFIG-FLOW (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-plan-breach-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-SEAM-climate-state (stage in-progress): no branch pushed yet, so nothing to fetch
 - R12-MOVE-M1-INPUT-BOUNDARY (stage handoff, branch `handoff/r12-fix-m1-input-boundary`): `git fetch origin handoff/r12-fix-m1-input-boundary && git worktree add --detach $SEAT/wt FETCH_HEAD`
