@@ -1,0 +1,1 @@
+The delta: git diff 4623d0ed..ae0c5f19. Owners: coordinator.py passes self.entry at each price read; config_flow.py and scenario_offer.py pass hass to series_error. Pins compared field by field with pins-3 and pins-4 of the record of a0fcecb3: 12 of 12 equal.
